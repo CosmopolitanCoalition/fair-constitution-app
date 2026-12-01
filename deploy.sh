@@ -297,6 +297,9 @@ else
     set_env LIVEKIT_URL "http://host.docker.internal:7880"
     if [[ -f docker/livekit/livekit.yaml ]]; then
       sed -i.bak -E 's/^([[:space:]]*use_external_ip:[[:space:]]*).*/true/' docker/livekit/livekit.yaml && rm -f docker/livekit/livekit.yaml.bak
+      # use_external_ip alone offers ONLY the public address. advertise_internal_ip adds the LAN addresses.
+      grep -q 'advertise_internal_ip' docker/livekit/livekit.yaml || sed -i.bak -E 's/^([[:space:]]*)(use_external_ip:.*)$/
+advertise_internal_ip: true/' docker/livekit/livekit.yaml && rm -f docker/livekit/livekit.yaml.bak
     fi
     echo "→ LiveKit on the host network: it answers on the LAN address and the public address"
   fi
