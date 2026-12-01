@@ -282,6 +282,24 @@ if [[ -n "$PUBLIC_URL" ]]; then
   export COMPOSE_FILE="docker-compose.yml:docker-compose.public.yml"
 else
   set_env APP_URL "http://localhost:${NGINX_PORT}"
+  # LAN / home box on Linux: LiveKit joins the host network so one box answers BOTH inside the
+  # home network (LAN address) and outside it (public address through STUN). On the bridge
+  # default a client inside the LAN could only try one pinned address, and a router without
+  # NAT loopback drops the public one. Docker Desktop (Windows/macOS) keeps the bridge
+  # default: host networking is the VM there. Idempotent.
+  if [[ "$(uname -s)" == "Linux" ]]; then
+    cur_cf="$(grep -E '^COMPOSE_FILE=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"' || true)"
+    if [[ "$cur_cf" != *docker-compose.livekit-host.yml* ]]; then
+      new_cf="${cur_cf:-docker-compose.yml}:docker-compose.livekit-host.yml"
+      set_env COMPOSE_FILE "$new_cf"
+      export COMPOSE_FILE="$new_cf"
+    fi
+    set_env LIVEKIT_URL "http://host.docker.internal:7880"
+    if [[ -f docker/livekit/livekit.yaml ]]; then
+      sed -i.bak -E 's/^([[:space:]]*use_external_ip:[[:space:]]*).*/true/' docker/livekit/livekit.yaml && rm -f docker/livekit/livekit.yaml.bak
+    fi
+    echo "→ LiveKit on the host network: it answers on the LAN address and the public address"
+  fi
 fi
 
 # Architecture: the official postgis image is amd64-only; on arm64 (Pi, ARM

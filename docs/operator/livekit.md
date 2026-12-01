@@ -23,9 +23,15 @@ candidate, or media never flows.
 - **Internet-facing:** set `use_external_ip: true`, **drop** the `--node-ip` flag, and port-forward
   `443`, `7443`, `7882/udp`, `7881/tcp` to this box. LiveKit STUN-discovers its public IP; an
   off-LAN client needs nothing, own-LAN devices need NAT reflection (or split-DNS).
-- **Linux "configure once":** `network_mode: host` lets LiveKit auto-advertise all host interfaces
-  with no `--node-ip`. (Docker Desktop on Windows/macOS is the exception — its VM hides the host LAN
-  interface, so the explicit IP is required there.)
+- **Linux home / LAN box (the default `deploy.sh` sets, answers inside AND outside the home network):**
+  add `docker-compose.livekit-host.yml` to `COMPOSE_FILE`, set `use_external_ip: true` in
+  `docker/livekit/livekit.yaml` and `LIVEKIT_URL=http://host.docker.internal:7880` in `.env`. LiveKit then
+  advertises every host interface (the LAN address) plus the public address from STUN. A client inside
+  the home network connects to the LAN address, so the router needs no NAT loopback. A client outside
+  connects to the public address. Signalling listens on all interfaces at port 7880 and still needs a
+  valid token. (Docker Desktop on Windows/macOS is the exception — its VM hides the host LAN
+  interface, so the explicit IP is required there.) A cloud box behind SNAT keeps the pinned
+  `--node-ip` of the Internet-facing mode instead.
 
 ## Bringing it up
 
