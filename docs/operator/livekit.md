@@ -25,7 +25,7 @@ candidate, or media never flows.
   off-LAN client needs nothing, own-LAN devices need NAT reflection (or split-DNS).
 - **Linux home / LAN box (the default `deploy.sh` sets, answers inside AND outside the home network):**
   add `docker-compose.livekit-host.yml` to `COMPOSE_FILE`, set `use_external_ip: true` and `advertise_internal_ip: true` in
-  `docker/livekit/livekit.yaml` (the first alone offers only the public address) and `LIVEKIT_URL=http://host.docker.internal:7880` in `.env`. LiveKit then
+  `docker/livekit/livekit.yaml` (the first alone offers only the public address) and, on a box with several network cards or Docker bridges, `interfaces: includes: [<the card with the default route>]` (`deploy.sh` derives it); extra addresses on one subnet pass the ICE check but stall the secure handshake and `LIVEKIT_URL=http://host.docker.internal:7880` in `.env`. LiveKit then
   advertises every host interface (the LAN address) plus the public address from STUN. A client inside
   the home network connects to the LAN address, so the router needs no NAT loopback. A client outside
   connects to the public address. Signalling listens on all interfaces at port 7880 and still needs a

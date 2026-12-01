@@ -301,6 +301,13 @@ else
       grep -q 'advertise_internal_ip' docker/livekit/livekit.yaml || sed -i.bak -E 's/^([[:space:]]*)(use_external_ip:.*)$/
 advertise_internal_ip: true/' docker/livekit/livekit.yaml && rm -f docker/livekit/livekit.yaml.bak
     fi
+    # A box with two cards on one subnet (wired plus Wi-Fi) or Docker bridges offers addresses that
+    # pass the ICE check but stall the secure handshake (seen on Defiant 2026-12-01). Offer only the
+    # card that carries the default route. Derived from the host, never hard-coded.
+    LK_IFACE="$(ip route show default 2>/dev/null | awk '/^default/ {for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}')"
+    if [[ -n "$LK_IFACE" && -f docker/livekit/livekit.yaml ]] && ! grep -q '^[[:space:]]*interfaces:' docker/livekit/livekit.yaml; then
+      sed -i.bak -E "s/^([[:space:]]*)(advertise_internal_ip:.*)$/\1\2\n\1interfaces:\n\1  includes:\n\1    - ${LK_IFACE}/" docker/livekit/livekit.yaml && rm -f docker/livekit/livekit.yaml.bak
+    fi
     echo "→ LiveKit on the host network: it answers on the LAN address and the public address"
   fi
 fi
