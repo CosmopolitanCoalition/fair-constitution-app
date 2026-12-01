@@ -1,0 +1,17 @@
+# LiveKit on the host network (Linux boxes: Defiant, Pi, production).
+# LiveKit then advertises every host interface (the home-network address included) and,
+# with use_external_ip: true in docker/livekit/livekit.yaml, the public address through STUN.
+# A client on the home network connects to the LAN address. A client outside connects to
+# the public address. No per-box address is set.
+#
+# Use: add this file to COMPOSE_FILE in .env, for example
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.livekit-host.yml
+# and set LIVEKIT_URL=http://host.docker.internal:7880 so the app reaches LiveKit
+# (the app container already maps host.docker.internal to the host).
+# Not for Docker Desktop (Windows, macOS): host networking is the VM there. Keep the bridge default.
+services:
+  livekit:
+    network_mode: host
+    networks: !reset []
+    ports: !reset []
+    command: ["--config", "/etc/livekit.yaml"]
