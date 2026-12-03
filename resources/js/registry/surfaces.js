@@ -42,6 +42,7 @@ export const SITEMAP = [
         { id: 'workspace-calendar', label: 'Calendar', icon: 'clock', href: '/workspace/calendar' },
         { id: 'workspace-tasks', label: 'Tasks', icon: 'list-checks', href: '/workspace/tasks' },
         { id: 'workspace-contacts', label: 'Contacts', icon: 'users', href: '/workspace/contacts' },
+        { id: 'workspace-notes', label: 'Notes', icon: 'list-checks', href: '/workspace/notes' },
         { id: 'workspace-inbox', label: 'Inbox', icon: 'message-square', href: '/workspace/inbox' },
         { id: 'workspace-connections', label: 'Connections', icon: 'lock', href: '/connections' },
     ] },

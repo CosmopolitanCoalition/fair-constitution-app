@@ -3,6 +3,7 @@
 use App\Http\Controllers\Personal\Api\CalendarApiController;
 use App\Http\Controllers\Personal\Api\CrmApiController;
 use App\Http\Controllers\Personal\Api\MailApiController;
+use App\Http\Controllers\Personal\Api\NotesApiController;
 use App\Http\Controllers\Personal\Api\TasksApiController;
 use App\Http\Controllers\Personal\Api\KioskTicketApiController;
 use App\Http\Controllers\Personal\Api\VoiceAssistantApiController;
@@ -39,6 +40,13 @@ Route::middleware('api.key:tasks:write')->group(function () {
     Route::patch('/tasks/{id}', [TasksApiController::class, 'update']);
     Route::delete('/tasks/{id}', [TasksApiController::class, 'destroy']);
     Route::post('/tasks/sync', [TasksApiController::class, 'sync']);
+});
+
+Route::middleware('api.key:notes:read')->get('/notes', [NotesApiController::class, 'index']);
+Route::middleware('api.key:notes:write')->group(function () {
+    Route::post('/notes', [NotesApiController::class, 'store']);
+    Route::patch('/notes/{id}', [NotesApiController::class, 'update']);
+    Route::delete('/notes/{id}', [NotesApiController::class, 'destroy']);
 });
 
 Route::middleware('api.key:crm:read')->group(function () {

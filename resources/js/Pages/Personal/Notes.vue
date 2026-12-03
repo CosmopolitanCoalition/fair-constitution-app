@@ -1,0 +1,91 @@
+<script setup>
+import { onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import { parseTs, wapi } from '@/lib/workspaceApi';
+
+const { t, locale } = useI18n();
+const SECTIONS = ['note', 'backlog', 'idea', 'scratch', 'decision'];
+const busy = ref(false), error = ref('');
+const notes = ref([]);
+const filter = ref({ section: '', status: 'active', q: '' });
+const form = ref({ section: 'note', title: '', body: '' });
+
+async function run(action) {
+    busy.value = true; error.value = '';
+    try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+async function load() {
+    const q = new URLSearchParams({ status: filter.value.status });
+    if (filter.value.section) q.set('section', filter.value.section);
+    if (filter.value.q.trim()) q.set('q', filter.value.q.trim());
+    notes.value = (await wapi(`/notes?${q}`)).data;
+}
+onMounted(() => run(load));
+watch(() => [filter.value.section, filter.value.status], () => run(load));
+let timer = null;
+watch(() => filter.value.q, () => { clearTimeout(timer); timer = setTimeout(() => run(load), 300); });
+
+const add = () => run(async () => {
+    const f = form.value;
+    await wapi('/notes', 'POST', { section: f.section, title: f.title || null, body: f.body });
+    form.value = { ...f, title: '', body: '' };
+    await load();
+});
+const patch = (n, data) => run(async () => { await wapi(`/notes/${n.id}`, 'PATCH', data); await load(); });
+const remove = n => run(async () => { await wapi(`/notes/${n.id}`, 'DELETE'); await load(); });
+const when = n => parseTs(n.updated_at).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' });
+</script>
+
+<template>
+    <PageScaffold>
+        <template #intro>{{ t('c_personal.notes_intro') }}</template>
+
+        <section class="app-setting-card" aria-labelledby="add-note">
+            <h2 id="add-note">{{ t('c_personal.notes_add') }}</h2>
+            <form @submit.prevent="add">
+                <label>{{ t('c_personal.notes_section') }}
+                    <select v-model="form.section"><option v-for="s in SECTIONS" :key="s" :value="s">{{ t(`c_personal.notes_s_${s}`) }}</option></select>
+                </label>
+                <label>{{ t('c_personal.notes_title') }} <input v-model="form.title" maxlength="200"></label>
+                <label>{{ t('c_personal.notes_body') }} <textarea v-model="form.body" required rows="4" maxlength="20000"></textarea></label>
+                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.notes_save') }}</button>
+            </form>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="list-note">
+            <h2 id="list-note">{{ t('c_personal.notes_s_all') }}</h2>
+            <div class="app-setting-actions">
+                <label>{{ t('c_personal.notes_section') }}
+                    <select v-model="filter.section"><option value="">{{ t('c_personal.notes_s_all') }}</option><option v-for="s in SECTIONS" :key="s" :value="s">{{ t(`c_personal.notes_s_${s}`) }}</option></select>
+                </label>
+                <label>{{ t('c_personal.notes_show') }}
+                    <select v-model="filter.status"><option value="active">{{ t('c_personal.notes_active') }}</option><option value="done">{{ t('c_personal.tasks_done') }}</option><option value="archived">{{ t('c_personal.notes_archived') }}</option></select>
+                </label>
+                <label>{{ t('c_personal.notes_search') }} <input v-model="filter.q" type="search" maxlength="120"></label>
+            </div>
+            <p v-if="!notes.length" class="muted">{{ t('c_personal.notes_none') }}</p>
+            <ul class="ws-list">
+                <li v-for="n in notes" :key="n.id">
+                    <strong v-if="n.title">{{ n.title }}</strong>
+                    <span class="muted"> · {{ t(`c_personal.notes_s_${n.section}`) }} · {{ when(n) }}</span>
+                    <p class="ws-body">{{ n.body }}</p>
+                    <div class="app-setting-actions">
+                        <button class="btn btn--secondary" :disabled="busy" @click="patch(n, { pinned: !n.pinned })">{{ n.pinned ? t('c_personal.notes_unpin') : t('c_personal.notes_pin') }}</button>
+                        <button class="btn btn--secondary" :disabled="busy" @click="patch(n, { status: n.status === 'done' ? 'active' : 'done' })">{{ n.status === 'done' ? t('c_personal.notes_reopen') : t('c_personal.notes_done') }}</button>
+                        <button v-if="n.status !== 'archived'" class="btn btn--secondary" :disabled="busy" @click="patch(n, { status: 'archived' })">{{ t('c_personal.notes_archive') }}</button>
+                        <button class="btn btn--secondary" :disabled="busy" @click="remove(n)">{{ t('c_personal.ws_remove') }}</button>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+    </PageScaffold>
+</template>
+
+<style scoped>
+.ws-list { list-style: none; padding: 0; }
+.ws-list li { margin-block: 1rem; overflow-wrap: anywhere; }
+.ws-body { white-space: pre-wrap; margin-block: 0.25rem; }
+</style>

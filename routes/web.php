@@ -129,6 +129,7 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/tasks', [$w, 'tasks'])->name('workspace.tasks');
     Route::get('/contacts', [$w, 'contacts'])->name('workspace.contacts');
     Route::get('/inbox', [$w, 'inbox'])->name('workspace.inbox');
+    Route::get('/notes', [$w, 'notes'])->name('workspace.notes');
     Route::prefix('api')->middleware('throttle:240,1')->group(base_path('routes/personal.php'));
 });
 
