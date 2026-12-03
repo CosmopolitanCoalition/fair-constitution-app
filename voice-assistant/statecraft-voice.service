@@ -1,0 +1,16 @@
+# User service. Install: cp statecraft-voice.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#                         systemctl --user enable --now statecraft-voice
+# Needs: the venv at ~/statecraft-voice/venv, the key file at ~/.config/statecraft-voice/api_key, ffmpeg, PipeWire.
+[Unit]
+Description=Statecraft room voice loop (wake word, Whisper, Statecraft assistant, Piper)
+After=pipewire.service pipewire-pulse.service
+Wants=pipewire-pulse.service
+
+[Service]
+WorkingDirectory=%h/statecraft-voice/app/voice-assistant
+ExecStart=%h/statecraft-voice/venv/bin/python -u -m statecraft_voice
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

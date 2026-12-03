@@ -1,0 +1,29 @@
+# Room voice assistant services: local speech to text (Whisper) and text to speech (Piper).
+# Add this file to COMPOSE_FILE in .env (docker-compose.yml:docker-compose.voice-assistant.yml),
+# then run: docker compose up -d whisper piper
+# Both services listen on this host only. The loop in voice-assistant/ connects to 127.0.0.1.
+# Audio stays on the machine. Models download once, on first start.
+services:
+  whisper:
+    image: rhasspy/wyoming-whisper:latest
+    container_name: fc_whisper
+    command: --model ${VOICE_WHISPER_MODEL:-small-int8} --language en
+    volumes:
+      - voice_whisper:/data
+    ports:
+      - "127.0.0.1:${VOICE_WHISPER_PORT:-10300}:10300"
+    mem_limit: ${VOICE_WHISPER_MEM:-2g}
+    restart: unless-stopped
+  piper:
+    image: rhasspy/wyoming-piper:latest
+    container_name: fc_piper
+    command: --voice ${VOICE_PIPER_VOICE:-en_GB-alan-medium}
+    volumes:
+      - voice_piper:/data
+    ports:
+      - "127.0.0.1:${VOICE_PIPER_PORT:-10200}:10200"
+    mem_limit: ${VOICE_PIPER_MEM:-512m}
+    restart: unless-stopped
+volumes:
+  voice_whisper:
+  voice_piper:

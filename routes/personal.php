@@ -4,6 +4,7 @@ use App\Http\Controllers\Personal\Api\CalendarApiController;
 use App\Http\Controllers\Personal\Api\CrmApiController;
 use App\Http\Controllers\Personal\Api\MailApiController;
 use App\Http\Controllers\Personal\Api\TasksApiController;
+use App\Http\Controllers\Personal\Api\VoiceAssistantApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -70,3 +71,6 @@ Route::middleware('api.key:mail:send')->group(function () {
     Route::get('/mail/approved', [MailApiController::class, 'approved']);
     Route::post('/mail/drafts/{id}/sent', [MailApiController::class, 'markSent']);
 });
+
+// The voice loop on a node posts what it heard. The reply comes from AssistantService as the key's owner.
+Route::middleware('api.key:assistant:voice')->post('/assistant/voice', [VoiceAssistantApiController::class, 'turn']);

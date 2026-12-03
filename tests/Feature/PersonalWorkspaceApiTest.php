@@ -157,4 +157,13 @@ class PersonalWorkspaceApiTest extends TestCase
         $this->actingAs($other)->deleteJson("/connections/secrets/$id")->assertNoContent();
         $this->assertSame(1, DB::table('user_secrets')->where('id', $id)->count(), "another user's delete must not remove it");
     }
+    public function test_the_voice_endpoint_needs_its_own_scope_and_answers_as_the_key_owner(): void
+    {
+        $u = $this->user('voice@example.test');
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'hello'], $this->headers($u, ['calendar:read']))->assertStatus(403);
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'hello'])->assertStatus(401);
+        $r = $this->postJson('/api/v1/assistant/voice', ['message' => 'tell me a story'], $this->headers($u, ['assistant:voice']));
+        $r->assertOk()->assertJsonStructure(['text', 'mode', 'speech', 'follow']);
+        $this->assertFalse($r->json('follow'));
+    }
 }

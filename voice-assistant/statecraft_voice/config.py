@@ -1,0 +1,52 @@
+"""Settings for the room voice loop. Every value can be set by an environment variable.
+Nothing here is a secret. The API key is read from a key file that only this account can read."""
+import json
+import os
+
+HOME = os.path.expanduser("~")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+CONF_DIR = os.environ.get("STATECRAFT_VOICE_DIR") or os.path.join(os.environ.get("XDG_CONFIG_HOME") or HOME + "/.config", "statecraft-voice")
+STATE_DIR = os.environ.get("STATECRAFT_VOICE_STATE") or os.path.join(os.environ.get("XDG_CACHE_HOME") or HOME + "/.cache", "statecraft-voice")
+KEY_FILE = os.environ.get("STATECRAFT_VOICE_KEY_FILE") or os.path.join(CONF_DIR, "api_key")
+SETTINGS_FILE = os.path.join(CONF_DIR, "settings.json")
+
+DEFAULTS = {
+    "api_url": "http://127.0.0.1:8080/api/v1/assistant/voice",
+    "whisper_host": "127.0.0.1", "whisper_port": 10300,
+    "piper_host": "127.0.0.1", "piper_port": 10200,
+    "wake_words": ["hey_jarvis"],
+    "wake_cutoff": 0.8,          # probability needed to wake
+    "wake_cutoff_speaking": 0.8,  # same while the assistant speaks: its own voice is echo cancelled
+    "silence_ms": 1400,          # quiet that ends a request
+    "followup_s": 6,             # listen without the wake word after a question
+    "max_followups": 3,
+    "wait_s": 6.0,               # wait for the first word after the wake word
+    "mic": "",                   # PipeWire source name; empty = echo_cancel.source if present, else default
+    "sink": "",                  # PipeWire sink name; empty = echo_cancel.sink if present, else default
+    "miss_say": True,
+}
+
+
+def settings():
+    d = dict(DEFAULTS)
+    try:
+        with open(SETTINGS_FILE) as f:
+            d.update(json.load(f))
+    except (OSError, ValueError):
+        pass
+    for k, v in DEFAULTS.items():
+        e = os.environ.get("STATECRAFT_VOICE_" + k.upper())
+        if e is not None and not isinstance(v, (list, bool)):
+            d[k] = type(v)(e)
+    return d
+
+
+def api_key():
+    with open(KEY_FILE) as f:
+        return f.read().strip()
+
+
+def asset(*parts):
+    return os.path.join(ROOT, *parts)
