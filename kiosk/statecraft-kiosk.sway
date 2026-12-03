@@ -7,3 +7,6 @@ assign [app_id="reference"] workspace number 2
 bindsym Mod4+Tab workspace back_and_forth
 bindsym Mod4+Shift+r exec pkill -x chromium; exec ~/statecraft-voice/app/kiosk/kiosk.sh statecraft
 exec_always swaymsg 'bar bar-0 mode invisible'
+# Start both windows at login. The second waits so the two browsers do not start at the same moment.
+exec sh -c 'sleep 4; ~/statecraft-voice/app/kiosk/kiosk.sh statecraft'
+exec sh -c 'sleep 14; ~/statecraft-voice/app/kiosk/kiosk.sh reference'
