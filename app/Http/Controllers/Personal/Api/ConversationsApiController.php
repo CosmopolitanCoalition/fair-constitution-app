@@ -77,7 +77,7 @@ class ConversationsApiController extends Controller
     {
         $now = now();
         DB::table('assistant_messages')->insert([
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'user', 'body' => $said, 'created_at' => $now],
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'user', 'body' => $said, 'mode' => null, 'tool' => null, 'created_at' => $now],
             ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'assistant', 'body' => (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addSecond()],
         ]);
         DB::table('assistant_conversations')->where('id', $conversationId)->update(['updated_at' => now()]);
