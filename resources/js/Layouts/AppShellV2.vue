@@ -257,8 +257,6 @@ onBeforeUnmount(() => {
         <!-- Persistent polite live region (WCAG 4.1.3); written via useAnnounce(). -->
         <div id="cga-live" class="visually-hidden" role="status" aria-live="polite"></div>
 
-        <JarvisBar v-if="page.props.jarvis" />
-
         <header class="app-header">
             <div class="hdr-row">
                 <a class="wordmark" href="/civic">
@@ -354,6 +352,7 @@ onBeforeUnmount(() => {
         </header>
 
         <main id="main" class="main-content" :class="mainClass">
+            <JarvisBar v-if="page.props.jarvis" />
             <div class="shell-banners" style="flex-shrink: 0">
                 <SchemaUpdateBanner />
                 <DemoSessionBanner />
