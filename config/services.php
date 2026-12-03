@@ -45,6 +45,12 @@ return [
     | The shared default; per-domain tokens may override it in cga.broker.domains. Lives
     | ONLY on the broker box (.env), NEVER federates, NEVER appears in a grant or response.
     */
+    // The room device service on the box (volume, microphone, camera). Set on a box with a local display.
+    'device' => [
+        'url' => env('DEVICE_CONTROL_URL'),
+        'token' => env('DEVICE_CONTROL_TOKEN'),
+    ],
+
     'cloudflare' => [
         'dns_token' => env('CLOUDFLARE_DNS_TOKEN'),
     ],

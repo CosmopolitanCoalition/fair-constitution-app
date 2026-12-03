@@ -1,0 +1,11 @@
+[Unit]
+Description=Statecraft room device control (volume, microphone, camera)
+After=network-online.target pipewire.service
+
+[Service]
+ExecStart=/usr/bin/python3 %h/statecraft-voice/app/device-control/device_control.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

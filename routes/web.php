@@ -133,6 +133,9 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     $w = \App\Http\Controllers\Personal\WorkspaceController::class;
     $jv = \App\Http\Controllers\Personal\JarvisController::class;
     Route::get('/', [$jv, 'home'])->name('workspace.home');
+    $dv = \App\Http\Controllers\Personal\DeviceController::class;
+    Route::get('/device', [$dv, 'state'])->middleware('throttle:60,1')->name('workspace.device');
+    Route::post('/device', [$dv, 'act'])->middleware('throttle:60,1')->name('workspace.device.act');
     Route::get('/voice', [$jv, 'voice'])->name('workspace.voice');
     Route::get('/calendar', [$w, 'calendar'])->name('workspace.calendar');
     Route::get('/tasks', [$w, 'tasks'])->name('workspace.tasks');

@@ -257,5 +257,15 @@
   "voice_settings": "Answers",
   "voice_short": "Short answers (two sentences)",
   "voice_read": "Read answers aloud",
-  "voice_recent": "Recent voice turns"
+  "voice_recent": "Recent voice turns",
+  "dev_unavailable": "Room controls are not available.",
+  "dev_group": "Room volume, microphone and camera",
+  "dev_vol_down": "Volume down",
+  "dev_vol_up": "Volume up",
+  "dev_muted": "Muted",
+  "dev_speaker": "Speaker",
+  "dev_mic": "Mic on",
+  "dev_mic_off": "Mic off",
+  "dev_cam": "Camera on",
+  "dev_cam_off": "Camera off"
 }

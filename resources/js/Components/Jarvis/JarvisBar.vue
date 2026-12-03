@@ -4,6 +4,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 
 const { t, locale } = useI18n();
 const page = usePage();
@@ -31,6 +32,7 @@ const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: '
             <span aria-hidden="true">{{ glyph }}</span> {{ t(`c_navigation.${id}`) }}
         </Link>
         <span class="jgrow"></span>
+        <DeviceControls v-if="page.props.kiosk" />
         <a class="jtab" href="/jarvis/bar/off?to=/civic">{{ t('c_personal.jbar_off') }}</a>
         <span class="jclock">{{ clock }}</span>
     </nav>
