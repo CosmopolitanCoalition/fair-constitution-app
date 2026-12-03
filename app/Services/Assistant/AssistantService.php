@@ -3,6 +3,7 @@
 namespace App\Services\Assistant;
 
 use App\Support\NodeCatalog;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -64,10 +65,27 @@ class AssistantService
             'agenda' => ['days' => str_contains($norm, 'week') ? 7 : 1],
             'tasks' => in_array($best['p'], ['add a task', 'remind me'], true) ? ['action' => 'add', 'title' => $rest] : ['action' => 'list'],
             'contacts' => ['query' => $rest],
+            'journal' => $this->journalArgs($best['p'], $rest),
             default => [],
         };
 
         return $this->runTool($userId, $best['tool'], $args, 'router');
+    }
+
+    /** @return array<string, string> */
+    private function journalArgs(string $phrase, string $rest): array
+    {
+        if (str_contains($phrase, 'read my notes')) {
+            return ['action' => 'list'];
+        }
+        $section = match (true) {
+            str_contains($phrase, 'backlog') => 'backlog',
+            str_contains($phrase, 'idea') => 'idea',
+            str_contains($phrase, 'scratch') => 'scratch',
+            default => 'note',
+        };
+
+        return ['action' => 'add', 'section' => $section, 'body' => $rest];
     }
 
     /**
@@ -76,7 +94,7 @@ class AssistantService
      */
     private function viaModel(string $userId, string $message, array $history): array
     {
-        $messages = [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.']];
+        $messages = [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->guide($userId)]];
         foreach (array_slice($history, -((int) config('assistant.history_turns', 12))) as $h) {
             $role = ($h['role'] ?? '') === 'assistant' ? 'assistant' : 'user';
             $messages[] = ['role' => $role, 'content' => mb_substr((string) ($h['text'] ?? ''), 0, 2000)];
@@ -152,6 +170,15 @@ class AssistantService
         return ['text' => implode("\n\n", $parts), 'mode' => $mode, 'tool' => 'briefing', 'denied' => null];
     }
 
+    /** The person's own standing rules for the assistant: active notes in the guide section. */
+    private function guide(string $userId): string
+    {
+        $rows = DB::table('personal_notes')->where('user_id', $userId)->where('section', 'guide')->where('status', 'active')->whereNull('deleted_at')
+            ->orderBy('created_at')->limit(20)->pluck('body');
+
+        return $rows->isEmpty() ? '' : "\n\nThe person's own rules for how you talk to them:\n".$rows->map(fn ($b) => '- '.mb_substr((string) $b, 0, 500))->implode("\n");
+    }
+
     private function deniedText(string $reason): string
     {
         return match (true) {
@@ -169,6 +196,7 @@ class AssistantService
             'agenda' => ['days' => ['type' => 'integer', 'description' => 'Days ahead, 1 to 31']],
             'tasks' => ['action' => ['type' => 'string', 'enum' => ['list', 'add']], 'title' => ['type' => 'string']],
             'contacts' => ['query' => ['type' => 'string']],
+            'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
         ];
         $out = [];
         foreach (NodeCatalog::assistantTools() as $t) {

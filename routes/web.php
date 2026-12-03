@@ -130,6 +130,8 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/contacts', [$w, 'contacts'])->name('workspace.contacts');
     Route::get('/inbox', [$w, 'inbox'])->name('workspace.inbox');
     Route::get('/notes', [$w, 'notes'])->name('workspace.notes');
+    Route::get('/jarvis', [$w, 'jarvis'])->name('workspace.jarvis');
+    Route::get('/questions', [$w, 'questions'])->name('workspace.questions');
     Route::prefix('api')->middleware('throttle:240,1')->group(base_path('routes/personal.php'));
 });
 
@@ -138,6 +140,8 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
 Route::middleware('auth')->prefix('node')->group(function () {
     $n = \App\Http\Controllers\Node\NodeController::class;
     Route::get('/', [$n, 'home'])->name('node.home');
+    Route::get('/health', [\App\Http\Controllers\Node\HostHealthController::class, 'page'])->name('node.health');
+    Route::get('/health/data', [\App\Http\Controllers\Node\HostHealthController::class, 'data'])->middleware('throttle:60,1')->name('node.health.data');
     Route::get('/data', [$n, 'data'])->name('node.data');
     Route::get('/sharing', [$n, 'sharing'])->name('node.sharing');
     Route::get('/bundles', [$n, 'bundles'])->name('node.bundles');

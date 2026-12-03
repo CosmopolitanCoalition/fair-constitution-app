@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
  */
 class AssistantTools
 {
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'briefing'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing'];
 
     public static function has(string $toolId): bool
     {
@@ -31,6 +31,8 @@ class AssistantTools
             'inbox_summary' => $this->inbox($userId),
             'tasks' => $this->tasks($userId, (string) ($args['action'] ?? 'list'), (string) ($args['title'] ?? '')),
             'contacts' => $this->contacts($userId, (string) ($args['query'] ?? '')),
+            'journal' => $this->journal($userId, (string) ($args['action'] ?? 'add'), (string) ($args['section'] ?? 'note'), (string) ($args['body'] ?? '')),
+            'server_status' => ['text' => app(HostHealth::class)->sentence(), 'data' => app(HostHealth::class)->snapshot()],
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }
@@ -89,6 +91,30 @@ class AssistantTools
         }
 
         return ['text' => "Your open tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n"), 'data' => ['tasks' => $rows->all()]];
+    }
+
+    /** @return array{text: string, data: array<string, mixed>} */
+    private function journal(string $userId, string $action, string $section, string $body): array
+    {
+        $section = in_array($section, ['note', 'backlog', 'idea', 'scratch', 'decision'], true) ? $section : 'note';
+        if ($action === 'add') {
+            $body = trim($body);
+            if ($body === '') {
+                return ['text' => 'Tell me what the note should say. For example: take a note call the dentist.', 'data' => []];
+            }
+            $id = (string) Str::uuid();
+            DB::table('personal_notes')->insert(['id' => $id, 'user_id' => $userId, 'section' => $section, 'body' => Str::limit($body, 20000, ''), 'created_at' => now(), 'updated_at' => now()]);
+
+            return ['text' => 'Saved to '.($section === 'scratch' ? 'the scratch pad' : 'your '.$section.'s').'.', 'data' => ['note_id' => $id]];
+        }
+        $rows = DB::table('personal_notes')->where('user_id', $userId)->whereNull('deleted_at')->where('status', 'active')
+            ->when($section !== 'note', fn ($q) => $q->where('section', $section))
+            ->orderByDesc('pinned')->orderByDesc('updated_at')->limit(8)->get(['section', 'title', 'body']);
+        if ($rows->isEmpty()) {
+            return ['text' => 'You have no notes there.', 'data' => ['notes' => []]];
+        }
+
+        return ['text' => "Your latest notes:\n".$rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n"), 'data' => ['notes' => $rows->all()]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */

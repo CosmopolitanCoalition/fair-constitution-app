@@ -5,7 +5,7 @@ import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 
 const { t, locale } = useI18n();
-const SECTIONS = ['note', 'backlog', 'idea', 'scratch', 'decision'];
+const SECTIONS = ['note', 'backlog', 'idea', 'scratch', 'decision', 'guide'];
 const busy = ref(false), error = ref('');
 const notes = ref([]);
 const filter = ref({ section: '', status: 'active', q: '' });

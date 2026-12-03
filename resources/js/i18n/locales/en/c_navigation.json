@@ -133,5 +133,8 @@
   "workspace-contacts": "Contacts",
   "workspace-inbox": "Inbox",
   "workspace-notes": "Notes",
-  "workspace-tasks": "Tasks"
+  "workspace-tasks": "Tasks",
+  "workspace-jarvis": "Jarvis",
+  "workspace-questions": "Questions",
+  "node-health": "Box health"
 }

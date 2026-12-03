@@ -23,6 +23,10 @@ class VoiceAssistantApiController extends Controller
             'history.*.text' => ['nullable', 'string', 'max:2000'],
         ]);
         $reply = $assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? []);
+        $uid = (string) $request->user()->id;
+        $cid = \Illuminate\Support\Facades\DB::table('assistant_conversations')->where('user_id', $uid)->where('channel', 'voice')->whereNull('deleted_at')->value('id')
+            ?? ConversationsApiController::create($uid, 'Voice', 'voice');
+        ConversationsApiController::record($cid, $uid, $data['message'], $reply);
         $speech = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[*_#>`|~]+/', ' ', (string) ($reply['text'] ?? ''))));
         $sentences = preg_split('/(?<=[.!?])\s+/', $speech) ?: [];
         $tail = implode(' ', array_slice($sentences, -2));

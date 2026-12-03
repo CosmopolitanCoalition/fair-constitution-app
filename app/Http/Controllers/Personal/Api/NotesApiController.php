@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 /** Native notes in sections: note, backlog, idea, scratch, decision. */
 class NotesApiController extends Controller
 {
-    private const SECTIONS = 'note,backlog,idea,scratch,decision';
+    private const SECTIONS = 'note,backlog,idea,scratch,decision,guide';
 
     public function index(Request $r)
     {

@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Personal\Api\CalendarApiController;
+use App\Http\Controllers\Personal\Api\ConversationsApiController;
 use App\Http\Controllers\Personal\Api\CrmApiController;
+use App\Http\Controllers\Personal\Api\QuestionsApiController;
 use App\Http\Controllers\Personal\Api\MailApiController;
 use App\Http\Controllers\Personal\Api\NotesApiController;
 use App\Http\Controllers\Personal\Api\TasksApiController;
@@ -47,6 +49,18 @@ Route::middleware('api.key:notes:write')->group(function () {
     Route::post('/notes', [NotesApiController::class, 'store']);
     Route::patch('/notes/{id}', [NotesApiController::class, 'update']);
     Route::delete('/notes/{id}', [NotesApiController::class, 'destroy']);
+});
+
+Route::middleware('api.key:assistant:chat')->group(function () {
+    Route::get('/conversations', [ConversationsApiController::class, 'index']);
+    Route::post('/conversations', [ConversationsApiController::class, 'store']);
+    Route::get('/conversations/{id}', [ConversationsApiController::class, 'show']);
+    Route::patch('/conversations/{id}', [ConversationsApiController::class, 'rename']);
+    Route::delete('/conversations/{id}', [ConversationsApiController::class, 'destroy']);
+    Route::post('/conversations/{id}/messages', [ConversationsApiController::class, 'send'])->middleware('throttle:30,1');
+    Route::get('/questions', [QuestionsApiController::class, 'index']);
+    Route::post('/questions', [QuestionsApiController::class, 'store']);
+    Route::post('/questions/{id}/answer', [QuestionsApiController::class, 'answer']);
 });
 
 Route::middleware('api.key:crm:read')->group(function () {
