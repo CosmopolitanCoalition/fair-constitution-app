@@ -30,8 +30,9 @@ class AssistantService
         if ($message === '') {
             return $this->out('Say or type something and I will try to help.', 'router');
         }
-        if (config('assistant.endpoint') && config('assistant.model')) {
-            return $this->viaModel($userId, $message, $history);
+        $llm = $this->llm($userId);
+        if ($llm) {
+            return $this->viaModel($userId, $message, $history, $llm);
         }
 
         return $this->viaRouter($userId, $message);
@@ -92,7 +93,7 @@ class AssistantService
      * @param  list<array{role: string, text: string}>  $history
      * @return array{text: string, mode: string, tool: ?string, denied: ?string}
      */
-    private function viaModel(string $userId, string $message, array $history): array
+    private function viaModel(string $userId, string $message, array $history, array $llm): array
     {
         $messages = [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->guide($userId)]];
         foreach (array_slice($history, -((int) config('assistant.history_turns', 12))) as $h) {

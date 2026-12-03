@@ -6,12 +6,27 @@ import { isoDate, parseTs, wapi, weekStart } from '@/lib/workspaceApi';
 
 const { t, locale } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
-const monday = ref(weekStart(new Date()));
+const view = ref('week');
+const anchor = ref(new Date());
+const monday = computed(() => weekStart(anchor.value));
 const events = ref([]);
 const rules = ref([]);
 const form = ref({ title: '', date: isoDate(new Date()), start: '09:00', end: '10:00', location: '' });
 const rule = ref({ weekday: 1, starts_at: '09:00', ends_at: '17:00' });
-const days = computed(() => Array.from({ length: 7 }, (_, i) => { const d = new Date(monday.value); d.setDate(d.getDate() + i); return d; }));
+const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+const range = computed(() => {
+    const a = anchor.value;
+    if (view.value === 'day') { const s0 = addDays(a, 0); return { from: s0, count: 1 }; }
+    if (view.value === 'month') { const first = new Date(a.getFullYear(), a.getMonth(), 1); const from = weekStart(first); const last = new Date(a.getFullYear(), a.getMonth() + 1, 0); return { from, count: Math.ceil((((last - from) / 86400000) + 1) / 7) * 7 }; }
+    return { from: monday.value, count: 7 };
+});
+const days = computed(() => Array.from({ length: range.value.count }, (_, i) => addDays(range.value.from, i)));
+const inMonth = d => d.getMonth() === anchor.value.getMonth();
+const title = computed(() => view.value === 'day'
+    ? anchor.value.toLocaleDateString(locale.value, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+    : view.value === 'month'
+        ? anchor.value.toLocaleDateString(locale.value, { month: 'long', year: 'numeric' })
+        : t('c_personal.cal_week', { date: dayLabel(days.value[0]) }));
 const dayEvents = d => events.value.filter(e => e.status !== 'cancelled' && isoDate(parseTs(e.starts_at)) === isoDate(d));
 const when = e => parseTs(e.starts_at).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' });
 const dayName = d => d.toLocaleDateString(locale.value, { weekday: 'long' });
@@ -23,13 +38,18 @@ async function run(action) {
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 async function load() {
-    const end = new Date(monday.value); end.setDate(end.getDate() + 7);
-    events.value = (await wapi(`/events?from=${monday.value.toISOString()}&to=${end.toISOString()}`)).data;
+    const from = range.value.from, end = addDays(from, range.value.count);
+    events.value = (await wapi(`/events?from=${from.toISOString()}&to=${end.toISOString()}&limit=500`)).data;
     rules.value = (await wapi('/availability')).data;
 }
 onMounted(() => run(load));
-const shift = n => { const d = new Date(monday.value); d.setDate(d.getDate() + n * 7); monday.value = d; run(load); };
-const today = () => { monday.value = weekStart(new Date()); run(load); };
+const shift = n => {
+    const a = anchor.value;
+    anchor.value = view.value === 'day' ? addDays(a, n) : view.value === 'month' ? new Date(a.getFullYear(), a.getMonth() + n, 1) : addDays(a, n * 7);
+    run(load);
+};
+const today = () => { anchor.value = new Date(); run(load); };
+const setView = v => { view.value = v; run(load); };
 const add = () => run(async () => {
     const f = form.value;
     const start = new Date(`${f.date}T${f.start}`), end = new Date(`${f.date}T${f.end}`);
@@ -49,14 +69,15 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
         <template #intro>{{ t('c_personal.cal_intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="week-title">
-            <h2 id="week-title">{{ t('c_personal.cal_week', { date: dayLabel(days[0]) }) }}</h2>
+            <h2 id="week-title">{{ title }}</h2>
             <div class="app-setting-actions">
                 <button class="btn btn--secondary" :disabled="busy" @click="shift(-1)">{{ t('c_personal.ws_prev') }}</button>
                 <button class="btn btn--secondary" :disabled="busy" @click="today">{{ t('c_personal.ws_today') }}</button>
                 <button class="btn btn--secondary" :disabled="busy" @click="shift(1)">{{ t('c_personal.ws_next') }}</button>
+                <button v-for="v in ['day', 'week', 'month']" :key="v" class="btn" :class="view === v ? 'btn--primary' : 'btn--secondary'" :aria-pressed="view === v" :disabled="busy" @click="setView(v)">{{ t(`c_personal.cal_v_${v}`) }}</button>
             </div>
-            <div class="ws-week">
-                <div v-for="d in days" :key="isoDate(d)" class="ws-day">
+            <div class="ws-week" :class="`ws-${view}`">
+                <div v-for="d in days" :key="isoDate(d)" class="ws-day" :class="{ off: view === 'month' && !inMonth(d) }">
                     <h3>{{ dayName(d) }} <small>{{ dayLabel(d) }}</small></h3>
                     <p v-if="!dayEvents(d).length" class="muted">{{ t('c_personal.cal_free') }}</p>
                     <ul>
@@ -110,6 +131,8 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
 <style scoped>
 .ws-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; }
 .ws-day { border: 1px solid var(--line, currentColor); border-radius: 0.5rem; padding: 0.5rem 0.75rem; min-width: 0; }
+.ws-month { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ws-day.off { opacity: 0.5; }
 .ws-day ul { list-style: none; padding: 0; margin: 0; }
 .ws-day li { margin-block: 0.4rem; overflow-wrap: anywhere; }
 </style>

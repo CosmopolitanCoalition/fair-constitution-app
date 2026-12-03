@@ -106,6 +106,11 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::post('/secrets/{id}/reveal', [$c, 'revealSecret'])->middleware('throttle:6,1')->name('connections.secrets.reveal');
     Route::delete('/secrets/{id}', [$c, 'deleteSecret'])->name('connections.secrets.delete');
     Route::post('/drafts/{id}/approve', [$c, 'approveDraft'])->name('connections.drafts.approve');
+    $sv = \App\Http\Controllers\Personal\ServicesController::class;
+    Route::get('/services', [$sv, 'show'])->name('connections.services');
+    Route::put('/services/{provider}', [$sv, 'save'])->middleware('throttle:30,1')->name('connections.services.save');
+    Route::post('/services/{provider}/test', [$sv, 'test'])->middleware('throttle:12,1')->name('connections.services.test');
+    Route::delete('/services/{provider}', [$sv, 'remove'])->name('connections.services.remove');
     Route::post('/drafts/{id}/reject', [$c, 'rejectDraft'])->name('connections.drafts.reject');
 });
 
@@ -131,6 +136,14 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/inbox', [$w, 'inbox'])->name('workspace.inbox');
     Route::get('/notes', [$w, 'notes'])->name('workspace.notes');
     Route::get('/jarvis', [$w, 'jarvis'])->name('workspace.jarvis');
+    Route::get('/pipelines', [$w, 'pipelines'])->name('workspace.pipelines');
+    Route::get('/devices', [$w, 'devices'])->name('workspace.devices');
+    Route::get('/texts', [$w, 'texts'])->name('workspace.texts');
+    Route::get('/phone', [$w, 'phone'])->name('workspace.phone');
+    $md = \App\Http\Controllers\Personal\MediaController::class;
+    Route::get('/media', [$md, 'page'])->name('workspace.media');
+    Route::get('/media/browse', [$md, 'browse'])->middleware('throttle:120,1')->name('workspace.media.browse');
+    Route::get('/media/stream', [$md, 'stream'])->name('workspace.media.stream');
     Route::get('/questions', [$w, 'questions'])->name('workspace.questions');
     Route::prefix('api')->middleware('throttle:240,1')->group(base_path('routes/personal.php'));
 });

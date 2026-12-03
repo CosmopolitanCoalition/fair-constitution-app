@@ -6,6 +6,7 @@ use App\Http\Controllers\Personal\Api\CrmApiController;
 use App\Http\Controllers\Personal\Api\QuestionsApiController;
 use App\Http\Controllers\Personal\Api\MailApiController;
 use App\Http\Controllers\Personal\Api\NotesApiController;
+use App\Http\Controllers\Personal\Api\ServicesApiController;
 use App\Http\Controllers\Personal\Api\TasksApiController;
 use App\Http\Controllers\Personal\Api\KioskTicketApiController;
 use App\Http\Controllers\Personal\Api\VoiceAssistantApiController;
@@ -61,6 +62,18 @@ Route::middleware('api.key:assistant:chat')->group(function () {
     Route::get('/questions', [QuestionsApiController::class, 'index']);
     Route::post('/questions', [QuestionsApiController::class, 'store']);
     Route::post('/questions/{id}/answer', [QuestionsApiController::class, 'answer']);
+});
+
+Route::middleware('api.key:services:use')->prefix('svc')->group(function () {
+    Route::get('/workflows', [ServicesApiController::class, 'workflows']);
+    Route::get('/executions', [ServicesApiController::class, 'executions']);
+    Route::get('/devices', [ServicesApiController::class, 'devices']);
+    Route::post('/devices/act', [ServicesApiController::class, 'act'])->middleware('throttle:60,1');
+    Route::get('/texts', [ServicesApiController::class, 'texts']);
+    Route::post('/texts', [ServicesApiController::class, 'sendText'])->middleware('throttle:10,1');
+    Route::get('/phone/status', [ServicesApiController::class, 'phoneStatus']);
+    Route::post('/phone/dial', [ServicesApiController::class, 'dial'])->middleware('throttle:10,1');
+    Route::post('/phone/{action}', [ServicesApiController::class, 'phoneAction'])->middleware('throttle:30,1');
 });
 
 Route::middleware('api.key:crm:read')->group(function () {

@@ -23,6 +23,26 @@ class WorkspaceController extends Controller
         return Inertia::render('Personal/Contacts');
     }
 
+    public function pipelines()
+    {
+        return Inertia::render('Personal/Pipelines');
+    }
+
+    public function devices()
+    {
+        return Inertia::render('Personal/Devices');
+    }
+
+    public function texts()
+    {
+        return Inertia::render('Personal/Texts');
+    }
+
+    public function phone()
+    {
+        return Inertia::render('Personal/Phone');
+    }
+
     public function jarvis()
     {
         return Inertia::render('Personal/Jarvis');

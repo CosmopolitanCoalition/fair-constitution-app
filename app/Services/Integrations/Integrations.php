@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Services\Integrations;
+
+use App\Support\SecretVault;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * The outside services a person can connect from their own node. This class holds the list, reads a
+ * person's saved settings, opens the credential from their vault only at the moment of a call, and
+ * builds the HTTP client. Nothing here is connected until the person enters the details.
+ */
+class Integrations
+{
+    /** @return list<array<string, mixed>> */
+    public static function catalog(): array
+    {
+        return [
+            ['id' => 'home_assistant', 'name' => 'Home Assistant', 'does' => 'Lights, climate, locks and the living room TV through your Home Assistant.', 'secret' => 'Long-lived access token',
+                'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.50:8123)', 'required' => true], ['key' => 'tv_entity', 'label' => 'TV entity (for example media_player.living_room_tv)', 'required' => false]]],
+            ['id' => 'n8n', 'name' => 'n8n workflows', 'does' => 'Shows your workflows and recent runs. Read only.', 'secret' => 'n8n API key',
+                'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.60:5678)', 'required' => true]]],
+            ['id' => 'texts', 'name' => 'Text messages (Twilio)', 'does' => 'Reads and sends texts on your Twilio numbers.', 'secret' => 'Twilio auth token',
+                'fields' => [['key' => 'account_sid', 'label' => 'Account SID', 'required' => true], ['key' => 'from_number', 'label' => 'Your number (+15555550100)', 'required' => true]]],
+            ['id' => 'phone', 'name' => 'Phone (softphone service)', 'does' => 'Dials and hangs up through a softphone service you run.', 'secret' => 'Service token',
+                'fields' => [['key' => 'base_url', 'label' => 'Address of the softphone service', 'required' => true]]],
+            ['id' => 'media', 'name' => 'Media library', 'does' => 'Browses and plays files from a folder on this box.', 'secret' => null,
+                'fields' => [['key' => 'root_path', 'label' => 'Folder on this box (for example /srv/media)', 'required' => true]]],
+            ['id' => 'model', 'name' => 'Assistant model', 'does' => 'The language model that answers free-form questions for you.', 'secret' => 'Model API key',
+                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example https://api.anthropic.com/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true]]],
+        ];
+    }
+
+    public static function provider(string $id): ?array
+    {
+        foreach (self::catalog() as $p) {
+            if ($p['id'] === $id) {
+                return $p;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array{config: array<string, mixed>, secret: ?string, enabled: bool}|null */
+    public function load(string $userId, string $provider): ?array
+    {
+        $row = DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->first();
+        if (! $row || ! $row->enabled) {
+            return null;
+        }
+        $secret = null;
+        if ($row->secret_id) {
+            $s = DB::table('user_secrets')->where('id', $row->secret_id)->where('user_id', $userId)->first();
+            $secret = $s ? SecretVault::open($userId, $s->ciphertext) : null;
+        }
+
+        return ['config' => json_decode((string) $row->config, true) ?: [], 'secret' => $secret, 'enabled' => true];
+    }
+
+    /** An address the server may call. Web addresses only. The cloud metadata range is refused. */
+    public static function safeUrl(string $url): bool
+    {
+        $p = parse_url($url);
+        if (! $p || ! in_array($p['scheme'] ?? '', ['http', 'https'], true) || empty($p['host'])) {
+            return false;
+        }
+        $ip = filter_var($p['host'], FILTER_VALIDATE_IP) ? $p['host'] : gethostbyname($p['host']);
+
+        return ! (str_starts_with($ip, '169.254.') || str_starts_with($ip, '0.'));
+    }
+
+    /** A client for one provider, or null when it is not connected. */
+    public function client(string $userId, string $provider): ?PendingRequest
+    {
+        $c = $this->load($userId, $provider);
+        if (! $c) {
+            return null;
+        }
+        $cfg = $c['config'];
+        $req = Http::timeout(10)->acceptJson();
+        switch ($provider) {
+            case 'home_assistant':
+                return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withToken((string) $c['secret']);
+            case 'n8n':
+                return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withHeaders(['X-N8N-API-KEY' => (string) $c['secret']]);
+            case 'texts':
+                return $req->baseUrl('https://api.twilio.com/2010-04-01/Accounts/'.rawurlencode((string) ($cfg['account_sid'] ?? '')))->withBasicAuth((string) ($cfg['account_sid'] ?? ''), (string) $c['secret']);
+            case 'phone':
+                return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withToken((string) $c['secret']);
+            default:
+                return null;
+        }
+    }
+
+    /** @return array{ok: bool, message: string} */
+    public function ping(string $userId, string $provider): array
+    {
+        $c = $this->load($userId, $provider);
+        if (! $c) {
+            return ['ok' => false, 'message' => 'Not connected.'];
+        }
+        $cfg = $c['config'];
+        try {
+            if ($provider === 'media') {
+                $root = (string) ($cfg['root_path'] ?? '');
+
+                return is_dir($root) && is_readable($root) ? ['ok' => true, 'message' => 'Folder is readable.'] : ['ok' => false, 'message' => 'That folder is not readable by the app.'];
+            }
+            if ($provider === 'model') {
+                if (! self::safeUrl((string) ($cfg['endpoint'] ?? ''))) {
+                    return ['ok' => false, 'message' => 'The endpoint address is not allowed.'];
+                }
+                $r = Http::timeout(10)->withToken((string) $c['secret'])->get(rtrim((string) $cfg['endpoint'], '/').'/models');
+
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The endpoint answered.' : 'The endpoint answered with '.$r->status().'.'];
+            }
+            if ($provider !== 'texts' && ! self::safeUrl((string) ($cfg['base_url'] ?? ''))) {
+                return ['ok' => false, 'message' => 'The address is not allowed.'];
+            }
+            $path = ['home_assistant' => '/api/', 'n8n' => '/api/v1/workflows?limit=1', 'texts' => '.json', 'phone' => '/status'][$provider] ?? '/';
+            $r = $this->client($userId, $provider)->get($path);
+
+            return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];
+        } catch (\Throwable) {
+            return ['ok' => false, 'message' => 'The service did not answer.'];
+        }
+    }
+}

@@ -136,5 +136,11 @@
   "workspace-tasks": "Tasks",
   "workspace-jarvis": "Jarvis",
   "workspace-questions": "Questions",
-  "node-health": "Box health"
+  "node-health": "Box health",
+  "workspace-services": "Connected services",
+  "workspace-pipelines": "Workflows",
+  "workspace-devices": "Home and TV",
+  "workspace-texts": "Texts",
+  "workspace-phone": "Phone",
+  "workspace-media": "Media"
 }
