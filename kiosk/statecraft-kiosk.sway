@@ -1,11 +1,14 @@
 # Include this from ~/.config/sway/config:  include ~/statecraft-voice/app/kiosk/statecraft-kiosk.sway
+# Modes: Super+Shift+D = desktop (password sign-in), Super+Shift+T = TV (auto sign-in), Super+M toggles.
 # One full-screen browser per workspace. Super+1 = Statecraft, Super+2 = the second display (urls.conf name "reference").
 default_border none
 output * bg #0d1117 solid_color
 assign [app_id="statecraft"] workspace number 1
 assign [app_id="reference"] workspace number 2
 bindsym Mod4+Tab workspace back_and_forth
-bindsym Mod4+Shift+r exec pkill -x chromium; exec ~/statecraft-voice/app/kiosk/kiosk.sh statecraft
+bindsym Mod4+m exec ~/statecraft-voice/app/kiosk/mode.sh toggle
+bindsym Mod4+Shift+d exec ~/statecraft-voice/app/kiosk/mode.sh desktop
+bindsym Mod4+Shift+t exec ~/statecraft-voice/app/kiosk/mode.sh tv
 exec_always swaymsg 'bar bar-0 mode invisible'
 # Start both windows at login. The second waits so the two browsers do not start at the same moment.
 exec sh -c 'sleep 4; ~/statecraft-voice/app/kiosk/kiosk.sh statecraft'

@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * TV kiosk mode sign-in. The link is signed, lasts two minutes and works once. The key it names
+ * must still be live and carry the scope kiosk:login. The session it opens is the key owner's own
+ * session, flagged "kiosk". Revoking the key stops every later ticket.
+ */
+class KioskEntryController extends Controller
+{
+    public function enter(Request $request): RedirectResponse
+    {
+        abort_unless(Cache::add('kiosk-ticket:'.hash('sha256', (string) $request->query('signature')), 1, 150), 403, 'This link was already used.');
+        $key = DB::table('api_keys')->where('id', (string) $request->query('key'))->whereNull('revoked_at')
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->first();
+        abort_unless($key && in_array('kiosk:login', json_decode($key->scopes, true) ?: [], true), 403, 'This key cannot sign in a display.');
+        $user = User::query()->find($key->user_id);
+        abort_unless($user && $user->status !== 'closed', 403, 'Account unavailable.');
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
+        $request->session()->put('kiosk', true);
+        DB::table('api_keys')->where('id', $key->id)->update(['last_used_at' => now()]);
+
+        $to = (string) $request->query('to', '/civic');
+
+        return redirect(preg_match('#^/[A-Za-z0-9/_\-.?=&%]*$#', $to) ? $to : '/civic');
+    }
+}

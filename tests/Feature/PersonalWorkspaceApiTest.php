@@ -166,4 +166,14 @@ class PersonalWorkspaceApiTest extends TestCase
         $r->assertOk()->assertJsonStructure(['text', 'mode', 'speech', 'follow']);
         $this->assertFalse($r->json('follow'));
     }
+    public function test_a_display_key_trades_for_a_one_time_sign_in_link(): void
+    {
+        $u = $this->user('kiosk@example.test');
+        $this->postJson('/api/v1/kiosk/ticket', [], $this->headers($u, ['calendar:read']))->assertStatus(403);
+        $url = $this->postJson('/api/v1/kiosk/ticket', ['to' => '/node/assistant'], $this->headers($u, ['kiosk:login']))->assertOk()->json('url');
+        $this->get($url.'&x=1')->assertStatus(403);   // a changed link is refused
+        $this->get($url)->assertRedirect('/node/assistant');
+        $this->assertAuthenticatedAs($u, 'web');
+        $this->get($url)->assertStatus(403);          // one use only
+    }
 }
