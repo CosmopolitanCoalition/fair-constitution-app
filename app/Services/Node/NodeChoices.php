@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  */
 class NodeChoices
 {
-    public const KEYS = ['kits', 'reach', 'stores', 'sharing', 'bundles', 'assistant', 'tools', 'surfaces'];
+    public const KEYS = ['kits', 'reach', 'stores', 'sharing', 'bundles', 'assistant', 'tools', 'surfaces', 'voice'];
 
     public const MAX_BYTES = 65536;
 

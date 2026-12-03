@@ -39,6 +39,8 @@ export const PLAYER_NAV = [
    mockups/v3 shell-v2.js sidebarNavInner(). */
 export const SITEMAP = [
     { key: 'workspace', title: 'My workspace', items: [
+        { id: 'workspace-home', label: 'Jarvis home', icon: 'home', href: '/workspace' },
+        { id: 'workspace-voice', label: 'Voice', icon: 'message-square', href: '/workspace/voice' },
         { id: 'workspace-calendar', label: 'Calendar', icon: 'clock', href: '/workspace/calendar' },
         { id: 'workspace-tasks', label: 'Tasks', icon: 'list-checks', href: '/workspace/tasks' },
         { id: 'workspace-contacts', label: 'Contacts', icon: 'users', href: '/workspace/contacts' },

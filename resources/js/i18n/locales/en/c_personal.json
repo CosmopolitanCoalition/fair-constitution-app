@@ -242,5 +242,20 @@
   "ph_no": "No",
   "md_intro": "Browse and play the folder you chose as your media library.",
   "md_up": "Up one folder",
-  "md_close": "Close player"
+  "md_close": "Close player",
+  "jbar_label": "Jarvis screens",
+  "jbar_on": "Show the Jarvis screen bar",
+  "jbar_off": "Hide screen bar",
+  "home_intro": "Your screens. Pick one, or say what you want.",
+  "home_now": "Right now",
+  "home_free": "Nothing else is on your calendar today.",
+  "home_tasks": "{n} open tasks",
+  "home_mail": "{n} unread mail",
+  "home_questions": "{n} questions waiting",
+  "home_tiles": "All screens",
+  "voice_intro": "How Jarvis answers when you speak to it, and what it heard recently.",
+  "voice_settings": "Answers",
+  "voice_short": "Short answers (two sentences)",
+  "voice_read": "Read answers aloud",
+  "voice_recent": "Recent voice turns"
 }

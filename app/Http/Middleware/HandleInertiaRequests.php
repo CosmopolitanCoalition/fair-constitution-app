@@ -64,6 +64,8 @@ class HandleInertiaRequests extends Middleware
         };
 
         return array_merge(parent::share($request), [
+            // The Jarvis screen bar: on for a TV kiosk session, or when the person switched it on.
+            'jarvis' => fn () => $request->hasSession() && (bool) ($request->session()->get('kiosk') || $request->session()->get('jarvis_shell')),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

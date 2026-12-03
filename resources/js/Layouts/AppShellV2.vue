@@ -21,6 +21,7 @@ import { computed, onBeforeUnmount, onMounted, provide, useId, watch } from 'vue
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppFooter from '@/Components/Shell/AppFooter.vue';
+import JarvisBar from '@/Components/Jarvis/JarvisBar.vue';
 import DockHost from '@/Components/Shell/DockHost.vue';
 import DemoSessionBanner from '@/Components/ShellV2/DemoSessionBanner.vue';
 import EmergencyBanner from '@/Components/Shell/EmergencyBanner.vue';
@@ -255,6 +256,8 @@ onBeforeUnmount(() => {
 
         <!-- Persistent polite live region (WCAG 4.1.3); written via useAnnounce(). -->
         <div id="cga-live" class="visually-hidden" role="status" aria-live="polite"></div>
+
+        <JarvisBar v-if="page.props.jarvis" />
 
         <header class="app-header">
             <div class="hdr-row">

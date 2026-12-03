@@ -1,0 +1,43 @@
+<script setup>
+import { onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import { parseTs, wapi } from '@/lib/workspaceApi';
+
+const { t, locale } = useI18n();
+const busy = ref(false), error = ref(''), notice = ref('');
+const prefs = ref({ short: false, read_aloud: true });
+const runs = ref([]);
+async function load() {
+    prefs.value = await wapi('/voice/settings');
+    const list = (await wapi('/conversations')).data.find(c => c.channel === 'voice');
+    runs.value = list ? (await wapi(`/conversations/${list.id}`)).messages.slice(-30).reverse() : [];
+}
+async function run(action) { busy.value = true; error.value = ''; notice.value = ''; try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; } }
+onMounted(() => run(load));
+const save = () => run(async () => { prefs.value = await wapi('/voice/settings', 'PUT', prefs.value); notice.value = t('c_personal.ws_saved'); });
+const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' });
+</script>
+
+<template>
+    <PageScaffold>
+        <template #intro>{{ t('c_personal.voice_intro') }}</template>
+        <section class="app-setting-card" aria-labelledby="vs">
+            <h2 id="vs">{{ t('c_personal.voice_settings') }}</h2>
+            <form @submit.prevent="save">
+                <label><input v-model="prefs.short" type="checkbox"> {{ t('c_personal.voice_short') }}</label>
+                <label><input v-model="prefs.read_aloud" type="checkbox"> {{ t('c_personal.voice_read') }}</label>
+                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.svc_save') }}</button>
+            </form>
+        </section>
+        <section class="app-setting-card" aria-labelledby="vr">
+            <h2 id="vr">{{ t('c_personal.voice_recent') }}</h2>
+            <p v-if="!runs.length" class="muted">{{ t('c_personal.notes_none') }}</p>
+            <ul class="ws-list"><li v-for="m in runs" :key="m.id"><span class="muted">{{ when(m) }} · {{ m.role === 'user' ? t('c_personal.jarvis_you') : 'Jarvis' }}:</span> {{ m.body }}</li></ul>
+        </section>
+        <p v-if="notice" role="status">{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+    </PageScaffold>
+</template>
+
+<style scoped>.ws-list { list-style: none; padding: 0; } .ws-list li { margin-block: 0.4rem; overflow-wrap: anywhere; }</style>

@@ -34,8 +34,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
                 <button class="btn btn--secondary" :disabled="busy" @click="post('/svc/phone/answer')">{{ t('c_personal.ph_answer') }}</button>
                 <button class="btn btn--secondary" :disabled="busy" @click="post('/svc/phone/hold')">{{ t('c_personal.ph_hold') }}</button>
                 <button class="btn btn--secondary" :disabled="busy" @click="post('/svc/phone/resume')">{{ t('c_personal.ph_resume') }}</button>
-                <button class="btn btn--secondary" :disabled="busy" @click="post('/svc/phone/mute')">{{ t('c_personal.dev_mute') }}</button>
-                <button class="btn btn--secondary" :disabled="busy" @click="post('/svc/phone/unmute')">{{ t('c_personal.ph_unmute') }}</button>
+                <button class="btn btn--secondary" :disabled="busy" @click="post('/svc/phone/mute')">{{ status?.muted ? t('c_personal.ph_unmute') : t('c_personal.dev_mute') }}</button>
                 <button class="btn btn--primary" :disabled="busy" @click="post('/svc/phone/hangup')">{{ t('c_personal.ph_hangup') }}</button>
             </div>
         </section>

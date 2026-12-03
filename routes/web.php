@@ -128,8 +128,12 @@ Route::middleware('auth')->prefix('messenger')->group(function () {
 
 // My workspace screens (calendar, tasks, contacts, inbox). The pages call the same API as outside
 // automation, here under the signed-in session (AuthenticateApiKey accepts a session).
+Route::middleware('auth')->get('/jarvis/bar/{state}', [\App\Http\Controllers\Personal\JarvisController::class, 'bar'])->name('jarvis.bar');
 Route::middleware('auth')->prefix('workspace')->group(function () {
     $w = \App\Http\Controllers\Personal\WorkspaceController::class;
+    $jv = \App\Http\Controllers\Personal\JarvisController::class;
+    Route::get('/', [$jv, 'home'])->name('workspace.home');
+    Route::get('/voice', [$jv, 'voice'])->name('workspace.voice');
     Route::get('/calendar', [$w, 'calendar'])->name('workspace.calendar');
     Route::get('/tasks', [$w, 'tasks'])->name('workspace.tasks');
     Route::get('/contacts', [$w, 'contacts'])->name('workspace.contacts');

@@ -25,7 +25,7 @@ class Integrations
             ['id' => 'texts', 'name' => 'Text messages (Twilio)', 'does' => 'Reads and sends texts on your Twilio numbers.', 'secret' => 'Twilio auth token',
                 'fields' => [['key' => 'account_sid', 'label' => 'Account SID', 'required' => true], ['key' => 'from_number', 'label' => 'Your number (+15555550100)', 'required' => true]]],
             ['id' => 'phone', 'name' => 'Phone (softphone service)', 'does' => 'Dials and hangs up through a softphone service you run.', 'secret' => 'Service token',
-                'fields' => [['key' => 'base_url', 'label' => 'Address of the softphone service', 'required' => true]]],
+                'fields' => [['key' => 'base_url', 'label' => 'Address of the softphone service', 'required' => true], ['key' => 'sip_domain', 'label' => 'SIP domain calls go out through (for example yourname.sip.twilio.com)', 'required' => true]]],
             ['id' => 'media', 'name' => 'Media library', 'does' => 'Browses and plays files from a folder on this box.', 'secret' => null,
                 'fields' => [['key' => 'root_path', 'label' => 'Folder on this box (for example /srv/media)', 'required' => true]]],
             ['id' => 'model', 'name' => 'Assistant model', 'does' => 'The language model that answers free-form questions for you.', 'secret' => 'Model API key',
@@ -89,7 +89,8 @@ class Integrations
             case 'texts':
                 return $req->baseUrl('https://api.twilio.com/2010-04-01/Accounts/'.rawurlencode((string) ($cfg['account_sid'] ?? '')))->withBasicAuth((string) ($cfg['account_sid'] ?? ''), (string) $c['secret']);
             case 'phone':
-                return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withToken((string) $c['secret']);
+                // The softphone bridge expects its token in X-Jarvis-Token and answers GET /status, POST /dial {uri}, /hangup, /hold, /resume, /mute, /answer, /dtmf {digits}.
+                return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withHeaders(['X-Jarvis-Token' => (string) $c['secret']]);
             default:
                 return null;
         }

@@ -113,13 +113,18 @@ class ServicesApiController extends Controller
         $res = $this->client($r, 'phone')->get('/status');
         abort_unless($res->successful(), 502, 'The softphone service did not answer.');
 
-        return $res->json() ?: ['state' => 'unknown'];
+        $j = $res->json() ?: [];
+
+        return ['state' => ! empty($j['call']) ? (! empty($j['held']) ? 'on hold' : 'in a call') : (! empty($j['registered']) ? 'ready' : 'not registered'), 'peer' => $j['peer'] ?? '', 'muted' => (bool) ($j['muted'] ?? false), 'held' => (bool) ($j['held'] ?? false)];
     }
 
     public function dial(Request $r)
     {
         $d = $r->validate(['number' => ['required', 'string', 'regex:/^\+?[0-9]{3,16}$/']]);
-        $res = $this->client($r, 'phone')->post('/dial', ['number' => $d['number']]);
+        $cfg = $this->integrations->load((string) $r->user()->id, 'phone');
+        $domain = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($cfg['config']['sip_domain'] ?? ''));
+        abort_if($domain === '', 409, 'Set the SIP domain under Connected services.');
+        $res = $this->client($r, 'phone')->post('/dial', ['uri' => 'sip:'.ltrim($d['number'], '+').'@'.$domain]);
         abort_unless($res->successful(), 502, 'The softphone service refused the call.');
 
         return $res->json() ?: ['ok' => true];
@@ -127,7 +132,7 @@ class ServicesApiController extends Controller
 
     public function phoneAction(Request $r, string $action)
     {
-        abort_unless(in_array($action, ['hangup', 'hold', 'resume', 'mute', 'unmute', 'answer'], true), 404);
+        abort_unless(in_array($action, ['hangup', 'hold', 'resume', 'mute', 'answer'], true), 404);
         $res = $this->client($r, 'phone')->post('/'.$action);
         abort_unless($res->successful(), 502, 'The softphone service refused that.');
 

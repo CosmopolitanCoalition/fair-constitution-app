@@ -142,5 +142,7 @@
   "workspace-devices": "Home and TV",
   "workspace-texts": "Texts",
   "workspace-phone": "Phone",
-  "workspace-media": "Media"
+  "workspace-media": "Media",
+  "workspace-home": "Jarvis home",
+  "workspace-voice": "Voice"
 }

@@ -53,6 +53,8 @@ Route::middleware('api.key:notes:write')->group(function () {
 });
 
 Route::middleware('api.key:assistant:chat')->group(function () {
+    Route::get('/now', [\App\Http\Controllers\Personal\JarvisController::class, 'now']);
+    Route::match(['get', 'put'], '/voice/settings', [\App\Http\Controllers\Personal\JarvisController::class, 'voiceSettings']);
     Route::get('/conversations', [ConversationsApiController::class, 'index']);
     Route::post('/conversations', [ConversationsApiController::class, 'store']);
     Route::get('/conversations/{id}', [ConversationsApiController::class, 'show']);
