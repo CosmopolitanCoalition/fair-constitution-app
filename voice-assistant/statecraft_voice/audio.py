@@ -70,7 +70,7 @@ def chime(wait=True):
     try:
         p = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", CHIME], env=play_env())
         if wait:
-            p.wait(timeout=5)
+            p.wait(timeout=2)   # a Bluetooth speaker that sleeps can stall the chime; never hold the microphone for long
     except Exception:
         pass
 
