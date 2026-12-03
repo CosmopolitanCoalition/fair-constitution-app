@@ -73,6 +73,20 @@ class AssistantService
         return $this->runTool($userId, $best['tool'], $args, 'router');
     }
 
+    /** The model to use: the person's own connection first, else the node-wide setting. @return array{endpoint: string, model: string, key: string}|null */
+    private function llm(string $userId): ?array
+    {
+        $own = app(\App\Services\Integrations\Integrations::class)->load($userId, 'model');
+        if ($own && ! empty($own['config']['endpoint']) && ! empty($own['config']['model']) && $own['secret']) {
+            return ['endpoint' => (string) $own['config']['endpoint'], 'model' => (string) $own['config']['model'], 'key' => (string) $own['secret']];
+        }
+        if (config('assistant.endpoint') && config('assistant.model')) {
+            return ['endpoint' => (string) config('assistant.endpoint'), 'model' => (string) config('assistant.model'), 'key' => (string) config('assistant.api_key')];
+        }
+
+        return null;
+    }
+
     /** @return array<string, string> */
     private function journalArgs(string $phrase, string $rest): array
     {
@@ -108,9 +122,9 @@ class AssistantService
         for ($round = 0; $round <= (int) config('assistant.max_tool_rounds', 4); $round++) {
             try {
                 $res = Http::timeout((int) config('assistant.timeout', 60))
-                    ->withToken((string) config('assistant.api_key'))
-                    ->post(rtrim((string) config('assistant.endpoint'), '/').'/chat/completions', array_filter([
-                        'model' => config('assistant.model'),
+                    ->withToken($llm['key'])
+                    ->post(rtrim($llm['endpoint'], '/').'/chat/completions', array_filter([
+                        'model' => $llm['model'],
                         'messages' => $messages,
                         'tools' => $tools ?: null,
                     ]));
