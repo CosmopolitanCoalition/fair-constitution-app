@@ -105,7 +105,7 @@ class AssistantTools
             $id = (string) Str::uuid();
             DB::table('personal_notes')->insert(['id' => $id, 'user_id' => $userId, 'section' => $section, 'body' => Str::limit($body, 20000, ''), 'created_at' => now(), 'updated_at' => now()]);
 
-            return ['text' => 'Saved to '.($section === 'scratch' ? 'the scratch pad' : 'your '.$section.'s').'.', 'data' => ['note_id' => $id]];
+            return ['text' => 'Saved to '.['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section].'.', 'data' => ['note_id' => $id]];
         }
         $rows = DB::table('personal_notes')->where('user_id', $userId)->whereNull('deleted_at')->where('status', 'active')
             ->when($section !== 'note', fn ($q) => $q->where('section', $section))
