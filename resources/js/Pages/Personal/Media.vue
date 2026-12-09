@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 
@@ -8,6 +8,7 @@ const error = ref('');
 const path = ref('');
 const items = ref([]);
 const playing = ref(null);
+const player = ref(null);
 
 async function load(p = '') {
     try {
@@ -17,7 +18,16 @@ async function load(p = '') {
         path.value = out.path; items.value = out.items; error.value = '';
     } catch (e) { error.value = e.message; }
 }
-onMounted(() => load());
+function spoken(e) {
+    if (e.detail.act !== 'media') return;
+    const a = e.detail.arg;
+    if (a === 'pause') player.value?.pause();
+    else if (a === 'resume') { if (player.value) player.value.play(); else if (siblings.value.length) playing.value = siblings.value[0]; }
+    else if (a === 'close') playing.value = null;
+    else step(a === 'next' ? 1 : -1);
+}
+onMounted(() => { load(); window.addEventListener('jarvis:act', spoken); });
+onBeforeUnmount(() => window.removeEventListener('jarvis:act', spoken));
 const crumbs = computed(() => path.value ? path.value.split('/') : []);
 const up = () => load(path.value.split('/').slice(0, -1).join('/'));
 const src = it => `/workspace/media/stream?path=${encodeURIComponent(it.path)}`;
@@ -36,8 +46,8 @@ const step = n => {
 
         <section v-if="playing" class="app-setting-card" aria-labelledby="md-now">
             <h2 id="md-now">{{ playing.name }}</h2>
-            <video v-if="playing.kind === 'video'" :src="src(playing)" controls autoplay playsinline @ended="step(1)"></video>
-            <audio v-else-if="playing.kind === 'audio'" :src="src(playing)" controls autoplay @ended="step(1)"></audio>
+            <video v-if="playing.kind === 'video'" ref="player" :src="src(playing)" controls autoplay playsinline @ended="step(1)"></video>
+            <audio v-else-if="playing.kind === 'audio'" ref="player" :src="src(playing)" controls autoplay @ended="step(1)"></audio>
             <img v-else :src="src(playing)" :alt="playing.name">
             <div class="app-setting-actions">
                 <button class="btn btn--secondary" @click="step(-1)">{{ t('c_personal.ws_prev') }}</button>

@@ -38,6 +38,7 @@ class VoiceAssistantApiController extends Controller
     {
         $data = $request->validate([
             'message' => ['required', 'string', 'max:2000'],
+            'tz' => ['nullable', 'string', 'max:64'],
             'history' => ['nullable', 'array', 'max:20'],
             'history.*.role' => ['nullable', 'string', 'max:12'],
             'history.*.text' => ['nullable', 'string', 'max:2000'],
@@ -45,6 +46,10 @@ class VoiceAssistantApiController extends Controller
         $said = $approvals->spoken((string) $request->user()->id, $data['message']);
         if ($said !== null) {
             return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false]);
+        }
+        $done = app(\App\Services\Assistant\VoiceCommands::class)->handle((string) $request->user()->id, $data['message'], $data['tz'] ?? null);
+        if ($done !== null) {
+            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => false]);
         }
         $reply = $assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? []);
         $uid = (string) $request->user()->id;

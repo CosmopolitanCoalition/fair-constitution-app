@@ -109,7 +109,7 @@ class AssistantService
      */
     private function viaModel(string $userId, string $message, array $history, array $llm): array
     {
-        $messages = [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->guide($userId)]];
+        $messages = [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId)]];
         foreach (array_slice($history, -((int) config('assistant.history_turns', 12))) as $h) {
             $role = ($h['role'] ?? '') === 'assistant' ? 'assistant' : 'user';
             $messages[] = ['role' => $role, 'content' => mb_substr((string) ($h['text'] ?? ''), 0, 2000)];
@@ -183,6 +183,22 @@ class AssistantService
         $this->audit($userId, 'briefing');
 
         return ['text' => implode("\n\n", $parts), 'mode' => $mode, 'tool' => 'briefing', 'denied' => null];
+    }
+
+    /** One line of what is going on, so "what is next" needs no tool. Titles and counts only. */
+    private function rightNow(string $userId): string
+    {
+        $line = "\n\nRight now (UTC): ".now()->utc()->format('l j F Y H:i').'.';
+        if ($this->access->decide($userId, 'agenda')['allowed']) {
+            $e = DB::table('personal_events')->where('user_id', $userId)->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+                ->where('starts_at', '>=', now())->orderBy('starts_at')->first(['title', 'starts_at']);
+            $line .= $e ? ' Next event: '.mb_substr((string) $e->title, 0, 80).' at '.$e->starts_at.'.' : ' No coming events.';
+        }
+        if ($this->access->decide($userId, 'tasks')['allowed']) {
+            $line .= ' Open tasks: '.DB::table('personal_tasks')->where('user_id', $userId)->whereNull('deleted_at')->where('status', 'open')->count().'.';
+        }
+
+        return $line;
     }
 
     /** The person's own standing rules for the assistant: active notes in the guide section. */

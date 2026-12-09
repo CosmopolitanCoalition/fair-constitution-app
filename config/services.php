@@ -49,6 +49,7 @@ return [
     'device' => [
         'url' => env('DEVICE_CONTROL_URL'),
         'token' => env('DEVICE_CONTROL_TOKEN'),
+        'user' => env('DEVICE_CONTROL_USER'),
     ],
 
     'cloudflare' => [

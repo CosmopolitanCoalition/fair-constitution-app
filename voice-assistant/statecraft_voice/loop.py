@@ -177,7 +177,7 @@ def record(mic, wait_s, silence_ms, max_s=40, before=""):
     SPEECH, QUIET = thresholds()
     if not before:
         publish("listening")
-    live = Live(before)
+    phrases, seg = Phrases(before), None
     log("record: speech above %d, quiet below %d (noise floor %d)" % (SPEECH, QUIET, FLOOR["v"]))
     while time.time() - t0 < max_s:
         c = mic.get(0.5)
@@ -190,6 +190,8 @@ def record(mic, wait_s, silence_ms, max_s=40, before=""):
             loud_run += 1
             if loud_run >= 2:
                 started = True
+                if seg is None:
+                    seg = max(0, len(buf) - CHUNK * 6)   # about 0.4 s before the first loud sound
             last_loud = now
         else:
             loud_run = 0
@@ -197,45 +199,65 @@ def record(mic, wait_s, silence_ms, max_s=40, before=""):
             if now - t0 > wait_s:
                 return "", False, 0.0
             continue
-        live.feed(buf)
+        if seg is not None and now - last_loud > 0.45 and r < QUIET:   # a pause: write this phrase down now
+            phrases.add(bytes(buf[seg:]))
+            seg = None
         if now - last_loud > silence_ms / 1000.0 and r < QUIET:
             break
     secs = len(buf) / float(RATE * 2)
     if not started:
         return "", False, secs
-    live.off = True
     t_stop = time.time()
-    try:
-        text = clean(wyoming.transcribe(bytes(buf)))
-    except Exception as e:
-        log("speech to text failed:", type(e).__name__, str(e)[:80])
-        text = ""
+    if seg is not None:
+        phrases.add(bytes(buf[seg:]))
+    text = clean(phrases.finish())
     log("speech to text finished %.1f s after you stopped" % (time.time() - t_stop))
     return text, True, secs
 
 
-class Live:
-    """The words so far, from the streaming engine, while you are still talking."""
+class Phrases:
+    """Each phrase is written down at a natural pause while you are still talking, so the words on screen
+    grow as you speak and only the last phrase is left when you stop. The streaming engine does the
+    work. The larger engine is used only when the streaming one fails."""
     def __init__(self, before=""):
-        self.before, self.t, self.busy, self.off = before, 0.0, False, not settings()["live_port"]
+        self.before, self.words, self.q = before, [], queue.Queue()
+        self.th = threading.Thread(target=self._run, daemon=True)
+        self.th.start()
 
-    def feed(self, buf):
-        now = time.time()
-        if self.off or self.busy or now - self.t < 0.7:
-            return
-        self.t, self.busy = now, True
-        pcm = bytes(buf) + bytes(RATE)   # half a second of quiet flushes the last word
-
-        def run():
+    def _one(self, pcm):
+        port = settings()["live_port"]
+        if port:
             try:
-                words = HEYJ.sub("", wyoming.transcribe(pcm, port=settings()["live_port"]))
-                words = (self.before + " " + words).strip()
-                if words and not self.off:
-                    screen.show("dictating" if self.before else "listening", words)
-            except Exception:
-                self.off = True
-            self.busy = False
-        threading.Thread(target=run, daemon=True).start()
+                return wyoming.transcribe(pcm + bytes(RATE), port=port)   # half a second of quiet flushes the last word
+            except Exception as e:
+                log("streaming speech to text failed:", type(e).__name__)
+        return wyoming.transcribe(pcm)
+
+    def _run(self):
+        while True:
+            pcm = self.q.get()
+            if pcm is None:
+                return
+            try:
+                self.words.append(self._one(pcm).strip())
+            except Exception as e:
+                log("speech to text failed:", type(e).__name__, str(e)[:80])
+                continue
+            shown = (self.before.strip() + " " + HEYJ.sub("", self.text())).strip()
+            if shown:
+                screen.show("dictating" if self.before else "listening", shown)
+
+    def add(self, pcm):
+        if len(pcm) >= RATE:   # at least half a second
+            self.q.put(pcm)
+
+    def text(self):
+        return " ".join(w for w in self.words if w)
+
+    def finish(self):
+        self.q.put(None)
+        self.th.join(60)
+        return self.text()
 
 
 DICTATE = re.compile(r"^(start dictating|start dictation|take dictation|take a dictation|let me ramble)$")
@@ -288,7 +310,8 @@ def local_intent(norm):
 
 def route(text):
     """Returns (spoken reply, asked_question)."""
-    body = json.dumps({"message": text, "history": list(HISTORY)}).encode()
+    zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
+    body = json.dumps({"message": text, "history": list(HISTORY), "tz": zone}).encode()
     req = urllib.request.Request(settings()["api_url"], body, {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json", "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:

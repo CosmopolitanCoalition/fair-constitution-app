@@ -21,7 +21,9 @@ class OverlayController extends Controller
             $card = $q ? ['type' => 'question', 'id' => $q->id, 'title' => $q->question, 'options' => json_decode($q->options ?? 'null', true) ?: []] : null;
         }
 
-        return ['presence' => $approvals->presence($uid), 'card' => $card, 'pending' => $a->count()];
+        return ['presence' => $approvals->presence($uid), 'card' => $card, 'pending' => $a->count(),
+            'act' => \App\Services\Assistant\VoiceCommands::screenAct($uid),
+            'phone' => DB::table('user_integrations')->where('user_id', $uid)->where('provider', 'phone')->where('enabled', true)->exists()];
     }
 
     public function decide(Request $r, Approvals $approvals)

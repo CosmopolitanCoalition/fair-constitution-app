@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
+import { remoteKeys } from '@/lib/remoteKeys';
 
 const { t, locale } = useI18n();
 const page = usePage();
@@ -21,7 +22,8 @@ const on = href => href === '/workspace' ? path.value === '/workspace' : path.va
 const now = ref(new Date());
 let timer = null;
 onMounted(() => { timer = setInterval(() => { now.value = new Date(); }, 15000); });
-onBeforeUnmount(() => clearInterval(timer));
+onMounted(() => { if (page.props.kiosk) window.addEventListener('keydown', remoteKeys); });
+onBeforeUnmount(() => { clearInterval(timer); window.removeEventListener('keydown', remoteKeys); });
 const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: 'short', hour: 'numeric', minute: '2-digit' }));
 </script>
 

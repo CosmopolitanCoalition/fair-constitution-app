@@ -3,10 +3,14 @@
    approval or question card. Arrows move, OK chooses, Back hides the card (it stays waiting). */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { router, usePage } from '@inertiajs/vue3';
+import CallCard from '@/Components/Jarvis/CallCard.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { wapi } from '@/lib/workspaceApi';
 
 const { t } = useI18n();
+const page = usePage();
+const hasPhone = ref(false);
 const presence = ref(null), card = ref(null), pending = ref(0), own = ref(''), error = ref(''), busy = ref(false);
 const cardEl = ref(null), hidden = ref({ key: '', until: 0 }), dismissed = ref(0), now = ref(Date.now());
 let timer = null, alive = true;
@@ -22,7 +26,39 @@ const showTalk = computed(() => {
 });
 const stateLabel = computed(() => t(`c_personal.ov_${presence.value?.state ?? 'idle'}`));
 
-function take(j) { presence.value = j.presence; card.value = j.card; pending.value = j.pending; }
+const emit = (act, arg) => window.dispatchEvent(new CustomEvent('jarvis:act', { detail: { act, arg } }));
+let ducked = [];
+/* Quiet while you speak: anything playing on this display pauses and comes back when you stop. */
+function duck(state) {
+    if (state === 'listening' || state === 'dictating') {
+        document.querySelectorAll('video, audio').forEach(m => { if (!m.paused) { m.pause(); ducked.push(m); } });
+    } else if ((state === 'idle' || state === 'speaking') && ducked.length) {
+        ducked.forEach(m => { if (m.isConnected) m.play().catch(() => {}); });
+        ducked = [];
+    }
+}
+/* One spoken screen command. Only the local display follows it, and only once. */
+function follow(a) {
+    if (!page.props.kiosk || !a || a.age > 15 || sessionStorage.getItem('jv_act') === a.n) return;
+    sessionStorage.setItem('jv_act', a.n);
+    const here = page.url.split('?')[0];
+    if (a.act === 'nav') router.visit(a.arg);
+    else if (a.act === 'back') window.history.back();
+    else if (a.act === 'scroll') window.scrollBy({ top: (a.arg === 'up' ? -1 : 1) * window.innerHeight * 0.7, behavior: 'smooth' });
+    else if (a.act === 'hide') { hide(); dismissed.value = presence.value?.at ?? 0; }
+    else if (a.act === 'calendar') {
+        if (here === '/workspace/calendar') emit('calendar', a.arg);
+        else router.visit('/workspace/calendar', { onFinish: () => setTimeout(() => emit('calendar', a.arg), 600) });
+    } else if (a.act === 'media') {
+        if (a.arg === 'pause' || a.arg === 'close') ducked = [];
+        emit('media', a.arg);
+    }
+}
+function take(j) {
+    presence.value = j.presence; card.value = j.card; pending.value = j.pending; hasPhone.value = j.phone;
+    duck(j.presence?.age < 90 ? j.presence.state : 'idle');
+    follow(j.act);
+}
 async function poll() {
     try {
         const r = await fetch('/workspace/overlay', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
@@ -67,12 +103,13 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 </script>
 
 <template>
+    <CallCard v-if="hasPhone" />
     <button v-if="showTalk" class="talk" type="button" :aria-label="t('c_personal.ov_hide_talk')" @click="dismissed = presence.at">
         <span class="th">{{ stateLabel }}</span>
         <span v-if="presence.heard" class="you" :class="{ live: presence.state === 'listening' || presence.state === 'dictating' }">{{ presence.heard }}</span>
         <span v-if="presence.reply" class="rep">{{ presence.reply }}</span>
     </button>
-    <section v-if="showCard" ref="cardEl" class="ask" tabindex="-1" role="dialog" aria-labelledby="ov-title">
+    <section v-if="showCard" ref="cardEl" class="ask" data-jarvis-card tabindex="-1" role="dialog" aria-labelledby="ov-title">
         <p class="ah">
             {{ card.type === 'approval' ? t('c_personal.ov_approval') : t('c_personal.ov_question') }}
             <span v-if="card.risk === 'high'" class="risk">{{ t('c_personal.ov_high') }}</span>
