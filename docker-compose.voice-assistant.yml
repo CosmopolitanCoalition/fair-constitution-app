@@ -14,6 +14,17 @@ services:
       - "127.0.0.1:${VOICE_WHISPER_PORT:-10300}:10300"
     mem_limit: ${VOICE_WHISPER_MEM:-2g}
     restart: unless-stopped
+  # Streaming engine for the words shown on screen while you talk. The answer still uses the one above.
+  whisper-live:
+    image: rhasspy/wyoming-whisper:latest
+    container_name: fc_whisper_live
+    command: --language en --stt-library sherpa --sherpa-streaming --model ${VOICE_LIVE_MODEL:-sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06}
+    volumes:
+      - voice_whisper:/data
+    ports:
+      - "127.0.0.1:${VOICE_LIVE_PORT:-10301}:10300"
+    mem_limit: ${VOICE_LIVE_MEM:-512m}
+    restart: unless-stopped
   piper:
     image: rhasspy/wyoming-piper:latest
     container_name: fc_piper

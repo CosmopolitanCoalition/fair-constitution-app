@@ -27,10 +27,10 @@ def _read(f):
     return h.get("type"), data, payload
 
 
-def transcribe(pcm, language="en"):
+def transcribe(pcm, language="en", port=None):
     """pcm: 16 kHz mono 16-bit little-endian bytes -> text. Raises if the service is down."""
     s = settings()
-    sock = socket.create_connection((s["whisper_host"], int(s["whisper_port"])), timeout=10)
+    sock = socket.create_connection((s["whisper_host"], int(port or s["whisper_port"])), timeout=10)
     sock.settimeout(60)
     f = sock.makefile("rb")
     try:

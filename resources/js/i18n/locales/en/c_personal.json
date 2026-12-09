@@ -267,5 +267,21 @@
   "dev_mic": "Mic on",
   "dev_mic_off": "Mic off",
   "dev_cam": "Camera on",
-  "dev_cam_off": "Camera off"
+  "dev_cam_off": "Camera off",
+    "ov_idle": "Jarvis",
+    "ov_listening": "Listening",
+    "ov_thinking": "Thinking",
+    "ov_speaking": "Speaking",
+    "ov_dictating": "Dictating. Say end dictation when you are done.",
+    "ov_hide_talk": "Hide what was said",
+    "ov_approval": "Approval needed",
+    "ov_question": "Question",
+    "ov_high": "High risk",
+    "ov_approve": "Approve",
+    "ov_reject": "Reject",
+    "ov_own": "Your own answer",
+    "ov_send": "Send",
+    "ov_later": "Decide later",
+    "ov_hide": "Hide for now",
+    "ov_failed": "That did not go through."
 }

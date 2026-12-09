@@ -24,7 +24,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import audio, wyoming
+from . import audio, screen, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
@@ -37,7 +37,7 @@ MISS = "I did not catch that. Please say it again."
 
 JUNK = re.compile(r"^(thank you|thanks|bye|you|okay|ok|um|uh|hmm|yeah)[.! ]*$", re.I)
 CANCEL = re.compile(r"^(stop|stop it|stop that|stop talking|stop reading|be quiet|quiet|hush|never ?mind|cancel|cancel that|enough|that is enough|thats enough|ok stop|okay stop|thanks|thank you|that is all|thats all)$")
-KEEP = {"next", "back", "pause", "resume", "play", "yes", "no", "previous", "okay", "ok", "mute", "unmute", "up", "down", "home", "louder", "quieter", "volume"}
+KEEP = {"next", "back", "pause", "resume", "play", "yes", "no", "previous", "okay", "ok", "mute", "unmute", "up", "down", "home", "louder", "quieter", "volume", "approve", "approved", "reject", "deny"}
 HEYJ = re.compile(r"^\W*(?:(?:hey|hi|okay|ok)\W+)?(?:jarvis|computer)\b[\W]*", re.I)
 
 
@@ -45,7 +45,8 @@ def log(*a):
     print(*a, flush=True)
 
 
-def publish(state, heard=""):
+def publish(state, heard="", reply=None):
+    screen.show(state, heard or None, reply)
     try:
         os.makedirs(STATE_DIR, exist_ok=True)
         tmp = STATE + ".tmp"
@@ -168,13 +169,15 @@ class Detectors:
         return hit
 
 
-def record(mic, wait_s, silence_ms, max_s=40):
+def record(mic, wait_s, silence_ms, max_s=40, before=""):
     """Listen to one request. Returns (text, heard_speech, seconds)."""
     buf = bytearray()
     t0 = time.time()
     started, loud_run, last_loud = False, 0, 0.0
     SPEECH, QUIET = thresholds()
-    publish("listening")
+    if not before:
+        publish("listening")
+    live = Live(before)
     log("record: speech above %d, quiet below %d (noise floor %d)" % (SPEECH, QUIET, FLOOR["v"]))
     while time.time() - t0 < max_s:
         c = mic.get(0.5)
@@ -194,11 +197,13 @@ def record(mic, wait_s, silence_ms, max_s=40):
             if now - t0 > wait_s:
                 return "", False, 0.0
             continue
+        live.feed(buf)
         if now - last_loud > silence_ms / 1000.0 and r < QUIET:
             break
     secs = len(buf) / float(RATE * 2)
     if not started:
         return "", False, secs
+    live.off = True
     t_stop = time.time()
     try:
         text = clean(wyoming.transcribe(bytes(buf)))
@@ -207,6 +212,68 @@ def record(mic, wait_s, silence_ms, max_s=40):
         text = ""
     log("speech to text finished %.1f s after you stopped" % (time.time() - t_stop))
     return text, True, secs
+
+
+class Live:
+    """The words so far, from the streaming engine, while you are still talking."""
+    def __init__(self, before=""):
+        self.before, self.t, self.busy, self.off = before, 0.0, False, not settings()["live_port"]
+
+    def feed(self, buf):
+        now = time.time()
+        if self.off or self.busy or now - self.t < 0.7:
+            return
+        self.t, self.busy = now, True
+        pcm = bytes(buf) + bytes(RATE)   # half a second of quiet flushes the last word
+
+        def run():
+            try:
+                words = HEYJ.sub("", wyoming.transcribe(pcm, port=settings()["live_port"]))
+                words = (self.before + " " + words).strip()
+                if words and not self.off:
+                    screen.show("dictating" if self.before else "listening", words)
+            except Exception:
+                self.off = True
+            self.busy = False
+        threading.Thread(target=run, daemon=True).start()
+
+
+DICTATE = re.compile(r"^(start dictating|start dictation|take dictation|take a dictation|let me ramble)$")
+DICTATE_END = re.compile(r"[\s,.]*\b(stop listening|end dictation|stop dictating|stop dictation|end the ramble|end ramble)\b[\s.!]*$", re.I)
+
+
+def dictate(mic):
+    """Each pause is written down. A stop phrase or two long quiets end it. The text becomes a scratch note."""
+    say("I am listening. Say end dictation when you are done.")
+    while quiet_zone():
+        time.sleep(0.2)
+    mic.drain()
+    words, t0, silent = [], time.time(), 0
+    while time.time() - t0 < int(settings()["dictate_max_s"]):
+        done = " ".join(words)
+        screen.show("dictating", done)
+        text, heard, _ = record(mic, 15.0, 1200, max_s=45, before=done or " ")
+        if not text:
+            silent += 1
+            if silent >= 2:
+                break
+            continue
+        silent = 0
+        end = DICTATE_END.search(text)
+        words.append(DICTATE_END.sub("", text).strip())
+        if end:
+            break
+    full = " ".join(w for w in words if w).strip()
+    publish("idle", full)
+    if not full:
+        say("I heard nothing to write down.")
+        return
+    try:
+        screen.post("dictation", {"text": full})
+        say("Saved to your scratch notes.")
+    except Exception as e:
+        log("dictation not saved:", type(e).__name__)
+        say("I could not save that. It is still on the screen.")
 
 
 # ---------------------------------------------------------------- route
@@ -281,6 +348,9 @@ def turn(mic, first):
         return False
     log("heard: %d words" % len(text.split()))
     publish("thinking", text)
+    if DICTATE.match(norm):
+        dictate(mic)
+        return False
     reply = local_intent(norm)
     asked = False
     if reply is None:
@@ -288,6 +358,7 @@ def turn(mic, first):
         reply, asked = route(text)
         log("route took %.1f s" % (time.time() - t_rt))
     if reply:
+        publish("speaking", text, reply)
         say(reply)
     return asked
 

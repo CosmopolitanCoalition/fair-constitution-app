@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Controllers\Personal;
+
+use App\Http\Controllers\Controller;
+use App\Services\Assistant\Approvals;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/** The on-screen layer of the Jarvis shell: live words, the reply, approval and question cards. */
+class OverlayController extends Controller
+{
+    public function state(Request $r, Approvals $approvals)
+    {
+        $uid = (string) $r->user()->id;
+        $a = $approvals->pending($uid);
+        $card = $a->first() ? ['type' => 'approval'] + (array) $a->first() : null;
+        if (! $card) {
+            $q = DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')
+                ->where('created_at', '>', now()->subMinutes(30))->orderByDesc('created_at')->first(['id', 'question', 'options']);
+            $card = $q ? ['type' => 'question', 'id' => $q->id, 'title' => $q->question, 'options' => json_decode($q->options ?? 'null', true) ?: []] : null;
+        }
+
+        return ['presence' => $approvals->presence($uid), 'card' => $card, 'pending' => $a->count()];
+    }
+
+    public function decide(Request $r, Approvals $approvals)
+    {
+        $d = $r->validate(['id' => 'required|uuid', 'approve' => 'required|boolean']);
+        abort_unless($approvals->decide((string) $r->user()->id, $d['id'], (bool) $d['approve'], 'screen'), 409);
+
+        return $this->state($r, $approvals);
+    }
+}

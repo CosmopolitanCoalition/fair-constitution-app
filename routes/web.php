@@ -152,6 +152,10 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/media/browse', [$md, 'browse'])->middleware('throttle:120,1')->name('workspace.media.browse');
     Route::get('/media/stream', [$md, 'stream'])->name('workspace.media.stream');
     Route::get('/questions', [$w, 'questions'])->name('workspace.questions');
+    // The overlay of the Jarvis shell. Deciding an approval is a signed-in screen act, never a key act.
+    $ov = \App\Http\Controllers\Personal\OverlayController::class;
+    Route::get('/overlay', [$ov, 'state'])->middleware('throttle:240,1')->name('workspace.overlay');
+    Route::post('/overlay/decide', [$ov, 'decide'])->middleware('throttle:60,1')->name('workspace.overlay.decide');
     Route::prefix('api')->middleware('throttle:240,1')->group(base_path('routes/personal.php'));
 });
 

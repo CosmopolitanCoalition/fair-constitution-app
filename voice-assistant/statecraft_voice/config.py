@@ -16,6 +16,8 @@ DEFAULTS = {
     "api_url": "http://127.0.0.1:8080/api/v1/assistant/voice",
     "whisper_host": "127.0.0.1", "whisper_port": 10300,
     "piper_host": "127.0.0.1", "piper_port": 10200,
+    "live_port": 10301,          # streaming speech to text for the words on screen; 0 turns it off
+    "dictate_max_s": 600,        # longest dictation
     "wake_words": ["hey_jarvis"],
     "wake_cutoff": 0.8,          # probability needed to wake
     "wake_cutoff_speaking": 0.8,  # same while the assistant speaks: its own voice is echo cancelled

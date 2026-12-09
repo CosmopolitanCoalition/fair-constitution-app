@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Services\Assistant;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Approval requests and the live voice state shown on the owner's screen.
+ * A key can ask. Only the owner's signed-in screen or the room voice decides.
+ */
+class Approvals
+{
+    public function create(string $uid, array $d, ?string $keyId = null): object
+    {
+        $id = (string) Str::uuid();
+        DB::table('assistant_approvals')->insert([
+            'id' => $id, 'user_id' => $uid, 'api_key_id' => $keyId, 'kind' => $d['kind'] ?? 'action',
+            'title' => $d['title'], 'detail' => $d['detail'] ?? null, 'risk' => $d['risk'] ?? 'normal',
+            'expires_at' => now()->addMinutes((int) ($d['minutes'] ?? 30)), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return DB::table('assistant_approvals')->find($id);
+    }
+
+    public function find(string $uid, string $id): ?object
+    {
+        $a = DB::table('assistant_approvals')->where('id', $id)->where('user_id', $uid)->first();
+        if ($a && $a->status === 'pending' && now()->greaterThan($a->expires_at)) {
+            $a->status = 'expired';
+        }
+
+        return $a;
+    }
+
+    public function pending(string $uid): \Illuminate\Support\Collection
+    {
+        return DB::table('assistant_approvals')->where('user_id', $uid)->where('status', 'pending')
+            ->where('expires_at', '>', now())->orderBy('created_at')->limit(20)->get(['id', 'kind', 'title', 'detail', 'risk', 'expires_at']);
+    }
+
+    /** True when this call decided it. A request that is expired or already decided stays as it is. */
+    public function decide(string $uid, string $id, bool $approve, string $via): bool
+    {
+        return DB::table('assistant_approvals')->where('id', $id)->where('user_id', $uid)->where('status', 'pending')->where('expires_at', '>', now())
+            ->update(['status' => $approve ? 'approved' : 'rejected', 'decided_via' => $via, 'decided_at' => now(), 'updated_at' => now()]) === 1;
+    }
+
+    /** What the room voice loop is doing. Held for two minutes in the cache, never stored. */
+    public function presence(string $uid): array
+    {
+        $p = Cache::get('jarvis:presence:'.$uid) ?? ['state' => 'idle', 'heard' => '', 'reply' => '', 'at' => 0];
+        $p['age'] = max(0, time() - (int) $p['at']);
+
+        return $p;
+    }
+
+    public function setPresence(string $uid, string $state, ?string $heard, ?string $reply): void
+    {
+        $old = Cache::get('jarvis:presence:'.$uid) ?? [];
+        $fresh = $state === 'listening' && ($old['state'] ?? '') !== 'listening';
+        Cache::put('jarvis:presence:'.$uid, [
+            'state' => $state,
+            'heard' => $heard ?? ($fresh ? '' : ($old['heard'] ?? '')),
+            'reply' => $reply ?? ($fresh ? '' : ($old['reply'] ?? '')),
+            'at' => time(),
+        ], 120);
+    }
+
+    /**
+     * A spoken yes, no or option number. Returns the words to say back, or null when
+     * what was said is not an answer to anything waiting.
+     */
+    public function spoken(string $uid, string $text): ?string
+    {
+        $t = trim((string) preg_replace('/[^a-z0-9 ]+/', '', strtolower($text)));
+        $a = $this->pending($uid)->first();
+        if ($a) {
+            if (preg_match('/^(yes )?(i )?(approve|approved|approve it|approve that|allow it|authorize)$/', $t)) {
+                if ($a->risk === 'high') {
+                    return 'That one is high risk. Approve it on the screen.';
+                }
+                $this->decide($uid, $a->id, true, 'voice');
+
+                return 'Approved.';
+            }
+            if (preg_match('/^(no )?(reject|rejected|reject it|reject that|deny|deny it|decline)$/', $t)) {
+                $this->decide($uid, $a->id, false, 'voice');
+
+                return 'Rejected.';
+            }
+        }
+        if (preg_match('/^(?:option|answer|number) (one|two|to|three|four|five|six|[1-6])$/', $t, $m)) {
+            $q = DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')
+                ->where('created_at', '>', now()->subMinutes(30))->orderByDesc('created_at')->first();
+            $n = ['one' => 1, 'two' => 2, 'to' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6][$m[1]] ?? (int) $m[1];
+            $options = $q ? (json_decode($q->options ?? 'null', true) ?: []) : [];
+            if (! isset($options[$n - 1])) {
+                return null;
+            }
+            $this->answer($uid, $q, $options[$n - 1]);
+
+            return 'Answered: '.$options[$n - 1].'.';
+        }
+
+        return null;
+    }
+
+    /** Records an answer and files it as a Decisions note. */
+    public function answer(string $uid, object $q, string $answer): void
+    {
+        DB::transaction(function () use ($uid, $q, $answer) {
+            DB::table('assistant_questions')->where('id', $q->id)->update(['status' => 'answered', 'answer' => $answer, 'answered_at' => now(), 'updated_at' => now()]);
+            DB::table('personal_notes')->insert([
+                'id' => (string) Str::uuid(), 'user_id' => $uid, 'section' => 'decision', 'title' => Str::limit($q->question, 200, ''),
+                'body' => $answer, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+    }
+}

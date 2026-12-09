@@ -46,13 +46,7 @@ class QuestionsApiController extends Controller
             return ['data' => DB::table('assistant_questions')->find($q->id)];
         }
         abort_if(trim((string) ($d['answer'] ?? '')) === '', 422, 'Give an answer or defer the question.');
-        DB::transaction(function () use ($q, $d, $r) {
-            DB::table('assistant_questions')->where('id', $q->id)->update(['status' => 'answered', 'answer' => $d['answer'], 'answered_at' => now(), 'updated_at' => now()]);
-            DB::table('personal_notes')->insert([
-                'id' => (string) Str::uuid(), 'user_id' => $r->user()->id, 'section' => 'decision', 'title' => Str::limit($q->question, 200, ''),
-                'body' => $d['answer'], 'created_at' => now(), 'updated_at' => now(),
-            ]);
-        });
+        app(\App\Services\Assistant\Approvals::class)->answer((string) $r->user()->id, $q, $d['answer']);
 
         return ['data' => DB::table('assistant_questions')->find($q->id)];
     }

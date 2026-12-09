@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Personal\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,26 @@ use Illuminate\Http\Request;
  */
 class VoiceAssistantApiController extends Controller
 {
-    public function turn(Request $request, AssistantService $assistant): JsonResponse
+    public function presence(Request $request, Approvals $approvals): JsonResponse
+    {
+        $d = $request->validate(['state' => 'required|in:idle,listening,thinking,speaking,dictating', 'heard' => 'nullable|string|max:4000', 'reply' => 'nullable|string|max:2000']);
+        $approvals->setPresence((string) $request->user()->id, $d['state'], $d['heard'] ?? null, $d['reply'] ?? null);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function dictation(Request $request): JsonResponse
+    {
+        $d = $request->validate(['text' => 'required|string|max:20000']);
+        \Illuminate\Support\Facades\DB::table('personal_notes')->insert([
+            'id' => (string) \Illuminate\Support\Str::uuid(), 'user_id' => $request->user()->id, 'section' => 'scratch',
+            'title' => \Illuminate\Support\Str::limit($d['text'], 80), 'body' => $d['text'], 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return response()->json(['ok' => true], 201);
+    }
+
+    public function turn(Request $request, AssistantService $assistant, Approvals $approvals): JsonResponse
     {
         $data = $request->validate([
             'message' => ['required', 'string', 'max:2000'],
@@ -22,6 +42,10 @@ class VoiceAssistantApiController extends Controller
             'history.*.role' => ['nullable', 'string', 'max:12'],
             'history.*.text' => ['nullable', 'string', 'max:2000'],
         ]);
+        $said = $approvals->spoken((string) $request->user()->id, $data['message']);
+        if ($said !== null) {
+            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false]);
+        }
         $reply = $assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? []);
         $uid = (string) $request->user()->id;
         $cid = \Illuminate\Support\Facades\DB::table('assistant_conversations')->where('user_id', $uid)->where('channel', 'voice')->whereNull('deleted_at')->value('id')

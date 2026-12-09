@@ -113,5 +113,17 @@ Route::middleware('api.key:mail:send')->group(function () {
 // The voice loop on a node posts what it heard. The reply comes from AssistantService as the key's owner.
 Route::middleware('api.key:assistant:voice')->post('/assistant/voice', [VoiceAssistantApiController::class, 'turn']);
 
+// A build session asks for a yes and polls for it. Deciding happens on the owner's screen or by voice.
+Route::middleware('api.key:approvals:request')->group(function () {
+    Route::post('/approvals', [\App\Http\Controllers\Personal\Api\ApprovalsApiController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('/approvals/{id}', [\App\Http\Controllers\Personal\Api\ApprovalsApiController::class, 'show']);
+});
+
+// The voice loop reports what it hears so the screen can show it, and saves a dictation.
+Route::middleware('api.key:assistant:voice')->group(function () {
+    Route::post('/assistant/presence', [VoiceAssistantApiController::class, 'presence']);
+    Route::post('/assistant/dictation', [VoiceAssistantApiController::class, 'dictation']);
+});
+
 // A node's own display asks for a one-time sign-in link (TV kiosk mode). The key stays on the device.
 Route::middleware('api.key:kiosk:login')->post('/kiosk/ticket', [KioskTicketApiController::class, 'ticket']);
