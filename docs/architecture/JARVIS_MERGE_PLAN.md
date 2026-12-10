@@ -150,7 +150,15 @@ Built means the code is on Defiant. Seen means it was observed working on the bo
 | System screen: programs, containers, services | Node/Health | Built. Seen. |
 | Workflow viewer with step graph | Pipelines.vue | Built. No n8n connected. |
 | Memory view, standing conversation | Personal/Jarvis | Built earlier. |
+| Call a contact by name, read back, spoken yes | VoiceCommands.php | Built. No softphone connected. |
+| TV and light words through Home Assistant (never locks) | VoiceCommands.php | Built. Not connected. |
+| Switch between the main model and a local model by voice | AssistantService, Connected services | Built. No local model connected. |
+| What is on my screen, read this | JarvisOverlay.vue, VoiceCommands.php | Built. Seen. |
+| Dictation to the chat message box | VoiceAssistantApiController | Built. Not seen. |
+| Subtitles, media tiles, autoplay | Player.vue, MediaController | Built. No media connected. |
+| Echo cancel setup for a new box | voice-assistant/audio/10-echo-cancel.conf.example | Written. Not tried on a new box. |
 
-Not ported: model switching by voice, admin command mode (runs commands on the box), the improvement lab,
-screen reading by the assistant, context priors, tab groups, mail from a live mailbox, full-screen mpv player
-with subtitles and audio tracks, TV input and app control, Sonos output.
+Not ported: admin command mode (runs commands on the box), the improvement lab, context priors, tab groups,
+mail from a live mailbox, the full-screen mpv player with audio track choice, Sonos output.
+The first two run commands or change code on the box. They need an operator decision before porting,
+because this box also serves a public demo.

@@ -109,12 +109,19 @@ function onKey(e) {
 watch(key, async v => { own.value = ''; error.value = ''; if (v) { await nextTick(); cardEl.value?.focus(); } });
 /* Only the local display reports what it shows. */
 let report = null;
+/* Words of each element, kept apart, so the read-out does not run them together. */
+function words(node) {
+    if (!node) return '';
+    const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), out = [];
+    while (walk.nextNode()) { const w = walk.currentNode.nodeValue.trim(); if (w) out.push(w); }
+    return out.join(' ');
+}
 function reportScreen() {
     if (!page.props.kiosk) return;
     const main = document.querySelector('main')?.cloneNode(true);
     main?.querySelectorAll('nav, button, select, input, textarea, svg, [data-jarvis-card]').forEach(n => n.remove());
     csrfFetch('/workspace/overlay/ui', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        path: page.url.split('?')[0], title: document.title.slice(0, 200), text: (main?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 3000),
+        path: page.url.split('?')[0], title: document.title.slice(0, 200), text: words(main).replace(/\s+/g, ' ').slice(0, 3000),
     }) }).catch(() => {});
 }
 onMounted(() => { window.addEventListener('keydown', onKey); poll(); report = setInterval(reportScreen, 8000); setTimeout(reportScreen, 1500); });
