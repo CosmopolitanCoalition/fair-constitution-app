@@ -26,6 +26,41 @@ class ServicesController extends Controller
         ]);
     }
 
+    /** The guided setup for one service. The steps and words live in the page. */
+    public function setup(Request $request, string $provider)
+    {
+        $p = Integrations::provider($provider);
+        abort_unless($p && $provider === 'home_assistant', 404);
+        $uid = $request->user()->id;
+        $r = DB::table('user_integrations')->where('user_id', $uid)->where('provider', $provider)->first();
+
+        return Inertia::render('Personal/ServiceSetup', [
+            'provider' => $p + ['saved' => $r ? [
+                'config' => json_decode((string) $r->config, true) ?: [], 'secret_id' => $r->secret_id, 'last_status' => $r->last_status,
+            ] : null],
+            'secrets' => DB::table('user_secrets')->where('user_id', $uid)->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    /** What Home Assistant offers, so the person picks the TV from a list instead of typing its id. */
+    public function entities(Request $request, Integrations $integrations)
+    {
+        $client = $integrations->client((string) $request->user()->id, 'home_assistant');
+        abort_unless($client, 422, 'Home Assistant is not connected.');
+        try {
+            $r = $client->get('/api/states');
+        } catch (\Throwable) {
+            abort(502, 'Home Assistant did not answer.');
+        }
+        abort_unless($r->successful(), 502, 'Home Assistant refused the request.');
+        $all = collect($r->json() ?? [])->groupBy(fn ($s) => explode('.', (string) ($s['entity_id'] ?? ''))[0]);
+
+        return response()->json([
+            'players' => $all->get('media_player', collect())->map(fn ($s) => ['id' => $s['entity_id'], 'name' => $s['attributes']['friendly_name'] ?? $s['entity_id']])->values(),
+            'switchable' => $all->only(['light', 'switch', 'fan', 'scene'])->flatten(1)->count(),
+        ]);
+    }
+
     public function save(Request $request, string $provider)
     {
         $p = Integrations::provider($provider);

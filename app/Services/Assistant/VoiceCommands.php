@@ -234,6 +234,8 @@ class VoiceCommands
             $tv = [($m[1] ?: ($m[2] ?? '')) === 'on' ? 'turn_on' : 'turn_off', []];
         } elseif (preg_match('/^(?:(?:tv|television) volume (up|down)|turn (?:the )?(?:tv|television) (up|down))$/', $t, $m)) {
             $tv = [($m[1] ?: ($m[2] ?? '')) === 'up' ? 'volume_up' : 'volume_down', []];
+        } elseif (preg_match('/^(pause|play|resume) (?:the )?(?:tv|television)$/', $t, $m)) {
+            $tv = [$m[1] === 'pause' ? 'media_pause' : 'media_play', []];
         } elseif (preg_match('/^(mute|unmute) (?:the )?(?:tv|television)$/', $t, $m)) {
             $tv = ['volume_mute', ['is_volume_muted' => $m[1] === 'mute']];
         } elseif (preg_match('/^(?:switch|set) (?:the )?(?:tv|television) to (.+)$/', $t, $m) || preg_match('/^(?:open|launch|put on) (.+) on (?:the )?(?:tv|television)$/', $t, $m)) {

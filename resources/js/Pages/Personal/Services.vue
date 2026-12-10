@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { RECIPES } from '@/lib/setupRecipes';
 
 const props = defineProps({ providers: Array, secrets: Array });
 const { t } = useI18n();
@@ -35,6 +36,7 @@ const remove = p => run(p.id, async () => { await call(`/${p.id}`, 'DELETE'); re
         <section v-for="p in providers" :key="p.id" class="app-setting-card" :aria-labelledby="`svc-${p.id}`">
             <h2 :id="`svc-${p.id}`">{{ p.name }}</h2>
             <p>{{ p.does }}</p>
+            <p v-if="RECIPES[p.id]"><a class="btn btn--secondary" :href="`/connections/services/${p.id}/setup`">{{ t('c_personal.rc_start') }}</a></p>
             <p>
                 <strong>{{ p.saved ? t('c_personal.svc_saved') : t('c_personal.svc_not_connected') }}</strong>
                 <span v-if="p.saved?.last_status" :class="p.saved.last_status === 'ok' ? '' : 'field-error'"> · {{ p.saved.last_message }}</span>

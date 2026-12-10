@@ -108,6 +108,8 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::post('/drafts/{id}/approve', [$c, 'approveDraft'])->name('connections.drafts.approve');
     $sv = \App\Http\Controllers\Personal\ServicesController::class;
     Route::get('/services', [$sv, 'show'])->name('connections.services');
+    Route::get('/services/home_assistant/entities', [$sv, 'entities'])->middleware('throttle:30,1,jv-ha-entities')->name('connections.services.entities');
+    Route::get('/services/{provider}/setup', [$sv, 'setup'])->name('connections.services.setup');
     Route::put('/services/{provider}', [$sv, 'save'])->middleware('throttle:30,1')->name('connections.services.save');
     Route::post('/services/{provider}/test', [$sv, 'test'])->middleware('throttle:12,1')->name('connections.services.test');
     Route::delete('/services/{provider}', [$sv, 'remove'])->name('connections.services.remove');

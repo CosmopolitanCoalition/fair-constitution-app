@@ -159,5 +159,12 @@ Built means the code is on Defiant. Seen means it was observed working on the bo
 | Echo cancel setup for a new box | voice-assistant/audio/10-echo-cancel.conf.example | Written. Not tried on a new box. |
 | Admin command mode and the improvement lab (owner, on the box only) | host-admin/box_admin.py | Built. No web route. Needs a coding agent on the box to call it. |
 
-Not ported: context priors, tab groups,
-mail from a live mailbox, the full-screen mpv player with audio track choice, Sonos output.
+| Guided setup for connected tools (Home Assistant first) | setupRecipes.js, ServiceSetup.vue | Built. No Home Assistant connected. |
+
+Operator ruling 2026-12-09: TVs and speakers are reached through Home Assistant only. Direct device control is not ported.
+
+Not ported (compared with the Voyager feature registry on 2026-12-09):
+- Behaviour: coding agent as the brain, standing chats with role and model and usage, conversation compaction, screenshot on request, context priors, deferred questions.
+- Media: music library and playlists, full-screen player with audio language and seek, artwork sidecars, several libraries with a private one.
+- Screens: tab groups, opening other apps by voice, mail from a real mailbox, overlay position and opacity by voice.
+- Room: volume lowering while listening and speaker output (both through Home Assistant), arbitration between microphones.

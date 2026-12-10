@@ -21201,6 +21201,99 @@
      "note": "Added on operator order."
     }
    ]
+  },
+  {
+   "id": "W-0561",
+   "title": "Guided setup recipes for connected tools",
+   "phase": "N4",
+   "order": 143,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "Each connected service has a step-by-step setup that a new person can finish without help.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Format: resources/js/lib/setupRecipes.js. Home Assistant is the first recipe, built 2026-12-09, not yet run against a real Home Assistant. Operator ruling 2026-12-09: no direct device control of TVs or speakers. Devices are reached through Home Assistant. Connected tools get guided setup like the civic role flows.",
+   "evidence": [
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Guided setup recipes for connected tools",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator ruling."
+    }
+   ]
+  },
+  {
+   "id": "W-0562",
+   "title": "Room behaviour through Home Assistant",
+   "phase": "N4",
+   "order": 144,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "The TV volume lowers while the assistant listens and returns after. Speakers, including Sonos, play through Home Assistant.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Replaces the direct TV and Sonos code in Voyager. Operator ruling 2026-12-09: no direct device control of TVs or speakers. Devices are reached through Home Assistant. Connected tools get guided setup like the civic role flows.",
+   "evidence": [
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Room behaviour through Home Assistant",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator ruling."
+    }
+   ]
+  },
+  {
+   "id": "W-0563",
+   "title": "One wake word, several microphones",
+   "phase": "N4",
+   "order": 145,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "Two microphones that hear the wake word give one answer.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Not a device setting. Voyager rows J-0141, J-0142. Operator ruling 2026-12-09: no direct device control of TVs or speakers. Devices are reached through Home Assistant. Connected tools get guided setup like the civic role flows.",
+   "evidence": [
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "One wake word, several microphones",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator ruling."
+    }
+   ]
   }
  ]
 }
