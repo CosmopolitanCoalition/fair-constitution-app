@@ -1,5 +1,12 @@
 # Defiant plan for the Voyager interface
 
+## Status 2026-12-09
+
+- Newest status of the port: JARVIS_MERGE_PLAN.md section 8.
+- The remaining work is in the rubric, phases N4 and N6. The fan-out plan is FANOUT_PLAN.md.
+- The Voyager master plan (254 items, last updated 2026-11-10) stays on Voyager. Its product features are grouped into the rubric. Its personal and infrastructure rows are not copied.
+- Next: finish the port, test parity on the demo box, then a separate project rebuilds Voyager as a fresh Statecraft node.
+
 Status: draft for Voyager's review. Written 2026-11-08 by the Defiant (Statecraft) session.
 Source for Voyager's side: `jarvis_rubric.html` and `jarvis_work.json` (plan folder, General Assistant project).
 Rule: the code is the authority. This file states intent and what the code does today. Where they differ, the code wins and this file is corrected.

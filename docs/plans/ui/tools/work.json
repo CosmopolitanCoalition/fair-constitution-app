@@ -1,5 +1,5 @@
 {
- "asOf": "2026-11-03",
+ "asOf": "2026-12-09",
  "head": "4fc4538d",
  "phases": [
   {
@@ -51,6 +51,11 @@
    "id": "N5",
    "name": "Backup and operations",
    "goal": "The running box backs up to a second box. Containers per node set are measured. Credentials are rotated."
+  },
+  {
+   "id": "N6",
+   "name": "Live broadcast and communications",
+   "goal": "A room can be broadcast from any capable node, directly or through a repeater. Statecraft replaces the chat, phone and desktop apps, and the experience is the same on every device."
   },
   {
    "id": "done",
@@ -19526,6 +19531,10 @@
     {
      "date": "2026-11-03",
      "note": "Added from the operator node rulings of 2026-11-02 and 2026-11-03. Roadmap draft for operator review and refinement."
+    },
+    {
+     "date": "2026-12-09",
+     "note": "Large part ported and on Defiant. The inventory is JARVIS_MERGE_PLAN.md section 8. Remaining groups are the new N4 items."
     }
    ]
   },
@@ -20590,6 +20599,598 @@
     {
      "date": "2026-11-08",
      "note": "Added from the Voyager plan reconciliation. See docs/architecture/VOYAGER_INTERFACE_PLAN.md."
+    }
+   ]
+  },
+  {
+   "id": "W-0542",
+   "title": "Broadcast a live room from your own node",
+   "phase": "N6",
+   "order": 124,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "A person in a live room starts and stops a broadcast of the room and screen share, in horizontal or vertical framing, with scene and mute controls.",
+   "depends_on": [],
+   "detail": "Restream replacement. Stream keys stay on the broadcasting node.",
+   "evidence": [
+    "docs/architecture/FANOUT_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Broadcast a live room from your own node",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0543",
+   "title": "Streaming provider connections",
+   "phase": "N6",
+   "order": 125,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "Each provider has an address and key held in the credential store. Each is tested alone, then several at once.",
+   "depends_on": [
+    "W-0542"
+   ],
+   "detail": "The operator creates and enters the credentials.",
+   "evidence": [
+    "docs/architecture/FANOUT_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Streaming provider connections",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0544",
+   "title": "Repeater node: one stream in, many out",
+   "phase": "N6",
+   "order": 126,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "A node with the repeater kit takes one stream from a permitted node and sends it to several providers.",
+   "depends_on": [
+    "W-0542"
+   ],
+   "detail": "Hosts: a cloud box or a trusted friend box. Permission is a grant that can be withdrawn.",
+   "evidence": [
+    "docs/architecture/FANOUT_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Repeater node: one stream in, many out",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0545",
+   "title": "Co-hosts each broadcast the common room to their own feeds",
+   "phase": "N6",
+   "order": 127,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "Two developers in one room each broadcast it from their own node to their own accounts. The room shows who is live, and the host can refuse.",
+   "depends_on": [
+    "W-0542",
+    "W-0543"
+   ],
+   "detail": "Only a node with the broadcast kit can do this.",
+   "evidence": [
+    "docs/architecture/FANOUT_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Co-hosts each broadcast the common room to their own feeds",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0546",
+   "title": "Messaging that replaces WhatsApp, Signal and Telegram",
+   "phase": "N6",
+   "order": 128,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "One person messages, sends media and calls another by address, on the same node or across nodes, with end-to-end encryption.",
+   "depends_on": [],
+   "detail": "Built on the existing Matrix and LiveKit services and the address system.",
+   "evidence": [
+    "docs/architecture/FANOUT_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Messaging that replaces WhatsApp, Signal and Telegram",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0547",
+   "title": "Compatibility with older channels: email, SIP and bridges",
+   "phase": "N6",
+   "order": 129,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "A person without a node can be reached by email or phone from the same conversation list.",
+   "depends_on": [
+    "W-0546"
+   ],
+   "detail": "Related: W-0502 (self-hosted SIP).",
+   "evidence": [
+    "docs/architecture/FANOUT_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Compatibility with older channels: email, SIP and bridges",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0548",
+   "title": "Phone app: Statecraft feels like the phone",
+   "phase": "N6",
+   "order": 130,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "The installed app on a phone places and receives calls and messages, with notifications.",
+   "depends_on": [
+    "W-0546"
+   ],
+   "detail": "Related: W-0510.",
+   "evidence": [
+    "docs/architecture/FANOUT_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Phone app: Statecraft feels like the phone",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0549",
+   "title": "Desktop and car: Statecraft as the whole screen",
+   "phase": "N6",
+   "order": 131,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "A Linux box and a car touchscreen run Statecraft as the full front end, with voice.",
+   "depends_on": [],
+   "detail": "Same screens and data on every device.",
+   "evidence": [
+    "docs/architecture/FANOUT_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Desktop and car: Statecraft as the whole screen",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0550",
+   "title": "Node capability: what runs here and what comes from another node",
+   "phase": "N6",
+   "order": 132,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "The app reads the hardware and the installed kits, runs what it can locally, and asks a trusted node for the rest. The user sees the same screens.",
+   "depends_on": [],
+   "detail": "Managed from the node tools.",
+   "evidence": [
+    "docs/architecture/FANOUT_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Node capability: what runs here and what comes from another node",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0551",
+   "title": "Voice loop quality (Voyager rows J-0001 to J-0023)",
+   "phase": "N4",
+   "order": 133,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "Long listening, approval without the wake word, microphone closes after an answer, failures say why, and speech accuracy is measured.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Partly built: phrase-by-phrase transcription, spoken approve and reject.",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Voice loop quality (Voyager rows J-0001 to J-0023)",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0552",
+   "title": "Admin command mode, owner only",
+   "phase": "N4",
+   "order": 134,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "The owner approves each command on screen. A never list refuses secrets, disks and users. Nothing on the public side can reach it.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Operator approved 2026-12-09 with owner-only, on-screen approval and no public access.",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Admin command mode, owner only",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0553",
+   "title": "Self-improvement lab, owner only",
+   "phase": "N4",
+   "order": 135,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "The assistant stages a change, checks it, and deploys it only after the owner approves, with backup and rollback.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Operator approved 2026-12-09. Depends on admin command mode.",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Self-improvement lab, owner only",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0554",
+   "title": "Media and sound parity (J-0013, J-0064 to J-0068)",
+   "phase": "N4",
+   "order": 136,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "Audio track choice, a full-screen player, Sonos output and music by voice work on the display.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Media and sound parity (J-0013, J-0064 to J-0068)",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0555",
+   "title": "Screens and navigation parity (J-0049 to J-0054, J-0073 to J-0079)",
+   "phase": "N4",
+   "order": 137,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "Tab groups, an app launcher, an on-screen keyboard, system alerts and device control work on the display.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Screens and navigation parity (J-0049 to J-0054, J-0073 to J-0079)",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0556",
+   "title": "Mail, texts, contacts and calendar commands (J-0056 to J-0059)",
+   "phase": "N4",
+   "order": 138,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "A live mailbox is connected, mail is read aloud, text replies are dictated and sent with a button.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Mail, texts, contacts and calendar commands (J-0056 to J-0059)",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0557",
+   "title": "Tasks, routines and dashboards (J-0081 to J-0088)",
+   "phase": "N4",
+   "order": 139,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "One task system, a local calendar, a routine catalogue and dashboards work from Statecraft data.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Features only. No personal data.",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Tasks, routines and dashboards (J-0081 to J-0088)",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0558",
+   "title": "Context awareness and memory (J-0019 to J-0023, J-0027 to J-0034)",
+   "phase": "N4",
+   "order": 140,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "The assistant knows the current screen and recent navigation, and keeps a durable memory that the user can edit.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Partly built: the current screen can be read out.",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Context awareness and memory (J-0019 to J-0023, J-0027 to J-0034)",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0559",
+   "title": "Onboarding and setup for a fresh node (J-0126 to J-0133, J-0237)",
+   "phase": "N4",
+   "order": 141,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "A new box is installed with one command, checks its hardware, and walks its owner through setup and credentials.",
+   "depends_on": [
+    "W-0540"
+   ],
+   "detail": "Needed before Voyager is rebuilt as a fresh Statecraft node.",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Onboarding and setup for a fresh node (J-0126 to J-0133, J-0237)",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
+    }
+   ]
+  },
+  {
+   "id": "W-0560",
+   "title": "Screens, satellites and room hardware (J-0134 to J-0160)",
+   "phase": "N4",
+   "order": 142,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "More than one screen and microphone work together in one home.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "",
+   "evidence": [
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Screens, satellites and room hardware (J-0134 to J-0160)",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Added on operator order."
     }
    ]
   }

@@ -153,6 +153,8 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/media/stream', [$md, 'stream'])->name('workspace.media.stream');
     Route::get('/media/subtitles', [$md, 'subtitles'])->name('workspace.media.subtitles');
     Route::get('/questions', [$w, 'questions'])->name('workspace.questions');
+    // The one list of work, readable from anywhere by a signed-in person.
+    Route::get('/rubric', fn () => response()->file(base_path('docs/plans/ui/tools/app_progress_rubric.html'), ['Content-Type' => 'text/html; charset=utf-8']))->name('workspace.rubric');
     // The overlay of the Jarvis shell. Deciding an approval is a signed-in screen act, never a key act.
     $ov = \App\Http\Controllers\Personal\OverlayController::class;
     Route::get('/overlay', [$ov, 'state'])->middleware('throttle:240,1,jv-overlay')->name('workspace.overlay');
