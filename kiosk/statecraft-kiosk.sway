@@ -3,8 +3,10 @@
 # One full-screen browser per workspace. Super+1 = Statecraft, Super+2 = the second display (urls.conf name "reference").
 default_border none
 output * bg #0d1117 solid_color
-assign [app_id="statecraft"] workspace number 1
+assign [app_id="^statecraft$"] workspace number 1
 assign [app_id="reference"] workspace number 2
+# Another tool opened over Statecraft by voice (statecraft_voice/apps.py) gets its own workspace.
+assign [app_id="^statecraft-app$"] workspace app
 # A relaunched window must come back full screen.
 for_window [app_id="^(statecraft|statecraft-app)$"] fullscreen enable
 bindsym Mod4+Tab workspace back_and_forth
