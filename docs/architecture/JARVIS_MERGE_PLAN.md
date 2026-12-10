@@ -157,8 +157,7 @@ Built means the code is on Defiant. Seen means it was observed working on the bo
 | Dictation to the chat message box | VoiceAssistantApiController | Built. Not seen. |
 | Subtitles, media tiles, autoplay | Player.vue, MediaController | Built. No media connected. |
 | Echo cancel setup for a new box | voice-assistant/audio/10-echo-cancel.conf.example | Written. Not tried on a new box. |
+| Admin command mode and the improvement lab (owner, on the box only) | host-admin/box_admin.py | Built. No web route. Needs a coding agent on the box to call it. |
 
-Not ported: admin command mode (runs commands on the box), the improvement lab, context priors, tab groups,
+Not ported: context priors, tab groups,
 mail from a live mailbox, the full-screen mpv player with audio track choice, Sonos output.
-The first two run commands or change code on the box. They need an operator decision before porting,
-because this box also serves a public demo.
