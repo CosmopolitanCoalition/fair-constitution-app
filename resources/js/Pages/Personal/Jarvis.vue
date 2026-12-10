@@ -1,4 +1,5 @@
 <script setup>
+import { useSpoken } from '@/lib/spokenAct';
 import { nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
@@ -62,6 +63,7 @@ const saveGuide = () => run(async () => {
     await wapi('/notes', 'POST', { section: 'guide', body: addGuide.value });
     addGuide.value = ''; await loadMemory();
 });
+useSpoken('chat', () => fresh());
 const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeStyle: 'short' });
 </script>
 

@@ -16,7 +16,7 @@ async function load() {
 async function run(action) { busy.value = true; error.value = ''; notice.value = ''; try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; } }
 onMounted(() => run(load));
 const save = () => run(async () => { prefs.value = await wapi('/voice/settings', 'PUT', prefs.value); notice.value = t('c_personal.ws_saved'); });
-const HINTS = ['nav', 'cal', 'media', 'room', 'call', 'notes', 'ask', 'style', 'dictate', 'approve'];
+const HINTS = ['nav', 'cal', 'lists', 'media', 'room', 'call', 'notes', 'ask', 'style', 'dictate', 'approve'];
 const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' });
 </script>
 

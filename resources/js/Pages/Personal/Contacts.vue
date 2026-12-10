@@ -1,4 +1,5 @@
 <script setup>
+import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
@@ -37,6 +38,13 @@ const addFollowup = () => run(async () => {
 });
 const done = id => run(async () => { await wapi(`/followups/${id}/complete`, 'POST'); await show(open.value.contact.id); });
 const stamp = v => parseTs(v).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' });
+// Spoken: "search for", "open the second one", "next message", and the filters of this page.
+useSpoken('list', cmd => {
+    const [verb, ...rest] = cmd.split(':');
+    const value = rest.join(':');
+    if (verb === 'search') { query.value = value; search(); }
+    else if (verb === 'open' && contacts.value[Number(value) - 1]) show(contacts.value[Number(value) - 1].id);
+});
 </script>
 
 <template>

@@ -62,7 +62,7 @@ class VoiceCommands
             return null;
         }
 
-        return $this->navigate($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
+        return $this->questions($uid, $t, $text) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
             ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
     }
 
@@ -97,6 +97,92 @@ class VoiceCommands
             $this->screen($uid, 'nav', '/workspace/voice');
 
             return 'You can say things like: show my calendar, next week, volume up, pause, take a note, or what is next. The list is on the screen.';
+        }
+
+        return null;
+    }
+
+    /** Asking for the waiting questions out loud, answering in your own words, or putting one off. */
+    private function questions(string $uid, string $t, string $raw): ?string
+    {
+        $open = fn () => DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')->orderByDesc('created_at')->first();
+        if (preg_match('/^(new chat|start a new chat|new conversation)$/', $t)) {
+            $this->screen($uid, 'chat', 'new');
+
+            return '';
+        }
+        if (preg_match('/^(ask me my questions|ask me the questions|what do you need from me|any questions for me)$/', $t)) {
+            $q = $open();
+            if (! $q) {
+                return 'I have no questions for you.';
+            }
+            Cache::put('jarvis:ask:'.$uid, 1, 600);
+            $options = json_decode($q->options ?? 'null', true) ?: [];
+            $list = collect($options)->values()->map(fn ($o, $i) => 'Option '.($i + 1).', '.$o.'.')->implode(' ');
+
+            return trim($q->question.' '.$list);
+        }
+        if (preg_match('/^(save (it |that )?for later|decide later|ask me later|skip (that |this )?question)/', $t)) {
+            $q = $open();
+            if (! $q) {
+                return null;
+            }
+            DB::table('assistant_questions')->where('id', $q->id)->update(['status' => 'deferred', 'updated_at' => now()]);
+
+            return 'Saved for later.';
+        }
+        if (preg_match('/^\W*(?:my answer is|the answer is|answer with)\W+(.{2,})$/i', trim($raw), $m)) {
+            $q = $open();
+            if (! $q) {
+                return null;
+            }
+            app(Approvals::class)->answer($uid, $q, trim($m[1]));
+
+            return 'Answer saved.';
+        }
+
+        return null;
+    }
+
+    /** Search, filter and pick inside a list page. An empty page path means the page in front. */
+    private function lists(string $uid, string $t): ?string
+    {
+        $page = ['mail' => '/workspace/inbox', 'email' => '/workspace/inbox', 'inbox' => '/workspace/inbox', 'contacts' => '/workspace/contacts',
+            'notes' => '/workspace/notes', 'texts' => '/workspace/texts', 'messages' => '/workspace/texts'];
+        $ordinal = ['first' => 1, 'second' => 2, 'third' => 3, 'fourth' => 4, 'fifth' => 5, 'sixth' => 6, 'seventh' => 7, 'eighth' => 8, 'ninth' => 9, 'tenth' => 10, 'last' => 0];
+        $send = function (string $path, string $what) use ($uid): string {
+            $this->screen($uid, 'list', $path.'|'.$what);
+
+            return '';
+        };
+        if (preg_match('/^search (?:my )?(mail|email|inbox|contacts|notes|texts|messages) for (.+)$/', $t, $m)) {
+            return $send($page[$m[1]], 'search:'.$m[2]);
+        }
+        if (preg_match('/^(?:find|look up) (?:a |the )?contact (.+)$/', $t, $m)) {
+            return $send('/workspace/contacts', 'search:'.$m[1]);
+        }
+        if (preg_match('/^search for (.+)$/', $t, $m)) {
+            return $send('', 'search:'.$m[1]);
+        }
+        if (preg_match('/^(?:show )?(?:me )?(?:my )?(unread|flagged|all) (?:mail|email|messages)$/', $t, $m)) {
+            return $send('/workspace/inbox', 'filter:'.$m[1]);
+        }
+        if (preg_match('/^(?:show|open) (?:me )?(?:my |the )?(backlog|ideas|scratch pad|scratch|decisions|guide|all notes)$/', $t, $m)) {
+            $section = ['backlog' => 'backlog', 'ideas' => 'idea', 'scratch pad' => 'scratch', 'scratch' => 'scratch', 'decisions' => 'decision', 'guide' => 'guide', 'all notes' => 'all'][$m[1]];
+
+            return $send('/workspace/notes', 'section:'.$section);
+        }
+        if (preg_match('/^show (?:my )?(done|open|finished) tasks$/', $t, $m)) {
+            return $send('/workspace/tasks', 'filter:'.($m[1] === 'open' ? 'open' : 'done'));
+        }
+        if (preg_match('/^(?:open|read|show) (?:the )?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)(?: one| message| email| contact| thread)?$/', $t, $m)) {
+            return $send('', 'open:'.$ordinal[$m[1]]);
+        }
+        if (preg_match('/^(?:open|read|show) number ([a-z0-9]+)$/', $t, $m) && ($n = $this->number($m[1])) !== null) {
+            return $send('', 'open:'.$n);
+        }
+        if (preg_match('/^(next|previous) (?:message|email|mail)$/', $t, $m)) {
+            return $send('/workspace/inbox', 'step:'.($m[1] === 'next' ? 1 : -1));
         }
 
         return null;
@@ -142,6 +228,10 @@ class VoiceCommands
             (bool) preg_match('/^(stop|close) (the )?(video|music|song|movie|player)$/', $t) => 'close',
             (bool) preg_match('/^(next|skip)( video| song| track| episode| one)?$/', $t) => 'next',
             (bool) preg_match('/^(previous|last)( video| song| track| episode| one)$/', $t) => 'prev',
+            (bool) preg_match('/^(make it small|small player|minimize( the)?( video| player)?|picture in picture)$/', $t) => 'small',
+            (bool) preg_match('/^(full screen|make it big|big player|maximize( the)?( video| player)?)$/', $t) => 'big',
+            (bool) preg_match('/^(skip forward|fast forward|forward thirty seconds)$/', $t) => 'forward',
+            (bool) preg_match('/^(skip back|rewind|go back thirty seconds)$/', $t) => 'rewind',
             default => null,
         };
         if ($act === null) {

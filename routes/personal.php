@@ -69,6 +69,7 @@ Route::middleware('api.key:assistant:chat')->group(function () {
 Route::middleware('api.key:services:use')->prefix('svc')->group(function () {
     Route::get('/workflows', [ServicesApiController::class, 'workflows']);
     Route::get('/executions', [ServicesApiController::class, 'executions']);
+    Route::get('/workflows/{id}', [ServicesApiController::class, 'workflow']);
     Route::get('/devices', [ServicesApiController::class, 'devices']);
     Route::post('/devices/act', [ServicesApiController::class, 'act'])->middleware('throttle:60,1');
     Route::get('/texts', [ServicesApiController::class, 'texts']);

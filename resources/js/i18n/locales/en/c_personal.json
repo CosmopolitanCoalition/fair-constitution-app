@@ -302,5 +302,13 @@
     "say_ask": "What is on today. Brief me. Read my newest mail.",
     "say_style": "Short answers. Long answers. Read answers aloud. Text only.",
     "say_dictate": "Start dictating, then end dictation.",
-    "say_approve": "Approve. Reject. Option two."
+    "say_approve": "Approve. Reject. Option two.",
+    "say_lists": "Show unread mail. Open the second one. Next message. Search my contacts for Ann. Show the backlog. Show done tasks.",
+    "pl_small": "Small",
+    "pl_big": "Large",
+    "health_programs": "Busiest programs",
+    "health_containers": "Containers and services",
+    "health_name": "Name",
+    "health_cpu": "Processor",
+    "pl_show": "Show steps"
 }

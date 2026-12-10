@@ -1,4 +1,5 @@
 <script setup>
+import { useSpoken } from '@/lib/spokenAct';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
@@ -21,6 +22,13 @@ async function send(to, body, clear) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await wapi('/svc/texts', 'POST', { to, body }); notice.value = t('c_personal.tx_sent'); clear(); await load(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
+// Spoken: "search for", "open the second one", "next message", and the filters of this page.
+useSpoken('list', cmd => {
+    const [verb, ...rest] = cmd.split(':');
+    const value = rest.join(':');
+    if (verb === 'search') q.value = value;
+    else if (verb === 'open' && shown.value[Number(value) - 1]) open.value = shown.value[Number(value) - 1].with;
+});
 </script>
 
 <template>

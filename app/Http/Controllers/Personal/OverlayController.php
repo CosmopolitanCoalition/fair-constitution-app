@@ -17,7 +17,7 @@ class OverlayController extends Controller
         $card = $a->first() ? ['type' => 'approval'] + (array) $a->first() : null;
         if (! $card) {
             $q = DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')
-                ->where('created_at', '>', now()->subMinutes(30))->orderByDesc('created_at')->first(['id', 'question', 'options']);
+                ->where('created_at', '>', now()->subMinutes(\Illuminate\Support\Facades\Cache::has('jarvis:ask:'.$uid) ? 525600 : 30))->orderByDesc('created_at')->first(['id', 'question', 'options']);
             $card = $q ? ['type' => 'question', 'id' => $q->id, 'title' => $q->question, 'options' => json_decode($q->options ?? 'null', true) ?: []] : null;
         }
 

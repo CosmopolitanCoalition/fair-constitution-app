@@ -93,7 +93,7 @@ class Approvals
         }
         if (preg_match('/^(?:option|answer|number) (one|two|to|three|four|five|six|[1-6])$/', $t, $m)) {
             $q = DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')
-                ->where('created_at', '>', now()->subMinutes(30))->orderByDesc('created_at')->first();
+                ->where('created_at', '>', now()->subMinutes(Cache::has('jarvis:ask:'.$uid) ? 525600 : 30))->orderByDesc('created_at')->first();
             $n = ['one' => 1, 'two' => 2, 'to' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6][$m[1]] ?? (int) $m[1];
             $options = $q ? (json_decode($q->options ?? 'null', true) ?: []) : [];
             if (! isset($options[$n - 1])) {

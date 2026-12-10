@@ -5,6 +5,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n';
 import { router, usePage } from '@inertiajs/vue3';
 import CallCard from '@/Components/Jarvis/CallCard.vue';
+import { holdForPage, sayToPage } from '@/lib/spokenAct';
+import { player } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
 import { wapi } from '@/lib/workspaceApi';
 
@@ -26,7 +28,6 @@ const showTalk = computed(() => {
 });
 const stateLabel = computed(() => t(`c_personal.ov_${presence.value?.state ?? 'idle'}`));
 
-const emit = (act, arg) => window.dispatchEvent(new CustomEvent('jarvis:act', { detail: { act, arg } }));
 let ducked = [];
 /* Quiet while you speak: anything playing on this display pauses and comes back when you stop. */
 function duck(state) {
@@ -37,6 +38,11 @@ function duck(state) {
         ducked = [];
     }
 }
+/* Give a command to a page: now when it is in front, after the visit when it is not. */
+function onPage(path, act, arg) {
+    if (page.url.split('?')[0] === path) sayToPage(act, arg);
+    else { holdForPage(act, arg); router.visit(path); }
+}
 /* One spoken screen command. Only the local display follows it, and only once. */
 function follow(a) {
     if (!page.props.kiosk || !a || a.age > 15 || sessionStorage.getItem('jv_act') === a.n) return;
@@ -46,13 +52,15 @@ function follow(a) {
     else if (a.act === 'back') window.history.back();
     else if (a.act === 'scroll') window.scrollBy({ top: (a.arg === 'up' ? -1 : 1) * window.innerHeight * 0.7, behavior: 'smooth' });
     else if (a.act === 'hide') { hide(); dismissed.value = presence.value?.at ?? 0; }
-    else if (a.act === 'calendar') {
-        if (here === '/workspace/calendar') emit('calendar', a.arg);
-        else router.visit('/workspace/calendar', { onFinish: () => setTimeout(() => emit('calendar', a.arg), 600) });
+    else if (a.act === 'calendar') onPage('/workspace/calendar', 'calendar', a.arg);
+    else if (a.act === 'list') {
+        const [path, what] = a.arg.split('|');
+        onPage(path || here, 'list', what);
     } else if (a.act === 'media') {
         if (a.arg === 'pause' || a.arg === 'close') ducked = [];
-        emit('media', a.arg);
-    }
+        if (player.item) sayToPage('player', a.arg);
+        else onPage('/workspace/media', 'media', a.arg);
+    } else if (a.act === 'chat') onPage('/workspace/jarvis', 'chat', a.arg);
 }
 function take(j) {
     presence.value = j.presence; card.value = j.card; pending.value = j.pending; hasPhone.value = j.phone;

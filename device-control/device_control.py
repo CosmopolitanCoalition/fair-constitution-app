@@ -90,6 +90,21 @@ def state():
     return {"speaker": sink_state(), "mic": {"muted": mic_state()["muted"]}, "camera": camera_state()}
 
 
+def lines(*args):
+    try:
+        return [l for l in run(*args, timeout=10).stdout.splitlines() if l.strip()]
+    except Exception:
+        return []
+
+
+def system():
+    """Read only. Program names and shares of the processor and memory, never command lines."""
+    procs = [dict(zip(("name", "cpu", "mem"), (p[0], p[1], p[2]))) for p in (l.rsplit(None, 2) for l in lines("ps", "-eo", "comm,%cpu,%mem", "--sort=-%cpu", "--no-headers")[:12]) if len(p) == 3]
+    boxes = [dict(zip(("name", "status"), l.split("\t", 1))) for l in lines("docker", "ps", "-a", "--format", "{{.Names}}\t{{.Status}}")]
+    units = [{"name": l.split()[0], "state": l.split()[3]} for l in lines("systemctl", "--user", "list-units", "--type=service", "--no-legend", "--plain", "statecraft-*") if len(l.split()) > 3]
+    return {"processes": procs, "containers": boxes, "services": units}
+
+
 class H(BaseHTTPRequestHandler):
     server_version = "statecraft-device"
 
@@ -113,10 +128,11 @@ class H(BaseHTTPRequestHandler):
         return True
 
     def do_GET(self):
-        if self.path.split("?")[0] == "/state" and self._auth():
-            self._send(200, state())
-        elif self.path.split("?")[0] != "/state":
+        route = {"/state": state, "/system": system}.get(self.path.split("?")[0])
+        if not route:
             self._send(404, {"error": "not found"})
+        elif self._auth():
+            self._send(200, route())
 
     def do_POST(self):
         if not self._auth():

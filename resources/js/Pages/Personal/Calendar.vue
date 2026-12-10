@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useSpoken } from '@/lib/spokenAct';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { isoDate, parseTs, wapi, weekStart } from '@/lib/workspaceApi';
@@ -50,15 +51,12 @@ const shift = n => {
 };
 const today = () => { anchor.value = new Date(); run(load); };
 const setView = v => { view.value = v; run(load); };
-function spoken(e) {
-    if (e.detail.act !== 'calendar') return;
-    const [what, unit] = e.detail.arg.split(':');
+useSpoken('calendar', arg => {
+    const [what, unit] = arg.split(':');
     if (what === 'view') setView(unit);
     else if (what === 'today') { view.value = 'day'; today(); }
     else { view.value = unit; shift(what === 'next' ? 1 : -1); }
-}
-onMounted(() => window.addEventListener('jarvis:act', spoken));
-onBeforeUnmount(() => window.removeEventListener('jarvis:act', spoken));
+});
 const add = () => run(async () => {
     const f = form.value;
     const start = new Date(`${f.date}T${f.start}`), end = new Date(`${f.date}T${f.end}`);

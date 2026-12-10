@@ -46,6 +46,22 @@ const bars = computed(() => {
             </div>
         </section>
         <p v-else class="muted">{{ t('c_loading.loading') }}</p>
+        <template v-if="snap?.system">
+            <section class="app-setting-card" aria-labelledby="hp">
+                <h2 id="hp">{{ t('c_personal.health_programs') }}</h2>
+                <table class="ht">
+                    <thead><tr><th scope="col">{{ t('c_personal.health_name') }}</th><th scope="col">{{ t('c_personal.health_cpu') }}</th><th scope="col">{{ t('c_personal.health_memory') }}</th></tr></thead>
+                    <tbody><tr v-for="(p, i) in snap.system.processes" :key="i"><td>{{ p.name }}</td><td>{{ p.cpu }}%</td><td>{{ p.mem }}%</td></tr></tbody>
+                </table>
+            </section>
+            <section class="app-setting-card" aria-labelledby="hc">
+                <h2 id="hc">{{ t('c_personal.health_containers') }}</h2>
+                <table class="ht"><tbody>
+                    <tr v-for="c in snap.system.containers" :key="c.name"><td>{{ c.name }}</td><td>{{ c.status }}</td></tr>
+                    <tr v-for="s in snap.system.services" :key="s.name"><td>{{ s.name }}</td><td>{{ s.state }}</td></tr>
+                </tbody></table>
+            </section>
+        </template>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
     </PageScaffold>
 </template>
@@ -53,4 +69,5 @@ const bars = computed(() => {
 <style scoped>
 .hb { display: grid; gap: 0.25rem; margin-block: 0.75rem; }
 .hb progress { width: 100%; }
+.ht { width: 100%; border-collapse: collapse; } .ht th, .ht td { text-align: start; padding: 0.25rem 0.75rem 0.25rem 0; overflow-wrap: anywhere; }
 </style>

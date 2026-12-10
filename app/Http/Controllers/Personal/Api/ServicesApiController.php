@@ -40,6 +40,30 @@ class ServicesApiController extends Controller
         ])->values()];
     }
 
+    /** The shape of one workflow: step names, kinds, places and links. No step settings, so no secrets. */
+    public function workflow(Request $r, string $id)
+    {
+        abort_unless(preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $id), 404);
+        $res = $this->client($r, 'n8n')->get('/api/v1/workflows/'.$id);
+        abort_unless($res->successful(), 502, 'The workflow service did not answer.');
+        $w = $res->json();
+        $links = [];
+        foreach ($w['connections'] ?? [] as $from => $outs) {
+            foreach ($outs as $branches) {
+                foreach ((array) $branches as $branch) {
+                    foreach ((array) $branch as $to) {
+                        $links[] = ['from' => $from, 'to' => $to['node'] ?? ''];
+                    }
+                }
+            }
+        }
+
+        return ['data' => ['name' => $w['name'] ?? '', 'links' => $links, 'nodes' => collect($w['nodes'] ?? [])->map(fn ($n) => [
+            'name' => $n['name'] ?? '', 'kind' => \Illuminate\Support\Str::afterLast((string) ($n['type'] ?? ''), '.'),
+            'x' => (float) ($n['position'][0] ?? 0), 'y' => (float) ($n['position'][1] ?? 0), 'off' => (bool) ($n['disabled'] ?? false),
+        ])->values()]];
+    }
+
     public function executions(Request $r)
     {
         $c = $this->client($r, 'n8n');

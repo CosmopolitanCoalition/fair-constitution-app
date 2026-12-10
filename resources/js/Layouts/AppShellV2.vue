@@ -23,6 +23,7 @@ import { useI18n } from 'vue-i18n';
 import AppFooter from '@/Components/Shell/AppFooter.vue';
 import JarvisBar from '@/Components/Jarvis/JarvisBar.vue';
 import JarvisOverlay from '@/Components/Jarvis/JarvisOverlay.vue';
+import Player from '@/Components/Jarvis/Player.vue';
 import DockHost from '@/Components/Shell/DockHost.vue';
 import DemoSessionBanner from '@/Components/ShellV2/DemoSessionBanner.vue';
 import EmergencyBanner from '@/Components/Shell/EmergencyBanner.vue';
@@ -355,6 +356,7 @@ onBeforeUnmount(() => {
         <main id="main" class="main-content" :class="mainClass">
             <JarvisBar v-if="page.props.jarvis" />
             <JarvisOverlay v-if="page.props.jarvis" />
+            <Player />
             <div class="shell-banners" style="flex-shrink: 0">
                 <SchemaUpdateBanner />
                 <DemoSessionBanner />

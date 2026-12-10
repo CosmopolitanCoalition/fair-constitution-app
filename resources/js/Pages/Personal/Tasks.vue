@@ -1,4 +1,5 @@
 <script setup>
+import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
@@ -35,6 +36,12 @@ const addProject = () => run(async () => { await wapi('/projects', 'POST', { nam
 const due = task => task.due_at ? parseTs(task.due_at).toLocaleDateString(locale.value, { month: 'short', day: 'numeric' }) : '';
 const overdue = task => task.status === 'open' && task.due_at && parseTs(task.due_at) < new Date();
 const projectName = id => projects.value.find(p => p.id === id)?.name || '';
+// Spoken: "search for", "open the second one", "next message", and the filters of this page.
+useSpoken('list', cmd => {
+    const [verb, ...rest] = cmd.split(':');
+    const value = rest.join(':');
+    if (verb === 'filter') filter.value.status = value;
+});
 </script>
 
 <template>

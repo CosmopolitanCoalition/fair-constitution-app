@@ -1,4 +1,5 @@
 <script setup>
+import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
@@ -23,7 +24,9 @@ async function load() {
     if (view.value.flagged) q.set('flagged', '1');
     if (view.value.account) q.set('account', view.value.account);
     counts.value = await wapi('/mail/counts');
-    messages.value = (await wapi(`/mail/messages?${q}`)).data;
+    const all = (await wapi(`/mail/messages?${q}`)).data;
+    const words = (view.value.q || '').toLowerCase();
+    messages.value = words ? all.filter(m => `${m.from_name} ${m.from_email} ${m.subject} ${m.preview}`.toLowerCase().includes(words)) : all;
     drafts.value = (await wapi('/mail/drafts')).data;
 }
 onMounted(() => run(load));
@@ -46,6 +49,19 @@ async function decide(d, verb) {
     if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || t('c_personal.failed'));
     await load();
 }
+// Spoken: "search for", "open the second one", "next message", and the filters of this page.
+useSpoken('list', cmd => {
+    const [verb, ...rest] = cmd.split(':');
+    const value = rest.join(':');
+    if (verb === 'search') view.value = { ...view.value, q: value };
+    else if (verb === 'filter') view.value = { unread: value === 'unread', flagged: value === 'flagged', account: '', q: '' };
+    else if (verb === 'open' && messages.value[Number(value) - 1]) read(messages.value[Number(value) - 1]);
+    else if (verb === 'step') {
+        const i = messages.value.findIndex(m => m.id === opened.value?.id);
+        const m = messages.value[i < 0 ? 0 : i + Number(value)];
+        if (m) read(m);
+    }
+});
 </script>
 
 <template>

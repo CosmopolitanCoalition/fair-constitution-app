@@ -1,4 +1,5 @@
 <script setup>
+import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
@@ -35,6 +36,13 @@ const add = () => run(async () => {
 const patch = (n, data) => run(async () => { await wapi(`/notes/${n.id}`, 'PATCH', data); await load(); });
 const remove = n => run(async () => { await wapi(`/notes/${n.id}`, 'DELETE'); await load(); });
 const when = n => parseTs(n.updated_at).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' });
+// Spoken: "search for", "open the second one", "next message", and the filters of this page.
+useSpoken('list', cmd => {
+    const [verb, ...rest] = cmd.split(':');
+    const value = rest.join(':');
+    if (verb === 'search') filter.value.q = value;
+    else if (verb === 'section') filter.value.section = value === 'all' ? '' : value;
+});
 </script>
 
 <template>

@@ -22,6 +22,12 @@ class RoomDevices
         return $this->call('GET', '/state');
     }
 
+    /** Programs, containers and services of the box. @return array<string, mixed>|null */
+    public function system(): ?array
+    {
+        return $this->call('GET', '/system');
+    }
+
     /** @return array<string, mixed>|null */
     public function act(string $action, int|bool $value): ?array
     {

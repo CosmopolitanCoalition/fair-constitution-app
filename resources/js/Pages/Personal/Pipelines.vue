@@ -1,4 +1,5 @@
 <script setup>
+import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
@@ -15,6 +16,22 @@ async function load() {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 onMounted(load);
+const graph = ref(null);
+async function showGraph(id) {
+    try {
+        const g = (await wapi(`/svc/workflows/${id}`)).data;
+        const minX = Math.min(...g.nodes.map(n => n.x)), minY = Math.min(...g.nodes.map(n => n.y));
+        g.nodes = g.nodes.map(n => ({ ...n, x: n.x - minX + 10, y: n.y - minY + 10 }));
+        const at = Object.fromEntries(g.nodes.map(n => [n.name, n]));
+        g.links = g.links.filter(l => at[l.from] && at[l.to]).map(l => ({ x1: at[l.from].x + 170, y1: at[l.from].y + 30, x2: at[l.to].x, y2: at[l.to].y + 30 }));
+        g.box = `0 0 ${Math.max(...g.nodes.map(n => n.x)) + 190} ${Math.max(...g.nodes.map(n => n.y)) + 80}`;
+        graph.value = g;
+    } catch (e) { error.value = e.message; }
+}
+useSpoken('list', cmd => {
+    const [verb, n] = cmd.split(':');
+    if (verb === 'open' && flows.value[Number(n) - 1]) showGraph(flows.value[Number(n) - 1].id);
+});
 const when = v => v ? parseTs(v).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' }) : '';
 const name = id => flows.value.find(f => String(f.id) === String(id))?.name || id;
 </script>
@@ -28,6 +45,7 @@ const name = id => flows.value.find(f => String(f.id) === String(id))?.name || i
             <ul class="ws-list">
                 <li v-for="f in flows" :key="f.id">
                     <strong>{{ f.name }}</strong>
+                    <button class="btn btn--secondary" @click="showGraph(f.id)">{{ t('c_personal.pl_show') }}</button>
                     <span class="muted"> · {{ f.active ? t('c_personal.pl_active') : t('c_personal.pl_inactive') }} · {{ t('c_personal.pl_nodes', { n: f.nodes }) }}</span>
                     <span v-if="f.last"> · {{ f.last.status }} {{ when(f.last.at) }}</span>
                 </li>
@@ -38,7 +56,18 @@ const name = id => flows.value.find(f => String(f.id) === String(id))?.name || i
             <ul class="ws-list"><li v-for="r in runs" :key="r.id">{{ name(r.workflow) }} · {{ r.status }} · {{ when(r.started) }}</li></ul>
         </section>
         <button class="btn btn--secondary" :disabled="busy" @click="load">{{ t('c_personal.svc_refresh') }}</button>
+        <section v-if="graph" class="app-setting-card" aria-labelledby="pg">
+            <h2 id="pg">{{ graph.name }}</h2>
+            <svg :viewBox="graph.box" class="pg" role="img" :aria-label="graph.name">
+                <line v-for="(l, k) in graph.links" :key="k" :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" stroke="currentColor" stroke-width="2" />
+                <g v-for="n in graph.nodes" :key="n.name" :opacity="n.off ? 0.45 : 1">
+                    <rect :x="n.x" :y="n.y" width="170" height="60" rx="10" fill="none" stroke="currentColor" stroke-width="2" />
+                    <text :x="n.x + 85" :y="n.y + 26" text-anchor="middle" fill="currentColor" font-size="14">{{ n.name.slice(0, 22) }}</text>
+                    <text :x="n.x + 85" :y="n.y + 46" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.7">{{ n.kind }}</text>
+                </g>
+            </svg>
+        </section>
     </PageScaffold>
 </template>
 
-<style scoped>.ws-list { list-style: none; padding: 0; } .ws-list li { margin-block: 0.4rem; overflow-wrap: anywhere; }</style>
+<style scoped>.pg { width: 100%; height: auto; max-height: 60vh; } .ws-list { list-style: none; padding: 0; } .ws-list li { margin-block: 0.4rem; overflow-wrap: anywhere; }</style>
