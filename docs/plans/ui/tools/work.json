@@ -20935,6 +20935,10 @@
     {
      "date": "2026-12-09",
      "note": "Added on operator order."
+    },
+    {
+     "date": "2026-12-09",
+     "note": "Built as host-admin/box_admin.py, no web route. Refusals and tests seen on the box. The approval click and a deployment are not yet seen: owner to test."
     }
    ]
   },
@@ -20967,6 +20971,10 @@
     {
      "date": "2026-12-09",
      "note": "Added on operator order."
+    },
+    {
+     "date": "2026-12-09",
+     "note": "Built as host-admin/box_admin.py, no web route. Refusals and tests seen on the box. The approval click and a deployment are not yet seen: owner to test."
     }
    ]
   },
