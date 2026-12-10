@@ -6,6 +6,7 @@ import { closePlayer, mediaSrc, player, setAutoplay, stepItem, subsSrc } from '@
 
 const { t } = useI18n();
 const el = ref(null);
+const showList = ref(false);
 function subs(on) {
     player.subs = on;
     const track = el.value?.textTracks?.[0];
@@ -22,6 +23,8 @@ function spoken(e) {
     else if (a === 'big') player.mini = false;
     else if (a === 'subson' || a === 'subsoff') subs(a === 'subson');
     else if (a === 'forward' || a === 'rewind') { if (el.value?.currentTime !== undefined) el.value.currentTime += a === 'forward' ? 30 : -30; }
+    else if (a === 'playlist' || a === 'noplaylist') showList.value = a === 'playlist';
+    else if (a.startsWith('goto:')) { if (el.value?.currentTime !== undefined) el.value.currentTime = Number(a.slice(5)); }
     else stepItem(a === 'next' ? 1 : -1);
 }
 onMounted(() => window.addEventListener('jarvis:act', spoken));
@@ -37,11 +40,17 @@ onBeforeUnmount(() => window.removeEventListener('jarvis:act', spoken));
             <button type="button" @click="player.mini = !player.mini">{{ player.mini ? t('c_personal.pl_big') : t('c_personal.pl_small') }}</button>
             <button v-if="player.item.kind === 'video'" type="button" :aria-pressed="player.subs" @click="subs(!player.subs)">{{ t('c_personal.pl_subs') }}</button>
             <button type="button" :aria-pressed="player.autoplay" @click="setAutoplay(!player.autoplay)">{{ t('c_personal.pl_autoplay') }}</button>
+            <button type="button" :aria-pressed="showList" @click="showList = !showList">{{ t('c_personal.pl_list') }}</button>
             <button type="button" @click="closePlayer">{{ t('c_personal.md_close') }}</button>
         </div>
         <video v-if="player.item.kind === 'video'" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" controls autoplay playsinline @ended="ended" @loadedmetadata="subs(player.subs)"><track kind="subtitles" :src="subsSrc(player.item)" :label="t('c_personal.pl_subs')"></video>
         <audio v-else-if="player.item.kind === 'audio'" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" controls autoplay @ended="ended"></audio>
         <img v-else :src="mediaSrc(player.item)" :alt="player.item.name">
+        <ol v-if="showList && !player.mini" class="plq">
+            <li v-for="it in player.list.filter(i => !i.dir)" :key="it.path">
+                <button type="button" :aria-current="it.path === player.item.path" @click="player.item = it">{{ it.name }}</button>
+            </li>
+        </ol>
     </section>
 </template>
 
@@ -57,4 +66,7 @@ onBeforeUnmount(() => window.removeEventListener('jarvis:act', spoken));
 .pl video, .pl img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 .pl.mini video, .pl.mini img { flex: none; max-height: 14rem; }
 .pl audio { width: 100%; }
+.plq { max-height: 30%; overflow-y: auto; margin: 0; }
+.plq button { background: transparent; border: 0; color: inherit; cursor: pointer; padding: 0.35rem; text-align: start; }
+.plq button[aria-current="true"] { font-weight: 700; text-decoration: underline; }
 </style>

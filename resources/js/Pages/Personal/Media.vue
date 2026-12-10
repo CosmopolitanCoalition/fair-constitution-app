@@ -17,13 +17,6 @@ async function load(p = '') {
         path.value = out.path; items.value = out.items; error.value = '';
     } catch (e) { error.value = e.message; }
 }
-useSpoken('media', a => {
-    if (a === 'pause') player.value?.pause();
-    else if (a === 'resume') { if (player.value) player.value.play(); else if (siblings.value.length) playing.value = siblings.value[0]; }
-    else if (a === 'close') playing.value = null;
-    else step(a === 'next' ? 1 : -1);
-});
-onMounted(() => load());
 const tiles = ref(localStorage.getItem('jv_media_view') === 'tiles');
 const setTiles = on => { tiles.value = on; localStorage.setItem('jv_media_view', on ? 'tiles' : 'list'); };
 const crumbs = computed(() => path.value ? path.value.split('/') : []);
@@ -55,7 +48,7 @@ onMounted(() => load());
             <ul :class="tiles ? 'md-tiles' : 'ws-list'">
                 <li v-for="it in items" :key="it.path">
                     <button class="btn btn--secondary" @click="pick(it)">
-                        <img v-if="tiles && it.kind === 'image'" :src="mediaSrc(it)" alt="" loading="lazy">
+                        <img v-if="tiles && (it.art || it.kind === 'image')" :src="mediaSrc(it.art ? { path: it.art } : it)" alt="" loading="lazy">
                         <span v-else :class="{ 'md-big': tiles }" aria-hidden="true">{{ it.dir ? '▣' : it.kind === 'audio' ? '♪' : it.kind === 'image' ? '▧' : '▶' }}</span>
                         <span>{{ it.name }}</span>
                     </button>

@@ -21294,6 +21294,192 @@
      "note": "Added on operator ruling."
     }
    ]
+  },
+  {
+   "id": "W-0564",
+   "title": "Coding agent as the assistant brain",
+   "phase": "N4",
+   "order": 146,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "With a coding agent signed in on the box, a spoken request can act on the screen and run approved commands.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Uses host-admin/box_admin.py. The operator installs and signs in the agent.",
+   "evidence": [
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Coding agent as the assistant brain",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Operator: port these."
+    }
+   ]
+  },
+  {
+   "id": "W-0565",
+   "title": "Standing chats: role, model, usage and compaction",
+   "phase": "N4",
+   "order": 147,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "Each chat keeps its own role and model, shows its use, and long chats are summarised.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "",
+   "evidence": [
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Standing chats: role, model, usage and compaction",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Operator: port these."
+    }
+   ]
+  },
+  {
+   "id": "W-0566",
+   "title": "Screenshot on request",
+   "phase": "N4",
+   "order": 148,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "The assistant can describe what is on the display, including other apps, when asked.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Needs a model that reads images.",
+   "evidence": [
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Screenshot on request",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Operator: port these."
+    }
+   ]
+  },
+  {
+   "id": "W-0567",
+   "title": "Context priors",
+   "phase": "N4",
+   "order": 149,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "Short requests follow the screen in front, and improve with use.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Counts only.",
+   "evidence": [
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Context priors",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Operator: port these."
+    }
+   ]
+  },
+  {
+   "id": "W-0568",
+   "title": "Mail from a real mailbox",
+   "phase": "N4",
+   "order": 150,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "A person connects a mailbox and reads and drafts mail in Statecraft.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Depends on the mail server question for a node of its own.",
+   "evidence": [
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Mail from a real mailbox",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Operator: port these."
+    }
+   ]
+  },
+  {
+   "id": "W-0569",
+   "title": "Credentials owned by people, organizations and communities",
+   "phase": "N4",
+   "order": 151,
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "done_when": "A body owns a credential, grants its use to others without showing it, and reads a log of use.",
+   "depends_on": [
+    "W-0509"
+   ],
+   "detail": "Design: docs/architecture/PACKAGES_AND_CREDENTIALS.md.",
+   "evidence": [
+    "docs/architecture/JARVIS_MERGE_PLAN.md"
+   ],
+   "sources": [
+    {
+     "list": "operator",
+     "ref": "2026-12-09",
+     "title": "Credentials owned by people, organizations and communities",
+     "wave": ""
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-12-09",
+     "note": "Operator: port these."
+    }
+   ]
   }
  ]
 }

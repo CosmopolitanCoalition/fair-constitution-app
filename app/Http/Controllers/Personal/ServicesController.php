@@ -30,7 +30,7 @@ class ServicesController extends Controller
     public function setup(Request $request, string $provider)
     {
         $p = Integrations::provider($provider);
-        abort_unless($p && $provider === 'home_assistant', 404);
+        abort_unless($p && in_array($provider, ['home_assistant', 'zabbix', 'cloudflare'], true), 404);
         $uid = $request->user()->id;
         $r = DB::table('user_integrations')->where('user_id', $uid)->where('provider', $provider)->first();
 

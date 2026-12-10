@@ -161,10 +161,14 @@ Built means the code is on Defiant. Seen means it was observed working on the bo
 
 | Guided setup for connected tools (Home Assistant first) | setupRecipes.js, ServiceSetup.vue | Built. No Home Assistant connected. |
 
-Operator ruling 2026-12-09: TVs and speakers are reached through Home Assistant only. Direct device control is not ported.
+| Tab groups; words panel place and opacity by voice | JarvisBar.vue, JarvisOverlay.vue | Built. |
+| Open Home Assistant or Zabbix by voice | VoiceCommands.php, apps.py | Built. Neither connected. |
+| Zabbix and Cloudflare guided setup | setupRecipes.js | Built. Neither connected. |
+| Preview files for videos and folders; shown in tiles | media-tools/make_previews.py, MediaController | Built. |
+| Playlist panel, go to a minute | Player.vue | Built. No media connected. |
+| Save a question until there is more detail; bring saved ones back | VoiceCommands.php | Built. |
 
-Not ported (compared with the Voyager feature registry on 2026-12-09):
-- Behaviour: coding agent as the brain, standing chats with role and model and usage, conversation compaction, screenshot on request, context priors, deferred questions.
-- Media: music library and playlists, full-screen player with audio language and seek, artwork sidecars, several libraries with a private one.
-- Screens: tab groups, opening other apps by voice, mail from a real mailbox, overlay position and opacity by voice.
-- Room: volume lowering while listening and speaker output (both through Home Assistant), arbitration between microphones.
+Operator rulings 2026-12-09: TVs and speakers are reached through Home Assistant only. No Voyager media is moved or copied. Kodi is replaced by the in-house media tools. Assistant behaviour and screen items are all to be ported.
+
+Not ported yet: coding agent as the brain, standing chats with role and model and usage, compaction, screenshot on request, context priors,
+mail from a real mailbox, music library and playlists, audio language choice, several libraries with a private one, volume lowering and speakers through Home Assistant, microphone arbitration.

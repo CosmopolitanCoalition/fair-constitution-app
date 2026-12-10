@@ -13,6 +13,9 @@ class MediaController extends Controller
 {
     private const PLAYABLE = ['mp4', 'webm', 'm4v', 'mkv', 'mov', 'mp3', 'm4a', 'ogg', 'oga', 'opus', 'wav', 'flac', 'jpg', 'jpeg', 'png', 'gif', 'webp'];
 
+    /** Preview files made by media-tools/make_previews.py (Kodi-style names). They are art, not items. */
+    private const SIDECAR = '/(-animatedfanart\.gif|-thumb\.jpg|-poster\.jpg|-fanart\.jpg|^folder(-animated)?\.(jpg|gif))$/i';
+
     public function page()
     {
         return Inertia::render('Personal/Media');
@@ -26,7 +29,7 @@ class MediaController extends Controller
         abort_unless($dir && is_dir($dir), 404, 'Folder not found.');
         $items = [];
         foreach (array_slice(scandir($dir) ?: [], 0, 1000) as $name) {
-            if ($name[0] === '.') {
+            if ($name[0] === '.' || preg_match(self::SIDECAR, $name)) {
                 continue;
             }
             $full = $dir.DIRECTORY_SEPARATOR.$name;
@@ -38,7 +41,10 @@ class MediaController extends Controller
             if (! $isDir && ! in_array($ext, self::PLAYABLE, true)) {
                 continue;
             }
-            $items[] = ['name' => $name, 'dir' => $isDir, 'path' => ltrim($rel.'/'.$name, '/'), 'kind' => $isDir ? 'folder' : (in_array($ext, ['mp3', 'm4a', 'ogg', 'oga', 'opus', 'wav', 'flac'], true) ? 'audio' : (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) ? 'image' : 'video'))];
+            $base = $dir.DIRECTORY_SEPARATOR.pathinfo($name, PATHINFO_FILENAME);
+            $art = collect($isDir ? [$full.DIRECTORY_SEPARATOR.'folder-animated.gif', $full.DIRECTORY_SEPARATOR.'folder.jpg'] : [$base.'-animatedfanart.gif', $base.'-thumb.jpg', $base.'-poster.jpg'])
+                ->first(fn ($f) => is_file($f) && ! is_link($f));
+            $items[] = ['art' => $art ? ltrim($rel.'/'.($isDir ? $name.'/' : '').basename($art), '/') : null, 'name' => $name, 'dir' => $isDir, 'path' => ltrim($rel.'/'.$name, '/'), 'kind' => $isDir ? 'folder' : (in_array($ext, ['mp3', 'm4a', 'ogg', 'oga', 'opus', 'wav', 'flac'], true) ? 'audio' : (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) ? 'image' : 'video'))];
         }
         usort($items, fn ($a, $b) => [$b['dir'], strtolower($a['name'])] <=> [$a['dir'], strtolower($b['name'])]);
 

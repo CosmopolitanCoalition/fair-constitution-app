@@ -33,6 +33,9 @@ class VoiceCommands
 
     private string $tz = 'UTC';
 
+    /** A web address the display should open over Statecraft, or "close". The room loop does it. */
+    public ?string $open = null;
+
     public function __construct(
         private readonly RoomDevices $room,
         private readonly NodeChoices $choices,
@@ -63,7 +66,7 @@ class VoiceCommands
         }
 
         return $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
-            ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
+            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
     }
 
     private function navigate(string $uid, string $t): ?string
@@ -79,6 +82,7 @@ class VoiceCommands
             return '';
         }
         if (preg_match('/^(go home|home screen)$/', $t)) {
+            $this->open = 'close';
             $this->screen($uid, 'nav', '/workspace');
 
             return '';
@@ -130,6 +134,24 @@ class VoiceCommands
             DB::table('assistant_questions')->where('id', $q->id)->update(['status' => 'deferred', 'updated_at' => now()]);
 
             return 'Saved for later.';
+        }
+        if (preg_match('/^(need more detail|i need more detail|elaborate later|more detail later)$/', $t)) {
+            $q = $open();
+            if (! $q) {
+                return null;
+            }
+            DB::table('assistant_questions')->where('id', $q->id)->update(['status' => 'later_detail', 'updated_at' => now()]);
+
+            return 'Saved until there is more detail.';
+        }
+        if (preg_match('/^(ask me the saved questions|bring back (the )?saved questions|ask me the questions i saved( for later)?)$/', $t)) {
+            $n = DB::table('assistant_questions')->where('user_id', $uid)->whereIn('status', ['deferred', 'later_detail'])->update(['status' => 'open', 'updated_at' => now()]);
+            if (! $n) {
+                return 'There are no saved questions.';
+            }
+            Cache::put('jarvis:ask:'.$uid, 1, 600);
+
+            return $n.' saved '.Str::plural('question', $n).' brought back. '.(string) $this->questions($uid, 'ask me my questions', '');
         }
         if (preg_match('/^\W*(?:my answer is|the answer is|answer with)\W+(.{2,})$/i', trim($raw), $m)) {
             $q = $open();
@@ -381,10 +403,51 @@ class VoiceCommands
             (bool) preg_match('/^(skip back|rewind|go back thirty seconds)$/', $t) => 'rewind',
             default => null,
         };
+        if ($act === null && preg_match('/^(?:go to|jump to|skip to) ([a-z0-9 ]+?) minutes?(?: in)?$/', $t, $m) && ($n = $this->number($m[1])) !== null) {
+            $act = 'goto:'.($n * 60);
+        }
+        if ($act === null && preg_match('/^(show|hide)( me)?( the)? (playlist|up next)$/', $t, $m)) {
+            $act = $m[1] === 'show' ? 'playlist' : 'noplaylist';
+        }
         if ($act === null) {
             return null;
         }
         $this->screen($uid, 'media', $act);
+
+        return '';
+    }
+
+    /** Other tools a person connected open over Statecraft, and close again. */
+    private function apps(string $uid, string $t): ?string
+    {
+        if (preg_match('/^(close|exit|leave) (home assistant|zabbix|the app)$/', $t)) {
+            $this->open = 'close';
+
+            return '';
+        }
+        if (! preg_match('/^(?:open|show|go to|launch) (home assistant|zabbix)$/', $t, $m)) {
+            return null;
+        }
+        $id = $m[1] === 'zabbix' ? 'zabbix' : 'home_assistant';
+        $url = (string) ($this->integrations->load($uid, $id)['config']['base_url'] ?? '');
+        if ($url === '') {
+            return ucfirst($m[1]).' is not connected.';
+        }
+        $this->open = $url;
+
+        return '';
+    }
+
+    /** Where the words panel sits and how solid it is. */
+    private function panel(string $uid, string $t): ?string
+    {
+        if (preg_match('/^(?:move )?(?:the )?panel (?:to )?(?:the )?(left|right|top|bottom)$/', $t, $m)) {
+            $this->screen($uid, 'panel', 'pos:'.$m[1]);
+        } elseif (preg_match('/^(?:set )?(?:the )?panel opacity (?:to )?([a-z0-9 ]+?)(?: percent)?$/', $t, $m) && ($n = $this->number($m[1])) !== null) {
+            $this->screen($uid, 'panel', 'opacity:'.max(30, $n));
+        } else {
+            return null;
+        }
 
         return '';
     }

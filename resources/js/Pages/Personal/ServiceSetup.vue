@@ -71,7 +71,7 @@ onMounted(() => go(at.value));
             </template>
 
             <form v-if="step.kind === 'connect'" @submit.prevent="connect">
-                <label>{{ provider.fields[0].label }}<input v-model="cfg[provider.fields[0].key]" required maxlength="300"></label>
+                <label v-for="f in provider.fields.filter(x => x.key !== 'tv_entity')" :key="f.key">{{ f.label }}<input v-model="cfg[f.key]" :required="f.required" maxlength="300"></label>
                 <label>{{ provider.secret }}
                     <select v-model="secretId" required>
                         <option value="">{{ t('c_personal.svc_pick_secret') }}</option>

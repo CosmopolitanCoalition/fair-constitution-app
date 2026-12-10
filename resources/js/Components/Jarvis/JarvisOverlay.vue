@@ -28,6 +28,12 @@ const showTalk = computed(() => {
 });
 const stateLabel = computed(() => t(`c_personal.ov_${presence.value?.state ?? 'idle'}`));
 
+const panel = ref(JSON.parse(localStorage.getItem('jv_panel') || '{}'));
+function setPanel(arg) {
+    const [k, v] = arg.split(':');
+    panel.value = { ...panel.value, [k]: v };
+    localStorage.setItem('jv_panel', JSON.stringify(panel.value));
+}
 let ducked = [];
 /* Quiet while you speak: anything playing on this display pauses and comes back when you stop. */
 function duck(state) {
@@ -60,7 +66,8 @@ function follow(a) {
         if (a.arg === 'pause' || a.arg === 'close') ducked = [];
         if (player.item) sayToPage('player', a.arg);
         else onPage('/workspace/media', 'media', a.arg);
-    } else if (a.act === 'chat') onPage('/workspace/jarvis', 'chat', a.arg);
+    } else if (a.act === 'panel') setPanel(a.arg);
+    else if (a.act === 'chat') onPage('/workspace/jarvis', 'chat', a.arg);
     else if (a.act === 'draft') onPage('/workspace/jarvis', 'draft', a.arg);
 }
 function take(j) {
@@ -131,7 +138,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 
 <template>
     <CallCard v-if="hasPhone" />
-    <button v-if="showTalk" class="talk" type="button" :aria-label="t('c_personal.ov_hide_talk')" @click="dismissed = presence.at">
+    <button v-if="showTalk" class="talk" :class="panel.pos && `at-${panel.pos}`" :style="{ opacity: (panel.opacity || 100) / 100 }" type="button" :aria-label="t('c_personal.ov_hide_talk')" @click="dismissed = presence.at">
         <span class="th">{{ stateLabel }}</span>
         <span v-if="presence.heard" class="you" :class="{ live: presence.state === 'listening' || presence.state === 'dictating' }">{{ presence.heard }}</span>
         <span v-if="presence.reply" class="rep">{{ presence.reply }}</span>
@@ -167,6 +174,9 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 .talk, .ask { position: fixed; z-index: 90; background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText);
     border: 1px solid var(--gov-border-strong, currentColor); border-radius: 1rem; box-shadow: 0 10px 36px rgb(0 0 0 / 0.5); }
 .talk { inset-inline-end: 1.5rem; bottom: 6rem; width: min(38rem, 90vw); max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.9rem 1.1rem; text-align: start; font-size: 1.3rem; cursor: pointer; }
+.talk.at-left { inset-inline-end: auto; inset-inline-start: 1.5rem; }
+.talk.at-right { inset-inline-start: auto; inset-inline-end: 1.5rem; }
+.talk.at-top { bottom: auto; top: 6rem; }
 .th { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; }
 .you { align-self: flex-end; max-width: 92%; padding: 0.35rem 0.75rem; border-radius: 0.75rem; background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); white-space: pre-wrap; overflow-wrap: anywhere; }
 .you.live { outline: 2px dashed var(--gov-focus, Highlight); outline-offset: 2px; }

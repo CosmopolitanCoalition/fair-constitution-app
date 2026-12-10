@@ -269,6 +269,11 @@ QUESTIONS = [
    {"k":"A","t":"Sovereign restore on WoS from a full export bundle of box E; WoS is the authority; box E is the backup. [desk rec]"},
    {"k":"B","t":"WoS joins as a mirror of box E; box E stays authoritative and must stay online 21–23 Sep."},
    {"k":"C","t":"Serve from box E only through a tunnel."}]},
+ {"id":"node-mail-server","q":"Which mail server does a node install?","status":"open","lane":"ui",
+  "detail":"A node needs its own mail for addresses. Stalwart is one small program. Postfix with Dovecot is the proven set of parts. Mailcow is a full bundle that needs about 4 GB of memory. See docs/architecture/PACKAGES_AND_CREDENTIALS.md.","options":[
+   {"k":"A","t":"Stalwart. [desk rec]"},
+   {"k":"B","t":"Postfix with Dovecot and Rspamd."},
+   {"k":"C","t":"Mailcow."}]},
  {"id":"wizard-ladder","q":"Wizard ladder: Steps 0 to 6 as your diagram, or fold the new work into the existing five steps?","status":"open","lane":"ui",
   "detail":"Today: 0 Cosmic Address, 1 Constitutional Defaults, 2 Map Data, 3 Build Districts, 4 Confirm and Seat Institutions. The route accepts n in 0 to 4 and the stepper renders five steps. The counter convention is 'n done, next is n'; Step 4 already writes 5. Your diagram: Step 4 Scale Up (optional), Step 5 Simulate (optional, sandbox), Step 6 Confirm and Close.","options":[
    {"k":"A","t":"Steps 0 to 6 as the diagram. Route range and stepper extend; the counter convention stays. [desk rec]"},

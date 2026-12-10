@@ -24,7 +24,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import audio, screen, wyoming
+from . import apps, audio, screen, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
@@ -323,6 +323,12 @@ def route(text):
         log("route: statecraft not reachable:", type(e).__name__)
         return "I could not reach Statecraft.", False
     speech = (j.get("speech") or "").strip()
+    target = j.get("open")
+    if target:
+        try:
+            apps.close() if target == "close" else apps.show(target)
+        except OSError as e:
+            log("could not open the app:", type(e).__name__)
     HISTORY.append({"role": "user", "text": text})
     HISTORY.append({"role": "assistant", "text": speech})
     log("route: %s, %d words" % (j.get("mode", "?"), len(speech.split())))

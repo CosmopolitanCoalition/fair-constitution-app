@@ -53,9 +53,10 @@ class VoiceAssistantApiController extends Controller
         if ($said !== null) {
             return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false]);
         }
-        $done = app(\App\Services\Assistant\VoiceCommands::class)->handle((string) $request->user()->id, $data['message'], $data['tz'] ?? null);
+        $commands = app(\App\Services\Assistant\VoiceCommands::class);
+        $done = $commands->handle((string) $request->user()->id, $data['message'], $data['tz'] ?? null);
         if ($done !== null) {
-            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?')]);
+            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $commands->open]);
         }
         $reply = $assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? []);
         $uid = (string) $request->user()->id;

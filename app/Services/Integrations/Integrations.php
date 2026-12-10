@@ -20,6 +20,10 @@ class Integrations
         return [
             ['id' => 'home_assistant', 'name' => 'Home Assistant', 'does' => 'Lights, climate, locks and the living room TV through your Home Assistant.', 'secret' => 'Long-lived access token',
                 'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.50:8123)', 'required' => true], ['key' => 'tv_entity', 'label' => 'TV entity (for example media_player.living_room_tv)', 'required' => false]]],
+            ['id' => 'zabbix', 'name' => 'Zabbix monitoring', 'does' => 'Watches your machines. Say "open Zabbix" to see it.', 'secret' => 'Zabbix API token',
+                'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.70/zabbix)', 'required' => true]]],
+            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'does' => 'Your domain and the tunnel that makes this node reachable from outside.', 'secret' => 'Cloudflare API token',
+                'fields' => [['key' => 'zone', 'label' => 'Domain (for example example.org)', 'required' => true]]],
             ['id' => 'n8n', 'name' => 'n8n workflows', 'does' => 'Shows your workflows and recent runs. Read only.', 'secret' => 'n8n API key',
                 'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.60:5678)', 'required' => true]]],
             ['id' => 'texts', 'name' => 'Text messages (Twilio)', 'does' => 'Reads and sends texts on your Twilio numbers.', 'secret' => 'Twilio auth token',
@@ -86,6 +90,10 @@ class Integrations
         switch ($provider) {
             case 'home_assistant':
                 return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withToken((string) $c['secret']);
+            case 'zabbix':
+                return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withToken((string) $c['secret']);
+            case 'cloudflare':
+                return $req->baseUrl('https://api.cloudflare.com/client/v4')->withToken((string) $c['secret']);
             case 'n8n':
                 return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withHeaders(['X-N8N-API-KEY' => (string) $c['secret']]);
             case 'texts':
@@ -120,8 +128,19 @@ class Integrations
 
                 return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The endpoint answered.' : 'The endpoint answered with '.$r->status().'.'];
             }
-            if ($provider !== 'texts' && ! self::safeUrl((string) ($cfg['base_url'] ?? ''))) {
+            if (! in_array($provider, ['texts', 'cloudflare'], true) && ! self::safeUrl((string) ($cfg['base_url'] ?? ''))) {
                 return ['ok' => false, 'message' => 'The address is not allowed.'];
+            }
+            if ($provider === 'zabbix') {
+                $r = $this->client($userId, $provider)->post('/api_jsonrpc.php', ['jsonrpc' => '2.0', 'method' => 'host.get', 'params' => ['countOutput' => true], 'id' => 1]);
+                $ok = $r->successful() && $r->json('result') !== null;
+
+                return ['ok' => $ok, 'message' => $ok ? 'Connected.' : 'Zabbix refused the token or the address.'];
+            }
+            if ($provider === 'cloudflare') {
+                $r = $this->client($userId, $provider)->get('/user/tokens/verify');
+
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The token is valid.' : 'Cloudflare refused the token.'];
             }
             $path = ['home_assistant' => '/api/', 'n8n' => '/api/v1/workflows?limit=1', 'texts' => '.json', 'phone' => '/status'][$provider] ?? '/';
             $r = $this->client($userId, $provider)->get($path);
