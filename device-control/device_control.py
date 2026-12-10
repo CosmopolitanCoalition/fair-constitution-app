@@ -99,7 +99,7 @@ def lines(*args):
 
 def system():
     """Read only. Program names and shares of the processor and memory, never command lines."""
-    procs = [dict(zip(("name", "cpu", "mem"), (p[0], p[1], p[2]))) for p in (l.rsplit(None, 2) for l in lines("ps", "-eo", "comm,%cpu,%mem", "--sort=-%cpu", "--no-headers")[:12]) if len(p) == 3]
+    procs = [dict(zip(("name", "cpu", "mem"), (p[0], p[1], p[2]))) for p in (l.rsplit(None, 2) for l in lines("ps", "-eo", "comm,%cpu,%mem", "--sort=-%cpu", "--no-headers")[:13]) if len(p) == 3 and p[0] != "ps"]
     boxes = [dict(zip(("name", "status"), l.split("\t", 1))) for l in lines("docker", "ps", "-a", "--format", "{{.Names}}\t{{.Status}}")]
     units = [{"name": l.split()[0], "state": l.split()[3]} for l in lines("systemctl", "--user", "list-units", "--type=service", "--no-legend", "--plain", "statecraft-*") if len(l.split()) > 3]
     return {"processes": procs, "containers": boxes, "services": units}

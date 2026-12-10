@@ -126,3 +126,31 @@ Done when each tab loads from Statecraft, passes its route test, and the Statecr
 ## 7. Work rows
 
 Phase rows go into `docs/plans/ui/tools/work.json` after the operator accepts this plan. No new markdown list is made.
+
+## 8. Ported feature inventory (2026-12-09, from the code)
+
+Built means the code is on Defiant. Seen means it was observed working on the box.
+
+| Voyager feature | In Statecraft | State |
+|---|---|---|
+| Wake word, spoken replies, echo cancel, follow-up window, stop words | voice-assistant/statecraft_voice | Built. Seen by the operator. Defiant's mic setting bypasses echo cancel. |
+| Live words while speaking (phrase by phrase, streaming engine, Whisper fallback) | loop.py, JarvisOverlay.vue | Built. Overlay seen. Not heard by voice. |
+| Conversation panel with state and reply | JarvisOverlay.vue | Built. Seen. |
+| Question and approval cards, by screen, remote or voice | Approvals.php, ask-approval.py | Built. Approval card and spoken reject seen. |
+| Dictation to the scratch pad | loop.py | Built. Not seen. |
+| Show any screen by voice, calendar views, scroll, back | VoiceCommands.php | Built. Show calendar, month view, box health seen. |
+| Search, filter and open items in lists by voice | VoiceCommands.php, spokenAct.js | Built. Not seen. |
+| Player that stays across screens: large, small, next, previous, skip | Player.vue | Built. No media connected. |
+| Room volume, mute, microphone, camera (screen and voice) | RoomDevices.php, device-control | Built. Buttons seen working by the operator. One named owner only. |
+| Call card and call words | CallCard.vue | Built. No softphone connected. |
+| Remote control arrows and Back | remoteKeys.js | Built. Not tried with a remote. |
+| Quiet room while listening | JarvisOverlay.vue (pauses media) | Built. Not seen. |
+| Answer style by voice | VoiceCommands.php | Built. Not seen. |
+| What is going on line for the model | AssistantService::rightNow | Built. No model connected. |
+| System screen: programs, containers, services | Node/Health | Built. Seen. |
+| Workflow viewer with step graph | Pipelines.vue | Built. No n8n connected. |
+| Memory view, standing conversation | Personal/Jarvis | Built earlier. |
+
+Not ported: model switching by voice, admin command mode (runs commands on the box), the improvement lab,
+screen reading by the assistant, context priors, tab groups, mail from a live mailbox, full-screen mpv player
+with subtitles and audio tracks, TV input and app control, Sonos output.
