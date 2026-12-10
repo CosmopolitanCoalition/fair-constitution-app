@@ -44,7 +44,7 @@ const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: '
 </template>
 
 <style scoped>
-.jbar { display: flex; gap: 0.4rem; align-items: center; padding: 0.5rem 0.75rem; position: sticky; top: 0; z-index: 50;
+.jbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.5rem 0.75rem; position: sticky; top: 0; z-index: 50;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border-bottom: 1px solid var(--gov-border, currentColor); }
 .jbrand { font-weight: 700; margin-inline-end: 0.75rem; white-space: nowrap; color: inherit; text-decoration: none; }
 .jtab { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1rem; min-height: 3rem; border-radius: 0.75rem; border: 1px solid transparent;
@@ -52,7 +52,7 @@ const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: '
 .jtab:hover { border-color: var(--gov-border-strong, currentColor); }
 .jtab:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 1px; }
 .jtab.on { background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }
-.jtabs { display: flex; gap: 0.4rem; flex: 1 1 auto; min-width: 0; overflow-x: auto; }
-.jright { display: flex; align-items: center; gap: 0.4rem; flex: none; }
+.jtabs { display: flex; flex-wrap: wrap; gap: 0.4rem; flex: 1 1 100%; order: 3; }
+.jright { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-inline-start: auto; }
 .jclock { opacity: 0.7; white-space: nowrap; padding-inline: 0.5rem; }
 </style>
