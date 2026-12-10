@@ -5,6 +5,8 @@ default_border none
 output * bg #0d1117 solid_color
 assign [app_id="statecraft"] workspace number 1
 assign [app_id="reference"] workspace number 2
+# A relaunched window must come back full screen.
+for_window [app_id="^(statecraft|statecraft-app)$"] fullscreen enable
 bindsym Mod4+Tab workspace back_and_forth
 bindsym Mod4+m exec ~/statecraft-voice/app/kiosk/mode.sh toggle
 bindsym Mod4+Shift+d exec ~/statecraft-voice/app/kiosk/mode.sh desktop

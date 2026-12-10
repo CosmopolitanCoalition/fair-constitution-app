@@ -35,6 +35,7 @@ def close():
     except OSError:
         return
     _sway("workspace", name)
+    _sway('[app_id="^statecraft$"] fullscreen enable')
 
 
 def show(url):
