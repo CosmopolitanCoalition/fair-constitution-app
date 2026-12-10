@@ -139,7 +139,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 <style scoped>
 .talk, .ask { position: fixed; z-index: 90; background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText);
     border: 1px solid var(--gov-border-strong, currentColor); border-radius: 1rem; box-shadow: 0 10px 36px rgb(0 0 0 / 0.5); }
-.talk { inset-inline-end: 1.5rem; bottom: 1.5rem; width: min(38rem, 90vw); max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.9rem 1.1rem; text-align: start; font-size: 1.3rem; cursor: pointer; }
+.talk { inset-inline-end: 1.5rem; bottom: 6rem; width: min(38rem, 90vw); max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.9rem 1.1rem; text-align: start; font-size: 1.3rem; cursor: pointer; }
 .th { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; }
 .you { align-self: flex-end; max-width: 92%; padding: 0.35rem 0.75rem; border-radius: 0.75rem; background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); white-space: pre-wrap; overflow-wrap: anywhere; }
 .you.live { outline: 2px dashed var(--gov-focus, Highlight); outline-offset: 2px; }
