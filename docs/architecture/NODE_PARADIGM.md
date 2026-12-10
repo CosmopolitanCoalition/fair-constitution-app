@@ -50,15 +50,15 @@ Forms in use now:
 
 | Form | Meaning | Sample |
 |---|---|---|
-| `User@Organization(s).LocalityChain(s)` | a person on a household or organization box | `Joseph@JDSileo.mecklenburg.nc.usa.earth` |
+| `User@Organization(s).LocalityChain(s)` | a person on a household or organization box | `Alex@ARivers.mecklenburg.nc.usa.earth` |
 | `User@LocalityChain(s)` | a person held by a community box | `Maria@mecklenburg.nc.usa.earth` |
-| `User@OwnDomain` | a domain the holder owns, aliased into the mesh | `Joseph@jdsileo.com` |
+| `User@OwnDomain` | a domain the holder owns, aliased into the mesh | `Alex@arivers.example` |
 | `Organization(s)@LocalityChain(s)` | a group address | `acme@mecklenburg.nc.usa.earth` |
-| `User+Unique+Alias@earth` | a generated id plus a chosen alias, unique in the mesh | `Joseph+Unique+Alias@earth` |
+| `User+Unique+Alias@earth` | a generated id plus a chosen alias, unique in the mesh | `Alex+Unique+Alias@earth` |
 
 Short forms drop the mesh root. The web profile uses a dot in place of the `@`. The same text works for mail and SIP. A person may belong to several households and organizations, and holds one name on each. A client reads the chain from the right and connects to the nearest box that offers the datastore. This lets the client choose where its data goes.
 
-Later, not now: recursive hosted inboxes. A county, state, country, planet or the root may offer to be an inbox for people below it, written with a `+` chain (`Joseph+JDSileo+mecklenburg@nc.usa.earth`).
+Later, not now: recursive hosted inboxes. A county, state, country, planet or the root may offer to be an inbox for people below it, written with a `+` chain (`Alex+ARivers+mecklenburg@nc.usa.earth`).
 
 Places are a choice. The tree follows real places or a custom layout. Setup step 0 (cosmic address, Multiverse) already places a community in virtual space or on the real-world map.
 
