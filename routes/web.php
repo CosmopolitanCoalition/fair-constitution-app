@@ -100,7 +100,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->prefix('connections')->group(function () {
     $c = \App\Http\Controllers\Personal\ConnectionsController::class;
     Route::get('/', [$c, 'show'])->name('connections');
-    Route::post('/keys', [$c, 'issueKey'])->middleware('throttle:20,1')->name('connections.keys.issue');
+    Route::post('/keys', [$c, 'issueKey'])->middleware('throttle:20,1,jv-kiosk-enter')->name('connections.keys.issue');
     Route::delete('/keys/{id}', [$c, 'revokeKey'])->name('connections.keys.revoke');
     Route::post('/secrets', [$c, 'storeSecret'])->middleware('throttle:30,1')->name('connections.secrets.store');
     Route::post('/secrets/{id}/reveal', [$c, 'revealSecret'])->middleware('throttle:6,1')->name('connections.secrets.reveal');
@@ -134,8 +134,8 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     $jv = \App\Http\Controllers\Personal\JarvisController::class;
     Route::get('/', [$jv, 'home'])->name('workspace.home');
     $dv = \App\Http\Controllers\Personal\DeviceController::class;
-    Route::get('/device', [$dv, 'state'])->middleware('throttle:60,1')->name('workspace.device');
-    Route::post('/device', [$dv, 'act'])->middleware('throttle:60,1')->name('workspace.device.act');
+    Route::get('/device', [$dv, 'state'])->middleware('throttle:60,1,jv-device')->name('workspace.device');
+    Route::post('/device', [$dv, 'act'])->middleware('throttle:60,1,jv-device-act')->name('workspace.device.act');
     Route::get('/voice', [$jv, 'voice'])->name('workspace.voice');
     Route::get('/calendar', [$w, 'calendar'])->name('workspace.calendar');
     Route::get('/tasks', [$w, 'tasks'])->name('workspace.tasks');
@@ -149,16 +149,16 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/phone', [$w, 'phone'])->name('workspace.phone');
     $md = \App\Http\Controllers\Personal\MediaController::class;
     Route::get('/media', [$md, 'page'])->name('workspace.media');
-    Route::get('/media/browse', [$md, 'browse'])->middleware('throttle:120,1')->name('workspace.media.browse');
+    Route::get('/media/browse', [$md, 'browse'])->middleware('throttle:120,1,jv-media-browse')->name('workspace.media.browse');
     Route::get('/media/stream', [$md, 'stream'])->name('workspace.media.stream');
     Route::get('/media/subtitles', [$md, 'subtitles'])->name('workspace.media.subtitles');
     Route::get('/questions', [$w, 'questions'])->name('workspace.questions');
     // The overlay of the Jarvis shell. Deciding an approval is a signed-in screen act, never a key act.
     $ov = \App\Http\Controllers\Personal\OverlayController::class;
-    Route::get('/overlay', [$ov, 'state'])->middleware('throttle:240,1')->name('workspace.overlay');
-    Route::post('/overlay/ui', [$ov, 'screen'])->middleware('throttle:60,1')->name('workspace.overlay.ui');
-    Route::post('/overlay/decide', [$ov, 'decide'])->middleware('throttle:60,1')->name('workspace.overlay.decide');
-    Route::prefix('api')->middleware('throttle:240,1')->group(base_path('routes/personal.php'));
+    Route::get('/overlay', [$ov, 'state'])->middleware('throttle:240,1,jv-overlay')->name('workspace.overlay');
+    Route::post('/overlay/ui', [$ov, 'screen'])->middleware('throttle:60,1,jv-overlay-ui')->name('workspace.overlay.ui');
+    Route::post('/overlay/decide', [$ov, 'decide'])->middleware('throttle:60,1,jv-overlay-decide')->name('workspace.overlay.decide');
+    Route::prefix('api')->middleware('throttle:240,1,jv-wapi')->group(base_path('routes/personal.php'));
 });
 
 // My node: what this box hosts, the datastores and who may use them, sharing with peers, tools
@@ -167,7 +167,7 @@ Route::middleware('auth')->prefix('node')->group(function () {
     $n = \App\Http\Controllers\Node\NodeController::class;
     Route::get('/', [$n, 'home'])->name('node.home');
     Route::get('/health', [\App\Http\Controllers\Node\HostHealthController::class, 'page'])->name('node.health');
-    Route::get('/health/data', [\App\Http\Controllers\Node\HostHealthController::class, 'data'])->middleware('throttle:60,1')->name('node.health.data');
+    Route::get('/health/data', [\App\Http\Controllers\Node\HostHealthController::class, 'data'])->middleware('throttle:60,1,jv-node-health-data')->name('node.health.data');
     Route::get('/data', [$n, 'data'])->name('node.data');
     Route::get('/sharing', [$n, 'sharing'])->name('node.sharing');
     Route::get('/bundles', [$n, 'bundles'])->name('node.bundles');
@@ -1911,6 +1911,6 @@ Route::post('/api/jurisdictions/reopen-maps', [JurisdictionController::class, 'r
 // Session auth — register / login / logout (WI-3).
 // TV kiosk mode: a node's own display signs in through a one-time signed link (see KioskTicketApiController).
 Route::get('/kiosk/enter', [\App\Http\Controllers\Auth\KioskEntryController::class, 'enter'])
-    ->middleware(['signed', 'throttle:20,1'])->name('kiosk.enter');
+    ->middleware(['signed', 'throttle:20,1,jv-kiosk-enter'])->name('kiosk.enter');
 
 require __DIR__.'/auth.php';

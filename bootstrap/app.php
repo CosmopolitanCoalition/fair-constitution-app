@@ -44,7 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Personal workspace API (calendar, tasks, CRM, mail) for outside automation such as n8n.
             // Stateless: no session, no CSRF. Every route sits behind a scoped per-user API key.
             Route::prefix('api/v1')
-                ->middleware('throttle:240,1')
+                ->middleware('throttle:600,1,api-v1')
                 ->group(__DIR__.'/../routes/personal.php');
 
             // ETL inline pump kick (2026-09-08) — the geodata pull worker POSTs
