@@ -1,0 +1,23 @@
+# Echo cancellation for the room voice loop. Copy to ~/.config/pipewire/pipewire.conf.d/ and set the two
+# targets to your own microphone and speaker (see: wpctl status, then wpctl inspect <id> for node.name).
+#   echo_cancel.source = the cleaned microphone (the voice loop reads it)
+#   echo_cancel.sink   = play all sound here, so it is the reference that gets removed
+context.modules = [
+  { name = libpipewire-module-echo-cancel
+    args = {
+      library.name = aec/libspa-aec-webrtc
+      aec.args = {
+        webrtc.gain_control      = false
+        webrtc.extended_filter   = true
+        webrtc.high_pass_filter  = true
+        webrtc.noise_suppression = false
+        webrtc.voice_detection   = false
+        webrtc.delay_agnostic    = true
+      }
+      capture.props  = { node.name = "echo_cancel.capture", target.object = "YOUR_MICROPHONE_NODE_NAME", node.passive = true }
+      source.props   = { node.name = "echo_cancel.source", node.description = "Jarvis Mic (echo cancelled)", media.class = "Audio/Source" }
+      sink.props     = { node.name = "echo_cancel.sink", node.description = "Jarvis Audio Out", media.class = "Audio/Sink" }
+      playback.props = { node.name = "echo_cancel.playback", target.object = "YOUR_SPEAKER_NODE_NAME", node.passive = true }
+    }
+  }
+]

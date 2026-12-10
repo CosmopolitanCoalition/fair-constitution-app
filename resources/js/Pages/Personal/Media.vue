@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { sayToPage, useSpoken } from '@/lib/spokenAct';
-import { playItem, player } from '@/lib/player';
+import { mediaSrc, playItem, player } from '@/lib/player';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 
@@ -24,9 +24,15 @@ useSpoken('media', a => {
     else step(a === 'next' ? 1 : -1);
 });
 onMounted(() => load());
+const tiles = ref(localStorage.getItem('jv_media_view') === 'tiles');
+const setTiles = on => { tiles.value = on; localStorage.setItem('jv_media_view', on ? 'tiles' : 'list'); };
 const crumbs = computed(() => path.value ? path.value.split('/') : []);
 const up = () => load(path.value.split('/').slice(0, -1).join('/'));
 const pick = it => { if (it.dir) load(it.path); else playItem(it, items.value); };
+useSpoken('list', cmd => {
+    const [verb, n] = cmd.split(':');
+    if (verb === 'open' && items.value[Number(n) - 1]) pick(items.value[Number(n) - 1]);
+});
 useSpoken('media', a => {
     if (a === 'resume' && !player.item) {
         const first = items.value.find(i => !i.dir && i.kind !== 'image');
@@ -45,13 +51,24 @@ onMounted(() => load());
             <h2 id="md-list">/{{ crumbs.join('/') }}</h2>
             <button v-if="path" class="btn btn--secondary" @click="up">{{ t('c_personal.md_up') }}</button>
             <p v-if="!items.length && !error" class="muted">{{ t('c_personal.notes_none') }}</p>
-            <ul class="ws-list">
-                <li v-for="it in items" :key="it.path"><button class="btn btn--secondary" @click="pick(it)">{{ it.dir ? '📁' : it.kind === 'audio' ? '♪' : it.kind === 'image' ? '🖼' : '▶' }} {{ it.name }}</button></li>
+            <button class="btn btn--secondary" :aria-pressed="tiles" @click="setTiles(!tiles)">{{ t('c_personal.md_tiles') }}</button>
+            <ul :class="tiles ? 'md-tiles' : 'ws-list'">
+                <li v-for="it in items" :key="it.path">
+                    <button class="btn btn--secondary" @click="pick(it)">
+                        <img v-if="tiles && it.kind === 'image'" :src="mediaSrc(it)" alt="" loading="lazy">
+                        <span v-else :class="{ 'md-big': tiles }" aria-hidden="true">{{ it.dir ? '▣' : it.kind === 'audio' ? '♪' : it.kind === 'image' ? '▧' : '▶' }}</span>
+                        <span>{{ it.name }}</span>
+                    </button>
+                </li>
             </ul>
         </section>
     </PageScaffold>
 </template>
 
 <style scoped>
-.ws-list { list-style: none; padding: 0; } .ws-list li { margin-block: 0.3rem; }
+.ws-list { list-style: none; padding: 0; }
+.md-tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.75rem; }
+.md-tiles button { width: 100%; min-height: 9rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; overflow-wrap: anywhere; }
+.md-tiles img { width: 100%; height: 6.5rem; object-fit: cover; border-radius: 0.5rem; }
+.md-big { font-size: 2.5rem; } .ws-list li { margin-block: 0.3rem; }
 </style>

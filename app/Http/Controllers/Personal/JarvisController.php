@@ -55,7 +55,7 @@ class JarvisController extends Controller
         $uid = (string) $request->user()->id;
         if ($request->isMethod('put')) {
             $d = $request->validate(['short' => 'required|boolean', 'read_aloud' => 'required|boolean']);
-            $choices->put($uid, 'voice', ['short' => (bool) $d['short'], 'read_aloud' => (bool) $d['read_aloud']]);
+            $choices->put($uid, 'voice', ['short' => (bool) $d['short'], 'read_aloud' => (bool) $d['read_aloud']] + ($choices->get($uid, 'voice') ?? []));
         }
         $v = $choices->get($uid, 'voice') ?? [];
 

@@ -61,6 +61,7 @@ function follow(a) {
         if (player.item) sayToPage('player', a.arg);
         else onPage('/workspace/media', 'media', a.arg);
     } else if (a.act === 'chat') onPage('/workspace/jarvis', 'chat', a.arg);
+    else if (a.act === 'draft') onPage('/workspace/jarvis', 'draft', a.arg);
 }
 function take(j) {
     presence.value = j.presence; card.value = j.card; pending.value = j.pending; hasPhone.value = j.phone;
@@ -106,7 +107,18 @@ function onKey(e) {
 }
 // A new card takes the focus once, so the remote can act on it. Nothing is chosen for you.
 watch(key, async v => { own.value = ''; error.value = ''; if (v) { await nextTick(); cardEl.value?.focus(); } });
-onMounted(() => { window.addEventListener('keydown', onKey); poll(); });
+/* Only the local display reports what it shows. */
+let report = null;
+function reportScreen() {
+    if (!page.props.kiosk) return;
+    const main = document.querySelector('main')?.cloneNode(true);
+    main?.querySelectorAll('nav, button, select, input, textarea, svg, [data-jarvis-card]').forEach(n => n.remove());
+    csrfFetch('/workspace/overlay/ui', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        path: page.url.split('?')[0], title: document.title.slice(0, 200), text: (main?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 3000),
+    }) }).catch(() => {});
+}
+onMounted(() => { window.addEventListener('keydown', onKey); poll(); report = setInterval(reportScreen, 8000); setTimeout(reportScreen, 1500); });
+onBeforeUnmount(() => clearInterval(report));
 onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventListener('keydown', onKey); });
 </script>
 

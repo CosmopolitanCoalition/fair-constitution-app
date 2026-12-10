@@ -26,6 +26,8 @@ class Integrations
                 'fields' => [['key' => 'account_sid', 'label' => 'Account SID', 'required' => true], ['key' => 'from_number', 'label' => 'Your number (+15555550100)', 'required' => true]]],
             ['id' => 'phone', 'name' => 'Phone (softphone service)', 'does' => 'Dials and hangs up through a softphone service you run.', 'secret' => 'Service token',
                 'fields' => [['key' => 'base_url', 'label' => 'Address of the softphone service', 'required' => true], ['key' => 'sip_domain', 'label' => 'SIP domain calls go out through (for example yourname.sip.twilio.com)', 'required' => true]]],
+            ['id' => 'local_model', 'name' => 'Local model (Ollama)', 'does' => 'A model on your own network. Say "use the local model" to switch to it.', 'secret' => null,
+                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example http://192.168.1.50:11434/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true]]],
             ['id' => 'media', 'name' => 'Media library', 'does' => 'Browses and plays files from a folder on this box.', 'secret' => null,
                 'fields' => [['key' => 'root_path', 'label' => 'Folder on this box (for example /srv/media)', 'required' => true]]],
             ['id' => 'model', 'name' => 'Assistant model', 'does' => 'The language model that answers free-form questions for you.', 'secret' => 'Model API key',
@@ -110,7 +112,7 @@ class Integrations
 
                 return is_dir($root) && is_readable($root) ? ['ok' => true, 'message' => 'Folder is readable.'] : ['ok' => false, 'message' => 'That folder is not readable by the app.'];
             }
-            if ($provider === 'model') {
+            if ($provider === 'model' || $provider === 'local_model') {
                 if (! self::safeUrl((string) ($cfg['endpoint'] ?? ''))) {
                     return ['ok' => false, 'message' => 'The endpoint address is not allowed.'];
                 }

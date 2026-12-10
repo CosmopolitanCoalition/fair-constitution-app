@@ -26,6 +26,12 @@ class VoiceAssistantApiController extends Controller
     public function dictation(Request $request): JsonResponse
     {
         $d = $request->validate(['text' => 'required|string|max:20000']);
+        $uid = (string) $request->user()->id;
+        if ((\Illuminate\Support\Facades\Cache::get('jarvis:ui:'.$uid)['path'] ?? '') === '/workspace/jarvis') {
+            \Illuminate\Support\Facades\Cache::put('jarvis:act:'.$uid, ['n' => (string) \Illuminate\Support\Str::uuid(), 'act' => 'draft', 'arg' => $d['text'], 'at' => time()], 60);
+
+            return response()->json(['ok' => true, 'where' => 'message'], 201);
+        }
         \Illuminate\Support\Facades\DB::table('personal_notes')->insert([
             'id' => (string) \Illuminate\Support\Str::uuid(), 'user_id' => $request->user()->id, 'section' => 'scratch',
             'title' => \Illuminate\Support\Str::limit($d['text'], 80), 'body' => $d['text'], 'created_at' => now(), 'updated_at' => now(),
@@ -49,7 +55,7 @@ class VoiceAssistantApiController extends Controller
         }
         $done = app(\App\Services\Assistant\VoiceCommands::class)->handle((string) $request->user()->id, $data['message'], $data['tz'] ?? null);
         if ($done !== null) {
-            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => false]);
+            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?')]);
         }
         $reply = $assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? []);
         $uid = (string) $request->user()->id;

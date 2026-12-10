@@ -64,6 +64,7 @@ const saveGuide = () => run(async () => {
     addGuide.value = ''; await loadMemory();
 });
 useSpoken('chat', () => fresh());
+useSpoken('draft', text => { draft.value = `${draft.value} ${text}`.trim(); });
 const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeStyle: 'short' });
 </script>
 

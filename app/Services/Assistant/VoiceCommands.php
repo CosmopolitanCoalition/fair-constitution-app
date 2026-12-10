@@ -62,8 +62,8 @@ class VoiceCommands
             return null;
         }
 
-        return $this->questions($uid, $t, $text) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
-            ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
+        return $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
+            ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
     }
 
     private function navigate(string $uid, string $t): ?string
@@ -142,6 +142,149 @@ class VoiceCommands
         }
 
         return null;
+    }
+
+    private function screenWords(string $uid, string $t): ?string
+    {
+        if (! preg_match('/^(what is on (my|the) screen|whats on (my|the) screen|what am i looking at|read (this|the screen|it|this page)( to me| aloud)?)$/', $t)) {
+            return null;
+        }
+        $ui = Cache::get('jarvis:ui:'.$uid);
+        if (! $ui || trim((string) ($ui['text'] ?? '')) === '') {
+            return 'I cannot see a screen right now.';
+        }
+        $title = trim(Str::before((string) ($ui['title'] ?? ''), ' - '));
+
+        return trim(($title !== '' ? $title.'. ' : '').Str::limit((string) $ui['text'], str_starts_with($t, 'read') ? 900 : 300, ''));
+    }
+
+    private function brain(string $uid, string $t): ?string
+    {
+        if (! preg_match('/^(?:use|switch to) (?:the )?(local model|local|ollama|claude|main model|cloud model)$/', $t, $m)) {
+            return null;
+        }
+        $local = in_array($m[1], ['local model', 'local', 'ollama'], true);
+        if ($local && ! $this->integrations->load($uid, 'local_model')) {
+            return 'No local model is connected. Connect it under Connected services.';
+        }
+        $this->choices->put($uid, 'voice', ['brain' => $local ? 'local' : 'main'] + ($this->choices->get($uid, 'voice') ?? []));
+
+        return $local ? 'Using the local model.' : 'Using the main model.';
+    }
+
+    /** "Call Ann" reads the name back and waits for a spoken yes before anything is dialled. */
+    private function dialByName(string $uid, string $t): ?string
+    {
+        if (! preg_match('/^(?:call|dial|phone) (?!me$)(.{2,60})$/', $t, $m)) {
+            return null;
+        }
+        $who = trim($m[1]);
+        $digits = preg_replace('/[^0-9]/', '', $who);
+        if (strlen($digits) >= 7 && preg_match('/^[0-9 ]+$/', $who)) {
+            [$name, $number] = [implode(' ', str_split($digits)), $digits];
+        } else {
+            $found = DB::table('crm_contacts')->where('user_id', $uid)->whereNull('deleted_at')->whereNotNull('phone')->where('contact_class', '!=', 'blocked')
+                ->whereRaw('lower(name) like ?', ['%'.addcslashes($who, '%_\\').'%'])->orderBy('name')->limit(4)->get(['name', 'phone']);
+            if ($found->isEmpty()) {
+                return 'I do not have a number for '.$who.'.';
+            }
+            if ($found->count() > 1) {
+                return 'I found more than one: '.$found->pluck('name')->implode(', ').'. Say the full name.';
+            }
+            [$name, $number] = [$found[0]->name, $found[0]->phone];
+        }
+        if (! $this->integrations->load($uid, 'phone')) {
+            return 'The phone is not connected.';
+        }
+        Cache::put('jarvis:confirm:'.$uid, ['number' => $number, 'name' => $name], 45);
+
+        return 'Call '.$name.'? Say yes or no.';
+    }
+
+    private function confirm(string $uid, string $t): ?string
+    {
+        $c = Cache::get('jarvis:confirm:'.$uid);
+        if (! $c || ! preg_match('/^(yes|yes please|yeah|do it|call|go ahead|no|no thanks|dont)$/', $t)) {
+            return null;
+        }
+        Cache::forget('jarvis:confirm:'.$uid);
+        if (str_starts_with($t, 'no') || $t === 'dont') {
+            return 'Not calling.';
+        }
+        $domain = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($this->integrations->load($uid, 'phone')['config']['sip_domain'] ?? ''));
+        $client = $this->integrations->client($uid, 'phone');
+        if (! $client || $domain === '') {
+            return 'The phone is not fully set up.';
+        }
+        try {
+            $ok = $client->post('/dial', ['uri' => 'sip:'.ltrim((string) preg_replace('/[^0-9+]/', '', $c['number']), '+').'@'.$domain])->successful();
+        } catch (\Throwable) {
+            return 'The phone service did not answer.';
+        }
+
+        return $ok ? 'Calling '.$c['name'].'.' : 'The phone service refused the call.';
+    }
+
+    /** The television and the lights, through the person's own Home Assistant. Locks are never touched by voice. */
+    private function home(string $uid, string $t): ?string
+    {
+        $tv = null;
+        $name = null;
+        if (preg_match('/^(?:turn (on|off) (?:the )?(?:tv|television)|turn (?:the )?(?:tv|television) (on|off))$/', $t, $m)) {
+            $tv = [($m[1] ?: ($m[2] ?? '')) === 'on' ? 'turn_on' : 'turn_off', []];
+        } elseif (preg_match('/^(?:(?:tv|television) volume (up|down)|turn (?:the )?(?:tv|television) (up|down))$/', $t, $m)) {
+            $tv = [($m[1] ?: ($m[2] ?? '')) === 'up' ? 'volume_up' : 'volume_down', []];
+        } elseif (preg_match('/^(mute|unmute) (?:the )?(?:tv|television)$/', $t, $m)) {
+            $tv = ['volume_mute', ['is_volume_muted' => $m[1] === 'mute']];
+        } elseif (preg_match('/^(?:switch|set) (?:the )?(?:tv|television) to (.+)$/', $t, $m) || preg_match('/^(?:open|launch|put on) (.+) on (?:the )?(?:tv|television)$/', $t, $m)) {
+            $tv = ['select_source', ['source' => $m[1]]];
+        } elseif (preg_match('/^(?:turn|switch) (on|off) (?:the |my )?(.+)$/', $t, $m)) {
+            [$on, $name] = [$m[1], $m[2]];
+        } elseif (preg_match('/^(?:turn|switch) (?:the |my )?(.+) (on|off)$/', $t, $m)) {
+            [$on, $name] = [$m[2], $m[1]];
+        }
+        if ($tv === null && $name === null) {
+            return null;
+        }
+        $client = $this->integrations->client($uid, 'home_assistant');
+        if (! $client) {
+            return 'Home Assistant is not connected.';
+        }
+        try {
+            if ($tv !== null) {
+                $entity = (string) ($this->integrations->load($uid, 'home_assistant')['config']['tv_entity'] ?? '');
+                if ($entity === '') {
+                    return 'Set the TV entity under Connected services.';
+                }
+                [$service, $data] = $tv;
+                if ($service === 'select_source') {
+                    $sources = $client->get('/api/states/'.$entity)->json('attributes.source_list') ?? [];
+                    $match = collect($sources)->first(fn ($s) => str_replace(' ', '', strtolower($s)) === str_replace(' ', '', $data['source']));
+                    if (! $match) {
+                        return 'The TV has no input or app called '.$data['source'].'.';
+                    }
+                    $data['source'] = $match;
+                }
+
+                return $client->post('/api/services/media_player/'.$service, ['entity_id' => $entity] + $data)->successful() ? '' : 'The TV refused that.';
+            }
+            $want = preg_replace('/ lights?$/', '', $name);
+            $hit = collect($client->get('/api/states')->json() ?? [])
+                ->filter(fn ($s) => in_array(explode('.', (string) ($s['entity_id'] ?? ''))[0], ['light', 'switch', 'fan', 'scene'], true))
+                ->first(function ($s) use ($name, $want) {
+                    $n = strtolower((string) ($s['attributes']['friendly_name'] ?? ''));
+
+                    return $n === $name || $n === $want || $n === $want.' light';
+                });
+            if (! $hit) {
+                return 'I do not know a device called '.$name.'.';
+            }
+            $domain = explode('.', $hit['entity_id'])[0];
+
+            return $client->post("/api/services/{$domain}/turn_{$on}", ['entity_id' => $hit['entity_id']])->successful() ? 'Done.' : 'Home Assistant refused that.';
+        } catch (\Throwable) {
+            return 'Home Assistant did not answer.';
+        }
     }
 
     /** Search, filter and pick inside a list page. An empty page path means the page in front. */
@@ -230,6 +373,8 @@ class VoiceCommands
             (bool) preg_match('/^(previous|last)( video| song| track| episode| one)$/', $t) => 'prev',
             (bool) preg_match('/^(make it small|small player|minimize( the)?( video| player)?|picture in picture)$/', $t) => 'small',
             (bool) preg_match('/^(full screen|make it big|big player|maximize( the)?( video| player)?)$/', $t) => 'big',
+            (bool) preg_match('/^(subtitles?( on)?|show (the )?subtitles|turn on (the )?subtitles)$/', $t) => 'subson',
+            (bool) preg_match('/^(subtitles? off|hide (the )?subtitles|turn off (the )?subtitles|no subtitles)$/', $t) => 'subsoff',
             (bool) preg_match('/^(skip forward|fast forward|forward thirty seconds)$/', $t) => 'forward',
             (bool) preg_match('/^(skip back|rewind|go back thirty seconds)$/', $t) => 'rewind',
             default => null,
@@ -327,7 +472,7 @@ class VoiceCommands
             return null;
         }
         $v = $set + ($this->choices->get($uid, 'voice') ?? []) + ['short' => false, 'read_aloud' => true];
-        $this->choices->put($uid, 'voice', ['short' => (bool) $v['short'], 'read_aloud' => (bool) $v['read_aloud']]);
+        $this->choices->put($uid, 'voice', $v);
 
         return 'Done.';
     }

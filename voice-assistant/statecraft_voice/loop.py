@@ -291,8 +291,8 @@ def dictate(mic):
         say("I heard nothing to write down.")
         return
     try:
-        screen.post("dictation", {"text": full})
-        say("Saved to your scratch notes.")
+        where = screen.post("dictation", {"text": full}).get("where")
+        say("It is in the message box." if where == "message" else "Saved to your scratch notes.")
     except Exception as e:
         log("dictation not saved:", type(e).__name__)
         say("I could not save that. It is still on the screen.")

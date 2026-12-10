@@ -76,6 +76,11 @@ class AssistantService
     /** The model to use: the person's own connection first, else the node-wide setting. @return array{endpoint: string, model: string, key: string}|null */
     private function llm(string $userId): ?array
     {
+        $brain = app(\App\Services\Node\NodeChoices::class)->get($userId, 'voice')['brain'] ?? 'main';
+        $local = $brain === 'local' ? app(\App\Services\Integrations\Integrations::class)->load($userId, 'local_model') : null;
+        if ($local && ! empty($local['config']['endpoint']) && ! empty($local['config']['model'])) {
+            return ['endpoint' => (string) $local['config']['endpoint'], 'model' => (string) $local['config']['model'], 'key' => (string) $local['secret']];
+        }
         $own = app(\App\Services\Integrations\Integrations::class)->load($userId, 'model');
         if ($own && ! empty($own['config']['endpoint']) && ! empty($own['config']['model']) && $own['secret']) {
             return ['endpoint' => (string) $own['config']['endpoint'], 'model' => (string) $own['config']['model'], 'key' => (string) $own['secret']];
@@ -196,6 +201,11 @@ class AssistantService
         }
         if ($this->access->decide($userId, 'tasks')['allowed']) {
             $line .= ' Open tasks: '.DB::table('personal_tasks')->where('user_id', $userId)->whereNull('deleted_at')->where('status', 'open')->count().'.';
+        }
+
+        $ui = \Illuminate\Support\Facades\Cache::get('jarvis:ui:'.$userId);
+        if ($ui) {
+            $line .= ' The display shows '.$ui['path'].'.';
         }
 
         return $line;

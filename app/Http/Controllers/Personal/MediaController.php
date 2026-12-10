@@ -54,6 +54,28 @@ class MediaController extends Controller
         return response()->file($file); // the framework answers Range requests, so seeking works
     }
 
+    /** The subtitle file beside a video (same name, .vtt or .srt), served as WebVTT. */
+    public function subtitles(Request $r, Integrations $i)
+    {
+        $root = $this->root($r, $i);
+        $file = $this->resolve($root, trim((string) $r->query('path', ''), '/'));
+        abort_unless($file && is_file($file), 404);
+        $base = preg_replace('/\.[^.\/]+$/', '', $file);
+        foreach (['.vtt', '.srt', '.en.vtt', '.en.srt'] as $end) {
+            $sub = realpath($base.$end);
+            if ($sub && str_starts_with($sub, $root.DIRECTORY_SEPARATOR) && is_file($sub) && filesize($sub) < 3_000_000) {
+                $text = (string) file_get_contents($sub);
+                if (str_ends_with($end, '.srt')) {
+                    $text = "WEBVTT\n\n".preg_replace('/(\d{2}:\d{2}:\d{2}),(\d{3})/', '$1.$2', $text);
+                }
+
+                return response($text, 200, ['Content-Type' => 'text/vtt; charset=utf-8']);
+            }
+        }
+
+        return response("WEBVTT\n\n", 200, ['Content-Type' => 'text/vtt; charset=utf-8']);
+    }
+
     private function root(Request $r, Integrations $i): string
     {
         $c = $i->load((string) $r->user()->id, 'media');

@@ -26,6 +26,17 @@ class OverlayController extends Controller
             'phone' => DB::table('user_integrations')->where('user_id', $uid)->where('provider', 'phone')->where('enabled', true)->exists()];
     }
 
+    /** The display says what it shows, so "what is on my screen" has an answer. Held one minute, never stored. */
+    public function screen(Request $r)
+    {
+        $d = $r->validate(['path' => 'required|string|max:200', 'title' => 'nullable|string|max:200', 'text' => 'nullable|string|max:4000']);
+        if ($r->session()->get('kiosk')) {
+            \Illuminate\Support\Facades\Cache::put('jarvis:ui:'.$r->user()->id, $d, 60);
+        }
+
+        return response()->noContent();
+    }
+
     public function decide(Request $r, Approvals $approvals)
     {
         $d = $r->validate(['id' => 'required|uuid', 'approve' => 'required|boolean']);

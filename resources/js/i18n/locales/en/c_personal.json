@@ -310,5 +310,11 @@
     "health_containers": "Containers and services",
     "health_name": "Name",
     "health_cpu": "Processor",
-    "pl_show": "Show steps"
+    "pl_show": "Show steps",
+    "pl_subs": "Subtitles",
+    "pl_autoplay": "Autoplay",
+    "md_tiles": "Tiles",
+    "say_home": "Turn on the TV. TV volume up. Switch the TV to HDMI 1. Turn off the kitchen light.",
+    "say_screen": "What is on my screen. Read this. Use the local model. Use the main model.",
+    "say_phone": "Call a name from your contacts, then say yes or no."
 }

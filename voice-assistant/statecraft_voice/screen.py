@@ -14,7 +14,7 @@ def post(name, body):
     url = settings()["api_url"].rsplit("/", 1)[0] + "/" + name
     req = urllib.request.Request(url, json.dumps(body).encode(), {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=10) as r:
-        r.read()
+        return json.loads(r.read() or b"{}")
 
 
 def _run():
