@@ -100,7 +100,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->prefix('connections')->group(function () {
     $c = \App\Http\Controllers\Personal\ConnectionsController::class;
     Route::get('/', [$c, 'show'])->name('connections');
-    Route::post('/keys', [$c, 'issueKey'])->middleware('throttle:20,1,jv-kiosk-enter')->name('connections.keys.issue');
+    Route::post('/keys', [$c, 'issueKey'])->middleware('throttle:20,1,jv-keys')->name('connections.keys.issue');
     Route::delete('/keys/{id}', [$c, 'revokeKey'])->name('connections.keys.revoke');
     Route::post('/secrets', [$c, 'storeSecret'])->middleware('throttle:30,1')->name('connections.secrets.store');
     Route::post('/secrets/{id}/reveal', [$c, 'revealSecret'])->middleware('throttle:6,1')->name('connections.secrets.reveal');
