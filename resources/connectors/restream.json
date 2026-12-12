@@ -1,0 +1,52 @@
+{
+  "id": "restream",
+  "name": "Restream",
+  "group": "social",
+  "does": "Your Restream account: profile, channels and stream key.",
+  "docs": "https://developers.restream.io/docs",
+  "secret": "Client secret of your Restream app",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://api.restream.io/v2",
+  "ping": "/user/profile",
+  "oauth": {
+    "authorize": "https://api.restream.io/login",
+    "token": "https://api.restream.io/oauth/token",
+    "scopes": "profile.read channels.read stream.read",
+    "pkce": false,
+    "token_auth": "basic"
+  },
+  "actions": [
+    {
+      "id": "profile",
+      "name": "My profile",
+      "method": "GET",
+      "path": "/user/profile",
+      "params": []
+    },
+    {
+      "id": "channels",
+      "name": "My channels",
+      "method": "GET",
+      "path": "/user/channel/all",
+      "params": []
+    },
+    {
+      "id": "stream_key",
+      "name": "My stream key",
+      "method": "GET",
+      "path": "/user/streamKey",
+      "params": []
+    }
+  ],
+  "stream": {
+    "protocol": "rtmp",
+    "ingest": "rtmp://live.restream.io/live",
+    "how": "Restream sends one incoming stream to every channel you linked there. The action 'My stream key' returns the key."
+  }
+}

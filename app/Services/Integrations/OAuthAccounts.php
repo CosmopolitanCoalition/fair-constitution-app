@@ -32,14 +32,22 @@ class OAuthAccounts
         if (! $o) {
             return null;
         }
-        $tenant = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($config['tenant'] ?? '')) ?: 'common';
+        $config['tenant'] = preg_replace('/[^A-Za-z0-9.\-]/', '', (string) ($config['tenant'] ?? '')) ?: 'common';
+        $out = $o;
+        foreach (['authorize', 'token', 'api'] as $k) {
+            $out[$k] = rtrim(ConnectorTemplates::fill((string) $o[$k], $config), $k === 'api' ? '/' : '');
+            // A template may take the server address from the person (Mastodon). It must be a safe https address.
+            if (! str_starts_with($out[$k], 'https://') || ! Integrations::safeUrl($out[$k])) {
+                return null;
+            }
+        }
 
-        return ['authorize' => str_replace('{tenant}', $tenant, $o['authorize']), 'token' => str_replace('{tenant}', $tenant, $o['token'])] + $o;
+        return $out;
     }
 
     public static function redirectUri(string $provider): string
     {
-        return url("/connections/services/$provider/oauth/callback");
+        return url('/connections/services/'.Integrations::base($provider).'/oauth/callback');
     }
 
     public function connected(array $config): bool
@@ -60,17 +68,20 @@ class OAuthAccounts
         $verifier = Str::random(64);
         $request->session()->put('oauth.connect', ['provider' => $provider, 'state' => $state, 'verifier' => $verifier, 'at' => time()]);
 
-        return $spec['authorize'].'?'.http_build_query(($spec['extra'] ?? []) + [
-            'response_type' => 'code', 'client_id' => $config['client_id'], 'redirect_uri' => self::redirectUri($provider),
+        return $spec['authorize'].(str_contains($spec['authorize'], '?') ? '&' : '?').http_build_query(($spec['extra'] ?? []) + [
+            'response_type' => 'code', ($spec['client_id_param'] ?? 'client_id') => $config['client_id'], 'redirect_uri' => self::redirectUri($provider),
             'scope' => $spec['scopes'], 'state' => $state,
-            'code_challenge' => OidcClient::b64url(hash('sha256', $verifier, true)), 'code_challenge_method' => 'S256',
-        ]);
+        ] + (($spec['pkce'] ?? true) ? ['code_challenge' => OidcClient::b64url(hash('sha256', $verifier, true)), 'code_challenge_method' => 'S256'] : []));
     }
 
     /** Exchange the returned code and store the tokens. Returns a message when it fails, null when done. */
     public function finish(Request $request, string $userId, string $provider, string $code, string $state): ?string
     {
         $flow = $request->session()->pull('oauth.connect');
+        // The provider returns to the service's one address. Which of the person's accounts it is for is in the session.
+        if (is_array($flow) && Integrations::base((string) ($flow['provider'] ?? '')) === Integrations::base($provider)) {
+            $provider = (string) $flow['provider'];
+        }
         if (! is_array($flow) || ($flow['provider'] ?? null) !== $provider || ! hash_equals((string) ($flow['state'] ?? ''), $state) || time() - (int) ($flow['at'] ?? 0) > 600) {
             return 'The sign-in at the provider did not match this request. Start again.';
         }
@@ -80,10 +91,9 @@ class OAuthAccounts
             return 'Save the service settings first.';
         }
         try {
-            $r = Http::asForm()->timeout(15)->acceptJson()->post($spec['token'], array_filter([
+            $r = $this->tokenCall($spec, $c['config'], $c['secret'], [
                 'grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => self::redirectUri($provider),
-                'client_id' => $c['config']['client_id'] ?? '', 'client_secret' => $c['secret'], 'code_verifier' => $flow['verifier'],
-            ], fn ($v) => $v !== null && $v !== ''));
+            ] + (($spec['pkce'] ?? true) ? ['code_verifier' => $flow['verifier']] : []));
         } catch (\Throwable) {
             return 'The provider did not answer.';
         }
@@ -120,10 +130,7 @@ class OAuthAccounts
             if (is_array($now) && (int) ($now['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time()) {
                 return (string) $now['access_token'];
             }
-            $r = Http::asForm()->timeout(15)->acceptJson()->post($spec['token'], array_filter([
-                'grant_type' => 'refresh_token', 'refresh_token' => $tokens['refresh_token'],
-                'client_id' => $config['client_id'] ?? '', 'client_secret' => $clientSecret,
-            ], fn ($v) => $v !== null && $v !== ''));
+            $r = $this->tokenCall($spec, $config, $clientSecret, ['grant_type' => 'refresh_token', 'refresh_token' => $tokens['refresh_token']]);
             if (! $r->successful() || ! is_string($r->json('access_token'))) {
                 $this->access->log($row, $userId, 'renew', 'refused');
 
@@ -148,6 +155,19 @@ class OAuthAccounts
         }
     }
 
+    /** One call to the provider's token address. Providers differ in where the app's id and secret go. */
+    private function tokenCall(array $spec, array $config, ?string $clientSecret, array $body): \Illuminate\Http\Client\Response
+    {
+        $http = Http::asForm()->timeout(15)->acceptJson()->withUserAgent((string) config('app.name', 'Statecraft').' node');
+        $idParam = (string) ($spec['client_id_param'] ?? 'client_id');
+        $clientId = (string) ($config['client_id'] ?? '');
+        if (($spec['token_auth'] ?? 'body') === 'basic' && (string) $clientSecret !== '') {
+            return $http->withBasicAuth($clientId, (string) $clientSecret)->post($spec['token'], $body);
+        }
+
+        return $http->post($spec['token'], array_filter($body + [$idParam => $clientId, 'client_secret' => $clientSecret], fn ($v) => $v !== null && $v !== ''));
+    }
+
     private function payload(array $answer, ?string $oldRefresh): array
     {
         return [
@@ -155,7 +175,7 @@ class OAuthAccounts
             // Some providers send a new refresh token on each renewal and some send none. Keep the newest.
             'refresh_token' => is_string($answer['refresh_token'] ?? null) ? $answer['refresh_token'] : $oldRefresh,
             'expires_at' => time() + max(60, (int) ($answer['expires_in'] ?? 3600)),
-            'scope' => (string) ($answer['scope'] ?? ''),
+            'scope' => is_array($answer['scope'] ?? null) ? implode(' ', $answer['scope']) : (string) ($answer['scope'] ?? ''),
         ];
     }
 

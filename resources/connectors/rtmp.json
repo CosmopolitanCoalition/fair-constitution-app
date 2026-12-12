@@ -1,0 +1,20 @@
+{
+  "id": "rtmp",
+  "name": "Stream target (RTMP)",
+  "group": "social",
+  "does": "Any place that takes an RTMP or RTMPS stream: a platform without a sign-in connector, or a restream node of your own. Stored here so a room can be sent to it.",
+  "docs": "https://en.wikipedia.org/wiki/Real-Time_Messaging_Protocol",
+  "secret": "Stream key",
+  "fields": [
+    {
+      "key": "server",
+      "label": "Server address (for example rtmps://live.example.com/app)",
+      "required": true
+    }
+  ],
+  "reach": "stream",
+  "stream": {
+    "protocol": "rtmp"
+  },
+  "actions": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "threads",
+  "name": "Threads",
+  "group": "social",
+  "does": "Your Threads profile: read and publish.",
+  "docs": "https://developers.facebook.com/docs/threads",
+  "secret": "App secret of your Threads app",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://graph.threads.net/v1.0",
+  "ping": "/me?fields=id,username",
+  "oauth": {
+    "authorize": "https://threads.net/oauth/authorize",
+    "token": "https://graph.threads.net/oauth/access_token",
+    "scopes": "threads_basic,threads_content_publish",
+    "pkce": false
+  },
+  "actions": [
+    {
+      "id": "me",
+      "name": "My profile",
+      "method": "GET",
+      "path": "/me?fields=id,username",
+      "params": []
+    }
+  ]
+}

@@ -50,9 +50,21 @@ class Integrations
         ];
     }
 
+    /** A person may connect several accounts of one service. The key is "service" or "service.slot". */
+    public static function base(string $key): string
+    {
+        return explode('.', $key, 2)[0];
+    }
+
+    public static function validKey(string $key): bool
+    {
+        return strlen($key) <= 24 && (bool) preg_match('/^[a-z][a-z0-9_]*(\.[a-z0-9]{1,8})?$/', $key) && self::provider($key) !== null;
+    }
+
     public static function provider(string $id): ?array
     {
-        foreach (self::catalog() as $p) {
+        $id = self::base($id);
+        foreach (array_merge(self::catalog(), ConnectorTemplates::all()) as $p) {
             if ($p['id'] === $id) {
                 return $p;
             }
@@ -103,9 +115,21 @@ class Integrations
         if ($oauth = OAuthAccounts::spec($provider, $cfg)) {
             $token = app(OAuthAccounts::class)->accessToken($userId, $provider, $cfg, $c['secret']);
 
-            return $token === null ? null : $req->baseUrl($oauth['api'])->withToken($token);
+            if ($token === null) {
+                return null;
+            }
+            $req = $req->baseUrl($oauth['api'])->withToken($token)->withUserAgent((string) config('app.name', 'Statecraft').' node');
+            foreach ($oauth['headers'] ?? [] as $name => $value) {
+                $req = $req->withHeaders([$name => ConnectorTemplates::fill((string) $value, $cfg)]);
+            }
+
+            return $req;
         }
-        switch ($provider) {
+        $template = self::provider($provider);
+        if (! empty($template['template'])) {
+            return ConnectorTemplates::client($template, $cfg, $c['secret'], $req, $userId.'|'.$provider);
+        }
+        switch (self::base($provider)) {
             case 'home_assistant':
                 return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withToken((string) $c['secret']);
             case 'zabbix':
@@ -151,6 +175,19 @@ class Integrations
                 $r = $client->get($oauth['ping']);
 
                 return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The account answered.' : 'The provider answered with '.$r->status().'.'];
+            }
+            $template = self::provider($provider);
+            if (! empty($template['template'])) {
+                if (isset($template['reach'])) {
+                    return ['ok' => true, 'message' => $template['reach'] === 'browser' ? 'Saved. This service is reached from your own browser, not from the node.' : 'Saved. A stream target is used when a room is sent out. It has no test call.'];
+                }
+                $client = $this->client($userId, $provider);
+                if (! $client) {
+                    return ['ok' => false, 'message' => 'The service refused the credential, or the address is not allowed.'];
+                }
+                $r = $client->get(ConnectorTemplates::fill((string) ($template['ping'] ?? '/'), $cfg));
+
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];
             }
             if ($provider === 'model' || $provider === 'local_model') {
                 if (! self::safeUrl((string) ($cfg['endpoint'] ?? ''))) {

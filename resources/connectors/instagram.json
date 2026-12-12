@@ -1,0 +1,32 @@
+{
+  "id": "instagram",
+  "name": "Instagram",
+  "group": "social",
+  "does": "Instagram professional accounts linked to your Pages: read and publish.",
+  "docs": "https://developers.facebook.com/docs/instagram-platform",
+  "secret": "App secret of your Meta app",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://graph.facebook.com/v21.0",
+  "ping": "/me",
+  "oauth": {
+    "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
+    "token": "https://graph.facebook.com/v21.0/oauth/access_token",
+    "scopes": "pages_show_list,instagram_basic,instagram_content_publish",
+    "pkce": false
+  },
+  "actions": [
+    {
+      "id": "my_accounts",
+      "name": "Instagram accounts on my Pages",
+      "method": "GET",
+      "path": "/me/accounts?fields=name,instagram_business_account",
+      "params": []
+    }
+  ]
+}

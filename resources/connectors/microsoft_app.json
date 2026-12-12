@@ -1,0 +1,48 @@
+{
+  "id": "microsoft_app",
+  "name": "Microsoft app",
+  "group": "infra",
+  "does": "A Microsoft Entra service principal. It acts as the app itself, with the permissions an administrator gave it. No person signs in.",
+  "docs": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow",
+  "secret": "Client secret of the app registration",
+  "fields": [
+    {
+      "key": "tenant",
+      "label": "Tenant ID",
+      "required": true
+    },
+    {
+      "key": "client_id",
+      "label": "Application (client) ID",
+      "required": true
+    },
+    {
+      "key": "scope",
+      "label": "Scope (leave empty for Microsoft Graph)",
+      "required": false
+    }
+  ],
+  "api": "{api_base|https://graph.microsoft.com/v1.0}",
+  "ping": "/organization?$select=id,displayName",
+  "auth": {
+    "type": "client_credentials",
+    "token": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+    "scope": "{scope|https://graph.microsoft.com/.default}"
+  },
+  "actions": [
+    {
+      "id": "organization",
+      "name": "The organization",
+      "method": "GET",
+      "path": "/organization?$select=id,displayName",
+      "params": []
+    },
+    {
+      "id": "users",
+      "name": "First 25 users",
+      "method": "GET",
+      "path": "/users?$top=25&$select=displayName,userPrincipalName",
+      "params": []
+    }
+  ]
+}

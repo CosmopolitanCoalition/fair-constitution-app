@@ -29,7 +29,8 @@ class AccountSync
     /** @return array{ok: bool, message: string, events?: int, contacts?: int} */
     public function run(string $userId, string $provider): array
     {
-        if (! in_array($provider, self::PROVIDERS, true)) {
+        $kind = Integrations::base($provider);
+        if (! in_array($kind, self::PROVIDERS, true)) {
             return ['ok' => false, 'message' => 'This service has nothing to copy.'];
         }
         $client = $this->integrations->client($userId, $provider);
@@ -39,8 +40,8 @@ class AccountSync
         $from = CarbonImmutable::now('UTC')->subDays(self::DAYS_BACK)->startOfDay();
         $to = CarbonImmutable::now('UTC')->addDays(self::DAYS_AHEAD)->endOfDay();
         try {
-            [$events, $eventsWhole] = $provider === 'microsoft' ? $this->microsoftEvents($client, $from, $to) : $this->googleEvents($client, $from, $to);
-            [$contacts] = $provider === 'microsoft' ? $this->microsoftContacts($client) : $this->googleContacts($client);
+            [$events, $eventsWhole] = $kind === 'microsoft' ? $this->microsoftEvents($client, $from, $to) : $this->googleEvents($client, $from, $to);
+            [$contacts] = $kind === 'microsoft' ? $this->microsoftContacts($client) : $this->googleContacts($client);
         } catch (\Throwable $e) {
             return ['ok' => false, 'message' => 'The provider did not answer or refused the request.'];
         }

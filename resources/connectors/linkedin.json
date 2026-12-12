@@ -1,0 +1,32 @@
+{
+  "id": "linkedin",
+  "name": "LinkedIn",
+  "group": "social",
+  "does": "Your LinkedIn profile: read it and publish posts.",
+  "docs": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+  "secret": "Client secret of your LinkedIn app",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://api.linkedin.com",
+  "ping": "/v2/userinfo",
+  "oauth": {
+    "authorize": "https://www.linkedin.com/oauth/v2/authorization",
+    "token": "https://www.linkedin.com/oauth/v2/accessToken",
+    "scopes": "openid profile w_member_social",
+    "pkce": false
+  },
+  "actions": [
+    {
+      "id": "me",
+      "name": "My profile",
+      "method": "GET",
+      "path": "/v2/userinfo",
+      "params": []
+    }
+  ]
+}

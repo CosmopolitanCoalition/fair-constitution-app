@@ -1,0 +1,53 @@
+{
+  "id": "twitch",
+  "name": "Twitch",
+  "group": "social",
+  "does": "Your Twitch channel: account, stream key and stream facts.",
+  "docs": "https://dev.twitch.tv/docs/authentication/",
+  "secret": "Client secret of your Twitch app",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://api.twitch.tv/helix",
+  "ping": "/users",
+  "headers": {
+    "Client-Id": "{client_id}"
+  },
+  "oauth": {
+    "authorize": "https://id.twitch.tv/oauth2/authorize",
+    "token": "https://id.twitch.tv/oauth2/token",
+    "scopes": "user:read:email channel:read:stream_key channel:manage:broadcast",
+    "pkce": false
+  },
+  "actions": [
+    {
+      "id": "me",
+      "name": "My account",
+      "method": "GET",
+      "path": "/users",
+      "params": []
+    },
+    {
+      "id": "stream_key",
+      "name": "My stream key",
+      "method": "GET",
+      "path": "/streams/key?broadcaster_id={broadcaster_id}",
+      "params": [
+        {
+          "key": "broadcaster_id",
+          "label": "Your user ID",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "stream": {
+    "protocol": "rtmp",
+    "ingest": "rtmp://live.twitch.tv/app",
+    "how": "The action 'My stream key' returns the key. It needs your user ID from 'My account'."
+  }
+}

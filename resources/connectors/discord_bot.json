@@ -1,0 +1,36 @@
+{
+  "id": "discord_bot",
+  "name": "Discord bot",
+  "group": "messaging",
+  "does": "A Discord bot of yours: post messages to a channel.",
+  "docs": "https://discord.com/developers/docs/reference#authentication",
+  "secret": "Bot token",
+  "fields": [],
+  "api": "https://discord.com/api/v10",
+  "ping": "/users/@me",
+  "auth": {
+    "type": "header",
+    "name": "Authorization",
+    "prefix": "Bot "
+  },
+  "actions": [
+    {
+      "id": "send",
+      "name": "Send a message to a channel",
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages",
+      "params": [
+        {
+          "key": "channel_id",
+          "label": "Channel ID",
+          "required": true
+        },
+        {
+          "key": "content",
+          "label": "Message",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

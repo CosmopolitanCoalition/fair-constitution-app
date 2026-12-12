@@ -510,5 +510,14 @@
   "people_prev": "Earlier",
   "people_next": "Later",
   "cred_type": "Kind of credential",
-  "cred_type_other": "Other (name the service yourself)"
+  "cred_type_other": "Other (name the service yourself)",
+  "svc_find": "Find a service",
+  "svc_docs": "Provider documentation",
+  "svc_set_up": "Set up",
+  "svc_actions": "Try it",
+  "svc_action_writes": "This one changes something at the service.",
+  "svc_another": "Add another account of this service. Give it a short name.",
+  "svc_another_add": "Add",
+  "svc_another_taken": "Use a different short name.",
+  "sec_prov_presets": "Start from a known service:"
 }

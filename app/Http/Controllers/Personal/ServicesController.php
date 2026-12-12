@@ -12,17 +12,37 @@ use Inertia\Inertia;
 /** Connect the outside services a person uses. Credentials come from the person's own vault. Session auth only. */
 class ServicesController extends Controller
 {
+    private const BUILT_IN_GROUPS = [
+        'microsoft' => 'accounts', 'google' => 'accounts', 'texts' => 'messaging', 'zabbix' => 'infra', 'cloudflare' => 'infra', 'n8n' => 'infra',
+    ];
+
     public function show(Request $request)
     {
         $uid = $request->user()->id;
-        $saved = DB::table('user_integrations')->where('user_id', $uid)->get()->keyBy('provider');
+        $saved = DB::table('user_integrations')->where('user_id', $uid)->orderBy('created_at')->get();
+        $accounts = app(\App\Services\Integrations\OAuthAccounts::class);
+        $cards = [];
+        foreach (array_merge(Integrations::catalog(), \App\Services\Integrations\ConnectorTemplates::all()) as $p) {
+            $p += ['group' => self::BUILT_IN_GROUPS[$p['id']] ?? 'home', 'actions' => []];
+            if (isset($p['oauth'])) {
+                $p['redirect_uri'] = \App\Services\Integrations\OAuthAccounts::redirectUri($p['id']);
+            }
+            // One card for the service, and one more for each further account the person added.
+            $rows = $saved->filter(fn ($r) => Integrations::base((string) $r->provider) === $p['id'])->keyBy('provider');
+            foreach (array_unique(array_merge([$p['id']], $rows->keys()->all())) as $key) {
+                $r = $rows->get($key);
+                $config = $r ? (json_decode((string) $r->config, true) ?: []) : [];
+                $cards[] = $p + ['key' => $key, 'label' => $config['_label'] ?? null, 'saved' => $r ? [
+                    'account_connected' => isset($p['oauth']) && $accounts->connected($config),
+                    'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'enabled' => (bool) $r->enabled,
+                    'last_status' => $r->last_status, 'last_message' => $r->last_message, 'last_checked_at' => $r->last_checked_at,
+                ] : null];
+            }
+        }
 
         return Inertia::render('Personal/Services', [
-            'providers' => collect(Integrations::catalog())->map(fn ($p) => $p + (isset($p['oauth']) ? ['redirect_uri' => \App\Services\Integrations\OAuthAccounts::redirectUri($p['id'])] : []) + ['saved' => ($r = $saved->get($p['id'])) ? [
-                'account_connected' => isset($p['oauth']) && app(\App\Services\Integrations\OAuthAccounts::class)->connected(json_decode((string) $r->config, true) ?: []),
-                'config' => array_filter(json_decode((string) $r->config, true) ?: [], fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'enabled' => (bool) $r->enabled,
-                'last_status' => $r->last_status, 'last_message' => $r->last_message, 'last_checked_at' => $r->last_checked_at,
-            ] : null])->values(),
+            'providers' => $cards,
+            'groups' => \App\Services\Integrations\ConnectorTemplates::GROUPS,
             'secrets' => app(\App\Services\Credentials\CredentialAccess::class)->usableBy((string) $uid),
         ]);
     }
@@ -64,10 +84,19 @@ class ServicesController extends Controller
 
     public function save(Request $request, string $provider)
     {
+        abort_unless(Integrations::validKey($provider), 404);
         $p = Integrations::provider($provider);
-        abort_unless($p, 404);
         $uid = (string) $request->user()->id;
-        $d = $request->validate(['config' => 'required|array', 'secret_id' => 'nullable|uuid', 'enabled' => 'nullable|boolean']);
+        $d = $request->validate(['config' => 'present|array', 'secret_id' => 'nullable|uuid', 'enabled' => 'nullable|boolean', 'label' => 'nullable|string|max:60', 'draft' => 'nullable|boolean']);
+        if (! empty($d['draft'])) {
+            // A further account of a service starts as an empty card with its name. The person fills it in next.
+            abort_if(DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->exists(), 422, 'Use a different short name.');
+            abort_if(DB::table('user_integrations')->where('user_id', $uid)->count() >= 80, 422, 'Too many connected services.');
+            DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $uid, 'provider' => $provider, 'enabled' => true,
+                'config' => json_encode(['_label' => trim((string) ($d['label'] ?? '')) ?: $provider]), 'created_at' => now(), 'updated_at' => now()]);
+
+            return response()->noContent();
+        }
         $config = [];
         foreach ($p['fields'] as $f) {
             $v = trim((string) ($d['config'][$f['key']] ?? ''));
@@ -87,6 +116,9 @@ class ServicesController extends Controller
         $old = DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->value('config');
         // Keys the node set itself (they start with "_", for example the stored account tokens) stay when settings are saved.
         $config += array_filter(json_decode((string) $old, true) ?: [], fn ($k) => str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY);
+        if (isset($d['label']) && trim($d['label']) !== '') {
+            $config['_label'] = trim($d['label']);
+        }
         $exists = $old !== null;
         $row = ['config' => json_encode($config), 'secret_id' => $secretId, 'enabled' => $d['enabled'] ?? true, 'updated_at' => $now, 'last_status' => null, 'last_message' => null];
         $exists
@@ -98,7 +130,7 @@ class ServicesController extends Controller
 
     public function test(Request $request, string $provider, Integrations $integrations)
     {
-        abort_unless(Integrations::provider($provider), 404);
+        abort_unless(Integrations::validKey($provider), 404);
         $uid = (string) $request->user()->id;
         $r = $integrations->ping($uid, $provider);
         DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->update([
@@ -108,10 +140,32 @@ class ServicesController extends Controller
         return response()->json($r);
     }
 
+    /** Run one call a connector template declares, as the signed-in person, and return what the service answered. */
+    public function run(Request $request, string $provider, string $action, Integrations $integrations)
+    {
+        abort_unless(Integrations::validKey($provider), 404);
+        $template = Integrations::provider($provider);
+        $uid = (string) $request->user()->id;
+        $c = $integrations->load($uid, $provider);
+        abort_unless($c, 422, 'Save and connect this service first.');
+        $call = \App\Services\Integrations\ConnectorTemplates::call($template, $action, $c['config'], (array) $request->input('params', []));
+        abort_if(is_string($call), 422, is_string($call) ? $call : '');
+        $client = $integrations->client($uid, $provider);
+        abort_unless($client, 422, 'The service is not connected, or it refused the credential.');
+        try {
+            $r = $call['method'] === 'GET' ? $client->get($call['path']) : $client->send($call['method'], $call['path'], ['json' => $call['body']]);
+        } catch (\Throwable) {
+            abort(502, 'The service did not answer.');
+        }
+        $body = $r->json();
+
+        return response()->json(['ok' => $r->successful(), 'status' => $r->status(), 'answer' => $body !== null ? $body : mb_substr((string) $r->body(), 0, 4000)]);
+    }
+
     /** Copy calendar and contacts from the connected account now. */
     public function sync(Request $request, string $provider, \App\Services\Integrations\AccountSync $sync)
     {
-        abort_unless(in_array($provider, \App\Services\Integrations\AccountSync::PROVIDERS, true), 404);
+        abort_unless(Integrations::validKey($provider) && in_array(Integrations::base($provider), \App\Services\Integrations\AccountSync::PROVIDERS, true), 404);
         $uid = (string) $request->user()->id;
         $r = $sync->run($uid, $provider);
         DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->update([
@@ -124,7 +178,7 @@ class ServicesController extends Controller
     /** Send the person to the provider to sign in and approve access. */
     public function oauthStart(Request $request, string $provider, \App\Services\Integrations\OAuthAccounts $accounts)
     {
-        abort_unless(isset(Integrations::provider($provider)['oauth']), 404);
+        abort_unless(Integrations::validKey($provider) && isset(Integrations::provider($provider)['oauth']), 404);
         $to = $accounts->begin($request, (string) $request->user()->id, $provider);
 
         return $to ? redirect()->away($to) : redirect('/connections/services')->with('status', 'Save the service settings first.');
@@ -132,7 +186,7 @@ class ServicesController extends Controller
 
     public function oauthCallback(Request $request, string $provider, \App\Services\Integrations\OAuthAccounts $accounts)
     {
-        abort_unless(isset(Integrations::provider($provider)['oauth']), 404);
+        abort_unless(Integrations::validKey($provider) && isset(Integrations::provider($provider)['oauth']), 404);
         if (! $request->filled('code') || ! $request->filled('state')) {
             return redirect('/connections/services')->with('status', 'The provider did not approve the connection.');
         }

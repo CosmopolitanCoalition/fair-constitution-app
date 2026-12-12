@@ -1,0 +1,46 @@
+{
+  "id": "http_header",
+  "name": "Web service (header)",
+  "group": "infra",
+  "does": "Any web service that takes a key in a request header.",
+  "docs": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Authorization",
+  "secret": "Header value",
+  "fields": [
+    {
+      "key": "base_url",
+      "label": "Address of the service",
+      "required": true
+    },
+    {
+      "key": "header",
+      "label": "Header name (for example Authorization or X-API-Key)",
+      "required": true
+    },
+    {
+      "key": "check_path",
+      "label": "Path to call for the test (for example /health)",
+      "required": false
+    }
+  ],
+  "api": "{base_url}",
+  "ping": "{check_path|/}",
+  "auth": {
+    "type": "header",
+    "name_field": "header"
+  },
+  "actions": [
+    {
+      "id": "get",
+      "name": "Read a path",
+      "method": "GET",
+      "path": "{path}",
+      "params": [
+        {
+          "key": "path",
+          "label": "Path (for example /status)",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

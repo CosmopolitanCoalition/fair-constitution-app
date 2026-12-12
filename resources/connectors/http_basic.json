@@ -1,0 +1,46 @@
+{
+  "id": "http_basic",
+  "name": "Web service (password)",
+  "group": "infra",
+  "does": "Any web service that takes a user name and password.",
+  "docs": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication",
+  "secret": "Password",
+  "fields": [
+    {
+      "key": "base_url",
+      "label": "Address of the service",
+      "required": true
+    },
+    {
+      "key": "username",
+      "label": "User name",
+      "required": true
+    },
+    {
+      "key": "check_path",
+      "label": "Path to call for the test (for example /health)",
+      "required": false
+    }
+  ],
+  "api": "{base_url}",
+  "ping": "{check_path|/}",
+  "auth": {
+    "type": "basic",
+    "username_field": "username"
+  },
+  "actions": [
+    {
+      "id": "get",
+      "name": "Read a path",
+      "method": "GET",
+      "path": "{path}",
+      "params": [
+        {
+          "key": "path",
+          "label": "Path (for example /status)",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

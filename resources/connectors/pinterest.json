@@ -1,0 +1,33 @@
+{
+  "id": "pinterest",
+  "name": "Pinterest",
+  "group": "social",
+  "does": "Your Pinterest account: boards and pins.",
+  "docs": "https://developers.pinterest.com/docs/getting-started/authentication/",
+  "secret": "App secret of your Pinterest app",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "App ID",
+      "required": true
+    }
+  ],
+  "api": "https://api.pinterest.com/v5",
+  "ping": "/user_account",
+  "oauth": {
+    "authorize": "https://www.pinterest.com/oauth/",
+    "token": "https://api.pinterest.com/v5/oauth/token",
+    "scopes": "user_accounts:read,boards:read,pins:read,pins:write",
+    "pkce": false,
+    "token_auth": "basic"
+  },
+  "actions": [
+    {
+      "id": "boards",
+      "name": "My boards",
+      "method": "GET",
+      "path": "/boards",
+      "params": []
+    }
+  ]
+}

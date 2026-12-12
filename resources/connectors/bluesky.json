@@ -1,0 +1,41 @@
+{
+  "id": "bluesky",
+  "name": "Bluesky",
+  "group": "social",
+  "does": "Your Bluesky account, signed in with an app password.",
+  "docs": "https://docs.bsky.app/docs/api/com-atproto-server-create-session",
+  "secret": "App password (make one in Bluesky settings)",
+  "fields": [
+    {
+      "key": "handle",
+      "label": "Your handle (for example name.bsky.social)",
+      "required": true
+    },
+    {
+      "key": "base_url",
+      "label": "Server, when it is not bsky.social",
+      "required": false
+    }
+  ],
+  "api": "{base_url|https://bsky.social}/xrpc",
+  "ping": "/com.atproto.server.getSession",
+  "auth": {
+    "type": "login",
+    "path": "/com.atproto.server.createSession",
+    "body": {
+      "identifier": "{handle}",
+      "password": "{secret}"
+    },
+    "token_field": "accessJwt",
+    "ttl": 3000
+  },
+  "actions": [
+    {
+      "id": "me",
+      "name": "My session",
+      "method": "GET",
+      "path": "/com.atproto.server.getSession",
+      "params": []
+    }
+  ]
+}

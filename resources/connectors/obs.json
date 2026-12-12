@@ -1,0 +1,22 @@
+{
+  "id": "obs",
+  "name": "OBS Studio",
+  "group": "social",
+  "does": "OBS on your own computer, through its WebSocket server (Tools, WebSocket Server Settings). Your browser talks to OBS. The node does not.",
+  "docs": "https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md",
+  "secret": "WebSocket server password (leave empty when authentication is off)",
+  "secret_optional": true,
+  "fields": [
+    {
+      "key": "host",
+      "label": "Computer that runs OBS (for example localhost)",
+      "required": true
+    },
+    {
+      "key": "port",
+      "label": "Port (4455 unless you changed it)",
+      "required": false
+    }
+  ],
+  "reach": "browser"
+}

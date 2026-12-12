@@ -1,0 +1,180 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\User;
+use App\Services\Integrations\ConnectorTemplates;
+use App\Services\Integrations\Integrations;
+use App\Services\Integrations\OAuthAccounts;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Client\Request as OutRequest;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+/** The connector template repository: every file is well formed, and the generic client honours each way of presenting a credential. */
+class ConnectorTemplatesTest extends TestCase
+{
+    private User $u;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Schema::dropIfExists('users');
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_12_160000_signin_providers_and_two_factor'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
+        Cache::flush();
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => 'a', 'email' => 'a@example.test', 'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
+        $this->u = User::query()->findOrFail($id);
+        $this->actingAs($this->u);
+    }
+
+    private function secret(string $value): string
+    {
+        $name = 's'.Str::random(8);
+        $this->postJson('/connections/secrets', ['name' => $name, 'provider' => 'x', 'value' => $value])->assertCreated();
+
+        return (string) DB::table('user_secrets')->where('name', $name)->value('id');
+    }
+
+    public function test_every_template_file_is_well_formed(): void
+    {
+        $all = ConnectorTemplates::all();
+        $this->assertGreaterThanOrEqual(22, count($all));
+        $builtIn = array_column(Integrations::catalog(), 'id');
+        foreach ($all as $t) {
+            $id = $t['id'];
+            $this->assertNotContains($id, $builtIn, "$id repeats a built-in service");
+            $this->assertArrayHasKey($t['group'], ConnectorTemplates::GROUPS, $id);
+            $this->assertNotSame('', trim((string) ($t['name'] ?? '')), $id);
+            $this->assertStringStartsWith('https://', (string) ($t['docs'] ?? ''), "$id needs a documentation link");
+            $this->assertTrue(isset($t['oauth']) || isset($t['auth']) || isset($t['reach']), "$id says no way to present a credential");
+            foreach ($t['fields'] as $f) {
+                $this->assertMatchesRegularExpression('/^[a-z_]+$/', $f['key'], $id);
+                $this->assertStringStartsNotWith('_', $f['key'], $id);
+            }
+            if (isset($t['oauth'])) {
+                $this->assertContains('client_id', array_column($t['fields'], 'key'), $id);
+                $spec = OAuthAccounts::spec($id, ['client_id' => 'c', 'base_url' => 'https://social.example.test']);
+                $this->assertNotNull($spec, "$id OAuth addresses must be https");
+                $this->assertNotSame('', (string) $spec['scopes'], $id);
+            }
+            foreach ($t['actions'] as $a) {
+                $this->assertContains($a['method'], ['GET', 'POST'], "$id.{$a['id']}");
+                $this->assertStringStartsWith('/', str_replace('{path}', '/', $a['path']), "$id.{$a['id']}");
+            }
+        }
+    }
+
+    public function test_a_header_service_sends_the_named_header_and_runs_a_declared_action(): void
+    {
+        Http::fake(['https://api.example.test/*' => Http::response(['up' => true])]);
+        $this->putJson('/connections/services/http_header', ['config' => ['base_url' => 'https://api.example.test', 'header' => 'X-API-Key', 'check_path' => '/health'], 'secret_id' => $this->secret('header-value-123')])->assertNoContent();
+        $this->postJson('/connections/services/http_header/test')->assertOk()->assertJsonPath('ok', true);
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'https://api.example.test/health' && $r->hasHeader('X-API-Key', 'header-value-123'));
+
+        $out = $this->postJson('/connections/services/http_header/run/get', ['params' => ['path' => 'https://evil.example/v1/items']])->assertOk();
+        $out->assertJson(['ok' => true, 'answer' => ['up' => true]]);
+        $this->assertStringNotContainsString('header-value-123', $out->getContent());
+        // A full address typed as the path keeps only its path. The key never goes to another host.
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'https://api.example.test/v1/items');
+        Http::assertNotSent(fn (OutRequest $r) => str_contains($r->url(), 'evil.example'));
+        $this->postJson('/connections/services/http_header/run/no_such')->assertStatus(422);
+        $this->postJson('/connections/services/http_header/run/get')->assertStatus(422);
+    }
+
+    public function test_a_bot_token_in_the_path_a_post_action_and_a_second_account(): void
+    {
+        Http::fake(['https://api.telegram.org/*' => Http::response(['ok' => true])]);
+        $this->putJson('/connections/services/telegram', ['config' => [], 'secret_id' => $this->secret('111:AAA')])->assertNoContent();
+        $this->putJson('/connections/services/telegram.work', ['config' => [], 'draft' => true, 'label' => 'Work bot'])->assertNoContent();
+        $this->putJson('/connections/services/telegram.work', ['config' => [], 'draft' => true, 'label' => 'Work bot'])->assertStatus(422);
+        $this->putJson('/connections/services/telegram.work', ['config' => [], 'secret_id' => $this->secret('222:BBB')])->assertNoContent();
+        $this->assertSame('Work bot', json_decode(DB::table('user_integrations')->where('provider', 'telegram.work')->value('config'), true)['_label']);
+
+        $this->postJson('/connections/services/telegram.work/run/send', ['params' => ['chat_id' => '42', 'text' => 'hello']])->assertOk()->assertJsonPath('ok', true);
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'https://api.telegram.org/bot222:BBB/sendMessage' && $r->method() === 'POST' && $r['chat_id'] === '42' && $r['text'] === 'hello');
+        $this->postJson('/connections/services/telegram/test')->assertOk()->assertJsonPath('ok', true);
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'https://api.telegram.org/bot111:AAA/getMe');
+        $this->putJson('/connections/services/telegram.TOO-LONG-SLOT', ['config' => []])->assertNotFound();
+        $this->putJson('/connections/services/nothing', ['config' => []])->assertNotFound();
+    }
+
+    public function test_a_service_principal_gets_a_token_once_and_a_login_service_signs_in(): void
+    {
+        Http::fake([
+            'https://login.microsoftonline.com/tenant-1/oauth2/v2.0/token' => Http::response(['access_token' => 'app-token', 'expires_in' => 3600]),
+            'https://graph.microsoft.com/*' => Http::response(['value' => []]),
+            'https://bsky.social/xrpc/com.atproto.server.createSession' => Http::response(['accessJwt' => 'session-jwt']),
+            'https://bsky.social/xrpc/*' => Http::response(['handle' => 'me.bsky.social']),
+        ]);
+        $this->putJson('/connections/services/microsoft_app', ['config' => ['tenant' => 'tenant-1', 'client_id' => 'app-1'], 'secret_id' => $this->secret('sp-secret-1')])->assertNoContent();
+        $this->postJson('/connections/services/microsoft_app/test')->assertOk()->assertJsonPath('ok', true);
+        $this->postJson('/connections/services/microsoft_app/run/users')->assertOk()->assertJsonPath('ok', true);
+        Http::assertSentCount(3);
+        Http::assertSent(fn (OutRequest $r) => str_ends_with($r->url(), '/oauth2/v2.0/token') && $r['grant_type'] === 'client_credentials' && $r['client_secret'] === 'sp-secret-1' && $r['scope'] === 'https://graph.microsoft.com/.default');
+        Http::assertSent(fn (OutRequest $r) => str_starts_with($r->url(), 'https://graph.microsoft.com/v1.0/users') && $r->hasHeader('Authorization', 'Bearer app-token'));
+
+        $this->putJson('/connections/services/bluesky', ['config' => ['handle' => 'me.bsky.social'], 'secret_id' => $this->secret('app-pass-1')])->assertNoContent();
+        $this->postJson('/connections/services/bluesky/test')->assertOk()->assertJsonPath('ok', true);
+        Http::assertSent(fn (OutRequest $r) => str_ends_with($r->url(), 'createSession') && $r['identifier'] === 'me.bsky.social' && $r['password'] === 'app-pass-1');
+        Http::assertSent(fn (OutRequest $r) => str_ends_with($r->url(), 'getSession') && $r->hasHeader('Authorization', 'Bearer session-jwt'));
+    }
+
+    public function test_provider_quirks_in_the_sign_in_address_and_the_token_call(): void
+    {
+        // TikTok names the app id "client_key" and uses no PKCE. Reddit takes the app's id and secret as Basic and asks for a lasting grant.
+        $this->putJson('/connections/services/tiktok', ['config' => ['client_id' => 'tk-1'], 'secret_id' => $this->secret('tk-secret')])->assertNoContent();
+        parse_str((string) parse_url($this->get('/connections/services/tiktok/oauth/start')->headers->get('Location'), PHP_URL_QUERY), $q);
+        $this->assertSame('tk-1', $q['client_key']);
+        $this->assertArrayNotHasKey('client_id', $q);
+        $this->assertArrayNotHasKey('code_challenge', $q);
+
+        $this->putJson('/connections/services/reddit.alt', ['config' => [], 'draft' => true, 'label' => 'Alt'])->assertNoContent();
+        $this->putJson('/connections/services/reddit.alt', ['config' => ['client_id' => 'rd-1'], 'secret_id' => $this->secret('rd-secret')])->assertNoContent();
+        $to = $this->get('/connections/services/reddit.alt/oauth/start')->headers->get('Location');
+        parse_str((string) parse_url($to, PHP_URL_QUERY), $q);
+        $this->assertSame('permanent', $q['duration']);
+        $this->assertStringEndsWith('/connections/services/reddit/oauth/callback', $q['redirect_uri']);
+        Http::fake(['https://www.reddit.com/api/v1/access_token' => Http::response(['access_token' => 'rd-access', 'refresh_token' => 'rd-refresh', 'expires_in' => 3600]), 'https://oauth.reddit.com/*' => Http::response(['name' => 'me'])]);
+        $this->get('/connections/services/reddit/oauth/callback?code=c&state='.$q['state'])->assertRedirect('/connections/services');
+        Http::assertSent(fn (OutRequest $r) => str_ends_with($r->url(), '/access_token') && $r->hasHeader('Authorization', 'Basic '.base64_encode('rd-1:rd-secret')) && ! isset($r['client_secret']));
+        $this->assertSame('oauth:reddit.alt', DB::table('user_secrets')->where('kind', 'oauth')->value('name'));
+        $this->postJson('/connections/services/reddit.alt/run/me')->assertOk()->assertJsonPath('answer.name', 'me');
+
+        // Mastodon: the server address comes from the person and must be a safe https address.
+        $this->assertNull(OAuthAccounts::spec('mastodon', ['base_url' => 'http://169.254.169.254', 'client_id' => 'c']));
+        $this->assertSame('https://social.example.test/oauth/token', OAuthAccounts::spec('mastodon', ['base_url' => 'https://social.example.test', 'client_id' => 'c'])['token']);
+    }
+
+    public function test_a_browser_or_stream_service_is_stored_and_never_called(): void
+    {
+        Http::fake();
+        $this->putJson('/connections/services/obs', ['config' => ['host' => 'localhost', 'port' => '4455']])->assertNoContent();
+        $this->putJson('/connections/services/rtmp', ['config' => ['server' => 'rtmps://live.example.test/app'], 'secret_id' => $this->secret('stream-key-1')])->assertNoContent();
+        $this->postJson('/connections/services/obs/test')->assertOk()->assertJsonPath('ok', true);
+        $this->postJson('/connections/services/rtmp/test')->assertOk()->assertJsonPath('ok', true);
+        $this->assertNull(app(Integrations::class)->client((string) $this->u->id, 'rtmp'));
+        Http::assertNothingSent();
+    }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "whatsapp",
+  "name": "WhatsApp Business",
+  "group": "messaging",
+  "does": "A WhatsApp Business number of yours, through the Cloud API.",
+  "docs": "https://developers.facebook.com/docs/whatsapp/cloud-api",
+  "secret": "Access token",
+  "fields": [
+    {
+      "key": "phone_number_id",
+      "label": "Phone number ID",
+      "required": true
+    }
+  ],
+  "api": "https://graph.facebook.com/v21.0",
+  "ping": "/{phone_number_id}",
+  "auth": {
+    "type": "bearer"
+  },
+  "actions": [
+    {
+      "id": "number",
+      "name": "About the number",
+      "method": "GET",
+      "path": "/{phone_number_id}",
+      "params": []
+    }
+  ]
+}

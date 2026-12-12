@@ -1,0 +1,53 @@
+{
+  "id": "youtube",
+  "name": "YouTube",
+  "group": "social",
+  "does": "Your channel: read channel and video facts, and manage live broadcasts.",
+  "docs": "https://developers.google.com/youtube/v3",
+  "secret": "Client secret of your Google OAuth client",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://www.googleapis.com/youtube/v3",
+  "ping": "/channels?part=snippet&mine=true",
+  "oauth": {
+    "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
+    "token": "https://oauth2.googleapis.com/token",
+    "scopes": "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload",
+    "extra": {
+      "access_type": "offline",
+      "prompt": "consent"
+    }
+  },
+  "actions": [
+    {
+      "id": "my_channel",
+      "name": "My channel",
+      "method": "GET",
+      "path": "/channels?part=snippet,statistics&mine=true",
+      "params": []
+    },
+    {
+      "id": "my_broadcasts",
+      "name": "My live broadcasts",
+      "method": "GET",
+      "path": "/liveBroadcasts?part=snippet,status&mine=true&maxResults=10",
+      "params": []
+    },
+    {
+      "id": "stream_keys",
+      "name": "My stream keys",
+      "method": "GET",
+      "path": "/liveStreams?part=cdn,snippet&mine=true",
+      "params": []
+    }
+  ],
+  "stream": {
+    "protocol": "rtmp",
+    "how": "The action 'My stream keys' returns the ingest address and stream name of each of your live streams."
+  }
+}

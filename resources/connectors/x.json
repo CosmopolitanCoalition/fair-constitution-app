@@ -1,0 +1,33 @@
+{
+  "id": "x",
+  "name": "X",
+  "group": "social",
+  "does": "Your X account: read it and publish posts.",
+  "docs": "https://docs.x.com/resources/fundamentals/authentication/oauth-2-0/authorization-code",
+  "secret": "Client secret of your X app (leave empty for a public client)",
+  "secret_optional": true,
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://api.x.com/2",
+  "ping": "/users/me",
+  "oauth": {
+    "authorize": "https://x.com/i/oauth2/authorize",
+    "token": "https://api.x.com/2/oauth2/token",
+    "scopes": "tweet.read tweet.write users.read offline.access",
+    "token_auth": "basic"
+  },
+  "actions": [
+    {
+      "id": "me",
+      "name": "My account",
+      "method": "GET",
+      "path": "/users/me",
+      "params": []
+    }
+  ]
+}

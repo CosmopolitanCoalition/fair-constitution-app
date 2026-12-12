@@ -1,0 +1,50 @@
+{
+  "id": "mastodon",
+  "name": "Mastodon",
+  "group": "social",
+  "does": "Your account on a Mastodon server: read it and publish posts.",
+  "docs": "https://docs.joinmastodon.org/client/authorized/",
+  "secret": "Client secret of the application you made on your server",
+  "fields": [
+    {
+      "key": "base_url",
+      "label": "Address of your server (for example https://mastodon.social)",
+      "required": true
+    },
+    {
+      "key": "client_id",
+      "label": "Client key of the application",
+      "required": true
+    }
+  ],
+  "api": "{base_url}/api/v1",
+  "ping": "/accounts/verify_credentials",
+  "oauth": {
+    "authorize": "{base_url}/oauth/authorize",
+    "token": "{base_url}/oauth/token",
+    "scopes": "read write",
+    "pkce": false
+  },
+  "actions": [
+    {
+      "id": "me",
+      "name": "My account",
+      "method": "GET",
+      "path": "/accounts/verify_credentials",
+      "params": []
+    },
+    {
+      "id": "post",
+      "name": "Publish a post",
+      "method": "POST",
+      "path": "/statuses",
+      "params": [
+        {
+          "key": "status",
+          "label": "Text of the post",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

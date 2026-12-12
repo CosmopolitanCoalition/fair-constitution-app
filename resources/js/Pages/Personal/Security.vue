@@ -50,6 +50,18 @@ const turnOff = () => run(async () => {
     password.value = ''; code.value = ''; recovery.value = []; refresh();
 });
 const unlink = id => run(async () => { await call(`/identities/${id}`, 'DELETE'); refresh(); });
+/* Sign-in services that publish OpenID Connect settings at a fixed address. A button fills the form.
+   The client ID and secret come from the app the operator registers at that service. */
+const PRESETS = [
+    { slug: 'microsoft', name: 'Microsoft', issuer: 'https://login.microsoftonline.com/common/v2.0' },
+    { slug: 'google', name: 'Google', issuer: 'https://accounts.google.com' },
+    { slug: 'twitch', name: 'Twitch', issuer: 'https://id.twitch.tv/oauth2' },
+    { slug: 'linkedin', name: 'LinkedIn', issuer: 'https://www.linkedin.com/oauth' },
+    { slug: 'gitlab', name: 'GitLab', issuer: 'https://gitlab.com' },
+    { slug: 'slack', name: 'Slack', issuer: 'https://slack.com' },
+    { slug: 'yahoo', name: 'Yahoo', issuer: 'https://api.login.yahoo.com' },
+];
+const usePreset = ps => { prov.value = { ...prov.value, slug: ps.slug, name: ps.name, issuer: ps.issuer, scopes: prov.value.scopes || 'openid email profile', enabled: true }; };
 const saveProvider = () => run(async () => {
     await call('/providers', 'PUT', { ...prov.value, credential_id: prov.value.credential_id || null });
     prov.value = blank(); notice.value = t('c_personal.saved'); refresh();
@@ -159,6 +171,9 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                     <button class="btn btn--secondary" :disabled="busy" @click="deleteProvider(p.id)">{{ t('c_personal.sec_prov_delete') }}</button>
                 </li>
             </ul>
+            <p>{{ t('c_personal.sec_prov_presets') }}
+                <button v-for="ps in PRESETS" :key="ps.slug" type="button" class="btn btn--secondary" @click="usePreset(ps)">{{ ps.name }}</button>
+            </p>
             <form @submit.prevent="saveProvider">
                 <label>{{ t('c_personal.sec_prov_slug') }} <input v-model="prov.slug" required maxlength="40" pattern="[a-z0-9][a-z0-9-]*"></label>
                 <label>{{ t('c_personal.sec_prov_name') }} <input v-model="prov.name" required maxlength="80"></label>

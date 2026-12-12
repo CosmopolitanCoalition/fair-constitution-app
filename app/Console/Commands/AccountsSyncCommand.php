@@ -18,7 +18,9 @@ class AccountsSyncCommand extends Command
         $started = microtime(true);
         $done = 0;
         $failed = 0;
-        DB::table('user_integrations')->whereIn('provider', AccountSync::PROVIDERS)->where('enabled', true)
+        DB::table('user_integrations')->where('enabled', true)
+            // A further account of a service has the key "service.slot".
+            ->where(fn ($q) => $q->whereIn('provider', AccountSync::PROVIDERS)->orWhere(fn ($w) => collect(AccountSync::PROVIDERS)->each(fn ($p) => $w->orWhere('provider', 'like', $p.'.%'))))
             ->when($this->option('user'), fn ($q, $user) => $q->where('user_id', $user))
             ->orderBy('id')->select(['id', 'user_id', 'provider', 'config'])->chunkById(50, function ($rows) use ($sync, &$done, &$failed, $started) {
                 foreach ($rows as $row) {

@@ -1,0 +1,33 @@
+{
+  "id": "tiktok",
+  "name": "TikTok",
+  "group": "social",
+  "does": "Your TikTok account: profile and video publishing.",
+  "docs": "https://developers.tiktok.com/doc/oauth-user-access-token-management",
+  "secret": "Client secret of your TikTok app",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client key of your app",
+      "required": true
+    }
+  ],
+  "api": "https://open.tiktokapis.com/v2",
+  "ping": "/user/info/?fields=open_id,display_name",
+  "oauth": {
+    "authorize": "https://www.tiktok.com/v2/auth/authorize/",
+    "token": "https://open.tiktokapis.com/v2/oauth/token/",
+    "scopes": "user.info.basic,video.upload,video.publish",
+    "pkce": false,
+    "client_id_param": "client_key"
+  },
+  "actions": [
+    {
+      "id": "me",
+      "name": "My profile",
+      "method": "GET",
+      "path": "/user/info/?fields=open_id,display_name,avatar_url",
+      "params": []
+    }
+  ]
+}

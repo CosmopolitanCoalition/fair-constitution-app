@@ -1,0 +1,41 @@
+{
+  "id": "telegram",
+  "name": "Telegram bot",
+  "group": "messaging",
+  "does": "A Telegram bot of yours: read updates and send messages.",
+  "docs": "https://core.telegram.org/bots/api",
+  "secret": "Bot token from BotFather",
+  "fields": [],
+  "api": "https://api.telegram.org/bot{secret}",
+  "ping": "/getMe",
+  "auth": {
+    "type": "path"
+  },
+  "actions": [
+    {
+      "id": "me",
+      "name": "About the bot",
+      "method": "GET",
+      "path": "/getMe",
+      "params": []
+    },
+    {
+      "id": "send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/sendMessage",
+      "params": [
+        {
+          "key": "chat_id",
+          "label": "Chat ID",
+          "required": true
+        },
+        {
+          "key": "text",
+          "label": "Message",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

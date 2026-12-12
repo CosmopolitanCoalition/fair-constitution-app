@@ -1,0 +1,59 @@
+{
+  "id": "facebook",
+  "name": "Facebook Pages",
+  "group": "social",
+  "does": "Pages you manage: list them and publish posts.",
+  "docs": "https://developers.facebook.com/docs/facebook-login/guides/advanced/manual-flow",
+  "secret": "App secret of your Meta app",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://graph.facebook.com/v21.0",
+  "ping": "/me",
+  "oauth": {
+    "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
+    "token": "https://graph.facebook.com/v21.0/oauth/access_token",
+    "scopes": "pages_show_list,pages_read_engagement,pages_manage_posts",
+    "pkce": false
+  },
+  "actions": [
+    {
+      "id": "my_pages",
+      "name": "Pages I manage",
+      "method": "GET",
+      "path": "/me/accounts?fields=id,name",
+      "params": []
+    },
+    {
+      "id": "live_video",
+      "name": "Start a live video on a Page",
+      "method": "POST",
+      "path": "/{page_id}/live_videos",
+      "params": [
+        {
+          "key": "page_id",
+          "label": "Page ID",
+          "required": true
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "required": false
+        },
+        {
+          "key": "status",
+          "label": "LIVE_NOW or UNPUBLISHED",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "stream": {
+    "protocol": "rtmps",
+    "how": "The action 'Start a live video on a Page' returns the address to send the stream to."
+  }
+}

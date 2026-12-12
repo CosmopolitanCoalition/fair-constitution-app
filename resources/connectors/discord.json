@@ -1,0 +1,32 @@
+{
+  "id": "discord",
+  "name": "Discord account",
+  "group": "social",
+  "does": "Your Discord account: who you are and the servers you are in.",
+  "docs": "https://discord.com/developers/docs/topics/oauth2",
+  "secret": "Client secret of your Discord application",
+  "fields": [
+    {
+      "key": "client_id",
+      "label": "Client ID of your app",
+      "required": true
+    }
+  ],
+  "api": "https://discord.com/api/v10",
+  "ping": "/users/@me",
+  "oauth": {
+    "authorize": "https://discord.com/oauth2/authorize",
+    "token": "https://discord.com/api/oauth2/token",
+    "scopes": "identify guilds",
+    "pkce": false
+  },
+  "actions": [
+    {
+      "id": "guilds",
+      "name": "Servers I am in",
+      "method": "GET",
+      "path": "/users/@me/guilds",
+      "params": []
+    }
+  ]
+}
