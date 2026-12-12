@@ -136,7 +136,7 @@ class ServicesController extends Controller
     {
         $existing = DB::table('user_secrets')->where(['user_id' => $uid, 'owner_type' => 'user', 'owner_id' => $uid, 'name' => $name])->first();
         $id = $existing->id ?? (string) Str::uuid();
-        $sealed = \App\Services\Credentials\CredentialVault::seal('user', $uid, (string) $id, $value) + ['provider' => $provider, 'hint' => \App\Support\SecretVault::hint($value), 'updated_at' => now()];
+        $sealed = \App\Support\CredentialVault::seal('user', $uid, (string) $id, $value) + ['provider' => $provider, 'hint' => \App\Support\SecretVault::hint($value), 'updated_at' => now()];
         if ($existing) {
             DB::table('user_secrets')->where('id', $id)->update($sealed);
         } else {
