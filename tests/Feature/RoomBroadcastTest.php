@@ -51,6 +51,8 @@ class RoomBroadcastTest extends TestCase
             $t->string('matrix_room_id');
             $t->string('entity_type')->nullable();
             $t->uuid('entity_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
         });
         Schema::create('social_spaces', function ($t) {
             $t->uuid('id')->primary();
