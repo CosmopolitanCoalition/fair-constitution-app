@@ -567,6 +567,7 @@ QUESTIONS = [
 ]
 # Operator answers (2026-07-29) — flip the 9 open to RESOLVED with the ruling folded in.
 _ANS = {
+ 'credential-key-custody':('A','The node holds the keys, one per owner, wrapped by the node key. Background use works. Built 2026-12-12 (CredentialVault).','"Correct." (2026-12-12, to the report that the build follows node-held keys as n8n does)'),
  'serving-boot-prewarm':('A','On the serving profile cap the boot prewarm at zoom 6 and skip it while any run is active; keep the 6 + GiB rule on the other profiles.',''),
  'serving-scheduler-cap':('A','Raise the scheduler floor and its aux share; the reconciliation still fits the host.','"Raise to something the box can handle per resize rules. not a hard number."'),
  'sim-roster-vs-real-population':('C','Ceiling at the real population, and zero is zero. A place never holds more simulated people than it has real residents. A place with zero population mints nobody and closes done with no election. A place with fewer residents than its election needs cannot be contested: it closes as a counted, visible result, not an error. Option C as the desk wrote it contradicted itself for places with 1 or more residents; the operator settled it the same day: ceiling at real population. Built 2026-09-19 (W-0458).','"C - B, plus zero is zero." Clarification, same day, to the desk question on places with fewer residents than the election needs: "Ceiling at real population".'),

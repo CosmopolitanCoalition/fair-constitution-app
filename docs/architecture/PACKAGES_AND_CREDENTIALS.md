@@ -48,3 +48,18 @@ This applies to every connection built from now on. No connection gets its own s
 - **No credentials in git.** Only code is committed.
 
 Build order: the owner/grant tables and vault first, then each provider adapter on top. Microsoft is the first adapter.
+
+## Rulings 2026-12-12 (second set)
+
+- Key custody: the node holds the keys (rubric `credential-key-custody`, option A).
+- A community is a type of organization. The standing government of a community is the organization that holds and delegates its authority. A community-owned credential is therefore an organization-owned credential, managed and granted through that organization.
+- Sign-in: authenticator app codes and passkeys are both wanted. A person connects outside accounts for single sign-on and for other uses. Registration through single sign-on is wanted.
+- Onboarding: ask for the address and validate it. Validation uses an operator-owned key to an outside service. Where the operator has no such key, no validation runs.
+
+## Built 2026-12-12
+
+- Owner, grants, transfer, use log, envelope encryption: `app/Support/CredentialVault.php`, `app/Services/Credentials/CredentialAccess.php`.
+- Second factor (authenticator app, recovery codes): `app/Services/Auth/TwoFactor.php`, `app/Support/Totp.php`.
+- Outside-provider sign-in, registration and account linking (any OpenID Connect provider): `app/Services/Auth/OidcClient.php`, `app/Http/Controllers/Auth/ExternalSignInController.php`. The provider's client secret is an owned credential.
+- Screens: `/connections` (Sharing panel), `/connections/security`, `/login/verify`.
+- Open: passkeys, address validation at onboarding, operator-issued password reset link, signed-in devices list, sync of an owner key to other nodes, household organization type.
