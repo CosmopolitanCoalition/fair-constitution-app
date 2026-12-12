@@ -83,3 +83,10 @@ Build order: the owner/grant tables and vault first, then each provider adapter 
 - Operator: a person connects their streaming accounts and sends a room out to them. Where the platform has its own restream (Restream, YouTube, Twitch, Facebook), the room is sent there. Otherwise the person gets an address to rebroadcast from: the node that hosts the room, or another node that acts as a restream node across the mesh.
 - The node is to carry the protocols itself (WebRTC, RTMP), the same way it is to carry the mail protocols itself.
 - Built so far: the `stream` block and the stream-key actions on the YouTube, Twitch, Restream and Facebook templates, and the `rtmp` template for any other target. Not built: the sender from a room to RTMP, RTMP ingest on a node, the restream-node role.
+
+## Direct device connectors (built 2026-12-12)
+
+- A device is a connector template in the group `devices`. Built: Sonos, generic UPnP renderer, Roku, WLED, Shelly, Tasmota, Philips Hue, Kodi, Yamaha MusicCast, Denon and Marantz, LG webOS.
+- A template action may carry a `role` (`ConnectorTemplates::ROLES`), a `json` shape, or a `soap` envelope. `tls: "lan"` accepts a device's own certificate. `ping_action` names the action that proves the connection. `protocol: "ssap"` sends the calls over a socket (`SsapDevice`, `App\Support\WebSocketLite`).
+- Spoken control: `VoiceCommands::things()` finds the person's device by the name they gave it and runs the action with the asked role (`DeviceActions`). Home Assistant stays as one more way to reach a device.
+- No file has been proven against a real device. Finding devices on the network (SSDP, mDNS) and power-on by network packet cannot run from the app container. They need a helper on the host.
