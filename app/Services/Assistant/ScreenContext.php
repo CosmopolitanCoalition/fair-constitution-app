@@ -81,7 +81,7 @@ class ScreenContext
     public function shortRequest(string $userId, ?array $screen, string $norm): ?array
     {
         $tool = $screen ? ($this->areaTool($screen['path']) ?? $this->usual($userId, $screen['path'])) : null;
-        if (! $tool || ! preg_match('/^(add|new|note|remember|list|show|read|find|search|what is (here|this)|whats (here|this))\b\s*(.*)$/', $norm, $m)) {
+        if (! $tool || ! preg_match('/^(add|new|note|remember|list|show|read|find|search|what is (?:here|this)|whats (?:here|this))\b\s*(.*)$/', $norm, $m)) {
             return null;
         }
         $add = in_array($m[1], ['add', 'new', 'note', 'remember'], true);
