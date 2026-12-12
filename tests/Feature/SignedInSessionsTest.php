@@ -37,6 +37,8 @@ class SignedInSessionsTest extends TestCase
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
         Cache::flush();
+        // A browser sends its session cookie on each request. The test client does so only when told.
+        $this->withCookie((string) config('session.cookie'), Str::random(40));
     }
 
     private function user(string $email): User
