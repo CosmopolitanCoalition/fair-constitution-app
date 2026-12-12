@@ -40,6 +40,7 @@ class PersonalWorkspaceApiTest extends TestCase
         (require base_path('database/migrations/2026_12_03_130000_create_assistant_conversations_and_questions.php'))->up();
         (require base_path('database/migrations/2026_12_03_140000_create_user_integrations_table.php'))->up();
         (require base_path('database/migrations/2026_12_09_120000_create_assistant_approvals_table.php'))->up();
+        (require base_path('database/migrations/2026_12_13_100000_conversation_role_usage_summary.php'))->up();
         (require base_path('database/migrations/2026_12_12_140000_owned_credentials.php'))->up();
         (require base_path('database/migrations/2026_12_12_160000_signin_providers_and_two_factor.php'))->up();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
