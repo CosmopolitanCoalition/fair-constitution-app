@@ -69,3 +69,17 @@ Build order: the owner/grant tables and vault first, then each provider adapter 
 - Outside account by OAuth 2 (Microsoft, Google), tokens as an owned credential of kind `oauth`, renewed by the node: `app/Services/Integrations/OAuthAccounts.php`.
 - Calendar and contacts copied from the connected account, by button and every half hour (`accounts:sync`): `app/Services/Integrations/AccountSync.php`.
 - Open: household organization type (rubric question `household-visibility`), sync of an owner key to other nodes, mail from a connected account, write access at the provider, a guided setup for the Microsoft app registration.
+
+## Connector templates (built 2026-12-12)
+
+- The repository is `resources/connectors/*.json`, one file per outside service. A file gives the address, how the credential is presented (`oauth`, or `auth.type` of `bearer`, `header`, `basic`, `query`, `path`, `login`, `client_credentials`), a test call (`ping`), and named calls (`actions`). `{field}` and `{field|default}` are filled from the person's saved settings. Loader and generic client: `app/Services/Integrations/ConnectorTemplates.php`.
+- Adding a service is adding a file. The test `ConnectorTemplatesTest::test_every_template_file_is_well_formed` checks every file.
+- A person may connect several accounts of one service. The key is `service` or `service.slot` (24 characters at most).
+- The addresses and scopes in the files were written from each provider's public documentation as known to the desk. No file has been proven against the live provider yet. Each proof needs the operator's app registration.
+- Not covered by a template: SSH, IMAP and SMTP. They are not web calls. The vault stores those credential kinds; nothing uses them yet.
+
+## Direction 2026-12-12: send a room out as a live stream
+
+- Operator: a person connects their streaming accounts and sends a room out to them. Where the platform has its own restream (Restream, YouTube, Twitch, Facebook), the room is sent there. Otherwise the person gets an address to rebroadcast from: the node that hosts the room, or another node that acts as a restream node across the mesh.
+- The node is to carry the protocols itself (WebRTC, RTMP), the same way it is to carry the mail protocols itself.
+- Built so far: the `stream` block and the stream-key actions on the YouTube, Twitch, Restream and Facebook templates, and the `rtmp` template for any other target. Not built: the sender from a room to RTMP, RTMP ingest on a node, the restream-node role.
