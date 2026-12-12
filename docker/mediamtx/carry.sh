@@ -53,6 +53,8 @@ while true; do
         [ -n "$id" ] || continue
         if grep -qx "$id" "$RUN/wanted"; then echo "$id"; else
             pkill -f -- "-i [^ ]*$id" 2>/dev/null
+            # An encoder that waits on an empty pipe does not act on the first signal.
+            ( sleep 2; pkill -9 -f -- "-i [^ ]*$id" 2>/dev/null ) &
             rm -f "$RUN/$id.log" "$PIPES/$id.fifo"
         fi
     done < "$RUN/started" > "$RUN/started.next"
