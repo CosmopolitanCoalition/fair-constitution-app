@@ -83,7 +83,7 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
 </script>
 
 <template>
-    <SettingsShell current="keys">
+    <SettingsShell current="keys" :title="t('c_personal.set_nav_keys')">
         <template #intro>{{ t('c_personal.intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="keys-title">
@@ -131,7 +131,7 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                 <label v-if="!secretType">{{ t('c_personal.secret_provider') }} <input v-model="secretForm.provider" required maxlength="40"></label>
                 <label v-for="fd in secretType?.fields || []" :key="fd.key">{{ fd.label }} <input v-model="secretForm.details[fd.key]" :required="fd.required" maxlength="300" autocomplete="off"></label>
                 <label v-if="secretType?.multiline">{{ secretType.secret }} <textarea v-model="secretForm.value" required rows="6" autocomplete="off" spellcheck="false"></textarea></label>
-                <label v-else>{{ secretType ? secretType.secret : t('c_personal.secret_value') }} <input v-model="secretForm.value" type="password" required autocomplete="off"></label>
+                <label v-else>{{ secretType ? secretType.secret : t('c_personal.secret_value') }} <input v-model="secretForm.value" type="text" class="settings-secret" data-1p-ignore data-lpignore="true" name="vault-value" required autocomplete="off"></label>
                 <label v-if="organizations.length">{{ t('c_personal.cred_owner') }}
                     <select v-model="secretForm.organization_id">
                         <option value="">{{ t('c_personal.cred_owner_me') }}</option>

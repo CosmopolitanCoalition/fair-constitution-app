@@ -187,7 +187,7 @@
   "cal_v_day": "Day",
   "cal_v_week": "Week",
   "cal_v_month": "Month",
-  "svc_intro": "Connect the outside services you use. Each service reads its credential from your own vault when it is called. The assistant never sees the credential. Who may use a service follows your Datastores and permissions.",
+  "svc_intro": "Connect the accounts and services you use. Pick one, then follow the steps. Your keys stay encrypted in your own vault.",
   "svc_saved": "Connected settings saved",
   "svc_not_connected": "Not connected",
   "svc_pick_secret": "Choose a stored secret",

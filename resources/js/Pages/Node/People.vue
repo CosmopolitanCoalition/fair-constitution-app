@@ -25,7 +25,7 @@ async function resetLink(person, clear) {
 </script>
 
 <template>
-    <SettingsShell current="people">
+    <SettingsShell current="people" :title="t('c_personal.set_nav_people')">
         <template #intro>{{ t('c_personal.people_intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="people-h">

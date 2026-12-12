@@ -71,7 +71,7 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
 </script>
 
 <template>
-    <SettingsShell current="security">
+    <SettingsShell current="security" :title="t('c_personal.set_nav_security')">
         <template #intro>{{ t('c_personal.sec_intro') }}</template>
         <p v-if="status" role="status">{{ status }}</p>
 
