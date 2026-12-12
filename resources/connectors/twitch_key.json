@@ -1,0 +1,19 @@
+{
+  "id": "twitch_key",
+  "name": "Twitch (stream key)",
+  "group": "social",
+  "does": "Broadcast a room to your Twitch channel with the channel's stream key. No app registration. In the Creator Dashboard open Settings, then Stream, and copy the Primary Stream key.",
+  "docs": "https://dashboard.twitch.tv/settings/stream",
+  "secret": "Primary Stream key from the Twitch dashboard",
+  "fields": [],
+  "reach": "stream",
+  "stream": {
+    "protocol": "rtmp",
+    "ingest": "rtmp://live.twitch.tv/app",
+    "resolve": {
+      "key": "secret",
+      "url": "{ingest}/{key}"
+    }
+  },
+  "actions": []
+}

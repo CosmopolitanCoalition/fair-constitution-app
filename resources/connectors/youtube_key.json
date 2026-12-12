@@ -1,0 +1,19 @@
+{
+  "id": "youtube_key",
+  "name": "YouTube Live (stream key)",
+  "group": "social",
+  "does": "Broadcast a room to your YouTube channel with the channel's stream key. No app registration. In YouTube Studio choose Create, then Go live, then the Stream tab, and copy the Stream key.",
+  "docs": "https://studio.youtube.com/channel/UC/livestreaming/stream",
+  "secret": "Stream key from YouTube Studio",
+  "fields": [],
+  "reach": "stream",
+  "stream": {
+    "protocol": "rtmp",
+    "ingest": "rtmp://a.rtmp.youtube.com/live2",
+    "resolve": {
+      "key": "secret",
+      "url": "{ingest}/{key}"
+    }
+  },
+  "actions": []
+}
