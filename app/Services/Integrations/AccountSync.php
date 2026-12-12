@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Copies a connected Microsoft or Google account's calendar and contacts into the person's own
- * calendar and contact tables. Read only at the provider. Rows are keyed by (source, the provider's
+ * Copies a connected Microsoft or Google account's calendar, contacts and newest inbox mail into
+ * the person's own calendar, contact and mail tables. Read only at the provider. Rows are keyed by (source, the provider's
  * id), so a repeat run updates and never duplicates. The work is bounded: a fixed window of days
  * and a fixed number of pages per run, read one page at a time.
  */
@@ -23,6 +23,9 @@ class AccountSync
     private const DAYS_AHEAD = 90;
 
     private const MAX_PAGES = 20;
+
+    /** How many of the newest inbox messages one run copies. */
+    private const MAIL_NEWEST = 50;
 
     public function __construct(private readonly Integrations $integrations) {}
 
@@ -47,8 +50,18 @@ class AccountSync
         }
         $this->storeEvents($userId, $provider, $events, $eventsWhole ? [$from, $to] : null);
         $this->storeContacts($userId, $provider, $contacts);
+        // Mail is its own permission at the provider. An account connected before mail was asked for copies the rest and says so.
+        $mail = null;
+        try {
+            $mail = $kind === 'microsoft' ? $this->microsoftMail($client) : $this->googleMail($client);
+            $this->storeMail($userId, $provider, $mail);
+        } catch (\Throwable) {
+            // $mail stays null
+        }
 
-        return ['ok' => true, 'message' => count($events).' events and '.count($contacts).' contacts copied.', 'events' => count($events), 'contacts' => count($contacts)];
+        return ['ok' => true, 'message' => count($events).' events and '.count($contacts).' contacts copied. '
+            .($mail === null ? 'Mail was not copied: connect the account again to allow it.' : count($mail).' inbox messages copied.'),
+            'events' => count($events), 'contacts' => count($contacts), 'mail' => $mail === null ? null : count($mail)];
     }
 
     /** Read pages until none is left or the page limit is met. Returns the items and whether every page was read. */
@@ -162,6 +175,71 @@ class AccountSync
     }
 
     /** A next-page address is followed only on the provider's own host. The access token goes with it. */
+    /** The newest inbox messages, text bodies. One page. */
+    private function microsoftMail(PendingRequest $client): array
+    {
+        $rows = $client->withHeaders(['Prefer' => 'outlook.body-content-type="text"'])->get('/me/mailFolders/inbox/messages', [
+            '$top' => self::MAIL_NEWEST, '$orderby' => 'receivedDateTime desc', '$select' => 'id,subject,from,bodyPreview,body,receivedDateTime,isRead,flag',
+        ])->throw()->json('value') ?? [];
+        $out = [];
+        foreach ($rows as $m) {
+            if (is_string($m['id'] ?? null) && ! empty($m['receivedDateTime'])) {
+                $out[] = [
+                    'external_id' => $m['id'], 'from_name' => $m['from']['emailAddress']['name'] ?? null, 'from_email' => $m['from']['emailAddress']['address'] ?? null,
+                    'subject' => $m['subject'] ?? null, 'preview' => $m['bodyPreview'] ?? null, 'body' => $m['body']['content'] ?? null,
+                    'received_at' => CarbonImmutable::parse($m['receivedDateTime'], 'UTC'), 'is_read' => (bool) ($m['isRead'] ?? false), 'is_flagged' => ($m['flag']['flagStatus'] ?? '') === 'flagged',
+                ];
+            }
+        }
+
+        return $out;
+    }
+
+    /** The newest inbox messages: sender, subject and the snippet Gmail gives. One list call, then one call a message. */
+    private function googleMail(PendingRequest $client): array
+    {
+        $base = 'https://gmail.googleapis.com/gmail/v1/users/me/messages';
+        $ids = $client->get($base, ['labelIds' => 'INBOX', 'maxResults' => self::MAIL_NEWEST])->throw()->json('messages') ?? [];
+        $out = [];
+        foreach ($ids as $row) {
+            if (! is_string($row['id'] ?? null) || ! preg_match('/^[A-Za-z0-9_-]{1,64}$/', $row['id'])) {
+                continue;
+            }
+            $m = $client->get($base.'/'.$row['id'].'?format=metadata&metadataHeaders=From&metadataHeaders=Subject')->throw()->json() ?? [];
+            $head = collect($m['payload']['headers'] ?? [])->mapWithKeys(fn ($h) => [strtolower((string) ($h['name'] ?? '')) => (string) ($h['value'] ?? '')]);
+            $from = (string) ($head['from'] ?? '');
+            $email = preg_match('/<([^>]+)>/', $from, $x) ? $x[1] : $from;
+            $labels = (array) ($m['labelIds'] ?? []);
+            $out[] = [
+                'external_id' => $row['id'], 'from_name' => trim((string) preg_replace('/<[^>]*>/', '', $from), " \"'") ?: null, 'from_email' => $email ?: null,
+                'subject' => $head['subject'] ?? null, 'preview' => html_entity_decode((string) ($m['snippet'] ?? ''), ENT_QUOTES | ENT_HTML5), 'body' => null,
+                'received_at' => CarbonImmutable::createFromTimestampMsUTC((int) ($m['internalDate'] ?? 0) ?: (int) (microtime(true) * 1000)),
+                'is_read' => ! in_array('UNREAD', $labels, true), 'is_flagged' => in_array('STARRED', $labels, true),
+            ];
+        }
+
+        return $out;
+    }
+
+    private function storeMail(string $userId, string $source, array $mail): void
+    {
+        foreach (array_chunk($mail, 50) as $chunk) {
+            DB::transaction(function () use ($chunk, $userId, $source) {
+                foreach ($chunk as $m) {
+                    $key = ['user_id' => $userId, 'account' => $source, 'external_id' => mb_substr((string) $m['external_id'], 0, 200)];
+                    $text = ['from_name' => $m['from_name'] !== null ? mb_substr((string) $m['from_name'], 0, 160) : null,
+                        'from_email' => is_string($m['from_email']) && filter_var($m['from_email'], FILTER_VALIDATE_EMAIL) ? mb_substr($m['from_email'], 0, 255) : null,
+                        'subject' => $m['subject'] !== null ? mb_substr((string) $m['subject'], 0, 400) : null, 'preview' => $m['preview'] !== null ? mb_substr((string) $m['preview'], 0, 1000) : null,
+                        'body' => $m['body'] !== null ? mb_substr((string) $m['body'], 0, 200000) : null, 'received_at' => $m['received_at'], 'updated_at' => now()];
+                    // Read and flagged are the person's own marks here once a message is stored. The provider's marks set them only the first time.
+                    DB::table('mail_messages')->where($key)->exists()
+                        ? DB::table('mail_messages')->where($key)->update($text)
+                        : DB::table('mail_messages')->insert($key + $text + ['id' => (string) Str::uuid(), 'is_read' => $m['is_read'], 'is_flagged' => $m['is_flagged'], 'created_at' => now()]);
+                }
+            });
+        }
+    }
+
     private static function sameHost(?string $url, string $host): ?string
     {
         return is_string($url) && parse_url($url, PHP_URL_SCHEME) === 'https' && parse_url($url, PHP_URL_HOST) === $host ? $url : null;

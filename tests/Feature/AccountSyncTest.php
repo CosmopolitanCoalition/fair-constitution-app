@@ -133,4 +133,27 @@ class AccountSyncTest extends TestCase
         $this->postJson('/connections/services/home_assistant/sync')->assertNotFound();
         Http::assertNothingSent();
     }
+    public function test_the_newest_inbox_mail_is_copied_and_local_marks_are_kept(): void
+    {
+        $u = $this->connected('microsoft');
+        $mail = fn (string $subject, bool $read) => ['id' => 'm1', 'subject' => $subject, 'from' => ['emailAddress' => ['name' => 'Dana Example', 'address' => 'dana@example.test']],
+            'bodyPreview' => 'Hello there', 'body' => ['contentType' => 'text', 'content' => 'Hello there, full text.'], 'receivedDateTime' => '2026-12-10T15:00:00Z', 'isRead' => $read, 'flag' => ['flagStatus' => 'flagged']];
+        Http::fake([
+            'https://graph.microsoft.com/v1.0/me/calendarView?*' => Http::response(['value' => []]),
+            'https://graph.microsoft.com/v1.0/me/contacts*' => Http::response(['value' => []]),
+            'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages*' => Http::sequence()->push(['value' => [$mail('First subject', false)]])->push(['value' => [$mail('Edited subject', false)]]),
+        ]);
+        $this->actingAs($u)->postJson('/connections/services/microsoft/sync')->assertOk()->assertJson(['ok' => true, 'mail' => 1]);
+        $row = DB::table('mail_messages')->where('user_id', $u->id)->first();
+        $this->assertSame(['microsoft', 'First subject', 'dana@example.test', 'Hello there, full text.'], [$row->account, $row->subject, $row->from_email, $row->body]);
+        $this->assertFalse((bool) $row->is_read);
+        $this->assertTrue((bool) $row->is_flagged);
+        // The person reads it here. The next copy updates the text and keeps their mark.
+        DB::table('mail_messages')->where('id', $row->id)->update(['is_read' => true]);
+        $this->actingAs($u)->postJson('/connections/services/microsoft/sync')->assertOk();
+        $this->assertSame(1, DB::table('mail_messages')->where('user_id', $u->id)->count());
+        $row = DB::table('mail_messages')->where('user_id', $u->id)->first();
+        $this->assertSame('Edited subject', $row->subject);
+        $this->assertTrue((bool) $row->is_read);
+    }
 }
