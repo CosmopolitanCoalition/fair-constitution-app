@@ -572,6 +572,7 @@ QUESTIONS = [
 ]
 # Operator answers (2026-07-29) — flip the 9 open to RESOLVED with the ruling folded in.
 _ANS = {
+ 'household-visibility':('A','A household is private by default: no public record entry, no registry row, members-only page. It may choose to register with its community. Registration is what makes an informal organization a formal one, with a public record in that jurisdiction.','"a household can be private, but they can also become like a full-fledged legal organization through registration if they so desire. So that\'s kind of the difference between like an informal organization and a formal one, is the choice to be registered with their community, that public record of being associated with ... whatever jurisdiction or community they\'re operating in." (2026-12-12)'),
  'credential-key-custody':('A','The node holds the keys, one per owner, wrapped by the node key. Background use works. Built 2026-12-12 (CredentialVault).','"Correct." (2026-12-12, to the report that the build follows node-held keys as n8n does)'),
  'serving-boot-prewarm':('A','On the serving profile cap the boot prewarm at zoom 6 and skip it while any run is active; keep the 6 + GiB rule on the other profiles.',''),
  'serving-scheduler-cap':('A','Raise the scheduler floor and its aux share; the reconciliation still fits the host.','"Raise to something the box can handle per resize rules. not a hard number."'),

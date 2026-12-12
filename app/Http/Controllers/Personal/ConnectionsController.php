@@ -77,6 +77,10 @@ class ConnectionsController extends Controller
             abort_if(is_string($details), 422, is_string($details) ? $details : '');
             $typed = ['credential_type' => $type['id'], 'details' => json_encode($details)];
             $d['provider'] = ($d['provider'] ?? '') ?: $type['id'];
+            if (! empty($type['multiline'])) {
+                // A key file ends with a line break. The request trims it and a browser may send CRLF, so both are put right here.
+                $d['value'] = rtrim(str_replace(["\r\n", "\r"], "\n", $d['value']), "\n")."\n";
+            }
         }
         $uid = (string) $request->user()->id;
         $ownerType = 'user';
