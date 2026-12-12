@@ -194,6 +194,7 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
 Route::middleware('auth')->prefix('node')->group(function () {
     $n = \App\Http\Controllers\Node\NodeController::class;
     Route::get('/', [$n, 'home'])->name('node.home');
+    Route::get('/people', [\App\Http\Controllers\Node\PeopleController::class, 'show'])->name('node.people');
     Route::get('/health', [\App\Http\Controllers\Node\HostHealthController::class, 'page'])->name('node.health');
     Route::get('/health/data', [\App\Http\Controllers\Node\HostHealthController::class, 'data'])->middleware('throttle:60,1,jv-node-health-data')->name('node.health.data');
     Route::get('/data', [$n, 'data'])->name('node.data');

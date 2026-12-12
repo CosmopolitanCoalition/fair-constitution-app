@@ -59,6 +59,7 @@ export const SITEMAP = [
     ] },
     { key: 'mynode', title: 'My node', items: [
         { id: 'node-home', label: 'This node', icon: 'sliders', href: '/node' },
+        { id: 'node-people', label: 'Accounts on this node', icon: 'users', href: '/node/people' },
         { id: 'node-health', label: 'Box health', icon: 'sliders', href: '/node/health' },
         { id: 'node-data', label: 'Datastores and permissions', icon: 'lock', href: '/node/data' },
         { id: 'node-sharing', label: 'Sharing and peers', icon: 'users', href: '/node/sharing' },
