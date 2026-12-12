@@ -66,7 +66,7 @@ class VoiceCommands
         }
 
         return $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
-            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
+            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->things($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
     }
 
     private function navigate(string $uid, string $t): ?string
@@ -248,6 +248,31 @@ class VoiceCommands
     }
 
     /** The television and the lights, through the person's own Home Assistant. Locks are never touched by voice. */
+    /** A device the person connected directly, by the name they gave it. Null when no device has that name, so other commands can take the words. */
+    private function things(string $uid, string $t): ?string
+    {
+        $n = null;
+        if (preg_match('/^(pause|play|resume|stop|mute|unmute) (?:the |my )?(.+)$/', $t, $m)) {
+            [$role, $name] = [$m[1] === 'resume' ? 'play' : $m[1], $m[2]];
+        } elseif (preg_match('/^(next|skip|previous)(?: song| track)? on (?:the |my )?(.+)$/', $t, $m)) {
+            [$role, $name] = [$m[1] === 'previous' ? 'previous' : 'next', $m[2]];
+        } elseif (preg_match('/^(?:set )?(?:the |my )?(.+?) volume (?:to )?([a-z0-9 ]+?)(?: percent)?$/', $t, $m) && ! in_array($m[2], ['up', 'down'], true) && ($n = $this->number($m[2])) !== null) {
+            [$role, $name] = ['set_volume', $m[1]];
+        } elseif (preg_match('/^(?:the |my )?(.+?) volume (up|down)$/', $t, $m) || preg_match('/^turn (?:the |my )?(.+?) (up|down)$/', $t, $m)) {
+            [$role, $name] = ['volume_'.$m[2], $m[1]];
+        } elseif (preg_match('/^(?:turn |switch )?(?:the )?volume (up|down) on (?:the |my )?(.+)$/', $t, $m)) {
+            [$role, $name] = ['volume_'.$m[1], $m[2]];
+        } elseif (preg_match('/^(?:turn|switch) (on|off) (?:the |my )?(.+)$/', $t, $m)) {
+            [$role, $name] = ['power_'.$m[1], $m[2]];
+        } elseif (preg_match('/^(?:turn|switch) (?:the |my )?(.+) (on|off)$/', $t, $m)) {
+            [$role, $name] = ['power_'.$m[2], $m[1]];
+        } else {
+            return null;
+        }
+
+        return app(\App\Services\Integrations\DeviceActions::class)->run($uid, $name, $role, $n !== null ? max(0, min(100, $n)) : null);
+    }
+
     private function home(string $uid, string $t): ?string
     {
         $tv = null;

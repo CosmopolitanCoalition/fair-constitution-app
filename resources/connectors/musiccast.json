@@ -1,0 +1,108 @@
+{
+  "id": "musiccast",
+  "name": "Yamaha MusicCast",
+  "does": "A Yamaha MusicCast receiver or speaker on your network: power, playback and volume. No account and no key.",
+  "docs": "https://www.yamaha.com/ypab/irhome.html",
+  "api": "http://{host}",
+  "ping": "/YamahaExtendedControl/v1/system/getDeviceInfo",
+  "actions": [
+    {
+      "id": "power_on",
+      "name": "Power on",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/main/setPower?power=on",
+      "params": [],
+      "role": "power_on"
+    },
+    {
+      "id": "power_off",
+      "name": "Standby",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/main/setPower?power=standby",
+      "params": [],
+      "role": "power_off"
+    },
+    {
+      "id": "volume_up",
+      "name": "Volume up",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/main/setVolume?volume=up",
+      "params": [],
+      "role": "volume_up"
+    },
+    {
+      "id": "volume_down",
+      "name": "Volume down",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/main/setVolume?volume=down",
+      "params": [],
+      "role": "volume_down"
+    },
+    {
+      "id": "mute",
+      "name": "Mute",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/main/setMute?enable=true",
+      "params": [],
+      "role": "mute"
+    },
+    {
+      "id": "unmute",
+      "name": "Unmute",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/main/setMute?enable=false",
+      "params": [],
+      "role": "unmute"
+    },
+    {
+      "id": "play",
+      "name": "Play",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/netusb/setPlayback?playback=play",
+      "params": [],
+      "role": "play"
+    },
+    {
+      "id": "pause",
+      "name": "Pause",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/netusb/setPlayback?playback=pause",
+      "params": [],
+      "role": "pause"
+    },
+    {
+      "id": "next",
+      "name": "Next",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/netusb/setPlayback?playback=next",
+      "params": [],
+      "role": "next"
+    },
+    {
+      "id": "previous",
+      "name": "Previous",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/netusb/setPlayback?playback=previous",
+      "params": [],
+      "role": "previous"
+    },
+    {
+      "id": "status",
+      "name": "Read the state",
+      "method": "GET",
+      "path": "/YamahaExtendedControl/v1/main/getStatus",
+      "params": []
+    }
+  ],
+  "group": "devices",
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the device on your network (for example 192.168.1.50)",
+      "required": true
+    }
+  ],
+  "auth": {
+    "type": "none"
+  }
+}

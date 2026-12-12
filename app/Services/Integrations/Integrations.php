@@ -185,7 +185,15 @@ class Integrations
                 if (! $client) {
                     return ['ok' => false, 'message' => 'The service refused the credential, or the address is not allowed.'];
                 }
-                $r = $client->get(ConnectorTemplates::fill((string) ($template['ping'] ?? '/'), $cfg));
+                if (isset($template['ping_action'])) {
+                    $call = ConnectorTemplates::call($template, (string) $template['ping_action'], $cfg, []);
+                    $r = is_array($call) ? ConnectorTemplates::send($client, $call) : null;
+                    if (! $r) {
+                        return ['ok' => false, 'message' => (string) $call];
+                    }
+                } else {
+                    $r = $client->get(ConnectorTemplates::fill((string) ($template['ping'] ?? '/'), $cfg));
+                }
 
                 return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];
             }

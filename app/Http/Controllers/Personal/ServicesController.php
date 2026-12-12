@@ -172,7 +172,7 @@ class ServicesController extends Controller
         $client = $integrations->client($uid, $provider);
         abort_unless($client, 422, 'The service is not connected, or it refused the credential.');
         try {
-            $r = $call['method'] === 'GET' ? $client->get($call['path']) : $client->send($call['method'], $call['path'], ['json' => $call['body']]);
+            $r = \App\Services\Integrations\ConnectorTemplates::send($client, $call);
         } catch (\Throwable) {
             abort(502, 'The service did not answer.');
         }

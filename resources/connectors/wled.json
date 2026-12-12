@@ -1,0 +1,68 @@
+{
+  "id": "wled",
+  "name": "WLED light strip",
+  "does": "A WLED light controller on your network: on, off and brightness. No account and no key.",
+  "docs": "https://kno.wled.ge/interfaces/json-api/",
+  "api": "http://{host}",
+  "ping": "/json/info",
+  "actions": [
+    {
+      "id": "power_on",
+      "name": "On",
+      "method": "POST",
+      "path": "/json/state",
+      "params": [],
+      "role": "power_on",
+      "json": {
+        "on": true
+      }
+    },
+    {
+      "id": "power_off",
+      "name": "Off",
+      "method": "POST",
+      "path": "/json/state",
+      "params": [],
+      "role": "power_off",
+      "json": {
+        "on": false
+      }
+    },
+    {
+      "id": "brightness",
+      "name": "Set the brightness",
+      "method": "POST",
+      "path": "/json/state",
+      "params": [
+        {
+          "key": "brightness",
+          "label": "Brightness, 1 to 255",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "json": {
+        "on": true,
+        "bri": "{brightness}"
+      }
+    },
+    {
+      "id": "state",
+      "name": "Read the state",
+      "method": "GET",
+      "path": "/json/state",
+      "params": []
+    }
+  ],
+  "group": "devices",
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the device on your network (for example 192.168.1.50)",
+      "required": true
+    }
+  ],
+  "auth": {
+    "type": "none"
+  }
+}

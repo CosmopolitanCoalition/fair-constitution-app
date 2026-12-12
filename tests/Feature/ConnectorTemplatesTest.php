@@ -61,7 +61,7 @@ class ConnectorTemplatesTest extends TestCase
     public function test_every_template_file_is_well_formed(): void
     {
         $all = ConnectorTemplates::all();
-        $this->assertGreaterThanOrEqual(22, count($all));
+        $this->assertGreaterThanOrEqual(32, count($all));
         $builtIn = array_column(Integrations::catalog(), 'id');
         foreach ($all as $t) {
             $id = $t['id'];
@@ -81,8 +81,9 @@ class ConnectorTemplatesTest extends TestCase
                 $this->assertNotSame('', (string) $spec['scopes'], $id);
             }
             foreach ($t['actions'] as $a) {
-                $this->assertContains($a['method'], ['GET', 'POST'], "$id.{$a['id']}");
-                $this->assertStringStartsWith('/', str_replace('{path}', '/', $a['path']), "$id.{$a['id']}");
+                $this->assertContains($a['method'], ['GET', 'POST', 'PUT'], "$id.{$a['id']}");
+                $this->assertStringStartsWith('/', (string) preg_replace('/^\{[a-z_]*path\}/', '/', $a['path']), "$id.{$a['id']}");
+                $this->assertTrue(! isset($a['role']) || in_array($a['role'], ConnectorTemplates::ROLES, true), "$id.{$a['id']} has an unknown role");
             }
         }
     }
@@ -187,6 +188,38 @@ class ConnectorTemplatesTest extends TestCase
 
         $this->get('/settings')->assertOk()->assertInertia(fn ($page) => $page->component('Personal/Settings')
             ->where('state.services', 1)->where('state.secrets', 1)->where('state.two_factor', false)->where('person.email', 'a@example.test'));
+    }
+
+    public function test_a_speaker_and_a_player_on_the_network_take_spoken_commands(): void
+    {
+        Http::fake(['http://192.168.50.9:1400/*' => Http::response('<ok/>'), 'http://192.168.50.7:8080/*' => Http::response(['result' => 'OK'])]);
+        $this->putJson('/connections/services/sonos', ['config' => ['host' => '192.168.50.9'], 'label' => 'Kitchen'])->assertNoContent();
+        $this->putJson('/connections/services/kodi', ['config' => ['host' => '192.168.50.7']])->assertNoContent();
+        $this->postJson('/connections/services/sonos/test')->assertOk()->assertJsonPath('ok', true);
+        $this->postJson('/connections/services/kodi/test')->assertOk()->assertJsonPath('ok', true);
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'http://192.168.50.7:8080/jsonrpc' && $r['method'] === 'JSONRPC.Ping');
+
+        $voice = app(\App\Services\Assistant\VoiceCommands::class);
+        $uid = (string) $this->u->id;
+        $this->assertSame('', $voice->handle($uid, 'Pause the kitchen.'));
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'http://192.168.50.9:1400/MediaRenderer/AVTransport/Control'
+            && $r->hasHeader('SOAPACTION', '"urn:schemas-upnp-org:service:AVTransport:1#Pause"') && str_contains($r->body(), '<u:Pause xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID></u:Pause>'));
+        $this->assertSame('', $voice->handle($uid, 'set the kitchen volume to thirty'));
+        Http::assertSent(fn (OutRequest $r) => str_contains($r->body(), '<DesiredVolume>30</DesiredVolume>') && str_contains((string) $r->header('Content-Type')[0], 'text/xml'));
+        $this->assertSame('', $voice->handle($uid, 'kitchen volume up'));
+        Http::assertSent(fn (OutRequest $r) => str_contains($r->body(), '<Adjustment>5</Adjustment>'));
+        $this->assertSame('', $voice->handle($uid, 'set kodi media player volume to 40'));
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'http://192.168.50.7:8080/jsonrpc' && $r['method'] === 'Application.SetVolume' && $r['params']['volume'] === 40);
+        $this->assertSame('The kitchen cannot do that.', $voice->handle($uid, 'turn off the kitchen'));
+        // Words that name no connected device are left for the other commands.
+        $this->assertNull(app(\App\Services\Integrations\DeviceActions::class)->run($uid, 'garage', 'pause'));
+
+        $this->putJson('/connections/services/shelly', ['config' => ['host' => '192.168.50.9'], 'label' => 'Lamp'])->assertNoContent();
+        Http::fake(['http://192.168.50.9/*' => Http::response(['was_on' => false])]);
+        $this->assertSame('', $voice->handle($uid, 'turn on the lamp'));
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'http://192.168.50.9/rpc/Switch.Set?id=0&on=true');
+        $this->postJson('/connections/services/sonos/run/set_volume', ['params' => ['volume' => 'loud']])->assertStatus(422);
+        $this->postJson('/connections/services/sonos/run/get_volume')->assertOk()->assertJsonPath('answer', '<ok/>');
     }
 
     public function test_a_browser_or_stream_service_is_stored_and_never_called(): void

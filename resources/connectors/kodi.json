@@ -1,0 +1,238 @@
+{
+  "id": "kodi",
+  "name": "Kodi media player",
+  "does": "A Kodi player on your network: playback and volume. Turn on remote control by HTTP in Kodi's settings.",
+  "docs": "https://kodi.wiki/view/JSON-RPC_API",
+  "api": "http://{host}:{port|8080}",
+  "ping_action": "ping",
+  "secret": "Kodi web password",
+  "secret_optional": true,
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the device on your network (for example 192.168.1.50)",
+      "required": true
+    },
+    {
+      "key": "port",
+      "label": "Port (8080 unless you changed it)",
+      "required": false
+    },
+    {
+      "key": "username",
+      "label": "Kodi web user name",
+      "required": false
+    }
+  ],
+  "auth": {
+    "type": "basic",
+    "username_field": "username"
+  },
+  "actions": [
+    {
+      "id": "ping",
+      "name": "Ping",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "JSONRPC.Ping",
+        "params": {}
+      }
+    },
+    {
+      "id": "play",
+      "name": "Play or pause",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "role": "play",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Player.PlayPause",
+        "params": {
+          "playerid": 1,
+          "play": true
+        }
+      }
+    },
+    {
+      "id": "pause",
+      "name": "Pause",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "role": "pause",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Player.PlayPause",
+        "params": {
+          "playerid": 1,
+          "play": false
+        }
+      }
+    },
+    {
+      "id": "stop",
+      "name": "Stop",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "role": "stop",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Player.Stop",
+        "params": {
+          "playerid": 1
+        }
+      }
+    },
+    {
+      "id": "next",
+      "name": "Next",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "role": "next",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Player.GoTo",
+        "params": {
+          "playerid": 1,
+          "to": "next"
+        }
+      }
+    },
+    {
+      "id": "previous",
+      "name": "Previous",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "role": "previous",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Player.GoTo",
+        "params": {
+          "playerid": 1,
+          "to": "previous"
+        }
+      }
+    },
+    {
+      "id": "volume_up",
+      "name": "Volume up",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "role": "volume_up",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Application.SetVolume",
+        "params": {
+          "volume": "increment"
+        }
+      }
+    },
+    {
+      "id": "volume_down",
+      "name": "Volume down",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "role": "volume_down",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Application.SetVolume",
+        "params": {
+          "volume": "decrement"
+        }
+      }
+    },
+    {
+      "id": "set_volume",
+      "name": "Set the volume",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [
+        {
+          "key": "volume",
+          "label": "Volume, 0 to 100",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "role": "set_volume",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Application.SetVolume",
+        "params": {
+          "volume": "{volume}"
+        }
+      }
+    },
+    {
+      "id": "mute",
+      "name": "Mute",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "role": "mute",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Application.SetMute",
+        "params": {
+          "mute": true
+        }
+      }
+    },
+    {
+      "id": "unmute",
+      "name": "Unmute",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "role": "unmute",
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Application.SetMute",
+        "params": {
+          "mute": false
+        }
+      }
+    },
+    {
+      "id": "now_playing",
+      "name": "What is playing",
+      "method": "POST",
+      "path": "/jsonrpc",
+      "params": [],
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "Player.GetItem",
+        "params": {
+          "playerid": 1,
+          "properties": [
+            "title",
+            "artist",
+            "showtitle"
+          ]
+        }
+      }
+    }
+  ],
+  "group": "devices"
+}

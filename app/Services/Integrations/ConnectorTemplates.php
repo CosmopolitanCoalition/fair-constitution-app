@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Http;
  */
 final class ConnectorTemplates
 {
-    public const GROUPS = ['accounts' => 'Accounts', 'social' => 'Streaming and social', 'messaging' => 'Messaging', 'infra' => 'Infrastructure and web services', 'home' => 'Home and node'];
+    public const GROUPS = ['accounts' => 'Accounts', 'social' => 'Streaming and social', 'messaging' => 'Messaging', 'devices' => 'Devices on your network', 'infra' => 'Infrastructure and web services', 'home' => 'Home and node'];
 
     private static ?array $all = null;
 
@@ -68,6 +68,10 @@ final class ConnectorTemplates
             return null;
         }
         $req = $req->baseUrl($base)->withUserAgent((string) config('app.name', 'Statecraft').' node');
+        if (($t['tls'] ?? '') === 'lan') {
+            // A device on the home network signs its own certificate. The call stays on that network.
+            $req = $req->withoutVerifying();
+        }
         foreach ($t['headers'] ?? [] as $name => $value) {
             $req = $req->withHeaders([$name => self::fill((string) $value, $config)]);
         }
@@ -132,10 +136,16 @@ final class ConnectorTemplates
         return $token;
     }
 
+    /** The call roles a spoken command can ask of a device. A template marks an action with one of them. */
+    public const ROLES = ['power_on', 'power_off', 'play', 'pause', 'stop', 'next', 'previous', 'volume_up', 'volume_down', 'mute', 'unmute', 'set_volume'];
+
     /**
      * Build one declared call: the method, the path with its values filled and encoded, and the body.
      *
-     * @return array{method: string, path: string, body: array<string, string>}|string a message when a value is missing
+     * The body is one of three: the person's values as they are, a JSON shape the template gives ("json"),
+     * or a UPnP SOAP envelope ("soap": service type, action name, arguments).
+     *
+     * @return array{method: string, path: string, body: array<string, mixed>, raw: ?string, content_type: ?string, headers: array<string, string>}|string a message when a value is missing
      */
     public static function call(array $t, string $actionId, array $config, array $given): array|string
     {
@@ -144,22 +154,70 @@ final class ConnectorTemplates
             return 'This service has no such action.';
         }
         $values = [];
-        foreach ($action['params'] as $p) {
+        $types = [];
+        foreach ($action['params'] ?? [] as $p) {
             $v = is_scalar($given[$p['key']] ?? null) ? trim((string) $given[$p['key']]) : '';
-            if ($v === '' && $p['required']) {
+            if ($v === '' && ! empty($p['required'])) {
                 return $p['label'].' is required.';
             }
+            if ($v !== '' && ($p['type'] ?? '') === 'number' && ! is_numeric($v)) {
+                return $p['label'].' must be a number.';
+            }
             $values[$p['key']] = mb_substr($v, 0, 4000);
+            $types[$p['key']] = $p['type'] ?? 'text';
         }
         $inPath = [];
-        $path = (string) preg_replace_callback('/\{([a-z_]+)\}/', function ($m) use ($values, $config, &$inPath) {
+        $path = (string) preg_replace_callback('/\{([a-z_]+)(?:\|([^}]*))?\}/', function ($m) use ($values, $config, &$inPath) {
             $inPath[$m[1]] = true;
             $v = (string) ($values[$m[1]] ?? ($config[$m[1]] ?? ''));
+            $v = $v !== '' ? $v : (string) ($m[2] ?? '');
 
             // A whole path a person typed keeps its slashes. Any other value is one encoded segment.
-            return $m[1] === 'path' ? '/'.ltrim(preg_replace('#^[a-z]+://[^/]*#i', '', $v), '/') : rawurlencode($v);
+            return $m[1] === 'path' || str_ends_with($m[1], '_path') ? '/'.ltrim(preg_replace('#^[a-z]+://[^/]*#i', '', $v), '/') : rawurlencode($v);
         }, (string) $action['path']);
+        $out = ['method' => strtoupper((string) $action['method']), 'path' => $path, 'body' => array_diff_key($values, $inPath), 'raw' => null, 'content_type' => null, 'headers' => []];
+        if (isset($action['json'])) {
+            // A leaf that is exactly one value in braces keeps that value's type: a number stays a number.
+            $shape = function ($node) use (&$shape, $values, $types, $config) {
+                if (is_array($node)) {
+                    return array_map($shape, $node);
+                }
+                if (is_string($node) && preg_match('/^\{([a-z_]+)\}$/', $node, $m) && isset($values[$m[1]])) {
+                    $v = $values[$m[1]];
 
-        return ['method' => strtoupper((string) $action['method']), 'path' => $path, 'body' => array_diff_key($values, $inPath)];
+                    return match ($types[$m[1]]) {
+                        'number' => $v + 0,
+                        'boolean' => in_array(strtolower($v), ['1', 'true', 'on', 'yes'], true),
+                        default => $v,
+                    };
+                }
+
+                return is_string($node) ? self::fill($node, $values + $config) : $node;
+            };
+            $out['body'] = $shape($action['json']);
+        } elseif (isset($action['soap'])) {
+            $s = $action['soap'];
+            $args = '';
+            foreach ($s['args'] ?? [] as $name => $value) {
+                $args .= "<{$name}>".htmlspecialchars(self::fill((string) $value, $values + $config), ENT_XML1)."</{$name}>";
+            }
+            $out['raw'] = '<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">'
+                ."<s:Body><u:{$s['action']} xmlns:u=\"{$s['service']}\">{$args}</u:{$s['action']}></s:Body></s:Envelope>";
+            $out['content_type'] = 'text/xml; charset="utf-8"';
+            $out['headers'] = ['SOAPACTION' => "\"{$s['service']}#{$s['action']}\""];
+        }
+
+        return $out;
+    }
+
+    /** Send a call that call() built. */
+    public static function send(PendingRequest $client, array $call): \Illuminate\Http\Client\Response
+    {
+        $client = $client->withHeaders($call['headers']);
+        if ($call['raw'] !== null) {
+            return $client->withBody($call['raw'], (string) $call['content_type'])->send($call['method'], $call['path']);
+        }
+
+        return $call['method'] === 'GET' ? $client->get($call['path']) : $client->send($call['method'], $call['path'], $call['body'] === [] ? [] : ['json' => $call['body']]);
     }
 }

@@ -1,0 +1,218 @@
+{
+  "id": "sonos",
+  "name": "Sonos speaker",
+  "does": "A Sonos speaker on your network: play, pause, skip and volume. No account and no key. It speaks UPnP on port 1400.",
+  "docs": "https://docs.sonos.com/docs/control-sonos-players",
+  "api": "http://{host}:1400",
+  "ping": "/xml/device_description.xml",
+  "actions": [
+    {
+      "id": "play",
+      "name": "Play",
+      "method": "POST",
+      "path": "/MediaRenderer/AVTransport/Control",
+      "params": [],
+      "role": "play",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:AVTransport:1",
+        "action": "Play",
+        "args": {
+          "InstanceID": "0",
+          "Speed": "1"
+        }
+      }
+    },
+    {
+      "id": "pause",
+      "name": "Pause",
+      "method": "POST",
+      "path": "/MediaRenderer/AVTransport/Control",
+      "params": [],
+      "role": "pause",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:AVTransport:1",
+        "action": "Pause",
+        "args": {
+          "InstanceID": "0"
+        }
+      }
+    },
+    {
+      "id": "stop",
+      "name": "Stop",
+      "method": "POST",
+      "path": "/MediaRenderer/AVTransport/Control",
+      "params": [],
+      "role": "stop",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:AVTransport:1",
+        "action": "Stop",
+        "args": {
+          "InstanceID": "0"
+        }
+      }
+    },
+    {
+      "id": "next",
+      "name": "Next track",
+      "method": "POST",
+      "path": "/MediaRenderer/AVTransport/Control",
+      "params": [],
+      "role": "next",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:AVTransport:1",
+        "action": "Next",
+        "args": {
+          "InstanceID": "0"
+        }
+      }
+    },
+    {
+      "id": "previous",
+      "name": "Previous track",
+      "method": "POST",
+      "path": "/MediaRenderer/AVTransport/Control",
+      "params": [],
+      "role": "previous",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:AVTransport:1",
+        "action": "Previous",
+        "args": {
+          "InstanceID": "0"
+        }
+      }
+    },
+    {
+      "id": "set_volume",
+      "name": "Set the volume",
+      "method": "POST",
+      "path": "/MediaRenderer/RenderingControl/Control",
+      "params": [
+        {
+          "key": "volume",
+          "label": "Volume, 0 to 100",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "role": "set_volume",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:RenderingControl:1",
+        "action": "SetVolume",
+        "args": {
+          "InstanceID": "0",
+          "Channel": "Master",
+          "DesiredVolume": "{volume}"
+        }
+      }
+    },
+    {
+      "id": "mute",
+      "name": "Mute",
+      "method": "POST",
+      "path": "/MediaRenderer/RenderingControl/Control",
+      "params": [],
+      "role": "mute",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:RenderingControl:1",
+        "action": "SetMute",
+        "args": {
+          "InstanceID": "0",
+          "Channel": "Master",
+          "DesiredMute": "1"
+        }
+      }
+    },
+    {
+      "id": "unmute",
+      "name": "Unmute",
+      "method": "POST",
+      "path": "/MediaRenderer/RenderingControl/Control",
+      "params": [],
+      "role": "unmute",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:RenderingControl:1",
+        "action": "SetMute",
+        "args": {
+          "InstanceID": "0",
+          "Channel": "Master",
+          "DesiredMute": "0"
+        }
+      }
+    },
+    {
+      "id": "get_volume",
+      "name": "Read the volume",
+      "method": "POST",
+      "path": "/MediaRenderer/RenderingControl/Control",
+      "params": [],
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:RenderingControl:1",
+        "action": "GetVolume",
+        "args": {
+          "InstanceID": "0",
+          "Channel": "Master"
+        }
+      }
+    },
+    {
+      "id": "now_playing",
+      "name": "What is playing",
+      "method": "POST",
+      "path": "/MediaRenderer/AVTransport/Control",
+      "params": [],
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:AVTransport:1",
+        "action": "GetPositionInfo",
+        "args": {
+          "InstanceID": "0"
+        }
+      }
+    },
+    {
+      "id": "volume_up",
+      "name": "Volume up",
+      "method": "POST",
+      "path": "/MediaRenderer/RenderingControl/Control",
+      "params": [],
+      "role": "volume_up",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:RenderingControl:1",
+        "action": "SetRelativeVolume",
+        "args": {
+          "InstanceID": "0",
+          "Channel": "Master",
+          "Adjustment": "5"
+        }
+      }
+    },
+    {
+      "id": "volume_down",
+      "name": "Volume down",
+      "method": "POST",
+      "path": "/MediaRenderer/RenderingControl/Control",
+      "params": [],
+      "role": "volume_down",
+      "soap": {
+        "service": "urn:schemas-upnp-org:service:RenderingControl:1",
+        "action": "SetRelativeVolume",
+        "args": {
+          "InstanceID": "0",
+          "Channel": "Master",
+          "Adjustment": "-5"
+        }
+      }
+    }
+  ],
+  "group": "devices",
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the device on your network (for example 192.168.1.50)",
+      "required": true
+    }
+  ],
+  "auth": {
+    "type": "none"
+  }
+}

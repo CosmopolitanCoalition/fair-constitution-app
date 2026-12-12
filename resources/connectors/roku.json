@@ -1,0 +1,112 @@
+{
+  "id": "roku",
+  "name": "Roku player or TV",
+  "does": "A Roku on your network: power, playback, volume and the home screen. No account and no key. It answers on port 8060.",
+  "docs": "https://developer.roku.com/docs/developer-program/dev-tools/external-control-api.md",
+  "api": "http://{host}:8060",
+  "ping": "/query/device-info",
+  "actions": [
+    {
+      "id": "power_on",
+      "name": "Power on",
+      "method": "POST",
+      "path": "/keypress/PowerOn",
+      "params": [],
+      "role": "power_on"
+    },
+    {
+      "id": "power_off",
+      "name": "Power off",
+      "method": "POST",
+      "path": "/keypress/PowerOff",
+      "params": [],
+      "role": "power_off"
+    },
+    {
+      "id": "play",
+      "name": "Play or pause",
+      "method": "POST",
+      "path": "/keypress/Play",
+      "params": [],
+      "role": "play"
+    },
+    {
+      "id": "pause",
+      "name": "Pause",
+      "method": "POST",
+      "path": "/keypress/Play",
+      "params": [],
+      "role": "pause"
+    },
+    {
+      "id": "volume_up",
+      "name": "Volume up",
+      "method": "POST",
+      "path": "/keypress/VolumeUp",
+      "params": [],
+      "role": "volume_up"
+    },
+    {
+      "id": "volume_down",
+      "name": "Volume down",
+      "method": "POST",
+      "path": "/keypress/VolumeDown",
+      "params": [],
+      "role": "volume_down"
+    },
+    {
+      "id": "mute",
+      "name": "Mute",
+      "method": "POST",
+      "path": "/keypress/VolumeMute",
+      "params": [],
+      "role": "mute"
+    },
+    {
+      "id": "unmute",
+      "name": "Unmute",
+      "method": "POST",
+      "path": "/keypress/VolumeMute",
+      "params": [],
+      "role": "unmute"
+    },
+    {
+      "id": "home",
+      "name": "Home screen",
+      "method": "POST",
+      "path": "/keypress/Home",
+      "params": []
+    },
+    {
+      "id": "apps",
+      "name": "Installed apps",
+      "method": "GET",
+      "path": "/query/apps",
+      "params": []
+    },
+    {
+      "id": "launch",
+      "name": "Open an app",
+      "method": "POST",
+      "path": "/launch/{app_id}",
+      "params": [
+        {
+          "key": "app_id",
+          "label": "App ID",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "group": "devices",
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the device on your network (for example 192.168.1.50)",
+      "required": true
+    }
+  ],
+  "auth": {
+    "type": "none"
+  }
+}

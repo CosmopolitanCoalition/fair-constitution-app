@@ -1,0 +1,49 @@
+{
+  "id": "shelly",
+  "name": "Shelly switch or plug",
+  "does": "A Shelly relay or plug (second generation and later) on your network: on, off and state. Works when the device has no password set.",
+  "docs": "https://shelly-api-docs.shelly.cloud/gen2/",
+  "api": "http://{host}",
+  "ping": "/rpc/Shelly.GetDeviceInfo",
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the device on your network (for example 192.168.1.50)",
+      "required": true
+    },
+    {
+      "key": "channel",
+      "label": "Switch number (0 for the first)",
+      "required": false
+    }
+  ],
+  "actions": [
+    {
+      "id": "power_on",
+      "name": "On",
+      "method": "GET",
+      "path": "/rpc/Switch.Set?id={channel|0}&on=true",
+      "params": [],
+      "role": "power_on"
+    },
+    {
+      "id": "power_off",
+      "name": "Off",
+      "method": "GET",
+      "path": "/rpc/Switch.Set?id={channel|0}&on=false",
+      "params": [],
+      "role": "power_off"
+    },
+    {
+      "id": "state",
+      "name": "Read the state",
+      "method": "GET",
+      "path": "/rpc/Switch.GetStatus?id={channel|0}",
+      "params": []
+    }
+  ],
+  "group": "devices",
+  "auth": {
+    "type": "none"
+  }
+}

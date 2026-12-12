@@ -1,0 +1,93 @@
+{
+  "id": "hue",
+  "name": "Philips Hue bridge",
+  "does": "The lights and rooms on a Hue bridge. You create an application key on the bridge once, by pressing its button.",
+  "docs": "https://developers.meethue.com/develop/hue-api-v2/getting-started/",
+  "api": "https://{host}",
+  "tls": "lan",
+  "ping": "/clip/v2/resource/bridge",
+  "secret": "Hue application key",
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the device on your network (for example 192.168.1.50)",
+      "required": true
+    },
+    {
+      "key": "group_id",
+      "label": "ID of the room or zone light group that voice commands switch",
+      "required": false
+    }
+  ],
+  "auth": {
+    "type": "header",
+    "name": "hue-application-key"
+  },
+  "actions": [
+    {
+      "id": "power_on",
+      "name": "Room on",
+      "method": "PUT",
+      "path": "/clip/v2/resource/grouped_light/{group_id}",
+      "params": [],
+      "role": "power_on",
+      "json": {
+        "on": {
+          "on": true
+        }
+      }
+    },
+    {
+      "id": "power_off",
+      "name": "Room off",
+      "method": "PUT",
+      "path": "/clip/v2/resource/grouped_light/{group_id}",
+      "params": [],
+      "role": "power_off",
+      "json": {
+        "on": {
+          "on": false
+        }
+      }
+    },
+    {
+      "id": "lights",
+      "name": "List the lights",
+      "method": "GET",
+      "path": "/clip/v2/resource/light",
+      "params": []
+    },
+    {
+      "id": "groups",
+      "name": "List the light groups",
+      "method": "GET",
+      "path": "/clip/v2/resource/grouped_light",
+      "params": []
+    },
+    {
+      "id": "light",
+      "name": "Switch one light",
+      "method": "PUT",
+      "path": "/clip/v2/resource/light/{light_id}",
+      "params": [
+        {
+          "key": "light_id",
+          "label": "Light ID",
+          "required": true
+        },
+        {
+          "key": "on",
+          "label": "On (true or false)",
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "json": {
+        "on": {
+          "on": "{on}"
+        }
+      }
+    }
+  ],
+  "group": "devices"
+}

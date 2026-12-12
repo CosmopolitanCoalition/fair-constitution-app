@@ -1,0 +1,74 @@
+{
+  "id": "denon",
+  "name": "Denon or Marantz receiver",
+  "does": "A Denon or Marantz network receiver: power, volume and mute. No account and no key. Newer models answer on port 8080.",
+  "docs": "https://www.denon.com/en-us/support",
+  "api": "http://{host}:{port|80}",
+  "ping": "/goform/formMainZone_MainZoneXml.xml",
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the device on your network (for example 192.168.1.50)",
+      "required": true
+    },
+    {
+      "key": "port",
+      "label": "Port (80, or 8080 on newer models)",
+      "required": false
+    }
+  ],
+  "actions": [
+    {
+      "id": "power_on",
+      "name": "Power on",
+      "method": "GET",
+      "path": "/goform/formiPhoneAppDirect.xml?PWON",
+      "params": [],
+      "role": "power_on"
+    },
+    {
+      "id": "power_off",
+      "name": "Standby",
+      "method": "GET",
+      "path": "/goform/formiPhoneAppDirect.xml?PWSTANDBY",
+      "params": [],
+      "role": "power_off"
+    },
+    {
+      "id": "volume_up",
+      "name": "Volume up",
+      "method": "GET",
+      "path": "/goform/formiPhoneAppDirect.xml?MVUP",
+      "params": [],
+      "role": "volume_up"
+    },
+    {
+      "id": "volume_down",
+      "name": "Volume down",
+      "method": "GET",
+      "path": "/goform/formiPhoneAppDirect.xml?MVDOWN",
+      "params": [],
+      "role": "volume_down"
+    },
+    {
+      "id": "mute",
+      "name": "Mute",
+      "method": "GET",
+      "path": "/goform/formiPhoneAppDirect.xml?MUON",
+      "params": [],
+      "role": "mute"
+    },
+    {
+      "id": "unmute",
+      "name": "Unmute",
+      "method": "GET",
+      "path": "/goform/formiPhoneAppDirect.xml?MUOFF",
+      "params": [],
+      "role": "unmute"
+    }
+  ],
+  "group": "devices",
+  "auth": {
+    "type": "none"
+  }
+}
