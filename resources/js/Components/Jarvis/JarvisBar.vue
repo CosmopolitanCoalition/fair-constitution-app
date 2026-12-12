@@ -12,7 +12,7 @@ const page = usePage();
 /* Screens in groups, as on the living room screen: pick a group, then a screen in it. */
 const GROUPS = [
     ['home', [['workspace-home', '/workspace', '⌂'], ['workspace-questions', '/workspace/questions', '?']]],
-    ['talk', [['workspace-jarvis', '/workspace/jarvis', '✦'], ['workspace-voice', '/workspace/voice', '●'], ['workspace-phone', '/workspace/phone', '☎'],
+    ['talk', [['workspace-jarvis', '/workspace/jarvis', '✦'], ['workspace-voice', '/workspace/voice', '●'], ['workspace-phone', '/workspace/phone', '☎'], ['workspace-receptionist', '/workspace/receptionist', '☏'],
         ['workspace-texts', '/workspace/texts', '✉'], ['workspace-inbox', '/workspace/inbox', '✉'], ['workspace-contacts', '/workspace/contacts', '☺']]],
     ['plan', [['workspace-calendar', '/workspace/calendar', '▦'], ['workspace-tasks', '/workspace/tasks', '✓'], ['workspace-notes', '/workspace/notes', '✎']]],
     ['media', [['workspace-media', '/workspace/media', '▶']]],

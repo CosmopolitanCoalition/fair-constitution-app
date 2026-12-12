@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 class VoiceCommands
 {
     private const PAGES = [
-        'home' => '/workspace', 'phone' => '/workspace/phone', 'calendar' => '/workspace/calendar',
+        'home' => '/workspace', 'phone' => '/workspace/phone', 'receptionist' => '/workspace/receptionist', 'calendar' => '/workspace/calendar',
         'texts' => '/workspace/texts', 'messages' => '/workspace/texts', 'contacts' => '/workspace/contacts',
         'mail' => '/workspace/inbox', 'email' => '/workspace/inbox', 'inbox' => '/workspace/inbox',
         'jarvis' => '/workspace/jarvis', 'chats' => '/workspace/jarvis', 'voice' => '/workspace/voice',

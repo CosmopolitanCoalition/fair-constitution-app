@@ -79,6 +79,19 @@ Route::middleware('api.key:services:use')->prefix('svc')->group(function () {
     Route::post('/phone/{action}', [ServicesApiController::class, 'phoneAction'])->middleware('throttle:30,1');
 });
 
+Route::middleware('api.key:receptionist:use')->prefix('receptionist')->group(function () {
+    $c = \App\Http\Controllers\Personal\Api\ReceptionistApiController::class;
+    Route::get('/caller', [$c, 'caller']);
+    Route::get('/types', [$c, 'appointmentTypes']);
+    Route::get('/slots', [$c, 'slots']);
+    Route::get('/appointments', [$c, 'appointments']);
+    Route::post('/appointments', [$c, 'book'])->middleware('throttle:20,1,receptionist-book');
+    Route::post('/appointments/{id}/change', [$c, 'change'])->middleware('throttle:20,1,receptionist-change');
+    Route::post('/appointments/{id}/cancel', [$c, 'cancel'])->middleware('throttle:20,1,receptionist-cancel');
+});
+Route::middleware('api.key:calendar:read')->get('/receptionist/settings', [\App\Http\Controllers\Personal\Api\ReceptionistApiController::class, 'settings']);
+Route::middleware('api.key:calendar:write')->put('/receptionist/settings', [\App\Http\Controllers\Personal\Api\ReceptionistApiController::class, 'saveSettings']);
+
 Route::middleware('api.key:crm:read')->group(function () {
     Route::get('/contacts', [CrmApiController::class, 'contacts']);
     Route::get('/contacts/identify', [CrmApiController::class, 'identify']);

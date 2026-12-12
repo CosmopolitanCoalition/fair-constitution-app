@@ -149,6 +149,7 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/devices', [$w, 'devices'])->name('workspace.devices');
     Route::get('/texts', [$w, 'texts'])->name('workspace.texts');
     Route::get('/phone', [$w, 'phone'])->name('workspace.phone');
+    Route::get('/receptionist', [$w, 'receptionist'])->name('workspace.receptionist');
     $md = \App\Http\Controllers\Personal\MediaController::class;
     Route::get('/media', [$md, 'page'])->name('workspace.media');
     Route::get('/media/browse', [$md, 'browse'])->middleware('throttle:120,1,jv-media-browse')->name('workspace.media.browse');

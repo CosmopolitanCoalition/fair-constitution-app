@@ -43,6 +43,11 @@ class WorkspaceController extends Controller
         return Inertia::render('Personal/Phone');
     }
 
+    public function receptionist()
+    {
+        return Inertia::render('Personal/Receptionist');
+    }
+
     public function jarvis()
     {
         return Inertia::render('Personal/Jarvis');

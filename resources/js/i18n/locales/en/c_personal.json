@@ -368,5 +368,22 @@
     "rc_cloudflare_connect_b": "Enter your domain and pick the stored token.",
     "rc_cloudflare_tunnel_t": "Tunnel (optional)",
     "rc_cloudflare_tunnel_b": "A tunnel lets people reach this node from outside without opening ports on your router. The guide shows how.",
-    "say_tools": "Open Home Assistant. Open Zabbix. Go home. Move the panel left. Panel opacity 60. Go to 20 minutes. Show the playlist. Ask me the saved questions."
+    "say_tools": "Open Home Assistant. Open Zabbix. Go home. Move the panel left. Panel opacity 60. Go to 20 minutes. Show the playlist. Ask me the saved questions.",
+  "rcp_intro": "Let callers book, move and cancel appointments by phone or chat. Times come from your own availability and calendar.",
+  "rcp_on": "Receptionist is on",
+  "rcp_greeting": "Greeting",
+  "rcp_unknown": "Accept callers who are not in my contacts",
+  "rcp_text": "Send a confirmation text",
+  "rcp_notice": "Hours of notice needed",
+  "rcp_types": "Appointment types",
+  "rcp_slug": "Short name",
+  "rcp_name": "Name",
+  "rcp_minutes": "Minutes",
+  "rcp_active": "Offered",
+  "rcp_add": "Add a type",
+  "rcp_remove": "Remove",
+  "rcp_save": "Save",
+  "rcp_saved": "Saved.",
+  "rcp_hours": "Your available hours are set on the Calendar screen.",
+  "rcp_key": "The phone agent uses an API key with the receptionist scope. Make one under Connections."
 }

@@ -144,5 +144,6 @@
   "workspace-phone": "Phone",
   "workspace-media": "Media",
   "workspace-home": "Jarvis home",
-  "workspace-voice": "Voice"
+  "workspace-voice": "Voice",
+  "workspace-receptionist": "Receptionist"
 }

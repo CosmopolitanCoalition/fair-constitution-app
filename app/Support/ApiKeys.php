@@ -14,7 +14,7 @@ class ApiKeys
     public const SCOPES = [
         'calendar:read', 'calendar:write', 'tasks:read', 'tasks:write',
         'crm:read', 'crm:write', 'mail:read', 'mail:write', 'mail:send',
-        'notes:read', 'notes:write', 'assistant:chat', 'services:use', 'assistant:voice', 'kiosk:login', 'approvals:request',
+        'notes:read', 'notes:write', 'assistant:chat', 'services:use', 'assistant:voice', 'kiosk:login', 'approvals:request', 'receptionist:use',
     ];
 
     /** @return array{id:string,key:string} */
