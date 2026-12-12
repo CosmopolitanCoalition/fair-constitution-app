@@ -457,5 +457,20 @@
   "sec_prov_none": "No service is set up.",
   "sec_registration": "Registration on this node: {mode}",
   "cred_code": "Code from your authenticator app",
-  "sec_prov_edit": "Edit"
+  "sec_prov_edit": "Edit",
+  "sec_pk_title": "Passkeys",
+  "sec_pk_body": "A passkey lives on your phone, computer or security key. You sign in with your fingerprint, face or device PIN. No password and no code is asked.",
+  "sec_pk_none": "You have no passkey.",
+  "sec_pk_name": "Name for this device",
+  "sec_pk_add": "Add a passkey",
+  "sec_pk_remove": "Remove",
+  "sec_pk_unsupported": "This browser cannot use passkeys.",
+  "sec_pk_added": "The passkey is added.",
+  "sec_pk_made": "Added",
+  "sec_reset_title": "Help a person sign in again",
+  "sec_reset_body": "Make a one-use link for a person who forgot their password. Give them the link yourself. It lasts one day.",
+  "sec_reset_email": "Their email",
+  "sec_reset_clear": "Also turn off their second factor (lost phone)",
+  "sec_reset_make": "Make the link",
+  "sec_reset_made": "Give this link to the person. It is shown only now."
 }

@@ -1,0 +1,38 @@
+/* Passkeys in the browser. The server sends options with base64url text; the browser wants bytes. */
+import { csrfFetch } from '@/lib/csrf';
+
+const toBytes = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(text.length / 4) * 4, '=')), c => c.charCodeAt(0));
+const toText = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+export const passkeysSupported = () => typeof window !== 'undefined' && !!window.PublicKeyCredential && !!navigator.credentials;
+
+async function post(path, data) {
+    const response = await csrfFetch(path, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) });
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'failed');
+    return response.status === 204 || response.status === 201 && response.headers.get('content-length') === '0' ? null : response.json().catch(() => null);
+}
+
+/** Make a passkey on this device and store its public key for the signed-in person. */
+export async function addPasskey(name) {
+    const o = await post('/connections/security/passkeys/options');
+    const credential = await navigator.credentials.create({ publicKey: {
+        ...o, challenge: toBytes(o.challenge), user: { ...o.user, id: toBytes(o.user.id) },
+        excludeCredentials: (o.excludeCredentials || []).map(c => ({ ...c, id: toBytes(c.id) })),
+    } });
+    await post('/connections/security/passkeys', {
+        name, clientDataJSON: toText(credential.response.clientDataJSON), attestationObject: toText(credential.response.attestationObject),
+    });
+}
+
+/** Sign in with a passkey. Returns the address to go to. */
+export async function signInWithPasskey() {
+    const o = await post('/login/passkey/options');
+    const credential = await navigator.credentials.get({ publicKey: {
+        ...o, challenge: toBytes(o.challenge), allowCredentials: (o.allowCredentials || []).map(c => ({ ...c, id: toBytes(c.id) })),
+    } });
+    const out = await post('/login/passkey', {
+        id: toText(credential.rawId), clientDataJSON: toText(credential.response.clientDataJSON),
+        authenticatorData: toText(credential.response.authenticatorData), signature: toText(credential.response.signature),
+    });
+    return out.redirect;
+}

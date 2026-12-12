@@ -295,5 +295,13 @@
   "twofactor.field": "Code",
   "twofactor.submit": "Continue",
   "twofactor.checking": "Checking…",
-  "twofactor.back": "Start again"
+  "twofactor.back": "Start again",
+  "login.passkey": "Sign in with a passkey",
+  "login.passkey_failed": "The passkey was not accepted.",
+  "twofactor.passkey": "Use a passkey instead",
+  "reset.title": "Set a new password",
+  "reset.intro": "This link works once. Choose a new password, then sign in.",
+  "reset.field_new": "New password",
+  "reset.field_again": "New password again",
+  "reset.submit": "Change password"
 }

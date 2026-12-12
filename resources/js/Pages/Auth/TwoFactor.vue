@@ -5,10 +5,18 @@ import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { ref } from 'vue';
+import { passkeysSupported, signInWithPasskey } from '@/lib/passkeys';
 
 defineOptions({ layout: null });
 const { t } = useI18n();
 const form = useForm({ code: '' });
+const canPasskey = passkeysSupported();
+const passkeyError = ref('');
+async function usePasskey() {
+    passkeyError.value = '';
+    try { window.location.assign(await signInWithPasskey()); } catch { passkeyError.value = t('c_front.login.passkey_failed', 'The passkey was not accepted.'); }
+}
 const submit = () => form.post('/login/verify', { onFinish: () => form.reset('code') });
 </script>
 
@@ -35,6 +43,10 @@ const submit = () => form.post('/login/verify', { onFinish: () => form.reset('co
                         <Link href="/login" class="prose-link">{{ t('c_front.twofactor.back', 'Start again') }}</Link>
                     </div>
                 </form>
+                <div v-if="canPasskey" class="stack" style="margin-block-start: var(--space-4)">
+                    <div class="cluster"><button type="button" class="btn btn--secondary" @click="usePasskey">{{ t('c_front.twofactor.passkey', 'Use a passkey instead') }}</button></div>
+                    <p v-if="passkeyError" role="alert" class="field-error">{{ passkeyError }}</p>
+                </div>
             </Card>
         </div>
     </main>

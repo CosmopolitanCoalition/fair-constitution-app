@@ -16,6 +16,7 @@ import Card from '@/Components/Ui/Card.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CmdBar from '@/Components/ShellV2/CmdBar.vue';
+import { passkeysSupported, signInWithPasskey } from '@/lib/passkeys';
 
 // LE-5: this page carries no shell, so it provides its own Learn context and
 // mounts the Learn-only command bar. The surface id resolves the authored
@@ -42,6 +43,13 @@ const form = useForm({
     password: '',
     remember: false,
 });
+
+const passkeyError = ref('');
+const canPasskey = passkeysSupported();
+async function usePasskey() {
+    passkeyError.value = '';
+    try { window.location.assign(await signInWithPasskey()); } catch { passkeyError.value = t('c_front.login.passkey_failed', 'The passkey was not accepted.'); }
+}
 
 function submit() {
     form.post('/login', {
@@ -126,6 +134,13 @@ function submit() {
                         </span>
                     </div>
                 </form>
+
+                <div v-if="canPasskey" class="stack" style="margin-block-start: var(--space-4)">
+                    <div class="cluster">
+                        <button type="button" class="btn btn--secondary" @click="usePasskey">{{ t('c_front.login.passkey', 'Sign in with a passkey') }}</button>
+                    </div>
+                    <p v-if="passkeyError" role="alert" class="field-error">{{ passkeyError }}</p>
+                </div>
 
                 <div v-if="providers.length" class="stack" style="margin-block-start: var(--space-4)">
                     <p class="cc-small">{{ t('c_front.login.or_with', 'Or use an account you linked') }}</p>

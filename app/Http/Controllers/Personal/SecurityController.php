@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Auth\OidcClient;
+use App\Services\Auth\Passkeys;
 use App\Services\Auth\TwoFactor;
 use App\Services\Credentials\CredentialAccess;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class SecurityController extends Controller
 
         return Inertia::render('Personal/Security', [
             'twoFactor' => ['on' => $twoFactor->enabled($uid), 'recovery_left' => $twoFactor->recoveryCodesLeft($uid)],
+            'passkeys' => DB::table('user_passkeys')->where('user_id', $uid)->orderBy('created_at')->get(['id', 'name', 'last_used_at', 'created_at']),
             'identities' => DB::table('user_identities as i')->join('signin_providers as p', 'p.id', '=', 'i.provider_id')
                 ->where('i.user_id', $uid)->orderBy('p.name')->get(['i.id', 'p.name as provider', 'i.email', 'i.display', 'i.last_used_at']),
             'available' => DB::table('signin_providers')->where('enabled', true)->orderBy('name')->get(['slug', 'name']),
@@ -62,6 +64,48 @@ class SecurityController extends Controller
         $twoFactor->disable($uid);
 
         return response()->noContent();
+    }
+
+    public function passkeyOptions(Request $request, Passkeys $passkeys)
+    {
+        return response()->json($passkeys->registrationOptions($request, $request->user()));
+    }
+
+    public function addPasskey(Request $request, Passkeys $passkeys)
+    {
+        $d = $request->validate(['name' => 'nullable|string|max:80', 'clientDataJSON' => 'required|string|max:4000', 'attestationObject' => 'required|string|max:12000']);
+        abort_unless($passkeys->register($request, (string) $request->user()->id, (string) ($d['name'] ?? ''), $d['clientDataJSON'], $d['attestationObject']), 422, 'That passkey could not be added.');
+
+        return response()->noContent(201);
+    }
+
+    public function removePasskey(Request $request, string $id)
+    {
+        abort_unless(DB::table('user_passkeys')->where('id', $id)->where('user_id', $request->user()->id)->delete(), 404);
+
+        return response()->noContent();
+    }
+
+    /** The operator makes a one-use link for a person who cannot sign in. The link is returned here and nowhere else. */
+    public function issueResetLink(Request $request)
+    {
+        abort_unless((bool) $request->user()->is_operator, 403);
+        $d = $request->validate(['email' => 'required|string|email|max:255', 'clear_second_factor' => 'nullable|boolean']);
+        $userId = DB::table('users')->where('email', mb_strtolower(trim($d['email'])))->whereNull('deleted_at')->value('id');
+        abort_unless($userId, 422, 'No account on this node has that email.');
+        $token = Str::random(48);
+        DB::table('account_reset_links')->where('user_id', $userId)->whereNull('used_at')->update(['used_at' => now(), 'updated_at' => now()]);
+        DB::table('account_reset_links')->insert([
+            'id' => (string) Str::uuid(), 'user_id' => $userId, 'token_hash' => hash('sha256', $token), 'issued_by' => $request->user()->id,
+            'clears_second_factor' => (bool) ($d['clear_second_factor'] ?? false), 'expires_at' => now()->addDay(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        try {
+            app(\App\Services\AuditService::class)->append('operator', 'account.reset_link_issued', ['user_id' => (string) $userId, 'clears_second_factor' => (bool) ($d['clear_second_factor'] ?? false)], 'users', (string) $request->user()->id);
+        } catch (\Throwable) {
+            // The link is issued. A missing audit sink is not fatal on a fixture connection.
+        }
+
+        return response()->json(['url' => url('/reset/'.$token), 'expires_at' => now()->addDay()->toIso8601String()], 201);
     }
 
     public function unlink(Request $request, string $id)

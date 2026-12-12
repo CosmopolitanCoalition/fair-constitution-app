@@ -4,9 +4,10 @@ import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { addPasskey, passkeysSupported } from '@/lib/passkeys';
 
 const props = defineProps({
-    twoFactor: Object, identities: Array, available: Array, operator: Boolean, providers: Array, secrets: Array,
+    twoFactor: Object, passkeys: Array, identities: Array, available: Array, operator: Boolean, providers: Array, secrets: Array,
     callbackBase: String, registration: String,
 });
 const { t } = useI18n();
@@ -29,7 +30,14 @@ async function run(action) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-const refresh = () => router.reload({ only: ['twoFactor', 'identities', 'providers', 'available'] });
+const refresh = () => router.reload({ only: ['twoFactor', 'passkeys', 'identities', 'providers', 'available'] });
+const canPasskey = passkeysSupported();
+const passkeyName = ref('');
+const reset = ref({ email: '', clear_second_factor: false });
+const resetUrl = ref('');
+const newPasskey = () => run(async () => { await addPasskey(passkeyName.value); passkeyName.value = ''; notice.value = t('c_personal.sec_pk_added'); refresh(); });
+const removePasskey = id => run(async () => { await call(`/passkeys/${id}`, 'DELETE'); refresh(); });
+const makeReset = () => run(async () => { resetUrl.value = (await call('/reset-links', 'POST', reset.value)).url; reset.value = { email: '', clear_second_factor: false }; });
 
 const turnOn = () => run(async () => { setup.value = await call('/two-factor', 'POST', { password: password.value }); password.value = ''; code.value = ''; });
 const confirm = () => run(async () => {
@@ -89,6 +97,24 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
             </template>
         </section>
 
+        <section class="app-setting-card" aria-labelledby="sec-pk">
+            <h2 id="sec-pk">{{ t('c_personal.sec_pk_title') }}</h2>
+            <p>{{ t('c_personal.sec_pk_body') }}</p>
+            <p v-if="!passkeys.length" class="muted">{{ t('c_personal.sec_pk_none') }}</p>
+            <ul>
+                <li v-for="k in passkeys" :key="k.id">
+                    <strong>{{ k.name }}</strong> <span class="muted">{{ t('c_personal.sec_pk_made') }}: {{ k.created_at }}</span>
+                    <span v-if="k.last_used_at" class="muted"> {{ t('c_personal.sec_last_used') }}: {{ k.last_used_at }}</span>
+                    <button class="btn btn--secondary" :disabled="busy" @click="removePasskey(k.id)">{{ t('c_personal.sec_pk_remove') }}</button>
+                </li>
+            </ul>
+            <form v-if="canPasskey" @submit.prevent="newPasskey">
+                <label>{{ t('c_personal.sec_pk_name') }} <input v-model="passkeyName" maxlength="80"></label>
+                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_pk_add') }}</button>
+            </form>
+            <p v-else class="muted">{{ t('c_personal.sec_pk_unsupported') }}</p>
+        </section>
+
         <section class="app-setting-card" aria-labelledby="sec-linked">
             <h2 id="sec-linked">{{ t('c_personal.sec_linked_title') }}</h2>
             <p>{{ t('c_personal.sec_linked_body') }}</p>
@@ -135,6 +161,20 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <label><input v-model="prov.allow_registration" type="checkbox"> {{ t('c_personal.sec_prov_register') }}</label>
                 <p v-if="prov.slug" class="muted">{{ t('c_personal.sec_prov_return') }}: <code>{{ callbackBase }}/{{ prov.slug }}/callback</code></p>
                 <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_prov_save') }}</button>
+            </form>
+        </section>
+
+        <section v-if="operator" class="app-setting-card" aria-labelledby="sec-reset">
+            <h2 id="sec-reset">{{ t('c_personal.sec_reset_title') }}</h2>
+            <p>{{ t('c_personal.sec_reset_body') }}</p>
+            <div v-if="resetUrl" role="status" class="app-setting-card">
+                <strong>{{ t('c_personal.sec_reset_made') }}</strong>
+                <p><code>{{ resetUrl }}</code></p>
+            </div>
+            <form @submit.prevent="makeReset">
+                <label>{{ t('c_personal.sec_reset_email') }} <input v-model="reset.email" type="email" required maxlength="255" autocomplete="off"></label>
+                <label><input v-model="reset.clear_second_factor" type="checkbox"> {{ t('c_personal.sec_reset_clear') }}</label>
+                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_reset_make') }}</button>
             </form>
         </section>
 

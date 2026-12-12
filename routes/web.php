@@ -119,6 +119,10 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::post('/security/two-factor/confirm', [$sec, 'confirmTwoFactor'])->middleware('throttle:10,1,jv-2fa-confirm')->name('connections.security.2fa.confirm');
     Route::post('/security/two-factor/stop', [$sec, 'stopTwoFactor'])->middleware('throttle:6,1,jv-2fa-stop')->name('connections.security.2fa.stop');
     Route::delete('/security/identities/{id}', [$sec, 'unlink'])->whereUuid('id')->name('connections.security.unlink');
+    Route::post('/security/passkeys/options', [$sec, 'passkeyOptions'])->middleware('throttle:20,1,jv-passkey-options')->name('connections.security.passkeys.options');
+    Route::post('/security/passkeys', [$sec, 'addPasskey'])->middleware('throttle:10,1,jv-passkey-add')->name('connections.security.passkeys.add');
+    Route::delete('/security/passkeys/{id}', [$sec, 'removePasskey'])->whereUuid('id')->name('connections.security.passkeys.remove');
+    Route::post('/security/reset-links', [$sec, 'issueResetLink'])->middleware('throttle:10,1,jv-reset-issue')->name('connections.security.reset');
     Route::put('/security/providers', [$sec, 'saveProvider'])->middleware('throttle:20,1,jv-sso-save')->name('connections.security.providers.save');
     Route::delete('/security/providers/{id}', [$sec, 'deleteProvider'])->whereUuid('id')->name('connections.security.providers.delete');
     $sv = \App\Http\Controllers\Personal\ServicesController::class;
