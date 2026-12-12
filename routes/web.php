@@ -639,10 +639,10 @@ Route::get('/api/export/jurisdictions/download/{filename}', [JurisdictionControl
     ->name('jurisdictions.export.download');
 Route::post('/api/export/jurisdictions/{exportId}/halt', [JurisdictionController::class, 'exportMapsHalt'])
     ->where('exportId', '[A-Za-z0-9._-]+')
-    ->name('jurisdictions.export.halt');
+    ->name('jurisdictions.export.halt')->middleware('auth');
 Route::delete('/api/export/jurisdictions/{exportId}', [JurisdictionController::class, 'exportMapsDelete'])
     ->where('exportId', '[A-Za-z0-9._-]+')
-    ->name('jurisdictions.export.delete');
+    ->name('jurisdictions.export.delete')->middleware('auth');
 Route::post('/api/import/jurisdictions', [JurisdictionController::class, 'importMaps'])
     ->middleware('auth')->name('jurisdictions.import'); // restore runs pg_restore; auth + operator check in the handler
 
@@ -691,21 +691,21 @@ Route::patch('/api/legislatures/{legislature_id}/type-b-map/panels/{district_id}
 Route::delete('/api/legislatures/{legislature_id}/type-b-map/panels/{district_id}', [TypeBMapController::class, 'deletePanel'])->name('legislatures.type-b-map.panels.delete')->middleware('auth');
 
 // Legislature district editing API
-Route::post('/api/legislatures/{legislature_id}/districts', [LegislatureController::class, 'createDistrict'])->name('legislatures.districts.create');
-Route::patch('/api/legislatures/{legislature_id}/districts/{district_id}/members', [LegislatureController::class, 'updateDistrictMembers'])->name('legislatures.districts.members');
-Route::delete('/api/legislatures/{legislature_id}/districts/{district_id}', [LegislatureController::class, 'deleteDistrict'])->name('legislatures.districts.delete');
+Route::post('/api/legislatures/{legislature_id}/districts', [LegislatureController::class, 'createDistrict'])->name('legislatures.districts.create')->middleware('map.editor');
+Route::patch('/api/legislatures/{legislature_id}/districts/{district_id}/members', [LegislatureController::class, 'updateDistrictMembers'])->name('legislatures.districts.members')->middleware('map.editor');
+Route::delete('/api/legislatures/{legislature_id}/districts/{district_id}', [LegislatureController::class, 'deleteDistrict'])->name('legislatures.districts.delete')->middleware('map.editor');
 
 // Legislature GeoJSON + auto-composite
 Route::get('/api/legislatures/{legislature_id}/revealed.geojson', [LegislatureController::class, 'revealedGeoJson'])->name('legislatures.revealed.geojson');
-Route::post('/api/legislatures/{legislature_id}/auto-composite', [LegislatureController::class, 'autoComposite'])->name('legislatures.auto-composite');
+Route::post('/api/legislatures/{legislature_id}/auto-composite', [LegislatureController::class, 'autoComposite'])->name('legislatures.auto-composite')->middleware('map.editor');
 // mass-reseed requires a session (mixed autoseed 2026-07-17): the sweep now
 // files F-ELB-008 line-split districts for childless leaf giants AS the
 // initiating operator, and a guest POST must never reach that filing path
 // (a null actor is the system path — the engine bypasses the role gate).
 Route::post('/api/legislatures/{legislature_id}/mass-reseed', [LegislatureController::class, 'massReseed'])->name('legislatures.mass-reseed')->middleware('auth');
-Route::post('/api/legislatures/{legislature_id}/mass-disband', [LegislatureController::class, 'massDisband'])->name('legislatures.mass-disband');
+Route::post('/api/legislatures/{legislature_id}/mass-disband', [LegislatureController::class, 'massDisband'])->name('legislatures.mass-disband')->middleware('map.editor');
 Route::get('/api/legislatures/{legislature_id}/mass-status', [LegislatureController::class, 'massStatus'])->name('legislatures.mass-status');
-Route::post('/api/legislatures/{legislature_id}/mass-halt', [LegislatureController::class, 'massHalt'])->name('legislatures.mass-halt');
+Route::post('/api/legislatures/{legislature_id}/mass-halt', [LegislatureController::class, 'massHalt'])->name('legislatures.mass-halt')->middleware('map.editor');
 Route::get('/api/legislatures/{legislature_id}/districts-at', [LegislatureController::class, 'districtsAt'])->name('legislatures.districts-at');
 
 // Phase H — manual district drawing for a childless leaf giant. probe is the
@@ -754,11 +754,11 @@ Route::get('/api/session/heartbeat', function () {
 
 // District map management
 Route::get('/api/legislatures/{legislature_id}/maps', [LegislatureController::class, 'listMaps'])->name('legislatures.maps.list');
-Route::post('/api/legislatures/{legislature_id}/maps', [LegislatureController::class, 'createMap'])->name('legislatures.maps.create');
-Route::patch('/api/legislatures/{legislature_id}/maps/{map_id}', [LegislatureController::class, 'updateMap'])->name('legislatures.maps.update');
-Route::delete('/api/legislatures/{legislature_id}/maps/{map_id}', [LegislatureController::class, 'deleteMap'])->name('legislatures.maps.delete');
-Route::post('/api/legislatures/{legislature_id}/maps/{map_id}/activate', [LegislatureController::class, 'activateMap'])->name('legislatures.maps.activate');
-Route::post('/api/legislatures/{legislature_id}/maps/{map_id}/copy', [LegislatureController::class, 'copyMap'])->name('legislatures.maps.copy');
+Route::post('/api/legislatures/{legislature_id}/maps', [LegislatureController::class, 'createMap'])->name('legislatures.maps.create')->middleware('map.editor');
+Route::patch('/api/legislatures/{legislature_id}/maps/{map_id}', [LegislatureController::class, 'updateMap'])->name('legislatures.maps.update')->middleware('map.editor');
+Route::delete('/api/legislatures/{legislature_id}/maps/{map_id}', [LegislatureController::class, 'deleteMap'])->name('legislatures.maps.delete')->middleware('map.editor');
+Route::post('/api/legislatures/{legislature_id}/maps/{map_id}/activate', [LegislatureController::class, 'activateMap'])->name('legislatures.maps.activate')->middleware('map.editor');
+Route::post('/api/legislatures/{legislature_id}/maps/{map_id}/copy', [LegislatureController::class, 'copyMap'])->name('legislatures.maps.copy')->middleware('map.editor');
 
 /*
 |--------------------------------------------------------------------------

@@ -81,6 +81,17 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
+        // A closed or deceased account does not sign in. The answer is the same as a wrong password,
+        // so the page does not reveal that the account exists. The API key and display paths refuse too.
+        if (in_array((string) $request->user()?->status, ['closed', 'deceased'], true)) {
+            Auth::guard('web')->logout();
+            RateLimiter::hit($throttleKey);
+
+            throw ValidationException::withMessages([
+                'email' => trans('auth.failed'),
+            ]);
+        }
+
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
 

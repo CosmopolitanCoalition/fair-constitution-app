@@ -102,6 +102,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'matrix.appservice' => \App\Http\Middleware\VerifyMatrixAppService::class,
             // Personal workspace — per-user bearer API key with a scope (api.key:calendar:read).
             'api.key' => \App\Http\Middleware\AuthenticateApiKey::class,
+            // District map write gate: the node operator or a seated election board member.
+            'map.editor' => \App\Http\Middleware\EnsureMapEditor::class,
         ]);
 
         // WI-4: the dev-tools 404 gate must run BEFORE 'auth' (whose

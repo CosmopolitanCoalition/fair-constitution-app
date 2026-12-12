@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+/** Security sweep 2026-12-12: a guest cannot change a district map or an export, and a closed account cannot sign in. */
+class GuestWriteGateTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Schema::dropIfExists('users');
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
+    }
+
+    public static function mapWrites(): array
+    {
+        $l = '/api/legislatures/'.'00000000-0000-4000-8000-000000000001';
+        $m = '00000000-0000-4000-8000-000000000002';
+
+        return [
+            ['post', "$l/districts"], ['patch', "$l/districts/$m/members"], ['delete', "$l/districts/$m"],
+            ['post', "$l/auto-composite"], ['post', "$l/mass-disband"], ['post', "$l/mass-halt"],
+            ['post', "$l/maps"], ['patch', "$l/maps/$m"], ['delete', "$l/maps/$m"],
+            ['post', "$l/maps/$m/activate"], ['post', "$l/maps/$m/copy"],
+        ];
+    }
+
+    /** @dataProvider mapWrites */
+    public function test_a_guest_cannot_write_a_district_map(string $method, string $url): void
+    {
+        $this->json($method, $url)->assertStatus(401);
+    }
+
+    public function test_a_guest_cannot_halt_or_delete_an_export(): void
+    {
+        $this->postJson('/api/export/jurisdictions/abc/halt')->assertStatus(401);
+        $this->deleteJson('/api/export/jurisdictions/abc')->assertStatus(401);
+    }
+
+    public function test_a_signed_in_person_who_is_not_the_operator_cannot_halt_an_export(): void
+    {
+        $u = $this->person('registered');
+        $this->actingAs($u)->postJson('/api/export/jurisdictions/abc/halt')->assertStatus(403);
+    }
+
+    public function test_a_closed_account_cannot_sign_in(): void
+    {
+        $this->person('closed', 'closed@example.org');
+        $this->post('/login', ['email' => 'closed@example.org', 'password' => 'correct horse battery'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_an_open_account_signs_in(): void
+    {
+        $this->person('registered', 'open@example.org');
+        $this->post('/login', ['email' => 'open@example.org', 'password' => 'correct horse battery']);
+        $this->assertAuthenticated();
+    }
+
+    private function person(string $status, ?string $email = null): User
+    {
+        $u = new User;
+        $u->forceFill([
+            'id' => (string) Str::uuid(), 'name' => 'T', 'email' => $email ?? Str::random(8).'@example.org',
+            'password' => Hash::make('correct horse battery'), 'status' => $status,
+        ])->save();
+
+        return $u;
+    }
+}

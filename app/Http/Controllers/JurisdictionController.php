@@ -695,6 +695,7 @@ class JurisdictionController extends Controller
      */
     public function exportMapsHalt(Request $request, string $exportId): JsonResponse
     {
+        abort_unless((bool) $request->user()?->is_operator, 403);
         if (! preg_match('/^[A-Za-z0-9._-]+$/', $exportId)) {
             return response()->json(['error' => __('invalid export_id')], 400);
         }
@@ -713,6 +714,7 @@ class JurisdictionController extends Controller
      */
     public function exportMapsDelete(Request $request, string $exportId): JsonResponse
     {
+        abort_unless((bool) $request->user()?->is_operator, 403);
         if (! preg_match('/^[A-Za-z0-9._-]+$/', $exportId)) {
             return response()->json(['error' => __('invalid export_id')], 400);
         }
