@@ -112,6 +112,15 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::post('/secrets/{id}/transfer', [$c, 'transfer'])->whereUuid('id')->middleware('throttle:10,1,jv-cred-transfer')->name('connections.secrets.transfer');
     Route::post('/secrets/{id}/transfer/{verb}', [$c, 'settleTransfer'])->whereUuid('id')->whereIn('verb', ['accept', 'decline'])->name('connections.secrets.transfer.settle');
     Route::post('/drafts/{id}/approve', [$c, 'approveDraft'])->name('connections.drafts.approve');
+    // Sign-in security: second factor, linked outside accounts, and the operator's sign-in providers.
+    $sec = \App\Http\Controllers\Personal\SecurityController::class;
+    Route::get('/security', [$sec, 'show'])->name('connections.security');
+    Route::post('/security/two-factor', [$sec, 'startTwoFactor'])->middleware('throttle:6,1,jv-2fa-start')->name('connections.security.2fa.start');
+    Route::post('/security/two-factor/confirm', [$sec, 'confirmTwoFactor'])->middleware('throttle:10,1,jv-2fa-confirm')->name('connections.security.2fa.confirm');
+    Route::post('/security/two-factor/stop', [$sec, 'stopTwoFactor'])->middleware('throttle:6,1,jv-2fa-stop')->name('connections.security.2fa.stop');
+    Route::delete('/security/identities/{id}', [$sec, 'unlink'])->whereUuid('id')->name('connections.security.unlink');
+    Route::put('/security/providers', [$sec, 'saveProvider'])->middleware('throttle:20,1,jv-sso-save')->name('connections.security.providers.save');
+    Route::delete('/security/providers/{id}', [$sec, 'deleteProvider'])->whereUuid('id')->name('connections.security.providers.delete');
     $sv = \App\Http\Controllers\Personal\ServicesController::class;
     Route::get('/services', [$sv, 'show'])->name('connections.services');
     Route::get('/services/home_assistant/entities', [$sv, 'entities'])->middleware('throttle:30,1,jv-ha-entities')->name('connections.services.entities');

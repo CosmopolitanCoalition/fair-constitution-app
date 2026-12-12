@@ -32,6 +32,7 @@ const status = computed(() => usePage().props.flash?.status ?? null);
 const props = defineProps({
     intendedUrl: { type: String, default: null },
     invitePreview: { type: Object, default: null },
+    providers: { type: Array, default: () => [] },
 });
 const continuationLabel = computed(() => props.invitePreview?.label || (props.intendedUrl ? t('c_front.login.headed', 'where you were headed') : null));
 const inviterName = computed(() => props.invitePreview?.inviter || null);
@@ -125,6 +126,15 @@ function submit() {
                         </span>
                     </div>
                 </form>
+
+                <div v-if="providers.length" class="stack" style="margin-block-start: var(--space-4)">
+                    <p class="cc-small">{{ t('c_front.login.or_with', 'Or use an account you linked') }}</p>
+                    <div class="cluster">
+                        <a v-for="p in providers" :key="p.slug" class="btn btn--secondary" :href="`/auth/${p.slug}/redirect`">
+                            {{ t('c_front.login.with_provider', { name: p.name }) }}
+                        </a>
+                    </div>
+                </div>
             </Card>
         </div>
     </main>

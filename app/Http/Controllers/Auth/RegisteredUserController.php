@@ -50,39 +50,19 @@ class RegisteredUserController extends Controller
     /** GET /register */
     public function create(Request $request): Response|RedirectResponse
     {
-        if (($refusal = $this->registrationRefusal($request)) !== null) {
+        if (($refusal = \App\Support\RegistrationGate::refusal($request)) !== null) {
             return redirect('/login')->with('status', $refusal);
         }
 
-        return Inertia::render('Auth/Register', $this->continuationProps($request));
-    }
-
-    /**
-     * The node's registration mode (config cga.registration). Returns the reason a new account is
-     * refused, or null when it may proceed. In invite mode the visitor must have arrived through a
-     * live invite link, which leaves `pending_invite` in the session.
-     */
-    private function registrationRefusal(Request $request): ?string
-    {
-        $mode = (string) config('cga.registration', 'open');
-        if ($mode === 'closed') {
-            return 'New accounts are created by the operator of this node.';
-        }
-        if ($mode === 'invite') {
-            $inviteId = $request->session()->get('pending_invite');
-            $invite = is_string($inviteId) && $inviteId !== '' ? \App\Models\Invite::find($inviteId) : null;
-            if ($invite === null) {
-                return 'This node takes new accounts by invite. Open your invite link first.';
-            }
-        }
-
-        return null;
+        return Inertia::render('Auth/Register', $this->continuationProps($request) + [
+            'providers' => \App\Http\Controllers\Auth\ExternalSignInController::offered(true),
+        ]);
     }
 
     /** POST /register */
     public function store(Request $request): RedirectResponse
     {
-        if (($refusal = $this->registrationRefusal($request)) !== null) {
+        if (($refusal = \App\Support\RegistrationGate::refusal($request)) !== null) {
             return redirect('/login')->with('status', $refusal);
         }
 

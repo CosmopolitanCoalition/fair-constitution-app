@@ -5,11 +5,12 @@ import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array });
+const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array, twoFactorOn: Boolean });
 const { t } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
 const keyForm = ref({ name: '', days: '', scopes: [] });
 const secretForm = ref({ name: '', provider: '', value: '', organization_id: '' });
+const code = ref(''); // the authenticator code, asked for when the second factor is on
 const sharing = ref({}); // id -> { grants, uses, pending, email, organization_id, days, to_email, to_organization_id }
 const newKey = ref('');
 const revealing = ref({}); // id -> { password, value }
@@ -45,7 +46,7 @@ const saveSecret = () => run(async () => {
 });
 const reveal = id => run(async () => {
     const state = revealing.value[id] || {};
-    const out = await call(`/secrets/${id}/reveal`, 'POST', { password: state.password });
+    const out = await call(`/secrets/${id}/reveal`, 'POST', { password: state.password, code: code.value || null });
     revealing.value = { ...revealing.value, [id]: { value: out.value } };
 });
 const hide = id => { const { [id]: _drop, ...rest } = revealing.value; revealing.value = rest; };
@@ -60,14 +61,14 @@ const toggleSharing = id => run(async () => {
 });
 const share = id => run(async () => {
     const s = sharing.value[id];
-    await call(`/secrets/${id}/grants`, 'POST', { email: s.email || null, organization_id: s.organization_id || null, days: s.days ? Number(s.days) : null });
+    await call(`/secrets/${id}/grants`, 'POST', { email: s.email || null, organization_id: s.organization_id || null, days: s.days ? Number(s.days) : null, code: code.value || null });
     s.email = ''; s.organization_id = ''; s.days = '';
     await loadAccess(id); refresh();
 });
 const unshare = (id, grantId) => run(async () => { await call(`/secrets/${id}/grants/${grantId}`, 'DELETE'); await loadAccess(id); refresh(); });
 const offer = id => run(async () => {
     const s = sharing.value[id];
-    await call(`/secrets/${id}/transfer`, 'POST', { email: s.to_email || null, organization_id: s.to_organization_id || null });
+    await call(`/secrets/${id}/transfer`, 'POST', { email: s.to_email || null, organization_id: s.to_organization_id || null, code: code.value || null });
     s.to_email = ''; s.to_organization_id = '';
     await loadAccess(id); refresh();
 });
@@ -115,7 +116,8 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
 
         <section class="app-setting-card" aria-labelledby="secrets-title">
             <h2 id="secrets-title">{{ t('c_personal.secrets_title') }}</h2>
-            <p>{{ t('c_personal.secrets_body') }}</p>
+            <p>{{ t('c_personal.secrets_body') }} <a href="/connections/security">{{ t('c_personal.sec_link') }}</a></p>
+            <label v-if="twoFactorOn">{{ t('c_personal.cred_code') }} <input v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></label>
             <form @submit.prevent="saveSecret">
                 <label>{{ t('c_personal.secret_name') }} <input v-model="secretForm.name" required maxlength="80"></label>
                 <label>{{ t('c_personal.secret_provider') }} <input v-model="secretForm.provider" required maxlength="40"></label>

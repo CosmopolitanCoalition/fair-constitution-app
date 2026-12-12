@@ -53,6 +53,7 @@ class RotateAppKeyCommand extends Command
                 $report['oidc_signing_keys.private_pem_encrypted'] = $this->crypt('oidc_signing_keys', 'id', 'private_pem_encrypted', $old, $new, $dry);
                 $report['web_push_keys.private_key'] = $this->crypt('web_push_keys', 'id', 'private_key', $old, $new, $dry);
                 $report['web_push_subscriptions.subscription'] = $this->crypt('web_push_subscriptions', 'id', 'subscription', $old, $new, $dry);
+                $report['user_two_factor.secret_encrypted'] = $this->crypt('user_two_factor', 'user_id', 'secret_encrypted', $old, $new, $dry);
                 $report['user_secrets.ciphertext'] = $this->vault($oldKey, $newKey, $dry);
                 if ($dry) {
                     return;

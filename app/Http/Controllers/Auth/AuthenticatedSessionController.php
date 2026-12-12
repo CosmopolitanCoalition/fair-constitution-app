@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Http\Controllers\Auth\Concerns\RedeemsPendingInvite;
+use App\Http\Controllers\Auth\Concerns\CompletesSignIn;
 use App\Http\Controllers\Controller;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\RedirectResponse;
@@ -24,14 +24,16 @@ use Inertia\Response;
  */
 class AuthenticatedSessionController extends Controller
 {
-    use RedeemsPendingInvite;
+    use CompletesSignIn;
 
     private const MAX_ATTEMPTS = 5;
 
     /** GET /login */
     public function create(Request $request): Response
     {
-        return Inertia::render('Auth/Login', $this->continuationProps($request));
+        return Inertia::render('Auth/Login', $this->continuationProps($request) + [
+            'providers' => ExternalSignInController::offered(false),
+        ]);
     }
 
     /** POST /login */
@@ -93,14 +95,10 @@ class AuthenticatedSessionController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
-        $request->session()->regenerate();
 
-        // Redeem a pending invite (attribution) for a friend who arrived via /i/{token} and chose
-        // to log in rather than sign up. Fail-open — never blocks the session.
-        $this->redeemPendingInvite($request, $request->user());
-
-        // WI-8: /civic is the default landing, but a carried destination (invite or auth-bounce) wins.
-        return redirect()->intended('/civic');
+        // The session opens here, or after the code page when the person's second factor is on.
+        // /civic is the default landing; a carried destination (invite or auth-bounce) wins.
+        return $this->completeSignIn($request, $request->user(), $request->boolean('remember'));
     }
 
     /** POST /logout */

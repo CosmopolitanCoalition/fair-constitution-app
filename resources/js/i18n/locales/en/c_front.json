@@ -284,5 +284,16 @@
   "video_manager.tracks_line": "{audio} audio · {captions} captions",
   "video_manager.upload_h": "Upload a film",
   "video_manager.upload_progress": "Upload progress",
-  "video_manager.uploading": "Uploading film…"
+  "video_manager.uploading": "Uploading film…",
+  "login.with_provider": "Continue with {name}",
+  "login.or_with": "Or use an account you linked",
+  "register.with_provider": "Register with {name}",
+  "register.or_with": "Or register with an outside account. Tick the terms first.",
+  "twofactor.head_title": "Enter your code",
+  "twofactor.title": "Enter your code",
+  "twofactor.intro": "Open your authenticator app and enter the six-digit code. You can use a recovery code instead.",
+  "twofactor.field": "Code",
+  "twofactor.submit": "Continue",
+  "twofactor.checking": "Checking…",
+  "twofactor.back": "Start again"
 }

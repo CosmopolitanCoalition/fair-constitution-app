@@ -55,6 +55,7 @@ export const SITEMAP = [
         { id: 'workspace-inbox', label: 'Inbox', icon: 'message-square', href: '/workspace/inbox' },
         { id: 'workspace-services', label: 'Connected services', icon: 'globe', href: '/connections/services' },
         { id: 'workspace-connections', label: 'Connections', icon: 'lock', href: '/connections' },
+        { id: 'workspace-security', label: 'Sign-in security', icon: 'lock', href: '/connections/security' },
     ] },
     { key: 'mynode', title: 'My node', items: [
         { id: 'node-home', label: 'This node', icon: 'sliders', href: '/node' },

@@ -1,0 +1,144 @@
+<script setup>
+import { computed, ref } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
+import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import { csrfFetch } from '@/lib/csrf';
+
+const props = defineProps({
+    twoFactor: Object, identities: Array, available: Array, operator: Boolean, providers: Array, secrets: Array,
+    callbackBase: String, registration: String,
+});
+const { t } = useI18n();
+const status = computed(() => usePage().props.flash?.status ?? null);
+const busy = ref(false), error = ref(''), notice = ref('');
+const password = ref(''), code = ref('');
+const setup = ref(null); // { secret, uri } while the person adds the key to their app
+const recovery = ref([]);
+const blank = () => ({ slug: '', name: '', issuer: '', client_id: '', credential_id: '', scopes: 'openid email profile', enabled: true, allow_registration: false });
+const prov = ref(blank());
+
+async function call(path, method, data) {
+    const response = await csrfFetch(`/connections/security${path}`, {
+        method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined,
+    });
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || t('c_personal.failed'));
+    return response.status === 204 ? null : response.json();
+}
+async function run(action) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+const refresh = () => router.reload({ only: ['twoFactor', 'identities', 'providers', 'available'] });
+
+const turnOn = () => run(async () => { setup.value = await call('/two-factor', 'POST', { password: password.value }); password.value = ''; code.value = ''; });
+const confirm = () => run(async () => {
+    recovery.value = (await call('/two-factor/confirm', 'POST', { code: code.value })).recovery_codes;
+    setup.value = null; code.value = ''; refresh();
+});
+const turnOff = () => run(async () => {
+    await call('/two-factor/stop', 'POST', { password: password.value, code: code.value });
+    password.value = ''; code.value = ''; recovery.value = []; refresh();
+});
+const unlink = id => run(async () => { await call(`/identities/${id}`, 'DELETE'); refresh(); });
+const saveProvider = () => run(async () => {
+    await call('/providers', 'PUT', { ...prov.value, credential_id: prov.value.credential_id || null });
+    prov.value = blank(); notice.value = t('c_personal.saved'); refresh();
+});
+const editProvider = p => { prov.value = { ...p, credential_id: p.credential_id || '', enabled: !!p.enabled, allow_registration: !!p.allow_registration }; };
+const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'DELETE'); refresh(); });
+</script>
+
+<template>
+    <PageScaffold>
+        <template #intro>{{ t('c_personal.sec_intro') }}</template>
+        <p v-if="status" role="status">{{ status }}</p>
+
+        <section class="app-setting-card" aria-labelledby="sec-2fa">
+            <h2 id="sec-2fa">{{ t('c_personal.sec_2fa_title') }}</h2>
+            <p>{{ t('c_personal.sec_2fa_body') }}</p>
+            <div v-if="recovery.length" role="status" class="app-setting-card">
+                <strong>{{ t('c_personal.sec_recovery_title') }}</strong>
+                <p>{{ t('c_personal.sec_recovery_body') }}</p>
+                <ul><li v-for="c in recovery" :key="c"><code>{{ c }}</code></li></ul>
+            </div>
+            <template v-if="twoFactor.on">
+                <p><strong>{{ t('c_personal.sec_2fa_on') }}</strong> <span class="muted">{{ t('c_personal.sec_recovery_left', { n: twoFactor.recovery_left }) }}</span></p>
+                <form @submit.prevent="turnOff">
+                    <label>{{ t('c_personal.sec_password') }} <input v-model="password" type="password" autocomplete="current-password" required></label>
+                    <label>{{ t('c_personal.sec_code') }} <input v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required></label>
+                    <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.sec_turn_off') }}</button>
+                </form>
+            </template>
+            <template v-else-if="setup">
+                <h3>{{ t('c_personal.sec_setup_title') }}</h3>
+                <p>{{ t('c_personal.sec_setup_body') }}</p>
+                <p>{{ t('c_personal.sec_setup_key') }}: <code>{{ setup.secret }}</code></p>
+                <p><a :href="setup.uri">{{ t('c_personal.sec_setup_open') }}</a></p>
+                <form @submit.prevent="confirm">
+                    <label>{{ t('c_personal.sec_code') }} <input v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required></label>
+                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_confirm') }}</button>
+                </form>
+            </template>
+            <template v-else>
+                <p class="muted">{{ t('c_personal.sec_2fa_off') }}</p>
+                <form @submit.prevent="turnOn">
+                    <label>{{ t('c_personal.sec_password') }} <input v-model="password" type="password" autocomplete="current-password" required></label>
+                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_turn_on') }}</button>
+                </form>
+            </template>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="sec-linked">
+            <h2 id="sec-linked">{{ t('c_personal.sec_linked_title') }}</h2>
+            <p>{{ t('c_personal.sec_linked_body') }}</p>
+            <p v-if="!identities.length" class="muted">{{ t('c_personal.sec_no_linked') }}</p>
+            <ul>
+                <li v-for="i in identities" :key="i.id">
+                    <strong>{{ i.provider }}</strong> {{ i.display || i.email }}
+                    <span v-if="i.last_used_at" class="muted"> {{ t('c_personal.sec_last_used') }}: {{ i.last_used_at }}</span>
+                    <button class="btn btn--secondary" :disabled="busy" @click="unlink(i.id)">{{ t('c_personal.sec_unlink') }}</button>
+                </li>
+            </ul>
+            <p v-if="!available.length" class="muted">{{ t('c_personal.sec_none_offered') }}</p>
+            <p v-for="p in available" :key="p.slug">
+                <a class="btn btn--secondary" :href="`/auth/${p.slug}/redirect`">{{ t('c_personal.sec_link_with', { name: p.name }) }}</a>
+            </p>
+        </section>
+
+        <section v-if="operator" class="app-setting-card" aria-labelledby="sec-prov">
+            <h2 id="sec-prov">{{ t('c_personal.sec_prov_title') }}</h2>
+            <p>{{ t('c_personal.sec_prov_body') }}</p>
+            <p class="muted">{{ t('c_personal.sec_registration', { mode: registration }) }}</p>
+            <p v-if="!providers.length" class="muted">{{ t('c_personal.sec_prov_none') }}</p>
+            <ul>
+                <li v-for="p in providers" :key="p.id">
+                    <strong>{{ p.name }}</strong> <code>{{ p.slug }}</code> {{ p.issuer }}
+                    <span class="muted"> {{ t('c_personal.sec_prov_return') }}: <code>{{ callbackBase }}/{{ p.slug }}/callback</code></span>
+                    <button class="btn btn--secondary" :disabled="busy" @click="editProvider(p)">{{ t('c_personal.sec_prov_edit') }}</button>
+                    <button class="btn btn--secondary" :disabled="busy" @click="deleteProvider(p.id)">{{ t('c_personal.sec_prov_delete') }}</button>
+                </li>
+            </ul>
+            <form @submit.prevent="saveProvider">
+                <label>{{ t('c_personal.sec_prov_slug') }} <input v-model="prov.slug" required maxlength="40" pattern="[a-z0-9][a-z0-9-]*"></label>
+                <label>{{ t('c_personal.sec_prov_name') }} <input v-model="prov.name" required maxlength="80"></label>
+                <label>{{ t('c_personal.sec_prov_issuer') }} <input v-model="prov.issuer" type="url" required maxlength="300"></label>
+                <label>{{ t('c_personal.sec_prov_client') }} <input v-model="prov.client_id" required maxlength="300" autocomplete="off"></label>
+                <label>{{ t('c_personal.sec_prov_secret') }}
+                    <select v-model="prov.credential_id">
+                        <option value="">{{ t('c_personal.sec_prov_no_secret') }}</option>
+                        <option v-for="s in secrets" :key="s.id" :value="s.id">{{ s.name }} ({{ s.provider }})</option>
+                    </select>
+                </label>
+                <label>{{ t('c_personal.sec_prov_scopes') }} <input v-model="prov.scopes" maxlength="200"></label>
+                <label><input v-model="prov.enabled" type="checkbox"> {{ t('c_personal.sec_prov_enabled') }}</label>
+                <label><input v-model="prov.allow_registration" type="checkbox"> {{ t('c_personal.sec_prov_register') }}</label>
+                <p v-if="prov.slug" class="muted">{{ t('c_personal.sec_prov_return') }}: <code>{{ callbackBase }}/{{ prov.slug }}/callback</code></p>
+                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_prov_save') }}</button>
+            </form>
+        </section>
+
+        <p v-if="notice" role="status">{{ notice }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+    </PageScaffold>
+</template>

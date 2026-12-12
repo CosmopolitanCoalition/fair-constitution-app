@@ -145,5 +145,6 @@
   "workspace-media": "Media",
   "workspace-home": "Jarvis home",
   "workspace-voice": "Voice",
-  "workspace-receptionist": "Receptionist"
+  "workspace-receptionist": "Receptionist",
+  "workspace-security": "Sign-in security"
 }

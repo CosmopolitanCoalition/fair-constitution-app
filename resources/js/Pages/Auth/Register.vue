@@ -34,6 +34,7 @@ import StateStrip from '@/Components/Ui/StateStrip.vue';
 const props = defineProps({
     intendedUrl: { type: String, default: null },
     invitePreview: { type: Object, default: null },
+    providers: { type: Array, default: () => [] },
 });
 const { t } = useI18n();
 
@@ -259,6 +260,16 @@ function submit() {
                         </span>
                     </div>
                 </form>
+
+                <div v-if="providers.length" class="stack" style="margin-block-start: var(--space-4)">
+                    <p class="cc-small">{{ t('c_front.register.or_with', 'Or register with an outside account. Tick the terms first.') }}</p>
+                    <div class="cluster">
+                        <a v-for="p in providers" :key="p.slug" class="btn btn--secondary" :aria-disabled="form.terms ? undefined : 'true'"
+                           :href="form.terms ? `/auth/${p.slug}/redirect?intent=register&terms=1` : undefined">
+                            {{ t('c_front.register.with_provider', { name: p.name }) }}
+                        </a>
+                    </div>
+                </div>
 
                 <Banner v-if="Object.keys(form.errors).length" tone="warning" :title="t('c_front.register.errors_title', 'Check the form')" style="margin-block-start: var(--space-4)">
                     {{ t('c_front.register.errors_body', 'Some fields need attention before your Individual record can be created.') }}

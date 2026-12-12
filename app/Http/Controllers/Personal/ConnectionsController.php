@@ -34,6 +34,7 @@ class ConnectionsController extends Controller
             'shared' => $access->usableBy((string) $id)->where('access', 'granted')->values(),
             'incoming' => $this->incoming($access, (string) $id),
             'organizations' => $this->organizations($access->organizationsManagedBy((string) $id)),
+            'twoFactorOn' => app(\App\Services\Auth\TwoFactor::class)->enabled((string) $id),
             'pending' => DB::table('mail_drafts')->where('user_id', $id)->where('status', 'pending')->orderBy('created_at')
                 ->get(['id', 'account', 'to_addresses', 'subject', 'body', 'created_at']),
         ]);
@@ -101,6 +102,7 @@ class ConnectionsController extends Controller
         $request->validate(['password' => 'required|string']);
         abort_unless(Hash::check($request->input('password'), $request->user()->password), 422, 'Password is not correct.');
         $row = $this->owned($request, $id, $access);
+        app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
         $plain = CredentialVault::open($row);
         abort_if($plain === null, 500, 'This secret cannot be opened.');
         DB::table('user_secrets')->where('id', $row->id)->update(['last_revealed_at' => now()]);
@@ -145,6 +147,7 @@ class ConnectionsController extends Controller
     {
         $row = $this->owned($request, $id, $access);
         $d = $request->validate(['email' => 'nullable|string|email|max:255', 'organization_id' => 'nullable|uuid', 'days' => 'nullable|integer|min:1|max:3650']);
+        app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
         [$type, $granteeId] = $this->party($d, 'share with');
         abort_if($type === $row->owner_type && $granteeId === (string) $row->owner_id, 422, 'The owner already has full use.');
         $where = ['credential_id' => $row->id, 'grantee_type' => $type, 'grantee_id' => $granteeId];
@@ -176,6 +179,7 @@ class ConnectionsController extends Controller
     {
         $row = $this->owned($request, $id, $access);
         $d = $request->validate(['email' => 'nullable|string|email|max:255', 'organization_id' => 'nullable|uuid']);
+        app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
         [$type, $newId] = $this->party($d, 'transfer to');
         abort_if($type === $row->owner_type && $newId === (string) $row->owner_id, 422, 'That is the present owner.');
         DB::table('user_secrets')->where('id', $row->id)->update(['pending_owner_type' => $type, 'pending_owner_id' => $newId, 'updated_at' => now()]);

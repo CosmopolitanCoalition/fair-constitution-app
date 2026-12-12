@@ -16,6 +16,18 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 });
 
+// The code page between the password and the session, when the person's second factor is on.
+Route::middleware('guest')->group(function () {
+    Route::get('/login/verify', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'create'])->name('login.verify');
+    Route::post('/login/verify', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'store'])->name('login.verify.store');
+});
+
+// Sign in, register or link through an outside provider. Open to guests and to a signed-in person (who links).
+Route::get('/auth/{slug}/redirect', [\App\Http\Controllers\Auth\ExternalSignInController::class, 'redirect'])
+    ->where('slug', '[a-z0-9-]+')->middleware('throttle:20,1,ext-signin')->name('auth.external.redirect');
+Route::get('/auth/{slug}/callback', [\App\Http\Controllers\Auth\ExternalSignInController::class, 'callback'])
+    ->where('slug', '[a-z0-9-]+')->middleware('throttle:20,1,ext-signin-cb')->name('auth.external.callback');
+
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
