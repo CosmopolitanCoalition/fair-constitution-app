@@ -1,578 +1,593 @@
 {
-  "items": {
-    "W-0252": {
-      "status": "moot",
-      "note": "mooted. Lots of development took care of this already.",
-      "date": "2026-09-14",
-      "title": "Pin the boot and simulation jobs in tests"
-    },
-    "W-0330": {
-      "status": "moot",
-      "note": "This is moot. Education was already built and solidified by codex.",
-      "date": "2026-09-14",
-      "title": "Arm the game box with education:seed on operator trigger"
-    },
-    "W-0279": {
-      "status": "moot",
-      "note": "Not doing that again.",
-      "date": "2026-09-14",
-      "title": "Run full-planet sim on box E: halt, resume, rollback, lock"
-    },
-    "W-0280": {
-      "status": "moot",
-      "note": "This is already handled.",
-      "date": "2026-09-14",
-      "title": "Run the Niue Type B election walk: 10 seats across 5 panels"
-    },
-    "W-0254": {
-      "status": "moot",
-      "note": "this is excessive and was already done on build up the first time.",
-      "date": "2026-09-14",
-      "title": "Measure clock-sweep timing on the cloud run"
-    },
-    "W-0293": {
-      "status": "moot",
-      "note": "this is excessive and already handled on the fly",
-      "date": "2026-09-14",
-      "title": "Re-grade data-dependent screens after sim data lands"
-    },
-    "W-0298": {
-      "status": "moot",
-      "note": "Not releveant to the rubric.",
-      "date": "2026-09-14",
-      "title": "Provision the writable beta and run Steps 5 and 6"
-    },
-    "W-0297": {
-      "status": "moot",
-      "note": "I am pretty sure this is handled and your verification is just parroting the 9/8 as evidence.",
-      "date": "2026-09-14",
-      "title": "Harden federation: page push tail, chunk authority-flip, gate cluster join and leave"
-    },
-    "W-0347": {
-      "status": "moot",
-      "note": "this is excessive. We already do this on the linux boxes that can self resize.",
-      "date": "2026-09-14",
-      "title": "Measure provisioning and sim performance on a disposable host"
-    },
-    "W-0345": {
-      "status": "deferred",
-      "note": "We will readdress on actual mesh joining.",
-      "date": "2026-09-14",
-      "title": "Verify two-node mesh join, signed transfer and rejoin"
-    },
-    "W-0250": {
-      "status": "moot",
-      "note": "I think the work Codex did motted a lot of this. Close. We can reopen if we notice problems.",
-      "date": "2026-09-14",
-      "title": "Remove or wire dead configuration dials and unreachable code"
-    },
-    "W-0211": {
-      "status": "moot",
-      "note": "I think this is supplanted by committee work done in Codex.",
-      "date": "2026-09-14",
-      "title": "Add agenda_items schema and AgendaService for per-item progression"
-    },
-    "W-0222": {
-      "note": "Answer to the 2026-09-14 note: per-user direct messaging exists. POST /people/{user}/message (PersonProfileController::message, routes/web.php:388) opens an idempotent two-person private room; calls ride the same room plane through PrivateCallTokenController gated by room membership. Profile self-edit exists: POST /people/profile (updateProfile) files F-IND-002 with handle, bio, visibility. The missing part, the Record tab open-full-record link, was built by the dm lane, commit cd4cc871, merged c43b2f3c. Pinned by PersonProfileDoorsTest (3) and personProfileRecordLink.test.mjs (2); Vite gate 200 on PersonProfile.vue. Browser verification is owed with the post-lane sweep.",
-      "date": "2026-09-14",
-      "title": "Build DM primitive, profile self-edit and record-tab link",
-      "status": "done"
-    },
-    "W-0086": {
-      "note": "This is already built in a different form.",
-      "date": "2026-09-14",
-      "title": "Build the SOP registry and a Guides page rendering steps and videos",
-      "status": "moot"
-    },
-    "W-0053": {
-      "status": "moot",
-      "note": "Not sure this is relevent. We can reopen if something comes up.",
-      "date": "2026-09-14",
-      "title": "Add restore-from-records to ModeFork with version-check and run stamps"
-    },
-    "W-0231": {
-      "status": "moot",
-      "note": "We arent doign lanes anymore. One chat that can internally fan out.",
-      "date": "2026-09-14",
-      "title": "Add per-lane test database to retire the freeze-window gate"
-    },
-    "W-0172": {
-      "status": "deferred",
-      "note": "Not going to do this for now.",
-      "date": "2026-09-14",
-      "title": "Build the Capacitor iOS and Android wrapper with geofenced GPS"
-    },
-    "W-0301": {
-      "status": "moot",
-      "note": "dont worry about this.",
-      "date": "2026-09-14",
-      "title": "Delete the two duplicate legislature rows on box E"
-    },
-    "W-0302": {
-      "status": "moot",
-      "note": "Dont worry about this.",
-      "date": "2026-09-14",
-      "title": "Redraw the nine box-E maps that hold a zero-seat district"
-    },
-    "W-0286": {
-      "status": "moot",
-      "note": "This is an Ops deploy thing and outside of scope.",
-      "date": "2026-09-14",
-      "title": "Run Steps 5 and 6 on the Azure box and record per-step baselines"
-    },
-    "W-0287": {
-      "status": "moot",
-      "note": "This is an Ops deploy thing and outside of scope. This is excessive. We will readdress if something comes up.",
-      "date": "2026-09-14",
-      "title": "Provision Europe mirror node and demo.worldofstatecraft.org DNS and TLS"
-    },
-    "W-0344": {
-      "status": "moot",
-      "note": "This is an Ops deploy thing and outside of scope. This is excessive. We will readdress if something comes up.",
-      "date": "2026-09-14",
-      "title": "Run container installation on a disposable Linux host"
-    },
-    "W-0343": {
-      "status": "moot",
-      "note": "This is excessive. We will readdress if something comes up.",
-      "date": "2026-09-14",
-      "title": "Verify federation identity survives a full Compose restart"
-    },
-    "W-0339": {
-      "status": "moot",
-      "note": "This is an Ops deploy thing and outside of scope. This is excessive.",
-      "date": "2026-09-14",
-      "title": "Verify civic room media transport both directions with rejoin and removal"
-    },
-    "W-0348": {
-      "status": "moot",
-      "note": "This is an Ops deploy thing and outside of scope. IT is also excessive.",
-      "date": "2026-09-14",
-      "title": "Verify public-host transport on a disposable Linux host"
-    },
-    "W-0349": {
-      "status": "moot",
-      "note": "This is an Ops deploy thing and outside of scope.",
-      "date": "2026-09-14",
-      "title": "Install the release on the Linux conference host"
-    },
-    "W-0350": {
-      "status": "moot",
-      "note": "This is an Ops deploy thing and outside of scope.",
-      "date": "2026-09-14",
-      "title": "Verify public endpoints: connect, exchange media, recover from disconnect"
-    },
-    "W-0288": {
-      "status": "moot",
-      "note": "This seems like a Duplicate of D1",
-      "date": "2026-09-14",
-      "title": "Smoke-walk demo.worldofstatecraft.org and match counts to Azure"
-    },
-    "W-0207": {
-      "status": "moot",
-      "note": "This seems like a Duplicate of D1",
-      "date": "2026-09-14",
-      "title": "Capture pixel after-shots of demo surfaces on the live host"
-    },
-    "W-0346": {
-      "status": "moot",
-      "note": "NOT something the rubric cares about. The Rubric will only care about things unbuilt related to the CODE itself. You are not concerned with Ops deploying.",
-      "date": "2026-09-14",
-      "title": "Validate demo and beta world modes separately with prerequisites"
-    },
-    "W-0351": {
-      "status": "blocked",
-      "note": "This will happen post build. Also I thought this was already done.",
-      "date": "2026-09-14",
-      "title": "Execute the full simulated D1 presentation on the demo setup"
-    },
-    "W-0248": {
-      "status": "moot",
-      "note": "Busy work that doesnt help.",
-      "date": "2026-09-14",
-      "title": "Subtract the network sub-cap from the workers_target display"
-    },
-    "W-0247": {
-      "status": "moot",
-      "note": "No.",
-      "date": "2026-09-14",
-      "title": "Add an acceptance scan to the verifying sim phase before done"
-    },
-    "W-0281": {
-      "status": "moot",
-      "note": "This feelsl ike a Duplicate. Will readdress if its an active issue when I spin up a new fresh box.",
-      "date": "2026-09-14",
-      "title": "Close Step 6: write founding-window audit entry and add setup:complete CLI"
-    },
-    "W-0294": {
-      "note": "I think the LEarn management system already exists for this. If not that all comes together so the learn drawer has the video as well. The v3 Mockups already have this in place and are the model for use.",
-      "date": "2026-09-14",
-      "title": "Add video and translation nav rows and seed the education catalog",
-      "status": "moot"
-    },
-    "W-0295": {
-      "status": "moot",
-      "note": "This seems moot at best. At worst this cleanup is done post development and thus deffered unti lthe end.",
-      "date": "2026-09-14",
-      "title": "Fix setup wizard copy and numbering, remove dead controls, fix autoscale bypass"
-    },
-    "W-0233": {
-      "status": "moot",
-      "note": "This seems moot.",
-      "date": "2026-09-14",
-      "title": "Add constituent_requests and room read-position schema for honest-empty pages"
-    },
-    "W-0334": {
-      "note": "Built (commit 46b74cfe): icon-first controls, every visible and aria string of the player through vue-i18n in the new c_media namespace (40 keys, en with status source; other locales fall back until the machine pass); the i18nCoverage player check now passes.",
-      "date": "2026-09-14",
-      "title": "Internationalize MultiTrackVideoPlayer labels, aria-labels and error messages",
-      "status": "done"
-    },
-    "W-0332": {
-      "status": "done",
-      "note": "Desk 2026-12-12: the list already held this row as done (history 2026-09-16); the status here now matches it. Operator note of 2026-09-14: Waiting for the Surfaces to Settle before making translations and feels like duplicate of the untraslated keys jsut the reverse in that the calalog needs the keys. Combine if needed. Merge",
-      "date": "2026-09-14",
-      "title": "Author the 14 namespace catalogs absent from the six conference locales"
-    },
-    "W-0333": {
-      "status": "moot",
-      "note": "Waiting for the Surfaces to Settle before making translations. Merge",
-      "date": "2026-09-14",
-      "title": "Fill 10,597 untranslated keys across six conference locales"
-    },
-    "W-0232": {
-      "status": "moot",
-      "note": "This sounds moot and rolled into other objects.",
-      "date": "2026-09-14",
-      "title": "Apply reviewed fr and pt shell-chrome catalogs after operator GO"
-    },
-    "W-0340": {
-      "status": "moot",
-      "note": "This is a given and done when they land. Roll verifications into their correcpsonding builds.",
-      "date": "2026-09-14",
-      "title": "Verify DOM acceptance of 27 uncovered action-door pages"
-    },
-    "W-0341": {
-      "status": "moot",
-      "note": "This is a given and done when they land. Roll verifications into their correcpsonding builds.",
-      "date": "2026-09-14",
-      "title": "Re-run i18n coverage test green after catalog work lands"
-    },
-    "W-0342": {
-      "status": "moot",
-      "note": "This is a given and done when they land. Roll verifications into their correcpsonding builds.",
-      "date": "2026-09-14",
-      "title": "Re-run accessibility scans green after A11Y repairs land"
-    },
-    "W-0284": {
-      "note": "Not needed for E specifically.",
-      "date": "2026-09-14",
-      "title": "Verify guest walk on box E and session-scoped write purge",
-      "status": "moot"
-    },
-    "W-0299": {
-      "note": "Built by the economy lane, commit 9d093baf, merged 74a0ea6f. F-LEG-039 Budget Act (draft and enact via chamber vote), dues payment kind=dues, CHECK(balance>=0) migration 000100 and proposal-kind migration 000200 applied on box E. Pinned by BudgetActFormTest (5), DuesPaymentTest (3), EconomicAccountsBalanceFloorTest (2), BudgetEnactmentProposalKindMigrationTest (2); form count 132.",
-      "date": "2026-09-14",
-      "title": "Wire budget form, record dues as dues, add balance-floor constraint",
-      "status": "done"
-    },
-    "W-0257": {
-      "status": "moot",
-      "note": "This will be done when we make a new fresh linux box. If it is built this is moot. If iti s not built then this is moot as it will be done in Testing.",
-      "date": "2026-09-14",
-      "title": "Run the simulation to populate economy surfaces"
-    },
-    "W-0256": {
-      "status": "moot",
-      "note": "I thought this was resolved via the choice in setup.",
-      "date": "2026-09-14",
-      "title": "Complete the federation toggle: mint identity and arm CLK-20"
-    },
-    "W-0251": {
-      "note": "Desk recheck 2026-09-14 on the operator note. Fixed: CLAUDE.md protected list named app/Services/ElectionTriggerService.php, which does not exist (the trigger and cycle logic lives in ElectionLifecycleService.php; list corrected); CLAUDE.md Docker services table lacked fc_scheduler (added); SetupController.php header described a four-step wizard (rewritten to the built 0 to 6 ladder from SetupLadder). Left as is, flagged: ConstitutionalVersionService::HARDENED_SURFACE still lists the nonexistent ElectionTriggerService.php; changing that list changes the constitutional version hash on every instance, so it stays until the operator wants a version bump. docker-compose.yml and config/horizon.php comments were re-read and are accurate.",
-      "date": "2026-09-14",
-      "title": "Fix stale class references and outdated comments; add scheduler to docs",
-      "status": "done"
-    },
-    "W-0197": {
-      "status": "done",
-      "note": "Built (commit 0e1e87be, merge ef7ef119): institutions:demo-room seeds the committee hearing at the tour UUID on a synthetic world (idempotent, --fresh teardown), wired as the committee-hearing preset; the civic room index /rooms was already distinct from the private inbox. Pinned by tests/Unit/RoomsDemoTest.php (6 tests, 34 assertions on main). Seeded on box E: /rooms/committee/019fae79-aceb-73a8-a87a-8e25969f1e62 answers 200.",
-      "date": "2026-09-14",
-      "title": "Seed a committee meeting for the tour and add a civic room index"
-    },
-    "W-0430": {
-      "status": "done",
-      "note": "Built (commit 46b74cfe) on the Coalition plugin model: previous, film select, next, auto-advance on ended with the language choice kept, hidden for a single film; the library follows ?v= without a reload. Pinned by the compiled player tests (21 of 21) and the browser test with a real two-film playlist.",
-      "date": "2026-09-14",
-      "title": "Player playlist: previous, select, next and auto-advance across the library"
-    },
-    "W-0431": {
-      "status": "done",
-      "note": "Built (commit 46b74cfe): mute button and volume slider act on the dub audio only, the master stays muted; both persist with the player preferences. Pinned in the compiled and browser tests.",
-      "date": "2026-09-14",
-      "title": "Player volume and mute for the language dub"
-    },
-    "W-0432": {
-      "status": "done",
-      "note": "Built (commit 46b74cfe): user_media_prefs table (migration 2026_09_14_120000, applied on box E), GET and PUT /api/me/video-prefs behind auth with key validation, page props seed the player and server preferences win over browser storage; PUT debounced once per change window. Pinned by tests/Unit/VideoPrefsControllerTest.php (5 tests) and the compiled player tests.",
-      "date": "2026-09-14",
-      "title": "Account-saved player preferences for signed-in people"
-    },
-    "W-0270": {
-      "status": "done",
-      "note": "Keyset walk and stored-options resume were already in place (8bd09a08); the gap was run selection: sim:start --resume adopted the newest run while the pump keeps the oldest. Built (commit aaa2daf7): a --run option and a pure selection seam (named unfinished run, else the oldest active run, else start fresh). Pinned by tests/Unit/SimResumeEnumerationTest.php. Flag: the pump has no run argument, so a named newer run is still superseded by an older active one.",
-      "date": "2026-09-14",
-      "title": "Rebuild sim start: keyset pagination, stored options, single run selection"
-    },
-    "W-0285": {
-      "status": "done",
-      "note": "Built (commit dbb5ebdf): a shared MapAcceptanceService (verifier gate, mode write, run creation) now serves the wizard endpoint, maps:accept, the backup-upload restore and, after a reviewer finding, the maps:import and legacy tarball seed path. Pinned by tests/Unit/MapAcceptanceServiceTest.php; 22 tests / 132 assertions on main. Flag: MirrorService::seedFromHostPaginated (federation seed, Phase 6) still stamps directly.",
-      "date": "2026-09-14",
-      "title": "Align maps:accept CLI and restore path with the wizard acceptance endpoint"
-    },
-    "W-0165": {
-      "status": "done",
-      "note": "Built by the economy lane, commit c4b0571d, merged 74a0ea6f. Resumable keyset walk in host-derived chunks, cursor committed per chunk, logged progress. Pinned by SocialSweepChunkingTest (3).",
-      "date": "2026-09-14",
-      "title": "Chunk EvaluateSocialStructureJob halls binding with keyset commits"
-    },
-    "W-0171": {
-      "status": "done",
-      "note": "Built by the markup lane, commit 41da1033, merged 64f99473. useI18n wired into civic, legislature and all 7 election pages; adoption 27 of 43 target pages, 402 wired keys, 0 unresolved. Pinned by i18nPageWiring.test.mjs (8 sections).",
-      "date": "2026-09-14",
-      "title": "Wire useI18n into civic, legislature and election page bodies"
-    },
-    "W-0335": {
-      "status": "done",
-      "note": "Built by the markup lane, commit 99e78979, merged 64f99473. All 67 gaps labeled (aria-label, for/id pairs, aria-hidden), a11y-baseline.json emptied, static scan 0 findings over 271 files on main. Player and room tests 25 of 25.",
-      "date": "2026-09-14",
-      "title": "Label 67 accessible-name gaps across 18 Vue files"
-    },
-    "W-0196": {
-      "status": "done",
-      "note": "Built by the siminst lane, commit f7803960, merged 778eeb57. GovernanceStage::seatDepartmentGovernors files F-EXE-001 through the real consent pipeline and arms CLK-09 per seat. Pinned by SimDepartmentGovernorStageTest (3).",
-      "date": "2026-09-14",
-      "title": "Add the F-EXE-001 department board-of-governors path to the sim"
-    },
-    "W-0246": {
-      "status": "done",
-      "note": "Built by the siminst lane, commit 044626cb, merged 778eeb57. The counting mint joins the done election_scope to the election it produced (race_id), one count item per election. Pinned by SimCountingMintScopeTest (2, disposable PostgreSQL).",
-      "date": "2026-09-14",
-      "title": "Bound the counting-mint query to the target election"
-    },
-    "W-0242": {
-      "status": "done",
-      "note": "Built by the siminst lane, commit c24ce73d, merged 778eeb57. Protected-file defect fix in ConstitutionalValidator: type_b races validate against the equal-representation ladder (1 to the resolved per-child count, ceiling 9) instead of the 5 to 9 district band, matching the generator and the 2026-07-29 ruling. Pinned by RaceStructureTest; regression 42 tests green on main.",
-      "date": "2026-09-14",
-      "title": "Align Type B seat-band validation across generator and ballot paths"
-    },
-    "W-0283": {
-      "status": "done",
-      "note": "Built by the reads lane, commit f8110d93, merged c3efbb88. Setup ALLOW list admits /, simworld, building, economy, executives, departments, committees, learn, support, videos, launchpad, tour, atlas, coverage, coverage-ops and system; read routes carry withoutMiddleware auth; drive endpoints keep auth operator. Pinned by PublicReadSurfaceGateTest and SimControlParityTest. Guest probes on box E: /, /simworld, /economy, /learn, /atlas return 200.",
-      "date": "2026-09-14",
-      "title": "Open every read surface to guests: widen setup allow list, ungate read routes"
-    },
-    "W-0249": {
-      "status": "done",
-      "note": "Built by the reads lane, commit f8110d93, merged c3efbb88. import/jurisdictions, setup/join, pull-option, pull-control and deploy-package carry auth plus the operator check (guest 401, citizen 403); register is off the ALLOW list. Pinned by OpenWriteDoorGateTest, SetupWindowOperatorGateTest, SetupJoinAsyncTest.",
-      "date": "2026-09-14",
-      "title": "Close three open write doors: gate import and join, drop register from allow list"
-    },
-    "W-0183": {
-      "status": "done",
-      "note": "Built by the reads lane, commit f8110d93, merged c3efbb88. DemoSessionBanner in AppShellV2 on scale_demo instances; DemoSessionService::void holds the SimPumpCommand exec lock while it reverses. Pinned by demoSessionBanner.test.mjs (4) and DemoVoidPumpPauseTest. Reads lane tests on main: 81 PHP tests green (12 live-pg skips).",
-      "date": "2026-09-14",
-      "title": "Complete demo mode: add session-scoped banner and a pump-pause path"
-    },
-    "W-0253": {
-      "status": "done",
-      "note": "Built by the clocks lane, commit bc5b0dc6, merged 49ccda01. SubtreeBootService: per-parent readiness claim excluding max-attempt rows, stuck-row reclaim, lanes re-dispatch while work is open, reset seizes, POST reset-subtree-boot, both coordinators off the default queue, FinishActivationsJob honours the mode. Pinned by SubtreeBootRecoveryTest (6).",
-      "date": "2026-09-14",
-      "title": "Fix subtree boot: depth barrier, stuck lanes, reset control, queue, dispatch"
-    },
-    "W-0296": {
-      "status": "done",
-      "note": "Built by the clocks lane, commit bc5b0dc6, merged 49ccda01. onCriticalPopulation writes the crossing then calls activate(scheduleElection true) once. Pinned by CriticalPopulationAutobootTest (3).",
-      "date": "2026-09-14",
-      "title": "Boot a place on CLK-06 population crossing by calling activate()"
-    },
-    "W-0187": {
-      "status": "done",
-      "note": "Built by the clocks lane, commit bc5b0dc6, merged 49ccda01. EvaluateClocksJob drains a host-derived budget in keyset chunks; approval and ranked rollups and the residency sweep are keyset, per-chunk committed, resumable; CLK-02 arms at seating from CertificationService. Pinned by ClockEngineScaleTest (7). A live 940k timing run is operator-triggered and not run.",
-      "date": "2026-09-14",
-      "title": "Scale the clock engine: chunk all sweeps and rollups, arm CLK-02 at seating"
-    },
-    "W-0201": {
-      "status": "done",
-      "note": "Built by the clocks lane, commit bc5b0dc6, merged 49ccda01. CLK-22 Civic Stipend Period registered (handler RunCivicStipendJob, seeder, migration 2026_09_14_120000 applied on box E, 22 clocks), armed at mint, fired in keyset chunks, re-armed each period; treasury next_run reads the armed timer. Pinned by CivicStipendClockTest (10). Clocks lane tests on main: 42 tests, 245 assertions.",
-      "date": "2026-09-14",
-      "title": "Arm a clock to fire the standalone stipend pass in bounded chunks"
-    },
-    "W-0234": {
-      "status": "done",
-      "note": "Host browser sweep in Edge 2026-09-14 (docs/audits/2026-09-14/A11Y_SWEEP_HOST.md): /atlas clean at 1280 and 375 px, zero axe nodes, zero overflow, zero focus or name gaps. Semantics pinned by the a11y lane tests (a11yAtlasSemantics, a11yContrastFixes). After-shot taken in the operator's Edge at 8:24 PM Eastern.",
-      "date": "2026-09-14",
-      "title": "Apply Atlas accessibility findings: card headings, th scope, targets, contrast"
-    },
-    "W-0336": {
-      "note": "StageBars.vue step cards use the subtle token (was raw gray-500). Host Edge re-sweep 2026-09-14: /building clean at 1280 and 375 px; color-contrast reports zero nodes on all 39 swept routes. Pinned by a11yContrastFixes. /jurisdictions and /legislatures skipped on operator order.",
-      "date": "2026-09-14",
-      "title": "Fix color contrast: raise subtle-fg token, replace opacity and Tailwind dimming",
-      "status": "done"
-    },
-    "W-0337": {
-      "note": "Sentence links in Achievements, Register, Report, MatrixCommons (2) and PublicRecords carry prose-link; the shared rule covers a.prose-link. Host Edge re-sweep 2026-09-14: link-in-text-block reports zero nodes on all 39 swept routes. Pinned by a11yProseLinks.",
-      "date": "2026-09-14",
-      "title": "Give prose links an underline or 3:1 contrast",
-      "status": "done"
-    },
-    "W-0338": {
-      "note": "CoverageOps table wrappers are named focusable regions. Host Edge re-sweep 2026-09-14: scrollable-region-focusable and document-title report zero nodes on all 39 swept routes. Pinned by a11yTableFocusTitle.",
-      "date": "2026-09-14",
-      "title": "Make DataTable scroll container focusable and add Bootstrap page title",
-      "status": "done"
-    },
-    "W-0434": {
-      "status": "done",
-      "note": "Test defect, not a stage defect. Commit c1db6f48 moved the stage to the canonical singular endorser_type (organization, user) and the test still asserted the legacy plural. Tests lane commit 26198c28, merged 82f86b8e. On main in fc_app: CivicsStageTest and SubforumReconcilerTest together OK, 8 tests, 45 assertions.",
-      "date": "2026-09-14",
-      "title": "Fix CivicsStageTest: the sim civics stage no longer records organization endorsements"
-    },
-    "W-0433": {
-      "status": "done",
-      "note": "The live pin now creates its own jurisdiction inside the rolled-back transaction, so no live legislature can collide; the old skip path is gone so it runs on a virgin database too. Tests lane commit 2eff65be, merged 82f86b8e. On main in fc_app: OK, 3 tests, 20 assertions (in the 8-test run above).",
-      "date": "2026-09-14",
-      "title": "Fix SubforumReconcilerTest collision with live box data (23505 on legislatures_live_jurisdiction_uq)"
-    },
-    "W-0437": {
-      "status": "done",
-      "note": "Cause: the legislature facet joined all 940,328 legislatures to jurisdictions on every request and four counts scanned 16.7 million public_records inline. Fix: facet holds the active legislature only, total is the seq high-water mark, per-kind counts cached 15 minutes. Guest GET 5.9 s cold, 0.9 s warm (was 502 at 70 s). Pinned by PublicRecordsFacetTest (3). Follow-up W-0440 for a typed search with a name index.",
-      "date": "2026-09-14",
-      "title": "Fix /system/public-records: nginx answers 502 for a guest"
-    },
-    "W-0438": {
-      "status": "done",
-      "note": "MaterialManager heading row wraps and titles wrap in the column; the player transport row wraps and the volume slider is bounded. Host Edge re-sweep 2026-09-14: overflow 0 on both routes at 375 px.",
-      "date": "2026-09-14",
-      "title": "Fix 375 px horizontal overflow on /learn/manage and /videos"
-    },
-    "W-0439": {
-      "status": "done",
-      "note": "/people with no id is the viewer's own profile, so the sign-in redirect is correct. The roster now derives viewer-bound pages as a third pinned list (PIN_VIEWER_BOUND) and never scans them; 40 guest pages remain. Roster pin passes in the host sweep.",
-      "date": "2026-09-14",
-      "title": "Decide /people: guest roster lists it, the app walls it behind /login"
-    },
-    "W-0435": {
-      "status": "done",
-      "note": "Cause: the act-gate (ruling A5) runs before the validator, and the fixture member had no live legislature training, so the first refusal was the training redirect. The fixture now completes F-EDU-001 through the engine inside the rolled-back transaction. On box E live PG: OK, 5 tests, 40 assertions. The shield refusal itself was unchanged.",
-      "date": "2026-09-14",
-      "title": "Fix ReferendumShieldTest: the shielded-act refusal no longer cites Art. II §6"
-    },
-    "W-0436": {
-      "status": "done",
-      "note": "The pin matches the exact dev URI. A second assertion states activate-legislature's gate: no auth middleware, the controller refuses anyone but the operator as its first statement, before the subtree boot dispatch. OK.",
-      "date": "2026-09-14",
-      "title": "Fix JurisdictionActivateParityTest: the dev-gate pin matches activate-legislature instead of the dev activate route"
-    },
-    "W-0440": {
-      "status": "done",
-      "note": "Migration 2026_09_14_213000 adds an index on lower(name) text_pattern_ops (applied on box E in 6 s). GET /api/public-records/legislatures?q= answers a two-character prefix with at most 20 rows in 0.3 to 0.4 s (was 3 to 6 s). The page's dropdown is a typeahead; the id filter for deep links stays. Pinned in PublicRecordsFacetTest.",
-      "date": "2026-09-14",
-      "title": "Public records: typed legislature search backed by a jurisdictions.name index"
-    },
-    "W-0442": {
-      "status": "done",
-      "note": "Swept alone in Edge on the host 2026-09-14: PASS in 17.4 s, zero nodes at both widths. The earlier crashes were the bulk runs on a memory-starved host, not the page. Server side was already paginated.",
-      "date": "2026-09-14",
-      "title": "Make /jurisdictions survive the browser sweep: measure and bound what the page loads after render"
-    },
-    "W-0441": {
-      "note": "Server: the hub walks adm levels with one bounded query per level, election picks bounded by the hub ids, cached total; guest GET 30.9 s to 1.8 s; pinned by LegislatureIndexBoundedTest. Page: zero axe nodes at both widths on a single-route run in Edge on the host 2026-09-14 after the Chamber and Results row links took the underline. Operator ruling: the scanner's own time on 500 rows is not a concern once the page passes.",
-      "date": "2026-09-14",
-      "title": "Bound the /legislatures index: no planet-wide count, no unbounded ordered join",
-      "status": "done"
-    },
-    "W-0443": {
-      "status": "done",
-      "note": "The page and its 2 s poll carry no rails; the page fetches /api/simworld/rails once after mount (0.8 s). drawn_seats and seat_gap live on the map row, kept by statement-level database triggers (migration 2026_09_14_223000, applied on box E) with partial indexes for drifted active maps and over-bound chambers; 940,417 existing maps filled by maps:drawn-seats-backfill in host-derived chunks, resumable, 13.5 minutes, 0 null, stored totals match live sums. Guest GET /simworld 94 s to 0.8 s. Triggers proven on a disposable database (map_drawn_seats_trigger_check: 9 checks). Sweep alone in Edge: PASS 19.1 s. Pinned by SimConsoleRailsTest (3). Rails on box E: 940,313 active maps, 0 drifted, 0 over the bound.",
-      "date": "2026-09-14",
-      "title": "Sim console: lazy-load the honesty rails and bound them (no planet walk in a request)"
-    },
-    "W-0300": {
-      "status": "done",
-      "note": "Operator GO 2026-09-14: seed into the sim world load at New York County, New York. Built: migration 2026_09_14_231500 (public_domain_charter, dedication_basis, is_public; applied on box E), Organization::publicDomainBasis with the one-way charter guard, CoalitionSeedService (F-IND-012 registration of the Cosmopolitan Party Foundation and its Coalition programme at usa-3-new-york, parent link as a second step, voluntary charter on the Coalition, 24 members each from the county's residents, a 5-seat member-elected board on the Foundation as a system act), sim:start calls it on every run, institutions:demo-coalition for walkthrough and --fresh teardown. Seeded on box E: 2 organisations, 48 memberships, 5 seats, records published; second run writes nothing. Pins: PhaseJFirewallTest (Action Fund reserves nothing, a parent grants no power, R-23 is the eleven F-ORG forms, one public-domain authority, settled identities) and CgcIpPublicDomainTest still green. Not built, per plan: the register's voluntary dedication branch (corpus) and the live-instance linking command.",
-      "date": "2026-09-14",
-      "title": "Build Coalition Organization Phase J; never build the Action Fund"
-    },
-    "W-0444": {
-      "status": "done",
-      "note": "organizations.index, organizations.show and organizations.cgc.show read for a guest (withoutMiddleware auth; the controllers already treat a null viewer as holding no capability), 'organizations' joined the setup ALLOW list, PublicReadSurfaceGateTest pins the three routes and both paths, the roster gained /organizations (56 guest pages). Guest probes on box E: registry 200, Foundation profile 200, Coalition profile 200. Registry swept alone in Edge: PASS 19.9 s; Foundation profile scanned alone: 0 nodes at both widths. Slug resolution dropped from scope: slugs are unique per jurisdiction, not globally, so a bare slug route would be ambiguous; pages link by id.",
-      "date": "2026-09-14",
-      "title": "Open the organization page to guests (organizations.show is auth-walled)"
-    },
-    "W-0447": {
-      "status": "done",
-      "note": "Close",
-      "date": "2026-09-15",
-      "title": "Accessibility: sweep every page (guest, signed-in, parameterised) from a route-table roster and repair to zero findings"
-    },
-    "W-0446": {
-      "status": "open",
-      "note": "closed by mistake. I need the URL for this to run",
-      "date": "2026-09-15",
-      "title": "Export and import a language package from the translations board"
-    },
-    "W-0565": {
-      "status": "done",
-      "note": "Desk 2026-12-12 on the operator's order to build and close out. Built: Conversations service, role and model per chat, token count, summary of older messages, voice conversation as one standing chat. Proof: StandingChatsTest passes on Defiant with a faked model; chat settings panel seen in the operator's Edge. Not yet run against a live model on Defiant.",
-      "date": "2026-12-12",
-      "title": "Standing chats: role, model, usage and compaction"
-    },
-    "W-0569": {
-      "status": "done",
-      "note": "Desk 2026-12-12. Built: owner on each credential, grants of use without reveal, transfer, use log, node-held keys (ruling credential-key-custody A). Proof: OwnedCredentialsTest and CredentialTypesTest pass on Defiant. Community as an owner follows the organization path.",
-      "date": "2026-12-12",
-      "title": "Credentials owned by people, organizations and communities"
-    },
-    "W-0568": {
-      "note": "Desk 2026-12-12. Built: a connected Microsoft or Google account copies the 50 newest inbox messages (AccountSync, scopes Mail.Read and gmail.readonly), every 30 minutes and on request. Proof: AccountSyncTest with faked providers. Open until the operator connects a real account. IMAP mailboxes are not built.",
-      "date": "2026-12-12",
-      "title": "Mail from a real mailbox"
-    },
-    "W-0543": {
-      "note": "Desk 2026-12-12. Built: connector templates for YouTube, Twitch, Facebook, Restream and a custom RTMP target, with stream-key calls, in resources/connectors. No provider proven with a real account. \"Several at once\" is not built.",
-      "date": "2026-12-12",
-      "title": "Streaming provider connections"
-    },
-    "W-0527": {
-      "note": "Desk 2026-12-12. Built: /connections/services shows each service as numbered steps; the key is pasted on the card and stored in the vault; 33 connector templates. Open until one service is connected by the operator.",
-      "date": "2026-12-12",
-      "title": "Outside connections wizard"
-    },
-    "W-0561": {
-      "note": "Desk 2026-12-12. Every connector template now has the numbered steps on its card. The longer recipe format exists for Home Assistant only.",
-      "date": "2026-12-12",
-      "title": "Guided setup recipes for connected tools"
-    },
-    "W-0562": {
-      "note": "Desk 2026-12-12. Operator correction 2026-12-12: direct device control is allowed and Home Assistant is one route. Built: direct connectors for Sonos, UPnP, Roku, WLED, Shelly, Tasmota, Hue, Kodi, MusicCast, Denon and LG webOS with spoken control. No real device proven.",
-      "date": "2026-12-12",
-      "title": "Room behaviour through Home Assistant"
-    },
-    "W-0554": {
-      "note": "Desk 2026-12-12. Sonos control (play, pause, skip, volume) is built as a direct connector with spoken commands. Playing chosen music to a speaker is not built.",
-      "date": "2026-12-12",
-      "title": "Media and sound parity (J-0013, J-0064 to J-0068)"
-    },
-    "W-0512": {
-      "note": "Desk 2026-12-12. Rule in code: a simulated person has an email ending in .invalid; partial index users_real_accounts; /node/people lists the real accounts. backup:manifest is not checked against this rule.",
-      "date": "2026-12-12",
-      "title": "Rule that separates real users from simulated users"
-    },
-    "W-0551": {
-      "note": "Desk 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node.",
-      "date": "2026-12-12",
-      "title": "Voice loop quality (Voyager rows J-0001 to J-0023)"
-    }
+ "items": {
+  "W-0252": {
+   "status": "moot",
+   "note": "mooted. Lots of development took care of this already.",
+   "date": "2026-09-14",
+   "title": "Pin the boot and simulation jobs in tests"
+  },
+  "W-0330": {
+   "status": "moot",
+   "note": "This is moot. Education was already built and solidified by codex.",
+   "date": "2026-09-14",
+   "title": "Arm the game box with education:seed on operator trigger"
+  },
+  "W-0279": {
+   "status": "moot",
+   "note": "Not doing that again.",
+   "date": "2026-09-14",
+   "title": "Run full-planet sim on box E: halt, resume, rollback, lock"
+  },
+  "W-0280": {
+   "status": "moot",
+   "note": "This is already handled.",
+   "date": "2026-09-14",
+   "title": "Run the Niue Type B election walk: 10 seats across 5 panels"
+  },
+  "W-0254": {
+   "status": "moot",
+   "note": "this is excessive and was already done on build up the first time.",
+   "date": "2026-09-14",
+   "title": "Measure clock-sweep timing on the cloud run"
+  },
+  "W-0293": {
+   "status": "moot",
+   "note": "this is excessive and already handled on the fly",
+   "date": "2026-09-14",
+   "title": "Re-grade data-dependent screens after sim data lands"
+  },
+  "W-0298": {
+   "status": "moot",
+   "note": "Not releveant to the rubric.",
+   "date": "2026-09-14",
+   "title": "Provision the writable beta and run Steps 5 and 6"
+  },
+  "W-0297": {
+   "status": "moot",
+   "note": "I am pretty sure this is handled and your verification is just parroting the 9/8 as evidence.",
+   "date": "2026-09-14",
+   "title": "Harden federation: page push tail, chunk authority-flip, gate cluster join and leave"
+  },
+  "W-0347": {
+   "status": "moot",
+   "note": "this is excessive. We already do this on the linux boxes that can self resize.",
+   "date": "2026-09-14",
+   "title": "Measure provisioning and sim performance on a disposable host"
+  },
+  "W-0345": {
+   "status": "deferred",
+   "note": "We will readdress on actual mesh joining.",
+   "date": "2026-09-14",
+   "title": "Verify two-node mesh join, signed transfer and rejoin"
+  },
+  "W-0250": {
+   "status": "moot",
+   "note": "I think the work Codex did motted a lot of this. Close. We can reopen if we notice problems.",
+   "date": "2026-09-14",
+   "title": "Remove or wire dead configuration dials and unreachable code"
+  },
+  "W-0211": {
+   "status": "moot",
+   "note": "I think this is supplanted by committee work done in Codex.",
+   "date": "2026-09-14",
+   "title": "Add agenda_items schema and AgendaService for per-item progression"
+  },
+  "W-0222": {
+   "note": "Answer to the 2026-09-14 note: per-user direct messaging exists. POST /people/{user}/message (PersonProfileController::message, routes/web.php:388) opens an idempotent two-person private room; calls ride the same room plane through PrivateCallTokenController gated by room membership. Profile self-edit exists: POST /people/profile (updateProfile) files F-IND-002 with handle, bio, visibility. The missing part, the Record tab open-full-record link, was built by the dm lane, commit cd4cc871, merged c43b2f3c. Pinned by PersonProfileDoorsTest (3) and personProfileRecordLink.test.mjs (2); Vite gate 200 on PersonProfile.vue. Browser verification is owed with the post-lane sweep.",
+   "date": "2026-09-14",
+   "title": "Build DM primitive, profile self-edit and record-tab link",
+   "status": "done"
+  },
+  "W-0086": {
+   "note": "This is already built in a different form.",
+   "date": "2026-09-14",
+   "title": "Build the SOP registry and a Guides page rendering steps and videos",
+   "status": "moot"
+  },
+  "W-0053": {
+   "status": "moot",
+   "note": "Not sure this is relevent. We can reopen if something comes up.",
+   "date": "2026-09-14",
+   "title": "Add restore-from-records to ModeFork with version-check and run stamps"
+  },
+  "W-0231": {
+   "status": "moot",
+   "note": "We arent doign lanes anymore. One chat that can internally fan out.",
+   "date": "2026-09-14",
+   "title": "Add per-lane test database to retire the freeze-window gate"
+  },
+  "W-0172": {
+   "status": "deferred",
+   "note": "Not going to do this for now.",
+   "date": "2026-09-14",
+   "title": "Build the Capacitor iOS and Android wrapper with geofenced GPS"
+  },
+  "W-0301": {
+   "status": "moot",
+   "note": "dont worry about this.",
+   "date": "2026-09-14",
+   "title": "Delete the two duplicate legislature rows on box E"
+  },
+  "W-0302": {
+   "status": "moot",
+   "note": "Dont worry about this.",
+   "date": "2026-09-14",
+   "title": "Redraw the nine box-E maps that hold a zero-seat district"
+  },
+  "W-0286": {
+   "status": "moot",
+   "note": "This is an Ops deploy thing and outside of scope.",
+   "date": "2026-09-14",
+   "title": "Run Steps 5 and 6 on the Azure box and record per-step baselines"
+  },
+  "W-0287": {
+   "status": "moot",
+   "note": "This is an Ops deploy thing and outside of scope. This is excessive. We will readdress if something comes up.",
+   "date": "2026-09-14",
+   "title": "Provision Europe mirror node and demo.worldofstatecraft.org DNS and TLS"
+  },
+  "W-0344": {
+   "status": "moot",
+   "note": "This is an Ops deploy thing and outside of scope. This is excessive. We will readdress if something comes up.",
+   "date": "2026-09-14",
+   "title": "Run container installation on a disposable Linux host"
+  },
+  "W-0343": {
+   "status": "moot",
+   "note": "This is excessive. We will readdress if something comes up.",
+   "date": "2026-09-14",
+   "title": "Verify federation identity survives a full Compose restart"
+  },
+  "W-0339": {
+   "status": "moot",
+   "note": "This is an Ops deploy thing and outside of scope. This is excessive.",
+   "date": "2026-09-14",
+   "title": "Verify civic room media transport both directions with rejoin and removal"
+  },
+  "W-0348": {
+   "status": "moot",
+   "note": "This is an Ops deploy thing and outside of scope. IT is also excessive.",
+   "date": "2026-09-14",
+   "title": "Verify public-host transport on a disposable Linux host"
+  },
+  "W-0349": {
+   "status": "moot",
+   "note": "This is an Ops deploy thing and outside of scope.",
+   "date": "2026-09-14",
+   "title": "Install the release on the Linux conference host"
+  },
+  "W-0350": {
+   "status": "moot",
+   "note": "This is an Ops deploy thing and outside of scope.",
+   "date": "2026-09-14",
+   "title": "Verify public endpoints: connect, exchange media, recover from disconnect"
+  },
+  "W-0288": {
+   "status": "moot",
+   "note": "This seems like a Duplicate of D1",
+   "date": "2026-09-14",
+   "title": "Smoke-walk demo.worldofstatecraft.org and match counts to Azure"
+  },
+  "W-0207": {
+   "status": "moot",
+   "note": "This seems like a Duplicate of D1",
+   "date": "2026-09-14",
+   "title": "Capture pixel after-shots of demo surfaces on the live host"
+  },
+  "W-0346": {
+   "status": "moot",
+   "note": "NOT something the rubric cares about. The Rubric will only care about things unbuilt related to the CODE itself. You are not concerned with Ops deploying.",
+   "date": "2026-09-14",
+   "title": "Validate demo and beta world modes separately with prerequisites"
+  },
+  "W-0351": {
+   "status": "blocked",
+   "note": "This will happen post build. Also I thought this was already done.",
+   "date": "2026-09-14",
+   "title": "Execute the full simulated D1 presentation on the demo setup"
+  },
+  "W-0248": {
+   "status": "moot",
+   "note": "Busy work that doesnt help.",
+   "date": "2026-09-14",
+   "title": "Subtract the network sub-cap from the workers_target display"
+  },
+  "W-0247": {
+   "status": "moot",
+   "note": "No.",
+   "date": "2026-09-14",
+   "title": "Add an acceptance scan to the verifying sim phase before done"
+  },
+  "W-0281": {
+   "status": "moot",
+   "note": "This feelsl ike a Duplicate. Will readdress if its an active issue when I spin up a new fresh box.",
+   "date": "2026-09-14",
+   "title": "Close Step 6: write founding-window audit entry and add setup:complete CLI"
+  },
+  "W-0294": {
+   "note": "I think the LEarn management system already exists for this. If not that all comes together so the learn drawer has the video as well. The v3 Mockups already have this in place and are the model for use.",
+   "date": "2026-09-14",
+   "title": "Add video and translation nav rows and seed the education catalog",
+   "status": "moot"
+  },
+  "W-0295": {
+   "status": "moot",
+   "note": "This seems moot at best. At worst this cleanup is done post development and thus deffered unti lthe end.",
+   "date": "2026-09-14",
+   "title": "Fix setup wizard copy and numbering, remove dead controls, fix autoscale bypass"
+  },
+  "W-0233": {
+   "status": "moot",
+   "note": "This seems moot.",
+   "date": "2026-09-14",
+   "title": "Add constituent_requests and room read-position schema for honest-empty pages"
+  },
+  "W-0334": {
+   "note": "Built (commit 46b74cfe): icon-first controls, every visible and aria string of the player through vue-i18n in the new c_media namespace (40 keys, en with status source; other locales fall back until the machine pass); the i18nCoverage player check now passes.",
+   "date": "2026-09-14",
+   "title": "Internationalize MultiTrackVideoPlayer labels, aria-labels and error messages",
+   "status": "done"
+  },
+  "W-0332": {
+   "status": "done",
+   "note": "Desk 2026-12-12: the list already held this row as done (history 2026-09-16); the status here now matches it. Operator note of 2026-09-14: Waiting for the Surfaces to Settle before making translations and feels like duplicate of the untraslated keys jsut the reverse in that the calalog needs the keys. Combine if needed. Merge",
+   "date": "2026-09-14",
+   "title": "Author the 14 namespace catalogs absent from the six conference locales"
+  },
+  "W-0333": {
+   "status": "moot",
+   "note": "Waiting for the Surfaces to Settle before making translations. Merge",
+   "date": "2026-09-14",
+   "title": "Fill 10,597 untranslated keys across six conference locales"
+  },
+  "W-0232": {
+   "status": "moot",
+   "note": "This sounds moot and rolled into other objects.",
+   "date": "2026-09-14",
+   "title": "Apply reviewed fr and pt shell-chrome catalogs after operator GO"
+  },
+  "W-0340": {
+   "status": "moot",
+   "note": "This is a given and done when they land. Roll verifications into their correcpsonding builds.",
+   "date": "2026-09-14",
+   "title": "Verify DOM acceptance of 27 uncovered action-door pages"
+  },
+  "W-0341": {
+   "status": "moot",
+   "note": "This is a given and done when they land. Roll verifications into their correcpsonding builds.",
+   "date": "2026-09-14",
+   "title": "Re-run i18n coverage test green after catalog work lands"
+  },
+  "W-0342": {
+   "status": "moot",
+   "note": "This is a given and done when they land. Roll verifications into their correcpsonding builds.",
+   "date": "2026-09-14",
+   "title": "Re-run accessibility scans green after A11Y repairs land"
+  },
+  "W-0284": {
+   "note": "Not needed for E specifically.",
+   "date": "2026-09-14",
+   "title": "Verify guest walk on box E and session-scoped write purge",
+   "status": "moot"
+  },
+  "W-0299": {
+   "note": "Built by the economy lane, commit 9d093baf, merged 74a0ea6f. F-LEG-039 Budget Act (draft and enact via chamber vote), dues payment kind=dues, CHECK(balance>=0) migration 000100 and proposal-kind migration 000200 applied on box E. Pinned by BudgetActFormTest (5), DuesPaymentTest (3), EconomicAccountsBalanceFloorTest (2), BudgetEnactmentProposalKindMigrationTest (2); form count 132.",
+   "date": "2026-09-14",
+   "title": "Wire budget form, record dues as dues, add balance-floor constraint",
+   "status": "done"
+  },
+  "W-0257": {
+   "status": "moot",
+   "note": "This will be done when we make a new fresh linux box. If it is built this is moot. If iti s not built then this is moot as it will be done in Testing.",
+   "date": "2026-09-14",
+   "title": "Run the simulation to populate economy surfaces"
+  },
+  "W-0256": {
+   "status": "moot",
+   "note": "I thought this was resolved via the choice in setup.",
+   "date": "2026-09-14",
+   "title": "Complete the federation toggle: mint identity and arm CLK-20"
+  },
+  "W-0251": {
+   "note": "Desk recheck 2026-09-14 on the operator note. Fixed: CLAUDE.md protected list named app/Services/ElectionTriggerService.php, which does not exist (the trigger and cycle logic lives in ElectionLifecycleService.php; list corrected); CLAUDE.md Docker services table lacked fc_scheduler (added); SetupController.php header described a four-step wizard (rewritten to the built 0 to 6 ladder from SetupLadder). Left as is, flagged: ConstitutionalVersionService::HARDENED_SURFACE still lists the nonexistent ElectionTriggerService.php; changing that list changes the constitutional version hash on every instance, so it stays until the operator wants a version bump. docker-compose.yml and config/horizon.php comments were re-read and are accurate.",
+   "date": "2026-09-14",
+   "title": "Fix stale class references and outdated comments; add scheduler to docs",
+   "status": "done"
+  },
+  "W-0197": {
+   "status": "done",
+   "note": "Built (commit 0e1e87be, merge ef7ef119): institutions:demo-room seeds the committee hearing at the tour UUID on a synthetic world (idempotent, --fresh teardown), wired as the committee-hearing preset; the civic room index /rooms was already distinct from the private inbox. Pinned by tests/Unit/RoomsDemoTest.php (6 tests, 34 assertions on main). Seeded on box E: /rooms/committee/019fae79-aceb-73a8-a87a-8e25969f1e62 answers 200.",
+   "date": "2026-09-14",
+   "title": "Seed a committee meeting for the tour and add a civic room index"
+  },
+  "W-0430": {
+   "status": "done",
+   "note": "Built (commit 46b74cfe) on the Coalition plugin model: previous, film select, next, auto-advance on ended with the language choice kept, hidden for a single film; the library follows ?v= without a reload. Pinned by the compiled player tests (21 of 21) and the browser test with a real two-film playlist.",
+   "date": "2026-09-14",
+   "title": "Player playlist: previous, select, next and auto-advance across the library"
+  },
+  "W-0431": {
+   "status": "done",
+   "note": "Built (commit 46b74cfe): mute button and volume slider act on the dub audio only, the master stays muted; both persist with the player preferences. Pinned in the compiled and browser tests.",
+   "date": "2026-09-14",
+   "title": "Player volume and mute for the language dub"
+  },
+  "W-0432": {
+   "status": "done",
+   "note": "Built (commit 46b74cfe): user_media_prefs table (migration 2026_09_14_120000, applied on box E), GET and PUT /api/me/video-prefs behind auth with key validation, page props seed the player and server preferences win over browser storage; PUT debounced once per change window. Pinned by tests/Unit/VideoPrefsControllerTest.php (5 tests) and the compiled player tests.",
+   "date": "2026-09-14",
+   "title": "Account-saved player preferences for signed-in people"
+  },
+  "W-0270": {
+   "status": "done",
+   "note": "Keyset walk and stored-options resume were already in place (8bd09a08); the gap was run selection: sim:start --resume adopted the newest run while the pump keeps the oldest. Built (commit aaa2daf7): a --run option and a pure selection seam (named unfinished run, else the oldest active run, else start fresh). Pinned by tests/Unit/SimResumeEnumerationTest.php. Flag: the pump has no run argument, so a named newer run is still superseded by an older active one.",
+   "date": "2026-09-14",
+   "title": "Rebuild sim start: keyset pagination, stored options, single run selection"
+  },
+  "W-0285": {
+   "status": "done",
+   "note": "Built (commit dbb5ebdf): a shared MapAcceptanceService (verifier gate, mode write, run creation) now serves the wizard endpoint, maps:accept, the backup-upload restore and, after a reviewer finding, the maps:import and legacy tarball seed path. Pinned by tests/Unit/MapAcceptanceServiceTest.php; 22 tests / 132 assertions on main. Flag: MirrorService::seedFromHostPaginated (federation seed, Phase 6) still stamps directly.",
+   "date": "2026-09-14",
+   "title": "Align maps:accept CLI and restore path with the wizard acceptance endpoint"
+  },
+  "W-0165": {
+   "status": "done",
+   "note": "Built by the economy lane, commit c4b0571d, merged 74a0ea6f. Resumable keyset walk in host-derived chunks, cursor committed per chunk, logged progress. Pinned by SocialSweepChunkingTest (3).",
+   "date": "2026-09-14",
+   "title": "Chunk EvaluateSocialStructureJob halls binding with keyset commits"
+  },
+  "W-0171": {
+   "status": "done",
+   "note": "Built by the markup lane, commit 41da1033, merged 64f99473. useI18n wired into civic, legislature and all 7 election pages; adoption 27 of 43 target pages, 402 wired keys, 0 unresolved. Pinned by i18nPageWiring.test.mjs (8 sections).",
+   "date": "2026-09-14",
+   "title": "Wire useI18n into civic, legislature and election page bodies"
+  },
+  "W-0335": {
+   "status": "done",
+   "note": "Built by the markup lane, commit 99e78979, merged 64f99473. All 67 gaps labeled (aria-label, for/id pairs, aria-hidden), a11y-baseline.json emptied, static scan 0 findings over 271 files on main. Player and room tests 25 of 25.",
+   "date": "2026-09-14",
+   "title": "Label 67 accessible-name gaps across 18 Vue files"
+  },
+  "W-0196": {
+   "status": "done",
+   "note": "Built by the siminst lane, commit f7803960, merged 778eeb57. GovernanceStage::seatDepartmentGovernors files F-EXE-001 through the real consent pipeline and arms CLK-09 per seat. Pinned by SimDepartmentGovernorStageTest (3).",
+   "date": "2026-09-14",
+   "title": "Add the F-EXE-001 department board-of-governors path to the sim"
+  },
+  "W-0246": {
+   "status": "done",
+   "note": "Built by the siminst lane, commit 044626cb, merged 778eeb57. The counting mint joins the done election_scope to the election it produced (race_id), one count item per election. Pinned by SimCountingMintScopeTest (2, disposable PostgreSQL).",
+   "date": "2026-09-14",
+   "title": "Bound the counting-mint query to the target election"
+  },
+  "W-0242": {
+   "status": "done",
+   "note": "Built by the siminst lane, commit c24ce73d, merged 778eeb57. Protected-file defect fix in ConstitutionalValidator: type_b races validate against the equal-representation ladder (1 to the resolved per-child count, ceiling 9) instead of the 5 to 9 district band, matching the generator and the 2026-07-29 ruling. Pinned by RaceStructureTest; regression 42 tests green on main.",
+   "date": "2026-09-14",
+   "title": "Align Type B seat-band validation across generator and ballot paths"
+  },
+  "W-0283": {
+   "status": "done",
+   "note": "Built by the reads lane, commit f8110d93, merged c3efbb88. Setup ALLOW list admits /, simworld, building, economy, executives, departments, committees, learn, support, videos, launchpad, tour, atlas, coverage, coverage-ops and system; read routes carry withoutMiddleware auth; drive endpoints keep auth operator. Pinned by PublicReadSurfaceGateTest and SimControlParityTest. Guest probes on box E: /, /simworld, /economy, /learn, /atlas return 200.",
+   "date": "2026-09-14",
+   "title": "Open every read surface to guests: widen setup allow list, ungate read routes"
+  },
+  "W-0249": {
+   "status": "done",
+   "note": "Built by the reads lane, commit f8110d93, merged c3efbb88. import/jurisdictions, setup/join, pull-option, pull-control and deploy-package carry auth plus the operator check (guest 401, citizen 403); register is off the ALLOW list. Pinned by OpenWriteDoorGateTest, SetupWindowOperatorGateTest, SetupJoinAsyncTest.",
+   "date": "2026-09-14",
+   "title": "Close three open write doors: gate import and join, drop register from allow list"
+  },
+  "W-0183": {
+   "status": "done",
+   "note": "Built by the reads lane, commit f8110d93, merged c3efbb88. DemoSessionBanner in AppShellV2 on scale_demo instances; DemoSessionService::void holds the SimPumpCommand exec lock while it reverses. Pinned by demoSessionBanner.test.mjs (4) and DemoVoidPumpPauseTest. Reads lane tests on main: 81 PHP tests green (12 live-pg skips).",
+   "date": "2026-09-14",
+   "title": "Complete demo mode: add session-scoped banner and a pump-pause path"
+  },
+  "W-0253": {
+   "status": "done",
+   "note": "Built by the clocks lane, commit bc5b0dc6, merged 49ccda01. SubtreeBootService: per-parent readiness claim excluding max-attempt rows, stuck-row reclaim, lanes re-dispatch while work is open, reset seizes, POST reset-subtree-boot, both coordinators off the default queue, FinishActivationsJob honours the mode. Pinned by SubtreeBootRecoveryTest (6).",
+   "date": "2026-09-14",
+   "title": "Fix subtree boot: depth barrier, stuck lanes, reset control, queue, dispatch"
+  },
+  "W-0296": {
+   "status": "done",
+   "note": "Built by the clocks lane, commit bc5b0dc6, merged 49ccda01. onCriticalPopulation writes the crossing then calls activate(scheduleElection true) once. Pinned by CriticalPopulationAutobootTest (3).",
+   "date": "2026-09-14",
+   "title": "Boot a place on CLK-06 population crossing by calling activate()"
+  },
+  "W-0187": {
+   "status": "done",
+   "note": "Built by the clocks lane, commit bc5b0dc6, merged 49ccda01. EvaluateClocksJob drains a host-derived budget in keyset chunks; approval and ranked rollups and the residency sweep are keyset, per-chunk committed, resumable; CLK-02 arms at seating from CertificationService. Pinned by ClockEngineScaleTest (7). A live 940k timing run is operator-triggered and not run.",
+   "date": "2026-09-14",
+   "title": "Scale the clock engine: chunk all sweeps and rollups, arm CLK-02 at seating"
+  },
+  "W-0201": {
+   "status": "done",
+   "note": "Built by the clocks lane, commit bc5b0dc6, merged 49ccda01. CLK-22 Civic Stipend Period registered (handler RunCivicStipendJob, seeder, migration 2026_09_14_120000 applied on box E, 22 clocks), armed at mint, fired in keyset chunks, re-armed each period; treasury next_run reads the armed timer. Pinned by CivicStipendClockTest (10). Clocks lane tests on main: 42 tests, 245 assertions.",
+   "date": "2026-09-14",
+   "title": "Arm a clock to fire the standalone stipend pass in bounded chunks"
+  },
+  "W-0234": {
+   "status": "done",
+   "note": "Host browser sweep in Edge 2026-09-14 (docs/audits/2026-09-14/A11Y_SWEEP_HOST.md): /atlas clean at 1280 and 375 px, zero axe nodes, zero overflow, zero focus or name gaps. Semantics pinned by the a11y lane tests (a11yAtlasSemantics, a11yContrastFixes). After-shot taken in the operator's Edge at 8:24 PM Eastern.",
+   "date": "2026-09-14",
+   "title": "Apply Atlas accessibility findings: card headings, th scope, targets, contrast"
+  },
+  "W-0336": {
+   "note": "StageBars.vue step cards use the subtle token (was raw gray-500). Host Edge re-sweep 2026-09-14: /building clean at 1280 and 375 px; color-contrast reports zero nodes on all 39 swept routes. Pinned by a11yContrastFixes. /jurisdictions and /legislatures skipped on operator order.",
+   "date": "2026-09-14",
+   "title": "Fix color contrast: raise subtle-fg token, replace opacity and Tailwind dimming",
+   "status": "done"
+  },
+  "W-0337": {
+   "note": "Sentence links in Achievements, Register, Report, MatrixCommons (2) and PublicRecords carry prose-link; the shared rule covers a.prose-link. Host Edge re-sweep 2026-09-14: link-in-text-block reports zero nodes on all 39 swept routes. Pinned by a11yProseLinks.",
+   "date": "2026-09-14",
+   "title": "Give prose links an underline or 3:1 contrast",
+   "status": "done"
+  },
+  "W-0338": {
+   "note": "CoverageOps table wrappers are named focusable regions. Host Edge re-sweep 2026-09-14: scrollable-region-focusable and document-title report zero nodes on all 39 swept routes. Pinned by a11yTableFocusTitle.",
+   "date": "2026-09-14",
+   "title": "Make DataTable scroll container focusable and add Bootstrap page title",
+   "status": "done"
+  },
+  "W-0434": {
+   "status": "done",
+   "note": "Test defect, not a stage defect. Commit c1db6f48 moved the stage to the canonical singular endorser_type (organization, user) and the test still asserted the legacy plural. Tests lane commit 26198c28, merged 82f86b8e. On main in fc_app: CivicsStageTest and SubforumReconcilerTest together OK, 8 tests, 45 assertions.",
+   "date": "2026-09-14",
+   "title": "Fix CivicsStageTest: the sim civics stage no longer records organization endorsements"
+  },
+  "W-0433": {
+   "status": "done",
+   "note": "The live pin now creates its own jurisdiction inside the rolled-back transaction, so no live legislature can collide; the old skip path is gone so it runs on a virgin database too. Tests lane commit 2eff65be, merged 82f86b8e. On main in fc_app: OK, 3 tests, 20 assertions (in the 8-test run above).",
+   "date": "2026-09-14",
+   "title": "Fix SubforumReconcilerTest collision with live box data (23505 on legislatures_live_jurisdiction_uq)"
+  },
+  "W-0437": {
+   "status": "done",
+   "note": "Cause: the legislature facet joined all 940,328 legislatures to jurisdictions on every request and four counts scanned 16.7 million public_records inline. Fix: facet holds the active legislature only, total is the seq high-water mark, per-kind counts cached 15 minutes. Guest GET 5.9 s cold, 0.9 s warm (was 502 at 70 s). Pinned by PublicRecordsFacetTest (3). Follow-up W-0440 for a typed search with a name index.",
+   "date": "2026-09-14",
+   "title": "Fix /system/public-records: nginx answers 502 for a guest"
+  },
+  "W-0438": {
+   "status": "done",
+   "note": "MaterialManager heading row wraps and titles wrap in the column; the player transport row wraps and the volume slider is bounded. Host Edge re-sweep 2026-09-14: overflow 0 on both routes at 375 px.",
+   "date": "2026-09-14",
+   "title": "Fix 375 px horizontal overflow on /learn/manage and /videos"
+  },
+  "W-0439": {
+   "status": "done",
+   "note": "/people with no id is the viewer's own profile, so the sign-in redirect is correct. The roster now derives viewer-bound pages as a third pinned list (PIN_VIEWER_BOUND) and never scans them; 40 guest pages remain. Roster pin passes in the host sweep.",
+   "date": "2026-09-14",
+   "title": "Decide /people: guest roster lists it, the app walls it behind /login"
+  },
+  "W-0435": {
+   "status": "done",
+   "note": "Cause: the act-gate (ruling A5) runs before the validator, and the fixture member had no live legislature training, so the first refusal was the training redirect. The fixture now completes F-EDU-001 through the engine inside the rolled-back transaction. On box E live PG: OK, 5 tests, 40 assertions. The shield refusal itself was unchanged.",
+   "date": "2026-09-14",
+   "title": "Fix ReferendumShieldTest: the shielded-act refusal no longer cites Art. II §6"
+  },
+  "W-0436": {
+   "status": "done",
+   "note": "The pin matches the exact dev URI. A second assertion states activate-legislature's gate: no auth middleware, the controller refuses anyone but the operator as its first statement, before the subtree boot dispatch. OK.",
+   "date": "2026-09-14",
+   "title": "Fix JurisdictionActivateParityTest: the dev-gate pin matches activate-legislature instead of the dev activate route"
+  },
+  "W-0440": {
+   "status": "done",
+   "note": "Migration 2026_09_14_213000 adds an index on lower(name) text_pattern_ops (applied on box E in 6 s). GET /api/public-records/legislatures?q= answers a two-character prefix with at most 20 rows in 0.3 to 0.4 s (was 3 to 6 s). The page's dropdown is a typeahead; the id filter for deep links stays. Pinned in PublicRecordsFacetTest.",
+   "date": "2026-09-14",
+   "title": "Public records: typed legislature search backed by a jurisdictions.name index"
+  },
+  "W-0442": {
+   "status": "done",
+   "note": "Swept alone in Edge on the host 2026-09-14: PASS in 17.4 s, zero nodes at both widths. The earlier crashes were the bulk runs on a memory-starved host, not the page. Server side was already paginated.",
+   "date": "2026-09-14",
+   "title": "Make /jurisdictions survive the browser sweep: measure and bound what the page loads after render"
+  },
+  "W-0441": {
+   "note": "Server: the hub walks adm levels with one bounded query per level, election picks bounded by the hub ids, cached total; guest GET 30.9 s to 1.8 s; pinned by LegislatureIndexBoundedTest. Page: zero axe nodes at both widths on a single-route run in Edge on the host 2026-09-14 after the Chamber and Results row links took the underline. Operator ruling: the scanner's own time on 500 rows is not a concern once the page passes.",
+   "date": "2026-09-14",
+   "title": "Bound the /legislatures index: no planet-wide count, no unbounded ordered join",
+   "status": "done"
+  },
+  "W-0443": {
+   "status": "done",
+   "note": "The page and its 2 s poll carry no rails; the page fetches /api/simworld/rails once after mount (0.8 s). drawn_seats and seat_gap live on the map row, kept by statement-level database triggers (migration 2026_09_14_223000, applied on box E) with partial indexes for drifted active maps and over-bound chambers; 940,417 existing maps filled by maps:drawn-seats-backfill in host-derived chunks, resumable, 13.5 minutes, 0 null, stored totals match live sums. Guest GET /simworld 94 s to 0.8 s. Triggers proven on a disposable database (map_drawn_seats_trigger_check: 9 checks). Sweep alone in Edge: PASS 19.1 s. Pinned by SimConsoleRailsTest (3). Rails on box E: 940,313 active maps, 0 drifted, 0 over the bound.",
+   "date": "2026-09-14",
+   "title": "Sim console: lazy-load the honesty rails and bound them (no planet walk in a request)"
+  },
+  "W-0300": {
+   "status": "done",
+   "note": "Operator GO 2026-09-14: seed into the sim world load at New York County, New York. Built: migration 2026_09_14_231500 (public_domain_charter, dedication_basis, is_public; applied on box E), Organization::publicDomainBasis with the one-way charter guard, CoalitionSeedService (F-IND-012 registration of the Cosmopolitan Party Foundation and its Coalition programme at usa-3-new-york, parent link as a second step, voluntary charter on the Coalition, 24 members each from the county's residents, a 5-seat member-elected board on the Foundation as a system act), sim:start calls it on every run, institutions:demo-coalition for walkthrough and --fresh teardown. Seeded on box E: 2 organisations, 48 memberships, 5 seats, records published; second run writes nothing. Pins: PhaseJFirewallTest (Action Fund reserves nothing, a parent grants no power, R-23 is the eleven F-ORG forms, one public-domain authority, settled identities) and CgcIpPublicDomainTest still green. Not built, per plan: the register's voluntary dedication branch (corpus) and the live-instance linking command.",
+   "date": "2026-09-14",
+   "title": "Build Coalition Organization Phase J; never build the Action Fund"
+  },
+  "W-0444": {
+   "status": "done",
+   "note": "organizations.index, organizations.show and organizations.cgc.show read for a guest (withoutMiddleware auth; the controllers already treat a null viewer as holding no capability), 'organizations' joined the setup ALLOW list, PublicReadSurfaceGateTest pins the three routes and both paths, the roster gained /organizations (56 guest pages). Guest probes on box E: registry 200, Foundation profile 200, Coalition profile 200. Registry swept alone in Edge: PASS 19.9 s; Foundation profile scanned alone: 0 nodes at both widths. Slug resolution dropped from scope: slugs are unique per jurisdiction, not globally, so a bare slug route would be ambiguous; pages link by id.",
+   "date": "2026-09-14",
+   "title": "Open the organization page to guests (organizations.show is auth-walled)"
+  },
+  "W-0447": {
+   "status": "done",
+   "note": "Close",
+   "date": "2026-09-15",
+   "title": "Accessibility: sweep every page (guest, signed-in, parameterised) from a route-table roster and repair to zero findings"
+  },
+  "W-0446": {
+   "status": "open",
+   "note": "closed by mistake. I need the URL for this to run",
+   "date": "2026-09-15",
+   "title": "Export and import a language package from the translations board"
+  },
+  "W-0565": {
+   "status": "done",
+   "note": "Desk 2026-12-12 on the operator's order to build and close out. Built: Conversations service, role and model per chat, token count, summary of older messages, voice conversation as one standing chat. Proof: StandingChatsTest passes on Defiant with a faked model; chat settings panel seen in the operator's Edge. Not yet run against a live model on Defiant.",
+   "date": "2026-12-12",
+   "title": "Standing chats: role, model, usage and compaction"
+  },
+  "W-0569": {
+   "status": "done",
+   "note": "Desk 2026-12-12. Built: owner on each credential, grants of use without reveal, transfer, use log, node-held keys (ruling credential-key-custody A). Proof: OwnedCredentialsTest and CredentialTypesTest pass on Defiant. Community as an owner follows the organization path.",
+   "date": "2026-12-12",
+   "title": "Credentials owned by people, organizations and communities"
+  },
+  "W-0568": {
+   "note": "Desk 2026-12-12. Built: a connected Microsoft or Google account copies the 50 newest inbox messages (AccountSync, scopes Mail.Read and gmail.readonly), every 30 minutes and on request. Proof: AccountSyncTest with faked providers. Open until the operator connects a real account. IMAP mailboxes are not built.",
+   "date": "2026-12-12",
+   "title": "Mail from a real mailbox"
+  },
+  "W-0543": {
+   "note": "Desk 2026-12-12. Built: stream-key connectors for YouTube, Twitch and Facebook Live (one paste, no app registration) beside the sign-in connectors. Fan-out to an RTMP address is proven against the node's own stream server. No outside provider proven: needs the operator's stream keys.",
+   "date": "2026-12-12",
+   "title": "Streaming provider connections"
+  },
+  "W-0527": {
+   "note": "Desk 2026-12-12. Built: /connections/services shows each service as numbered steps; the key is pasted on the card and stored in the vault; 33 connector templates. Open until one service is connected by the operator.",
+   "date": "2026-12-12",
+   "title": "Outside connections wizard"
+  },
+  "W-0561": {
+   "note": "Desk 2026-12-12. Every connector template now has the numbered steps on its card. The longer recipe format exists for Home Assistant only.",
+   "date": "2026-12-12",
+   "title": "Guided setup recipes for connected tools"
+  },
+  "W-0562": {
+   "note": "Desk 2026-12-12. Operator correction 2026-12-12: direct device control is allowed and Home Assistant is one route. Built: direct connectors for Sonos, UPnP, Roku, WLED, Shelly, Tasmota, Hue, Kodi, MusicCast, Denon and LG webOS with spoken control. No real device proven.",
+   "date": "2026-12-12",
+   "title": "Room behaviour through Home Assistant"
+  },
+  "W-0554": {
+   "note": "Desk 2026-12-12. Sonos control (play, pause, skip, volume) is built as a direct connector with spoken commands. Playing chosen music to a speaker is not built.",
+   "date": "2026-12-12",
+   "title": "Media and sound parity (J-0013, J-0064 to J-0068)"
+  },
+  "W-0512": {
+   "note": "Desk 2026-12-12. Rule in code: a simulated person has an email ending in .invalid; partial index users_real_accounts; /node/people lists the real accounts. backup:manifest is not checked against this rule.",
+   "date": "2026-12-12",
+   "title": "Rule that separates real users from simulated users"
+  },
+  "W-0551": {
+   "note": "Desk 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node.",
+   "date": "2026-12-12",
+   "title": "Voice loop quality (Voyager rows J-0001 to J-0023)"
+  },
+  "W-0542": {
+   "note": "Desk 2026-12-12. Built and run on Defiant: Broadcast this room in a private room or commons call, wide or tall picture, picture choice, sound off, stop, watch page at /live/<id>. Proof: a broadcast from the operator's Edge played on the watch page at 1280x720 through the public address. Screen share in the picture is built and not yet seen.",
+   "date": "2026-12-12",
+   "title": "Broadcast a live room from your own node"
+  },
+  "W-0544": {
+   "note": "Desk 2026-12-12. Built and run on Defiant: a push broadcast takes RTMP in with a token and sends it on. Proof: test picture sent node to node path, re-encoded, served over HLS. No screen starts a push broadcast yet; the API does.",
+   "date": "2026-12-12",
+   "title": "Repeater node: one stream in, many out"
+  },
+  "W-0545": {
+   "note": "Desk 2026-12-12. Built: each person broadcasts from their own accounts, the room lists who is live, the room owner and the operator can end one. Proof: RoomBroadcastTest. Not yet run with two real people.",
+   "date": "2026-12-12",
+   "title": "Co-hosts each broadcast the common room to their own feeds"
   }
+ }
 }

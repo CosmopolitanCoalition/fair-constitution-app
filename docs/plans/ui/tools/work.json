@@ -12936,6 +12936,10 @@
         {
           "date": "2026-09-16",
           "note": "Operator (afternoon, Eastern): the Map Quality surfaces did not respond to RTL. 662b3f61: the pill, panel, tooltips and stat columns on the district map (Type A and Type B) and the Step 3 Map Quality section use logical utilities (end-2, start-0, ms-auto, text-end, ps-4, rtl:-rotate-90 on the chevron); the dev server emits every class; pins 43 of 43. Next campaign per operator: the video library working as intended (not started)."
+        },
+        {
+          "date": "2026-09-14",
+          "note": "Operator set done. Desk 2026-12-12: the list already held this row as done (history 2026-09-16); the status here now matches it. Operator note of 2026-09-14: Waiting for the Surfaces to Settle before making translations and feels like duplicate of the untraslated keys jsut the reverse in that the calalog needs the keys. Combine if needed. Merge"
         }
       ]
     },
@@ -19628,6 +19632,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Rule in code: a simulated person has an email ending in .invalid; partial index users_real_accounts; /node/people lists the real accounts. backup:manifest is not checked against this rule."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Rule in code: a simulated person has an email ending in .invalid; partial index users_real_accounts; /node/people lists the real accounts. backup:manifest is not checked against this rule."
         }
       ]
     },
@@ -20138,6 +20146,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: /connections/services shows each service as numbered steps; the key is pasted on the card and stored in the vault; 33 connector templates. Open until one service is connected by the operator."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: /connections/services shows each service as numbered steps; the key is pasted on the card and stored in the vault; 33 connector templates. Open until one service is connected by the operator."
         }
       ]
     },
@@ -20636,6 +20648,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built and run on Defiant: Broadcast this room in a private room or commons call, wide or tall picture, picture choice, sound off, stop, watch page at /live/<id>. Proof: a broadcast from the operator's Edge played on the watch page at 1280x720 through the public address. Screen share in the picture is built and not yet seen."
         }
       ]
     },
@@ -20671,6 +20687,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: connector templates for YouTube, Twitch, Facebook, Restream and a custom RTMP target, with stream-key calls, in resources/connectors. No provider proven with a real account. \"Several at once\" is not built."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: stream-key connectors for YouTube, Twitch and Facebook Live (one paste, no app registration) beside the sign-in connectors. Fan-out to an RTMP address is proven against the node's own stream server. No outside provider proven: needs the operator's stream keys."
         }
       ]
     },
@@ -20702,6 +20722,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built and run on Defiant: a push broadcast takes RTMP in with a token and sends it on. Proof: test picture sent node to node path, re-encoded, served over HLS. No screen starts a push broadcast yet; the API does."
         }
       ]
     },
@@ -20734,6 +20758,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: each person broadcasts from their own accounts, the room lists who is live, the room owner and the operator can end one. Proof: RoomBroadcastTest. Not yet run with two real people."
         }
       ]
     },
@@ -20919,6 +20947,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node."
         }
       ]
     },
@@ -21023,6 +21055,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Sonos control (play, pause, skip, volume) is built as a direct connector with spoken commands. Playing chosen music to a speaker is not built."
         },
         {
           "date": "2026-12-12",
@@ -21254,6 +21290,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Every connector template now has the numbered steps on its card. The longer recipe format exists for Home Assistant only."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Every connector template now has the numbered steps on its card. The longer recipe format exists for Home Assistant only."
         }
       ]
     },
@@ -21285,6 +21325,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator ruling."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Operator correction 2026-12-12: direct device control is allowed and Home Assistant is one route. Built: direct connectors for Sonos, UPnP, Roku, WLED, Shelly, Tasmota, Hue, Kodi, MusicCast, Denon and LG webOS with spoken control. No real device proven."
         },
         {
           "date": "2026-12-12",
@@ -21386,6 +21430,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk set done 2026-12-12 on the operator's order to build and close out. Built: Conversations service, role and model per chat, token count, summary of older messages, voice conversation as one standing chat. Proof: StandingChatsTest passes on Defiant with a faked model; chat settings panel seen in the operator's Edge. Not yet run against a live model on Defiant."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Operator set done. Desk 2026-12-12 on the operator's order to build and close out. Built: Conversations service, role and model per chat, token count, summary of older messages, voice conversation as one standing chat. Proof: StandingChatsTest passes on Defiant with a faked model; chat settings panel seen in the operator's Edge. Not yet run against a live model on Defiant."
         }
       ]
     },
@@ -21483,6 +21531,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: a connected Microsoft or Google account copies the 50 newest inbox messages (AccountSync, scopes Mail.Read and gmail.readonly), every 30 minutes and on request. Proof: AccountSyncTest with faked providers. Open until the operator connects a real account. IMAP mailboxes are not built."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: a connected Microsoft or Google account copies the 50 newest inbox messages (AccountSync, scopes Mail.Read and gmail.readonly), every 30 minutes and on request. Proof: AccountSyncTest with faked providers. Open until the operator connects a real account. IMAP mailboxes are not built."
         }
       ]
     },
@@ -21518,6 +21570,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk set done 2026-12-12. Built: owner on each credential, grants of use without reveal, transfer, use log, node-held keys (ruling credential-key-custody A). Proof: OwnedCredentialsTest and CredentialTypesTest pass on Defiant. Community as an owner follows the organization path."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Operator set done. Desk 2026-12-12. Built: owner on each credential, grants of use without reveal, transfer, use log, node-held keys (ruling credential-key-custody A). Proof: OwnedCredentialsTest and CredentialTypesTest pass on Defiant. Community as an owner follows the organization path."
         }
       ]
     }
