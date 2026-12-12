@@ -90,3 +90,18 @@ Build order: the owner/grant tables and vault first, then each provider adapter 
 - A template action may carry a `role` (`ConnectorTemplates::ROLES`), a `json` shape, or a `soap` envelope. `tls: "lan"` accepts a device's own certificate. `ping_action` names the action that proves the connection. `protocol: "ssap"` sends the calls over a socket (`SsapDevice`, `App\Support\WebSocketLite`).
 - Spoken control: `VoiceCommands::things()` finds the person's device by the name they gave it and runs the action with the asked role (`DeviceActions`). Home Assistant stays as one more way to reach a device.
 - No file has been proven against a real device. Finding devices on the network (SSDP, mDNS) and power-on by network packet cannot run from the app container. They need a helper on the host.
+
+## Room broadcasts (built 2026-12-12)
+
+A person in a live call sends the room out. Code: `app/Services/Broadcast`, `resources/js/lib/roomBroadcast.js`, `docker/mediamtx`.
+
+- **Stream server.** MediaMTX runs as compose service `mediamtx`, profile `broadcast`. It needs `STREAM_SERVER_SECRET` in `.env`. Start: `docker compose --profile broadcast up -d mediamtx`.
+- **Path of a broadcast.** The browser draws the call onto one canvas, mixes the sound, records it, and posts one-second pieces to `POST /broadcasts/{id}/chunk`. The app writes each piece into a named pipe in `storage/app/broadcast`. The loop `docker/mediamtx/carry.sh` runs one ffmpeg a broadcast: it reads the pipe, encodes H.264 and AAC once, and sends to every chosen address and to the node path `out/{id}`.
+- **No new router port.** The browser uses ordinary HTTPS, so a node behind a tunnel works.
+- **Accounts.** A connector template with `stream.resolve` is a place to send to. `key: secret` uses the saved key. `steps` call the service for the address. Stream-key templates: `youtube_key`, `twitch_key`, `facebook_key`, `rtmp`. Sign-in templates: `youtube`, `twitch`, `restream`.
+- **Watching on the node.** `/live/{id}` plays HLS from `/broadcast/hls/out/{id}/index.m3u8`.
+- **Another tool or node as the source.** A broadcast with `source: push` gives a token. The tool sends RTMP to `live/{id}?token=...` on port 1935. The same fan-out applies. This is the repeater role.
+- **Who decides.** The stream server asks the app before each publish and read (`POST /internal/broadcast/auth`). It asks which broadcasts to carry every two seconds (`GET /internal/broadcast/jobs`).
+- **Keys.** Send addresses hold stream keys. They are stored sealed in `room_broadcasts.sealed_addresses` and cleared when the broadcast ends. No page receives them.
+- **Picture size.** Derived from the host's processor count: 480, 720 or 1080 lines. `STREAM_SERVER_QUALITY` overrides it.
+- **Limit.** Named pipes on a bind mount need a Linux host.
