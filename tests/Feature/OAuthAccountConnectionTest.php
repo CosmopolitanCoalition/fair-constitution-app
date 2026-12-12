@@ -50,7 +50,7 @@ class OAuthAccountConnectionTest extends TestCase
         return User::query()->findOrFail($id);
     }
 
-    private function connect(User $u, array $tokenAnswer): void
+    private function connect(User $u, array $tokenAnswer, ?array $renewal = null): void
     {
         $this->actingAs($u)->postJson('/connections/secrets', ['name' => 'ms app', 'provider' => 'microsoft', 'value' => 'app-client-secret-1'])->assertCreated();
         $this->putJson('/connections/services/microsoft', ['config' => ['client_id' => 'app-1', 'tenant' => 'contoso.example'], 'secret_id' => DB::table('user_secrets')->value('id')])->assertNoContent();
@@ -60,7 +60,8 @@ class OAuthAccountConnectionTest extends TestCase
         $this->assertSame('S256', $q['code_challenge_method']);
         $this->assertStringContainsString('offline_access', $q['scope']);
         $this->assertStringEndsWith('/connections/services/microsoft/oauth/callback', $q['redirect_uri']);
-        Http::fake(['https://login.microsoftonline.com/*' => Http::response($tokenAnswer), 'https://graph.microsoft.com/*' => Http::response(['displayName' => 'A'])]);
+        // The first stub that matches an address answers, so both token answers are queued here.
+        Http::fake(['https://login.microsoftonline.com/*' => Http::sequence()->push($tokenAnswer)->push($renewal ?? [], $renewal ? 200 : 400), 'https://graph.microsoft.com/*' => Http::response(['displayName' => 'A'])]);
         $this->get('/connections/services/microsoft/oauth/callback?code=the-code&state='.$q['state'])->assertRedirect('/connections/services');
     }
 
@@ -88,8 +89,7 @@ class OAuthAccountConnectionTest extends TestCase
     public function test_a_token_near_its_end_is_renewed_and_the_refresh_token_is_kept(): void
     {
         $u = $this->user('a@example.test');
-        $this->connect($u, ['access_token' => 'access-1', 'refresh_token' => 'refresh-1', 'expires_in' => 60]);
-        Http::fake(['https://login.microsoftonline.com/*' => Http::response(['access_token' => 'access-2', 'expires_in' => 3600]), 'https://graph.microsoft.com/*' => Http::response([])]);
+        $this->connect($u, ['access_token' => 'access-1', 'refresh_token' => 'refresh-1', 'expires_in' => 60], ['access_token' => 'access-2', 'expires_in' => 3600]);
 
         app(Integrations::class)->client((string) $u->id, 'microsoft')->get('/me');
         Http::assertSent(fn (OutRequest $r) => str_contains($r->url(), '/token') && ($r['grant_type'] ?? '') === 'refresh_token' && $r['refresh_token'] === 'refresh-1');
@@ -112,8 +112,15 @@ class OAuthAccountConnectionTest extends TestCase
         $this->assertNull(app(Integrations::class)->client((string) $u->id, 'microsoft'));
         $this->postJson('/connections/services/microsoft/test')->assertOk()->assertJsonPath('ok', false);
 
-        // Another person cannot start from a service they did not save, and removal deletes the tokens.
         $this->get('/connections/services/home_assistant/oauth/start')->assertNotFound();
+    }
+
+    public function test_a_refused_renewal_gives_no_client_and_is_logged(): void
+    {
+        $u = $this->user('a@example.test');
+        $this->connect($u, ['access_token' => 'access-1', 'refresh_token' => 'refresh-1', 'expires_in' => 60]);
+        $this->assertNull(app(Integrations::class)->client((string) $u->id, 'microsoft'));
+        $this->assertSame(1, DB::table('credential_uses')->where('use', 'renew')->where('outcome', 'refused')->count());
     }
 
     public function test_removing_the_service_deletes_the_stored_tokens(): void
