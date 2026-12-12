@@ -34,7 +34,8 @@ class NodePeopleListTest extends TestCase
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_12_140000_owned_credentials', '2026_12_12_160000_signin_providers_and_two_factor'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
-        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
+        // The shared page chrome reads civic tables this fixture does not hold.
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, \App\Http\Middleware\HandleInertiaRequests::class]);
     }
 
     private function user(string $email, bool $operator = false): User
@@ -55,7 +56,6 @@ class NodePeopleListTest extends TestCase
 
         $this->get('/node/people')->assertRedirect('/login');
         $this->actingAs($dana)->get('/node/people')->assertForbidden();
-        $this->withoutExceptionHandling();
         $out = $this->actingAs($operator)->get('/node/people?q=DAN');
         $out->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/People')->where('total', 1)->has('people', 1)
             ->where('people.0.email', 'dana@example.test')->where('people.0.two_factor', true)->where('people.0.passkeys', 0)->missing('people.0.password'));
