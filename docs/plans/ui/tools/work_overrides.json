@@ -565,7 +565,7 @@
    "title": "Media and sound parity (J-0013, J-0064 to J-0068)"
   },
   "W-0512": {
-   "note": "Desk 2026-12-12. Rule in code: a simulated person has an email ending in .invalid; partial index users_real_accounts; /node/people lists the real accounts. backup:manifest is not checked against this rule.",
+   "note": "Desk 2026-12-12. One owner of the rule: App\\Support\\RealPeople (email not under .invalid, partial index users_real_accounts_idx). /node/people, household invitations, households:backfill and backup:people all use it. backup:manifest lists the people count and the tables. Pin: PeopleBackupTest covers a real and a simulated person.",
    "date": "2026-12-12",
    "title": "Rule that separates real users from simulated users"
   },
@@ -588,6 +588,36 @@
    "note": "Desk 2026-12-12. Built: each person broadcasts from their own accounts, the room lists who is live, the room owner and the operator can end one. Proof: RoomBroadcastTest. Not yet run with two real people.",
    "date": "2026-12-12",
    "title": "Co-hosts each broadcast the common room to their own feeds"
+  },
+  "W-0491": {
+   "note": "Desk 2026-12-12. Built: tables households and household_members; a person gets a household on first use; households:backfill gives one to each real person in chunks (run on Defiant, 9 people). A household is its own private record, not an organization row. Registering it with a community is not built.",
+   "date": "2026-12-12",
+   "title": "Household of one for every person"
+  },
+  "W-0493": {
+   "note": "Desk 2026-12-12. Built: page /household (members, invitations, roles head, adult, child, guest), shared calendars, shared task lists and shared notes; the assistant reads them. Proof: HouseholdTest (3 tests) and the page seen in Edge. Not built: shared files, delegation presets, succession triggers.",
+   "date": "2026-12-12",
+   "title": "Household kit: presets, succession triggers, shared spaces"
+  },
+  "W-0511": {
+   "note": "Desk 2026-12-12. Built: backup:people writes the rows of real people per table (gzip JSON lines, hashed manifest), checks them, and with --restore loads them into a scratch schema and counts. Scheduled hourly, keeps 48. Proof on Defiant: 9 people, 57 tables, check passed, 32 s. Not built: Matrix databases, nightly files, delivery to a second box.",
+   "date": "2026-12-12",
+   "title": "Backup, tier 1: small and frequent"
+  },
+  "W-0524": {
+   "note": "Desk 2026-12-12. Built: the drawer sends the page in front (path, title, text, pages before) with each message; an action tool files an approval, and approving it on the screen card or by voice runs it once. First action tool: book an event. Proof: AssistantApprovalToolTest, AssistantScreenContextTest. Not built: the approval card inside the drawer itself; the item-level context (one task, one event).",
+   "date": "2026-12-12",
+   "title": "Drawer context, approvals and speech"
+  },
+  "W-0558": {
+   "note": "Desk 2026-12-12. Built: the model reads the screen title, path, page text (marked as content) and recent pages, for the drawer and for a room display. Memory the user edits exists as guide notes. Not checked against each J row.",
+   "date": "2026-12-12",
+   "title": "Context awareness and memory (J-0019 to J-0023, J-0027 to J-0034)"
+  },
+  "W-0567": {
+   "note": "Desk 2026-12-12. Built: a short request (add, list, find) means the screen in front; the node counts the tools run per app area and uses the most used one after three runs. Proof: AssistantScreenContextTest (2 tests) and a live request on /workspace/tasks on Defiant that added a task from \"add desk screen check\".",
+   "date": "2026-12-12",
+   "title": "Context priors"
   }
  }
 }
