@@ -35,9 +35,11 @@ return new class extends Migration
             $t->index(['user_id', 'status']);
         });
         foreach (['personal_calendars', 'task_projects', 'personal_notes'] as $table) {
-            Schema::table($table, function (Blueprint $t) {
-                $t->uuid('household_id')->nullable()->index();
-            });
+            if (Schema::hasTable($table) && ! Schema::hasColumn($table, 'household_id')) {
+                Schema::table($table, function (Blueprint $t) {
+                    $t->uuid('household_id')->nullable()->index();
+                });
+            }
         }
     }
 
