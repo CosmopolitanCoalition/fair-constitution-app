@@ -274,6 +274,26 @@ QUESTIONS = [
    {"k":"A","t":"Stalwart. [desk rec]"},
    {"k":"B","t":"Postfix with Dovecot and Rspamd."},
    {"k":"C","t":"Mailcow."}]},
+ {"id":"node-registration-default","q":"Who may make an account on a new node?","status":"open","lane":"ui",
+  "detail":"Today anyone who reaches the address can register. The node rulings say the operator onboards each person. The demo box stays open either way. Plan: docs/architecture/PACKAGES_AND_CREDENTIALS.md and the security sweep of 2026-12-12.","options":[
+   {"k":"A","t":"Invite only. The operator or a member sends an invite. [desk rec]"},
+   {"k":"B","t":"Open. Anyone can register."},
+   {"k":"C","t":"Closed. Only the operator creates accounts."}]},
+ {"id":"credential-key-custody","q":"Who holds the key that opens a stored credential?","status":"open","lane":"ui",
+  "detail":"A connection must refresh itself and run for a grantee while the owner is away. That needs a key the node can use. A key that only the owner's passphrase opens is stronger against a stolen box, but every background use stops until the owner signs in.","options":[
+   {"k":"A","t":"The node holds the keys, one per owner, wrapped by the node key. Background use works. [desk rec]"},
+   {"k":"B","t":"Only the owner's passphrase opens it. No background use."},
+   {"k":"C","t":"The owner chooses per credential."}]},
+ {"id":"org-credential-granting","q":"Who may grant the use of a credential that an organization or household owns?","status":"open","lane":"ui",
+  "detail":"The organization module has one agent and delegable task buckets (org_staff_grants). A vote per grant is possible but slow for a family.","options":[
+   {"k":"A","t":"The agent, plus members who hold a delegable 'manage credentials' task. [desk rec]"},
+   {"k":"B","t":"The agent only."},
+   {"k":"C","t":"A vote of the body for each grant."}]},
+ {"id":"second-factor-scope","q":"When is a second factor (authenticator app or passkey) required?","status":"open","lane":"ui",
+  "detail":"No second factor exists today. Requiring it at every sign-in is strongest. Requiring it only for sensitive acts keeps a TV and voice use simple.","options":[
+   {"k":"A","t":"Only to reveal a secret, create a grant or transfer a credential. Optional at sign-in. [desk rec]"},
+   {"k":"B","t":"At every sign-in for everyone."},
+   {"k":"C","t":"Each person chooses."}]},
  {"id":"wizard-ladder","q":"Wizard ladder: Steps 0 to 6 as your diagram, or fold the new work into the existing five steps?","status":"open","lane":"ui",
   "detail":"Today: 0 Cosmic Address, 1 Constitutional Defaults, 2 Map Data, 3 Build Districts, 4 Confirm and Seat Institutions. The route accepts n in 0 to 4 and the stepper renders five steps. The counter convention is 'n done, next is n'; Step 4 already writes 5. Your diagram: Step 4 Scale Up (optional), Step 5 Simulate (optional, sandbox), Step 6 Confirm and Close.","options":[
    {"k":"A","t":"Steps 0 to 6 as the diagram. Route range and stepper extend; the counter convention stays. [desk rec]"},
