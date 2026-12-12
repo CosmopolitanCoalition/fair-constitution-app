@@ -11,6 +11,10 @@ use Inertia\Inertia;
 /**
  * The accounts registered on this node, for the node operator. One page of 50 at a time, found by
  * name or email. The sign-in facts beside each account are counted for that page only.
+ *
+ * Simulation people (email under the reserved `.invalid` domain) are left out: a demo box holds
+ * millions of them. The predicate below is the one the partial index `users_real_accounts_idx` is
+ * built on, so the list and its count never scan the whole table.
  */
 class PeopleController extends Controller
 {
@@ -23,7 +27,7 @@ class PeopleController extends Controller
         $q = mb_strtolower(trim((string) ($d['q'] ?? '')));
         $page = (int) ($d['page'] ?? 1);
         $like = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%';
-        $base = DB::table('users')->whereNull('deleted_at')
+        $base = DB::table('users')->whereNull('deleted_at')->whereRaw("email NOT LIKE '%.invalid'")
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->whereRaw("lower(email) like ? escape '!'", [$like])->orWhereRaw("lower(name) like ? escape '!'", [$like])));
         $rows = (clone $base)->orderBy('created_at')->orderBy('id')->offset(($page - 1) * self::PAGE)->limit(self::PAGE + 1)
             ->get(['id', 'name', 'email', 'status', 'is_operator', 'created_at']);

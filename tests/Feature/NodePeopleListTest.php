@@ -50,10 +50,12 @@ class NodePeopleListTest extends TestCase
         $operator = $this->user('op@example.test', true);
         $dana = $this->user('dana@example.test');
         $this->user('sam@example.test');
+        $this->user('sim-0001@demo.invalid');
         DB::table('user_two_factor')->insert(['user_id' => $dana->id, 'secret_encrypted' => 'x', 'confirmed_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
 
         $this->get('/node/people')->assertRedirect('/login');
         $this->actingAs($dana)->get('/node/people')->assertForbidden();
+        $this->withoutExceptionHandling();
         $out = $this->actingAs($operator)->get('/node/people?q=DAN');
         $out->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/People')->where('total', 1)->has('people', 1)
             ->where('people.0.email', 'dana@example.test')->where('people.0.two_factor', true)->where('people.0.passkeys', 0)->missing('people.0.password'));
