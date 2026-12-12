@@ -62,4 +62,10 @@ Build order: the owner/grant tables and vault first, then each provider adapter 
 - Second factor (authenticator app, recovery codes): `app/Services/Auth/TwoFactor.php`, `app/Support/Totp.php`.
 - Outside-provider sign-in, registration and account linking (any OpenID Connect provider): `app/Services/Auth/OidcClient.php`, `app/Http/Controllers/Auth/ExternalSignInController.php`. The provider's client secret is an owned credential.
 - Screens: `/connections` (Sharing panel), `/connections/security`, `/login/verify`.
-- Open: passkeys, address validation at onboarding, operator-issued password reset link, signed-in devices list, sync of an owner key to other nodes, household organization type.
+- Passkeys (register, sign in, complete the code page): `app/Services/Auth/Passkeys.php`, `resources/js/lib/passkeys.js`.
+- Operator's one-use password link: `app/Http/Controllers/Auth/ResetLinkController.php`.
+- Signed-in sessions list and sign-out: `app/Services/Auth/SessionRegistry.php`, `app/Http/Middleware/TrackSignedInSession.php`.
+- Address entry at onboarding through the operator's `geocoder` connection: `app/Services/Integrations/AddressLookup.php`.
+- Outside account by OAuth 2 (Microsoft, Google), tokens as an owned credential of kind `oauth`, renewed by the node: `app/Services/Integrations/OAuthAccounts.php`.
+- Calendar and contacts copied from the connected account, by button and every half hour (`accounts:sync`): `app/Services/Integrations/AccountSync.php`.
+- Open: household organization type (rubric question `household-visibility`), sync of an owner key to other nodes, mail from a connected account, write access at the provider, a guided setup for the Microsoft app registration.

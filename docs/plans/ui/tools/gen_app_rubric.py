@@ -294,6 +294,11 @@ QUESTIONS = [
    {"k":"A","t":"Only to reveal a secret, create a grant or transfer a credential. Optional at sign-in. [desk rec]"},
    {"k":"B","t":"At every sign-in for everyone."},
    {"k":"C","t":"Each person chooses."}]},
+ {"id":"household-visibility","q":"How visible is a household organization?","status":"open","lane":"ui",
+  "detail":"Household is ruled to be an organization type. Organization registration (F-IND-012) today publishes a public record entry, lists the organization in the public registry, and gives it a public detail page. The standing access policy says every page is readable by everyone. A household holds private family data. The type is not built until this is ruled.",
+  "options":[{"k":"A","t":"Private. No public record entry, not in the registry, detail page for members only. [desk rec]"},
+             {"k":"B","t":"Name is public (record entry and registry row). Members and contents are for members only."},
+             {"k":"C","t":"Same as every other organization. Fully public."}]},
  {"id":"wizard-ladder","q":"Wizard ladder: Steps 0 to 6 as your diagram, or fold the new work into the existing five steps?","status":"open","lane":"ui",
   "detail":"Today: 0 Cosmic Address, 1 Constitutional Defaults, 2 Map Data, 3 Build Districts, 4 Confirm and Seat Institutions. The route accepts n in 0 to 4 and the stepper renders five steps. The counter convention is 'n done, next is n'; Step 4 already writes 5. Your diagram: Step 4 Scale Up (optional), Step 5 Simulate (optional, sandbox), Step 6 Confirm and Close.","options":[
    {"k":"A","t":"Steps 0 to 6 as the diagram. Route range and stepper extend; the counter convention stays. [desk rec]"},
