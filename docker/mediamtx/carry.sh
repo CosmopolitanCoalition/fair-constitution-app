@@ -33,17 +33,18 @@ tab=$(printf '\t')
 
 while true; do
     # A broadcast is carried while a process with its id in the command line lives. ffmpeg starts a
-    # second process of its own, so a saved process number would point at the wrong one.
+    # second process of its own, so a saved process number would point at the wrong one. The id is
+    # matched in the input only: another broadcast may name this one as a place it sends to.
     running=""
     while read -r id; do
-        [ -n "$id" ] && pgrep -f "ffmpeg.*$id" >/dev/null && running="$running,$id"
+        [ -n "$id" ] && pgrep -f -- "-i [^ ]*$id" >/dev/null && running="$running,$id"
     done < "$RUN/started"
     jobs=$(wget -q -T 5 -O - --header "X-Broadcast-Secret: ${STREAM_SERVER_SECRET}" "$APP/internal/broadcast/jobs?running=${running#,}") || { sleep 2; continue; }
     : > "$RUN/wanted"
     echo "$jobs" | while IFS="$tab" read -r id src w h kb out; do
         [ -n "$id" ] || continue
         echo "$id" >> "$RUN/wanted"
-        if ! pgrep -f "ffmpeg.*$id" >/dev/null; then
+        if ! pgrep -f -- "-i [^ ]*$id" >/dev/null; then
             grep -qx "$id" "$RUN/started" || echo "$id" >> "$RUN/started"
             ( carry "$id" "$src" "$w" "$h" "$kb" "$out" ) >> "$RUN/$id.log" 2>&1 &
         fi
@@ -51,7 +52,7 @@ while true; do
     while read -r id; do
         [ -n "$id" ] || continue
         if grep -qx "$id" "$RUN/wanted"; then echo "$id"; else
-            pkill -f "ffmpeg.*$id" 2>/dev/null
+            pkill -f -- "-i [^ ]*$id" 2>/dev/null
             rm -f "$RUN/$id.log" "$PIPES/$id.fifo"
         fi
     done < "$RUN/started" > "$RUN/started.next"
