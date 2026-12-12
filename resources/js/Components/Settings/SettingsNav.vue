@@ -1,0 +1,33 @@
+<script setup>
+/**
+ * Settings/SettingsNav — the one navigation every personal settings page shares.
+ *
+ * Use it through SettingsShell on a page that belongs wholly to Settings. A page that keeps its own
+ * layout (the personal record, app permissions) places SettingsNav alone at its top.
+ */
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
+
+const props = defineProps({ current: { type: String, default: '' } });
+const { t } = useI18n();
+const page = usePage();
+const items = computed(() => [
+    { id: 'home', href: '/settings', label: t('c_personal.set_nav_home'), hint: t('c_personal.set_nav_home_hint') },
+    { id: 'profile', href: '/civic/record?tab=settings', label: t('c_personal.set_nav_profile'), hint: t('c_personal.set_nav_profile_hint') },
+    { id: 'security', href: '/connections/security', label: t('c_personal.set_nav_security'), hint: t('c_personal.set_nav_security_hint') },
+    { id: 'services', href: '/connections/services', label: t('c_personal.set_nav_services'), hint: t('c_personal.set_nav_services_hint') },
+    { id: 'keys', href: '/connections', label: t('c_personal.set_nav_keys'), hint: t('c_personal.set_nav_keys_hint') },
+    { id: 'app', href: '/system/app', label: t('c_personal.set_nav_app'), hint: t('c_personal.set_nav_app_hint') },
+    { id: 'access', href: '/system/accessibility', label: t('c_personal.set_nav_access'), hint: t('c_personal.set_nav_access_hint') },
+    ...(page.props.auth?.user?.is_operator ? [{ id: 'people', href: '/node/people', label: t('c_personal.set_nav_people'), hint: t('c_personal.set_nav_people_hint') }] : []),
+]);
+</script>
+
+<template>
+    <nav class="settings-nav" :aria-label="t('c_personal.set_nav_label')">
+        <Link v-for="item in items" :key="item.id" :href="item.href" :aria-current="item.id === props.current ? 'page' : undefined">
+            <span>{{ item.label }}<small>{{ item.hint }}</small></span>
+        </Link>
+    </nav>
+</template>

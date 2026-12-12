@@ -167,6 +167,28 @@ class ConnectorTemplatesTest extends TestCase
         $this->assertSame('https://social.example.test/oauth/token', OAuthAccounts::spec('mastodon', ['base_url' => 'https://social.example.test', 'client_id' => 'c'])['token']);
     }
 
+    public function test_a_key_pasted_on_the_card_goes_to_the_vault_and_the_settings_home_counts_it(): void
+    {
+        Http::fake(['https://api.telegram.org/*' => Http::response(['ok' => true])]);
+        $this->putJson('/connections/services/telegram', ['config' => []])->assertStatus(422);
+        $this->putJson('/connections/services/telegram', ['config' => [], 'secret_value' => '333:CCC'])->assertNoContent();
+        $row = DB::table('user_secrets')->where('name', 'Telegram bot · telegram')->first();
+        $this->assertNotNull($row);
+        $this->assertStringNotContainsString('333:CCC', json_encode($row));
+        $this->assertSame($row->id, DB::table('user_integrations')->where('provider', 'telegram')->value('secret_id'));
+        $this->postJson('/connections/services/telegram/test')->assertOk()->assertJsonPath('ok', true);
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'https://api.telegram.org/bot333:CCC/getMe');
+        // A new paste replaces the stored key. The card keeps one vault entry.
+        $this->putJson('/connections/services/telegram', ['config' => [], 'secret_value' => '444:DDD'])->assertNoContent();
+        $this->assertSame(1, DB::table('user_secrets')->where('name', 'Telegram bot · telegram')->count());
+        $this->postJson('/connections/services/telegram/test')->assertOk();
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'https://api.telegram.org/bot444:DDD/getMe');
+
+        $this->withoutMiddleware(\App\Http\Middleware\HandleInertiaRequests::class);
+        $this->get('/settings')->assertOk()->assertInertia(fn ($page) => $page->component('Personal/Settings')
+            ->where('state.services', 1)->where('state.secrets', 1)->where('state.two_factor', false)->where('person.email', 'a@example.test'));
+    }
+
     public function test_a_browser_or_stream_service_is_stored_and_never_called(): void
     {
         Http::fake();

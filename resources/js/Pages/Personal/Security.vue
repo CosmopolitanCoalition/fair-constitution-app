@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { addPasskey, passkeysSupported } from '@/lib/passkeys';
 
@@ -71,7 +71,7 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
 </script>
 
 <template>
-    <PageScaffold>
+    <SettingsShell current="security">
         <template #intro>{{ t('c_personal.sec_intro') }}</template>
         <p v-if="status" role="status">{{ status }}</p>
 
@@ -209,5 +209,5 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
 
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </SettingsShell>
 </template>

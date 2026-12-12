@@ -17,6 +17,7 @@
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SettingsNav from '@/Components/Settings/SettingsNav.vue';
 import Card from '@/Components/Ui/Card.vue';
 
 defineOptions({ layout: AppShellV2 });
@@ -33,6 +34,7 @@ defineProps({
         <template #intro>
             {{ t('c_system.accessibility.intro', 'Representation for every one of us means an interface every one of us can operate — across ability, language, script direction, device, and connection. This statement covers the mockup site itself and records the accessibility contract the production build inherits.') }}
         </template>
+        <SettingsNav v-if="$page.props.auth?.user" current="access" />
 
         <p class="citation">
             {{ t('c_system.accessibility.review_line', 'Target: WCAG 2.2 Level AA, with some Level AAA · EN 301 549 · last reviewed 2026-06-11') }}

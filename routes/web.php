@@ -97,6 +97,7 @@ Route::middleware('auth')->group(function () {
 
 // Personal workspace connections — API keys for outside automation, the per-user secret vault and
 // the mail-send approval queue. Session auth only; nothing here is reachable with an API key.
+Route::get('/settings', [\App\Http\Controllers\Personal\SettingsController::class, 'show'])->middleware('auth')->name('settings.home');
 Route::middleware('auth')->prefix('connections')->group(function () {
     $c = \App\Http\Controllers\Personal\ConnectionsController::class;
     Route::get('/', [$c, 'show'])->name('connections');

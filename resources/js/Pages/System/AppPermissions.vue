@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { appInstalled, installAvailable, installApp } from '@/lib/installedApp';
 import { csrfFetch } from '@/lib/csrf';
 import { currentLocation, locationEnabled, setLocationEnabled } from '@/lib/locationPermission';
@@ -111,7 +111,7 @@ function stopLocation() { setLocationEnabled(false); locationAllowed.value = fal
 </script>
 
 <template>
-    <PageScaffold :title="t('c_app.settings')">
+    <SettingsShell current="app" :title="t('c_app.settings')">
         <template #intro>{{ t('c_app.intro') }}</template>
         <section class="app-setting-card" aria-labelledby="install-title">
             <h2 id="install-title">{{ t('c_app.install_title') }}</h2>
@@ -169,7 +169,7 @@ function stopLocation() { setLocationEnabled(false); locationAllowed.value = fal
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <p>{{ t('c_app.browser_controls') }}</p>
-    </PageScaffold>
+    </SettingsShell>
 </template>
 
 <style scoped>

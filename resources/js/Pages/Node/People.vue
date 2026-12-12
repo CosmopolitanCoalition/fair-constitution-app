@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ people: Array, total: Number, q: String, page: Number, more: Boolean, registration: String });
@@ -25,7 +25,7 @@ async function resetLink(person, clear) {
 </script>
 
 <template>
-    <PageScaffold>
+    <SettingsShell current="people">
         <template #intro>{{ t('c_personal.people_intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="people-h">
@@ -69,5 +69,5 @@ async function resetLink(person, clear) {
                 <button v-if="more" class="btn btn--secondary" @click="go(page + 1)">{{ t('c_personal.people_next') }}</button>
             </div>
         </section>
-    </PageScaffold>
+    </SettingsShell>
 </template>

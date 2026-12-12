@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array, twoFactorOn: Boolean, types: Array });
@@ -83,7 +83,7 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
 </script>
 
 <template>
-    <PageScaffold>
+    <SettingsShell current="keys">
         <template #intro>{{ t('c_personal.intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="keys-title">
@@ -244,5 +244,5 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
 
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </SettingsShell>
 </template>

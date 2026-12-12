@@ -319,7 +319,7 @@ onBeforeUnmount(() => {
                         </p>
                         <Btn
                             as="a"
-                            href="/civic/record?tab=settings"
+                            href="/settings"
                             variant="ghost"
                             size="sm"
                             style="inline-size: 100%; justify-content: flex-start"

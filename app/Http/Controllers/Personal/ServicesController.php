@@ -87,7 +87,7 @@ class ServicesController extends Controller
         abort_unless(Integrations::validKey($provider), 404);
         $p = Integrations::provider($provider);
         $uid = (string) $request->user()->id;
-        $d = $request->validate(['config' => 'present|array', 'secret_id' => 'nullable|uuid', 'enabled' => 'nullable|boolean', 'label' => 'nullable|string|max:60', 'draft' => 'nullable|boolean']);
+        $d = $request->validate(['config' => 'present|array', 'secret_id' => 'nullable|uuid', 'enabled' => 'nullable|boolean', 'label' => 'nullable|string|max:60', 'draft' => 'nullable|boolean', 'secret_value' => 'nullable|string|max:8000']);
         if (! empty($d['draft'])) {
             // A further account of a service starts as an empty card with its name. The person fills it in next.
             abort_if(DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->exists(), 422, 'Use a different short name.');
@@ -107,11 +107,14 @@ class ServicesController extends Controller
             }
         }
         $secretId = $d['secret_id'] ?? null;
-        if ($secretId) {
+        if ($p['secret'] !== null && trim((string) ($d['secret_value'] ?? '')) !== '') {
+            // The person pasted the key on the service's own card. It goes into their vault under the service's name, and this card uses it.
+            $secretId = $this->keepSecret($uid, $p['name'].' · '.$provider, Integrations::base($provider), trim($d['secret_value']));
+        } elseif ($secretId) {
             $credential = DB::table('user_secrets')->where('id', $secretId)->first();
             abort_unless($credential && app(\App\Services\Credentials\CredentialAccess::class)->mayUse($uid, $credential, 'connect'), 422, 'Pick a stored secret you own or one that is shared with you.');
         }
-        abort_if($p['secret'] !== null && empty($p['secret_optional']) && ! $secretId, 422, 'Pick the stored secret for '.$p['name'].'. Add it in Connections first.');
+        abort_if($p['secret'] !== null && empty($p['secret_optional']) && ! $secretId, 422, 'Enter the '.mb_strtolower((string) $p['secret']).' for '.$p['name'].'.');
         $now = now();
         $old = DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->value('config');
         // Keys the node set itself (they start with "_", for example the stored account tokens) stay when settings are saved.
@@ -126,6 +129,22 @@ class ServicesController extends Controller
             : DB::table('user_integrations')->insert($row + ['id' => (string) Str::uuid(), 'user_id' => $uid, 'provider' => $provider, 'created_at' => $now]);
 
         return response()->noContent();
+    }
+
+    /** Store a pasted key in the person's own vault, or replace the one this card stored before. Returns the credential id. */
+    private function keepSecret(string $uid, string $name, string $provider, string $value): string
+    {
+        $existing = DB::table('user_secrets')->where(['user_id' => $uid, 'owner_type' => 'user', 'owner_id' => $uid, 'name' => $name])->first();
+        $id = $existing->id ?? (string) Str::uuid();
+        $sealed = \App\Services\Credentials\CredentialVault::seal('user', $uid, (string) $id, $value) + ['provider' => $provider, 'hint' => \App\Support\SecretVault::hint($value), 'updated_at' => now()];
+        if ($existing) {
+            DB::table('user_secrets')->where('id', $id)->update($sealed);
+        } else {
+            abort_if(DB::table('user_secrets')->where('user_id', $uid)->count() >= 100, 422, 'Too many stored secrets.');
+            DB::table('user_secrets')->insert($sealed + ['id' => $id, 'user_id' => $uid, 'name' => $name, 'owner_type' => 'user', 'owner_id' => $uid, 'created_at' => now()]);
+        }
+
+        return (string) $id;
     }
 
     public function test(Request $request, string $provider, Integrations $integrations)
