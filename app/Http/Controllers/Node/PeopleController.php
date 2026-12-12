@@ -27,7 +27,7 @@ class PeopleController extends Controller
         $q = mb_strtolower(trim((string) ($d['q'] ?? '')));
         $page = (int) ($d['page'] ?? 1);
         $like = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%';
-        $base = DB::table('users')->whereNull('deleted_at')->whereRaw("email NOT LIKE '%.invalid'")
+        $base = \App\Support\RealPeople::query()
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->whereRaw("lower(email) like ? escape '!'", [$like])->orWhereRaw("lower(name) like ? escape '!'", [$like])));
         $rows = (clone $base)->orderBy('created_at')->orderBy('id')->offset(($page - 1) * self::PAGE)->limit(self::PAGE + 1)
             ->get(['id', 'name', 'email', 'status', 'is_operator', 'created_at']);

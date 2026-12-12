@@ -39,6 +39,9 @@ Schedule::job(new EvaluateClocksJob)->everyMinute()->withoutOverlapping()->onOne
     ->skip($worldFrozen);
 Schedule::command('app:notifications')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
 // Connected Microsoft and Google accounts: calendar and contacts, copied every half hour. No account connected means one small query.
+// Tier 1 backup: the rows of real people, hourly, checked after each write.
+Schedule::command('backup:people')->hourly()->withoutOverlapping(50)->runInBackground()->onOneServer();
+
 Schedule::command('accounts:sync')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────

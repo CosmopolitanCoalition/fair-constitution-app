@@ -71,7 +71,7 @@ class Households
         if ($this->membership($byId, $householdId)?->role !== 'head') {
             return 'Only the head of the household invites people.';
         }
-        $user = DB::table('users')->whereRaw('lower(email) = ?', [mb_strtolower(trim($email))])->whereNull('deleted_at')->first();
+        $user = \App\Support\RealPeople::byEmail($email);
         if (! $user) {
             return 'No account on this node has that email address. The person makes an account first.';
         }
