@@ -12,7 +12,8 @@ const anchor = ref(new Date());
 const monday = computed(() => weekStart(anchor.value));
 const events = ref([]);
 const rules = ref([]);
-const form = ref({ title: '', date: isoDate(new Date()), start: '09:00', end: '10:00', location: '' });
+const form = ref({ title: '', date: isoDate(new Date()), start: '09:00', end: '10:00', location: '', calendar_id: '' });
+const calendars = ref([]);
 const rule = ref({ weekday: 1, starts_at: '09:00', ends_at: '17:00' });
 const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
 const range = computed(() => {
@@ -42,6 +43,7 @@ async function load() {
     const from = range.value.from, end = addDays(from, range.value.count);
     events.value = (await wapi(`/events?from=${from.toISOString()}&to=${end.toISOString()}&limit=500`)).data;
     rules.value = (await wapi('/availability')).data;
+    calendars.value = (await wapi('/calendars')).data;
 }
 onMounted(() => run(load));
 const shift = n => {
@@ -60,7 +62,7 @@ useSpoken('calendar', arg => {
 const add = () => run(async () => {
     const f = form.value;
     const start = new Date(`${f.date}T${f.start}`), end = new Date(`${f.date}T${f.end}`);
-    await wapi('/events', 'POST', { title: f.title, location: f.location || null, starts_at: start.toISOString(), ends_at: end.toISOString() });
+    await wapi('/events', 'POST', { title: f.title, location: f.location || null, starts_at: start.toISOString(), ends_at: end.toISOString(), calendar_id: f.calendar_id || null });
     form.value = { ...f, title: '', location: '' };
     notice.value = t('c_personal.ws_saved');
     await load();
@@ -106,6 +108,12 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                 <label>{{ t('c_personal.cal_start') }} <input v-model="form.start" type="time" required></label>
                 <label>{{ t('c_personal.cal_end') }} <input v-model="form.end" type="time" required></label>
                 <label>{{ t('c_personal.cal_location') }} <input v-model="form.location" maxlength="200"></label>
+                <label v-if="calendars.some(c => c.household_id)">{{ t('c_personal.cal_which') }}
+                    <select v-model="form.calendar_id">
+                        <option value="">{{ t('c_personal.cal_mine') }}</option>
+                        <option v-for="c in calendars.filter(c => c.household_id)" :key="c.id" :value="c.id">{{ c.name }} · {{ t('c_personal.hh_shared') }}</option>
+                    </select>
+                </label>
                 <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.cal_book') }}</button>
             </form>
         </section>

@@ -102,3 +102,8 @@ a.settings-tile:hover, a.settings-tile:focus-visible { border-color: var(--gov-p
 .settings-tile { grid-template-rows: auto auto 1fr auto; }
 .settings-tile .btn { align-self: end; justify-self: start; }
 .settings details > summary { cursor: pointer; min-block-size: 2.75rem; display: flex; align-items: center; color: var(--gov-link); }
+
+/* A plain list of rows inside a settings card: members, shared spaces. */
+.settings-list { list-style: none; margin: 0 0 var(--space-4, 1rem); padding: 0; display: grid; gap: var(--space-2, 0.5rem); }
+.settings-list > li { padding: var(--space-2, 0.5rem) 0; border-bottom: 1px solid var(--border, rgba(127, 127, 127, 0.25)); flex-wrap: wrap; }
+.settings-list > li:last-child { border-bottom: 0; }

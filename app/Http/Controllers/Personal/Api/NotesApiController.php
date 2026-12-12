@@ -20,7 +20,8 @@ class NotesApiController extends Controller
             'q' => 'nullable|string|max:120',
             'limit' => 'nullable|integer|min:1|max:500',
         ]);
-        $q = DB::table('personal_notes')->where('user_id', $r->user()->id)->whereNull('deleted_at')
+        $households = app(\App\Services\Household\Households::class)->ids((string) $r->user()->id);
+        $q = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('household_id', $households))->whereNull('deleted_at')
             ->where('status', $d['status'] ?? 'active')
             ->when($d['section'] ?? null, fn ($q, $v) => $q->where('section', $v))
             ->when($d['q'] ?? null, function ($q, $v) {
@@ -34,6 +35,7 @@ class NotesApiController extends Controller
     public function store(Request $r)
     {
         $d = $this->rules($r, true);
+        $this->checkHousehold($r, $d);
         $id = (string) Str::uuid();
         DB::table('personal_notes')->insert($d + ['id' => $id, 'user_id' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
 
@@ -44,6 +46,7 @@ class NotesApiController extends Controller
     {
         $n = $this->own($r, $id);
         $d = $this->rules($r, false);
+        $this->checkHousehold($r, $d);
         DB::table('personal_notes')->where('id', $n->id)->update($d + ['updated_at' => now()]);
 
         return ['data' => DB::table('personal_notes')->find($n->id)];
@@ -67,12 +70,21 @@ class NotesApiController extends Controller
             'body' => $req.'|string|max:20000',
             'pinned' => 'sometimes|boolean',
             'status' => 'sometimes|in:active,done,archived',
+            'household_id' => 'sometimes|nullable|uuid', // set: every member of that household reads the note
         ]);
+    }
+
+    private function checkHousehold(Request $r, array $d): void
+    {
+        if (! empty($d['household_id'])) {
+            abort_unless(in_array($d['household_id'], app(\App\Services\Household\Households::class)->ids((string) $r->user()->id, true), true), 422, 'You cannot share with that household.');
+        }
     }
 
     private function own(Request $r, string $id): object
     {
-        $n = DB::table('personal_notes')->where('id', $id)->where('user_id', $r->user()->id)->whereNull('deleted_at')->first();
+        $households = app(\App\Services\Household\Households::class)->ids((string) $r->user()->id, true);
+        $n = DB::table('personal_notes')->where('id', $id)->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('household_id', $households))->whereNull('deleted_at')->first();
         abort_unless($n, 404, 'Note not found.');
 
         return $n;

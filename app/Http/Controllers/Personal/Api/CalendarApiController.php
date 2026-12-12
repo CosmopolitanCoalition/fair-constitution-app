@@ -13,13 +13,17 @@ class CalendarApiController extends Controller
 {
     public function calendars(Request $r)
     {
-        return ['data' => DB::table('personal_calendars')->where('user_id', $r->user()->id)->orderBy('name')->get()];
+        // The person's own calendars, and the ones a household of theirs shares.
+        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'personal_calendars');
+
+        return ['data' => DB::table('personal_calendars')->where(fn ($q) => $q->where(fn ($o) => $o->where('user_id', $r->user()->id)->whereNull('household_id'))->orWhereIn('id', $shared))->orderBy('name')->get()];
     }
 
     public function events(Request $r)
     {
         $d = $r->validate(['from' => 'nullable|date', 'to' => 'nullable|date', 'limit' => 'nullable|integer|min:1|max:500']);
-        $q = DB::table('personal_events')->where('user_id', $r->user()->id)->whereNull('deleted_at')
+        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'personal_calendars');
+        $q = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('calendar_id', $shared))->whereNull('deleted_at')
             ->when($d['from'] ?? null, fn ($q, $v) => $q->where('ends_at', '>=', $v))
             ->when($d['to'] ?? null, fn ($q, $v) => $q->where('starts_at', '<', $v));
 
@@ -176,7 +180,9 @@ class CalendarApiController extends Controller
 
     private function own(Request $r, string $id): object
     {
-        $e = DB::table('personal_events')->where('id', $id)->where('user_id', $r->user()->id)->whereNull('deleted_at')->first();
+        // The person's own event, or one in a shared calendar they may write to.
+        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'personal_calendars', true);
+        $e = DB::table('personal_events')->where('id', $id)->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('calendar_id', $shared))->whereNull('deleted_at')->first();
         abort_unless($e, 404);
 
         return $e;
@@ -184,8 +190,9 @@ class CalendarApiController extends Controller
 
     private function calendar(Request $r, ?string $id): object
     {
-        $q = DB::table('personal_calendars')->where('user_id', $r->user()->id);
-        $cal = $id ? $q->where('id', $id)->first() : (clone $q)->where('source', 'native')->first();
+        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'personal_calendars', true);
+        $q = DB::table('personal_calendars')->where('user_id', $r->user()->id)->whereNull('household_id');
+        $cal = $id ? DB::table('personal_calendars')->where('id', $id)->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('id', $shared))->first() : (clone $q)->where('source', 'native')->first();
         abort_if($id && ! $cal, 404, 'Calendar not found.');
 
         return $cal ?? $this->makeCalendar($r->user()->id, 'Calendar', 'native');

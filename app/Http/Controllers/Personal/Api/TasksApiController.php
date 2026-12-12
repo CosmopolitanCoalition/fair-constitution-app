@@ -12,7 +12,9 @@ class TasksApiController extends Controller
 {
     public function projects(Request $r)
     {
-        return ['data' => DB::table('task_projects')->where('user_id', $r->user()->id)->orderBy('name')->get()];
+        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'task_projects');
+
+        return ['data' => DB::table('task_projects')->where(fn ($q) => $q->where(fn ($o) => $o->where('user_id', $r->user()->id)->whereNull('household_id'))->orWhereIn('id', $shared))->orderBy('name')->get()];
     }
 
     public function createProject(Request $r)
@@ -27,7 +29,8 @@ class TasksApiController extends Controller
     public function index(Request $r)
     {
         $d = $r->validate(['status' => 'nullable|in:open,done,cancelled', 'project_id' => 'nullable|uuid', 'due_before' => 'nullable|date', 'limit' => 'nullable|integer|min:1|max:500']);
-        $q = DB::table('personal_tasks')->where('user_id', $r->user()->id)->whereNull('deleted_at')
+        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'task_projects');
+        $q = DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('project_id', $shared))->whereNull('deleted_at')
             ->where('status', $d['status'] ?? 'open')
             ->when($d['project_id'] ?? null, fn ($q, $v) => $q->where('project_id', $v))
             ->when($d['due_before'] ?? null, fn ($q, $v) => $q->where('due_at', '<=', $v));
@@ -99,13 +102,15 @@ class TasksApiController extends Controller
     private function checkProject(Request $r, array $d): void
     {
         if (! empty($d['project_id'])) {
-            abort_unless(DB::table('task_projects')->where('id', $d['project_id'])->where('user_id', $r->user()->id)->exists(), 422, 'Unknown project.');
+            $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'task_projects', true);
+            abort_unless(DB::table('task_projects')->where('id', $d['project_id'])->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('id', $shared))->exists(), 422, 'Unknown project.');
         }
     }
 
     private function own(Request $r, string $id): object
     {
-        $t = DB::table('personal_tasks')->where('id', $id)->where('user_id', $r->user()->id)->whereNull('deleted_at')->first();
+        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'task_projects', true);
+        $t = DB::table('personal_tasks')->where('id', $id)->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('project_id', $shared))->whereNull('deleted_at')->first();
         abort_unless($t, 404);
 
         return $t;

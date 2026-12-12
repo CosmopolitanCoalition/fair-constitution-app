@@ -10,7 +10,9 @@ const SECTIONS = ['note', 'backlog', 'idea', 'scratch', 'decision', 'guide'];
 const busy = ref(false), error = ref('');
 const notes = ref([]);
 const filter = ref({ section: '', status: 'active', q: '' });
-const form = ref({ section: 'note', title: '', body: '' });
+const form = ref({ section: 'note', title: '', body: '', household_id: '' });
+const households = ref([]);
+fetch('/household/list', { headers: { Accept: 'application/json' }, credentials: 'same-origin' }).then(r => r.ok ? r.json() : { data: [] }).then(j => { households.value = j.data.filter(h => h.shared_with_others); }).catch(() => {});
 
 async function run(action) {
     busy.value = true; error.value = '';
@@ -29,7 +31,7 @@ watch(() => filter.value.q, () => { clearTimeout(timer); timer = setTimeout(() =
 
 const add = () => run(async () => {
     const f = form.value;
-    await wapi('/notes', 'POST', { section: f.section, title: f.title || null, body: f.body });
+    await wapi('/notes', 'POST', { section: f.section, title: f.title || null, body: f.body, household_id: f.household_id || null });
     form.value = { ...f, title: '', body: '' };
     await load();
 });
@@ -57,6 +59,12 @@ useSpoken('list', cmd => {
                 </label>
                 <label>{{ t('c_personal.notes_title') }} <input v-model="form.title" maxlength="200"></label>
                 <label>{{ t('c_personal.notes_body') }} <textarea v-model="form.body" required rows="4" maxlength="20000"></textarea></label>
+                <label v-if="households.length">{{ t('c_personal.hh_note_who') }}
+                    <select v-model="form.household_id">
+                        <option value="">{{ t('c_personal.hh_only_me') }}</option>
+                        <option v-for="h in households" :key="h.id" :value="h.id">{{ h.name }}</option>
+                    </select>
+                </label>
                 <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.notes_save') }}</button>
             </form>
         </section>
@@ -76,6 +84,7 @@ useSpoken('list', cmd => {
             <ul class="ws-list">
                 <li v-for="n in notes" :key="n.id">
                     <strong v-if="n.title">{{ n.title }}</strong>
+                    <span v-if="n.household_id" class="settings-pill">{{ t('c_personal.hh_shared') }}</span>
                     <span class="muted"> · {{ t(`c_personal.notes_s_${n.section}`) }} · {{ when(n) }}</span>
                     <p class="ws-body">{{ n.body }}</p>
                     <div class="app-setting-actions">

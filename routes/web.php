@@ -98,6 +98,20 @@ Route::middleware('auth')->group(function () {
 // Personal workspace connections — API keys for outside automation, the per-user secret vault and
 // the mail-send approval queue. Session auth only; nothing here is reachable with an API key.
 Route::get('/settings', [\App\Http\Controllers\Personal\SettingsController::class, 'show'])->middleware('auth')->name('settings.home');
+// Households: members, invitations and what is shared.
+Route::middleware('auth')->prefix('household')->group(function () {
+    $h = \App\Http\Controllers\Personal\HouseholdController::class;
+    Route::get('/', [$h, 'show'])->name('household.show');
+    Route::get('/list', [$h, 'list'])->name('household.list');
+    Route::post('/', [$h, 'create'])->middleware('throttle:10,1');
+    Route::patch('/{id}', [$h, 'rename'])->whereUuid('id');
+    Route::post('/{id}/invite', [$h, 'invite'])->whereUuid('id')->middleware('throttle:20,1');
+    Route::post('/{id}/respond', [$h, 'respond'])->whereUuid('id');
+    Route::post('/{id}/members/{user}', [$h, 'member'])->whereUuid(['id', 'user']);
+    Route::delete('/{id}/members/{user}', [$h, 'remove'])->whereUuid(['id', 'user']);
+    Route::post('/{id}/spaces', [$h, 'space'])->whereUuid('id');
+});
+
 // Room broadcasts: a person in a live room sends it out through this node's stream server.
 Route::middleware('auth')->prefix('broadcasts')->group(function () {
     $b = \App\Http\Controllers\Broadcast\BroadcastController::class;

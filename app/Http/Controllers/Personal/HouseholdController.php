@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Http\Controllers\Personal;
+
+use App\Http\Controllers\Controller;
+use App\Services\Household\Households;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+
+/** The household page: who is in it, who is invited, and what the household shares. */
+class HouseholdController extends Controller
+{
+    public function __construct(private readonly Households $households) {}
+
+    public function show(Request $r)
+    {
+        return Inertia::render('Personal/Household', $this->households->view((string) $r->user()->id));
+    }
+
+    /** The person's households, for pages that offer "share with". */
+    public function list(Request $r)
+    {
+        $uid = (string) $r->user()->id;
+        $this->households->home($uid);
+        $ids = $this->households->ids($uid, true);
+        $counts = DB::table('household_members')->whereIn('household_id', $ids)->where('status', 'active')->selectRaw('household_id, count(*) as n')->groupBy('household_id')->pluck('n', 'household_id');
+
+        return ['data' => DB::table('households')->whereIn('id', $ids)->orderBy('created_at')->get(['id', 'name'])
+            ->map(fn ($h) => ['id' => $h->id, 'name' => $h->name, 'shared_with_others' => ($counts[$h->id] ?? 1) > 1])->values()];
+    }
+
+    public function create(Request $r)
+    {
+        $d = $r->validate(['name' => 'required|string|max:120']);
+        $this->households->create((string) $r->user()->id, trim($d['name']));
+
+        return $this->state($r);
+    }
+
+    public function rename(Request $r, string $id)
+    {
+        $d = $r->validate(['name' => 'required|string|max:120']);
+        abort_unless($this->households->membership((string) $r->user()->id, $id)?->role === 'head', 403);
+        DB::table('households')->where('id', $id)->update(['name' => trim($d['name']), 'updated_at' => now()]);
+
+        return $this->state($r);
+    }
+
+    public function invite(Request $r, string $id)
+    {
+        $d = $r->validate(['email' => 'required|email|max:255', 'role' => 'required|in:adult,child,guest', 'relationship' => 'nullable|string|max:60']);
+
+        return $this->done($r, $this->households->invite((string) $r->user()->id, $id, $d['email'], $d['role'], $d['relationship'] ?? null));
+    }
+
+    public function respond(Request $r, string $id)
+    {
+        $d = $r->validate(['accept' => 'required|boolean']);
+        abort_unless($this->households->respond((string) $r->user()->id, $id, (bool) $d['accept']), 404);
+
+        return $this->state($r);
+    }
+
+    public function member(Request $r, string $id, string $user)
+    {
+        $d = $r->validate(['role' => 'required|in:head,adult,child,guest', 'relationship' => 'nullable|string|max:60']);
+
+        return $this->done($r, $this->households->setRole((string) $r->user()->id, $id, $user, $d['role'], $d['relationship'] ?? null));
+    }
+
+    public function remove(Request $r, string $id, string $user)
+    {
+        return $this->done($r, $this->households->remove((string) $r->user()->id, $id, $user));
+    }
+
+    public function space(Request $r, string $id)
+    {
+        $d = $r->validate(['kind' => 'required|in:calendar,tasks', 'name' => 'required|string|max:80']);
+
+        return $this->done($r, $this->households->addSpace((string) $r->user()->id, $id, $d['kind'], $d['name']));
+    }
+
+    private function done(Request $r, ?string $problem)
+    {
+        return $problem === null ? $this->state($r) : response()->json(['message' => $problem], 422);
+    }
+
+    private function state(Request $r)
+    {
+        return response()->json($this->households->view((string) $r->user()->id));
+    }
+}

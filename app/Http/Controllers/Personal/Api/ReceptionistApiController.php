@@ -82,7 +82,7 @@ class ReceptionistApiController extends Controller
         } else {
             $cid = $c->id;
         }
-        $cal = DB::table('personal_calendars')->where('user_id', $uid)->where('source', 'native')->first();
+        $cal = DB::table('personal_calendars')->where('user_id', $uid)->whereNull('household_id')->where('source', 'native')->first();
         if (! $cal) {
             $calId = (string) Str::uuid();
             DB::table('personal_calendars')->insert(['id' => $calId, 'user_id' => $uid, 'name' => 'Calendar', 'source' => 'native', 'created_at' => now(), 'updated_at' => now()]);
