@@ -13,7 +13,58 @@ use Illuminate\Support\Str;
  */
 class AssistantTools
 {
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule'];
+
+    /**
+     * What is missing before a tool can run, as a sentence to say, or null when the arguments are complete.
+     * Asked before an approval request is filed, so the person never approves an empty action.
+     *
+     * @param  array<string, mixed>  $args
+     */
+    public function missing(string $userId, string $toolId, array $args): ?string
+    {
+        if ($toolId !== 'schedule') {
+            return null;
+        }
+        if (trim((string) ($args['title'] ?? '')) === '' || trim((string) ($args['starts_at'] ?? '')) === '') {
+            return 'Tell me what to book and when. For example: book lunch with Sam on Friday at noon.';
+        }
+        try {
+            $this->when($userId, (string) $args['starts_at']);
+        } catch (\Throwable) {
+            return 'I did not understand that time. Say the day and the hour.';
+        }
+
+        return null;
+    }
+
+    private function when(string $userId, string $at): \Carbon\CarbonImmutable
+    {
+        $tz = (string) (DB::table('users')->where('id', $userId)->value('timezone') ?: 'UTC');
+
+        return \Carbon\CarbonImmutable::parse($at, $tz);
+    }
+
+    /** Books one event on the person's own calendar. Runs only after the person approves it. */
+    private function schedule(string $userId, array $args): array
+    {
+        $start = $this->when($userId, (string) ($args['starts_at'] ?? ''));
+        $end = $start->addMinutes(max(5, min(1440, (int) ($args['minutes'] ?? 60))));
+        $cal = DB::table('personal_calendars')->where('user_id', $userId)->whereNull('household_id')->where('source', 'native')->value('id');
+        if (! $cal) {
+            $cal = (string) Str::uuid();
+            DB::table('personal_calendars')->insert(['id' => $cal, 'user_id' => $userId, 'name' => 'Calendar', 'source' => 'native', 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $title = mb_substr(trim((string) $args['title']), 0, 200);
+        DB::table('personal_events')->insert([
+            'id' => (string) Str::uuid(), 'user_id' => $userId, 'calendar_id' => $cal, 'title' => $title,
+            'starts_at' => $start->utc()->format('Y-m-d H:i:s'), 'ends_at' => $end->utc()->format('Y-m-d H:i:s'),
+            'location' => trim((string) ($args['location'] ?? '')) !== '' ? mb_substr(trim((string) $args['location']), 0, 200) : null,
+            'status' => 'confirmed', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return ['text' => 'Booked: '.$title.' on '.$start->format('D j M').' at '.$start->format('H:i').'.', 'data' => []];
+    }
 
     public static function has(string $toolId): bool
     {
@@ -33,6 +84,7 @@ class AssistantTools
             'contacts' => $this->contacts($userId, (string) ($args['query'] ?? '')),
             'journal' => $this->journal($userId, (string) ($args['action'] ?? 'add'), (string) ($args['section'] ?? 'note'), (string) ($args['body'] ?? '')),
             'server_status' => ['text' => app(HostHealth::class)->sentence(), 'data' => app(HostHealth::class)->snapshot()],
+            'schedule' => $this->schedule($userId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

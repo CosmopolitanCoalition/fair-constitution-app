@@ -41,7 +41,9 @@ class OverlayController extends Controller
     {
         $d = $r->validate(['id' => 'required|uuid', 'approve' => 'required|boolean']);
         abort_unless($approvals->decide((string) $r->user()->id, $d['id'], (bool) $d['approve'], 'screen'), 409);
+        // An approved request that stands for an assistant tool runs now, once.
+        $ran = $d['approve'] ? app(\App\Services\Assistant\AssistantService::class)->runApproved((string) $r->user()->id, $d['id']) : null;
 
-        return $this->state($r, $approvals);
+        return $this->state($r, $approvals) + ['ran' => $ran];
     }
 }

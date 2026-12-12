@@ -50,6 +50,14 @@ class VoiceAssistantApiController extends Controller
             'history.*.text' => ['nullable', 'string', 'max:2000'],
         ]);
         $said = $approvals->spoken((string) $request->user()->id, $data['message']);
+        if ($said === 'Approved.') {
+            // The request just approved by voice may stand for an assistant tool. It runs now, and its answer is spoken.
+            $uid = (string) $request->user()->id;
+            $id = \Illuminate\Support\Facades\DB::table('assistant_approvals')->where('user_id', $uid)->where('status', 'approved')->where('decided_via', 'voice')
+                ->whereNotNull('tool')->whereNull('result')->orderByDesc('decided_at')->value('id');
+            $ran = $id ? app(\App\Services\Assistant\AssistantService::class)->runApproved($uid, (string) $id) : null;
+            $said = $ran !== null ? 'Approved. '.$ran : $said;
+        }
         if ($said !== null) {
             return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false]);
         }

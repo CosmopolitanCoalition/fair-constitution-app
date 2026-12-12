@@ -13,7 +13,7 @@ import { wapi } from '@/lib/workspaceApi';
 const { t } = useI18n();
 const page = usePage();
 const hasPhone = ref(false);
-const presence = ref(null), card = ref(null), pending = ref(0), own = ref(''), error = ref(''), busy = ref(false);
+const presence = ref(null), card = ref(null), pending = ref(0), own = ref(''), error = ref(''), busy = ref(false), ran = ref('');
 const cardEl = ref(null), hidden = ref({ key: '', until: 0 }), dismissed = ref(0), now = ref(Date.now());
 let timer = null, alive = true;
 
@@ -91,7 +91,11 @@ async function run(fn) {
 const decide = approve => run(async () => {
     const r = await csrfFetch('/workspace/overlay/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: card.value.id, approve }) });
     if (!r.ok) throw new Error();
-    take(await r.json());
+    const j = await r.json();
+    take(j);
+    // An approved assistant action ran. Its answer stays on screen for a short time.
+    ran.value = j.ran || '';
+    if (ran.value) setTimeout(() => { ran.value = ''; }, 20000);
 });
 const answer = body => run(async () => {
     await wapi(`/questions/${card.value.id}/answer`, 'POST', body);
@@ -168,6 +172,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
         <p v-if="error" class="err" role="alert">{{ error }}</p>
         <button type="button" class="hide" @click="hide">{{ t('c_personal.ov_hide') }}</button>
     </section>
+    <p v-if="ran && !showCard" class="ask ran" role="status">{{ ran }}</p>
 </template>
 
 <style scoped>
@@ -196,4 +201,5 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 .ask textarea { width: 100%; box-sizing: border-box; margin-top: 0.6rem; font: inherit; font-size: 1.1rem; padding: 0.6rem; border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor); background: transparent; color: inherit; }
 .ask .hide { margin-top: 0.8rem; font-size: 0.95rem; min-height: 2.4rem; }
 .err { color: var(--gov-danger, #b42318); }
+.ran { white-space: pre-line; }
 </style>

@@ -208,13 +208,61 @@ class AssistantService
         if (! $d['allowed']) {
             return ['text' => $this->deniedText($d['reason']), 'mode' => $mode, 'tool' => $toolId, 'denied' => $d['reason']];
         }
+        if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
+            return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
+        }
         if ($d['needs_approval']) {
-            return ['text' => 'That needs your approval. Approvals are not connected yet.', 'mode' => $mode, 'tool' => $toolId, 'denied' => 'approval-not-built'];
+            return ['text' => $this->askApproval($userId, $toolId, $args), 'mode' => $mode, 'tool' => $toolId, 'denied' => 'approval-pending'];
         }
         $r = $this->tools->run($userId, $toolId, $args);
         $this->audit($userId, $toolId);
 
         return ['text' => $r['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
+    }
+
+    /** Files the tool run as an approval request. The person decides on their screen or by voice. */
+    private function askApproval(string $userId, string $toolId, array $args): string
+    {
+        $tool = collect(NodeCatalog::assistantTools())->firstWhere('id', $toolId);
+        $name = (string) ($tool['name'] ?? $toolId);
+        $same = DB::table('assistant_approvals')->where('user_id', $userId)->where('status', 'pending')->where('expires_at', '>', now())
+            ->where('tool', $toolId)->where('tool_args', json_encode($args))->exists();
+        if (! $same) {
+            $lines = [];
+            foreach ($args as $k => $v) {
+                $lines[] = $k.': '.mb_substr(is_scalar($v) ? (string) $v : (string) json_encode($v), 0, 300);
+            }
+            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => mb_substr('Run: '.$name, 0, 200),
+                'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' ? 'high' : 'normal']);
+            DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
+        }
+
+        return 'That needs your approval. It is waiting on your screen. You can also say approve or reject.';
+    }
+
+    /**
+     * Runs the tool behind an approved request, once. Access is checked again at this moment, so a
+     * tool switched off after the request was made does not run. Returns what the tool answered,
+     * or null when the request carries no tool or was already run.
+     */
+    public function runApproved(string $userId, string $approvalId): ?string
+    {
+        $claimed = DB::table('assistant_approvals')->where('id', $approvalId)->where('user_id', $userId)->where('status', 'approved')
+            ->whereNotNull('tool')->whereNull('result')->update(['result' => '', 'updated_at' => now()]);
+        if ($claimed !== 1) {
+            return null;
+        }
+        $a = DB::table('assistant_approvals')->find($approvalId);
+        $d = $this->access->decide($userId, (string) $a->tool);
+        if (! $d['allowed']) {
+            $text = $this->deniedText($d['reason']);
+        } else {
+            $text = $this->tools->run($userId, (string) $a->tool, json_decode((string) $a->tool_args, true) ?: [])['text'];
+            $this->audit($userId, (string) $a->tool);
+        }
+        DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000) ?: 'Done.', 'updated_at' => now()]);
+
+        return $text;
     }
 
     /** @return array{text: string, mode: string, tool: ?string, denied: ?string} */
@@ -277,6 +325,7 @@ class AssistantService
             'agenda' => ['days' => ['type' => 'integer', 'description' => 'Days ahead, 1 to 31']],
             'tasks' => ['action' => ['type' => 'string', 'enum' => ['list', 'add']], 'title' => ['type' => 'string']],
             'contacts' => ['query' => ['type' => 'string']],
+            'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],
             'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
         ];
         $out = [];
