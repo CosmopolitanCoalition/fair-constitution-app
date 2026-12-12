@@ -26,6 +26,7 @@ async function run(id, action) {
 const refresh = () => router.reload({ only: ['providers'] });
 const save = p => run(p.id, async () => { await call(`/${p.id}`, 'PUT', { config: forms[p.id].config, secret_id: forms[p.id].secret_id || null }); notice.value = t('c_personal.ws_saved'); refresh(); });
 const test = p => run(p.id, async () => { const r = await call(`/${p.id}/test`, 'POST'); notice.value = `${p.name}: ${r.message}`; refresh(); });
+const sync = p => run(p.id, async () => { const r = await call(`/${p.id}/sync`, 'POST'); notice.value = `${p.name}: ${r.message}`; refresh(); });
 const remove = p => run(p.id, async () => { await call(`/${p.id}`, 'DELETE'); refresh(); });
 </script>
 
@@ -63,6 +64,7 @@ const remove = p => run(p.id, async () => { await call(`/${p.id}`, 'DELETE'); re
                 <div class="app-setting-actions">
                     <button class="btn btn--primary" :disabled="busy === p.id">{{ t('c_personal.svc_save') }}</button>
                     <button v-if="p.saved" type="button" class="btn btn--secondary" :disabled="busy === p.id" @click="test(p)">{{ t('c_personal.svc_test') }}</button>
+                    <button v-if="p.oauth && p.saved?.account_connected" type="button" class="btn btn--secondary" :disabled="busy === p.id" @click="sync(p)">{{ t('c_personal.svc_oauth_sync') }}</button>
                     <button v-if="p.saved" type="button" class="btn btn--secondary" :disabled="busy === p.id" @click="remove(p)">{{ t('c_personal.svc_remove') }}</button>
                 </div>
             </form>

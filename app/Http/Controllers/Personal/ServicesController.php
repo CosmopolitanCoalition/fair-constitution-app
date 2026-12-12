@@ -108,6 +108,19 @@ class ServicesController extends Controller
         return response()->json($r);
     }
 
+    /** Copy calendar and contacts from the connected account now. */
+    public function sync(Request $request, string $provider, \App\Services\Integrations\AccountSync $sync)
+    {
+        abort_unless(in_array($provider, \App\Services\Integrations\AccountSync::PROVIDERS, true), 404);
+        $uid = (string) $request->user()->id;
+        $r = $sync->run($uid, $provider);
+        DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->update([
+            'last_status' => $r['ok'] ? 'ok' : 'failed', 'last_message' => mb_substr($r['message'], 0, 200), 'last_checked_at' => now(),
+        ]);
+
+        return response()->json($r);
+    }
+
     /** Send the person to the provider to sign in and approve access. */
     public function oauthStart(Request $request, string $provider, \App\Services\Integrations\OAuthAccounts $accounts)
     {

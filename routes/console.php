@@ -38,6 +38,8 @@ Artisan::command('inspire', function () {
 Schedule::job(new EvaluateClocksJob)->everyMinute()->withoutOverlapping()->onOneServer()
     ->skip($worldFrozen);
 Schedule::command('app:notifications')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
+// Connected Microsoft and Google accounts: calendar and contacts, copied every half hour. No account connected means one small query.
+Schedule::command('accounts:sync')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────
 // THE run's only liveness root. The old self-rescheduling orchestrator tick

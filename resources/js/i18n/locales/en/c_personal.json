@@ -483,5 +483,6 @@
   "svc_oauth_not_connected": "No account is connected yet.",
   "svc_oauth_connect": "Connect account",
   "svc_oauth_again": "Connect again",
-  "svc_oauth_save_first": "Save these settings, then connect the account."
+  "svc_oauth_save_first": "Save these settings, then connect the account.",
+  "svc_oauth_sync": "Copy calendar and contacts now"
 }
