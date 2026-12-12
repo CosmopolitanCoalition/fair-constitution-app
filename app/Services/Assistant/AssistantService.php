@@ -235,12 +235,12 @@ class AssistantService
     {
         $line = "\n\nRight now (UTC): ".now()->utc()->format('l j F Y H:i').'.';
         if ($this->access->decide($userId, 'agenda')['allowed']) {
-            $e = DB::table('personal_events')->where('user_id', $userId)->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+            $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', app(\App\Services\Household\Households::class)->shared($userId, 'personal_calendars')))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', now())->orderBy('starts_at')->first(['title', 'starts_at']);
             $line .= $e ? ' Next event: '.mb_substr((string) $e->title, 0, 80).' at '.$e->starts_at.'.' : ' No coming events.';
         }
         if ($this->access->decide($userId, 'tasks')['allowed']) {
-            $line .= ' Open tasks: '.DB::table('personal_tasks')->where('user_id', $userId)->whereNull('deleted_at')->where('status', 'open')->count().'.';
+            $line .= ' Open tasks: '.DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', app(\App\Services\Household\Households::class)->shared($userId, 'task_projects')))->whereNull('deleted_at')->where('status', 'open')->count().'.';
         }
 
         $ui = \Illuminate\Support\Facades\Cache::get('jarvis:ui:'.$userId);

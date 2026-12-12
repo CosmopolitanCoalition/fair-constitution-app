@@ -41,7 +41,7 @@ class AssistantTools
     private function agenda(string $userId, int $days): array
     {
         $days = max(1, min(31, $days));
-        $rows = DB::table('personal_events')->where('user_id', $userId)->whereNull('deleted_at')
+        $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', app(\App\Services\Household\Households::class)->shared($userId, 'personal_calendars')))->whereNull('deleted_at')
             ->where('status', '!=', 'cancelled')
             ->where('starts_at', '>=', now()->startOfDay())->where('starts_at', '<', now()->startOfDay()->addDays($days))
             ->orderBy('starts_at')->limit(25)->get(['title', 'starts_at', 'location']);
@@ -84,7 +84,7 @@ class AssistantTools
 
             return ['text' => 'Added the task: '.Str::limit($title, 240, '').'.', 'data' => ['task_id' => $id]];
         }
-        $rows = DB::table('personal_tasks')->where('user_id', $userId)->whereNull('deleted_at')->where('status', 'open')
+        $rows = DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', app(\App\Services\Household\Households::class)->shared($userId, 'task_projects')))->whereNull('deleted_at')->where('status', 'open')
             ->orderByRaw('due_at is null')->orderBy('due_at')->orderBy('priority')->limit(15)->get(['title', 'due_at']);
         if ($rows->isEmpty()) {
             return ['text' => 'You have no open tasks.', 'data' => ['tasks' => []]];
@@ -107,7 +107,7 @@ class AssistantTools
 
             return ['text' => 'Saved to '.['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section].'.', 'data' => ['note_id' => $id]];
         }
-        $rows = DB::table('personal_notes')->where('user_id', $userId)->whereNull('deleted_at')->where('status', 'active')
+        $rows = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('household_id', app(\App\Services\Household\Households::class)->ids($userId)))->whereNull('deleted_at')->where('status', 'active')
             ->when($section !== 'note', fn ($q) => $q->where('section', $section))
             ->orderByDesc('pinned')->orderByDesc('updated_at')->limit(8)->get(['section', 'title', 'body']);
         if ($rows->isEmpty()) {
