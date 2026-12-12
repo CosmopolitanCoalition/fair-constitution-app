@@ -37,7 +37,7 @@ class StandingChatsTest extends TestCase
         });
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
             '2026_12_03_130000_create_assistant_conversations_and_questions', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials',
-            '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_13_100000_conversation_role_usage_summary'] as $m) {
+            '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_13_100000_conversation_role_usage_summary', '2026_12_13_120000_create_households'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
