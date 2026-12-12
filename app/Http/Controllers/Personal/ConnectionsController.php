@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Credentials\CredentialAccess;
 use App\Support\ApiKeys;
+use App\Support\CredentialVault;
 use App\Support\SecretVault;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +21,7 @@ use Inertia\Inertia;
  */
 class ConnectionsController extends Controller
 {
-    public function show(Request $request)
+    public function show(Request $request, CredentialAccess $access)
     {
         $id = $request->user()->id;
 
@@ -28,7 +30,10 @@ class ConnectionsController extends Controller
             'keys' => DB::table('api_keys')->where('user_id', $id)->orderByDesc('created_at')
                 ->get(['id', 'name', 'key_prefix', 'scopes', 'last_used_at', 'expires_at', 'revoked_at', 'created_at'])
                 ->map(fn ($k) => (array) $k + ['scopes' => json_decode($k->scopes, true)]),
-            'secrets' => DB::table('user_secrets')->where('user_id', $id)->orderBy('name')->get(['id', 'name', 'provider', 'hint', 'updated_at']),
+            'secrets' => $this->managed($access, (string) $id),
+            'shared' => $access->usableBy((string) $id)->where('access', 'granted')->values(),
+            'incoming' => $this->incoming($access, (string) $id),
+            'organizations' => $this->organizations($access->organizationsManagedBy((string) $id)),
             'pending' => DB::table('mail_drafts')->where('user_id', $id)->where('status', 'pending')->orderBy('created_at')
                 ->get(['id', 'account', 'to_addresses', 'subject', 'body', 'created_at']),
         ]);
@@ -55,38 +60,225 @@ class ConnectionsController extends Controller
         return response()->noContent();
     }
 
-    public function storeSecret(Request $request)
+    public function storeSecret(Request $request, CredentialAccess $access)
     {
-        $d = $request->validate(['name' => 'required|string|max:80', 'provider' => 'required|string|max:40', 'value' => 'required|string|max:20000']);
-        $uid = $request->user()->id;
-        abort_if(DB::table('user_secrets')->where('user_id', $uid)->count() >= 100 && ! DB::table('user_secrets')->where('user_id', $uid)->where('name', $d['name'])->exists(), 422, 'Too many stored secrets.');
-        DB::table('user_secrets')->updateOrInsert(['user_id' => $uid, 'name' => $d['name']], [
-            'provider' => $d['provider'], 'ciphertext' => SecretVault::seal($uid, $d['value']), 'hint' => SecretVault::hint($d['value']),
-            'updated_at' => now(),
-        ] + ['id' => (string) Str::uuid(), 'created_at' => now()]);
+        $d = $request->validate([
+            'name' => 'required|string|max:80', 'provider' => 'required|string|max:40', 'value' => 'required|string|max:20000',
+            'organization_id' => 'nullable|uuid',
+        ]);
+        $uid = (string) $request->user()->id;
+        $ownerType = 'user';
+        $ownerId = $uid;
+        if (! empty($d['organization_id'])) {
+            abort_unless(in_array($d['organization_id'], $access->organizationsManagedBy($uid), true), 403, 'Only the agent of an organization can store a credential for it.');
+            $ownerType = 'organization';
+            $ownerId = $d['organization_id'];
+        }
+        $existing = DB::table('user_secrets')->where('user_id', $uid)->where('name', $d['name'])->first();
+        if ($existing) {
+            // The same name replaces the value. A credential the person no longer controls is never overwritten.
+            abort_unless($access->manages($uid, $existing), 422, 'That name is in use by a credential you no longer control.');
+            DB::table('user_secrets')->where('id', $existing->id)->update(
+                CredentialVault::seal((string) $existing->owner_type, (string) $existing->owner_id, (string) $existing->id, $d['value'])
+                + ['provider' => $d['provider'], 'hint' => SecretVault::hint($d['value']), 'updated_at' => now()]
+            );
+            $access->log($existing, $uid, 'replace', 'ok');
+
+            return response()->noContent(201);
+        }
+        abort_if(DB::table('user_secrets')->where('user_id', $uid)->count() >= 100, 422, 'Too many stored secrets.');
+        $id = (string) Str::uuid();
+        DB::table('user_secrets')->insert(CredentialVault::seal($ownerType, $ownerId, $id, $d['value']) + [
+            'id' => $id, 'user_id' => $uid, 'name' => $d['name'], 'provider' => $d['provider'], 'hint' => SecretVault::hint($d['value']),
+            'owner_type' => $ownerType, 'owner_id' => $ownerId, 'created_at' => now(), 'updated_at' => now(),
+        ]);
 
         return response()->noContent(201);
     }
 
-    /** Shows the plain value once, after the owner types their password again. */
-    public function revealSecret(Request $request, string $id)
+    public function revealSecret(Request $request, string $id, CredentialAccess $access)
     {
         $request->validate(['password' => 'required|string']);
         abort_unless(Hash::check($request->input('password'), $request->user()->password), 422, 'Password is not correct.');
-        $row = DB::table('user_secrets')->where('id', $id)->where('user_id', $request->user()->id)->first();
-        abort_unless($row, 404);
-        $plain = SecretVault::open($request->user()->id, $row->ciphertext);
+        $row = $this->owned($request, $id, $access);
+        $plain = CredentialVault::open($row);
         abort_if($plain === null, 500, 'This secret cannot be opened.');
         DB::table('user_secrets')->where('id', $row->id)->update(['last_revealed_at' => now()]);
+        $access->log($row, (string) $request->user()->id, 'reveal', 'ok');
 
         return response()->json(['value' => $plain]);
     }
 
-    public function deleteSecret(Request $request, string $id)
+    public function deleteSecret(Request $request, string $id, CredentialAccess $access)
     {
-        DB::table('user_secrets')->where('id', $id)->where('user_id', $request->user()->id)->delete();
+        $row = $this->owned($request, $id, $access);
+        DB::table('user_secrets')->where('id', $row->id)->delete();
+        $access->log($row, (string) $request->user()->id, 'delete', 'ok');
 
         return response()->noContent();
+    }
+
+    /** Who may use this credential, the last uses, and a waiting transfer. The owner reads this. */
+    public function access(Request $request, string $id, CredentialAccess $access)
+    {
+        $row = $this->owned($request, $id, $access);
+        $grants = DB::table('credential_grants')->where('credential_id', $row->id)->whereNull('revoked_at')
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->orderBy('created_at')->get();
+        $uses = DB::table('credential_uses')->where('credential_id', $row->id)->orderByDesc('created_at')->limit(30)->get();
+        $names = DB::table('users')->whereIn('id', $uses->pluck('actor_id')->filter()->unique()->all())->get()->keyBy('id');
+
+        return response()->json([
+            'grants' => $grants->map(fn ($g) => [
+                'id' => $g->id, 'grantee_type' => $g->grantee_type, 'grantee' => $access->ownerLabel($g->grantee_type, (string) $g->grantee_id),
+                'uses' => json_decode((string) $g->uses, true) ?: [], 'expires_at' => $g->expires_at,
+            ])->values(),
+            'uses' => $uses->map(fn ($u) => [
+                'at' => $u->created_at, 'use' => $u->use, 'outcome' => $u->outcome, 'detail' => $u->detail,
+                'actor' => ($n = $names->get($u->actor_id)) ? ($n->display_name ?? $n->name) : null,
+            ])->values(),
+            'pending' => $row->pending_owner_id ? $access->ownerLabel((string) $row->pending_owner_type, (string) $row->pending_owner_id) : null,
+        ]);
+    }
+
+    /** Let a person or an organization use the credential. They never see the secret. */
+    public function grant(Request $request, string $id, CredentialAccess $access)
+    {
+        $row = $this->owned($request, $id, $access);
+        $d = $request->validate(['email' => 'nullable|string|email|max:255', 'organization_id' => 'nullable|uuid', 'days' => 'nullable|integer|min:1|max:3650']);
+        [$type, $granteeId] = $this->party($d, 'share with');
+        abort_if($type === $row->owner_type && $granteeId === (string) $row->owner_id, 422, 'The owner already has full use.');
+        $where = ['credential_id' => $row->id, 'grantee_type' => $type, 'grantee_id' => $granteeId];
+        abort_if(DB::table('credential_grants')->where('credential_id', $row->id)->whereNull('revoked_at')->count() >= 50
+            && ! DB::table('credential_grants')->where($where)->whereNull('revoked_at')->exists(), 422, 'Too many grants on this credential.');
+        DB::table('credential_grants')->where($where)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+        $grantId = (string) Str::uuid();
+        DB::table('credential_grants')->insert($where + [
+            'id' => $grantId, 'uses' => json_encode(CredentialAccess::USES), 'expires_at' => isset($d['days']) ? now()->addDays((int) $d['days']) : null,
+            'granted_by' => $request->user()->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $access->log($row, (string) $request->user()->id, 'grant', 'ok', $grantId, $type);
+
+        return response()->noContent(201);
+    }
+
+    public function revokeGrant(Request $request, string $id, string $grantId, CredentialAccess $access)
+    {
+        $row = $this->owned($request, $id, $access);
+        abort_unless(DB::table('credential_grants')->where('id', $grantId)->where('credential_id', $row->id)->whereNull('revoked_at')
+            ->update(['revoked_at' => now(), 'updated_at' => now()]), 404);
+        $access->log($row, (string) $request->user()->id, 'revoke', 'ok', $grantId);
+
+        return response()->noContent();
+    }
+
+    /** Offer the credential to a new owner. Nothing changes until they accept. */
+    public function transfer(Request $request, string $id, CredentialAccess $access)
+    {
+        $row = $this->owned($request, $id, $access);
+        $d = $request->validate(['email' => 'nullable|string|email|max:255', 'organization_id' => 'nullable|uuid']);
+        [$type, $newId] = $this->party($d, 'transfer to');
+        abort_if($type === $row->owner_type && $newId === (string) $row->owner_id, 422, 'That is the present owner.');
+        DB::table('user_secrets')->where('id', $row->id)->update(['pending_owner_type' => $type, 'pending_owner_id' => $newId, 'updated_at' => now()]);
+        $access->log($row, (string) $request->user()->id, 'transfer_offer', 'ok', null, $type);
+
+        return response()->noContent();
+    }
+
+    /** The offered owner accepts or declines. The present owner can withdraw the offer with decline. */
+    public function settleTransfer(Request $request, string $id, string $verb, CredentialAccess $access)
+    {
+        abort_unless(in_array($verb, ['accept', 'decline'], true), 404);
+        $uid = (string) $request->user()->id;
+        $row = DB::table('user_secrets')->where('id', $id)->whereNotNull('pending_owner_id')->first();
+        abort_unless($row, 404);
+        $offered = (object) ['owner_type' => $row->pending_owner_type, 'owner_id' => $row->pending_owner_id];
+        $isOffered = $access->manages($uid, $offered);
+        abort_unless($isOffered || ($verb === 'decline' && $access->manages($uid, $row)), 404);
+        $clear = ['pending_owner_type' => null, 'pending_owner_id' => null, 'updated_at' => now()];
+        if ($verb === 'decline') {
+            DB::table('user_secrets')->where('id', $row->id)->update($clear);
+            $access->log($row, $uid, 'transfer_declined', 'ok');
+
+            return response()->noContent();
+        }
+        $sealed = CredentialVault::rewrap($row, (string) $row->pending_owner_type, (string) $row->pending_owner_id);
+        abort_if($sealed === null, 500, 'This secret cannot be opened.');
+        // The row moves to the accepting account, so closing the first account does not remove it.
+        $name = DB::table('user_secrets')->where('user_id', $uid)->where('name', $row->name)->where('id', '!=', $row->id)->exists()
+            ? mb_substr((string) $row->name, 0, 73).' ('.substr((string) $row->id, 0, 4).')' : $row->name;
+        DB::transaction(function () use ($row, $sealed, $clear, $uid, $name) {
+            DB::table('user_secrets')->where('id', $row->id)->update($sealed + $clear + [
+                'owner_type' => $row->pending_owner_type, 'owner_id' => $row->pending_owner_id, 'user_id' => $uid, 'name' => $name,
+            ]);
+            // Grants were the former owner's decisions. They end with the transfer.
+            DB::table('credential_grants')->where('credential_id', $row->id)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+        });
+        $access->log($row, $uid, 'transfer_accepted', 'ok');
+
+        return response()->noContent();
+    }
+
+    private function owned(Request $request, string $id, CredentialAccess $access): object
+    {
+        $row = DB::table('user_secrets')->where('id', $id)->first();
+        abort_unless($row && $access->manages((string) $request->user()->id, $row), 404);
+
+        return $row;
+    }
+
+    /** @return array{0: string, 1: string} the person (by the email of an account here) or the organization named in the request */
+    private function party(array $d, string $verb): array
+    {
+        if (! empty($d['organization_id'])) {
+            abort_unless(DB::table('organizations')->where('id', $d['organization_id'])->whereNull('deleted_at')->exists(), 422, 'That organization is not on this node.');
+
+            return ['organization', (string) $d['organization_id']];
+        }
+        abort_if(empty($d['email']), 422, 'Name a person or an organization to '.$verb.'.');
+        $userId = DB::table('users')->where('email', mb_strtolower(trim((string) $d['email'])))->whereNull('deleted_at')->value('id');
+        abort_unless($userId, 422, 'No account on this node has that email.');
+
+        return ['user', (string) $userId];
+    }
+
+    private function managed(CredentialAccess $access, string $uid): \Illuminate\Support\Collection
+    {
+        $orgs = $access->organizationsManagedBy($uid);
+        $rows = DB::table('user_secrets')->where(fn ($q) => $q
+            ->where(fn ($w) => $w->where('owner_type', 'user')->where('owner_id', $uid))
+            ->orWhere(fn ($w) => $w->where('owner_type', 'organization')->whereIn('owner_id', $orgs ?: ['00000000-0000-0000-0000-000000000000'])))
+            ->orderBy('name')->get(['id', 'name', 'provider', 'hint', 'owner_type', 'owner_id', 'pending_owner_type', 'pending_owner_id', 'updated_at']);
+        $counts = DB::table('credential_grants')->whereIn('credential_id', $rows->pluck('id')->all())->whereNull('revoked_at')
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->selectRaw('credential_id, count(*) as n')->groupBy('credential_id')->pluck('n', 'credential_id');
+
+        return $rows->map(fn ($r) => [
+            'id' => $r->id, 'name' => $r->name, 'provider' => $r->provider, 'hint' => $r->hint, 'updated_at' => $r->updated_at,
+            'owner_type' => $r->owner_type, 'owner_label' => $access->ownerLabel((string) $r->owner_type, (string) $r->owner_id),
+            'grants' => (int) ($counts[$r->id] ?? 0),
+            'pending' => $r->pending_owner_id ? $access->ownerLabel((string) $r->pending_owner_type, (string) $r->pending_owner_id) : null,
+        ]);
+    }
+
+    private function incoming(CredentialAccess $access, string $uid): \Illuminate\Support\Collection
+    {
+        $orgs = $access->organizationsManagedBy($uid);
+
+        return DB::table('user_secrets')->where(fn ($q) => $q
+            ->where(fn ($w) => $w->where('pending_owner_type', 'user')->where('pending_owner_id', $uid))
+            ->orWhere(fn ($w) => $w->where('pending_owner_type', 'organization')->whereIn('pending_owner_id', $orgs ?: ['00000000-0000-0000-0000-000000000000'])))
+            ->orderBy('name')->get(['id', 'name', 'provider', 'owner_type', 'owner_id', 'pending_owner_type', 'pending_owner_id'])
+            ->map(fn ($r) => [
+                'id' => $r->id, 'name' => $r->name, 'provider' => $r->provider,
+                'from' => $access->ownerLabel((string) $r->owner_type, (string) $r->owner_id),
+                'to' => $access->ownerLabel((string) $r->pending_owner_type, (string) $r->pending_owner_id),
+            ]);
+    }
+
+    /** @param list<string> $ids */
+    private function organizations(array $ids): \Illuminate\Support\Collection
+    {
+        return $ids === [] ? collect() : DB::table('organizations')->whereIn('id', $ids)->orderBy('name')->get(['id', 'name']);
     }
 
     public function approveDraft(Request $request, string $id)

@@ -59,8 +59,10 @@ class Integrations
         }
         $secret = null;
         if ($row->secret_id) {
-            $s = DB::table('user_secrets')->where('id', $row->secret_id)->where('user_id', $userId)->first();
-            $secret = $s ? SecretVault::open($userId, $s->ciphertext) : null;
+            // The credential may be the person's own, their organization's, or one granted to them.
+            // CredentialAccess decides at this moment and writes the use to the owner's log.
+            $s = DB::table('user_secrets')->where('id', $row->secret_id)->first();
+            $secret = $s ? app(\App\Services\Credentials\CredentialAccess::class)->open($userId, $s, 'connect') : null;
         }
 
         return ['config' => json_decode((string) $row->config, true) ?: [], 'secret' => $secret, 'enabled' => true];

@@ -5,11 +5,12 @@ import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ scopes: Array, keys: Array, secrets: Array, pending: Array });
+const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array });
 const { t } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
 const keyForm = ref({ name: '', days: '', scopes: [] });
-const secretForm = ref({ name: '', provider: '', value: '' });
+const secretForm = ref({ name: '', provider: '', value: '', organization_id: '' });
+const sharing = ref({}); // id -> { grants, uses, pending, email, organization_id, days, to_email, to_organization_id }
 const newKey = ref('');
 const revealing = ref({}); // id -> { password, value }
 
@@ -24,7 +25,7 @@ async function run(action) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-const refresh = () => router.reload({ only: ['keys', 'secrets', 'pending'] });
+const refresh = () => router.reload({ only: ['keys', 'secrets', 'shared', 'incoming', 'pending'] });
 
 const createKey = () => run(async () => {
     const f = keyForm.value;
@@ -36,8 +37,9 @@ const createKey = () => run(async () => {
 const revoke = id => run(async () => { await call(`/keys/${id}`, 'DELETE'); refresh(); });
 const copyKey = () => run(async () => { await navigator.clipboard.writeText(newKey.value); notice.value = t('c_personal.copied'); });
 const saveSecret = () => run(async () => {
-    await call('/secrets', 'POST', secretForm.value);
-    secretForm.value = { name: '', provider: '', value: '' };
+    const f = secretForm.value;
+    await call('/secrets', 'POST', { name: f.name, provider: f.provider, value: f.value, organization_id: f.organization_id || null });
+    secretForm.value = { name: '', provider: '', value: '', organization_id: '' };
     notice.value = t('c_personal.saved');
     refresh();
 });
@@ -48,6 +50,32 @@ const reveal = id => run(async () => {
 });
 const hide = id => { const { [id]: _drop, ...rest } = revealing.value; revealing.value = rest; };
 const removeSecret = id => run(async () => { await call(`/secrets/${id}`, 'DELETE'); hide(id); refresh(); });
+const loadAccess = async id => {
+    const out = await call(`/secrets/${id}/access`, 'GET');
+    sharing.value = { ...sharing.value, [id]: { email: '', organization_id: '', days: '', to_email: '', to_organization_id: '', ...(sharing.value[id] || {}), ...out } };
+};
+const toggleSharing = id => run(async () => {
+    if (sharing.value[id]) { const { [id]: _drop, ...rest } = sharing.value; sharing.value = rest; return; }
+    await loadAccess(id);
+});
+const share = id => run(async () => {
+    const s = sharing.value[id];
+    await call(`/secrets/${id}/grants`, 'POST', { email: s.email || null, organization_id: s.organization_id || null, days: s.days ? Number(s.days) : null });
+    s.email = ''; s.organization_id = ''; s.days = '';
+    await loadAccess(id); refresh();
+});
+const unshare = (id, grantId) => run(async () => { await call(`/secrets/${id}/grants/${grantId}`, 'DELETE'); await loadAccess(id); refresh(); });
+const offer = id => run(async () => {
+    const s = sharing.value[id];
+    await call(`/secrets/${id}/transfer`, 'POST', { email: s.to_email || null, organization_id: s.to_organization_id || null });
+    s.to_email = ''; s.to_organization_id = '';
+    await loadAccess(id); refresh();
+});
+const settle = (id, verb) => run(async () => {
+    await call(`/secrets/${id}/transfer/${verb}`, 'POST');
+    if (sharing.value[id]) await loadAccess(id).catch(() => {});
+    refresh();
+});
 const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}`, 'POST'); refresh(); });
 </script>
 
@@ -92,6 +120,12 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                 <label>{{ t('c_personal.secret_name') }} <input v-model="secretForm.name" required maxlength="80"></label>
                 <label>{{ t('c_personal.secret_provider') }} <input v-model="secretForm.provider" required maxlength="40"></label>
                 <label>{{ t('c_personal.secret_value') }} <input v-model="secretForm.value" type="password" required autocomplete="off"></label>
+                <label v-if="organizations.length">{{ t('c_personal.cred_owner') }}
+                    <select v-model="secretForm.organization_id">
+                        <option value="">{{ t('c_personal.cred_owner_me') }}</option>
+                        <option v-for="o in organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
+                    </select>
+                </label>
                 <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.save_secret') }}</button>
             </form>
             <p v-if="!secrets.length" class="muted">{{ t('c_personal.no_secrets') }}</p>
@@ -108,7 +142,77 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                         <button class="btn btn--secondary" :disabled="busy" @click="reveal(s.id)">{{ t('c_personal.reveal') }}</button>
                     </template>
                     <button class="btn btn--secondary" :disabled="busy" @click="removeSecret(s.id)">{{ t('c_personal.delete') }}</button>
+                    <button class="btn btn--secondary" :disabled="busy" :aria-expanded="!!sharing[s.id]" @click="toggleSharing(s.id)">{{ t('c_personal.cred_sharing') }}</button>
+                    <span class="muted"> {{ t('c_personal.cred_owned_by') }}: {{ s.owner_label }}</span>
+                    <span v-if="s.grants" class="muted"> · {{ t('c_personal.cred_shared_count', { n: s.grants }) }}</span>
+                    <span v-if="s.pending" class="muted"> · {{ t('c_personal.cred_offered_to', { who: s.pending }) }}</span>
+                    <div v-if="sharing[s.id]" class="app-setting-card">
+                        <h3>{{ t('c_personal.cred_who_title') }}</h3>
+                        <p class="muted">{{ t('c_personal.cred_who_body') }}</p>
+                        <p v-if="!sharing[s.id].grants.length" class="muted">{{ t('c_personal.cred_no_grants') }}</p>
+                        <ul>
+                            <li v-for="g in sharing[s.id].grants" :key="g.id">
+                                <strong>{{ g.grantee }}</strong>
+                                <span v-if="g.expires_at" class="muted"> {{ t('c_personal.expires') }}: {{ g.expires_at }}</span>
+                                <button class="btn btn--secondary" :disabled="busy" @click="unshare(s.id, g.id)">{{ t('c_personal.cred_stop') }}</button>
+                            </li>
+                        </ul>
+                        <form @submit.prevent="share(s.id)">
+                            <label>{{ t('c_personal.cred_person_email') }} <input v-model="sharing[s.id].email" type="email" maxlength="255" autocomplete="off"></label>
+                            <label v-if="organizations.length">{{ t('c_personal.cred_or_org') }}
+                                <select v-model="sharing[s.id].organization_id">
+                                    <option value="">{{ t('c_personal.cred_none') }}</option>
+                                    <option v-for="o in organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
+                                </select>
+                            </label>
+                            <label>{{ t('c_personal.cred_days') }} <input v-model="sharing[s.id].days" type="number" min="1" max="3650"></label>
+                            <button class="btn btn--primary" :disabled="busy || (!sharing[s.id].email && !sharing[s.id].organization_id)">{{ t('c_personal.cred_share') }}</button>
+                        </form>
+                        <h3>{{ t('c_personal.cred_transfer_title') }}</h3>
+                        <p class="muted">{{ t('c_personal.cred_transfer_body') }}</p>
+                        <p v-if="sharing[s.id].pending">
+                            {{ t('c_personal.cred_offered_to', { who: sharing[s.id].pending }) }}
+                            <button class="btn btn--secondary" :disabled="busy" @click="settle(s.id, 'decline')">{{ t('c_personal.cred_withdraw') }}</button>
+                        </p>
+                        <form v-else @submit.prevent="offer(s.id)">
+                            <label>{{ t('c_personal.cred_person_email') }} <input v-model="sharing[s.id].to_email" type="email" maxlength="255" autocomplete="off"></label>
+                            <label v-if="organizations.length">{{ t('c_personal.cred_or_org') }}
+                                <select v-model="sharing[s.id].to_organization_id">
+                                    <option value="">{{ t('c_personal.cred_none') }}</option>
+                                    <option v-for="o in organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
+                                </select>
+                            </label>
+                            <button class="btn btn--secondary" :disabled="busy || (!sharing[s.id].to_email && !sharing[s.id].to_organization_id)">{{ t('c_personal.cred_offer') }}</button>
+                        </form>
+                        <h3>{{ t('c_personal.cred_log_title') }}</h3>
+                        <p v-if="!sharing[s.id].uses.length" class="muted">{{ t('c_personal.cred_no_uses') }}</p>
+                        <ul>
+                            <li v-for="(u, i) in sharing[s.id].uses" :key="i">
+                                {{ u.at }} · {{ u.actor || t('c_personal.cred_the_node') }} · {{ u.use }} · {{ u.outcome }}<span v-if="u.detail"> · {{ u.detail }}</span>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
+            </ul>
+        </section>
+
+        <section v-if="incoming.length" class="app-setting-card" aria-labelledby="incoming-title">
+            <h2 id="incoming-title">{{ t('c_personal.cred_incoming_title') }}</h2>
+            <p>{{ t('c_personal.cred_incoming_body') }}</p>
+            <ul>
+                <li v-for="c in incoming" :key="c.id">
+                    <strong>{{ c.name }}</strong> {{ c.provider }} <span class="muted">{{ t('c_personal.cred_from_to', { from: c.from, to: c.to }) }}</span>
+                    <button class="btn btn--primary" :disabled="busy" @click="settle(c.id, 'accept')">{{ t('c_personal.cred_accept') }}</button>
+                    <button class="btn btn--secondary" :disabled="busy" @click="settle(c.id, 'decline')">{{ t('c_personal.cred_decline') }}</button>
+                </li>
+            </ul>
+        </section>
+
+        <section v-if="shared.length" class="app-setting-card" aria-labelledby="shared-title">
+            <h2 id="shared-title">{{ t('c_personal.cred_shared_title') }}</h2>
+            <p>{{ t('c_personal.cred_shared_body') }}</p>
+            <ul>
+                <li v-for="c in shared" :key="c.id"><strong>{{ c.name }}</strong> {{ c.provider }} <span class="muted">{{ t('c_personal.cred_owned_by') }}: {{ c.owner_label }}</span></li>
             </ul>
         </section>
 

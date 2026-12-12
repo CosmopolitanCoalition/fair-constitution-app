@@ -35,6 +35,7 @@ class PersonalWorkspaceApiTest extends TestCase
             $t->softDeletesTz();
         });
         (require base_path('database/migrations/2026_11_02_120000_create_personal_workspace_tables.php'))->up();
+        (require base_path('database/migrations/2026_12_12_140000_owned_credentials.php'))->up();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
     }
 
@@ -154,7 +155,7 @@ class PersonalWorkspaceApiTest extends TestCase
         $this->postJson("/connections/secrets/$id/reveal", ['password' => 'pw-correct'])->assertOk()->assertJsonPath('value', 'client-secret-123456');
 
         $this->actingAs($other)->postJson("/connections/secrets/$id/reveal", ['password' => 'pw-correct'])->assertStatus(404);
-        $this->actingAs($other)->deleteJson("/connections/secrets/$id")->assertNoContent();
+        $this->actingAs($other)->deleteJson("/connections/secrets/$id")->assertNotFound();
         $this->assertSame(1, DB::table('user_secrets')->where('id', $id)->count(), "another user's delete must not remove it");
     }
     public function test_the_voice_endpoint_needs_its_own_scope_and_answers_as_the_key_owner(): void

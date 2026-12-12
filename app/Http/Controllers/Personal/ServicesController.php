@@ -22,7 +22,7 @@ class ServicesController extends Controller
                 'config' => json_decode((string) $r->config, true) ?: [], 'secret_id' => $r->secret_id, 'enabled' => (bool) $r->enabled,
                 'last_status' => $r->last_status, 'last_message' => $r->last_message, 'last_checked_at' => $r->last_checked_at,
             ] : null])->values(),
-            'secrets' => DB::table('user_secrets')->where('user_id', $uid)->orderBy('name')->get(['id', 'name', 'provider', 'hint']),
+            'secrets' => app(\App\Services\Credentials\CredentialAccess::class)->usableBy((string) $uid),
         ]);
     }
 
@@ -38,7 +38,7 @@ class ServicesController extends Controller
             'provider' => $p + ['saved' => $r ? [
                 'config' => json_decode((string) $r->config, true) ?: [], 'secret_id' => $r->secret_id, 'last_status' => $r->last_status,
             ] : null],
-            'secrets' => DB::table('user_secrets')->where('user_id', $uid)->orderBy('name')->get(['id', 'name']),
+            'secrets' => app(\App\Services\Credentials\CredentialAccess::class)->usableBy((string) $uid),
         ]);
     }
 
@@ -78,7 +78,8 @@ class ServicesController extends Controller
         }
         $secretId = $d['secret_id'] ?? null;
         if ($secretId) {
-            abort_unless(DB::table('user_secrets')->where('id', $secretId)->where('user_id', $uid)->exists(), 422, 'Pick one of your own stored secrets.');
+            $credential = DB::table('user_secrets')->where('id', $secretId)->first();
+            abort_unless($credential && app(\App\Services\Credentials\CredentialAccess::class)->mayUse($uid, $credential, 'connect'), 422, 'Pick a stored secret you own or one that is shared with you.');
         }
         abort_if($p['secret'] !== null && ! $secretId, 422, 'Pick the stored secret for '.$p['name'].'. Add it in Connections first.');
         $now = now();

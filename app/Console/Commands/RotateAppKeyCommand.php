@@ -141,7 +141,7 @@ class RotateAppKeyCommand extends Command
             return [0, 0];
         }
         $moved = $skipped = 0;
-        $rows = DB::table('user_secrets')->select(['id', 'user_id', 'ciphertext'])->orderBy('id')->get();
+        $rows = DB::table('user_secrets')->where('ciphertext', 'like', 'v1.%')->select(['id', 'user_id', 'ciphertext'])->orderBy('id')->get();
         foreach ($rows as $r) {
             config(['app.key' => $oldKey]);
             $plain = SecretVault::open((string) $r->user_id, (string) $r->ciphertext);
@@ -154,6 +154,22 @@ class RotateAppKeyCommand extends Command
                 DB::table('user_secrets')->where('id', $r->id)->update(['ciphertext' => SecretVault::seal((string) $r->user_id, $plain)]);
             }
             $moved++;
+        }
+        // Envelope credentials (v2): only each owner's key is wrapped by the application key.
+        if (Schema::hasTable('credential_owner_keys')) {
+            foreach (DB::table('credential_owner_keys')->orderBy('id')->get() as $r) {
+                config(['app.key' => $oldKey]);
+                $plain = \App\Support\CredentialVault::unwrapOwnerKey($r);
+                if ($plain === null) {
+                    $skipped++;
+                    continue;
+                }
+                if (! $dry) {
+                    config(['app.key' => $newKey]);
+                    DB::table('credential_owner_keys')->where('id', $r->id)->update(['wrapped_key' => \App\Support\CredentialVault::wrapOwnerKey((string) $r->owner_type, (string) $r->owner_id, $plain)]);
+                }
+                $moved++;
+            }
         }
         config(['app.key' => $oldKey]);
 

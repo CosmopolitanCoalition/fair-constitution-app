@@ -105,6 +105,12 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::post('/secrets', [$c, 'storeSecret'])->middleware('throttle:30,1')->name('connections.secrets.store');
     Route::post('/secrets/{id}/reveal', [$c, 'revealSecret'])->middleware('throttle:6,1')->name('connections.secrets.reveal');
     Route::delete('/secrets/{id}', [$c, 'deleteSecret'])->name('connections.secrets.delete');
+    // Owned credentials: who may use a stored secret, the use log, and a change of owner.
+    Route::get('/secrets/{id}/access', [$c, 'access'])->whereUuid('id')->middleware('throttle:60,1,jv-cred-access')->name('connections.secrets.access');
+    Route::post('/secrets/{id}/grants', [$c, 'grant'])->whereUuid('id')->middleware('throttle:20,1,jv-cred-grant')->name('connections.secrets.grant');
+    Route::delete('/secrets/{id}/grants/{grantId}', [$c, 'revokeGrant'])->whereUuid(['id', 'grantId'])->name('connections.secrets.grant.revoke');
+    Route::post('/secrets/{id}/transfer', [$c, 'transfer'])->whereUuid('id')->middleware('throttle:10,1,jv-cred-transfer')->name('connections.secrets.transfer');
+    Route::post('/secrets/{id}/transfer/{verb}', [$c, 'settleTransfer'])->whereUuid('id')->whereIn('verb', ['accept', 'decline'])->name('connections.secrets.transfer.settle');
     Route::post('/drafts/{id}/approve', [$c, 'approveDraft'])->name('connections.drafts.approve');
     $sv = \App\Http\Controllers\Personal\ServicesController::class;
     Route::get('/services', [$sv, 'show'])->name('connections.services');
