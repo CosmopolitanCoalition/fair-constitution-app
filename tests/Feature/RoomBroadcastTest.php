@@ -42,6 +42,20 @@ class RoomBroadcastTest extends TestCase
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
+        // The owner of a private room is read from these two tables.
+        foreach (['matrix_rooms', 'social_spaces'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('matrix_rooms', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('matrix_room_id');
+            $t->string('entity_type')->nullable();
+            $t->uuid('entity_id')->nullable();
+        });
+        Schema::create('social_spaces', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('owner_user_id')->nullable();
+        });
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         // The room gate has its own tests. Here every room named "!open" admits the person.
         $this->app->bind(MatrixPostingGateService::class, fn () => new class extends MatrixPostingGateService
@@ -92,6 +106,12 @@ class RoomBroadcastTest extends TestCase
         $seen = $this->actingAs($other)->getJson('/broadcasts?room='.urlencode('!open:x'))->assertOk()->json('live.0');
         $this->assertSame([$r['id'], false, false], [$seen['id'], $seen['mine'], $seen['can_end']]);
         $this->actingAs($other)->postJson('/broadcasts/'.$r['id'].'/stop')->assertStatus(403);
+        // The owner of the private room may end it: the host can refuse a broadcast.
+        $host = $this->user();
+        $space = (string) Str::uuid();
+        DB::table('social_spaces')->insert(['id' => $space, 'owner_user_id' => $host->id]);
+        DB::table('matrix_rooms')->insert(['id' => (string) Str::uuid(), 'matrix_room_id' => '!open:x', 'entity_type' => \App\Models\MatrixRoom::ENTITY_SOCIAL_SPACE, 'entity_id' => $space]);
+        $this->assertTrue($this->actingAs($host)->getJson('/broadcasts?room='.urlencode('!open:x'))->json('live.0.can_end'));
         $this->actingAs($this->user(true))->postJson('/broadcasts/'.$r['id'].'/stop')->assertOk();
         $row = DB::table('room_broadcasts')->find($r['id']);
         $this->assertSame(['ended', 'operator', null], [$row->status, $row->ended_by, $row->sealed_addresses]);
@@ -137,7 +157,7 @@ class RoomBroadcastTest extends TestCase
         $u = $this->user();
         $integrations = \Mockery::mock(\App\Services\Integrations\Integrations::class);
         $integrations->shouldReceive('load')->andReturn(['config' => ['client_id' => 'c'], 'secret' => 's', 'enabled' => true]);
-        $integrations->shouldReceive('client')->andReturn(Http::baseUrl('https://api.twitch.tv/helix'));
+        $integrations->shouldReceive('client')->andReturnUsing(fn () => Http::baseUrl('https://api.twitch.tv/helix'));
         Http::fake([
             'https://api.twitch.tv/helix/users*' => Http::response(['data' => [['id' => '4242']]]),
             'https://api.twitch.tv/helix/streams/key?broadcaster_id=4242' => Http::response(['data' => [['stream_key' => 'live_abc']]]),
