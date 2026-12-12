@@ -45,6 +45,13 @@ class SignInSecurityTest extends TestCase
         Cache::flush();
     }
 
+    /** The logout route also touches tables this fixture does not hold, so the guard is cleared directly. */
+    private function signOut(): void
+    {
+        auth()->guard('web')->logout();
+        $this->app['auth']->forgetGuards();
+    }
+
     private function user(string $email, bool $operator = false): User
     {
         $id = (string) Str::uuid();
@@ -88,7 +95,7 @@ class SignInSecurityTest extends TestCase
     {
         $u = $this->user('a@example.test');
         [$secret, $codes] = $this->turnOn($u);
-        $this->post('/logout');
+        $this->signOut();
         $this->assertGuest();
 
         $this->post('/login', ['email' => 'a@example.test', 'password' => 'pw-correct'])->assertRedirect('/login/verify');
@@ -100,7 +107,7 @@ class SignInSecurityTest extends TestCase
         $this->post('/login/verify', ['code' => $next]);
         $this->assertAuthenticatedAs($u);
 
-        $this->post('/logout');
+        $this->signOut();
         $this->post('/login', ['email' => 'a@example.test', 'password' => 'pw-correct'])->assertRedirect('/login/verify');
         $this->post('/login/verify', ['code' => $next])->assertSessionHasErrors('code');
         $this->assertGuest();
@@ -180,7 +187,7 @@ class SignInSecurityTest extends TestCase
         $this->get('/auth/test/callback?code=c&state='.$f['state'])->assertRedirect('/connections/security');
         $this->assertSame(1, DB::table('user_identities')->where('user_id', $u->id)->where('subject', 'subject-1')->count());
 
-        $this->post('/logout');
+        $this->signOut();
         $this->assertGuest();
         $f = $this->begin();
         $this->token = $this->idToken(['sub' => 'subject-1', 'nonce' => $f['nonce']]);
@@ -235,7 +242,7 @@ class SignInSecurityTest extends TestCase
         $this->turnOn($u);
         DB::table('user_identities')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'provider_id' => DB::table('signin_providers')->value('id'),
             'subject' => 'subject-1', 'created_at' => now(), 'updated_at' => now()]);
-        $this->post('/logout');
+        $this->signOut();
         $f = $this->begin();
         $this->token = $this->idToken(['sub' => 'subject-1', 'nonce' => $f['nonce']]);
         $this->get('/auth/test/callback?code=c&state='.$f['state'])->assertRedirect('/login/verify');
@@ -250,7 +257,7 @@ class SignInSecurityTest extends TestCase
         $this->actingAs($person)->putJson('/connections/security/providers', $body)->assertForbidden();
         $this->actingAs($this->user('op@example.test', true))->putJson('/connections/security/providers', $body)->assertNoContent();
         $this->assertSame(2, DB::table('signin_providers')->count());
-        $this->post('/logout');
+        $this->signOut();
 
         config(['cga.registration' => 'closed']);
         $this->get('/auth/test/redirect?intent=register&terms=1')->assertRedirect('/login');

@@ -36,6 +36,7 @@ class PersonalWorkspaceApiTest extends TestCase
         });
         (require base_path('database/migrations/2026_11_02_120000_create_personal_workspace_tables.php'))->up();
         (require base_path('database/migrations/2026_12_12_140000_owned_credentials.php'))->up();
+        (require base_path('database/migrations/2026_12_12_160000_signin_providers_and_two_factor.php'))->up();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
     }
 
