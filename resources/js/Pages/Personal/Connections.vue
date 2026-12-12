@@ -1,15 +1,17 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array, twoFactorOn: Boolean });
+const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array, twoFactorOn: Boolean, types: Array });
 const { t } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
 const keyForm = ref({ name: '', days: '', scopes: [] });
-const secretForm = ref({ name: '', provider: '', value: '', organization_id: '' });
+const secretForm = ref({ name: '', provider: '', value: '', organization_id: '', type: '', details: {} });
+const secretType = computed(() => (props.types || []).find(x => x.id === secretForm.value.type) || null);
+const typeName = id => (props.types || []).find(x => x.id === id)?.name || id;
 const code = ref(''); // the authenticator code, asked for when the second factor is on
 const sharing = ref({}); // id -> { grants, uses, pending, email, organization_id, days, to_email, to_organization_id }
 const newKey = ref('');
@@ -39,8 +41,8 @@ const revoke = id => run(async () => { await call(`/keys/${id}`, 'DELETE'); refr
 const copyKey = () => run(async () => { await navigator.clipboard.writeText(newKey.value); notice.value = t('c_personal.copied'); });
 const saveSecret = () => run(async () => {
     const f = secretForm.value;
-    await call('/secrets', 'POST', { name: f.name, provider: f.provider, value: f.value, organization_id: f.organization_id || null });
-    secretForm.value = { name: '', provider: '', value: '', organization_id: '' };
+    await call('/secrets', 'POST', { name: f.name, provider: f.provider || null, value: f.value, organization_id: f.organization_id || null, type: f.type || null, details: f.type ? f.details : null });
+    secretForm.value = { name: '', provider: '', value: '', organization_id: '', type: '', details: {} };
     notice.value = t('c_personal.saved');
     refresh();
 });
@@ -120,8 +122,16 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
             <label v-if="twoFactorOn">{{ t('c_personal.cred_code') }} <input v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></label>
             <form @submit.prevent="saveSecret">
                 <label>{{ t('c_personal.secret_name') }} <input v-model="secretForm.name" required maxlength="80"></label>
-                <label>{{ t('c_personal.secret_provider') }} <input v-model="secretForm.provider" required maxlength="40"></label>
-                <label>{{ t('c_personal.secret_value') }} <input v-model="secretForm.value" type="password" required autocomplete="off"></label>
+                <label>{{ t('c_personal.cred_type') }}
+                    <select v-model="secretForm.type" @change="secretForm.details = {}">
+                        <option value="">{{ t('c_personal.cred_type_other') }}</option>
+                        <option v-for="ty in types" :key="ty.id" :value="ty.id">{{ ty.name }}</option>
+                    </select>
+                </label>
+                <label v-if="!secretType">{{ t('c_personal.secret_provider') }} <input v-model="secretForm.provider" required maxlength="40"></label>
+                <label v-for="fd in secretType?.fields || []" :key="fd.key">{{ fd.label }} <input v-model="secretForm.details[fd.key]" :required="fd.required" maxlength="300" autocomplete="off"></label>
+                <label v-if="secretType?.multiline">{{ secretType.secret }} <textarea v-model="secretForm.value" required rows="6" autocomplete="off" spellcheck="false"></textarea></label>
+                <label v-else>{{ secretType ? secretType.secret : t('c_personal.secret_value') }} <input v-model="secretForm.value" type="password" required autocomplete="off"></label>
                 <label v-if="organizations.length">{{ t('c_personal.cred_owner') }}
                     <select v-model="secretForm.organization_id">
                         <option value="">{{ t('c_personal.cred_owner_me') }}</option>
@@ -133,7 +143,8 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
             <p v-if="!secrets.length" class="muted">{{ t('c_personal.no_secrets') }}</p>
             <ul>
                 <li v-for="s in secrets" :key="s.id">
-                    <strong>{{ s.name }}</strong> {{ s.provider }} <code>{{ s.hint }}</code>
+                    <strong>{{ s.name }}</strong> {{ s.type ? typeName(s.type) : s.provider }} <code>{{ s.hint }}</code>
+                    <span v-if="Object.keys(s.details || {}).length" class="muted"> {{ Object.values(s.details).join(' · ') }}</span>
                     <template v-if="revealing[s.id]?.value !== undefined">
                         <code>{{ revealing[s.id].value }}</code>
                         <button class="btn btn--secondary" @click="hide(s.id)">{{ t('c_personal.hide') }}</button>

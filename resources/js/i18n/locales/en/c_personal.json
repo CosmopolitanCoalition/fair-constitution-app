@@ -508,5 +508,7 @@
   "people_reset": "Password link",
   "people_reset_2fa": "Password link, second factor off",
   "people_prev": "Earlier",
-  "people_next": "Later"
+  "people_next": "Later",
+  "cred_type": "Kind of credential",
+  "cred_type_other": "Other (name the service yourself)"
 }

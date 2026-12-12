@@ -31,6 +31,7 @@ class ConnectionsController extends Controller
                 ->get(['id', 'name', 'key_prefix', 'scopes', 'last_used_at', 'expires_at', 'revoked_at', 'created_at'])
                 ->map(fn ($k) => (array) $k + ['scopes' => json_decode($k->scopes, true)]),
             'secrets' => $this->managed($access, (string) $id),
+            'types' => \App\Support\CredentialTypes::all(),
             'shared' => $access->usableBy((string) $id)->where('access', 'granted')->values(),
             'incoming' => $this->incoming($access, (string) $id),
             'organizations' => $this->organizations($access->organizationsManagedBy((string) $id)),
@@ -64,9 +65,19 @@ class ConnectionsController extends Controller
     public function storeSecret(Request $request, CredentialAccess $access)
     {
         $d = $request->validate([
-            'name' => 'required|string|max:80', 'provider' => 'required|string|max:40', 'value' => 'required|string|max:20000',
-            'organization_id' => 'nullable|uuid',
+            'name' => 'required|string|max:80', 'provider' => 'required_without:type|nullable|string|max:40', 'value' => 'required|string|max:20000',
+            'organization_id' => 'nullable|uuid', 'type' => 'nullable|string|max:32', 'details' => 'nullable|array|max:12',
         ]);
+        // A typed credential names its kind and carries the details that are not secret.
+        $typed = [];
+        if (! empty($d['type'])) {
+            $type = \App\Support\CredentialTypes::find($d['type']);
+            abort_unless($type, 422, 'Unknown credential type.');
+            $details = \App\Support\CredentialTypes::details($type, $d['details'] ?? []);
+            abort_if(is_string($details), 422, is_string($details) ? $details : '');
+            $typed = ['credential_type' => $type['id'], 'details' => json_encode($details)];
+            $d['provider'] = ($d['provider'] ?? '') ?: $type['id'];
+        }
         $uid = (string) $request->user()->id;
         $ownerType = 'user';
         $ownerId = $uid;
@@ -81,7 +92,7 @@ class ConnectionsController extends Controller
             abort_unless($access->manages($uid, $existing), 422, 'That name is in use by a credential you no longer control.');
             DB::table('user_secrets')->where('id', $existing->id)->update(
                 CredentialVault::seal((string) $existing->owner_type, (string) $existing->owner_id, (string) $existing->id, $d['value'])
-                + ['provider' => $d['provider'], 'hint' => SecretVault::hint($d['value']), 'updated_at' => now()]
+                + ['provider' => $d['provider'], 'hint' => SecretVault::hint($d['value']), 'updated_at' => now()] + $typed
             );
             $access->log($existing, $uid, 'replace', 'ok');
 
@@ -92,7 +103,7 @@ class ConnectionsController extends Controller
         DB::table('user_secrets')->insert(CredentialVault::seal($ownerType, $ownerId, $id, $d['value']) + [
             'id' => $id, 'user_id' => $uid, 'name' => $d['name'], 'provider' => $d['provider'], 'hint' => SecretVault::hint($d['value']),
             'owner_type' => $ownerType, 'owner_id' => $ownerId, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + $typed);
 
         return response()->noContent(201);
     }
@@ -251,13 +262,15 @@ class ConnectionsController extends Controller
         $rows = DB::table('user_secrets')->where(fn ($q) => $q
             ->where(fn ($w) => $w->where('owner_type', 'user')->where('owner_id', $uid))
             ->orWhere(fn ($w) => $w->where('owner_type', 'organization')->whereIn('owner_id', $orgs ?: ['00000000-0000-0000-0000-000000000000'])))
-            ->orderBy('name')->get(['id', 'name', 'provider', 'hint', 'owner_type', 'owner_id', 'pending_owner_type', 'pending_owner_id', 'updated_at']);
+            ->orderBy('name')->get();
         $counts = DB::table('credential_grants')->whereIn('credential_id', $rows->pluck('id')->all())->whereNull('revoked_at')
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->selectRaw('credential_id, count(*) as n')->groupBy('credential_id')->pluck('n', 'credential_id');
 
         return $rows->map(fn ($r) => [
             'id' => $r->id, 'name' => $r->name, 'provider' => $r->provider, 'hint' => $r->hint, 'updated_at' => $r->updated_at,
+            // Absent on a box that has not run the credential types migration yet.
+            'type' => $r->credential_type ?? null, 'details' => json_decode((string) ($r->details ?? ''), true) ?: [],
             'owner_type' => $r->owner_type, 'owner_label' => $access->ownerLabel((string) $r->owner_type, (string) $r->owner_id),
             'grants' => (int) ($counts[$r->id] ?? 0),
             'pending' => $r->pending_owner_id ? $access->ownerLabel((string) $r->pending_owner_type, (string) $r->pending_owner_id) : null,
