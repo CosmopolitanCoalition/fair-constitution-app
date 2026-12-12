@@ -27,33 +27,34 @@ carry() { # id source width height kbit outputs
         -f tee "$out"
 }
 
+pkill ffmpeg 2>/dev/null   # nothing from an earlier run of this loop keeps sending
+: > "$RUN/started"
+tab=$(printf '\t')
+
 while true; do
+    # A broadcast is carried while a process with its id in the command line lives. ffmpeg starts a
+    # second process of its own, so a saved process number would point at the wrong one.
     running=""
-    for f in "$RUN"/*.pid; do
-        [ -f "$f" ] || continue
-        id=$(basename "$f" .pid)
-        if kill -0 "$(cat "$f")" 2>/dev/null; then running="$running,$id"; else rm -f "$f"; fi
-    done
+    while read -r id; do
+        [ -n "$id" ] && pgrep -f "ffmpeg.*$id" >/dev/null && running="$running,$id"
+    done < "$RUN/started"
     jobs=$(wget -q -T 5 -O - --header "X-Broadcast-Secret: ${STREAM_SERVER_SECRET}" "$APP/internal/broadcast/jobs?running=${running#,}") || { sleep 2; continue; }
-    wanted=""
-    tab=$(printf '\t')
+    : > "$RUN/wanted"
     echo "$jobs" | while IFS="$tab" read -r id src w h kb out; do
         [ -n "$id" ] || continue
-        echo "$id" >> "$RUN/wanted.new"
-        if [ ! -f "$RUN/$id.pid" ]; then
+        echo "$id" >> "$RUN/wanted"
+        if ! pgrep -f "ffmpeg.*$id" >/dev/null; then
+            grep -qx "$id" "$RUN/started" || echo "$id" >> "$RUN/started"
             ( carry "$id" "$src" "$w" "$h" "$kb" "$out" ) >> "$RUN/$id.log" 2>&1 &
-            echo $! > "$RUN/$id.pid"
         fi
     done
-    touch "$RUN/wanted.new"
-    for f in "$RUN"/*.pid; do
-        [ -f "$f" ] || continue
-        id=$(basename "$f" .pid)
-        if ! grep -qx "$id" "$RUN/wanted.new"; then
-            kill "$(cat "$f")" 2>/dev/null
-            rm -f "$f" "$RUN/$id.log" "$PIPES/$id.fifo"
+    while read -r id; do
+        [ -n "$id" ] || continue
+        if grep -qx "$id" "$RUN/wanted"; then echo "$id"; else
+            pkill -f "ffmpeg.*$id" 2>/dev/null
+            rm -f "$RUN/$id.log" "$PIPES/$id.fifo"
         fi
-    done
-    rm -f "$RUN/wanted.new"
+    done < "$RUN/started" > "$RUN/started.next"
+    mv "$RUN/started.next" "$RUN/started"
     sleep 2
 done

@@ -338,6 +338,7 @@ services:
     container_name: ${CONTAINER_PREFIX:-fc}_mediamtx
     profiles: ["broadcast"]
     restart: unless-stopped
+    init: true   # reaps the encoder processes that end
     entrypoint: ["/bin/sh", "/scripts/start.sh"]
     environment:
       STREAM_SERVER_SECRET: ${STREAM_SERVER_SECRET:-}
