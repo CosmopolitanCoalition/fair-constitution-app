@@ -52,6 +52,23 @@ class DeviceActions
         return null;
     }
 
+    /**
+     * One call to a device that speaks over a socket. A key the device gives at the first connection goes into the person's vault.
+     *
+     * @param  array{config: array<string, mixed>, secret: ?string}  $loaded
+     * @return array{ok: bool, answer: mixed, key: ?string, message: string}
+     */
+    public function socketCall(string $userId, string $key, array $template, array $loaded, ?array $call, float $wait): array
+    {
+        $out = app(SsapDevice::class)->run($template, $loaded['config'], $loaded['secret'] ?: null, $call, $wait);
+        if ($out['key']) {
+            $id = \App\Services\Credentials\PersonalSecrets::keep($userId, $template['name'].' · '.$key, Integrations::base($key), $out['key']);
+            DB::table('user_integrations')->where(['user_id' => $userId, 'provider' => $key])->update(['secret_id' => $id, 'updated_at' => now()]);
+        }
+
+        return $out;
+    }
+
     /** Run the action with this role on the named device. Null when the person has no device of that name. */
     public function run(string $userId, string $spoken, string $role, ?int $value = null): ?string
     {
@@ -70,6 +87,12 @@ class DeviceActions
         $call = ConnectorTemplates::call($d['template'], (string) $action['id'], $d['config'], $given);
         if (is_string($call)) {
             return $call;
+        }
+        if (($d['template']['protocol'] ?? '') === 'ssap') {
+            $loaded = $this->integrations->load($userId, $d['key']);
+            $out = $loaded ? $this->socketCall($userId, $d['key'], $d['template'], $loaded, $call, 4.0) : ['ok' => false];
+
+            return $out['ok'] ? '' : 'The '.$d['name'].' did not do that.';
         }
         try {
             $client = $this->integrations->client($userId, $d['key']);

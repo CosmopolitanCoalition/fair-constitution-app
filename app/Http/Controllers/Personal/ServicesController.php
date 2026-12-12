@@ -109,7 +109,7 @@ class ServicesController extends Controller
         $secretId = $d['secret_id'] ?? null;
         if ($p['secret'] !== null && trim((string) ($d['secret_value'] ?? '')) !== '') {
             // The person pasted the key on the service's own card. It goes into their vault under the service's name, and this card uses it.
-            $secretId = $this->keepSecret($uid, $p['name'].' · '.$provider, Integrations::base($provider), trim($d['secret_value']));
+            $secretId = \App\Services\Credentials\PersonalSecrets::keep($uid, $p['name'].' · '.$provider, Integrations::base($provider), trim($d['secret_value']));
         } elseif ($secretId) {
             $credential = DB::table('user_secrets')->where('id', $secretId)->first();
             abort_unless($credential && app(\App\Services\Credentials\CredentialAccess::class)->mayUse($uid, $credential, 'connect'), 422, 'Pick a stored secret you own or one that is shared with you.');
@@ -129,22 +129,6 @@ class ServicesController extends Controller
             : DB::table('user_integrations')->insert($row + ['id' => (string) Str::uuid(), 'user_id' => $uid, 'provider' => $provider, 'created_at' => $now]);
 
         return response()->noContent();
-    }
-
-    /** Store a pasted key in the person's own vault, or replace the one this card stored before. Returns the credential id. */
-    private function keepSecret(string $uid, string $name, string $provider, string $value): string
-    {
-        $existing = DB::table('user_secrets')->where(['user_id' => $uid, 'owner_type' => 'user', 'owner_id' => $uid, 'name' => $name])->first();
-        $id = $existing->id ?? (string) Str::uuid();
-        $sealed = \App\Support\CredentialVault::seal('user', $uid, (string) $id, $value) + ['provider' => $provider, 'hint' => \App\Support\SecretVault::hint($value), 'updated_at' => now()];
-        if ($existing) {
-            DB::table('user_secrets')->where('id', $id)->update($sealed);
-        } else {
-            abort_if(DB::table('user_secrets')->where('user_id', $uid)->count() >= 100, 422, 'Too many stored secrets.');
-            DB::table('user_secrets')->insert($sealed + ['id' => $id, 'user_id' => $uid, 'name' => $name, 'owner_type' => 'user', 'owner_id' => $uid, 'created_at' => now()]);
-        }
-
-        return (string) $id;
     }
 
     public function test(Request $request, string $provider, Integrations $integrations)
@@ -169,6 +153,11 @@ class ServicesController extends Controller
         abort_unless($c, 422, 'Save and connect this service first.');
         $call = \App\Services\Integrations\ConnectorTemplates::call($template, $action, $c['config'], (array) $request->input('params', []));
         abort_if(is_string($call), 422, is_string($call) ? $call : '');
+        if (($template['protocol'] ?? '') === 'ssap') {
+            $out = app(\App\Services\Integrations\DeviceActions::class)->socketCall($uid, $provider, $template, $c, $call, 8.0);
+
+            return response()->json(['ok' => $out['ok'], 'status' => $out['ok'] ? 200 : 502, 'answer' => $out['answer'] ?? $out['message']]);
+        }
         $client = $integrations->client($uid, $provider);
         abort_unless($client, 422, 'The service is not connected, or it refused the credential.');
         try {

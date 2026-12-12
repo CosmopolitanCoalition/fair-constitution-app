@@ -181,6 +181,12 @@ class Integrations
                 if (isset($template['reach'])) {
                     return ['ok' => true, 'message' => $template['reach'] === 'browser' ? 'Saved. This service is reached from your own browser, not from the node.' : 'Saved. A stream target is used when a room is sent out. It has no test call.'];
                 }
+                if (($template['protocol'] ?? '') === 'ssap') {
+                    // The first test waits while the person accepts the prompt on the television.
+                    $out = app(DeviceActions::class)->socketCall($userId, $provider, $template, $c, null, 30.0);
+
+                    return ['ok' => $out['ok'], 'message' => $out['message']];
+                }
                 $client = $this->client($userId, $provider);
                 if (! $client) {
                     return ['ok' => false, 'message' => 'The service refused the credential, or the address is not allowed.'];

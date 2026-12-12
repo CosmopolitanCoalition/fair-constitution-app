@@ -61,7 +61,7 @@ class ConnectorTemplatesTest extends TestCase
     public function test_every_template_file_is_well_formed(): void
     {
         $all = ConnectorTemplates::all();
-        $this->assertGreaterThanOrEqual(32, count($all));
+        $this->assertGreaterThanOrEqual(33, count($all));
         $builtIn = array_column(Integrations::catalog(), 'id');
         foreach ($all as $t) {
             $id = $t['id'];
@@ -220,6 +220,76 @@ class ConnectorTemplatesTest extends TestCase
         Http::assertSent(fn (OutRequest $r) => $r->url() === 'http://192.168.50.9/rpc/Switch.Set?id=0&on=true');
         $this->postJson('/connections/services/sonos/run/set_volume', ['params' => ['volume' => 'loud']])->assertStatus(422);
         $this->postJson('/connections/services/sonos/run/get_volume')->assertOk()->assertJsonPath('answer', '<ok/>');
+    }
+
+    public function test_a_television_pairs_once_keeps_its_key_and_takes_spoken_commands(): void
+    {
+        // A scripted television: it answers a registration with a key, and any request with success.
+        $sent = new \ArrayObject;
+        $tv = new class($sent) extends \App\Support\WebSocketLite
+        {
+            private array $queue = [];
+
+            public function __construct(private \ArrayObject $sent) {}
+
+            public function send(string $text): bool
+            {
+                $m = json_decode($text, true);
+                $this->sent->append($m);
+                $this->queue[] = $m['type'] === 'register'
+                    ? json_encode(['type' => 'registered', 'id' => 'register', 'payload' => ['client-key' => $m['payload']['client-key'] ?? 'key-from-tv']])
+                    : json_encode(['type' => 'response', 'id' => $m['id'], 'payload' => ['returnValue' => true, 'volume' => 12]]);
+
+                return true;
+            }
+
+            public function read(float $timeout = 5.0): ?string
+            {
+                return array_shift($this->queue);
+            }
+
+            public function close(): void {}
+        };
+        $this->app->bind(\App\Services\Integrations\SsapDevice::class, fn () => new class($tv) extends \App\Services\Integrations\SsapDevice
+        {
+            public function __construct(private \App\Support\WebSocketLite $tv) {}
+
+            protected function socket(string $url): ?\App\Support\WebSocketLite
+            {
+                return $url === 'wss://192.168.50.60:3001' ? $this->tv : null;
+            }
+        });
+        Http::fake();
+        $this->putJson('/connections/services/lg_webos', ['config' => ['host' => '192.168.50.60'], 'label' => 'TV'])->assertNoContent();
+        $this->postJson('/connections/services/lg_webos/test')->assertOk()->assertJsonPath('ok', true);
+        $this->assertArrayNotHasKey('client-key', $sent[0]['payload']);
+        $this->assertSame('PROMPT', $sent[0]['payload']['pairingType']);
+        $secret = DB::table('user_secrets')->where('name', 'LG television (webOS) · lg_webos')->first();
+        $this->assertNotNull($secret, 'the key the television gave is in the vault');
+        $this->assertSame($secret->id, DB::table('user_integrations')->where('provider', 'lg_webos')->value('secret_id'));
+        $this->assertStringNotContainsString('key-from-tv', json_encode($secret));
+
+        $voice = app(\App\Services\Assistant\VoiceCommands::class);
+        $this->assertSame('', $voice->handle((string) $this->u->id, 'TV volume up'));
+        $this->assertSame('key-from-tv', $sent[1]['payload']['client-key'], 'the stored key is presented the next time');
+        $this->assertSame('ssap://audio/volumeUp', $sent[2]['uri']);
+        $this->assertSame('', $voice->handle((string) $this->u->id, 'set the tv volume to 15'));
+        $this->assertSame(['ssap://audio/setVolume', ['volume' => 15]], [$sent[4]['uri'], $sent[4]['payload']]);
+        $this->postJson('/connections/services/lg_webos/run/volume')->assertOk()->assertJson(['ok' => true, 'answer' => ['volume' => 12]]);
+        $this->assertSame(1, DB::table('user_secrets')->where('name', 'LG television (webOS) · lg_webos')->count());
+        Http::assertNothingSent();
+    }
+
+    public function test_socket_frames_survive_a_round_trip(): void
+    {
+        foreach ([0, 5, 125, 126, 70000] as $n) {
+            $text = str_repeat('é', intdiv($n, 2)).str_repeat('x', $n % 2);
+            $buffer = \App\Support\WebSocketLite::frame($text).'rest';
+            $this->assertSame([1, $text, true], \App\Support\WebSocketLite::parse($buffer), "length $n");
+            $this->assertSame('rest', $buffer);
+        }
+        $part = substr(\App\Support\WebSocketLite::frame('hello'), 0, 4);
+        $this->assertNull(\App\Support\WebSocketLite::parse($part));
     }
 
     public function test_a_browser_or_stream_service_is_stored_and_never_called(): void

@@ -1,0 +1,180 @@
+{
+  "id": "lg_webos",
+  "name": "LG television (webOS)",
+  "group": "devices",
+  "protocol": "ssap",
+  "does": "An LG television on your network: volume, playback, inputs, apps and power off. The first test shows a prompt on the television; accept it with the remote. Power on is not possible this way while the television is fully off.",
+  "docs": "https://webostv.developer.lge.com/develop/guides/luna-service-introduction",
+  "api": "wss://{host}:3001",
+  "secret": "Pairing key (leave empty: the television gives it)",
+  "secret_optional": true,
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the television on your network (for example 192.168.1.60)",
+      "required": true
+    }
+  ],
+  "auth": {
+    "type": "none"
+  },
+  "actions": [
+    {
+      "id": "power_off",
+      "name": "Power off",
+      "method": "POST",
+      "path": "/system/turnOff",
+      "params": [],
+      "role": "power_off"
+    },
+    {
+      "id": "volume_up",
+      "name": "Volume up",
+      "method": "POST",
+      "path": "/audio/volumeUp",
+      "params": [],
+      "role": "volume_up"
+    },
+    {
+      "id": "volume_down",
+      "name": "Volume down",
+      "method": "POST",
+      "path": "/audio/volumeDown",
+      "params": [],
+      "role": "volume_down"
+    },
+    {
+      "id": "set_volume",
+      "name": "Set the volume",
+      "method": "POST",
+      "path": "/audio/setVolume",
+      "params": [
+        {
+          "key": "volume",
+          "label": "Volume, 0 to 100",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "role": "set_volume",
+      "json": {
+        "volume": "{volume}"
+      }
+    },
+    {
+      "id": "mute",
+      "name": "Mute",
+      "method": "POST",
+      "path": "/audio/setMute",
+      "params": [],
+      "role": "mute",
+      "json": {
+        "mute": true
+      }
+    },
+    {
+      "id": "unmute",
+      "name": "Unmute",
+      "method": "POST",
+      "path": "/audio/setMute",
+      "params": [],
+      "role": "unmute",
+      "json": {
+        "mute": false
+      }
+    },
+    {
+      "id": "play",
+      "name": "Play",
+      "method": "POST",
+      "path": "/media.controls/play",
+      "params": [],
+      "role": "play"
+    },
+    {
+      "id": "pause",
+      "name": "Pause",
+      "method": "POST",
+      "path": "/media.controls/pause",
+      "params": [],
+      "role": "pause"
+    },
+    {
+      "id": "stop",
+      "name": "Stop",
+      "method": "POST",
+      "path": "/media.controls/stop",
+      "params": [],
+      "role": "stop"
+    },
+    {
+      "id": "apps",
+      "name": "Installed apps",
+      "method": "POST",
+      "path": "/com.webos.applicationManager/listLaunchPoints",
+      "params": []
+    },
+    {
+      "id": "launch",
+      "name": "Open an app",
+      "method": "POST",
+      "path": "/system.launcher/launch",
+      "params": [
+        {
+          "key": "id",
+          "label": "App ID (for example netflix)",
+          "required": true
+        }
+      ],
+      "json": {
+        "id": "{id}"
+      }
+    },
+    {
+      "id": "inputs",
+      "name": "Inputs",
+      "method": "POST",
+      "path": "/tv/getExternalInputList",
+      "params": []
+    },
+    {
+      "id": "input",
+      "name": "Switch input",
+      "method": "POST",
+      "path": "/tv/switchInput",
+      "params": [
+        {
+          "key": "input_id",
+          "label": "Input ID (for example HDMI_1)",
+          "required": true
+        }
+      ],
+      "json": {
+        "inputId": "{input_id}"
+      }
+    },
+    {
+      "id": "toast",
+      "name": "Show a message on screen",
+      "method": "POST",
+      "path": "/system.notifications/createToast",
+      "params": [
+        {
+          "key": "message",
+          "label": "Message",
+          "required": true
+        }
+      ],
+      "json": {
+        "message": "{message}"
+      }
+    },
+    {
+      "id": "volume",
+      "name": "Read the volume",
+      "method": "POST",
+      "path": "/audio/getVolume",
+      "params": []
+    }
+  ]
+}
