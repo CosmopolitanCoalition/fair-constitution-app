@@ -5,6 +5,17 @@
 import { computed, ref, watch } from 'vue';
 
 const STORE = 'cga.assistant.thread';
+
+/* The pages this tab showed, newest last. Sent with a message so a short request follows the screen. Never stored. */
+const trail = [];
+function screenNow() {
+    const path = window.location.pathname;
+    if (trail[trail.length - 1] !== path) { trail.push(path); if (trail.length > 6) trail.shift(); }
+    const main = document.querySelector('main')?.cloneNode(true);
+    main?.querySelectorAll('nav, button, select, input, textarea, svg, script, style, [data-jarvis-card], [data-assistant-drawer]').forEach(n => n.remove());
+    return { path, title: document.title.slice(0, 200), text: (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1) };
+}
+if (typeof document !== 'undefined') document.addEventListener('inertia:navigate', () => { const p = window.location.pathname; if (trail[trail.length - 1] !== p) { trail.push(p); if (trail.length > 6) trail.shift(); } });
 const isOpen = ref(false);
 const listening = ref(false);
 const thread = ref(load());
@@ -66,7 +77,7 @@ export function useAssistant() {
         thread.value.push({ id: Date.now().toString(36) + 'a' + thread.value.length, role: 'assistant', at: new Date().toISOString(), pending: true, text: '' });
         const slot = thread.value[thread.value.length - 1];
         try {
-            const { data } = await window.axios.post('/node/assistant/chat', { message: body, history });
+            const { data } = await window.axios.post('/node/assistant/chat', { message: body, history, screen: screenNow() });
             slot.text = data.text;
             slot.mode = data.mode;
             slot.tool = data.tool;

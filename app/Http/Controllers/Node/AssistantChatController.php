@@ -17,8 +17,15 @@ class AssistantChatController extends Controller
             'history' => ['nullable', 'array', 'max:40'],
             'history.*.role' => ['nullable', 'string', 'max:12'],
             'history.*.text' => ['nullable', 'string', 'max:4000'],
+            // The page the person asks from. Used for this answer only, never stored.
+            'screen' => ['nullable', 'array'],
+            'screen.path' => ['required_with:screen', 'string', 'max:200'],
+            'screen.title' => ['nullable', 'string', 'max:200'],
+            'screen.text' => ['nullable', 'string', 'max:4000'],
+            'screen.trail' => ['nullable', 'array', 'max:8'],
+            'screen.trail.*' => ['string', 'max:200'],
         ]);
 
-        return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? []));
+        return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['screen' => $data['screen'] ?? null]));
     }
 }

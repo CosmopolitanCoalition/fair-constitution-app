@@ -32,6 +32,7 @@ class OverlayController extends Controller
         $d = $r->validate(['path' => 'required|string|max:200', 'title' => 'nullable|string|max:200', 'text' => 'nullable|string|max:4000']);
         if ($r->session()->get('kiosk')) {
             \Illuminate\Support\Facades\Cache::put('jarvis:ui:'.$r->user()->id, $d, 60);
+            app(\App\Services\Assistant\ScreenContext::class)->saw((string) $r->user()->id, $d['path']);
         }
 
         return response()->noContent();

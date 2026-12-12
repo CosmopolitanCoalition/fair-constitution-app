@@ -18,11 +18,15 @@ class AssistantService
     public function __construct(
         private readonly AssistantAccess $access,
         private readonly AssistantTools $tools,
+        private readonly ScreenContext $screens,
     ) {}
+
+    /** The screen in front of the person for the request being answered. Never stored. */
+    private ?array $screen = null;
 
     /**
      * @param  list<array{role: string, text: string}>  $history
-     * @param  array{role?: ?string, brain?: ?string, summary?: ?string}  $chat  what the conversation itself carries: its role, its model choice, the summary of its older messages
+     * @param  array{role?: ?string, brain?: ?string, summary?: ?string, screen?: ?array}  $chat  what the conversation itself carries: its role, its model choice, the summary of its older messages, and the screen the person asks from
      * @return array{text: string, mode: string, tool: ?string, denied: ?string, usage?: array{in: int, out: int}}
      */
     public function reply(string $userId, string $message, array $history = [], array $chat = []): array
@@ -31,6 +35,7 @@ class AssistantService
         if ($message === '') {
             return $this->out('Say or type something and I will try to help.', 'router');
         }
+        $this->screen = $this->screens->current($userId, $chat['screen'] ?? null);
         $llm = $this->llm($userId, $chat['brain'] ?? null);
         if ($llm) {
             return $this->viaModel($userId, $message, $history, $llm, $chat);
@@ -57,6 +62,9 @@ class AssistantService
         }
         if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
+        }
+        if ($best === null && ($short = $this->screens->shortRequest($userId, $this->screen, $norm))) {
+            return $this->runTool($userId, $short['tool'], $short['args'], 'router');
         }
         if ($best === null) {
             return $this->out('No model is connected to this node, so I can only run tools by phrase. Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".', 'router');
@@ -216,6 +224,7 @@ class AssistantService
         }
         $r = $this->tools->run($userId, $toolId, $args);
         $this->audit($userId, $toolId);
+        $this->screens->used($userId, $this->screen, $toolId);
 
         return ['text' => $r['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
     }
@@ -291,12 +300,7 @@ class AssistantService
             $line .= ' Open tasks: '.DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', app(\App\Services\Household\Households::class)->shared($userId, 'task_projects')))->whereNull('deleted_at')->where('status', 'open')->count().'.';
         }
 
-        $ui = \Illuminate\Support\Facades\Cache::get('jarvis:ui:'.$userId);
-        if ($ui) {
-            $line .= ' The display shows '.$ui['path'].'.';
-        }
-
-        return $line;
+        return $line.$this->screens->line($userId, $this->screen);
     }
 
     /** The person's own standing rules for the assistant: active notes in the guide section. */
