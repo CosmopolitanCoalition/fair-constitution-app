@@ -81,7 +81,7 @@ class ServicesController extends Controller
             $credential = DB::table('user_secrets')->where('id', $secretId)->first();
             abort_unless($credential && app(\App\Services\Credentials\CredentialAccess::class)->mayUse($uid, $credential, 'connect'), 422, 'Pick a stored secret you own or one that is shared with you.');
         }
-        abort_if($p['secret'] !== null && ! $secretId, 422, 'Pick the stored secret for '.$p['name'].'. Add it in Connections first.');
+        abort_if($p['secret'] !== null && empty($p['secret_optional']) && ! $secretId, 422, 'Pick the stored secret for '.$p['name'].'. Add it in Connections first.');
         $now = now();
         $exists = DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->exists();
         $row = ['config' => json_encode($config), 'secret_id' => $secretId, 'enabled' => $d['enabled'] ?? true, 'updated_at' => $now, 'last_status' => null, 'last_message' => null];

@@ -1490,6 +1490,7 @@ Route::middleware('auth')->prefix('civic')->name('civic.')->group(function () {
     Route::get('/residency', [ResidencyController::class, 'show'])->name('residency');
     // Point-first declare preview: smallest containing jurisdiction + chain.
     Route::post('/residency/locate', [ResidencyController::class, 'locate'])->name('residency.locate');
+    Route::post('/residency/address', [ResidencyController::class, 'address'])->middleware('throttle:10,1,residency-address')->name('residency.address');
     Route::post('/residency/declare', [ResidencyController::class, 'declare'])->name('residency.declare');
     Route::post('/residency/confirm', [ResidencyController::class, 'confirm'])->name('residency.confirm');
     Route::post('/residency/redeclare', [ResidencyController::class, 'redeclare'])->name('residency.redeclare');

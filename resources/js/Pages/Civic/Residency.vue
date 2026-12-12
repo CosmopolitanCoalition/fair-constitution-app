@@ -54,6 +54,7 @@ const props = defineProps({
     defaultThreshold: { type: Number, default: 30 },
     panel: { type: String, default: 'undeclared' },
     associations: { type: Array, default: () => [] },
+    addressLookup: { type: Boolean, default: false },
 });
 
 const page = usePage();
@@ -149,6 +150,35 @@ function useMyLocation() {
             locateError.value = error.appDisabled ? t('c_app.location_stopped') : error.code === 1 ? t('c_app.location_denied') : t('c_app.location_unavailable');
         },
     );
+}
+
+/* Address entry: offered only when the node operator connected a lookup service. A chosen match
+   gives a point, and the point is handled exactly like a map click. */
+const address = ref('');
+const addressMatches = ref([]);
+const addressBusy = ref(false);
+const addressError = ref(null);
+async function findAddress() {
+    addressBusy.value = true; addressError.value = null; addressMatches.value = [];
+    try {
+        const res = await csrfFetch('/civic/residency/address', {
+            method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ address: address.value }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.message || t('c_civic.residency.address_failed', 'The address could not be checked.'));
+        addressMatches.value = data.matches || [];
+        if (!addressMatches.value.length) addressError.value = t('c_civic.residency.address_none', 'No place matches that address. Check the spelling, or click your home on the map.');
+    } catch (error) {
+        addressError.value = error.message;
+    } finally {
+        addressBusy.value = false;
+    }
+}
+function chooseAddress(m) {
+    addressMatches.value = [];
+    setPickerPin(m.lat, m.lng);
+    if (pickerMap) pickerMap.setView([m.lat, m.lng], 14);
+    locatePoint(m.lat, m.lng);
 }
 
 const search = ref('');
@@ -650,6 +680,19 @@ onBeforeUnmount(() => {
                         </Btn>
                         <span class="gloss">{{ t('c_civic.residency.or_click_map', 'or click your home on the map') }}</span>
                     </div>
+
+                    <form v-if="addressLookup" class="stack" style="margin-block-end: var(--space-3)" @submit.prevent="findAddress">
+                        <label for="residency-address">{{ t('c_civic.residency.address_label', 'Or type your address') }}</label>
+                        <div class="cluster">
+                            <input id="residency-address" v-model="address" class="field-input" name="address" autocomplete="street-address" minlength="4" maxlength="200" required />
+                            <Btn type="submit" variant="secondary" :disabled="addressBusy">{{ addressBusy ? t('c_civic.residency.address_checking', 'Checking…') : t('c_civic.residency.address_check', 'Check address') }}</Btn>
+                        </div>
+                        <span class="gloss">{{ t('c_civic.residency.address_privacy', 'The address is sent to the lookup service this node uses. It is not stored here. Only the point is kept.') }}</span>
+                        <ul v-if="addressMatches.length">
+                            <li v-for="(m, i) in addressMatches" :key="i"><button type="button" class="btn btn--secondary" @click="chooseAddress(m)">{{ m.label }}</button></li>
+                        </ul>
+                        <p v-if="addressError" class="field-error" role="alert">{{ addressError }}</p>
+                    </form>
 
                     <div class="map-wrap" style="margin-block-end: var(--space-3)">
                         <div ref="pickerEl" class="boundary-map" role="region" :aria-label="t('c_civic.residency.map_click', 'Map — click where you live')"></div>

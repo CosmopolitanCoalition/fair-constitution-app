@@ -89,6 +89,8 @@ class ResidencyController extends Controller
             'defaultThreshold' => config('cga.residency_instant', false) ? 0 : ResidencyService::DEFAULT_THRESHOLD_DAYS,
             'panel'        => $panel,
             'associations' => $this->roles->associationsFor($user),
+            // The address field appears only when the node operator connected a lookup service.
+            'addressLookup' => app(\App\Services\Integrations\AddressLookup::class)->available(),
         ]);
     }
 
@@ -101,6 +103,20 @@ class ResidencyController extends Controller
      * normal F-IND-003 declare submit. 404-shaped payload when the point
      * is in open water / outside every loaded boundary.
      */
+    /**
+     * POST /civic/residency/address {address} — matches for a typed address, each with a point.
+     * Read-only. The address goes to the operator's lookup service and is not stored.
+     */
+    public function address(Request $request, \App\Services\Integrations\AddressLookup $lookup): JsonResponse
+    {
+        $d = $request->validate(['address' => ['required', 'string', 'min:4', 'max:200']]);
+        abort_unless($lookup->available(), 404);
+        $matches = $lookup->search($d['address']);
+        abort_if($matches === null, 502, 'The address service did not answer.');
+
+        return response()->json(['matches' => $matches]);
+    }
+
     public function locate(Request $request): JsonResponse
     {
         $validated = $request->validate([

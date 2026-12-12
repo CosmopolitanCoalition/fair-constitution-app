@@ -24,6 +24,8 @@ class Integrations
                 'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.70/zabbix)', 'required' => true]]],
             ['id' => 'cloudflare', 'name' => 'Cloudflare', 'does' => 'Your domain and the tunnel that makes this node reachable from outside.', 'secret' => 'Cloudflare API token',
                 'fields' => [['key' => 'zone', 'label' => 'Domain (for example example.org)', 'required' => true]]],
+            ['id' => 'geocoder', 'name' => 'Address lookup', 'does' => 'Finds the point for a typed address when a person sets their home. Set by the node operator. Works with Nominatim and services that copy it.', 'secret' => 'Service key (leave empty when the service needs none)', 'secret_optional' => true,
+                'fields' => [['key' => 'base_url', 'label' => 'Address of the service (for example https://nominatim.openstreetmap.org)', 'required' => true]]],
             ['id' => 'n8n', 'name' => 'n8n workflows', 'does' => 'Shows your workflows and recent runs. Read only.', 'secret' => 'n8n API key',
                 'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.60:5678)', 'required' => true]]],
             ['id' => 'texts', 'name' => 'Text messages (Twilio)', 'does' => 'Reads and sends texts on your Twilio numbers.', 'secret' => 'Twilio auth token',
@@ -96,6 +98,11 @@ class Integrations
                 return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withToken((string) $c['secret']);
             case 'cloudflare':
                 return $req->baseUrl('https://api.cloudflare.com/client/v4')->withToken((string) $c['secret']);
+            case 'geocoder':
+                // Nominatim-style services take the key as a query value. The app name identifies this node to the service.
+                $geo = $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withUserAgent((string) config('app.name', 'Statecraft').' node');
+
+                return $c['secret'] ? $geo->withQueryParameters(['key' => (string) $c['secret']]) : $geo;
             case 'n8n':
                 return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withHeaders(['X-N8N-API-KEY' => (string) $c['secret']]);
             case 'texts':
@@ -144,7 +151,7 @@ class Integrations
 
                 return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The token is valid.' : 'Cloudflare refused the token.'];
             }
-            $path = ['home_assistant' => '/api/', 'n8n' => '/api/v1/workflows?limit=1', 'texts' => '.json', 'phone' => '/status'][$provider] ?? '/';
+            $path = ['geocoder' => '/search?q=Paris&format=json&limit=1', 'home_assistant' => '/api/', 'n8n' => '/api/v1/workflows?limit=1', 'texts' => '.json', 'phone' => '/status'][$provider] ?? '/';
             $r = $this->client($userId, $provider)->get($path);
 
             return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];
