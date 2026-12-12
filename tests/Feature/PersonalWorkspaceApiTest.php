@@ -35,6 +35,10 @@ class PersonalWorkspaceApiTest extends TestCase
             $t->softDeletesTz();
         });
         (require base_path('database/migrations/2026_11_02_120000_create_personal_workspace_tables.php'))->up();
+        (require base_path('database/migrations/2026_11_04_200000_create_node_choices_table.php'))->up();
+        (require base_path('database/migrations/2026_12_03_120000_create_personal_notes_table.php'))->up();
+        (require base_path('database/migrations/2026_12_03_130000_create_assistant_conversations_and_questions.php'))->up();
+        (require base_path('database/migrations/2026_12_03_140000_create_user_integrations_table.php'))->up();
         (require base_path('database/migrations/2026_12_09_120000_create_assistant_approvals_table.php'))->up();
         (require base_path('database/migrations/2026_12_12_140000_owned_credentials.php'))->up();
         (require base_path('database/migrations/2026_12_12_160000_signin_providers_and_two_factor.php'))->up();
