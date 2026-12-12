@@ -22,6 +22,11 @@ class PasskeyAndResetTest extends TestCase
 
     private string $credentialId = 'credential-id-0001';
 
+    /** The site as the test requests see it. It follows APP_URL, which differs between boxes. */
+    private string $host;
+
+    private string $origin;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -43,6 +48,9 @@ class PasskeyAndResetTest extends TestCase
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
         Cache::flush();
+        $site = \Illuminate\Http\Request::create(url('/'));
+        $this->host = $site->getHost();
+        $this->origin = $site->getSchemeAndHttpHost();
         $this->key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
     }
 
@@ -72,11 +80,12 @@ class PasskeyAndResetTest extends TestCase
 
     private function authData(int $flags, int $count, string $extra = ''): string
     {
-        return hash('sha256', 'localhost', true).chr($flags).pack('N', $count).$extra;
+        return hash('sha256', $this->host, true).chr($flags).pack('N', $count).$extra;
     }
 
-    private function clientData(string $type, string $challenge, string $origin = 'http://localhost'): string
+    private function clientData(string $type, string $challenge, ?string $origin = null): string
     {
+        $origin ??= $this->origin;
         return OidcClient::b64url(json_encode(['type' => $type, 'challenge' => $challenge, 'origin' => $origin]));
     }
 
@@ -97,7 +106,7 @@ class PasskeyAndResetTest extends TestCase
     }
 
     /** What the device answers at sign-in. */
-    private function assertion(string $challenge, int $count = 1, string $origin = 'http://localhost', $key = null): array
+    private function assertion(string $challenge, int $count = 1, ?string $origin = null, $key = null): array
     {
         $client = $this->clientData('webauthn.get', $challenge, $origin);
         $auth = $this->authData(0x05, $count);
@@ -136,7 +145,7 @@ class PasskeyAndResetTest extends TestCase
 
         $c = $this->postJson('/login/passkey/options')->json('challenge');
         $other = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
-        $this->postJson('/login/passkey', $this->assertion($c, 1, 'http://localhost', $other))->assertStatus(422);
+        $this->postJson('/login/passkey', $this->assertion($c, 1, null, $other))->assertStatus(422);
 
         $c = $this->postJson('/login/passkey/options')->json('challenge');
         $this->postJson('/login/passkey', $this->assertion($c, 1, 'https://evil.example'))->assertStatus(422);
