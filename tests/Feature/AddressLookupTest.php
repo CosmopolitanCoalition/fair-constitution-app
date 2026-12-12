@@ -52,7 +52,7 @@ class AddressLookupTest extends TestCase
         Http::fake();
         $person = $this->user('p@example.test');
         // A service a person who is not the operator connected does not count.
-        $this->actingAs($person)->putJson('/services/geocoder', ['config' => ['base_url' => 'https://geo.example.test']])->assertNoContent();
+        $this->actingAs($person)->putJson('/connections/services/geocoder', ['config' => ['base_url' => 'https://geo.example.test']])->assertNoContent();
         $this->assertFalse(app(AddressLookup::class)->available());
         $this->postJson('/civic/residency/address', ['address' => '10 Main Street'])->assertNotFound();
         Http::assertNothingSent();
@@ -66,7 +66,7 @@ class AddressLookupTest extends TestCase
         ])]);
         $operator = $this->user('op@example.test', true);
         $this->actingAs($operator)->postJson('/connections/secrets', ['name' => 'geo', 'provider' => 'geocoder', 'value' => 'operator-geo-key-123'])->assertCreated();
-        $this->putJson('/services/geocoder', ['config' => ['base_url' => 'https://geo.example.test'], 'secret_id' => DB::table('user_secrets')->value('id')])->assertNoContent();
+        $this->putJson('/connections/services/geocoder', ['config' => ['base_url' => 'https://geo.example.test'], 'secret_id' => DB::table('user_secrets')->value('id')])->assertNoContent();
 
         $out = $this->actingAs($this->user('p@example.test'))->postJson('/civic/residency/address', ['address' => '10 Main Street'])->assertOk();
         $out->assertExactJson(['matches' => [['label' => '10 Main Street, Springfield', 'lat' => 39.7817, 'lng' => -89.6501]]]);
@@ -78,7 +78,7 @@ class AddressLookupTest extends TestCase
     public function test_a_service_that_fails_is_reported(): void
     {
         Http::fake(['https://geo.example.test/*' => Http::response('down', 503)]);
-        $this->actingAs($this->user('op@example.test', true))->putJson('/services/geocoder', ['config' => ['base_url' => 'https://geo.example.test']])->assertNoContent();
+        $this->actingAs($this->user('op@example.test', true))->putJson('/connections/services/geocoder', ['config' => ['base_url' => 'https://geo.example.test']])->assertNoContent();
         $this->postJson('/civic/residency/address', ['address' => '10 Main Street'])->assertStatus(502);
     }
 }
