@@ -41,7 +41,8 @@ class ConnectorTemplatesTest extends TestCase
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_12_160000_signin_providers_and_two_factor'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
-        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class]);
+        // The shared page chrome reads civic tables this fixture does not make.
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, \App\Http\Middleware\HandleInertiaRequests::class]);
         Cache::flush();
         $id = (string) Str::uuid();
         DB::table('users')->insert(['id' => $id, 'name' => 'a', 'email' => 'a@example.test', 'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
@@ -184,7 +185,6 @@ class ConnectorTemplatesTest extends TestCase
         $this->postJson('/connections/services/telegram/test')->assertOk();
         Http::assertSent(fn (OutRequest $r) => $r->url() === 'https://api.telegram.org/bot444:DDD/getMe');
 
-        $this->withoutMiddleware(\App\Http\Middleware\HandleInertiaRequests::class);
         $this->get('/settings')->assertOk()->assertInertia(fn ($page) => $page->component('Personal/Settings')
             ->where('state.services', 1)->where('state.secrets', 1)->where('state.two_factor', false)->where('person.email', 'a@example.test'));
     }
