@@ -48,7 +48,9 @@ class AssistantAccessTest extends TestCase
 
     public function test_tools_without_a_handler_and_unknown_tools_are_refused(): void
     {
-        $this->assertSame('not-built', $this->access()->decideFrom([], 'schedule')['reason']);
+        $this->assertSame('not-built', $this->access()->decideFrom([], 'texts')['reason']);
+        $booking = $this->access()->decideFrom(['stores' => ['stores' => ['calendar' => ['assistant' => ['read', 'write']]]]], 'schedule');
+        $this->assertTrue($booking['allowed'] && $booking['needs_approval'], 'Booking is built and always asks the owner.');
         $this->assertSame('not-built', $this->access()->decideFrom([], 'admin')['reason']);
         $this->assertSame('unknown-tool', $this->access()->decideFrom([], 'nope')['reason']);
     }

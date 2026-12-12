@@ -50,7 +50,7 @@ class AssistantApprovalToolTest extends TestCase
         return User::query()->findOrFail($id);
     }
 
-    private function run(string $uid, array $args): array
+    private function ask(string $uid, array $args): array
     {
         $m = new \ReflectionMethod(AssistantService::class, 'runTool');
 
@@ -62,14 +62,14 @@ class AssistantApprovalToolTest extends TestCase
         $u = $this->user();
         $args = ['title' => 'Lunch with Sam', 'starts_at' => '2027-03-05 12:00', 'minutes' => 45];
         // By default the assistant only reads the calendar. Booking is refused until the person gives the write right.
-        $this->assertSame('missing-right-write', $this->run($u->id, $args)['denied']);
+        $this->assertSame('missing-right-write', $this->ask($u->id, $args)['denied']);
         app(NodeChoices::class)->put($u->id, 'stores', ['stores' => ['calendar' => ['assistant' => ['read', 'write']]]]);
 
-        $this->assertNull($this->run($u->id, ['title' => 'Lunch'])['denied']);
+        $this->assertNull($this->ask($u->id, ['title' => 'Lunch'])['denied']);
         $this->assertSame(0, DB::table('assistant_approvals')->count(), 'An incomplete request files nothing.');
 
-        $this->assertSame('approval-pending', $this->run($u->id, $args)['denied']);
-        $this->run($u->id, $args);
+        $this->assertSame('approval-pending', $this->ask($u->id, $args)['denied']);
+        $this->ask($u->id, $args);
         $this->assertSame(1, DB::table('assistant_approvals')->count(), 'The same request is filed once.');
         $this->assertSame(0, DB::table('personal_events')->count());
         $id = DB::table('assistant_approvals')->value('id');
@@ -88,8 +88,8 @@ class AssistantApprovalToolTest extends TestCase
         $u = $this->user();
         $choices = app(NodeChoices::class);
         $choices->put($u->id, 'stores', ['stores' => ['calendar' => ['assistant' => ['read', 'write']]]]);
-        $this->run($u->id, ['title' => 'One', 'starts_at' => '2027-03-05 09:00']);
-        $this->run($u->id, ['title' => 'Two', 'starts_at' => '2027-03-06 09:00']);
+        $this->ask($u->id, ['title' => 'One', 'starts_at' => '2027-03-05 09:00']);
+        $this->ask($u->id, ['title' => 'Two', 'starts_at' => '2027-03-06 09:00']);
         [$one, $two] = DB::table('assistant_approvals')->orderBy('title')->orderBy('created_at')->pluck('id')->all();
 
         $this->assertNull($this->actingAs($u)->postJson('/workspace/overlay/decide', ['id' => $one, 'approve' => false])->assertOk()->json('ran'));
