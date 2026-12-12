@@ -33,3 +33,18 @@ flowchart LR
 - For an organization or community, giving a grant follows that body's own rules (a role, or a vote).
 - Every use is written to a log the owner can read.
 - To decide before building: how the key that opens an organization's credential is held when its officers change, and what happens when a credential must be used on another node.
+
+## Ruling 2026-12-12: one credential paradigm for every connection
+
+This applies to every connection built from now on. No connection gets its own storage or its own sharing rules.
+
+- **Account level, not box level.** A person connects an outside service to their Statecraft account. The connection follows the account to any node they sign in to.
+- **Longest lawful life.** Use the provider's own single sign-on or OAuth where one exists. Keep the connection for the longest time the provider allows (refresh tokens, long-lived keys), and renew it before it expires. A pasted API key is the fallback.
+- **The provider's terms stay between the person and the provider.** The app does not govern the outside account. It governs how the stored credential is used inside the mesh.
+- **Per-credential control by the owner.** For each credential the owner sets who may use it, for what, and until when, including "act on my behalf". The owner defaults to the person who entered it.
+- **Sharing and transfer.** An owner can share a credential with family or another body, or transfer ownership. Ownership can pass to a household, organization or community. Think of object ownership with explicit access entries, as in directory services. A grant lets the node use the credential for the grantee. It never reveals the secret.
+- **Two separate layers.** (1) The security of the stored secret: encrypted in the vault, opened only at the moment of a call. (2) The wiring: one adapter per provider that follows that provider's own login and API changes. Updating an adapter never touches ownership or grants.
+- **Reference model.** n8n's credential handling (encrypted at rest, a credential is a reusable object, shared per workflow or project). To read before the build.
+- **No credentials in git.** Only code is committed.
+
+Build order: the owner/grant tables and vault first, then each provider adapter on top. Microsoft is the first adapter.
