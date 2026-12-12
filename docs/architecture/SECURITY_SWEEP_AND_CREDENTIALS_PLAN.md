@@ -6,6 +6,13 @@ The operator ruled on 2026-12-12 that every outside connection uses one paradigm
 
 Defiant and Voyager hostnames do not resolve from this PC today. Every finding below is from the repository. Live checks on Defiant are listed under Verification and wait for access.
 
+## Status 2026-12-12
+
+- Phase 1: built, tested and deployed on Defiant (`204b6db3`).
+- Phase 2: registration mode built (`2f541120`). Reset link, second factor, sessions list and outside-provider sign-in are open.
+- Phase 3: owner, grants, transfer, use log and envelope encryption built, tested and deployed (`e02935de`). The table keeps the name `user_secrets`. Key custody follows the desk recommendation until the operator rules. Open: sync of an owner key to other nodes, second factor before reveal, the delegable organization task.
+- Phases 4 and 5: open.
+
 ## What the code does today
 
 **Sign-in**
