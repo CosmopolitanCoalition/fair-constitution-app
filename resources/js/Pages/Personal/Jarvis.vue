@@ -22,7 +22,7 @@ const scroll = () => nextTick(() => { if (threadEl.value) threadEl.value.scrollT
 async function loadList() { conversations.value = (await wapi('/conversations')).data; }
 async function open(id) {
     const out = await wapi(`/conversations/${id}`);
-    current.value = out.data; messages.value = out.messages; scroll();
+    pickUp(out.data); messages.value = out.messages; scroll();
 }
 async function loadMemory() {
     memory.value = {
@@ -44,12 +44,12 @@ const send = () => run(async () => {
     if (!text) return;
     if (!current.value) {
         const out = await wapi('/conversations', 'POST', {});
-        current.value = out.data;
+        pickUp(out.data);
     }
     messages.value = [...messages.value, { id: 'pending', role: 'user', body: text, created_at: new Date().toISOString() }];
     draft.value = ''; scroll();
     const out = await wapi(`/conversations/${current.value.id}/messages`, 'POST', { message: text });
-    messages.value = out.messages; scroll();
+    messages.value = out.messages; if (out.data) pickUp(out.data); scroll();
     await loadList();
 });
 const remove = c => run(async () => {
@@ -57,6 +57,15 @@ const remove = c => run(async () => {
     if (current.value?.id === c.id) { current.value = null; messages.value = []; }
     await loadList();
 });
+const chat = ref({ role_text: '', brain: '' });
+const showChat = ref(false);
+const pickUp = c => { current.value = c; chat.value = { role_text: c.role_text || '', brain: c.brain || '' }; };
+const saveChat = () => run(async () => {
+    pickUp((await wapi(`/conversations/${current.value.id}`, 'PATCH', { role_text: chat.value.role_text || null, brain: chat.value.brain || null })).data);
+    showChat.value = false;
+});
+const compact = () => run(async () => { pickUp((await wapi(`/conversations/${current.value.id}/compact`, 'POST', {})).data); });
+const count = n => Number(n || 0).toLocaleString(locale.value);
 const toggleMemory = () => run(async () => { showMemory.value = !showMemory.value; if (showMemory.value) await loadMemory(); });
 const addGuide = ref('');
 const saveGuide = () => run(async () => {
@@ -86,6 +95,30 @@ const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeS
 
             <section class="app-setting-card jv-main" aria-labelledby="jv-thread">
                 <h2 id="jv-thread">{{ current ? current.title : t('c_personal.jarvis_title') }}</h2>
+                <template v-if="current">
+                    <p class="muted jv-meta">
+                        {{ t('c_personal.jarvis_usage', { turns: count(current.turns), tin: count(current.tokens_in), tout: count(current.tokens_out) }) }}
+                        <span v-if="current.compacted_count"> · {{ t('c_personal.jarvis_compacted', { n: count(current.compacted_count) }) }}</span>
+                        <button type="button" class="btn btn--secondary" @click="showChat = !showChat">{{ t('c_personal.jarvis_chat_settings') }}</button>
+                    </p>
+                    <form v-if="showChat" class="jv-settings" @submit.prevent="saveChat">
+                        <label>{{ t('c_personal.jarvis_role') }}
+                            <textarea v-model="chat.role_text" rows="3" maxlength="2000" :placeholder="t('c_personal.jarvis_role_hint')"></textarea>
+                        </label>
+                        <label>{{ t('c_personal.jarvis_brain') }}
+                            <select v-model="chat.brain">
+                                <option value="">{{ t('c_personal.jarvis_brain_follow') }}</option>
+                                <option value="main">{{ t('c_personal.jarvis_brain_main') }}</option>
+                                <option value="local">{{ t('c_personal.jarvis_brain_local') }}</option>
+                            </select>
+                        </label>
+                        <div class="jv-form">
+                            <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.notes_save') }}</button>
+                            <button type="button" class="btn btn--secondary" :disabled="busy" @click="compact">{{ t('c_personal.jarvis_compact') }}</button>
+                        </div>
+                        <details v-if="current.summary"><summary>{{ t('c_personal.jarvis_summary') }}</summary><p class="jv-summary">{{ current.summary }}</p></details>
+                    </form>
+                </template>
                 <div ref="threadEl" class="jv-thread" role="log" aria-live="polite">
                     <p v-if="!messages.length" class="muted">{{ t('c_personal.jarvis_empty') }}</p>
                     <div v-for="m in messages" :key="m.id" class="jv-msg" :class="m.role">
@@ -131,4 +164,9 @@ const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeS
 .jv-msg.user { justify-self: end; text-align: end; }
 .jv-form { display: flex; gap: 0.5rem; }
 .jv-form input { flex: 1; }
+.jv-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.jv-settings { display: grid; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--gov-border); border-radius: 0.5rem; }
+.jv-settings label { display: grid; gap: 0.35rem; }
+.jv-settings textarea, .jv-settings select { inline-size: 100%; min-block-size: 2.75rem; padding: 0.5rem; background: var(--gov-bg); color: var(--gov-fg); border: 1px solid var(--gov-border-strong); border-radius: 0.375rem; font: inherit; }
+.jv-summary { white-space: pre-wrap; }
 </style>

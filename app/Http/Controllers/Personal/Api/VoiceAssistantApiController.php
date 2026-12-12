@@ -58,11 +58,11 @@ class VoiceAssistantApiController extends Controller
         if ($done !== null) {
             return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $commands->open]);
         }
-        $reply = $assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? []);
+        // The voice conversation is one standing chat: it keeps its own thread, role and summary on the node.
         $uid = (string) $request->user()->id;
-        $cid = \Illuminate\Support\Facades\DB::table('assistant_conversations')->where('user_id', $uid)->where('channel', 'voice')->whereNull('deleted_at')->value('id')
+        $cid = \Illuminate\Support\Facades\DB::table('assistant_conversations')->where('user_id', $uid)->where('channel', 'voice')->whereNull('deleted_at')->orderByDesc('updated_at')->value('id')
             ?? ConversationsApiController::create($uid, 'Voice', 'voice');
-        ConversationsApiController::record($cid, $uid, $data['message'], $reply);
+        $reply = app(\App\Services\Assistant\Conversations::class)->turn(\Illuminate\Support\Facades\DB::table('assistant_conversations')->find($cid), $uid, $data['message']);
         $prefs = app(\App\Services\Node\NodeChoices::class)->get($uid, 'voice') ?? [];
         $speech = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[*_#>`|~]+/', ' ', (string) ($reply['text'] ?? ''))));
         $sentences = preg_split('/(?<=[.!?])\s+/', $speech) ?: [];

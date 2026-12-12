@@ -61,6 +61,7 @@ Route::middleware('api.key:assistant:chat')->group(function () {
     Route::patch('/conversations/{id}', [ConversationsApiController::class, 'rename']);
     Route::delete('/conversations/{id}', [ConversationsApiController::class, 'destroy']);
     Route::post('/conversations/{id}/messages', [ConversationsApiController::class, 'send'])->middleware('throttle:30,1');
+    Route::post('/conversations/{id}/compact', [ConversationsApiController::class, 'compact'])->middleware('throttle:6,1');
     Route::get('/questions', [QuestionsApiController::class, 'index']);
     Route::post('/questions', [QuestionsApiController::class, 'store']);
     Route::post('/questions/{id}/answer', [QuestionsApiController::class, 'answer']);

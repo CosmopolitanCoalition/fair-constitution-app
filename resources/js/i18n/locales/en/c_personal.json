@@ -579,5 +579,16 @@
   "svc_step_check": "Check that it works",
   "svc_check_later": "Save the details first.",
   "svc_saved_next_sign_in": "Saved. Next: sign in.",
-  "svc_saved_next_test": "Saved. Next: check that it works."
+  "svc_saved_next_test": "Saved. Next: check that it works.",
+  "jarvis_usage": "{turns} turns · {tin} tokens in · {tout} tokens out",
+  "jarvis_compacted": "{n} older messages are in the summary",
+  "jarvis_chat_settings": "Chat settings",
+  "jarvis_role": "Role of the assistant in this chat",
+  "jarvis_role_hint": "For example: You are my French tutor. Answer in French.",
+  "jarvis_brain": "Model for this chat",
+  "jarvis_brain_follow": "Follow my setting",
+  "jarvis_brain_main": "Main model",
+  "jarvis_brain_local": "Local model",
+  "jarvis_compact": "Summarize the older messages now",
+  "jarvis_summary": "Summary of the older messages"
 }

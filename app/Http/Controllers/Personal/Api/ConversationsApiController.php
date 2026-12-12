@@ -35,8 +35,10 @@ class ConversationsApiController extends Controller
     public function rename(Request $r, string $id)
     {
         $c = $this->own($r, $id);
-        $d = $r->validate(['title' => 'required|string|max:120']);
-        DB::table('assistant_conversations')->where('id', $c->id)->update(['title' => $d['title'], 'updated_at' => now()]);
+        $d = $r->validate(['title' => 'sometimes|required|string|max:120', 'role_text' => 'sometimes|nullable|string|max:2000', 'brain' => 'sometimes|nullable|in:main,local']);
+        if ($d !== []) {
+            DB::table('assistant_conversations')->where('id', $c->id)->update($d + ['updated_at' => now()]);
+        }
 
         return ['data' => DB::table('assistant_conversations')->find($c->id)];
     }
@@ -49,19 +51,26 @@ class ConversationsApiController extends Controller
         return response()->noContent();
     }
 
-    public function send(Request $r, string $id, AssistantService $assistant)
+    /** Fold the older messages of a conversation into its summary now. */
+    public function compact(Request $r, string $id, \App\Services\Assistant\Conversations $conversations)
+    {
+        $c = $this->own($r, $id);
+        $refused = $conversations->compact($c, (string) $r->user()->id);
+        abort_if($refused !== null, 422, (string) $refused);
+
+        return ['data' => DB::table('assistant_conversations')->find($c->id)];
+    }
+
+    public function send(Request $r, string $id, \App\Services\Assistant\Conversations $conversations)
     {
         $c = $this->own($r, $id);
         $d = $r->validate(['message' => 'required|string|max:2000']);
-        $history = DB::table('assistant_messages')->where('conversation_id', $c->id)->orderByDesc('created_at')->limit(12)->get(['role', 'body'])
-            ->reverse()->map(fn ($m) => ['role' => $m->role, 'text' => $m->body])->values()->all();
-        $reply = $assistant->reply((string) $r->user()->id, $d['message'], $history);
-        self::record($c->id, (string) $r->user()->id, $d['message'], $reply);
+        $reply = $conversations->turn($c, (string) $r->user()->id, $d['message']);
         if (str_starts_with($c->title, 'New conversation')) {
             DB::table('assistant_conversations')->where('id', $c->id)->update(['title' => Str::limit($d['message'], 60, '')]);
         }
 
-        return ['reply' => $reply, 'messages' => DB::table('assistant_messages')->where('conversation_id', $c->id)->orderBy('created_at')->limit(500)->get()];
+        return ['reply' => $reply, 'data' => DB::table('assistant_conversations')->find($c->id), 'messages' => DB::table('assistant_messages')->where('conversation_id', $c->id)->orderBy('created_at')->limit(500)->get()];
     }
 
     public static function create(string $userId, string $title, string $channel): string

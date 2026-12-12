@@ -22,17 +22,18 @@ class AssistantService
 
     /**
      * @param  list<array{role: string, text: string}>  $history
-     * @return array{text: string, mode: string, tool: ?string, denied: ?string}
+     * @param  array{role?: ?string, brain?: ?string, summary?: ?string}  $chat  what the conversation itself carries: its role, its model choice, the summary of its older messages
+     * @return array{text: string, mode: string, tool: ?string, denied: ?string, usage?: array{in: int, out: int}}
      */
-    public function reply(string $userId, string $message, array $history = []): array
+    public function reply(string $userId, string $message, array $history = [], array $chat = []): array
     {
         $message = trim($message);
         if ($message === '') {
             return $this->out('Say or type something and I will try to help.', 'router');
         }
-        $llm = $this->llm($userId);
+        $llm = $this->llm($userId, $chat['brain'] ?? null);
         if ($llm) {
-            return $this->viaModel($userId, $message, $history, $llm);
+            return $this->viaModel($userId, $message, $history, $llm, $chat);
         }
 
         return $this->viaRouter($userId, $message);
@@ -74,9 +75,9 @@ class AssistantService
     }
 
     /** The model to use: the person's own connection first, else the node-wide setting. @return array{endpoint: string, model: string, key: string}|null */
-    private function llm(string $userId): ?array
+    private function llm(string $userId, ?string $choice = null): ?array
     {
-        $brain = app(\App\Services\Node\NodeChoices::class)->get($userId, 'voice')['brain'] ?? 'main';
+        $brain = in_array($choice, ['main', 'local'], true) ? $choice : (app(\App\Services\Node\NodeChoices::class)->get($userId, 'voice')['brain'] ?? 'main');
         $local = $brain === 'local' ? app(\App\Services\Integrations\Integrations::class)->load($userId, 'local_model') : null;
         if ($local && ! empty($local['config']['endpoint']) && ! empty($local['config']['model'])) {
             return ['endpoint' => (string) $local['config']['endpoint'], 'model' => (string) $local['config']['model'], 'key' => (string) $local['secret']];
@@ -112,9 +113,11 @@ class AssistantService
      * @param  list<array{role: string, text: string}>  $history
      * @return array{text: string, mode: string, tool: ?string, denied: ?string}
      */
-    private function viaModel(string $userId, string $message, array $history, array $llm): array
+    private function viaModel(string $userId, string $message, array $history, array $llm, array $chat = []): array
     {
-        $messages = [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId)]];
+        $messages = [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId)
+            .(trim((string) ($chat['role'] ?? '')) !== '' ? "\n\nYour role in this conversation, set by the person:\n".mb_substr(trim((string) $chat['role']), 0, 2000) : '')
+            .(trim((string) ($chat['summary'] ?? '')) !== '' ? "\n\nSummary of the earlier part of this conversation:\n".mb_substr(trim((string) $chat['summary']), 0, 6000) : '')]];
         foreach (array_slice($history, -((int) config('assistant.history_turns', 12))) as $h) {
             $role = ($h['role'] ?? '') === 'assistant' ? 'assistant' : 'user';
             $messages[] = ['role' => $role, 'content' => mb_substr((string) ($h['text'] ?? ''), 0, 2000)];
@@ -122,6 +125,7 @@ class AssistantService
         $messages[] = ['role' => 'user', 'content' => $message];
 
         $tools = $this->toolSchemas($userId);
+        $usage = ['in' => 0, 'out' => 0];
         $lastTool = null;
         $denied = null;
         for ($round = 0; $round <= (int) config('assistant.max_tool_rounds', 4); $round++) {
@@ -141,8 +145,11 @@ class AssistantService
             }
             $msg = $res->json('choices.0.message') ?? [];
             $calls = $msg['tool_calls'] ?? [];
+            // The model's own count when it gives one. Otherwise an estimate: four characters a token.
+            $usage['in'] += (int) ($res->json('usage.prompt_tokens') ?? intdiv(strlen((string) json_encode($messages)), 4));
+            $usage['out'] += (int) ($res->json('usage.completion_tokens') ?? intdiv(strlen((string) json_encode($msg)), 4));
             if (! $calls) {
-                return ['text' => trim((string) ($msg['content'] ?? '')) ?: 'I have nothing to add.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied];
+                return ['text' => trim((string) ($msg['content'] ?? '')) ?: 'I have nothing to add.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'usage' => $usage];
             }
             $messages[] = ['role' => 'assistant', 'content' => $msg['content'] ?? null, 'tool_calls' => $calls];
             foreach ($calls as $call) {
@@ -155,7 +162,40 @@ class AssistantService
             }
         }
 
-        return ['text' => 'I could not finish that. Please ask in a simpler way.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied];
+        return ['text' => 'I could not finish that. Please ask in a simpler way.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'usage' => $usage];
+    }
+
+    /**
+     * Fold older messages into one summary, so a long conversation keeps its thread at a small cost.
+     *
+     * @param  list<array{role: string, text: string}>  $messages
+     * @return array{text: string, usage: array{in: int, out: int}}|null null when no model is connected or it did not answer
+     */
+    public function summarize(string $userId, ?string $earlier, array $messages, ?string $brain = null): ?array
+    {
+        $llm = $this->llm($userId, $brain);
+        if (! $llm || $messages === []) {
+            return null;
+        }
+        $lines = array_map(fn ($m) => (($m['role'] ?? '') === 'assistant' ? 'Assistant: ' : 'Person: ').mb_substr((string) ($m['text'] ?? ''), 0, 1500), $messages);
+        $ask = [
+            ['role' => 'system', 'content' => 'You keep the running summary of a conversation between a person and their assistant. Write one summary, at most 300 words. Keep facts, names, dates, numbers, decisions, what the person asked for and what is still open. Leave out greetings and repeated text. Write plain sentences. Do not add anything that was not said.'],
+            ['role' => 'user', 'content' => (trim((string) $earlier) !== '' ? "Summary so far:\n".trim((string) $earlier)."\n\n" : '')."New messages to fold in:\n".implode("\n", $lines)],
+        ];
+        try {
+            $res = Http::timeout((int) config('assistant.timeout', 60))->withToken($llm['key'])->post(rtrim($llm['endpoint'], '/').'/chat/completions', ['model' => $llm['model'], 'messages' => $ask]);
+        } catch (\Throwable) {
+            return null;
+        }
+        $text = trim((string) $res->json('choices.0.message.content'));
+        if (! $res->successful() || $text === '') {
+            return null;
+        }
+
+        return ['text' => mb_substr($text, 0, 6000), 'usage' => [
+            'in' => (int) ($res->json('usage.prompt_tokens') ?? intdiv(strlen((string) json_encode($ask)), 4)),
+            'out' => (int) ($res->json('usage.completion_tokens') ?? intdiv(strlen($text), 4)),
+        ]];
     }
 
     /** @return array{text: string, mode: string, tool: ?string, denied: ?string} */
