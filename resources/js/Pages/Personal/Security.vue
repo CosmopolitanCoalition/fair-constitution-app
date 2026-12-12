@@ -7,7 +7,7 @@ import { csrfFetch } from '@/lib/csrf';
 import { addPasskey, passkeysSupported } from '@/lib/passkeys';
 
 const props = defineProps({
-    twoFactor: Object, passkeys: Array, identities: Array, available: Array, operator: Boolean, providers: Array, secrets: Array,
+    twoFactor: Object, passkeys: Array, sessions: Array, identities: Array, available: Array, operator: Boolean, providers: Array, secrets: Array,
     callbackBase: String, registration: String,
 });
 const { t } = useI18n();
@@ -30,12 +30,13 @@ async function run(action) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-const refresh = () => router.reload({ only: ['twoFactor', 'passkeys', 'identities', 'providers', 'available'] });
+const refresh = () => router.reload({ only: ['twoFactor', 'sessions', 'passkeys', 'identities', 'providers', 'available'] });
 const canPasskey = passkeysSupported();
 const passkeyName = ref('');
 const reset = ref({ email: '', clear_second_factor: false });
 const resetUrl = ref('');
 const newPasskey = () => run(async () => { await addPasskey(passkeyName.value); passkeyName.value = ''; notice.value = t('c_personal.sec_pk_added'); refresh(); });
+const endSession = id => run(async () => { await call(id ? `/sessions/${id}` : '/sessions', 'DELETE'); refresh(); });
 const removePasskey = id => run(async () => { await call(`/passkeys/${id}`, 'DELETE'); refresh(); });
 const makeReset = () => run(async () => { resetUrl.value = (await call('/reset-links', 'POST', reset.value)).url; reset.value = { email: '', clear_second_factor: false }; });
 
@@ -113,6 +114,19 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_pk_add') }}</button>
             </form>
             <p v-else class="muted">{{ t('c_personal.sec_pk_unsupported') }}</p>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="sec-sess">
+            <h2 id="sec-sess">{{ t('c_personal.sec_sess_title') }}</h2>
+            <p>{{ t('c_personal.sec_sess_body') }}</p>
+            <ul>
+                <li v-for="s in sessions" :key="s.id">
+                    <strong>{{ s.device }}</strong> <span class="muted">{{ s.ip }} · {{ t('c_personal.sec_last_used') }}: {{ s.last_seen_at }}</span>
+                    <span v-if="s.current" class="muted"> · {{ t('c_personal.sec_sess_this') }}</span>
+                    <button v-else class="btn btn--secondary" :disabled="busy" @click="endSession(s.id)">{{ t('c_personal.sec_sess_end') }}</button>
+                </li>
+            </ul>
+            <button v-if="sessions.length > 1" class="btn btn--secondary" :disabled="busy" @click="endSession(null)">{{ t('c_personal.sec_sess_end_others') }}</button>
         </section>
 
         <section class="app-setting-card" aria-labelledby="sec-linked">

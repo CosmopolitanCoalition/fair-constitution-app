@@ -77,6 +77,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 // It sat in prepend until 2026-09-15, which ran it before the
                 // session existed: only Accept-Language ever applied (W-0445).
                 \App\Http\Middleware\SetLocale::class,
+                // The signed-in sessions list. Ends a session its owner signed out elsewhere.
+                \App\Http\Middleware\TrackSignedInSession::class,
                 \App\Http\Middleware\HandleInertiaRequests::class,
                 // Setup lock — pins every web navigation to the wizard until
                 // setup_completed_at is set (allow-listing the setup/operator/auth

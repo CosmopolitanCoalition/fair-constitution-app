@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Personal;
 use App\Http\Controllers\Controller;
 use App\Services\Auth\OidcClient;
 use App\Services\Auth\Passkeys;
+use App\Services\Auth\SessionRegistry;
 use App\Services\Auth\TwoFactor;
 use App\Services\Credentials\CredentialAccess;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class SecurityController extends Controller
 
         return Inertia::render('Personal/Security', [
             'twoFactor' => ['on' => $twoFactor->enabled($uid), 'recovery_left' => $twoFactor->recoveryCodesLeft($uid)],
+            'sessions' => rescue(fn () => app(SessionRegistry::class)->list($uid, SessionRegistry::hash($request)), [], false),
             'passkeys' => DB::table('user_passkeys')->where('user_id', $uid)->orderBy('created_at')->get(['id', 'name', 'last_used_at', 'created_at']),
             'identities' => DB::table('user_identities as i')->join('signin_providers as p', 'p.id', '=', 'i.provider_id')
                 ->where('i.user_id', $uid)->orderBy('p.name')->get(['i.id', 'p.name as provider', 'i.email', 'i.display', 'i.last_used_at']),
@@ -62,6 +64,14 @@ class SecurityController extends Controller
         $uid = (string) $request->user()->id;
         $twoFactor->demand($uid, $request->input('code'));
         $twoFactor->disable($uid);
+
+        return response()->noContent();
+    }
+
+    /** Sign out one other session, or every other session when no id is given. */
+    public function endSession(Request $request, SessionRegistry $sessions, ?string $id = null)
+    {
+        $sessions->revoke((string) $request->user()->id, $id, SessionRegistry::hash($request));
 
         return response()->noContent();
     }

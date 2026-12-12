@@ -122,6 +122,7 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::post('/security/passkeys/options', [$sec, 'passkeyOptions'])->middleware('throttle:20,1,jv-passkey-options')->name('connections.security.passkeys.options');
     Route::post('/security/passkeys', [$sec, 'addPasskey'])->middleware('throttle:10,1,jv-passkey-add')->name('connections.security.passkeys.add');
     Route::delete('/security/passkeys/{id}', [$sec, 'removePasskey'])->whereUuid('id')->name('connections.security.passkeys.remove');
+    Route::delete('/security/sessions/{id?}', [$sec, 'endSession'])->whereUuid('id')->name('connections.security.sessions.end');
     Route::post('/security/reset-links', [$sec, 'issueResetLink'])->middleware('throttle:10,1,jv-reset-issue')->name('connections.security.reset');
     Route::put('/security/providers', [$sec, 'saveProvider'])->middleware('throttle:20,1,jv-sso-save')->name('connections.security.providers.save');
     Route::delete('/security/providers/{id}', [$sec, 'deleteProvider'])->whereUuid('id')->name('connections.security.providers.delete');

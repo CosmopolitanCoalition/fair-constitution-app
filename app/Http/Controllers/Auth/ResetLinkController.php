@@ -35,6 +35,8 @@ class ResetLinkController extends Controller
             return redirect('/login')->with('status', 'That link is used or out of date.');
         }
         DB::table('users')->where('id', $link->user_id)->update(['password' => Hash::make($d['password']), 'remember_token' => null, 'updated_at' => now()]);
+        // Every place the person was signed in is signed out.
+        rescue(fn () => app(\App\Services\Auth\SessionRegistry::class)->revoke((string) $link->user_id), null, false);
         if ($link->clears_second_factor) {
             $twoFactor->disable((string) $link->user_id);
         }

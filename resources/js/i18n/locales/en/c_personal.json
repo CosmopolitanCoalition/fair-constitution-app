@@ -472,5 +472,10 @@
   "sec_reset_email": "Their email",
   "sec_reset_clear": "Also turn off their second factor (lost phone)",
   "sec_reset_make": "Make the link",
-  "sec_reset_made": "Give this link to the person. It is shown only now."
+  "sec_reset_made": "Give this link to the person. It is shown only now.",
+  "sec_sess_title": "Where you are signed in",
+  "sec_sess_body": "Each browser or device with an open session. Sign out any you do not know, then change your password.",
+  "sec_sess_this": "This device",
+  "sec_sess_end": "Sign out",
+  "sec_sess_end_others": "Sign out everywhere else"
 }
