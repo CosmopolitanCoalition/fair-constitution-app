@@ -567,7 +567,8 @@
   "W-0512": {
    "note": "Desk 2026-12-12. One owner of the rule: App\\Support\\RealPeople (email not under .invalid, partial index users_real_accounts_idx). /node/people, household invitations, households:backfill and backup:people all use it. backup:manifest lists the people count and the tables. Pin: PeopleBackupTest covers a real and a simulated person.",
    "date": "2026-12-12",
-   "title": "Rule that separates real users from simulated users"
+   "title": "Rule that separates real users from simulated users",
+   "status": "done"
   },
   "W-0551": {
    "note": "Desk 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node.",
@@ -617,7 +618,8 @@
   "W-0567": {
    "note": "Desk 2026-12-12. Built: a short request (add, list, find) means the screen in front; the node counts the tools run per app area and uses the most used one after three runs. Proof: AssistantScreenContextTest (2 tests) and a live request on /workspace/tasks on Defiant that added a task from \"add desk screen check\".",
    "date": "2026-12-12",
-   "title": "Context priors"
+   "title": "Context priors",
+   "status": "done"
   }
  }
 }
