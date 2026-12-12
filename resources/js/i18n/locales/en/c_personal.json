@@ -590,5 +590,7 @@
   "jarvis_brain_main": "Main model",
   "jarvis_brain_local": "Local model",
   "jarvis_compact": "Summarize the older messages now",
-  "jarvis_summary": "Summary of the older messages"
+  "jarvis_summary": "Summary of the older messages",
+  "jarvis_save": "Save",
+  "jarvis_title_page": "Assistant chats"
 }

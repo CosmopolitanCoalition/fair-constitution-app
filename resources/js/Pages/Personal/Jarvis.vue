@@ -113,7 +113,7 @@ const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeS
                             </select>
                         </label>
                         <div class="jv-form">
-                            <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.notes_save') }}</button>
+                            <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.jarvis_save') }}</button>
                             <button type="button" class="btn btn--secondary" :disabled="busy" @click="compact">{{ t('c_personal.jarvis_compact') }}</button>
                         </div>
                         <details v-if="current.summary"><summary>{{ t('c_personal.jarvis_summary') }}</summary><p class="jv-summary">{{ current.summary }}</p></details>
