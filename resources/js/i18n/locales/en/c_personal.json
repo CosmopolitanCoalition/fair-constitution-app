@@ -477,5 +477,11 @@
   "sec_sess_body": "Each browser or device with an open session. Sign out any you do not know, then change your password.",
   "sec_sess_this": "This device",
   "sec_sess_end": "Sign out",
-  "sec_sess_end_others": "Sign out everywhere else"
+  "sec_sess_end_others": "Sign out everywhere else",
+  "svc_oauth_redirect": "Redirect address to enter at the provider:",
+  "svc_oauth_connected": "An account is connected.",
+  "svc_oauth_not_connected": "No account is connected yet.",
+  "svc_oauth_connect": "Connect account",
+  "svc_oauth_again": "Connect again",
+  "svc_oauth_save_first": "Save these settings, then connect the account."
 }

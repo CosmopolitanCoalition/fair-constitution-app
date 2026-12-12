@@ -130,6 +130,8 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::get('/services', [$sv, 'show'])->name('connections.services');
     Route::get('/services/home_assistant/entities', [$sv, 'entities'])->middleware('throttle:30,1,jv-ha-entities')->name('connections.services.entities');
     Route::get('/services/{provider}/setup', [$sv, 'setup'])->name('connections.services.setup');
+    Route::get('/services/{provider}/oauth/start', [$sv, 'oauthStart'])->middleware('throttle:20,1,jv-oauth-start')->name('connections.services.oauth.start');
+    Route::get('/services/{provider}/oauth/callback', [$sv, 'oauthCallback'])->middleware('throttle:20,1,jv-oauth-callback')->name('connections.services.oauth.callback');
     Route::put('/services/{provider}', [$sv, 'save'])->middleware('throttle:30,1')->name('connections.services.save');
     Route::post('/services/{provider}/test', [$sv, 'test'])->middleware('throttle:12,1')->name('connections.services.test');
     Route::delete('/services/{provider}', [$sv, 'remove'])->name('connections.services.remove');

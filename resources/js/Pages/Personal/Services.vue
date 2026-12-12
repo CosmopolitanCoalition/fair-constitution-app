@@ -1,6 +1,6 @@
 <script setup>
 import { reactive, ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -8,7 +8,7 @@ import { RECIPES } from '@/lib/setupRecipes';
 
 const props = defineProps({ providers: Array, secrets: Array });
 const { t } = useI18n();
-const busy = ref(''), error = ref(''), notice = ref('');
+const busy = ref(''), error = ref(''), notice = ref(usePage().props.flash?.status || '');
 const forms = reactive(Object.fromEntries(props.providers.map(p => [p.id, {
     config: Object.fromEntries(p.fields.map(f => [f.key, p.saved?.config?.[f.key] || ''])),
     secret_id: p.saved?.secret_id || '',
@@ -46,12 +46,20 @@ const remove = p => run(p.id, async () => { await call(`/${p.id}`, 'DELETE'); re
                     <input v-model="forms[p.id].config[f.key]" :required="f.required" maxlength="300">
                 </label>
                 <label v-if="p.secret">{{ p.secret }}
-                    <select v-model="forms[p.id].secret_id" required>
+                    <select v-model="forms[p.id].secret_id" :required="!p.secret_optional">
                         <option value="">{{ t('c_personal.svc_pick_secret') }}</option>
                         <option v-for="s in secrets" :key="s.id" :value="s.id">{{ s.name }} ({{ s.provider }}{{ s.hint ? ' …' + s.hint : '' }})</option>
                     </select>
                 </label>
                 <p v-if="p.secret && !secrets.length" class="muted">{{ t('c_personal.svc_no_secrets') }} <a href="/connections">{{ t('c_personal.svc_open_vault') }}</a></p>
+                <template v-if="p.oauth">
+                    <p class="muted">{{ t('c_personal.svc_oauth_redirect') }} <code>{{ p.redirect_uri }}</code></p>
+                    <p v-if="p.saved">
+                        <strong>{{ p.saved.account_connected ? t('c_personal.svc_oauth_connected') : t('c_personal.svc_oauth_not_connected') }}</strong>
+                        <a class="btn btn--secondary" :href="`/connections/services/${p.id}/oauth/start`">{{ p.saved.account_connected ? t('c_personal.svc_oauth_again') : t('c_personal.svc_oauth_connect') }}</a>
+                    </p>
+                    <p v-else class="muted">{{ t('c_personal.svc_oauth_save_first') }}</p>
+                </template>
                 <div class="app-setting-actions">
                     <button class="btn btn--primary" :disabled="busy === p.id">{{ t('c_personal.svc_save') }}</button>
                     <button v-if="p.saved" type="button" class="btn btn--secondary" :disabled="busy === p.id" @click="test(p)">{{ t('c_personal.svc_test') }}</button>

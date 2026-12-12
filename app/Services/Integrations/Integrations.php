@@ -24,6 +24,15 @@ class Integrations
                 'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.70/zabbix)', 'required' => true]]],
             ['id' => 'cloudflare', 'name' => 'Cloudflare', 'does' => 'Your domain and the tunnel that makes this node reachable from outside.', 'secret' => 'Cloudflare API token',
                 'fields' => [['key' => 'zone', 'label' => 'Domain (for example example.org)', 'required' => true]]],
+            ['id' => 'microsoft', 'name' => 'Microsoft account', 'does' => 'Your Microsoft 365 or Outlook account: calendar and contacts, read only. You register an app at Microsoft, then sign in here.', 'secret' => 'Client secret of your app registration (leave empty for a public client)', 'secret_optional' => true,
+                'fields' => [['key' => 'client_id', 'label' => 'Application (client) ID', 'required' => true], ['key' => 'tenant', 'label' => 'Tenant (leave empty for any Microsoft account)', 'required' => false]],
+                'oauth' => ['authorize' => 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize', 'token' => 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token',
+                    'scopes' => 'offline_access User.Read Calendars.Read Contacts.Read', 'api' => 'https://graph.microsoft.com/v1.0', 'ping' => '/me']],
+            ['id' => 'google', 'name' => 'Google account', 'does' => 'Your Google account: calendar and contacts, read only. You make an OAuth client at Google, then sign in here.', 'secret' => 'Client secret of your OAuth client',
+                'fields' => [['key' => 'client_id', 'label' => 'Client ID', 'required' => true]],
+                'oauth' => ['authorize' => 'https://accounts.google.com/o/oauth2/v2/auth', 'token' => 'https://oauth2.googleapis.com/token',
+                    'scopes' => 'openid email https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly',
+                    'api' => 'https://www.googleapis.com', 'ping' => '/oauth2/v3/userinfo', 'extra' => ['access_type' => 'offline', 'prompt' => 'consent']]],
             ['id' => 'geocoder', 'name' => 'Address lookup', 'does' => 'Finds the point for a typed address when a person sets their home. Set by the node operator. Works with Nominatim and services that copy it.', 'secret' => 'Service key (leave empty when the service needs none)', 'secret_optional' => true,
                 'fields' => [['key' => 'base_url', 'label' => 'Address of the service (for example https://nominatim.openstreetmap.org)', 'required' => true]]],
             ['id' => 'n8n', 'name' => 'n8n workflows', 'does' => 'Shows your workflows and recent runs. Read only.', 'secret' => 'n8n API key',
@@ -91,6 +100,11 @@ class Integrations
         }
         $cfg = $c['config'];
         $req = Http::timeout(10)->acceptJson();
+        if ($oauth = OAuthAccounts::spec($provider, $cfg)) {
+            $token = app(OAuthAccounts::class)->accessToken($userId, $provider, $cfg, $c['secret']);
+
+            return $token === null ? null : $req->baseUrl($oauth['api'])->withToken($token);
+        }
         switch ($provider) {
             case 'home_assistant':
                 return $req->baseUrl(rtrim((string) ($cfg['base_url'] ?? ''), '/'))->withToken((string) $c['secret']);
@@ -128,6 +142,15 @@ class Integrations
                 $root = (string) ($cfg['root_path'] ?? '');
 
                 return is_dir($root) && is_readable($root) ? ['ok' => true, 'message' => 'Folder is readable.'] : ['ok' => false, 'message' => 'That folder is not readable by the app.'];
+            }
+            if ($oauth = OAuthAccounts::spec($provider, $cfg)) {
+                $client = $this->client($userId, $provider);
+                if (! $client) {
+                    return ['ok' => false, 'message' => 'No account is connected, or the provider ended the connection. Use Connect account.'];
+                }
+                $r = $client->get($oauth['ping']);
+
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The account answered.' : 'The provider answered with '.$r->status().'.'];
             }
             if ($provider === 'model' || $provider === 'local_model') {
                 if (! self::safeUrl((string) ($cfg['endpoint'] ?? ''))) {

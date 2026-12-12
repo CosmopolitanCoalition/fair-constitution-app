@@ -18,8 +18,9 @@ class ServicesController extends Controller
         $saved = DB::table('user_integrations')->where('user_id', $uid)->get()->keyBy('provider');
 
         return Inertia::render('Personal/Services', [
-            'providers' => collect(Integrations::catalog())->map(fn ($p) => $p + ['saved' => ($r = $saved->get($p['id'])) ? [
-                'config' => json_decode((string) $r->config, true) ?: [], 'secret_id' => $r->secret_id, 'enabled' => (bool) $r->enabled,
+            'providers' => collect(Integrations::catalog())->map(fn ($p) => $p + (isset($p['oauth']) ? ['redirect_uri' => \App\Services\Integrations\OAuthAccounts::redirectUri($p['id'])] : []) + ['saved' => ($r = $saved->get($p['id'])) ? [
+                'account_connected' => isset($p['oauth']) && app(\App\Services\Integrations\OAuthAccounts::class)->connected(json_decode((string) $r->config, true) ?: []),
+                'config' => array_filter(json_decode((string) $r->config, true) ?: [], fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'enabled' => (bool) $r->enabled,
                 'last_status' => $r->last_status, 'last_message' => $r->last_message, 'last_checked_at' => $r->last_checked_at,
             ] : null])->values(),
             'secrets' => app(\App\Services\Credentials\CredentialAccess::class)->usableBy((string) $uid),
@@ -83,7 +84,10 @@ class ServicesController extends Controller
         }
         abort_if($p['secret'] !== null && empty($p['secret_optional']) && ! $secretId, 422, 'Pick the stored secret for '.$p['name'].'. Add it in Connections first.');
         $now = now();
-        $exists = DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->exists();
+        $old = DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->value('config');
+        // Keys the node set itself (they start with "_", for example the stored account tokens) stay when settings are saved.
+        $config += array_filter(json_decode((string) $old, true) ?: [], fn ($k) => str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY);
+        $exists = $old !== null;
         $row = ['config' => json_encode($config), 'secret_id' => $secretId, 'enabled' => $d['enabled'] ?? true, 'updated_at' => $now, 'last_status' => null, 'last_message' => null];
         $exists
             ? DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->update($row)
@@ -104,8 +108,30 @@ class ServicesController extends Controller
         return response()->json($r);
     }
 
+    /** Send the person to the provider to sign in and approve access. */
+    public function oauthStart(Request $request, string $provider, \App\Services\Integrations\OAuthAccounts $accounts)
+    {
+        abort_unless(isset(Integrations::provider($provider)['oauth']), 404);
+        $to = $accounts->begin($request, (string) $request->user()->id, $provider);
+
+        return $to ? redirect()->away($to) : redirect('/connections/services')->with('status', 'Save the service settings first.');
+    }
+
+    public function oauthCallback(Request $request, string $provider, \App\Services\Integrations\OAuthAccounts $accounts)
+    {
+        abort_unless(isset(Integrations::provider($provider)['oauth']), 404);
+        if (! $request->filled('code') || ! $request->filled('state')) {
+            return redirect('/connections/services')->with('status', 'The provider did not approve the connection.');
+        }
+        $problem = $accounts->finish($request, (string) $request->user()->id, $provider, (string) $request->query('code'), (string) $request->query('state'));
+
+        return redirect('/connections/services')->with('status', $problem ?? 'The account is connected.');
+    }
+
     public function remove(Request $request, string $provider)
     {
+        $old = DB::table('user_integrations')->where(['user_id' => $request->user()->id, 'provider' => $provider])->value('config');
+        app(\App\Services\Integrations\OAuthAccounts::class)->forget((string) $request->user()->id, json_decode((string) $old, true) ?: []);
         DB::table('user_integrations')->where(['user_id' => $request->user()->id, 'provider' => $provider])->delete();
 
         return response()->noContent();
