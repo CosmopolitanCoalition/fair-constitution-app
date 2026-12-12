@@ -78,6 +78,21 @@ class GuestWriteGateTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_a_closed_node_refuses_registration(): void
+    {
+        config(['cga.registration' => 'closed']);
+        $this->get('/register')->assertRedirect('/login');
+        $this->post('/register', ['name' => 'N', 'email' => 'n@example.org', 'password' => 'correct horse battery', 'password_confirmation' => 'correct horse battery', 'terms' => true])
+            ->assertRedirect('/login');
+        $this->assertSame(0, User::query()->count());
+    }
+
+    public function test_an_invite_node_refuses_registration_without_an_invite(): void
+    {
+        config(['cga.registration' => 'invite']);
+        $this->get('/register')->assertRedirect('/login');
+    }
+
     private function person(string $status, ?string $email = null): User
     {
         $u = new User;

@@ -174,6 +174,14 @@ return [
     'impersonation' => env('CGA_IMPERSONATION', true),
 
     /*
+    | Who may make an account on this node: open (anyone), invite (a valid
+    | invite link first) or closed (the operator creates accounts). The
+    | default stays open until the operator rules on the new-node default
+    | (rubric question node-registration-default).
+    */
+    'registration' => env('CGA_REGISTRATION', 'open'),
+
+    /*
     | Playtest controls (DEV_TIME_AND_ROLE_CONTROLS.md §4). A SEPARATE key
     | from impersonation and OFF by default, because these are strictly more
     | dangerous: impersonation reads the world from another seat, these write
