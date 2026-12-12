@@ -48,6 +48,18 @@
   ],
   "stream": {
     "protocol": "rtmp",
-    "how": "The action 'My stream keys' returns the ingest address and stream name of each of your live streams."
+    "how": "The action 'My stream keys' returns the ingest address and stream name of each of your live streams.",
+    "resolve": {
+      "steps": [
+        {
+          "action": "stream_keys",
+          "take": {
+            "ingest": "items.0.cdn.ingestionInfo.ingestionAddress",
+            "key": "items.0.cdn.ingestionInfo.streamName"
+          }
+        }
+      ],
+      "url": "{ingest}/{key}"
+    }
   }
 }

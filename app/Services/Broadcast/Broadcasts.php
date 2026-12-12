@@ -1,0 +1,192 @@
+<?php
+
+namespace App\Services\Broadcast;
+
+use App\Models\MatrixRoom;
+use App\Models\User;
+use App\Services\Matrix\MatrixPostingGateService;
+use App\Support\HostCapacity;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Room broadcasts. A person in a room starts one, chooses where it goes, and stops it. The browser
+ * sends the room's picture and sound to this node in small pieces; the node's stream server encodes
+ * it once and sends it to every chosen place. Another tool or node can send RTMP in place of the browser.
+ */
+class Broadcasts
+{
+    /** A broadcast with no piece and no relay for this long has stopped. */
+    public const STALE_SECONDS = 90;
+
+    public function __construct(private readonly StreamTargets $targets, private readonly MatrixPostingGateService $gate) {}
+
+    public static function ready(): bool
+    {
+        return (string) config('room_broadcast.secret') !== '';
+    }
+
+    /** Width, height, video bit rate (kbit/s). Derived from the host unless set. */
+    public static function picture(string $framing): array
+    {
+        $q = (string) config('room_broadcast.quality', 'auto');
+        if (! in_array($q, ['480', '720', '1080'], true)) {
+            $cores = HostCapacity::cpuCores();
+            $q = $cores <= 2 ? '480' : ($cores <= 6 ? '720' : '1080');
+        }
+        [$w, $h, $kb] = ['480' => [854, 480, 1200], '720' => [1280, 720, 2500], '1080' => [1920, 1080, 4500]][$q];
+
+        return $framing === 'portrait' ? [$h, $w, $kb] : [$w, $h, $kb];
+    }
+
+    /**
+     * @param  list<string>  $accountKeys
+     * @return array{broadcast: object, push_token: ?string}|array{error: string}
+     */
+    public function start(User $user, array $d, array $accountKeys): array
+    {
+        if (! self::ready()) {
+            return ['error' => 'Broadcasting is not set up on this node.'];
+        }
+        $uid = (string) $user->getKey();
+        $source = ($d['source'] ?? 'browser') === 'push' ? 'push' : 'browser';
+        $room = $source === 'browser' ? (string) ($d['room'] ?? '') : null;
+        if ($source === 'browser') {
+            try {
+                empty($d['jurisdiction_id'])
+                    ? $this->gate->assertMayAccessPrivateRoom($user, $room)
+                    : $this->gate->assertMayAccessCommons($user, (string) $d['jurisdiction_id'], $room);
+            } catch (\Throwable) {
+                return ['error' => 'You are not in this room.'];
+            }
+        }
+        $shown = [];
+        $addresses = [];
+        foreach (array_unique($accountKeys) as $key) {
+            $account = collect($this->targets->accounts($uid))->firstWhere('key', $key);
+            $address = $account ? $this->targets->address($uid, $key) : ['error' => 'This account is not connected.'];
+            if (is_array($address)) {
+                return ['error' => ($account['name'] ?? $key).': '.$address['error']];
+            }
+            $shown[] = ['key' => $key, 'name' => $account['name']];
+            $addresses[] = $address;
+        }
+        $onNode = (bool) ($d['on_node'] ?? true);
+        if (! $onNode && $addresses === []) {
+            return ['error' => 'Choose at least one place to broadcast to.'];
+        }
+        // One broadcast a person and room. A second start ends the first.
+        foreach (DB::table('room_broadcasts')->where('user_id', $uid)->where('status', '!=', 'ended')->when($room, fn ($q) => $q->where('room', $room), fn ($q) => $q->whereNull('room'))->pluck('id') as $old) {
+            $this->end((string) $old, 'owner');
+        }
+        $token = $source === 'push' ? Str::random(40) : null;
+        $id = (string) Str::uuid();
+        DB::table('room_broadcasts')->insert([
+            'id' => $id, 'user_id' => $uid, 'room' => $room, 'title' => mb_substr(trim((string) ($d['title'] ?? '')) ?: 'Live room', 0, 160),
+            'source' => $source, 'framing' => ($d['framing'] ?? '') === 'portrait' ? 'portrait' : 'landscape', 'status' => 'starting', 'on_node' => $onNode,
+            'targets' => json_encode($shown), 'sealed_addresses' => Crypt::encryptString(json_encode($addresses)),
+            'push_token_hash' => $token ? hash('sha256', $token) : null, 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return ['broadcast' => DB::table('room_broadcasts')->find($id), 'push_token' => $token];
+    }
+
+    public function end(string $id, string $by): void
+    {
+        DB::table('room_broadcasts')->where('id', $id)->where('status', '!=', 'ended')
+            ->update(['status' => 'ended', 'ended_by' => $by, 'ended_at' => now(), 'sealed_addresses' => null, 'push_token_hash' => null, 'updated_at' => now()]);
+    }
+
+    /** The broadcaster, the owner of a private room, and an operator may end a broadcast. */
+    public function mayEnd(User $user, object $b): ?string
+    {
+        if ((string) $b->user_id === (string) $user->getKey()) {
+            return 'owner';
+        }
+        if ($user->is_operator ?? false) {
+            return 'operator';
+        }
+        $room = $b->room ? MatrixRoom::query()->where('matrix_room_id', $b->room)->where('entity_type', MatrixRoom::ENTITY_SOCIAL_SPACE)->first() : null;
+        $owner = $room ? DB::table('social_spaces')->where('id', $room->entity_id)->value('owner_user_id') : null;
+
+        return $owner !== null && (string) $owner === (string) $user->getKey() ? 'host' : null;
+    }
+
+    /** Ends broadcasts that stopped sending. Called before each listing, so no timer is needed. */
+    public function sweep(): void
+    {
+        $cut = now()->subSeconds(self::STALE_SECONDS);
+        $stale = DB::table('room_broadcasts')->where('status', '!=', 'ended')->where('started_at', '<', $cut)
+            ->where(fn ($q) => $q->where(fn ($b) => $b->where('source', 'browser')->where(fn ($c) => $c->whereNull('last_chunk_at')->orWhere('last_chunk_at', '<', $cut)))
+                ->orWhere(fn ($b) => $b->where('source', 'push')->where('started_at', '<', now()->subHours(24))))
+            ->pluck('id');
+        foreach ($stale as $id) {
+            $this->end((string) $id, 'call');
+        }
+    }
+
+    /** What a page may know about a broadcast. Never an address or a key. */
+    public function view(object $b, ?string $viewerId = null): array
+    {
+        [$w, $h] = self::picture($b->framing);
+
+        return [
+            'id' => $b->id, 'title' => $b->title, 'room' => $b->room, 'source' => $b->source, 'framing' => $b->framing, 'status' => $b->status,
+            'mine' => $viewerId !== null && (string) $b->user_id === $viewerId,
+            'by' => (string) (DB::table('users')->where('id', $b->user_id)->value('display_name') ?: DB::table('users')->where('id', $b->user_id)->value('name')),
+            'targets' => json_decode((string) $b->targets, true) ?: [], 'on_node' => (bool) $b->on_node,
+            'relay_ready' => $b->relay_seen_at !== null && now()->diffInSeconds($b->relay_seen_at, true) < 20,
+            'width' => $w, 'height' => $h, 'started_at' => $b->started_at, 'ended_at' => $b->ended_at,
+            'watch_url' => $b->on_node ? url('/live/'.$b->id) : null,
+            'hls_url' => $b->on_node ? '/broadcast/hls/out/'.$b->id.'/index.m3u8' : null,
+            'pull_url' => $b->on_node && config('room_broadcast.rtmp_public') ? rtrim((string) config('room_broadcast.rtmp_public'), '/').'/out/'.$b->id : null,
+        ];
+    }
+
+    /** One line a job for the stream server: id, source, width, height, kbit/s, outputs. */
+    public function jobs(): string
+    {
+        $secret = (string) config('room_broadcast.secret');
+        $lines = [];
+        foreach (DB::table('room_broadcasts')->where('status', '!=', 'ended')->orderBy('started_at')->limit(50)->get() as $b) {
+            [$w, $h, $kb] = self::picture($b->framing);
+            $out = $b->on_node ? ['[f=rtsp:rtsp_transport=tcp:onfail=ignore]rtsp://relay:'.$secret.'@127.0.0.1:8554/out/'.$b->id] : [];
+            try {
+                $addresses = $b->sealed_addresses ? (array) json_decode(Crypt::decryptString($b->sealed_addresses), true) : [];
+            } catch (\Throwable) {
+                $addresses = [];
+            }
+            foreach ($addresses as $a) {
+                if (is_string($a) && StreamTargets::valid($a)) {
+                    $out[] = '[f=flv:onfail=ignore]'.$a;
+                }
+            }
+            if ($out !== []) {
+                $lines[] = implode("\t", [$b->id, $b->source, $w, $h, $kb, implode('|', $out)]);
+            }
+        }
+
+        return implode("\n", $lines).($lines ? "\n" : '');
+    }
+
+    /** Writes one piece of the browser's stream to the pipe the stream server reads. */
+    public function chunk(object $b, string $bytes): bool
+    {
+        $pipe = rtrim((string) config('room_broadcast.pipes'), '/').'/'.$b->id.'.fifo';
+        if (! file_exists($pipe) || ! ($h = @fopen($pipe, 'r+b'))) {
+            return false;
+        }
+        stream_set_blocking($h, false);
+        $deadline = microtime(true) + 8;
+        $off = 0;
+        while ($off < strlen($bytes) && microtime(true) < $deadline) {
+            $n = @fwrite($h, substr($bytes, $off, 65536));
+            $n ? $off += $n : usleep(20000);
+        }
+        fclose($h);
+        DB::table('room_broadcasts')->where('id', $b->id)->update(['last_chunk_at' => now(), 'status' => 'live']);
+
+        return $off === strlen($bytes);
+    }
+}

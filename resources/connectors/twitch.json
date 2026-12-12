@@ -48,6 +48,23 @@
   "stream": {
     "protocol": "rtmp",
     "ingest": "rtmp://live.twitch.tv/app",
-    "how": "The action 'My stream key' returns the key. It needs your user ID from 'My account'."
+    "how": "The action 'My stream key' returns the key. It needs your user ID from 'My account'.",
+    "resolve": {
+      "steps": [
+        {
+          "action": "me",
+          "take": {
+            "broadcaster_id": "data.0.id"
+          }
+        },
+        {
+          "action": "stream_key",
+          "take": {
+            "key": "data.0.stream_key"
+          }
+        }
+      ],
+      "url": "{ingest}/{key}"
+    }
   }
 }

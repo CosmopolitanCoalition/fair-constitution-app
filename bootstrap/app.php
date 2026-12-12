@@ -47,6 +47,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->middleware('throttle:600,1,api-v1')
                 ->group(__DIR__.'/../routes/personal.php');
 
+            // The node's own stream server asks which broadcasts to carry and whether a sender or
+            // reader may proceed. No session, no CSRF: the guard is the shared secret.
+            Route::middleware('throttle:1200,1')->prefix('internal/broadcast')->group(function (): void {
+                Route::get('jobs', [\App\Http\Controllers\Broadcast\StreamServerController::class, 'jobs']);
+                Route::post('auth', [\App\Http\Controllers\Broadcast\StreamServerController::class, 'auth']);
+            });
+
             // ETL inline pump kick (2026-09-08) — the geodata pull worker POSTs
             // here the instant its phase drains so geodata:pump advances NOW,
             // not on the next scheduled minute (the Step 3/4/5 "last actor

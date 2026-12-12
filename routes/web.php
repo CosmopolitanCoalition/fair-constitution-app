@@ -98,6 +98,19 @@ Route::middleware('auth')->group(function () {
 // Personal workspace connections — API keys for outside automation, the per-user secret vault and
 // the mail-send approval queue. Session auth only; nothing here is reachable with an API key.
 Route::get('/settings', [\App\Http\Controllers\Personal\SettingsController::class, 'show'])->middleware('auth')->name('settings.home');
+// Room broadcasts: a person in a live room sends it out through this node's stream server.
+Route::middleware('auth')->prefix('broadcasts')->group(function () {
+    $b = \App\Http\Controllers\Broadcast\BroadcastController::class;
+    Route::get('/', [$b, 'index'])->name('broadcasts.index');
+    Route::post('/', [$b, 'start'])->middleware('throttle:20,1')->name('broadcasts.start');
+    Route::get('/{id}', [$b, 'show'])->whereUuid('id')->name('broadcasts.show');
+    Route::post('/{id}/chunk', [$b, 'chunk'])->whereUuid('id')->name('broadcasts.chunk');
+    Route::post('/{id}/stop', [$b, 'stop'])->whereUuid('id')->name('broadcasts.stop');
+});
+// Anyone with the link watches a broadcast that its owner put on this node.
+Route::get('/live/{id}', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watch'])->whereUuid('id')->name('live.watch');
+Route::get('/live/{id}/state', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watchState'])->whereUuid('id')->middleware('throttle:60,1');
+
 Route::middleware('auth')->prefix('connections')->group(function () {
     $c = \App\Http\Controllers\Personal\ConnectionsController::class;
     Route::get('/', [$c, 'show'])->name('connections');

@@ -329,6 +329,28 @@ services:
     networks:
       - fc_network
 
+  # ─── Stream server for room broadcasts (MediaMTX) ───────────────────────
+  # OPT-IN via the `broadcast` profile: `docker compose --profile broadcast up -d mediamtx`.
+  # Needs STREAM_SERVER_SECRET in .env (any long random text). The app writes each broadcast's
+  # stream into ./storage/app/broadcast; this container encodes it and sends it on.
+  mediamtx:
+    image: ${MEDIAMTX_IMAGE:-bluenviron/mediamtx:latest-ffmpeg}
+    container_name: ${CONTAINER_PREFIX:-fc}_mediamtx
+    profiles: ["broadcast"]
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/scripts/start.sh"]
+    environment:
+      STREAM_SERVER_SECRET: ${STREAM_SERVER_SECRET:-}
+      STREAM_SERVER_APP: http://nginx
+    ports:
+      - "${STREAM_SERVER_RTMP_PORT:-1935}:1935"   # another tool or node sends to, or pulls from, this node
+    volumes:
+      - ./docker/mediamtx/mediamtx.yml:/config/mediamtx.yml:ro
+      - ./docker/mediamtx:/scripts:ro
+      - ./storage/app/broadcast:/pipes
+    networks:
+      - fc_network
+
   # ─── LiveKit (Element Call SFU — Phase K-3 K3-J, voice/video) ───────────
   # OPT-IN via the `voice` profile: `docker compose --profile voice up -d livekit` (the default stack
   # stays lean; media needs UDP ports). The appservice mints residency-gated, room-scoped HS256 join

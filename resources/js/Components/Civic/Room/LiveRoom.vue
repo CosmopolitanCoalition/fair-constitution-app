@@ -18,6 +18,7 @@ import { focusConversation } from '@/lib/messengerStore.js';
 import { useRoomParticipants } from '@/composables/useRoomParticipants.js';
 import ChamberStage from './ChamberStage.vue';
 import VoiceControls from './VoiceControls.vue';
+import BroadcastPanel from './BroadcastPanel.vue';
 
 const props = defineProps({
     jurisdictionId: { type: String, required: true },
@@ -148,6 +149,16 @@ async function onJoin() {
             @toggle-screen="toggleScreenShare"
             @select-device="selectDevice"
             @start-audio="startAudio"
+        />
+
+        <BroadcastPanel
+            v-if="callMode !== 'url'"
+            :room="room"
+            :jurisdiction-id="(callMode ?? (tokenRequester ? 'private' : 'commons')) === 'commons' ? jurisdictionId : null"
+            :title="title"
+            :in-call="connectionState === 'connected' || connectionState === 'reconnecting'"
+            :participants="participants"
+            :display-names="displayNames"
         />
     </div>
 </template>

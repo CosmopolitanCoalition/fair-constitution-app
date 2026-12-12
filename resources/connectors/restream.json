@@ -47,6 +47,17 @@
   "stream": {
     "protocol": "rtmp",
     "ingest": "rtmp://live.restream.io/live",
-    "how": "Restream sends one incoming stream to every channel you linked there. The action 'My stream key' returns the key."
+    "how": "Restream sends one incoming stream to every channel you linked there. The action 'My stream key' returns the key.",
+    "resolve": {
+      "steps": [
+        {
+          "action": "stream_key",
+          "take": {
+            "key": "streamKey"
+          }
+        }
+      ],
+      "url": "{ingest}/{key}"
+    }
   }
 }

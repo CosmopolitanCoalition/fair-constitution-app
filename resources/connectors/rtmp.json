@@ -14,7 +14,11 @@
   ],
   "reach": "stream",
   "stream": {
-    "protocol": "rtmp"
+    "protocol": "rtmp",
+    "resolve": {
+      "key": "secret",
+      "url": "{server}/{key}"
+    }
   },
   "actions": []
 }

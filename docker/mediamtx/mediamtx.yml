@@ -1,0 +1,22 @@
+# The node's stream server. It takes a room broadcast in and serves it out.
+# The app decides who may send and who may read (authHTTPAddress). Secrets come from the environment.
+logLevel: info
+authMethod: http
+authHTTPAddress: http://nginx/internal/broadcast/auth
+
+rtsp: true            # inside the container only: the encoder publishes here
+rtspTransports: [tcp]
+rtspAddress: :8554
+rtmp: true            # another tool or node sends to, or pulls from, this node
+rtmpAddress: :1935
+hls: true             # people watch through the app's web server
+hlsAddress: :8888
+hlsVariant: mpegts
+hlsSegmentDuration: 2s
+hlsSegmentCount: 6
+webrtc: false
+srt: false
+
+paths:
+  "~^live/[0-9a-f-]+$": {}
+  "~^out/[0-9a-f-]+$": {}

@@ -1,0 +1,239 @@
+/**
+ * One room broadcast from this browser. It draws the people in the call onto one picture, mixes
+ * their sound, records that, and posts the recording to the node in one-second pieces. The node's
+ * stream server encodes it and sends it to the places the person chose.
+ *
+ * The state lives in this module, not in a component, so a broadcast continues when the page changes.
+ */
+import { reactive } from 'vue';
+
+export const broadcast = reactive({
+    phase: 'idle', // idle | starting | live | stopping
+    info: null, // what the server says about the broadcast
+    error: null,
+    layout: 'grid', // grid | speaker
+    muted: false, // sound off in the broadcast only; the call still hears the person
+    seconds: 0,
+});
+
+let run = null; // everything that must be released at stop
+
+const MIME = ['video/webm;codecs=h264,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+
+function csrf() {
+    return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+}
+
+/** A timer that keeps time in a hidden tab. Page timers slow to one a second there; a worker's do not. */
+function ticker(ms, fn) {
+    const src = `setInterval(() => postMessage(0), ${ms});`;
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = fn;
+    return () => w.terminate();
+}
+
+/** Where each tile goes. Returns [{x, y, w, h}] for n tiles in a W by H picture. */
+export function tiles(n, W, H, layout = 'grid', hasFeature = false) {
+    if (n <= 0) return [];
+    const gap = Math.round(Math.min(W, H) * 0.012);
+    if ((layout === 'speaker' || hasFeature) && n > 1) {
+        // One large tile and a strip of the others: along the bottom when wide, along the top when tall.
+        const strip = Math.round((W >= H ? H : W) * 0.2);
+        const big = { x: gap, y: W >= H ? gap : strip + gap * 2, w: W - gap * 2, h: H - strip - gap * 3 };
+        const m = n - 1;
+        const sw = Math.min(Math.round(strip * 16 / 9), Math.floor((W - gap * (m + 1)) / m));
+        const y = W >= H ? H - strip - gap : gap;
+        const left = Math.round((W - (sw * m + gap * (m - 1))) / 2);
+        return [big, ...Array.from({ length: m }, (_, i) => ({ x: left + i * (sw + gap), y, w: sw, h: strip }))];
+    }
+    let cols = Math.ceil(Math.sqrt(n * (W / H) / (16 / 9)));
+    cols = Math.max(1, Math.min(n, cols));
+    const rows = Math.ceil(n / cols);
+    const w = Math.floor((W - gap * (cols + 1)) / cols);
+    const h = Math.floor((H - gap * (rows + 1)) / rows);
+    return Array.from({ length: n }, (_, i) => {
+        const r = Math.floor(i / cols);
+        const inRow = r === rows - 1 ? n - cols * (rows - 1) : cols;
+        const offset = Math.round((W - (inRow * w + (inRow + 1) * gap)) / 2);
+        return { x: offset + gap + (i % cols) * (w + gap), y: gap + r * (h + gap), w, h };
+    });
+}
+
+function drawFit(ctx, el, box, contain) {
+    const vw = el.videoWidth, vh = el.videoHeight;
+    if (!vw || !vh) return false;
+    const scale = contain ? Math.min(box.w / vw, box.h / vh) : Math.max(box.w / vw, box.h / vh);
+    const dw = vw * scale, dh = vh * scale;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x, box.y, box.w, box.h);
+    ctx.clip();
+    ctx.drawImage(el, box.x + (box.w - dw) / 2, box.y + (box.h - dh) / 2, dw, dh);
+    ctx.restore();
+    return true;
+}
+
+async function post(url, body, json = true) {
+    const r = await fetch(url, {
+        method: 'POST', credentials: 'same-origin', body: json ? JSON.stringify(body ?? {}) : body,
+        headers: { 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json', ...(json ? { 'Content-Type': 'application/json' } : { 'Content-Type': 'application/octet-stream' }) },
+    });
+    if (!r.ok) {
+        const e = new Error((await r.json().catch(() => ({}))).message || `HTTP ${r.status}`);
+        e.status = r.status;
+        throw e;
+    }
+    return r.status === 204 ? null : r.json();
+}
+
+export async function listBroadcasts(room) {
+    const r = await fetch(`/broadcasts?room=${encodeURIComponent(room ?? '')}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+}
+
+export const endBroadcast = (id) => post(`/broadcasts/${id}/stop`);
+
+/**
+ * @param {object} o
+ * @param {() => Array} o.participants  the call's people (useVoiceRoom view models, LiveKit tracks)
+ * @param {(identity: string, p: object) => string} o.nameOf
+ */
+export async function startBroadcast({ room, jurisdictionId = null, title, accounts, onNode, framing, participants, nameOf }) {
+    if (broadcast.phase !== 'idle') return;
+    broadcast.phase = 'starting';
+    broadcast.error = null;
+    broadcast.seconds = 0;
+    const release = [];
+    try {
+        const mime = MIME.find((m) => window.MediaRecorder?.isTypeSupported(m));
+        if (!mime) throw new Error('This browser cannot record a broadcast.');
+        const { broadcast: info } = await post('/broadcasts', { room, jurisdiction_id: jurisdictionId, title, accounts, on_node: onNode, framing });
+        broadcast.info = info;
+
+        // The stream server makes the pipe within a few seconds. The first piece carries the header, so wait for it.
+        for (let i = 0; i < 20; i++) {
+            const s = await fetch(`/broadcasts/${info.id}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => r.json());
+            if (s.broadcast?.relay_ready) break;
+            if (i === 19) throw new Error('The stream server on this node did not answer.');
+            await new Promise((ok) => setTimeout(ok, 1000));
+        }
+
+        const W = info.width, H = info.height;
+        const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const videos = new Map(); // MediaStreamTrack id -> <video>
+        const videoFor = (track) => {
+            const mst = track?.mediaStreamTrack;
+            if (!mst) return null;
+            if (!videos.has(mst.id)) {
+                const el = Object.assign(document.createElement('video'), { muted: true, playsInline: true, srcObject: new MediaStream([mst]) });
+                el.play().catch(() => {});
+                videos.set(mst.id, el);
+            }
+            return videos.get(mst.id);
+        };
+
+        const audio = new (window.AudioContext || window.webkitAudioContext)();
+        const mix = audio.createGain();
+        const dest = audio.createMediaStreamDestination();
+        mix.connect(dest);
+        const hum = audio.createConstantSource(); // keeps the sound track running when nobody speaks
+        const quiet = audio.createGain();
+        quiet.gain.value = 0;
+        hum.connect(quiet).connect(dest);
+        hum.start();
+        const wired = new Map(); // MediaStreamTrack id -> source node
+        const syncAudio = (people) => {
+            const want = new Map();
+            for (const p of people) for (const t of [p.audioTrack, p.screenAudioTrack]) if (t?.mediaStreamTrack) want.set(t.mediaStreamTrack.id, t.mediaStreamTrack);
+            for (const [id, mst] of want) if (!wired.has(id)) { const n = audio.createMediaStreamSource(new MediaStream([mst])); n.connect(mix); wired.set(id, n); }
+            for (const [id, n] of wired) if (!want.has(id)) { n.disconnect(); wired.delete(id); }
+        };
+
+        const draw = () => {
+            const people = participants() ?? [];
+            syncAudio(people);
+            mix.gain.value = broadcast.muted ? 0 : 1;
+            const screen = people.find((p) => p.screenTrack);
+            const items = [];
+            if (screen) items.push({ el: videoFor(screen.screenTrack), contain: true, label: `${nameOf(screen.identity, screen)} · screen` });
+            const speaking = people.find((p) => p.isSpeaking);
+            const ordered = broadcast.layout === 'speaker' && speaking && !screen ? [speaking, ...people.filter((p) => p !== speaking)] : people;
+            for (const p of ordered) items.push({ el: videoFor(p.videoTrack), contain: false, label: nameOf(p.identity, p), speaking: p.isSpeaking });
+            ctx.fillStyle = '#0b0f17';
+            ctx.fillRect(0, 0, W, H);
+            const boxes = tiles(items.length, W, H, broadcast.layout, Boolean(screen));
+            const fs = Math.max(14, Math.round(Math.min(W, H) * 0.028));
+            items.forEach((it, i) => {
+                const b = boxes[i];
+                ctx.fillStyle = '#161d2b';
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+                if (!(it.el && drawFit(ctx, it.el, b, it.contain))) {
+                    ctx.fillStyle = '#93a0b8';
+                    ctx.font = `600 ${Math.round(Math.min(b.w, b.h) * 0.18)}px system-ui, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText((it.label || '?').replace(/^@/, '').slice(0, 2).toUpperCase(), b.x + b.w / 2, b.y + b.h / 2);
+                }
+                if (it.speaking) { ctx.strokeStyle = '#34d399'; ctx.lineWidth = 4; ctx.strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4); }
+                ctx.font = `500 ${b.h < H / 3 ? Math.round(fs * 0.8) : fs}px system-ui, sans-serif`;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                const text = it.label ?? '';
+                const tw = ctx.measureText(text).width;
+                ctx.fillStyle = 'rgba(0,0,0,.55)';
+                ctx.fillRect(b.x, b.y + b.h - fs * 1.6, Math.min(b.w, tw + fs), fs * 1.6);
+                ctx.fillStyle = '#fff';
+                ctx.fillText(text, b.x + fs / 2, b.y + b.h - fs * 0.35, b.w - fs);
+            });
+            for (const [id, el] of videos) if (el.srcObject.getTracks()[0]?.readyState === 'ended') { el.srcObject = null; videos.delete(id); }
+        };
+        draw();
+        release.push(ticker(1000 / 30, draw));
+
+        const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: Math.round(W * H * 4.5), audioBitsPerSecond: 160000 });
+        let chain = Promise.resolve();
+        let failures = 0;
+        rec.ondataavailable = (e) => {
+            if (!e.data?.size) return;
+            // In order, one at a time: the pieces are one continuous file.
+            chain = chain.then(async () => {
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try { await post(`/broadcasts/${info.id}/chunk`, e.data, false); failures = 0; return; }
+                    catch (err) {
+                        if (err.status === 410 || err.status === 404) { broadcast.error = 'The broadcast was ended.'; stopBroadcast(true); return; }
+                        await new Promise((ok) => setTimeout(ok, 500));
+                    }
+                }
+                if (++failures >= 5) { broadcast.error = 'The node stopped taking the broadcast.'; stopBroadcast(); }
+            });
+        };
+        rec.start(1000);
+        const clock = setInterval(() => { broadcast.seconds += 1; }, 1000);
+        release.push(() => clearInterval(clock), () => { try { rec.state !== 'inactive' && rec.stop(); } catch { /* already stopped */ } },
+            () => stream.getTracks().forEach((t) => t.stop()), () => audio.close().catch(() => {}), () => videos.forEach((el) => { el.srcObject = null; }));
+        run = { id: info.id, release };
+        broadcast.phase = 'live';
+    } catch (e) {
+        release.forEach((f) => f());
+        if (broadcast.info?.id) endBroadcast(broadcast.info.id).catch(() => {});
+        broadcast.error = e.message || 'The broadcast could not start.';
+        broadcast.info = null;
+        broadcast.phase = 'idle';
+    }
+}
+
+export async function stopBroadcast(alreadyEnded = false) {
+    if (!run) { broadcast.phase = 'idle'; return; }
+    const { id, release } = run;
+    run = null;
+    broadcast.phase = 'stopping';
+    release.forEach((f) => { try { f(); } catch { /* keep releasing */ } });
+    if (!alreadyEnded) await endBroadcast(id).catch(() => {});
+    broadcast.info = null;
+    broadcast.phase = 'idle';
+}
+
+export const isBroadcasting = () => broadcast.phase === 'live' || broadcast.phase === 'starting';

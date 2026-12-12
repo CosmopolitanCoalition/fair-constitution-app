@@ -1,0 +1,144 @@
+<script setup>
+/**
+ * Broadcast this room. Shown under the call controls once the person is in the call. The person
+ * chooses the accounts to send to, starts, and stops. It also lists other people who are live
+ * from the same room; the room's owner can end those.
+ */
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { Link } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
+import { Radio, Square } from 'lucide-vue-next';
+import Btn from '@/Components/Ui/Btn.vue';
+import { broadcast, endBroadcast, listBroadcasts, startBroadcast, stopBroadcast } from '@/lib/roomBroadcast.js';
+
+const props = defineProps({
+    room: { type: String, required: true },
+    jurisdictionId: { type: String, default: null }, // set for a public room, empty for a private one
+    title: { type: String, default: '' },
+    inCall: { type: Boolean, default: false },
+    participants: { type: Array, default: () => [] },
+    displayNames: { type: Object, default: () => ({}) },
+});
+
+const { t } = useI18n();
+const tx = (k, f, p) => t('c_rooms.broadcast.' + k, p ?? {}, f);
+const open = ref(false);
+const ready = ref(true);
+const accounts = ref([]);
+const live = ref([]);
+const chosen = ref([]);
+const onNode = ref(true);
+const framing = ref('landscape');
+const copied = ref(false);
+let poll = null;
+
+const mineHere = computed(() => broadcast.info && broadcast.info.room === props.room);
+const others = computed(() => live.value.filter((b) => !b.mine && b.room === props.room));
+const clock = computed(() => {
+    const s = broadcast.seconds;
+    return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');
+});
+const canStart = computed(() => props.inCall && broadcast.phase === 'idle' && (onNode.value || chosen.value.length > 0));
+
+async function load() {
+    try {
+        const r = await listBroadcasts(props.room);
+        ready.value = r.ready;
+        accounts.value = r.accounts;
+        live.value = r.live;
+    } catch { /* the list is a courtesy; the next poll tries again */ }
+}
+
+// The people list is read through a getter, so the picture follows who joins and leaves.
+let people = props.participants;
+watch(() => props.participants, (p) => { people = p; });
+const start = () => startBroadcast({
+    room: props.room, jurisdictionId: props.jurisdictionId, title: props.title, accounts: chosen.value, onNode: onNode.value, framing: framing.value,
+    participants: () => people, nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
+}).then(load);
+const stop = () => stopBroadcast().then(load);
+const endOther = (b) => endBroadcast(b.id).then(load);
+async function copy(text) {
+    await navigator.clipboard?.writeText(text);
+    copied.value = true;
+    setTimeout(() => { copied.value = false; }, 2000);
+}
+
+// Leaving the call ends the broadcast: there is no picture to send.
+watch(() => props.inCall, (now) => { if (!now && mineHere.value && broadcast.phase === 'live') stop(); });
+onMounted(() => { load(); poll = setInterval(load, 15000); });
+onBeforeUnmount(() => clearInterval(poll));
+</script>
+
+<template>
+    <div v-if="inCall || others.length || mineHere" class="space-y-2 rounded-xl border border-black/10 p-3 text-sm dark:border-white/10">
+        <!-- Live now, from this browser -->
+        <div v-if="mineHere" class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white">
+                    <Radio :size="14" aria-hidden="true" /> {{ broadcast.phase === 'starting' ? tx('starting', 'Starting') : tx('live', 'Live') }}
+                </span>
+                <span class="tabular-nums text-gray-300" role="timer">{{ clock }}</span>
+                <span class="text-gray-300">{{ [...broadcast.info.targets.map((x) => x.name), ...(broadcast.info.on_node ? [tx('this_node', 'This node')] : [])].join(' · ') }}</span>
+                <Btn variant="danger" class="ms-auto" :disabled="broadcast.phase !== 'live'" @click="stop">
+                    <Square :size="14" class="mr-1.5 inline" aria-hidden="true" />{{ tx('stop', 'Stop broadcast') }}
+                </Btn>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-gray-300">
+                <label class="inline-flex items-center gap-1.5">{{ tx('layout', 'Picture') }}
+                    <select v-model="broadcast.layout" class="form-select rounded border-black/10 bg-transparent py-1 text-xs dark:border-white/10">
+                        <option value="grid">{{ tx('layout_grid', 'Everyone the same size') }}</option>
+                        <option value="speaker">{{ tx('layout_speaker', 'Speaker large') }}</option>
+                    </select>
+                </label>
+                <label class="inline-flex items-center gap-1.5"><input v-model="broadcast.muted" type="checkbox" class="rounded" /> {{ tx('mute', 'Sound off in the broadcast') }}</label>
+                <template v-if="broadcast.info.watch_url">
+                    <a :href="broadcast.info.watch_url" target="_blank" rel="noopener" class="underline">{{ tx('watch_page', 'Open the watch page') }}</a>
+                    <button type="button" class="underline" @click="copy(broadcast.info.watch_url)">{{ copied ? tx('copied', 'Copied') : tx('copy_link', 'Copy the watch link') }}</button>
+                </template>
+            </div>
+            <p v-if="broadcast.info.pull_url" class="text-xs text-gray-300">{{ tx('pull', 'Other tools can pull this stream from') }} <code class="select-all">{{ broadcast.info.pull_url }}</code></p>
+        </div>
+
+        <!-- Not live: the start button, then the choices -->
+        <template v-else-if="inCall">
+            <div class="flex flex-wrap items-center gap-2">
+                <Btn variant="secondary" :pressed="open" :disabled="!ready" @click="open = !open">
+                    <Radio :size="16" class="mr-1.5 inline" aria-hidden="true" />{{ tx('button', 'Broadcast this room') }}
+                </Btn>
+                <span v-if="!ready" class="text-xs text-gray-300">{{ tx('not_ready', 'Broadcasting is not set up on this node.') }}</span>
+            </div>
+            <form v-if="open && ready" class="space-y-3" @submit.prevent="start">
+                <fieldset class="space-y-1.5">
+                    <legend class="font-medium">{{ tx('where', 'Where does it go?') }}</legend>
+                    <label class="flex items-center gap-2"><input v-model="onNode" type="checkbox" class="rounded" /> {{ tx('on_node', 'This node. You get a link that anyone can watch.') }}</label>
+                    <label v-for="a in accounts" :key="a.key" class="flex items-center gap-2">
+                        <input v-model="chosen" type="checkbox" class="rounded" :value="a.key" /> {{ a.name }}<span v-if="a.name !== a.service" class="text-xs text-gray-300">{{ a.service }}</span>
+                    </label>
+                    <p class="text-xs text-gray-300">
+                        {{ accounts.length ? tx('more_accounts', 'To add another account:') : tx('no_accounts', 'No streaming account is connected yet.') }}
+                        <Link href="/connections/services" class="underline">{{ tx('connect', 'Connect a streaming account') }}</Link>
+                    </p>
+                </fieldset>
+                <fieldset class="flex flex-wrap items-center gap-4">
+                    <legend class="font-medium">{{ tx('shape', 'Shape of the picture') }}</legend>
+                    <label class="inline-flex items-center gap-1.5"><input v-model="framing" type="radio" value="landscape" /> {{ tx('landscape', 'Wide, for video sites and TV') }}</label>
+                    <label class="inline-flex items-center gap-1.5"><input v-model="framing" type="radio" value="portrait" /> {{ tx('portrait', 'Tall, for phones') }}</label>
+                </fieldset>
+                <Btn variant="primary" type="submit" :disabled="!canStart">{{ tx('go', 'Go live') }}</Btn>
+            </form>
+        </template>
+
+        <p v-if="broadcast.error" class="text-sm text-amber-300" role="alert">{{ broadcast.error }}</p>
+
+        <!-- Other people live from this room -->
+        <ul v-if="others.length" class="space-y-1 text-xs text-gray-300">
+            <li v-for="b in others" :key="b.id" class="flex flex-wrap items-center gap-2">
+                <Radio :size="13" class="text-red-400" aria-hidden="true" />
+                {{ tx('other_live', '{name} is broadcasting this room.', { name: b.by }) }}
+                <a v-if="b.watch_url" :href="b.watch_url" target="_blank" rel="noopener" class="underline">{{ tx('watch', 'Watch') }}</a>
+                <button v-if="b.can_end" type="button" class="underline" @click="endOther(b)">{{ tx('end_other', 'End it') }}</button>
+            </li>
+        </ul>
+    </div>
+</template>

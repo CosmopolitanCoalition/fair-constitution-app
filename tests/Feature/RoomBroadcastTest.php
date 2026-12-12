@@ -1,0 +1,167 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\User;
+use App\Services\Broadcast\Broadcasts;
+use App\Services\Broadcast\StreamTargets;
+use App\Services\Matrix\MatrixPostingGateService;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+/** Room broadcasts: who may start one, where it goes, what the stream server is told, who may end it. */
+class RoomBroadcastTest extends TestCase
+{
+    private const SECRET = 'test-stream-server-secret';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['room_broadcast.secret' => self::SECRET, 'room_broadcast.quality' => '720', 'room_broadcast.pipes' => sys_get_temp_dir().'/bc-'.Str::random(6)]);
+        Schema::dropIfExists('users');
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // The room gate has its own tests. Here every room named "!open" admits the person.
+        $this->app->bind(MatrixPostingGateService::class, fn () => new class extends MatrixPostingGateService
+        {
+            public function __construct() {}
+
+            public function assertMayAccessPrivateRoom(User $actor, string $matrixRoomId): void
+            {
+                if (! str_starts_with($matrixRoomId, '!open')) {
+                    throw new \RuntimeException('no');
+                }
+            }
+        });
+    }
+
+    private function user(bool $operator = false): User
+    {
+        $u = new User;
+        $u->forceFill(['id' => (string) Str::uuid(), 'name' => 'P '.Str::random(4), 'email' => Str::random(8).'@example.test', 'password' => 'x', 'is_operator' => $operator])->save();
+
+        return $u;
+    }
+
+    public function test_a_person_in_the_room_starts_a_broadcast_and_the_stream_server_is_told(): void
+    {
+        $u = $this->user();
+        $this->actingAs($u)->postJson('/broadcasts', ['room' => '!closed:x', 'on_node' => true])->assertStatus(422);
+        $r = $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x', 'title' => 'Town hall', 'framing' => 'portrait'])->assertOk()->json('broadcast');
+        $this->assertSame(['Town hall', 'portrait', 720, 1280, 'starting', false], [$r['title'], $r['framing'], $r['width'], $r['height'], $r['status'], $r['relay_ready']]);
+        $this->assertStringEndsWith('/live/'.$r['id'], $r['watch_url']);
+
+        // The stream server needs the secret.
+        $this->get('/internal/broadcast/jobs')->assertStatus(403);
+        $jobs = $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs?running='.$r['id'])->assertOk()->getContent();
+        $this->assertSame([$r['id'], 'browser', '720', '1280', '2500', '[f=rtsp:rtsp_transport=tcp:onfail=ignore]rtsp://relay:'.self::SECRET.'@127.0.0.1:8554/out/'.$r['id']], explode("\t", trim($jobs)));
+        $this->assertTrue($this->actingAs($u)->getJson('/broadcasts/'.$r['id'])->json('broadcast.relay_ready'));
+
+        // No pipe yet: a piece is refused, and nothing is lost silently.
+        $this->actingAs($u)->call('POST', '/broadcasts/'.$r['id'].'/chunk', [], [], [], [], 'abc')->assertStatus(503);
+
+        // Readers of the node copy are admitted. A stranger may not publish.
+        $this->postJson('/internal/broadcast/auth', ['action' => 'read', 'path' => 'out/'.$r['id'], 'user' => '', 'password' => ''])->assertNoContent();
+        $this->postJson('/internal/broadcast/auth', ['action' => 'publish', 'path' => 'out/'.$r['id'], 'user' => '', 'password' => ''])->assertStatus(401);
+        $this->postJson('/internal/broadcast/auth', ['action' => 'publish', 'path' => 'out/'.$r['id'], 'user' => 'relay', 'password' => self::SECRET])->assertNoContent();
+
+        // Another member sees it in the room and may not end it. The operator may.
+        $other = $this->user();
+        $seen = $this->actingAs($other)->getJson('/broadcasts?room='.urlencode('!open:x'))->assertOk()->json('live.0');
+        $this->assertSame([$r['id'], false, false], [$seen['id'], $seen['mine'], $seen['can_end']]);
+        $this->actingAs($other)->postJson('/broadcasts/'.$r['id'].'/stop')->assertStatus(403);
+        $this->actingAs($this->user(true))->postJson('/broadcasts/'.$r['id'].'/stop')->assertOk();
+        $row = DB::table('room_broadcasts')->find($r['id']);
+        $this->assertSame(['ended', 'operator', null], [$row->status, $row->ended_by, $row->sealed_addresses]);
+        $this->assertSame('', $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->getContent());
+        $this->postJson('/internal/broadcast/auth', ['action' => 'read', 'path' => 'out/'.$r['id']])->assertStatus(401);
+        $this->actingAs($u)->call('POST', '/broadcasts/'.$r['id'].'/chunk', [], [], [], [], 'abc')->assertStatus(410);
+    }
+
+    public function test_chosen_accounts_become_sealed_addresses_and_never_reach_a_page(): void
+    {
+        $u = $this->user();
+        $secret = app(\App\Services\Credentials\PersonalSecrets::class)->keep((string) $u->id, 'Stream key', 'rtmp', 'key-123');
+        $row = fn (string $provider, array $config, ?string $secretId) => DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'provider' => $provider,
+            'config' => json_encode($config), 'secret_id' => $secretId, 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $row('rtmp.club', ['server' => 'rtmps://live.example.test/app', 'label' => 'Club channel'], $secret);
+        $row('rtmp.bad', ['server' => 'rtmp://x.test/app|[f=flv]rtmp://evil.test/a'], $secret);
+
+        $accounts = $this->actingAs($u)->getJson('/broadcasts')->assertOk()->json('accounts');
+        $this->assertSame(['Club channel', 'Stream target (RTMP)'], collect($accounts)->sortBy('key')->pluck('name')->reverse()->values()->all());
+
+        // An address that could change the stream server's command is refused.
+        $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x', 'accounts' => ['rtmp.bad']])->assertStatus(422);
+        $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x', 'accounts' => ['rtmp.nobody']])->assertStatus(422);
+        $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x', 'on_node' => false])->assertStatus(422);
+
+        $res = $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x', 'on_node' => false, 'accounts' => ['rtmp.club']])->assertOk();
+        $this->assertStringNotContainsString('key-123', $res->getContent());
+        $b = $res->json('broadcast');
+        $this->assertSame([['key' => 'rtmp.club', 'name' => 'Club channel']], $b['targets']);
+        $this->assertNull($b['watch_url']);
+        $stored = DB::table('room_broadcasts')->find($b['id']);
+        $this->assertStringNotContainsString('key-123', (string) $stored->sealed_addresses);
+        $this->assertSame(['rtmps://live.example.test/app/key-123'], json_decode(Crypt::decryptString($stored->sealed_addresses), true));
+        $jobs = $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->getContent();
+        $this->assertStringEndsWith("\t[f=flv:onfail=ignore]rtmps://live.example.test/app/key-123\n", $jobs);
+        // Not on this node: nobody reads it here, and the watch page does not exist.
+        $this->postJson('/internal/broadcast/auth', ['action' => 'read', 'path' => 'out/'.$b['id']])->assertStatus(401);
+        $this->get('/live/'.$b['id'])->assertStatus(404);
+    }
+
+    public function test_a_service_account_gives_its_address_through_its_template_steps(): void
+    {
+        $u = $this->user();
+        $integrations = \Mockery::mock(\App\Services\Integrations\Integrations::class);
+        $integrations->shouldReceive('load')->andReturn(['config' => ['client_id' => 'c'], 'secret' => 's', 'enabled' => true]);
+        $integrations->shouldReceive('client')->andReturn(Http::baseUrl('https://api.twitch.tv/helix'));
+        Http::fake([
+            'https://api.twitch.tv/helix/users*' => Http::response(['data' => [['id' => '4242']]]),
+            'https://api.twitch.tv/helix/streams/key?broadcaster_id=4242' => Http::response(['data' => [['stream_key' => 'live_abc']]]),
+        ]);
+        $this->assertSame('rtmp://live.twitch.tv/app/live_abc', (new StreamTargets($integrations))->address((string) $u->id, 'twitch'));
+        Http::fake(['*' => Http::response(['data' => []])]);
+    }
+
+    public function test_another_tool_sends_in_with_a_token_and_a_stale_browser_broadcast_ends(): void
+    {
+        $u = $this->user();
+        $res = $this->actingAs($u)->postJson('/broadcasts', ['source' => 'push', 'title' => 'From the studio'])->assertOk();
+        $id = $res->json('broadcast.id');
+        $token = $res->json('push_token');
+        $this->assertSame(40, strlen((string) $token));
+        $this->postJson('/internal/broadcast/auth', ['action' => 'publish', 'path' => 'live/'.$id, 'query' => 'token=wrong'])->assertStatus(401);
+        $this->postJson('/internal/broadcast/auth', ['action' => 'publish', 'path' => 'live/'.$id, 'query' => 'token='.$token])->assertNoContent();
+        $this->assertSame('live', DB::table('room_broadcasts')->where('id', $id)->value('status'));
+        $this->assertStringContainsString("\tpush\t1280\t720\t", $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->getContent());
+
+        $b = $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:y'])->json('broadcast.id');
+        DB::table('room_broadcasts')->where('id', $b)->update(['started_at' => now()->subMinutes(5)]);
+        app(Broadcasts::class)->sweep();
+        $this->assertSame(['ended', 'call'], [DB::table('room_broadcasts')->where('id', $b)->value('status'), DB::table('room_broadcasts')->where('id', $b)->value('ended_by')]);
+        $this->assertSame('live', DB::table('room_broadcasts')->where('id', $id)->value('status'));
+    }
+}

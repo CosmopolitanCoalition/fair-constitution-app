@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers\Broadcast;
+
+use App\Http\Controllers\Controller;
+use App\Services\Broadcast\Broadcasts;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * The calls the node's stream server makes to the app. They carry the shared secret, or they are the
+ * stream server asking whether a reader or sender may proceed.
+ */
+class StreamServerController extends Controller
+{
+    private function secret(): string
+    {
+        $s = (string) config('room_broadcast.secret');
+        abort_if($s === '', 404);
+
+        return $s;
+    }
+
+    /** The broadcasts to carry now. The caller reports the ones it is carrying. */
+    public function jobs(Request $r, Broadcasts $broadcasts)
+    {
+        abort_unless(hash_equals($this->secret(), (string) $r->header('X-Broadcast-Secret')), 403);
+        $broadcasts->sweep();
+        $running = array_filter(explode(',', (string) $r->query('running', '')), fn ($id) => (bool) preg_match('/^[0-9a-f-]{36}$/', $id));
+        if ($running) {
+            DB::table('room_broadcasts')->whereIn('id', $running)->where('status', '!=', 'ended')->update(['relay_seen_at' => now()]);
+        }
+
+        return response($broadcasts->jobs(), 200, ['Content-Type' => 'text/plain']);
+    }
+
+    /** MediaMTX asks before each publish and read. Any 2xx allows it. */
+    public function auth(Request $r)
+    {
+        $secret = $this->secret();
+        if ($r->input('user') === 'relay' && hash_equals($secret, (string) $r->input('password'))) {
+            return response()->noContent();
+        }
+        $path = (string) $r->input('path');
+        $action = (string) $r->input('action');
+        if (preg_match('#^(live|out)/([0-9a-f-]{36})$#', $path, $m)) {
+            $b = DB::table('room_broadcasts')->where('id', $m[2])->where('status', '!=', 'ended')->first();
+            if ($b && $m[1] === 'out' && in_array($action, ['read', 'playback'], true) && $b->on_node) {
+                return response()->noContent();
+            }
+            parse_str((string) $r->input('query'), $q);
+            $token = (string) ($q['token'] ?? $r->input('password') ?? '');
+            if ($b && $m[1] === 'live' && $action === 'publish' && $b->source === 'push' && $b->push_token_hash && hash_equals($b->push_token_hash, hash('sha256', $token))) {
+                DB::table('room_broadcasts')->where('id', $b->id)->update(['status' => 'live', 'last_chunk_at' => now()]);
+
+                return response()->noContent();
+            }
+        }
+
+        return response()->json(['message' => 'refused'], 401);
+    }
+}

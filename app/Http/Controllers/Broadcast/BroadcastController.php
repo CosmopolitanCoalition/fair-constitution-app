@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers\Broadcast;
+
+use App\Http\Controllers\Controller;
+use App\Services\Broadcast\Broadcasts;
+use App\Services\Broadcast\StreamTargets;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+
+class BroadcastController extends Controller
+{
+    public function __construct(private readonly Broadcasts $broadcasts) {}
+
+    /** The accounts the person can broadcast to, and who is live in this room now. */
+    public function index(Request $r, StreamTargets $targets)
+    {
+        $uid = (string) $r->user()->id;
+        $this->broadcasts->sweep();
+        $room = (string) $r->query('room', '');
+        $live = DB::table('room_broadcasts')->where('status', '!=', 'ended')
+            ->where(fn ($q) => $q->where('user_id', $uid)->when($room !== '', fn ($w) => $w->orWhere('room', $room)))->orderBy('started_at')->get();
+
+        return response()->json([
+            'ready' => Broadcasts::ready(),
+            'accounts' => $targets->accounts($uid),
+            'push_to' => config('room_broadcast.rtmp_public') ? rtrim((string) config('room_broadcast.rtmp_public'), '/').'/live' : null,
+            'live' => $live->map(fn ($b) => $this->broadcasts->view($b, $uid) + ['can_end' => $this->broadcasts->mayEnd($r->user(), $b) !== null])->values(),
+        ]);
+    }
+
+    public function start(Request $r)
+    {
+        $d = $r->validate([
+            'source' => 'nullable|in:browser,push', 'room' => 'required_unless:source,push|nullable|string|max:255', 'jurisdiction_id' => 'nullable|uuid',
+            'title' => 'nullable|string|max:160', 'framing' => 'nullable|in:landscape,portrait', 'on_node' => 'nullable|boolean',
+            'accounts' => 'nullable|array|max:8', 'accounts.*' => 'string|max:80',
+        ]);
+        $out = $this->broadcasts->start($r->user(), $d, $d['accounts'] ?? []);
+        if (isset($out['error'])) {
+            return response()->json(['message' => $out['error']], 422);
+        }
+
+        return response()->json(['broadcast' => $this->broadcasts->view($out['broadcast'], (string) $r->user()->id), 'push_token' => $out['push_token']]);
+    }
+
+    public function show(Request $r, string $id)
+    {
+        $b = DB::table('room_broadcasts')->where('id', $id)->where('user_id', $r->user()->id)->first();
+        abort_unless($b, 404);
+
+        return response()->json(['broadcast' => $this->broadcasts->view($b, (string) $r->user()->id)]);
+    }
+
+    /** One piece of the browser's recording, in order. */
+    public function chunk(Request $r, string $id)
+    {
+        $b = DB::table('room_broadcasts')->where('id', $id)->where('user_id', $r->user()->id)->where('source', 'browser')->first();
+        abort_unless($b, 404);
+        abort_if($b->status === 'ended', 410, 'The broadcast has ended.');
+        $bytes = (string) $r->getContent();
+        abort_if($bytes === '' || strlen($bytes) > 16 * 1024 * 1024, 422);
+        abort_unless($this->broadcasts->chunk($b, $bytes), 503, 'The stream server is not taking the broadcast.');
+
+        return response()->noContent();
+    }
+
+    public function stop(Request $r, string $id)
+    {
+        $b = DB::table('room_broadcasts')->find($id);
+        abort_unless($b, 404);
+        $by = $this->broadcasts->mayEnd($r->user(), $b);
+        abort_unless($by, 403);
+        $this->broadcasts->end($id, $by);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** The public page where people watch a broadcast on this node. */
+    public function watch(Request $r, string $id)
+    {
+        $b = DB::table('room_broadcasts')->where('id', $id)->where('on_node', true)->first();
+        abort_unless($b, 404);
+
+        return Inertia::render('Live/Watch', ['broadcast' => $this->broadcasts->view($b, $r->user() ? (string) $r->user()->id : null)]);
+    }
+
+    public function watchState(string $id)
+    {
+        $b = DB::table('room_broadcasts')->where('id', $id)->where('on_node', true)->first();
+        abort_unless($b, 404);
+
+        return response()->json(['status' => $b->status]);
+    }
+}

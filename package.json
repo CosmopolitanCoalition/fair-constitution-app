@@ -23,6 +23,7 @@
         "@noble/hashes": "^2.2.0",
         "@vitejs/plugin-vue": "^6.0.4",
         "@vue-leaflet/vue-leaflet": "^0.10.1",
+        "hls.js": "^1.7.5",
         "leaflet": "^1.9.4",
         "leaflet-draw": "^1.0.4",
         "livekit-client": "^2.26.1",
