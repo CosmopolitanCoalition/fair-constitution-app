@@ -22,7 +22,7 @@ class KioskTicketApiController extends Controller
         abort_if($keyId === '', 403, 'A key is required.');
 
         return response()->json([
-            'url' => URL::temporarySignedRoute('kiosk.enter', now()->addMinutes(2), ['key' => $keyId, 'to' => $data['to'] ?? '/civic', 'n' => Str::random(12)]),
+            'url' => URL::temporarySignedRoute('kiosk.enter', now()->addMinutes(2), ['key' => $keyId, 'to' => $data['to'] ?? \App\Support\HomePage::PATH, 'n' => Str::random(12)]),
             'expires_in' => 120,
         ]);
     }

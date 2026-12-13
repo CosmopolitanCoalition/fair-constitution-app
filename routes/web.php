@@ -66,10 +66,10 @@ Route::middleware('auth')->group(function () {
 // and live in routes/oidc.php (mounted outside the web group).
 Route::get('/oauth/authorize', [OidcAuthorizationController::class, 'authorize'])->middleware('auth');
 
-// WI-8: /civic is the authenticated landing; Home stays the guest welcome.
+// W-0593: a signed-in person is sent to the one home page. A guest sees the welcome page.
 Route::get('/', function (Request $request) {
     return $request->user() !== null
-        ? redirect('/civic')
+        ? redirect(\App\Support\HomePage::PATH)
         : Inertia::render('Home');
 });
 
@@ -416,7 +416,8 @@ Route::middleware('auth')->get('/jarvis/bar/{state}', [\App\Http\Controllers\Per
 Route::middleware('auth')->prefix('workspace')->group(function () {
     $w = \App\Http\Controllers\Personal\WorkspaceController::class;
     $jv = \App\Http\Controllers\Personal\JarvisController::class;
-    Route::get('/', [$jv, 'home'])->name('workspace.home');
+    // W-0593: the one home page that every sign-in opens, on every kind of screen.
+    Route::get('/', [\App\Http\Controllers\Personal\HomeController::class, 'show'])->name('workspace.home');
     $dv = \App\Http\Controllers\Personal\DeviceController::class;
     Route::get('/device', [$dv, 'state'])->middleware('throttle:60,1,jv-device')->name('workspace.device');
     Route::post('/device', [$dv, 'act'])->middleware('throttle:60,1,jv-device-act')->name('workspace.device.act');

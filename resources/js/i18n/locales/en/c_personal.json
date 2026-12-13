@@ -3027,5 +3027,18 @@
   "mro_stat_panels": "Panels",
   "mro_stat_chamber": "Whole chamber",
   "mro_map_name": "Map shown: {name}",
-  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer."
+  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer.",
+  "ohm_title": "Home",
+  "ohm_intro": "What is on now, and the places you go most.",
+  "ohm_tiles": "Your main places",
+  "ohm_community": "Your community",
+  "ohm_place": "You live in {place}.",
+  "ohm_claim_open": "The place you live in is being confirmed.",
+  "ohm_claim_link": "See how it is going",
+  "ohm_vote_ranked": "Voting is open. Rank the candidates.",
+  "ohm_vote_approval": "The first round is open. Pick the candidates you approve.",
+  "ohm_petition": "Petition to sign: {title}",
+  "ohm_closes": "closes {day}",
+  "ohm_nothing_open": "Nothing is open to vote on or sign right now.",
+  "ohm_community_more": "Open today in your community"
 }
