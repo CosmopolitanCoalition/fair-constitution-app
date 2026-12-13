@@ -650,6 +650,11 @@ Route::post('/api/setup/wizard/step2/media/control', [\App\Http\Controllers\Setu
     ->middleware('auth')->name('api.setup.step2.media.control');
 Route::post('/api/setup/wizard/step2/media/path', [\App\Http\Controllers\Setup\MediaLibrarySetupController::class, 'savePath'])
     ->middleware('auth')->name('api.setup.step2.media.path');
+// Video library (W-0448): the presence check (a public read) and the download address (an operator write).
+Route::get('/api/setup/wizard/step2/media/check', [\App\Http\Controllers\Setup\MediaLibrarySetupController::class, 'check'])
+    ->middleware('throttle:30,1,vin-media-check')->name('api.setup.step2.media.check');
+Route::post('/api/setup/wizard/step2/media/source', [\App\Http\Controllers\Setup\MediaLibrarySetupController::class, 'saveSource'])
+    ->middleware(['auth', 'throttle:20,1,vin-media-source'])->name('api.setup.step2.media.source');
 // Setup v2 — download the pre-baked deployment script package (per OS × solo/join).
 Route::get('/api/setup/deploy-package', [SetupController::class, 'deployPackage'])
     ->middleware('auth')->name('api.setup.deploy-package');

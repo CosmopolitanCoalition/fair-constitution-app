@@ -30,6 +30,9 @@ class MediaLibraryService
 
     private const PRESENT_TTL = 30;
 
+    /** The integrity record held for one planItems() sweep. @var array<string, object> */
+    private array $planLedger = [];
+
     /**
      * The library root — the Subjects folder. Defaults to
      * public_path('media/Subjects'); config('cga.media_local.local_root')
@@ -48,15 +51,52 @@ class MediaLibraryService
     }
 
     /**
-     * The website origin the download pull reads from
+     * The address the download reads from. The address the operator saved in
+     * Setup Step 2 wins; with none saved it is the public website
      * (config('cga.media_local.website_base_url'), env CGA_MEDIA_WEBSITE_URL).
      */
     public function websiteBase(): string
     {
-        return (string) config(
+        $saved = app(MediaFileLedger::class)->setting(MediaFileLedger::SOURCE_URL);
+
+        return $saved !== null ? rtrim($saved, '/') : $this->defaultWebsiteBase();
+    }
+
+    /** The default download address: the public website. */
+    public function defaultWebsiteBase(): string
+    {
+        return rtrim((string) config(
             'cga.media_local.website_base_url',
             'https://cosmopolitancoalition.org/wp-content/uploads'
-        );
+        ), '/');
+    }
+
+    /**
+     * Save the download address. An empty value returns to the default.
+     * Returns false when the settings table does not exist yet.
+     */
+    public function saveWebsiteBase(?string $url): bool
+    {
+        $ledger = app(MediaFileLedger::class);
+        if (! $ledger->ready()) {
+            return false;
+        }
+        $url = $url !== null ? rtrim(trim($url), '/') : null;
+        $ledger->putSetting(MediaFileLedger::SOURCE_URL, $url === $this->defaultWebsiteBase() ? null : $url);
+
+        return true;
+    }
+
+    /**
+     * The path of the source's file list, relative to the download address, or
+     * null when the source publishes none (config('cga.media_local.manifest_path'),
+     * env CGA_MEDIA_MANIFEST). The list gives each file's size and SHA-256.
+     */
+    public function manifestPath(): ?string
+    {
+        $path = config('cga.media_local.manifest_path');
+
+        return is_string($path) && trim($path) !== '' ? ltrim(trim($path), '/') : null;
     }
 
     /**
@@ -136,8 +176,8 @@ class MediaLibraryService
      * `dest` is relative to the library root; `source_path` is the
      * website-relative path with the same segments (Subjects/<Subject>/...),
      * so urlFor() builds the download url and the folder copy reads
-     * <sourceBase>/<source_path>. An item already on disk (>0 bytes) is marked
-     * `skipped`, the rest `pending`.
+     * <sourceBase>/<source_path>. An item that is on disk and sound is marked
+     * `skipped`; a missing, short or damaged one is `pending`.
      *
      * @param  list<string>|null  $subjects  restrict to these subject folders (all when null/empty)
      * @param  list<string>  $kinds
@@ -146,6 +186,10 @@ class MediaLibraryService
     public function planItems(?array $subjects = null, array $kinds = ['master', 'audio', 'captions']): array
     {
         $filter = is_array($subjects) && $subjects !== [] ? array_flip($subjects) : null;
+
+        // The integrity record, read once: a file that is short or damaged
+        // against its row is planned again, the same as a missing file.
+        $this->planLedger = app(MediaFileLedger::class)->map();
 
         $items = [];
 
@@ -241,8 +285,21 @@ class MediaLibraryService
             'track_name'  => $trackName,
             'dest'        => $dest,
             'source_path' => $sourcePath,
-            'status'      => $this->fileHasBytes($this->destAbs($dest)) ? 'skipped' : 'pending',
+            'status'      => $this->fileState($dest, $this->planLedger) === 'present' ? 'skipped' : 'pending',
         ];
+    }
+
+    /**
+     * The state of one library file: missing | short | bad | present. $ledger
+     * is MediaFileLedger::map() (read once by the caller for a sweep).
+     *
+     * @param  array<string, object>  $ledger
+     */
+    public function fileState(string $dest, array $ledger): string
+    {
+        $files = app(MediaFileLedger::class);
+
+        return $files->verdict($ledger[$files->key($dest)] ?? null, $this->destAbs($dest));
     }
 
     private function trackExists(string $subject, string $kind, string $name): bool

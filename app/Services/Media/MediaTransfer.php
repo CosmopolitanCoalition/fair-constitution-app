@@ -17,7 +17,9 @@ use Illuminate\Support\Facades\DB;
  * dashboard advances without hammering the row), derived (connect 30 s / read
  * 300 s, no magic per-file budget), and halt-honouring (the run's `halted`
  * status stops the transfer at the next tick and leaves the item `pending`, so
- * a resume continues the same .part).
+ * a resume continues the same .part), and checked (a finished file is hashed
+ * and written to the integrity record; a file that fails the source list's
+ * size or checksum is discarded and fetched again).
  *
  * The Guzzle client is injectable so the transfer test drives it with a
  * MockHandler and inspects the Range header; production passes null and a real
@@ -78,10 +80,15 @@ class MediaTransfer
             return ['status' => 'pending', 'bytes' => $this->size($part)];
         }
 
-        // Already on disk (a raced resume, or a plan that did not mark it
-        // skipped): do not re-fetch.
+        // Already on disk and sound (a raced resume, or a plan that did not
+        // mark it skipped): do not re-fetch. A file that is short or damaged
+        // against its integrity record is removed and fetched again.
         if ($this->size($destAbs) > 0) {
-            return ['status' => 'skipped', 'bytes' => $this->size($destAbs)];
+            $ledger = $this->ledger();
+            if ($ledger->verdict($ledger->find((string) $item->dest), $destAbs) === 'present') {
+                return ['status' => 'skipped', 'bytes' => $this->size($destAbs)];
+            }
+            @unlink($destAbs);
         }
 
         try {
@@ -117,10 +124,14 @@ class MediaTransfer
         // the end answers 416 and would burn the no-progress budget.
         $expected = (int) $item->bytes_expected;
         if ($expected > 0 && $this->size($part) === $expected) {
-            $this->atomicRename($part, $destAbs);
-            $this->touch($item, $expected);
+            try {
+                $this->publish($item, $part, $destAbs);
+                $this->touch($item, $expected);
 
-            return ['status' => 'done', 'bytes' => $expected];
+                return ['status' => 'done', 'bytes' => $expected];
+            } catch (BadFileSignal) {
+                // The kept .part was damaged and is gone. Fetch it from zero below.
+            }
         }
 
         while (true) {
@@ -132,8 +143,7 @@ class MediaTransfer
                         'size mismatch: wrote '.$this->size($part).' of '.$total
                     );
                 }
-                $this->atomicRename($part, $destAbs);
-                $bytes = $this->size($destAbs);
+                $bytes = $this->publish($item, $part, $destAbs);
                 $this->touch($item, $bytes);
 
                 return ['status' => 'done', 'bytes' => $bytes];
@@ -322,8 +332,7 @@ class MediaTransfer
             throw new \RuntimeException('copy size mismatch: '.$this->size($part).' of '.$expected);
         }
 
-        $this->atomicRename($part, $destAbs);
-        $bytes = $this->size($destAbs);
+        $bytes = $this->publish($item, $part, $destAbs);
         $this->touch($item, $bytes);
 
         return ['status' => 'done', 'bytes' => $bytes];
@@ -334,6 +343,64 @@ class MediaTransfer
     private function client(): Client
     {
         return $this->http ??= new Client;
+    }
+
+    private function ledger(): MediaFileLedger
+    {
+        return app(MediaFileLedger::class);
+    }
+
+    /**
+     * The last step of a transfer: check the finished .part, move it into
+     * place and write its integrity record. Returns the published size.
+     *
+     * With an integrity record the .part is hashed (SHA-256). When the source
+     * list promised a size or a SHA-256 and the .part does not match, the .part
+     * is deleted and BadFileSignal is thrown: damaged bytes cannot be resumed,
+     * so the next attempt fetches the file from zero. A .part shorter than the
+     * promised size is kept, because a Range request can complete it.
+     */
+    private function publish(MediaPullItem $item, string $part, string $destAbs): int
+    {
+        $bytes = $this->size($part);
+        $ledger = $this->ledger();
+
+        if (! $ledger->ready()) {
+            $this->atomicRename($part, $destAbs);
+
+            return $this->size($destAbs);
+        }
+
+        $row = $ledger->find((string) $item->dest);
+        $wantBytes = $row !== null && $row->expected_bytes !== null ? (int) $row->expected_bytes : null;
+        $wantSha = $row !== null && is_string($row->expected_sha256) && $row->expected_sha256 !== ''
+            ? strtolower($row->expected_sha256)
+            : null;
+
+        if ($wantBytes !== null && $bytes < $wantBytes) {
+            throw new \RuntimeException('short file: '.$bytes.' of '.$wantBytes);
+        }
+        if ($wantBytes !== null && $bytes > $wantBytes) {
+            @unlink($part);
+            throw new BadFileSignal('size mismatch: got '.$bytes.', the source list says '.$wantBytes);
+        }
+
+        $sha = hash_file('sha256', $part);
+        if ($sha === false) {
+            throw new \RuntimeException('cannot read for checksum: '.$part);
+        }
+        if ($wantSha !== null && ! hash_equals($wantSha, strtolower($sha))) {
+            @unlink($part);
+            throw new BadFileSignal('checksum mismatch on '.(string) $item->dest);
+        }
+
+        // A lane that lost its claim while it hashed never publishes.
+        $this->assertOwned($item);
+
+        $this->atomicRename($part, $destAbs);
+        $ledger->record((string) $item->dest, $bytes, $sha);
+
+        return $bytes;
     }
 
     private function halted(MediaPullItem $item): bool
@@ -444,6 +511,13 @@ class MediaTransfer
  * pull() and reported as `pending` so a resume continues the same .part.
  */
 class HaltSignal extends \RuntimeException {}
+
+/**
+ * Thrown when a finished file fails its size or checksum check against the
+ * source list. The damaged .part is already deleted; the web loop counts it as
+ * an attempt with no progress and fetches the file again from zero.
+ */
+class BadFileSignal extends \RuntimeException {}
 
 /**
  * Thrown when the lane finds that another lane has claimed its item (the

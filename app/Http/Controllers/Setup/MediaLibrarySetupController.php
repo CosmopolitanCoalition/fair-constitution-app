@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Setup;
 use App\Http\Controllers\Controller;
 use App\Models\MediaPull;
 use App\Models\MediaPullItem;
+use App\Services\Media\MediaLibraryCheck;
 use App\Services\Media\MediaLibraryService;
 use App\Services\Media\MediaPullPlanner;
 use App\Support\EnvFile;
@@ -86,7 +87,47 @@ class MediaLibrarySetupController extends Controller
                 MediaMeta::catalog()
             ),
             'library_size_estimate_bytes' => self::LIBRARY_SIZE_ESTIMATE_BYTES,
+            // The address a website download reads from, and the default.
+            'source_url'         => $library->websiteBase(),
+            'source_url_default' => $library->defaultWebsiteBase(),
             'pull' => $this->pullSummary($this->latestPull()),
+        ]);
+    }
+
+    /**
+     * The presence check: per film, the state of the master and the audio and
+     * caption tracks that are missing or damaged. A public read, like status.
+     * It stats every expected file, so the answer is kept for 10 s.
+     */
+    public function check(MediaLibraryCheck $check): JsonResponse
+    {
+        return response()->json(
+            Cache::remember('cga:media:check', 10, static fn (): array => $check->report())
+        );
+    }
+
+    /**
+     * Save the address a website download reads from. An empty address returns
+     * to the default, the public website. It does not touch a run that is
+     * active: a run keeps the address it started with.
+     */
+    public function saveSource(Request $request, MediaLibraryService $library): JsonResponse
+    {
+        // Operator-only write (the route is auth-gated). Refuse before any read.
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
+        $data = $request->validate([
+            'url' => ['nullable', 'string', 'max:500', 'url:http,https'],
+        ]);
+
+        if (! $library->saveWebsiteBase($data['url'] ?? null)) {
+            return response()->json(['error' => __('The address could not be saved yet. Update the database first.')], 503);
+        }
+
+        return response()->json([
+            'ok'                 => true,
+            'source_url'         => $library->websiteBase(),
+            'source_url_default' => $library->defaultWebsiteBase(),
         ]);
     }
 
@@ -146,10 +187,11 @@ class MediaLibrarySetupController extends Controller
         // Every control SEIZES (escape-hatch law): it acts on the live run in
         // whatever state it is, never blocked by that state.
         if ($data['action'] === 'halt') {
-            $pull = MediaPull::query()->where('status', 'running')->orderByDesc('created_at')->first();
-            if ($pull !== null) {
-                $pull->forceFill(['status' => 'halted', 'updated_at' => now()])->save();
-            }
+            // MediaPullPlanner::halt is the single owner (the CLI shares it).
+            // It flips every running run in one guarded write and waits for
+            // nothing: no lane, no queue and no lock can refuse it.
+            $planner->halt();
+            Cache::forget('cga:media:check');
 
             return response()->json(['ok' => true, 'pull' => $this->pullSummary($this->latestPull())]);
         }
@@ -239,7 +281,8 @@ class MediaLibrarySetupController extends Controller
         $current = MediaPullItem::query()
             ->where('pull_id', $pull->id)
             ->where('status', 'running')
-            ->limit(5)
+            ->orderByDesc('bytes_expected')
+            ->limit(8)
             ->get(['subject', 'kind', 'track_name', 'bytes_done', 'bytes_expected'])
             ->map(static fn ($i): array => [
                 'subject'        => $i->subject,
@@ -250,11 +293,8 @@ class MediaLibrarySetupController extends Controller
             ])
             ->all();
 
-        // Live bytes: completed total plus the partial bytes of running items.
-        $runningPartial = (int) MediaPullItem::query()
-            ->where('pull_id', $pull->id)
-            ->where('status', 'running')
-            ->sum('bytes_done');
+        // Live bytes, elapsed time, the bytes left and the time left: one owner.
+        $progress = app(MediaPullPlanner::class)->progress($pull);
 
         return [
             'id'           => $pull->id,
@@ -264,7 +304,16 @@ class MediaLibrarySetupController extends Controller
             'items_done'   => (int) $pull->items_done,
             'items_failed' => (int) $pull->items_failed,
             'bytes_total'  => (int) $pull->bytes_total,
-            'bytes_done'   => (int) $pull->bytes_done + $runningPartial,
+            'bytes_done'   => $progress['bytes_done'],
+            // Running time with halted time left out, in seconds.
+            'elapsed_seconds' => $progress['elapsed_seconds'],
+            // The bytes left and the whole size. Null while a kind of file has
+            // no sized example yet: the card then shows no estimate.
+            'bytes_left'           => $progress['bytes_left'],
+            'bytes_total_estimate' => $progress['bytes_total'],
+            'estimate_exact'       => $progress['exact'],
+            'rate_bps'             => $progress['rate_bps'],
+            'eta_seconds'          => $progress['eta_seconds'],
             'started_at'   => optional($pull->started_at)->toIso8601String(),
             'finished_at'  => optional($pull->finished_at)->toIso8601String(),
             'error'        => $pull->error,
