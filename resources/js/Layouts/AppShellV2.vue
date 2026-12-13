@@ -55,6 +55,7 @@ import { useCarVoice } from '@/Layouts/carVoice.js';
 import { isBarForm, menuForm } from '@/Layouts/shellMenu.js';
 import { startDeviceMode, useDeviceMode } from '@/lib/deviceMode.js';
 import { PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
+import { startContinue } from '@/composables/useContinue';
 import { LOCALES, persistLocale, setLocale } from '@/i18n/index.js';
 import { highestRole } from '@/lib/roles.js';
 import { observePseudoDom, syncPseudoDom } from '@/lib/pseudoDom.js';
@@ -70,6 +71,7 @@ const props = defineProps({
 });
 
 const page = usePage();
+startContinue(page);
 const { t, locale } = useI18n({ useScope: 'global' });
 
 /* ------------------------------------------------------------ device mode
@@ -298,7 +300,7 @@ onBeforeUnmount(() => {
 
         <header v-if="!lean" class="app-header">
             <div class="hdr-row">
-                <a class="wordmark" href="/civic">
+                <a class="wordmark" href="/workspace">
                     <span>{{ appName }}</span>
                 </a>
 
@@ -395,7 +397,7 @@ onBeforeUnmount(() => {
                 <JarvisBar v-if="page.props.jarvis" />
                 <JarvisOverlay v-if="page.props.jarvis" />
                 <!-- The display shell: alerts on a display, and the on-screen keyboard on a TV kiosk only. -->
-                <DisplayAlerts v-if="page.props.jarvis" />
+                <DisplayAlerts v-if="page.props.jarvis || page.props.auth?.user" />
                 <OnScreenKeyboard v-if="page.props.kiosk" />
                 <TvInputHost />
             </template>

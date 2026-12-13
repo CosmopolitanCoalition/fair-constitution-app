@@ -9,6 +9,8 @@ import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import ContinueCard from '@/Components/Continue/ContinueCard.vue';
+import ContinueWatching from '@/Components/Jarvis/ContinueWatching.vue';
 import { useDeviceMode } from '@/lib/deviceMode';
 import { homeLargeTiles, homeShowsCommunity, homeTilesFor } from '@/lib/homeTiles';
 import { nextPollDelay } from '@/lib/pollBackoff';
@@ -81,7 +83,8 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
             </section>
 
             <!-- The Continue card mounts here. The block takes no room while it is empty. -->
-            <div class="ohm-continue" data-home-slot="continue"></div>
+            <div class="ohm-continue" data-home-slot="continue"><ContinueCard /></div>
+            <ContinueWatching :limit="6" />
 
             <nav class="ohm-tiles" :aria-label="t('c_personal.ohm_tiles')">
                 <Link v-for="tile in tiles" :key="tile.id" :href="tile.href" class="ohm-tile">{{ t(tile.labelKey, tile.label) }}</Link>

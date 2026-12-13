@@ -59,7 +59,7 @@ export const AREAS = [
    Every page, one row each, grouped by area. */
 const PAGE_ROWS = [
     /* ---- My workspace */
-    { id: 'workspace-home', label: 'Jarvis home', icon: 'home', href: '/workspace', area: 'workspace' },
+    { id: 'workspace-home', label: 'Home', icon: 'home', href: '/workspace', area: 'workspace' },
     { id: 'workspace-voice', label: 'Voice', icon: 'message-square', href: '/workspace/voice', area: 'workspace' },
     { id: 'workspace-calendar', label: 'Calendar', icon: 'clock', href: '/workspace/calendar', area: 'workspace' },
     { id: 'workspace-tasks', label: 'Tasks', icon: 'list-checks', href: '/workspace/tasks', area: 'workspace' },

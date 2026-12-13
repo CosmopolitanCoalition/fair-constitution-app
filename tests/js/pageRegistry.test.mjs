@@ -75,6 +75,8 @@ const NOT_PAGES = new Set([
     '/oauth/authorize', '/continue', '/kiosk/enter', '/learn/guides', '/operator/console',
     // Merged pages. The old address sends the person to the page that now does the job.
     '/node/assistant/tools', '/node/assistant/surfaces',
+    // Data reads of fleet 3: the person's one conversation and the change feed. No page of their own.
+    '/assistant-conversation', '/workspace/changes',
     // A file sent as it is, not a page of the app.
     '/workspace/rubric', '/node/lab/export',
     // Data reads a page makes in the background. Each answers with data, not with a page.
