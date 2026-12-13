@@ -157,6 +157,8 @@ const when = m => parseTs(m.created_at).toLocaleTimeString(locale.value, { timeS
 <style scoped>
 .jv { display: grid; grid-template-columns: minmax(12rem, 18rem) 1fr; gap: 1rem; }
 [data-device='phone'] .jv { grid-template-columns: 1fr; }
+/* The same one column by width. It holds on a box where the shell does not stamp data-device yet. */
+@media (max-width: 700px) { .jv { grid-template-columns: 1fr; } }
 .jv-list ul { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; gap: 0.25rem; }
 .jv-list li { display: flex; gap: 0.25rem; align-items: center; }
 .jv-list li.on .jv-pick { font-weight: 700; }
