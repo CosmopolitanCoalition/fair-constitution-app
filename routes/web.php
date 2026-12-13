@@ -419,6 +419,18 @@ Route::middleware('auth')->prefix('node/links')->group(function () {
     Route::post('/{id}/end', [$jl, 'end'])->whereUuid('id')->middleware('throttle:30,1,jv-node-links-end')->name('node.links.end');
 });
 
+// Resource offers (W-0506, W-0507, W-0529): what this node offers, what a person uses from others, the community shares and the relationship chart. Anyone signed in reads. The service checks each action.
+Route::middleware('auth')->prefix('node/offers')->group(function () {
+    $ro = \App\Http\Controllers\Node\ResourceOffersController::class;
+    Route::get('/', [$ro, 'index'])->middleware('throttle:60,1,jv-node-offers-data')->name('node.offers');
+    Route::post('/', [$ro, 'store'])->middleware('throttle:30,1,jv-node-offers-save')->name('node.offers.store');
+    Route::post('/allotments', [$ro, 'allot'])->middleware('throttle:60,1,jv-node-offers-save')->name('node.offers.allot');
+    Route::post('/uses/{id}/decide', [$ro, 'decide'])->whereUuid('id')->middleware('throttle:60,1,jv-node-offers-use')->name('node.offers.decide');
+    Route::post('/uses/{id}/end', [$ro, 'end'])->whereUuid('id')->middleware('throttle:60,1,jv-node-offers-use')->name('node.offers.end');
+    Route::post('/{id}', [$ro, 'change'])->whereUuid('id')->middleware('throttle:60,1,jv-node-offers-save')->name('node.offers.change');
+    Route::post('/{id}/ask', [$ro, 'ask'])->whereUuid('id')->middleware('throttle:30,1,jv-node-offers-use')->name('node.offers.ask');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

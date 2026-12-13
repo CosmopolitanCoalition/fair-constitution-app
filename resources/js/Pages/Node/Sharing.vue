@@ -5,14 +5,14 @@ import NodeNav from '@/Components/Node/NodeNav.vue';
 import PreviewBanner from '@/Components/Node/PreviewBanner.vue';
 import JoinLinks from '@/Components/Node/JoinLinks.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
-import { useNodeChoices } from '@/lib/nodeChoices.js';
+import ResourceOffers from '@/Components/Node/ResourceOffers.vue';
+import { ref } from 'vue';
 
-const props = defineProps({ sharing: Object, peers: Array, audiences: Array, stores: Array });
+defineProps({ sharing: Object, peers: Array, audiences: Array, stores: Array });
 const { t } = useI18n();
-// Links and join requests are kept by the node (JoinLinks). Only the resource offers are choices.
-const state = useNodeChoices('sharing', {
-    resources: Object.fromEntries(props.sharing.resources.map(r => [r.id, { on: false, amount: 0, audience: 'community' }])),
-});
+// Links, join requests and resource offers are all kept by the node. Nothing on this page is held in the browser.
+// The links list is loaded again when a link is ended from the relationship chart.
+const linksVersion = ref(0);
 </script>
 
 <template>
@@ -37,29 +37,9 @@ const state = useNodeChoices('sharing', {
             </ul>
         </section>
 
-        <JoinLinks />
+        <JoinLinks :key="linksVersion" />
 
-        <section class="app-setting-card" aria-labelledby="sh-res">
-            <h2 id="sh-res">{{ t('c_node.sharing.resources', 'Resources you lend') }}</h2>
-            <p>{{ t('c_node.sharing.resources_body', 'Nothing is offered by default. Each offer names who may use it.') }}</p>
-            <div v-for="r in sharing.resources" :key="r.id" class="grid">
-                <label><input type="checkbox" v-model="state.resources[r.id].on"> <strong>{{ r.label }}</strong> <span class="muted">{{ r.note }}</span></label>
-                <label>{{ r.unit }} <input type="number" min="0" v-model.number="state.resources[r.id].amount" :disabled="!state.resources[r.id].on"></label>
-                <label>{{ t('c_node.sharing.for', 'For') }}
-                    <select v-model="state.resources[r.id].audience" :disabled="!state.resources[r.id].on">
-                        <option v-for="a in audiences" :key="a.id" :value="a.id">{{ a.label }}</option>
-                    </select>
-                </label>
-            </div>
-        </section>
-
-        <section class="app-setting-card" aria-labelledby="sh-chart">
-            <h2 id="sh-chart">{{ t('c_node.sharing.chart', 'Who holds what') }}</h2>
-            <table>
-                <thead><tr><th>{{ t('c_node.sharing.store', 'Store') }}</th><th>{{ t('c_node.sharing.owner', 'Owner') }}</th></tr></thead>
-                <tbody><tr v-for="s in stores" :key="s.id"><td>{{ s.name }}</td><td>{{ s.owner }}</td></tr></tbody>
-            </table>
-            <p class="muted">{{ t('c_node.sharing.chart_note', 'The explainable relationship chart, showing which box holds each copy and why, comes with the replication work.') }}</p>
-        </section>
+        <!-- What this node offers, what it uses from others, the community shares and the relationship chart. -->
+        <ResourceOffers @links-changed="linksVersion++" />
     </PageScaffold>
 </template>
