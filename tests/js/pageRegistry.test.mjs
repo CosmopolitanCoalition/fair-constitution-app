@@ -73,6 +73,8 @@ const authRoutes = getRoutes('routes/auth.php');
 const NOT_PAGES = new Set([
     // Sign-in steps, redirects and one-time links. They send the person on and show no page of their own.
     '/oauth/authorize', '/continue', '/kiosk/enter', '/learn/guides', '/operator/console',
+    // Merged pages. The old address sends the person to the page that now does the job.
+    '/node/assistant/tools', '/node/assistant/surfaces',
     // A file sent as it is, not a page of the app.
     '/workspace/rubric', '/node/lab/export',
     // Data reads a page makes in the background. Each answers with data, not with a page.
@@ -231,8 +233,8 @@ test('each menu is made from the rows', () => {
     for (const list of [SETTINGS_NAV.map((i) => i.id), NODE_NAV.map((i) => i.key), HOST_NAV.map((i) => i.key), PLAYER_NAV.map((i) => i.id)]) {
         assert.equal(new Set(list).size, list.length);
     }
-    // All 17 node page routes have a row, and the Settings list keeps its 30 items.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17);
+    // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 15);
     assert.equal(SETTINGS_NAV.length, 30);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });

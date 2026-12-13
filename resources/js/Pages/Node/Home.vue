@@ -60,7 +60,7 @@ const REACH = [
 ];
 const cards = [
     { href: '/node/data', title: 'Datastores and permissions', body: 'Who may see each store, where copies live, what the assistant may do.' },
-    { href: '/node/sharing', title: 'Sharing and peers', body: 'Links to other households and organizations, and the resources you lend.' },
+    { href: '/node/sharing', title: 'Links and peers', body: 'Links to other households and organizations, and the resources you lend.' },
     { href: '/node/bundles', title: 'Tools to add', body: 'Self-hosted tools that work with the app, and outside services to connect.' },
     { href: '/node/assistant', title: 'Assistant', body: 'Its brain, its rights, its tools and the places you can reach it.' },
 ];

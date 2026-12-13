@@ -108,11 +108,9 @@ const PAGE_ROWS = [
     { id: 'node-health', label: 'Box health', icon: 'sliders', href: '/node/health', area: 'mynode' },
     { id: 'node-backups', label: 'Backups', icon: 'lock', href: '/node/backups', area: 'mynode' },
     { id: 'node-data', label: 'Datastores and permissions', icon: 'lock', href: '/node/data', area: 'mynode' },
-    { id: 'node-sharing', label: 'Sharing and peers', icon: 'users', href: '/node/sharing', area: 'mynode' },
+    { id: 'node-sharing', label: 'Links and peers', icon: 'users', href: '/node/sharing', area: 'mynode' },
     { id: 'node-bundles', label: 'Tools to add', icon: 'plus', href: '/node/bundles', area: 'mynode' },
     { id: 'node-assistant', label: 'Assistant', icon: 'message-square', href: '/node/assistant', area: 'mynode' },
-    { id: 'node-assistant-tools', label: 'Assistant tools', icon: 'list-checks', href: '/node/assistant/tools', area: 'mynode' },
-    { id: 'node-assistant-surfaces', label: 'Assistant surfaces', icon: 'globe', href: '/node/assistant/surfaces', area: 'mynode' },
     { id: 'node-assistant-start', label: 'Meet your assistant', icon: 'message-square', href: '/node/assistant/start', area: 'mynode', labelKey: 'c_personal.prg_node_assistant_start', sitemap: false },
     { id: 'node-assistant-shared', label: 'Assistant for everyone', icon: 'users', href: '/node/assistant/shared', area: 'mynode', labelKey: 'c_personal.afl_nav' },
     { id: 'node-assistant-agent', label: 'Coding agent', icon: 'file-text', href: '/node/assistant/agent', area: 'mynode', labelKey: 'c_personal.cab_nav' },
@@ -364,8 +362,6 @@ const NODE_MENU = [
     ['sharing', 'node-sharing'],
     ['bundles', 'node-bundles'],
     ['assistant', 'node-assistant'],
-    ['tools', 'node-assistant-tools'],
-    ['surfaces', 'node-assistant-surfaces'],
 ];
 
 /* The host pages: [key a page passes as `current`, page id, group, name on the tab]. */
