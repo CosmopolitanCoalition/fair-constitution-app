@@ -83,6 +83,10 @@ class ScreenContext
         if (! $row) {
             return null;
         }
+        // Lane locked-area (W-0607): the name of a locked item is never told to the model.
+        if (\App\Support\LockedArea::isLocked((string) $row->user_id, $sent['kind'], $sent['id'])) {
+            return null;
+        }
         $mine = (string) $row->user_id === $userId;
         $sharedStore = self::ITEM_STORES[$sent['kind']][1];
         if (! $mine && $sharedStore !== null) {

@@ -1,0 +1,326 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * The locked area of a person (W-0607). This class is the one server-side check.
+ *
+ * A person marks a thing locked: a container (a folder, a library, a project, a label, an album)
+ * or one single note. A locked thing is read only by the person who locked it, and only in a
+ * session where that person made a second unlock. The second unlock is a passkey, an authenticator
+ * code or the locked-area PIN. It lasts a short idle time and then closes.
+ *
+ * Rules every reader can rely on:
+ *   - A shared display, a guest and a request with no session (an API key) never have the area open.
+ *   - A lock counts only when the owner of the item made it.
+ *   - While the area is closed a reader gives no title and no content, only that a locked area exists.
+ *
+ * How another reader uses it:
+ *   LockedArea::isLocked($ownerId, $kind, $id)   is this one thing locked by its owner
+ *   LockedArea::isOpen($request)                 did the signed-in person unlock in this session
+ *   LockedArea::hides($request, $viewerId, $ownerId, $kind, $id)   must this read leave the thing out
+ *   LockedArea::exclude($query, $request, $viewerId, $kind, $idColumn, $ownerColumn)   the same, inside a list query
+ */
+class LockedArea
+{
+    /** The kinds of thing a person can lock. A container kind covers every item kept in it. */
+    public const KINDS = ['note', 'folder', 'library', 'project', 'label', 'album'];
+
+    /** The unlock methods, in the order the page offers them. */
+    public const METHODS = ['passkey', 'code', 'pin'];
+
+    /** Kinds this class can check the owner of: the table, and whether its rows are soft-deleted. */
+    private const OWNED = ['note' => ['personal_notes', true]];
+
+    private const SESSION = 'locked_area';
+
+    /** Wrong PIN tries before the PIN is refused for a time, and the length of that time. */
+    private const PIN_TRIES = 5;
+
+    private const PIN_BLOCK_MINUTES = 15;
+
+    /** The most locks one person keeps. */
+    public const MAX_LOCKS = 500;
+
+    // ── The questions ────────────────────────────────────────────────────────────────────────
+
+    /** True when the tables of the locked area are on this node. Asked once for each request. */
+    public static function ready(): bool
+    {
+        $app = app();
+        if (! $app->bound('locked_area.ready')) {
+            $app->instance('locked_area.ready', Schema::hasTable('locked_areas') && Schema::hasTable('locked_area_pins'));
+        }
+
+        return (bool) $app->make('locked_area.ready');
+    }
+
+    /** The idle time in seconds after which an open area closes. Read from one config value. */
+    public static function idleSeconds(): int
+    {
+        return max(30, min(3600, (int) config('cga.locked_area_idle_seconds', 300)));
+    }
+
+    /**
+     * True when this request comes from a screen other people can see or from no screen at all:
+     * a shared display, a paired display, a guest, a locked display, an API key.
+     */
+    public static function shared(Request $request): bool
+    {
+        return ! $request->hasSession() || $request->bearerToken() !== null
+            || DisplaySession::isKiosk($request) || DisplaySession::mode($request) !== null;
+    }
+
+    /** True when the owner of this thing locked it. A lock made by another person does not count. */
+    public static function isLocked(string $ownerId, string $kind, string $id): bool
+    {
+        if ($ownerId === '' || ! Str::isUuid($id) || ! in_array($kind, self::KINDS, true) || ! self::ready()) {
+            return false;
+        }
+
+        return DB::table('locked_areas')->where('user_id', $ownerId)->where('kind', $kind)->where('item_id', $id)->exists();
+    }
+
+    /**
+     * True when the signed-in person made the second unlock in this session and the idle time has
+     * not passed. A read of locked items counts as use and starts the idle time again. Pass
+     * $use = false to ask without that effect.
+     */
+    public static function isOpen(Request $request, bool $use = true): bool
+    {
+        if (self::shared($request)) {
+            return false;
+        }
+        $user = $request->user();
+        $state = $request->session()->get(self::SESSION);
+        if (! $user || ! is_array($state) || ($state['user'] ?? null) !== (string) $user->id) {
+            return false;
+        }
+        $now = now()->timestamp;
+        if ($now - (int) ($state['at'] ?? 0) > self::idleSeconds()) {
+            $request->session()->forget(self::SESSION);
+
+            return false;
+        }
+        if ($use) {
+            $request->session()->put(self::SESSION.'.at', $now);
+        }
+
+        return true;
+    }
+
+    /**
+     * True when a read must leave this thing out: it is locked by its owner, and the reader is
+     * another person or has the area closed. A null request is a reader with no screen of its own
+     * (the assistant, a background job): for it a locked thing is always left out.
+     */
+    public static function hides(?Request $request, string $viewerId, string $ownerId, string $kind, string $id): bool
+    {
+        if (! self::isLocked($ownerId, $kind, $id)) {
+            return false;
+        }
+
+        return $viewerId !== $ownerId || $request === null || ! self::isOpen($request);
+    }
+
+    /**
+     * Leaves locked things out of a list query, in the query itself. $idColumn and $ownerColumn
+     * are the full names of the id column and the owner column of the list's table, for example
+     * "personal_notes.id" and "personal_notes.user_id". With the area open the reader's own locked
+     * things stay in the list. Things other people locked are always left out.
+     *
+     * @param  \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder  $query
+     * @return \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder
+     */
+    public static function exclude($query, ?Request $request, string $viewerId, string $kind, string $idColumn, string $ownerColumn)
+    {
+        if (! self::ready()) {
+            return $query;
+        }
+        $open = $request !== null && self::isOpen($request);
+
+        return $query->whereNotExists(function ($lock) use ($open, $viewerId, $kind, $idColumn, $ownerColumn) {
+            $lock->select(DB::raw('1'))->from('locked_areas')
+                ->where('locked_areas.kind', $kind)
+                ->whereColumn('locked_areas.item_id', $idColumn)
+                ->whereColumn('locked_areas.user_id', $ownerColumn);
+            if ($open) {
+                $lock->where('locked_areas.user_id', '!=', $viewerId);
+            }
+        });
+    }
+
+    /** True when this person locked at least one thing. */
+    public static function exists(string $userId): bool
+    {
+        return self::ready() && DB::table('locked_areas')->where('user_id', $userId)->exists();
+    }
+
+    // ── Open and close ───────────────────────────────────────────────────────────────────────
+
+    /** Opens the area for the signed-in person in this session. A shared screen never opens. */
+    public static function open(Request $request, string $method): bool
+    {
+        $user = $request->user();
+        if (self::shared($request) || ! $user || ! in_array($method, self::METHODS, true)) {
+            return false;
+        }
+        $request->session()->put(self::SESSION, ['user' => (string) $user->id, 'at' => now()->timestamp, 'by' => $method]);
+
+        return true;
+    }
+
+    public static function close(Request $request): void
+    {
+        if ($request->hasSession()) {
+            $request->session()->forget(self::SESSION);
+        }
+    }
+
+    // ── Locks ────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Marks one thing locked for this person. Returns null when it is done, or one plain sentence
+     * that says why not. A note is checked: only the person who wrote it locks it.
+     */
+    public static function lock(string $userId, string $kind, string $id): ?string
+    {
+        if (! self::ready() || ! in_array($kind, self::KINDS, true) || ! Str::isUuid($id)) {
+            return 'That cannot be locked.';
+        }
+        if (isset(self::OWNED[$kind])) {
+            [$table, $soft] = self::OWNED[$kind];
+            $mine = Schema::hasTable($table) && DB::table($table)->where('id', $id)->where('user_id', $userId)
+                ->when($soft, fn ($q) => $q->whereNull('deleted_at'))->exists();
+            if (! $mine) {
+                return 'You can lock only your own items.';
+            }
+        }
+        if (self::isLocked($userId, $kind, $id)) {
+            return null;
+        }
+        if (DB::table('locked_areas')->where('user_id', $userId)->count() >= self::MAX_LOCKS) {
+            return 'You have the most locked items one person can keep.';
+        }
+        DB::table('locked_areas')->insert(['id' => (string) Str::uuid(), 'user_id' => $userId, 'kind' => $kind, 'item_id' => $id, 'created_at' => now()]);
+
+        return null;
+    }
+
+    /** Takes the lock off one thing. True when a lock was there. */
+    public static function unlock(string $userId, string $kind, string $id): bool
+    {
+        return self::ready() && Str::isUuid($id)
+            && DB::table('locked_areas')->where('user_id', $userId)->where('kind', $kind)->where('item_id', $id)->delete() > 0;
+    }
+
+    /**
+     * The things this person locked, newest first, with the title of each note. Call it only for
+     * a request where isOpen() is true: the titles are content.
+     *
+     * @return list<array{kind: string, id: string, title: ?string}>
+     */
+    public static function items(string $userId): array
+    {
+        if (! self::ready()) {
+            return [];
+        }
+        $rows = DB::table('locked_areas')->where('user_id', $userId)->orderByDesc('created_at')->limit(self::MAX_LOCKS)->get(['kind', 'item_id']);
+        $noteIds = $rows->where('kind', 'note')->pluck('item_id')->all();
+        $titles = $noteIds === [] || ! Schema::hasTable('personal_notes') ? collect()
+            : DB::table('personal_notes')->where('user_id', $userId)->whereIn('id', $noteIds)->get(['id', 'title', 'body'])->keyBy('id');
+
+        return $rows->map(function ($row) use ($titles) {
+            $note = $row->kind === 'note' ? $titles->get($row->item_id) : null;
+
+            return ['kind' => (string) $row->kind, 'id' => (string) $row->item_id,
+                'title' => $note ? (trim((string) $note->title) !== '' ? (string) $note->title : Str::limit((string) $note->body, 60)) : null];
+        })->values()->all();
+    }
+
+    // ── Unlock methods ───────────────────────────────────────────────────────────────────────
+
+    /**
+     * The unlock methods this person has set up.
+     *
+     * @return array{passkey: bool, code: bool, pin: bool}
+     */
+    public static function methods(string $userId): array
+    {
+        return [
+            'passkey' => Schema::hasTable('user_passkeys') && DB::table('user_passkeys')->where('user_id', $userId)->exists(),
+            'code' => Schema::hasTable('user_two_factor') && DB::table('user_two_factor')->where('user_id', $userId)->whereNotNull('confirmed_at')->exists(),
+            'pin' => self::hasPin($userId),
+        ];
+    }
+
+    public static function hasPin(string $userId): bool
+    {
+        return self::ready() && DB::table('locked_area_pins')->where('user_id', $userId)->exists();
+    }
+
+    /** One plain sentence when a PIN is too weak, or null when it is good. */
+    public static function pinProblem(string $pin): ?string
+    {
+        if (! preg_match('/^\d{6,12}$/', $pin)) {
+            return 'The PIN is 6 to 12 digits.';
+        }
+        if (count(array_unique(str_split($pin))) === 1 || str_contains('0123456789012', $pin) || str_contains('9876543210987', $pin)) {
+            return 'That PIN is too easy to guess. Pick another one.';
+        }
+
+        return null;
+    }
+
+    /** Saves the PIN as a strong hash. The PIN itself is never kept. */
+    public static function setPin(string $userId, string $pin): void
+    {
+        $row = ['pin_hash' => Hash::make($pin), 'failed' => 0, 'blocked_until' => null, 'updated_at' => now()];
+        DB::table('locked_area_pins')->where('user_id', $userId)->exists()
+            ? DB::table('locked_area_pins')->where('user_id', $userId)->update($row)
+            : DB::table('locked_area_pins')->insert($row + ['user_id' => $userId, 'created_at' => now()]);
+    }
+
+    public static function clearPin(string $userId): void
+    {
+        if (self::ready()) {
+            DB::table('locked_area_pins')->where('user_id', $userId)->delete();
+        }
+    }
+
+    /** True while the PIN is refused after too many wrong tries. */
+    public static function pinBlocked(string $userId): bool
+    {
+        $until = self::ready() ? DB::table('locked_area_pins')->where('user_id', $userId)->value('blocked_until') : null;
+
+        return $until !== null && Carbon::parse($until)->isFuture();
+    }
+
+    /** Checks the PIN. Wrong tries are counted, and after a few the PIN is refused for a time. */
+    public static function checkPin(string $userId, string $pin): bool
+    {
+        $row = self::ready() ? DB::table('locked_area_pins')->where('user_id', $userId)->first() : null;
+        if (! $row || ($row->blocked_until !== null && Carbon::parse($row->blocked_until)->isFuture())) {
+            return false;
+        }
+        if (preg_match('/^\d{6,12}$/', $pin) && Hash::check($pin, (string) $row->pin_hash)) {
+            DB::table('locked_area_pins')->where('user_id', $userId)->update(['failed' => 0, 'blocked_until' => null, 'updated_at' => now()]);
+
+            return true;
+        }
+        $failed = (int) $row->failed + 1;
+        $block = $failed >= self::PIN_TRIES;
+        DB::table('locked_area_pins')->where('user_id', $userId)->update([
+            'failed' => $block ? 0 : $failed, 'blocked_until' => $block ? now()->addMinutes(self::PIN_BLOCK_MINUTES) : null, 'updated_at' => now(),
+        ]);
+
+        return false;
+    }
+}

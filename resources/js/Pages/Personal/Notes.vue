@@ -9,6 +9,7 @@ import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
+import { lockedCall, lockedState } from '@/lib/lockedArea';
 import Field from '@/Components/Ui/Field.vue';
 
 const { t, locale } = useI18n();
@@ -59,6 +60,12 @@ const add = () => run(async () => {
 });
 const patch = (n, data) => run(async () => { await wapi(`/notes/${n.id}`, 'PATCH', data); await load(); });
 const remove = n => run(async () => { await wapi(`/notes/${n.id}`, 'DELETE'); await load(); });
+// Lane locked-area (W-0607): a person locks one of their own notes. The list then leaves it out
+// until the person unlocks on the locked-area page. The server says only that a locked area exists.
+const lockedArea = ref({ exists: false, open: false });
+const readLocked = () => lockedState().then(s => { lockedArea.value = s; }).catch(() => {});
+onMounted(readLocked);
+const lockNote = n => run(async () => { lockedArea.value = await lockedCall('/items', 'POST', { kind: 'note', id: n.id }); await load(); });
 const when = n => parseTs(n.updated_at).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' });
 // Spoken: "search for", "open the second one", "next message", and the filters of this page.
 useSpoken('list', cmd => {
@@ -108,6 +115,7 @@ useSpoken('list', cmd => {
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="filter.q" type="search" maxlength="120"></template>
                 </Field>
             </div>
+            <p v-if="lockedArea.exists && !lockedArea.open" class="muted">{{ t('c_personal.lck_notes_hidden') }} <a href="/settings/locked-area">{{ t('c_personal.lck_notes_unlock') }}</a></p>
             <p v-if="!notes.length" class="muted">{{ t('c_personal.notes_none') }}</p>
             <ul class="ws-list">
                 <li v-for="n in notes" :key="n.id" :data-assistant-item="assistantItem('note', n.id)">
@@ -120,6 +128,7 @@ useSpoken('list', cmd => {
                         <Btn variant="secondary" :disabled="busy" @click="patch(n, { status: n.status === 'done' ? 'active' : 'done' })">{{ n.status === 'done' ? t('c_personal.notes_reopen') : t('c_personal.notes_done') }}</Btn>
                         <Btn v-if="n.status !== 'archived'" variant="secondary" :disabled="busy" @click="patch(n, { status: 'archived' })">{{ t('c_personal.notes_archive') }}</Btn>
                         <Btn variant="secondary" :disabled="busy" @click="remove(n)">{{ t('c_personal.ws_remove') }}</Btn>
+                        <Btn v-if="n.user_id === me" variant="secondary" :disabled="busy" @click="lockNote(n)">{{ t('c_personal.lck_lock_note') }}</Btn>
                     </div>
                     <WhoCanSee v-if="n.user_id === me" kind="note" :id="n.id" />
                 </li>

@@ -529,4 +529,10 @@ return [
         'port' => (int) env('CGA_RELAY_PORT', 51820),
     ],
 
+    /*
+    | W-0607 - the locked area. The seconds an unlocked area stays open with no use of it.
+    | After that it closes and asks for the second unlock again.
+    */
+    'locked_area_idle_seconds' => (int) env('CGA_LOCKED_AREA_IDLE_SECONDS', 300),
+
 ];
