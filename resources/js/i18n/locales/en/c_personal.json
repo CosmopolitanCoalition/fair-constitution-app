@@ -748,5 +748,8 @@
   "pbr_ended_by_owner": "You ended it",
   "pbr_ended_by_host": "The owner of the room ended it",
   "pbr_ended_by_operator": "The person who runs the node ended it",
-  "pbr_ended_by_call": "It stopped sending"
+  "pbr_ended_by_call": "It stopped sending",
+  "mal_say_mail": "Read my mail. Read the next one. Read it again. Mark it read. Flag it.",
+  "mal_say_reply": "Reply, then say your reply. Read it back. Send it, which puts it in your approval list. Cancel.",
+  "mal_say_people": "What is Ann's number. What is Ann's email. What is on tomorrow."
 }

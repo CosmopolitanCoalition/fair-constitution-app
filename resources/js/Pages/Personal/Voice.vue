@@ -16,6 +16,8 @@ async function load() {
 async function run(action) { busy.value = true; error.value = ''; notice.value = ''; try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; } }
 onMounted(() => run(load));
 const save = () => run(async () => { prefs.value = await wapi('/voice/settings', 'PUT', prefs.value); notice.value = t('c_personal.ws_saved'); });
+// Mail read aloud, the dictated reply, and the contact and calendar questions.
+const MAIL_HINTS = ['mail', 'reply', 'people'];
 const HINTS = ['nav', 'cal', 'lists', 'media', 'room', 'call', 'phone', 'home', 'screen', 'tools', 'notes', 'ask', 'style', 'dictate', 'approve'];
 const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' });
 </script>
@@ -33,7 +35,7 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
         </section>
         <section class="app-setting-card" aria-labelledby="vh">
             <h2 id="vh">{{ t('c_personal.say_title') }}</h2>
-            <ul class="ws-list"><li v-for="h in HINTS" :key="h">{{ t(`c_personal.say_${h}`) }}</li></ul>
+            <ul class="ws-list"><li v-for="h in HINTS" :key="h">{{ t(`c_personal.say_${h}`) }}</li><li v-for="h in MAIL_HINTS" :key="h">{{ t(`c_personal.mal_say_${h}`) }}</li></ul>
         </section>
         <section class="app-setting-card" aria-labelledby="vr">
             <h2 id="vr">{{ t('c_personal.voice_recent') }}</h2>
