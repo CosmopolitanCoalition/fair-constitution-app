@@ -8,6 +8,8 @@ import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ shared: Object });
 const { t } = useI18n();
@@ -76,28 +78,32 @@ const send = () => act(async () => {
 
         <section class="app-setting-card" aria-labelledby="phn-share-what">
             <h2 id="phn-share-what">{{ t('c_personal.phn_share_what') }}</h2>
-            <label>{{ t('c_personal.phn_share_field_title') }} <input v-model="title" type="text" maxlength="200" autocomplete="off" @input="remember"></label>
-            <label>{{ t('c_personal.phn_share_field_text') }} <textarea v-model="text" rows="6" maxlength="8000" required @input="remember" /></label>
+            <Field :label="t('c_personal.phn_share_field_title')">
+                <template #control="{ id }"><input :id="id" class="field-input" v-model="title" type="text" maxlength="200" autocomplete="off" @input="remember"></template>
+            </Field>
+            <Field :label="t('c_personal.phn_share_field_text')">
+                <template #control="{ id }"><textarea :id="id" class="field-input" v-model="text" rows="6" maxlength="8000" required @input="remember" /></template>
+            </Field>
         </section>
 
         <section class="app-setting-card" aria-labelledby="phn-share-note">
             <h2 id="phn-share-note">{{ t('c_personal.phn_share_note_title') }}</h2>
             <p>{{ t('c_personal.phn_share_note_body') }}</p>
-            <div class="cluster"><button type="button" class="btn btn--primary" :disabled="busy || !text.trim()" @click="saveNote">{{ t('c_personal.phn_share_note_button') }}</button></div>
+            <div class="cluster"><Btn variant="primary" :disabled="busy || !text.trim()" @click="saveNote">{{ t('c_personal.phn_share_note_button') }}</Btn></div>
         </section>
 
         <section class="app-setting-card" aria-labelledby="phn-share-message">
             <h2 id="phn-share-message">{{ t('c_personal.phn_share_message_title') }}</h2>
             <p>{{ t('c_personal.phn_share_message_body') }}</p>
-            <div v-if="conversations === null" class="cluster"><button type="button" class="btn btn--secondary" :disabled="busy || !text.trim()" @click="loadConversations">{{ t('c_personal.phn_share_message_pick') }}</button></div>
+            <div v-if="conversations === null" class="cluster"><Btn variant="secondary" :disabled="busy || !text.trim()" @click="loadConversations">{{ t('c_personal.phn_share_message_pick') }}</Btn></div>
             <p v-else-if="!conversations.length" class="muted">{{ t('c_personal.phn_share_message_none') }} <a href="/civic/rooms">{{ t('c_personal.phn_share_message_rooms') }}</a></p>
             <form v-else @submit.prevent="send">
-                <label>{{ t('c_personal.phn_share_message_to') }}
-                    <select v-model="chosen" required>
-                        <option v-for="c in conversations" :key="c.key" :value="c.key">{{ c.title }}</option>
-                    </select>
-                </label>
-                <div class="cluster"><button class="btn btn--primary" :disabled="busy || !text.trim() || !chosen">{{ t('c_personal.phn_share_message_send') }}</button></div>
+                <Field :label="t('c_personal.phn_share_message_to')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="chosen" required>
+                            <option v-for="c in conversations" :key="c.key" :value="c.key">{{ c.title }}</option>
+                        </select></template>
+                </Field>
+                <div class="cluster"><Btn type="submit" variant="primary" :disabled="busy || !text.trim() || !chosen">{{ t('c_personal.phn_share_message_send') }}</Btn></div>
             </form>
         </section>
     </SettingsShell>

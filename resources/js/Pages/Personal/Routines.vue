@@ -10,6 +10,9 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({ routines: Array, kinds: Array, max_steps: Number, home_assistant: Boolean, timezone: String });
 const { t } = useI18n();
@@ -80,9 +83,9 @@ const whenWords = r => {
                     </ol>
                     <p v-if="said[r.id] || r.last_said" class="muted" role="status">{{ t('c_personal.vrt_last_said', { text: said[r.id] || r.last_said }) }}</p>
                     <div class="cluster">
-                        <button type="button" class="btn btn--primary" :disabled="busy" @click="runNow(r)">{{ t('c_personal.vrt_run') }}</button>
-                        <button type="button" class="btn btn--secondary" :disabled="busy" @click="edit(r)">{{ t('c_personal.vrt_change') }}</button>
-                        <button type="button" class="btn btn--secondary" :disabled="busy" @click="remove(r)">{{ t('c_personal.ws_remove') }}</button>
+                        <Btn variant="primary" :disabled="busy" @click="runNow(r)">{{ t('c_personal.vrt_run') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="edit(r)">{{ t('c_personal.vrt_change') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="remove(r)">{{ t('c_personal.ws_remove') }}</Btn>
                     </div>
                 </li>
             </ul>
@@ -91,8 +94,12 @@ const whenWords = r => {
         <section id="vrt-form" class="app-setting-card" aria-labelledby="vrt-edit">
             <h2 id="vrt-edit">{{ form.id ? t('c_personal.vrt_edit_title') : t('c_personal.vrt_new_title') }}</h2>
             <form @submit.prevent="save">
-                <label>{{ t('c_personal.vrt_name') }} <input v-model="form.name" required maxlength="80" :placeholder="t('c_personal.vrt_name_example')"></label>
-                <label>{{ t('c_personal.vrt_phrase') }} <input v-model="form.phrase" maxlength="80" :placeholder="t('c_personal.vrt_phrase_example')"></label>
+                <Field :label="t('c_personal.vrt_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.name" required maxlength="80" :placeholder="t('c_personal.vrt_name_example')"></template>
+                </Field>
+                <Field :label="t('c_personal.vrt_phrase')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.phrase" maxlength="80" :placeholder="t('c_personal.vrt_phrase_example')"></template>
+                </Field>
                 <p class="muted">{{ t('c_personal.vrt_phrase_hint') }}</p>
 
                 <fieldset>
@@ -100,35 +107,39 @@ const whenWords = r => {
                     <p class="muted">{{ t('c_personal.vrt_steps_hint') }}</p>
                     <ol class="vrt-steps">
                         <li v-for="(s, i) in form.steps" :key="i">
-                            <label>{{ t('c_personal.vrt_step_n', { n: i + 1 }) }}
-                                <select v-model="s.kind"><option v-for="k in kinds" :key="k.id" :value="k.id">{{ t(`c_personal.vrt_kind_${k.id}`) }}</option></select>
-                            </label>
-                            <label v-if="needsWords(s.kind)">{{ t(`c_personal.vrt_words_${s.kind}`) }} <input v-model="s.text" required maxlength="300"></label>
+                            <Field :label="t('c_personal.vrt_step_n', { n: i + 1 })">
+                                <template #control="{ id }"><select :id="id" class="select" v-model="s.kind"><option v-for="k in kinds" :key="k.id" :value="k.id">{{ t(`c_personal.vrt_kind_${k.id}`) }}</option></select></template>
+                            </Field>
+                            <Field v-if="needsWords(s.kind)" :label="t(`c_personal.vrt_words_${s.kind}`)">
+                                <template #control="{ id }"><input :id="id" class="field-input" v-model="s.text" required maxlength="300"></template>
+                            </Field>
                             <p v-if="s.kind === 'scene' && !home_assistant" class="muted">{{ t('c_personal.vrt_scene_needs') }} <Link href="/connections/services">{{ t('c_personal.vrt_scene_connect') }}</Link></p>
                             <div class="cluster">
-                                <button type="button" class="btn btn--secondary" :disabled="i === 0" @click="moveStep(i, -1)">{{ t('c_personal.vrt_up') }}</button>
-                                <button type="button" class="btn btn--secondary" :disabled="i === form.steps.length - 1" @click="moveStep(i, 1)">{{ t('c_personal.vrt_down') }}</button>
-                                <button type="button" class="btn btn--secondary" :disabled="form.steps.length === 1" @click="dropStep(i)">{{ t('c_personal.vrt_step_remove') }}</button>
+                                <Btn variant="secondary" :disabled="i === 0" @click="moveStep(i, -1)">{{ t('c_personal.vrt_up') }}</Btn>
+                                <Btn variant="secondary" :disabled="i === form.steps.length - 1" @click="moveStep(i, 1)">{{ t('c_personal.vrt_down') }}</Btn>
+                                <Btn variant="secondary" :disabled="form.steps.length === 1" @click="dropStep(i)">{{ t('c_personal.vrt_step_remove') }}</Btn>
                             </div>
                         </li>
                     </ol>
-                    <button type="button" class="btn btn--secondary" :disabled="form.steps.length >= max_steps" @click="addStep">{{ t('c_personal.vrt_step_add') }}</button>
+                    <Btn variant="secondary" :disabled="form.steps.length >= max_steps" @click="addStep">{{ t('c_personal.vrt_step_add') }}</Btn>
                 </fieldset>
 
                 <fieldset>
                     <legend>{{ t('c_personal.vrt_time_title') }}</legend>
-                    <label>{{ t('c_personal.vrt_time') }} <input v-model="form.run_at" type="time"></label>
+                    <Field :label="t('c_personal.vrt_time')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.run_at" type="time"></template>
+                    </Field>
                     <p class="muted">{{ t('c_personal.vrt_time_hint', { zone: timezone }) }}</p>
                     <div v-if="form.run_at" class="cluster">
-                        <label v-for="d in DAYS" :key="d"><input v-model="form.days" type="checkbox" :value="d"> {{ t(`c_personal.vrt_day_${d}`) }}</label>
+                        <CheckboxField v-for="d in DAYS" :key="d" :model-value="form.days.includes(d)" @update:model-value="on => { form.days = on ? [...form.days, d] : form.days.filter(x => x !== d); }">{{ t(`c_personal.vrt_day_${d}`) }}</CheckboxField>
                     </div>
                     <p v-if="form.run_at" class="muted">{{ t('c_personal.vrt_days_hint') }}</p>
                 </fieldset>
 
-                <label><input v-model="form.enabled" type="checkbox"> {{ t('c_personal.vrt_enabled') }}</label>
+                <CheckboxField v-model="form.enabled">{{ t('c_personal.vrt_enabled') }}</CheckboxField>
                 <div class="cluster">
-                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.vrt_save') }}</button>
-                    <button v-if="form.id" type="button" class="btn btn--secondary" :disabled="busy" @click="reset">{{ t('c_personal.vrt_cancel') }}</button>
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.vrt_save') }}</Btn>
+                    <Btn v-if="form.id" variant="secondary" :disabled="busy" @click="reset">{{ t('c_personal.vrt_cancel') }}</Btn>
                 </div>
             </form>
         </section>
@@ -137,6 +148,6 @@ const whenWords = r => {
 
 <style scoped>
 .vrt-list, .vrt-steps { padding: 0; list-style: none; }
-.vrt-list > li, .vrt-steps > li { margin-block: 1rem; padding-block-end: 1rem; border-block-end: 1px solid var(--border, currentColor); overflow-wrap: anywhere; }
+.vrt-list > li, .vrt-steps > li { margin-block: 1rem; padding-block-end: 1rem; border-block-end: 1px solid var(--gov-border); overflow-wrap: anywhere; }
 .vrt-list > li:last-child, .vrt-steps > li:last-child { border-block-end: 0; }
 </style>

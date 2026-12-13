@@ -8,6 +8,7 @@ import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import Btn from '@/Components/Ui/Btn.vue';
 
 const props = defineProps({ map: Object, is_operator: Boolean });
 const { t } = useI18n();
@@ -101,9 +102,9 @@ function whatToDo(row) {
                                 <br>
                                 <small class="muted">{{ c.node ? t('c_personal.ncp_comm_from_node', { node: c.node.name }) : t('c_personal.ncp_comm_from_here') }}</small>
                             </span>
-                            <button type="button" class="btn btn--secondary" :disabled="open[keyOf(c)]?.busy" :aria-expanded="!!open[keyOf(c)]?.summary" @click="showSummary(c)">
+                            <Btn variant="secondary" :disabled="open[keyOf(c)]?.busy" :aria-expanded="!!open[keyOf(c)]?.summary" @click="showSummary(c)">
                                 {{ open[keyOf(c)]?.summary ? t('c_personal.ncp_summary_hide') : t('c_personal.ncp_summary_show') }}
-                            </button>
+                            </Btn>
                         </div>
                         <div v-if="open[keyOf(c)]?.failed" role="status" class="muted">
                             {{ forged(open[keyOf(c)].reason) ? t('c_personal.ncp_summary_refused') : t('c_personal.ncp_summary_failed') }}
@@ -161,7 +162,7 @@ function whatToDo(row) {
                 </li>
             </ul>
             <p><Link href="/node/sharing">{{ t('c_personal.ncp_nodes_manage') }}</Link></p>
-            <button type="button" class="btn btn--secondary" :disabled="loading" @click="load">{{ t('c_personal.ncp_check_again') }}</button>
+            <Btn variant="secondary" :disabled="loading" @click="load">{{ t('c_personal.ncp_check_again') }}</Btn>
         </section>
     </SettingsShell>
 </template>

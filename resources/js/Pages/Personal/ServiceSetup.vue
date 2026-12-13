@@ -6,6 +6,8 @@ import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Stepper from '@/Components/Ui/Stepper.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { RECIPES } from '@/lib/setupRecipes';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ provider: Object, secrets: Array });
 const { t } = useI18n();
@@ -67,18 +69,20 @@ onMounted(() => go(at.value));
 
             <template v-if="step.kind === 'secret'">
                 <p><a href="/connections">{{ t('c_personal.svc_open_vault') }}</a></p>
-                <button type="button" class="btn btn--secondary" :disabled="busy" @click="reload">{{ t('c_personal.rc_check_again') }}</button>
+                <Btn variant="secondary" :disabled="busy" @click="reload">{{ t('c_personal.rc_check_again') }}</Btn>
             </template>
 
             <form v-if="step.kind === 'connect'" @submit.prevent="connect">
-                <label v-for="f in provider.fields.filter(x => x.key !== 'tv_entity')" :key="f.key">{{ f.label }}<input v-model="cfg[f.key]" :required="f.required" maxlength="300"></label>
-                <label>{{ provider.secret }}
-                    <select v-model="secretId" required>
-                        <option value="">{{ t('c_personal.svc_pick_secret') }}</option>
-                        <option v-for="s in secrets" :key="s.id" :value="s.id">{{ s.name }}</option>
-                    </select>
-                </label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.rc_connect') }}</button>
+                <Field v-for="f in provider.fields.filter(x => x.key !== 'tv_entity')" :key="f.key" :label="f.label">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="cfg[f.key]" :required="f.required" maxlength="300"></template>
+                </Field>
+                <Field :label="provider.secret">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="secretId" required>
+                            <option value="">{{ t('c_personal.svc_pick_secret') }}</option>
+                            <option v-for="s in secrets" :key="s.id" :value="s.id">{{ s.name }}</option>
+                        </select></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.rc_connect') }}</Btn>
             </form>
 
             <template v-if="step.kind === 'pick'">
@@ -86,14 +90,14 @@ onMounted(() => go(at.value));
                 <template v-else-if="found">
                     <p>{{ t('c_personal.rc_found', { n: found.switchable }) }}</p>
                     <p v-if="!found.players.length">{{ t('c_personal.rc_no_players') }}</p>
-                    <button v-for="p in found.players" :key="p.id" type="button" class="btn btn--secondary" :disabled="busy" :aria-pressed="cfg.tv_entity === p.id" @click="pick(p.id)">{{ p.name }}</button>
+                    <Btn v-for="p in found.players" :key="p.id" variant="secondary" :disabled="busy" :pressed="cfg.tv_entity === p.id" @click="pick(p.id)">{{ p.name }}</Btn>
                 </template>
-                <button v-if="connected" type="button" class="btn btn--secondary" :disabled="busy" @click="loadEntities">{{ t('c_personal.rc_check_again') }}</button>
+                <Btn v-if="connected" variant="secondary" :disabled="busy" @click="loadEntities">{{ t('c_personal.rc_check_again') }}</Btn>
             </template>
 
             <div class="app-setting-actions">
-                <button type="button" class="btn btn--secondary" :disabled="at === 0" @click="go(at - 1)">{{ t('c_personal.rc_back') }}</button>
-                <button v-if="at < steps.length - 1" type="button" class="btn btn--primary" @click="next">{{ t('c_personal.rc_next') }}</button>
+                <Btn variant="secondary" :disabled="at === 0" @click="go(at - 1)">{{ t('c_personal.rc_back') }}</Btn>
+                <Btn v-if="at < steps.length - 1" variant="primary" @click="next">{{ t('c_personal.rc_next') }}</Btn>
                 <a v-else class="btn btn--primary" href="/connections/services">{{ t('c_personal.rc_finish') }}</a>
             </div>
             <p v-if="notice" role="status">{{ notice }}</p>

@@ -1,0 +1,24 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Shared controls on the working pages (the Personal pages use these first).
+
+   The pages write Ui/Field, Ui/CheckboxField and Ui/Btn inside a card or the
+   Settings frame. surface.css already gives those controls their colour,
+   border and tap-target height there. This file adds the three things that
+   surface.css does not say.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* A Field inside a card or the Settings frame. The form, the card or the row
+   already puts a gap between its parts, so the field adds no space of its own. */
+.settings .field, .app-setting-card .field, .settings-card .field { margin-block-end: 0; }
+
+/* A plain list of items inside a card: no bullets, and a long word or address
+   breaks instead of pushing the page wider than the screen. A page may set its
+   own space between the items. */
+.ws-list { list-style: none; padding: 0; }
+.ws-list > li { margin-block: var(--space-2); overflow-wrap: anywhere; }
+
+/* On a phone, a row of fields stacks. Each field takes the full width of the
+   card, and a row inside a list wraps under its text. */
+[data-device='phone'] :is(.settings, .app-setting-card, .settings-card) :is(.cluster, .app-setting-actions) > .field { flex: 1 1 100%; }
+[data-device='phone'] :is(.settings, .app-setting-card, .settings-card) :is(.cluster, .app-setting-actions) { min-inline-size: 0; max-inline-size: 100%; }
+[data-device='phone'] :is(.settings, .app-setting-card, .settings-card) li { overflow-wrap: anywhere; }

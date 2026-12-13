@@ -7,6 +7,9 @@ import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { assistantItem } from '@/composables/useAssistant.js';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
@@ -57,35 +60,39 @@ useSpoken('list', cmd => {
         <section class="app-setting-card" aria-labelledby="add-task">
             <h2 id="add-task">{{ t('c_personal.tasks_add') }}</h2>
             <form @submit.prevent="add">
-                <label>{{ t('c_personal.tasks_title') }} <input v-model="form.title" required maxlength="240"></label>
-                <label>{{ t('c_personal.tasks_due') }} <input v-model="form.due" type="date"></label>
-                <label>{{ t('c_personal.tasks_priority') }}
-                    <select v-model="form.priority"><option v-for="n in 5" :key="n" :value="n">{{ n }}</option></select>
-                </label>
-                <label>{{ t('c_personal.tasks_project') }}
-                    <select v-model="form.project_id"><option value="">{{ t('c_personal.tasks_no_project') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select>
-                </label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.tasks_save') }}</button>
+                <Field :label="t('c_personal.tasks_title')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.title" required maxlength="240"></template>
+                </Field>
+                <Field :label="t('c_personal.tasks_due')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.due" type="date"></template>
+                </Field>
+                <Field :label="t('c_personal.tasks_priority')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="form.priority"><option v-for="n in 5" :key="n" :value="n">{{ n }}</option></select></template>
+                </Field>
+                <Field :label="t('c_personal.tasks_project')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="form.project_id"><option value="">{{ t('c_personal.tasks_no_project') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.tasks_save') }}</Btn>
             </form>
         </section>
 
         <section class="app-setting-card" aria-labelledby="list-task">
             <h2 id="list-task">{{ t('c_personal.tasks_list') }}</h2>
             <div class="app-setting-actions">
-                <label>{{ t('c_personal.tasks_show') }}
-                    <select v-model="filter.status"><option value="open">{{ t('c_personal.tasks_open') }}</option><option value="done">{{ t('c_personal.tasks_done') }}</option></select>
-                </label>
-                <label>{{ t('c_personal.tasks_project') }}
-                    <select v-model="filter.project_id"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select>
-                </label>
+                <Field :label="t('c_personal.tasks_show')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="filter.status"><option value="open">{{ t('c_personal.tasks_open') }}</option><option value="done">{{ t('c_personal.tasks_done') }}</option></select></template>
+                </Field>
+                <Field :label="t('c_personal.tasks_project')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="filter.project_id"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
+                </Field>
             </div>
             <p v-if="!tasks.length" class="muted">{{ t('c_personal.tasks_none') }}</p>
             <ul class="ws-list">
                 <li v-for="task in tasks" :key="task.id" :data-assistant-item="assistantItem('task', task.id)">
-                    <label><input type="checkbox" :checked="task.status === 'done'" :disabled="busy" @change="toggle(task)"> {{ task.title }}</label>
+                    <CheckboxField :model-value="task.status === 'done'" :disabled="busy" @update:model-value="toggle(task)">{{ task.title }}</CheckboxField>
                     <span v-if="task.project_id" class="muted"> · {{ projectName(task.project_id) }}</span>
                     <span v-if="task.due_at" :class="{ 'field-error': overdue(task) }"> · {{ t('c_personal.tasks_due_on', { date: due(task) }) }}</span>
-                    <button class="btn btn--secondary" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
                 </li>
             </ul>
         </section>
@@ -100,16 +107,13 @@ useSpoken('list', cmd => {
                 </li>
             </ul>
             <form @submit.prevent="addProject">
-                <label>{{ t('c_personal.tasks_project_name') }} <input v-model="newProject" required maxlength="120"></label>
-                <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.tasks_project_add') }}</button>
+                <Field :label="t('c_personal.tasks_project_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="newProject" required maxlength="120"></template>
+                </Field>
+                <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.tasks_project_add') }}</Btn>
             </form>
         </section>
 
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
     </PageScaffold>
 </template>
-
-<style scoped>
-.ws-list { list-style: none; padding: 0; }
-.ws-list li { margin-block: 0.5rem; overflow-wrap: anywhere; }
-</style>

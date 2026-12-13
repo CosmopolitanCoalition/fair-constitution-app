@@ -3,6 +3,8 @@ import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const { t, locale } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -28,9 +30,9 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
         <section class="app-setting-card" aria-labelledby="vs">
             <h2 id="vs">{{ t('c_personal.voice_settings') }}</h2>
             <form @submit.prevent="save">
-                <label><input v-model="prefs.short" type="checkbox"> {{ t('c_personal.voice_short') }}</label>
-                <label><input v-model="prefs.read_aloud" type="checkbox"> {{ t('c_personal.voice_read') }}</label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.svc_save') }}</button>
+                <CheckboxField v-model="prefs.short">{{ t('c_personal.voice_short') }}</CheckboxField>
+                <CheckboxField v-model="prefs.read_aloud">{{ t('c_personal.voice_read') }}</CheckboxField>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.svc_save') }}</Btn>
             </form>
         </section>
         <section class="app-setting-card" aria-labelledby="vh">
@@ -46,5 +48,3 @@ const when = m => parseTs(m.created_at).toLocaleString(locale.value, { dateStyle
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
     </PageScaffold>
 </template>
-
-<style scoped>.ws-list { list-style: none; padding: 0; } .ws-list li { margin-block: 0.4rem; overflow-wrap: anywhere; }</style>

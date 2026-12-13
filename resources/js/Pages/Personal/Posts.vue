@@ -11,6 +11,8 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ feed: Object, audiences: Object, circles: Array, reactions: Array, reports: Array });
 const { t } = useI18n();
@@ -134,12 +136,14 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
         <section class="app-setting-card" aria-labelledby="cpo-write">
             <h3 id="cpo-write">{{ t('c_personal.cpo_write') }}</h3>
             <form @submit.prevent="send">
-                <label>{{ t('c_personal.cpo_body') }} <textarea v-model="draft.body" required rows="3" maxlength="20000"></textarea></label>
-                <label>{{ t('c_personal.cpo_who') }}
-                    <select v-model="draft.audience"><option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option></select>
-                </label>
+                <Field :label="t('c_personal.cpo_body')">
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft.body" required rows="3" maxlength="20000"></textarea></template>
+                </Field>
+                <Field :label="t('c_personal.cpo_who')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="draft.audience"><option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option></select></template>
+                </Field>
                 <p v-if="draft.audience.startsWith('community:')" class="muted">{{ t('c_personal.cpo_community_note') }}</p>
-                <button class="btn btn--primary" :disabled="busy || !draft.body.trim()">{{ t('c_personal.cpo_post') }}</button>
+                <Btn type="submit" variant="primary" :disabled="busy || !draft.body.trim()">{{ t('c_personal.cpo_post') }}</Btn>
             </form>
         </section>
 
@@ -152,8 +156,8 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
                     <p style="white-space: pre-wrap">{{ r.body }}</p>
                     <p class="muted">{{ t('c_personal.cpo_report_reason', { reason: r.reason }) }}</p>
                     <div class="cluster">
-                        <button v-if="r.scope !== 'community'" type="button" class="btn btn--secondary" :disabled="busy" @click="decide(r, 'take_down')">{{ t('c_personal.cpo_take_down') }}</button>
-                        <button type="button" class="btn btn--ghost" :disabled="busy" @click="decide(r, 'dismiss')">{{ t('c_personal.cpo_dismiss') }}</button>
+                        <Btn v-if="r.scope !== 'community'" variant="secondary" :disabled="busy" @click="decide(r, 'take_down')">{{ t('c_personal.cpo_take_down') }}</Btn>
+                        <Btn variant="ghost" :disabled="busy" @click="decide(r, 'dismiss')">{{ t('c_personal.cpo_dismiss') }}</Btn>
                     </div>
                     <p v-if="r.scope === 'community'" class="muted">{{ t('c_personal.cpo_community_no_removal') }}</p>
                 </li>
@@ -163,7 +167,7 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
         <section class="app-setting-card" aria-labelledby="cpo-feed">
             <h3 id="cpo-feed">{{ t('c_personal.cpo_feed') }}</h3>
             <p v-if="lastHidden" role="status" class="muted">{{ t('c_personal.cpo_hidden') }}
-                <button type="button" class="btn btn--ghost" :disabled="busy" @click="unhide">{{ t('c_personal.cpo_undo') }}</button>
+                <Btn variant="ghost" :disabled="busy" @click="unhide">{{ t('c_personal.cpo_undo') }}</Btn>
             </p>
             <p v-if="!posts.length" class="muted">{{ t('c_personal.cpo_empty') }}</p>
             <article v-for="p in posts" :key="p.id" class="settings-tile" :aria-label="t('c_personal.cpo_post_by', { name: p.author })">
@@ -173,26 +177,28 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
                 <p style="white-space: pre-wrap">{{ p.body }}</p>
                 <p v-if="p.in_square" class="muted">{{ t('c_personal.cpo_in_square') }}</p>
                 <div class="cluster">
-                    <button v-for="k in props.reactions" :key="k" type="button" class="btn btn--ghost" :aria-pressed="p.my_reaction === k" :disabled="busy" @click="react(p, k)">
+                    <Btn v-for="k in props.reactions" :key="k" variant="ghost" :pressed="p.my_reaction === k" :disabled="busy" @click="react(p, k)">
                         {{ t(`c_personal.cpo_react_${k}`) }}<span v-if="p.reactions[k]"> {{ p.reactions[k] }}</span>
-                    </button>
-                    <button type="button" class="btn btn--secondary" :disabled="busy" :aria-expanded="!!open[p.id]" @click="toggle(p)">{{ t('c_personal.cpo_replies', { n: p.replies }) }}</button>
+                    </Btn>
+                    <Btn variant="secondary" :disabled="busy" :aria-expanded="!!open[p.id]" @click="toggle(p)">{{ t('c_personal.cpo_replies', { n: p.replies }) }}</Btn>
                     <template v-if="p.mine">
-                        <select v-if="narrower(p).length" :disabled="busy" :aria-label="t('c_personal.cpo_narrow')" @change="narrow(p, $event.target.value); $event.target.value = ''">
+                        <select v-if="narrower(p).length" class="select" :disabled="busy" :aria-label="t('c_personal.cpo_narrow')" @change="narrow(p, $event.target.value); $event.target.value = ''">
                             <option value="">{{ t('c_personal.cpo_narrow') }}</option>
                             <option v-for="o in narrower(p)" :key="o.value" :value="o.value">{{ o.label }}</option>
                         </select>
-                        <button type="button" class="btn btn--ghost" :disabled="busy" @click="remove(p)">{{ t('c_personal.cpo_delete') }}</button>
+                        <Btn variant="ghost" :disabled="busy" @click="remove(p)">{{ t('c_personal.cpo_delete') }}</Btn>
                     </template>
                     <template v-else>
-                        <button type="button" class="btn btn--ghost" :disabled="busy" @click="hide(p)">{{ t('c_personal.cpo_hide') }}</button>
-                        <button type="button" class="btn btn--ghost" :disabled="busy" @click="reportText[p.id] = reportText[p.id] ?? ''">{{ t('c_personal.cpo_report') }}</button>
+                        <Btn variant="ghost" :disabled="busy" @click="hide(p)">{{ t('c_personal.cpo_hide') }}</Btn>
+                        <Btn variant="ghost" :disabled="busy" @click="reportText[p.id] = reportText[p.id] ?? ''">{{ t('c_personal.cpo_report') }}</Btn>
                     </template>
                 </div>
                 <form v-if="reportText[p.id] !== undefined" @submit.prevent="report(p)">
-                    <label>{{ t('c_personal.cpo_report_why') }} <input v-model="reportText[p.id]" required maxlength="500"></label>
+                    <Field :label="t('c_personal.cpo_report_why')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="reportText[p.id]" required maxlength="500"></template>
+                    </Field>
                     <p class="muted">{{ t('c_personal.cpo_report_note') }}</p>
-                    <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.cpo_report_send') }}</button>
+                    <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.cpo_report_send') }}</Btn>
                 </form>
                 <div v-if="open[p.id]">
                     <ul class="settings-list">
@@ -200,22 +206,23 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
                             <p><strong>{{ r.author }}</strong> <span class="muted">{{ when(r.at) }}</span></p>
                             <p style="white-space: pre-wrap">{{ r.body }}</p>
                             <div class="cluster">
-                                <button v-for="k in props.reactions" :key="k" type="button" class="btn btn--ghost" :aria-pressed="r.my_reaction === k" :disabled="busy"
-                                    @click="call(`/${r.id}/react`, 'POST', { kind: r.my_reaction === k ? '' : k }).then(j => { if (j) open[p.id] = j; })">
+                                <Btn v-for="k in props.reactions" :key="k" variant="ghost" :pressed="r.my_reaction === k" :disabled="busy" @click="call(`/${r.id}/react`, 'POST', { kind: r.my_reaction === k ? '' : k }).then(j => { if (j) open[p.id] = j; })">
                                     {{ t(`c_personal.cpo_react_${k}`) }}<span v-if="r.reactions[k]"> {{ r.reactions[k] }}</span>
-                                </button>
-                                <button v-if="r.mine || p.mine" type="button" class="btn btn--ghost" :disabled="busy" @click="remove(r, p)">{{ t('c_personal.cpo_delete') }}</button>
+                                </Btn>
+                                <Btn v-if="r.mine || p.mine" variant="ghost" :disabled="busy" @click="remove(r, p)">{{ t('c_personal.cpo_delete') }}</Btn>
                             </div>
                         </li>
                     </ul>
                     <form @submit.prevent="reply(p)">
-                        <label>{{ t('c_personal.cpo_reply') }} <textarea v-model="replyText[p.id]" required rows="2" maxlength="20000"></textarea></label>
+                        <Field :label="t('c_personal.cpo_reply')">
+                            <template #control="{ id }"><textarea :id="id" class="field-input" v-model="replyText[p.id]" required rows="2" maxlength="20000"></textarea></template>
+                        </Field>
                         <p class="muted">{{ t('c_personal.cpo_reply_note') }}</p>
-                        <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.cpo_reply_send') }}</button>
+                        <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.cpo_reply_send') }}</Btn>
                     </form>
                 </div>
             </article>
-            <button v-if="next" type="button" class="btn btn--secondary" :disabled="busy" @click="more">{{ t('c_personal.cpo_more') }}</button>
+            <Btn v-if="next" variant="secondary" :disabled="busy" @click="more">{{ t('c_personal.cpo_more') }}</Btn>
         </section>
 
         <section class="app-setting-card" aria-labelledby="cpo-circles">
@@ -226,18 +233,22 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
                 <ul class="settings-list">
                     <li v-for="m in c.members" :key="m.user_id" class="cluster" style="justify-content: space-between">
                         <span>{{ m.name }}</span>
-                        <button type="button" class="btn btn--ghost" :disabled="busy" @click="dropMember(c, m)">{{ t('c_personal.cpo_circle_remove') }}</button>
+                        <Btn variant="ghost" :disabled="busy" @click="dropMember(c, m)">{{ t('c_personal.cpo_circle_remove') }}</Btn>
                     </li>
                 </ul>
                 <form class="cluster" @submit.prevent="addMember(c)">
-                    <label>{{ t('c_personal.cpo_circle_email') }} <input v-model="circleEmail[c.id]" type="email" required maxlength="255"></label>
-                    <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.cpo_circle_add') }}</button>
-                    <button type="button" class="btn btn--ghost" :disabled="busy" @click="dropCircle(c)">{{ t('c_personal.cpo_circle_delete') }}</button>
+                    <Field :label="t('c_personal.cpo_circle_email')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="circleEmail[c.id]" type="email" required maxlength="255"></template>
+                    </Field>
+                    <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.cpo_circle_add') }}</Btn>
+                    <Btn variant="ghost" :disabled="busy" @click="dropCircle(c)">{{ t('c_personal.cpo_circle_delete') }}</Btn>
                 </form>
             </div>
             <form class="cluster" @submit.prevent="addCircle">
-                <label>{{ t('c_personal.cpo_circle_name') }} <input v-model="newCircle" required maxlength="80"></label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.cpo_circle_make') }}</button>
+                <Field :label="t('c_personal.cpo_circle_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="newCircle" required maxlength="80"></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.cpo_circle_make') }}</Btn>
             </form>
         </section>
     </SettingsShell>

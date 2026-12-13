@@ -10,6 +10,8 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ threads: Array, channels: Array, credentials: Array, accounts: Array, choices: Object });
 const { t } = useI18n();
@@ -65,7 +67,7 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
             <ul class="settings-list">
                 <li v-for="th in state.threads" :key="th.id" class="cluster" style="justify-content: space-between">
                     <span>
-                        <button type="button" class="btn btn--secondary" :disabled="busy" :aria-current="open?.thread?.id === th.id ? 'true' : undefined" @click="show(th)">{{ who(th) }}</button>
+                        <Btn variant="secondary" :disabled="busy" :aria-current="open?.thread?.id === th.id ? 'true' : undefined" @click="show(th)">{{ who(th) }}</Btn>
                         <span class="settings-pill">{{ t(`c_personal.olc_kind_${th.kind}`) }}</span>
                         <span v-if="th.contact_id" class="muted"> · {{ t('c_personal.olc_in_contacts') }}</span>
                         <span v-if="th.unread" class="settings-pill">{{ t('c_personal.olc_unread', { n: th.unread }) }}</span>
@@ -93,19 +95,21 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
                             <span class="settings-pill">{{ t(`c_personal.olc_status_${m.status}`) }}</span>
                             <span v-if="m.error" class="muted">{{ m.error }}</span>
                             <template v-if="m.status === 'pending' || m.status === 'failed'">
-                                <button type="button" class="btn btn--primary" :disabled="busy" @click="send(m)">{{ m.status === 'failed' ? t('c_personal.olc_send_again') : t('c_personal.olc_send') }}</button>
-                                <button type="button" class="btn btn--ghost" :disabled="busy" @click="discard(m)">{{ t('c_personal.olc_discard') }}</button>
+                                <Btn variant="primary" :disabled="busy" @click="send(m)">{{ m.status === 'failed' ? t('c_personal.olc_send_again') : t('c_personal.olc_send') }}</Btn>
+                                <Btn variant="ghost" :disabled="busy" @click="discard(m)">{{ t('c_personal.olc_discard') }}</Btn>
                             </template>
                         </p>
                     </template>
                 </li>
             </ul>
             <form @submit.prevent="hold">
-                <label>{{ t('c_personal.olc_reply') }} <textarea v-model="reply" required maxlength="5000" rows="3"></textarea></label>
+                <Field :label="t('c_personal.olc_reply')">
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="reply" required maxlength="5000" rows="3"></textarea></template>
+                </Field>
                 <p class="muted">{{ t('c_personal.olc_reply_note') }}</p>
                 <div class="cluster">
-                    <button class="btn btn--primary" :disabled="busy || !hasKind(open.thread.kind)">{{ t('c_personal.olc_hold') }}</button>
-                    <button v-if="openIsPhone" type="button" class="btn btn--secondary" :disabled="busy" @click="ring">{{ t('c_personal.olc_call') }}</button>
+                    <Btn type="submit" variant="primary" :disabled="busy || !hasKind(open.thread.kind)">{{ t('c_personal.olc_hold') }}</Btn>
+                    <Btn v-if="openIsPhone" variant="secondary" :disabled="busy" @click="ring">{{ t('c_personal.olc_call') }}</Btn>
                 </div>
                 <p v-if="!hasKind(open.thread.kind)" class="muted">{{ t('c_personal.olc_need_channel') }}</p>
             </form>
@@ -119,12 +123,14 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
                     <div class="cluster" style="justify-content: space-between">
                         <span><strong>{{ c.label }}</strong> <span class="settings-pill">{{ t(`c_personal.olc_kind_${c.kind}`) }}</span> <span class="muted">{{ t(`c_personal.olc_state_${c.state}`) }}</span></span>
                         <span class="cluster">
-                            <button v-if="c.kind === 'telephone'" type="button" class="btn btn--secondary" :disabled="busy" @click="editPhone(c)">{{ t('c_personal.olc_change') }}</button>
-                            <button type="button" class="btn btn--ghost" :disabled="busy" @click="remove(c)">{{ t('c_personal.olc_remove') }}</button>
+                            <Btn v-if="c.kind === 'telephone'" variant="secondary" :disabled="busy" @click="editPhone(c)">{{ t('c_personal.olc_change') }}</Btn>
+                            <Btn variant="ghost" :disabled="busy" @click="remove(c)">{{ t('c_personal.olc_remove') }}</Btn>
                         </span>
                     </div>
                     <p v-if="c.credential" class="muted">{{ t('c_personal.olc_uses_credential', { name: c.credential }) }}</p>
-                    <label v-if="c.hook_url">{{ t('c_personal.olc_hook') }} <input type="text" readonly :value="c.hook_url" @focus="$event.target.select()"></label>
+                    <Field v-if="c.hook_url" :label="t('c_personal.olc_hook')">
+                        <template #control="{ id }"><input :id="id" class="field-input" type="text" readonly :value="c.hook_url" @focus="$event.target.select()"></template>
+                    </Field>
                     <p v-if="c.hook_url" class="muted">{{ t('c_personal.olc_hook_note') }}</p>
                 </li>
             </ul>
@@ -134,53 +140,83 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
                 <p v-if="!state.accounts.length" class="muted">{{ t('c_personal.olc_no_account') }} <a href="/connections/services">{{ t('c_personal.svc_goto') }}</a></p>
                 <template v-else>
                     <p class="muted">{{ t('c_personal.olc_mail_note') }}</p>
-                    <label>{{ t('c_personal.olc_account') }}
-                        <select v-model="mail.account" required><option value="" disabled>{{ t('c_personal.olc_choose') }}</option><option v-for="a in state.accounts" :key="a" :value="a">{{ a }}</option></select>
-                    </label>
-                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.olc_add') }}</button>
+                    <Field :label="t('c_personal.olc_account')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="mail.account" required><option value="" disabled>{{ t('c_personal.olc_choose') }}</option><option v-for="a in state.accounts" :key="a" :value="a">{{ a }}</option></select></template>
+                    </Field>
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.olc_add') }}</Btn>
                 </template>
             </form>
 
             <form @submit.prevent="savePhone">
                 <h4>{{ phone.id ? t('c_personal.olc_change_phone') : t('c_personal.olc_add_phone') }}</h4>
                 <p class="muted">{{ t('c_personal.olc_phone_note') }} <a href="/connections">{{ t('c_personal.olc_goto_credentials') }}</a></p>
-                <label>{{ t('c_personal.olc_f_provider') }} <input v-model="phone.config.provider" type="text" maxlength="60" autocomplete="off"></label>
-                <label>{{ t('c_personal.olc_f_send_url') }} <input v-model="phone.config.send_url" type="url" required maxlength="300" autocomplete="off"></label>
-                <label>{{ t('c_personal.olc_f_from') }} <input v-model="phone.config.from_number" type="tel" required maxlength="20" placeholder="+15555550100" autocomplete="off"></label>
-                <label>{{ t('c_personal.olc_f_credential') }}
-                    <select v-model="phone.secret_id" required><option value="" disabled>{{ t('c_personal.olc_choose') }}</option><option v-for="c in state.credentials" :key="c.id" :value="c.id">{{ c.name }} · {{ c.owner }}</option></select>
-                </label>
-                <label>{{ t('c_personal.olc_f_auth') }}
-                    <select v-model="phone.config.auth"><option v-for="a in choices?.auth || []" :key="a" :value="a">{{ t(`c_personal.olc_auth_${a}`) }}</option></select>
-                </label>
-                <label v-if="phone.config.auth === 'basic'">{{ t('c_personal.olc_f_auth_user') }} <input v-model="phone.config.auth_user" type="text" maxlength="120" autocomplete="off"></label>
-                <label v-if="phone.config.auth === 'header'">{{ t('c_personal.olc_f_auth_header') }} <input v-model="phone.config.auth_header" type="text" maxlength="60" autocomplete="off"></label>
-                <label>{{ t('c_personal.olc_f_scheme') }}
-                    <select v-model="phone.config.sig_scheme"><option v-for="s in choices?.schemes || []" :key="s" :value="s">{{ t(`c_personal.olc_scheme_${s}`) }}</option></select>
-                </label>
-                <label>{{ t('c_personal.olc_f_sig_header') }} <input v-model="phone.config.sig_header" type="text" maxlength="60" autocomplete="off"></label>
-                <p><button type="button" class="btn btn--ghost" :aria-expanded="more" @click="more = !more">{{ t('c_personal.olc_more') }}</button></p>
+                <Field :label="t('c_personal.olc_f_provider')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.provider" type="text" maxlength="60" autocomplete="off"></template>
+                </Field>
+                <Field :label="t('c_personal.olc_f_send_url')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.send_url" type="url" required maxlength="300" autocomplete="off"></template>
+                </Field>
+                <Field :label="t('c_personal.olc_f_from')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.from_number" type="tel" required maxlength="20" placeholder="+15555550100" autocomplete="off"></template>
+                </Field>
+                <Field :label="t('c_personal.olc_f_credential')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="phone.secret_id" required><option value="" disabled>{{ t('c_personal.olc_choose') }}</option><option v-for="c in state.credentials" :key="c.id" :value="c.id">{{ c.name }} · {{ c.owner }}</option></select></template>
+                </Field>
+                <Field :label="t('c_personal.olc_f_auth')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.auth"><option v-for="a in choices?.auth || []" :key="a" :value="a">{{ t(`c_personal.olc_auth_${a}`) }}</option></select></template>
+                </Field>
+                <Field v-if="phone.config.auth === 'basic'" :label="t('c_personal.olc_f_auth_user')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.auth_user" type="text" maxlength="120" autocomplete="off"></template>
+                </Field>
+                <Field v-if="phone.config.auth === 'header'" :label="t('c_personal.olc_f_auth_header')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.auth_header" type="text" maxlength="60" autocomplete="off"></template>
+                </Field>
+                <Field :label="t('c_personal.olc_f_scheme')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.sig_scheme"><option v-for="s in choices?.schemes || []" :key="s" :value="s">{{ t(`c_personal.olc_scheme_${s}`) }}</option></select></template>
+                </Field>
+                <Field :label="t('c_personal.olc_f_sig_header')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.sig_header" type="text" maxlength="60" autocomplete="off"></template>
+                </Field>
+                <p><Btn variant="ghost" :aria-expanded="more" @click="more = !more">{{ t('c_personal.olc_more') }}</Btn></p>
                 <template v-if="more">
                     <p class="muted">{{ t('c_personal.olc_more_note') }}</p>
-                    <label>{{ t('c_personal.olc_f_label') }} <input v-model="phone.label" type="text" maxlength="80" autocomplete="off"></label>
-                    <label>{{ t('c_personal.olc_f_signing') }}
-                        <select v-model="phone.signing_secret_id"><option value="">{{ t('c_personal.olc_same_credential') }}</option><option v-for="c in state.credentials" :key="c.id" :value="c.id">{{ c.name }} · {{ c.owner }}</option></select>
-                    </label>
-                    <label>{{ t('c_personal.olc_f_sig_prefix') }} <input v-model="phone.config.sig_prefix" type="text" maxlength="20" autocomplete="off"></label>
-                    <label>{{ t('c_personal.olc_f_format') }}
-                        <select v-model="phone.config.format"><option v-for="f in choices?.formats || []" :key="f" :value="f">{{ t(`c_personal.olc_format_${f}`) }}</option></select>
-                    </label>
-                    <label>{{ t('c_personal.olc_f_to_field') }} <input v-model="phone.config.to_field" type="text" maxlength="60" autocomplete="off"></label>
-                    <label>{{ t('c_personal.olc_f_from_field') }} <input v-model="phone.config.from_field" type="text" maxlength="60" autocomplete="off"></label>
-                    <label>{{ t('c_personal.olc_f_text_field') }} <input v-model="phone.config.text_field" type="text" maxlength="60" autocomplete="off"></label>
-                    <label>{{ t('c_personal.olc_f_in_from') }} <input v-model="phone.config.in_from" type="text" maxlength="60" autocomplete="off"></label>
-                    <label>{{ t('c_personal.olc_f_in_text') }} <input v-model="phone.config.in_text" type="text" maxlength="60" autocomplete="off"></label>
-                    <label>{{ t('c_personal.olc_f_in_id') }} <input v-model="phone.config.in_id" type="text" maxlength="60" autocomplete="off"></label>
-                    <label>{{ t('c_personal.olc_f_in_name') }} <input v-model="phone.config.in_name" type="text" maxlength="60" autocomplete="off"></label>
+                    <Field :label="t('c_personal.olc_f_label')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.label" type="text" maxlength="80" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_signing')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="phone.signing_secret_id"><option value="">{{ t('c_personal.olc_same_credential') }}</option><option v-for="c in state.credentials" :key="c.id" :value="c.id">{{ c.name }} · {{ c.owner }}</option></select></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_sig_prefix')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.sig_prefix" type="text" maxlength="20" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_format')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="phone.config.format"><option v-for="f in choices?.formats || []" :key="f" :value="f">{{ t(`c_personal.olc_format_${f}`) }}</option></select></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_to_field')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.to_field" type="text" maxlength="60" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_from_field')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.from_field" type="text" maxlength="60" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_text_field')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.text_field" type="text" maxlength="60" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_in_from')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_from" type="text" maxlength="60" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_in_text')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_text" type="text" maxlength="60" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_in_id')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_id" type="text" maxlength="60" autocomplete="off"></template>
+                    </Field>
+                    <Field :label="t('c_personal.olc_f_in_name')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.in_name" type="text" maxlength="60" autocomplete="off"></template>
+                    </Field>
                 </template>
                 <div class="cluster">
-                    <button class="btn btn--primary" :disabled="busy">{{ phone.id ? t('c_personal.olc_save') : t('c_personal.olc_add') }}</button>
-                    <button v-if="phone.id" type="button" class="btn btn--ghost" @click="phone = blankPhone()">{{ t('c_personal.olc_cancel') }}</button>
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ phone.id ? t('c_personal.olc_save') : t('c_personal.olc_add') }}</Btn>
+                    <Btn v-if="phone.id" variant="ghost" @click="phone = blankPhone()">{{ t('c_personal.olc_cancel') }}</Btn>
                 </div>
             </form>
         </section>

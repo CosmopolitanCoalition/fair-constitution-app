@@ -3,6 +3,8 @@ import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { wapi } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const { t } = useI18n();
 const busy = ref(false), error = ref('');
@@ -36,21 +38,25 @@ const defer = q => run(async () => { await wapi(`/questions/${q.id}/answer`, 'PO
         <section class="app-setting-card" aria-labelledby="q-add">
             <h2 id="q-add">{{ t('c_personal.q_add') }}</h2>
             <form @submit.prevent="ask">
-                <label>{{ t('c_personal.q_question') }} <input v-model="form.question" required maxlength="400"></label>
-                <label>{{ t('c_personal.q_options') }} <textarea v-model="form.options" rows="3"></textarea></label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.q_save') }}</button>
+                <Field :label="t('c_personal.q_question')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.question" required maxlength="400"></template>
+                </Field>
+                <Field :label="t('c_personal.q_options')">
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.options" rows="3"></textarea></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.q_save') }}</Btn>
             </form>
         </section>
 
         <section class="app-setting-card" aria-labelledby="q-list">
             <h2 id="q-list">{{ t('c_personal.q_list') }}</h2>
-            <label>{{ t('c_personal.notes_show') }}
-                <select v-model="status">
-                    <option value="open">{{ t('c_personal.q_open') }}</option>
-                    <option value="answered">{{ t('c_personal.q_answered') }}</option>
-                    <option value="deferred">{{ t('c_personal.q_deferred') }}</option>
-                </select>
-            </label>
+            <Field :label="t('c_personal.notes_show')">
+                <template #control="{ id }"><select :id="id" class="select" v-model="status">
+                        <option value="open">{{ t('c_personal.q_open') }}</option>
+                        <option value="answered">{{ t('c_personal.q_answered') }}</option>
+                        <option value="deferred">{{ t('c_personal.q_deferred') }}</option>
+                    </select></template>
+            </Field>
             <p v-if="!items.length" class="muted">{{ t('c_personal.notes_none') }}</p>
             <ul class="ws-list">
                 <li v-for="q in items" :key="q.id">
@@ -58,12 +64,14 @@ const defer = q => run(async () => { await wapi(`/questions/${q.id}/answer`, 'PO
                     <p v-if="q.status === 'answered'" class="muted">{{ q.answer }}</p>
                     <template v-if="q.status !== 'answered'">
                         <div class="app-setting-actions">
-                            <button v-for="o in q.options" :key="o" class="btn btn--secondary" :disabled="busy" @click="answer(q, o)">{{ o }}</button>
+                            <Btn v-for="o in q.options" :key="o" variant="secondary" :disabled="busy" @click="answer(q, o)">{{ o }}</Btn>
                         </div>
                         <form @submit.prevent="answer(q, own[q.id])">
-                            <label>{{ t('c_personal.q_own') }} <input v-model="own[q.id]" maxlength="4000"></label>
-                            <button class="btn btn--secondary" :disabled="busy || !(own[q.id] || '').trim()">{{ t('c_personal.q_send') }}</button>
-                            <button v-if="q.status === 'open'" type="button" class="btn btn--secondary" :disabled="busy" @click="defer(q)">{{ t('c_personal.q_defer') }}</button>
+                            <Field :label="t('c_personal.q_own')">
+                                <template #control="{ id }"><input :id="id" class="field-input" v-model="own[q.id]" maxlength="4000"></template>
+                            </Field>
+                            <Btn type="submit" variant="secondary" :disabled="busy || !(own[q.id] || '').trim()">{{ t('c_personal.q_send') }}</Btn>
+                            <Btn v-if="q.status === 'open'" variant="secondary" :disabled="busy" @click="defer(q)">{{ t('c_personal.q_defer') }}</Btn>
                         </form>
                     </template>
                 </li>
@@ -75,6 +83,5 @@ const defer = q => run(async () => { await wapi(`/questions/${q.id}/answer`, 'PO
 </template>
 
 <style scoped>
-.ws-list { list-style: none; padding: 0; }
-.ws-list li { margin-block: 1rem; overflow-wrap: anywhere; }
+.ws-list li { margin-block: 1rem; }
 </style>

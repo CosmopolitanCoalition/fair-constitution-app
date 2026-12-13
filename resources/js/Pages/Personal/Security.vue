@@ -6,6 +6,9 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import DisplayIdleSetting from '@/Components/Settings/DisplayIdleSetting.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { addPasskey, passkeysSupported } from '@/lib/passkeys';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({
     twoFactor: Object, passkeys: Array, sessions: Array, identities: Array, available: Array, operator: Boolean, providers: Array, secrets: Array,
@@ -99,9 +102,13 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
             <template v-if="twoFactor.on">
                 <p><strong>{{ t('c_personal.sec_2fa_on') }}</strong> <span class="muted">{{ t('c_personal.sec_recovery_left', { n: twoFactor.recovery_left }) }}</span></p>
                 <form @submit.prevent="turnOff">
-                    <label>{{ t('c_personal.sec_password') }} <input v-model="password" type="password" autocomplete="current-password" required></label>
-                    <label>{{ t('c_personal.sec_code') }} <input v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required></label>
-                    <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.sec_turn_off') }}</button>
+                    <Field :label="t('c_personal.sec_password')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="password" type="password" autocomplete="current-password" required></template>
+                    </Field>
+                    <Field :label="t('c_personal.sec_code')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required></template>
+                    </Field>
+                    <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.sec_turn_off') }}</Btn>
                 </form>
             </template>
             <template v-else-if="setup">
@@ -110,15 +117,19 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <p>{{ t('c_personal.sec_setup_key') }}: <code>{{ setup.secret }}</code></p>
                 <p><a :href="setup.uri">{{ t('c_personal.sec_setup_open') }}</a></p>
                 <form @submit.prevent="confirm">
-                    <label>{{ t('c_personal.sec_code') }} <input v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required></label>
-                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_confirm') }}</button>
+                    <Field :label="t('c_personal.sec_code')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required></template>
+                    </Field>
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.sec_confirm') }}</Btn>
                 </form>
             </template>
             <template v-else>
                 <p class="muted">{{ t('c_personal.sec_2fa_off') }}</p>
                 <form @submit.prevent="turnOn">
-                    <label>{{ t('c_personal.sec_password') }} <input v-model="password" type="password" autocomplete="current-password" required></label>
-                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_turn_on') }}</button>
+                    <Field :label="t('c_personal.sec_password')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="password" type="password" autocomplete="current-password" required></template>
+                    </Field>
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.sec_turn_on') }}</Btn>
                 </form>
             </template>
         </section>
@@ -131,12 +142,14 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <li v-for="k in passkeys" :key="k.id">
                     <strong>{{ k.name }}</strong> <span class="muted">{{ t('c_personal.sec_pk_made') }}: {{ k.created_at }}</span>
                     <span v-if="k.last_used_at" class="muted"> {{ t('c_personal.sec_last_used') }}: {{ k.last_used_at }}</span>
-                    <button class="btn btn--secondary" :disabled="busy" @click="removePasskey(k.id)">{{ t('c_personal.sec_pk_remove') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="removePasskey(k.id)">{{ t('c_personal.sec_pk_remove') }}</Btn>
                 </li>
             </ul>
             <form v-if="canPasskey" @submit.prevent="newPasskey">
-                <label>{{ t('c_personal.sec_pk_name') }} <input v-model="passkeyName" maxlength="80"></label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_pk_add') }}</button>
+                <Field :label="t('c_personal.sec_pk_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="passkeyName" maxlength="80"></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.sec_pk_add') }}</Btn>
             </form>
             <p v-else class="muted">{{ t('c_personal.sec_pk_unsupported') }}</p>
         </section>
@@ -146,12 +159,14 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
             <p>{{ t('c_personal.gst_pin_body') }}</p>
             <p class="muted">{{ pinSet ? t('c_personal.gst_pin_on') : t('c_personal.gst_pin_off') }}</p>
             <form @submit.prevent="savePin">
-                <label>{{ t('c_personal.gst_pin_new') }}
-                    <input :value="pin" class="sec-pin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" minlength="4" maxlength="8" required @input="onPin">
-                </label>
-                <label>{{ t('c_personal.sec_password') }} <input v-model="pinPassword" type="password" autocomplete="current-password" required></label>
-                <button class="btn btn--primary" :disabled="busy || pin.length < 4">{{ pinSet ? t('c_personal.gst_pin_change') : t('c_personal.gst_pin_set') }}</button>
-                <button v-if="pinSet" type="button" class="btn btn--secondary" :disabled="busy" @click="removePin">{{ t('c_personal.gst_pin_remove') }}</button>
+                <Field :label="t('c_personal.gst_pin_new')">
+                    <template #control="{ id }"><input :id="id" :value="pin" class="field-input sec-pin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" minlength="4" maxlength="8" required @input="onPin"></template>
+                </Field>
+                <Field :label="t('c_personal.sec_password')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="pinPassword" type="password" autocomplete="current-password" required></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy || pin.length < 4">{{ pinSet ? t('c_personal.gst_pin_change') : t('c_personal.gst_pin_set') }}</Btn>
+                <Btn v-if="pinSet" variant="secondary" :disabled="busy" @click="removePin">{{ t('c_personal.gst_pin_remove') }}</Btn>
             </form>
         </section>
 
@@ -164,10 +179,10 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <li v-for="s in sessions" :key="s.id">
                     <strong>{{ s.device }}</strong> <span class="muted">{{ s.ip }} · {{ t('c_personal.sec_last_used') }}: {{ s.last_seen_at }}</span>
                     <span v-if="s.current" class="muted"> · {{ t('c_personal.sec_sess_this') }}</span>
-                    <button v-else class="btn btn--secondary" :disabled="busy" @click="endSession(s.id)">{{ t('c_personal.sec_sess_end') }}</button>
+                    <Btn v-else variant="secondary" :disabled="busy" @click="endSession(s.id)">{{ t('c_personal.sec_sess_end') }}</Btn>
                 </li>
             </ul>
-            <button v-if="sessions.length > 1" class="btn btn--secondary" :disabled="busy" @click="endSession(null)">{{ t('c_personal.sec_sess_end_others') }}</button>
+            <Btn v-if="sessions.length > 1" variant="secondary" :disabled="busy" @click="endSession(null)">{{ t('c_personal.sec_sess_end_others') }}</Btn>
         </section>
 
         <section class="app-setting-card" aria-labelledby="sec-linked">
@@ -178,7 +193,7 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <li v-for="i in identities" :key="i.id">
                     <strong>{{ i.provider }}</strong> {{ i.display || i.email }}
                     <span v-if="i.last_used_at" class="muted"> {{ t('c_personal.sec_last_used') }}: {{ i.last_used_at }}</span>
-                    <button class="btn btn--secondary" :disabled="busy" @click="unlink(i.id)">{{ t('c_personal.sec_unlink') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="unlink(i.id)">{{ t('c_personal.sec_unlink') }}</Btn>
                 </li>
             </ul>
             <p v-if="!available.length" class="muted">{{ t('c_personal.sec_none_offered') }}</p>
@@ -196,29 +211,39 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <li v-for="p in providers" :key="p.id">
                     <strong>{{ p.name }}</strong> <code>{{ p.slug }}</code> {{ p.issuer }}
                     <span class="muted"> {{ t('c_personal.sec_prov_return') }}: <code>{{ callbackBase }}/{{ p.slug }}/callback</code></span>
-                    <button class="btn btn--secondary" :disabled="busy" @click="editProvider(p)">{{ t('c_personal.sec_prov_edit') }}</button>
-                    <button class="btn btn--secondary" :disabled="busy" @click="deleteProvider(p.id)">{{ t('c_personal.sec_prov_delete') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="editProvider(p)">{{ t('c_personal.sec_prov_edit') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="deleteProvider(p.id)">{{ t('c_personal.sec_prov_delete') }}</Btn>
                 </li>
             </ul>
             <p>{{ t('c_personal.sec_prov_presets') }}
-                <button v-for="ps in PRESETS" :key="ps.slug" type="button" class="btn btn--secondary" @click="usePreset(ps)">{{ ps.name }}</button>
+                <Btn v-for="ps in PRESETS" :key="ps.slug" variant="secondary" @click="usePreset(ps)">{{ ps.name }}</Btn>
             </p>
             <form @submit.prevent="saveProvider">
-                <label>{{ t('c_personal.sec_prov_slug') }} <input v-model="prov.slug" required maxlength="40" pattern="[a-z0-9][a-z0-9-]*"></label>
-                <label>{{ t('c_personal.sec_prov_name') }} <input v-model="prov.name" required maxlength="80"></label>
-                <label>{{ t('c_personal.sec_prov_issuer') }} <input v-model="prov.issuer" type="url" required maxlength="300"></label>
-                <label>{{ t('c_personal.sec_prov_client') }} <input v-model="prov.client_id" required maxlength="300" autocomplete="off"></label>
-                <label>{{ t('c_personal.sec_prov_secret') }}
-                    <select v-model="prov.credential_id">
-                        <option value="">{{ t('c_personal.sec_prov_no_secret') }}</option>
-                        <option v-for="s in secrets" :key="s.id" :value="s.id">{{ s.name }} ({{ s.provider }})</option>
-                    </select>
-                </label>
-                <label>{{ t('c_personal.sec_prov_scopes') }} <input v-model="prov.scopes" maxlength="200"></label>
-                <label><input v-model="prov.enabled" type="checkbox"> {{ t('c_personal.sec_prov_enabled') }}</label>
-                <label><input v-model="prov.allow_registration" type="checkbox"> {{ t('c_personal.sec_prov_register') }}</label>
+                <Field :label="t('c_personal.sec_prov_slug')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="prov.slug" required maxlength="40" pattern="[a-z0-9][a-z0-9-]*"></template>
+                </Field>
+                <Field :label="t('c_personal.sec_prov_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="prov.name" required maxlength="80"></template>
+                </Field>
+                <Field :label="t('c_personal.sec_prov_issuer')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="prov.issuer" type="url" required maxlength="300"></template>
+                </Field>
+                <Field :label="t('c_personal.sec_prov_client')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="prov.client_id" required maxlength="300" autocomplete="off"></template>
+                </Field>
+                <Field :label="t('c_personal.sec_prov_secret')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="prov.credential_id">
+                            <option value="">{{ t('c_personal.sec_prov_no_secret') }}</option>
+                            <option v-for="s in secrets" :key="s.id" :value="s.id">{{ s.name }} ({{ s.provider }})</option>
+                        </select></template>
+                </Field>
+                <Field :label="t('c_personal.sec_prov_scopes')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="prov.scopes" maxlength="200"></template>
+                </Field>
+                <CheckboxField v-model="prov.enabled">{{ t('c_personal.sec_prov_enabled') }}</CheckboxField>
+                <CheckboxField v-model="prov.allow_registration">{{ t('c_personal.sec_prov_register') }}</CheckboxField>
                 <p v-if="prov.slug" class="muted">{{ t('c_personal.sec_prov_return') }}: <code>{{ callbackBase }}/{{ prov.slug }}/callback</code></p>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_prov_save') }}</button>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.sec_prov_save') }}</Btn>
             </form>
         </section>
 
@@ -230,9 +255,11 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <p><code>{{ resetUrl }}</code></p>
             </div>
             <form @submit.prevent="makeReset">
-                <label>{{ t('c_personal.sec_reset_email') }} <input v-model="reset.email" type="email" required maxlength="255" autocomplete="off"></label>
-                <label><input v-model="reset.clear_second_factor" type="checkbox"> {{ t('c_personal.sec_reset_clear') }}</label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_reset_make') }}</button>
+                <Field :label="t('c_personal.sec_reset_email')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="reset.email" type="email" required maxlength="255" autocomplete="off"></template>
+                </Field>
+                <CheckboxField v-model="reset.clear_second_factor">{{ t('c_personal.sec_reset_clear') }}</CheckboxField>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.sec_reset_make') }}</Btn>
             </form>
         </section>
 

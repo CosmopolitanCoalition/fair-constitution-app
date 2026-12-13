@@ -3,6 +3,9 @@ import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { wapi } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const { t } = useI18n();
 const busy = ref(false), error = ref(''), saved = ref(false);
@@ -31,26 +34,36 @@ async function save() {
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <section class="app-setting-card" aria-labelledby="rcp-p">
             <h2 id="rcp-p">{{ t('c_personal.rcp_on') }}</h2>
-            <label><input v-model="profile.enabled" type="checkbox"> {{ t('c_personal.rcp_on') }}</label>
-            <label>{{ t('c_personal.rcp_greeting') }}<input v-model="profile.greeting" maxlength="300"></label>
-            <label><input v-model="profile.allow_unknown" type="checkbox"> {{ t('c_personal.rcp_unknown') }}</label>
-            <label><input v-model="profile.confirm_by_text" type="checkbox"> {{ t('c_personal.rcp_text') }}</label>
-            <label>{{ t('c_personal.rcp_notice') }}<input v-model="profile.notice_hours" type="number" min="0" max="720"></label>
+            <CheckboxField v-model="profile.enabled">{{ t('c_personal.rcp_on') }}</CheckboxField>
+            <Field :label="t('c_personal.rcp_greeting')">
+                <template #control="{ id }"><input :id="id" class="field-input" v-model="profile.greeting" maxlength="300"></template>
+            </Field>
+            <CheckboxField v-model="profile.allow_unknown">{{ t('c_personal.rcp_unknown') }}</CheckboxField>
+            <CheckboxField v-model="profile.confirm_by_text">{{ t('c_personal.rcp_text') }}</CheckboxField>
+            <Field :label="t('c_personal.rcp_notice')">
+                <template #control="{ id }"><input :id="id" class="field-input" v-model="profile.notice_hours" type="number" min="0" max="720"></template>
+            </Field>
             <p>{{ t('c_personal.rcp_hours') }} <a href="/workspace/calendar">{{ t('c_navigation.workspace-calendar') }}</a></p>
             <p>{{ t('c_personal.rcp_key') }} <a href="/connections">{{ t('c_navigation.workspace-services') }}</a></p>
         </section>
         <section class="app-setting-card" aria-labelledby="rcp-t">
             <h2 id="rcp-t">{{ t('c_personal.rcp_types') }}</h2>
             <div v-for="(x, i) in types" :key="i" class="row">
-                <label>{{ t('c_personal.rcp_slug') }}<input v-model="x.slug" maxlength="40" pattern="[a-z0-9\-]+"></label>
-                <label>{{ t('c_personal.rcp_name') }}<input v-model="x.name" maxlength="120"></label>
-                <label>{{ t('c_personal.rcp_minutes') }}<input v-model="x.minutes" type="number" min="5" max="480"></label>
-                <label><input v-model="x.active" type="checkbox"> {{ t('c_personal.rcp_active') }}</label>
-                <button type="button" class="btn btn--secondary" @click="types.splice(i, 1)">{{ t('c_personal.rcp_remove') }}</button>
+                <Field :label="t('c_personal.rcp_slug')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="x.slug" maxlength="40" pattern="[a-z0-9\-]+"></template>
+                </Field>
+                <Field :label="t('c_personal.rcp_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="x.name" maxlength="120"></template>
+                </Field>
+                <Field :label="t('c_personal.rcp_minutes')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="x.minutes" type="number" min="5" max="480"></template>
+                </Field>
+                <CheckboxField v-model="x.active">{{ t('c_personal.rcp_active') }}</CheckboxField>
+                <Btn variant="secondary" @click="types.splice(i, 1)">{{ t('c_personal.rcp_remove') }}</Btn>
             </div>
             <div class="app-setting-actions">
-                <button type="button" class="btn btn--secondary" @click="add">{{ t('c_personal.rcp_add') }}</button>
-                <button type="button" class="btn btn--primary" :disabled="busy" @click="save">{{ t('c_personal.rcp_save') }}</button>
+                <Btn variant="secondary" @click="add">{{ t('c_personal.rcp_add') }}</Btn>
+                <Btn variant="primary" :disabled="busy" @click="save">{{ t('c_personal.rcp_save') }}</Btn>
                 <span v-if="saved" role="status">{{ t('c_personal.rcp_saved') }}</span>
             </div>
         </section>
