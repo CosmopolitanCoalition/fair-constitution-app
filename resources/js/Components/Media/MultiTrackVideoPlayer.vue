@@ -378,6 +378,8 @@ function onAudioLoaded() {
 /* Carry the language choice across a film change; fall back to the viewer's
    locale only when the new film lacks that language. */
 function reconcileTracks() {
+    // A film whose language tables have not arrived yet keeps the current choice.
+    if (!audioTracks.value.length && !capTracks.value.length) return;
     if (!has(audioTracks.value, selAudio.value)) selAudio.value = codeForLocale(audioTracks.value, props.initialLocale);
     if (!has(capTracks.value, selCap.value)) selCap.value = codeForLocale(capTracks.value, props.initialLocale);
 }
@@ -391,6 +393,16 @@ watch(activeId, () => {
     ++audioAttempt;
     videoState.value = 'loading';
     audioState.value = 'loading';
+    reconcileTracks();
+    loadCaptions();
+});
+
+/* The language tables of the active film arrived after the film was chosen (the
+   library page loads them on demand). Check the language choice against them. */
+watch(activeVideo, (now, before) => {
+    if (!now || !before || now === before || now.id !== before.id) return;
+    // Only the first arrival counts. A film that already had its tables is left alone.
+    if ((before.audio?.length ?? 0) || (before.captions?.length ?? 0)) return;
     reconcileTracks();
     loadCaptions();
 });

@@ -2,6 +2,7 @@
 
 namespace App\Services\Messenger;
 
+use App\Jobs\Matrix\ProvisionMatrixRoomJob;
 use App\Models\MatrixRoom;
 use App\Models\SocialMembership;
 use App\Models\SocialSpace;
@@ -24,6 +25,9 @@ class MessengerService
 {
     public const MAX_ROOMS = 30;
 
+    /** The number of messages one thread read asks for. */
+    public const THREAD_LIMIT = 40;
+
     public function __construct(
         private readonly PrivateRoomService $rooms,
         private readonly MatrixClientService $client,
@@ -42,7 +46,12 @@ class MessengerService
             if ($space === null || ! $space->is_private || ! $this->rooms->isMember($space, $user)) {
                 return null;
             }
-            $room = $this->rooms->ensureRoom($space);
+            // A read never creates a room. A missing room is made by a queued job, and the
+            // conversation appears when the job is done.
+            $room = $this->rooms->roomFor($space);
+            if ($room === null) {
+                ProvisionMatrixRoomJob::request(ProvisionMatrixRoomJob::KIND_SOCIAL_SPACE, (string) $space->id);
+            }
 
             return $room === null ? null : [
                 'kind' => 'private', 'matrix_room_id' => $room->matrix_room_id, 'title' => (string) $space->title,
@@ -79,6 +88,8 @@ class MessengerService
     /**
      * The list rows, with a last-message preview and an unread count against the user's read marks.
      * One Matrix read per room, cut short after the first failure so a down homeserver costs one call.
+     * The reads also stop when the whole list has used its time budget, so many rooms on a slow
+     * homeserver cannot add up to a long request.
      * Cached for a few seconds per user so several tabs do not each pay for it.
      */
     public function list(User $user, array $following, array $reads, int $baselineMs): array
@@ -89,13 +100,14 @@ class MessengerService
             $me = $this->posting->matrixUserId($user);
             $down = false;
             $rows = [];
+            $deadline = microtime(true) + 1.5 * max(1, (int) config('matrix.read.timeout', 4));
             foreach ($this->keysFor($user, $following) as $key) {
                 $c = $this->resolve($user, $key);
                 if ($c === null) {
                     continue;
                 }
                 $messages = [];
-                if (! $down) {
+                if (! $down && microtime(true) < $deadline) {
                     try {
                         $messages = $this->map((array) ($this->client->getMessages($c['matrix_room_id'], 'b', null, 10)['chunk'] ?? []));
                     } catch (Throwable $e) {
@@ -117,18 +129,56 @@ class MessengerService
         });
     }
 
-    /** @return array{messages:list<array>,my_mxid:string,reachable:bool} */
-    public function thread(User $user, array $conversation, int $limit = 40): array
+    /**
+     * The newest messages of one conversation.
+     *
+     * The answer is kept for a few seconds per room, so the dock poll of several tabs and several
+     * people costs one homeserver read. One request at a time reads a room: a second request that
+     * arrives during the read gets the last good answer at once. When the homeserver gives no
+     * answer in time, the last good answer is served with `reachable` false. There is no retry
+     * inside the request.
+     *
+     * @return array{messages:list<array>,my_mxid:string,reachable:bool,version:string}
+     */
+    public function thread(User $user, array $conversation, int $limit = self::THREAD_LIMIT): array
     {
-        try {
-            $messages = $this->map((array) ($this->client->getMessages($conversation['matrix_room_id'], 'b', null, $limit)['chunk'] ?? []));
-            $reachable = true;
-        } catch (Throwable $e) {
-            $messages = [];
-            $reachable = false;
+        $limit = max(1, min(100, $limit));
+        $roomId = (string) $conversation['matrix_room_id'];
+        $key = self::threadKey($roomId, $limit);
+        $fresh = Cache::get($key);
+        $reachable = true;
+
+        if (is_array($fresh)) {
+            $messages = $fresh;
+        } elseif (! Cache::add($key.'.busy', true, max(1, (int) config('matrix.read.timeout', 4)) + 1)) {
+            // Another request reads this room right now. Serve the last good answer.
+            $messages = (array) Cache::get($key.'.last', []);
+        } else {
+            try {
+                $messages = $this->map((array) ($this->client->getMessages($roomId, 'b', null, $limit)['chunk'] ?? []));
+                Cache::put($key, $messages, max(1, (int) config('matrix.read.cache_seconds', 5)));
+                Cache::put($key.'.last', $messages, max(60, (int) config('matrix.read.stale_seconds', 900)));
+            } catch (Throwable $e) {
+                $messages = (array) Cache::get($key.'.last', []);
+                $reachable = false;
+            } finally {
+                Cache::forget($key.'.busy');
+            }
         }
 
-        return ['messages' => $messages, 'my_mxid' => $this->posting->matrixUserId($user), 'reachable' => $reachable];
+        return [
+            'messages' => $messages,
+            'my_mxid' => $this->posting->matrixUserId($user),
+            'reachable' => $reachable,
+            // The same text for the same messages. The dock slows its poll while this does not change.
+            'version' => sha1(implode(',', array_column($messages, 'event_id'))),
+        ];
+    }
+
+    /** The cache key of one room's thread answer. A room id holds characters a key must not. */
+    private static function threadKey(string $roomId, int $limit): string
+    {
+        return 'messenger.thread.'.sha1($roomId).'.'.$limit;
     }
 
     public function send(User $user, array $conversation, string $body): void
@@ -139,6 +189,8 @@ class MessengerService
             $this->posting->post($user, (string) $conversation['jurisdiction_id'], $conversation['matrix_room_id'], $body);
         }
         Cache::forget('messenger.list.'.$user->getKey());
+        // The sender sees the new message on the next read.
+        Cache::forget(self::threadKey((string) $conversation['matrix_room_id'], self::THREAD_LIMIT));
     }
 
     /** @return list<array{event_id:string,sender:string,body:string,at:mixed}> oldest first */

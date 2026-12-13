@@ -251,16 +251,23 @@ final class InstitutionRoomTest extends TestCase
         }
     }
 
-    public function test_explicit_full_visit_retries_only_the_selected_missing_room(): void
+    public function test_explicit_full_visit_queues_only_the_selected_missing_room_and_does_not_wait(): void
     {
+        // The page never creates the room itself. It asks a queued job once and renders at once.
+        \Illuminate\Support\Facades\Queue::fake();
         $legislature = (new Legislature())->forceFill(['id' => 'chamber', 'jurisdiction_id' => null]);
-        $this->topology->expects($this->once())->method('reconcileLegislature')->with($legislature)->willReturn(null);
-        $request = $this->request(null);
-        $request->setMethod('GET');
-        $response = $this->controller->chamber($request, $legislature);
-        $props = (new \ReflectionProperty($response, 'props'))->getValue($response);
-        self::assertNull($props['voice']['roomId']);
-        self::assertFalse($props['timelineAvailable']);
+        $this->topology->expects($this->never())->method('reconcileLegislature');
+        foreach ([1, 2] as $visit) {
+            $request = $this->request(null);
+            $request->setMethod('GET');
+            $response = $this->controller->chamber($request, $legislature);
+            $props = (new \ReflectionProperty($response, 'props'))->getValue($response);
+            self::assertNull($props['voice']['roomId']);
+            self::assertFalse($props['timelineAvailable']);
+        }
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\Matrix\ProvisionMatrixRoomJob::class, 1);
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\Matrix\ProvisionMatrixRoomJob::class,
+            fn ($job) => $job->kind === 'legislature' && $job->entityId === 'chamber');
     }
 
     public function test_board_discussion_rechecks_membership_and_never_accepts_a_supplied_room_id(): void

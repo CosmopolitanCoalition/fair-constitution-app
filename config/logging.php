@@ -18,7 +18,9 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    // A test run writes to its own file (the `testing` channel below), whatever LOG_CHANNEL says.
+    // A test run on a box that also serves people must never write into that box's laravel.log.
+    'default' => env('APP_ENV') === 'testing' ? 'testing' : env('LOG_CHANNEL', 'stack'),
 
     /*
     |--------------------------------------------------------------------------
@@ -128,8 +130,18 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        // Where a test run writes. Kept apart from laravel.log.
+        'testing' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/testing.log'),
+            'level' => 'debug',
+            'permission' => 0666,
+            'replace_placeholders' => true,
+        ],
+
+        // The last-resort file when a channel cannot be built. A test run has its own.
         'emergency' => [
-            'path' => storage_path('logs/laravel.log'),
+            'path' => storage_path(env('APP_ENV') === 'testing' ? 'logs/testing.log' : 'logs/laravel.log'),
         ],
 
     ],

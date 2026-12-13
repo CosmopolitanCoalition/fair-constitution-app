@@ -2928,5 +2928,9 @@
   "lpk_missing_title": "Not in the package",
   "lpk_skipped_title": "Files that were not read",
   "lpk_list_limit": "Each list shows the first 200 lines. The counts are complete.",
-  "lpk_add_language": "Add a language to the list"
+  "lpk_add_language": "Add a language to the list",
+  "rqp_videos_pages": "Pages of the film list",
+  "rqp_videos_prev": "Previous page",
+  "rqp_videos_next": "Next page",
+  "rqp_videos_page": "Page {page} of {pages}"
 }

@@ -48,7 +48,7 @@ class PublicReadSurfaceGateTest extends TestCase
             'executives.show', 'executive.departments', 'executive.department-detail', 'departments.reporting', 'executive.actions',
             // Standing public reads named by the item.
             'build.progress', 'learn.home', 'support.report',
-            'videos', 'launchpad', 'tour', 'atlas.index', 'coverage', 'coverage-ops',
+            'videos', 'videos.details', 'launchpad', 'tour', 'atlas.index', 'coverage', 'coverage-ops',
             // System read pages that are public record. Amendments, the audit
             // chain and translations keep their own auth decision (pinned by
             // SystemClocksAmendmentsTest); this item does not change those.

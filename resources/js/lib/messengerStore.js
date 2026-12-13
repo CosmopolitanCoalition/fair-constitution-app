@@ -9,6 +9,7 @@
 
 import { computed, reactive, ref } from 'vue';
 import { csrfFetch } from '@/lib/csrf.js';
+import { nextPollDelay } from '@/lib/pollBackoff.js';
 
 const LIST_MS = 30000;
 const LIST_OPEN_MS = 15000;
@@ -32,6 +33,11 @@ let listTimer = null;
 let threadTimer = null;
 let saveTimer = null;
 let dirty = false;
+// The poll slows down while answers are slow or do not change (lib/pollBackoff.js).
+let listDelay = LIST_MS;
+let threadDelay = THREAD_MS;
+const threadVersion = {}; // key -> the version text of the last answer
+const threadBusy = new Set(); // keys with a read on the way
 
 const json = { Accept: 'application/json', 'Content-Type': 'application/json' };
 
@@ -64,24 +70,40 @@ export async function flushSave() {
     } catch { dirty = true; /* try again on the next change */ }
 }
 
+const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+/** Reads the list. Returns what the poll needs to choose its next wait. */
 export async function refreshList() {
+    const began = clock();
     try {
         const data = await get('/messenger/conversations');
         rows.value = data.rows ?? [];
         reachable.value = data.reachable !== false;
     } catch { reachable.value = false; }
+    // The list has no version text. Only a slow or missing answer slows its poll.
+    return { ok: reachable.value, changed: true, tookMs: clock() - began };
 }
 
+/** Reads one thread. One read per conversation at a time. Returns what the poll needs to choose its next wait. */
 export async function refreshThread(key = active.value) {
-    if (!key) return;
+    if (!key || threadBusy.has(key)) return { ok: true, changed: false, tookMs: 0 };
+    threadBusy.add(key);
+    const began = clock();
     try {
         const data = await get(`/messenger/conversations/${encodeURIComponent(key)}/messages`);
-        threads[key] = data;
+        const version = String(data.version ?? `${data.messages?.length ?? 0}:${data.messages?.at?.(-1)?.event_id ?? ''}`);
+        const changed = threadVersion[key] !== version;
+        threadVersion[key] = version;
+        // An answer served while the room could not be read keeps the messages already on screen.
+        if (data.reachable !== false || !threads[key]?.messages?.length || data.messages?.length) threads[key] = data;
+        else threads[key] = { ...threads[key], reachable: false };
         markRead(key);
+        return { ok: data.reachable !== false, changed, tookMs: clock() - began };
     } catch (e) {
         // A room the person can no longer reach drops out of the open set.
         if (String(e.message) === '404') closeConversation(key);
-    }
+        return { ok: false, changed: false, tookMs: clock() - began };
+    } finally { threadBusy.delete(key); }
 }
 
 /** Move the read mark to the newest message in a thread the person is looking at. */
@@ -124,6 +146,7 @@ export function closeConversation(key) {
     open.value = open.value.filter((k) => k !== key);
     if (active.value === key) active.value = null;
     delete threads[key];
+    delete threadVersion[key];
     queueSave();
 }
 
@@ -141,6 +164,7 @@ export async function send(key, body) {
         if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'send_failed');
         await refreshThread(key);
         void refreshList();
+        schedule(); // a sent message puts the poll back on its normal pace
         return true;
     } catch (e) {
         sendError.value = e.message === 'send_failed' ? '' : e.message;
@@ -167,11 +191,23 @@ export function unfollow(key) {
 function schedule() {
     clearTimeout(listTimer); clearTimeout(threadTimer);
     if (!started || (typeof document !== 'undefined' && document.hidden)) return;
-    const loopList = async () => { await refreshList(); listTimer = setTimeout(loopList, panelOpen.value ? LIST_OPEN_MS : LIST_MS); };
-    listTimer = setTimeout(loopList, panelOpen.value ? LIST_OPEN_MS : LIST_MS);
+    // Every call starts both polls again at their normal pace: the person opened, chose or sent something.
+    const listBase = () => (panelOpen.value ? LIST_OPEN_MS : LIST_MS);
+    listDelay = listBase();
+    threadDelay = THREAD_MS;
+    const loopList = async () => {
+        const answer = await refreshList();
+        listDelay = nextPollDelay(listBase(), listDelay, answer);
+        listTimer = setTimeout(loopList, listDelay);
+    };
+    listTimer = setTimeout(loopList, listDelay);
     if (panelOpen.value && active.value) {
-        const loopThread = async () => { await refreshThread(); threadTimer = setTimeout(loopThread, THREAD_MS); };
-        threadTimer = setTimeout(loopThread, THREAD_MS);
+        const loopThread = async () => {
+            const answer = await refreshThread();
+            threadDelay = nextPollDelay(THREAD_MS, threadDelay, answer);
+            threadTimer = setTimeout(loopThread, threadDelay);
+        };
+        threadTimer = setTimeout(loopThread, threadDelay);
     }
 }
 
