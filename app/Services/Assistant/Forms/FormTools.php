@@ -36,8 +36,11 @@ class FormTools
     /** The id of the tool that files one form. */
     public const FILE_TOOL = 'frm_file_form';
 
-    /** The most characters of one value shown on a card. */
-    private const CARD_VALUE = 600;
+    /**
+     * The most characters of one typed value. The card shows every value in full, so the person
+     * approves exactly what is filed. A longer text is filed on the page of the form.
+     */
+    private const VALUE_MAX = 10000;
 
     /**
      * The forms the person may file now, by the roles the person holds at this moment.
@@ -158,7 +161,7 @@ class FormTools
         foreach ($this->payload($entry, $this->given($args)) as $key => $value) {
             $label = (string) (collect($entry['fields'])->firstWhere('name', $key)['label'] ?? $key);
             $shown = is_bool($value) ? ($value ? 'yes' : 'no') : (is_array($value) ? implode(', ', $value) : (string) $value);
-            $lines[] = $label.': '.mb_substr($shown, 0, self::CARD_VALUE);
+            $lines[] = $label.': '.$shown;
         }
 
         return $lines;
@@ -188,7 +191,7 @@ class FormTools
             return ['text' => $entry['name'].' was not filed. This role asks for its training first. The lesson is at '.$e->lessonHref.'. File the form again after you pass it.',
                 'data' => ['filed' => false, 'refused' => 'training', 'lesson' => $e->lessonHref]];
         } catch (ConstitutionalViolation $e) {
-            return ['text' => $entry['name'].' was refused. '.$e->getMessage().' ('.$e->citation.') Nothing was filed. The refusal is in the record, the same as for a filing from the page.',
+            return ['text' => $entry['name'].' was refused. '.$e->getMessage().' ('.$e->citationForAPerson().') Nothing was filed. The refusal is in the record, the same as for a filing from the page.',
                 'data' => ['filed' => false, 'refused' => 'rule', 'citation' => $e->citation]];
         } catch (ModelNotFoundException) {
             return ['text' => $entry['name'].' was not filed. An item it names was not found.', 'data' => ['filed' => false, 'refused' => 'not-found']];
@@ -346,6 +349,9 @@ class FormTools
                     if (! is_scalar($item)) {
                         return [false, null];
                     }
+                    if (mb_strlen((string) $item) > 200) {
+                        return [false, null];
+                    }
                     if (($item = trim((string) $item)) !== '') {
                         $out[] = $item;
                     }
@@ -357,14 +363,16 @@ class FormTools
                 $word = is_scalar($value) ? str_replace(' ', '_', strtolower(trim((string) $value))) : '';
 
                 return in_array($word, (array) $f['choices'], true) ? [true, $word] : [false, null];
+            case 'id':
             case 'uuid':
+                // Every item of this node has a UUID as its id. Another text names no item.
                 $text = is_scalar($value) ? trim((string) $value) : '';
 
                 return Str::isUuid($text) ? [true, $text] : [false, null];
             default:
                 $text = is_scalar($value) ? trim((string) $value) : '';
 
-                return [$text !== '', $text];
+                return [$text !== '' && mb_strlen($text) <= self::VALUE_MAX, $text];
         }
     }
 

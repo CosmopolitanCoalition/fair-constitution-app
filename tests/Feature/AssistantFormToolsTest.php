@@ -192,6 +192,10 @@ class AssistantFormToolsTest extends TestCase
         $this->assertStringContainsString('Form: Identity Verification Submission (F-IND-004)', (string) $asked['approval']['detail']);
         $this->assertStringContainsString('Community: '.$this->town, (string) $asked['approval']['detail']);
         $this->assertSame([], $this->filings(), 'Nothing is filed before the person approves.');
+        // A filing goes into the record. Its card is high risk, so a spoken word does not approve it.
+        $this->assertSame('high', $asked['approval']['risk']);
+        $this->assertSame('That one is high risk. Approve it on the screen.', app(Approvals::class)->spoken($u->id, 'approve'));
+        $this->assertSame(1, DB::table('assistant_approvals')->where('status', 'pending')->count());
 
         $ran = $this->decideWaiting($u->id, true);
         $this->assertStringContainsString('Filed: Identity Verification Submission', (string) $ran);
@@ -236,6 +240,10 @@ class AssistantFormToolsTest extends TestCase
         $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-003', 'values' => ['jurisdiction_id' => $this->town, 'ping_consent' => 'no']]);
         $this->assertStringContainsString('only when you say yes', $said['text']);
 
+        // The id of an item is a UUID. Words in its place name no item.
+        $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-010', 'values' => ['petition_id' => 'the park one']]);
+        $this->assertStringContainsString('I did not understand these values for Petition Signature', $said['text']);
+
         $this->assertSame(0, DB::table('assistant_approvals')->count(), 'An incomplete request makes no card.');
         $this->assertSame([], $this->filings());
     }
@@ -267,6 +275,9 @@ class AssistantFormToolsTest extends TestCase
         // A value under a secret name is never taken, for any form.
         $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-004', 'values' => ['password' => 'x']]);
         $this->assertStringContainsString('I never take a secret value', $said['text']);
+        foreach (['api_key', 'answer_key', 'Private_Key', 'ballot', 'new_password', 'access_token'] as $name) {
+            $this->assertTrue(FormFields::secret($name), $name);
+        }
         // A field that is not on the form's list is not passed on.
         $said = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-004', 'values' => ['fee' => 5]]);
         $this->assertStringContainsString('has no field named "fee"', $said['text']);

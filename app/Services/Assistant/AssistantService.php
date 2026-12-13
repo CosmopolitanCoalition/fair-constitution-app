@@ -484,11 +484,12 @@ class AssistantService
                 $lines[] = $k.': '.mb_substr(is_scalar($v) ? (string) $v : (string) json_encode($v), 0, 300);
             }
             // form-tools lane (W-0596): the card of a form filing shows the form and every value under its plain label.
+            // A filing goes into the record, so its card is high risk: it is approved on the screen, never by a spoken word.
             if ($toolId === 'frm_file_form') {
                 $lines = app(\App\Services\Assistant\Forms\FormTools::class)->cardLines($args);
             }
             $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => mb_substr('Run: '.$name, 0, 200),
-                'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' ? 'high' : 'normal']);
+                'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
         }
 

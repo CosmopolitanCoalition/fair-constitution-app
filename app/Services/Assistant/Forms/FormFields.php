@@ -41,8 +41,14 @@ class FormFields
     public const SECRET_NAMES = [
         'password', 'password_confirmation', 'current_password', 'password_hash', 'remember_token',
         'token', 'secret', 'key', 'api_key', 'private_key', 'passkey', 'recovery_code',
-        'rankings', 'choice', 'ballot', 'answers', 'answer_key', 'correct_keys',
+        'rankings', 'choice', 'ballot', 'answers',
     ];
+
+    /**
+     * A name is also secret when one of its words is a secret word, or when its last word is
+     * "key" or "keys". This covers every spelling of an answer key without naming it here.
+     */
+    private const SECRET_WORDS = '/(^|_)(password|secret|token|passkey|ballot|rankings?|answers?)(_|$)|(^|_)keys?$/';
 
     /**
      * Forms the general tool never files, with the reason in plain words.
@@ -214,7 +220,9 @@ class FormFields
     /** True when a field name carries a secret, a key or a ballot choice. */
     public static function secret(string $name): bool
     {
-        return in_array(strtolower(trim($name)), self::SECRET_NAMES, true);
+        $name = strtolower(trim($name));
+
+        return in_array($name, self::SECRET_NAMES, true) || preg_match(self::SECRET_WORDS, $name) === 1;
     }
 
     /**
