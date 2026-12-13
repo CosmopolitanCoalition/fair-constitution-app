@@ -42,6 +42,7 @@ import datetime
 _HERE = os.path.dirname(os.path.abspath(__file__))
 STATUSES = ['open', 'blocked', 'awaiting_go', 'deferred', 'done', 'moot']
 ACTIONABLE = ['open', 'blocked', 'awaiting_go', 'deferred']
+BLOCKERS = ['none', 'second_node', 'provider_account', 'device', 'operator_run']
 HEADER_RE = re.compile(r'^CGA WORK\s*[-—]\s*operator changes\s*$')
 ITEM_RE = re.compile(r'^\[(W-\d{4})\]\s*(.*)$')
 
@@ -110,6 +111,10 @@ def apply_overrides(work, overrides):
                     it['order'] = (max(live) + 1) if live else 1
                     if it.get('phase') == 'done':
                         it['phase'] = o.get('phase') or 'P5'
+                # an open row names what it waits on with one of the five values that
+                # --check accepts; a re-opened old row may hold a retired value
+                if it.get('blocker') not in BLOCKERS:
+                    it['blocker'] = 'none'
         if not already and (st or note):
             it.setdefault('history', []).append({'date': date, 'note': hist_note})
         applied.append(wid)
@@ -187,7 +192,7 @@ def selftest():
     work = {'items': [
         {'id': 'W-0001', 'title': 'a', 'phase': 'P1', 'order': 1, 'status': 'open', 'history': []},
         {'id': 'W-0002', 'title': 'b', 'phase': 'P1', 'order': 2, 'status': 'open', 'history': []},
-        {'id': 'W-0003', 'title': 'c', 'phase': 'done', 'order': None, 'status': 'done', 'history': []}]}
+        {'id': 'W-0003', 'title': 'c', 'phase': 'done', 'order': None, 'status': 'done', 'blocker': 'linux_host', 'history': []}]}
     ovr = {'items': {'W-0001': {'status': 'moot', 'note': 'superseded', 'date': 'd'},
                      'W-0002': {'note': 'keep', 'date': 'd'},
                      'W-0003': {'status': 'open', 'date': 'd'}}}
@@ -195,7 +200,7 @@ def selftest():
     a, b, c = work['items']
     assert a['status'] == 'moot' and a['order'] is None and a['phase'] == 'done' and a['history'][-1]['note'] == 'Operator set moot. superseded'
     assert b['status'] == 'open' and b['order'] == 2 and b['history'][-1]['note'] == 'Operator note: keep'
-    assert c['status'] == 'open' and c['order'] == 3 and c['phase'] == 'P5'
+    assert c['status'] == 'open' and c['order'] == 3 and c['phase'] == 'P5' and c['blocker'] == 'none'
     apply_overrides(work, ovr)  # idempotent: no second history line
     assert len(a['history']) == 1 and len(b['history']) == 1 and len(c['history']) == 1
     print('apply_work_changes selftest OK')

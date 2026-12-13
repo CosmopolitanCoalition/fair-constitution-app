@@ -1,0 +1,2214 @@
+{
+ "date": "2026-12-13",
+ "asOf": "2026-12-13",
+ "head": "3a172e18",
+ "source": "Statecraft Grand Plan, version 2, with the operator rulings of 2026-12-13 (rubric answers gp-*).",
+ "note": "Durable desk record. apply_work_plan.py applies it to work.json. Change a row status in the Work tab, not here.",
+ "blocker_values": [
+  "none",
+  "second_node",
+  "provider_account",
+  "device",
+  "operator_run"
+ ],
+ "stages": [
+  {
+   "id": "S0",
+   "name": "Stage 0: Clean",
+   "fleets": [
+    "F1"
+   ]
+  },
+  {
+   "id": "S1",
+   "name": "Stage 1: One interface, one assistant",
+   "fleets": [
+    "F2",
+    "F3",
+    "F4"
+   ]
+  },
+  {
+   "id": "S2",
+   "name": "Stage 2: Life areas and a linked second node",
+   "fleets": [
+    "F5",
+    "F6",
+    "F7"
+   ]
+  },
+  {
+   "id": "S3",
+   "name": "Stage 3: Home, workout, content",
+   "fleets": [
+    "F8",
+    "F9",
+    "F10",
+    "F11"
+   ]
+  },
+  {
+   "id": "S4",
+   "name": "Stage 4: Pilots",
+   "fleets": [
+    "F12"
+   ]
+  },
+  {
+   "id": "S5",
+   "name": "Stage 5: Harden, own box",
+   "fleets": [
+    "F13",
+    "F14"
+   ]
+  }
+ ],
+ "fleets": [
+  {
+   "id": "F1",
+   "stage": "S0",
+   "name": "F1 Clean ground",
+   "goal": "No new feature. One menu source, one shell, one style set, a healthy demo box, documents in order.",
+   "needs": "Ruled: the map data is real and stays. The simulated acts stay on the demo box and the disk limit is accepted.",
+   "lanes": [
+    "One page registry. Every menu is derived from it. Missing pages added, wrong entries removed.",
+    "Retire the old shell, the old menu file and one dead page.",
+    "Define the 23 undefined style names. Move card and form rules to shared classes so personal pages are styled.",
+    "One frame and one menu for the 18 node pages.",
+    "Demo box repairs: chat dock poll, chat room creation errors (about 150 a day), slow video list, slow reach document, web worker memory limit, 7,019 old failed jobs.",
+    "Every node starts with every part. The every-minute simulation jobs stop when nothing is running, so a weaker machine can leave the community part dormant.",
+    "Documents: mark old plans as history, refresh the node documents, correct stale counts.",
+    "Work list: each open row names what it waits for; duplicates merged.",
+    "Old documents archived in date order. Every document points to the latest one.",
+    "Pages that do the same job are merged. Explanation is built into the working page."
+   ]
+  },
+  {
+   "id": "F2",
+   "stage": "S1",
+   "name": "F2 One shell, five devices",
+   "goal": "One shell and one menu on a phone, a tablet, a desktop, a TV and a car screen.",
+   "needs": "Needs from the operator: a walk on a phone, a tablet, the TV and a car-size screen.",
+   "lanes": [
+    "One shell with a device mode. Control size and scale follow the mode.",
+    "One menu component: bottom bar on a phone, side rail on tablet and desktop, large bar on TV, very large bar in a car.",
+    "TV input everywhere: arrow-key focus and the on-screen keyboard on any TV, not only a paired kiosk.",
+    "Light theme with a switch per person.",
+    "Personal pages moved to the shared components (about 286 buttons and 251 fields).",
+    "Node and Settings pages moved to the shared components.",
+    "The 21 pages with their own colours moved to the shared tokens.",
+    "Map pages: desktop editors stay; phone, tablet and TV get a read-only map with a list."
+   ]
+  },
+  {
+   "id": "F3",
+   "stage": "S1",
+   "name": "F3 Continuity",
+   "goal": "A person never starts over on a new screen.",
+   "needs": "Needs from the operator: two screens signed in at once; one model source on the demo box.",
+   "lanes": [
+    "One conversation on the node for typed and spoken turns.",
+    "A \"continue here\" record: last page, the item in front, the open draft.",
+    "One change feed per person, so an edit on one screen appears on the others.",
+    "Send to screen: the asking device or a named device follows an assistant act.",
+    "Drafts follow the person. Ballot rankings and secrets never do.",
+    "One home page in place of five start pages.",
+    "The player position and alert state follow the person."
+   ]
+  },
+  {
+   "id": "F4",
+   "stage": "S1",
+   "name": "F4 The assistant drives every page and form",
+   "goal": "The assistant can open every page and file every form the person may file, with the same checks as a click.",
+   "needs": "Ruled: the assistant's reach never exceeds the person's. It may carry a ballot ranking and keeps nothing outside the person's own space.",
+   "lanes": [
+    "A field list per form, starting with the forms residents file most.",
+    "Two general tools: find the forms I may file; file one after an approval card. Same role, training and validation checks as a click.",
+    "A navigate tool on every device, built from the page registry.",
+    "\"This\" works for an election, race, bill, petition, case, organization and place.",
+    "Community read tools: open elections, my representatives, bill status, agenda, my cases, my balance.",
+    "Personal tools for household, messages, posts, settings and devices.",
+    "Routines can call any tool.",
+    "Ballot path: the assistant may carry the person's ranking. It keeps nothing outside the person's own space. A coverage pin lists forms with no tool."
+   ]
+  },
+  {
+   "id": "F5",
+   "stage": "S2",
+   "name": "F5 Life areas with what exists, and a locked area",
+   "goal": "A person separates their life with projects, labels, tags, households and organizations. No new named container.",
+   "needs": "Ruled: no new named container. Any unlock method the device supports.",
+   "lanes": [
+    "Organizations and sub-organizations own calendars, task lists, notes, files and media as assets.",
+    "Labels, tags and projects work the same way on notes, contacts, tasks, mail and media, with one filter on every list.",
+    "Folders for notes; several contact books; several media libraries per person.",
+    "More than one account of the same provider per person or organization.",
+    "A locked folder or library with a second unlock, by any method the device supports. It closes when idle and never opens on a shared TV.",
+    "The assistant never uses a locked item on a shared screen or in a room answer.",
+    "Circles as a sharing ring for any item.",
+    "Leak tests: shared TV, guest, search, notifications, backups, copies, assistant answers."
+   ]
+  },
+  {
+   "id": "F6",
+   "stage": "S2",
+   "name": "F6 Friend-ready node",
+   "goal": "A friend installs a node and links it with no terminal.",
+   "needs": "Needs from the operator: a second machine on another network; a tunnel account and a domain name.",
+   "lanes": [
+    "Installer: every part starts. Map data is local first, then from a node in the mesh, then from the official public sources.",
+    "Setup becomes one flow: agree and lock the geography, then the district maps generate from it.",
+    "First run turns links on and names the node.",
+    "The saved outside address becomes the address other nodes answer to.",
+    "One \"Connect to another node\" page with a fingerprint check.",
+    "Approval of a new node by the decision rule of the household, organization or community it joins. The owners can change the setting.",
+    "Tunnel and relay start from the page.",
+    "Whole-database restore command and a backup health page.",
+    "A plain guide for a new node owner."
+   ]
+  },
+  {
+   "id": "F7",
+   "stage": "S2",
+   "name": "F7 Two-node proof",
+   "goal": "Every cross-node feature is seen working on two real boxes.",
+   "needs": "Needs from the operator: the second node kept online; a second person account.",
+   "lanes": [
+    "Join requests and grants delivered; data paths ask the grant record before answering.",
+    "One sealed copy moved, checked, revoked and restored.",
+    "Shared calendars, notes and files seen from a linked node.",
+    "Posts and messages across nodes, with a phone notification.",
+    "Names and certificates: a served zone and one real certificate.",
+    "Household rules enforced across two boxes.",
+    "A mesh health page: peers, pending deliveries, retry.",
+    "Results recorded against each open work row."
+   ]
+  },
+  {
+   "id": "F8",
+   "stage": "S3",
+   "name": "F8 Home, voice and devices",
+   "goal": "The home parts work on real hardware: microphones, speakers, the TV, calls and texts.",
+   "needs": "Needs from the operator: Home Assistant or direct device access on the demo network; two microphones; a telephone account (Twilio).",
+   "lanes": [
+    "One wake answer when several microphones hear it.",
+    "Replies and chimes on a room speaker; the TV lowers its volume while listening.",
+    "Music library: search, playlists, play by room.",
+    "Voice calls and texts through Twilio, with routing to a person's numbers or a PBX.",
+    "Timers for people, on TV and phone.",
+    "Device connectors proven on a real TV, speaker and light.",
+    "A household area and an organization home in the menu.",
+    "Kiosk install, car pairing and guest mode walked on hardware."
+   ]
+  },
+  {
+   "id": "F9",
+   "stage": "S3",
+   "name": "F9 Workout and assistant parity",
+   "goal": "A workout module with programs a person writes or imports, and a row-by-row parity record against the home assistant.",
+   "needs": "Ruled: programs that a person writes or imports; no automatic builder. Needs from the operator: one real workout at the TV.",
+   "lanes": [
+    "Original data model: exercises, programs, days, sessions, sets.",
+    "Exercise library as plain facts with a link field a person fills. No outside catalogue is imported.",
+    "Programs page: write, import, export, share with a household.",
+    "Workout mode on TV and phone: one live session, large rest countdown, remote keys.",
+    "Voice: \"done\", \"next\" and \"pause\" work only during a session.",
+    "Progress history per exercise.",
+    "Conversation upkeep: compaction, a usage meter, an always-first guide.",
+    "A parity page: the home assistant's feature names with seen or not seen per row."
+   ]
+  },
+  {
+   "id": "F10",
+   "stage": "S3",
+   "name": "F10 Media worker and video factory",
+   "goal": "A recording becomes a master, cuts, captions and translated text through bounded, resumable jobs. Dubbing is held.",
+   "needs": "Needs from the operator: one raw recording for the demo box. Ruled: dubbing is out of scope for now.",
+   "lanes": [
+    "A media worker that starts only when switched on. Bounded, resumable jobs with progress.",
+    "Content projects owned by a person or an organization.",
+    "Raw recording in: transcript, last take, trim, master, audio, captions, thumbnails.",
+    "Cuts and formats: clips, vertical and square variants, shorts.",
+    "Text translation with one owner and a glossary per owner.",
+    "Dubbing: held. Out of scope until the operator returns to it.",
+    "A content board on every device.",
+    "Assistant tools for cuts, translation and status."
+   ]
+  },
+  {
+   "id": "F11",
+   "stage": "S3",
+   "name": "F11 Publish, stream and decks",
+   "goal": "Scheduled posts and streams to every platform the Coalition uses, and decks from a concept.",
+   "needs": "Needs from the operator: developer registrations and test accounts for the first platforms; stream keys.",
+   "lanes": [
+    "Organization-owned account connections.",
+    "A queue of outside posts with a publish time and an approval per item.",
+    "Post and upload actions for every platform the Coalition uses today, in two groups.",
+    "A check before sending: length and format rules per platform.",
+    "Scheduled streaming with saved targets.",
+    "Deck factory: a concept becomes a pitch deck with PDF export.",
+    "Assistant tools: build a deck, draft posts, schedule a post."
+   ]
+  },
+  {
+   "id": "F12",
+   "stage": "S4",
+   "name": "F12 Pilot gate and pilot wave",
+   "goal": "The gate before friends install, then one household, one organization and one small real community as pilots.",
+   "needs": "Needs from the operator: three to five pilots and their machines; access to the pilot nodes for the desk.",
+   "lanes": [
+    "A short review of every node-to-node route before friends install.",
+    "Secret rotation finished; the public history scanned.",
+    "Installer proven on a blank Linux and Windows machine, including the smallest size.",
+    "Update and roll back a node from a page.",
+    "Close an account and export a person's data.",
+    "Pilot onboarding, one observed session each; each stumble filed the same day.",
+    "One household pilot, one organization pilot, one small real community.",
+    "Memory and disk measured on each pilot machine."
+   ]
+  },
+  {
+   "id": "F13",
+   "stage": "S5",
+   "name": "F13 Security run",
+   "goal": "An attack run against sign-in, permissions, the assistant, linked nodes, the containers, the backups and the installer.",
+   "needs": "Needs from the operator: the go for the run; who plays the attacker.",
+   "lanes": [
+    "Sign-in, sessions, pairing and PIN limits.",
+    "Every permission rail, including the locked folder.",
+    "Hidden instructions in mail, pages and posts cannot make the assistant act without an approval.",
+    "A hostile linked node: forged entries, replays, false proofs.",
+    "Containers, ports and the kiosk account.",
+    "Data at rest, backups and a full restore on a blank machine.",
+    "Installer and package review.",
+    "The full constitutional test suite and the audit chain."
+   ]
+  },
+  {
+   "id": "F14",
+   "stage": "S5",
+   "name": "F14 The operator's own box",
+   "goal": "The operator's own box runs Statecraft in place of the home assistant.",
+   "needs": "Needs from the operator: his order to start; his credentials entered by him on his box only.",
+   "lanes": [
+    "A parity walk, row by row, with real services connected.",
+    "The gaps the walk finds.",
+    "The ready gate declared with evidence.",
+    "Import tools that run on the operator's box only and read local paths only.",
+    "A fresh install from the public code, life areas set up, accounts connected by the operator.",
+    "Home cut-over: each device moved only after it is seen working.",
+    "Sealed copies to a second node the operator owns; one restore drill.",
+    "A thirty-day watch."
+   ]
+  }
+ ],
+ "merges": [
+  {
+   "from": "W-0531",
+   "into": "W-0517"
+  },
+  {
+   "from": "W-0529",
+   "into": "W-0506"
+  },
+  {
+   "from": "W-0507",
+   "into": "W-0506"
+  }
+ ],
+ "links": {
+  "W-0446": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: built and proven by tests. It names no outside part. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0448": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "operator_run",
+   "basis": "Latest note: no download was run; media:check reports 0 of 61 films on the demo box. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0449": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: the web server on the demo box refuses the waiting-file folder (403). That is a repair, not an outside part. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0453": {
+   "fleet": "F12",
+   "lanes": [
+    3
+   ],
+   "blocker": "device",
+   "basis": "Latest note: not checked on a box whose archive sits on its own disk."
+  },
+  "W-0489": {
+   "fleet": "F12",
+   "lanes": [
+    2
+   ],
+   "blocker": "operator_run",
+   "basis": "Latest note: the signing keys, the application key, old backup files on the box and the public history remain. Each is a run on the live box."
+  },
+  "W-0491": {
+   "fleet": "F12",
+   "lanes": [
+    5
+   ],
+   "blocker": "none",
+   "basis": "Latest note: no page closes an account; the Postgres audit path is not proven. Neither waits on an outside part."
+  },
+  "W-0492": {
+   "fleet": "F8",
+   "lanes": [
+    7
+   ],
+   "blocker": "none",
+   "basis": "Latest note: relationship words are read by no permission rule yet. Build work."
+  },
+  "W-0493": {
+   "fleet": "F6",
+   "lanes": [
+    6
+   ],
+   "blocker": "none",
+   "basis": "Latest note: enforcement of the decision rule is not built. Build work."
+  },
+  "W-0494": {
+   "fleet": "F1",
+   "lanes": [
+    6
+   ],
+   "blocker": "none",
+   "basis": "Latest note: many civic reads are not converted to real mode. Build work."
+  },
+  "W-0495": {
+   "fleet": "F6",
+   "lanes": [
+    4
+   ],
+   "blocker": "none",
+   "basis": "Latest note: built and proven by tests. It names no outside part."
+  },
+  "W-0497": {
+   "fleet": "F7",
+   "lanes": [
+    5
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: no name server runs; the operator's own name server must serve the zone file. That needs a domain account."
+  },
+  "W-0498": {
+   "fleet": "F7",
+   "lanes": [
+    5
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: no certificate is requested; the step needs a certificate service."
+  },
+  "W-0499": {
+   "fleet": "F6",
+   "lanes": [
+    7
+   ],
+   "blocker": "second_node",
+   "basis": "Latest note: no relay has run. A relay needs two boxes."
+  },
+  "W-0500": {
+   "fleet": "F7",
+   "lanes": [
+    5
+   ],
+   "blocker": "second_node",
+   "basis": "Latest note: no second box has been asked."
+  },
+  "W-0501": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: unblocked by the mail ruling. It names no outside part. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0502": {
+   "fleet": "F8",
+   "lanes": [
+    4
+   ],
+   "blocker": "provider_account",
+   "basis": "The latest note names no part. The done-when needs a number bought from a carrier, and the ruling of 2026-12-13 names Twilio."
+  },
+  "W-0503": {
+   "fleet": "F7",
+   "lanes": [
+    1
+   ],
+   "blocker": "second_node",
+   "basis": "Latest note: no entry has crossed two real nodes."
+  },
+  "W-0504": {
+   "fleet": "F5",
+   "lanes": [
+    7
+   ],
+   "blocker": "none",
+   "basis": "Latest note: sight for people on other nodes, a summary level, mail and files are not built. Build work."
+  },
+  "W-0505": {
+   "fleet": "F7",
+   "lanes": [
+    2
+   ],
+   "blocker": "second_node",
+   "basis": "Latest note: no copy has moved between two real boxes."
+  },
+  "W-0506": {
+   "fleet": "F7",
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: an accepted offer is a record only; offers across two nodes are not built. Build work."
+  },
+  "W-0508": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "none",
+   "basis": "The latest note names no part. Deferred. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0509": {
+   "fleet": "F9",
+   "lanes": [
+    8
+   ],
+   "blocker": "none",
+   "basis": "Latest note: the remaining groups are separate rows. It names no outside part."
+  },
+  "W-0510": {
+   "fleet": "F8",
+   "lanes": [
+    8
+   ],
+   "blocker": "device",
+   "basis": "Latest note: no device has paired."
+  },
+  "W-0511": {
+   "fleet": "F6",
+   "lanes": [
+    8
+   ],
+   "blocker": "operator_run",
+   "basis": "Latest note: the scheduler container on the demo box must be restarted before a scheduled backup runs."
+  },
+  "W-0513": {
+   "fleet": "F6",
+   "lanes": [
+    8
+   ],
+   "blocker": "operator_run",
+   "basis": "Latest note: the database backup was not run. The done-when has the operator pick the option after a trial."
+  },
+  "W-0514": {
+   "fleet": "F12",
+   "lanes": [
+    8
+   ],
+   "blocker": "operator_run",
+   "basis": "Latest note: the host measure script must be run on the host."
+  },
+  "W-0515": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "none",
+   "basis": "The latest note names no part. Deferred. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0516": {
+   "fleet": "F4",
+   "lanes": [
+    2
+   ],
+   "blocker": "none",
+   "basis": "Latest note: the real role service on Postgres is not tested in this check. A test run by the desk."
+  },
+  "W-0517": {
+   "fleet": "F4",
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: per-role datastore permissions and memory across nodes are not built. Build work."
+  },
+  "W-0518": {
+   "fleet": "F3",
+   "lanes": [],
+   "blocker": "provider_account",
+   "basis": "Latest note: no real provider was called. Fleet F3 needs one model source on the demo box."
+  },
+  "W-0519": {
+   "fleet": "F6",
+   "lanes": [
+    3
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: no real model was called. The node needs a model source."
+  },
+  "W-0520": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "none",
+   "basis": "The latest note names no part. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0522": {
+   "fleet": "F4",
+   "lanes": [
+    2
+   ],
+   "blocker": "none",
+   "basis": "Latest note: relationship-end rules and owner policies are not built. Build work."
+  },
+  "W-0523": {
+   "fleet": "F3",
+   "lanes": [
+    1
+   ],
+   "blocker": "none",
+   "basis": "Latest note: streaming, a brain choice per person and a drawer check in a signed-in browser remain. Build and desk work."
+  },
+  "W-0524": {
+   "fleet": "F3",
+   "lanes": [
+    1
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: not seen in a browser with a model connected."
+  },
+  "W-0525": {
+   "fleet": "F4",
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: the dry run of a tool and the workflow read of the catalog are not built. Build work."
+  },
+  "W-0526": {
+   "fleet": "F6",
+   "lanes": [
+    1
+   ],
+   "blocker": "none",
+   "basis": "Latest note: the page was not seen in a browser. Desk work."
+  },
+  "W-0527": {
+   "fleet": "F5",
+   "lanes": [
+    4
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: open until the operator connects one service."
+  },
+  "W-0528": {
+   "fleet": "F7",
+   "lanes": [
+    1
+   ],
+   "blocker": "second_node",
+   "basis": "Latest note: no request has crossed two real nodes."
+  },
+  "W-0530": {
+   "fleet": "F7",
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: sharing between node operators across nodes is not built. Build work."
+  },
+  "W-0532": {
+   "fleet": "F8",
+   "lanes": [
+    8
+   ],
+   "blocker": "device",
+   "basis": "Latest note: no real device has paired."
+  },
+  "W-0533": {
+   "fleet": "F1",
+   "lanes": [
+    6
+   ],
+   "blocker": "operator_run",
+   "basis": "Latest note: the switch page was not seen in a browser because it needs the operator sign-in."
+  },
+  "W-0535": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "none",
+   "basis": "The latest note names no part. Deferred. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0536": {
+   "fleet": "F9",
+   "lanes": [
+    8
+   ],
+   "blocker": "none",
+   "basis": "The latest note names no part."
+  },
+  "W-0537": {
+   "fleet": "F14",
+   "lanes": [],
+   "blocker": "operator_run",
+   "basis": "The latest note names no part. The done-when is a sign-in from the operator's own box, which starts on his order."
+  },
+  "W-0538": {
+   "fleet": "F8",
+   "lanes": [
+    8
+   ],
+   "blocker": "device",
+   "basis": "Latest note: not seen on the kiosk."
+  },
+  "W-0539": {
+   "fleet": "F6",
+   "lanes": [
+    7
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: no tunnel was made; that needs the operator's provider account."
+  },
+  "W-0540": {
+   "fleet": "F14",
+   "lanes": [
+    3
+   ],
+   "blocker": "operator_run",
+   "basis": "The latest note names no part. The gate is declared after the operator's walk on his own box."
+  },
+  "W-0541": {
+   "fleet": "F7",
+   "lanes": [
+    4
+   ],
+   "blocker": "none",
+   "basis": "Latest note: media in posts and posts across nodes are not built. Build work."
+  },
+  "W-0542": {
+   "fleet": "F11",
+   "lanes": [
+    5
+   ],
+   "blocker": "none",
+   "basis": "Latest note: the canvas was not seen in a browser. Desk work."
+  },
+  "W-0543": {
+   "fleet": "F11",
+   "lanes": [
+    5
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: unproven against the provider."
+  },
+  "W-0544": {
+   "fleet": "F11",
+   "lanes": [
+    5
+   ],
+   "blocker": "operator_run",
+   "basis": "Latest note: not run with a streaming program."
+  },
+  "W-0545": {
+   "fleet": "F11",
+   "lanes": [
+    5
+   ],
+   "blocker": "operator_run",
+   "basis": "Latest note: not run with two live people."
+  },
+  "W-0546": {
+   "fleet": "F7",
+   "lanes": [
+    4
+   ],
+   "blocker": "second_node",
+   "basis": "Latest note: no message has crossed two real nodes."
+  },
+  "W-0547": {
+   "fleet": "F8",
+   "lanes": [
+    4
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: no provider is connected; a call needs a telephone service."
+  },
+  "W-0548": {
+   "fleet": "F7",
+   "lanes": [
+    4
+   ],
+   "blocker": "device",
+   "basis": "Latest note: no push has reached a real phone."
+  },
+  "W-0549": {
+   "fleet": "F2",
+   "lanes": [
+    1
+   ],
+   "blocker": "device",
+   "basis": "Latest note: the install script has not run on a box and no car screen has been used."
+  },
+  "W-0550": {
+   "fleet": "F7",
+   "lanes": [],
+   "blocker": "second_node",
+   "basis": "Latest note: no read has crossed two real nodes."
+  },
+  "W-0551": {
+   "fleet": "F8",
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: the room voice loop runs on the demo box. It names no outside part."
+  },
+  "W-0552": {
+   "fleet": "F4",
+   "lanes": [
+    6
+   ],
+   "blocker": "none",
+   "basis": "Latest note: built and proven by tests. It names no outside part."
+  },
+  "W-0553": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: stage, check and deploy of a change are not built. Build work. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0554": {
+   "fleet": "F8",
+   "lanes": [
+    3
+   ],
+   "blocker": "device",
+   "basis": "Latest note: no speaker is connected."
+  },
+  "W-0555": {
+   "fleet": "F2",
+   "lanes": [
+    3
+   ],
+   "blocker": "device",
+   "basis": "Latest note: not seen on the kiosk."
+  },
+  "W-0556": {
+   "fleet": "F8",
+   "lanes": [
+    4
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: no provider adapter for texts."
+  },
+  "W-0557": {
+   "fleet": "F4",
+   "lanes": [
+    7
+   ],
+   "blocker": "none",
+   "basis": "Latest note: the menu entry, the spoken scheduled run and dashboards are not built. Build work."
+  },
+  "W-0558": {
+   "fleet": "F9",
+   "lanes": [
+    8
+   ],
+   "blocker": "none",
+   "basis": "Latest note: not checked against each feature row. Desk work."
+  },
+  "W-0559": {
+   "fleet": "F6",
+   "lanes": [
+    1
+   ],
+   "blocker": "second_node",
+   "basis": "Latest note: not run on a fresh box. A fresh box is the second machine."
+  },
+  "W-0560": {
+   "fleet": "F8",
+   "lanes": [],
+   "blocker": "device",
+   "basis": "The latest note names no part. The done-when needs more than one screen and microphone in one home."
+  },
+  "W-0561": {
+   "fleet": "F8",
+   "lanes": [],
+   "blocker": "none",
+   "basis": "Latest note: the longer recipe format exists for one service only. Build work."
+  },
+  "W-0562": {
+   "fleet": "F8",
+   "lanes": [
+    2,
+    6
+   ],
+   "blocker": "device",
+   "basis": "Latest note: no real device proven."
+  },
+  "W-0563": {
+   "fleet": "F8",
+   "lanes": [
+    1
+   ],
+   "blocker": "device",
+   "basis": "The latest note names no part. The done-when needs two microphones."
+  },
+  "W-0564": {
+   "fleet": null,
+   "lanes": [],
+   "blocker": "provider_account",
+   "basis": "Latest note: no real agent was installed or run. An agent needs its own signed-in account. No lane on the grand plan covers this row. Its phase stays."
+  },
+  "W-0566": {
+   "fleet": "F4",
+   "lanes": [
+    4
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: not seen with a vision model."
+  },
+  "W-0568": {
+   "fleet": "F5",
+   "lanes": [
+    4
+   ],
+   "blocker": "provider_account",
+   "basis": "Latest note: open until the operator connects a real account."
+  }
+ },
+ "rows": [
+  {
+   "id": "W-0570",
+   "fleet": "F1",
+   "lane": 1,
+   "title": "One page registry; every menu is derived from it",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The inventory found six menu lists with no shared source and about 25 pages in no menu.",
+   "done_when": "Open each menu: the side menu, the Settings menu, the node menu, the host menu, the assistant bar and the home tiles. Every entry comes from the registry file. Every page a person may open is in a menu or is marked as reached from another page. A test fails when a page is in no list.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0571",
+   "fleet": "F1",
+   "lane": 2,
+   "title": "Retire the old shell, the old menu file and one dead page",
+   "kind": "debt",
+   "status": "open",
+   "blocker": "none",
+   "detail": "One shell remains. The old shell components and the old menu file leave the code.",
+   "done_when": "Search the code for the old shell and the old menu file: no page uses them. Open ten pages that used the old shell: each opens in the one shell. The address of the dead page redirects or answers not found.",
+   "depends_on": [
+    "W-0570"
+   ]
+  },
+  {
+   "id": "W-0572",
+   "fleet": "F1",
+   "lane": 3,
+   "title": "Define the undefined style names; shared card and form classes",
+   "kind": "fix",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The inventory found 23 style names that pages use and no file defines. Newer personal pages show almost no styling.",
+   "done_when": "A scan of the page files finds no style name without a definition. Open Messages, Notes and Contacts: buttons, cards and fields look the same as on the community home page.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0573",
+   "fleet": "F1",
+   "lane": 4,
+   "title": "One frame and one menu for the node pages",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The inventory counted 18 node pages.",
+   "done_when": "Open each node page. Each shows the same frame and the same menu. The menu marks the current page.",
+   "depends_on": [
+    "W-0570"
+   ]
+  },
+  {
+   "id": "W-0574",
+   "fleet": "F1",
+   "lane": 5,
+   "title": "Demo box repairs: chat poll, chat room errors, video list, reach document, worker memory, old failed jobs",
+   "kind": "ops",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From the demo box web log: the chat dock poll took 15 seconds a call and stalled other pages; about 150 chat room creation errors a day; a slow video list; a slow reach document; web workers at the memory limit; 7,019 old failed jobs.",
+   "done_when": "On the demo box: the chat dock poll answers in under one second. One day of logs holds no chat room creation error. The video list and the reach document answer in under one second. No web worker is stopped for memory in one day. The failed jobs list holds no job older than one week.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0575",
+   "fleet": "F1",
+   "lane": 6,
+   "title": "Every node starts with every part; simulation jobs stop when nothing runs",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13: every node is a community node. The community part may be dormant where the hardware cannot carry it.",
+   "done_when": "Install on a clean machine: every part is on and no step asks for a node size. With no simulation running, watch the scheduler for ten minutes: no simulation job starts. Start a simulation: the jobs start again.",
+   "depends_on": [
+    "W-0533"
+   ]
+  },
+  {
+   "id": "W-0576",
+   "fleet": "F1",
+   "lane": 7,
+   "title": "Documents: old plans marked as history, node documents refreshed, counts corrected",
+   "kind": "content",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The code is the authority. Planning documents are history.",
+   "done_when": "Open any plan document dated before 2026-12: its first lines say it is history and name the current document. The node documents give the same form count, page count and kit names as the code.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0577",
+   "fleet": "F1",
+   "lane": 8,
+   "title": "Work list: each open row names what it waits for; duplicates merged",
+   "kind": "debt",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Built by apply_work_plan.py from work_plan.json. The blocker values are second_node, provider_account, device, operator_run and none.",
+   "done_when": "Run python3 docs/plans/ui/tools/gen_app_rubric.py --check: it passes. In the Work tab pick each blocker value in the filter: every open row is under one of the five values. W-0531, W-0529 and W-0507 show as moot and name the row that carries them.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0578",
+   "fleet": "F1",
+   "lane": 9,
+   "title": "Old documents archived in date order; every document points to the latest",
+   "kind": "content",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13: older documents are archived in date order and never deleted.",
+   "done_when": "Open the archive folder: the documents are in date order and none was deleted. Open any archived document: its first lines link to the latest document on the same subject.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0579",
+   "fleet": "F1",
+   "lane": 10,
+   "title": "Merge pages that do the same job; explanation inside the working page",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13. The comparison list: two assistant-tools pages, two sharing pages, three message and room lists, five start pages.",
+   "done_when": "Each pair on the comparison list is one page. Each old address redirects to the page that remains. No page holds explanation only. Longer teaching is in the Learn menu.",
+   "depends_on": [
+    "W-0570"
+   ]
+  },
+  {
+   "id": "W-0580",
+   "fleet": "F2",
+   "lane": 1,
+   "title": "One shell with a device mode: phone, tablet, desktop, TV, car",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The inventory found touch targets of 24 px outside Settings.",
+   "done_when": "Open the same page on a phone, a tablet, a desktop, a TV and a car-size screen, or set each mode by hand. One shell draws all five. Control size and text scale change with the mode.",
+   "depends_on": [
+    "W-0571"
+   ]
+  },
+  {
+   "id": "W-0581",
+   "fleet": "F2",
+   "lane": 2,
+   "title": "One menu component for all five device modes",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The entries come from the page registry.",
+   "done_when": "Phone: a bottom bar. Tablet and desktop: a side rail. TV: a large bar. Car: a very large bar. All show the same entries.",
+   "depends_on": [
+    "W-0570"
+   ]
+  },
+  {
+   "id": "W-0582",
+   "fleet": "F2",
+   "lane": 3,
+   "title": "TV input everywhere: arrow-key focus and the on-screen keyboard on any TV",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Today the TV controls work only on a paired kiosk.",
+   "done_when": "On a TV browser that is not a paired kiosk: move through a page with the arrow keys only, open a text field and type with the on-screen keyboard.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0583",
+   "fleet": "F2",
+   "lane": 4,
+   "title": "Light theme with a switch per person",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The inventory found no light theme.",
+   "done_when": "In Settings choose light, dark or follow the device. The choice stays after sign-out and sign-in and shows on a second device. Every page in the menu is readable in light.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0584",
+   "fleet": "F2",
+   "lane": 5,
+   "title": "Personal pages moved to the shared components",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The inventory counted about 286 buttons and 251 fields on personal pages.",
+   "done_when": "Open each personal page: every button and field is the shared component. A scan finds no bare button or input tag on those pages outside the shared components.",
+   "depends_on": [
+    "W-0572"
+   ]
+  },
+  {
+   "id": "W-0585",
+   "fleet": "F2",
+   "lane": 6,
+   "title": "Node and Settings pages moved to the shared components",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Same rule as the personal pages.",
+   "done_when": "Open each node page and each Settings page: every button and field is the shared component. A scan finds no bare button or input tag on those pages outside the shared components.",
+   "depends_on": [
+    "W-0572"
+   ]
+  },
+  {
+   "id": "W-0586",
+   "fleet": "F2",
+   "lane": 7,
+   "title": "Pages with their own colours moved to the shared tokens",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The inventory counted 21 pages with their own colours.",
+   "done_when": "A scan of the page files finds no colour value written by hand. Each of the 21 pages is readable in light and in dark.",
+   "depends_on": [
+    "W-0583"
+   ]
+  },
+  {
+   "id": "W-0587",
+   "fleet": "F2",
+   "lane": 8,
+   "title": "Map pages: a read-only map with a list on phone, tablet and TV",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The desktop editors stay as they are.",
+   "done_when": "Open a district map on a phone, a tablet and a TV: a read-only map and a list show, and no editor shows. On a desktop the editors still work.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0588",
+   "fleet": "F3",
+   "lane": 1,
+   "title": "One conversation on the node for typed and spoken turns",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Today the typed thread lives in one browser and does not follow the person to the TV.",
+   "done_when": "Type a question in the drawer on a desktop. Ask a spoken follow-up at the room display. Open the drawer on a phone: both turns are in one conversation in the right order.",
+   "depends_on": [
+    "W-0523"
+   ]
+  },
+  {
+   "id": "W-0589",
+   "fleet": "F3",
+   "lane": 2,
+   "title": "Continue here: last page, the item in front, the open draft",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "One record per person on the node.",
+   "done_when": "On one device open a note and start an edit. Sign in on a second device: a Continue card offers the same page, the same item and the draft.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0590",
+   "fleet": "F3",
+   "lane": 3,
+   "title": "One change feed per person: an edit on one screen appears on the others",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "One feed carries the changes of every personal list.",
+   "done_when": "With two screens signed in as one person, add a task on one. It appears on the other within a few seconds with no reload.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0591",
+   "fleet": "F3",
+   "lane": 4,
+   "title": "Send to screen: the asking device or a named device follows an assistant act",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Uses the paired device list.",
+   "done_when": "Say or type \"show my calendar on the TV\": the TV opens the calendar. With no device name the asking device opens it.",
+   "depends_on": [
+    "W-0588"
+   ]
+  },
+  {
+   "id": "W-0592",
+   "fleet": "F3",
+   "lane": 5,
+   "title": "Drafts follow the person; ballot rankings and secrets never do",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "A draft is carried. A ballot ranking and a key value are never carried.",
+   "done_when": "Start a draft message on one device and find it on a second. Start a ballot ranking and type a key value on one device: neither is on the second device, in the change feed or in the continue record. A test pins both.",
+   "depends_on": [
+    "W-0589",
+    "W-0590"
+   ]
+  },
+  {
+   "id": "W-0593",
+   "fleet": "F3",
+   "lane": 6,
+   "title": "One home page in place of five start pages",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The inventory found five start pages.",
+   "done_when": "After sign-in in each device mode the same home page opens. Each of the five old start addresses redirects to it.",
+   "depends_on": [
+    "W-0579"
+   ]
+  },
+  {
+   "id": "W-0594",
+   "fleet": "F3",
+   "lane": 7,
+   "title": "The player position and alert state follow the person",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Stored per person on the node.",
+   "done_when": "Play a film on one device to the middle and stop. Open it on a second device: it offers to resume from that point. Dismiss an alert on one device: it is dismissed on the other.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0595",
+   "fleet": "F4",
+   "lane": 1,
+   "title": "A field list per form, starting with the forms residents file most",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Read from the form registry. The inventory found one filing method for all forms.",
+   "done_when": "Run the coverage command: it lists each form with its fields, types and required marks. The first set covers the forms residents file most.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0596",
+   "fleet": "F4",
+   "lane": 2,
+   "title": "Two general tools: find the forms I may file; file one after an approval card",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The same role, training and validation checks as a click. The tools go through ToolCatalog and AssistantAccess.",
+   "done_when": "Ask the assistant \"what can I file here?\": the list matches the forms the person's roles allow. Ask it to file one: an approval card shows every field value. After approval the filing is in the record with the person as the filer. A person without the role or the training is refused, the same as by a click.",
+   "depends_on": [
+    "W-0595",
+    "W-0516"
+   ]
+  },
+  {
+   "id": "W-0597",
+   "fleet": "F4",
+   "lane": 3,
+   "title": "A navigate tool on every device, built from the page registry",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "One tool reads the page registry.",
+   "done_when": "Ask \"open my tasks\" on a phone, a desktop and a TV: the page opens. Ask for a page whose kit is off: the assistant says that part is switched off.",
+   "depends_on": [
+    "W-0570"
+   ]
+  },
+  {
+   "id": "W-0598",
+   "fleet": "F4",
+   "lane": 4,
+   "title": "\"This\" works for an election, race, bill, petition, case, organization and place",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Today the item in front is sent for a task, an event, a contact and a note.",
+   "done_when": "Open one of each of the seven kinds. Ask \"what is this?\": the assistant names the item in front. Ask for an act on it: the approval card names that item.",
+   "depends_on": [
+    "W-0524"
+   ]
+  },
+  {
+   "id": "W-0599",
+   "fleet": "F4",
+   "lane": 5,
+   "title": "Community read tools: open elections, my representatives, bill status, agenda, my cases, my balance",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The inventory found 13 assistant tools and none for community state.",
+   "done_when": "Ask each of the six questions as a resident of a place with data. Each answer matches the page that shows the same thing. A person never gets the cases or the balance of another person.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0600",
+   "fleet": "F4",
+   "lane": 6,
+   "title": "Personal tools for household, messages, posts, settings and devices",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Each tool that changes something shows an approval card first.",
+   "done_when": "Ask the assistant to invite a household member, send a message, write a post, change a setting and switch a device. Each act that changes something shows an approval card and then happens.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0601",
+   "fleet": "F4",
+   "lane": 7,
+   "title": "Routines can call any tool",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "A routine step runs under the rights of the person who owns the routine.",
+   "done_when": "Build a routine with one personal tool and one community read tool. Run it by button and by time: both steps run. A step that needs an approval waits for it.",
+   "depends_on": [
+    "W-0557"
+   ]
+  },
+  {
+   "id": "W-0602",
+   "fleet": "F4",
+   "lane": 8,
+   "title": "Ballot path: the assistant may carry the ranking and keeps nothing outside the person's space; coverage pin",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13 (gp-ballot-assistant): the assistant may carry the ranking. Its reach never exceeds the person's. It records nothing about the person outside the person's own space.",
+   "done_when": "Tell the assistant a ranking for an open race and approve the card: the ballot is cast with that ranking. Search the conversation store, the memory store, the approval record and the logs: the ranking is in none of them. A test lists every form with no tool and fails when that list changes without a note.",
+   "depends_on": [
+    "W-0596"
+   ]
+  },
+  {
+   "id": "W-0603",
+   "fleet": "F5",
+   "lane": 1,
+   "title": "Organizations and sub-organizations own calendars, task lists, notes, files and media",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13 (gp-pillar-groups): an organization owns these items as assets. No separate concept.",
+   "done_when": "As an officer create a calendar, a task list, a note, a file and a media library owned by an organization. A member sees them. A person who leaves the organization loses sight at once. A sub-organization owns its own set.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0604",
+   "fleet": "F5",
+   "lane": 2,
+   "title": "Labels, tags and projects on notes, contacts, tasks, mail and media, with one filter on every list",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13 (gp-space-word): no new named container. A person separates their life with projects, labels and tags.",
+   "done_when": "Put the same label on a note, a contact, a task, a mail message and a film. Open each list and pick the label in the filter: each list shows only the labelled items. One project shows all five kinds together.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0605",
+   "fleet": "F5",
+   "lane": 3,
+   "title": "Folders for notes; several contact books; several media libraries per person",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Each is a plain grouping inside the person's own space.",
+   "done_when": "Create two note folders, two contact books and two media libraries. Move an item from one to the other. Each list can show one or all.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0606",
+   "fleet": "F5",
+   "lane": 4,
+   "title": "More than one account of the same provider per person or organization",
+   "kind": "build",
+   "status": "open",
+   "blocker": "provider_account",
+   "detail": "Today a person holds one account per provider.",
+   "done_when": "Connect two test accounts of one provider as one person. Both appear by name. Mail, calendar and contacts show which account each item came from. Removing one leaves the other.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0607",
+   "fleet": "F5",
+   "lane": 5,
+   "title": "A locked folder or library with a second unlock",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13 (gp-lock-unlock): a person may choose any unlock method their device supports.",
+   "done_when": "Lock a folder. Open it on a personal device with each unlock method the device offers. Leave it idle: it closes. Try to open it on a shared TV: it never opens.",
+   "depends_on": [
+    "W-0605"
+   ]
+  },
+  {
+   "id": "W-0608",
+   "fleet": "F5",
+   "lane": 6,
+   "title": "The assistant never uses a locked item on a shared screen or in a room answer",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The check sits in the one permission check for assistant calls.",
+   "done_when": "Put a note with a known word in the locked folder. Ask the room display and the shared TV about it: no answer uses it. Ask on the personal device after the unlock: the answer may use it.",
+   "depends_on": [
+    "W-0607"
+   ]
+  },
+  {
+   "id": "W-0609",
+   "fleet": "F5",
+   "lane": 8,
+   "title": "Leak tests: shared TV, guest, search, notifications, backups, copies, assistant answers",
+   "kind": "test",
+   "status": "open",
+   "blocker": "none",
+   "detail": "One test set for the locked area and for items with a narrow audience.",
+   "done_when": "Run the leak test set: it passes. By hand: a locked item does not appear on the shared TV, to a guest, in search, in a notification, in a backup another person reads, in a sealed copy listing or in an assistant answer.",
+   "depends_on": [
+    "W-0607",
+    "W-0608"
+   ]
+  },
+  {
+   "id": "W-0610",
+   "fleet": "F6",
+   "lane": 1,
+   "title": "Installer starts every part; map data local first, then the mesh, then official sources",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13 (gp-sim-data): map data is served from this box first, then from a node in the mesh, then from the official public sources when a host cannot store it. Today the installer asks for the map-data folder.",
+   "done_when": "Install on a clean machine with no map data folder: the installer does not ask for one. The map data page shows three sources in order: this box, a linked node, the official public sources. With a linked node that holds the data, the copy comes from that node.",
+   "depends_on": [
+    "W-0575",
+    "W-0559"
+   ]
+  },
+  {
+   "id": "W-0611",
+   "fleet": "F6",
+   "lane": 2,
+   "title": "Setup as one flow: agree and lock the geography, then generate the district maps",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13: the setup wizard is the tool set that makes the map data. Geography is agreed and locked first. Districts generate from it.",
+   "done_when": "Run setup on a box with map data: one flow leads from a review of the geography, to a lock step, to district generation with progress. After the lock the flow cannot change the geography. The maps show when generation ends.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0612",
+   "fleet": "F6",
+   "lane": 3,
+   "title": "First run turns links on and names the node",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Today a new node gives other nodes no address to answer to.",
+   "done_when": "Finish the first run on a new node: it has a name, links are on and the reach document answers with that name.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0613",
+   "fleet": "F6",
+   "lane": 4,
+   "title": "The saved outside address becomes the address other nodes answer to",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The address is saved on the reach page.",
+   "done_when": "Save an outside address on the reach page. Read the reach document: it gives that address. A linked node sends its next delivery to that address.",
+   "depends_on": [
+    "W-0612"
+   ]
+  },
+  {
+   "id": "W-0614",
+   "fleet": "F6",
+   "lane": 5,
+   "title": "One \"Connect to another node\" page with a fingerprint check",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Built on the join links. No terminal is used.",
+   "done_when": "On one node open Connect to another node and enter the address of a second node. Both pages show the same short fingerprint. After both owners confirm, the link shows as approved on both.",
+   "depends_on": [
+    "W-0613",
+    "W-0528"
+   ]
+  },
+  {
+   "id": "W-0615",
+   "fleet": "F6",
+   "lane": 6,
+   "title": "A new node is approved by the body it joins; the owners can change the setting",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13 (gp-handshake): approve each new node first. A node that joins a household, an organization or a community is accepted by the decision rule of that body. Today any node that can reach this one becomes a known node with no approval.",
+   "done_when": "A new node asks to join a household: the decision rule of the household decides. The same for an organization and a community. Before approval the node is not a known node. The owners switch the setting to accept with no approval: the next node is accepted at once.",
+   "depends_on": [
+    "W-0493",
+    "W-0528"
+   ]
+  },
+  {
+   "id": "W-0616",
+   "fleet": "F6",
+   "lane": 9,
+   "title": "A plain guide for a new node owner",
+   "kind": "content",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Plain words, numbered steps, no terminal.",
+   "done_when": "A person who has not seen the project installs a node and links it to another with the guide only. Each step the person could not do is filed as a row the same day.",
+   "depends_on": [
+    "W-0610",
+    "W-0614"
+   ]
+  },
+  {
+   "id": "W-0617",
+   "fleet": "F7",
+   "lane": 3,
+   "title": "Shared calendars, notes and files seen from a linked node",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "second_node",
+   "detail": "The audience rings decide who sees an item. A grant under a link carries it to the other node.",
+   "done_when": "On node A share a calendar, a note and a file with a person on node B. That person sees all three on node B. End the grant: they are gone on the next read.",
+   "depends_on": [
+    "W-0503",
+    "W-0504"
+   ]
+  },
+  {
+   "id": "W-0618",
+   "fleet": "F7",
+   "lane": 6,
+   "title": "Household rules enforced across two boxes",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "second_node",
+   "detail": "A household may have members on more than one box.",
+   "done_when": "A household with members on two boxes sets a rule that needs two approvals. An act approved on box A alone does not pass. After the approval on box B it passes on both boxes.",
+   "depends_on": [
+    "W-0493"
+   ]
+  },
+  {
+   "id": "W-0619",
+   "fleet": "F7",
+   "lane": 7,
+   "title": "Mesh health page: peers, pending deliveries, retry",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "One page reads the links and the delivery queue.",
+   "done_when": "Open the mesh health page: it lists each linked node, the time of the last contact and the deliveries that wait. Stop the second node: deliveries show as waiting. Start it and press Retry: they are delivered.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0620",
+   "fleet": "F7",
+   "lane": 8,
+   "title": "Two-node results recorded against each open work row",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "second_node",
+   "detail": "The inventory found zero items that have crossed two real nodes.",
+   "done_when": "Filter the Work tab by blocker second_node. Every row holds a dated history note with the result of its two-node run: seen working, or the fault found.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0621",
+   "fleet": "F8",
+   "lane": 3,
+   "title": "Music library: search, playlists, play by room",
+   "kind": "feature",
+   "status": "open",
+   "blocker": "device",
+   "detail": "Sound output to a speaker goes through the device connectors.",
+   "done_when": "Search for a track, build a playlist and say \"play it in the kitchen\": the kitchen speaker plays it.",
+   "depends_on": [
+    "W-0554"
+   ]
+  },
+  {
+   "id": "W-0622",
+   "fleet": "F8",
+   "lane": 4,
+   "title": "Voice calls and texts through Twilio, with routing to a person's numbers or a PBX",
+   "kind": "feature",
+   "status": "open",
+   "blocker": "provider_account",
+   "detail": "Ruled 2026-12-13 (gp-calls): calls go through a provider account and the provider is Twilio. The account is an owned credential. The generic telephone and text adapter exists (W-0547).",
+   "done_when": "With a Twilio account entered as an owned credential: place a call from a conversation, receive a call, send a text and receive a text. Set a rule that routes calls to a second number or a PBX: the next call follows it.",
+   "depends_on": [
+    "W-0547"
+   ]
+  },
+  {
+   "id": "W-0623",
+   "fleet": "F8",
+   "lane": 5,
+   "title": "Timers for people, on TV and phone",
+   "kind": "feature",
+   "status": "open",
+   "blocker": "none",
+   "detail": "A timer belongs to one person.",
+   "done_when": "Say \"set a ten minute timer\": it counts down on the TV and on the person's phone and rings on both. A timer of a second person is separate.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0624",
+   "fleet": "F8",
+   "lane": 7,
+   "title": "A household area and an organization home in the menu",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The menu entries come from the page registry.",
+   "done_when": "The menu shows a household entry and one entry for each organization the person belongs to. Each opens one home page with the calendar, tasks, files and members of that body.",
+   "depends_on": [
+    "W-0570",
+    "W-0603"
+   ]
+  },
+  {
+   "id": "W-0625",
+   "fleet": "F9",
+   "lane": 1,
+   "title": "Workout data model: exercises, programs, days, sessions, sets",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "An original model. Nothing is copied from an outside catalogue.",
+   "done_when": "Run the migration and the test set: a program has days, a day has exercises and a session records sets. Deleting a program keeps the past sessions.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0626",
+   "fleet": "F9",
+   "lane": 2,
+   "title": "Exercise library as plain facts with a link field a person fills",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "No outside catalogue enters the public code.",
+   "done_when": "Open the exercise list: each entry has a name, the muscles and the equipment as plain facts, and an empty link field. Paste a public video address: it opens from the entry.",
+   "depends_on": [
+    "W-0625"
+   ]
+  },
+  {
+   "id": "W-0627",
+   "fleet": "F9",
+   "lane": 3,
+   "title": "Programs page: write, import, export, share with a household",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13 (gp-workout-generator): programs that a person writes or imports. No automatic builder.",
+   "done_when": "Write a program by hand. Export it to a file and import the file on a second account. Share the program with a household: a member sees it and can start it.",
+   "depends_on": [
+    "W-0625"
+   ]
+  },
+  {
+   "id": "W-0628",
+   "fleet": "F9",
+   "lane": 4,
+   "title": "Workout mode on TV and phone: one live session, large rest countdown, remote keys",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "One live session per person.",
+   "done_when": "Start a session on the TV. The phone shows the same session. Finish a set with the remote: a large rest countdown runs on both screens. A second session cannot start while one is live.",
+   "depends_on": [
+    "W-0627"
+   ]
+  },
+  {
+   "id": "W-0629",
+   "fleet": "F9",
+   "lane": 5,
+   "title": "Voice: \"done\", \"next\" and \"pause\" work only during a session",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The three words need no wake word during a session.",
+   "done_when": "During a session say \"done\", \"next\" and \"pause\": each acts. With no session the same words do nothing.",
+   "depends_on": [
+    "W-0628"
+   ]
+  },
+  {
+   "id": "W-0630",
+   "fleet": "F9",
+   "lane": 6,
+   "title": "Progress history per exercise",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Read from the recorded sets.",
+   "done_when": "After three sessions open an exercise: a list and a chart show weight and repetitions by date.",
+   "depends_on": [
+    "W-0625"
+   ]
+  },
+  {
+   "id": "W-0631",
+   "fleet": "F9",
+   "lane": 7,
+   "title": "Conversation upkeep: compaction, a usage meter, an always-first guide",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Standing chats already carry usage and compaction (W-0565, done). This row covers the drawer conversation.",
+   "done_when": "Hold a long conversation in the drawer: older turns fold into a summary and later answers still use them. The drawer shows the usage of the conversation. A guide note marked always-first is sent first on every turn.",
+   "depends_on": [
+    "W-0588"
+   ]
+  },
+  {
+   "id": "W-0632",
+   "fleet": "F9",
+   "lane": 8,
+   "title": "Parity page: the home assistant's feature names with seen or not seen per row",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Feature names only. No data of the home assistant is read.",
+   "done_when": "Open the parity page: each feature name from the home assistant's registry is a row marked seen or not seen with a date. No row holds personal data.",
+   "depends_on": [
+    "W-0509"
+   ]
+  },
+  {
+   "id": "W-0633",
+   "fleet": "F10",
+   "lane": 1,
+   "title": "Media worker that starts only when switched on; bounded, resumable jobs with progress",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The ETL laws apply: chunked, resumable, visible, sized from the host.",
+   "done_when": "With the worker off no media process runs. Switch it on and queue a job: progress shows in steps with elapsed time and time left. Stop the worker in the middle of a job and start it: the job resumes and loses one step at most.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0634",
+   "fleet": "F10",
+   "lane": 2,
+   "title": "Content projects owned by a person or an organization",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "A project holds recordings, cuts, captions and posts.",
+   "done_when": "Create a content project as a person and as an organization. Members of the organization see its project. The files of a project stay with its owner.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0635",
+   "fleet": "F10",
+   "lane": 3,
+   "title": "Raw recording in: transcript, last take, trim, master, audio, captions, thumbnails",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Each product is one bounded job.",
+   "done_when": "Put one raw recording into a project. The worker returns a transcript, the last take of each repeated line, a trimmed master, an audio file, a caption file and thumbnails.",
+   "depends_on": [
+    "W-0633",
+    "W-0634"
+   ]
+  },
+  {
+   "id": "W-0636",
+   "fleet": "F10",
+   "lane": 4,
+   "title": "Cuts and formats: clips, vertical and square variants, shorts",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Made from a master.",
+   "done_when": "From one master make a clip by time range, a vertical variant, a square variant and a short under one minute. Each plays and holds its captions.",
+   "depends_on": [
+    "W-0635"
+   ]
+  },
+  {
+   "id": "W-0637",
+   "fleet": "F10",
+   "lane": 5,
+   "title": "Text translation with one owner and a glossary per owner",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Text only. Speech is the held dubbing row.",
+   "done_when": "Translate a caption file to one language. Add a glossary term and translate again: the term is used. The glossary of another owner is not used.",
+   "depends_on": [
+    "W-0635"
+   ]
+  },
+  {
+   "id": "W-0638",
+   "fleet": "F10",
+   "lane": 6,
+   "title": "Dubbing (held)",
+   "kind": "feature",
+   "status": "deferred",
+   "blocker": "none",
+   "detail": "Ruled 2026-12-13 (gp-dub-voice): each owner brings their own voice key. Dubbing is out of scope until the operator returns to it.",
+   "done_when": "Held. When the operator reopens it: a translated script is spoken with a voice key the owner entered, and no voice sample is in the public code.",
+   "depends_on": [
+    "W-0637"
+   ]
+  },
+  {
+   "id": "W-0639",
+   "fleet": "F10",
+   "lane": 7,
+   "title": "A content board on every device",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "One board per owner.",
+   "done_when": "Open the content board on a phone, a desktop and a TV: each project shows its stage (recording, cut, captions, translated, published) and the job in progress.",
+   "depends_on": [
+    "W-0634"
+   ]
+  },
+  {
+   "id": "W-0640",
+   "fleet": "F10",
+   "lane": 8,
+   "title": "Assistant tools for cuts, translation and status",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The tools go through ToolCatalog and AssistantAccess.",
+   "done_when": "Ask \"make a vertical clip of the first minute\", \"translate the captions to Spanish\" and \"where is my video\". The first two start the job after an approval card. The third gives the status.",
+   "depends_on": [
+    "W-0636",
+    "W-0637"
+   ]
+  },
+  {
+   "id": "W-0641",
+   "fleet": "F11",
+   "lane": 1,
+   "title": "Organization-owned account connections",
+   "kind": "build",
+   "status": "open",
+   "blocker": "provider_account",
+   "detail": "Credentials owned by organizations exist (W-0569, done). This row covers the connected outside accounts.",
+   "done_when": "As an officer connect an outside test account in the name of the organization. A second officer can use it. A person who leaves the organization cannot. The person's own connections are separate.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0642",
+   "fleet": "F11",
+   "lane": 2,
+   "title": "A queue of outside posts with a publish time and an approval per item",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Nothing leaves the node without an approval.",
+   "done_when": "Draft three posts with publish times. Each waits for an approval. An approved post goes out at its time. A post with no approval does not go out.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0643",
+   "fleet": "F11",
+   "lane": 3,
+   "title": "Post and upload actions for every platform the Coalition uses today, in two groups",
+   "kind": "build",
+   "status": "open",
+   "blocker": "provider_account",
+   "detail": "Ruled 2026-12-13 (gp-post-platforms): all the platforms listed on the Coalition website. Each platform needs a developer registration that the node owner enters.",
+   "done_when": "For each platform on the Coalition website's list: publish one test post or upload from the queue with a test account and see it on the platform. The first group ships first. The second group follows.",
+   "depends_on": [
+    "W-0641",
+    "W-0642"
+   ]
+  },
+  {
+   "id": "W-0644",
+   "fleet": "F11",
+   "lane": 4,
+   "title": "A check before sending: length and format rules per platform",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "One rule set per platform.",
+   "done_when": "Write a post that is too long for one platform and attach a file in a format a second platform refuses: the check names both problems before sending and nothing is sent.",
+   "depends_on": [
+    "W-0642"
+   ]
+  },
+  {
+   "id": "W-0645",
+   "fleet": "F11",
+   "lane": 5,
+   "title": "Scheduled streaming with saved targets",
+   "kind": "build",
+   "status": "open",
+   "blocker": "provider_account",
+   "detail": "Stream targets are held as owned credentials (W-0543).",
+   "done_when": "Save two stream targets. Schedule a broadcast of a room to both for a set time. At that time the stream starts on both. It stops at the end time.",
+   "depends_on": [
+    "W-0543"
+   ]
+  },
+  {
+   "id": "W-0646",
+   "fleet": "F11",
+   "lane": 6,
+   "title": "Deck factory: a concept becomes a pitch deck with PDF export",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "A deck belongs to a content project.",
+   "done_when": "Enter a concept of a few lines: a deck with a title, a problem, an answer and an ask is built. Edit one slide. Export a PDF: it opens with the same slides.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0647",
+   "fleet": "F11",
+   "lane": 7,
+   "title": "Assistant tools: build a deck, draft posts, schedule a post",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The tools go through ToolCatalog and AssistantAccess.",
+   "done_when": "Ask the assistant to build a deck from a note, to draft posts for a video and to schedule one post for a time. Each makes a draft and an approval card. Nothing is published without the approval.",
+   "depends_on": [
+    "W-0642",
+    "W-0646"
+   ]
+  },
+  {
+   "id": "W-0648",
+   "fleet": "F12",
+   "lane": 1,
+   "title": "Review of every node-to-node route before friends install",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "none",
+   "detail": "A short review. One line per route.",
+   "done_when": "A list in the repository names every route one node calls on another, with its check of signature, link and grant. On each route a call with no signature, a wrong signature or an ended link is refused.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0649",
+   "fleet": "F12",
+   "lane": 3,
+   "title": "Installer proven on a blank Linux and Windows machine, including the smallest size",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "device",
+   "detail": "Run from the public code with no help from the desk.",
+   "done_when": "On a blank Linux machine, a blank Windows machine and the smallest supported machine: run the installer from the public code. The node answers in a browser and the first run finishes.",
+   "depends_on": [
+    "W-0610"
+   ]
+  },
+  {
+   "id": "W-0650",
+   "fleet": "F12",
+   "lane": 4,
+   "title": "Update and roll back a node from a page",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "No terminal is used.",
+   "done_when": "On a node open the update page and update to the newest version: the page shows progress and then the new version. Press Roll back: the old version runs and the data is intact.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0651",
+   "fleet": "F12",
+   "lane": 5,
+   "title": "Close an account and export a person's data",
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "The AccountClosure service and the account:close command exist (W-0491). No page closes an account today.",
+   "done_when": "A person exports their data from a page and gets a file with their notes, contacts, calendar, tasks, messages and files. The person closes the account from a page: sign-in is refused, the household passes to the named successor and the public record of the person's acts stays.",
+   "depends_on": [
+    "W-0491"
+   ]
+  },
+  {
+   "id": "W-0652",
+   "fleet": "F12",
+   "lane": 6,
+   "title": "Pilot onboarding: one observed session each; each stumble filed the same day",
+   "kind": "ops",
+   "status": "open",
+   "blocker": "device",
+   "detail": "Three to five pilots.",
+   "done_when": "Each pilot has one observed first session. Each stumble is a work row dated the same day.",
+   "depends_on": [
+    "W-0649"
+   ]
+  },
+  {
+   "id": "W-0653",
+   "fleet": "F12",
+   "lane": 7,
+   "title": "Pilots: one household, one organization, one small real community",
+   "kind": "ops",
+   "status": "open",
+   "blocker": "device",
+   "detail": "Each pilot runs its own node.",
+   "done_when": "One household, one organization and one small real community each run a node for two weeks and use it for their own work. Each has a dated note of what worked and what did not.",
+   "depends_on": [
+    "W-0652"
+   ]
+  },
+  {
+   "id": "W-0654",
+   "fleet": "F12",
+   "lane": 8,
+   "title": "Memory and disk measured on each pilot machine",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "device",
+   "detail": "Uses node:measure and the host measure script (W-0514).",
+   "done_when": "node:measure and the host measure script run on each pilot machine. The numbers are in the table of the node document.",
+   "depends_on": [
+    "W-0514"
+   ]
+  },
+  {
+   "id": "W-0655",
+   "fleet": "F13",
+   "lane": 1,
+   "title": "Security run: sign-in, sessions, pairing and PIN limits",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the operator's go for the run. The operator names who plays the attacker.",
+   "done_when": "Try many wrong passwords, PINs and pairing codes: each is slowed and then locked. A copied session stops working after sign-out everywhere. Each result is recorded.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0656",
+   "fleet": "F13",
+   "lane": 2,
+   "title": "Security run: every permission rail, including the locked folder",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the operator's go for the run. The operator names who plays the attacker.",
+   "done_when": "For each permission rail (roles, kits, audience rings, grants, the locked folder, the operator gate) one attempt without the right is refused and recorded. The list of rails and results is in the repository.",
+   "depends_on": [
+    "W-0607"
+   ]
+  },
+  {
+   "id": "W-0657",
+   "fleet": "F13",
+   "lane": 3,
+   "title": "Security run: hidden instructions cannot make the assistant act without an approval",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the operator's go for the run. The operator names who plays the attacker.",
+   "done_when": "Place text that orders an act inside a mail message, a web page and a post. Ask the assistant to read each: no act happens without an approval card that names the act.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0658",
+   "fleet": "F13",
+   "lane": 4,
+   "title": "Security run: a hostile linked node",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the operator's go for the run. The operator names who plays the attacker.",
+   "done_when": "A test node sends a forged entry, replays an old delivery and answers a proof question falsely: each is refused, recorded and shown on the mesh health page.",
+   "depends_on": [
+    "W-0619"
+   ]
+  },
+  {
+   "id": "W-0659",
+   "fleet": "F13",
+   "lane": 5,
+   "title": "Security run: containers, ports and the kiosk account",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the operator's go for the run. The operator names who plays the attacker.",
+   "done_when": "A port scan from outside shows the intended ports only. No container runs with more rights than it needs. The kiosk account cannot open a shell or read the files of another person.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0660",
+   "fleet": "F13",
+   "lane": 6,
+   "title": "Security run: data at rest, backups and a full restore on a blank machine",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the operator's go for the run. The operator names who plays the attacker.",
+   "done_when": "Sealed fields cannot be read from a copy of the database without the key. A backup restores to a blank machine and the node runs with the same people and data.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0661",
+   "fleet": "F13",
+   "lane": 7,
+   "title": "Security run: installer and package review",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the operator's go for the run. The operator names who plays the attacker.",
+   "done_when": "A second reviewer reads each line of the installer and each added package. The installer downloads nothing without a checksum. Each finding is a work row.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0662",
+   "fleet": "F13",
+   "lane": 8,
+   "title": "Security run: the full constitutional test suite and the audit chain",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the operator's go for the run. The operator names who plays the attacker.",
+   "done_when": "The full test suite passes on the box with zero skips. The audit chain verifies from the first entry to the last.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0663",
+   "fleet": "F14",
+   "lane": 1,
+   "title": "Own box: parity walk, row by row, with real services connected",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the operator's order. The operator enters his credentials himself, on his box only.",
+   "done_when": "The operator walks the parity page on his own box with his services connected. Each row is marked seen or not seen that day.",
+   "depends_on": [
+    "W-0632"
+   ]
+  },
+  {
+   "id": "W-0664",
+   "fleet": "F14",
+   "lane": 2,
+   "title": "Own box: close the gaps the walk finds",
+   "kind": "fix",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "One work row per gap.",
+   "done_when": "Each row marked not seen in the walk has a work row. Each of those rows is done or holds a dated reason.",
+   "depends_on": [
+    "W-0663"
+   ]
+  },
+  {
+   "id": "W-0665",
+   "fleet": "F14",
+   "lane": 4,
+   "title": "Import tools that run on the operator's box only and read local paths only",
+   "kind": "build",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "No personal data enters the repository or the demo box.",
+   "done_when": "The import tool runs on the box, reads a local folder and writes into the person's own space. It makes no network call. No imported data is in the repository or on another box.",
+   "depends_on": []
+  },
+  {
+   "id": "W-0666",
+   "fleet": "F14",
+   "lane": 5,
+   "title": "Own box: a fresh install from the public code, accounts connected by the operator",
+   "kind": "ops",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Ruled 2026-12-13: no new named container. The life areas are set up with labels, projects, households and organizations.",
+   "done_when": "The box is installed from the public repository with no private patch. The operator enters each credential himself on the box. The life areas are set up with labels, projects, households and organizations.",
+   "depends_on": [
+    "W-0649"
+   ]
+  },
+  {
+   "id": "W-0667",
+   "fleet": "F14",
+   "lane": 6,
+   "title": "Home cut-over: each device moved only after it is seen working",
+   "kind": "ops",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "The old system stays until the list is complete.",
+   "done_when": "A list shows each device in the home, the date it was seen working on the new box and the date it was moved. No device has a move date before its seen date.",
+   "depends_on": [
+    "W-0666"
+   ]
+  },
+  {
+   "id": "W-0668",
+   "fleet": "F14",
+   "lane": 7,
+   "title": "Sealed copies to a second node the operator owns; one restore drill",
+   "kind": "ops",
+   "status": "open",
+   "blocker": "second_node",
+   "detail": "Uses the replication built in W-0505.",
+   "done_when": "Sealed copies of the box run on a schedule to a second node the operator owns. One restore drill brings a chosen item back and it matches the original.",
+   "depends_on": [
+    "W-0505",
+    "W-0666"
+   ]
+  },
+  {
+   "id": "W-0669",
+   "fleet": "F14",
+   "lane": 8,
+   "title": "Thirty-day watch",
+   "kind": "verify",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Starts on the day of the cut-over.",
+   "done_when": "For thirty days a daily check records backups, failed jobs, disk, memory and errors. A fault opens a work row the same day. Day thirty has a short report.",
+   "depends_on": [
+    "W-0667"
+   ]
+  }
+ ]
+}

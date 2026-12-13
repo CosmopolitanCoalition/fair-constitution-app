@@ -21,6 +21,11 @@ Rule set (operator order: one list of work, one list of questions):
   becomes a work item in phase P5 Backlog, ordered by list then index. The run
   prints a clear line that the stub was used.
 
+This is the fold of 2026-09-14. work.json has been the live list since then:
+rows are added to it directly and the grand plan is applied by
+apply_work_plan.py. A run refuses to overwrite a work.json that holds rows the
+fold does not make; --force overrides that and loses those rows.
+
 Run: python3 docs/plans/ui/tools/migrate_to_work.py
 Self-test: python3 docs/plans/ui/tools/migrate_to_work.py --selftest
 """
@@ -545,6 +550,22 @@ def main():
     from wave4_data import FLEET
     out_path = os.path.join(tools_dir, 'work.json')
     disp_path = os.path.join(tools_dir, 'dispositions.json')
+    # work.json is the live list. Since the fold of 2026-09-14 the desk adds rows to it
+    # directly, and apply_work_plan.py adds the grand plan. The fold makes none of those
+    # rows, so writing it over the live list would lose them. Fold to a scratch file
+    # first and refuse when the live list holds rows the fold does not make.
+    if os.path.exists(out_path) and '--force' not in sys.argv:
+        scratch = os.path.join(tempfile.gettempdir(), 'work_refold.json')
+        folded, _ = run(tools_dir, audit_dir, FLEET, scratch, disp_path)
+        live = json.load(io.open(out_path, encoding='utf-8'))
+        made = {it['id'] for it in folded['items']}
+        lost = sorted(it['id'] for it in live.get('items', []) if it['id'] not in made)
+        if lost:
+            print('REFUSING TO WRITE: work.json holds %d rows that this fold does not make (%s to %s).'
+                  % (len(lost), lost[0], lost[-1]))
+            print('The fold was written to', scratch, 'for comparison. work.json is unchanged.')
+            print('Use --force only to rebuild the list of 2026-09-14 and lose the later rows.')
+            sys.exit(1)
     work, used_stub = run(tools_dir, audit_dir, FLEET, out_path, disp_path)
     c = _counts(work)
     print('wrote', out_path)

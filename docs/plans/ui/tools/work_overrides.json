@@ -669,8 +669,9 @@
    "title": "Personal assistant memory store"
   },
   "W-0531": {
-   "note": "Desk 2026-12-12, fleet 3. See W-0517. Not built: owner policy for sealed notes, sync across nodes.",
-   "date": "2026-12-12",
+   "status": "moot",
+   "note": "Desk 2026-12-13, cleanup fleet. Duplicate of W-0517 (Personal assistant memory store). Merged into W-0517: its history, sources and done-when are kept there.",
+   "date": "2026-12-13",
    "title": "Assistant memory store"
   },
   "W-0516": {
@@ -789,14 +790,16 @@
    "title": "Resource offers"
   },
   "W-0507": {
-   "note": "Desk 2026-12-13, fleet 4. Built with W-0506: a community operator sets a share per member from the volunteered pool. Shares never exceed the pool. Proof: ResourceOffersTest.",
+   "status": "moot",
+   "note": "Desk 2026-12-13, cleanup fleet. Duplicate of W-0506 (Volunteered resources and community allotments). Merged into W-0506: its history, sources and done-when are kept there.",
    "date": "2026-12-13",
-   "title": "Community allotments"
+   "title": "Node resources and sharing screen, and the relationship chart"
   },
   "W-0529": {
-   "note": "Desk 2026-12-13, fleet 4. Built with W-0506: a chart of this node's links as inline SVG. Not seen in a browser.",
+   "status": "moot",
+   "note": "Desk 2026-12-13, cleanup fleet. Duplicate of W-0506 (Volunteered resources and community allotments). Merged into W-0506: its history, sources and done-when are kept there.",
    "date": "2026-12-13",
-   "title": "Relationship chart on the Sharing page"
+   "title": "Resource offers and the relationship chart"
   },
   "W-0505": {
    "note": "Desk 2026-12-13, fleet 4. Built: an owner chooses stores and linked boxes. Copies are sealed with a key the holder never has. The holder answers proof questions. A bad part is repaired alone. Revoke rotates the key. Page /settings/copies. Proof: ReplicationTest (7 tests); replication:run runs on the demo box with 0 copies. Not built: import of a read-back copy into the tables, key escrow. No copy has moved between two real boxes.",
