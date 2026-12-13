@@ -386,6 +386,23 @@ class CodingAgentBrainTest extends TestCase
         $this->assertSame(['tasks'], json_decode($run->tools_used, true));
     }
 
+    public function test_a_display_opened_with_a_pin_never_reaches_the_agent(): void
+    {
+        Queue::fake();
+        $owner = $this->person('owner@example.test', true);
+        $this->switchOn($owner, ['every_turn' => true]);
+
+        // The owner on their own sign-in: the drawer turn is filed for the agent.
+        $this->actingAs($owner)->postJson('/node/assistant/chat', ['message' => 'hello there'])->assertOk()->assertJsonPath('mode', 'agent');
+        $this->assertSame(1, DB::table('coding_agent_runs')->count());
+
+        // The same person on a display that a PIN opened: the turn is answered the usual way. No run is filed.
+        $reply = $this->withSession(['display.opened_by' => 'pin'])->postJson('/node/assistant/chat', ['message' => 'hello there'])->assertOk()->json();
+        $this->assertNotSame('agent', $reply['mode']);
+        $this->assertSame(1, DB::table('coding_agent_runs')->count());
+        Queue::assertPushed(CodingAgentTurnJob::class, 1);
+    }
+
     public function test_the_command_is_split_without_a_shell(): void
     {
         $this->assertSame(['agent-tool', '--print', 'two words'], CodingAgent::argv('agent-tool --print "two words"'));

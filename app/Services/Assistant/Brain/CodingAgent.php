@@ -6,6 +6,7 @@ use App\Jobs\Assistant\CodingAgentTurnJob;
 use App\Jobs\Assistant\CodingAgentWriteJob;
 use App\Services\Assistant\Approvals;
 use App\Services\Node\NodeChoices;
+use App\Support\DisplaySession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -36,10 +37,11 @@ class CodingAgent
     public const WRITE_MAX_BYTES = 65536;
 
     /** Folder and file names a proposed write never touches, at any depth. */
-    private const NEVER_NAMES = ['.ssh', '.gnupg', '.aws', '.kube', '.docker', '.git', 'authorized_keys', 'shadow', 'gshadow', 'passwd', 'sudoers', 'credentials', 'credentials.json'];
+    private const NEVER_NAMES = ['.ssh', '.gnupg', '.aws', '.kube', '.docker', '.git', 'authorized_keys', 'shadow', 'gshadow', 'passwd', 'sudoers', 'credentials', 'credentials.json',
+        '.bashrc', '.bash_profile', '.bash_login', '.profile', '.zshrc', '.zprofile', '.zshenv', 'crontab'];
 
     /** System places a proposed write never touches, and a working folder is never inside. */
-    private const NEVER_ROOTS = ['/etc', '/boot', '/dev', '/proc', '/sys', '/root', '/bin', '/sbin', '/lib', '/lib64', '/usr', '/var/lib', '/var/run', '/run'];
+    private const NEVER_ROOTS = ['/etc', '/boot', '/dev', '/proc', '/sys', '/root', '/bin', '/sbin', '/lib', '/lib64', '/usr', '/var/lib', '/var/run', '/var/spool', '/run'];
 
     public function __construct(private readonly NodeChoices $choices) {}
 
@@ -195,6 +197,10 @@ class CodingAgent
      */
     public function file(string $userId, string $message, array $history, array $chat): ?array
     {
+        // A shared display that a PIN opened, a guest uses or a lock holds is never the owner's full sign-in.
+        if ($this->limitedSession()) {
+            return null;
+        }
         if (! $this->wanted($userId, is_string($chat['brain'] ?? null) ? $chat['brain'] : null) || $this->refusal($userId) !== null) {
             return null;
         }
@@ -215,6 +221,21 @@ class CodingAgent
         CodingAgentTurnJob::dispatch($id);
 
         return ['text' => 'The coding agent is working on that. The answer will be on the coding agent page when it is done.', 'mode' => 'agent', 'tool' => null, 'denied' => null, 'run' => $id];
+    }
+
+    /**
+     * True when the request being answered comes from a shared display in a limited state: opened
+     * with a PIN, used by a guest, or locked. A queue worker has no such session.
+     */
+    private function limitedSession(): bool
+    {
+        try {
+            $request = request();
+
+            return DisplaySession::openedByPin($request) || DisplaySession::mode($request) !== null;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /** Closes a run with its result. */
@@ -295,7 +316,7 @@ class CodingAgent
         $a = app(Approvals::class)->create($userId, [
             'kind' => 'agent_write', 'risk' => 'high',
             'title' => mb_substr('Coding agent wants to write: '.$resolved, 0, 200),
-            'detail' => "File: {$resolved}\nSize: {$bytes} bytes\n\n".mb_substr($content, 0, 1500).(mb_strlen($content) > 1500 ? "\n..." : ''),
+            'detail' => "File: {$resolved}\nSize: {$bytes} bytes\n\n".mb_substr($content, 0, 1500).(mb_strlen($content) > 1500 ? "\n... (".(mb_strlen($content) - 1500).' more characters are not shown here)' : ''),
         ]);
         DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => self::WRITE_TOOL, 'tool_args' => $args]);
 
@@ -308,6 +329,13 @@ class CodingAgent
      */
     public function approvedWrite(string $approvalId): string
     {
+        if ($this->limitedSession()) {
+            // A yes given on a display that a PIN opened is not the owner's full sign-in. Nothing is written.
+            $text = 'A write by the coding agent is approved on the owner\'s own sign-in, not on a display opened with a PIN. Nothing was written.';
+            DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => $text, 'updated_at' => now()]);
+
+            return $text;
+        }
         CodingAgentWriteJob::dispatch($approvalId);
 
         return 'Approved. The file is being written now.';
@@ -330,6 +358,8 @@ class CodingAgent
         $text = match (true) {
             ! $this->isOwner((string) $a->user_id) => 'Only the owner of this node can approve a write by the coding agent.',
             $path === null || $this->never($path) => 'That file is on the list the coding agent never writes to.',
+            // The place the path leads to changed after the owner read the card. The owner approved the other place.
+            $path !== (string) ($args['path'] ?? '') => 'The path now leads to a different place than the one approved. Nothing was written.',
             strlen($content) > self::WRITE_MAX_BYTES => 'That file is too large.',
             ! is_dir(dirname($path)) => 'The folder for that file does not exist.',
             is_dir($path) => 'That path is a folder, not a file.',
