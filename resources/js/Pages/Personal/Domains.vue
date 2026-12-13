@@ -77,7 +77,7 @@ async function check(d) {
     const j = await call(`/${d.id}/verify`, 'POST', null);
     if (!j) return;
     if (j.checked?.result === 'verified') notice.value = t('c_personal.adr_check_verified');
-    else error.value = t(j.checked?.result === 'no_answer' ? 'c_personal.adr_check_no_answer' : 'c_personal.adr_check_missing');
+    else error.value = t({ no_answer: 'c_personal.adr_check_no_answer', taken: 'c_personal.adr_check_taken' }[j.checked?.result] || 'c_personal.adr_check_missing');
 }
 const grants = ref({}); // domain id -> box id
 const grantBox = d => { if (grants.value[d.id]) call(`/${d.id}/boxes`, 'POST', { server_id: grants.value[d.id] }, t('c_personal.adr_box_added')); };

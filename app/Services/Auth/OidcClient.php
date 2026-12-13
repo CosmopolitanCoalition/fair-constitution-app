@@ -137,7 +137,8 @@ class OidcClient
             return null; // a public client: PKCE alone
         }
         $row = DB::table('user_secrets')->where('id', $provider->credential_id)->first();
-        if (! $row) {
+        // A domain or a certificate is never a client secret. Its sealed part stays on the node.
+        if (! $row || ($row->kind ?? null) === CredentialAccess::ASSET_KIND) {
             return null;
         }
         $this->access->log($row, null, 'signin', 'ok', null, (string) $provider->slug);

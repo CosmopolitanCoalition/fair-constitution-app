@@ -140,7 +140,7 @@ class SecurityController extends Controller
         $uid = (string) $request->user()->id;
         if (! empty($d['credential_id'])) {
             $c = DB::table('user_secrets')->where('id', $d['credential_id'])->first();
-            abort_unless($c && $access->manages($uid, $c), 422, 'Pick a stored secret you own for the client secret.');
+            abort_unless($c && $access->manages($uid, $c) && ($c->kind ?? null) !== CredentialAccess::ASSET_KIND, 422, 'Pick a stored secret you own for the client secret.');
         }
         $row = [
             'name' => $d['name'], 'issuer' => rtrim($d['issuer'], '/'), 'client_id' => $d['client_id'], 'credential_id' => $d['credential_id'] ?? null,

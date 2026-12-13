@@ -92,6 +92,8 @@ class ConnectionsController extends Controller
         }
         $existing = DB::table('user_secrets')->where('user_id', $uid)->where('name', $d['name'])->first();
         if ($existing) {
+            // A domain or a certificate is kept on its own page. Its sealed part is never replaced from this form.
+            abort_if(($existing->kind ?? null) === CredentialAccess::ASSET_KIND, 422, 'That name is in use by a domain or a certificate.');
             // The same name replaces the value. A credential the person no longer controls is never overwritten.
             abort_unless($access->manages($uid, $existing), 422, 'That name is in use by a credential you no longer control.');
             DB::table('user_secrets')->where('id', $existing->id)->update(

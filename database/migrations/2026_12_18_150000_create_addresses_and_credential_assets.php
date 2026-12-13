@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * credential_assets: the facts of a stored credential of type "domain" or "certificate" that are
  * not secret. The credential row (user_secrets) holds the owner, the sealed secret and the grants.
- * A domain name is held once on a node, which domain_key enforces.
+ * A proved domain name is held once on a node, which domain_key enforces. A name that is listed
+ * and not proved yet has no domain_key, so it does not keep the name from its owner.
  */
 return new class extends Migration
 {
@@ -58,7 +59,7 @@ return new class extends Migration
                 $t->uuid('credential_id')->primary();
                 $t->string('asset_type', 16); // domain | certificate
                 $t->string('domain', 253);
-                $t->string('domain_key', 253)->nullable()->unique(); // the name, on a domain row only
+                $t->string('domain_key', 253)->nullable()->unique(); // the name, on a proved domain row only
                 $t->uuid('domain_credential_id')->nullable(); // on a certificate: the domain it is for
                 $t->string('state', 16); // domain: unverified | verified. certificate: needs_acme | issued
                 $t->string('verify_token', 64)->nullable();

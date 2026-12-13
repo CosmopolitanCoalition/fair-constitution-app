@@ -47,6 +47,9 @@ class DomainAssets
     /** A date this many days ahead, or nearer, is flagged "soon". */
     public const SOON_DAYS = 30;
 
+    /** The note on a listed domain that another holder proved first. */
+    private const TAKEN_NOTE = 'Another owner has already proved this domain on this node.';
+
     /** The most boxes one domain is granted to. */
     private const MAX_BOXES = 20;
 
@@ -141,8 +144,15 @@ class DomainAssets
         if ($renews === null && trim((string) $renewsAt) !== '') {
             return 'Enter the renewal date as a date.';
         }
+        // A domain that a holder has proved is taken. A name nobody has proved yet stays open, so a
+        // person who only lists a name does not keep its real owner out.
         if (DB::table('credential_assets')->where('domain_key', $domain)->exists()) {
             return 'That domain is already listed on this node.';
+        }
+        $listed = DB::table('credential_assets as a')->join('user_secrets as s', 's.id', '=', 'a.credential_id')
+            ->where('a.asset_type', 'domain')->where('a.domain', $domain)->where('s.owner_type', $ownerType)->where('s.owner_id', $ownerId)->exists();
+        if ($listed) {
+            return 'That domain is already on the list of this owner.';
         }
         $uid = (string) $by->id;
         if (DB::table('user_secrets')->where('user_id', $uid)->count() >= self::MAX_ROWS) {
@@ -160,7 +170,8 @@ class DomainAssets
                     'created_at' => now(), 'updated_at' => now(),
                 ]);
                 DB::table('credential_assets')->insert([
-                    'credential_id' => $id, 'asset_type' => 'domain', 'domain' => $domain, 'domain_key' => $domain,
+                    // domain_key is set when the domain is proved. It holds the name for one holder.
+                    'credential_id' => $id, 'asset_type' => 'domain', 'domain' => $domain, 'domain_key' => null,
                     'state' => 'unverified', 'verify_token' => $token, 'renews_at' => $renews,
                     'flag' => $this->flagFor($renews), 'flagged_at' => $this->flagFor($renews) === null ? null : now(),
                     'created_at' => now(), 'updated_at' => now(),
@@ -206,7 +217,7 @@ class DomainAssets
     /**
      * Looks the TXT record up once and saves the result.
      *
-     * @return array{ok: bool, result: string, message: string} result is verified, missing, no_answer or refused
+     * @return array{ok: bool, result: string, message: string} result is verified, missing, taken, no_answer or refused
      */
     public function verify(User $by, string $id): array
     {
@@ -215,14 +226,14 @@ class DomainAssets
             return ['ok' => false, 'result' => 'refused', 'message' => 'This domain is not yours.'];
         }
         $found = $this->check($row);
-        $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'verify', 'ok', null, $found === true ? 'verified' : ($found === null ? 'no answer' : 'record missing'));
-        if ($found === true) {
-            return ['ok' => true, 'result' => 'verified', 'message' => 'The domain is verified.'];
-        }
+        $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'verify', 'ok', null, $found ?? 'no answer');
 
-        return $found === null
-            ? ['ok' => false, 'result' => 'no_answer', 'message' => 'The lookup got no answer. Try again in a few minutes.']
-            : ['ok' => false, 'result' => 'missing', 'message' => 'The record was not found. A new record can take some time to appear. Try again later.'];
+        return match ($found) {
+            'verified' => ['ok' => true, 'result' => 'verified', 'message' => 'The domain is verified.'],
+            'taken' => ['ok' => false, 'result' => 'taken', 'message' => self::TAKEN_NOTE],
+            null => ['ok' => false, 'result' => 'no_answer', 'message' => 'The lookup got no answer. Try again in a few minutes.'],
+            default => ['ok' => false, 'result' => 'missing', 'message' => 'The record was not found. A new record can take some time to appear. Try again later.'],
+        };
     }
 
     /** Lets a trusted box host a verified domain. An earlier grant to the same box is replaced. */
@@ -285,12 +296,15 @@ class DomainAssets
         }
         $certificates = DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $row->credential_id)
             ->limit(self::CHUNK)->pluck('credential_id')->all();
-        DB::transaction(function () use ($row, $certificates) {
+        // The addresses under the name belong to the holder that proved it. A list entry that was
+        // never proved, or that another holder has since replaced, takes no address with it.
+        $holdsZone = $row->state === 'verified' || $this->lastHolder($row);
+        DB::transaction(function () use ($row, $certificates, $holdsZone) {
             $ids = array_merge($certificates, [$row->credential_id]);
             DB::table('credential_grants')->whereIn('credential_id', $ids)->delete();
             DB::table('credential_assets')->whereIn('credential_id', $ids)->delete();
             DB::table('user_secrets')->whereIn('id', $ids)->where('kind', CredentialAccess::ASSET_KIND)->delete();
-            if (Schema::hasTable('addresses')) {
+            if ($holdsZone && Schema::hasTable('addresses')) {
                 DB::table('addresses')->where('zone_kind', 'domain')->where('zone', $row->domain)->delete();
             }
         });
@@ -527,7 +541,7 @@ class DomainAssets
             foreach ($due as $row) {
                 $found = $this->check($row);
                 $out['rechecked']++;
-                if ($found === false) {
+                if ($found === 'missing') {
                     $out['lapsed']++;
                 }
             }
@@ -537,10 +551,12 @@ class DomainAssets
     }
 
     /**
-     * One lookup of a domain's record, saved on the row. True: the record is there. False: the
-     * resolver answered and the record is not there. Null: the resolver gave no answer.
+     * One lookup of a domain's record, saved on the row. "verified": the record is there and this
+     * holder holds the name. "missing": the resolver answered and the record is not there.
+     * "taken": the record is there, and another holder proved the same name first. Null: the
+     * resolver gave no answer, so nothing changes.
      */
-    private function check(object $row): ?bool
+    private function check(object $row): ?string
     {
         $record = $this->record($row);
         try {
@@ -558,11 +574,52 @@ class DomainAssets
                 $found = true;
             }
         }
-        DB::table('credential_assets')->where('credential_id', $row->credential_id)->update($found
-            ? ['state' => 'verified', 'verified_at' => $row->state === 'verified' && $row->verified_at ? $row->verified_at : now(), 'checked_at' => now(), 'note' => null, 'updated_at' => now()]
-            : ['state' => 'unverified', 'checked_at' => now(), 'note' => 'The verification record was not found at the last check.', 'updated_at' => now()]);
+        $assets = fn () => DB::table('credential_assets')->where('credential_id', $row->credential_id);
+        if (! $found) {
+            // The name is free again for a holder that can prove it.
+            $assets()->update(['state' => 'unverified', 'domain_key' => null, 'checked_at' => now(), 'note' => 'The verification record was not found at the last check.', 'updated_at' => now()]);
 
-        return $found;
+            return 'missing';
+        }
+
+        $was = $row->state === 'verified';
+        try {
+            $taken = ! $was && DB::table('credential_assets')->where('domain_key', $row->domain)->where('credential_id', '!=', $row->credential_id)->exists();
+            if (! $taken) {
+                // Addresses left under the name by an earlier holder do not pass to this one.
+                $clear = ! $was && ! $this->lastHolder($row) && Schema::hasTable('addresses');
+                DB::transaction(function () use ($row, $was, $clear, $assets) {
+                    if ($clear) {
+                        DB::table('addresses')->where('zone_kind', 'domain')->where('zone', $row->domain)->delete();
+                    }
+                    $assets()->update([
+                        'state' => 'verified', 'domain_key' => $row->domain, 'verified_at' => $was && $row->verified_at ? $row->verified_at : now(),
+                        'checked_at' => now(), 'note' => null, 'updated_at' => now(),
+                    ]);
+                });
+            }
+        } catch (QueryException) {
+            // The unique index on domain_key refused: another holder proved the name a moment ago.
+            $taken = true;
+        }
+        if ($taken) {
+            $assets()->update(['checked_at' => now(), 'note' => self::TAKEN_NOTE, 'updated_at' => now()]);
+
+            return 'taken';
+        }
+
+        return 'verified';
+    }
+
+    /** Was this list entry the last one to prove its domain? Addresses under the name are its holder's. */
+    private function lastHolder(object $row): bool
+    {
+        if (empty($row->verified_at)) {
+            return false;
+        }
+
+        return ! DB::table('credential_assets')->where('asset_type', 'domain')->where('domain', $row->domain)
+            ->where('credential_id', '!=', $row->credential_id)->where('verified_at', '>', $row->verified_at)->exists();
     }
 
     private function storeCertificate(User $by, object $domain, string $state, ?string $certificate, ?string $privateKey, ?Carbon $expires, ?string $issuer, ?string $note): ?string

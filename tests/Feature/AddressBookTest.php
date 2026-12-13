@@ -319,8 +319,14 @@ class AddressBookTest extends TestCase
         $this->assertSame(['rivers.example', 'unverified', true], [$domain['name'], $domain['state'], $domain['can_manage']]);
         $this->assertSame('_cga-verify.rivers.example', $domain['record']['host']);
         $this->assertStringStartsWith(DomainAssets::VERIFY_PREFIX, $domain['record']['value']);
-        // One domain is listed once on a node.
-        $this->actingAs($bo)->postJson('/settings/domains', ['owner_type' => 'user', 'owner_id' => $bo->id, 'name' => 'rivers.example'])->assertStatus(422);
+        // An owner lists a domain once. A name nobody has proved yet stays open: another person who
+        // lists it does not keep its owner out.
+        $this->actingAs($ann)->postJson('/settings/domains', ['owner_type' => 'user', 'owner_id' => $ann->id, 'name' => 'rivers.example'])->assertStatus(422);
+        $cy = $this->person('cy@example.test');
+        $this->actingAs($cy)->postJson('/settings/domains', ['owner_type' => 'user', 'owner_id' => $cy->id, 'name' => 'rivers.example'])->assertOk();
+        $theirs = DB::table('credential_assets as a')->join('user_secrets as s', 's.id', '=', 'a.credential_id')
+            ->where('a.domain', 'rivers.example')->where('s.owner_id', $cy->id)->first(['a.credential_id', 'a.verify_token']);
+        $this->assertNotSame($domain['record']['value'], DomainAssets::VERIFY_PREFIX.$theirs->verify_token);
 
         // The record is not there yet. Nothing is hosted before the domain is proved.
         $this->dnsAnswers([]);
@@ -336,6 +342,12 @@ class AddressBookTest extends TestCase
         $this->actingAs($ann)->postJson("/settings/domains/$id/verify")->assertOk()->assertJsonPath('checked.result', 'verified');
         $this->actingAs($bo)->postJson("/settings/domains/$id/boxes", ['server_id' => $box])->assertStatus(422);
         $this->actingAs($bo)->deleteJson("/settings/domains/$id")->assertStatus(422);
+        // A proved domain is held once on a node. It is not listed again, and an earlier list entry cannot be proved.
+        $this->actingAs($bo)->postJson('/settings/domains', ['owner_type' => 'user', 'owner_id' => $bo->id, 'name' => 'rivers.example'])->assertStatus(422);
+        $this->dnsAnswers([$domain['record']['value'], DomainAssets::VERIFY_PREFIX.$theirs->verify_token]);
+        $this->actingAs($cy)->postJson("/settings/domains/{$theirs->credential_id}/verify")->assertOk()->assertJsonPath('checked.result', 'taken');
+        $this->assertSame('unverified', DB::table('credential_assets')->where('credential_id', $theirs->credential_id)->value('state'));
+        $this->assertSame((string) $ann->id, (string) app(DomainAssets::class)->verified('rivers.example')->owner_id);
         $this->assertSame([], $this->actingAs($bo)->getJson('/settings/domains/list')->assertOk()->json('domains'));
 
         // The owner lets a trusted box host it. A box this node does not trust is refused.
@@ -357,6 +369,11 @@ class AddressBookTest extends TestCase
         $this->actingAs($bo)->deleteJson("/settings/domains/$id/boxes/{$grant->id}")->assertStatus(422);
         $this->actingAs($ann)->deleteJson("/settings/domains/$id/boxes/{$grant->id}")->assertOk();
         $this->assertSame(['this_box'], array_column(app(AddressBook::class)->resolve('alex@rivers.example')['boxes'], 'tier'));
+
+        // Removing a list entry that was never proved takes no address of the holder with it.
+        $this->actingAs($cy)->deleteJson("/settings/domains/{$theirs->credential_id}")->assertOk();
+        $this->assertSame(1, DB::table('addresses')->where('zone', 'rivers.example')->count());
+        $this->assertSame('verified', DB::table('credential_assets')->where('credential_id', $id)->value('state'));
 
         // A household's domain: the head manages it. A member reads it and changes nothing.
         $household = app(Households::class)->home((string) $ann->id);
