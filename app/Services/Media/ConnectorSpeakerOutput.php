@@ -64,8 +64,9 @@ class ConnectorSpeakerOutput implements SpeakerOutput
                 return $s;
             }
         }
+        // Whole words only: "it" is not the kitchen.
         foreach ($all as $s) {
-            if (str_contains(self::clean((string) $s['name']), $want)) {
+            if (str_contains(' '.self::clean((string) $s['name']).' ', ' '.$want.' ')) {
                 return $s;
             }
         }
@@ -98,7 +99,9 @@ class ConnectorSpeakerOutput implements SpeakerOutput
         }
         $value = $value === null ? null : max(0, min(100, $value));
         if (str_starts_with($speakerId, 'device:')) {
-            $said = $this->devices->run($userId, (string) $speaker['name'], self::DEVICE_ROLES[$action], $action === 'volume' ? $value : null);
+            // The device is found again by its name, in the form the device lookup compares.
+            $named = trim((string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower((string) $speaker['name'])));
+            $said = $this->devices->run($userId, $named, self::DEVICE_ROLES[$action], $action === 'volume' ? $value : null);
 
             return $said ?? 'That speaker was not found.';
         }
@@ -126,11 +129,12 @@ class ConnectorSpeakerOutput implements SpeakerOutput
             $data['enqueue'] = 'add';
         }
 
-        return $this->service($userId, 'play_media', $data, (string) $speaker['name']);
+        // A file added to the queue changes no speaker in the list, so the kept list stays.
+        return $this->service($userId, 'play_media', $data, (string) $speaker['name'], $queue);
     }
 
     /** One call to a Home Assistant media_player service. */
-    private function service(string $userId, string $service, array $data, string $name): string
+    private function service(string $userId, string $service, array $data, string $name, bool $keepList = false): string
     {
         $client = $this->integrations->client($userId, 'home_assistant');
         if (! $client) {
@@ -141,7 +145,9 @@ class ConnectorSpeakerOutput implements SpeakerOutput
         } catch (\Throwable) {
             return 'Home Assistant did not answer.';
         }
-        Cache::forget(self::cacheKey($userId));
+        if (! $keepList) {
+            Cache::forget(self::cacheKey($userId));
+        }
 
         return $ok ? '' : 'The '.$name.' refused that.';
     }

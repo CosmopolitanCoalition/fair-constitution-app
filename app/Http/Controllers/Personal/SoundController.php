@@ -18,7 +18,8 @@ use Inertia\Inertia;
  * A person chooses this screen or one of their speakers and speaker groups. The speakers come
  * from the speaker output interface. The person's choice of sound language and caption language
  * is kept here too, so the player opens every film the same way.
- * Everyone signed in reads the page. A guest on a shared display, and a locked display, change nothing.
+ * Everyone signed in reads the page. A shared display in guest mode or locked does not reach these
+ * addresses (ScopeSharedDisplay). Every write also refuses such a display itself.
  */
 class SoundController extends Controller
 {

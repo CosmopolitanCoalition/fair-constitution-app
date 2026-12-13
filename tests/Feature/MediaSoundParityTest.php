@@ -242,9 +242,11 @@ class MediaSoundParityTest extends TestCase
         $this->postJson('/settings/sound/output', ['speaker' => 'ha:media_player.cellar'])->assertStatus(422);
         $this->getJson('/settings/sound/now')->assertOk()->assertJsonPath('speaker.title', 'A song');
 
-        // The display goes to guest mode. The guest still reads the page, and changes nothing.
+        // The display goes to guest mode. A guest display reaches the picker and the guest page only
+        // (ScopeSharedDisplay), so the guest sees no speaker of a member and changes nothing.
         $guest = ['display' => ['household' => (string) Str::uuid(), 'mode' => 'guest']];
-        $this->withSession($guest)->getJson('/settings/sound/list')->assertOk()->assertJsonPath('can_change', false);
+        $this->withSession($guest)->getJson('/settings/sound/list')->assertForbidden();
+        $this->withSession($guest)->getJson('/settings/sound/now')->assertForbidden();
         $this->withSession($guest)->postJson('/settings/sound/output', ['speaker' => 'screen'])->assertForbidden();
         $this->withSession($guest)->postJson('/settings/sound/act', ['action' => 'pause'])->assertForbidden();
         $this->withSession($guest)->postJson('/settings/sound/play', ['path' => 'a.mp3'])->assertForbidden();
