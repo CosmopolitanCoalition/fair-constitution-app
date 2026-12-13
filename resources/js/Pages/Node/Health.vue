@@ -15,10 +15,22 @@ async function load() {
         snap.value = await r.json(); error.value = '';
     } catch (e) { error.value = e.message; }
 }
-onMounted(() => { load(); timer = setInterval(load, 10000); });
+// W-0514: the last stored measurement of the node's services. It changes about once an hour, so it is read once.
+const measure = ref(null), measureRead = ref(false);
+async function loadMeasure() {
+    try {
+        const r = await fetch('/node/health/measure', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (r.ok) measure.value = (await r.json()).measure;
+    } catch { /* The section then shows that there is no measurement. */ }
+    measureRead.value = true;
+}
+onMounted(() => { load(); loadMeasure(); timer = setInterval(load, 10000); });
 onBeforeUnmount(() => clearInterval(timer));
 
 const gb = n => (n / 1073741824).toFixed(1);
+// A size in the unit a person reads most easily.
+const size = n => (n == null ? t('c_personal.nms_unknown') : n >= 1073741824 ? `${gb(n)} GB` : `${n > 0 ? Math.max(1, Math.round(n / 1048576)) : 0} MB`);
+const when = iso => new Date(iso).toLocaleString();
 const uptime = computed(() => {
     const s = snap.value?.uptime_seconds || 0;
     return t('c_personal.health_up_fmt', { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600) });
@@ -54,6 +66,59 @@ const bars = computed(() => {
                 <span v-if="p.detail" class="muted"> {{ p.detail }}</span>
             </p>
             <Link href="/node/backups">{{ t('c_personal.bkd_health_open') }}</Link>
+        </section>
+        <section v-if="measureRead" class="app-setting-card" aria-labelledby="hm">
+            <h2 id="hm">{{ t('c_personal.nms_title') }}</h2>
+            <p v-if="!measure" class="muted">{{ t('c_personal.nms_none') }}</p>
+            <template v-else>
+                <p>{{ t('c_personal.nms_intro', { when: when(measure.measured_at) }) }}</p>
+                <p v-for="w in measure.warnings" :key="w.service" class="field-error" role="alert">
+                    {{ t('c_personal.nms_process_warning', { service: w.service, n: w.processes, before: w.before }) }}
+                </p>
+                <h3>{{ t('c_personal.nms_kits_title') }}</h3>
+                <p class="muted">{{ t('c_personal.nms_host_has', { size: size(measure.host.memory_bytes || null) }) }}</p>
+                <table class="ht">
+                    <thead><tr>
+                        <th scope="col">{{ t('c_personal.nms_kit') }}</th>
+                        <th scope="col">{{ t('c_personal.nms_memory_need') }}</th>
+                        <th scope="col">{{ t('c_personal.nms_disk_need') }}</th>
+                        <th scope="col">{{ t('c_personal.nms_result') }}</th>
+                    </tr></thead>
+                    <tbody><tr v-for="k in measure.kits" :key="k.id">
+                        <td>{{ t(`c_personal.nms_kit_${k.id}`) }} <span class="muted">{{ k.on ? t('c_personal.nms_on') : t('c_personal.nms_off') }}</span></td>
+                        <td>{{ size(k.memory_bytes) }}<span v-if="k.host_pct != null" class="muted"> {{ t('c_personal.nms_of_host', { pct: k.host_pct }) }}</span></td>
+                        <td>{{ size(k.disk_bytes) }}</td>
+                        <td>
+                            {{ k.fits == null ? t('c_personal.nms_fit_unknown') : k.fits ? t('c_personal.nms_fits') : t('c_personal.nms_too_big') }}
+                            <span v-if="k.not_measured.length" class="muted"> {{ t('c_personal.nms_not_measured', { list: k.not_measured.join(', ') }) }}</span>
+                        </td>
+                    </tr></tbody>
+                </table>
+                <p v-if="measure.kits.some(k => k.has_configured)" class="muted">{{ t('c_personal.nms_configured_note') }}</p>
+                <h3>{{ t('c_personal.nms_services_title') }}</h3>
+                <table class="ht">
+                    <thead><tr>
+                        <th scope="col">{{ t('c_personal.nms_service') }}</th>
+                        <th scope="col">{{ t('c_personal.health_memory') }}</th>
+                        <th scope="col">{{ t('c_personal.nms_processes') }}</th>
+                        <th scope="col">{{ t('c_personal.nms_disk') }}</th>
+                    </tr></thead>
+                    <tbody><tr v-for="s in measure.services" :key="s.id">
+                        <td>{{ s.id }}</td>
+                        <td>{{ size(s.memory_bytes) }}<span v-if="s.memory_limit_bytes" class="muted"> {{ t('c_personal.nms_limit', { size: size(s.memory_limit_bytes) }) }}</span></td>
+                        <td>{{ s.processes ?? t('c_personal.nms_unknown') }}</td>
+                        <td>{{ size(s.disk_bytes) }}</td>
+                    </tr></tbody>
+                </table>
+                <template v-if="measure.host.disks.length">
+                    <h3>{{ t('c_personal.nms_disks_title') }}</h3>
+                    <p v-for="(d, i) in measure.host.disks" :key="i">
+                        {{ d.uses.map(u => t(`c_personal.nms_use_${u}`)).join(', ') }}:
+                        {{ t('c_personal.nms_disk_line', { free: size(d.free), total: size(d.total), pct: d.pct }) }}
+                    </p>
+                </template>
+                <p class="muted">{{ t('c_personal.nms_how') }}</p>
+            </template>
         </section>
         <template v-if="snap?.system">
             <section class="app-setting-card" aria-labelledby="hp">

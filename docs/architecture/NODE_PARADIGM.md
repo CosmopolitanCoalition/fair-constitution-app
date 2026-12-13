@@ -139,6 +139,8 @@ The compose files define these services. Which ones each node set truly needs is
 
 A box can run one set or all of them. The running demo box runs every set. Measure on it before cutting a service.
 
+The measurement is built (W-0514). `php artisan node:measure` stores what each service uses. `scripts/node-measure-host.sh` adds the containers the app cannot read. The node health page shows the last result per kit. The table above still holds no measured numbers: the command must run on the demo box first.
+
 ## 11. Data privacy and replication (designs)
 
 Proposed, not built. See `NODE_MESH_AND_DATA_SHARING.drawio`.

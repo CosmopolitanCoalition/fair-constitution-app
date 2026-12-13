@@ -350,6 +350,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::get('/people', [\App\Http\Controllers\Node\PeopleController::class, 'show'])->name('node.people');
     Route::get('/health', [\App\Http\Controllers\Node\HostHealthController::class, 'page'])->name('node.health');
     Route::get('/health/data', [\App\Http\Controllers\Node\HostHealthController::class, 'data'])->middleware('throttle:60,1,jv-node-health-data')->name('node.health.data');
+    // W-0514 - the last stored measurement of what each service of this node uses. Read only.
+    Route::get('/health/measure', [\App\Http\Controllers\Node\HostHealthController::class, 'measure'])->middleware('throttle:60,1,jv-node-health-measure')->name('node.health.measure');
     // Backups: when each kind was last made, checked and sent. The operator sets the target and starts a check.
     Route::get('/backups', [\App\Http\Controllers\Node\BackupsController::class, 'page'])->name('node.backups');
     Route::get('/backups/data', [\App\Http\Controllers\Node\BackupsController::class, 'data'])->middleware('throttle:60,1,jv-node-backups-data')->name('node.backups.data');

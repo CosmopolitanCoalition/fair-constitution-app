@@ -82,4 +82,40 @@ class BindMountCheckTest extends TestCase
 
         $this->assertTrue(BindMountCheck::applied($info, '/archive', '/mnt/data/archive'));
     }
+
+    public function test_a_btrfs_subvolume_is_removed_from_the_root_before_the_match(): void
+    {
+        // The root disk is btrfs with the subvolume /@. Field 4 starts with the subvolume.
+        $app = '120 90 0:31 /@/home/wos/fair-constitution-app /var/www/html rw,relatime - btrfs /dev/sda2 rw,space_cache=v2,subvolid=256,subvol=/@';
+        $same = [$app, '121 90 0:31 /@/srv/archive /archive ro,relatime - btrfs /dev/sda2 rw,space_cache=v2,subvolid=256,subvol=/@'];
+        // A data disk mounted at /mnt/data from its subvolume /@data.
+        $data = [$app, '122 90 0:44 /@data/archive /archive ro,relatime master:1 - btrfs /dev/sdc1 rw,subvolid=257,subvol=/@data'];
+        // .env was changed, the containers were not recreated: the default folder is still bound.
+        $old = [$app, '123 90 0:31 /@/home/wos/fair-constitution-app/data/archive /archive ro - btrfs /dev/sda2 rw,subvolid=256,subvol=/@'];
+
+        $this->assertTrue(BindMountCheck::applied($same, '/archive', '/srv/archive'));
+        $this->assertTrue(BindMountCheck::applied($data, '/archive', '/mnt/data/archive'));
+        $this->assertFalse(BindMountCheck::applied($old, '/archive', '/mnt/data/archive'));
+    }
+
+    public function test_a_whole_subvolume_bind_follows_the_whole_disk_rule(): void
+    {
+        $app = '130 90 0:31 /@/home/wos/fair-constitution-app /var/www/html rw - btrfs /dev/sda2 rw,subvolid=256,subvol=/@';
+        $info = [$app, '131 90 0:44 /@data /archive ro - btrfs /dev/sdc1 rw,subvolid=257,subvol=/@data'];
+
+        $this->assertTrue(BindMountCheck::applied($info, '/archive', '/mnt/data'));
+    }
+
+    public function test_the_mount_table_is_read_from_a_file_and_a_missing_file_is_empty(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'mnt');
+        file_put_contents($file, self::APP."\n\n".'140 90 8:33 /archive /archive ro,relatime - ext4 /dev/sdc1 rw'."\n");
+
+        $table = BindMountCheck::table($file);
+        @unlink($file);
+
+        $this->assertCount(2, $table);
+        $this->assertTrue(BindMountCheck::applied($table, '/archive', '/mnt/data/archive'));
+        $this->assertSame([], BindMountCheck::table($file.'.gone'));
+    }
 }

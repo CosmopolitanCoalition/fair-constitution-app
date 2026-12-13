@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Assistant\HostHealth;
 use App\Services\Assistant\RoomDevices;
 use App\Services\Backup\BackupStatus;
+use App\Services\Node\NodeMeasure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -32,5 +33,17 @@ class HostHealthController extends Controller
         }
 
         return response()->json($out);
+    }
+
+    /** W-0514 - the last stored measurement of the node's services, per kit. Null when nothing was measured yet. */
+    public function measure(NodeMeasure $measure)
+    {
+        try {
+            $report = $measure->report();
+        } catch (\Throwable) {
+            $report = null;
+        }
+
+        return response()->json(['measure' => $report]);
     }
 }

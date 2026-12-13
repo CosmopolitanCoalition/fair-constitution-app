@@ -48,6 +48,8 @@ Schedule::command('backup:files')->dailyAt('02:40')->withoutOverlapping(600)->ru
 Schedule::command('backup:deliver')->hourlyAt(30)->withoutOverlapping(600)->runInBackground()->onOneServer();
 
 Schedule::command('accounts:sync')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground()->onOneServer();
+// W-0514: what each service of this node uses, once an hour. The run is a few small reads. It also measures the scheduler's own container.
+Schedule::command('node:measure')->hourlyAt(20)->withoutOverlapping(30)->onOneServer();
 // Routines with a time of day start within the minute. Each is claimed for the day first, so it runs once. No routine with a time means one small query.
 Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 
