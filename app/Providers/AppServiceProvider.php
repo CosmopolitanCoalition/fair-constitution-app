@@ -33,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
             $app->make(\App\Domain\Engine\Contracts\ResolvesRoles::class),
             $app->make(\App\Services\Household\Households::class),
             $app->make(\App\Services\Assistant\ToolCatalog::class),
+            // W-0522 - the datastore policy of a household or an organization.
+            $app->make(\App\Services\Assistant\StorePolicy::class),
         ));
 
         // W-0519 - the node-level model key. The assistant asks this interface; a keyset can take it over.

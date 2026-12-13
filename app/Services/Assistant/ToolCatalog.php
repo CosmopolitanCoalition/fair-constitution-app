@@ -50,6 +50,8 @@ class ToolCatalog
         'organizations' => ['name' => 'Organizations', 'note' => 'Lists the organizations you belong to.'],
         'node' => ['name' => 'This node', 'note' => 'Health of this node and outside accounts.'],
         'screens' => ['name' => 'Screens', 'note' => 'Opens a page on this screen or on one of your paired screens.'],
+        // Lane role-rail.
+        'offices' => ['name' => 'Offices you hold', 'note' => 'Reads the seats you hold now. These tools are there only while you hold the seat.'],
     ];
 
     /**
@@ -57,6 +59,8 @@ class ToolCatalog
      * A asks the owner before it acts. "store" is the datastore the tool uses, if any.
      * "state" is what is claimed here: built, partial or planned. A tool with no handler in
      * AssistantTools is reported as not built, whatever this says.
+     * "role_toolkit" is optional. It names a role toolkit of the permission check (AssistantAccess::TOOLKIT_ROLES).
+     * A tool that names one is offered and run only while the person holds a role of that toolkit.
      */
     private const TOOLS = [
         ['id' => 'agenda', 'name' => 'Agenda', 'toolkit' => 'calendar', 'does' => 'Read today\'s and this week\'s events.', 'reads' => 'Your calendar and the calendars your household shares.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['What is on today', 'What is my week'], 'store' => 'calendar', 'state' => 'built'],
@@ -77,6 +81,8 @@ class ToolCatalog
         ['id' => 'my_organizations', 'name' => 'My organizations', 'toolkit' => 'organizations', 'does' => 'List the organizations you belong to now.', 'reads' => 'The names of the organizations you are an active member of.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Which organizations am I in', 'My organizations'], 'store' => 'organization_records', 'state' => 'partial'],
         ['id' => 'show_page', 'name' => 'Show a page on a screen', 'toolkit' => 'screens', 'does' => 'Open a page on this screen, or on one of your paired screens when you name it. Give the page, for example calendar, tasks, notes, messages, home or media.', 'reads' => 'The names of your paired screens and of the screens of your household.', 'writes' => 'Which page a screen shows. Nothing you said is kept.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Show my', 'Show the', 'Open my', 'Open the', 'Go to my'], 'store' => null, 'state' => 'built'],
         ['id' => 'admin', 'name' => 'Provider admin (Twilio, cloud reads)', 'toolkit' => 'node', 'does' => 'Allow-listed actions on outside accounts.', 'reads' => 'Account details at an outside provider.', 'writes' => 'Changes at an outside provider, only after you approve them.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => [], 'store' => 'vault', 'state' => 'planned'],
+        // Lane role-rail.
+        ['id' => 'rrl_my_seats', 'name' => 'My seats', 'toolkit' => 'offices', 'does' => 'List the legislature seats you hold now and when each term ends.', 'reads' => 'Your own current seats in a legislature.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Which seats do I hold', 'My seats'], 'store' => 'community_record', 'state' => 'built', 'role_toolkit' => 'legislature'],
     ];
 
     /** The tools a guest on a shared display may use, to read only. */
@@ -114,6 +120,7 @@ class ToolCatalog
                 'class' => $t['class'], 'needs_approval' => $t['class'] === 'A',
                 'min_surface' => $t['min_surface'], 'phrases' => $t['phrases'], 'store' => $t['store'],
                 'status' => $built ? $t['state'] : 'not_built',
+                'role_toolkit' => $t['role_toolkit'] ?? null,
             ];
         }
 
@@ -156,7 +163,7 @@ class ToolCatalog
         $out = [];
         foreach (self::TOOLS as $t) {
             $out[] = ['id' => $t['id'], 'name' => $t['name'], 'does' => $t['does'], 'class' => $t['class'], 'min_surface' => $t['min_surface'],
-                'phrases' => $t['phrases'], 'store' => $t['store'], 'status' => $t['state']];
+                'phrases' => $t['phrases'], 'store' => $t['store'], 'status' => $t['state'], 'role_toolkit' => $t['role_toolkit'] ?? null];
         }
 
         return $out;

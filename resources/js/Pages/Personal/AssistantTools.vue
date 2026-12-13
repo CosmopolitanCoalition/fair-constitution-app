@@ -15,6 +15,7 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import Btn from '@/Components/Ui/Btn.vue';
 
 const props = defineProps({
     toolkits: Array, tools: Array, households: Array, can_node: Boolean,
@@ -24,6 +25,8 @@ const props = defineProps({
     held_toolkits: { type: Array, default: () => [] },
     // The newest requests the node refused for this person.
     refusals: { type: Array, default: () => [] },
+    // The shared stores this person sets the policy of, as a household head or an organization officer (W-0522).
+    store_policies: { type: Array, default: () => [] },
 });
 const { t } = useI18n();
 const state = ref({ toolkits: props.toolkits, tools: props.tools, households: props.households, access: props.access, held_toolkits: props.held_toolkits, refusals: props.refusals });
@@ -59,7 +62,10 @@ const why = x => {
 
 // The server gives a refusal as a reason code. The sentence shown is the translated one.
 const REASONS = ['switched-off', 'kit-off', 'role-not-held', 'not-a-member', 'guest-read-only', 'guest-not-shared', 'owner-policy-not-set', 'community-read-only', 'vault-is-never-read', 'not-built'];
+// The reasons of the datastore policy (W-0522).
+const POLICY_REASONS = ['not-an-org-member', 'owner-not-shared', 'relationship-ended', 'sealed-until-released', 'former-read-only'];
 const refusedWhy = reason => {
+    if (POLICY_REASONS.includes(reason)) return t('c_personal.rrl_why_' + reason.replaceAll('-', '_'));
     if ((reason || '').startsWith('missing-right')) return t('c_personal.apm_why_missing_right');
     if (reason === 'node-forbids') return t('c_personal.pmg_why_node_forbids');
     if (reason === 'household-off') return t('c_personal.pmg_why_household_off');
@@ -69,6 +75,23 @@ const refusedWhy = reason => {
 const now = x => (scope.value === 'me' ? state.value.access?.[x.id] || null : null);
 const toolName = id => state.value.tools.find(x => x.id === id)?.name || id || t('c_personal.apm_no_tool');
 const when = at => { const d = new Date(at); return Number.isNaN(d.getTime()) ? at : d.toLocaleString(); };
+// The name of a tool set the person holds now.
+const kitName = k => (k === 'legislature' ? t('c_personal.rrl_kit_legislature') : t('c_personal.apm_kit_' + k));
+
+// The shared stores this person sets the policy of. Each row is saved on its own.
+const owners = ref(props.store_policies.map(o => ({ ...o, stores: o.stores.map(s => ({ ...s })) })));
+async function savePolicy(owner, s) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const body = { owner_kind: owner.kind, owner_id: owner.id, store: s.id, audience: s.audience, after: s.after, released: s.after === 'sealed' && !!s.released };
+        const r = await csrfFetch('/settings/tools/store-policy', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        owners.value = (j.store_policies || []).map(o => ({ ...o, stores: o.stores.map(x => ({ ...x })) }));
+        state.value = { ...state.value, refusals: j.refusals || state.value.refusals };
+        notice.value = t('c_personal.tcs_saved');
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
 
 // A refused or failed switch puts the checkbox back, so the page never shows a state that was not saved.
 async function flip(kind, id, on, box = null) {
@@ -135,7 +158,7 @@ async function flip(kind, id, on, box = null) {
             <h3 id="tcs-now">{{ t('c_personal.apm_title') }}</h3>
             <p class="muted">{{ t('c_personal.apm_intro') }}</p>
             <p v-if="state.held_toolkits.length"><strong>{{ t('c_personal.apm_toolkits') }}</strong>
-                <StatusBadge v-for="k in state.held_toolkits" :key="k" tone="success">{{ t('c_personal.apm_kit_' + k) }}</StatusBadge>
+                <StatusBadge v-for="k in state.held_toolkits" :key="k" tone="success">{{ kitName(k) }}</StatusBadge>
             </p>
             <h4>{{ t('c_personal.apm_refusals') }}</h4>
             <p v-if="!state.refusals.length" class="muted">{{ t('c_personal.apm_refusals_none') }}</p>
@@ -146,10 +169,39 @@ async function flip(kind, id, on, box = null) {
                         <tr v-for="(r, i) in state.refusals" :key="i">
                             <td>{{ when(r.at) }}</td>
                             <td>{{ r.tool ? toolName(r.tool) : (r.store || t('c_personal.apm_no_tool')) }}</td>
-                            <td>{{ refusedWhy(r.reason) }}</td>
+                            <td>{{ refusedWhy(r.reason) }}<template v-if="r.owner"> {{ t('c_personal.rrl_refusal_owner', { name: r.owner }) }}</template></td>
                         </tr>
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <section v-if="owners.length" class="app-setting-card" aria-labelledby="rrl-policy">
+            <h3 id="rrl-policy">{{ t('c_personal.rrl_title') }}</h3>
+            <p class="muted">{{ t('c_personal.rrl_intro') }}</p>
+            <div v-for="o in owners" :key="o.kind + o.id" class="rrl-owner">
+                <h4>{{ o.kind === 'household' ? t('c_personal.rrl_owner_household', { name: o.name }) : t('c_personal.rrl_owner_organization', { name: o.name }) }}</h4>
+                <ul class="tcs-tools">
+                    <li v-for="s in o.stores" :key="s.id">
+                        <p><strong>{{ s.name }}</strong></p>
+                        <Field :label="t('c_personal.rrl_audience')"><template #control="{ id }">
+                            <select :id="id" v-model="s.audience" :disabled="busy" class="select">
+                                <option value="members">{{ t('c_personal.rrl_audience_members') }}</option>
+                                <option value="officers">{{ o.kind === 'household' ? t('c_personal.rrl_audience_head') : t('c_personal.rrl_audience_officers') }}</option>
+                                <option value="nobody">{{ t('c_personal.rrl_audience_nobody') }}</option>
+                            </select>
+                        </template></Field>
+                        <Field :label="t('c_personal.rrl_after')"><template #control="{ id }">
+                            <select :id="id" v-model="s.after" :disabled="busy" class="select">
+                                <option value="drop">{{ t('c_personal.rrl_after_drop') }}</option>
+                                <option value="read_only">{{ t('c_personal.rrl_after_read_only') }}</option>
+                                <option value="sealed">{{ t('c_personal.rrl_after_sealed') }}</option>
+                            </select>
+                        </template></Field>
+                        <CheckboxField v-if="s.after === 'sealed'" v-model="s.released" :disabled="busy">{{ t('c_personal.rrl_released') }}</CheckboxField>
+                        <p><Btn variant="primary" :disabled="busy" @click="savePolicy(o, s)">{{ t('c_personal.rrl_save', { name: s.name }) }}</Btn></p>
+                    </li>
+                </ul>
             </div>
         </section>
     </SettingsShell>
