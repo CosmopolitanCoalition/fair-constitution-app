@@ -142,6 +142,8 @@ class OneConversation
     public function begin(string $userId, string $said, string $channel, array $device, array $facts = []): array
     {
         $ballot = TurnRedactor::isBallot($said);
+        // Lane locked-assistant (W-0608): a new turn starts with no mark that a locked item was read.
+        rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->start(), null, false);
         $turn = ['conversation' => null, 'history' => [], 'ballot' => $ballot, 'said' => $said, 'said_id' => null];
         $conversation = rescue(fn () => $this->open($userId), null, false);
         if ($conversation === null) {
@@ -173,16 +175,26 @@ class OneConversation
     public function finish(array $turn, string $userId, array $reply, string $channel, array $device): array
     {
         $conversation = $turn['conversation'] ?? null;
+        // Lane locked-assistant (W-0608). Where the locked area is closed, an answer that names a locked item is
+        // replaced before it is stored or sent. A turn that read a locked item on the person's own unlocked
+        // device goes back to that device whole, and is stored as a fixed sentence no other screen can read back.
+        $lockGate = rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class), null, false);
+        $reply = $lockGate !== null ? $lockGate->seal($userId, $reply) : $reply;
+        $usedLocked = $lockGate !== null && $lockGate->used();
         if ($conversation === null) {
             return $reply;
         }
         $answerId = null;
-        rescue(function () use ($turn, $conversation, $userId, $reply, $channel, $device, &$answerId) {
+        rescue(function () use ($turn, $conversation, $userId, $reply, $channel, $device, &$answerId, $usedLocked) {
             $tool = is_string($reply['tool'] ?? null) ? $reply['tool'] : null;
             $ballot = ($turn['ballot'] ?? false) || TurnRedactor::isBallot('', $tool);
             if ($ballot && ! ($turn['ballot'] ?? false)) {
                 // The tool that answered is a ballot tool. The words the person said are replaced too.
                 $this->blankLastUserTurn($conversation, $userId);
+            }
+            if ($usedLocked && ! $ballot) {
+                // Lane locked-assistant (W-0608): the words the person said may name the locked item. They are replaced too.
+                $this->blankLastUserTurn($conversation, $userId, \App\Services\Assistant\Locked\LockedAnswers::STORED);
             }
             $facts = array_filter([
                 'denied' => is_string($reply['denied'] ?? null) ? $reply['denied'] : null,
@@ -190,7 +202,7 @@ class OneConversation
                 'approval_id' => ! $ballot && is_string($reply['approval']['id'] ?? null) ? $reply['approval']['id'] : null,
                 'picture' => isset($reply['picture']) ? ['seen' => (bool) ($reply['picture']['seen'] ?? false), 'kept' => (bool) ($reply['picture']['kept'] ?? false)] : null,
             ], fn ($v) => $v !== null);
-            $answerId = $this->insert($conversation, $userId, 'assistant', $ballot ? TurnRedactor::BALLOT : (string) ($reply['text'] ?? ''), $channel, $device, $facts,
+            $answerId = $this->insert($conversation, $userId, 'assistant', $ballot ? TurnRedactor::BALLOT : ($usedLocked ? \App\Services\Assistant\Locked\LockedAnswers::STORED : (string) ($reply['text'] ?? '')), $channel, $device, $facts,
                 is_string($reply['mode'] ?? null) ? $reply['mode'] : null, $tool);
             $usage = is_array($reply['usage'] ?? null) ? $reply['usage'] : [];
             DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update([
@@ -381,12 +393,12 @@ class OneConversation
     }
 
     /** Replace the newest stored words of the person in this conversation with the ballot mark. */
-    private function blankLastUserTurn(object $conversation, string $userId): void
+    private function blankLastUserTurn(object $conversation, string $userId, string $with = TurnRedactor::BALLOT): void
     {
         $id = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->where('user_id', $userId)->where('role', 'user')
             ->orderByDesc('created_at')->orderByDesc('seq')->value('id');
         if ($id) {
-            DB::table('assistant_messages')->where('id', $id)->update(['body' => TurnRedactor::BALLOT]);
+            DB::table('assistant_messages')->where('id', $id)->update(['body' => $with]);
         }
         // W-0602: a conversation with no title took its title from these words. The title goes back to what it was.
         if (str_starts_with((string) $conversation->title, 'New conversation')) {

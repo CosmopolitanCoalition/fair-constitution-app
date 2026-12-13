@@ -660,13 +660,17 @@ When the person tells you a lasting fact about themselves that will help later, 
         if ($agenda['allowed']) {
             $calendars = $agenda['households'] === [] ? [] : DB::table('personal_calendars')->whereIn('household_id', $agenda['households'])->pluck('id')->all();
             $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $calendars))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+                // Lane locked-assistant (W-0608): this line of facts never names a locked event, on any surface.
+                ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'event', 'id', true))->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'calendar', 'calendar_id', true))
                 ->where('starts_at', '>=', now())->orderBy('starts_at')->first(['title', 'starts_at']);
             $line .= $e ? ' Next event: '.mb_substr((string) $e->title, 0, 80).' at '.$e->starts_at.'.' : ' No coming events.';
         }
         $tasks = $this->access->decide($userId, 'tasks', $this->display);
         if ($tasks['allowed']) {
             $lists = $tasks['households'] === [] ? [] : DB::table('task_projects')->whereIn('household_id', $tasks['households'])->pluck('id')->all();
-            $line .= ' Open tasks: '.DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', $lists))->whereNull('deleted_at')->where('status', 'open')->count().'.';
+            $line .= ' Open tasks: '.DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', $lists))->whereNull('deleted_at')->where('status', 'open')
+                // Lane locked-assistant (W-0608): this line of facts never counts a locked task, on any surface.
+                ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'task', 'id', true))->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'task_list', 'project_id', true))->count().'.';
         }
 
         return $line.$this->screens->line($userId, $this->screen);

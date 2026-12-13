@@ -185,7 +185,9 @@ class SpokenTasks
         $in = $this->access->households($uid, 'household_calendar', $writable);
         $shared = $in === [] ? [] : DB::table('task_projects')->whereIn('household_id', $in)->pluck('id')->map(fn ($v) => (string) $v)->all();
 
-        return DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('project_id', $shared))->whereNull('deleted_at');
+        return DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('project_id', $shared))->whereNull('deleted_at')
+            // Lane locked-assistant (W-0608): a spoken answer in a room never reads, names or counts a locked task or a task of a locked list.
+            ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'task'))->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'task_list', 'project_id'));
     }
 
     /** Five in the afternoon of the named day in the speaker's time zone, stored in UTC. The tasks page uses the same hour. */

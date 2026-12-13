@@ -14,6 +14,7 @@ final class Permit
      * @param  'read'|'write'  $need  what the call does to its store
      * @param  list<string>  $households  households whose shared rows the call may read
      * @param  list<string>  $writable  households whose shared rows the call may change
+     * @param  ?Locked\LockedView  $locked  lane locked-assistant (W-0608): what the call may know about the person's locked area
      */
     public function __construct(
         public readonly ?string $userId,
@@ -22,5 +23,6 @@ final class Permit
         public readonly array $households = [],
         public readonly array $writable = [],
         public readonly bool $guest = false,
+        public readonly ?Locked\LockedView $locked = null,
     ) {}
 }

@@ -240,7 +240,9 @@ class VoiceCommands
                 return $no;
             }
             $found = DB::table('crm_contacts')->where('user_id', $uid)->whereNull('deleted_at')->whereNotNull('phone')->where('contact_class', '!=', 'blocked')
-                ->whereRaw('lower(name) like ?', ['%'.addcslashes($who, '%_\\').'%'])->orderBy('name')->limit(4)->get(['name', 'phone']);
+                ->whereRaw('lower(name) like ?', ['%'.addcslashes($who, '%_\\').'%'])
+                // Lane locked-assistant (W-0608): a locked contact is not found by a spoken command.
+                ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'contact'))->orderBy('name')->limit(4)->get(['name', 'phone']);
             if ($found->isEmpty()) {
                 return 'I do not have a number for '.$who.'.';
             }
@@ -439,7 +441,10 @@ class VoiceCommands
             if (($no = $this->refused($uid, 'calendar')) !== null) {
                 return $no;
             }
-            $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('calendar_id', $this->sharedCalendars($uid)))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+            $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('calendar_id', $this->sharedCalendars($uid)))->whereNull('deleted_at')
+                // Lane locked-assistant (W-0608): a spoken answer in a room never names a locked event or an event of a locked calendar.
+                ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'event'))->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'calendar', 'calendar_id'))
+                ->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', now())->orderBy('starts_at')->first(['title', 'starts_at', 'location']);
 
             return $e ? 'Next is '.$e->title.', '.$this->when((string) $e->starts_at).($e->location ? ', at '.$e->location : '').'.' : 'Nothing else is on your calendar.';
@@ -451,7 +456,10 @@ class VoiceCommands
             if (($no = $this->refused($uid, 'calendar')) !== null) {
                 return $no;
             }
-            $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('calendar_id', $this->sharedCalendars($uid)))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+            $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('calendar_id', $this->sharedCalendars($uid)))->whereNull('deleted_at')
+                // Lane locked-assistant (W-0608): a spoken answer in a room never names a locked event or an event of a locked calendar.
+                ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'event'))->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'calendar', 'calendar_id'))
+                ->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', $from->copy()->utc())->where('starts_at', '<', $to->copy()->utc())->orderBy('starts_at')->limit(8)->get(['title', 'starts_at']);
             if ($rows->isEmpty()) {
                 return 'Nothing is on your calendar tomorrow.';
@@ -801,7 +809,9 @@ class VoiceCommands
                 continue;
             }
             $found = DB::table('crm_contacts')->where('user_id', $uid)->whereNull('deleted_at')
-                ->whereRaw('lower(name) like ?', ['%'.addcslashes($name, '%_\\').'%'])->orderBy('name')->limit(5)->get(['name', 'phone', 'email']);
+                ->whereRaw('lower(name) like ?', ['%'.addcslashes($name, '%_\\').'%'])
+                // Lane locked-assistant (W-0608): a locked contact is not found by a spoken command.
+                ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'contact'))->orderBy('name')->limit(5)->get(['name', 'phone', 'email']);
             if ($found->isNotEmpty()) {
                 break;
             }

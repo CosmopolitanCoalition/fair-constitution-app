@@ -98,6 +98,10 @@ class ScreenContext
         if (! $mine) {
             return null;
         }
+        // Lane locked-assistant (W-0608): a locked item in front is not named to the assistant while the locked area is closed.
+        if (! rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->passes($userId, $sent['kind'], $sent['id']), false, false)) {
+            return null;
+        }
         $label = trim((string) ($row->{$name} ?? ''));
         if ($label === '' && $sent['kind'] === 'note') {
             $label = trim((string) ($row->body ?? ''));
