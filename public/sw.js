@@ -1,34 +1,90 @@
-/* Only the public connection-help page is cached. Never cache personal pages,
-   API responses, ballots or wallet data, and never queue mutations offline. */
-const OFFLINE_CACHE = 'wos-offline-v1';
+/* The service worker of the installed app.
+
+   What it keeps on the device: the offline page, the app icons and the built files of the app
+   (scripts, styles, fonts). These are the same for every person. It never keeps a personal page,
+   a JSON answer, an API answer, a ballot or wallet data, and it never queues a change offline.
+   The rule is in sw-rules.js. */
+importScripts('/sw-rules.js');
+const { cacheRule, mayStore, safePath, SHELL_FILES } = self.swRules;
+const OFFLINE_CACHE = 'wos-offline-v2';
+const STATIC_CACHE = 'wos-static-v1';
+const STATIC_MAX = 300;
+
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(OFFLINE_CACHE).then(cache => cache.add('/app-offline.html')));
+    event.waitUntil(caches.open(OFFLINE_CACHE).then(cache => cache.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
     event.waitUntil(Promise.all([
-        caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('wos-offline-') && key !== OFFLINE_CACHE).map(key => caches.delete(key)))),
+        caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('wos-') && key !== OFFLINE_CACHE && key !== STATIC_CACHE).map(key => caches.delete(key)))),
         self.clients.claim(),
     ]));
 });
+
+/* A built file: from the device when it is there, else from the network, and then kept. */
+async function staticAnswer(request) {
+    const cache = await caches.open(STATIC_CACHE);
+    const kept = await cache.match(request);
+    if (kept) return kept;
+    const response = await fetch(request);
+    if (mayStore('static', response)) {
+        await cache.put(request, response.clone());
+        trim(cache);
+    }
+    return response;
+}
+/* Old built files leave when the list grows past the limit. The oldest go first. */
+async function trim(cache) {
+    const keys = await cache.keys();
+    for (const key of keys.slice(0, Math.max(0, keys.length - STATIC_MAX))) await cache.delete(key);
+}
+/* A page: always from the network. With no connection the device shows the offline page. */
+async function pageAnswer(request) {
+    try { return await fetch(request); }
+    catch { return (await caches.match('/app-offline.html')) || new Response('Connection needed', { status: 503 }); }
+}
 self.addEventListener('fetch', event => {
-    if (event.request.method !== 'GET' || event.request.mode !== 'navigate') return;
-    event.respondWith(fetch(event.request).catch(async () =>
-        (await caches.match('/app-offline.html')) || new Response('Connection needed', { status: 503 })));
+    const rule = cacheRule(event.request, self.location.origin);
+    if (rule === 'static') event.respondWith(staticAnswer(event.request).catch(() => fetch(event.request)));
+    else if (rule === 'shell') event.respondWith(pageAnswer(event.request));
+    /* Every other request goes to the network untouched. */
 });
+
+/* The page tells the worker when the person signs out. Nothing personal is kept, so this only clears the badge. */
+self.addEventListener('message', event => {
+    if (event.data?.type === 'signed-out' && self.navigator.clearAppBadge) self.navigator.clearAppBadge().catch(() => {});
+});
+
 self.addEventListener('push', event => {
     let payload = {};
     try { payload = event.data?.json() || {}; } catch { /* An empty push still needs a visible notification. */ }
-    event.waitUntil(self.registration.showNotification(payload.title || 'World of Statecraft', {
+    const call = payload.kind === 'call';
+    const options = {
         body: payload.body || 'You have an update. Open the app to see it.',
-        icon: '/app-icons/icon-192.png',
-        tag: payload.tag || 'statecraft-update', data: { url: safePath(payload.url) },
-    }));
+        icon: '/app-icons/icon-192.png', badge: '/app-icons/icon-192.png',
+        tag: payload.tag || 'statecraft-update', data: { url: safePath(payload.url, self.location.origin) },
+    };
+    if (call) {
+        /* A call stays on the screen until the person answers or dismisses it, and it rings again when it repeats. */
+        Object.assign(options, { requireInteraction: true, renotify: true, vibrate: [300, 150, 300, 150, 300],
+            actions: [{ action: 'open', title: payload.answer || 'Open the call' }, { action: 'dismiss', title: payload.dismiss || 'Not now' }] });
+    }
+    const work = [self.registration.showNotification(payload.title || 'World of Statecraft', options)];
+    /* The number on the app icon. */
+    const count = Number(payload.badge);
+    if (count > 0 && self.navigator.setAppBadge) work.push(self.navigator.setAppBadge(count).catch(() => {}));
+    event.waitUntil(Promise.all(work));
 });
-function safePath(path) {
-    try { const url = new URL(path || '/system/app', self.location.origin); return url.origin === self.location.origin ? url.href : self.location.origin + '/system/app'; }
-    catch { return self.location.origin + '/system/app'; }
-}
+
 self.addEventListener('notificationclick', event => {
     event.notification.close();
-    event.waitUntil(self.clients.openWindow(safePath(event.notification.data?.url)));
+    if (event.action === 'dismiss') return;
+    const target = safePath(event.notification.data?.url, self.location.origin);
+    /* An open app window is shown and told which page to open, so a call or text in it is not lost. Else a new window opens. */
+    event.waitUntil(self.clients.matchAll({ type: 'window' }).then(async windows => {
+        const open = windows.find(w => new URL(w.url).origin === self.location.origin);
+        if (open) {
+            try { await open.focus(); open.postMessage({ type: 'open', url: target }); return; } catch { /* a new window opens below */ }
+        }
+        return self.clients.openWindow(target);
+    }));
 });

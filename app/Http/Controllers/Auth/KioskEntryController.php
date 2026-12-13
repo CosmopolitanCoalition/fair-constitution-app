@@ -29,6 +29,8 @@ class KioskEntryController extends Controller
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
         $request->session()->put('kiosk', true);
+        // The key that opened the session names the paired device. A notification subscription made here belongs to that device.
+        $request->session()->put('kiosk_key', (string) $key->id);
         // A fresh sign-in by the device's own key ends guest mode and the lock. It is the way back when nobody can unlock.
         $request->session()->forget('display');
         DB::table('api_keys')->where('id', $key->id)->update(['last_used_at' => now()]);

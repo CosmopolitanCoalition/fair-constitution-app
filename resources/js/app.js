@@ -1,7 +1,8 @@
 import './bootstrap';
 import { registerAppWorker } from './lib/installedApp.js';
 import { createApp, h } from 'vue';
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router, usePage } from '@inertiajs/vue3';
+import { startPhoneApp } from './lib/phoneApp.js';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import NavigationProgress from '@/Components/Shell/NavigationProgress.vue';
@@ -57,6 +58,9 @@ createInertiaApp({
             .mount(el);
 
         document.getElementById('initial-page-loading')?.remove();
+        // The phone app (W-0548): the badge, a tapped notification and sign-out. The signed-in person is read from the page each time.
+        const shown = usePage();
+        startPhoneApp({ signedIn: () => Boolean(shown.props?.auth?.user), router });
     },
 }).catch((error) => {
     const notice = document.getElementById('initial-page-loading');

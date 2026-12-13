@@ -117,6 +117,8 @@ class InterfacesController extends Controller
         return [
             'keys' => $keys,
             'devices' => $this->pairing->devices($uid),
+            // The phones and browsers that get notifications (W-0548). Removing one here stops its notifications.
+            'notify_devices' => PhoneAppController::devices($uid),
             'scopes' => ApiKeys::SCOPES,
             'allow' => array_keys(DevicePairing::ALLOW),
             'code_minutes' => DevicePairing::CODE_MINUTES,

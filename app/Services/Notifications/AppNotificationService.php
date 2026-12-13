@@ -2,6 +2,7 @@
 
 namespace App\Services\Notifications;
 
+use App\Jobs\Notifications\DeliverPushJob;
 use App\Models\ClockTimer;
 use App\Models\MatrixIdentity;
 use App\Models\MatrixRoom;
@@ -9,23 +10,121 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
-/** Opt-in notification outbox. Constitutional actions never depend on push delivery. */
+/**
+ * Opt-in notification outbox. Constitutional actions never depend on push delivery.
+ *
+ * This is the one class that sends a notification to a browser or a phone (W-0548). Every kind
+ * goes through enqueue(), which asks the device's switch, the person's switch and the person's
+ * quiet hours. deliverBatch() sends a bounded batch. DeliverPushJob runs it at once for a new
+ * notification, and the scheduled command runs it every minute for the rest and the retries.
+ */
 class AppNotificationService
 {
     // Only public, scheduled civic clocks. No case details, residency traces or infrastructure ticks.
     public const PUBLIC_CLOCKS = ['CLK-01', 'CLK-02', 'CLK-03', 'CLK-04', 'CLK-18', 'CLK-21', 'CLK-22'];
 
+    /** Every category the outbox takes. */
+    public const CATEGORIES = ['test', 'invitations', 'messages', 'clocks', 'calls', 'reminders'];
+
+    /** Categories a single device can switch off on its own. The other switches belong to the person. */
+    public const DEVICE_SWITCHES = ['invitations', 'messages', 'clocks'];
+
+    /** The most devices of one person that one notification goes to, and the most people one call rings. */
+    public const MAX_DEVICES = 10;
+
+    public const MAX_RING = 20;
+
+    public function __construct(private readonly NotificationSettings $settings) {}
+
     public function enqueue(object $device, string $category, string $event, array $context, ?Carbon $expires = null): void
     {
-        if ($category !== 'test' && ! ($device->{$category} ?? false)) {
+        if (! in_array($category, self::CATEGORIES, true)) {
+            return;
+        }
+        if (in_array($category, self::DEVICE_SWITCHES, true) && ! ($device->{$category} ?? false)) {
+            return;
+        }
+        // The person's own switch, then the person's quiet hours. A held notification waits in the outbox.
+        $at = $this->settings->plan((string) $device->user_id, $category);
+        if ($at === null) {
             return;
         }
         DB::table('web_push_deliveries')->insertOrIgnore([
             'subscription_id' => $device->id, 'category' => $category, 'event_key' => hash('sha256', $event),
-            'context' => json_encode($context, JSON_THROW_ON_ERROR), 'available_at' => now(),
-            'expires_at' => $expires ?? now()->addHour(), 'created_at' => now(), 'updated_at' => now(),
+            'context' => json_encode($context, JSON_THROW_ON_ERROR), 'available_at' => $at,
+            'expires_at' => $expires ?? $at->copy()->addHour(), 'created_at' => now(), 'updated_at' => now(),
         ]);
+    }
+
+    /**
+     * Sends one notification to every device of one person, and to nobody else. Returns the number
+     * of devices. Other parts of the application call this: a new message gives the category
+     * "messages" and a context with "path", the page that shows the message.
+     */
+    public function toPerson(string $userId, string $category, string $event, array $context = [], ?Carbon $expires = null): int
+    {
+        $count = $this->queueFor($userId, $category, $event, $context, $expires);
+        if ($count > 0) {
+            DeliverPushJob::dispatch()->afterCommit();
+        }
+
+        return $count;
+    }
+
+    private function queueFor(string $userId, string $category, string $event, array $context, ?Carbon $expires): int
+    {
+        $devices = DB::table('web_push_subscriptions')->where('user_id', $userId)->orderBy('id')->limit(self::MAX_DEVICES)->get();
+        foreach ($devices as $device) {
+            $this->enqueue($device, $category, $event, $context, $expires);
+        }
+
+        return $devices->count();
+    }
+
+    /**
+     * A person started a call in a private room. The other members get a call notification that
+     * opens the room. One room rings once a minute at most. Returns the number of devices.
+     */
+    public function incomingCall(string $callerId, string $spaceId): int
+    {
+        $members = DB::table('social_memberships')->where('space_id', $spaceId)->whereNull('deleted_at')->whereNull('block_user_id')
+            ->where('user_id', '<>', $callerId)->orderBy('user_id')->limit(self::MAX_RING)->pluck('user_id');
+        $event = 'call:'.$spaceId.':'.intdiv(now()->getTimestamp(), 60);
+        $count = 0;
+        foreach ($members as $member) {
+            $count += $this->queueFor((string) $member, 'calls', $event, ['space_id' => $spaceId], now()->addMinutes(2));
+        }
+        if ($count > 0) {
+            DeliverPushJob::dispatch()->afterCommit();
+        }
+
+        return $count;
+    }
+
+    /**
+     * Task reminders that became due in the last half hour. The index on remind_at bounds the read.
+     * The outbox keeps one row for each device and reminder, so a second pass adds nothing.
+     */
+    public function prepareTaskReminders(): void
+    {
+        if (! Schema::hasTable('personal_tasks')) {
+            return;
+        }
+        $due = DB::table('personal_tasks')->whereNull('deleted_at')->where('status', 'open')
+            ->where('remind_at', '<=', now())->where('remind_at', '>', now()->subMinutes(30))
+            ->orderBy('remind_at')->orderBy('id')->limit(200)->get(['id', 'user_id', 'remind_at']);
+        foreach ($due as $task) {
+            $this->queueFor((string) $task->user_id, 'reminders', 'task:'.$task->id.':'.$task->remind_at, ['task_id' => $task->id], null);
+        }
+    }
+
+    /** A path on this box, or the fallback. A notification never opens another site. */
+    private static function localPath(mixed $path, string $fallback): string
+    {
+        return is_string($path) && preg_match('#^/(?!/)[A-Za-z0-9/_\-.?=&%:]*$#D', $path) ? $path : $fallback;
     }
 
     /** Called only by the authenticated Matrix appservice transaction receiver. */
@@ -133,10 +232,23 @@ class AppNotificationService
         if (! DB::table('users')->where('id', $device->user_id)->whereNull('deleted_at')->exists()) {
             return null;
         }
-        if ($delivery->category !== 'test' && ! ($device->{$delivery->category} ?? false)) {
+        if (in_array($delivery->category, self::DEVICE_SWITCHES, true) && ! ($device->{$delivery->category} ?? false)) {
+            return null;
+        }
+        if (! in_array($delivery->category, self::CATEGORIES, true) || ! $this->settings->allows((string) $device->user_id, $delivery->category)) {
             return null;
         }
         $context = json_decode($delivery->context, true, flags: JSON_THROW_ON_ERROR);
+        if ($delivery->category === 'calls') {
+            return $this->callPayload($device, $context);
+        }
+        if ($delivery->category === 'reminders') {
+            return $this->reminderPayload($delivery, $device, $context);
+        }
+        if ($delivery->category === 'messages' && isset($context['path'])) {
+            return ['title' => 'World of Statecraft', 'body' => __('You have a new message.'),
+                'url' => self::localPath($context['path'], '/civic/rooms'), 'tag' => 'wos-'.$delivery->event_key];
+        }
         $body = __('Your test notification arrived.');
         $url = '/system/app';
         if ($delivery->category === 'messages' || isset($context['space_id'])) {
@@ -170,7 +282,42 @@ class AppNotificationService
         return ['title' => 'World of Statecraft', 'body' => $body, 'url' => $url, 'tag' => 'wos-'.$delivery->event_key];
     }
 
-    /** A single scheduler owner processes a bounded batch; retries retain the same notification tag. */
+    /** The call notification. It is sent only to a person who is still a member of the room. */
+    private function callPayload(object $device, array $context): ?array
+    {
+        $space = (string) ($context['space_id'] ?? '');
+        if (! Str::isUuid($space) || ! DB::table('social_memberships')->where('space_id', $space)->where('user_id', $device->user_id)
+            ->whereNull('deleted_at')->whereNull('block_user_id')->exists()) {
+            return null;
+        }
+        $room = DB::table('social_spaces')->where('id', $space)->value('title');
+
+        return [
+            'title' => __('Incoming call'),
+            'body' => $room ? __('Someone is calling you in :room.', ['room' => Str::limit((string) $room, 80)]) : __('Someone is calling you.'),
+            'url' => '/civic/rooms/'.$space.'?call=1', 'tag' => 'wos-call-'.$space,
+            'kind' => 'call', 'urgent' => true, 'answer' => __('Open the call'), 'dismiss' => __('Not now'),
+        ];
+    }
+
+    /** The reminder of a task. It is sent only while the task is still open and still the person's own. */
+    private function reminderPayload(object $delivery, object $device, array $context): ?array
+    {
+        $id = (string) ($context['task_id'] ?? '');
+        $task = Str::isUuid($id) ? DB::table('personal_tasks')->where('id', $id)->where('user_id', $device->user_id)
+            ->whereNull('deleted_at')->where('status', 'open')->first(['title']) : null;
+        if (! $task) {
+            return null;
+        }
+
+        return ['title' => __('Reminder'), 'body' => Str::limit((string) $task->title, 120), 'url' => '/workspace/tasks',
+            'tag' => 'wos-'.$delivery->event_key, 'kind' => 'reminder'];
+    }
+
+    /**
+     * Sends a bounded batch; retries retain the same notification tag. The scheduled command and
+     * the queued job can run at the same moment, so each row is claimed before it is sent.
+     */
     public function deliverBatch(WebPushService $transport, int $seconds = 45): int
     {
         $started = microtime(true);
@@ -178,6 +325,12 @@ class AppNotificationService
         foreach (DB::table('web_push_deliveries')->whereNull('finished_at')->where('available_at', '<=', now())->orderBy('id')->limit(100)->get() as $delivery) {
             if (microtime(true) - $started >= $seconds) {
                 break;
+            }
+            // The claim moves the row two minutes ahead. Only one sender wins it. A sender that dies leaves it for a later pass.
+            $claimed = DB::table('web_push_deliveries')->where('id', $delivery->id)->whereNull('finished_at')
+                ->where('available_at', '<=', now())->update(['available_at' => now()->addMinutes(2)]);
+            if ($claimed !== 1) {
+                continue;
             }
             $device = DB::table('web_push_subscriptions')->find($delivery->subscription_id);
             if (! $device) {
@@ -187,6 +340,8 @@ class AppNotificationService
             try {
                 $payload = Carbon::parse($delivery->expires_at)->isFuture() ? $this->payload($delivery, $device) : null;
                 if ($payload) {
+                    // The number shown on the app icon: what arrived since the person last opened the app.
+                    $payload['badge'] = $this->settings->badge((string) $device->user_id, (int) $delivery->id);
                     $outcome = $transport->send(json_decode(Crypt::decryptString($device->subscription), true, flags: JSON_THROW_ON_ERROR), $payload);
                 }
             } catch (\Throwable $error) {

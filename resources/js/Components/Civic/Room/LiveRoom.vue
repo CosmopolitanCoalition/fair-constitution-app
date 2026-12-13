@@ -14,6 +14,7 @@ import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Banner from '@/Components/Ui/Banner.vue';
 import { useCall } from '@/lib/callSession.js';
+import { ringRoom } from '@/lib/phoneApp.js';
 import { focusConversation } from '@/lib/messengerStore.js';
 import { useRoomParticipants } from '@/composables/useRoomParticipants.js';
 import ChamberStage from './ChamberStage.vue';
@@ -119,6 +120,8 @@ async function onJoin() {
         title: props.title || (typeof document !== 'undefined' ? document.title : ''), href: page.url || '/', chatKey: props.chatKey,
     });
     if (props.chatKey) focusConversation(props.chatKey);
+    // A call in a private room rings the other members' phones. The server refuses anyone who is not in the room.
+    if (mode === 'private') ringRoom(props.chatKey);
 }
 </script>
 
