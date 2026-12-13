@@ -507,6 +507,15 @@ Route::middleware('auth')->prefix('settings/copies')->group(function () {
     Route::post('/{id}/stop', [$cp, 'stop'])->whereUuid('id')->middleware('throttle:20,1,jv-copies-stop')->name('settings.copies.stop');
 });
 
+// Node capability (W-0550): the "What runs where" page, the map behind it, and the person's communities read from the node that serves them. Every route is a read.
+Route::middleware('auth')->prefix('settings/runs-where')->group(function () {
+    $cp = \App\Http\Controllers\Node\CapabilityController::class;
+    Route::get('/', [$cp, 'page'])->name('settings.runs-where');
+    Route::get('/data', [$cp, 'data'])->middleware('throttle:30,1,jv-runs-where-data')->name('settings.runs-where.data');
+    Route::get('/communities', [$cp, 'communities'])->middleware('throttle:30,1,jv-runs-where-communities')->name('settings.runs-where.communities');
+    Route::get('/communities/{id}', [$cp, 'community'])->whereUuid('id')->middleware('throttle:60,1,jv-runs-where-community')->name('settings.runs-where.community');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

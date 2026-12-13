@@ -344,6 +344,29 @@ class JoinLinks
         return $out;
     }
 
+    /**
+     * The active links of this person that reach another node, oldest first. The capability map
+     * (NodeCapability) reads the linked nodes from here. A link on this node only is left out.
+     *
+     * @return list<array{link_id: string, kind: string, direction: string, server_id: string, node: string, target: string, scopes: list<string>}>
+     */
+    public function nodeLinks(User $by): array
+    {
+        if (! $this->ready()) {
+            return [];
+        }
+        $s = $this->standing($by);
+
+        return DB::table('peer_links')->where('status', 'active')->whereNotNull('peer_server_id')
+            ->where(fn ($q) => $q->where(fn ($w) => $this->whereRequesterSide($w, $s))->orWhere(fn ($w) => $this->whereTargetSide($w, $s)))
+            ->orderBy('created_at')->limit(self::LIST_LIMIT)->get()
+            ->map(fn ($l) => [
+                'link_id' => (string) $l->id, 'kind' => (string) $l->kind, 'direction' => (string) $l->direction,
+                'server_id' => strtolower((string) $l->peer_server_id), 'node' => (string) ($l->peer_name ?? ''),
+                'target' => (string) $l->target_label, 'scopes' => $this->listOf($l->scopes),
+            ])->values()->all();
+    }
+
     // ── What the Sharing page shows ──────────────────────────────────────────────────────────
 
     /** My links, my requests, and the requests that wait for me. */

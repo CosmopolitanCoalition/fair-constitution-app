@@ -150,3 +150,7 @@ Route::post('/consent-entry', [\App\Http\Controllers\Federation\ConsentEntryCont
 // Copies held for other boxes (W-0505) - a pinned peer sends a sealed part, a proof question, a read-back, a drop or a revoke.
 Route::post('/replication', [ReplicationController::class, 'receive'])
     ->middleware('federation.signed');
+// Node capability (W-0550) - a pinned peer reads one public thing this node serves: its community
+// list, or the public summary of one community. GET only. The answer is signed by this node.
+Route::get('/node-read', [\App\Http\Controllers\Federation\NodeReadController::class, 'read'])
+    ->middleware(['federation.signed', 'throttle:120,1']);
