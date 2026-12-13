@@ -5,6 +5,7 @@ namespace App\Services\Routines;
 use App\Services\Assistant\SpokenTasks;
 use App\Services\Integrations\Integrations;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -35,6 +36,9 @@ class Routines
 
     /** How many routines one pass of the clock reads at a time. */
     private const BATCH = 200;
+
+    /** The cache key of the mark a run holds while it goes on after an approval. */
+    private const RESUMING = 'routines:resuming:';
 
     public function __construct(private readonly Integrations $integrations, private readonly RoutineTools $tools) {}
 
@@ -195,12 +199,31 @@ class Routines
                 $moved += $this->resume($run) ? 1 : 0;
             } catch (\Throwable) {
                 // One run that cannot go on is closed, so it never holds up the runs after it.
-                DB::table('routine_runs')->where('id', $run->id)->whereIn('status', ['waiting', 'resuming'])
-                    ->update(['status' => 'stopped', 'waiting_approval_id' => null, 'steps_left' => null]);
+                $this->close($run);
+            }
+        }
+        // A run whose process ended in the middle of going on is closed. Its approved step is never run a second time.
+        $stuck = DB::table('routine_runs')->where('status', 'resuming')->when($userId, fn ($q) => $q->where('user_id', $userId))
+            ->orderBy('created_at')->limit(self::BATCH)->get(['id', 'step_offset']);
+        foreach ($stuck as $run) {
+            if (! Cache::has(self::RESUMING.$run->id)) {
+                $this->close($run);
             }
         }
 
         return $moved;
+    }
+
+    /** Closes a run that cannot go on. The step it waited at is marked as not done. */
+    private function close(object $run): void
+    {
+        try {
+            DB::table('routine_runs')->where('id', $run->id)->whereIn('status', ['waiting', 'resuming'])
+                ->update(['status' => 'stopped', 'waiting_approval_id' => null, 'steps_left' => null]);
+            $this->tools->settle((string) $run->id, (int) $run->step_offset, 'failed', 'interrupted', 'The routine stopped at this step. It did not finish.');
+        } catch (\Throwable) {
+            // The next pass of the clock tries again.
+        }
     }
 
     /**
@@ -232,6 +255,8 @@ class Routines
         if ($state === 'pending') {
             return false;
         }
+        // The mark tells the clock that this run is going on now. A run in that state with no mark was left by a process that ended.
+        Cache::put(self::RESUMING.$run->id, true, 300);
         // The run is claimed in one update, so two callers never go on with it twice.
         if (DB::table('routine_runs')->where('id', $run->id)->where('status', 'waiting')->update(['status' => 'resuming']) !== 1) {
             return false;

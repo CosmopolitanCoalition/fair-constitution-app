@@ -193,6 +193,8 @@ const whenWords = r => {
                                 <p v-if="s.tool && !toolOf(s)" class="field-error">{{ t('c_personal.rtn_tool_lost_hint') }}</p>
                                 <template v-if="toolOf(s)">
                                     <p class="muted">{{ toolOf(s).does }} {{ t('c_personal.rtn_reads', { what: toolOf(s).reads }) }} {{ t('c_personal.rtn_writes', { what: toolOf(s).writes }) }}</p>
+                                    <!-- The advance approval is for exact values. A changed value removes it, and the person ticks the box again. -->
+                                    <div @input="s.pre_approved = false" @change="s.pre_approved = false">
                                     <template v-if="toolOf(s).args">
                                         <template v-for="def in toolOf(s).args" :key="def.name">
                                             <CheckboxField v-if="def.type === 'flag'" v-model="s.args[def.name]">{{ def.label }}</CheckboxField>
@@ -217,10 +219,11 @@ const whenWords = r => {
                                             <Field :label="t('c_personal.rtn_free_value')">
                                                 <template #control="{ id }"><input :id="id" class="field-input" v-model="row.value" maxlength="300"></template>
                                             </Field>
-                                            <Btn variant="secondary" @click="s.free.splice(n, 1)">{{ t('c_personal.rtn_free_remove') }}</Btn>
+                                            <Btn variant="secondary" @click="s.free.splice(n, 1); s.pre_approved = false">{{ t('c_personal.rtn_free_remove') }}</Btn>
                                         </div>
                                         <Btn variant="secondary" :disabled="s.free.length >= tool_values_max" @click="s.free.push({ name: '', value: '' })">{{ t('c_personal.rtn_free_add') }}</Btn>
                                     </template>
+                                    </div>
                                     <p v-if="!stepChanges(s)" class="muted">{{ t('c_personal.rtn_runs_freely') }}</p>
                                     <template v-else-if="toolOf(s).can_pre_approve">
                                         <CheckboxField v-model="s.pre_approved">{{ t('c_personal.rtn_pre_approve') }}</CheckboxField>

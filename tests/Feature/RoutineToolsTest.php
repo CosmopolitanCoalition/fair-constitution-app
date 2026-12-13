@@ -243,6 +243,29 @@ class RoutineToolsTest extends TestCase
         $this->assertSame(0, DB::table('routine_step_runs')->where('position', 1)->count());
     }
 
+    public function test_a_run_left_in_the_middle_of_going_on_is_closed_and_its_step_never_runs(): void
+    {
+        $a = $this->person('a@example.test');
+        $id = $this->routine($a, 'Shopping', [$this->addTaskStep('Buy milk'), ['kind' => 'say', 'text' => 'End']]);
+        $this->actingAs($a)->postJson("/workspace/routines/$id/run")->assertOk();
+        $run = DB::table('routine_runs')->where('routine_id', $id)->first();
+        // A process claimed the run and ended before it finished.
+        DB::table('routine_runs')->where('id', $run->id)->update(['status' => 'resuming']);
+
+        // While the mark of a working process is there, the clock leaves the run alone.
+        Cache::put('routines:resuming:'.$run->id, true, 300);
+        $this->assertSame(0, app(Routines::class)->resumeWaiting());
+        $this->assertSame('resuming', DB::table('routine_runs')->where('id', $run->id)->value('status'));
+
+        // With no mark, the clock closes it.
+        Cache::forget('routines:resuming:'.$run->id);
+        app(Routines::class)->resumeWaiting();
+        $this->assertSame('stopped', DB::table('routine_runs')->where('id', $run->id)->value('status'));
+        $step = DB::table('routine_step_runs')->where('routine_run_id', $run->id)->where('position', 0)->first();
+        $this->assertSame(['failed', 'interrupted'], [$step->outcome, $step->reason]);
+        $this->assertSame(0, DB::table('personal_tasks')->count());
+    }
+
     public function test_a_step_the_owner_approved_in_advance_runs_without_a_card(): void
     {
         $a = $this->person('a@example.test');
