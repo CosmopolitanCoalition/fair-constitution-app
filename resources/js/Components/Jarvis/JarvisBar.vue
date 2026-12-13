@@ -8,25 +8,19 @@ import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 import TabGroupBar from '@/Components/Display/TabGroupBar.vue';
 import { remoteKeys } from '@/lib/remoteKeys';
 import { useDisplayIdle } from '@/composables/useDisplayIdle';
+import { JARVIS_GROUPS } from '@/registry/surfaces.js';
 
 const { t, locale } = useI18n();
 const page = usePage();
-/* Screens in groups, as on the living room screen: pick a group, then a screen in it. */
-const GROUPS = [
-    ['home', [['workspace-home', '/workspace', '⌂'], ['workspace-questions', '/workspace/questions', '?']]],
-    ['talk', [['workspace-jarvis', '/workspace/jarvis', '✦'], ['workspace-voice', '/workspace/voice', '●'], ['workspace-phone', '/workspace/phone', '☎'], ['workspace-receptionist', '/workspace/receptionist', '☏'],
-        ['workspace-texts', '/workspace/texts', '✉'], ['workspace-inbox', '/workspace/inbox', '✉'], ['workspace-contacts', '/workspace/contacts', '☺']]],
-    ['plan', [['workspace-calendar', '/workspace/calendar', '▦'], ['workspace-tasks', '/workspace/tasks', '✓'], ['workspace-notes', '/workspace/notes', '✎']]],
-    ['media', [['workspace-media', '/workspace/media', '▶']]],
-    ['system', [['node-health', '/node/health', '◔'], ['workspace-devices', '/workspace/devices', '⌂'], ['workspace-pipelines', '/workspace/pipelines', '⇄'],
-        ['workspace-services', '/connections/services', '⚙']]],
-];
+/* Screens in groups, as on the living room screen: pick a group, then a screen in it.
+   The groups, the tabs and every address come from the page registry (registry/surfaces.js, JARVIS_MENU). */
+const GROUPS = JARVIS_GROUPS;
 const path = computed(() => page.url.split('?')[0]);
 const on = href => href === '/workspace' ? path.value === '/workspace' : path.value === href || path.value.startsWith(href + '/');
-const here = computed(() => GROUPS.find(([, tabs]) => tabs.some(([, href]) => on(href)))?.[0] ?? 'home');
+const here = computed(() => GROUPS.find(g => g.tabs.some(tab => on(tab.href)))?.key ?? 'home');
 const picked = ref(null);
 const group = computed(() => picked.value ?? here.value);
-const tabs = computed(() => GROUPS.find(([g]) => g === group.value)[1]);
+const tabs = computed(() => GROUPS.find(g => g.key === group.value).tabs);
 watch(path, () => { picked.value = null; });
 const now = ref(new Date());
 let timer = null;
@@ -42,11 +36,11 @@ const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: '
     <nav class="jbar" :aria-label="t('c_personal.jbar_label')">
         <a class="jbrand" href="/civic">Statecraft</a>
         <div class="jgroups">
-            <button v-for="[g] in GROUPS" :key="g" type="button" class="jtab" :class="{ on: g === group }" :aria-pressed="g === group" @click="picked = g">{{ t(`c_personal.grp_${g}`) }}</button>
+            <button v-for="g in GROUPS" :key="g.key" type="button" class="jtab" :class="{ on: g.key === group }" :aria-pressed="g.key === group" @click="picked = g.key">{{ t(`c_personal.grp_${g.key}`) }}</button>
         </div>
         <div class="jtabs">
-            <Link v-for="[id, href, glyph] in tabs" :key="id" :href="href" class="jtab" :class="{ on: on(href) }" :aria-current="on(href) ? 'page' : undefined">
-                <span aria-hidden="true">{{ glyph }}</span> {{ t(`c_navigation.${id}`) }}
+            <Link v-for="tab in tabs" :key="tab.id" :href="tab.href" class="jtab" :class="{ on: on(tab.href) }" :aria-current="on(tab.href) ? 'page' : undefined">
+                <span aria-hidden="true">{{ tab.glyph }}</span> {{ t(tab.labelKey, tab.label) }}
             </Link>
         </div>
         <div class="jright">

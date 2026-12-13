@@ -1,9 +1,5 @@
-export const NODE_PAGES = [
-    { key: 'home', href: '/node', label: 'This node' },
-    { key: 'data', href: '/node/data', label: 'Datastores and permissions' },
-    { key: 'sharing', href: '/node/sharing', label: 'Sharing and peers' },
-    { key: 'bundles', href: '/node/bundles', label: 'Tools to add' },
-    { key: 'assistant', href: '/node/assistant', label: 'Assistant' },
-    { key: 'tools', href: '/node/assistant/tools', label: 'Assistant tools' },
-    { key: 'surfaces', href: '/node/assistant/surfaces', label: 'Assistant surfaces' },
-];
+/* The tabs on the node pages. The list and every address come from the page
+   registry (registry/surfaces.js, NODE_MENU). This file holds no address. */
+import { NODE_NAV } from '../../registry/surfaces.js';
+
+export const NODE_PAGES = NODE_NAV.map(({ key, href, label }) => ({ key, href, label }));

@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import { WORKSPACE_TILES } from '@/registry/surfaces.js';
 
 const { t, locale } = useI18n();
 const page = usePage();
@@ -13,13 +14,8 @@ async function load() { try { now.value = await wapi('/now'); error.value = ''; 
 onMounted(() => { load(); timer = setInterval(load, 30000); });
 onBeforeUnmount(() => clearInterval(timer));
 const tm = v => parseTs(v).toLocaleTimeString(locale.value, { hour: 'numeric', minute: '2-digit' });
-const TILES = [
-    ['workspace-phone', '/workspace/phone'], ['workspace-calendar', '/workspace/calendar'], ['workspace-texts', '/workspace/texts'],
-    ['workspace-contacts', '/workspace/contacts'], ['workspace-inbox', '/workspace/inbox'], ['workspace-jarvis', '/workspace/jarvis'],
-    ['workspace-voice', '/workspace/voice'], ['workspace-pipelines', '/workspace/pipelines'], ['workspace-media', '/workspace/media'],
-    ['workspace-notes', '/workspace/notes'], ['workspace-tasks', '/workspace/tasks'], ['node-health', '/node/health'],
-    ['workspace-devices', '/workspace/devices'], ['workspace-questions', '/workspace/questions'], ['workspace-services', '/connections/services'],
-];
+/* The tiles and every address come from the page registry (registry/surfaces.js, TILE_MENU). */
+const TILES = WORKSPACE_TILES;
 </script>
 
 <template>
@@ -37,7 +33,7 @@ const TILES = [
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
 
         <nav class="tiles" :aria-label="t('c_personal.home_tiles')">
-            <Link v-for="[id, href] in TILES" :key="id" :href="href" class="tile">{{ t(`c_navigation.${id}`) }}</Link>
+            <Link v-for="tile in TILES" :key="tile.id" :href="tile.href" class="tile">{{ t(tile.labelKey, tile.label) }}</Link>
             <a class="tile" href="/civic">Statecraft</a>
         </nav>
         <p>

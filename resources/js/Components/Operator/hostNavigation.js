@@ -1,16 +1,10 @@
-export const HOST_PAGES = {
-    overview: { href: '/operator', group: 'overview', label: 'Overview' },
-    roles: { href: '/operator/roles', group: 'roles', label: 'Capabilities' },
-    mesh: { href: '/operator/mesh', group: 'network', label: 'Peers and sync' },
-    federation: { href: '/operator/federation', group: 'network', label: 'Connections and access' },
-    operations: { href: '/operator/operations', group: 'settings', label: 'Resources and services' },
-    dns: { href: '/operator/dns', group: 'settings', label: 'DNS and certificates' },
-    identity: { href: '/operator/identity', group: 'settings', label: 'Identity and devices' },
-    node: { href: '/operator/node', group: 'settings', label: 'Node profile' },
-    versioning: { href: '/operator/versioning', group: 'settings', label: 'Versions and upgrades' },
-    moderation: { href: '/operator/moderation', group: 'settings', label: 'Moderation' },
-};
+/* The host pages and their groups. The list and every address come from the
+   page registry (registry/surfaces.js, HOST_MENU). This file holds no address. */
+import { HOST_NAV } from '../../registry/surfaces.js';
 
+export const HOST_PAGES = Object.fromEntries(HOST_NAV.map(({ key, href, group, label }) => [key, { href, group, label }]));
+
+/* The top row of the host menu. Each section opens one page of its group. */
 export const HOST_SECTIONS = [
     { key: 'overview', page: 'overview', label: 'Overview' },
     { key: 'roles', page: 'roles', label: 'Capabilities' },

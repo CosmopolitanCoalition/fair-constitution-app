@@ -172,9 +172,20 @@ test('registry equality — c_navigation covers every nav id + section', async (
   const CROSS_CONSUMER = new Set(['legislatures']);
   const labels = new Map(); // id -> Set of labels
   const add = (id, label) => { if (!labels.has(id)) labels.set(id, new Set()); labels.get(id).add(label); };
-  for (const it of s.PLAYER_NAV) add(it.id, it.label);
-  for (const sec of s.SITEMAP) for (const it of sec.items) add(it.id, it.label);
   const bad = [];
+  // A page or an area may name its label in another catalog (labelKey, titleKey).
+  // That key must exist there with the registry's English value.
+  const elsewhere = (key, english, what) => {
+    const dot = key.indexOf('.');
+    const other = readCat(key.slice(0, dot));
+    if (other[key.slice(dot + 1)] !== english) bad.push(`${what}: '${other[key.slice(dot + 1)]}' != '${english}' (${key})`);
+  };
+  const take = (it) => {
+    if (it.labelKey && !it.labelKey.startsWith('c_navigation.')) elsewhere(it.labelKey, it.label, 'id ' + it.id);
+    else add(it.id, it.label);
+  };
+  for (const it of s.PLAYER_NAV) take(it);
+  for (const sec of s.SITEMAP) for (const it of sec.items) take(it);
   for (const [id, set] of labels) {
     if (!(id in cat)) { bad.push(`missing id: ${id}`); continue; }
     if (typeof cat[id] !== 'string' || cat[id].length === 0) { bad.push(`empty id: ${id}`); continue; }
@@ -187,6 +198,7 @@ test('registry equality — c_navigation covers every nav id + section', async (
     }
   }
   for (const sec of s.SITEMAP) {
+    if (sec.titleKey && !sec.titleKey.startsWith('c_navigation.')) { elsewhere(sec.titleKey, sec.title, 'section ' + sec.key); continue; }
     const k = 'section_' + sec.key;
     if (cat[k] !== sec.title) bad.push(`section ${sec.key}: '${cat[k]}' != '${sec.title}'`);
   }

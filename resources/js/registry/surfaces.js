@@ -1,161 +1,219 @@
 /* ============================================================================
-   CGA — registry/surfaces.js  (Phase 1 of docs/plans/mockups-v3-wiring/MASTER_PLAN.md)
+   CGA — registry/surfaces.js
 
-   THE single machine source for the v2 player chrome: the player-tier nav,
-   the full two-tier sitemap, the guided tour, and the Learn drawer's
-   plain-language "about" text. The v2 shell (Layouts/AppShellV2.vue), the
-   tour composable (composables/useTour.js), and the coverage instrument all
-   read from HERE — never from parallel hardcoded lists.
+   THE PAGE REGISTRY. Every page address of the app is written here once, and
+   nowhere else. The main menu, the Settings list, the node menu, the host
+   menu, the screen bar tabs and the workspace tiles are all made from this
+   file. The guided tour and the Learn drawer text live here too.
 
-   The design contract is mockups/v3 (its shell-v2.js TOUR + two-tier menu).
-   Every entry carries `contract:` — the mockup rel it implements — so the
-   registry can always be diffed against the 107-screen contract. `href: null`
-   means the surface is not wired yet: the menu renders it as
-   "Planned · Phase N" (MASTER_PLAN phase number) and the tour skips it.
-   As phases land, entries flip from null to a real route and the tour grows
-   toward the mockups' full 117-stop walkthrough (the 10a acceptance list).
+   One row is one page:
+     id        the name other code uses for the page
+     href      the address. `null` means the page is planned and not built.
+     label     the English name. labelKey is its key in the language files
+               (when a row gives none it is 'c_navigation.<id>').
+     area      the part of the app the page belongs to (see AREAS)
+     kit       the node kit the page belongs to (the area gives it unless the
+               row names one)
+     menus     the menus the page shows in. This is worked out from the menu
+               lists below, so a row never names its own menus.
+   A row may also carry icon, contract (the mockup it implements), phase,
+   roles (the roles that act on the page; a role never hides a page),
+   sandbox, public, and sitemap: false (kept out of the full map).
 
-   Role-gated app surfaces carry `roles:` (mirrors Navigation/nav.js
-   enabledRoles) so the menu can show the prereq hint instead of a 403 link.
+   Rules the pin tests/js/pageRegistry.test.mjs holds:
+     - every GET page route in routes/web.php has a row here;
+     - no two rows share an address;
+     - a menu list names pages by id and holds no address of its own.
+
+   A page with a record in its address (/bills/{bill}) has no row. A person
+   reaches it from the page that lists those records.
+
+   Keep each row on ONE line with id before href. Two PHP tests read the rows
+   as text (tests/Feature/NavRoleGateParityTest.php).
    ============================================================================ */
 
-/* ---------------------------------------------------------------- tier 1
-   The player tier — where you actually go. Mirrors the mockups' "Go". */
-export const PLAYER_NAV = [
-    { id: 'live-rooms', label: 'Live rooms', icon: 'users', href: '/rooms' },
-    { id: 'home', label: 'Today', icon: 'home', href: '/civic', contract: 'civic/today.html', phase: 3 },
-    { id: 'workspace', label: 'My workspace', icon: 'clock', href: '/workspace/calendar' },
-    { id: 'my-node', label: 'My node', icon: 'sliders', href: '/node' },
-    { id: 'jurisdiction-browser', label: 'Places', icon: 'map', href: '/jurisdictions', contract: 'jurisdictions/jurisdiction-browser.html', phase: 5 },
-    { id: 'public-square', label: 'Community', icon: 'users', href: '/civic/square', contract: 'social/social-home.html', phase: 3 },
-    { id: 'market', label: 'Work & trade', icon: 'briefcase', href: '/economy', contract: 'economy/economy-home.html' },
-    { id: 'learn', label: 'Learn & help', icon: 'graduation-cap', href: '/learn', contract: 'learn/learn-home.html' },
-    { id: 'my-record', label: 'My profile', icon: 'user', href: '/civic/record', contract: 'civic/my-civic-life.html' },
+/* The areas, in the order the full map shows them. Each area names the kit
+   its pages belong to. The Community kit owns no page path (NodeKits::PATHS),
+   so a community page stays open on every node. */
+export const AREAS = [
+    { key: 'workspace', title: 'My workspace', kit: 'individual' },
+    { key: 'settings', title: 'Settings', kit: 'individual', titleKey: 'c_personal.prg_area_settings' },
+    { key: 'mynode', title: 'My node', kit: 'individual' },
+    { key: 'screens', title: 'Screens and broadcasts', kit: 'individual', titleKey: 'c_personal.prg_area_screens' },
+    { key: 'rooms', title: 'Rooms & the square', kit: 'community' },
+    { key: 'me', title: 'Me & my account', kit: 'individual' },
+    { key: 'elections', title: 'A place’s elections', kit: 'community' },
+    { key: 'chamber', title: 'A place’s chamber', kit: 'community' },
+    { key: 'executive', title: 'A place’s executive', kit: 'community' },
+    { key: 'courts', title: 'A place’s courts', kit: 'community' },
+    { key: 'organizations', title: 'Organizations', kit: 'organization' },
+    { key: 'places', title: 'Places & their processes', kit: 'community' },
+    { key: 'market', title: 'Market', kit: 'community' },
+    { key: 'help', title: 'Learn & help', kit: 'individual' },
+    { key: 'records', title: 'Records & the clock', kit: 'community' },
+    { key: 'node', title: 'Run a node', kit: 'individual' },
+    { key: 'build-team', title: 'For the build team', kit: 'individual' },
 ];
 
-/* ---------------------------------------------------------------- tier 2
-   Every screen — the full design-contract sitemap, collapsed under the
-   player tier ("All screens — the full map"). Section keys/titles mirror
-   mockups/v3 shell-v2.js sidebarNavInner(). */
-export const SITEMAP = [
-    { key: 'workspace', title: 'My workspace', items: [
-        { id: 'workspace-home', label: 'Jarvis home', icon: 'home', href: '/workspace' },
-        { id: 'workspace-voice', label: 'Voice', icon: 'message-square', href: '/workspace/voice' },
-        { id: 'workspace-calendar', label: 'Calendar', icon: 'clock', href: '/workspace/calendar' },
-        { id: 'workspace-tasks', label: 'Tasks', icon: 'list-checks', href: '/workspace/tasks' },
-        { id: 'workspace-contacts', label: 'Contacts', icon: 'users', href: '/workspace/contacts' },
-        { id: 'workspace-pipelines', label: 'Workflows', icon: 'list-checks', href: '/workspace/pipelines' },
-        { id: 'workspace-devices', label: 'Home and TV', icon: 'sliders', href: '/workspace/devices' },
-        { id: 'workspace-texts', label: 'Texts', icon: 'message-square', href: '/workspace/texts' },
-        { id: 'workspace-messages', label: 'Messages', icon: 'message-square', href: '/messages' },
-        { id: 'workspace-phone', label: 'Phone', icon: 'users', href: '/workspace/phone' },
-        { id: 'workspace-media', label: 'Media', icon: 'globe', href: '/workspace/media' },
-        { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis' },
-        { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions' },
-        { id: 'workspace-notes', label: 'Notes', icon: 'list-checks', href: '/workspace/notes' },
-        { id: 'workspace-inbox', label: 'Inbox', icon: 'message-square', href: '/workspace/inbox' },
-        { id: 'workspace-services', label: 'Connected services', icon: 'globe', href: '/connections/services' },
-        { id: 'workspace-connections', label: 'Connections', icon: 'lock', href: '/connections' },
-        { id: 'workspace-security', label: 'Sign-in security', icon: 'lock', href: '/connections/security' },
-    ] },
-    { key: 'mynode', title: 'My node', items: [
-        { id: 'node-home', label: 'This node', icon: 'sliders', href: '/node' },
-        { id: 'node-people', label: 'Accounts on this node', icon: 'users', href: '/node/people' },
-        { id: 'node-health', label: 'Box health', icon: 'sliders', href: '/node/health' },
-        { id: 'node-backups', label: 'Backups', icon: 'lock', href: '/node/backups' },
-        { id: 'node-data', label: 'Datastores and permissions', icon: 'lock', href: '/node/data' },
-        { id: 'node-sharing', label: 'Sharing and peers', icon: 'users', href: '/node/sharing' },
-        { id: 'node-bundles', label: 'Tools to add', icon: 'plus', href: '/node/bundles' },
-        { id: 'node-assistant', label: 'Assistant', icon: 'message-square', href: '/node/assistant' },
-        { id: 'node-assistant-tools', label: 'Assistant tools', icon: 'list-checks', href: '/node/assistant/tools' },
-        { id: 'node-assistant-surfaces', label: 'Assistant surfaces', icon: 'globe', href: '/node/assistant/surfaces' },
-    ] },
-    { key: 'rooms', title: 'Rooms & the square', items: [
-        { id: 'public-square', label: 'The public square', icon: 'users', href: '/civic/square', contract: 'social/social-home.html' },
-        { id: 'halls', label: 'The halls (testimony)', icon: 'landmark', href: '/civic/halls', contract: 'shared/live-room.html?variant=townhall', phase: 6 },
-        { id: 'commons-square', label: 'The live square', icon: 'message-square', href: '/civic/commons/square', contract: 'shared/live-room.html?variant=group', phase: 6 },
-        { id: 'commons-halls', label: 'Live halls', icon: 'landmark', href: '/civic/commons/halls', contract: 'shared/live-room.html?variant=committee', phase: 6 },
-        { id: 'rooms', label: 'Private rooms & messages', icon: 'lock', href: '/civic/rooms', contract: 'groups/groups-home.html', phase: 3 },
-        { id: 'petitions', label: 'Petitions', icon: 'file-text', href: '/civic/petitions', contract: 'civic/petitions.html' },
-    ] },
-    { key: 'me', title: 'Me & my account', items: [
-        { id: 'launchpad', label: 'Welcome', icon: 'globe', href: '/launchpad', contract: 'index.html' },
-        { id: 'join', label: 'You’re invited (arrival)', icon: 'user', href: null, contract: 'civic/join.html', phase: 3 },
-        { id: 'onboarding', label: 'Create your account', icon: 'user', href: '/register', contract: 'civic/onboarding.html' },
-        { id: 'residency', label: 'Say where you live', icon: 'map-pin', href: '/civic/residency', contract: 'civic/residency.html' },
-        { id: 'relocation', label: 'Move somewhere new', icon: 'map', href: '/civic/relocation', contract: 'civic/relocation.html' },
-        { id: 'my-record', label: 'My record', icon: 'file-text', href: '/civic/record', contract: 'civic/my-civic-life.html' },
-        { id: 'achievements', label: 'Achievements', icon: 'award', href: '/achievements', contract: 'social/achievements.html' },
-    ] },
-    { key: 'elections', title: 'A place’s elections', items: [
-        { id: 'candidacy', label: 'Stand for office', icon: 'user', href: '/elections/candidacy', contract: 'electoral/candidacy-registration.html' },
-        { id: 'elections', label: 'An election', icon: 'clock', href: '/elections', contract: 'electoral/election-detail.html' },
-        { id: 'open-ballot', label: 'Open ballot', icon: 'vote', href: '/elections/open-ballot', contract: 'electoral/open-ballot.html' },
-        { id: 'ranked-ballot', label: 'Ranked ballot', icon: 'check', href: '/elections/ranked-ballot', contract: 'electoral/ranked-ballot.html' },
-        { id: 'results', label: 'Results', icon: 'bar-chart', href: '/elections/results', contract: 'electoral/results.html' },
-        { id: 'vacancy-countback', label: 'Filling an empty seat', icon: 'refresh-cw', href: '/elections/countback', contract: 'electoral/vacancy-countback.html', roles: ['R-08'] },
-        { id: 'election-board-console', label: 'The election board', icon: 'shield', href: '/elections/board', contract: 'electoral/election-board-console.html', roles: ['R-08'] },
-    ] },
-    { key: 'chamber', title: 'A place’s chamber', items: [
-        { id: 'legislature-home', label: 'The chamber', icon: 'landmark', href: '/legislature', contract: 'legislature/legislature-home.html', roles: ['R-09', 'R-10', 'R-11', 'R-12', 'R-13', 'R-29'] },
-        { id: 'bills', label: 'Bills', icon: 'file-text', href: '/legislature/bills', contract: 'legislature/bills.html', roles: ['R-09', 'R-10', 'R-11', 'R-12', 'R-13'] },
-        { id: 'committees', label: 'Committees', icon: 'users', href: '/legislature/committees', contract: 'legislature/committees.html', roles: ['R-09', 'R-10', 'R-11', 'R-12', 'R-13'] },
-        { id: 'referendums', label: 'Referendums', icon: 'vote', href: '/legislature/referendums', contract: 'legislature/referendums.html', roles: ['R-09', 'R-10'] },
-        { id: 'emergency-powers', label: 'Emergency powers', icon: 'alert-triangle', href: '/legislature/emergency-powers', contract: 'legislature/emergency-powers.html', roles: ['R-09', 'R-10'] },
-        { id: 'oversight', label: 'Ethics & removals', icon: 'shield', href: '/legislature/oversight', contract: 'legislature/oversight.html', roles: ['R-09', 'R-10', 'R-29'] },
-        { id: 'session-console', label: 'Run a session (Speaker)', icon: 'users', href: '/legislature/session', contract: 'legislature/session-console.html', roles: ['R-09', 'R-10'] },
-        { id: 'speaker-tools', label: 'The Speaker', icon: 'landmark', href: '/legislature/speaker-tools', contract: 'legislature/speaker-tools.html', roles: ['R-10'] },
-        { id: 'settings', label: 'The chamber’s rules', icon: 'sliders', href: '/legislature/settings', contract: 'legislature/settings.html', roles: ['R-09', 'R-10'] },
-    ] },
-    { key: 'executive', title: 'A place’s executive', items: [
-        { id: 'executive-home', label: 'The executive', icon: 'briefcase', href: '/executive', contract: 'executive/executive-home.html', roles: ['R-14', 'R-15', 'R-16', 'R-17'] },
-        /* + R-18 to match config/cga/surfaces.php: a department reporter was
-           shown a prereq hint on the very surface they report to. */
-        { id: 'departments', label: 'Departments', icon: 'building', href: '/executive/departments', contract: 'executive/departments.html', roles: ['R-14', 'R-15', 'R-16', 'R-18', 'R-30'] },
-        { id: 'executive-actions', label: 'Executive actions', icon: 'file-text', href: '/executive/actions', contract: 'executive/executive-actions.html', roles: ['R-14', 'R-15', 'R-16'] },
-        { id: 'department-reporting', label: 'Department reporting', icon: 'bar-chart', href: '/executive/reporting', contract: 'executive/department-reporting.html', roles: ['R-18'] },
-    ] },
-    { key: 'courts', title: 'A place’s courts', items: [
-        { id: 'public-docket', label: 'The docket', icon: 'scale', href: '/judiciary/docket', contract: 'judiciary/case-docket.html' },
-        { id: 'judiciary-home', label: 'The courts', icon: 'scale', href: '/judiciary', contract: 'judiciary/judiciary-home.html', roles: ['R-19', 'R-20', 'R-21', 'R-22'] },
-        /* R-03 FIRST and deliberately: config/cga/surfaces.php:851 admits
-           ['R-03','R-09','R-19','R-20'], and its F-IND-016 citation is the whole
-           point — "Art. IV §5 — constitutional challenge filing; ANY INHABITANT,
-           NO STANDING GATEKEEPER". The client listed R-19/R-20/R-21, so an
-           ordinary resident was shown "Requires R-21" on the door to challenge a
-           law, and R-09 — who files the F-LEG-035 supermajority override right
-           here — was locked out too. R-21 was never a server role for this
-           surface at all. There is no route-level gate; the menu WAS the gate. */
-        { id: 'constitutional-challenge', label: 'Challenge a law', icon: 'scale', href: '/judiciary/challenges', contract: 'judiciary/constitutional-challenge.html', roles: ['R-03', 'R-09', 'R-19', 'R-20'] },
-        /* roles MATCH config/cga/surfaces.php:868 ['R-21','R-03'] deliberately.
-           R-03 (any resident) is the one that matters: this surface carries
-           F-IND-015, whose own metadata is availableTo R-03 and "confers R-21".
-           Listing only R-21 meant the door that MAKES an advocate was disabled
-           for everyone who was not already one — nobody could become an advocate
-           through the UI at all. The route has no role gate and the controller
-           ships can.register = (signed in AND not yet an advocate), so the server
-           always intended this for non-advocates. Art. I — the bar is open. */
-        { id: 'advocate-console', label: 'Advocates — register & file', icon: 'briefcase', href: '/judiciary/advocate', contract: 'judiciary/advocate-console.html', roles: ['R-21', 'R-03'] },
-        { id: 'juror-view', label: 'A juror’s view', icon: 'users', href: '/judiciary/jury', contract: 'judiciary/juror-view.html', roles: ['R-22'] },
-    ] },
-    { key: 'organizations', title: 'Organizations', items: [
-        { id: 'org-registry', label: 'Organizations', icon: 'building', href: '/organizations', contract: 'organizations/org-registry.html' },
-        { id: 'co-determination', label: 'Worker seats on the board', icon: 'users', href: '/organizations/co-determination', contract: 'organizations/co-determination.html' },
-        { id: 'transfers-conversions', label: 'Ownership changes', icon: 'refresh-cw', href: '/organizations/transfers-conversions', contract: 'organizations/transfers-conversions.html' },
-        /* BUILT (FE-D8): GET /organizations/{organization}/board-elections is per organization, so the menu lands on the registry, where each organization's board elections are one link away (operator 2026-09-10: it was shown as Planned in error). */
-        { id: 'board-elections', label: 'Board elections', icon: 'vote', href: '/organizations', contract: 'organizations/board-elections.html' },
-    ] },
-    { key: 'places', title: 'Places & their processes', items: [
-        { id: 'atlas', label: 'The Atlas', icon: 'globe', href: '/atlas', contract: 'atlas.html', phase: 7 },
-        { id: 'jurisdiction-browser', label: 'Places', icon: 'globe', href: '/jurisdictions', contract: 'jurisdictions/jurisdiction-browser.html' },
-        { id: 'legislatures', label: 'Legislatures & districts', icon: 'map', href: '/legislatures', contract: 'jurisdictions/district-mapper.html', phase: 5 },
-        { id: 'reach', label: 'Reach', icon: 'bar-chart', href: '/reach', contract: 'social/legitimacy.html', phase: 7 },
-        { id: 'bootstrap', label: 'Wake a place up', icon: 'globe', href: '/jurisdictions/bootstrap', contract: 'jurisdictions/bootstrap.html' },
-        { id: 'union-formation', label: 'Merge places into a union', icon: 'users', href: '/jurisdictions/union-formation', contract: 'jurisdictions/union-formation.html' },
-        { id: 'disintermediation', label: 'Remove a middle layer', icon: 'globe', href: '/jurisdictions/disintermediation', contract: 'jurisdictions/disintermediation.html' },
-        { id: 'restoration', label: 'Rebuild a lost government', icon: 'refresh-cw', href: '/jurisdictions/restoration', contract: 'jurisdictions/restoration.html' },
-        { id: 'federation', label: 'Between governments', icon: 'globe', href: '/federation', contract: 'jurisdictions/federation.html', phase: 4 },
-    ] },
+/* ------------------------------------------------------------- the pages
+   Every page, one row each, grouped by area. */
+const PAGE_ROWS = [
+    /* ---- My workspace */
+    { id: 'workspace-home', label: 'Jarvis home', icon: 'home', href: '/workspace', area: 'workspace' },
+    { id: 'workspace-voice', label: 'Voice', icon: 'message-square', href: '/workspace/voice', area: 'workspace' },
+    { id: 'workspace-calendar', label: 'Calendar', icon: 'clock', href: '/workspace/calendar', area: 'workspace' },
+    { id: 'workspace-tasks', label: 'Tasks', icon: 'list-checks', href: '/workspace/tasks', area: 'workspace' },
+    { id: 'workspace-contacts', label: 'Contacts', icon: 'users', href: '/workspace/contacts', area: 'workspace' },
+    { id: 'workspace-pipelines', label: 'Workflows', icon: 'list-checks', href: '/workspace/pipelines', area: 'workspace' },
+    { id: 'workspace-devices', label: 'Home and TV', icon: 'sliders', href: '/workspace/devices', area: 'workspace' },
+    { id: 'workspace-texts', label: 'Texts', icon: 'message-square', href: '/workspace/texts', area: 'workspace' },
+    { id: 'workspace-messages', label: 'Messages', icon: 'message-square', href: '/messages', area: 'workspace' },
+    { id: 'workspace-phone', label: 'Phone', icon: 'users', href: '/workspace/phone', area: 'workspace' },
+    { id: 'workspace-media', label: 'Media', icon: 'globe', href: '/workspace/media', area: 'workspace' },
+    { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
+    { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },
+    { id: 'workspace-notes', label: 'Notes', icon: 'list-checks', href: '/workspace/notes', area: 'workspace' },
+    { id: 'workspace-inbox', label: 'Inbox', icon: 'message-square', href: '/workspace/inbox', area: 'workspace' },
+    { id: 'workspace-receptionist', label: 'Receptionist', icon: 'users', href: '/workspace/receptionist', area: 'workspace' },
+    { id: 'workspace-routines', label: 'Routines', icon: 'clock', href: '/workspace/routines', area: 'workspace', labelKey: 'c_personal.prg_routines' },
+    { id: 'workspace-screen-pictures', label: 'Kept screen pictures', icon: 'file-text', href: '/workspace/screen-pictures', area: 'workspace', labelKey: 'c_personal.prg_screen_pictures' },
+    { id: 'posts', label: 'Posts', icon: 'message-square', href: '/posts', area: 'workspace', labelKey: 'c_personal.cpo_nav' },
+    { id: 'outside', label: 'People outside the mesh', icon: 'users', href: '/outside', area: 'workspace', labelKey: 'c_personal.olc_nav' },
+    /* The page a phone opens when a person shares something to this app. */
+    { id: 'share-in', label: 'Shared with this app', icon: 'plus', href: '/share-in', area: 'workspace', labelKey: 'c_personal.prg_share_in', sitemap: false },
+    /* ---- Settings */
+    { id: 'settings-home', label: 'Settings home', icon: 'sliders', href: '/settings', area: 'settings', labelKey: 'c_personal.set_nav_home' },
+    /* The settings tab of the profile page. It is the same page as my-record, opened on another tab. */
+    { id: 'profile-settings', label: 'Profile', icon: 'user', href: '/civic/record?tab=settings', area: 'settings', labelKey: 'c_personal.set_nav_profile' },
+    { id: 'household', label: 'Household', icon: 'home', href: '/household', area: 'settings', labelKey: 'c_personal.set_nav_household', kit: 'household' },
+    { id: 'settings-audience', label: 'Who sees what', icon: 'users', href: '/settings/audience', area: 'settings', labelKey: 'c_personal.aur_nav' },
+    { id: 'settings-tools', label: 'Assistant tools', icon: 'list-checks', href: '/settings/tools', area: 'settings', labelKey: 'c_personal.set_nav_tools' },
+    { id: 'settings-memory', label: 'Memory', icon: 'file-text', href: '/settings/memory', area: 'settings', labelKey: 'c_personal.set_nav_memory' },
+    { id: 'workspace-security', label: 'Sign-in security', icon: 'lock', href: '/connections/security', area: 'settings' },
+    { id: 'workspace-services', label: 'Connected services', icon: 'globe', href: '/connections/services', area: 'settings' },
+    { id: 'workspace-connections', label: 'Connections', icon: 'lock', href: '/connections', area: 'settings' },
+    { id: 'assistant-keys', label: 'Assistant keys', icon: 'lock', href: '/assistant-keys', area: 'settings', labelKey: 'c_personal.aks_nav' },
+    { id: 'settings-interfaces', label: 'Apps and devices', icon: 'sliders', href: '/settings/interfaces', area: 'settings', labelKey: 'c_personal.ifc_nav' },
+    { id: 'settings-notifications', label: 'Notifications', icon: 'flag', href: '/settings/notifications', area: 'settings', labelKey: 'c_personal.phn_nav' },
+    { id: 'settings-sound', label: 'Sound and speakers', icon: 'play', href: '/settings/sound', area: 'settings', labelKey: 'c_personal.mdp_nav' },
+    { id: 'device-settings', label: 'This device', icon: 'sliders', href: '/system/app', area: 'settings', labelKey: 'c_personal.set_nav_app' },
+    { id: 'settings-boxes', label: 'My boxes', icon: 'building', href: '/settings/boxes', area: 'settings', labelKey: 'c_personal.nbx_nav' },
+    { id: 'settings-sharing', label: 'Sharing', icon: 'users', href: '/settings/sharing', area: 'settings', labelKey: 'c_personal.cns_nav' },
+    { id: 'settings-copies', label: 'Copies on other boxes', icon: 'refresh-cw', href: '/settings/copies', area: 'settings', labelKey: 'c_personal.rep_nav' },
+    { id: 'settings-domains', label: 'Addresses and domains', icon: 'globe', href: '/settings/domains', area: 'settings', labelKey: 'c_personal.adr_nav' },
+    { id: 'settings-runs-where', label: 'What runs where', icon: 'map', href: '/settings/runs-where', area: 'settings', labelKey: 'c_personal.ncp_nav' },
+    /* ---- My node */
+    { id: 'node-home', label: 'This node', icon: 'sliders', href: '/node', area: 'mynode' },
+    { id: 'node-people', label: 'Accounts on this node', icon: 'users', href: '/node/people', area: 'mynode' },
+    { id: 'node-health', label: 'Box health', icon: 'sliders', href: '/node/health', area: 'mynode' },
+    { id: 'node-backups', label: 'Backups', icon: 'lock', href: '/node/backups', area: 'mynode' },
+    { id: 'node-data', label: 'Datastores and permissions', icon: 'lock', href: '/node/data', area: 'mynode' },
+    { id: 'node-sharing', label: 'Sharing and peers', icon: 'users', href: '/node/sharing', area: 'mynode' },
+    { id: 'node-bundles', label: 'Tools to add', icon: 'plus', href: '/node/bundles', area: 'mynode' },
+    { id: 'node-assistant', label: 'Assistant', icon: 'message-square', href: '/node/assistant', area: 'mynode' },
+    { id: 'node-assistant-tools', label: 'Assistant tools', icon: 'list-checks', href: '/node/assistant/tools', area: 'mynode' },
+    { id: 'node-assistant-surfaces', label: 'Assistant surfaces', icon: 'globe', href: '/node/assistant/surfaces', area: 'mynode' },
+    { id: 'node-assistant-start', label: 'Meet your assistant', icon: 'message-square', href: '/node/assistant/start', area: 'mynode', labelKey: 'c_personal.prg_node_assistant_start', sitemap: false },
+    { id: 'node-assistant-shared', label: 'Assistant for everyone', icon: 'users', href: '/node/assistant/shared', area: 'mynode', labelKey: 'c_personal.afl_nav' },
+    { id: 'node-assistant-agent', label: 'Coding agent', icon: 'file-text', href: '/node/assistant/agent', area: 'mynode', labelKey: 'c_personal.cab_nav' },
+    { id: 'node-commands', label: 'Maintenance', icon: 'sliders', href: '/node/commands', area: 'mynode', labelKey: 'c_personal.acl_nav_commands' },
+    { id: 'node-lab', label: 'Assistant lab', icon: 'check', href: '/node/lab', area: 'mynode', labelKey: 'c_personal.acl_nav_lab' },
+    { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },
+    { id: 'node-zone', label: 'Names of this box', icon: 'globe', href: '/node/zone', area: 'mynode', labelKey: 'c_personal.znr_nav' },
+    /* ---- Screens and broadcasts */
+    { id: 'display-picker', label: 'Who is using this display', icon: 'users', href: '/display', area: 'screens', labelKey: 'c_personal.prg_display_picker' },
+    { id: 'display-home', label: 'Display home', icon: 'home', href: '/display/home', area: 'screens', labelKey: 'c_personal.prg_display_home' },
+    { id: 'display-guest', label: 'Guest display', icon: 'user', href: '/display/guest', area: 'screens', labelKey: 'c_personal.prg_display_guest' },
+    { id: 'broadcast-send', label: 'Send a stream from another tool', icon: 'play', href: '/broadcasts/send', area: 'screens', labelKey: 'c_personal.prg_broadcast_send' },
+    /* Pages a screen or a car opens by itself. A person does not pick them from a menu. */
+    { id: 'device-pair', label: 'Connect this screen', icon: 'plus', href: '/pair', area: 'screens', labelKey: 'c_personal.prg_device_pair', sitemap: false },
+    { id: 'device-car', label: 'Car screen', icon: 'message-square', href: '/car', area: 'screens', labelKey: 'c_personal.prg_device_car', sitemap: false },
+    /* ---- Rooms & the square */
+    { id: 'live-rooms', label: 'Live rooms', icon: 'users', href: '/rooms', area: 'rooms' },
+    { id: 'public-square', label: 'Community', icon: 'users', href: '/civic/square', area: 'rooms', contract: 'social/social-home.html' },
+    { id: 'halls', label: 'The halls (testimony)', icon: 'landmark', href: '/civic/halls', area: 'rooms', contract: 'shared/live-room.html?variant=townhall', phase: 6 },
+    { id: 'commons-square', label: 'The live square', icon: 'message-square', href: '/civic/commons/square', area: 'rooms', contract: 'shared/live-room.html?variant=group', phase: 6 },
+    { id: 'commons-halls', label: 'Live halls', icon: 'landmark', href: '/civic/commons/halls', area: 'rooms', contract: 'shared/live-room.html?variant=committee', phase: 6 },
+    { id: 'rooms', label: 'Private rooms & messages', icon: 'lock', href: '/civic/rooms', area: 'rooms', contract: 'groups/groups-home.html', phase: 3 },
+    { id: 'petitions', label: 'Petitions', icon: 'file-text', href: '/civic/petitions', area: 'rooms', contract: 'civic/petitions.html' },
+    { id: 'room-new', label: 'Start a private room', icon: 'plus', href: '/civic/rooms/new', area: 'rooms', labelKey: 'c_personal.prg_room_new', sitemap: false },
+    /* ---- Me & my account */
+    { id: 'home', label: 'Today', icon: 'home', href: '/civic', area: 'me', contract: 'civic/today.html', phase: 3 },
+    /* The page a visitor sees before signing in. A signed-in person is sent on to Today. */
+    { id: 'front-door', label: 'Front page', icon: 'globe', href: '/', area: 'me', labelKey: 'c_personal.prg_front_door', sitemap: false },
+    { id: 'launchpad', label: 'Welcome', icon: 'globe', href: '/launchpad', area: 'me', contract: 'index.html' },
+    { id: 'join', label: 'You’re invited (arrival)', icon: 'user', href: null, area: 'me', contract: 'civic/join.html', phase: 3 },
+    { id: 'onboarding', label: 'Create your account', icon: 'user', href: '/register', area: 'me', contract: 'civic/onboarding.html' },
+    { id: 'residency', label: 'Say where you live', icon: 'map-pin', href: '/civic/residency', area: 'me', contract: 'civic/residency.html' },
+    { id: 'relocation', label: 'Move somewhere new', icon: 'map', href: '/civic/relocation', area: 'me', contract: 'civic/relocation.html' },
+    { id: 'my-record', label: 'My profile', icon: 'file-text', href: '/civic/record', area: 'me', contract: 'civic/my-civic-life.html' },
+    { id: 'identity', label: 'Confirm who you are', icon: 'shield', href: '/civic/identity', area: 'me', labelKey: 'c_personal.prg_identity' },
+    /* One person's public profile. The address needs ?who=, so it is opened from a name, not from a menu. */
+    { id: 'person-profile', label: 'A person’s profile', icon: 'user', href: '/people', area: 'me', labelKey: 'c_personal.prg_person_profile', sitemap: false },
+    { id: 'achievements', label: 'Achievements', icon: 'award', href: '/achievements', area: 'me', contract: 'social/achievements.html' },
+    /* ---- A place’s elections */
+    { id: 'candidacy', label: 'Stand for office', icon: 'user', href: '/elections/candidacy', area: 'elections', contract: 'electoral/candidacy-registration.html' },
+    { id: 'elections', label: 'An election', icon: 'clock', href: '/elections', area: 'elections', contract: 'electoral/election-detail.html' },
+    { id: 'open-ballot', label: 'Open ballot', icon: 'vote', href: '/elections/open-ballot', area: 'elections', contract: 'electoral/open-ballot.html' },
+    { id: 'ranked-ballot', label: 'Ranked ballot', icon: 'check', href: '/elections/ranked-ballot', area: 'elections', contract: 'electoral/ranked-ballot.html' },
+    { id: 'results', label: 'Results', icon: 'bar-chart', href: '/elections/results', area: 'elections', contract: 'electoral/results.html' },
+    { id: 'election-board-console', label: 'The election board', icon: 'shield', href: '/board', area: 'elections', contract: 'electoral/election-board-console.html', roles: ['R-08'] },
+    /* ---- A place’s chamber */
+    { id: 'legislature-home', label: 'The chamber', icon: 'landmark', href: '/legislature', area: 'chamber', contract: 'legislature/legislature-home.html', roles: ['R-09', 'R-10', 'R-11', 'R-12', 'R-13', 'R-29'] },
+    { id: 'bills', label: 'Bills', icon: 'file-text', href: '/legislature/bills', area: 'chamber', contract: 'legislature/bills.html', roles: ['R-09', 'R-10', 'R-11', 'R-12', 'R-13'] },
+    { id: 'committees', label: 'Committees', icon: 'users', href: '/legislature/committees', area: 'chamber', contract: 'legislature/committees.html', roles: ['R-09', 'R-10', 'R-11', 'R-12', 'R-13'] },
+    { id: 'referendums', label: 'Referendums', icon: 'vote', href: '/legislature/referendums', area: 'chamber', contract: 'legislature/referendums.html', roles: ['R-09', 'R-10'] },
+    { id: 'emergency-powers', label: 'Emergency powers', icon: 'alert-triangle', href: '/legislature/emergency-powers', area: 'chamber', contract: 'legislature/emergency-powers.html', roles: ['R-09', 'R-10'] },
+    { id: 'oversight', label: 'Ethics & removals', icon: 'shield', href: '/legislature/oversight', area: 'chamber', contract: 'legislature/oversight.html', roles: ['R-09', 'R-10', 'R-29'] },
+    { id: 'session-console', label: 'Run a session (Speaker)', icon: 'users', href: '/legislature/session', area: 'chamber', contract: 'legislature/session-console.html', roles: ['R-09', 'R-10'] },
+    { id: 'speaker-tools', label: 'The Speaker', icon: 'landmark', href: '/legislature/speaker-tools', area: 'chamber', contract: 'legislature/speaker-tools.html', roles: ['R-10'] },
+    { id: 'settings', label: 'The chamber’s rules', icon: 'sliders', href: '/legislature/settings', area: 'chamber', contract: 'legislature/settings.html', roles: ['R-09', 'R-10'] },
+    /* ---- A place’s executive */
+    { id: 'executive-home', label: 'The executive', icon: 'briefcase', href: '/executive', area: 'executive', contract: 'executive/executive-home.html', roles: ['R-14', 'R-15', 'R-16', 'R-17'] },
+    /* + R-18 to match config/cga/surfaces.php: a department reporter was
+       shown a prereq hint on the very surface they report to. */
+    { id: 'departments', label: 'Departments', icon: 'building', href: '/executive/departments', area: 'executive', contract: 'executive/departments.html', roles: ['R-14', 'R-15', 'R-16', 'R-18', 'R-30'] },
+    { id: 'executive-actions', label: 'Executive actions', icon: 'file-text', href: '/executive/actions', area: 'executive', contract: 'executive/executive-actions.html', roles: ['R-14', 'R-15', 'R-16'] },
+    { id: 'department-reporting', label: 'Department reporting', icon: 'bar-chart', href: '/executive/reporting', area: 'executive', contract: 'executive/department-reporting.html', roles: ['R-18'] },
+    /* ---- A place’s courts */
+    { id: 'public-docket', label: 'The docket', icon: 'scale', href: '/judiciary/docket', area: 'courts', contract: 'judiciary/case-docket.html' },
+    { id: 'judiciary-home', label: 'The courts', icon: 'scale', href: '/judiciary', area: 'courts', contract: 'judiciary/judiciary-home.html', roles: ['R-19', 'R-20', 'R-21', 'R-22'] },
+    /* R-03 FIRST and deliberately: config/cga/surfaces.php:851 admits
+       ['R-03','R-09','R-19','R-20'], and its F-IND-016 citation is the whole
+       point — "Art. IV §5 — constitutional challenge filing; ANY INHABITANT,
+       NO STANDING GATEKEEPER". The client listed R-19/R-20/R-21, so an
+       ordinary resident was shown "Requires R-21" on the door to challenge a
+       law, and R-09 — who files the F-LEG-035 supermajority override right
+       here — was locked out too. R-21 was never a server role for this
+       surface at all. There is no route-level gate; the menu WAS the gate. */
+    { id: 'constitutional-challenge', label: 'Challenge a law', icon: 'scale', href: '/constitutional-challenges', area: 'courts', contract: 'judiciary/constitutional-challenge.html', roles: ['R-03', 'R-09', 'R-19', 'R-20'] },
+    /* roles MATCH config/cga/surfaces.php:868 ['R-21','R-03'] deliberately.
+       R-03 (any resident) is the one that matters: this surface carries
+       F-IND-015, whose own metadata is availableTo R-03 and "confers R-21".
+       Listing only R-21 meant the door that MAKES an advocate was disabled
+       for everyone who was not already one — nobody could become an advocate
+       through the UI at all. The route has no role gate and the controller
+       ships can.register = (signed in AND not yet an advocate), so the server
+       always intended this for non-advocates. Art. I — the bar is open. */
+    { id: 'advocate-console', label: 'Advocates — register & file', icon: 'briefcase', href: '/judiciary/advocate', area: 'courts', contract: 'judiciary/advocate-console.html', roles: ['R-21', 'R-03'] },
+    { id: 'juror-view', label: 'A juror’s view', icon: 'users', href: '/judiciary/jury', area: 'courts', contract: 'judiciary/juror-view.html', roles: ['R-22'] },
+    /* ---- Organizations */
+    { id: 'org-registry', label: 'Organizations', icon: 'building', href: '/organizations', area: 'organizations', contract: 'organizations/org-registry.html' },
+    { id: 'co-determination', label: 'Worker seats on the board', icon: 'users', href: '/organizations/co-determination', area: 'organizations', contract: 'organizations/co-determination.html' },
+    { id: 'transfers-conversions', label: 'Ownership changes', icon: 'refresh-cw', href: '/organizations/transfers-conversions', area: 'organizations', contract: 'organizations/transfers-conversions.html' },
+    /* Board elections and org economics are pages of ONE organization
+       (/organizations/{organization}/board-elections and /economy). They have
+       no row: a person opens them from the organization's own page. */
+    /* ---- Places & their processes */
+    { id: 'atlas', label: 'The Atlas', icon: 'globe', href: '/atlas', area: 'places', contract: 'atlas.html', phase: 7 },
+    { id: 'jurisdiction-browser', label: 'Places', icon: 'globe', href: '/jurisdictions', area: 'places', contract: 'jurisdictions/jurisdiction-browser.html', phase: 5 },
+    { id: 'legislatures', label: 'Legislatures & districts', icon: 'map', href: '/legislatures', area: 'places', contract: 'jurisdictions/district-mapper.html', phase: 5 },
+    { id: 'reach', label: 'Reach', icon: 'bar-chart', href: '/reach', area: 'places', contract: 'social/legitimacy.html', phase: 7 },
+    { id: 'bootstrap', label: 'Wake a place up', icon: 'globe', href: '/jurisdictions/bootstrap', area: 'places', contract: 'jurisdictions/bootstrap.html' },
+    { id: 'union-formation', label: 'Merge places into a union', icon: 'users', href: '/jurisdictions/union-formation', area: 'places', contract: 'jurisdictions/union-formation.html' },
+    { id: 'disintermediation', label: 'Remove a middle layer', icon: 'globe', href: '/jurisdictions/disintermediation', area: 'places', contract: 'jurisdictions/disintermediation.html' },
+    { id: 'restoration', label: 'Rebuild a lost government', icon: 'refresh-cw', href: '/jurisdictions/restoration', area: 'places', contract: 'jurisdictions/restoration.html' },
+    { id: 'federation', label: 'Between governments', icon: 'globe', href: '/federation', area: 'places', contract: 'jurisdictions/federation.html', phase: 4 },
     /* Order follows the mockup sidebar (shell-v2.js "Market · planned"), which
        declares NINE surfaces; the registry carried four. The five that were
        missing had no row at all, so MenuNav — which iterates only PLAYER_NAV
@@ -168,69 +226,274 @@ export const SITEMAP = [
        and no ordinary org's cap table can be populated yet) nor `agreements` /
        `joint-ledgers` (tables exist, no read surface). `stipend` has no route
        of its own — it reads on the economy home page. */
-    { key: 'market', title: 'Market', items: [
-        { id: 'exchange', label: 'The exchange', icon: 'bar-chart', href: '/economy/exchange', contract: 'economy/exchange.html' },
-        { id: 'marketplace', label: 'The open market', icon: 'building', href: '/economy/market', contract: 'economy/marketplace.html' },
-        { id: 'agreements', label: 'Agreements', icon: 'file-text', href: '/economy/agreements', contract: 'economy/agreements.html' },
-        { id: 'wallet', label: 'My wallet', icon: 'lock', href: '/economy/wallet', contract: 'economy/wallet.html' },
-        { id: 'joint-ledgers', label: 'Joint ledgers', icon: 'users', href: '/economy/joint-ledgers', contract: 'economy/joint-ledgers.html' },
-        { id: 'units', label: 'Units & money', icon: 'sliders', href: '/economy/units', contract: 'economy/units.html' },
-        { id: 'stipend', label: 'The civic stipend', icon: 'refresh-cw', href: '/economy/stipend', contract: 'economy/stipend.html' },
-        { id: 'treasury', label: 'Public finance', icon: 'bar-chart', href: '/economy/treasury', contract: 'economy/treasury.html' },
-        /* BUILT: GET /organizations/{organization}/economy is per organization; the menu lands on the registry, where each organization's economics page is one link away. */
-        { id: 'org-settings', label: 'Org economics', icon: 'building', href: '/organizations', contract: 'economy/org-settings.html' },
-    ] },
-    { key: 'help', title: 'Learn & help', items: [
-        { id: 'role-explorer', label: 'Explore civic roles', icon: 'users', href: '/explore', contract: null },
-        { id: 'journeys', label: 'Journeys', icon: 'list-checks', href: '/journeys', contract: 'index.html#journeys-h' },
-        { id: 'tour', label: 'Guided tour', icon: 'map', href: 'tour:start', contract: 'tour.html', phase: 1 },
-        { id: 'learn', label: 'Learn & lessons', icon: 'graduation-cap', href: '/learn', contract: 'learn/learn-home.html' },
-        /* R-23 (authoring body's agent) files F-EDU-002 here. Role-gated, so MenuNav shows it live to holders and dead-with-hint to others; the page itself stays readable (read-everywhere) and the engine is the real gate on publish. No mockup rel yet, so contract: null. */
-        { id: 'material-manager', label: 'Manage training material', icon: 'file-text', href: '/learn/manage', contract: null, roles: ['R-23'] },
-        /* W-0449 — the video manager. Video publication is an OPERATOR tool, temporary during development (operator ruling 2026-09-16): the row carries NO roles key (the operator-only idiom, like operator/home and system/translations), the page reads for everyone (read-everywhere), and the controller gates upload/assign on is_operator. No mockup rel, so contract: null. */
-        { id: 'video-manager', label: 'Manage videos', icon: 'play', href: '/videos/manage', contract: null },
-        { id: 'support-report', label: 'Report an issue', icon: 'flag', href: '/support/report', contract: 'support/report.html' },
-        { id: 'support-tickets', label: 'Your reports', icon: 'list-checks', href: '/support/tickets', contract: 'support/tickets.html' },
-        { id: 'accessibility', label: 'Accessibility', icon: 'shield', href: '/system/accessibility', contract: 'shared/accessibility.html' },
-        { id: 'constitutional-questions', label: 'Constitutional questions', icon: 'file-text', href: '/system/constitutional-questions', contract: 'shared/constitutional-questions.html' },
-    ] },
-    { key: 'records', title: 'Records & the clock', items: [
-        { id: 'public-records', label: 'Public records', icon: 'file-text', href: '/system/public-records', contract: 'system/public-records.html' },
-        { id: 'audit-chain', label: 'The audit chain', icon: 'lock', href: '/system/audit-chain', contract: 'system/audit-chain.html' },
-        { id: 'amendments', label: 'Amendments', icon: 'file-text', href: '/system/amendments', contract: 'system/amendments.html' },
-        { id: 'term-sync', label: 'Terms end together', icon: 'refresh-cw', href: '/system/term-sync', contract: 'system/term-sync.html' },
-        { id: 'clocks', label: 'The clocks', icon: 'clock', href: '/system/clocks', contract: 'shared/clocks.html', public: true }, // public read (RULED §10-8)
-    ] },
-    { key: 'node', title: 'Run a node', items: [
-        { id: 'setup-wizard', label: 'Found the instance', icon: 'sliders', href: '/setup', contract: 'system/setup.html' },
-        { id: 'operator-home', label: 'Host overview', icon: 'sliders', href: '/operator', contract: 'operator/operator-home.html' },
-        { id: 'operator-console', label: 'Host overview', icon: 'landmark', href: '/operator', contract: 'operator/console.html' },
-        { id: 'operator-roles', label: 'Roles & channels', icon: 'users', href: '/operator/roles', contract: 'operator/roles.html' },
-        { id: 'operator-mesh', label: 'Mesh & peers', icon: 'globe', href: '/operator/mesh', contract: 'operator/mesh.html' },
-        { id: 'operator-identity', label: 'Identity', icon: 'lock', href: '/operator/identity', contract: 'operator/identity.html' },
-        { id: 'operator-versioning', label: 'Versions & upgrades', icon: 'refresh-cw', href: '/operator/versioning', contract: 'operator/versioning.html' },
-        { id: 'operator-dns', label: 'DNS & certificates', icon: 'lock', href: '/operator/dns', contract: 'operator/dns.html' },
-        { id: 'operator-moderation', label: 'Moderation & the legal floor', icon: 'shield', href: '/operator/moderation', contract: 'operator/moderation.html' },
-        { id: 'operator-operations', label: 'Operations (legacy console)', icon: 'sliders', href: '/operator/operations', contract: 'operator/console.html' },
-        { id: 'federation-console', label: 'Federation console', icon: 'globe', href: '/operator/federation', contract: 'operator/mesh.html' },
-    ] },
+    /* ---- Market */
+    { id: 'market', label: 'Work & trade', icon: 'briefcase', href: '/economy', area: 'market', contract: 'economy/economy-home.html' },
+    { id: 'exchange', label: 'The exchange', icon: 'bar-chart', href: '/economy/exchange', area: 'market', contract: 'economy/exchange.html' },
+    { id: 'marketplace', label: 'The open market', icon: 'building', href: '/economy/market', area: 'market', contract: 'economy/marketplace.html' },
+    { id: 'agreements', label: 'Agreements', icon: 'file-text', href: '/economy/agreements', area: 'market', contract: 'economy/agreements.html' },
+    { id: 'wallet', label: 'My wallet', icon: 'lock', href: '/economy/wallet', area: 'market', contract: 'economy/wallet.html' },
+    { id: 'joint-ledgers', label: 'Joint ledgers', icon: 'users', href: '/economy/joint-ledgers', area: 'market', contract: 'economy/joint-ledgers.html' },
+    { id: 'units', label: 'Units & money', icon: 'sliders', href: '/economy/units', area: 'market', contract: 'economy/units.html' },
+    { id: 'stipend', label: 'The civic stipend', icon: 'refresh-cw', href: '/economy/stipend', area: 'market', contract: 'economy/stipend.html' },
+    { id: 'treasury', label: 'Public finance', icon: 'bar-chart', href: '/economy/treasury', area: 'market', contract: 'economy/treasury.html' },
+    { id: 'economy-work', label: 'My work and hiring', icon: 'briefcase', href: '/economy/work', area: 'market', labelKey: 'c_personal.prg_economy_work' },
+    { id: 'economy-help', label: 'Give and find help', icon: 'users', href: '/economy/help', area: 'market', labelKey: 'c_personal.prg_economy_help' },
+    { id: 'resident-agreements', label: 'Agreements between people', icon: 'file-text', href: '/economy/resident-agreements', area: 'market', labelKey: 'c_personal.prg_resident_agreements' },
+    /* ---- Learn & help */
+    { id: 'role-explorer', label: 'Explore civic roles', icon: 'users', href: '/explore', area: 'help', contract: null },
+    { id: 'journeys', label: 'Journeys', icon: 'list-checks', href: '/journeys', area: 'help', contract: 'index.html#journeys-h' },
+    /* 'tour:start' is not an address. It starts the tour from the menu. The list of stops is the page below it. */
+    { id: 'tour', label: 'Guided tour', icon: 'map', href: 'tour:start', area: 'help', contract: 'tour.html', phase: 1 },
+    { id: 'tour-index', label: 'Tour stops', icon: 'map', href: '/tour', area: 'help', labelKey: 'c_personal.prg_tour_index' },
+    { id: 'videos', label: 'Video library', icon: 'play', href: '/videos', area: 'help', labelKey: 'c_personal.prg_videos' },
+    { id: 'learn', label: 'Learn & help', icon: 'graduation-cap', href: '/learn', area: 'help', contract: 'learn/learn-home.html' },
+    /* R-23 (authoring body's agent) files F-EDU-002 here. Role-gated, so MenuNav shows it live to holders and dead-with-hint to others; the page itself stays readable (read-everywhere) and the engine is the real gate on publish. No mockup rel yet, so contract: null. */
+    { id: 'material-manager', label: 'Manage training material', icon: 'file-text', href: '/learn/manage', area: 'help', contract: null, roles: ['R-23'] },
+    /* W-0449 — the video manager. Video publication is an OPERATOR tool, temporary during development (operator ruling 2026-09-16): the row carries NO roles key (the operator-only idiom, like operator/home and system/translations), the page reads for everyone (read-everywhere), and the controller gates upload/assign on is_operator. No mockup rel, so contract: null. */
+    { id: 'video-manager', label: 'Manage videos', icon: 'play', href: '/videos/manage', area: 'help', contract: null },
+    { id: 'support-report', label: 'Report an issue', icon: 'flag', href: '/support/report', area: 'help', contract: 'support/report.html' },
+    { id: 'support-tickets', label: 'Your reports', icon: 'list-checks', href: '/support/tickets', area: 'help', contract: 'support/tickets.html' },
+    { id: 'accessibility', label: 'Accessibility', icon: 'shield', href: '/system/accessibility', area: 'help', contract: 'shared/accessibility.html' },
+    { id: 'constitutional-questions', label: 'Constitutional questions', icon: 'file-text', href: '/system/constitutional-questions', area: 'help', contract: 'shared/constitutional-questions.html' },
+    /* ---- Records & the clock */
+    { id: 'public-records', label: 'Public records', icon: 'file-text', href: '/system/public-records', area: 'records', contract: 'system/public-records.html' },
+    { id: 'audit-chain', label: 'The audit chain', icon: 'lock', href: '/system/audit-chain', area: 'records', contract: 'system/audit-chain.html' },
+    { id: 'amendments', label: 'Amendments', icon: 'file-text', href: '/system/amendments', area: 'records', contract: 'system/amendments.html' },
+    { id: 'term-sync', label: 'Terms end together', icon: 'refresh-cw', href: '/system/term-sync', area: 'records', contract: 'system/term-sync.html' },
+    { id: 'clocks', label: 'The clocks', icon: 'clock', href: '/system/clocks', area: 'records', contract: 'shared/clocks.html', public: true }, // public read (RULED §10-8)
+    /* ---- Run a node */
+    { id: 'setup-wizard', label: 'Found the instance', icon: 'sliders', href: '/setup', area: 'node', contract: 'system/setup.html' },
+    /* The steps of first setup. The node opens the right one by itself. */
+    { id: 'setup-mode', label: 'Choose how this node joins', icon: 'sliders', href: '/setup/mode', area: 'node', labelKey: 'c_personal.prg_setup_mode', sitemap: false },
+    { id: 'setup-operator', label: 'Set up your node', icon: 'sliders', href: '/setup/operator', area: 'node', labelKey: 'c_personal.prg_setup_operator', sitemap: false },
+    { id: 'setup-join', label: 'Join an existing mesh', icon: 'globe', href: '/setup/join', area: 'node', labelKey: 'c_personal.prg_setup_join', sitemap: false },
+    { id: 'setup-bootstrap', label: 'Set up this node', icon: 'sliders', href: '/setup/bootstrap', area: 'node', labelKey: 'c_personal.prg_setup_bootstrap', sitemap: false },
+    { id: 'setup-personal', label: 'First run for one person', icon: 'user', href: '/setup/personal', area: 'node', labelKey: 'c_personal.prg_setup_personal', sitemap: false },
+    { id: 'operator-login', label: 'Operator sign-in', icon: 'lock', href: '/operator/login', area: 'node', labelKey: 'c_personal.prg_operator_login', sitemap: false },
+    { id: 'operator-home', label: 'Host overview', icon: 'sliders', href: '/operator', area: 'node', contract: 'operator/operator-home.html' },
+    { id: 'operator-roles', label: 'Roles & channels', icon: 'users', href: '/operator/roles', area: 'node', contract: 'operator/roles.html' },
+    { id: 'operator-mesh', label: 'Mesh & peers', icon: 'globe', href: '/operator/mesh', area: 'node', contract: 'operator/mesh.html' },
+    { id: 'operator-identity', label: 'Identity', icon: 'lock', href: '/operator/identity', area: 'node', contract: 'operator/identity.html' },
+    { id: 'operator-versioning', label: 'Versions & upgrades', icon: 'refresh-cw', href: '/operator/versioning', area: 'node', contract: 'operator/versioning.html' },
+    { id: 'operator-dns', label: 'DNS & certificates', icon: 'lock', href: '/operator/dns', area: 'node', contract: 'operator/dns.html' },
+    { id: 'operator-moderation', label: 'Moderation & the legal floor', icon: 'shield', href: '/operator/moderation', area: 'node', contract: 'operator/moderation.html' },
+    { id: 'operator-operations', label: 'Operations (legacy console)', icon: 'sliders', href: '/operator/operations', area: 'node', contract: 'operator/console.html' },
+    { id: 'federation-console', label: 'Federation console', icon: 'globe', href: '/operator/federation', area: 'node', contract: 'operator/mesh.html' },
+    { id: 'operator-node', label: 'Node profile', icon: 'sliders', href: '/operator/node', area: 'node', labelKey: 'c_personal.prg_operator_node' },
     /* The mockup sidebar ends with this section (shell-v2.js "For the build
        team") — V3 synthesis S6. The four dev kits are app-ahead surfaces with
        no mockup rel (contract: null); they only register server-side in
        sandbox/local, so they carry `sandbox: true` and MenuNav hides them on
        a non-demo world instead of rendering a dead link. Coverage and the
        style guide have no app page yet — Planned, per the registry idiom. */
-    { key: 'build-team', title: 'For the build team', items: [
-        { id: 'coverage', label: 'Coverage', icon: 'check', href: '/coverage', contract: 'shared/coverage.html' },
-        { id: 'coverage-ops', label: 'Coverage matrix', icon: 'check', href: '/coverage-ops', contract: 'shared/coverage-ops.html' },
-        { id: 'styleguide', label: 'Style guide', icon: 'sliders', href: null, contract: 'shared/styleguide.html' },
-        { id: 'electoral-kit', label: 'Electoral kit', icon: 'vote', href: '/dev/electoral-kit', contract: null, sandbox: true },
-        { id: 'legislature-kit', label: 'Legislature kit', icon: 'landmark', href: '/dev/legislature-kit', contract: null, sandbox: true },
-        { id: 'executive-kit', label: 'Executive & orgs kit', icon: 'briefcase', href: '/dev/executive-kit', contract: null, sandbox: true },
-        { id: 'judiciary-kit', label: 'Judiciary kit', icon: 'scale', href: '/dev/judiciary-kit', contract: null, sandbox: true },
-        { id: 'building', label: 'Build progress', icon: 'check', href: '/building', contract: null },
-    ] },
+    /* ---- For the build team */
+    { id: 'coverage', label: 'Coverage', icon: 'check', href: '/coverage', area: 'build-team', contract: 'shared/coverage.html' },
+    { id: 'coverage-ops', label: 'Coverage matrix', icon: 'check', href: '/coverage-ops', area: 'build-team', contract: 'shared/coverage-ops.html' },
+    { id: 'styleguide', label: 'Style guide', icon: 'sliders', href: null, area: 'build-team', contract: 'shared/styleguide.html' },
+    { id: 'electoral-kit', label: 'Electoral kit', icon: 'vote', href: '/dev/electoral-kit', area: 'build-team', contract: null, sandbox: true },
+    { id: 'legislature-kit', label: 'Legislature kit', icon: 'landmark', href: '/dev/legislature-kit', area: 'build-team', contract: null, sandbox: true },
+    { id: 'executive-kit', label: 'Executive & orgs kit', icon: 'briefcase', href: '/dev/executive-kit', area: 'build-team', contract: null, sandbox: true },
+    { id: 'judiciary-kit', label: 'Judiciary kit', icon: 'scale', href: '/dev/judiciary-kit', area: 'build-team', contract: null, sandbox: true },
+    { id: 'building', label: 'Build progress', icon: 'check', href: '/building', area: 'build-team', contract: null },
+    { id: 'translations', label: 'Translations', icon: 'globe', href: '/system/translations', area: 'build-team', labelKey: 'c_personal.prg_translations' },
+    /* The console that fills a test world with simulated people. */
+    { id: 'simworld', label: 'Simulated world', icon: 'users', href: '/simworld', area: 'build-team', labelKey: 'c_personal.prg_simworld' },
 ];
+
+/* ------------------------------------------------------------- the menus
+   Each menu is a list of page ids in the order the menu shows them. A menu
+   holds no address: the address always comes from the page's row above. */
+
+/* The main destinations at the top of the menu. An item may show a page under
+   another name and icon; `id` is then the name of that menu item. */
+const PLAYER_MENU = [
+    { page: 'live-rooms' },
+    { page: 'home' },
+    { page: 'workspace-home', id: 'workspace', label: 'My workspace', icon: 'clock' },
+    { page: 'node-home', id: 'my-node', label: 'My node', icon: 'sliders' },
+    { page: 'jurisdiction-browser', icon: 'map' },
+    { page: 'public-square' },
+    { page: 'market' },
+    { page: 'learn' },
+    { page: 'my-record', icon: 'user' },
+];
+
+/* The Settings list: [key a page passes as `current`, page id, name of the
+   label in c_personal, 'operator' when only a node operator sees the item].
+   The hint under each label is the label's key with `_hint` added. */
+const SETTINGS_MENU = [
+    ['home', 'settings-home', 'set_nav_home'],
+    ['profile', 'profile-settings', 'set_nav_profile'],
+    ['household', 'household', 'set_nav_household'],
+    ['audience', 'settings-audience', 'aur_nav'],
+    ['posts', 'posts', 'cpo_nav'],
+    ['tools', 'settings-tools', 'set_nav_tools'],
+    ['memory', 'settings-memory', 'set_nav_memory'],
+    ['security', 'workspace-security', 'set_nav_security'],
+    ['services', 'workspace-services', 'set_nav_services'],
+    ['keys', 'workspace-connections', 'set_nav_keys'],
+    ['assistant-keys', 'assistant-keys', 'aks_nav'],
+    ['interfaces', 'settings-interfaces', 'ifc_nav'],
+    ['notifications', 'settings-notifications', 'phn_nav'],
+    ['sound', 'settings-sound', 'mdp_nav'],
+    ['app', 'device-settings', 'set_nav_app'],
+    ['boxes', 'settings-boxes', 'nbx_nav'],
+    ['sharing', 'settings-sharing', 'cns_nav'],
+    ['copies', 'settings-copies', 'rep_nav'],
+    ['outside', 'outside', 'olc_nav'],
+    ['domains', 'settings-domains', 'adr_nav'],
+    ['runs-where', 'settings-runs-where', 'ncp_nav'],
+    ['access', 'accessibility', 'set_nav_access'],
+    ['people', 'node-people', 'set_nav_people', 'operator'],
+    ['backups', 'node-backups', 'set_nav_backups', 'operator'],
+    ['reach', 'node-reach', 'tun_nav', 'operator'],
+    ['zone', 'node-zone', 'znr_nav', 'operator'],
+    ['assistant_shared', 'node-assistant-shared', 'afl_nav', 'operator'],
+    ['agent', 'node-assistant-agent', 'cab_nav', 'operator'],
+    ['commands', 'node-commands', 'acl_nav_commands', 'operator'],
+    ['lab', 'node-lab', 'acl_nav_lab', 'operator'],
+];
+
+/* The tabs on the node pages: [key a page passes as `current`, page id]. */
+const NODE_MENU = [
+    ['home', 'node-home'],
+    ['data', 'node-data'],
+    ['sharing', 'node-sharing'],
+    ['bundles', 'node-bundles'],
+    ['assistant', 'node-assistant'],
+    ['tools', 'node-assistant-tools'],
+    ['surfaces', 'node-assistant-surfaces'],
+];
+
+/* The host pages: [key a page passes as `current`, page id, group, name on the tab]. */
+const HOST_MENU = [
+    ['overview', 'operator-home', 'overview', 'Overview'],
+    ['roles', 'operator-roles', 'roles', 'Capabilities'],
+    ['mesh', 'operator-mesh', 'network', 'Peers and sync'],
+    ['federation', 'federation-console', 'network', 'Connections and access'],
+    ['operations', 'operator-operations', 'settings', 'Resources and services'],
+    ['dns', 'operator-dns', 'settings', 'DNS and certificates'],
+    ['identity', 'operator-identity', 'settings', 'Identity and devices'],
+    ['node', 'operator-node', 'settings', 'Node profile'],
+    ['versioning', 'operator-versioning', 'settings', 'Versions and upgrades'],
+    ['moderation', 'operator-moderation', 'settings', 'Moderation'],
+];
+
+/* The screen bar: groups of tabs, each tab a [page id, sign shown before the name]. */
+const JARVIS_MENU = [
+    ['home', [['workspace-home', '⌂'], ['workspace-questions', '?']]],
+    ['talk', [['workspace-jarvis', '✦'], ['workspace-voice', '●'], ['workspace-phone', '☎'], ['workspace-receptionist', '☏'],
+        ['workspace-texts', '✉'], ['workspace-inbox', '✉'], ['workspace-contacts', '☺']]],
+    ['plan', [['workspace-calendar', '▦'], ['workspace-tasks', '✓'], ['workspace-notes', '✎']]],
+    ['media', [['workspace-media', '▶']]],
+    ['system', [['node-health', '◔'], ['workspace-devices', '⌂'], ['workspace-pipelines', '⇄'], ['workspace-services', '⚙']]],
+];
+
+/* The tiles on the workspace home page. */
+const TILE_MENU = [
+    'workspace-phone', 'workspace-calendar', 'workspace-texts', 'workspace-contacts', 'workspace-inbox', 'workspace-jarvis',
+    'workspace-voice', 'workspace-pipelines', 'workspace-media', 'workspace-notes', 'workspace-tasks', 'node-health',
+    'workspace-devices', 'workspace-questions', 'workspace-services',
+];
+
+/* ------------------------------------------------- what other code reads
+   Everything below is worked out from the rows and the menu lists. */
+
+const MENU_PAGE_IDS = {
+    player: PLAYER_MENU.map((item) => item.page),
+    settings: SETTINGS_MENU.map(([, page]) => page),
+    node: NODE_MENU.map(([, page]) => page),
+    host: HOST_MENU.map(([, page]) => page),
+    jarvis: JARVIS_MENU.flatMap(([, tabs]) => tabs.map(([page]) => page)),
+    tiles: TILE_MENU,
+};
+const AREA_BY_KEY = Object.fromEntries(AREAS.map((area) => [area.key, area]));
+
+/** The menus one page shows in. 'sitemap' is the full map in the main menu. */
+function menusOf(row) {
+    const names = Object.keys(MENU_PAGE_IDS).filter((name) => MENU_PAGE_IDS[name].includes(row.id));
+    return row.sitemap === false ? names : ['sitemap', ...names];
+}
+
+/** Every page, with its kit, its label key and its menus filled in. */
+export const PAGES = PAGE_ROWS.map((row) => ({
+    ...row,
+    kit: row.kit ?? AREA_BY_KEY[row.area]?.kit ?? 'individual',
+    labelKey: row.labelKey ?? 'c_navigation.' + row.id,
+    menus: menusOf(row),
+}));
+
+const PAGE_BY_ID = Object.fromEntries(PAGES.map((page) => [page.id, page]));
+
+/** One page by its id. A wrong id is a mistake in a menu list, so it stops the app at once. */
+export function pageById(id) {
+    const found = PAGE_BY_ID[id];
+    if (!found) throw new Error('The page registry has no page named ' + id);
+    return found;
+}
+
+/** The address of one page, by its id. */
+export function pageHref(id) {
+    return pageById(id).href;
+}
+
+/** The main destinations, in the shape the menu reads: id, label, icon, href. */
+export const PLAYER_NAV = PLAYER_MENU.map(({ page, ...shown }) => {
+    const base = pageById(page);
+    return { ...base, ...shown, labelKey: shown.id ? 'c_navigation.' + shown.id : base.labelKey, page };
+});
+
+/** The full map: every area with the pages that belong to it. */
+export const SITEMAP = AREAS.map((area) => ({
+    key: area.key,
+    title: area.title,
+    titleKey: area.titleKey ?? 'c_navigation.section_' + area.key,
+    items: PAGES.filter((page) => page.area === area.key && page.sitemap !== false),
+}));
+
+/** The Settings list. `label` is the English name; labelKey and hintKey name the shown text. */
+export const SETTINGS_NAV = SETTINGS_MENU.map(([key, page, text, who]) => ({
+    id: key,
+    page,
+    href: pageHref(page),
+    label: pageById(page).label,
+    labelKey: 'c_personal.' + text,
+    hintKey: 'c_personal.' + text + '_hint',
+    operator: who === 'operator',
+}));
+
+/** The tabs on the node pages. */
+export const NODE_NAV = NODE_MENU.map(([key, page]) => ({
+    key,
+    page,
+    href: pageHref(page),
+    label: pageById(page).label,
+    labelKey: 'c_node.nav.' + key,
+}));
+
+/** The host pages, with the group each one sits in. */
+export const HOST_NAV = HOST_MENU.map(([key, page, group, label]) => ({
+    key,
+    page,
+    href: pageHref(page),
+    group,
+    label,
+    labelKey: 'c_host.nav.' + key,
+}));
+
+/** The screen bar: groups, each with its tabs. */
+export const JARVIS_GROUPS = JARVIS_MENU.map(([key, tabs]) => ({
+    key,
+    tabs: tabs.map(([page, glyph]) => ({ id: page, href: pageHref(page), glyph, label: pageById(page).label, labelKey: pageById(page).labelKey })),
+}));
+
+/** The tiles on the workspace home page. */
+export const WORKSPACE_TILES = TILE_MENU.map((page) => ({
+    id: page,
+    href: pageHref(page),
+    label: pageById(page).label,
+    labelKey: pageById(page).labelKey,
+}));
 
 /* ------------------------------------------------------------------ tour
    Tour-as-a-mode (operator-settled): entering any stop with ?step=N turns the

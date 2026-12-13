@@ -1,0 +1,268 @@
+// node --test tests/js/pageRegistry.test.mjs
+//
+// THE PAGE REGISTRY PIN. resources/js/registry/surfaces.js owns every page address.
+// These checks fail when:
+//   - a GET page route in routes/web.php has no row in the registry;
+//   - two rows share an address, or two rows share an id;
+//   - a row points at an address no route serves;
+//   - a menu list file holds an address of its own;
+//   - a row's kit differs from the kit that owns its path on the server.
+//
+// A new page route needs a row in PAGE_ROWS. A new GET route that is not a page
+// (a data read, a file, a redirect) goes in NOT_PAGES below, with its reason.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import {
+    AREAS, HOST_NAV, JARVIS_GROUPS, NODE_NAV, PAGES, PLAYER_NAV, SETTINGS_NAV, SITEMAP, WORKSPACE_TILES, pageById,
+} from '../../resources/js/registry/surfaces.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
+
+/* ---------------------------------------------------------------- routes
+   Reads the GET routes of a route file as text. A group's prefix is added to
+   the routes inside it. Route::redirect lines are not read: a redirect is not
+   a page. */
+function getRoutes(rel) {
+    const lines = read(rel).split('\n');
+    // Braces inside a quoted string ('/household/{id}') do not open or close a group.
+    const noStrings = (line) => line.replace(/'(?:[^'\\]|\\.)*'/g, "''");
+    const groups = [];
+    const found = [];
+    let depth = 0;
+    for (const raw of lines) {
+        const line = raw.replace(/^\s*\/\/.*$/, '');
+        if (/->group\(\s*(static\s+)?function/.test(line)) {
+            const prefix = line.match(/prefix\('([^']*)'\)/);
+            groups.push({ depth, prefix: prefix ? prefix[1] : '' });
+        }
+        const get = line.match(/Route::get\(\s*'([^']*)'/);
+        if (get) {
+            const parts = [...groups.map((g) => g.prefix), get[1]].filter(Boolean);
+            found.push(('/' + parts.join('/')).replace(/\/+/g, '/').replace(/(.)\/$/, '$1'));
+        }
+        for (const ch of noStrings(line)) {
+            if (ch === '{') depth++;
+            else if (ch === '}') {
+                depth--;
+                while (groups.length && groups[groups.length - 1].depth === depth) groups.pop();
+            }
+        }
+    }
+    return found;
+}
+
+/** A route pattern as a test: {x} is one part of the path, a last {x?} may be absent. */
+function matcher(pattern) {
+    const parts = pattern.split('/').filter(Boolean).map((part) => {
+        if (/^\{[^}]+\?\}$/.test(part)) return '(?:/[^/]+)?';
+        if (part.includes('{')) return '/[^/]+';
+        return '/' + part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    });
+    return new RegExp('^' + (parts.join('') || '/') + '$');
+}
+
+const webRoutes = getRoutes('routes/web.php');
+const authRoutes = getRoutes('routes/auth.php');
+
+/* GET routes of routes/web.php that are NOT pages. Keep this list short and
+   exact: every entry is one full address with the reason for its group. */
+const NOT_PAGES = new Set([
+    // Sign-in steps, redirects and one-time links. They send the person on and show no page of their own.
+    '/oauth/authorize', '/continue', '/kiosk/enter', '/learn/guides', '/operator/console',
+    // A file sent as it is, not a page of the app.
+    '/workspace/rubric', '/node/lab/export',
+    // Data reads a page makes in the background. Each answers with data, not with a page.
+    '/settings/boxes/find', '/settings/audience/fields', '/settings/audience/item', '/settings/domains/find',
+    '/settings/sound/now', '/settings/runs-where/communities',
+    '/household/places', '/posts/feed', '/posts/audiences', '/posts/reports', '/posts/circles',
+    '/display/people', '/display/idle', '/display/shell', '/display/shell/alerts', '/display/shell/alerts/history', '/display/shell/devices',
+    '/broadcasts', '/broadcasts/mine', '/broadcasts/scenes', '/broadcasts/scenes/picture',
+    '/connections/services/home_assistant/entities',
+    '/messenger/state', '/messenger/conversations', '/messenger/public-options',
+    '/workspace/device', '/workspace/overlay',
+    '/workspace/media/browse', '/workspace/media/stream', '/workspace/media/subtitles', '/workspace/media/tracks',
+    '/node/health/measure', '/node/choices', '/node/links', '/node/offers', '/reach-check',
+    '/federation/cluster/sync-progress', '/civic/jurisdictions/search',
+    '/system/translations/progress', '/system/translations/packages',
+    '/operator/operations/apply-status',
+    '/dev/users', '/dev/playtest/state', '/dev/scenario/state',
+]);
+
+/* Two kinds of address are data by their place, so they need no line above:
+   everything under /api/ and /.well-known/. */
+const DATA_PREFIXES = ['/api/', '/.well-known/'];
+
+const live = PAGES.filter((page) => page.href && !page.href.startsWith('tour:'));
+const pathOf = (href) => href.split(/[?#]/)[0];
+const registered = new Set(live.map((page) => pathOf(page.href)));
+
+/* A page's own data read is named <page address>/list or <page address>/data.
+   It is data only when the page above it has a row, so the rule cannot hide a page. */
+function isDataReadOfAPage(address) {
+    const cut = address.match(/^(.+)\/(list|data)$/);
+    return !!cut && registered.has(cut[1]);
+}
+
+/** The addresses in routes/web.php that must each have a row. */
+function pageAddresses() {
+    const out = new Set();
+    for (const route of webRoutes) {
+        // /legislature/{sub?} is also the page /legislature.
+        const address = route.replace(/\/\{[^}]+\?\}$/, '') || '/';
+        // A route with a record in its address has no row. See the header of surfaces.js.
+        if (address.includes('{')) continue;
+        if (DATA_PREFIXES.some((prefix) => address.startsWith(prefix))) continue;
+        if (NOT_PAGES.has(address) || isDataReadOfAPage(address)) continue;
+        out.add(address);
+    }
+    return out;
+}
+
+test('the route reader finds the routes', () => {
+    assert.ok(webRoutes.length > 300, 'the reader found only ' + webRoutes.length + ' GET routes in routes/web.php');
+    for (const known of ['/', '/settings/tools', '/household/{id}/files', '/node/reach', '/civic/record', '/system/audit-chain', '/operator/dns', '/dev/electoral-kit']) {
+        assert.ok(webRoutes.includes(known), 'the reader lost the route ' + known);
+    }
+});
+
+test('every GET page route in routes/web.php has a row', () => {
+    const missing = [...pageAddresses()].filter((address) => !registered.has(address));
+    assert.deepEqual(missing, [], 'These page routes have no row in registry/surfaces.js. Add a row, or add the address to NOT_PAGES when it is not a page: ' + missing.join(', '));
+});
+
+test('the list of routes that are not pages holds no dead line', () => {
+    const served = new Set(webRoutes);
+    const gone = [...NOT_PAGES].filter((address) => !served.has(address));
+    assert.deepEqual(gone, [], 'NOT_PAGES names routes that no longer exist: ' + gone.join(', '));
+    const both = [...NOT_PAGES].filter((address) => registered.has(address));
+    assert.deepEqual(both, [], 'An address is both a row and in NOT_PAGES: ' + both.join(', '));
+});
+
+test('no two rows share an address and no two rows share an id', () => {
+    const byHref = new Map();
+    for (const page of live) byHref.set(page.href, [...(byHref.get(page.href) ?? []), page.id]);
+    const shared = [...byHref].filter(([, ids]) => ids.length > 1).map(([href, ids]) => href + ' (' + ids.join(', ') + ')');
+    assert.deepEqual(shared, [], 'Rows share an address: ' + shared.join('; '));
+    const ids = PAGES.map((page) => page.id);
+    assert.equal(new Set(ids).size, ids.length, 'Two rows share an id');
+});
+
+test('every row address is served by a route', () => {
+    const tests = [...webRoutes, ...authRoutes].map(matcher);
+    const dead = live.filter((page) => !tests.some((re) => re.test(pathOf(page.href)))).map((page) => page.id + ' ' + page.href);
+    assert.deepEqual(dead, [], 'Rows point at addresses no route serves: ' + dead.join(', '));
+});
+
+test('every row has an id, a label, a label key, an area, a kit and its menus', () => {
+    const areas = new Set(AREAS.map((area) => area.key));
+    const kits = new Set(['individual', 'household', 'organization', 'community']);
+    const menus = new Set(['sitemap', 'player', 'settings', 'node', 'host', 'jarvis', 'tiles']);
+    for (const page of PAGES) {
+        assert.match(page.id, /^[a-z0-9_-]+$/, 'id ' + page.id);
+        assert.ok(typeof page.label === 'string' && page.label.length > 0, 'label of ' + page.id);
+        assert.match(page.labelKey, /^c_[a-z_]+\..+/, 'label key of ' + page.id);
+        assert.ok(areas.has(page.area), 'area of ' + page.id);
+        assert.ok(kits.has(page.kit), 'kit of ' + page.id);
+        assert.ok(Array.isArray(page.menus) && page.menus.every((menu) => menus.has(menu)), 'menus of ' + page.id);
+        assert.ok(page.href === null || typeof page.href === 'string', 'address of ' + page.id);
+    }
+    assert.equal(new Set(AREAS.map((area) => area.key)).size, AREAS.length, 'Two areas share a key');
+});
+
+test('the label keys in the catalogs this app ships hold the English label', () => {
+    const catalogs = new Map();
+    const catalog = (name) => {
+        if (!catalogs.has(name)) {
+            const file = path.join(root, 'resources/js/i18n/locales/en', name + '.json');
+            catalogs.set(name, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
+        }
+        return catalogs.get(name);
+    };
+    const value = (key) => {
+        const dot = key.indexOf('.');
+        const cat = catalog(key.slice(0, dot));
+        return cat === null ? null : cat[key.slice(dot + 1)];
+    };
+    const bad = [];
+    for (const page of PAGES) {
+        const found = value(page.labelKey);
+        // 'legislatures' shares its key with another screen that names it 'Legislative maps'.
+        if (page.id === 'legislatures') { if (!found) bad.push(page.labelKey); continue; }
+        if (found !== null && found !== page.label) bad.push(page.labelKey + ' is "' + found + '", the row says "' + page.label + '"');
+    }
+    for (const item of SETTINGS_NAV) {
+        for (const key of [item.labelKey, item.hintKey]) if (!value(key)) bad.push('missing ' + key);
+    }
+    for (const section of SITEMAP) if (value(section.titleKey) !== section.title) bad.push('area title ' + section.titleKey);
+    assert.deepEqual(bad, []);
+});
+
+test('the kit of a row is the kit that owns its path on the server', () => {
+    // App\Services\Node\NodeKits::PATHS, read as text: 'kit' => ['/path', ...].
+    const php = read('app/Services/Node/NodeKits.php');
+    const block = php.slice(php.indexOf('public const PATHS = ['), php.indexOf('];', php.indexOf('public const PATHS = [')));
+    const owned = [];
+    for (const [, kit, list] of block.matchAll(/'(\w+)'\s*=>\s*\[([^\]]*)\]/g)) {
+        for (const [, prefix] of list.matchAll(/'([^']+)'/g)) owned.push([kit, prefix]);
+    }
+    assert.ok(owned.length > 0, 'the kit path map was not read');
+    for (const page of live) {
+        const address = pathOf(page.href);
+        const owner = owned.find(([, prefix]) => address === prefix || address.startsWith(prefix + '/'))?.[0];
+        if (owner) assert.equal(page.kit, owner, page.id + ' sits under a path of the ' + owner + ' kit');
+        else assert.ok(!['household', 'organization'].includes(page.kit), page.id + ' names a kit that does not own its path');
+    }
+});
+
+test('each menu is made from the rows', () => {
+    const hrefOf = (id) => pageById(id).href;
+    for (const item of PLAYER_NAV) assert.equal(item.href, hrefOf(item.page));
+    for (const item of SETTINGS_NAV) assert.equal(item.href, hrefOf(item.page));
+    for (const item of NODE_NAV) assert.equal(item.href, hrefOf(item.page));
+    for (const item of HOST_NAV) assert.equal(item.href, hrefOf(item.page));
+    for (const group of JARVIS_GROUPS) for (const tab of group.tabs) assert.equal(tab.href, hrefOf(tab.id));
+    for (const tile of WORKSPACE_TILES) assert.equal(tile.href, hrefOf(tile.id));
+    // The key a page passes as `current` names one item only.
+    for (const list of [SETTINGS_NAV.map((i) => i.id), NODE_NAV.map((i) => i.key), HOST_NAV.map((i) => i.key), PLAYER_NAV.map((i) => i.id)]) {
+        assert.equal(new Set(list).size, list.length);
+    }
+    // All 17 node page routes have a row, and the Settings list keeps its 30 items.
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17);
+    assert.equal(SETTINGS_NAV.length, 30);
+    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
+});
+
+test('the menu list files hold no address of their own', () => {
+    // A quoted string that starts with a slash and a letter is an address.
+    const address = /['"`]\/[a-z]/;
+    for (const rel of ['resources/js/Components/Node/nodeNavigation.js', 'resources/js/Components/Operator/hostNavigation.js', 'resources/js/Components/Settings/SettingsNav.vue']) {
+        const source = read(rel);
+        assert.doesNotMatch(source, address, rel + ' holds an address');
+        assert.match(source, /registry\/surfaces\.js/, rel + ' does not read the registry');
+    }
+    // The screen bar and the workspace home page keep a few fixed links (the switch of the bar
+    // itself), so the check here is for a page list: an address inside a list in the script.
+    for (const [rel, name] of [['resources/js/Components/Jarvis/JarvisBar.vue', 'JARVIS_GROUPS'], ['resources/js/Pages/Personal/Home.vue', 'WORKSPACE_TILES']]) {
+        const source = read(rel);
+        const script = source.slice(0, source.indexOf('</script>'));
+        assert.match(script, new RegExp(name), rel + ' does not read ' + name);
+        assert.doesNotMatch(script, /\[\s*['"]\/(workspace|node|connections|settings)/, rel + ' holds a page list of its own');
+        assert.doesNotMatch(script, /['"]\/(workspace|node|connections|settings)\/[a-z-]+['"]/, rel + ' holds a page address of its own');
+    }
+});
+
+test('rows that pointed at another row are gone, and My workspace opens the workspace', () => {
+    const ids = new Set(PAGES.map((page) => page.id));
+    for (const gone of ['board-elections', 'org-settings', 'operator-console', 'vacancy-countback']) assert.equal(ids.has(gone), false, gone);
+    assert.equal(pageById('election-board-console').href, '/board');
+    assert.equal(PLAYER_NAV.find((item) => item.id === 'workspace').href, '/workspace');
+    assert.equal(PLAYER_NAV.find((item) => item.id === 'my-node').href, '/node');
+    // The two old election addresses still answer: they redirect to the board.
+    const web = read('routes/web.php');
+    assert.match(web, /Route::redirect\('\/elections\/board', '\/board'\)/);
+    assert.match(web, /Route::redirect\('\/elections\/countback', '\/board'\)/);
+});
