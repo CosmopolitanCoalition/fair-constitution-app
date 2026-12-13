@@ -576,7 +576,7 @@
    "title": "Voice loop quality (Voyager rows J-0001 to J-0023)"
   },
   "W-0542": {
-   "note": "Desk 2026-12-12. Built and run on Defiant: Broadcast this room in a private room or commons call, wide or tall picture, picture choice, sound off, stop, watch page at /live/<id>. Proof: a broadcast from the operator's Edge played on the watch page at 1280x720 through the public address. Screen share in the picture is built and not yet seen.",
+   "note": "Desk 2026-12-12, fleet 2. Built: scenes (speaker, grid, screen with inset), title strip, name strip, picture overlay, switch while live. Proof: BroadcastScenesTest (6 tests), broadcastScenes JS pin (9 tests). The canvas was not seen in a browser.",
    "date": "2026-12-12",
    "title": "Broadcast a live room from your own node"
   },
@@ -586,12 +586,12 @@
    "title": "Repeater node: one stream in, many out"
   },
   "W-0545": {
-   "note": "Desk 2026-12-12. Built: each person broadcasts from their own accounts, the room lists who is live, the room owner and the operator can end one. Proof: RoomBroadcastTest. Not yet run with two real people.",
+   "note": "Desk 2026-12-12, fleet 2. Built: everyone in a room sees who broadcasts it and to which kind of place; several people broadcast one room; ending one leaves the others. Proof: RoomBroadcastTest (5 tests). Not run with two live people.",
    "date": "2026-12-12",
    "title": "Co-hosts each broadcast the common room to their own feeds"
   },
   "W-0491": {
-   "note": "Desk 2026-12-12. Built: the head registers the household with a community (organization type household, existing forms F-IND-012, F-ORG-007, F-ORG-001) and can withdraw. Proof: HouseholdRegisterTest (7 tests) with a stand-in registrar; page seen in Edge. Not proven: the real engine path on Postgres; the training gate may refuse withdrawal. Account closure has no caller.",
+   "note": "Desk 2026-12-12, fleet 2. Registration is one transaction. AccountClosure service and the account:close command pass a household to the named successor and end the person's sessions. The real engine, handlers and registry run in HouseholdRealRegistryTest on sqlite (7 tests); HouseholdEngineTest 8 tests. Finding: no training gate applies to F-IND-012, F-ORG-007 or F-ORG-001. Not proven: the Postgres audit path. No page closes an account. Open ruling: a closing head whose hand-over is refused leaves the closed account as agent.",
    "date": "2026-12-12",
    "title": "Household of one for every person"
   },
@@ -601,7 +601,7 @@
    "title": "Household kit: presets, succession triggers, shared spaces"
   },
   "W-0511": {
-   "note": "Desk 2026-12-12. Built: backup:matrix and backup:files nightly, backup:deliver hourly to a target (folder, rsync or bucket, stored in the vault), page /node/backups. Proof: BackupDeliveryTest (5 tests), page seen in Edge with the people backup listed. Not run: a Matrix dump, a file archive, a real delivery. Needs the operator: a second box as target.",
+   "note": "Desk 2026-12-12, fleet 2. Built: backup:restore-people and backup:restore-files (scratch target, hash check first, refusal over live rows without a flag). The size fault on the page is fixed. Proof: BackupRestoreTest (6 tests). backup:matrix ran on the demo box: 2 databases, 212 files, check passed. backup:files ran with 0 files. Fault found: the scheduler container on the demo box cannot start subprocesses since 2026-12-12 19:50 UTC, so no scheduled backup runs until it is restarted.",
    "date": "2026-12-12",
    "title": "Backup, tier 1: small and frequent"
   },
@@ -628,14 +628,34 @@
    "title": "Tests for the node surfaces"
   },
   "W-0538": {
-   "note": "Desk 2026-12-12. Built: person picker on a shared display (/display), take-over by passkey or a display PIN, guest mode that reads household-shared items and saves nothing. Proof: SharedDisplayTest (4 tests). Not seen on the kiosk. Open decisions: a PIN gives the member's full session and skips the second factor. Speaker identification is not built.",
+   "note": "Desk 2026-12-12, fleet 2. Built: a PIN take-over holds operator rights off, guest turns do not use a member's model key, idle return to the picker (default 15 minutes), remote and touch focus order, passkey take-over test. Proof: DisplayProofTest (4 tests), SharedDisplayTest (4 tests). Not seen on the kiosk.",
    "date": "2026-12-12",
    "title": "Per-person tabs, guest mode and speaker identification"
   },
   "W-0556": {
-   "note": "Desk 2026-12-12. Built: spoken read my mail, next, again, mark read, flag, dictated reply into the send-approval queue, contact number and email, what is next. Proof: MailAloudTest (5 tests). Not run by voice. Texts are not built.",
+   "note": "Desk 2026-12-12, fleet 2. Texts by voice answer \"not set up on this node\" through one provider interface. No provider adapter.",
    "date": "2026-12-12",
    "title": "Mail, texts, contacts and calendar commands (J-0056 to J-0059)"
+  },
+  "W-0492": {
+   "note": "Desk 2026-12-12, fleet 2. Built: relationship word and under-18 flag on a membership, a one-time 7-day invite link for a person with no account. Proof: HouseholdRolesTest (4 tests), page seen in Edge. The link is not bound to the email. Relationship words are read by no permission rule yet.",
+   "date": "2026-12-12",
+   "title": "Relationship roles and onboarding by invite"
+  },
+  "W-0533": {
+   "note": "Desk 2026-12-12, fleet 2. Built: NodeKits is the one owner of \"is this kit on\". A kit that is off hides its menu entries, refuses its pages with a plain page and removes its assistant tools. Migration turned Household on for existing boxes. Proof: NodeKitSwitchTest (12 tests). Not seen in a browser: the switch page needs the operator sign-in. API-key routes are not gated.",
+   "date": "2026-12-12",
+   "title": "Household kit switches the kits for real"
+  },
+  "W-0513": {
+   "note": "Desk 2026-12-12, fleet 2. Built: backup:database, table by table, leaves out the simulated mass by a size rule, resumable. Not run. No restore command for it.",
+   "date": "2026-12-12",
+   "title": "Backup, tier 2: the whole database"
+  },
+  "W-0557": {
+   "note": "Desk 2026-12-12, fleet 2. Built: routines (fixed safe steps) run by voice, time of day or button, page /workspace/routines, spoken task commands. Proof: RoutinesTest (6 tests), page seen in Edge. Not built: menu entry, room voice loop reading a scheduled run aloud, dashboards.",
+   "date": "2026-12-12",
+   "title": "Tasks, routines and dashboards (J-0081 to J-0088)"
   }
  }
 }
