@@ -97,9 +97,10 @@ class BroadcastScenes
      */
     public function storePicture(string $userId, UploadedFile $file): ?array
     {
-        $mime = (string) $file->getMimeType();
+        // The picture reader names the type from the bytes. That type decides the stored ending and the type served.
+        $size = @getimagesize((string) $file->getRealPath());
+        $mime = is_array($size) ? (string) ($size['mime'] ?? '') : '';
         $ext = self::PICTURE_TYPES[$mime] ?? null;
-        $size = $ext ? @getimagesize($file->getRealPath()) : false;
         if (! $ext || ! $size || $size[0] < 1 || $size[1] < 1 || max($size[0], $size[1]) > self::PICTURE_MAX_SIDE) {
             return null;
         }

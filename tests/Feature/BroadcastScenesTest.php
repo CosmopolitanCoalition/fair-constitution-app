@@ -132,6 +132,8 @@ class BroadcastScenesTest extends TestCase
         $this->assertSame([0.5, true], [$doc['volume'], $doc['muted']]);
         $this->assertSame('scene-1', $doc[BroadcastScenes::KEY]['scenes'][0]['id']);
         $this->assertSame(1, DB::table('user_media_prefs')->where('user_id', $ann->id)->count());
+        // The video player's answer carries its own keys only, never the scenes or the picture's storage path.
+        $this->assertSame(['volume' => 0.5, 'muted' => true], $this->actingAs($ann)->getJson('/api/me/video-prefs')->assertOk()->json());
     }
 
     public function test_a_person_uploads_reads_replaces_and_removes_the_overlay_picture(): void

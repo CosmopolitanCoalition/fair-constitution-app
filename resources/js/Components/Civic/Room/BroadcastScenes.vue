@@ -4,7 +4,7 @@
  * show the person's own picture. The person sets scenes up before going live and switches between
  * them while live. Every change goes on air at once and is saved to the person's account.
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Clapperboard } from 'lucide-vue-next';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -58,19 +58,25 @@ async function load() {
         const onAir = broadcast.scene?.id;
         activeId.value = [onAir, d.active].find((id) => scenes.value.some((s) => s.id === id)) ?? scenes.value[0].id;
         show();
+        // The watcher below runs for this first fill before the flag is set, so reading the scenes saves nothing.
+        await nextTick();
         loaded.value = true;
     } catch { /* the scenes are an extra; the broadcast works without them */ }
 }
 
+async function send() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    try {
+        // The list is sent inside the limits: a scene with an empty name is saved under its id.
+        const r = await call('PUT', '/broadcasts/scenes', { scenes: normalizeScenes(scenes.value), active: activeId.value });
+        saveState.value = r.ok ? 'saved' : 'failed';
+    } catch { saveState.value = 'failed'; }
+}
 function save() {
     clearTimeout(saveTimer);
     saveState.value = 'saving';
-    saveTimer = setTimeout(async () => {
-        try {
-            const r = await call('PUT', '/broadcasts/scenes', { scenes: scenes.value, active: activeId.value });
-            saveState.value = r.ok ? 'saved' : 'failed';
-        } catch { saveState.value = 'failed'; }
-    }, 800);
+    saveTimer = setTimeout(send, 800);
 }
 
 // Every change is shown in the broadcast at once and saved a moment later.
@@ -122,7 +128,8 @@ async function removePicture() {
 }
 
 onMounted(load);
-onBeforeUnmount(() => clearTimeout(saveTimer));
+// A change made in the last moment before the page changes is still saved.
+onBeforeUnmount(() => { if (saveTimer) send(); });
 </script>
 
 <template>
