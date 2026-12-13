@@ -180,13 +180,13 @@ class ConsentLedgerTest extends TestCase
      * One ledger entry as the other node writes it: Kim on that node shares her calendar with Bo
      * on this node. $signer is the node whose key signs the text.
      */
-    private function entryFrom(array $node, array $signer, string $wire, string $grant, string $kim, int $seq, string $prev, string $action, array $verbs): array
+    private function entryFrom(array $node, array $signer, string $wire, string $grant, string $kim, int $seq, string $prev, string $action, array $verbs, ?string $granteeId = null): array
     {
         $grantor = ['type' => 'person', 'id' => $kim, 'server' => $node['server_id'], 'name' => 'Kim'];
         $body = (string) json_encode([
             'v' => 1, 'chain' => ConsentLedger::chainKey($grantor), 'seq' => $seq, 'prev' => $prev, 'grant' => $grant, 'action' => $action,
             'link' => $wire, 'signer' => $node['server_id'], 'grantor' => $grantor,
-            'grantee' => ['type' => 'person', 'id' => null, 'server' => $this->ownServer(), 'name' => 'Bo'], 'grantor_side' => 'target',
+            'grantee' => ['type' => 'person', 'id' => $granteeId, 'server' => $this->ownServer(), 'name' => 'Bo'], 'grantor_side' => 'target',
             'what' => ['type' => 'store', 'id' => 'calendar'], 'verbs' => $verbs, 'expires_at' => null, 'by' => 'Kim',
             'at' => now()->utc()->format('Y-m-d\TH:i:s.u\Z'),
         ], self::JSON);
@@ -233,6 +233,7 @@ class ConsentLedgerTest extends TestCase
         $this->assertFalse($ledger->allowed(ConsentLedger::person($cy->id), 'calendar', 'read'));
         $this->assertFalse($ledger->allowed(ConsentLedger::person($bo->id), 'calendar', 'read', ConsentLedger::person($cy->id)));
         $this->assertFalse($ledger->allowed(ConsentLedger::person($bo->id), 'tasks', 'read'));
+        $this->assertFalse($ledger->allowed(ConsentLedger::person('not-an-id'), 'calendar', 'read'));
 
         // The entry is signed by this node and is the first of Ann's chain.
         $entry = DB::table('consent_entries')->first();
@@ -444,6 +445,10 @@ class ConsentLedgerTest extends TestCase
             ->assertStatus(403)->assertJsonPath('state', 'bad_signature');
         // Another trusted node passes on an entry of the Oak node as its own.
         $this->fromNode($pine, self::WIRE, ['entry' => $real])->assertStatus(403)->assertJsonPath('state', 'forbidden');
+        // The link is with Bo. A grant under it that names another person on this node is not taken.
+        $cy = $this->person('cy@example.test');
+        $other = $this->entryFrom($oak, $oak, $link->wire_id, $grant, $kim, 1, '', 'grant', ['read'], (string) $cy->id);
+        $this->fromNode($oak, self::WIRE, ['entry' => $other])->assertStatus(403)->assertJsonPath('state', 'forbidden');
         $this->assertSame(0, DB::table('consent_entries')->count());
         $this->assertSame(0, DB::table('consent_grants')->count());
         $this->assertFalse($this->ledger()->allowed($boParty, 'calendar', 'read'));

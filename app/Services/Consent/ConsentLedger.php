@@ -139,7 +139,7 @@ class ConsentLedger
 
         $state = null;
         $rows = DB::table('consent_entries')->where('grant_id', $grantId)->where('signed_at', '<=', $fine)
-            ->orderBy('signed_at')->orderBy('seq')->limit(1000)->get();
+            ->orderBy('signed_at')->orderByRaw("case when action = 'grant' then 0 else 1 end")->orderBy('seq')->limit(1000)->get();
         foreach ($rows as $row) {
             $body = null;
             if ($this->checkEntry($row, $body) !== null) {
@@ -382,7 +382,7 @@ class ConsentLedger
             return null;
         }
 
-        return DB::table('consent_entries')->where('grant_id', $g->id)->orderBy('signed_at')->orderBy('seq')->limit(self::LIST_LIMIT)->get()
+        return DB::table('consent_entries')->where('grant_id', $g->id)->orderBy('signed_at')->orderByRaw("case when action = 'grant' then 0 else 1 end")->orderBy('seq')->limit(self::LIST_LIMIT)->get()
             ->map(function ($row) {
                 $body = null;
                 $problem = $this->checkEntry($row, $body);
@@ -516,6 +516,11 @@ class ConsentLedger
             if (! in_array(self::scopeFor($b['what']['type'], $b['what']['id']), $this->listOf($link->scopes), true)) {
                 return [409, ['state' => 'not_covered']];
             }
+            // The grant goes to the party on this node's side of the link, and to nobody else here.
+            $mine = $this->sideParty($link, self::other($b['grantor_side']), $own);
+            if ($b['grantee']['type'] !== $mine['type'] || ($b['grantee']['id'] !== null && $b['grantee']['id'] !== $mine['id'])) {
+                return [403, ['state' => 'forbidden']];
+            }
         } else {
             $holder = $grant === null ? '' : (string) ($release ? $grant->grantee_server_id : $grant->grantor_server_id);
             if ($grant === null || (string) $grant->link_id !== (string) $link->id || $holder !== $server) {
@@ -557,7 +562,7 @@ class ConsentLedger
         if ($b['action'] === 'grant') {
             // The other node does not know the id its grant goes to on this node. The link names it.
             $granteeSide = self::other($b['grantor_side']);
-            $localId = $b['grantee']['id'] ?? ($granteeSide === 'requester' ? $link->requester_user_id : $link->target_id);
+            $localId = $granteeSide === 'requester' ? $link->requester_user_id : $link->target_id;
             DB::table('consent_grants')->insert($this->grantRow($b['grant'], (string) $link->id, $b, $entryId, $b['seq'], $localId !== null ? (string) $localId : null));
 
             return;
@@ -1022,7 +1027,8 @@ class ConsentLedger
     private function whereParty($q, string $role, array $party): void
     {
         $server = ($party['server'] ?? null) ?: $this->ownServer();
-        if ($server === null || ! is_string($party['type'] ?? null)) {
+        $id = $party['id'] ?? null;
+        if ($server === null || ! is_string($party['type'] ?? null) || ! Str::isUuid($server) || ($id !== null && ! (is_string($id) && Str::isUuid($id)))) {
             $q->whereRaw('1 = 0');
 
             return;
