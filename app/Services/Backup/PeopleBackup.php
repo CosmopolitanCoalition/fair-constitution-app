@@ -66,8 +66,13 @@ class PeopleBackup
         return $manifest;
     }
 
-    /** @return array{rows: int, sha256: string} */
-    private function dumpTable(string $table, string $file): array
+    /**
+     * Writes the rows of real people of one table as gzip JSON lines. The whole-database backup
+     * uses it too, for a table too large to write whole.
+     *
+     * @return array{rows: int, sha256: string, bytes: int}
+     */
+    public function dumpTable(string $table, string $file): array
     {
         $gz = gzopen("$file.part", 'wb6');
         $rows = 0;
@@ -82,7 +87,7 @@ class PeopleBackup
         gzclose($gz);
         rename("$file.part", $file);
 
-        return ['rows' => $rows, 'sha256' => hash_file('sha256', $file)];
+        return ['rows' => $rows, 'sha256' => hash_file('sha256', $file), 'bytes' => (int) filesize($file)];
     }
 
     /**

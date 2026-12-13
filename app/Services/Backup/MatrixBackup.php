@@ -194,9 +194,9 @@ class MatrixBackup
     /**
      * Writes every row of one table as gzip JSON lines and returns the row count. On Postgres the
      * rows come through a server-side cursor inside a read-only snapshot, $batch rows at a time,
-     * so neither the server nor PHP holds the table in memory.
+     * so neither the server nor PHP holds the table in memory. The whole-database backup uses it too.
      */
-    private function streamTable(\Illuminate\Database\Connection $conn, string $table, string $file, int $batch): int
+    public function streamTable(\Illuminate\Database\Connection $conn, string $table, string $file, int $batch): int
     {
         $gz = gzopen("$file.part", 'wb6');
         $rows = 0;

@@ -891,5 +891,12 @@
   "kit_service_matrix": "Chat server",
   "kit_service_livekit": "Call server",
   "kit_service_ready": "Its keys are set. This page cannot see whether it is running. To start it, run this on the box:",
-  "kit_service_missing": "Its keys are not set yet. Run this on the box first:"
+  "kit_service_missing": "Its keys are not set yet. Run this on the box first:",
+  "bkr_size_bytes_fmt": "{n} bytes",
+  "bkr_size_kb_fmt": "{kb} KB",
+  "bkr_size_gb_fmt": "{gb} GB",
+  "bkr_database_title": "Whole database",
+  "bkr_database_note": "A copy of every table of this node, without the simulated people. The node operator starts it. It does not run by itself.",
+  "bkr_database_tables": "Tables",
+  "bkr_database_tables_fmt": "{written} written, {left_out} left out"
 }

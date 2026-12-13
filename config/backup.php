@@ -13,6 +13,7 @@ return [
     'keep' => [
         'matrix' => (int) env('BACKUP_MATRIX_KEEP', 7),
         'files' => (int) env('BACKUP_FILES_KEEP', 7),
+        'database' => (int) env('BACKUP_DATABASE_KEEP', 2),
     ],
 
     'matrix' => [
@@ -33,6 +34,20 @@ return [
         'skip' => ['jurisdiction-previews', '.gitignore'],
         // Bytes per archive part. Empty: worked out from the free disk space.
         'part_bytes' => env('BACKUP_FILES_PART_BYTES'),
+    ],
+
+    // Tier 2, the whole database (backup:database). The operator starts it. It is not scheduled.
+    'database' => [
+        // A table is simulation scale when the catalog estimates this many rows or more, or when it
+        // is larger than `mass_bytes`. Such a table is written with the rows of real people only when
+        // it links to a person, and is left out when it does not. Empty `mass_bytes`: one eighth of
+        // the free space on the backup disk, and never under 256 MB.
+        'mass_rows' => env('BACKUP_DATABASE_MASS_ROWS', 1000000),
+        'mass_bytes' => env('BACKUP_DATABASE_MASS_BYTES'),
+        // Tables the app fills again by itself. They are left out at any size.
+        'skip' => ['cache', 'cache_locks', 'sessions', 'jobs', 'job_batches'],
+        // auto: pg_dump when the program is present, else rows streamed through PHP. Or: pg_dump | php.
+        'method' => env('BACKUP_DATABASE_METHOD', 'auto'),
     ],
 
     // Rows read per batch by the PHP database stream. Empty: worked out from the memory limit.

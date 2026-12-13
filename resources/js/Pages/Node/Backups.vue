@@ -9,9 +9,9 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ ready: Boolean, can_manage: Boolean, target_set: Boolean, target: Object, kinds: Array });
+const props = defineProps({ ready: Boolean, can_manage: Boolean, target_set: Boolean, target: Object, kinds: Array, database: Object });
 const { t } = useI18n();
-const state = ref({ ready: props.ready, can_manage: props.can_manage, target_set: props.target_set, target: props.target, kinds: props.kinds });
+const state = ref({ ready: props.ready, can_manage: props.can_manage, target_set: props.target_set, target: props.target, kinds: props.kinds, database: props.database });
 const busy = ref(false), error = ref(''), notice = ref('');
 const blank = () => ({ kind: 'folder', destination: '', port: 22, endpoint: '', region: '', prefix: '', access_key: '', secret: '' });
 const form = ref(blank());
@@ -47,7 +47,14 @@ onMounted(() => { fill(); timer = setInterval(refresh, 15000); });
 onBeforeUnmount(() => clearInterval(timer));
 
 const when = v => (v ? new Date(v).toLocaleString() : t('c_personal.bkd_none_yet'));
-const mb = n => t('c_personal.bkd_size_fmt', { mb: (n / 1048576).toFixed(1) });
+// The size in the unit that fits it. A backup of a few small files is shown in KB, never as "0.0 MB".
+const mb = n => {
+    const b = Number(n) || 0;
+    if (b < 1024) return t('c_personal.bkr_size_bytes_fmt', { n: b });
+    if (b < 1048576) return t('c_personal.bkr_size_kb_fmt', { kb: (b / 1024).toFixed(b < 10240 ? 1 : 0) });
+    if (b < 1073741824) return t('c_personal.bkd_size_fmt', { mb: (b / 1048576).toFixed(1) });
+    return t('c_personal.bkr_size_gb_fmt', { gb: (b / 1073741824).toFixed(1) });
+};
 </script>
 
 <template>
@@ -82,6 +89,19 @@ const mb = n => t('c_personal.bkd_size_fmt', { mb: (n / 1048576).toFixed(1) });
                 </dd>
                 <dt>{{ t('c_personal.bkd_last_good') }}</dt>
                 <dd>{{ when(k.last_good_delivery?.at) }}</dd>
+            </dl>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="bkr-database">
+            <h3 id="bkr-database">{{ t('c_personal.bkr_database_title') }}</h3>
+            <p class="muted">{{ t('c_personal.bkr_database_note') }}</p>
+            <dl class="bkd">
+                <dt>{{ t('c_personal.bkd_last_backup') }}</dt>
+                <dd>{{ when(state.database?.made_at) }}<span v-if="state.database" class="muted"> · {{ mb(state.database.bytes) }}</span></dd>
+                <template v-if="state.database">
+                    <dt>{{ t('c_personal.bkr_database_tables') }}</dt>
+                    <dd>{{ t('c_personal.bkr_database_tables_fmt', { written: state.database.tables, left_out: state.database.left_out }) }}</dd>
+                </template>
             </dl>
         </section>
 

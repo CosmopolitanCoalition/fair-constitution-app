@@ -51,7 +51,13 @@ class BackupStatus
                 'region' => $o['region'] ?? null, 'prefix' => $o['prefix'] ?? null, 'has_secret' => (bool) $target->secret_id];
         }
 
-        return ['ready' => $ready, 'can_manage' => $manage, 'target_set' => (bool) $target, 'target' => $shown, 'kinds' => $kinds];
+        // The whole-database backup is started by the operator and stays on this box, so it has no check or delivery line.
+        $dir = $this->store->newest('database');
+        $manifest = $dir ? $this->store->manifest($dir) : null;
+        $database = $dir ? ['name' => basename($dir), 'made_at' => $manifest['made_at'] ?? null, 'bytes' => $this->store->bytes($dir),
+            'tables' => count((array) ($manifest['written'] ?? [])), 'left_out' => count((array) ($manifest['left_out'] ?? []))] : null;
+
+        return ['ready' => $ready, 'can_manage' => $manage, 'target_set' => (bool) $target, 'target' => $shown, 'kinds' => $kinds, 'database' => $database];
     }
 
     /**
