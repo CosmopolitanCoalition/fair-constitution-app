@@ -4739,12 +4739,9 @@ class SetupController extends Controller
         // Desktop shows a VM path there, so the check answers null and the old
         // advice stands.
         $bindOk = null;
-        if (is_string($archiveEnv) && str_starts_with($archiveEnv, '/') && is_readable('/proc/self/mountinfo')) {
-            $bindOk = \App\Support\BindMountCheck::applied(
-                file('/proc/self/mountinfo', FILE_IGNORE_NEW_LINES) ?: [],
-                '/archive',
-                $archiveEnv,
-            );
+        $mountTable = \App\Support\BindMountCheck::table();
+        if (is_string($archiveEnv) && str_starts_with($archiveEnv, '/') && $mountTable !== []) {
+            $bindOk = \App\Support\BindMountCheck::applied($mountTable, '/archive', $archiveEnv);
         }
         $archiveEmpty = ($bindOk === true && ! $anyPresent);
         $applyPending = (! $isDefaultPath && $gbCount === 0 && $wpCount === 0 && $bindOk !== true);

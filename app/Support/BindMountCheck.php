@@ -27,6 +27,12 @@ namespace App\Support;
  * shares the application's device), and unknown otherwise. A half-applied
  * change still answers false: the old bind's field 4 is the old folder, which
  * is no suffix of the new path.
+ *
+ * A btrfs disk adds one more layer (W-0453, 2026-12-17). Field 4 there starts
+ * with the subvolume: a folder /srv/archive on a root disk whose subvolume is
+ * /@ reads /@/srv/archive, and the mount options name the subvolume
+ * (subvol=/@). The subvolume is removed from field 4 first, then the same
+ * suffix rule decides. Without this step a btrfs host read "not applied".
  */
 class BindMountCheck
 {
@@ -52,6 +58,12 @@ class BindMountCheck
         $env = rtrim($envPath, '/');
         $root = rtrim($root, '/');
 
+        // A btrfs subvolume leads field 4. Remove it, so the rest is the path below the mount.
+        $sub = rtrim($mount['subvol'], '/');
+        if ($sub !== '' && ($root === $sub || str_starts_with($root, $sub.'/'))) {
+            $root = substr($root, strlen($sub));
+        }
+
         if ($root === '') {
             // The whole disk is bound. Same device as the application folder = cannot tell.
             $app = self::find($mountinfo, $appMountPoint);
@@ -70,25 +82,65 @@ class BindMountCheck
      * The mountinfo entry for a container path: its field-4 root and its
      * device (field 3, major:minor). The LAST matching line wins (a later
      * mount over the same point shadows an earlier one).
+     * `subvol` is the btrfs subvolume from the mount options after the "-"
+     * separator, or an empty string on every other filesystem.
      *
      * @param  list<string>  $mountinfo
-     * @return array{root: string, device: string}|null
+     * @return array{root: string, device: string, subvol: string}|null
      */
     public static function find(array $mountinfo, string $mountPoint): ?array
     {
         $found = null;
         foreach ($mountinfo as $line) {
             $f = preg_split('/\s+/', trim((string) $line)) ?: [];
-            if (($f[4] ?? '') !== $mountPoint) {
+            if (self::unescape((string) ($f[4] ?? '')) !== $mountPoint) {
                 continue;
             }
             $found = [
                 'root'   => self::unescape((string) ($f[3] ?? '')),
                 'device' => (string) ($f[2] ?? ''),
+                'subvol' => self::subvolume($f),
             ];
         }
 
         return $found;
+    }
+
+    /**
+     * The lines of the mount table this process sees. Empty when the file
+     * cannot be read (a host that is not Linux).
+     *
+     * @return list<string>
+     */
+    public static function table(string $path = '/proc/self/mountinfo'): array
+    {
+        if (! is_readable($path)) {
+            return [];
+        }
+
+        return file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    }
+
+    /**
+     * The btrfs subvolume of one split mountinfo line. The fields after the
+     * "-" separator are the filesystem type, the source and the options.
+     *
+     * @param  list<string>  $fields
+     */
+    private static function subvolume(array $fields): string
+    {
+        $dash = array_search('-', array_slice($fields, 6), true);
+        if ($dash === false) {
+            return '';
+        }
+        $options = (string) ($fields[6 + $dash + 3] ?? '');
+        foreach (explode(',', $options) as $option) {
+            if (str_starts_with($option, 'subvol=')) {
+                return self::unescape(substr($option, 7));
+            }
+        }
+
+        return '';
     }
 
     /** mountinfo escapes space, tab, newline and backslash as octal. */
