@@ -1,0 +1,156 @@
+<script setup>
+/**
+ * Reach this node from outside. The page walks the node operator through a tunnel: make it in the
+ * provider's dashboard, paste the token here, run two commands on the box, then check the address.
+ * The token goes to the vault. The server never sends it back. Everyone else reads the status.
+ */
+import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import { csrfFetch } from '@/lib/csrf';
+
+const props = defineProps({
+    ready: Boolean, can_manage: Boolean, method: String, host: String, token_stored: Boolean, last_check: Object,
+    service_url: String, check_path: String, token_file: String, commands: Object,
+});
+const { t } = useI18n();
+const state = ref({ ...props });
+const busy = ref(false), error = ref(''), notice = ref('');
+const form = ref({ method: props.method || 'tunnel', host: props.host || '', token: '' });
+
+async function call(method, path, data, done) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const r = await csrfFetch(`/node/reach${path}`, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        state.value = j;
+        if (done) notice.value = done;
+        return true;
+    } catch (e) { error.value = e.message; return false; } finally { busy.value = false; }
+}
+// The typed token is cleared from the page as soon as it is saved.
+const save = () => call('POST', '', form.value, t('c_personal.tun_saved')).then(ok => { if (ok) form.value.token = ''; });
+const remove = () => call('DELETE', '', null, t('c_personal.tun_removed')).then(ok => { if (ok) form.value = { method: 'tunnel', host: '', token: '' }; });
+const check = () => call('POST', '/check', null, '');
+
+const when = v => (v ? new Date(v).toLocaleString() : '');
+const statuses = ['reachable', 'wrong_host', 'certificate', 'not_reachable', 'refused', 'no_address'];
+const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
+</script>
+
+<template>
+    <SettingsShell current="reach" :title="t('c_personal.tun_title')">
+        <template #intro>{{ t('c_personal.tun_intro') }}</template>
+        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <p v-if="!state.ready" role="status" class="settings-notice">{{ t('c_personal.tun_not_ready') }}</p>
+
+        <section class="app-setting-card" aria-labelledby="tun-now">
+            <h3 id="tun-now">{{ t('c_personal.tun_now_title') }}</h3>
+            <p v-if="!state.host">{{ t('c_personal.tun_now_none') }}</p>
+            <dl v-else class="tun">
+                <dt>{{ t('c_personal.tun_address') }}</dt>
+                <dd><strong>https://{{ state.host }}</strong></dd>
+                <dt>{{ t('c_personal.tun_way') }}</dt>
+                <dd>{{ t(`c_personal.tun_way_${state.method}`) }}</dd>
+                <template v-if="state.method === 'tunnel'">
+                    <dt>{{ t('c_personal.tun_token') }}</dt>
+                    <dd>{{ state.token_stored ? t('c_personal.tun_token_stored') : t('c_personal.tun_token_missing') }}</dd>
+                </template>
+                <dt>{{ t('c_personal.tun_last_check') }}</dt>
+                <dd>
+                    <template v-if="state.last_check">
+                        <span class="settings-pill">{{ t(`c_personal.tun_status_${statusKey(state.last_check.status)}`) }}</span> {{ when(state.last_check.at) }}
+                    </template>
+                    <template v-else>{{ t('c_personal.tun_never_checked') }}</template>
+                </dd>
+            </dl>
+            <p v-if="!state.can_manage" class="muted">{{ t('c_personal.tun_operator_only') }}</p>
+        </section>
+
+        <template v-if="state.can_manage">
+            <section class="app-setting-card" aria-labelledby="tun-ways">
+                <h3 id="tun-ways">{{ t('c_personal.tun_ways_title') }}</h3>
+                <p class="muted">{{ t('c_personal.tun_ways_note') }}</p>
+                <ul class="tun-list">
+                    <li><strong>{{ t('c_personal.tun_way_tunnel') }}.</strong> {{ t('c_personal.tun_way_tunnel_note') }}</li>
+                    <li><strong>{{ t('c_personal.tun_way_relay') }}.</strong> {{ t('c_personal.tun_way_relay_note') }}</li>
+                    <li><strong>{{ t('c_personal.tun_way_address') }}.</strong> {{ t('c_personal.tun_way_address_note') }}</li>
+                </ul>
+                <p class="muted">{{ t('c_personal.tun_login_note') }}</p>
+            </section>
+
+            <section class="app-setting-card" aria-labelledby="tun-step1">
+                <h3 id="tun-step1">{{ t('c_personal.tun_step1_title') }}</h3>
+                <p class="muted">{{ t('c_personal.tun_step1_note') }}</p>
+                <ol class="tun-list">
+                    <li>{{ t('c_personal.tun_step1_a') }}</li>
+                    <li>{{ t('c_personal.tun_step1_b') }}</li>
+                    <li>{{ t('c_personal.tun_step1_c') }}</li>
+                    <li>{{ t('c_personal.tun_step1_d') }}</li>
+                    <li>{{ t('c_personal.tun_step1_e') }} <code>{{ state.service_url }}</code></li>
+                </ol>
+            </section>
+
+            <section class="app-setting-card" aria-labelledby="tun-step2">
+                <h3 id="tun-step2">{{ t('c_personal.tun_step2_title') }}</h3>
+                <p class="muted">{{ t('c_personal.tun_step2_note') }}</p>
+                <form v-if="state.ready" class="tun-form" @submit.prevent="save">
+                    <label>{{ t('c_personal.tun_way') }}
+                        <select v-model="form.method">
+                            <option value="tunnel">{{ t('c_personal.tun_way_tunnel') }}</option>
+                            <option value="relay">{{ t('c_personal.tun_way_relay') }}</option>
+                            <option value="address">{{ t('c_personal.tun_way_address') }}</option>
+                        </select>
+                    </label>
+                    <label>{{ t('c_personal.tun_host_label') }}
+                        <input v-model="form.host" type="text" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="home.example.org">
+                    </label>
+                    <label v-if="form.method === 'tunnel'">{{ t('c_personal.tun_token_label') }}
+                        <textarea v-model="form.token" rows="3" maxlength="6000" autocomplete="off" spellcheck="false"></textarea>
+                    </label>
+                    <p v-if="form.method === 'tunnel'" class="muted">{{ state.token_stored ? t('c_personal.tun_token_keep_note') : t('c_personal.tun_token_note') }}</p>
+                    <div class="cluster">
+                        <button type="submit" class="btn btn--primary" :disabled="busy">{{ t('c_personal.tun_save') }}</button>
+                        <button v-if="state.host" type="button" class="btn btn--ghost" :disabled="busy" @click="remove">{{ t('c_personal.tun_remove') }}</button>
+                    </div>
+                </form>
+            </section>
+
+            <section v-if="state.method === 'tunnel'" class="app-setting-card" aria-labelledby="tun-step3">
+                <h3 id="tun-step3">{{ t('c_personal.tun_step3_title') }}</h3>
+                <p class="muted">{{ t('c_personal.tun_step3_note') }}</p>
+                <ol class="tun-list">
+                    <li>{{ t('c_personal.tun_step3_a') }} <code class="tun-cmd">{{ state.commands?.write }}</code>
+                        <span class="muted">{{ t('c_personal.tun_step3_a_or', { file: state.token_file }) }}</span></li>
+                    <li>{{ t('c_personal.tun_step3_b') }} <code class="tun-cmd">{{ state.commands?.start }}</code></li>
+                    <li>{{ t('c_personal.tun_step3_c') }} <code class="tun-cmd">{{ state.commands?.logs }}</code></li>
+                </ol>
+                <p class="muted">{{ t('c_personal.tun_step3_stop') }} <code class="tun-cmd">{{ state.commands?.stop }}</code> <code class="tun-cmd">{{ state.commands?.remove }}</code></p>
+            </section>
+
+            <section class="app-setting-card" aria-labelledby="tun-step4">
+                <h3 id="tun-step4">{{ t('c_personal.tun_step4_title') }}</h3>
+                <p class="muted">{{ t('c_personal.tun_step4_note') }}</p>
+                <button type="button" class="btn btn--secondary" :disabled="busy || !state.host" @click="check">{{ t('c_personal.tun_check_now') }}</button>
+                <div v-if="state.checked" role="status" class="tun-result">
+                    <p><span class="settings-pill">{{ t(`c_personal.tun_status_${statusKey(state.checked.status)}`) }}</span></p>
+                    <p>{{ t(`c_personal.tun_help_${statusKey(state.checked.status)}`) }}</p>
+                    <p v-if="state.checked.detail" class="muted">{{ t('c_personal.tun_answer_code_fmt', { code: state.checked.detail }) }}</p>
+                </div>
+            </section>
+        </template>
+    </SettingsShell>
+</template>
+
+<style scoped>
+.tun { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.25rem 1rem; margin: 0; }
+.tun dt { font-weight: 600; } .tun dd { margin: 0; overflow-wrap: anywhere; }
+.tun-list { display: grid; gap: 0.5rem; padding-inline-start: 1.25rem; margin: 0.5rem 0; }
+.tun-cmd { display: block; margin-block: 0.25rem; padding: 0.4rem 0.6rem; overflow-wrap: anywhere; user-select: all; }
+.tun-form { display: grid; gap: 0.75rem; margin-block-start: 0.75rem; }
+.tun-form label { display: grid; gap: 0.25rem; }
+.tun-result { margin-block-start: 0.75rem; }
+@media (max-width: 30rem) { .tun { grid-template-columns: 1fr; } }
+</style>

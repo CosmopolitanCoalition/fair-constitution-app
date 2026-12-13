@@ -372,6 +372,16 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::post('/lab', [\App\Http\Controllers\Node\AssistantLabController::class, 'store'])->middleware('throttle:30,1,jv-node-lab-save')->name('node.lab.store');
     Route::patch('/lab/{id}', [\App\Http\Controllers\Node\AssistantLabController::class, 'update'])->whereUuid('id')->middleware('throttle:60,1,jv-node-lab-save')->name('node.lab.update');
 });
+// W-0539 - reach this node from outside: anyone signed in reads the page, the node operator saves the address and the tunnel token and starts the check. The last line is the open path the check asks for.
+Route::middleware('auth')->prefix('node/reach')->group(function () {
+    $p = \App\Http\Controllers\Node\PublicAccessController::class;
+    Route::get('/', [$p, 'page'])->name('node.reach');
+    Route::get('/data', [$p, 'data'])->middleware('throttle:60,1,jv-node-reach-data')->name('node.reach.data');
+    Route::post('/', [$p, 'save'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.save');
+    Route::delete('/', [$p, 'forget'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.forget');
+    Route::post('/check', [$p, 'check'])->middleware('throttle:6,1,jv-node-reach-check')->name('node.reach.check');
+});
+Route::get('/reach-check', [\App\Http\Controllers\Node\PublicAccessController::class, 'answer'])->middleware('throttle:30,1,jv-reach-check')->name('reach.check');
 
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
