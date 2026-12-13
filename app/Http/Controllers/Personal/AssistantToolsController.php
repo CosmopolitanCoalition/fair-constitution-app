@@ -76,7 +76,7 @@ class AssistantToolsController extends Controller
      * person holds now, and the newest requests the node refused. A node that lacks a table the
      * check reads shows these parts empty. The switches on the page still work there.
      *
-     * @return array{access: array<string, array{allowed: bool, reason: ?string}>, held_toolkits: list<string>, refusals: list<array<string, mixed>>}
+     * @return array{access: array<string, array{allowed: bool, reason: ?string}>, held_toolkits: list<string>, refusals: list<array<string, mixed>>, store_policies: list<array<string, mixed>>}
      */
     private function rightNow(string $userId): array
     {
@@ -95,6 +95,9 @@ class AssistantToolsController extends Controller
             'access' => $decisions,
             'held_toolkits' => rescue(fn () => $access->toolkits($userId), [], false),
             'refusals' => $access->refusals($userId),
+            // W-0522 - the shared stores this person sets the policy of: as a household head or an organization officer.
+            'store_policies' => rescue(fn () => app(\App\Services\Assistant\StorePolicy::class)->view($userId,
+                array_values(array_filter(\App\Services\Assistant\StorePolicy::OWNER_KINDS, fn ($kind) => $this->kits->on($kind)))), [], false),
         ];
     }
 

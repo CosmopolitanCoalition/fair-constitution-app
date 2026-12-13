@@ -127,6 +127,8 @@ Route::middleware('auth')->prefix('settings/tools')->group(function () {
     Route::get('/list', [$tc, 'index'])->name('settings.tools.list');
     Route::post('/switch', [$tc, 'set'])->middleware('throttle:60,1,jv-tool-switch')->name('settings.tools.switch');
 });
+// Store policy (W-0522): a household head or an organization officer sets who the assistant reads a shared store for, and the rule for after a member leaves.
+Route::post('/settings/tools/store-policy', [\App\Http\Controllers\Personal\StorePolicyController::class, 'save'])->middleware(['auth', 'throttle:30,1,jv-rolerail-save'])->name('settings.tools.store-policy');
 // Interfaces (W-0510, W-0532): install the web app, the person's keys, pair a device by a short code, and the paired devices.
 Route::middleware('auth')->prefix('settings/interfaces')->group(function () {
     $ifc = \App\Http\Controllers\Personal\InterfacesController::class;

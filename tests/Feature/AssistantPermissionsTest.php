@@ -30,7 +30,10 @@ use Tests\TestCase;
 class AssistantPermissionsTest extends TestCase
 {
     /** The tools that have a handler. A new handler must be added here, and it must pass the check. */
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page',
+        // Lane role-rail.
+        'rrl_my_seats',
+    ];
 
     protected function setUp(): void
     {
@@ -302,7 +305,8 @@ class AssistantPermissionsTest extends TestCase
         $this->assertStringNotContainsString('Family dinner', $this->ask($b->id, 'agenda', ['days' => 7])['text']);
         $this->assertStringNotContainsString('Bins', $this->ask($b->id, 'tasks', ['action' => 'list'])['text']);
         $this->assertStringNotContainsString('gate code', $this->ask($b->id, 'journal', ['action' => 'list'])['text']);
-        $this->assertSame('not-a-member', $access->decideStore($b->id, 'household_notes')['reason']);
+        // The policy names the ended relationship as the reason (W-0522). The default rule after leaving is no access.
+        $this->assertSame('relationship-ended', $access->decideStore($b->id, 'household_notes')['reason']);
     }
 
     public function test_a_guest_on_a_shared_display_reads_only_what_the_household_shares(): void

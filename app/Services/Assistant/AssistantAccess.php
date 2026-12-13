@@ -27,7 +27,9 @@ use Illuminate\Support\Str;
  *     from facts on each call, so a role that ended a minute ago refuses the next call.
  *  4. The person has not switched the tool off, alone or with its toolkit.
  *  5. The policy of the store the tool reads or writes allows it. A store is one of five classes:
- *     owner-only, household-shared, organization, community, public.
+ *     owner-only, household-shared, organization, community, public. For a store of a household or
+ *     an organization, StorePolicy resolves the rest: what the person is to that owner now, the
+ *     audience the owner set, and the rule for after the relationship ends.
  *  6. The person gave the assistant the right (read or write) on that store.
  *
  * A refusal has a plain sentence, and a refused call is recorded in assistant_refusals.
@@ -48,10 +50,12 @@ class AssistantAccess
         'household' => ['R-01'],
         'organization' => ['R-23', 'R-24', 'R-25', 'R-26', 'R-27', 'R-28', 'R-31'],
         'community' => ['R-03'],
+        // Lane role-rail: the tools of a person who holds a legislature seat or a place in its work now.
+        'legislature' => ['R-09', 'R-10', 'R-11', 'R-12', 'R-13'],
     ];
 
     /** The kit of the node each toolkit belongs to. */
-    private const TOOLKIT_KITS = ['personal' => 'individual', 'household' => 'household', 'organization' => 'organization', 'community' => 'community'];
+    private const TOOLKIT_KITS = ['personal' => 'individual', 'household' => 'household', 'organization' => 'organization', 'community' => 'community', 'legislature' => 'community'];
 
     /** The household store a tool also reads, beside the person's own store. */
     public const SHARED_STORES = ['agenda' => 'household_calendar', 'tasks' => 'household_calendar', 'journal' => 'household_notes'];
@@ -68,7 +72,11 @@ class AssistantAccess
         private readonly ?ResolvesRoles $roles = null,
         private readonly ?Households $households = null,
         private readonly ?ToolCatalog $catalog = null,
+        private readonly ?StorePolicy $policy = null,
     ) {}
+
+    /** Whether the refusal table has the owner columns. Read once for each instance. */
+    private ?bool $ownerColumns = null;
 
     /** The catalog made here when none was given. Kept, so one request reads the switches once. */
     private ?ToolCatalog $made = null;
@@ -94,6 +102,10 @@ class AssistantAccess
 
             return $d + ['text' => self::sentence($d['reason']), 'permit' => null];
         }
+        // The call runs. A shared store that an owner's policy leaves out of it is recorded, so the person reads why.
+        if (($sharedId = self::SHARED_STORES[$toolId] ?? null) !== null) {
+            $this->recordWithheld($userId, $toolId, $sharedId, $surface);
+        }
 
         return $d + ['text' => '', 'permit' => new Permit($userId, $toolId, (string) $d['need'], $d['households'], $d['writable'])];
     }
@@ -117,6 +129,14 @@ class AssistantAccess
         }
         $d = $this->decideGuest($toolId, $args);
         if (! $d['allowed']) {
+            $this->record(null, $householdId, $d, $surface);
+
+            return $d + ['text' => self::sentence($d['reason']), 'permit' => null];
+        }
+        // The household's policy for the store applies to a guest too (W-0522). A store kept for the head, or for nobody, is closed to a guest.
+        $sharedId = self::SHARED_STORES[$toolId] ?? null;
+        if ($this->policy !== null && $sharedId !== null && ! rescue(fn () => $this->policy->guestReads($householdId, $sharedId), false, false)) {
+            $d = ['owner_kind' => 'household', 'owner_id' => $householdId] + $this->no('owner-not-shared', self::tool($toolId), self::store($sharedId));
             $this->record(null, $householdId, $d, $surface);
 
             return $d + ['text' => self::sentence($d['reason']), 'permit' => null];
@@ -178,6 +198,10 @@ class AssistantAccess
         if (! $d['allowed']) {
             return $d;
         }
+        // The store of a household or an organization: the owner's policy and the person's relationship decide (W-0522).
+        if ($store !== null && ($p = $this->policyFor($userId, $store, (string) $d['need'])) !== null && ! $p['allowed']) {
+            return self::owner($p) + $this->no($p['reason'], $tool, $store);
+        }
         // The shared rows a tool reads beside the person's own: only from households the person is in now.
         if (($sharedId = self::SHARED_STORES[$toolId] ?? null) !== null) {
             $d['households'] = $this->households($userId, $sharedId, false, $choices);
@@ -232,11 +256,13 @@ class AssistantAccess
     /**
      * May the assistant read (or write) this store for this person right now? For the spoken
      * commands and the screen context, which read a store without a catalog tool.
+     * $ownerId names one household or organization. Without it, one owner that allows the call is enough.
+     * The answer for a shared owner also carries owner_kind, owner_id, relation, audience, after and until.
      *
-     * @param  'read'|'write'  $need
+     * @param  'read'|'quote'|'write'  $need
      * @return array<string, mixed>
      */
-    public function decideStore(string $userId, string $storeId, string $need = 'read'): array
+    public function decideStore(string $userId, string $storeId, string $need = 'read', ?string $ownerId = null): array
     {
         $store = self::store($storeId);
         if ($store === null) {
@@ -249,7 +275,19 @@ class AssistantAccess
         if (($no = $this->roleRefusal($userId, self::toolkitOfClass($class))) !== null) {
             return $this->no($no, null, $store);
         }
-        $no = $this->storeRefusal($this->choicesFor($userId), $store, $need, $this->who($userId, $class));
+        $choices = $this->choicesFor($userId);
+        // The store of a household or an organization: StorePolicy resolves the owner, the relationship, the audience and the after rule.
+        if (($p = $this->policyFor($userId, $store, $need, $ownerId)) !== null) {
+            if (! $p['allowed']) {
+                return self::owner($p) + $this->no($p['reason'], null, $store);
+            }
+            if (! in_array($need, self::rights($choices, $store), true)) {
+                return self::owner($p) + $this->no("missing-right-{$need}", null, $store);
+            }
+
+            return self::owner($p) + $this->yes($p['reason'], null, $store, $need, false);
+        }
+        $no = $this->storeRefusal($choices, $store, $need, $this->who($userId, $class));
         if ($no !== null) {
             return $this->no($no, null, $store);
         }
@@ -269,9 +307,9 @@ class AssistantAccess
      *
      * @param  'read'|'write'  $need
      */
-    public function refusal(string $userId, string $storeId, string $need = 'read', string $surface = 'voice'): ?string
+    public function refusal(string $userId, string $storeId, string $need = 'read', string $surface = 'voice', ?string $ownerId = null): ?string
     {
-        $d = $this->decideStore($userId, $storeId, $need);
+        $d = $this->decideStore($userId, $storeId, $need, $ownerId);
         if ($d['allowed']) {
             return null;
         }
@@ -302,7 +340,8 @@ class AssistantAccess
             return [];
         }
 
-        return $this->households->ids($userId, $writable);
+        // The policy of each household decides which of the person's households share this store with them.
+        return $this->policy !== null ? $this->policy->households($userId, $storeId, $writable) : $this->households->ids($userId, $writable);
     }
 
     /**
@@ -330,15 +369,17 @@ class AssistantAccess
     /**
      * The newest refused calls of one person, for their own page.
      *
-     * @return list<array{tool: ?string, store: ?string, reason: string, text: string, surface: string, at: string}>
+     * @return list<array{tool: ?string, store: ?string, reason: string, text: string, surface: string, at: string, owner_kind: ?string, owner: ?string}>
      */
     public function refusals(string $userId, int $limit = 20): array
     {
         try {
-            return DB::table('assistant_refusals')->where('user_id', $userId)->orderByDesc('created_at')->limit(max(1, min(100, $limit)))
-                ->get(['tool', 'store', 'reason', 'surface', 'created_at'])
-                ->map(fn ($r) => ['tool' => $r->tool, 'store' => $r->store, 'reason' => (string) $r->reason, 'text' => self::sentence((string) $r->reason),
-                    'surface' => (string) $r->surface, 'at' => Carbon::parse((string) $r->created_at)->toIso8601String()])->all();
+            $rows = DB::table('assistant_refusals')->where('user_id', $userId)->orderByDesc('created_at')->limit(max(1, min(100, $limit)))->get();
+            $names = $this->ownerNames($rows->all());
+
+            return $rows->map(fn ($r) => ['tool' => $r->tool, 'store' => $r->store, 'reason' => (string) $r->reason, 'text' => self::sentence((string) $r->reason),
+                'surface' => (string) $r->surface, 'at' => Carbon::parse((string) $r->created_at)->toIso8601String(),
+                'owner_kind' => $r->owner_kind ?? null, 'owner' => $names[($r->owner_kind ?? '').':'.($r->owner_id ?? '')] ?? null])->all();
         } catch (\Throwable) {
             // A node that has not run the database update yet has no record to show.
             return [];
@@ -397,9 +438,13 @@ class AssistantAccess
         };
     }
 
-    /** The toolkit a tool belongs to: the toolkit of the store it uses. A tool with no store is personal. */
+    /** The toolkit a tool belongs to: the role toolkit it names, else the toolkit of the store it uses. A tool with no store is personal. */
     public static function toolkitOf(array $tool): string
     {
+        // A tool that names a role toolkit belongs to it, whatever store it reads (W-0516).
+        if (isset($tool['role_toolkit']) && isset(self::TOOLKIT_ROLES[(string) $tool['role_toolkit']])) {
+            return (string) $tool['role_toolkit'];
+        }
         $store = ($tool['store'] ?? null) !== null ? self::store((string) $tool['store']) : null;
 
         return $store === null ? 'personal' : self::toolkitOfClass(self::storeClass($store));
@@ -432,6 +477,12 @@ class AssistantAccess
             $reason === 'owner-policy-not-set' => 'That store belongs to a shared owner, and its policy is not set yet.',
             $reason === 'community-read-only' => 'The assistant reads the community record. It does not change it.',
             $reason === 'vault-is-never-read' => 'The assistant never reads the secret vault.',
+            // Lane role-rail: the reasons of the datastore policy (StorePolicy).
+            $reason === 'not-an-org-member' => 'You are not a member of that organization.',
+            $reason === 'owner-not-shared' => 'The owner of that store does not share it with you.',
+            $reason === 'relationship-ended' => 'You are no longer a member there. Your access ended when you left.',
+            $reason === 'sealed-until-released' => 'You are no longer a member there. That store is sealed until its owner releases it.',
+            $reason === 'former-read-only' => 'You are no longer a member there. You can read what was there when you left. You cannot change it.',
             default => 'That is not available yet.',
         };
     }
@@ -534,11 +585,100 @@ class AssistantAccess
         }
     }
 
+    /**
+     * The policy answer for a store of a household or an organization, or null for every other store
+     * and for a check that was built without the policy class.
+     *
+     * @param  array<string, mixed>  $store
+     * @return array<string, mixed>|null
+     */
+    private function policyFor(string $userId, array $store, string $need, ?string $ownerId = null): ?array
+    {
+        if ($this->policy === null || ! in_array(self::storeClass($store), ['household-shared', 'organization'], true)) {
+            return null;
+        }
+
+        return $this->policy->resolve($userId, (string) $store['id'], $need, $ownerId);
+    }
+
+    /**
+     * The owner part of a policy answer, which a decision carries beside its own facts.
+     *
+     * @param  array<string, mixed>  $p
+     * @return array<string, mixed>
+     */
+    private static function owner(array $p): array
+    {
+        return ['owner_kind' => $p['owner_kind'], 'owner_id' => $p['owner_id'], 'relation' => $p['relation'],
+            'audience' => $p['audience'], 'after' => $p['after'], 'until' => $p['until']];
+    }
+
+    /**
+     * Records each owner whose shared store was left out of a call that ran. One row for each
+     * owner, tool and reason is enough: a row that is already kept is not written again.
+     */
+    private function recordWithheld(string $userId, string $toolId, string $storeId, string $surface): void
+    {
+        if ($this->policy === null || ($this->kits !== null && ! $this->kits->storeOn($storeId))) {
+            return;
+        }
+        try {
+            if (! $this->hasOwnerColumns()) {
+                return;
+            }
+            foreach ($this->policy->withheld($userId, $storeId) as $w) {
+                $known = DB::table('assistant_refusals')->where('user_id', $userId)->where('tool', $toolId)->where('store', $storeId)
+                    ->where('reason', $w['reason'])->where('owner_id', $w['owner_id'])->exists();
+                if (! $known) {
+                    $this->record($userId, null, ['tool' => $toolId, 'store' => $storeId, 'reason' => $w['reason'], 'owner_kind' => $w['owner_kind'], 'owner_id' => $w['owner_id']], $surface);
+                }
+            }
+        } catch (\Throwable) {
+            // The call still runs. Only the note about the left-out store is missing.
+        }
+    }
+
+    /** A node before its database update has no owner columns on the refusal table. */
+    private function hasOwnerColumns(): bool
+    {
+        return $this->ownerColumns ??= Schema::hasColumn('assistant_refusals', 'owner_kind');
+    }
+
+    /**
+     * The names of the households and organizations that refusal rows are about, by "kind:id".
+     *
+     * @param  list<object>  $rows
+     * @return array<string, string>
+     */
+    private function ownerNames(array $rows): array
+    {
+        $ids = ['household' => [], 'organization' => []];
+        foreach ($rows as $r) {
+            if (isset($ids[$r->owner_kind ?? '']) && ($r->owner_id ?? null) !== null) {
+                $ids[$r->owner_kind][(string) $r->owner_id] = true;
+            }
+        }
+        $names = [];
+        foreach (['household' => 'households', 'organization' => 'organizations'] as $kind => $table) {
+            if ($ids[$kind] === []) {
+                continue;
+            }
+            foreach (rescue(fn () => DB::table($table)->whereIn('id', array_keys($ids[$kind]))->pluck('name', 'id')->all(), [], false) as $id => $name) {
+                $names[$kind.':'.$id] = (string) $name;
+            }
+        }
+
+        return $names;
+    }
+
     /** Records one refused call. A record that cannot be written never turns a refusal into an error. */
     private function record(?string $userId, ?string $householdId, array $d, string $surface): void
     {
         try {
-            DB::table('assistant_refusals')->insert([
+            // The owner the refusal was about is kept when the policy named one.
+            $owner = ($d['owner_id'] ?? null) !== null && $this->hasOwnerColumns()
+                ? ['owner_kind' => mb_substr((string) ($d['owner_kind'] ?? ''), 0, 16), 'owner_id' => (string) $d['owner_id']] : [];
+            DB::table('assistant_refusals')->insert($owner + [
                 'id' => (string) Str::uuid(), 'user_id' => $userId, 'household_id' => $householdId,
                 'tool' => $d['tool'] !== null ? mb_substr((string) $d['tool'], 0, 64) : null,
                 'store' => $d['store'] !== null ? mb_substr((string) $d['store'], 0, 64) : null,

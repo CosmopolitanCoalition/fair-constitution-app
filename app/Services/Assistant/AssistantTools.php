@@ -15,7 +15,10 @@ use Illuminate\Support\Str;
  */
 class AssistantTools
 {
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page',
+        // Lane role-rail.
+        'rrl_my_seats',
+    ];
 
     /**
      * What is missing before a tool can run, as a sentence to say, or null when the arguments are complete.
@@ -133,6 +136,8 @@ class AssistantTools
             'play', 'pause', 'next', 'volume' => app(\App\Services\Media\SoundTools::class)->run($userId, $permit->toolId, $args),
             // W-0591: open a page on the asking screen or on a named paired screen.
             'show_page' => app(\App\Services\Devices\ScreenActs::class)->show($userId, $args),
+            // Lane role-rail: the seats the person holds now. The permission check has confirmed a current seat.
+            'rrl_my_seats' => app(RoleRailTools::class)->seats($userId),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }
