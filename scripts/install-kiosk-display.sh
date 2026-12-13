@@ -1,0 +1,251 @@
+#!/bin/sh
+# Full-screen install for a Linux box (W-0549): the box starts straight into Statecraft.
+#
+#   sudo sh scripts/install-kiosk-display.sh my-kiosk.conf     install, or install again after a change
+#   sudo sh scripts/install-kiosk-display.sh                   install again with /etc/statecraft-kiosk/kiosk.conf
+#   sudo sh scripts/install-kiosk-display.sh --remove          take the display session off the box
+#   sh scripts/install-kiosk-display.sh --stage DIR my.conf    write the files under DIR and change nothing else
+#
+# What it sets up:
+#   - the settings file /etc/statecraft-kiosk/kiosk.conf (see scripts/kiosk-display.conf.example)
+#   - a Linux account for the display
+#   - a start program that opens <NODE_URL>/pair in a full-screen browser
+#   - a system service that runs the start program on the first screen at every start of the box
+#
+# The first start shows a short code. A person types the code on the node under Settings, Apps and
+# devices. From then on the same address signs the box in by itself, because the node keeps the
+# device key in a cookie of the browser profile of the display account. No key is in any file this
+# script writes. Removing the device on the node ends the sign-in, and the box shows a new code.
+#
+# No address is built in. Every value comes from the settings file. The script is safe to run
+# again: it writes the same files and makes the account only when it is absent.
+set -eu
+
+ETC_DIR=/etc/statecraft-kiosk
+CONF_NAME=kiosk.conf
+LAUNCHER=/usr/local/bin/statecraft-kiosk-browser
+UNIT=/etc/systemd/system/statecraft-kiosk.service
+PAM=/etc/pam.d/statecraft-kiosk
+
+say() { printf '%s\n' "$*"; }
+fail() { printf 'install-kiosk-display: %s\n' "$*" >&2; exit 1; }
+
+mode=install
+stage=""
+source_conf=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --remove) mode=remove ;;
+    --stage) [ $# -ge 2 ] || fail "--stage needs a folder"; stage="$2"; shift ;;
+    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) fail "unknown option $1" ;;
+    *) source_conf="$1" ;;
+  esac
+  shift
+done
+
+# With --stage every path sits under the given folder and no system command runs.
+root="${stage%/}"
+[ -n "$stage" ] || [ "$(id -u)" = 0 ] || fail "run this script as root (sudo), or use --stage DIR to only write the files"
+
+if [ "$mode" = remove ]; then
+  if [ -z "$stage" ] && command -v systemctl >/dev/null 2>&1; then
+    systemctl disable --now statecraft-kiosk.service >/dev/null 2>&1 || true
+  fi
+  rm -f "$root$UNIT" "$root$PAM" "$root$LAUNCHER"
+  if [ -z "$stage" ] && command -v systemctl >/dev/null 2>&1; then systemctl daemon-reload || true; fi
+  say "The display session is removed. The settings file and the display account are kept."
+  say "Remove the device on the node too: Settings, Apps and devices."
+  exit 0
+fi
+
+conf="$root$ETC_DIR/$CONF_NAME"
+[ -n "$source_conf" ] || source_conf="$conf"
+[ -r "$source_conf" ] || fail "no settings file at $source_conf. Copy scripts/kiosk-display.conf.example, set NODE_URL, and give the copy to this script."
+
+# One value of the settings file. The file is read as text and never run as a program.
+setting() {
+  sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$2" | tail -n 1 | tr -d '\r' | sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+}
+
+node_url=$(setting NODE_URL "$source_conf")
+node_url="${node_url%/}"
+layout=$(setting LAYOUT "$source_conf")
+kiosk_user=$(setting KIOSK_USER "$source_conf")
+browser=$(setting BROWSER "$source_conf")
+install_packages=$(setting INSTALL_PACKAGES "$source_conf")
+replace_dm=$(setting REPLACE_DISPLAY_MANAGER "$source_conf")
+[ -n "$layout" ] || layout=standard
+[ -n "$kiosk_user" ] || kiosk_user=statecraft-kiosk
+[ -n "$install_packages" ] || install_packages=yes
+[ -n "$replace_dm" ] || replace_dm=no
+
+[ -n "$node_url" ] || fail "NODE_URL is not set in $source_conf"
+printf '%s' "$node_url" | grep -Eq '^https?://[A-Za-z0-9._-]+(:[0-9]+)?$' || fail "NODE_URL must look like https://node.example or http://192.0.2.10:8080, with no path. It is: $node_url"
+case "$layout" in standard|car) ;; *) fail "LAYOUT must be standard or car. It is: $layout" ;; esac
+printf '%s' "$kiosk_user" | grep -Eq '^[a-z_][a-z0-9_-]{0,30}$' || fail "KIOSK_USER is not a valid account name: $kiosk_user"
+
+# 1. The settings file in its fixed place.
+mkdir -p "$root$ETC_DIR"
+if [ "$source_conf" != "$conf" ]; then
+  cp "$source_conf" "$conf"
+fi
+chmod 644 "$conf"
+say "Settings: $conf"
+
+# 2. Programs. A package manager is used only when something is absent.
+find_browser() {
+  if [ -n "$browser" ]; then command -v "$browser" 2>/dev/null || true; return; fi
+  for b in chromium chromium-browser google-chrome google-chrome-stable; do
+    if command -v "$b" >/dev/null 2>&1; then command -v "$b"; return; fi
+  done
+}
+if [ -z "$stage" ]; then
+  missing=""
+  command -v cage >/dev/null 2>&1 || missing="$missing cage"
+  [ -n "$(find_browser)" ] || missing="$missing chromium"
+  command -v curl >/dev/null 2>&1 || missing="$missing curl"
+  if [ -n "$missing" ]; then
+    [ "$install_packages" = yes ] || fail "these programs are absent:$missing. Install them, or set INSTALL_PACKAGES=yes."
+    say "Installing:$missing"
+    # shellcheck disable=SC2086
+    if command -v apt-get >/dev/null 2>&1; then
+      DEBIAN_FRONTEND=noninteractive apt-get install -y $missing
+    elif command -v dnf >/dev/null 2>&1; then
+      dnf install -y $missing
+    elif command -v pacman >/dev/null 2>&1; then
+      pacman -S --needed --noconfirm $missing
+    elif command -v zypper >/dev/null 2>&1; then
+      zypper --non-interactive install $missing
+    else
+      fail "no known package program on this box. Install by hand:$missing"
+    fi
+  fi
+  command -v cage >/dev/null 2>&1 || fail "cage is still absent after the install"
+  [ -n "$(find_browser)" ] || fail "no browser found. Install Chromium, or set BROWSER in the settings file."
+  command -v systemctl >/dev/null 2>&1 || fail "this script needs systemd (systemctl)"
+fi
+
+# 3. The display account. It is made only when it is absent.
+if [ -z "$stage" ]; then
+  if ! id -u "$kiosk_user" >/dev/null 2>&1; then
+    useradd --create-home --shell /bin/sh --comment "Statecraft display" "$kiosk_user"
+    passwd -l "$kiosk_user" >/dev/null 2>&1 || true
+    say "Account made: $kiosk_user (no password, cannot sign in by hand)"
+  fi
+  for g in video input render audio; do
+    if getent group "$g" >/dev/null 2>&1; then usermod -aG "$g" "$kiosk_user"; fi
+  done
+fi
+
+# 4. The start program. It reads the settings file at every start.
+mkdir -p "$root$(dirname "$LAUNCHER")"
+cat > "$root$LAUNCHER" <<'LAUNCH'
+#!/bin/sh
+# Opens the node in a full-screen browser. Written by scripts/install-kiosk-display.sh.
+# The address is <NODE_URL>/pair every time. A box that is not paired gets a code there.
+# A paired box is signed in there by the cookie in its browser profile and goes on to its pages.
+conf=/etc/statecraft-kiosk/kiosk.conf
+setting() {
+  sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$conf" | tail -n 1 | tr -d '\r' | sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+}
+url=$(setting NODE_URL); url="${url%/}"
+layout=$(setting LAYOUT); [ "$layout" = car ] || layout=standard
+name=$(setting DEVICE_NAME); [ -n "$name" ] || name=$(hostname 2>/dev/null || echo "Linux box")
+browser=$(setting BROWSER)
+if [ -z "$browser" ]; then
+  for b in chromium chromium-browser google-chrome google-chrome-stable; do
+    if command -v "$b" >/dev/null 2>&1; then browser="$b"; break; fi
+  done
+fi
+[ -n "$url" ] || { echo "NODE_URL is not set in $conf" >&2; sleep 30; exit 1; }
+[ -n "$browser" ] || { echo "no browser is installed" >&2; sleep 30; exit 1; }
+# The name goes into the address: letters, digits, dot, dash and underscore stay, a space becomes %20, the rest is dropped.
+name=$(printf '%s' "$name" | tr -cd 'A-Za-z0-9 ._-' | cut -c1-60 | sed 's/ /%20/g')
+# Wait until the node answers, so the first thing on the screen is not an error page.
+# The wait between tries grows from 2 seconds to 30 seconds and then stays there.
+if command -v curl >/dev/null 2>&1; then
+  wait=2
+  until curl -s -o /dev/null -m 10 "$url/up"; do
+    echo "the node at $url does not answer yet; next try in $wait seconds" >&2
+    sleep "$wait"
+    wait=$((wait * 2)); [ "$wait" -le 30 ] || wait=30
+  done
+fi
+profile="${XDG_DATA_HOME:-$HOME/.local/share}/statecraft-kiosk/profile"
+mkdir -p "$profile"
+exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" \
+  --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
+  --disable-session-crashed-bubble --overscroll-history-navigation=0 \
+  "$url/pair?name=$name&layout=$layout&kind=tv"
+LAUNCH
+chmod 755 "$root$LAUNCHER"
+say "Start program: $root$LAUNCHER"
+
+# 5. The sign-in rules of the display session, and the service that owns the first screen.
+mkdir -p "$root$(dirname "$PAM")" "$root$(dirname "$UNIT")"
+cat > "$root$PAM" <<'PAMFILE'
+# Session of the Statecraft full-screen display. Written by scripts/install-kiosk-display.sh.
+auth     required pam_permit.so
+account  required pam_unix.so
+session  required pam_unix.so
+session  required pam_systemd.so
+PAMFILE
+chmod 644 "$root$PAM"
+
+cage_bin=/usr/bin/cage
+if [ -z "$stage" ]; then cage_bin=$(command -v cage); fi
+cat > "$root$UNIT" <<UNITFILE
+# Statecraft full-screen display. Written by scripts/install-kiosk-display.sh.
+[Unit]
+Description=Statecraft full-screen display
+After=systemd-user-sessions.service plymouth-quit-wait.service network-online.target getty@tty1.service
+Wants=network-online.target dbus.socket systemd-logind.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+User=$kiosk_user
+PAMName=statecraft-kiosk
+ExecStart=$cage_bin -- $LAUNCHER
+Restart=always
+RestartSec=5
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+
+[Install]
+WantedBy=graphical.target
+UNITFILE
+chmod 644 "$root$UNIT"
+say "Service: $root$UNIT"
+
+if [ -n "$stage" ]; then
+  say "Staged under $stage. Nothing else on this computer was changed."
+  exit 0
+fi
+
+# 6. Switch the service on. It starts at the next start of the box.
+systemctl daemon-reload
+systemctl enable statecraft-kiosk.service >/dev/null
+systemctl set-default graphical.target >/dev/null
+if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
+  if [ "$replace_dm" = yes ]; then
+    systemctl disable display-manager.service >/dev/null 2>&1 || true
+    say "The desktop login screen is switched off from the next start."
+  else
+    say "This box has a desktop login screen. It can take the screen from the display."
+    say "Set REPLACE_DISPLAY_MANAGER=yes in $conf and run this script again to switch it off."
+  fi
+fi
+
+say ""
+say "Done. Restart the box, or run:  systemctl start statecraft-kiosk"
+say "The screen shows a short code. Type it on the node under Settings, Apps and devices."
+say "Voice in the room comes from the voice satellite (voice-assistant/README.md). It pairs the same way."

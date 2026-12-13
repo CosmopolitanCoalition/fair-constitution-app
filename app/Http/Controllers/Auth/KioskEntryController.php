@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Devices\DeviceDisplay;
+use App\Services\Devices\DevicePairing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +35,8 @@ class KioskEntryController extends Controller
         $request->session()->put('kiosk_key', (string) $key->id);
         // A fresh sign-in by the device's own key ends guest mode and the lock. It is the way back when nobody can unlock.
         $request->session()->forget('display');
+        // The layout chosen when this device was paired (W-0549). A key that is not a paired device's key is a standard screen.
+        $request->session()->put(DeviceDisplay::SESSION_LAYOUT, app(DevicePairing::class)->layoutOfKey((string) $key->id));
         DB::table('api_keys')->where('id', $key->id)->update(['last_used_at' => now()]);
 
         $to = (string) $request->query('to', '/civic');

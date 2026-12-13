@@ -126,6 +126,10 @@ Route::middleware('auth')->prefix('settings/interfaces')->group(function () {
     Route::delete('/devices/{id}', [$ifc, 'removeDevice'])->whereUuid('id')->name('settings.interfaces.devices.remove');
     Route::put('/keys/{id}/expiry', [$ifc, 'keyExpiry'])->whereUuid('id')->middleware('throttle:30,1,ifc-key-expiry')->name('settings.interfaces.keys.expiry');
 });
+// The device side of pairing (W-0532) and the car layout (W-0549): the page a new screen opens, the call that signs the screen in after approval, and the car home page.
+Route::get('/pair', [\App\Http\Controllers\Device\DevicePairController::class, 'page'])->middleware('throttle:30,1,dvs-pair-page')->name('device.pair');
+Route::post('/pair/enter', [\App\Http\Controllers\Device\DevicePairController::class, 'enter'])->middleware('throttle:40,1,dvs-pair-enter')->name('device.pair.enter');
+Route::get('/car', [\App\Http\Controllers\Device\DevicePairController::class, 'car'])->middleware('auth')->name('device.car');
 // Assistant memory: the person reads, edits, pins and deletes what the assistant remembers about them, and switches memory on or off.
 Route::middleware('auth')->prefix('settings/memory')->group(function () {
     $m = \App\Http\Controllers\Personal\MemoryController::class;

@@ -22,15 +22,19 @@ class DevicePairingApiController extends Controller
         $d = $request->validate([
             'name' => 'required|string|max:80',
             'kind' => ['nullable', Rule::in(DevicePairing::KINDS)],
+            // A screen can ask for the car layout. The person who approves has the last word.
+            'layout' => ['nullable', Rule::in(DevicePairing::LAYOUTS)],
         ]);
 
-        return response()->json($this->pairing->start($d['name'], $d['kind'] ?? 'other') + ['approve_at' => url('/settings/interfaces')], 201);
+        return response()->json($this->pairing->start($d['name'], $d['kind'] ?? 'other', $d['layout'] ?? null) + ['approve_at' => url('/settings/interfaces')], 201);
     }
 
     public function poll(Request $request): JsonResponse
     {
         $d = $request->validate(['poll_token' => 'required|string|size:48']);
         $answer = $this->pairing->collect($d['poll_token']);
+        // The id of the key row is for the node's own use. The device needs the key only.
+        unset($answer['key_id']);
 
         // 410 tells the device to stop: the code ran out, was refused, or the key was already collected.
         return response()->json($answer, $answer['status'] === 'gone' ? 410 : 200);

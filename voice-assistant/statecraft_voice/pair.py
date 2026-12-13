@@ -4,7 +4,13 @@ Run:  python -m statecraft_voice.pair [name]
 
 The node gives a code. This program shows it. A signed-in person types the code on the node under
 Settings, Apps and devices, and picks what this device may do. This program then receives the
-device's own key and saves it in the key file with mode 600. The key is never printed."""
+device's own key and saves it in the key file with mode 600. The key is never printed.
+
+When the person allows "Screen and voice", the same key can also sign in the screen of this box.
+It is then saved a second time where kiosk/kiosk.sh reads it in TV mode, so one pairing serves
+the microphone and the screen.
+
+The HTTP sequence is in README.md under "Pairing sequence". Any device can use it."""
 import json
 import os
 import socket
@@ -14,6 +20,19 @@ import urllib.error
 import urllib.request
 
 from .config import KEY_FILE, settings
+
+# Where kiosk/kiosk.sh reads the key of the screen in TV mode.
+KIOSK_KEY_FILE = os.environ.get("STATECRAFT_KIOSK_KEY_FILE") or os.path.join(
+    os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "statecraft-kiosk", "kiosk_key")
+
+
+def _save(path, key):
+    """Writes the key so that only this account can read it."""
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(key + "\n")
+    os.chmod(path, 0o600)
 
 
 def _post(url, body):
@@ -55,13 +74,13 @@ def main(argv=None):
         except OSError:
             continue  # the node was unreachable for a moment; the next poll tries again
         if status == 200 and answer.get("status") == "paired" and answer.get("key"):
-            os.makedirs(os.path.dirname(KEY_FILE), mode=0o700, exist_ok=True)
-            fd = os.open(KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, "w") as f:
-                f.write(answer["key"] + "\n")
-            os.chmod(KEY_FILE, 0o600)
+            scopes = answer.get("scopes") or []
+            _save(KEY_FILE, answer["key"])
             print("Paired. The key is saved in %s" % KEY_FILE)
-            if "assistant:voice" not in (answer.get("scopes") or []):
+            if "kiosk:login" in scopes:
+                _save(KIOSK_KEY_FILE, answer["key"])
+                print("The screen of this box can sign in too. Its key is saved in %s" % KIOSK_KEY_FILE)
+            if "assistant:voice" not in scopes:
                 print("This device was not allowed to use voice. Remove it on the node and pair again with Voice.", file=sys.stderr)
                 return 1
             return 0

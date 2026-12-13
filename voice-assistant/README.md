@@ -17,6 +17,32 @@ Statecraft answers as the owner of the voice key and checks that person's rights
 4. Copy `statecraft-voice.service` to `~/.config/systemd/user/`, then enable it.
 5. Settings go in `~/.config/statecraft-voice/settings.json` or `STATECRAFT_VOICE_<NAME>` variables (see `config.py`).
 
+## Pairing sequence
+`statecraft_voice/pair.py` uses two calls. Any device can use the same two calls. Neither call needs a key.
+`<node>` is the address of the node.
+
+1. Ask for a code. `POST <node>/api/v1/devices/pair` with JSON `{"name": "Living room", "kind": "voice"}`.
+   `kind` is `voice`, `tv`, `phone` or `other`. A screen can add `"layout": "car"` or `"layout": "standard"`.
+   The answer has status 201 and holds `code` (show it to the person), `poll_token` (keep it, never show it),
+   `expires_in` (seconds the code works), `interval` (seconds between polls) and `approve_at` (the page where the person types the code).
+2. Poll. `POST <node>/api/v1/devices/pair/poll` with JSON `{"poll_token": "..."}`, once every `interval` seconds.
+   - Status 200 and `"status": "waiting"`: nobody approved the code yet. Poll again.
+   - Status 200 and `"status": "paired"`: the answer holds `key`, `allowed` (`display`, `voice` or `both`), `scopes` and `layout`.
+     The key is given in this one answer only. Save it so that only the device account can read it.
+   - Status 410: the code ran out, was refused, or the key was already collected. Stop, and start again from step 1.
+   - Status 429: too many calls. Wait three intervals, then poll again.
+3. Use the key as `Authorization: Bearer <key>`. A voice key calls `POST <node>/api/v1/assistant/voice`.
+   A screen key calls `POST <node>/api/v1/kiosk/ticket` and opens the `url` of the answer in its browser.
+
+Stop polling when `expires_in` has passed and no answer came. The person removes the device under
+Settings, Apps and devices. The key stops working at once.
+
+A screen with a browser needs none of this. It opens `<node>/pair`, which shows the code and signs the screen in after approval.
+`scripts/install-kiosk-display.sh` sets up a Linux box that starts into that page.
+
+When the person allows "Screen and voice", `pair.py` also saves the key as `~/.config/statecraft-kiosk/kiosk_key`,
+where `kiosk/kiosk.sh` reads it in TV mode.
+
 ## What it does
 - Wake word "Hey Jarvis" (local model). The wake word during speech stops the speech.
 - Stop words: stop, cancel, never mind, thanks.
