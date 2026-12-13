@@ -1298,7 +1298,7 @@ def build_html(work):
     stamp = ('As of %s · main @ %s · %d open work items · %d open questions · one file'
              % (work.get('asOf'), work.get('head'), len(acts), qopen))
     return (TEMPLATE
-            .replace('%%DATA%%', json.dumps(data, separators=(',', ':')))
+            .replace('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))
             .replace('%%STAMP%%', stamp))
 
 

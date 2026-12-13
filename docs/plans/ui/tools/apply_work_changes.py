@@ -103,14 +103,24 @@ def apply_overrides(work, overrides):
             if st in ('done', 'moot'):
                 it['order'] = None
                 it['phase'] = 'done'
-                if st == 'moot' and 'moot' not in (it.get('blocker') or ''):
-                    pass
+                if st == 'moot':
+                    # an open row never depends on a moot row (--check refuses it, and the
+                    # page is then not written). Drop the dependency and record it.
+                    for x in work['items']:
+                        deps = x.get('depends_on')
+                        if x.get('status') in ACTIONABLE and isinstance(deps, list) and wid in deps:
+                            x['depends_on'] = [d for d in deps if d != wid]
+                            x.setdefault('history', []).append(
+                                {'date': date, 'note': 'Dependency on %s removed: that row is moot.' % wid})
             else:
                 if it.get('phase') == 'done' or it.get('order') is None:
                     live = [x['order'] for x in work['items'] if x.get('order') is not None]
                     it['order'] = (max(live) + 1) if live else 1
                     if it.get('phase') == 'done':
-                        it['phase'] = o.get('phase') or 'P5'
+                        # a row of the grand plan returns to the fleet whose lane names it
+                        fleet = next((p.get('id') for p in work.get('phases', [])
+                                      for ln in p.get('lanes', []) if wid in ln.get('rows', [])), None)
+                        it['phase'] = o.get('phase') or fleet or 'P5'
                 # an open row names what it waits on with one of the five values that
                 # --check accepts; a re-opened old row may hold a retired value
                 if it.get('blocker') not in BLOCKERS:
@@ -203,6 +213,20 @@ def selftest():
     assert c['status'] == 'open' and c['order'] == 3 and c['phase'] == 'P5' and c['blocker'] == 'none'
     apply_overrides(work, ovr)  # idempotent: no second history line
     assert len(a['history']) == 1 and len(b['history']) == 1 and len(c['history']) == 1
+    # a row set moot leaves the dependencies of open rows; a re-opened plan row returns to its fleet
+    work = {'phases': [{'id': 'F1', 'lanes': [{'n': 1, 'rows': ['W-0003']}]}], 'items': [
+        {'id': 'W-0001', 'title': 'a', 'phase': 'F1', 'order': 1, 'status': 'open', 'blocker': 'none', 'history': []},
+        {'id': 'W-0002', 'title': 'b', 'phase': 'F1', 'order': 2, 'status': 'open', 'blocker': 'none',
+         'depends_on': ['W-0001', 'W-0003'], 'history': []},
+        {'id': 'W-0003', 'title': 'c', 'phase': 'done', 'order': None, 'status': 'done', 'blocker': 'device', 'history': []}]}
+    ovr = {'items': {'W-0001': {'status': 'moot', 'date': 'd'}, 'W-0003': {'status': 'open', 'date': 'd'}}}
+    apply_overrides(work, ovr)
+    a, b, c = work['items']
+    assert b['depends_on'] == ['W-0003'] and 'W-0001' in b['history'][-1]['note'], b
+    assert c['phase'] == 'F1' and c['blocker'] == 'device' and c['order'] == 3, c
+    snap = json.dumps(work, sort_keys=True)
+    apply_overrides(work, ovr)
+    assert json.dumps(work, sort_keys=True) == snap
     print('apply_work_changes selftest OK')
     return 0
 

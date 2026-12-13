@@ -154,11 +154,21 @@ def lane_rows(plan):
     return out
 
 
-def merge_overrides(plan, overrides, by_id):
-    """Write the moot record of each merged row into the overrides dict. Returns the ids written."""
+def _merge_note(date, src):
+    return ('Desk %s: %s (%s) merged into this row. Its history is copied here with the prefix "From %s". Its done-when is added to this row.'
+            % (date, src['id'], src['title'], src['id']))
+
+
+def merge_overrides(plan, overrides, by_id, only=None):
+    """Write the moot record of each merged row into the overrides dict. Returns the ids written.
+
+    only: the ids of the duplicate rows to write; None writes all.
+    """
     date = plan['date']
     changed = []
     for m in plan.get('merges', []):
+        if only is not None and m['from'] not in only:
+            continue
         src, dst = by_id[m['from']], by_id[m['into']]
         note = ('Desk %s, cleanup fleet. Duplicate of %s (%s). Merged into %s: its history, sources and done-when are kept there.'
                 % (date, dst['id'], dst['title'], dst['id']))
@@ -209,8 +219,15 @@ def apply_plan(work, plan, overrides=None):
 
     # 2. merges: copy into the surviving row, then set the duplicate moot through the overrides
     merged_into = {m['from']: m['into'] for m in plan.get('merges', [])}
+    fresh = set()
     for m in plan.get('merges', []):
         src, dst = by_id[m['from']], by_id[m['into']]
+        # A merge is made once. The surviving row carries the record of it. After that the
+        # duplicate changes through the Work tab export only: a status the operator gives it
+        # later (a re-open, for example) is kept, and its later history is not copied again.
+        if any(isinstance(h, dict) and h.get('note') == _merge_note(date, src) for h in dst.get('history', [])):
+            continue
+        fresh.add(src['id'])
         added = False
         for h in src.get('history', []):
             if not isinstance(h, dict):
@@ -235,8 +252,7 @@ def apply_plan(work, plan, overrides=None):
         tail = ' Also, from %s: %s' % (src['id'], (src.get('done_when') or '').strip())
         if (src.get('done_when') or '').strip() and tail not in (dst.get('done_when') or ''):
             dst['done_when'] = (dst.get('done_when') or '').rstrip() + tail
-        if _hist(dst, date, 'Desk %s: %s (%s) merged into this row. Its history is copied here with the prefix "From %s". Its done-when is added to this row.'
-                 % (date, src['id'], src['title'], src['id'])) or added:
+        if _hist(dst, date, _merge_note(date, src)) or added:
             rep['merged'] += 1
     # no row may depend on a row that was merged away
     for it in work['items']:
@@ -248,7 +264,7 @@ def apply_plan(work, plan, overrides=None):
                 if d != it['id'] and d not in new:
                     new.append(d)
             it['depends_on'] = new
-    merge_overrides(plan, overrides, by_id)
+    merge_overrides(plan, overrides, by_id, only=fresh)
     apply_overrides(work, overrides)
 
     # 3. plan rows: create when absent
@@ -447,6 +463,11 @@ def selftest():
     b['W-0005']['status'] = 'done'
     apply_plan(work, plan, ovr)
     assert b['W-0005']['status'] == 'done' and b['W-0005']['phase'] == 'done' and b['W-0005']['order'] is None
+    # the operator re-opens a merged row through the export: the next plan run keeps it open
+    ovr['items']['W-0002'] = {'status': 'open', 'date': '2026-02-01', 'title': 'tW-0002'}
+    apply_plan(work, plan, ovr)
+    assert b['W-0002']['status'] == 'open' and ovr['items']['W-0002']['status'] == 'open', b['W-0002']
+    assert not any('Operator set open' in h['note'] for h in b['W-0001']['history'])
     # the real files, if present, must pass the plan check
     pp, wp = os.path.join(_HERE, 'work_plan.json'), os.path.join(_HERE, 'work.json')
     if os.path.exists(pp) and os.path.exists(wp):
