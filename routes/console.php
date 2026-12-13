@@ -60,6 +60,8 @@ Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->
 Schedule::command('replication:run')->hourlyAt(45)->withoutOverlapping(240)->runInBackground()->onOneServer();
 // Domains and certificates: once a day, mark what ends soon and look up the record of verified domains again. No domains means one empty read.
 Schedule::command('domains:check')->dailyAt('03:40')->withoutOverlapping(30)->runInBackground()->onOneServer();
+// Relays of ended links end, owed "relay ended" messages are sent again, and a tunnel settings file that exists is kept in step. No relay means one small query.
+Schedule::command('node:relay-config --refresh')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────
 // THE run's only liveness root. The old self-rescheduling orchestrator tick

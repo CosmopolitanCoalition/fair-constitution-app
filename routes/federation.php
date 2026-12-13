@@ -154,3 +154,6 @@ Route::post('/replication', [ReplicationController::class, 'receive'])
 // list, or the public summary of one community. GET only. The answer is signed by this node.
 Route::get('/node-read', [\App\Http\Controllers\Federation\NodeReadController::class, 'read'])
     ->middleware(['federation.signed', 'throttle:120,1']);
+// Relay for a box behind a router (W-0499) - a pinned peer asks for a relay over an approved link, or says that a relay ended.
+Route::post('/relay', [\App\Http\Controllers\Federation\RelayController::class, 'receive'])
+    ->middleware('federation.signed');
