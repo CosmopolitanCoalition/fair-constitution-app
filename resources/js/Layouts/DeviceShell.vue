@@ -1,18 +1,15 @@
 <script setup>
 /**
- * DeviceShell: picks the frame of a page. A screen paired with the car layout gets CarShell
- * (the node shares the "car" value on every page of that session). Every other session gets the
- * usual shell, with the same values it had before.
+ * DeviceShell: the default frame of every page. It is the one shell (AppShellV2), which
+ * draws all five device modes: phone, tablet, desktop, tv and car. The shell reads the mode
+ * from lib/deviceMode.js. A screen paired with the car layout gets the car form (the node
+ * shares the "car" value on every page of that session).
  */
-import { usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
-import CarShell from '@/Layouts/CarShell.vue';
 
 defineOptions({ inheritAttrs: false });
-const page = usePage();
 </script>
 
 <template>
-    <CarShell v-if="page.props.car"><slot /></CarShell>
-    <AppShellV2 v-else v-bind="$attrs"><slot /></AppShellV2>
+    <AppShellV2 v-bind="$attrs"><slot /></AppShellV2>
 </template>

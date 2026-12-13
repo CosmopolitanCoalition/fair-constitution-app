@@ -12,6 +12,14 @@
  *   • main — same default/wide/flush variant contract the v1 shell had;
  *   • footer — reused AppFooter (citation · instance · audit seq);
  *   • bottom command bar — Menu (two-tier player nav) + Learn flyouts.
+ *   • the shell menu (MenuNav, placement "shell"): the main pages, always in sight.
+ *
+ * ONE SHELL, FIVE DEVICE MODES. The shell starts the device mode (lib/deviceMode.js), so
+ * the root element of every page carries data-device. The mode sets the form of the shell
+ * menu: a bar along the bottom on a phone, a rail down the side on a tablet and a desktop,
+ * a large bar on a television, a very large bar in a car. Sizes per mode are in
+ * cga/device-modes.css. A screen paired with the car layout gets the lean car form: the
+ * page, the bar with its short set of pages, the Navigation link and the voice button.
  *
  * The tour is a MODE (useTour): session-persistent, follows navigation,
  * Exit ends it — operator-settled semantics, verified in the mockups.
@@ -40,7 +48,11 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import CmdBar from '@/Components/ShellV2/CmdBar.vue';
 import AssistantDrawer from '@/Components/Node/AssistantDrawer.vue';
+import MenuNav from '@/Components/ShellV2/MenuNav.vue';
 import TourBar from '@/Components/ShellV2/TourBar.vue';
+import { useCarVoice } from '@/Layouts/carVoice.js';
+import { isBarForm, menuForm } from '@/Layouts/shellMenu.js';
+import { startDeviceMode, useDeviceMode } from '@/lib/deviceMode.js';
 import { PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
 import { LOCALES, persistLocale, setLocale } from '@/i18n/index.js';
 import { highestRole } from '@/lib/roles.js';
@@ -58,6 +70,25 @@ const props = defineProps({
 
 const page = usePage();
 const { t, locale } = useI18n({ useScope: 'global' });
+
+/* ------------------------------------------------------------ device mode
+   Started here, once per shell, so every page has data-device on the root.
+   `car` is the value the node shares on a screen paired with the car layout
+   (and on the car home page): that screen is a car whatever its size. */
+const carSession = computed(() => !!page.props.car);
+startDeviceMode({ car: carSession.value });
+watch(carSession, (car) => startDeviceMode({ car }));
+const { mode, isCar } = useDeviceMode();
+const menuIsBar = computed(() => isBarForm(menuForm(mode.value)));
+/* The lean form: a paired car screen shows the page and the bar, nothing else. */
+const lean = carSession;
+
+/* The car bar: the Navigation link out and the voice button. */
+const pagePath = computed(() => (page.url ?? '/').split('?')[0]);
+const navOut = computed(() => (carSession.value ? page.props.car?.navigation_url || '' : ''));
+const navIsWeb = computed(() => /^https?:/i.test(navOut.value));
+const voice = useCarVoice(pagePath, () => t('c_personal.dvs_car_thinking'));
+const { listening: voiceListening, speechSupported: voiceSupported, heard: voiceHeard, lastReply: voiceReply, showReply: voiceShown } = voice;
 
 /* ---------------------------------------------- shared props (defensive) */
 const auth = computed(() => page.props.auth ?? {});
@@ -87,6 +118,8 @@ const homeAway = computed(() => {
 // Shared by HandleInertiaRequests as auth.impersonating (not a top-level prop).
 const impersonation = computed(() => auth.value.impersonating ?? null);
 const surface = computed(() => page.props.surface ?? null);
+/* The voice button shows in car mode, for a paired car screen or a signed-in person. */
+const showVoice = computed(() => isCar.value && (carSession.value || user.value !== null));
 const activeEmergencies = computed(() => page.props.app?.activeEmergencies ?? []);
 
 // Setup still running — the shell locks the menus that cannot work yet
@@ -255,13 +288,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="app-shell app-shell--v2" :class="{ 'app-shell--flush': variant === 'flush' }">
+    <div class="app-shell app-shell--v2"
+         :class="{ 'app-shell--flush': variant === 'flush', 'app-shell--bar': menuIsBar, 'app-shell--rail': !menuIsBar, 'app-shell--lean': lean }">
         <a class="skip-link" href="#main">{{ t('app.skip') }}</a>
 
         <!-- Persistent polite live region (WCAG 4.1.3); written via useAnnounce(). -->
         <div id="cga-live" class="visually-hidden" role="status" aria-live="polite"></div>
 
-        <header class="app-header">
+        <header v-if="!lean" class="app-header">
             <div class="hdr-row">
                 <a class="wordmark" href="/civic">
                     <span>{{ appName }}</span>
@@ -356,13 +390,15 @@ onBeforeUnmount(() => {
         </header>
 
         <main id="main" class="main-content" :class="mainClass">
-            <JarvisBar v-if="page.props.jarvis" />
-            <JarvisOverlay v-if="page.props.jarvis" />
-            <!-- The display shell: alerts on a display, and the on-screen keyboard on a TV kiosk only. -->
-            <DisplayAlerts v-if="page.props.jarvis" />
-            <OnScreenKeyboard v-if="page.props.kiosk" />
+            <template v-if="!lean">
+                <JarvisBar v-if="page.props.jarvis" />
+                <JarvisOverlay v-if="page.props.jarvis" />
+                <!-- The display shell: alerts on a display, and the on-screen keyboard on a TV kiosk only. -->
+                <DisplayAlerts v-if="page.props.jarvis" />
+                <OnScreenKeyboard v-if="page.props.kiosk" />
+            </template>
             <Player />
-            <div class="shell-banners" style="flex-shrink: 0">
+            <div v-if="!lean" class="shell-banners" style="flex-shrink: 0">
                 <SchemaUpdateBanner />
                 <DemoSessionBanner />
                 <SimulationBanner />
@@ -388,25 +424,50 @@ onBeforeUnmount(() => {
              when the box carries no long-running workstreams. -->
         <!-- BackgroundJobsWidget hidden (operator ruling 2026-09-02); see the script note. -->
 
-        <AppFooter
-            :collapse-on-mobile="compactFooter"
-            :citation="surface?.citation ?? null"
-            :instance="footerInstance"
-            :audit-seq="auditSeq"
-        />
+        <template v-if="!lean">
+            <AppFooter
+                :collapse-on-mobile="compactFooter"
+                :citation="surface?.citation ?? null"
+                :instance="footerInstance"
+                :audit-seq="auditSeq"
+            />
 
-        <DockHost />
+            <DockHost />
 
-        <!-- The assistant drawer: on every page, opened from the menu. -->
-        <AssistantDrawer />
+            <!-- The assistant drawer: on every page, opened from the menu. -->
+            <AssistantDrawer />
+        </template>
 
-        <CmdBar
-            :roles="roles"
-            :current-nav-id="currentNavId"
-            :demo="demoOn"
-            :impersonating="impersonatingUser"
-            :real-user="realUser"
-            :setup-incomplete="setupIncomplete"
-        />
+        <!-- Car mode: what the assistant heard and said, above the bar. -->
+        <p v-if="showVoice && voiceShown && (voiceListening || voiceHeard || voiceReply) && pagePath !== '/car'"
+           class="shell-reply" role="status" :aria-label="t('c_personal.shm_reply')" @click="voiceShown = false">
+            <template v-if="voiceListening">{{ voiceHeard || t('c_personal.dvs_car_listening') }}</template>
+            <template v-else>{{ voiceReply }}</template>
+        </p>
+
+        <!-- The shell menu and the command bar. In a bar mode they share one row along the
+             bottom. In a rail mode the menu is the rail and the command bar keeps its own bar. -->
+        <div class="shell-dock">
+            <MenuNav placement="shell" :roles="roles" :current-nav-id="currentNavId" :setup-incomplete="setupIncomplete">
+                <a v-if="navOut" class="shell-menu-item" :href="navOut" :target="navIsWeb ? '_blank' : undefined" rel="noopener noreferrer">
+                    <span class="shell-menu-glyph" aria-hidden="true">➤</span>
+                    <span class="shell-menu-lbl">{{ t('c_personal.dvs_car_navigation') }}</span>
+                </a>
+                <button v-if="showVoice" type="button" class="shell-menu-item shell-menu-voice" :aria-pressed="voiceListening" @click="voice.talk">
+                    <span class="shell-menu-glyph" aria-hidden="true">●</span>
+                    <span class="shell-menu-lbl">{{ voiceListening ? t('c_personal.dvs_car_voice_stop') : voiceSupported ? t('c_personal.dvs_car_voice') : t('c_personal.dvs_car_voice_type') }}</span>
+                </button>
+            </MenuNav>
+
+            <CmdBar
+                v-if="!lean"
+                :roles="roles"
+                :current-nav-id="currentNavId"
+                :demo="demoOn"
+                :impersonating="impersonatingUser"
+                :real-user="realUser"
+                :setup-incomplete="setupIncomplete"
+            />
+        </div>
     </div>
 </template>

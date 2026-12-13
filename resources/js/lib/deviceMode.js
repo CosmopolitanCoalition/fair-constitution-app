@@ -5,7 +5,9 @@
  *
  * One shell draws all five. The mode is stamped on the root element as
  * `data-device="<mode>"`, so style rules and pages read one value. A person may set the
- * mode by hand on a device; that choice is kept on that device only.
+ * mode by hand on a device; that choice is kept on that device only. A screen paired with
+ * the car layout is always a car: the node limits that session to the car pages, so the
+ * pairing comes before the choice made by hand.
  *
  * Pages import `useDeviceMode()` and read `mode` or one of the helpers. They do not
  * look at the window size themselves.
@@ -36,9 +38,9 @@ export function detectDeviceMode(facts = {}) {
 
 const detected = ref('desktop');
 const chosen = ref(null);
-const mode = computed(() => chosen.value || detected.value);
+const carSession = ref(false);
+const mode = computed(() => (carSession.value ? 'car' : chosen.value || detected.value));
 let started = false;
-let carSession = false;
 
 function readFacts() {
     const match = (query) => (typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false);
@@ -49,7 +51,7 @@ function readFacts() {
         fine: match('(any-pointer: fine)'),
         hover: match('(any-hover: hover)'),
         agent: window.navigator?.userAgent || '',
-        car: carSession,
+        car: carSession.value,
     };
 }
 
@@ -65,7 +67,7 @@ function refresh() {
 /** Start once, from the shell. `car` is true for a screen paired with the car layout. */
 export function startDeviceMode({ car = false } = {}) {
     if (typeof window === 'undefined') return;
-    carSession = !!car;
+    carSession.value = !!car;
     if (!started) {
         started = true;
         try {
@@ -92,6 +94,8 @@ export function useDeviceMode() {
         mode: readonly(mode),
         detected: readonly(detected),
         chosen: readonly(chosen),
+        /** True on a screen paired with the car layout. The choice by hand does not apply there. */
+        carSession: readonly(carSession),
         setDeviceMode,
         /** One column, bottom bar. */
         isPhone: computed(() => mode.value === 'phone'),

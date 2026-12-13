@@ -1,0 +1,187 @@
+/* ==========================================================================
+   Device modes: phone, tablet, desktop, tv, car.
+
+   The mode is on the root element as data-device (resources/js/lib/deviceMode.js).
+   This file does three things.
+     1. It sets the size of a target and the scale of the whole screen for each mode.
+     2. It makes the shared button, field and list classes use that target size.
+     3. It places the shell menu: a bar along the bottom on a phone, a rail down the
+        side on a tablet and a desktop, a large bar on a television, a very large bar
+        in a car. The entries and the mark of the current page are the same in all.
+
+   All sizes are in rem, so the scale of the root moves them together.
+   Colours come from tokens only.
+   ========================================================================== */
+
+/* ------------------------------------------------------------ 1. SIZE AND SCALE
+   --target-min   the smallest side of a thing a finger or a remote selects.
+   --ui-scale     one multiplier for the whole screen.
+   --shell-rail-w the width the side rail takes. It is 0 where there is no rail. */
+:root {
+  --shell-rail-w: 0rem;
+}
+/* A mouse on a desk: the default target, the rail at the side. */
+[data-device="desktop"] {
+  --shell-rail-w: 5rem;
+}
+/* A finger: 48 pixels at the default text size. */
+[data-device="phone"] {
+  --target-min: 3rem;
+  --ui-scale: 1;
+}
+[data-device="tablet"] {
+  --target-min: 3rem;
+  --ui-scale: 1;
+  --shell-rail-w: 5.5rem;
+}
+/* Read from three metres: text one and a half times as large, targets 72 pixels. */
+[data-device="tv"] {
+  --target-min: 3rem;
+  --ui-scale: 1.5;
+}
+/* A finger at the length of an arm, in a short look: the largest targets, 90 pixels. */
+[data-device="car"] {
+  --target-min: 4.5rem;
+  --ui-scale: 1.25;
+}
+
+/* The scale moves the root text size. Every rem size on the page follows it. */
+html[data-device] {
+  font-size: calc(100% * var(--ui-scale));
+}
+
+/* --------------------------------------------- 2. SHARED CLASSES USE THE TARGET
+   Every mode but the desktop gives buttons, fields, menu links and list rows the
+   target size. The desktop keeps its close spacing for tables and tools. */
+[data-device]:not([data-device="desktop"]) :where(.btn, .cmdbar-btn) {
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
+}
+[data-device]:not([data-device="desktop"]) :where(.field-input, .select, .sidebar-link, summary) {
+  min-block-size: var(--target-min);
+}
+[data-device]:not([data-device="desktop"]) :where(
+  .settings-list > li,
+  .settings ul > li,
+  .app-setting-card ul:where(:not([class])) > li,
+  .settings-card ul:where(:not([class])) > li
+) {
+  min-block-size: var(--target-min);
+}
+/* A television is driven with arrow keys: the mark of the focused thing is easy to see. */
+[data-device="tv"] :focus-visible {
+  outline: 4px solid var(--gov-focus);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------ 3. THE SHELL MENU
+   One component draws it (Components/ShellV2/MenuNav.vue, placement "shell").
+   The shell carries .app-shell--bar or .app-shell--rail. */
+
+/* An entry. The same rule in every form. */
+.shell-menu { min-inline-size: 0; }
+.shell-menu-items { display: flex; gap: var(--space-1); }
+.shell-menu-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-block-size: var(--target-min); min-inline-size: var(--target-min);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  background: none; color: var(--gov-fg-muted);
+  font: inherit; font-size: var(--text-xs); line-height: 1.2; text-align: center;
+  text-decoration: none; cursor: pointer;
+}
+.shell-menu-item .icon { color: currentColor; }
+.shell-menu-item:hover { color: var(--gov-fg); background: var(--gov-bg); text-decoration: none; }
+.shell-menu-item:focus-visible { outline: 2px solid var(--gov-focus); outline-offset: 2px; }
+/* The mark of the current page. One rule for the five modes. */
+.shell-menu-item[aria-current="page"],
+.shell-menu-item[aria-pressed="true"] {
+  background: color-mix(in oklch, var(--gov-primary) 28%, var(--gov-bg));
+  border-color: color-mix(in oklch, var(--gov-primary) 55%, transparent);
+  color: var(--gov-fg);
+}
+.shell-menu-item--disabled { color: var(--gov-fg-subtle); cursor: not-allowed; }
+.shell-menu-item--disabled:hover { color: var(--gov-fg-subtle); background: none; }
+.shell-menu-glyph { font-size: var(--text-lg); line-height: 1; }
+.shell-menu-lbl { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The rail: tablet and desktop. The menu, Learn and Demo buttons keep their bar
+   along the bottom, as before. The rail ends above that bar. */
+.shell-dock { display: contents; }
+.app-shell.app-shell--v2.app-shell--rail { padding-inline-start: var(--shell-rail-w); }
+.app-shell--rail .shell-menu {
+  position: fixed; inset-block: 0 var(--cmdbar-h); inset-inline-start: 0; z-index: 50;
+  inline-size: var(--shell-rail-w); overflow-y: auto; scrollbar-width: thin;
+  padding: var(--space-2) var(--space-1);
+  background: var(--gov-surface); border-inline-end: 1px solid var(--gov-border);
+}
+.app-shell--rail .shell-menu-items { flex-direction: column; }
+.app-shell--rail .shell-menu-lbl {
+  white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+
+/* The bar: phone, television and car. The entries are in one row that moves
+   sideways when it is longer than the screen. The menu, Learn and Demo buttons
+   are at the end of the same row. */
+.app-shell.app-shell--v2.app-shell--bar {
+  --cmdbar-h: calc(var(--target-min) + 1rem + env(safe-area-inset-bottom, 0px));
+}
+.app-shell--bar .shell-dock {
+  position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 1101;
+  display: flex; align-items: stretch; gap: var(--space-2);
+  block-size: var(--cmdbar-h);
+  padding: var(--space-1) var(--space-2);
+  padding-block-end: calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+  background: var(--gov-surface); border-block-start: 1px solid var(--gov-border);
+  box-shadow: 0 -2px 14px color-mix(in oklch, var(--gov-fg) 14%, transparent);
+}
+.app-shell--bar .shell-menu {
+  flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+}
+.app-shell--bar .shell-menu::-webkit-scrollbar { display: none; }
+.app-shell--bar .shell-menu-items { block-size: 100%; }
+.app-shell--bar .shell-menu-item { flex: 1 0 auto; min-inline-size: 4rem; max-inline-size: 9rem; scroll-snap-align: center; }
+/* The three buttons take their place in the row and lose their own bar. */
+.app-shell--bar .shell-dock .cmdbar {
+  position: static; flex: 0 0 auto; min-block-size: 0; padding: 0;
+  background: none; border: 0; box-shadow: none;
+}
+.app-shell--bar .shell-dock .cmdbar-btn { justify-content: center; padding-inline: var(--space-2); }
+.app-shell--bar .shell-dock .cmdbar-caret { display: none; }
+/* A phone has no room for the words of the three buttons. The words stay for a screen reader. */
+[data-device="phone"] .shell-dock .cmdbar-lbl,
+[data-device="car"] .shell-dock .cmdbar-lbl {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%);
+}
+
+/* The large bar of a television and the very large bar of a car: larger signs and words. */
+[data-device="tv"] .shell-menu-item { font-size: var(--text-sm); padding-inline: var(--space-4); }
+[data-device="car"] .shell-menu-item {
+  font-size: var(--text-base); font-weight: var(--weight-semibold);
+  border-width: 2px; border-radius: var(--radius-lg);
+  min-inline-size: 6rem;
+}
+/* The edge of a car entry. :where keeps this rule weaker than the mark of the current page. */
+:where([data-device="car"]) .shell-menu-item { border-color: var(--gov-border); }
+[data-device="car"] .shell-menu-glyph { font-size: var(--text-2xl); }
+/* A remote and a finger at the length of an arm: the focus mark of an entry stays thick. */
+[data-device="tv"] .shell-menu-item:focus-visible,
+[data-device="car"] .shell-menu-item:focus-visible { outline-width: 4px; }
+/* The voice button of the car bar is always in sight at the end of the row. */
+.shell-menu-voice { border-color: var(--gov-border-strong); }
+
+/* What the assistant heard and said, above the bar of a car. */
+.shell-reply {
+  position: fixed; inset-inline: 0; inset-block-end: var(--cmdbar-h); z-index: 1100;
+  margin: 0; padding: var(--space-3) var(--space-5); max-block-size: 30vh; overflow: auto;
+  font-size: var(--text-lg); line-height: 1.35;
+  background: var(--gov-surface); border-block-start: 2px solid var(--gov-border);
+}
+
+/* A screen paired with the car layout: the page and the bar, nothing else. */
+.app-shell.app-shell--v2.app-shell--lean { grid-template-rows: 1fr; grid-template-areas: "main"; }
+
+@media print {
+  .shell-dock, .shell-menu, .shell-reply { display: none; }
+  .app-shell.app-shell--v2.app-shell--rail { padding-inline-start: 0; }
+}

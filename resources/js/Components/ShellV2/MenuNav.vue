@@ -1,5 +1,17 @@
 <script setup>
-import { computed } from 'vue';
+/**
+ * ShellV2/MenuNav: the one menu of the shell, for all five device modes.
+ *
+ * placement "shell"   the entries that are always in sight. The form follows the device
+ *                     mode: a bar along the bottom on a phone, a rail down the side on a
+ *                     tablet and a desktop, a large bar on a television, a very large bar
+ *                     in a car. The entries and the mark of the current page are the same
+ *                     in all five (Layouts/shellMenu.js).
+ * placement "flyout"  the full menu inside the Menu button: the same entries first, then
+ *                     the shortcuts, the control that sets the mode of this screen by hand,
+ *                     and every other page by area.
+ */
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -7,12 +19,16 @@ import { PLAYER_NAV, SITEMAP, pageById } from '@/registry/surfaces.js';
 import { useTour } from '@/composables/useTour.js';
 import { useAssistant } from '@/composables/useAssistant.js';
 import { kitAllows } from '@/lib/nodeKits.js';
+import { useDeviceMode } from '@/lib/deviceMode.js';
+import { MODE_CHOICES, choiceToMode, choiceValue, currentEntryId, menuEntries, menuForm } from '@/Layouts/shellMenu.js';
 
 const props = defineProps({
     roles: { type: Array, default: () => [] },
     currentNavId: { type: String, default: null },
     sandbox: { type: Boolean, default: false },
     setupIncomplete: { type: Boolean, default: false },
+    /** 'flyout' is the full menu. 'shell' is the bar or the rail of the device mode. */
+    placement: { type: String, default: 'flyout', validator: (v) => ['flyout', 'shell'].includes(v) },
 });
 const page = usePage();
 const instance = computed(() => page.props.shellInstance ?? page.props.instance ?? {});
@@ -43,6 +59,29 @@ function target(item) {
         '/elections', '/elections/open-ballot', '/elections/candidacy', '/elections/ranked-ballot', '/elections/results', '/organizations'];
     return place && scoped.includes(item.href) ? item.href + '?jurisdiction=' + encodeURIComponent(place) : item.href;
 }
+/* ------------------------------------------------ the bar or the rail of the shell */
+const { mode, detected, chosen, carSession, setDeviceMode } = useDeviceMode();
+const form = computed(() => menuForm(mode.value));
+// The same entries in every mode. A screen paired with the car layout has its own short set.
+const shellEntries = computed(() => menuEntries({ offPaths: page.props.nodeKits?.off_paths, carPages: page.props.car?.pages }));
+const currentId = computed(() => currentEntryId(shellEntries.value, { navId: props.currentNavId, path: page.url }));
+// The car set is open at all times, as it was in the car frame before.
+const usable = item => !!page.props.car || allowed(item);
+const menuEl = ref(null);
+/* In a bar the row can be longer than the screen. The current entry is brought into sight. */
+function showCurrent() {
+    const el = menuEl.value?.querySelector?.('[aria-current="page"]');
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+onMounted(showCurrent);
+watch([currentId, form], () => nextTick(showCurrent));
+
+/* --------------------------------------------- the mode of this screen, set by hand */
+const modeFieldId = 'shell-mode-' + useId();
+function onModeChange(event) {
+    setDeviceMode(choiceToMode(event.target.value));
+}
+
 function allowed(item) {
     return kitOn(item) && (!props.setupIncomplete || ['/setup', '/jurisdictions', '/learn', '/operator', '/support', '/explore']
         .some(p => item.href === p || item.href.startsWith(p + '/') || item.href.startsWith(p + '?')));
@@ -50,7 +89,27 @@ function allowed(item) {
 </script>
 
 <template>
-    <nav class="sidebar-nav" :aria-label="t('c_navigation.primary', 'Primary')">
+    <nav v-if="placement === 'shell'" ref="menuEl" class="shell-menu" :class="'shell-menu--' + form" :data-menu-form="form"
+         :aria-label="t('c_personal.shm_menu')">
+        <div class="shell-menu-items">
+            <template v-for="item in shellEntries" :key="item.id">
+                <Link v-if="usable(item)" class="shell-menu-item" :href="target(item)" :data-entry="item.id"
+                      :aria-current="currentId === item.id ? 'page' : undefined">
+                    <span v-if="item.glyph" class="shell-menu-glyph" aria-hidden="true">{{ item.glyph }}</span>
+                    <Icon v-else :name="item.icon" size="sm" />
+                    <span class="shell-menu-lbl">{{ label(item) }}</span>
+                </Link>
+                <span v-else class="shell-menu-item shell-menu-item--disabled" aria-disabled="true" :data-entry="item.id"
+                      :title="t('c_navigation.after_setup', 'Available after setup')">
+                    <Icon :name="item.icon" size="sm" />
+                    <span class="shell-menu-lbl">{{ label(item) }}</span>
+                </span>
+            </template>
+            <!-- More buttons of the same row: the car bar adds Navigation and the voice button. -->
+            <slot />
+        </div>
+    </nav>
+    <nav v-else class="sidebar-nav" :aria-label="t('c_navigation.primary', 'Primary')">
         <div class="sidebar-section player-destinations">
             <template v-for="item in playerNav" :key="item.id">
                 <Link v-if="allowed(item)" class="sidebar-link" :href="target(item)"
@@ -74,6 +133,16 @@ function allowed(item) {
                 <Icon name="graduation-cap" size="sm" />
                 {{ tourActive ? t('c_navigation.end_tour', 'End guided tour') : t('c_navigation.tour', 'Guided tour') }}
             </button>
+        </div>
+        <!-- The mode of this screen. A screen paired with the car layout is always a car. -->
+        <div v-if="!carSession" class="sidebar-section shell-mode">
+            <label class="field-label" :for="modeFieldId">{{ t('c_personal.shm_mode_label') }}</label>
+            <select :id="modeFieldId" class="select" :value="choiceValue(chosen)" @change="onModeChange">
+                <option v-for="choice in MODE_CHOICES" :key="choice" :value="choice">
+                    {{ choice === 'auto' ? t('c_personal.shm_mode_auto', { mode: t('c_personal.shm_mode_' + detected) }) : t('c_personal.shm_mode_' + choice) }}
+                </option>
+            </select>
+            <p class="field-hint">{{ t('c_personal.shm_mode_hint') }}</p>
         </div>
         <details class="sidebar-more">
             <summary class="sidebar-title eyebrow">{{ t('c_navigation.browse', 'Browse activities') }}<Icon name="chevron-down" size="sm" /></summary>
@@ -103,6 +172,8 @@ function allowed(item) {
 .player-destinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
 .player-destinations .sidebar-link { min-height: 3rem; }
 .activity-section { margin-inline-start: .75rem; }
+.shell-mode { display: grid; gap: var(--space-1); }
+.shell-mode .field-hint { margin: 0; }
 summary { min-height: 44px; cursor: pointer; padding-block: .65rem; }
 @media (max-width: 380px) { .player-destinations { grid-template-columns: 1fr; } }
 </style>
