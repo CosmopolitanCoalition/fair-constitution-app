@@ -146,7 +146,7 @@ class DisplayAlerts
             ->get(['a.id', 'a.level', 'a.presentation', 'a.title', 'a.body', 'a.audience_kind', 'a.source', 'a.created_at', 'a.expires_at', 'd.dismissed_at']);
 
         return $rows->map(fn ($r) => self::shape($r) + [
-            'dismissed_at' => $r->dismissed_at === null ? null : (string) $r->dismissed_at,
+            'dismissed_at' => $r->dismissed_at === null ? null : self::instant($r->dismissed_at),
             'ended' => $r->expires_at !== null && now()->greaterThanOrEqualTo(\Illuminate\Support\Carbon::parse((string) $r->expires_at)),
         ])->all();
     }
@@ -157,9 +157,8 @@ class DisplayAlerts
         if (! $this->ready() || ! $this->reaching($userId)->where('a.id', $alertId)->exists()) {
             return false;
         }
-        if (! DB::table('display_alert_dismissals')->where('alert_id', $alertId)->where('user_id', $userId)->exists()) {
-            DB::table('display_alert_dismissals')->insert(['alert_id' => $alertId, 'user_id' => $userId, 'dismissed_at' => now()]);
-        }
+        // Two touches on the same button send two requests. The second one finds the row and adds nothing.
+        DB::table('display_alert_dismissals')->insertOrIgnore(['alert_id' => $alertId, 'user_id' => $userId, 'dismissed_at' => now()]);
 
         return true;
     }
@@ -194,7 +193,13 @@ class DisplayAlerts
         return [
             'id' => (string) $r->id, 'level' => (string) $r->level, 'presentation' => (string) $r->presentation,
             'title' => (string) $r->title, 'body' => (string) ($r->body ?? ''),
-            'audience' => (string) $r->audience_kind, 'source' => (string) $r->source, 'at' => (string) $r->created_at,
+            'audience' => (string) $r->audience_kind, 'source' => (string) $r->source, 'at' => self::instant($r->created_at),
         ];
+    }
+
+    /** A stored time as one instant with its zone, so every browser reads it the same way. */
+    private static function instant(mixed $stored): string
+    {
+        return \Illuminate\Support\Carbon::parse((string) $stored)->toIso8601String();
     }
 }

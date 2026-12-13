@@ -24,7 +24,6 @@ class DisplayShellController extends Controller
 {
     public function __construct(
         private readonly TabGroups $groups,
-        private readonly Launcher $launcher,
         private readonly DisplayAlerts $alerts,
         private readonly SharedDisplay $display,
         private readonly Households $households,
@@ -147,12 +146,11 @@ class DisplayShellController extends Controller
         $out = [];
         foreach ($devices->devices($this->me($r)) as $d) {
             $c = DeviceActions::controls($d['template']);
-            // The range of the level is read from the template's own words, for example "Volume, 0 to 100".
-            $range = preg_match('/(\d+)\s+to\s+(\d+)/', $c['level_label'], $m) ? [(int) $m[1], (int) $m[2]] : [0, 100];
+            $range = self::levelRange($c['level_label']);
             $out[] = [
                 'key' => $d['key'], 'name' => $d['name'], 'kind' => (string) ($d['template']['name'] ?? ''),
                 'on' => $c['on'] !== null, 'off' => $c['off'] !== null, 'level' => $c['level'] !== null,
-                'level_label' => $c['level_label'], 'level_min' => $range[0], 'level_max' => max($range[0] + 1, $range[1]),
+                'level_label' => $c['level_label'], 'level_min' => $range[0], 'level_max' => $range[1],
             ];
         }
 
@@ -165,7 +163,16 @@ class DisplayShellController extends Controller
         $this->refuseGuestDevices($r);
         $d = $r->validate(['key' => 'required|string|max:24', 'action' => 'required|in:on,off,level', 'value' => 'nullable|integer|min:0|max:100000']);
         abort_if($d['action'] === 'level' && ! isset($d['value']), 422, 'Give a level.');
-        $result = $devices->control($this->me($r), $d['key'], $d['action'], isset($d['value']) ? (int) $d['value'] : null);
+        $value = isset($d['value']) ? (int) $d['value'] : null;
+        if ($value !== null) {
+            // The level stays inside the range the device's template gives. A device gets no other number.
+            $device = collect($devices->devices($this->me($r)))->firstWhere('key', $d['key']);
+            if ($device) {
+                $range = self::levelRange(DeviceActions::controls($device['template'])['level_label']);
+                $value = max($range[0], min($range[1], $value));
+            }
+        }
+        $result = $devices->control($this->me($r), $d['key'], $d['action'], $value);
         abort_if($result === null, 404, 'You have no such device.');
         abort_if($result !== '', 502, (string) $result);
 
@@ -177,12 +184,15 @@ class DisplayShellController extends Controller
     {
         $kiosk = DisplaySession::isKiosk($r);
         $mode = DisplaySession::mode($r);
+        // The launcher is made for each request. It remembers which kits are on for a few seconds,
+        // and a controller can live longer than one request (a long-running worker, a test).
+        $launcher = app(Launcher::class);
         if ($mode !== null) {
             // A guest reads the guest launcher. A locked display offers nothing until a member unlocks it.
             return [
                 'kiosk' => $kiosk, 'guest' => true, 'display_key' => '',
                 'groups' => [],
-                'launcher' => $mode === 'guest' && $kiosk ? $this->launcher->forGuest($this->display->household($r)) : ['pages' => [], 'tools' => []],
+                'launcher' => $mode === 'guest' && $kiosk ? $launcher->forGuest($this->display->household($r)) : ['pages' => [], 'tools' => []],
             ];
         }
 
@@ -190,7 +200,7 @@ class DisplayShellController extends Controller
             'kiosk' => $kiosk, 'guest' => false, 'display_key' => DisplaySession::key($r),
             'groups' => $this->groups->list($this->me($r), DisplaySession::key($r)),
             // The household's tool switches apply on its shared display only.
-            'launcher' => $this->launcher->forPerson($this->me($r), $kiosk ? $this->display->household($r) : null),
+            'launcher' => $launcher->forPerson($this->me($r), $kiosk ? $this->display->household($r) : null),
         ];
     }
 
@@ -219,6 +229,19 @@ class DisplayShellController extends Controller
         }
 
         return $out;
+    }
+
+    /**
+     * The range of a level, read from the template's own words, for example "Volume, 0 to 100".
+     * With no range in the words it is 0 to 100.
+     *
+     * @return array{0: int, 1: int}
+     */
+    private static function levelRange(string $label): array
+    {
+        $range = preg_match('/(\d+)\s+to\s+(\d+)/', $label, $m) ? [(int) $m[1], (int) $m[2]] : [0, 100];
+
+        return [$range[0], max($range[0] + 1, $range[1])];
     }
 
     /** A guest, and a locked display, control no device. */
