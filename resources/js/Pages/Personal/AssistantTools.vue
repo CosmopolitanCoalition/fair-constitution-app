@@ -5,15 +5,26 @@
  * A person switches a tool or a whole toolkit for their own assistant. The head of a household
  * switches it for the household's shared display. The node operator forbids it for everyone.
  * The node comes first, then the household, then the person.
+ * The page also says what the node allows for each tool right now, and lists the requests it refused.
+ * This is the one tools page: /node/assistant/tools leads here.
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ toolkits: Array, tools: Array, households: Array, can_node: Boolean });
+const props = defineProps({
+    toolkits: Array, tools: Array, households: Array, can_node: Boolean,
+    // What the permission check says right now for the signed-in person, by tool id.
+    access: { type: Object, default: () => ({}) },
+    // The tool sets the person holds right now.
+    held_toolkits: { type: Array, default: () => [] },
+    // The newest requests the node refused for this person.
+    refusals: { type: Array, default: () => [] },
+});
 const { t } = useI18n();
-const state = ref({ toolkits: props.toolkits, tools: props.tools, households: props.households });
+const state = ref({ toolkits: props.toolkits, tools: props.tools, households: props.households, access: props.access, held_toolkits: props.held_toolkits, refusals: props.refusals });
 const busy = ref(false), error = ref(''), notice = ref('');
 // Who the switches on the page are for: "me", "node", or the id of a household this person heads.
 const scope = ref('me');
@@ -44,6 +55,19 @@ const why = x => {
     return '';
 };
 
+// The server gives a refusal as a reason code. The sentence shown is the translated one.
+const REASONS = ['switched-off', 'kit-off', 'role-not-held', 'not-a-member', 'guest-read-only', 'guest-not-shared', 'owner-policy-not-set', 'community-read-only', 'vault-is-never-read', 'not-built'];
+const refusedWhy = reason => {
+    if ((reason || '').startsWith('missing-right')) return t('c_personal.apm_why_missing_right');
+    if (reason === 'node-forbids') return t('c_personal.pmg_why_node_forbids');
+    if (reason === 'household-off') return t('c_personal.pmg_why_household_off');
+    return t('c_personal.apm_why_' + (REASONS.includes(reason) ? reason : 'not-built').replaceAll('-', '_'));
+};
+// The answer of the permission check for one tool. It is shown for the person's own assistant only.
+const now = x => (scope.value === 'me' ? state.value.access?.[x.id] || null : null);
+const toolName = id => state.value.tools.find(x => x.id === id)?.name || id || t('c_personal.apm_no_tool');
+const when = at => { const d = new Date(at); return Number.isNaN(d.getTime()) ? at : d.toLocaleString(); };
+
 // A refused or failed switch puts the checkbox back, so the page never shows a state that was not saved.
 async function flip(kind, id, on, box = null) {
     busy.value = true; error.value = ''; notice.value = '';
@@ -52,7 +76,7 @@ async function flip(kind, id, on, box = null) {
         const r = await csrfFetch('/settings/tools/switch', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
-        state.value = { toolkits: j.toolkits, tools: j.tools, households: j.households };
+        state.value = { toolkits: j.toolkits, tools: j.tools, households: j.households, access: j.access || {}, held_toolkits: j.held_toolkits || [], refusals: j.refusals || [] };
         notice.value = t('c_personal.tcs_saved');
     } catch (e) { error.value = e.message; if (box) box.checked = !on; } finally { busy.value = false; }
 }
@@ -94,14 +118,43 @@ async function flip(kind, id, on, box = null) {
                         <dt>{{ t('c_personal.tcs_reads') }}</dt><dd>{{ x.reads }}</dd>
                         <dt>{{ t('c_personal.tcs_writes') }}</dt><dd>{{ x.writes }}</dd>
                         <dt>{{ t('c_personal.tcs_asks') }}</dt><dd>{{ x.needs_approval ? t('c_personal.tcs_asks_yes') : t('c_personal.tcs_asks_no') }}</dd>
+                        <template v-if="now(x)">
+                            <dt>{{ t('c_personal.apm_now') }}</dt>
+                            <dd>
+                                <StatusBadge :tone="now(x).allowed ? 'success' : 'neutral'">{{ now(x).allowed ? t('c_personal.apm_allowed') : t('c_personal.apm_refused') }}</StatusBadge>
+                                <span v-if="!now(x).allowed"> {{ refusedWhy(now(x).reason) }}</span>
+                            </dd>
+                        </template>
                     </dl>
                     <label>
                         <input type="checkbox" :checked="toolOn(x) && !toolLocked(x)" :disabled="busy || toolLocked(x)" @change="flip('tool', x.id, $event.target.checked, $event.target)">
                         {{ t('c_personal.tcs_tool_switch', { name: x.name }) }}
                     </label>
-                    <p v-if="why(x)" class="muted" role="note">{{ why(x) }}</p>
+                    <p v-if="!now(x) && why(x)" class="muted" role="note">{{ why(x) }}</p>
                 </li>
             </ul>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="tcs-now">
+            <h3 id="tcs-now">{{ t('c_personal.apm_title') }}</h3>
+            <p class="muted">{{ t('c_personal.apm_intro') }}</p>
+            <p v-if="state.held_toolkits.length"><strong>{{ t('c_personal.apm_toolkits') }}</strong>
+                <StatusBadge v-for="k in state.held_toolkits" :key="k" tone="success">{{ t('c_personal.apm_kit_' + k) }}</StatusBadge>
+            </p>
+            <h4>{{ t('c_personal.apm_refusals') }}</h4>
+            <p v-if="!state.refusals.length" class="muted">{{ t('c_personal.apm_refusals_none') }}</p>
+            <div v-else class="tcs-scroll">
+                <table>
+                    <thead><tr><th>{{ t('c_personal.apm_col_when') }}</th><th>{{ t('c_personal.apm_col_what') }}</th><th>{{ t('c_personal.apm_col_why') }}</th></tr></thead>
+                    <tbody>
+                        <tr v-for="(r, i) in state.refusals" :key="i">
+                            <td>{{ when(r.at) }}</td>
+                            <td>{{ r.tool ? toolName(r.tool) : (r.store || t('c_personal.apm_no_tool')) }}</td>
+                            <td>{{ refusedWhy(r.reason) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
     </SettingsShell>
 </template>
@@ -112,4 +165,5 @@ async function flip(kind, id, on, box = null) {
 .tcs-tools > li:last-child { border-block-end: 0; }
 .tcs-tools dt { font-weight: 600; }
 .tcs-tools dd { margin-inline-start: 0; margin-block-end: 0.5rem; }
+.tcs-scroll { overflow-x: auto; }
 </style>

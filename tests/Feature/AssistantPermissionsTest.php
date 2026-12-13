@@ -361,10 +361,11 @@ class AssistantPermissionsTest extends TestCase
         $this->assertSame(1, DB::table('assistant_refusals')->where('surface', 'voice')->where('store', 'contacts')->whereNull('tool')->count());
 
         // The person sees what the check says now, and what was refused.
-        $this->actingAs($u)->get('/node/assistant/tools')->assertInertia(fn (Assert $p) => $p->component('Node/AssistantTools')
+        $this->actingAs($u)->get('/node/assistant/tools')->assertRedirect('/settings/tools');
+        $this->actingAs($u)->get('/settings/tools')->assertInertia(fn (Assert $p) => $p->component('Personal/AssistantTools')
             ->where('access.contacts.allowed', false)->where('access.contacts.reason', 'missing-right-read')
             ->where('access.agenda.allowed', true)->where('access.my_organizations.reason', 'role-not-held')
-            ->where('toolkits', ['personal', 'household'])->has('refusals', 3)->has('refusals.0.text'));
+            ->where('held_toolkits', ['personal', 'household'])->has('refusals', 3)->has('refusals.0.text'));
     }
 
     public function test_a_kit_the_node_switched_off_closes_its_tools_and_its_shared_rows(): void

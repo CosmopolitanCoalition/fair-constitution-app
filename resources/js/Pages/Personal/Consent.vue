@@ -76,6 +76,7 @@ async function history(g) {
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
         <p v-if="!state.ready" class="muted">{{ t('c_personal.cns_not_ready') }}</p>
+        <p class="muted">{{ t('c_personal.pmg_consent_links_note') }} <Link href="/node/sharing">{{ t('c_personal.pmg_consent_links_link') }}</Link></p>
 
         <template v-if="state.ready">
             <section v-for="list in [{ id: 'given', given: true }, { id: 'received', given: false }]" :key="list.id" class="app-setting-card" :aria-labelledby="`cns-${list.id}`">

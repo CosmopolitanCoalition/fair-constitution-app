@@ -94,6 +94,18 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
+        <!-- The help note that was the page "Assistant surfaces". That address now leads here. -->
+        <details class="app-setting-card">
+            <summary>{{ t('c_personal.pmg_where_title') }}</summary>
+            <p>{{ t('c_personal.pmg_where_body') }}</p>
+            <ul>
+                <li>{{ t('c_personal.pmg_where_app') }}</li>
+                <li>{{ t('c_personal.pmg_where_device') }}</li>
+                <li>{{ t('c_personal.pmg_where_outside') }}</li>
+            </ul>
+            <p class="muted">{{ t('c_personal.pmg_where_who') }}</p>
+        </details>
+
         <section class="app-setting-card" aria-labelledby="ifc-install">
             <h2 id="ifc-install">{{ t('c_personal.ifc_install_title') }}</h2>
             <p>{{ t('c_personal.ifc_install_body') }}</p>

@@ -402,7 +402,7 @@
   "reach.no_estimate": "No estimate",
   "reach.over_time": "Over time",
   "reach.over_time_note": "Nightly snapshots. On any night the count was too small to be safe, the curve simply stops rather than showing a zero.",
-  "reach.page_title": "Reach",
+  "reach.page_title": "Resident reach",
   "reach.place_label": "Place",
   "reach.residents_needed": "Residents needed",
   "reach.still_to_go": "Still to go",

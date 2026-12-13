@@ -31,8 +31,6 @@ class NodeSurfacePagesTest extends TestCase
         '/node/sharing' => 'Node/Sharing',
         '/node/bundles' => 'Node/Bundles',
         '/node/assistant' => 'Node/Assistant',
-        '/node/assistant/tools' => 'Node/AssistantTools',
-        '/node/assistant/surfaces' => 'Node/AssistantSurfaces',
         '/node/assistant/agent' => 'Node/CodingAgent',
         '/settings' => 'Personal/Settings',
         '/household' => 'Personal/Household',
@@ -164,12 +162,15 @@ class NodeSurfacePagesTest extends TestCase
             ->has('rights', count(NodeCatalog::ASSISTANT_RIGHTS))
             ->where('vault.keys', 0)->has('vault.secrets'));
 
-        $this->get('/node/assistant/tools')->assertInertia(fn (Assert $p) => $p->component('Node/AssistantTools')
-            ->has('tools', count(NodeCatalog::assistantTools()))->has('classes', count(NodeCatalog::safetyClasses()))
-            ->has('levels', count(NodeCatalog::surfaceLevels()))->has('inventory'));
+        // The tools page and the surfaces page were merged into the pages under Settings. The old addresses lead there.
+        $this->get('/node/assistant/tools')->assertRedirect('/settings/tools');
+        $this->get('/node/assistant/surfaces')->assertRedirect('/settings/interfaces');
+    }
 
-        $this->get('/node/assistant/surfaces')->assertInertia(fn (Assert $p) => $p->component('Node/AssistantSurfaces')
-            ->has('surfaces', count(NodeCatalog::assistantSurfaces()))->has('levels', count(NodeCatalog::surfaceLevels()))->has('external'));
+    public function test_a_guest_on_a_merged_address_is_sent_to_sign_in(): void
+    {
+        $this->get('/node/assistant/tools')->assertRedirect('/login');
+        $this->get('/node/assistant/surfaces')->assertRedirect('/login');
     }
 
     public function test_the_people_page_is_for_the_node_operator_only(): void
