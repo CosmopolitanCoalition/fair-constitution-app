@@ -11,10 +11,12 @@ import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
 const me = usePage().props.auth?.user?.id;
+const orgOwner = useOrgOwners();
 const busy = ref(false), error = ref('');
 const tasks = ref([]), projects = ref([]);
 const filter = ref({ status: 'open', project_id: '' });
@@ -60,6 +62,8 @@ const addProject = () => run(async () => { await wapi('/projects', 'POST', { nam
 const due = task => task.due_at ? parseTs(task.due_at).toLocaleDateString(locale.value, { month: 'short', day: 'numeric' }) : '';
 const overdue = task => task.status === 'open' && task.due_at && parseTs(task.due_at) < new Date();
 const projectName = id => projects.value.find(p => p.id === id)?.name || '';
+// Lane org-assets (W-0603): the organization that owns the list a task is on, when one does. A member reads such a task and does not change it here.
+const taskOrg = task => projects.value.find(p => p.id === task.project_id)?.organization_id || null;
 // Spoken: "search for", "open the second one", "next message", and the filters of this page.
 useSpoken('list', cmd => {
     const [verb, ...rest] = cmd.split(':');
@@ -86,7 +90,7 @@ useSpoken('list', cmd => {
                     <template #control="{ id }"><select :id="id" class="select" v-model="form.priority"><option v-for="n in 5" :key="n" :value="n">{{ n }}</option></select></template>
                 </Field>
                 <Field :label="t('c_personal.tasks_project')">
-                    <template #control="{ id }"><select :id="id" class="select" v-model="form.project_id"><option value="">{{ t('c_personal.tasks_no_project') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
+                    <template #control="{ id }"><select :id="id" class="select" v-model="form.project_id"><option value="">{{ t('c_personal.tasks_no_project') }}</option><option v-for="p in projects.filter(p => !p.organization_id)" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
                 </Field>
                 <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.tasks_save') }}</Btn>
             </form>
@@ -105,10 +109,11 @@ useSpoken('list', cmd => {
             <p v-if="!tasks.length" class="muted">{{ t('c_personal.tasks_none') }}</p>
             <ul class="ws-list">
                 <li v-for="task in tasks" :key="task.id" :data-assistant-item="assistantItem('task', task.id)">
-                    <CheckboxField :model-value="task.status === 'done'" :disabled="busy" @update:model-value="toggle(task)">{{ task.title }}</CheckboxField>
+                    <CheckboxField :model-value="task.status === 'done'" :disabled="busy || !!taskOrg(task)" @update:model-value="toggle(task)">{{ task.title }}</CheckboxField>
                     <span v-if="task.project_id" class="muted"> · {{ projectName(task.project_id) }}</span>
                     <span v-if="task.due_at" :class="{ 'field-error': overdue(task) }"> · {{ t('c_personal.tasks_due_on', { date: due(task) }) }}</span>
-                    <Btn variant="secondary" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
+                    <span v-if="taskOrg(task)" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(taskOrg(task)) || t('c_personal.oas_an_org') }) }}</span>
+                    <Btn v-else variant="secondary" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
                 </li>
             </ul>
         </section>
@@ -119,6 +124,7 @@ useSpoken('list', cmd => {
                 <li v-for="p in projects" :key="p.id">
                     <strong>{{ p.name }}</strong>
                     <span v-if="p.household_id" class="settings-pill">{{ t('c_personal.hh_shared') }}</span>
+                    <span v-if="p.organization_id" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(p.organization_id) || t('c_personal.oas_an_org') }) }}</span>
                     <WhoCanSee v-if="p.user_id === me || p.household_id" kind="task_list" :id="p.id" />
                 </li>
             </ul>
