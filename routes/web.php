@@ -110,6 +110,12 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::post('/{id}/members/{user}', [$h, 'member'])->whereUuid(['id', 'user']);
     Route::delete('/{id}/members/{user}', [$h, 'remove'])->whereUuid(['id', 'user']);
     Route::post('/{id}/spaces', [$h, 'space'])->whereUuid('id');
+    // Household registration with a community, the decision rule, and who takes over as head.
+    Route::get('/places', [$h, 'places'])->name('household.places');
+    Route::post('/{id}/register', [$h, 'register'])->whereUuid('id')->middleware('throttle:10,1');
+    Route::delete('/{id}/register', [$h, 'withdraw'])->whereUuid('id')->middleware('throttle:10,1');
+    Route::post('/{id}/rule', [$h, 'rule'])->whereUuid('id');
+    Route::post('/{id}/successor', [$h, 'successor'])->whereUuid('id');
 });
 // Household files: every member reads and downloads; a member who is not a guest adds; the uploader or the head renames and deletes.
 Route::middleware('auth')->prefix('household/{id}/files')->group(function () {

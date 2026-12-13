@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Household\HouseholdRegistrar;
 use App\Services\Household\Households;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
-/** The household page: who is in it, who is invited, and what the household shares. */
+/** The household page: who is in it, who is invited, what the household shares, how it decides, and its registration with a community. */
 class HouseholdController extends Controller
 {
     public function __construct(private readonly Households $households) {}
@@ -79,6 +80,38 @@ class HouseholdController extends Controller
         $d = $r->validate(['kind' => 'required|in:calendar,tasks', 'name' => 'required|string|max:80']);
 
         return $this->done($r, $this->households->addSpace((string) $r->user()->id, $id, $d['kind'], $d['name']));
+    }
+
+    /** The communities the person belongs to. The head registers the household with one of them. */
+    public function places(Request $r)
+    {
+        return ['data' => app(HouseholdRegistrar::class)->places((string) $r->user()->id)];
+    }
+
+    public function register(Request $r, string $id)
+    {
+        $d = $r->validate(['jurisdiction_id' => 'required|uuid']);
+
+        return $this->done($r, $this->households->register((string) $r->user()->id, $id, $d['jurisdiction_id']));
+    }
+
+    public function withdraw(Request $r, string $id)
+    {
+        return $this->done($r, $this->households->withdraw((string) $r->user()->id, $id));
+    }
+
+    public function rule(Request $r, string $id)
+    {
+        $d = $r->validate(['rule' => 'required|string|max:24']);
+
+        return $this->done($r, $this->households->setRule((string) $r->user()->id, $id, $d['rule']));
+    }
+
+    public function successor(Request $r, string $id)
+    {
+        $d = $r->validate(['user_id' => 'nullable|uuid']);
+
+        return $this->done($r, $this->households->setSuccessor((string) $r->user()->id, $id, $d['user_id'] ?? null));
     }
 
     private function done(Request $r, ?string $problem)

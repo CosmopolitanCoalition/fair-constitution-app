@@ -64,6 +64,7 @@ class OrgRegistryService
             Organization::TYPE_BUSINESS,
             Organization::TYPE_NONPROFIT,
             Organization::TYPE_INFORMAL,
+            Organization::TYPE_HOUSEHOLD,
         ], true)) {
             // The CGC branch is validator-rejected pre-commit with the
             // Art. III §5 citation; anything else is malformed.

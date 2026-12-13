@@ -2,6 +2,8 @@
 /**
  * The household page. A household is private: its members, and the calendars, task lists and notes
  * they share. The head invites people and sets each person's role. Everyone sees who is in it.
+ * The head also sets how the household decides, names who takes over as head, and can register
+ * the household with a community, which makes it a formal organization there.
  */
 import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -10,9 +12,9 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ home_id: String, households: Array, invitations: Array });
+const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array });
 const { t } = useI18n();
-const state = ref({ households: props.households, invitations: props.invitations });
+const state = ref({ households: props.households, invitations: props.invitations, rules: props.rules });
 const busy = ref(false), error = ref(''), notice = ref('');
 const invite = ref({}); // household id -> { email, role, relationship }
 const space = ref({}); // household id -> { kind, name }
@@ -36,6 +38,22 @@ const addSpace = h => call(`/${h.id}/spaces`, 'POST', spaceOf(h.id), t('c_person
 const setRole = (h, m, role) => call(`/${h.id}/members/${m.user_id}`, 'POST', { role, relationship: m.relationship });
 const remove = (h, m) => call(`/${h.id}/members/${m.user_id}`, 'DELETE');
 const respond = (i, accept) => call(`/${i.id}/respond`, 'POST', { accept });
+// The communities the head belongs to. They load when the head opens the registration form.
+const places = ref(null);
+const place = ref({}); // household id -> community id
+async function loadPlaces() {
+    if (places.value) return;
+    try {
+        const r = await csrfFetch('/household/places', { headers: { Accept: 'application/json' } });
+        places.value = r.ok ? (await r.json()).data : [];
+    } catch { places.value = []; }
+}
+const adults = h => h.members.filter(m => m.status === 'active' && m.role === 'adult');
+const nextHead = h => h.members.find(m => m.user_id === h.successor_user_id);
+const setRule = (h, rule) => call(`/${h.id}/rule`, 'POST', { rule }, t('c_personal.hhr_rule_saved'));
+const setNext = (h, user_id) => call(`/${h.id}/successor`, 'POST', { user_id: user_id || null }, t('c_personal.hhr_next_saved'));
+const register = h => call(`/${h.id}/register`, 'POST', { jurisdiction_id: place.value[h.id] }, t('c_personal.hhr_reg_done'));
+const withdraw = h => call(`/${h.id}/register`, 'DELETE', null, t('c_personal.hhr_reg_withdrawn'));
 const create = () => call('', 'POST', { name: newName.value }).then(() => { if (!error.value) newName.value = ''; });
 </script>
 
@@ -85,6 +103,55 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                 <label>{{ t('c_personal.hh_relationship') }} <input v-model="inviteOf(h.id).relationship" maxlength="60" :placeholder="t('c_personal.hh_relationship_hint')"></label>
                 <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.hh_send_invite') }}</button>
             </form>
+
+            <h4>{{ t('c_personal.hhr_rule_title') }}</h4>
+            <p class="muted">{{ t('c_personal.hhr_rule_note') }}</p>
+            <label v-if="h.my_role === 'head'">{{ t('c_personal.hhr_rule_label') }}
+                <select :value="h.decision_rule" :disabled="busy" @change="setRule(h, $event.target.value)">
+                    <option v-for="rule in state.rules" :key="rule" :value="rule">{{ t(`c_personal.hhr_rule_${rule}`) }}</option>
+                </select>
+            </label>
+            <p><strong v-if="h.my_role !== 'head'">{{ t(`c_personal.hhr_rule_${h.decision_rule}`) }}. </strong>{{ t(`c_personal.hhr_rule_${h.decision_rule}_does`) }}</p>
+
+            <h4>{{ t('c_personal.hhr_next_title') }}</h4>
+            <p class="muted">{{ t('c_personal.hhr_next_note') }}</p>
+            <template v-if="h.my_role === 'head'">
+                <label v-if="adults(h).length">{{ t('c_personal.hhr_next_label') }}
+                    <select :value="h.successor_user_id || ''" :disabled="busy" @change="setNext(h, $event.target.value)">
+                        <option value="">{{ t('c_personal.hhr_next_none') }}</option>
+                        <option v-for="m in adults(h)" :key="m.user_id" :value="m.user_id">{{ m.name }}</option>
+                    </select>
+                </label>
+                <p v-else class="muted">{{ t('c_personal.hhr_next_no_adults') }}</p>
+            </template>
+            <p v-else>{{ nextHead(h) ? t('c_personal.hhr_next_is', { name: nextHead(h).name }) : t('c_personal.hhr_next_none') }}</p>
+
+            <h4>{{ t('c_personal.hhr_reg_title') }}</h4>
+            <template v-if="h.registration">
+                <p>{{ h.registration.community ? t('c_personal.hhr_reg_is', { community: h.registration.community }) : t('c_personal.hhr_reg_is_plain') }}
+                    <Link :href="`/organizations/${h.registration.organization_id}`">{{ t('c_personal.hhr_reg_open') }}</Link></p>
+                <template v-if="h.my_role === 'head'">
+                    <p class="muted">{{ t('c_personal.hhr_reg_withdraw_note') }}</p>
+                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="withdraw(h)">{{ t('c_personal.hhr_reg_withdraw') }}</button>
+                </template>
+            </template>
+            <template v-else>
+                <p>{{ t('c_personal.hhr_reg_private') }}</p>
+                <details v-if="h.my_role === 'head'" @toggle="loadPlaces">
+                    <summary>{{ t('c_personal.hhr_reg_button') }}</summary>
+                    <p class="muted">{{ t('c_personal.hhr_reg_note') }}</p>
+                    <p v-if="places && !places.length" class="muted">{{ t('c_personal.hhr_reg_no_places') }}</p>
+                    <form v-else-if="places" class="cluster" @submit.prevent="register(h)">
+                        <label>{{ t('c_personal.hhr_reg_place') }}
+                            <select v-model="place[h.id]" required>
+                                <option value="" disabled>{{ t('c_personal.hhr_reg_choose') }}</option>
+                                <option v-for="p in places" :key="p.id" :value="p.id">{{ p.name }}</option>
+                            </select>
+                        </label>
+                        <button class="btn btn--primary" :disabled="busy || !place[h.id]">{{ t('c_personal.hhr_reg_button') }}</button>
+                    </form>
+                </details>
+            </template>
 
             <h4>{{ t('c_personal.hh_shared_title') }}</h4>
             <p class="muted">{{ t('c_personal.hh_shared_note') }}</p>
