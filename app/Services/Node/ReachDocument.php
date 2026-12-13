@@ -265,6 +265,10 @@ class ReachDocument
             $parts[] = 'no-peers';
         }
         try {
+            // The id column is a uuid. An empty text is not asked for: PostgreSQL refuses it.
+            if ($serverId === '') {
+                throw new \RuntimeException('no server id');
+            }
             $transports = DB::table('federation_transports')->where('server_id', $serverId)
                 ->selectRaw('count(*) as n, max(updated_at) as newest')->first();
             $parts[] = ($transports->n ?? 0).'|'.($transports->newest ?? '');
