@@ -71,6 +71,15 @@ export function replyHasAct(url, data) {
 }
 
 /**
+ * The act an answer of the assistant carries in itself, or null (W-0597). A guest on a shared
+ * display has no account to file an act for, so the answer holds the act and the display runs it.
+ */
+export function replyAct(data) {
+    const act = data && !data.denied && data.tool === SCREEN_TOOL ? data.screen_act : null;
+    return act && typeof act === 'object' ? act : null;
+}
+
+/**
  * Starts the screen side for the assistant drawer. After the assistant answers with the
  * "show a page" tool, this screen asks for its act once and opens the page.
  * There is no timer here: a screen asks only after its own request.

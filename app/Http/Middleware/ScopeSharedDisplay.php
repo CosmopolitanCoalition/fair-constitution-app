@@ -52,6 +52,17 @@ class ScopeSharedDisplay
             : $this->refuse($request, 'This display is locked. Pick a person to go on.', '/display');
     }
 
+    /**
+     * True when a guest on a shared display may read the page at this address. The same two lists
+     * decide as for a request, so the assistant offers a guest the pages this check lets through.
+     */
+    public static function guestReads(string $href): bool
+    {
+        $request = Request::create($href, 'GET');
+
+        return $request->is(...self::PICKER) || $request->is(...self::GUEST);
+    }
+
     /** A page request goes back to the display page. Anything else gets a plain refusal. */
     private function refuse(Request $request, string $message, string $to): Response
     {

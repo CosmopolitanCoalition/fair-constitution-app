@@ -8,6 +8,7 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
+import { replyAct, runScreenAct } from '@/lib/screenActs';
 import { useDisplayIdle } from '@/composables/useDisplayIdle';
 import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
@@ -38,6 +39,8 @@ async function ask() {
         const reply = await send('/node/assistant/chat', { message: text, history: talk.value.slice(-10) });
         talk.value.push({ role: 'user', text }, { role: 'assistant', text: reply.text });
         message.value = '';
+        /* The guest asked for a page a guest may read. The answer carries the page and this display opens it. */
+        runScreenAct(replyAct(reply), { visit: href => window.location.assign(href), here: () => window.location.pathname });
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 async function leave() {

@@ -2,6 +2,7 @@
 
 namespace App\Services\Devices;
 
+use App\Http\Middleware\ScopeSharedDisplay;
 use App\Services\Assistant\VoiceCommands;
 use App\Services\Household\Households;
 use App\Services\Node\NodeKits;
@@ -32,6 +33,12 @@ use Illuminate\Support\Str;
  *  - A private page opens on a screen only while the person who asked is signed in on that screen.
  *  - A screen in guest mode, or a locked screen, opens nothing.
  *  - A screen of another household cannot be named.
+ *
+ * W-0597 - the pages are the whole page registry, and the tool answers as the menu does:
+ *  - A page of a kit that is off on this node is not opened. The tool says that part is switched off.
+ *  - A page the menus show to a node operator only opens for a node operator only.
+ *  - A role never hides a page. A page whose actions need a role the person does not hold still opens.
+ *  - A guest on a shared display opens only the pages a guest may read (guestAnswer).
  */
 class ScreenActs
 {
@@ -52,6 +59,9 @@ class ScreenActs
 
     /** Words that mean a kind of screen and not its name. An empty list means every paired screen. */
     private const KIND_WORDS = ['tv' => ['tv'], 'television' => ['tv'], 'telly' => ['tv'], 'phone' => ['phone'], 'screen' => [], 'display' => [], 'monitor' => []];
+
+    /** Pages whose words a guest assistant answers by reading what the household shares. */
+    private const GUEST_READ_ANSWERS = ['workspace-tasks', 'workspace-calendar', 'workspace-notes'];
 
     /** @var array<string, bool> whether a table exists, read once for each instance */
     private array $tables = [];
@@ -75,8 +85,14 @@ class ScreenActs
         if ($page === null) {
             return self::refuse('I do not know a page called "'.Str::limit(ScreenPages::normalize($said) ?: $said, 60, '').'". Try '.ScreenPages::examples().'.', 'unknown-page');
         }
+        // The kit state is read the way the menu and the route check read it: by the address of the page.
         if ($this->kits->blocks($page['href']) !== null) {
-            return self::refuse('The '.$page['name'].' page is switched off on this node.', 'page-off');
+            return self::refuse('I cannot open '.$page['name'].'. That part is switched off on this node.', 'page-off');
+        }
+        $request ??= request();
+        // A page for the node operator opens for the node operator. A role is not asked for any other page.
+        if ($page['operator'] && ! $this->isOperator($userId, $request)) {
+            return self::refuse('The '.$page['name'].' page is for the operator of this node.', 'operator-only');
         }
         if (! $this->has('screen_acts')) {
             return self::refuse('This node needs a database update before a page can be sent to a screen.', 'not-ready');
@@ -84,8 +100,34 @@ class ScreenActs
         $device = is_scalar($args['device'] ?? null) ? self::deviceWord((string) $args['device']) : '';
 
         return $device === '' || in_array($device, self::HERE, true)
-            ? $this->here($userId, $page, $request ?? request())
+            ? $this->here($userId, $page, $request)
             : $this->onDevice($userId, $page, $device);
+    }
+
+    /**
+     * The answer for a guest on a shared display, or null when the words are not for this tool.
+     * A guest has no account, so nothing is filed and nothing the guest said is kept.
+     *
+     * A page a guest may read opens: the answer carries the act and the display runs it.
+     * The tasks, calendar and notes words keep the read answer the guest assistant gives.
+     * Every other page is refused.
+     *
+     * @return array{text: string, mode: string, tool: string, denied: ?string, screen_act?: array{n: string, kind: string, href: string, page: string}}|null
+     */
+    public function guestAnswer(string $said): ?array
+    {
+        $norm = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower($said))));
+        $words = self::words($norm);
+        $page = isset($words['page']) && ! isset($words['device']) ? ScreenPages::find($words['page']) : null;
+        if ($page === null || in_array($page['id'], self::GUEST_READ_ANSWERS, true)) {
+            return null;
+        }
+        if (! ScopeSharedDisplay::guestReads($page['href'])) {
+            return ['text' => 'Guest mode shows only what the household shares. A guest cannot open the '.$page['name'].' page.', 'mode' => 'router', 'tool' => self::TOOL, 'denied' => 'guest-page'];
+        }
+
+        return ['text' => 'Opening '.$page['name'].'.', 'mode' => 'router', 'tool' => self::TOOL, 'denied' => null,
+            'screen_act' => ['n' => (string) Str::uuid(), 'kind' => 'navigate', 'href' => $page['href'], 'page' => $page['id']]];
     }
 
     /**
@@ -96,7 +138,7 @@ class ScreenActs
      */
     public static function words(string $norm): array
     {
-        if (preg_match('/\b(?:show|open|put|go to|bring up|display)(?: me)?(?: up)? (.+)$/', $norm, $m) !== 1) {
+        if (preg_match('/\b(?:take me to|navigate to|switch to|show|open|put|go to|bring up|display)(?: me)?(?: up)? (.+)$/', $norm, $m) !== 1) {
             return [];
         }
         $rest = trim($m[1]);
@@ -364,6 +406,21 @@ class ScreenActs
         }
 
         return [];
+    }
+
+    /**
+     * True when the person who asks is a node operator now. On a screen, the check is the one the
+     * operator pages use: a display that a PIN opened, a guest uses or a lock holds is never an
+     * operator session. A request with no session (a voice device) reads the one row of the person.
+     */
+    private function isOperator(string $userId, Request $request): bool
+    {
+        $user = $request->user();
+        if ($request->hasSession() && $user !== null && (string) $user->getAuthIdentifier() === $userId) {
+            return DisplaySession::operator($request);
+        }
+
+        return (bool) rescue(fn () => DB::table('users')->where('id', $userId)->value('is_operator'), false, false);
     }
 
     /** The name of a screen as a person says it: lower case, no "the" or "my" in front. */
