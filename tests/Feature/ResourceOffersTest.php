@@ -248,6 +248,9 @@ class ResourceOffersTest extends TestCase
         $this->assertSame(0, $offers->granted($samLink, 'storage'));
         $this->postJson("/node/offers/$offer/ask", ['link_id' => $samLink, 'amount' => self::GIB])->assertStatus(422);
         $this->getJson('/node/offers')->assertOk()->assertJsonCount(0, 'available')->assertJsonCount(0, 'chart.nodes');
+        // A use through an ended link holds nothing. The amount is free in the offer again.
+        $this->actingAs($op)->getJson('/node/offers')->assertOk()
+            ->assertJsonPath('offers.0.used', 0)->assertJsonPath('offers.0.left', 10 * self::GIB)->assertJsonCount(0, 'offers.0.requests');
     }
 
     public function test_the_shares_of_the_community_never_exceed_the_pool(): void

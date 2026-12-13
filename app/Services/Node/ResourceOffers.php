@@ -209,18 +209,21 @@ class ResourceOffers
         if (! isset(self::RESOURCES[$resource]) || $amount < 0) {
             return 'Choose what to share out, and how much.';
         }
+        if ($amount === 0) {
+            // Removing a share always works, also for a link that has ended.
+            if (Str::isUuid($linkId)) {
+                DB::table(self::ALLOTMENTS)->where('resource', $resource)->where('link_id', $linkId)->delete();
+            }
+
+            return null;
+        }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || $link->status !== 'active' || $link->kind !== 'community' || ! in_array($link->direction, ['local', 'incoming'], true)) {
             return 'Choose a member with an active link to this community.';
         }
         $existing = DB::table(self::ALLOTMENTS)->where('resource', $resource)->where('link_id', $linkId)->first();
-        if ($amount === 0) {
-            DB::table(self::ALLOTMENTS)->where('resource', $resource)->where('link_id', $linkId)->delete();
-
-            return null;
-        }
         $pool = $this->pool($resource);
-        $others = (int) DB::table(self::ALLOTMENTS)->where('resource', $resource)->where('link_id', '!=', $linkId)->sum('amount');
+        $others = (int) $this->liveShares()->where('a.resource', $resource)->where('a.link_id', '!=', $linkId)->sum('a.amount');
         if ($others + $amount > $pool) {
             return 'The pool has '.NodeMeasure::size(max(0, $pool - $others)).' left to share out. Set that much or less.';
         }
@@ -375,8 +378,13 @@ class ResourceOffers
         // What this node offers. Everyone reads it. Only the owner sees who asked.
         $offers = DB::table(self::OFFERS)->orderBy('resource')->orderBy('created_at')->limit(self::LIST_LIMIT)->get();
         $offerIds = $offers->pluck('id')->all();
-        $allUses = $offerIds === [] ? collect() : DB::table(self::USES)->whereIn('offer_id', $offerIds)->whereIn('status', ['asked', 'accepted'])
-            ->orderBy('created_at')->limit(self::LIST_LIMIT * 5)->get();
+        // A use through a link that has ended holds nothing, so it is left out.
+        $allUses = $offerIds === [] ? collect() : DB::table(self::USES.' as u')->join('peer_links as l', 'l.id', '=', 'u.link_id')
+            ->whereIn('u.offer_id', $offerIds)->whereIn('u.status', ['asked', 'accepted'])->where('l.status', 'active')
+            ->orderBy('u.created_at')->limit(self::LIST_LIMIT * 5)
+            ->get(['u.id', 'u.offer_id', 'u.taker_name', 'u.amount', 'u.status', 'u.created_at']);
+        $myLinks = DB::table('peer_links')->where('status', 'active')->where('direction', 'local')->where('requester_user_id', $me)
+            ->orderBy('created_at')->limit(self::LIST_LIMIT)->get();
         $usedBy = [];
         foreach ($allUses as $u) {
             if ($u->status === 'accepted') {
@@ -385,10 +393,12 @@ class ResourceOffers
         }
         foreach ($offers as $o) {
             $used = $usedBy[$o->id] ?? 0;
+            // The name of a household or an organization is shown to the owner and to the people the offer is for.
+            $named = $owner || $myLinks->contains(fn ($l) => $this->linkFits($l, $o));
             $out['offers'][] = [
                 'id' => $o->id, 'resource' => $o->resource, 'base' => self::RESOURCES[$o->resource]['base'] ?? 'disk',
                 'amount' => (int) $o->amount, 'used' => $used, 'left' => max(0, (int) $o->amount - $used),
-                'audience_kind' => $o->audience_kind, 'audience_label' => $o->audience_label,
+                'audience_kind' => $o->audience_kind, 'audience_label' => $named ? $o->audience_label : null,
                 'audience_links' => count($this->listOf($o->audience_links)), 'on' => (bool) $o->is_on,
                 'requests' => $owner ? $allUses->where('offer_id', $o->id)->map(fn ($u) => [
                     'id' => $u->id, 'who' => $u->taker_name, 'amount' => (int) $u->amount, 'status' => $u->status, 'at' => $u->created_at,
@@ -397,8 +407,6 @@ class ResourceOffers
         }
 
         // The offers this person may take: one line per offer and link of theirs that fits.
-        $myLinks = DB::table('peer_links')->where('status', 'active')->where('direction', 'local')->where('requester_user_id', $me)
-            ->orderBy('created_at')->limit(self::LIST_LIMIT)->get();
         $allowed = []; // link and scope -> the answer of JoinLinks, asked once each
         foreach ($offers as $o) {
             if (! (bool) $o->is_on || ! isset(self::RESOURCES[$o->resource])) {
@@ -435,7 +443,7 @@ class ResourceOffers
             ])->values()->all();
 
         // The community pool and the share of each member.
-        $shares = DB::table(self::ALLOTMENTS)->orderBy('resource')->orderBy('created_at')->limit(self::LIST_LIMIT * 4)->get();
+        $shares = $this->liveShares()->orderBy('a.resource')->orderBy('a.created_at')->limit(self::LIST_LIMIT * 4)->get(['a.resource', 'a.link_id', 'a.amount']);
         foreach (array_keys(self::RESOURCES) as $resource) {
             $pool = $this->pool($resource);
             $allotted = (int) $shares->where('resource', $resource)->sum('amount');
@@ -604,7 +612,7 @@ class ResourceOffers
      */
     private function trimAllotments(string $resource): void
     {
-        $rows = DB::table(self::ALLOTMENTS)->where('resource', $resource)->orderByDesc('updated_at')->orderByDesc('id')->get();
+        $rows = $this->liveShares()->where('a.resource', $resource)->orderByDesc('a.updated_at')->orderByDesc('a.id')->get(['a.id', 'a.link_id', 'a.amount']);
         $excess = (int) $rows->sum('amount') - $this->pool($resource);
         if ($excess <= 0) {
             return;
@@ -653,10 +661,17 @@ class ResourceOffers
         return (int) DB::table(self::OFFERS)->where('is_on', true)->where('resource', $resource)->where('audience_kind', 'community')->sum('amount');
     }
 
-    /** How much of one offer is in use. */
+    /** How much of one offer is in use. A use through a link that has ended holds nothing. */
     private function used(string $offerId): int
     {
-        return (int) DB::table(self::USES)->where('offer_id', $offerId)->where('status', 'accepted')->sum('amount');
+        return (int) DB::table(self::USES.' as u')->join('peer_links as l', 'l.id', '=', 'u.link_id')
+            ->where('u.offer_id', $offerId)->where('u.status', 'accepted')->where('l.status', 'active')->sum('u.amount');
+    }
+
+    /** The shares of member links that are still active. The share of an ended link takes nothing from the pool. */
+    private function liveShares(): \Illuminate\Database\Query\Builder
+    {
+        return DB::table(self::ALLOTMENTS.' as a')->join('peer_links as l', 'l.id', '=', 'a.link_id')->where('l.status', 'active');
     }
 
     /** How much of the community pool of one resource this link uses. */
