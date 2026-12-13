@@ -214,6 +214,35 @@ class HouseholdRegisterTest extends TestCase
         $this->actingAs($a)->postJson("/household/$hid/successor", ['user_id' => null])->assertOk();
     }
 
+    public function test_nobody_files_the_hand_over_for_the_agent_and_a_dissolved_organization_is_no_registration(): void
+    {
+        $a = $this->user('ann@example.test');
+        $b = $this->user('bo@example.test');
+        $hid = $this->pair($a, $b);
+        $this->registrar->places[$a->id] = [['id' => $this->town, 'name' => 'Elm Town']];
+        $this->actingAs($a)->postJson("/household/$hid/register", ['jurisdiction_id' => $this->town])->assertOk();
+        $orgId = DB::table('households')->where('id', $hid)->value('organization_id');
+        $this->actingAs($a)->postJson("/household/$hid/members/{$b->id}", ['role' => 'head'])->assertOk();
+
+        // A second head cannot remove or demote the head who is the agent. The agent acts for themselves.
+        $this->actingAs($b)->deleteJson("/household/$hid/members/{$a->id}")->assertStatus(422);
+        $this->actingAs($b)->postJson("/household/$hid/members/{$a->id}", ['role' => 'adult'])->assertStatus(422);
+        $this->assertSame('head', app(Households::class)->membership($a->id, $hid)->role);
+        $this->assertSame($a->id, DB::table('organizations')->where('id', $orgId)->value('agent_user_id'));
+
+        // The organization is dissolved from its own page. The household then shows as private.
+        DB::table('organizations')->where('id', $orgId)->update(['status' => 'dissolved']);
+        $shown = $this->shown(app(Households::class)->view($a->id), $hid);
+        $this->assertFalse($shown['registered']);
+        $this->assertNull($shown['registration']);
+        // With no standing organization there is nothing to hand over.
+        $this->actingAs($b)->postJson("/household/$hid/members/{$a->id}", ['role' => 'adult'])->assertOk();
+        $this->actingAs($b)->postJson("/household/$hid/register", ['jurisdiction_id' => $this->town])->assertStatus(422);
+        $this->registrar->places[$b->id] = [['id' => $this->town, 'name' => 'Elm Town']];
+        $this->actingAs($b)->postJson("/household/$hid/register", ['jurisdiction_id' => $this->town])->assertOk();
+        $this->assertNotSame($orgId, DB::table('households')->where('id', $hid)->value('organization_id'));
+    }
+
     public function test_a_closing_account_passes_the_head_role_on(): void
     {
         $svc = app(Households::class);

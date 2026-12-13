@@ -117,7 +117,7 @@ class Households
             if ($heir === null) {
                 return 'A household keeps one head. Name who takes over, or make another member the head first.';
             }
-            if ($problem = $this->passAgency($householdId, $userId, $heir)) {
+            if ($problem = $this->passAgency($byId, $householdId, $userId, $heir)) {
                 return $problem;
             }
         }
@@ -146,7 +146,7 @@ class Households
             if ($other === null) {
                 return 'A household keeps one head. Make another member the head first.';
             }
-            if ($problem = $this->passAgency($householdId, $userId, $other)) {
+            if ($problem = $this->passAgency($byId, $householdId, $userId, $other)) {
                 return $problem;
             }
         }
@@ -197,7 +197,7 @@ class Households
             return 'Only the head of the household registers it.';
         }
         $household = DB::table('households')->find($householdId);
-        if ($household->organization_id !== null) {
+        if ($this->registeredOrg($householdId) !== null) {
             return 'This household is already registered.';
         }
         $registrar = app(HouseholdRegistrar::class);
@@ -223,6 +223,12 @@ class Households
         $organizationId = DB::table('households')->where('id', $householdId)->value('organization_id');
         if ($organizationId === null) {
             return 'This household is not registered.';
+        }
+        if ($this->registeredOrg($householdId) === null) {
+            // The organization was dissolved from its own page. Only the link is left to clear.
+            DB::table('households')->where('id', $householdId)->update(['organization_id' => null, 'updated_at' => now()]);
+
+            return null;
         }
         try {
             app(HouseholdRegistrar::class)->withdraw($byId, (string) $organizationId);
@@ -253,7 +259,7 @@ class Households
                 $others = DB::table('household_members')->where('household_id', $householdId)->where('status', 'active')->where('user_id', '!=', $userId)->exists();
                 if ($heir !== null) {
                     // A refusal to hand the organization on does not hold up the closing account.
-                    $this->passAgency($householdId, $userId, (string) $heir);
+                    $this->passAgency($userId, $householdId, $userId, (string) $heir);
                     DB::table('household_members')->where('household_id', $householdId)->where('user_id', $heir)->update(['role' => 'head', 'updated_at' => now()]);
                 } elseif (! $others) {
                     if ($row->organization_id !== null) {
@@ -301,23 +307,42 @@ class Households
      * A registered household has one agent in the organizations module. When that agent stops
      * being head, the next head becomes the agent. Returns a sentence when the hand-over is refused.
      */
-    private function passAgency(string $householdId, string $fromUserId, string $toUserId): ?string
+    private function passAgency(string $byId, string $householdId, string $fromUserId, string $toUserId): ?string
     {
-        $organizationId = DB::table('households')->where('id', $householdId)->value('organization_id');
+        $organizationId = $this->registeredOrg($householdId);
         if ($organizationId === null) {
             return null;
         }
         $registrar = app(HouseholdRegistrar::class);
-        if (($registrar->describe([(string) $organizationId])[(string) $organizationId]['agent_user_id'] ?? null) !== $fromUserId) {
+        if (($registrar->describe([$organizationId])[$organizationId]['agent_user_id'] ?? null) !== $fromUserId) {
             return null;
         }
+        // The hand-over is a filing in the agent's own name. Nobody else files it for them.
+        if ($byId !== $fromUserId) {
+            return 'This person is the registered agent of the household. They pass the head role on themselves.';
+        }
         try {
-            $registrar->handOver($fromUserId, $toUserId, (string) $organizationId);
+            $registrar->handOver($fromUserId, $toUserId, $organizationId);
         } catch (ConstitutionalViolation $e) {
             return $e->getMessage();
         }
 
         return null;
+    }
+
+    /**
+     * The id of the household's organization while that organization stands. An organization that
+     * was dissolved from its own page, or that no longer exists, does not count as a registration.
+     */
+    private function registeredOrg(string $householdId): ?string
+    {
+        $id = DB::table('households')->where('id', $householdId)->value('organization_id');
+        if ($id === null) {
+            return null;
+        }
+        $org = app(HouseholdRegistrar::class)->describe([(string) $id])[(string) $id] ?? null;
+
+        return $org !== null && $org['status'] !== 'dissolved' ? (string) $id : null;
     }
 
     /** A new shared calendar or task list, owned by the household. Any member but a guest makes one. */
@@ -344,6 +369,7 @@ class Households
         $rows = DB::table('households')->whereIn('id', $mine->pluck('id'))->get()->keyBy('id');
         $registered = $mine->where('status', 'active')->pluck('organization_id')->filter()->map(fn ($v) => (string) $v)->values()->all();
         $registrations = $registered ? app(HouseholdRegistrar::class)->describe($registered) : [];
+        $stands = fn ($id) => $id !== null && (($registrations[(string) $id]['status'] ?? 'dissolved') !== 'dissolved');
         foreach ($mine as $h) {
             if ($h->status === 'invited') {
                 $by = $h->invited_by ? $names([$h->invited_by])->first() : null;
@@ -354,8 +380,8 @@ class Households
             $members = DB::table('household_members')->where('household_id', $h->id)->whereIn('status', ['active', 'invited'])->orderBy('created_at')->get();
             $people = $names($members->pluck('user_id'));
             $out['households'][] = [
-                'id' => $h->id, 'name' => $h->name, 'my_role' => $h->role, 'registered' => $h->organization_id !== null,
-                'registration' => $h->organization_id !== null ? ['organization_id' => (string) $h->organization_id, 'community' => $registrations[(string) $h->organization_id]['community'] ?? ''] : null,
+                'id' => $h->id, 'name' => $h->name, 'my_role' => $h->role, 'registered' => $stands($h->organization_id),
+                'registration' => $stands($h->organization_id) ? ['organization_id' => (string) $h->organization_id, 'community' => $registrations[(string) $h->organization_id]['community'] ?? ''] : null,
                 'decision_rule' => $rows[$h->id]->decision_rule ?? self::RULES[0],
                 'successor_user_id' => $rows[$h->id]->successor_user_id ?? null,
                 'members' => $members->map(fn ($m) => ['user_id' => $m->user_id, 'name' => ($people[$m->user_id]->display_name ?? null) ?: ($people[$m->user_id]->name ?? ''),

@@ -71,10 +71,10 @@ class HouseholdRegistrar
     }
 
     /**
-     * What the page shows about each registration: the community and who the agent is.
+     * What the page shows about each registration: the community, who the agent is, and the status.
      *
      * @param  list<string>  $organizationIds
-     * @return array<string, array{community: string, agent_user_id: ?string}>
+     * @return array<string, array{community: string, agent_user_id: ?string, status: string}>
      */
     public function describe(array $organizationIds): array
     {
@@ -83,9 +83,9 @@ class HouseholdRegistrar
         }
         $out = [];
         $rows = DB::table('organizations as o')->leftJoin('jurisdictions as j', 'j.id', '=', 'o.jurisdiction_id')
-            ->whereIn('o.id', $organizationIds)->get(['o.id', 'o.agent_user_id', 'j.name as community']);
+            ->whereIn('o.id', $organizationIds)->get(['o.id', 'o.agent_user_id', 'o.status', 'j.name as community']);
         foreach ($rows as $row) {
-            $out[(string) $row->id] = ['community' => (string) ($row->community ?? ''), 'agent_user_id' => $row->agent_user_id !== null ? (string) $row->agent_user_id : null];
+            $out[(string) $row->id] = ['community' => (string) ($row->community ?? ''), 'agent_user_id' => $row->agent_user_id !== null ? (string) $row->agent_user_id : null, 'status' => (string) $row->status];
         }
 
         return $out;
