@@ -22,6 +22,8 @@ class Invite extends Model
     public const KIND_COMMONS = 'commons';
     public const KIND_PROCEEDING = 'proceeding';
     public const KIND_SPACE = 'space';
+    /** A one-time link the head of a household makes for a person with no account yet. */
+    public const KIND_HOUSEHOLD = 'household';
 
     protected $fillable = [
         'id',

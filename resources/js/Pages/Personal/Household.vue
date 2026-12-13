@@ -12,7 +12,7 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array });
+const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array });
 const { t } = useI18n();
 const state = ref({ households: props.households, invitations: props.invitations, rules: props.rules });
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -20,7 +20,7 @@ const invite = ref({}); // household id -> { email, role, relationship }
 const space = ref({}); // household id -> { kind, name }
 const newName = ref('');
 const ROLES = ['adult', 'child', 'guest'];
-const inviteOf = id => (invite.value[id] ??= { email: '', role: 'adult', relationship: '' });
+const inviteOf = id => (invite.value[id] ??= { email: '', role: 'adult', relationship: '', minor: false });
 const spaceOf = id => (space.value[id] ??= { kind: 'calendar', name: '' });
 
 async function call(path, method, data, done) {
@@ -33,9 +33,26 @@ async function call(path, method, data, done) {
         if (done) notice.value = done;
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-const sendInvite = h => call(`/${h.id}/invite`, 'POST', inviteOf(h.id), t('c_personal.hh_invited')).then(() => { if (!error.value) invite.value[h.id] = { email: '', role: 'adult', relationship: '' }; });
+const sendInvite = h => call(`/${h.id}/invite`, 'POST', inviteOf(h.id), t('c_personal.hh_invited')).then(() => { if (!error.value) invite.value[h.id] = { email: '', role: 'adult', relationship: '', minor: false }; });
 const addSpace = h => call(`/${h.id}/spaces`, 'POST', spaceOf(h.id), t('c_personal.hh_space_added')).then(() => { if (!error.value) space.value[h.id].name = ''; });
-const setRole = (h, m, role) => call(`/${h.id}/members/${m.user_id}`, 'POST', { role, relationship: m.relationship });
+// Relationship roles, the under-18 mark, and invite links for people who have no account yet.
+const RELATIONSHIPS = props.relationships || [];
+const relName = r => (RELATIONSHIPS.includes(r) ? t(`c_personal.hro_rel_${r}`) : r);
+// The child role means under 18 and the adult role means an adult. Any other role keeps the mark.
+const minorFor = (m, role) => (role === 'child' ? true : role === 'adult' ? false : m.is_minor);
+const setRole = (h, m, role) => call(`/${h.id}/members/${m.user_id}`, 'POST', { role, relationship: m.relationship, minor: minorFor(m, role) });
+const setRelationship = (h, m, relationship) => call(`/${h.id}/members/${m.user_id}`, 'POST', { role: m.role, relationship: relationship || null, minor: m.is_minor }, t('c_personal.hro_saved'));
+const setMinor = (h, m, minor) => call(`/${h.id}/members/${m.user_id}`, 'POST', { role: m.role, relationship: m.relationship, minor }, t('c_personal.hro_saved'));
+const link = ref({}); // household id -> { name, email, role, relationship, minor }
+const blankLink = () => ({ name: '', email: '', role: 'adult', relationship: '', minor: false });
+const linkOf = id => (link.value[id] ??= blankLink());
+const makeLink = h => call(`/${h.id}/links`, 'POST', linkOf(h.id), t('c_personal.hro_link_made')).then(() => { if (!error.value) link.value[h.id] = blankLink(); });
+const cancelLink = (h, l) => call(`/${h.id}/links/${l.id}`, 'DELETE', null, t('c_personal.hro_link_cancelled'));
+const copied = ref('');
+async function copyLink(l) {
+    try { await navigator.clipboard.writeText(l.url); copied.value = l.id; } catch { copied.value = ''; }
+}
+const day = iso => { const d = new Date(String(iso).replace(' ', 'T')); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(); };
 const remove = (h, m) => call(`/${h.id}/members/${m.user_id}`, 'DELETE');
 const respond = (i, accept) => call(`/${i.id}/respond`, 'POST', { accept });
 // The communities the head belongs to. They load when the head opens the registration form.
@@ -80,10 +97,19 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                 <li v-for="m in h.members" :key="m.user_id" class="cluster" style="justify-content: space-between">
                     <span>
                         <strong>{{ m.name }}</strong><span v-if="m.me" class="muted"> · {{ t('c_personal.hh_you') }}</span>
-                        <span v-if="m.relationship" class="muted"> · {{ m.relationship }}</span>
+                        <span v-if="m.relationship" class="muted"> · {{ relName(m.relationship) }}</span>
+                        <span v-if="m.is_minor" class="muted"> · {{ t('c_personal.hro_minor') }}</span>
                         <span v-if="m.status === 'invited'" class="settings-pill">{{ t('c_personal.hh_waiting') }}</span>
                     </span>
                     <span class="cluster">
+                        <template v-if="h.my_role === 'head' && m.status === 'active' && m.role !== 'head'">
+                            <select :value="m.relationship || ''" :disabled="busy" :aria-label="t('c_personal.hro_rel_of', { name: m.name })" @change="setRelationship(h, m, $event.target.value)">
+                                <option value="">{{ t('c_personal.hro_rel_none') }}</option>
+                                <option v-if="m.relationship && !RELATIONSHIPS.includes(m.relationship)" :value="m.relationship">{{ m.relationship }}</option>
+                                <option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option>
+                            </select>
+                            <label><input type="checkbox" :checked="m.is_minor" :disabled="busy" @change="setMinor(h, m, $event.target.checked)"> {{ t('c_personal.hro_minor') }}</label>
+                        </template>
                         <select v-if="h.my_role === 'head' && m.status === 'active'" :value="m.role" :disabled="busy" :aria-label="t('c_personal.hh_role_of', { name: m.name })" @change="setRole(h, m, $event.target.value)">
                             <option v-for="role in ['head', ...ROLES]" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }}</option>
                         </select>
@@ -100,9 +126,41 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                 <label>{{ t('c_personal.hh_role') }}
                     <select v-model="inviteOf(h.id).role"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
                 </label>
-                <label>{{ t('c_personal.hh_relationship') }} <input v-model="inviteOf(h.id).relationship" maxlength="60" :placeholder="t('c_personal.hh_relationship_hint')"></label>
+                <label>{{ t('c_personal.hh_relationship') }}
+                    <select v-model="inviteOf(h.id).relationship"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option></select>
+                </label>
+                <label><input v-model="inviteOf(h.id).minor" type="checkbox"> {{ t('c_personal.hro_minor') }}</label>
                 <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.hh_send_invite') }}</button>
             </form>
+
+            <template v-if="h.my_role === 'head'">
+                <form @submit.prevent="makeLink(h)">
+                    <h4>{{ t('c_personal.hro_link_title') }}</h4>
+                    <p class="muted">{{ t('c_personal.hro_link_note') }}</p>
+                    <label>{{ t('c_personal.hro_link_name') }} <input v-model="linkOf(h.id).name" required maxlength="120" autocomplete="off"></label>
+                    <label>{{ t('c_personal.hh_email') }} <input v-model="linkOf(h.id).email" type="email" required maxlength="255" autocomplete="off"></label>
+                    <label>{{ t('c_personal.hh_role') }}
+                        <select v-model="linkOf(h.id).role"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
+                    </label>
+                    <label>{{ t('c_personal.hh_relationship') }}
+                        <select v-model="linkOf(h.id).relationship"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option></select>
+                    </label>
+                    <label><input v-model="linkOf(h.id).minor" type="checkbox"> {{ t('c_personal.hro_minor') }}</label>
+                    <p class="muted">{{ t('c_personal.hro_minor_note') }}</p>
+                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.hro_link_make') }}</button>
+                </form>
+                <ul v-if="h.link_invites && h.link_invites.length" class="settings-list">
+                    <li v-for="l in h.link_invites" :key="l.id">
+                        <p><strong>{{ l.name }}</strong> <span class="muted">· {{ l.email }} · {{ t(`c_personal.hh_role_${l.role}`) }}<template v-if="l.relationship"> · {{ relName(l.relationship) }}</template><template v-if="l.is_minor"> · {{ t('c_personal.hro_minor') }}</template></span></p>
+                        <label>{{ t('c_personal.hro_link_label') }} <input type="text" readonly :value="l.url" @focus="$event.target.select()"></label>
+                        <p class="muted">{{ t('c_personal.hro_link_until', { date: day(l.expires_at) }) }}</p>
+                        <div class="cluster">
+                            <button type="button" class="btn btn--secondary" @click="copyLink(l)">{{ copied === l.id ? t('c_personal.hro_link_copied') : t('c_personal.hro_link_copy') }}</button>
+                            <button type="button" class="btn btn--ghost" :disabled="busy" @click="cancelLink(h, l)">{{ t('c_personal.hro_link_cancel') }}</button>
+                        </div>
+                    </li>
+                </ul>
+            </template>
 
             <h4>{{ t('c_personal.hhr_rule_title') }}</h4>
             <p class="muted">{{ t('c_personal.hhr_rule_note') }}</p>
