@@ -2982,5 +2982,15 @@
   "pmg_links_paths": "The path a message takes",
   "pmg_links_paths_note": "The app tries each step in order and shows which one it used.",
   "pmg_links_peers": "Other nodes this node knows",
-  "pmg_links_no_peers": "This node knows no other node yet."
+  "pmg_links_no_peers": "This node knows no other node yet.",
+  "shm_menu": "Main pages",
+  "shm_mode_label": "Layout of this screen",
+  "shm_mode_hint": "This choice is kept on this device only.",
+  "shm_mode_auto": "Automatic (now: {mode})",
+  "shm_mode_phone": "Phone",
+  "shm_mode_tablet": "Tablet",
+  "shm_mode_desktop": "Desktop",
+  "shm_mode_tv": "TV",
+  "shm_mode_car": "Car",
+  "shm_reply": "What the assistant heard and said"
 }
