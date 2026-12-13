@@ -31,6 +31,9 @@ class Organization extends Model
 
     public const TYPE_INFORMAL = 'informal';
 
+    /** A household that its head registered with a community. Made from the household page. */
+    public const TYPE_HOUSEHOLD = 'household';
+
     // ── Phase D (D-O1): ownership structures + ESM-18 status ───────────────
     public const STRUCTURE_STOCK = 'stock';
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Household;
 
+use App\Domain\Engine\ConstitutionalViolation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -11,10 +12,16 @@ use Illuminate\Support\Str;
  *
  * Roles: the head manages members and shared spaces. An adult and a child read and write what is
  * shared. A guest reads only.
+ *
+ * A household is private until its head registers it with a community. Registered, it is a formal
+ * organization there. The head also records how the household decides and who takes over as head.
  */
 class Households
 {
     public const ROLES = ['head', 'adult', 'child', 'guest'];
+
+    /** How a household decides. The first is the default. */
+    public const RULES = ['head_decides', 'adults_together', 'any_adult'];
 
     /** The person's own household, made on first use. */
     public function home(string $userId): object
@@ -93,7 +100,10 @@ class Households
             ->update($accept ? ['status' => 'active', 'joined_at' => now(), 'updated_at' => now()] : ['status' => 'left', 'updated_at' => now()]) === 1;
     }
 
-    /** A member leaves, or the head removes one. The last head stays. */
+    /**
+     * A member leaves, or the head removes one. A household keeps a head: when the last head leaves,
+     * the person they named takes over. With nobody named, the head stays.
+     */
     public function remove(string $byId, string $householdId, string $userId): ?string
     {
         $by = $this->membership($byId, $householdId);
@@ -101,10 +111,23 @@ class Households
         if (! $by || ! $target || ($byId !== $userId && $by->role !== 'head')) {
             return 'You cannot remove this member.';
         }
-        if ($target->role === 'head' && DB::table('household_members')->where('household_id', $householdId)->where('role', 'head')->where('status', 'active')->count() < 2) {
-            return 'A household keeps one head. Make another member the head first.';
+        $heir = null;
+        if ($target->role === 'head' && $target->status === 'active') {
+            $heir = $this->otherHead($householdId, $userId) ?? $this->successor($householdId, $userId);
+            if ($heir === null) {
+                return 'A household keeps one head. Name who takes over, or make another member the head first.';
+            }
+            if ($problem = $this->passAgency($householdId, $userId, $heir)) {
+                return $problem;
+            }
         }
-        DB::table('household_members')->where('id', $target->id)->update(['status' => 'left', 'updated_at' => now()]);
+        DB::transaction(function () use ($householdId, $target, $userId, $heir) {
+            if ($heir !== null) {
+                DB::table('household_members')->where('household_id', $householdId)->where('user_id', $heir)->where('status', 'active')->update(['role' => 'head', 'updated_at' => now()]);
+            }
+            DB::table('household_members')->where('id', $target->id)->update(['status' => 'left', 'updated_at' => now()]);
+            $this->forgetSuccessor($householdId, array_values(array_filter([$userId, $heir])));
+        });
 
         return null;
     }
@@ -118,10 +141,181 @@ class Households
         if (! $target) {
             return 'That person is not an active member.';
         }
-        if ($target->role === 'head' && $role !== 'head' && DB::table('household_members')->where('household_id', $householdId)->where('role', 'head')->where('status', 'active')->count() < 2) {
-            return 'A household keeps one head. Make another member the head first.';
+        if ($target->role === 'head' && $role !== 'head') {
+            $other = $this->otherHead($householdId, $userId);
+            if ($other === null) {
+                return 'A household keeps one head. Make another member the head first.';
+            }
+            if ($problem = $this->passAgency($householdId, $userId, $other)) {
+                return $problem;
+            }
         }
         DB::table('household_members')->where('id', $target->id)->update(['role' => $role, 'relationship' => $relationship ? mb_substr(trim($relationship), 0, 60) : null, 'updated_at' => now()]);
+        // A head needs no successor entry, and a child or a guest cannot be one.
+        if ($role !== 'adult') {
+            $this->forgetSuccessor($householdId, [$userId]);
+        }
+
+        return null;
+    }
+
+    /** The head picks how the household decides. The rule is recorded and shown to every member. */
+    public function setRule(string $byId, string $householdId, string $rule): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household changes how it decides.';
+        }
+        if (! in_array($rule, self::RULES, true)) {
+            return 'Choose one of the listed rules.';
+        }
+        DB::table('households')->where('id', $householdId)->update(['decision_rule' => $rule, 'updated_at' => now()]);
+
+        return null;
+    }
+
+    /** The head names the adult who becomes head when the head leaves or closes their account. Null clears the name. */
+    public function setSuccessor(string $byId, string $householdId, ?string $userId): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household names who takes over.';
+        }
+        if ($userId !== null && $this->membership($userId, $householdId)?->role !== 'adult') {
+            return 'Choose an adult who has joined the household.';
+        }
+        DB::table('households')->where('id', $householdId)->update(['successor_user_id' => $userId, 'updated_at' => now()]);
+
+        return null;
+    }
+
+    /**
+     * The head registers the household with a community they belong to. The household becomes a
+     * formal organization there, and its name goes on the public record.
+     */
+    public function register(string $byId, string $householdId, string $jurisdictionId): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household registers it.';
+        }
+        $household = DB::table('households')->find($householdId);
+        if ($household->organization_id !== null) {
+            return 'This household is already registered.';
+        }
+        $registrar = app(HouseholdRegistrar::class);
+        if (! in_array($jurisdictionId, array_column($registrar->places($byId), 'id'), true)) {
+            return 'Choose a community you belong to.';
+        }
+        try {
+            $organizationId = $registrar->register($byId, (string) $household->name, $jurisdictionId);
+        } catch (ConstitutionalViolation $e) {
+            return $e->getMessage();
+        }
+        DB::table('households')->where('id', $householdId)->update(['organization_id' => $organizationId, 'updated_at' => now()]);
+
+        return null;
+    }
+
+    /** The head withdraws the registration. The household is private again. */
+    public function withdraw(string $byId, string $householdId): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household withdraws the registration.';
+        }
+        $organizationId = DB::table('households')->where('id', $householdId)->value('organization_id');
+        if ($organizationId === null) {
+            return 'This household is not registered.';
+        }
+        try {
+            app(HouseholdRegistrar::class)->withdraw($byId, (string) $organizationId);
+        } catch (ConstitutionalViolation $e) {
+            return $e->getMessage();
+        }
+        DB::table('households')->where('id', $householdId)->update(['organization_id' => null, 'updated_at' => now()]);
+
+        return null;
+    }
+
+    /**
+     * Call this before a person's account closes. In each household they head alone, the named
+     * successor becomes head. With nobody named, the adult who joined first becomes head. A household
+     * with no other member is closed, and its registration is withdrawn. A household whose
+     * other members are all children or guests stays open with no head. The person then leaves every
+     * household.
+     */
+    public function accountClosing(string $userId): void
+    {
+        $rows = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
+            ->where('m.user_id', $userId)->whereIn('m.status', ['active', 'invited'])->get(['m.id', 'm.household_id', 'm.role', 'm.status', 'h.organization_id']);
+        foreach ($rows as $row) {
+            $householdId = (string) $row->household_id;
+            if ($row->status === 'active' && $row->role === 'head') {
+                $heir = $this->otherHead($householdId, $userId) ?? $this->successor($householdId, $userId)
+                    ?? DB::table('household_members')->where('household_id', $householdId)->where('status', 'active')->where('role', 'adult')->where('user_id', '!=', $userId)->orderBy('joined_at')->value('user_id');
+                $others = DB::table('household_members')->where('household_id', $householdId)->where('status', 'active')->where('user_id', '!=', $userId)->exists();
+                if ($heir !== null) {
+                    // A refusal to hand the organization on does not hold up the closing account.
+                    $this->passAgency($householdId, $userId, (string) $heir);
+                    DB::table('household_members')->where('household_id', $householdId)->where('user_id', $heir)->update(['role' => 'head', 'updated_at' => now()]);
+                } elseif (! $others) {
+                    if ($row->organization_id !== null) {
+                        $this->withdraw($userId, $householdId);
+                    }
+                    DB::table('households')->where('id', $householdId)->update(['deleted_at' => now(), 'updated_at' => now()]);
+                }
+                $this->forgetSuccessor($householdId, array_values(array_filter([$userId, $heir !== null ? (string) $heir : null])));
+            }
+            DB::table('household_members')->where('id', $row->id)->update(['status' => 'left', 'updated_at' => now()]);
+            $this->forgetSuccessor($householdId, [$userId]);
+        }
+    }
+
+    /** Another active head of the household, the one who joined first. */
+    private function otherHead(string $householdId, string $exceptUserId): ?string
+    {
+        $id = DB::table('household_members')->where('household_id', $householdId)->where('role', 'head')->where('status', 'active')
+            ->where('user_id', '!=', $exceptUserId)->orderBy('joined_at')->value('user_id');
+
+        return $id !== null ? (string) $id : null;
+    }
+
+    /** The named successor, when that person is still an adult member of the household. */
+    private function successor(string $householdId, string $exceptUserId): ?string
+    {
+        $id = DB::table('households')->find($householdId)->successor_user_id ?? null;
+        if ($id === null || (string) $id === $exceptUserId || $this->membership((string) $id, $householdId)?->role !== 'adult') {
+            return null;
+        }
+
+        return (string) $id;
+    }
+
+    /** Clears the successor entry when it names one of these people. */
+    private function forgetSuccessor(string $householdId, array $userIds): void
+    {
+        $named = DB::table('households')->find($householdId)->successor_user_id ?? null;
+        if ($named !== null && in_array((string) $named, $userIds, true)) {
+            DB::table('households')->where('id', $householdId)->update(['successor_user_id' => null, 'updated_at' => now()]);
+        }
+    }
+
+    /**
+     * A registered household has one agent in the organizations module. When that agent stops
+     * being head, the next head becomes the agent. Returns a sentence when the hand-over is refused.
+     */
+    private function passAgency(string $householdId, string $fromUserId, string $toUserId): ?string
+    {
+        $organizationId = DB::table('households')->where('id', $householdId)->value('organization_id');
+        if ($organizationId === null) {
+            return null;
+        }
+        $registrar = app(HouseholdRegistrar::class);
+        if (($registrar->describe([(string) $organizationId])[(string) $organizationId]['agent_user_id'] ?? null) !== $fromUserId) {
+            return null;
+        }
+        try {
+            $registrar->handOver($fromUserId, $toUserId, (string) $organizationId);
+        } catch (ConstitutionalViolation $e) {
+            return $e->getMessage();
+        }
 
         return null;
     }
@@ -146,7 +340,10 @@ class Households
         $mine = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
             ->where('m.user_id', $userId)->whereIn('m.status', ['active', 'invited'])->orderBy('h.created_at')->get(['h.id', 'h.name', 'h.organization_id', 'm.role', 'm.status', 'm.invited_by']);
         $names = fn ($ids) => DB::table('users')->whereIn('id', $ids)->get(['id', 'name', 'display_name', 'email'])->keyBy('id');
-        $out = ['home_id' => $home->id, 'households' => [], 'invitations' => []];
+        $out = ['home_id' => $home->id, 'households' => [], 'invitations' => [], 'rules' => self::RULES];
+        $rows = DB::table('households')->whereIn('id', $mine->pluck('id'))->get()->keyBy('id');
+        $registered = $mine->where('status', 'active')->pluck('organization_id')->filter()->map(fn ($v) => (string) $v)->values()->all();
+        $registrations = $registered ? app(HouseholdRegistrar::class)->describe($registered) : [];
         foreach ($mine as $h) {
             if ($h->status === 'invited') {
                 $by = $h->invited_by ? $names([$h->invited_by])->first() : null;
@@ -158,6 +355,9 @@ class Households
             $people = $names($members->pluck('user_id'));
             $out['households'][] = [
                 'id' => $h->id, 'name' => $h->name, 'my_role' => $h->role, 'registered' => $h->organization_id !== null,
+                'registration' => $h->organization_id !== null ? ['organization_id' => (string) $h->organization_id, 'community' => $registrations[(string) $h->organization_id]['community'] ?? ''] : null,
+                'decision_rule' => $rows[$h->id]->decision_rule ?? self::RULES[0],
+                'successor_user_id' => $rows[$h->id]->successor_user_id ?? null,
                 'members' => $members->map(fn ($m) => ['user_id' => $m->user_id, 'name' => ($people[$m->user_id]->display_name ?? null) ?: ($people[$m->user_id]->name ?? ''),
                     'email' => $h->role === 'head' ? ($people[$m->user_id]->email ?? null) : null, 'role' => $m->role, 'relationship' => $m->relationship, 'status' => $m->status, 'me' => (string) $m->user_id === $userId])->values(),
                 'calendars' => DB::table('personal_calendars')->where('household_id', $h->id)->orderBy('name')->get(['id', 'name']),
