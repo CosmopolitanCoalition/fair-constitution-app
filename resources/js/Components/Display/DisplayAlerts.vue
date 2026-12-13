@@ -1,0 +1,71 @@
+<script setup>
+/* The alerts of a display (W-0555). The node keeps one queue for each person. This shows it:
+   small alerts as banners at the top, and one alert at a time over the whole screen.
+   A dismissal is saved for the person. A guest display saves nothing: it hides the alert
+   on this screen only, until the guest leaves. */
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { csrfFetch } from '@/lib/csrf';
+import { splitAlerts } from '@/lib/displayShell';
+
+const props = defineProps({ every: { type: Number, default: 20000 } });
+const { t } = useI18n();
+const alerts = ref([]), guest = ref(false), hidden = ref([]);
+const view = computed(() => splitAlerts(alerts.value, hidden.value));
+let timer = null;
+
+async function load() {
+    try {
+        const r = await fetch('/display/shell/alerts', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        if (!r.ok) return;
+        const j = await r.json();
+        alerts.value = j.alerts || []; guest.value = !!j.guest;
+    } catch { /* With no answer the display keeps what it shows. */ }
+}
+async function dismiss(a) {
+    hidden.value = [...hidden.value, a.id];
+    if (guest.value) return;
+    try {
+        const r = await csrfFetch(`/display/shell/alerts/${a.id}/dismiss`, { method: 'POST', headers: { Accept: 'application/json' } });
+        if (r.ok) alerts.value = (await r.json()).alerts || [];
+    } catch { /* It stays hidden on this screen. The next read asks the node again. */ }
+}
+onMounted(() => { load(); timer = setInterval(load, props.every); });
+onBeforeUnmount(() => clearInterval(timer));
+const levelName = a => t(`c_personal.scp_level_${['info', 'warning', 'urgent'].includes(a.level) ? a.level : 'info'}`);
+</script>
+
+<template>
+    <div v-if="view.banners.length" class="dal-banners">
+        <div v-for="a in view.banners" :key="a.id" class="dal-banner" :class="`dal-${a.level}`" :role="a.level === 'info' ? 'status' : 'alert'">
+            <p class="dal-text"><strong>{{ levelName(a) }}.</strong> {{ a.title }}<template v-if="a.body"> <span class="dal-body">{{ a.body }}</span></template></p>
+            <button type="button" class="dal-btn" @click="dismiss(a)">{{ t('c_personal.scp_alert_dismiss') }}</button>
+        </div>
+        <p v-if="view.waiting" class="dal-more">{{ t('c_personal.scp_alert_more', { n: view.waiting }) }}</p>
+    </div>
+    <div v-if="view.full" class="dal-full" :class="`dal-${view.full.level}`" role="alertdialog" aria-modal="true" aria-labelledby="dal-full-title">
+        <p class="dal-level">{{ levelName(view.full) }}</p>
+        <h2 id="dal-full-title">{{ view.full.title }}</h2>
+        <p v-if="view.full.body" class="dal-full-body">{{ view.full.body }}</p>
+        <button type="button" class="dal-btn dal-big" @click="dismiss(view.full)">{{ t('c_personal.scp_alert_dismiss') }}</button>
+    </div>
+</template>
+
+<style scoped>
+.dal-banners { display: grid; gap: 0.35rem; padding: 0.4rem 0.75rem; }
+.dal-banner { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.9rem; border-radius: 0.75rem; border: 2px solid var(--gov-border-strong, currentColor);
+    background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); font-size: 1.05rem; }
+.dal-text { margin: 0; flex: 1; }
+.dal-body { opacity: 0.85; }
+.dal-warning { border-style: dashed; }
+.dal-urgent { border-width: 4px; }
+.dal-more { margin: 0; opacity: 0.8; }
+.dal-btn { min-height: 3rem; padding: 0.5rem 1.1rem; border-radius: 0.75rem; border: 1px solid var(--gov-border-strong, currentColor); background: transparent; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.dal-btn:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 1px; }
+.dal-full { position: fixed; inset: 0; z-index: 950; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 2rem; text-align: center;
+    background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 0.75rem solid var(--gov-primary, Highlight); }
+.dal-full h2 { font-size: clamp(2rem, 6vw, 4.5rem); margin: 0; }
+.dal-level { margin: 0; font-size: 1.4rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.dal-full-body { font-size: clamp(1.2rem, 3vw, 2rem); max-width: 60ch; margin: 0; white-space: pre-line; }
+.dal-big { font-size: 1.4rem; padding: 0.9rem 2.2rem; }
+</style>

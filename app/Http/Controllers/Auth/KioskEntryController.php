@@ -31,6 +31,8 @@ class KioskEntryController extends Controller
         $request->session()->put('kiosk', true);
         // A fresh sign-in by the device's own key ends guest mode and the lock. It is the way back when nobody can unlock.
         $request->session()->forget('display');
+        // The display is named by its device key, so each person's tab groups stay with this display.
+        $request->session()->put('display.device', (string) $key->id);
         DB::table('api_keys')->where('id', $key->id)->update(['last_used_at' => now()]);
 
         $to = (string) $request->query('to', '/civic');

@@ -16,6 +16,7 @@ import { csrfFetch } from '@/lib/csrf';
 import { passkeysSupported, unlockDisplayWithPasskey } from '@/lib/passkeys';
 import { remoteKeys } from '@/lib/remoteKeys';
 import { pinKey } from '@/lib/displayIdle';
+import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 
 defineOptions({ layout: null });
 const props = defineProps({ kiosk: Boolean, mode: String, limited: Boolean, me: String, people: Array });
@@ -105,6 +106,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
 <template>
     <Head :title="t('c_personal.gst_title')" />
     <main id="main" class="gst-page" @keydown="onKey">
+        <!-- A locked display shows only the alerts raised for guests. The node decides. -->
+        <DisplayAlerts />
         <header>
             <h1>{{ t('c_personal.gst_title') }}</h1>
             <p v-if="!kiosk" class="page-intro">{{ t('c_personal.gst_not_display') }}</p>

@@ -9,6 +9,8 @@ import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { useDisplayIdle } from '@/composables/useDisplayIdle';
+import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
+import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
 
 defineOptions({ layout: null });
 defineProps({ household: String, events: Array, tasks: Array, notes: Array });
@@ -45,6 +47,9 @@ async function leave() {
 <template>
     <Head :title="t('c_personal.gst_guest_title')" />
     <main id="main" class="gst-page">
+        <!-- A guest sees only the alerts raised for guests, and types with the on-screen keyboard. -->
+        <DisplayAlerts />
+        <OnScreenKeyboard />
         <header class="cluster" style="justify-content: space-between">
             <div>
                 <h1>{{ t('c_personal.gst_guest_title') }}</h1>

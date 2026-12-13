@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
  *   display.household  the household whose members may take over the display
  *   display.mode       "guest" while a guest uses it, "locked" after a guest left, absent otherwise
  *   display.opened_by  "pin" or "passkey" when a member took the display over
+ *   display.device     the id of the sign-in key of the device, kept through every change of person
  * A display opened with a PIN is a limited session: it never has operator rights. The person gets
  * them back when they sign in fully, with their passkey on the display or on their own device.
  * A request with no session (an API key call) is never a display.
@@ -20,6 +21,20 @@ class DisplaySession
     public static function isKiosk(Request $request): bool
     {
         return $request->hasSession() && (bool) $request->session()->get('kiosk');
+    }
+
+    /**
+     * The name of this display for things a person keeps per display, such as tab groups.
+     * A TV kiosk is named by the sign-in key of its device. Every other session is the person's "own".
+     */
+    public static function key(Request $request): string
+    {
+        if (! self::isKiosk($request)) {
+            return 'own';
+        }
+        $device = (string) $request->session()->get('display.device', '');
+
+        return preg_match('/^[A-Za-z0-9\-]{1,60}$/', $device) ? 'key:'.$device : 'kiosk';
     }
 
     /** "guest", "locked" or null. */

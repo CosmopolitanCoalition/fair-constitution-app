@@ -115,16 +115,18 @@ class SharedDisplay
 
     /**
      * The display becomes this person's. The old session is emptied and gets a new id, so nothing of
-     * the person before stays. The kiosk flag and the display's household are kept.
+     * the person before stays. The kiosk flag, the display's household and the name of its device are kept.
      */
     public function become(Request $request, User $user, string $householdId, string $openedBy): void
     {
+        // The name of the device is read first: it stays with the display through the change of person.
+        $device = (string) $request->session()->get('display.device', '');
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
         $request->session()->put('kiosk', true);
-        $request->session()->put('display', ['household' => $householdId, 'opened_by' => $openedBy]);
+        $request->session()->put('display', ['household' => $householdId, 'opened_by' => $openedBy] + ($device !== '' ? ['device' => $device] : []));
     }
 
     /** Guest mode is a flag on the display session. It gets a new session id. */

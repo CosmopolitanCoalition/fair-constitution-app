@@ -20,7 +20,9 @@ use Symfony\Component\HttpFoundation\Response;
 class ScopeSharedDisplay
 {
     /** Reachable while the display is locked or in guest mode. The device's own sign-in link is the way back in. */
-    private const PICKER = ['kiosk/enter', 'display', 'display/people', 'display/unlock', 'display/passkey', 'display/passkey/options', 'display/guest', 'display/guest/leave', 'display/idle', 'display/idle/lock'];
+    private const PICKER = ['kiosk/enter', 'display', 'display/people', 'display/unlock', 'display/passkey', 'display/passkey/options', 'display/guest', 'display/guest/leave', 'display/idle', 'display/idle/lock',
+        // The display shell: a guest or a locked display reads its launcher and the alerts raised for guests. The controller gives it nothing else.
+        'display/shell', 'display/shell/alerts'];
 
     /** Reachable in guest mode only. */
     private const GUEST = ['display/guest/data', 'node/assistant/chat'];

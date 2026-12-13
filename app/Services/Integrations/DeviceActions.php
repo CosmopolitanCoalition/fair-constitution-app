@@ -80,6 +80,59 @@ class DeviceActions
         if (! $action) {
             return 'The '.$d['name'].' cannot do that.';
         }
+
+        return $this->perform($userId, $d, $action, $value);
+    }
+
+    /**
+     * What a control panel can offer for one device template: the action that switches it on, the
+     * action that switches it off, and the action that sets a level (volume or brightness).
+     * The level action is the one with the role set_volume, or else an action with no role that
+     * takes exactly one number. Each entry is an action id, or null when the device has none.
+     *
+     * @return array{on: ?string, off: ?string, level: ?string, level_label: string}
+     */
+    public static function controls(array $template): array
+    {
+        $actions = collect($template['actions'] ?? []);
+        $level = $actions->firstWhere('role', 'set_volume')
+            ?? $actions->first(fn ($a) => empty($a['role']) && count($a['params'] ?? []) === 1 && (($a['params'][0]['type'] ?? '') === 'number'));
+
+        return [
+            'on' => $actions->firstWhere('role', 'power_on')['id'] ?? null,
+            'off' => $actions->firstWhere('role', 'power_off')['id'] ?? null,
+            'level' => $level['id'] ?? null,
+            'level_label' => (string) ($level['params'][0]['label'] ?? ''),
+        ];
+    }
+
+    /**
+     * Run one of the control actions (on, off or level) on the person's device with this key.
+     * Null when the person has no such device. An empty text means it was done. Any other text says why not.
+     */
+    public function control(string $userId, string $key, string $which, ?int $value = null): ?string
+    {
+        $d = collect($this->devices($userId))->firstWhere('key', $key);
+        if (! $d) {
+            return null;
+        }
+        $id = in_array($which, ['on', 'off', 'level'], true) ? self::controls($d['template'])[$which] : null;
+        $action = $id === null ? null : collect($d['template']['actions'])->firstWhere('id', $id);
+        if (! $action || ($which === 'level' && $value === null)) {
+            return 'The '.$d['name'].' cannot do that.';
+        }
+
+        return $this->perform($userId, $d, $action, $which === 'level' ? $value : null);
+    }
+
+    /**
+     * Send one action of the device's template to the device.
+     *
+     * @param  array{key: string, name: string, template: array<string, mixed>, config: array<string, mixed>}  $d
+     * @param  array<string, mixed>  $action
+     */
+    private function perform(string $userId, array $d, array $action, ?int $value): string
+    {
         $given = [];
         if ($value !== null && isset($action['params'][0])) {
             $given[$action['params'][0]['key']] = (string) $value;

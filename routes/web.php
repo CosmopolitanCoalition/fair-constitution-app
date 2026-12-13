@@ -243,6 +243,23 @@ Route::middleware('auth')->prefix('display')->group(function () {
     Route::put('/idle', [$d, 'setIdle'])->middleware('throttle:10,1,jv-display-idle-set')->name('display.idle.set');
 });
 
+// The display shell (W-0555): the display home page, tab groups, the app launcher, alerts and the device panel.
+Route::middleware('auth')->prefix('display')->group(function () {
+    $s = \App\Http\Controllers\Personal\DisplayShellController::class;
+    Route::get('/home', [$s, 'home'])->name('display.home');
+    Route::get('/shell', [$s, 'state'])->middleware('throttle:60,1,jv-scp-state')->name('display.shell');
+    Route::post('/shell/groups', [$s, 'createGroup'])->middleware('throttle:30,1,jv-scp-group-new')->name('display.shell.groups.create');
+    Route::put('/shell/groups/order', [$s, 'orderGroups'])->middleware('throttle:60,1,jv-scp-group-order')->name('display.shell.groups.order');
+    Route::put('/shell/groups/{id}', [$s, 'updateGroup'])->whereUuid('id')->middleware('throttle:60,1,jv-scp-group-save')->name('display.shell.groups.update');
+    Route::delete('/shell/groups/{id}', [$s, 'closeGroup'])->whereUuid('id')->middleware('throttle:30,1,jv-scp-group-close')->name('display.shell.groups.close');
+    Route::get('/shell/alerts', [$s, 'alerts'])->middleware('throttle:60,1,jv-scp-alerts')->name('display.shell.alerts');
+    Route::get('/shell/alerts/history', [$s, 'alertHistory'])->middleware('throttle:30,1,jv-scp-alert-history')->name('display.shell.alerts.history');
+    Route::post('/shell/alerts', [$s, 'raiseAlert'])->middleware('throttle:10,1,jv-scp-alert-raise')->name('display.shell.alerts.raise');
+    Route::post('/shell/alerts/{id}/dismiss', [$s, 'dismissAlert'])->whereUuid('id')->middleware('throttle:60,1,jv-scp-alert-dismiss')->name('display.shell.alerts.dismiss');
+    Route::get('/shell/devices', [$s, 'devices'])->middleware('throttle:60,1,jv-scp-devices')->name('display.shell.devices');
+    Route::post('/shell/devices/act', [$s, 'deviceAct'])->middleware('throttle:60,1,jv-scp-device-act')->name('display.shell.devices.act');
+});
+
 // Room broadcasts: a person in a live room sends it out through this node's stream server.
 Route::middleware('auth')->prefix('broadcasts')->group(function () {
     $b = \App\Http\Controllers\Broadcast\BroadcastController::class;
