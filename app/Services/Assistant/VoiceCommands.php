@@ -604,8 +604,14 @@ class VoiceCommands
             if (preg_match('/^(read it back|read that back|read the reply|read the reply back|read back the reply|read my reply)$/', $t)) {
                 return $this->heardReply($uid, $draft, (string) $draft['body']);
             }
-            if (preg_match('/^(send|send it|send that|send the reply|yes send it|ok send it|okay send it)$/', $t)) {
+            // The read-back ends with a question, so a plain yes or no is an answer to it.
+            if (preg_match('/^(send|send it|send that|send the reply|yes|yes please|yeah|yes send it|ok send it|okay send it)$/', $t)) {
                 return $this->fileReply($uid, $draft);
+            }
+            if (preg_match('/^(no|no thanks|dont|dont send it|do not send it)$/', $t)) {
+                Cache::forget($key);
+
+                return 'Reply dropped. Nothing was sent.';
             }
         }
         if (preg_match('/^(read|check)( me)?( my| the)?( unread| new)? (mail|email|emails|inbox)$/', $t)) {
@@ -722,7 +728,8 @@ class VoiceCommands
     private function people(string $uid, string $t): ?string
     {
         if (! preg_match('/^(?:what is|whats|what s) (.{2,60}?) (phone number|cell number|mobile number|number|phone|email address|email|mail address)$/', $t, $m)
-            || in_array($m[1], ['my', 'your', 'the', 'that', 'this', 'his', 'her', 'their'], true)) {
+            || preg_match('/^(my|your|our|the|a|an|that|this|his|her|their|its)( |$)/', $m[1])) {
+            // "What is the best phone" is a question for the assistant, not a contact.
             return null;
         }
         $mail = str_contains($m[2], 'mail');

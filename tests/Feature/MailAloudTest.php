@@ -151,6 +151,15 @@ class MailAloudTest extends TestCase
         $this->assertSame('Reply dropped. Nothing was sent.', $this->say($a, 'cancel'));
         $this->assertNull($this->say($a, 'send it'), 'With no reply waiting, "send it" is not a mail command.');
         $this->assertSame(1, DB::table('mail_drafts')->count());
+
+        // The read-back asks a question. A plain no drops the reply, and a plain yes files it.
+        $this->say($a, 'reply with see you then');
+        $this->assertSame('Reply dropped. Nothing was sent.', $this->say($a, 'No.'));
+        $this->assertSame(1, DB::table('mail_drafts')->count());
+        $this->say($a, 'reply with see you then');
+        $this->assertStringContainsString('approval list', $this->say($a, 'Yes.'));
+        $this->assertSame(2, DB::table('mail_drafts')->where('status', 'pending')->count());
+        Http::assertNothingSent();
     }
 
     public function test_another_persons_mail_is_never_read_marked_or_answered(): void
@@ -191,6 +200,7 @@ class MailAloudTest extends TestCase
         $this->assertSame("Ann Lee's email is ann@example.test.", $this->say($a, "what's ann lee's email address"));
         $this->assertSame('Bob Ray has no phone number saved.', $this->say($a, 'what is bob rays phone number'));
         $this->assertSame('I have no contact called zed.', $this->say($a, 'what is zeds number'));
+        $this->assertNull($this->say($a, 'what is the best phone'), 'A general question goes on to the assistant.');
 
         Carbon::setTestNow('2027-03-04 15:00:00');
         $event = function (string $uid, string $title, string $at): void {
