@@ -271,6 +271,20 @@ Route::middleware('auth')->prefix('broadcasts/scenes')->group(function () {
 Route::get('/live/{id}', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watch'])->whereUuid('id')->name('live.watch');
 Route::get('/live/{id}/state', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watchState'])->whereUuid('id')->middleware('throttle:60,1');
 
+// W-0547 - people outside the mesh: a person's email and telephone threads, the reply that waits for their yes, and their channels.
+Route::middleware('auth')->prefix('outside')->group(function () {
+    $oc = \App\Http\Controllers\Personal\OutsideController::class;
+    Route::get('/', [$oc, 'show'])->name('outside.show');
+    Route::get('/list', [$oc, 'list'])->middleware('throttle:60,1,olc-list')->name('outside.list');
+    Route::get('/threads/{id}', [$oc, 'thread'])->whereUuid('id')->middleware('throttle:120,1,olc-thread')->name('outside.thread');
+    Route::post('/threads/{id}/reply', [$oc, 'reply'])->whereUuid('id')->middleware('throttle:30,1,olc-reply')->name('outside.reply');
+    Route::post('/threads/{id}/call', [$oc, 'call'])->whereUuid('id')->middleware('throttle:20,1,olc-call')->name('outside.call');
+    Route::post('/messages/{id}/send', [$oc, 'send'])->whereUuid('id')->middleware('throttle:30,1,olc-send')->name('outside.send');
+    Route::post('/messages/{id}/discard', [$oc, 'discard'])->whereUuid('id')->middleware('throttle:30,1,olc-discard')->name('outside.discard');
+    Route::post('/channels', [$oc, 'saveChannel'])->middleware('throttle:20,1,olc-channel')->name('outside.channels.save');
+    Route::delete('/channels/{id}', [$oc, 'removeChannel'])->whereUuid('id')->middleware('throttle:20,1,olc-channel-remove')->name('outside.channels.remove');
+});
+
 Route::middleware('auth')->prefix('connections')->group(function () {
     $c = \App\Http\Controllers\Personal\ConnectionsController::class;
     Route::get('/', [$c, 'show'])->name('connections');

@@ -1,0 +1,437 @@
+<?php
+
+namespace App\Services\Outside;
+
+use App\Services\Credentials\CredentialAccess;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * People outside the mesh (W-0547): the threads a person has with someone who has no node,
+ * by email or by telephone.
+ *
+ * This class owns the store (outside_channels, outside_threads, outside_messages) and is the only
+ * caller of the channel adapters. A conversation list reads threads through OutsideThreads::for().
+ *
+ * The sending rule: a reply is stored as "pending" and nothing leaves the box. Only the owner's
+ * yes in a signed-in session (approve) hands it to the adapter. An email reply also sits in the
+ * mail approval list, so a yes given there counts too.
+ */
+class OutsideThreads
+{
+    public const KINDS = ['email', 'telephone'];
+
+    /** The most channels one person may set up. */
+    private const MAX_CHANNELS = 10;
+
+    public function __construct(
+        private readonly EmailChannel $email,
+        private readonly TelephoneChannel $telephone,
+        private readonly CredentialAccess $access,
+    ) {}
+
+    /**
+     * The read interface for a conversation list: a person's outside threads, newest first.
+     * Each row holds id, kind, address, name, contact_id, last_at, last_preview, unread and waiting
+     * (the count of replies that wait for the person's yes). Reads the store only.
+     *
+     * @param  object|string  $user  a user or a user id
+     * @return Collection<int, array<string, mixed>>
+     */
+    public static function for(object|string $user, int $limit = 200): Collection
+    {
+        if (! Schema::hasTable('outside_threads')) {
+            return collect();
+        }
+
+        return app(self::class)->threads(is_object($user) ? (string) $user->id : $user, $limit);
+    }
+
+    /** @return Collection<int, array<string, mixed>> */
+    public function threads(string $uid, int $limit = 200): Collection
+    {
+        $rows = DB::table('outside_threads')->where('user_id', $uid)->orderByDesc('last_at')->limit(max(1, min($limit, 500)))->get();
+        $waiting = $rows->isEmpty() ? collect() : DB::table('outside_messages')->where('user_id', $uid)->where('status', 'pending')
+            ->whereIn('thread_id', $rows->pluck('id')->all())->groupBy('thread_id')->selectRaw('thread_id, count(*) as n')->pluck('n', 'thread_id');
+
+        return $rows->map(fn ($t) => [
+            'id' => (string) $t->id, 'kind' => (string) $t->channel_kind, 'address' => (string) $t->address, 'name' => $t->name,
+            'contact_id' => $t->contact_id, 'last_at' => $t->last_at, 'last_preview' => $t->last_preview,
+            'unread' => (int) $t->unread, 'waiting' => (int) ($waiting[$t->id] ?? 0),
+        ])->values();
+    }
+
+    public function adapter(string $kind): ChannelAdapter
+    {
+        return match ($kind) {
+            'email' => $this->email,
+            'telephone' => $this->telephone,
+            default => throw new \InvalidArgumentException('Unknown channel kind.'),
+        };
+    }
+
+    /** An outside address in its stored form, or null when it is not one. Email is lower case. A number is digits after a +. */
+    public static function normalize(string $kind, string $address): ?string
+    {
+        $a = trim($address);
+        if ($kind === 'email') {
+            $a = mb_strtolower($a);
+
+            return strlen($a) <= 255 && filter_var($a, FILTER_VALIDATE_EMAIL) ? $a : null;
+        }
+        if ($kind !== 'telephone') {
+            return null;
+        }
+        $digits = (string) preg_replace('/[^0-9]/', '', $a);
+
+        return strlen($digits) >= 3 && strlen($digits) <= 16 ? '+'.$digits : null;
+    }
+
+    /**
+     * A person's channels for the page. The credential is named, never returned.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function channels(string $uid): Collection
+    {
+        $rows = DB::table('outside_channels')->where('user_id', $uid)->orderBy('created_at')->limit(self::MAX_CHANNELS)->get();
+        $ids = $rows->pluck('secret_id')->merge($rows->pluck('signing_secret_id'))->filter()->unique()->values()->all();
+        $names = $ids === [] ? collect() : DB::table('user_secrets')->whereIn('id', $ids)->pluck('name', 'id');
+
+        return $rows->map(fn ($c) => [
+            'id' => (string) $c->id, 'kind' => (string) $c->kind, 'label' => (string) $c->label, 'account' => $c->account,
+            'enabled' => (bool) $c->enabled,
+            'settings' => $c->kind === 'telephone' ? TelephoneChannel::config($c) : null,
+            'secret_id' => $c->secret_id, 'credential' => $c->secret_id ? ($names[$c->secret_id] ?? null) : null,
+            'signing_secret_id' => $c->signing_secret_id, 'signing_credential' => $c->signing_secret_id ? ($names[$c->signing_secret_id] ?? null) : null,
+            'hook_url' => $c->hook_token ? url('/api/v1/outside/hook/'.$c->hook_token) : null,
+        ] + $this->adapter((string) $c->kind)->describe($c))->values();
+    }
+
+    /**
+     * Adds a channel or changes one. Returns a plain sentence when it cannot be saved.
+     *
+     * @param  array<string, mixed>  $d  id, kind, label, account, config, secret_id, signing_secret_id, enabled
+     */
+    public function saveChannel(string $uid, array $d): object|string
+    {
+        $kind = (string) ($d['kind'] ?? '');
+        if (! in_array($kind, self::KINDS, true)) {
+            return 'That kind of channel is not known.';
+        }
+        $existing = empty($d['id']) ? null : DB::table('outside_channels')->where('id', $d['id'])->where('user_id', $uid)->where('kind', $kind)->first();
+        if (! empty($d['id']) && ! $existing) {
+            return 'That channel was not found.';
+        }
+        $row = ['enabled' => (bool) ($d['enabled'] ?? true), 'updated_at' => now()];
+        if ($kind === 'email') {
+            $account = mb_substr(trim((string) ($d['account'] ?? '')), 0, 80);
+            if ($account === '') {
+                return 'Choose the mail account this channel uses.';
+            }
+            // One channel per mail account.
+            $existing ??= DB::table('outside_channels')->where('user_id', $uid)->where('kind', 'email')->where('account', $account)->first();
+            $row += ['account' => $account, 'label' => mb_substr(trim((string) ($d['label'] ?? '')) ?: $account, 0, 80)];
+        } else {
+            $settings = TelephoneChannel::settings((array) ($d['config'] ?? []));
+            if (is_string($settings)) {
+                return $settings;
+            }
+            foreach (['secret_id', 'signing_secret_id'] as $column) {
+                $id = $d[$column] ?? null;
+                if (empty($id)) {
+                    $row[$column] = null;
+
+                    continue;
+                }
+                $secret = DB::table('user_secrets')->where('id', $id)->first();
+                if (! $secret || ($secret->kind ?? null) === CredentialAccess::ASSET_KIND || ! $this->access->mayUse($uid, $secret, 'connect')) {
+                    return 'That credential is not one you can use.';
+                }
+                $row[$column] = (string) $secret->id;
+            }
+            if ($row['secret_id'] === null) {
+                return 'Choose the stored credential of the telephone service.';
+            }
+            $row += ['config' => json_encode($settings), 'label' => mb_substr(trim((string) ($d['label'] ?? '')) ?: ($settings['provider'] ?: 'Telephone'), 0, 80)];
+        }
+        if ($existing) {
+            DB::table('outside_channels')->where('id', $existing->id)->update($row);
+
+            return DB::table('outside_channels')->where('id', $existing->id)->first();
+        }
+        if (DB::table('outside_channels')->where('user_id', $uid)->count() >= self::MAX_CHANNELS) {
+            return 'Remove a channel first.';
+        }
+        $id = (string) Str::uuid();
+        DB::table('outside_channels')->insert($row + [
+            'id' => $id, 'user_id' => $uid, 'kind' => $kind,
+            'hook_token' => $kind === 'telephone' ? Str::random(40) : null,
+            // Email starts from the last thirty days, so a new channel does not read the whole mailbox.
+            'collected_at' => $kind === 'email' ? now()->subDays(30) : null,
+            'created_at' => now(),
+        ]);
+
+        return DB::table('outside_channels')->where('id', $id)->first();
+    }
+
+    public function removeChannel(string $uid, string $id): bool
+    {
+        return DB::table('outside_channels')->where('id', $id)->where('user_id', $uid)->delete() === 1;
+    }
+
+    /** The channel a webhook address names, when it is switched on. */
+    public function channelByToken(string $token): ?object
+    {
+        return DB::table('outside_channels')->where('hook_token', $token)->where('enabled', true)->first();
+    }
+
+    /** Reads new mail of every email channel of this person into threads. One bounded batch a channel. */
+    public function collect(string $uid): int
+    {
+        $stored = 0;
+        foreach (DB::table('outside_channels')->where('user_id', $uid)->where('kind', 'email')->where('enabled', true)->limit(self::MAX_CHANNELS)->get() as $channel) {
+            $stored += $this->take($channel, $this->email->receive($channel));
+        }
+
+        return $stored;
+    }
+
+    /**
+     * Stores inbound messages of one channel. A message from a blocked contact, from an address that
+     * is not one, or already stored is left out. Returns how many were stored.
+     *
+     * @param  list<array<string, mixed>>  $inbound
+     */
+    public function take(object $channel, array $inbound): int
+    {
+        $uid = (string) $channel->user_id;
+        $kind = (string) $channel->kind;
+        $stored = 0;
+        foreach ($inbound as $m) {
+            $address = self::normalize($kind, (string) ($m['address'] ?? ''));
+            if ($address === null) {
+                continue;
+            }
+            $card = $this->contact($uid, $kind, $address);
+            if ($card && $card->contact_class === 'blocked') {
+                continue;
+            }
+            $thread = $this->open($uid, $kind, $address, isset($m['name']) ? (string) $m['name'] : null, $card);
+            $at = $m['at'] ?? now();
+            $body = (string) ($m['body'] ?? '');
+            $n = DB::table('outside_messages')->insertOrIgnore([
+                'id' => (string) Str::uuid(), 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channel->id,
+                'direction' => 'in', 'kind' => 'message', 'subject' => isset($m['subject']) ? mb_substr((string) $m['subject'], 0, 400) : null,
+                'body' => $body, 'external_id' => empty($m['external_id']) ? null : mb_substr((string) $m['external_id'], 0, 200),
+                'status' => 'received', 'created_at' => $at, 'updated_at' => now(),
+            ]);
+            if ($n === 0) {
+                continue;
+            }
+            DB::table('outside_threads')->where('id', $thread->id)->update([
+                'last_at' => $at, 'last_preview' => self::preview($body), 'unread' => DB::raw('unread + 1'), 'updated_at' => now(),
+            ]);
+            $stored++;
+        }
+
+        return $stored;
+    }
+
+    /** The thread with one outside address. It is made when it does not exist and matched to a contact card. */
+    public function open(string $uid, string $kind, string $address, ?string $name = null, ?object $card = null): object
+    {
+        $where = ['user_id' => $uid, 'channel_kind' => $kind, 'address' => $address];
+        $card ??= $this->contact($uid, $kind, $address);
+        $thread = DB::table('outside_threads')->where($where)->first();
+        if (! $thread) {
+            DB::table('outside_threads')->insertOrIgnore($where + [
+                'id' => (string) Str::uuid(), 'contact_id' => $card->id ?? null,
+                'name' => mb_substr(trim((string) ($card->name ?? $name ?? '')), 0, 160) ?: null,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+
+            return DB::table('outside_threads')->where($where)->first();
+        }
+        // A contact card added later is matched the next time the thread is used.
+        if ($card && (string) $thread->contact_id !== (string) $card->id) {
+            DB::table('outside_threads')->where('id', $thread->id)->update(['contact_id' => $card->id, 'name' => mb_substr((string) $card->name, 0, 160), 'updated_at' => now()]);
+            $thread = DB::table('outside_threads')->where('id', $thread->id)->first();
+        }
+
+        return $thread;
+    }
+
+    /** One thread of this person, or null. Another person's thread is never returned. */
+    public function thread(string $uid, string $id): ?object
+    {
+        return DB::table('outside_threads')->where('id', $id)->where('user_id', $uid)->first();
+    }
+
+    /**
+     * The newest messages of a thread, oldest first. Opening the thread marks it read.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function messages(string $uid, string $threadId, int $limit = 200): Collection
+    {
+        $thread = $this->thread($uid, $threadId);
+        if (! $thread) {
+            return collect();
+        }
+        $adapter = $this->adapter((string) $thread->channel_kind);
+        // A message that left through another queue (the mail approval list) takes its state from there.
+        foreach (DB::table('outside_messages')->where('thread_id', $threadId)->where('user_id', $uid)->whereIn('status', ['pending', 'approved'])->limit(50)->get() as $open) {
+            $now = $adapter->status($open);
+            if ($now !== null && $now !== $open->status) {
+                DB::table('outside_messages')->where('id', $open->id)->update(['status' => $now, 'sent_at' => $now === 'sent' ? now() : $open->sent_at, 'updated_at' => now()]);
+            }
+        }
+        if ((int) $thread->unread > 0) {
+            DB::table('outside_threads')->where('id', $threadId)->update(['unread' => 0, 'updated_at' => now()]);
+        }
+
+        return DB::table('outside_messages')->where('thread_id', $threadId)->where('user_id', $uid)->orderByDesc('created_at')->limit(max(1, min($limit, 500)))
+            ->get(['id', 'direction', 'kind', 'subject', 'body', 'status', 'error', 'created_at', 'sent_at'])
+            ->reverse()->values()->map(fn ($m) => (array) $m);
+    }
+
+    /**
+     * Holds a reply for the owner's yes. Nothing is sent here. Returns a plain sentence when it cannot be held.
+     */
+    public function reply(string $uid, string $threadId, string $body): object|string
+    {
+        $thread = $this->thread($uid, $threadId);
+        if (! $thread) {
+            return 'That thread was not found.';
+        }
+        $body = trim($body);
+        if ($body === '') {
+            return 'Write the reply first.';
+        }
+        $channel = $this->channelFor($thread);
+        if (! $channel) {
+            return 'Set up this channel first.';
+        }
+        $id = (string) Str::uuid();
+        DB::transaction(function () use ($id, $thread, $channel, $uid, $body) {
+            DB::table('outside_messages')->insert([
+                'id' => $id, 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channel->id, 'direction' => 'out', 'kind' => 'message',
+                'body' => $body, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            $extra = $this->adapter((string) $thread->channel_kind)->hold($channel, $thread, DB::table('outside_messages')->where('id', $id)->first());
+            if ($extra !== []) {
+                DB::table('outside_messages')->where('id', $id)->update($extra);
+            }
+            DB::table('outside_threads')->where('id', $thread->id)->update(['last_at' => now(), 'last_preview' => self::preview($body), 'updated_at' => now()]);
+        });
+
+        return DB::table('outside_messages')->where('id', $id)->first();
+    }
+
+    /**
+     * The owner's yes. Call it only from a signed-in session of the owner. The message is claimed
+     * first, so two presses send once. Returns a plain sentence when the message is not waiting.
+     */
+    public function approve(string $uid, string $messageId): object|string
+    {
+        $message = DB::table('outside_messages')->where('id', $messageId)->where('user_id', $uid)->where('direction', 'out')->where('kind', 'message')->first();
+        if (! $message) {
+            return 'That message was not found.';
+        }
+        $claimed = DB::table('outside_messages')->where('id', $messageId)->where('user_id', $uid)->whereIn('status', ['pending', 'failed'])
+            ->update(['status' => 'approved', 'approved_at' => now(), 'error' => null, 'updated_at' => now()]);
+        if ($claimed !== 1) {
+            return 'That message is not waiting for your yes.';
+        }
+        $thread = $this->thread($uid, (string) $message->thread_id);
+        $channel = $thread ? $this->channelFor($thread, $message->channel_id) : null;
+        $result = $channel
+            ? $this->adapter((string) $thread->channel_kind)->send($channel, $thread, $message)
+            : ['state' => 'failed', 'error' => 'Set up this channel first.'];
+        $state = in_array($result['state'] ?? '', ['sent', 'approved', 'rejected', 'failed'], true) ? $result['state'] : 'failed';
+        DB::table('outside_messages')->where('id', $messageId)->update([
+            'status' => $state, 'sent_at' => $state === 'sent' ? now() : null,
+            'error' => $state === 'failed' ? mb_substr((string) ($result['error'] ?? 'The message could not be sent.'), 0, 200) : null, 'updated_at' => now(),
+        ]);
+
+        return DB::table('outside_messages')->where('id', $messageId)->first();
+    }
+
+    /** The owner's no. A message that waits, or that failed, is dropped. */
+    public function discard(string $uid, string $messageId): bool
+    {
+        $message = DB::table('outside_messages')->where('id', $messageId)->where('user_id', $uid)->where('direction', 'out')->first();
+        if (! $message) {
+            return false;
+        }
+        $n = DB::table('outside_messages')->where('id', $messageId)->where('user_id', $uid)->whereIn('status', ['pending', 'failed'])
+            ->update(['status' => 'rejected', 'updated_at' => now()]);
+        if ($n !== 1) {
+            return false;
+        }
+        $thread = $this->thread($uid, (string) $message->thread_id);
+        if ($thread) {
+            $this->adapter((string) $thread->channel_kind)->withdraw($message);
+        }
+
+        return true;
+    }
+
+    /**
+     * Asks for a voice call on a telephone thread. No call is placed: the adapter's answer is kept
+     * on the thread, so the person sees that a telephone service is needed.
+     */
+    public function askCall(string $uid, string $threadId): object|string
+    {
+        $thread = $this->thread($uid, $threadId);
+        if (! $thread) {
+            return 'That thread was not found.';
+        }
+        if ($thread->channel_kind !== 'telephone') {
+            return 'A call needs a telephone number.';
+        }
+        $channel = $this->channelFor($thread);
+        $state = $channel ? (string) ($this->telephone->call($channel, $thread)['state'] ?? 'needs_service') : 'needs_service';
+        $id = (string) Str::uuid();
+        DB::table('outside_messages')->insert([
+            'id' => $id, 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channel->id ?? null, 'direction' => 'out', 'kind' => 'call',
+            'body' => '', 'status' => mb_substr($state, 0, 16), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return DB::table('outside_messages')->where('id', $id)->first();
+    }
+
+    /** The person's channel for a thread: the named one when it still exists, else their first one of the thread's kind that is on. */
+    private function channelFor(object $thread, mixed $preferred = null): ?object
+    {
+        $own = fn () => DB::table('outside_channels')->where('user_id', $thread->user_id)->where('kind', $thread->channel_kind)->where('enabled', true);
+        $preferred ??= DB::table('outside_messages')->where('thread_id', $thread->id)->where('direction', 'in')->orderByDesc('created_at')->value('channel_id');
+
+        return ($preferred ? $own()->where('id', $preferred)->first() : null) ?? $own()->orderBy('created_at')->first();
+    }
+
+    /** The contact card of an outside address, or null. Read from this person's own contacts only. */
+    private function contact(string $uid, string $kind, string $address): ?object
+    {
+        if (! Schema::hasTable('crm_contacts')) {
+            return null;
+        }
+        $q = DB::table('crm_contacts')->where('user_id', $uid)->whereNull('deleted_at');
+        if ($kind === 'email') {
+            $q->whereRaw('lower(email) = ?', [$address]);
+        } else {
+            $bare = ltrim($address, '+');
+            $q->whereIn('phone', [$address, $bare]);
+        }
+
+        return $q->orderBy('name')->first(['id', 'name', 'contact_class']);
+    }
+
+    private static function preview(string $body): string
+    {
+        return mb_substr(trim((string) preg_replace('/\s+/', ' ', $body)), 0, 200);
+    }
+}

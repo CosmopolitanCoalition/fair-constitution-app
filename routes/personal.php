@@ -148,3 +148,6 @@ Route::post('/devices/pair/poll', [\App\Http\Controllers\Personal\Api\DevicePair
 
 // A node's own display asks for a one-time sign-in link (TV kiosk mode). The key stays on the device.
 Route::middleware('api.key:kiosk:login')->post('/kiosk/ticket', [KioskTicketApiController::class, 'ticket']);
+
+// W-0547 - a telephone provider posts an inbound text here. No key: the token names the channel and the provider's signature is the guard.
+Route::post('/outside/hook/{token}', [\App\Http\Controllers\Personal\OutsideController::class, 'hook'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:120,1,olc-hook');

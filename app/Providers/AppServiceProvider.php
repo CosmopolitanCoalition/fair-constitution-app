@@ -41,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
 
         // W-0564 - the runner that starts the owner's coding agent program. Tests bind a fake here.
         $this->app->bind(\App\Services\Assistant\Brain\AgentProcess::class, \App\Services\Assistant\Brain\HostAgentProcess::class);
+
+        // W-0547 - a spoken text is held on the person's telephone channel. A person with no channel hears that texts are not set up.
+        $this->app->bind(\App\Services\Texts\TextProvider::class, \App\Services\Outside\OutsideTextProvider::class);
     }
 
     /**
