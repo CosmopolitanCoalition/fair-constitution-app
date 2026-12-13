@@ -128,7 +128,7 @@ const STYLES = ['color', 'background-color', 'font-family', 'font-size', 'font-w
 const MAX_ELEMENTS = 1500;
 
 /* Copy the look of each element of the page onto its copy. Parts that cannot be drawn safely are taken out:
-   scripts, frames, media, pictures from other places, the assistant's own panel, and anything typed into a hidden-text field. */
+   scripts, frames, media, pictures from other places, the assistant's own panel, and anything typed into a field the page shows as dots (a key, a PIN or a password). */
 function styledCopy(main) {
     const copy = main.cloneNode(true);
     const from = [main, ...main.querySelectorAll('*')];
@@ -145,7 +145,10 @@ function styledCopy(main) {
         for (const name of ['class', 'id', 'src', 'srcset', 'href', 'background']) dst.removeAttribute(name);
         for (const attr of Array.from(dst.attributes)) if (attr.name.startsWith('on') || attr.name.startsWith('data-')) dst.removeAttribute(attr.name);
         if (src.tagName === 'INPUT' || src.tagName === 'TEXTAREA') {
-            const secret = src.type === 'password' || src.autocomplete === 'one-time-code';
+            // A field the page shows as dots is a key, a PIN or a password. Its text never goes into the drawing.
+            const dots = cs.getPropertyValue('-webkit-text-security');
+            const secret = src.type === 'password' || src.type === 'hidden' || (dots !== '' && dots !== 'none')
+                || ['one-time-code', 'current-password', 'new-password'].includes(src.autocomplete);
             if (src.tagName === 'TEXTAREA') dst.textContent = secret ? '' : src.value;
             else dst.setAttribute('value', secret ? '' : src.value);
         }

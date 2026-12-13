@@ -110,6 +110,10 @@ test('a picture is taken only from a button, and a guest display has no button',
     assert.equal(lib.match(/getDisplayMedia\(/g).length, 1, 'the share picker is opened in one place');
     assert.ok(lib.includes('track.stop()'), 'the sharing stops when the frame is taken');
     assert.ok(!/addEventListener|setInterval|localStorage|sessionStorage|indexedDB/.test(lib), 'nothing runs on its own and nothing is stored in the browser');
+    // A key field is shown as dots by a style, not by type=password. The page drawing leaves its text out.
+    assert.match(lib, /getPropertyValue\('-webkit-text-security'\)/, 'a field shown as dots is never drawn with its text');
+    const css = await readFile(new URL('resources/css/cga/settings.css', root), 'utf8');
+    assert.match(css, /input\.settings-secret \{ -webkit-text-security: disc/, 'key fields are masked by this style');
     const drawer = await readFile(new URL('resources/js/Components/Node/AssistantDrawer.vue', root), 'utf8');
     const calls = drawer.match(/capture(Display|Page)\(\)/g) || [];
     assert.equal(calls.length, 2, 'the drawer captures in one function');
