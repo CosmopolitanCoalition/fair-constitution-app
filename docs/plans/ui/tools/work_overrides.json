@@ -656,6 +656,12 @@
    "note": "Desk 2026-12-12, fleet 2. Built: routines (fixed safe steps) run by voice, time of day or button, page /workspace/routines, spoken task commands. Proof: RoutinesTest (6 tests), page seen in Edge. Not built: menu entry, room voice loop reading a scheduled run aloud, dashboards.",
    "date": "2026-12-12",
    "title": "Tasks, routines and dashboards (J-0081 to J-0088)"
+  },
+  "W-0496": {
+   "status": "done",
+   "note": "Desk 2026-12-12. The operator answered all three. Name shape: as drawn in NODE_MESH_AND_DATA_SHARING.drawio pages 5 and 6 (the community tree is the DNS tree, each box serves its own zone, parent delegates to child). Domains and certificates: managed as owned credentials with renewal, same asset structure. Home reach: every node can be a community node and relay; a home may run internal DNS. Answers are in the rubric questions.",
+   "date": "2026-12-12",
+   "title": "Rule the three DNS questions"
   }
  }
 }
