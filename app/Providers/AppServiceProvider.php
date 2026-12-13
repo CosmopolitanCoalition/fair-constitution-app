@@ -39,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(\App\Services\Assistant\NodeAssistant::class);
         $this->app->bind(\App\Services\Assistant\NodeModelKey::class, fn ($app) => $app->make(\App\Services\Assistant\NodeAssistant::class));
 
+        // W-0554 - sound output to a speaker. The one implementation uses the services a person connected. Tests bind a fake here.
+        $this->app->bind(\App\Services\Media\SpeakerOutput::class, \App\Services\Media\ConnectorSpeakerOutput::class);
+
         // W-0564 - the runner that starts the owner's coding agent program. Tests bind a fake here.
         $this->app->bind(\App\Services\Assistant\Brain\AgentProcess::class, \App\Services\Assistant\Brain\HostAgentProcess::class);
     }

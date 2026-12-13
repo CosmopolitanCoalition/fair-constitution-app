@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  */
 class AssistantTools
 {
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume'];
 
     /**
      * What is missing before a tool can run, as a sentence to say, or null when the arguments are complete.
@@ -129,6 +129,8 @@ class AssistantTools
             'server_status' => ['text' => app(HostHealth::class)->sentence(), 'data' => app(HostHealth::class)->snapshot()],
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
+            // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.
+            'play', 'pause', 'next', 'volume' => app(\App\Services\Media\SoundTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

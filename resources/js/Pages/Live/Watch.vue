@@ -51,7 +51,7 @@ onBeforeUnmount(() => { hls?.destroy(); clearTimeout(timer); clearInterval(check
         <h1 class="text-xl font-semibold">{{ broadcast.title }}</h1>
         <p class="text-sm text-gray-300">{{ broadcast.by }}</p>
         <div class="w-full" :class="broadcast.framing === 'portrait' ? 'max-w-sm' : 'max-w-5xl'">
-            <video v-show="state === 'playing'" ref="video" controls autoplay playsinline muted class="w-full rounded-xl bg-black"
+            <video v-show="state === 'playing'" ref="video" :aria-label="broadcast.title" controls autoplay playsinline muted class="w-full rounded-xl bg-black"
                 :style="{ aspectRatio: broadcast.width + ' / ' + broadcast.height }"></video>
             <p v-if="state === 'waiting'" class="rounded-xl bg-white/10 p-8 text-center" role="status">{{ tx('watch_waiting', 'The broadcast has not started sending yet. This page will show it when it does.') }}</p>
             <p v-if="state === 'ended'" class="rounded-xl bg-white/10 p-8 text-center" role="status">{{ tx('watch_ended', 'This broadcast has ended.') }}</p>

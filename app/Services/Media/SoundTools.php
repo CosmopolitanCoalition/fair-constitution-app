@@ -1,0 +1,261 @@
+<?php
+
+namespace App\Services\Media;
+
+use App\Services\Assistant\AssistantAccess;
+use App\Services\Assistant\AssistantTools;
+use App\Services\Assistant\RoomDevices;
+use App\Services\Assistant\VoiceCommands;
+
+/**
+ * W-0554 - what the assistant's media tools do: play, pause, next and volume.
+ *
+ * Each tool takes a place to play ("where"): the name of a speaker or a speaker group, or this
+ * screen. With no place given, the place the person chose under Sound settings is used. A speaker
+ * is reached through the speaker output interface (SpeakerOutput) and never by brand. This screen
+ * is reached by a screen act that the player of the display follows.
+ *
+ * run() is called by AssistantTools after the permission check gave a permit. phrase() takes
+ * spoken words, and it asks the same permission check before it runs a tool.
+ */
+class SoundTools
+{
+    public const TOOLS = ['play', 'pause', 'next', 'volume'];
+
+    /** Words that mean the display the person is at. */
+    private const SCREEN_WORDS = ['here', 'screen', 'this screen', 'the screen', 'display', 'this display', 'the display'];
+
+    /** The most files one "play" sends to a speaker. */
+    private const QUEUE_FILES = 25;
+
+    public function __construct(
+        private readonly SpeakerOutput $output,
+        private readonly PersonalMediaFolder $folder,
+        private readonly SoundChoices $choices,
+    ) {}
+
+    /**
+     * Runs one media tool for a person. The caller holds a permit for it.
+     *
+     * @param  array<string, mixed>  $args  what (a title), where (a speaker name), level (0 to 100), direction (up, down, previous), stop (bool)
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    public function run(string $userId, string $toolId, array $args = []): array
+    {
+        $where = trim((string) ($args['where'] ?? ''));
+        $target = $this->target($userId, $where);
+        if ($target === null) {
+            $hint = $this->output->connected($userId) ? '' : ' No speaker is connected. Connect Home Assistant or a speaker under Connected services.';
+
+            return $this->say('I do not know a speaker called '.$where.'.'.$hint);
+        }
+        $speaker = $target['speaker'];
+
+        return match ($toolId) {
+            'play' => $this->play($userId, $speaker, trim((string) ($args['what'] ?? ''))),
+            'pause' => $this->transport($userId, $speaker, ! empty($args['stop']) ? 'stop' : 'pause', ! empty($args['stop']) ? 'Stopped' : 'Paused'),
+            'next' => ($args['direction'] ?? '') === 'previous'
+                ? $this->transport($userId, $speaker, 'previous', 'Went back one')
+                : $this->transport($userId, $speaker, 'next', 'Skipped'),
+            'volume' => $this->volume($userId, $speaker, $args),
+            default => $this->say('That tool is not built yet.'),
+        };
+    }
+
+    /**
+     * Spoken words that mean a media tool, run after the permission check. Null when the words are
+     * not such a command, so another command can take them. $t is lower case with no marks.
+     */
+    public function phrase(string $userId, string $t): ?string
+    {
+        $call = $this->parse($userId, $t);
+        if ($call === null) {
+            return null;
+        }
+        [$toolId, $args] = $call;
+        // The one permission check decides, and it records a refusal.
+        $d = app(AssistantAccess::class)->call($userId, $toolId, 'voice');
+        if (! $d['allowed']) {
+            return (string) $d['text'];
+        }
+
+        $r = app(AssistantTools::class)->run($d['permit'], $args);
+
+        // A spoken pause, skip or volume that worked needs no answer. A title that starts is named.
+        return isset($r['data']['where']) && ! isset($r['data']['item']) ? '' : $r['text'];
+    }
+
+    /**
+     * The tool and its arguments for spoken words, or null. Words that name a place are a command
+     * only when the place is a speaker the person has, or this screen.
+     *
+     * @return array{0: string, 1: array<string, mixed>}|null
+     */
+    public function parse(string $userId, string $t): ?array
+    {
+        if (preg_match('/^play (.+) (?:on|in) (?:the |my )?(.+)$/', $t, $m) && $this->isPlace($userId, $m[2])) {
+            $what = in_array($m[1], ['music', 'the music', 'it', 'something', 'that'], true) ? '' : $m[1];
+
+            return ['play', ['what' => $what, 'where' => $m[2]]];
+        }
+        if (preg_match('/^(next|skip|previous)(?: song| track)? (?:on|in) (?:the |my )?(.+)$/', $t, $m) && $this->isSpeaker($userId, $m[2])) {
+            return ['next', ['where' => $m[2], 'direction' => $m[1] === 'previous' ? 'previous' : 'next']];
+        }
+        if (preg_match('/^(?:set )?(?:the |my )?(.+?) volume (?:to )?(\d{1,3})(?: percent)?$/', $t, $m) && $this->isSpeaker($userId, $m[1])) {
+            return ['volume', ['where' => $m[1], 'level' => (int) $m[2]]];
+        }
+        if ((preg_match('/^(?:the |my )?(.+?) volume (up|down)$/', $t, $m) || preg_match('/^turn (?:the |my )?(.+?) (up|down)$/', $t, $m)) && $this->isSpeaker($userId, $m[1])) {
+            return ['volume', ['where' => $m[1], 'direction' => $m[2]]];
+        }
+        if (preg_match('/^(?:turn |switch )?(?:the )?volume (up|down) (?:on|in) (?:the |my )?(.+)$/', $t, $m) && $this->isSpeaker($userId, $m[2])) {
+            return ['volume', ['where' => $m[2], 'direction' => $m[1]]];
+        }
+        if (preg_match('/^(pause|stop|resume|play) (?:the |my )?(.+)$/', $t, $m) && $this->isSpeaker($userId, $m[2])) {
+            return in_array($m[1], ['pause', 'stop'], true)
+                ? ['pause', ['where' => $m[2], 'stop' => $m[1] === 'stop']]
+                : ['play', ['what' => '', 'where' => $m[2]]];
+        }
+        // "Play a title" with no place: only when the person's media folder holds that title.
+        if (preg_match('/^play (.+)$/', $t, $m) && $this->folder->find($userId, $m[1]) !== []) {
+            return ['play', ['what' => $m[1], 'where' => '']];
+        }
+
+        return null;
+    }
+
+    /**
+     * The place a call means. Null when a speaker was named and the person has none of that name.
+     *
+     * @return array{speaker: array<string, mixed>|null}|null  speaker is null for this screen
+     */
+    private function target(string $userId, string $where): ?array
+    {
+        if ($where !== '' && ! in_array(ConnectorSpeakerOutput::clean($where), self::SCREEN_WORDS, true) && ! in_array(strtolower($where), self::SCREEN_WORDS, true)) {
+            $speaker = $this->output->find($userId, $where);
+
+            return $speaker === null ? null : ['speaker' => $speaker];
+        }
+        if ($where === '') {
+            $chosen = $this->choices->get($userId)['output'];
+            if ($chosen !== SoundChoices::SCREEN) {
+                // A chosen speaker that is gone falls back to this screen.
+                return ['speaker' => $this->output->byId($userId, $chosen)];
+            }
+        }
+
+        return ['speaker' => null];
+    }
+
+    private function isSpeaker(string $userId, string $name): bool
+    {
+        return $this->output->find($userId, $name) !== null;
+    }
+
+    private function isPlace(string $userId, string $name): bool
+    {
+        return in_array($name, self::SCREEN_WORDS, true) || $this->isSpeaker($userId, $name);
+    }
+
+    /**
+     * Play a title, or go on with what was playing when no title is given.
+     *
+     * @param  array<string, mixed>|null  $speaker
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function play(string $userId, ?array $speaker, string $what): array
+    {
+        if ($what === '') {
+            return $this->transport($userId, $speaker, 'play', 'Playing');
+        }
+        if ($this->folder->root($userId) === null) {
+            return $this->say('Your media folder is not connected. Connect it under Connected services.');
+        }
+        // A speaker plays sound files. This screen plays sound and video.
+        $items = $this->folder->find($userId, $what, $speaker === null ? ['audio', 'video'] : ['audio']);
+        if ($items === []) {
+            return $this->say('I found nothing called "'.$what.'" in your media folder.');
+        }
+        $first = $items[0];
+        if ($speaker === null) {
+            VoiceCommands::sendToScreen($userId, 'media', 'open:'.$first['kind'].':'.$first['path']);
+
+            return $this->say('Playing '.$first['name'].' on this screen.', ['item' => $first, 'where' => SoundChoices::SCREEN]);
+        }
+        $said = $this->output->playMedia($userId, (string) $speaker['id'], $this->folder->outAddress($userId, $first['path']), $first['name']);
+        if ($said !== '') {
+            return $this->say($said);
+        }
+        // The other files of a folder follow in order. A speaker that takes no queue plays the first file only.
+        foreach (array_slice($items, 1, self::QUEUE_FILES - 1) as $item) {
+            if ($this->output->playMedia($userId, (string) $speaker['id'], $this->folder->outAddress($userId, $item['path']), $item['name'], true) !== '') {
+                break;
+            }
+        }
+
+        return $this->say('Playing '.$first['name'].' on '.$speaker['name'].'.', ['item' => $first, 'where' => $speaker['id']]);
+    }
+
+    /**
+     * Play, pause, stop, next or previous, on a speaker or on this screen.
+     *
+     * @param  array<string, mixed>|null  $speaker
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function transport(string $userId, ?array $speaker, string $action, string $done): array
+    {
+        if ($speaker === null) {
+            VoiceCommands::sendToScreen($userId, 'media', ['play' => 'resume', 'pause' => 'pause', 'stop' => 'close', 'next' => 'next', 'previous' => 'prev'][$action]);
+
+            return $this->say($done.' on this screen.', ['where' => SoundChoices::SCREEN]);
+        }
+        $said = $this->output->act($userId, (string) $speaker['id'], $action);
+
+        return $said !== '' ? $this->say($said) : $this->say($done.' on '.$speaker['name'].'.', ['where' => $speaker['id']]);
+    }
+
+    /**
+     * Set the volume to a level, or step it up or down.
+     *
+     * @param  array<string, mixed>|null  $speaker
+     * @param  array<string, mixed>  $args
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function volume(string $userId, ?array $speaker, array $args): array
+    {
+        $level = is_numeric($args['level'] ?? null) ? max(0, min(100, (int) $args['level'])) : null;
+        $direction = in_array($args['direction'] ?? null, ['up', 'down'], true) ? (string) $args['direction'] : null;
+        if ($level === null && $direction === null) {
+            return $this->say('Say a volume from 0 to 100, or say up or down.');
+        }
+        if ($speaker !== null) {
+            $said = $level !== null
+                ? $this->output->act($userId, (string) $speaker['id'], 'volume', $level)
+                : $this->output->act($userId, (string) $speaker['id'], 'volume_'.$direction);
+            if ($said !== '') {
+                return $this->say($said);
+            }
+
+            return $this->say($level !== null ? 'Volume '.$level.' on '.$speaker['name'].'.' : 'Volume '.$direction.' on '.$speaker['name'].'.', ['where' => $speaker['id']]);
+        }
+        // The speaker of the box with the display. Only the person the box names may change it.
+        $room = app(RoomDevices::class);
+        if (! $room->allowed($userId)) {
+            return $this->say('I cannot change the volume of this screen for this account. Use the volume control of the player, or name a speaker.');
+        }
+        if ($level === null) {
+            $now = $room->state();
+            $level = max(0, min(100, (int) ($now['speaker']['volume'] ?? 50) + ($direction === 'up' ? 10 : -10)));
+        }
+
+        return $room->act('volume', $level) === null ? $this->say('The room devices did not answer.') : $this->say('Volume '.$level.'.', ['where' => SoundChoices::SCREEN]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function say(string $text, array $data = []): array
+    {
+        return ['text' => $text, 'data' => $data];
+    }
+}

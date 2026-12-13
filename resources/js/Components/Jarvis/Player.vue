@@ -1,71 +1,362 @@
 <script setup>
-/* Large over the page, or small in the corner while you use other screens. */
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+/*
+ * The player of the display. Three sizes: large over the page, small in the corner while you use
+ * other screens, and full screen with large controls for a remote or a keyboard.
+ * A video can have several sound tracks and caption languages. The choice is kept for the person.
+ * A sound file plays on this screen or on the speaker the person chose under Sound settings.
+ */
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import { closePlayer, mediaSrc, player, setAutoplay, stepItem, subsSrc } from '@/lib/player';
+import NowPlaying from '@/Components/Jarvis/NowPlaying.vue';
+import { SCREEN, closePlayer, loadSound, mediaSrc, onSpeaker, playOnSpeaker, player, saveChoices, setAutoplay, setOutput, speakerAct, stepItem, subsSrc } from '@/lib/player';
 
 const { t } = useI18n();
+const root = ref(null);
 const el = ref(null);
+const dub = ref(null);
+const playBtn = ref(null);
 const showList = ref(false);
-function subs(on) {
-    player.subs = on;
-    const track = el.value?.textTracks?.[0];
-    if (track) track.mode = on ? 'showing' : 'disabled';
+const error = ref('');
+
+// The caption files and sound files beside the video, and the sound tracks inside it.
+const tracks = ref({ captions: [], audio: [] });
+const inside = ref([]);
+const audioPick = ref('main');
+const dubSrc = ref('');
+// Time and volume, for the large controls.
+const now = ref(0), length = ref(0), volume = ref(1), muted = ref(false);
+
+const isVideo = computed(() => player.item?.kind === 'video');
+const isAudio = computed(() => player.item?.kind === 'audio');
+// A sound file goes to the chosen speaker. A video keeps its sound on this screen.
+const remote = computed(() => isAudio.value && onSpeaker());
+// A sound file in the small size shows as the now-playing strip only.
+const tucked = computed(() => isAudio.value && player.mini && !player.full);
+const audioChoices = computed(() => [
+    { id: 'main', lang: null, label: t('c_personal.mdp_audio_main') },
+    ...inside.value,
+    ...tracks.value.audio.map(a => ({ id: `file:${a.lang}`, lang: a.lang, label: a.label, path: a.path })),
+]);
+const capPick = computed(() => {
+    if (!player.subs || !tracks.value.captions.length) return 'off';
+    return tracks.value.captions.some(c => c.lang === player.sound.cap) ? player.sound.cap : tracks.value.captions[0].lang;
+});
+const clock = s => {
+    const n = Math.max(0, Math.floor(s || 0));
+    const two = v => String(v).padStart(2, '0');
+    return n >= 3600 ? `${Math.floor(n / 3600)}:${two(Math.floor(n / 60) % 60)}:${two(n % 60)}` : `${Math.floor(n / 60)}:${two(n % 60)}`;
+};
+const fail = msg => { error.value = msg === 'failed' ? t('c_personal.failed') : (msg || ''); };
+
+/* Captions: show the chosen language and hide the others. */
+function applyCaptions() {
+    const list = el.value?.textTracks;
+    if (!list) return;
+    const want = capPick.value;
+    for (let i = 0; i < list.length; i++) list[i].mode = want !== 'off' && list[i].language === want ? 'showing' : 'disabled';
+}
+function pickCaption(lang) {
+    player.subs = lang !== 'off';
+    if (lang !== 'off') player.sound.cap = lang;
+    applyCaptions();
+    saveChoices(lang === 'off' ? { captionsOn: false } : { cap: lang, captionsOn: true });
+}
+const subs = on => pickCaption(on ? (tracks.value.captions.some(c => c.lang === player.sound.cap) ? player.sound.cap : (tracks.value.captions[0]?.lang || 'off')) : 'off');
+
+/* Sound tracks: one inside the video file, or a sound file beside it that plays in step with the picture. */
+function readInside() {
+    const list = el.value?.audioTracks;
+    inside.value = [];
+    if (!list || list.length < 2) return;
+    for (let i = 0; i < list.length; i++) inside.value.push({ id: `in:${i}`, lang: list[i].language || null, label: list[i].label || list[i].language || t('c_personal.mdp_audio_n', { n: i + 1 }) });
+}
+function useAudio(id, keep = true) {
+    const v = el.value;
+    const pick = audioChoices.value.find(a => a.id === id) || audioChoices.value[0];
+    audioPick.value = pick.id;
+    const list = v?.audioTracks;
+    if (pick.id.startsWith('file:')) {
+        dubSrc.value = mediaSrc({ path: pick.path });
+        if (v) v.muted = true;
+        nextTick(syncDub);
+    } else {
+        dubSrc.value = '';
+        if (v) v.muted = muted.value;
+        const index = pick.id.startsWith('in:') ? Number(pick.id.slice(3)) : 0;
+        if (list && list.length > 1) for (let i = 0; i < list.length; i++) list[i].enabled = i === index;
+    }
+    if (keep) saveChoices({ audio: pick.lang });
+}
+function syncDub() {
+    const v = el.value, d = dub.value;
+    if (!v || !d || !dubSrc.value) return;
+    if (Math.abs(d.currentTime - v.currentTime) > 0.3) d.currentTime = v.currentTime;
+    d.playbackRate = v.playbackRate;
+    d.volume = volume.value;
+    d.muted = muted.value;
+    if (v.paused && !d.paused) d.pause();
+    else if (!v.paused && d.paused) d.play()?.catch(() => {});
+}
+function ready() {
+    readInside();
+    length.value = el.value?.duration || 0;
+    applyCaptions();
+    // The person's kept sound language is used when this video has it.
+    const kept = player.sound.audio;
+    const match = kept ? audioChoices.value.find(a => a.lang === kept) : null;
+    useAudio(match ? match.id : 'main', false);
+}
+async function loadTracks(item) {
+    tracks.value = { captions: [], audio: [] };
+    inside.value = []; audioPick.value = 'main'; dubSrc.value = '';
+    if (item?.kind !== 'video') return;
+    try {
+        const r = await fetch(`/workspace/media/tracks?path=${encodeURIComponent(item.path)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (r.ok && player.item?.path === item.path) {
+            tracks.value = await r.json();
+            await nextTick();
+            applyCaptions();
+            if (el.value?.readyState >= 1) ready();
+        }
+    } catch { /* the video plays with its own sound and no captions */ }
+}
+
+/* Transport. With a sound file on a speaker, the speaker is asked. Else the element on this page. */
+async function toSpeaker(action, value = null) { fail(await speakerAct(action, value)); }
+function toggle() {
+    if (remote.value) { toSpeaker(player.playing ? 'pause' : 'play'); player.playing = !player.playing; return; }
+    const v = el.value;
+    if (!v) return;
+    if (v.paused) v.play()?.catch(() => {}); else v.pause();
+}
+function pause() { if (remote.value) { toSpeaker('pause'); player.playing = false; } else el.value?.pause(); }
+function resume() { if (remote.value) { toSpeaker('play'); player.playing = true; } else el.value?.play?.()?.catch(() => {}); }
+function seek(by) { if (el.value?.currentTime !== undefined) { el.value.currentTime = Math.max(0, el.value.currentTime + by); syncDub(); } }
+function seekTo(at) { if (el.value?.currentTime !== undefined) { el.value.currentTime = Number(at); syncDub(); } }
+function setVolume(level) {
+    volume.value = Math.max(0, Math.min(1, level));
+    if (remote.value) { toSpeaker('volume', Math.round(volume.value * 100)); return; }
+    if (el.value) el.value.volume = volume.value;
+    syncDub();
+}
+function mute(on) {
+    muted.value = on;
+    if (remote.value) { toSpeaker(on ? 'mute' : 'unmute'); return; }
+    if (el.value) el.value.muted = on || !!dubSrc.value;
+    syncDub();
 }
 const ended = () => { if (player.autoplay) stepItem(1); };
+const onPlay = () => { player.playing = true; syncDub(); };
+const onPause = () => { player.playing = false; syncDub(); };
+const onTime = () => { now.value = el.value?.currentTime || 0; syncDub(); };
+function onVolume() {
+    const v = el.value;
+    if (!v) return;
+    volume.value = v.volume;
+    if (!dubSrc.value) { muted.value = v.muted; return; }
+    // With a sound file beside the video, the video itself stays silent. Its volume control sets the other file.
+    if (!v.muted) { v.muted = true; muted.value = false; }
+    syncDub();
+}
+
+/* Full screen: the player covers the display, and the browser's own full screen is asked for too. */
+function setFull(on) {
+    player.full = on;
+    if (on) {
+        player.mini = false;
+        root.value?.requestFullscreen?.()?.catch(() => {});
+        nextTick(() => playBtn.value?.focus());
+    } else if (document.fullscreenElement) document.exitFullscreen?.()?.catch(() => {});
+}
+const onFullChange = () => { if (!document.fullscreenElement && player.full) player.full = false; };
+
+/* Where sound plays. */
+async function pickOutput(id) {
+    fail(await setOutput(id));
+    if (!isAudio.value || error.value) return;
+    if (onSpeaker()) { fail(await playOnSpeaker(player.item)); player.playing = !error.value; } else player.playing = false;
+}
+
+/* A new item: read its tracks, and send a sound file to the speaker when one is chosen. */
+watch(() => player.item?.path, async () => {
+    error.value = ''; now.value = 0; length.value = 0;
+    const item = player.item;
+    if (!item) return;
+    await loadSound();
+    loadTracks(item);
+    if (item.kind === 'audio' && onSpeaker()) { fail(await playOnSpeaker(item)); player.playing = !error.value; }
+});
+
+/* Keys of a keyboard and of a remote. Media keys work in every size. The other keys work in full screen. */
+function onKey(e) {
+    if (!player.item || e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
+    const media = { MediaPlayPause: toggle, MediaPlay: resume, MediaPause: pause, MediaStop: closePlayer, MediaTrackNext: () => stepItem(1), MediaTrackPrevious: () => stepItem(-1), MediaFastForward: () => seek(30), MediaRewind: () => seek(-30) };
+    const full = {
+        ' ': () => { if (tag !== 'BUTTON') toggle(); else return false; }, k: toggle,
+        ArrowLeft: () => seek(-10), ArrowRight: () => seek(10), ArrowUp: () => setVolume(volume.value + 0.05), ArrowDown: () => setVolume(volume.value - 0.05),
+        m: () => mute(!muted.value), c: () => subs(!player.subs), n: () => stepItem(1), p: () => stepItem(-1),
+        a: () => { const all = audioChoices.value; if (all.length > 1) useAudio(all[(all.findIndex(x => x.id === audioPick.value) + 1) % all.length].id); },
+        f: () => setFull(false), Escape: () => setFull(false), Backspace: () => setFull(false), BrowserBack: () => setFull(false),
+    };
+    const run = media[e.key] || (player.full ? full[e.key] : (e.key === 'f' && !player.mini && isVideo.value ? () => setFull(true) : null));
+    if (run && run() !== false) e.preventDefault();
+}
+
 function spoken(e) {
     if (e.detail.act !== 'player') return;
     const a = e.detail.arg;
-    if (a === 'pause') el.value?.pause();
-    else if (a === 'resume') el.value?.play?.();
-    else if (a === 'close') closePlayer();
-    else if (a === 'small') player.mini = true;
+    if (a === 'pause') pause();
+    else if (a === 'resume') resume();
+    else if (a === 'close') { if (remote.value) toSpeaker('stop'); closePlayer(); }
+    else if (a === 'small') { setFull(false); player.mini = true; }
     else if (a === 'big') player.mini = false;
+    else if (a === 'full') setFull(true);
     else if (a === 'subson' || a === 'subsoff') subs(a === 'subson');
-    else if (a === 'forward' || a === 'rewind') { if (el.value?.currentTime !== undefined) el.value.currentTime += a === 'forward' ? 30 : -30; }
+    else if (a === 'forward' || a === 'rewind') seek(a === 'forward' ? 30 : -30);
     else if (a === 'playlist' || a === 'noplaylist') showList.value = a === 'playlist';
-    else if (a.startsWith('goto:')) { if (el.value?.currentTime !== undefined) el.value.currentTime = Number(a.slice(5)); }
-    else stepItem(a === 'next' ? 1 : -1);
+    else if (a.startsWith('goto:')) seekTo(a.slice(5));
+    else if (a.startsWith('open:')) {
+        // A title the assistant chose: "open:kind:path".
+        const [, kind, ...rest] = a.split(':');
+        const path = rest.join(':');
+        player.list = []; player.item = { path, kind, name: path.split('/').pop(), dir: false }; player.mini = false;
+    } else stepItem(a === 'next' ? 1 : -1);
 }
-onMounted(() => window.addEventListener('jarvis:act', spoken));
-onBeforeUnmount(() => window.removeEventListener('jarvis:act', spoken));
+onMounted(() => {
+    window.addEventListener('jarvis:act', spoken);
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('fullscreenchange', onFullChange);
+});
+onBeforeUnmount(() => {
+    window.removeEventListener('jarvis:act', spoken);
+    window.removeEventListener('keydown', onKey);
+    document.removeEventListener('fullscreenchange', onFullChange);
+});
 </script>
 
 <template>
-    <section v-if="player.item" class="pl" :class="{ mini: player.mini }" :aria-label="player.item.name">
-        <div class="plh">
+    <section v-if="player.item" ref="root" class="pl" :class="{ mini: player.mini, full: player.full, tucked }" :aria-label="player.item.name">
+        <div v-show="!tucked && !player.full" class="plh">
             <strong>{{ player.item.name }}</strong>
             <button type="button" @click="stepItem(-1)">{{ t('c_personal.ws_prev') }}</button>
             <button type="button" @click="stepItem(1)">{{ t('c_personal.ws_next') }}</button>
             <button type="button" @click="player.mini = !player.mini">{{ player.mini ? t('c_personal.pl_big') : t('c_personal.pl_small') }}</button>
-            <button v-if="player.item.kind === 'video'" type="button" :aria-pressed="player.subs" @click="subs(!player.subs)">{{ t('c_personal.pl_subs') }}</button>
+            <button v-if="isVideo && !player.mini" type="button" @click="setFull(true)">{{ t('c_personal.mdp_full') }}</button>
             <button type="button" :aria-pressed="player.autoplay" @click="setAutoplay(!player.autoplay)">{{ t('c_personal.pl_autoplay') }}</button>
             <button type="button" :aria-pressed="showList" @click="showList = !showList">{{ t('c_personal.pl_list') }}</button>
             <button type="button" @click="closePlayer">{{ t('c_personal.md_close') }}</button>
         </div>
-        <video v-if="player.item.kind === 'video'" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" controls autoplay playsinline @ended="ended" @loadedmetadata="subs(player.subs)"><track kind="subtitles" :src="subsSrc(player.item)" :label="t('c_personal.pl_subs')"></video>
-        <audio v-else-if="player.item.kind === 'audio'" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" controls autoplay @ended="ended"></audio>
-        <img v-else :src="mediaSrc(player.item)" :alt="player.item.name">
-        <ol v-if="showList && !player.mini" class="plq">
+
+        <!-- Track and output choices. They stay in reach in the large size and in full screen. -->
+        <div v-show="!tucked && !player.mini" class="plc">
+            <label v-if="isVideo && tracks.captions.length">{{ t('c_personal.mdp_captions') }}
+                <select :value="capPick" :aria-label="t('c_personal.mdp_captions')" @change="pickCaption($event.target.value)">
+                    <option value="off">{{ t('c_personal.mdp_off') }}</option>
+                    <option v-for="c in tracks.captions" :key="c.lang" :value="c.lang">{{ c.lang === 'und' ? t('c_personal.mdp_default') : c.label }}</option>
+                </select>
+            </label>
+            <label v-if="isVideo && audioChoices.length > 1">{{ t('c_personal.mdp_audio') }}
+                <select :value="audioPick" :aria-label="t('c_personal.mdp_audio')" @change="useAudio($event.target.value)">
+                    <option v-for="a in audioChoices" :key="a.id" :value="a.id">{{ a.label }}</option>
+                </select>
+            </label>
+            <label v-if="isAudio && player.sound.connected">{{ t('c_personal.mdp_output') }}
+                <select :value="player.sound.output" :aria-label="t('c_personal.mdp_output')" :disabled="!player.sound.canChange" @change="pickOutput($event.target.value)">
+                    <option :value="SCREEN">{{ t('c_personal.mdp_this_screen') }}</option>
+                    <option v-for="s in player.sound.speakers" :key="s.id" :value="s.id">{{ s.name }}{{ s.group ? ' · ' + t('c_personal.mdp_group', { n: s.members }) : '' }}</option>
+                </select>
+            </label>
+            <Link v-else-if="isAudio && player.sound.loaded" href="/settings/sound">{{ t('c_personal.mdp_connect_link') }}</Link>
+        </div>
+        <p v-if="error && !tucked" class="ple" role="alert">{{ error }}</p>
+
+        <video v-if="isVideo" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!player.full" autoplay playsinline
+            @ended="ended" @loadedmetadata="ready" @play="onPlay" @pause="onPause" @timeupdate="onTime" @seeked="syncDub" @ratechange="syncDub" @volumechange="onVolume" @dblclick="setFull(!player.full)">
+            <track v-for="c in tracks.captions" :key="c.lang" kind="subtitles" :srclang="c.lang" :label="c.lang === 'und' ? t('c_personal.mdp_default') : c.label" :src="subsSrc(player.item, c.lang)">
+        </video>
+        <!-- A sound file beside the video in another language. It plays in step with the picture. -->
+        <audio v-if="isVideo && dubSrc" ref="dub" :key="dubSrc" :src="dubSrc" :aria-label="t('c_personal.mdp_audio')" preload="auto" @canplay="syncDub"></audio>
+        <audio v-if="isAudio && !remote" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!tucked" autoplay
+            @ended="ended" @play="onPlay" @pause="onPause" @timeupdate="onTime" @loadedmetadata="length = $event.target.duration || 0" @volumechange="onVolume"></audio>
+        <!-- A sound file that plays on a speaker: the controls ask the speaker. -->
+        <div v-else-if="remote && !tucked" class="plr">
+            <p role="status">{{ t('c_personal.mdp_on_speaker', { name: player.sound.outputName || '' }) }}</p>
+            <div class="plb">
+                <button type="button" @click="resume">{{ t('c_personal.mdp_play') }}</button>
+                <button type="button" @click="pause">{{ t('c_personal.mdp_pause') }}</button>
+                <button type="button" @click="toSpeaker('volume_down')">{{ t('c_personal.mdp_quieter') }}</button>
+                <button type="button" @click="toSpeaker('volume_up')">{{ t('c_personal.mdp_louder') }}</button>
+            </div>
+        </div>
+        <img v-else-if="!isVideo && !isAudio" :src="mediaSrc(player.item)" :alt="player.item.name">
+
+        <!-- Large controls for full screen. A remote or a keyboard reaches every one. -->
+        <div v-if="player.full" class="plf">
+            <p class="plt">{{ player.item.name }}</p>
+            <div class="pls">
+                <span>{{ clock(now) }}</span>
+                <input type="range" min="0" :max="length || 0" step="1" :value="now" :aria-label="t('c_personal.mdp_seek')" @input="seekTo($event.target.value)">
+                <span>{{ clock(length) }}</span>
+            </div>
+            <div class="plb">
+                <button type="button" @click="stepItem(-1)">{{ t('c_personal.ws_prev') }}</button>
+                <button type="button" @click="seek(-30)">{{ t('c_personal.mdp_back30') }}</button>
+                <button ref="playBtn" type="button" class="main" @click="toggle">{{ player.playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play') }}</button>
+                <button type="button" @click="seek(30)">{{ t('c_personal.mdp_fwd30') }}</button>
+                <button type="button" @click="stepItem(1)">{{ t('c_personal.ws_next') }}</button>
+                <button type="button" @click="setVolume(volume - 0.1)">{{ t('c_personal.mdp_quieter') }}</button>
+                <button type="button" @click="setVolume(volume + 0.1)">{{ t('c_personal.mdp_louder') }}</button>
+                <button type="button" :aria-pressed="muted" @click="mute(!muted)">{{ t('c_personal.mdp_mute') }}</button>
+                <button v-if="tracks.captions.length" type="button" :aria-pressed="player.subs" @click="subs(!player.subs)">{{ t('c_personal.pl_subs') }}</button>
+                <button type="button" @click="setFull(false)">{{ t('c_personal.mdp_leave_full') }}</button>
+            </div>
+            <p class="plk">{{ t('c_personal.mdp_keys') }}</p>
+        </div>
+
+        <ol v-if="showList && !player.mini && !player.full" class="plq">
             <li v-for="it in player.list.filter(i => !i.dir)" :key="it.path">
                 <button type="button" :aria-current="it.path === player.item.path" @click="player.item = it">{{ it.name }}</button>
             </li>
         </ol>
     </section>
+    <NowPlaying />
 </template>
 
 <style scoped>
 .pl { position: fixed; z-index: 80; inset: 3rem 3rem 6rem; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); box-shadow: 0 10px 36px rgb(0 0 0 / 0.6); }
 .pl.mini { inset: auto auto 6rem 1.5rem; width: min(26rem, 90vw); }
-.plh { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+/* A sound file in the small size: only the sound element stays, with no box. The strip shows it. */
+.pl.tucked { inset: auto auto 0 0; width: 0; height: 0; padding: 0; border: 0; box-shadow: none; overflow: hidden; }
+.pl.full { inset: 0; z-index: 200; border-radius: 0; border: 0; padding: 0; gap: 0; background: #000; color: #fff; }
+.plh, .plc { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .plh strong { margin-inline-end: auto; overflow-wrap: anywhere; }
-.plh button { min-height: 2.6rem; padding: 0.3rem 0.8rem; border-radius: 0.6rem; border: 1px solid var(--gov-border, currentColor); background: transparent; color: inherit; cursor: pointer; }
-.plh button[aria-pressed="true"] { background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }
-.plh button:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 2px; }
+.plh button, .plb button { min-height: 2.6rem; padding: 0.3rem 0.8rem; border-radius: 0.6rem; border: 1px solid var(--gov-border, currentColor); background: transparent; color: inherit; cursor: pointer; }
+.plh button[aria-pressed="true"], .plb button[aria-pressed="true"] { background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }
+.pl button:focus-visible, .pl select:focus-visible, .pl input:focus-visible, .pl a:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 2px; }
+.plc label { display: inline-flex; align-items: center; gap: 0.4rem; }
+.plc select { min-height: 2.6rem; padding: 0.2rem 0.5rem; border-radius: 0.6rem; border: 1px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); color: inherit; }
+.pl.full .plc { position: absolute; z-index: 2; inset: 1rem 1rem auto auto; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: rgb(0 0 0 / 0.7); font-size: 1.15rem; }
+.pl.full .plc select { background: #111; color: #fff; border-color: #fff; min-height: 3.2rem; font-size: 1.15rem; }
+.ple { margin: 0; color: var(--gov-danger, #b00020); }
+.pl.full .ple { position: absolute; z-index: 2; inset: 1rem auto auto 1rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: #000; color: #ffb4ab; }
 .pl video, .pl img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 .pl.mini video, .pl.mini img { flex: none; max-height: 14rem; }
 .pl audio { width: 100%; }
+.plr p { margin: 0 0 0.5rem; }
+.plb { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
+.plf { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1.25rem 1.1rem; background: #000; }
+.plf .plt { margin: 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
+.pls { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.pls input { flex: 1; height: 2.5rem; }
+.pl.full .plb button { min-height: 4rem; min-width: 6.5rem; padding: 0.5rem 1.2rem; font-size: 1.35rem; border: 2px solid #fff; border-radius: 0.9rem; background: #111; color: #fff; }
+.pl.full .plb button.main { min-width: 10rem; background: #fff; color: #000; font-weight: 700; }
+.pl.full .plb button[aria-pressed="true"] { background: #fff; color: #000; }
+.pl.full button:focus-visible, .pl.full select:focus-visible, .pl.full input:focus-visible { outline: 4px solid #ffd54a; outline-offset: 3px; }
+.plk { margin: 0; text-align: center; font-size: 1rem; color: #cfcfcf; }
 .plq { max-height: 30%; overflow-y: auto; margin: 0; }
 .plq button { background: transparent; border: 0; color: inherit; cursor: pointer; padding: 0.35rem; text-align: start; }
 .plq button[aria-current="true"] { font-weight: 700; text-decoration: underline; }

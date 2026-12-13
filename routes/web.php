@@ -374,6 +374,20 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::prefix('api')->middleware('throttle:240,1,jv-wapi')->group(base_path('routes/personal.php'));
 });
 
+// W-0554 sound and tracks: where sound plays (this screen or a speaker), the player's track choices, and one file for a speaker.
+Route::middleware('auth')->group(function () {
+    $so = \App\Http\Controllers\Personal\SoundController::class;
+    Route::get('/settings/sound', [$so, 'page'])->name('settings.sound');
+    Route::get('/settings/sound/list', [$so, 'state'])->middleware('throttle:60,1,mdp-sound-list')->name('settings.sound.list');
+    Route::get('/settings/sound/now', [$so, 'now'])->middleware('throttle:30,1,mdp-sound-now')->name('settings.sound.now');
+    Route::put('/settings/sound/choices', [$so, 'saveChoices'])->middleware('throttle:60,1,mdp-sound-choices')->name('settings.sound.choices');
+    Route::post('/settings/sound/output', [$so, 'saveOutput'])->middleware('throttle:30,1,mdp-sound-output')->name('settings.sound.output');
+    Route::post('/settings/sound/act', [$so, 'act'])->middleware('throttle:120,1,mdp-sound-act')->name('settings.sound.act');
+    Route::post('/settings/sound/play', [$so, 'play'])->middleware('throttle:60,1,mdp-sound-play')->name('settings.sound.play');
+    Route::get('/workspace/media/tracks', [\App\Http\Controllers\Personal\MediaController::class, 'tracks'])->middleware('throttle:120,1,mdp-media-tracks')->name('workspace.media.tracks');
+});
+Route::get('/sound/out/{token}', [\App\Http\Controllers\Personal\MediaController::class, 'out'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:600,1,mdp-sound-out')->name('sound.out');
+
 // Routines: a person's own named lists of steps. The page, the saves and the run button.
 Route::middleware('auth')->prefix('workspace/routines')->group(function () {
     $rt = \App\Http\Controllers\Personal\RoutinesController::class;
