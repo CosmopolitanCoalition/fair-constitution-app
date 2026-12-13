@@ -50,9 +50,9 @@ class HouseholdController extends Controller
 
     public function invite(Request $r, string $id)
     {
-        $d = $r->validate(['email' => 'required|email|max:255', 'role' => 'required|in:adult,child,guest', 'relationship' => 'nullable|string|max:60']);
+        $d = $r->validate(['email' => 'required|email|max:255', 'role' => 'required|in:adult,child,guest', 'relationship' => 'nullable|string|max:60', 'minor' => 'nullable|boolean']);
 
-        return $this->done($r, $this->households->invite((string) $r->user()->id, $id, $d['email'], $d['role'], $d['relationship'] ?? null));
+        return $this->done($r, $this->households->invite((string) $r->user()->id, $id, $d['email'], $d['role'], $d['relationship'] ?? null, (bool) ($d['minor'] ?? false)));
     }
 
     public function respond(Request $r, string $id)
@@ -65,9 +65,25 @@ class HouseholdController extends Controller
 
     public function member(Request $r, string $id, string $user)
     {
-        $d = $r->validate(['role' => 'required|in:head,adult,child,guest', 'relationship' => 'nullable|string|max:60']);
+        $d = $r->validate(['role' => 'required|in:head,adult,child,guest', 'relationship' => 'nullable|string|max:60', 'minor' => 'nullable|boolean']);
 
-        return $this->done($r, $this->households->setRole((string) $r->user()->id, $id, $user, $d['role'], $d['relationship'] ?? null));
+        return $this->done($r, $this->households->setRole((string) $r->user()->id, $id, $user, $d['role'], $d['relationship'] ?? null, isset($d['minor']) ? (bool) $d['minor'] : null));
+    }
+
+    /** The head makes a one-time invite link for a person who has no account yet. The page then shows the link. */
+    public function link(Request $r, string $id)
+    {
+        $d = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:255', 'role' => 'required|in:adult,child,guest',
+            'relationship' => 'nullable|string|max:60', 'minor' => 'nullable|boolean', 'days' => 'nullable|integer|min:1|max:30']);
+
+        return $this->done($r, $this->households->linkInvite((string) $r->user()->id, $id, $d['name'], $d['email'], $d['role'], $d['relationship'] ?? null,
+            (bool) ($d['minor'] ?? false), (int) ($d['days'] ?? Households::LINK_DAYS)));
+    }
+
+    /** The head cancels an invite link that nobody has used. */
+    public function cancelLink(Request $r, string $id, string $link)
+    {
+        return $this->done($r, $this->households->cancelLink((string) $r->user()->id, $id, $link));
     }
 
     public function remove(Request $r, string $id, string $user)

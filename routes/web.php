@@ -117,6 +117,12 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::post('/{id}/rule', [$h, 'rule'])->whereUuid('id');
     Route::post('/{id}/successor', [$h, 'successor'])->whereUuid('id');
 });
+// Household invite links: the head makes and cancels a one-time link for a person with no account yet.
+Route::middleware('auth')->prefix('household/{id}/links')->group(function () {
+    $h = \App\Http\Controllers\Personal\HouseholdController::class;
+    Route::post('/', [$h, 'link'])->whereUuid('id')->middleware('throttle:20,1')->name('household.links.store');
+    Route::delete('/{link}', [$h, 'cancelLink'])->whereUuid(['id', 'link'])->name('household.links.destroy');
+});
 // Household files: every member reads and downloads; a member who is not a guest adds; the uploader or the head renames and deletes.
 Route::middleware('auth')->prefix('household/{id}/files')->group(function () {
     $f = \App\Http\Controllers\Personal\HouseholdFilesController::class;

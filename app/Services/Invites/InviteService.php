@@ -80,6 +80,7 @@ class InviteService
                 'jurisdiction_id' => $spec['jurisdiction_id'] ?? null,
                 'space'           => $spec['space'] ?? null,
                 'space_id'        => $spec['space_id'] ?? null,
+                'household_id'    => $kind === Invite::KIND_HOUSEHOLD ? ($spec['household_id'] ?? null) : null,
             ], static fn ($v) => $v !== null),
             'label'           => $spec['label'] ?? $label,
             'max_uses'        => $maxUses,
@@ -170,6 +171,14 @@ class InviteService
                 return false;
             }
 
+            // A household link is spent only by the person who joins through it. The head who opens
+            // their own link, or a person who is a member already, leaves it unused.
+            if ($locked->kind === Invite::KIND_HOUSEHOLD
+                && ! app(\App\Services\Household\Households::class)->linkOpenFor((string) $locked->getKey(), (string) $user->getKey())
+            ) {
+                return false;
+            }
+
             $locked->uses = (int) $locked->uses + 1;
             $locked->save();
 
@@ -218,6 +227,14 @@ class InviteService
      */
     public function grantAccess(Invite $invite, User $user): void
     {
+        // A household link: the person joins the household with the role its head chose. The link
+        // row admits one person once, and refuses when it is used, cancelled or expired.
+        if ($invite->kind === Invite::KIND_HOUSEHOLD) {
+            app(\App\Services\Household\Households::class)->joinByLink((string) $invite->getKey(), (string) $user->getKey());
+
+            return;
+        }
+
         if ($invite->kind !== Invite::KIND_SPACE) {
             return;
         }
@@ -243,6 +260,7 @@ class InviteService
             Invite::KIND_CALL, Invite::KIND_COMMONS => $this->commonsDestination($spec),
             Invite::KIND_PROCEEDING => $this->proceedingDestination($spec),
             Invite::KIND_SPACE => $this->spaceDestination($inviter, $spec),
+            Invite::KIND_HOUSEHOLD => $this->householdDestination($inviter, $spec),
             default => throw new InvalidArgumentException("Unsupported invite kind [{$kind}]."),
         };
     }
@@ -277,6 +295,22 @@ class InviteService
         }
 
         return ['/civic/rooms/'.rawurlencode($spaceId), $space->title];
+    }
+
+    /**
+     * A household invite points at the Household page. Only the head of that household mints one.
+     *
+     * @return array{0:string,1:?string}
+     */
+    private function householdDestination(User $inviter, array $spec): array
+    {
+        $householdId = (string) ($spec['household_id'] ?? '');
+        $member = $householdId !== '' ? app(\App\Services\Household\Households::class)->membership((string) $inviter->getKey(), $householdId) : null;
+        if ($member?->role !== 'head') {
+            throw new InvalidArgumentException('Only the head of the household invites people.');
+        }
+
+        return ['/household', (string) DB::table('households')->where('id', $householdId)->value('name')];
     }
 
     /** @return array{0:string,1:?string} */

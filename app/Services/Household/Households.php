@@ -3,7 +3,12 @@
 namespace App\Services\Household;
 
 use App\Domain\Engine\ConstitutionalViolation;
+use App\Models\Invite;
+use App\Models\User;
+use App\Services\Invites\InviteService;
+use App\Support\RealPeople;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -73,7 +78,7 @@ class Households
     }
 
     /** Invite a person who has an account on this node. Returns a sentence when it cannot be done. */
-    public function invite(string $byId, string $householdId, string $email, string $role, ?string $relationship): ?string
+    public function invite(string $byId, string $householdId, string $email, string $role, ?string $relationship, bool $minor = false): ?string
     {
         if ($this->membership($byId, $householdId)?->role !== 'head') {
             return 'Only the head of the household invites people.';
@@ -86,8 +91,13 @@ class Households
         if ($row && $row->status !== 'left') {
             return $row->status === 'active' ? 'That person is already a member.' : 'That person is already invited.';
         }
-        $set = ['role' => in_array($role, ['adult', 'child', 'guest'], true) ? $role : 'adult', 'relationship' => $relationship ? mb_substr(trim($relationship), 0, 60) : null,
-            'status' => 'invited', 'invited_by' => $byId, 'joined_at' => null, 'updated_at' => now()];
+        $relationship = $this->relationshipOrNull($relationship);
+        if ($relationship !== null && ! in_array($relationship, self::RELATIONSHIPS, true)) {
+            return 'Choose one of the listed relationships.';
+        }
+        [$role, $minor] = $this->shape(in_array($role, ['adult', 'child', 'guest'], true) ? $role : 'adult', $minor);
+        $set = ['role' => $role, 'relationship' => $relationship,
+            'status' => 'invited', 'invited_by' => $byId, 'joined_at' => null, 'updated_at' => now()] + ($this->hasMinorFlag() ? ['is_minor' => $minor] : []);
         $row ? DB::table('household_members')->where('id', $row->id)->update($set)
             : DB::table('household_members')->insert($set + ['id' => (string) Str::uuid(), 'household_id' => $householdId, 'user_id' => $user->id, 'created_at' => now()]);
 
@@ -132,7 +142,7 @@ class Households
         return null;
     }
 
-    public function setRole(string $byId, string $householdId, string $userId, string $role, ?string $relationship): ?string
+    public function setRole(string $byId, string $householdId, string $userId, string $role, ?string $relationship, ?bool $minor = null): ?string
     {
         if ($this->membership($byId, $householdId)?->role !== 'head' || ! in_array($role, self::ROLES, true)) {
             return 'Only the head of the household changes roles.';
@@ -140,6 +150,20 @@ class Households
         $target = $this->membership($userId, $householdId);
         if (! $target) {
             return 'That person is not an active member.';
+        }
+        // With no word on age, the child role means a minor, the adult role means an adult, and any other role keeps the flag.
+        $minor ??= $role === 'child' || (! empty($target->is_minor) && $role !== 'adult');
+        if (! $minor && $role === 'child') {
+            $role = 'adult';
+        }
+        if ($minor && $role === 'head') {
+            return 'A minor cannot be the head of a household. Change them to an adult first.';
+        }
+        [$role, $minor] = $this->shape($role, $minor);
+        $relationship = $this->relationshipOrNull($relationship);
+        // A relationship written in free words before the list existed stays until the head changes it.
+        if ($relationship !== null && ! in_array($relationship, self::RELATIONSHIPS, true) && $relationship !== $target->relationship) {
+            return 'Choose one of the listed relationships.';
         }
         if ($target->role === 'head' && $role !== 'head') {
             $other = $this->otherHead($householdId, $userId);
@@ -150,7 +174,7 @@ class Households
                 return $problem;
             }
         }
-        DB::table('household_members')->where('id', $target->id)->update(['role' => $role, 'relationship' => $relationship ? mb_substr(trim($relationship), 0, 60) : null, 'updated_at' => now()]);
+        DB::table('household_members')->where('id', $target->id)->update(['role' => $role, 'relationship' => $relationship, 'updated_at' => now()] + ($this->hasMinorFlag() ? ['is_minor' => $minor] : []));
         // A head needs no successor entry, and a child or a guest cannot be one.
         if ($role !== 'adult') {
             $this->forgetSuccessor($householdId, [$userId]);
@@ -179,7 +203,8 @@ class Households
         if ($this->membership($byId, $householdId)?->role !== 'head') {
             return 'Only the head of the household names who takes over.';
         }
-        if ($userId !== null && $this->membership($userId, $householdId)?->role !== 'adult') {
+        $next = $userId !== null ? $this->membership($userId, $householdId) : null;
+        if ($userId !== null && ($next?->role !== 'adult' || ! empty($next->is_minor))) {
             return 'Choose an adult who has joined the household.';
         }
         DB::table('households')->where('id', $householdId)->update(['successor_user_id' => $userId, 'updated_at' => now()]);
@@ -414,7 +439,7 @@ class Households
         $mine = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
             ->where('m.user_id', $userId)->whereIn('m.status', ['active', 'invited'])->orderBy('h.created_at')->get(['h.id', 'h.name', 'h.organization_id', 'm.role', 'm.status', 'm.invited_by']);
         $names = fn ($ids) => DB::table('users')->whereIn('id', $ids)->get(['id', 'name', 'display_name', 'email'])->keyBy('id');
-        $out = ['home_id' => $home->id, 'households' => [], 'invitations' => [], 'rules' => self::RULES];
+        $out = ['home_id' => $home->id, 'households' => [], 'invitations' => [], 'rules' => self::RULES, 'relationships' => self::RELATIONSHIPS];
         $rows = DB::table('households')->whereIn('id', $mine->pluck('id'))->get()->keyBy('id');
         $registered = $mine->where('status', 'active')->pluck('organization_id')->filter()->map(fn ($v) => (string) $v)->values()->all();
         $registrations = $registered ? app(HouseholdRegistrar::class)->describe($registered) : [];
@@ -434,7 +459,8 @@ class Households
                 'decision_rule' => $rows[$h->id]->decision_rule ?? self::RULES[0],
                 'successor_user_id' => $rows[$h->id]->successor_user_id ?? null,
                 'members' => $members->map(fn ($m) => ['user_id' => $m->user_id, 'name' => ($people[$m->user_id]->display_name ?? null) ?: ($people[$m->user_id]->name ?? ''),
-                    'email' => $h->role === 'head' ? ($people[$m->user_id]->email ?? null) : null, 'role' => $m->role, 'relationship' => $m->relationship, 'status' => $m->status, 'me' => (string) $m->user_id === $userId])->values(),
+                    'email' => $h->role === 'head' ? ($people[$m->user_id]->email ?? null) : null, 'role' => $m->role, 'relationship' => $m->relationship, 'is_minor' => ! empty($m->is_minor), 'status' => $m->status, 'me' => (string) $m->user_id === $userId])->values(),
+                'link_invites' => $h->role === 'head' ? $this->linkInvites((string) $h->id) : [],
                 'calendars' => DB::table('personal_calendars')->where('household_id', $h->id)->orderBy('name')->get(['id', 'name']),
                 'task_lists' => DB::table('task_projects')->where('household_id', $h->id)->orderBy('name')->get(['id', 'name']),
                 'notes' => DB::table('personal_notes')->where('household_id', $h->id)->whereNull('deleted_at')->where('status', 'active')->count(),
@@ -442,5 +468,178 @@ class Households
         }
 
         return $out;
+    }
+
+    // ── Relationship roles, the minor flag, and invite links for people with no account yet ──
+
+    /** What a member is to the household. The head picks one for each person. */
+    public const RELATIONSHIPS = ['partner', 'parent', 'child', 'relative', 'housemate', 'carer', 'friend', 'guest'];
+
+    /** An invite link works for this many days unless the head picks another number. */
+    public const LINK_DAYS = 7;
+
+    private ?bool $minorFlag = null;
+
+    private ?bool $linkTable = null;
+
+    /**
+     * The head makes a one-time link for a person who has no account on this node. The head passes
+     * the link on; the node sends no mail. The person who makes an account through the link joins
+     * the household with the chosen role. Returns a sentence when it cannot be done.
+     */
+    public function linkInvite(string $byId, string $householdId, string $name, string $email, string $role, ?string $relationship, bool $minor = false, int $days = self::LINK_DAYS): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household invites people.';
+        }
+        if (! $this->hasLinkTable()) {
+            return 'Invite links are not set up on this node yet.';
+        }
+        if ((string) config('cga.registration', 'open') === 'closed') {
+            return 'This node does not take new accounts. The operator of the node makes the account first.';
+        }
+        $name = mb_substr(trim($name), 0, 120);
+        $email = mb_strtolower(trim($email));
+        if ($name === '' || ! RealPeople::isReal($email)) {
+            return 'Enter the name and a working email address of the person.';
+        }
+        if (RealPeople::byEmail($email)) {
+            return 'That person already has an account on this node. Invite them with their email address instead.';
+        }
+        $relationship = $this->relationshipOrNull($relationship);
+        if ($relationship !== null && ! in_array($relationship, self::RELATIONSHIPS, true)) {
+            return 'Choose one of the listed relationships.';
+        }
+        if (DB::table('household_link_invites')->where('household_id', $householdId)->where('email', $email)->where('status', 'pending')->where('expires_at', '>', now())->exists()) {
+            return 'That person already has an invite link. Cancel it to make a new one.';
+        }
+        $inviter = User::query()->find($byId);
+        if (! $inviter) {
+            return 'Only the head of the household invites people.';
+        }
+        [$role, $minor] = $this->shape(in_array($role, ['adult', 'child', 'guest'], true) ? $role : 'adult', $minor);
+        try {
+            DB::transaction(function () use ($inviter, $byId, $householdId, $name, $email, $role, $relationship, $minor, $days) {
+                [, $invite] = app(InviteService::class)->mint($inviter, ['kind' => Invite::KIND_HOUSEHOLD, 'household_id' => $householdId, 'max_uses' => 1, 'ttl_days' => max(1, min(30, $days))]);
+                DB::table('household_link_invites')->insert(['id' => (string) Str::uuid(), 'household_id' => $householdId, 'invite_id' => (string) $invite->getKey(),
+                    'name' => $name, 'email' => $email, 'role' => $role, 'relationship' => $relationship, 'is_minor' => $minor, 'status' => 'pending',
+                    'invited_by' => $byId, 'expires_at' => $invite->expires_at, 'created_at' => now(), 'updated_at' => now()]);
+            });
+        } catch (\InvalidArgumentException $e) {
+            return $e->getMessage();
+        }
+
+        return null;
+    }
+
+    /** The head cancels a link that nobody has used. The link stops working at once. */
+    public function cancelLink(string $byId, string $householdId, string $linkId): ?string
+    {
+        if ($this->membership($byId, $householdId)?->role !== 'head') {
+            return 'Only the head of the household cancels an invite link.';
+        }
+        $row = $this->hasLinkTable() ? DB::table('household_link_invites')->where('id', $linkId)->where('household_id', $householdId)->where('status', 'pending')->first() : null;
+        if (! $row) {
+            return 'That invite link is not open.';
+        }
+        DB::table('household_link_invites')->where('id', $row->id)->update(['status' => 'cancelled', 'updated_at' => now()]);
+        $handle = DB::table('invites')->where('id', $row->invite_id)->value('handle');
+        if ($handle !== null) {
+            app(InviteService::class)->revoke((string) $handle);
+        }
+
+        return null;
+    }
+
+    /** True while this person can still join through the link: it is unused, not cancelled, not expired, and they are not a member yet. */
+    public function linkOpenFor(string $inviteId, string $userId): bool
+    {
+        return $this->openLink($inviteId, $userId) !== null;
+    }
+
+    /**
+     * The person who came through an invite link joins the household with the role the head chose.
+     * A link admits one person, once. Returns false when the link is used, cancelled or expired.
+     */
+    public function joinByLink(string $inviteId, string $userId): bool
+    {
+        $row = $this->openLink($inviteId, $userId);
+        if (! $row) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($row, $userId): bool {
+            // Only the first person to arrive changes the link from pending to joined.
+            if (DB::table('household_link_invites')->where('id', $row->id)->where('status', 'pending')->update(['status' => 'joined', 'joined_user_id' => $userId, 'updated_at' => now()]) !== 1) {
+                return false;
+            }
+            [$role, $minor] = $this->shape(in_array($row->role, ['adult', 'child', 'guest'], true) ? (string) $row->role : 'adult', (bool) $row->is_minor);
+            $set = ['role' => $role, 'relationship' => $row->relationship, 'status' => 'active', 'invited_by' => $row->invited_by, 'joined_at' => now(), 'updated_at' => now()]
+                + ($this->hasMinorFlag() ? ['is_minor' => $minor] : []);
+            $old = DB::table('household_members')->where('household_id', $row->household_id)->where('user_id', $userId)->first();
+            $old ? DB::table('household_members')->where('id', $old->id)->update($set)
+                : DB::table('household_members')->insert($set + ['id' => (string) Str::uuid(), 'household_id' => $row->household_id, 'user_id' => $userId, 'created_at' => now()]);
+
+            return true;
+        });
+    }
+
+    /** The open link row for an invite, when this person may still use it. */
+    private function openLink(string $inviteId, string $userId): ?object
+    {
+        if (! $this->hasLinkTable()) {
+            return null;
+        }
+        $row = DB::table('household_link_invites as l')->join('households as h', 'h.id', '=', 'l.household_id')->whereNull('h.deleted_at')
+            ->where('l.invite_id', $inviteId)->where('l.status', 'pending')->where('l.expires_at', '>', now())->select('l.*')->first();
+
+        return $row && ! $this->membership($userId, (string) $row->household_id) ? $row : null;
+    }
+
+    /** @return list<array<string, mixed>> the open invite links of a household, with the address the head passes on */
+    private function linkInvites(string $householdId): array
+    {
+        if (! $this->hasLinkTable()) {
+            return [];
+        }
+
+        return DB::table('household_link_invites as l')->join('invites as i', 'i.id', '=', 'l.invite_id')->whereNull('i.revoked_at')
+            ->where('l.household_id', $householdId)->where('l.status', 'pending')->where('l.expires_at', '>', now())->orderBy('l.created_at')
+            ->get(['l.id', 'l.name', 'l.email', 'l.role', 'l.relationship', 'l.is_minor', 'l.expires_at', 'i.handle'])
+            ->map(fn ($l) => ['id' => $l->id, 'name' => $l->name, 'email' => $l->email, 'role' => $l->role, 'relationship' => $l->relationship,
+                'is_minor' => (bool) $l->is_minor, 'expires_at' => \Illuminate\Support\Carbon::parse($l->expires_at)->toIso8601String(), 'url' => url('/i/'.$l->handle)])->values()->all();
+    }
+
+    /**
+     * The role and the minor flag that go together. A minor is a child or a guest, so a minor has
+     * no head rights and cannot be named to take over. The child role always means a minor.
+     *
+     * @return array{0:string,1:bool}
+     */
+    private function shape(string $role, bool $minor): array
+    {
+        if ($role === 'child' || ($minor && $role === 'adult')) {
+            return ['child', true];
+        }
+
+        return [$role, $minor && $role === 'guest'];
+    }
+
+    private function relationshipOrNull(?string $relationship): ?string
+    {
+        $relationship = $relationship !== null ? mb_substr(trim($relationship), 0, 60) : '';
+
+        return $relationship !== '' ? $relationship : null;
+    }
+
+    /** True when the membership table has the minor flag. Older test fixtures do not. */
+    private function hasMinorFlag(): bool
+    {
+        return $this->minorFlag ??= Schema::hasColumn('household_members', 'is_minor');
+    }
+
+    private function hasLinkTable(): bool
+    {
+        return $this->linkTable ??= Schema::hasTable('household_link_invites') && Schema::hasTable('invites');
     }
 }
