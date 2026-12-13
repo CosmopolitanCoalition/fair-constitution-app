@@ -49,8 +49,14 @@ class AssistantService
         $this->screen = $this->guest === null ? $this->screens->current($userId, $chat['screen'] ?? null) : null;
         $llm = $this->llm($userId, $chat['brain'] ?? null);
         $this->held = null;
-        // The node's own model has a daily number of requests a person. A guest turn is not counted.
-        if ($llm && ($llm['node'] ?? false) && $this->guest === null) {
+        // The node's own model has a daily number of requests a person. A guest turn is not counted,
+        // and it gets the node's model only while the operator shares that model with people.
+        if ($llm && ($llm['node'] ?? false) && $this->guest !== null) {
+            if (! app(NodeAssistant::class)->shared()) {
+                $this->held = 'off';
+                $llm = null;
+            }
+        } elseif ($llm && ($llm['node'] ?? false)) {
             $gate = app(NodeAssistant::class)->admit($userId);
             if ($gate === 'ok') {
                 app(NodeAssistant::class)->count($userId);
@@ -93,7 +99,9 @@ class AssistantService
 
             return $this->out(match ($this->held) {
                 'quota' => 'You have used today\'s requests on the model this node shares. I can still run tools by phrase. '.$try.' To keep asking free questions today, add your own model key under Settings, Services.',
-                'off' => 'The operator of this node does not share a model, and you have not added your own model key. I can still run tools by phrase. '.$try.' You can add your own model key under Settings, Services.',
+                'off' => $this->guest !== null
+                    ? 'The operator of this node does not share a model with guests. I can still run tools by phrase. Try: "What is on today".'
+                    : 'The operator of this node does not share a model, and you have not added your own model key. I can still run tools by phrase. '.$try.' You can add your own model key under Settings, Services.',
                 default => 'No model is connected to this node, so I can only run tools by phrase. '.$try,
             }, 'router');
         }

@@ -88,6 +88,14 @@ class NodeAssistant implements NodeModelKey
         return $limit > 0 && $this->used($userId) >= $limit ? 'quota' : 'ok';
     }
 
+    /** True while the operator shares the node's model with people. A node with no saved setting shares it. */
+    public function shared(): bool
+    {
+        $s = $this->settings();
+
+        return $s === null || (bool) $s->enabled;
+    }
+
     /** The requests this person made on the node's model today. */
     public function used(string $userId): int
     {

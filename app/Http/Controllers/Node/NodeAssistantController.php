@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
 use App\Services\Assistant\NodeAssistant;
+use App\Support\DisplaySession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,6 +16,8 @@ use Inertia\Inertia;
  * The shared-model page is where the node operator gives every person the node's own model.
  * Any signed-in person reads both pages. Only the operator reads the model's address and name,
  * and only the operator changes anything. The model key goes to the vault and is never sent back.
+ * The operator check is DisplaySession::operator: a shared display that a PIN opened, a guest uses
+ * or a lock holds is never an operator session.
  */
 class NodeAssistantController extends Controller
 {
@@ -43,18 +46,18 @@ class NodeAssistantController extends Controller
 
     public function page(Request $r)
     {
-        return Inertia::render('Node/AssistantShared', $this->node->summary((bool) $r->user()->is_operator));
+        return Inertia::render('Node/AssistantShared', $this->node->summary(DisplaySession::operator($r)));
     }
 
     public function data(Request $r): JsonResponse
     {
-        return response()->json($this->node->summary((bool) $r->user()->is_operator));
+        return response()->json($this->node->summary(DisplaySession::operator($r)));
     }
 
     /** Saves the operator's choice. A key typed here goes to the credential vault. */
     public function save(Request $r): JsonResponse
     {
-        abort_unless((bool) $r->user()->is_operator, 403);
+        abort_unless(DisplaySession::operator($r), 403);
         abort_unless($this->node->ready(), 422, 'This node cannot store the assistant setting yet. Run the database update first.');
         $d = $r->validate([
             'enabled' => 'required|boolean',
@@ -71,7 +74,7 @@ class NodeAssistantController extends Controller
     /** Removes the node's model and its key. */
     public function forget(Request $r): JsonResponse
     {
-        abort_unless((bool) $r->user()->is_operator, 403);
+        abort_unless(DisplaySession::operator($r), 403);
         abort_unless($this->node->ready(), 422, 'This node has no assistant setting.');
         $this->node->forgetModel();
 

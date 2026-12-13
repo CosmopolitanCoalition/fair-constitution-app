@@ -155,6 +155,10 @@ class AssistantFirstLoginTest extends TestCase
         $held = $this->actingAs($new)->postJson('/node/assistant/chat', ['message' => 'Tell me something about tides'])->assertOk()->json();
         $this->assertSame('router', $held['mode']);
         $this->assertStringContainsString('does not share a model', $held['text']);
+        // A guest turn on a shared display does not reach the unshared model either.
+        $guest = app(\App\Services\Assistant\AssistantService::class)->reply($new->id, 'Tell me something about tides', [], ['guest_household' => (string) Str::uuid()]);
+        $this->assertSame('router', $guest['mode']);
+        $this->assertStringContainsString('does not share a model with guests', $guest['text']);
         Http::assertNothingSent();
         $this->assertSame('model', $this->actingAs($op)->postJson('/node/assistant/chat', ['message' => 'Tell me something about tides'])->assertOk()->json('mode'));
         $this->assertFalse(app(NodeAssistant::class)->offersFirstStep());
