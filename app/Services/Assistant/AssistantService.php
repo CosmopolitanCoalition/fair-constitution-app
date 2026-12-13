@@ -27,6 +27,9 @@ class AssistantService
     /** The household a guest on a shared display reads from. Null for a person's own assistant. */
     private ?string $guest = null;
 
+    /** Set when a shared key was passed over because its limit is spent and no other model can answer. A plain sentence. */
+    private ?string $stopped = null;
+
     /** The tools a guest may use, to read only. */
     private const GUEST_TOOLS = ['agenda', 'tasks', 'journal'];
 
@@ -75,6 +78,10 @@ class AssistantService
             return $this->runTool($userId, $short['tool'], $short['args'], 'router');
         }
         if ($best === null) {
+            if ($this->stopped !== null) {
+                return $this->out($this->stopped, 'limit');
+            }
+
             return $this->out('No model is connected to this node, so I can only run tools by phrase. Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".', 'router');
         }
         $after = $best['p'] === '' ? '' : trim(substr($norm, strpos($norm, $best['p']) + strlen($best['p'])));
@@ -91,28 +98,27 @@ class AssistantService
     }
 
     /**
-     * The model to use: the person's own connection first, else the node-wide setting.
-     * A guest turn on a shared display never uses a member's own model or key: it uses the node-wide
-     * model when one is set, else the phrase router.
+     * The model to use. The person's keyset is asked first: their self-hosted model, their own cloud
+     * key and the keys shared with them, in the order they set (AssistantKeyset). The node-wide
+     * setting comes last. A guest turn on a shared display never uses a member's own model or key:
+     * it uses the node-wide model when one is set, else the phrase router.
      *
-     * @return array{endpoint: string, model: string, key: string}|null
+     * @return array{endpoint: string, model: string, key: string, source?: string, subkey?: string}|null
      */
     private function llm(string $userId, ?string $choice = null): ?array
     {
+        $this->stopped = null;
         if ($this->guest !== null) {
             return $this->nodeModel();
         }
-        $brain = in_array($choice, ['main', 'local'], true) ? $choice : (app(\App\Services\Node\NodeChoices::class)->get($userId, 'voice')['brain'] ?? 'main');
-        $local = $brain === 'local' ? app(\App\Services\Integrations\Integrations::class)->load($userId, 'local_model') : null;
-        if ($local && ! empty($local['config']['endpoint']) && ! empty($local['config']['model'])) {
-            return ['endpoint' => (string) $local['config']['endpoint'], 'model' => (string) $local['config']['model'], 'key' => (string) $local['secret']];
+        $picked = app(AssistantKeyset::class)->resolve($userId, $choice);
+        if ($picked['llm'] !== null) {
+            return $picked['llm'];
         }
-        $own = app(\App\Services\Integrations\Integrations::class)->load($userId, 'model');
-        if ($own && ! empty($own['config']['endpoint']) && ! empty($own['config']['model']) && $own['secret']) {
-            return ['endpoint' => (string) $own['config']['endpoint'], 'model' => (string) $own['config']['model'], 'key' => (string) $own['secret']];
-        }
+        $node = $this->nodeModel();
+        $this->stopped = $node === null ? $picked['stopped'] : null;
 
-        return $this->nodeModel();
+        return $node;
     }
 
     /** The node-wide model from the node's own settings, or null when none is set. @return array{endpoint: string, model: string, key: string}|null */
@@ -164,7 +170,12 @@ class AssistantService
         $lastTool = null;
         $denied = null;
         $approval = null;
+        $keys = app(AssistantKeyset::class);
         for ($round = 0; $round <= (int) config('assistant.max_tool_rounds', 4); $round++) {
+            // A shared key is checked before every call: its limits, its end date and whether it was withdrawn.
+            if (($stop = $keys->gate($llm)) !== null) {
+                return ['text' => $stop, 'mode' => 'limit', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
+            }
             try {
                 $res = Http::timeout((int) config('assistant.timeout', 60))
                     ->withToken($llm['key'])
@@ -174,16 +185,23 @@ class AssistantService
                         'tools' => $tools ?: null,
                     ]));
             } catch (\Throwable $e) {
+                $keys->record($llm, 0, 0, 'error');
+
                 return $this->out('The assistant model did not answer. Try again in a moment.', 'error');
             }
             if (! $res->successful()) {
+                $keys->record($llm, 0, 0, 'error');
+
                 return $this->out('The assistant model returned an error.', 'error');
             }
             $msg = $res->json('choices.0.message') ?? [];
             $calls = $msg['tool_calls'] ?? [];
             // The model's own count when it gives one. Otherwise an estimate: four characters a token.
-            $usage['in'] += (int) ($res->json('usage.prompt_tokens') ?? intdiv(strlen((string) json_encode($messages)), 4));
-            $usage['out'] += (int) ($res->json('usage.completion_tokens') ?? intdiv(strlen((string) json_encode($msg)), 4));
+            $in = (int) ($res->json('usage.prompt_tokens') ?? intdiv(strlen((string) json_encode($messages)), 4));
+            $out = (int) ($res->json('usage.completion_tokens') ?? intdiv(strlen((string) json_encode($msg)), 4));
+            $usage['in'] += $in;
+            $usage['out'] += $out;
+            $keys->record($llm, $in, $out);
             if (! $calls) {
                 return ['text' => trim((string) ($msg['content'] ?? '')) ?: 'I have nothing to add.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
             }
@@ -219,20 +237,31 @@ class AssistantService
             ['role' => 'system', 'content' => 'You keep the running summary of a conversation between a person and their assistant. Write one summary, at most 300 words. Keep facts, names, dates, numbers, decisions, what the person asked for and what is still open. Leave out greetings and repeated text. Write plain sentences. Do not add anything that was not said.'],
             ['role' => 'user', 'content' => (trim((string) $earlier) !== '' ? "Summary so far:\n".trim((string) $earlier)."\n\n" : '')."New messages to fold in:\n".implode("\n", $lines)],
         ];
+        // A summary is a model call like any other: a shared key is checked first and counted after.
+        $keys = app(AssistantKeyset::class);
+        if ($keys->gate($llm) !== null) {
+            return null;
+        }
         try {
             $res = Http::timeout((int) config('assistant.timeout', 60))->withToken($llm['key'])->post(rtrim($llm['endpoint'], '/').'/chat/completions', ['model' => $llm['model'], 'messages' => $ask]);
         } catch (\Throwable) {
+            $keys->record($llm, 0, 0, 'error');
+
             return null;
         }
         $text = trim((string) $res->json('choices.0.message.content'));
         if (! $res->successful() || $text === '') {
+            $keys->record($llm, 0, 0, 'error');
+
             return null;
         }
-
-        return ['text' => mb_substr($text, 0, 6000), 'usage' => [
+        $used = [
             'in' => (int) ($res->json('usage.prompt_tokens') ?? intdiv(strlen((string) json_encode($ask)), 4)),
             'out' => (int) ($res->json('usage.completion_tokens') ?? intdiv(strlen($text), 4)),
-        ]];
+        ];
+        $keys->record($llm, $used['in'], $used['out']);
+
+        return ['text' => mb_substr($text, 0, 6000), 'usage' => $used];
     }
 
     /** @return array{text: string, mode: string, tool: ?string, denied: ?string, approval?: array<string, mixed>} */
