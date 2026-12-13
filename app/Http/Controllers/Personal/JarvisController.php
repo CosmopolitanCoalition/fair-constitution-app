@@ -24,7 +24,7 @@ class JarvisController extends Controller
         $state === 'on' ? $request->session()->put('jarvis_shell', true) : $request->session()->forget('jarvis_shell');
         $to = (string) $request->query('to', HomePage::PATH);
 
-        return redirect(preg_match('#^/[A-Za-z0-9/_\-]*$#', $to) ? $to : HomePage::PATH);
+        return redirect(preg_match('#^/(?!/)[A-Za-z0-9/_\-]*$#', $to) ? $to : HomePage::PATH);
     }
 
     /** The "right now" values of the workspace API. The home page reads the same owner (HomeNow). */

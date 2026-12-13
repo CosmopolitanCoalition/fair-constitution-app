@@ -155,6 +155,8 @@ class OneHomeTest extends TestCase
         // The screen-bar switch names the home page when it is given no page, or a page it does not accept.
         $this->get('/jarvis/bar/on')->assertRedirect(HomePage::PATH);
         $this->get('/jarvis/bar/off?to=https://example.test')->assertRedirect(HomePage::PATH);
+        // An address that starts with two slashes names another host. It is refused.
+        $this->get('/jarvis/bar/off?to=//example')->assertRedirect(HomePage::PATH);
     }
 
     public function test_one_route_serves_the_home_page_and_the_pages_with_their_own_job_stay(): void
