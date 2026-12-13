@@ -178,7 +178,8 @@ class Audience
         $class = self::classOf($kind);
         if ($class !== null) {
             $owners = [];
-            foreach (DB::table('item_audiences')->where('kind', 'data_class')->where('owner_user_id', '!=', $viewerId)
+            // Only the rows of this class are read, so the rows of the other classes do not use up the limit.
+            foreach (DB::table('item_audiences')->where('kind', 'data_class')->where('item_id', 'like', '%:'.$class)->where('owner_user_id', '!=', $viewerId)
                 ->where($match)->limit(self::LIST_LIMIT)->get() as $row) {
                 if (str_ends_with((string) $row->item_id, ':'.$class) && $this->opens($row, $viewerId)) {
                     $owners[(string) $row->owner_user_id] = true;
