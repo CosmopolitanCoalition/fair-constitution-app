@@ -32,6 +32,37 @@ class AssistantTools
         'blt_cast_ballot', 'blt_ballot_approve',
     ];
 
+    /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
+    private ?Locked\LockedView $lock = null;
+
+    /** Lane locked-assistant (W-0608): leaves the locked rows of one kind out of a query while the locked area is closed. */
+    private function unlocked(\Illuminate\Database\Query\Builder $query, string $kind, string $column = 'id'): void
+    {
+        ($this->lock ?? Locked\LockedView::sealed(null))->apply($query, $kind, $column);
+    }
+
+    /**
+     * Lane locked-assistant (W-0608): the answer of a read, after its rows are known. On the person's own
+     * unlocked device the turn is marked when a locked row was read. Where the locked area is closed and
+     * holds an item of these kinds, the answer says so in one plain sentence and names nothing.
+     *
+     * @param  array<string, string>  $kinds  the kind for each id column of the rows, for example ['id' => 'task', 'project_id' => 'task_list']
+     * @param  iterable<object>  $rows
+     */
+    private function lockLine(string $text, array $kinds, iterable $rows = []): string
+    {
+        $lock = $this->lock ?? Locked\LockedView::sealed(null);
+        foreach ($kinds as $column => $kind) {
+            $ids = [];
+            foreach ($rows as $row) {
+                $ids[] = $row->{$column} ?? null;
+            }
+            $lock->saw($kind, $ids);
+        }
+
+        return $lock->holds(...array_values($kinds)) ? $text."\n".Locked\LockedAnswers::CLOSED : $text;
+    }
+
     /**
      * What is missing before a tool can run, as a sentence to say, or null when the arguments are complete.
      * Asked before an approval request is filed, so the person never approves an empty action.
@@ -107,6 +138,17 @@ class AssistantTools
         $rows = collect(match ($toolId) {
             'agenda' => $all['events'], 'tasks' => $all['tasks'], 'journal' => $all['notes'], default => [],
         });
+        // Lane locked-assistant (W-0608): a row that anybody locked is never told to a guest.
+        $rows = ($permit->locked ?? Locked\LockedView::sealed(null))->strip(['agenda' => 'event', 'tasks' => 'task', 'journal' => 'note'][$toolId] ?? 'note', $rows);
+        // An event of a calendar that anybody locked, and a task of a list that anybody locked, is not told either.
+        // The holder of each row is read by the row ids, which are at most 50.
+        $holder = ['agenda' => ['personal_events', 'calendar_id', 'calendar'], 'tasks' => ['personal_tasks', 'project_id', 'task_list']][$toolId] ?? null;
+        if ($holder !== null && $rows->isNotEmpty()) {
+            $ids = $rows->map(fn ($r) => (string) ($r->id ?? ''))->filter(fn ($id) => Str::isUuid($id))->values()->all();
+            // When the holders cannot be read, no row is told.
+            $of = rescue(fn () => $ids === [] ? [] : DB::table($holder[0])->whereIn('id', $ids)->limit(200)->pluck($holder[1], 'id')->all(), null, false);
+            $rows = $of === null ? $rows->take(0) : ($permit->locked ?? Locked\LockedView::sealed(null))->stripHeld($holder[2], $rows, $of);
+        }
         if ($rows->isEmpty()) {
             return ['text' => ['agenda' => 'Nothing is coming up on the shared calendar.', 'tasks' => 'The shared lists have no open tasks.', 'journal' => 'The household shares no notes.'][$toolId] ?? 'That is not shared with guests.', 'data' => []];
         }
@@ -142,6 +184,8 @@ class AssistantTools
             return ['text' => AssistantAccess::sentence('guest-not-shared'), 'data' => []];
         }
         $userId = $permit->userId;
+        // Lane locked-assistant (W-0608): the handlers below leave locked rows out of their queries with this view.
+        $this->lock = $permit->locked ?? Locked\LockedView::sealed($userId);
 
         return match ($permit->toolId) {
             'agenda' => $this->agenda($userId, (int) ($args['days'] ?? 7), $permit->households),
@@ -214,28 +258,34 @@ class AssistantTools
         $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $this->sharedRows($userId, 'calendar', $households))->orWhereIn('id', $this->sharedRows($userId, 'event', $households)))->whereNull('deleted_at')
             ->where('status', '!=', 'cancelled')
             ->where('starts_at', '>=', now()->startOfDay())->where('starts_at', '<', now()->startOfDay()->addDays($days))
-            ->orderBy('starts_at')->limit(25)->get(['title', 'starts_at', 'location']);
+            // Lane locked-assistant (W-0608): a locked event, and every event of a locked calendar, is left out while the locked area is closed.
+            ->tap(fn ($q) => $this->unlocked($q, 'event'))->tap(fn ($q) => $this->unlocked($q, 'calendar', 'calendar_id'))
+            ->orderBy('starts_at')->limit(25)->get(['id', 'calendar_id', 'title', 'starts_at', 'location']);
+        $lockKinds = ['id' => 'event', 'calendar_id' => 'calendar'];
         if ($rows->isEmpty()) {
-            return ['text' => $days === 1 ? 'Nothing is on your calendar today.' : "Nothing is on your calendar for the next {$days} days.", 'data' => ['events' => []]];
+            return ['text' => $this->lockLine($days === 1 ? 'Nothing is on your calendar today.' : "Nothing is on your calendar for the next {$days} days.", $lockKinds), 'data' => ['events' => []]];
         }
         $lines = $rows->map(fn ($e) => '- '.date('D j M H:i', strtotime((string) $e->starts_at)).'  '.$e->title.($e->location ? " ({$e->location})" : ''));
 
-        return ['text' => "Your calendar:\n".$lines->implode("\n"), 'data' => ['events' => $rows->all()]];
+        return ['text' => $this->lockLine("Your calendar:\n".$lines->implode("\n"), $lockKinds, $rows), 'data' => ['events' => $rows->all()]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
     private function inbox(string $userId): array
     {
         $q = DB::table('mail_messages')->where('user_id', $userId)->whereNull('deleted_at');
+        // Lane locked-assistant (W-0608): a locked message is not counted and not named while the locked area is closed.
+        $this->unlocked($q, 'mail');
         $unread = (clone $q)->where('is_read', false)->count();
         $flagged = (clone $q)->where('is_flagged', true)->count();
-        $latest = (clone $q)->where('is_read', false)->orderByDesc('received_at')->limit(3)->get(['from_name', 'subject']);
+        $latest = (clone $q)->where('is_read', false)->orderByDesc('received_at')->limit(3)->get(['id', 'from_name', 'subject']);
         $text = "You have {$unread} unread and {$flagged} flagged messages.";
         if ($latest->isNotEmpty()) {
             $text .= "\nNewest unread:\n".$latest->map(fn ($m) => '- '.($m->from_name ?: 'Unknown').': '.($m->subject ?: '(no subject)'))->implode("\n");
         }
 
-        return ['text' => $text, 'data' => ['unread' => $unread, 'flagged' => $flagged]];
+        // On the person's own unlocked device a locked message that is named here marks the turn, so it is not stored in words.
+        return ['text' => $this->lockLine($text, ['id' => 'mail'], $latest), 'data' => ['unread' => $unread, 'flagged' => $flagged]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -256,12 +306,15 @@ class AssistantTools
             return ['text' => 'Added the task: '.Str::limit($title, 240, '').'.', 'data' => ['task_id' => $id]];
         }
         $rows = DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', $this->sharedRows($userId, 'task_list', $households)))->whereNull('deleted_at')->where('status', 'open')
-            ->orderByRaw('due_at is null')->orderBy('due_at')->orderBy('priority')->limit(15)->get(['title', 'due_at']);
+            // Lane locked-assistant (W-0608): a locked task, and every task of a locked list, is left out while the locked area is closed.
+            ->tap(fn ($q) => $this->unlocked($q, 'task'))->tap(fn ($q) => $this->unlocked($q, 'task_list', 'project_id'))
+            ->orderByRaw('due_at is null')->orderBy('due_at')->orderBy('priority')->limit(15)->get(['id', 'project_id', 'title', 'due_at']);
+        $lockKinds = ['id' => 'task', 'project_id' => 'task_list'];
         if ($rows->isEmpty()) {
-            return ['text' => 'You have no open tasks.', 'data' => ['tasks' => []]];
+            return ['text' => $this->lockLine('You have no open tasks.', $lockKinds), 'data' => ['tasks' => []]];
         }
 
-        return ['text' => "Your open tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n"), 'data' => ['tasks' => $rows->all()]];
+        return ['text' => $this->lockLine("Your open tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n"), $lockKinds, $rows), 'data' => ['tasks' => $rows->all()]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -283,12 +336,14 @@ class AssistantTools
             // Lane locked-area (W-0607): the assistant never reads a locked note.
             ->tap(fn ($q) => \App\Support\LockedArea::exclude($q, null, $userId, 'note', 'personal_notes.id', 'personal_notes.user_id'))
             ->when($section !== 'note', fn ($q) => $q->where('section', $section))
-            ->orderByDesc('pinned')->orderByDesc('updated_at')->limit(8)->get(['section', 'title', 'body']);
+            // Lane locked-assistant (W-0608): a locked note is left out while the locked area is closed.
+            ->tap(fn ($q) => $this->unlocked($q, 'note'))
+            ->orderByDesc('pinned')->orderByDesc('updated_at')->limit(8)->get(['id', 'section', 'title', 'body']);
         if ($rows->isEmpty()) {
-            return ['text' => 'You have no notes there.', 'data' => ['notes' => []]];
+            return ['text' => $this->lockLine('You have no notes there.', ['id' => 'note']), 'data' => ['notes' => []]];
         }
 
-        return ['text' => "Your latest notes:\n".$rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n"), 'data' => ['notes' => $rows->all()]];
+        return ['text' => $this->lockLine("Your latest notes:\n".$rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n"), ['id' => 'note'], $rows), 'data' => ['notes' => $rows->all()]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -301,10 +356,13 @@ class AssistantTools
         $like = '%'.str_replace(['%', '_'], ['\%', '\_'], mb_strtolower($query)).'%';
         $rows = DB::table('crm_contacts')->where('user_id', $userId)->whereNull('deleted_at')
             ->where(fn ($w) => $w->whereRaw('lower(name) like ?', [$like])->orWhereRaw('lower(organization) like ?', [$like])->orWhereRaw('lower(email) like ?', [$like]))
-            ->orderBy('name')->limit(8)->get(['name', 'organization', 'email', 'phone']);
+            // Lane locked-assistant (W-0608): a locked contact is left out while the locked area is closed.
+            ->tap(fn ($q) => $this->unlocked($q, 'contact'))
+            ->orderBy('name')->limit(8)->get(['id', 'name', 'organization', 'email', 'phone']);
         if ($rows->isEmpty()) {
-            return ['text' => "No contact matches \"{$query}\".", 'data' => ['contacts' => []]];
+            return ['text' => $this->lockLine("No contact matches \"{$query}\".", ['id' => 'contact']), 'data' => ['contacts' => []]];
         }
+        $this->lockLine('', ['id' => 'contact'], $rows);
 
         return ['text' => $rows->map(fn ($c) => '- '.$c->name.($c->organization ? ", {$c->organization}" : '').($c->email ? " <{$c->email}>" : '').($c->phone ? " {$c->phone}" : ''))->implode("\n"), 'data' => ['contacts' => $rows->all()]];
     }

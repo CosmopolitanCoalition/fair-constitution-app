@@ -577,7 +577,9 @@ class PersonalActs
         }
         $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $want).'%';
         $contacts = DB::table('crm_contacts')->where('user_id', (string) $me->id)->whereNull('deleted_at')->whereNotNull('email')
-            ->where('contact_class', '!=', 'blocked')->whereRaw('lower(name) like ?', [$like])->orderBy('name')->limit(8)->get(['name', 'email']);
+            ->where('contact_class', '!=', 'blocked')->whereRaw('lower(name) like ?', [$like])
+            // Lane locked-assistant (W-0608): a locked contact is not found for a message while the locked area is closed.
+            ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, (string) $me->id, 'contact'))->orderBy('name')->limit(8)->get(['name', 'email']);
         foreach ($contacts as $contact) {
             $label = trim((string) $contact->name);
             // A contact the person already has a conversation with is that conversation.

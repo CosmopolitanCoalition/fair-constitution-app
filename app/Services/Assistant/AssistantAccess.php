@@ -107,7 +107,7 @@ class AssistantAccess
             $this->recordWithheld($userId, $toolId, $sharedId, $surface);
         }
 
-        return $d + ['text' => '', 'permit' => new Permit($userId, $toolId, (string) $d['need'], $d['households'], $d['writable'])];
+        return $d + ['text' => '', 'permit' => new Permit($userId, $toolId, (string) $d['need'], $d['households'], $d['writable'], false, $this->lockedView($userId, $householdId !== null))];
     }
 
     /**
@@ -142,7 +142,22 @@ class AssistantAccess
             return $d + ['text' => self::sentence($d['reason']), 'permit' => null];
         }
 
-        return $d + ['text' => '', 'permit' => new Permit(null, $toolId, 'read', [$householdId], [], true)];
+        return $d + ['text' => '', 'permit' => new Permit(null, $toolId, 'read', [$householdId], [], true, $this->lockedView(null, true))];
+    }
+
+    /**
+     * Lane locked-assistant (W-0608): what a tool call may know about the person's locked area.
+     * Every permit carries it, so every handler leaves locked items out while the area is closed.
+     * A turn on a shared display and a guest turn are always closed. When the lock cannot be
+     * asked, the view reads nothing that could be locked.
+     */
+    private function lockedView(?string $userId, bool $shared): Locked\LockedView
+    {
+        try {
+            return app(Locked\LockedAnswers::class)->view($userId, $shared);
+        } catch (\Throwable) {
+            return Locked\LockedView::sealed($userId);
+        }
     }
 
     /**
