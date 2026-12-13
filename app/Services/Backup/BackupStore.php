@@ -86,7 +86,7 @@ class BackupStore
         }
         $out = [];
         foreach ((array) ($m['tables'] ?? []) as $table => $info) {
-            $out["$table.jsonl.gz"] = ['sha256' => (string) ($info['sha256'] ?? '')];
+            $out["$table.jsonl.gz"] = ['sha256' => (string) ($info['sha256'] ?? '')] + (isset($info['bytes']) ? ['bytes' => (int) $info['bytes']] : []);
         }
         foreach ((array) ($m['files'] ?? []) as $path => $info) {
             $out[(string) $path] = ['sha256' => (string) ($info['sha256'] ?? '')] + (isset($info['bytes']) ? ['bytes' => (int) $info['bytes']] : []);
@@ -128,12 +128,18 @@ class BackupStore
         return $bad;
     }
 
-    /** Bytes of a backup: the files its manifest names, plus the manifest. */
+    /**
+     * Bytes of a backup: the files its manifest names, plus the manifest. This is the size of the
+     * content, which is what a delivery sends. A disk tool reports more for a backup of many small
+     * files, because each file takes at least one block on the disk.
+     */
     public function bytes(string $dir): int
     {
+        clearstatcache();
         $sum = (int) @filesize("$dir/manifest.json");
         foreach ($this->files($dir) ?? [] as $path => $info) {
-            $sum += $info['bytes'] ?? (int) @filesize("$dir/$path");
+            $onDisk = is_file("$dir/$path") ? @filesize("$dir/$path") : false;
+            $sum += $onDisk !== false ? (int) $onDisk : (int) ($info['bytes'] ?? 0);
         }
 
         return $sum;
