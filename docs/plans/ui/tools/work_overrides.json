@@ -722,6 +722,56 @@
    "note": "Desk 2026-12-12, fleet 3. Built: the owner records an idea or a fault, lists them, exports a file. Not built: stage, check and deploy a change.",
    "date": "2026-12-12",
    "title": "Self-improvement lab, owner only"
+  },
+  "W-0559": {
+   "note": "Desk 2026-12-12, fleet 5. Built: personal first run at /setup/personal (what the box is for, a check of the box, the owner account, name and language, a finish page). A box with no community skips every map and simulation step. Proof: PersonalFirstRunTest (7 tests); the set-up demo box is not redirected. Not run on a fresh box. The installer still asks for the map-data folder.",
+   "date": "2026-12-12",
+   "title": "Onboarding and setup for a fresh node (J-0126 to J-0133, J-0237)"
+  },
+  "W-0526": {
+   "note": "Desk 2026-12-12, fleet 5. Built: a bundle switches its tools on through the tool catalog, lists the connections it needs and reports what is missing. Proof: NodeBundlesTest (6 tests). Page not seen in a browser.",
+   "date": "2026-12-12",
+   "title": "Install, remove and check bundles"
+  },
+  "W-0510": {
+   "note": "Desk 2026-12-12, fleet 5. Built: page /settings/interfaces with install steps, keys, pairing by a short code and a device list with remove. Proof: DevicePairingTest (11 tests), page seen in Edge. No device has paired: the satellite and the kiosk do not ask for a code yet.",
+   "date": "2026-12-12",
+   "title": "Interfaces area: install the web app, issue keys, pair a voice satellite"
+  },
+  "W-0532": {
+   "note": "Desk 2026-12-12, fleet 5. The node side of pairing is built (see W-0510). Not built: the device side, display routing, phone and message channels.",
+   "date": "2026-12-12",
+   "title": "Pair voice satellites, the TV and phone channels"
+  },
+  "W-0494": {
+   "note": "Desk 2026-12-12, fleet 5. Built: the operator chooses simulation or real. Simulation shows one banner on civic pages. Real mode reads real people only in the converted lists and counts. Proof: CommunityModeTest (3 tests). Many civic reads are not converted (results, vacancies, executive, judiciary, directories). Flag: in real mode the population used for petition and referendum thresholds changes; quorum and vote counts do not.",
+   "date": "2026-12-12",
+   "title": "Community add-on switch: simulation or real community"
+  },
+  "W-0539": {
+   "note": "Desk 2026-12-12, fleet 5. Built: page /node/reach with plain steps, the token sealed in the vault, a reach check, and a compose service that is off by default. Proof: NodePublicAccessTest (8 tests), page seen in Edge. No tunnel was made: that needs the operator's provider account.",
+   "date": "2026-12-12",
+   "title": "Public access by Cloudflare Tunnel"
+  },
+  "W-0500": {
+   "note": "Desk 2026-12-12, fleet 5. Built: a signed reach document at /.well-known/cga-reach (answers on the demo box), a resolver with hop limit and cache, a browser module that orders and falls back between boxes. Proof: NearestBoxTest (9 tests). No second box has been asked.",
+   "date": "2026-12-12",
+   "title": "Client finds its nearest box"
+  },
+  "W-0514": {
+   "note": "Desk 2026-12-12, fleet 5. Built: node:measure and a health page section. Ran on the demo box: app services 715 MB measured, database 451 GB on disk. The other containers need scripts/node-measure-host.sh run on the host. Proof: NodeMeasureTest (9 tests).",
+   "date": "2026-12-12",
+   "title": "Measure the containers each node set needs"
+  },
+  "W-0453": {
+   "note": "Desk 2026-12-12, fleet 5. Built: the check reads the mount table and recognises an archive on its own disk. Proof: BindMountCheckTest (11 tests). Not checked on a box with such a disk.",
+   "date": "2026-12-12",
+   "title": "Setup archive bind check: an archive on its own data disk is reported as a"
+  },
+  "W-0528": {
+   "note": "Desk 2026-12-12, fleet 5. Built to the operator ruling of 2026-12-12: request and approve to join a community, a household, an organization or one person; the right approver for each kind; a link both sides hold and either side ends. Proof: JoinLinksTest (8 tests), section seen in Edge on /node/sharing. No request has crossed two real nodes. No data moves over a link yet.",
+   "date": "2026-12-12",
+   "title": "Peer links from the Sharing page"
   }
  }
 }
