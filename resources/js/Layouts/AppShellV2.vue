@@ -32,6 +32,7 @@ import JarvisBar from '@/Components/Jarvis/JarvisBar.vue';
 import JarvisOverlay from '@/Components/Jarvis/JarvisOverlay.vue';
 import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
+import TvInputHost from '@/Components/Display/TvInputHost.vue';
 import Player from '@/Components/Jarvis/Player.vue';
 import DockHost from '@/Components/Shell/DockHost.vue';
 import DemoSessionBanner from '@/Components/ShellV2/DemoSessionBanner.vue';
@@ -396,6 +397,7 @@ onBeforeUnmount(() => {
                 <!-- The display shell: alerts on a display, and the on-screen keyboard on a TV kiosk only. -->
                 <DisplayAlerts v-if="page.props.jarvis" />
                 <OnScreenKeyboard v-if="page.props.kiosk" />
+                <TvInputHost />
             </template>
             <Player />
             <div v-if="!lean" class="shell-banners" style="flex-shrink: 0">

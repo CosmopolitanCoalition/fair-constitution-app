@@ -38,7 +38,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); clearInterval(clock)
 </template>
 
 <style scoped>
-.call { position: fixed; z-index: 92; inset-inline-start: 1.5rem; bottom: 6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.8rem 1rem; max-width: 90vw;
+.call { position: fixed; z-index: 92; inset-inline-start: calc(var(--shell-rail-w, 0rem) + 1.5rem); bottom: calc(var(--cmdbar-h, 3.5rem) + 2.5rem); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.8rem 1rem; max-width: 90vw;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); border-radius: 1rem; font-size: 1.15rem; box-shadow: var(--shadow-lg); }
 .call button { min-height: 3rem; padding: 0.4rem 0.9rem; border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor); background: transparent; color: inherit; cursor: pointer; }
 .call button:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 2px; }

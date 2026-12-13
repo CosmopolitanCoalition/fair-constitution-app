@@ -328,7 +328,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .pl { position: fixed; z-index: 80; inset: 3rem 3rem 6rem; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); box-shadow: var(--shadow-lg); }
-.pl.mini { inset: auto auto 6rem 1.5rem; width: min(26rem, 90vw); }
+.pl.mini { inset: auto auto calc(var(--cmdbar-h, 3.5rem) + 2.5rem) calc(var(--shell-rail-w, 0rem) + 1.5rem); width: min(26rem, 90vw); }
 /* A sound file in the small size: only the sound element stays, with no box. The strip shows it. */
 .pl.tucked { inset: auto auto 0 0; width: 0; height: 0; padding: 0; border: 0; box-shadow: none; overflow: hidden; }
 .pl.full { inset: 0; z-index: 200; border-radius: 0; border: 0; padding: 0; gap: 0; background: var(--cc-black); color: var(--cc-white); }

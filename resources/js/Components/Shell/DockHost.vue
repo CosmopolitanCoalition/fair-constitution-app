@@ -30,7 +30,7 @@ onMounted(() => { if (signedIn.value) void call.recover(); });
 </template>
 
 <style scoped>
-.dock-host { position: fixed; inset-inline-end: 0.75rem; inset-block-end: 4.75rem; z-index: 5000; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; pointer-events: none; max-inline-size: calc(100vw - 1rem); }
+.dock-host { position: fixed; inset-inline-end: 0.75rem; inset-block-end: calc(var(--cmdbar-h, 3.5rem) + 1.25rem); z-index: 5000; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; pointer-events: none; max-inline-size: calc(100vw - 1rem); }
 .dock-host > * { pointer-events: auto; }
 @media (max-width: 40rem) { .dock-host { inset-inline: 0.5rem; align-items: stretch; } }
 </style>

@@ -4,6 +4,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import DisplayIdleSetting from '@/Components/Settings/DisplayIdleSetting.vue';
+import ThemeChoice from '@/Components/Settings/ThemeChoice.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { addPasskey, passkeysSupported } from '@/lib/passkeys';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -170,6 +171,7 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
             </form>
         </section>
 
+        <ThemeChoice />
         <DisplayIdleSetting />
 
         <section class="app-setting-card" aria-labelledby="sec-sess">
