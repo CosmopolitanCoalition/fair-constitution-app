@@ -12,6 +12,9 @@ import { appInstalled } from '@/lib/installedApp';
 import { csrfFetch } from '@/lib/csrf';
 import { currentEndpointHash, disablePushHere, enablePushHere, pushSupported } from '@/lib/phoneApp';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({ settings: Object, timezone: String, devices: Array, push_key: String, badge: Number });
 const { t } = useI18n();
@@ -80,8 +83,8 @@ function day(value) {
                 <p v-if="needsInstall" class="muted">{{ t('c_personal.phn_here_install_first') }} <a href="/settings/interfaces">{{ t('c_personal.phn_here_install_link') }}</a></p>
                 <p v-if="permission === 'denied'" class="muted">{{ t('c_personal.phn_here_blocked') }}</p>
                 <div class="cluster">
-                    <button v-if="!here" type="button" class="btn btn--primary" :disabled="busy || permission === 'denied'" @click="turnOn">{{ t('c_personal.phn_here_turn_on') }}</button>
-                    <button v-else type="button" class="btn btn--secondary" :disabled="busy" @click="turnOff">{{ t('c_personal.phn_here_turn_off') }}</button>
+                    <Btn v-if="!here" variant="primary" :disabled="busy || permission === 'denied'" @click="turnOn">{{ t('c_personal.phn_here_turn_on') }}</Btn>
+                    <Btn v-else variant="secondary" :disabled="busy" @click="turnOff">{{ t('c_personal.phn_here_turn_off') }}</Btn>
                 </div>
             </template>
         </section>
@@ -89,19 +92,23 @@ function day(value) {
         <form class="app-setting-card" aria-labelledby="phn-what" @submit.prevent="save">
             <h2 id="phn-what">{{ t('c_personal.phn_what_title') }}</h2>
             <p>{{ t('c_personal.phn_what_body') }}</p>
-            <label><input v-model="form.messages" type="checkbox"> <strong>{{ t('c_personal.phn_messages') }}</strong> · {{ t('c_personal.phn_messages_does') }}</label>
-            <label><input v-model="form.calls" type="checkbox"> <strong>{{ t('c_personal.phn_calls') }}</strong> · {{ t('c_personal.phn_calls_does') }}</label>
-            <label><input v-model="form.reminders" type="checkbox"> <strong>{{ t('c_personal.phn_reminders') }}</strong> · {{ t('c_personal.phn_reminders_does') }}</label>
+            <CheckboxField v-model="form.messages"><strong>{{ t('c_personal.phn_messages') }}</strong> · {{ t('c_personal.phn_messages_does') }}</CheckboxField>
+            <CheckboxField v-model="form.calls"><strong>{{ t('c_personal.phn_calls') }}</strong> · {{ t('c_personal.phn_calls_does') }}</CheckboxField>
+            <CheckboxField v-model="form.reminders"><strong>{{ t('c_personal.phn_reminders') }}</strong> · {{ t('c_personal.phn_reminders_does') }}</CheckboxField>
 
             <h3>{{ t('c_personal.phn_quiet_title') }}</h3>
             <p>{{ t('c_personal.phn_quiet_body') }}</p>
-            <label><input v-model="form.quiet_on" type="checkbox"> {{ t('c_personal.phn_quiet_on') }}</label>
+            <CheckboxField v-model="form.quiet_on">{{ t('c_personal.phn_quiet_on') }}</CheckboxField>
             <div class="cluster">
-                <label>{{ t('c_personal.phn_quiet_from') }} <input v-model="form.quiet_from" type="time" required :disabled="!form.quiet_on"></label>
-                <label>{{ t('c_personal.phn_quiet_until') }} <input v-model="form.quiet_until" type="time" required :disabled="!form.quiet_on"></label>
+                <Field :label="t('c_personal.phn_quiet_from')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_from" type="time" required :disabled="!form.quiet_on"></template>
+                </Field>
+                <Field :label="t('c_personal.phn_quiet_until')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.quiet_until" type="time" required :disabled="!form.quiet_on"></template>
+                </Field>
             </div>
             <p class="muted">{{ t('c_personal.phn_quiet_zone', { zone: timezone }) }}</p>
-            <div class="cluster"><button class="btn btn--primary" :disabled="busy">{{ t('c_personal.phn_save') }}</button></div>
+            <div class="cluster"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.phn_save') }}</Btn></div>
         </form>
 
         <section class="app-setting-card" aria-labelledby="phn-devices">
@@ -116,7 +123,7 @@ function day(value) {
                         <span v-if="d.paired" class="settings-pill">{{ t('c_personal.phn_device_paired') }}</span>
                         <br><span class="muted">{{ t('c_personal.phn_device_added', { when: day(d.added_at) }) }}</span>
                     </span>
-                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="remove(d)">{{ t('c_personal.phn_device_remove') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="remove(d)">{{ t('c_personal.phn_device_remove') }}</Btn>
                 </li>
             </ul>
             <p class="muted">{{ t('c_personal.phn_devices_signout') }}</p>

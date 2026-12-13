@@ -10,6 +10,9 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({ ready: Boolean, accounts: Array, push_to: String, running: Array, recent: Array });
 const { t } = useI18n();
@@ -95,12 +98,12 @@ onBeforeUnmount(() => clearInterval(poll));
                 </li>
                 <li>
                     <h4>{{ t('c_personal.pbr_step_server') }}</h4>
-                    <div v-if="state.push_to" class="settings-copy"><code>{{ state.push_to }}</code><button type="button" class="btn btn--secondary" @click="copy(state.push_to)">{{ t('c_personal.copy') }}</button></div>
+                    <div v-if="state.push_to" class="settings-copy"><code>{{ state.push_to }}</code><Btn variant="secondary" @click="copy(state.push_to)">{{ t('c_personal.copy') }}</Btn></div>
                     <p v-else class="muted">{{ t('c_personal.pbr_no_address') }}</p>
                 </li>
                 <li>
                     <h4>{{ t('c_personal.pbr_step_key') }}</h4>
-                    <div class="settings-copy"><code>{{ fresh.key }}</code><button type="button" class="btn btn--secondary" @click="copy(fresh.key)">{{ t('c_personal.copy') }}</button></div>
+                    <div class="settings-copy"><code>{{ fresh.key }}</code><Btn variant="secondary" @click="copy(fresh.key)">{{ t('c_personal.copy') }}</Btn></div>
                 </li>
                 <li>
                     <h4>{{ t('c_personal.pbr_step_go') }}</h4>
@@ -109,27 +112,29 @@ onBeforeUnmount(() => clearInterval(poll));
             </ol>
             <template v-if="fullAddress">
                 <p class="muted">{{ t('c_personal.pbr_one_line') }}</p>
-                <div class="settings-copy"><code>{{ fullAddress }}</code><button type="button" class="btn btn--secondary" @click="copy(fullAddress)">{{ t('c_personal.copy') }}</button></div>
+                <div class="settings-copy"><code>{{ fullAddress }}</code><Btn variant="secondary" @click="copy(fullAddress)">{{ t('c_personal.copy') }}</Btn></div>
             </template>
         </section>
 
         <section class="app-setting-card" aria-labelledby="pbr-start">
             <h3 id="pbr-start">{{ t('c_personal.pbr_start_title') }}</h3>
             <form @submit.prevent="start">
-                <label>{{ t('c_personal.pbr_name') }} <input v-model="title" maxlength="160" :placeholder="t('c_personal.pbr_default_title')"></label>
+                <Field :label="t('c_personal.pbr_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="title" maxlength="160" :placeholder="t('c_personal.pbr_default_title')"></template>
+                </Field>
                 <fieldset>
                     <legend>{{ t('c_personal.pbr_where') }}</legend>
-                    <label><input v-model="onNode" type="checkbox"> {{ t('c_personal.pbr_on_node') }}</label>
-                    <label v-for="a in state.accounts" :key="a.key">
-                        <input v-model="chosen" type="checkbox" :value="a.key"> {{ a.name }}<span v-if="a.name !== a.service" class="muted"> · {{ a.service }}</span>
-                    </label>
+                    <CheckboxField v-model="onNode">{{ t('c_personal.pbr_on_node') }}</CheckboxField>
+                    <CheckboxField v-for="a in state.accounts" :key="a.key" :model-value="chosen.includes(a.key)" @update:model-value="on => { chosen = on ? [...chosen, a.key] : chosen.filter(x => x !== a.key); }">
+                        {{ a.name }}<span v-if="a.name !== a.service" class="muted"> · {{ a.service }}</span>
+                    </CheckboxField>
                     <p class="muted">
                         {{ state.accounts.length ? t('c_personal.pbr_more_accounts') : t('c_personal.pbr_no_accounts') }}
                         <Link href="/connections/services">{{ t('c_personal.pbr_connect') }}</Link>
                     </p>
                 </fieldset>
                 <p class="muted">{{ t('c_personal.pbr_start_note') }}</p>
-                <button class="btn btn--primary" :disabled="!canStart">{{ t('c_personal.pbr_start') }}</button>
+                <Btn type="submit" variant="primary" :disabled="!canStart">{{ t('c_personal.pbr_start') }}</Btn>
             </form>
         </section>
 
@@ -145,7 +150,7 @@ onBeforeUnmount(() => clearInterval(poll));
                     </span>
                     <span class="cluster">
                         <a v-if="b.watch_url" class="btn btn--secondary" :href="b.watch_url" target="_blank" rel="noopener">{{ t('c_personal.pbr_watch') }}</a>
-                        <button type="button" class="btn btn--ghost" :disabled="busy" @click="end(b)">{{ t('c_personal.pbr_end') }}</button>
+                        <Btn variant="ghost" :disabled="busy" @click="end(b)">{{ t('c_personal.pbr_end') }}</Btn>
                     </span>
                 </li>
             </ul>

@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { RECIPES } from '@/lib/setupRecipes';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ providers: Array, groups: Object, secrets: Array });
 const { t } = useI18n();
@@ -87,13 +89,15 @@ function addAnother(p) {
         <template #intro>{{ t('c_personal.svc_intro') }}</template>
         <p><Link class="btn btn--secondary" href="/broadcasts/send">{{ t('c_personal.pbr_link') }}</Link> <span class="muted">{{ t('c_personal.pbr_link_note') }}</span></p>
 
-        <label>{{ t('c_personal.svc_find') }} <input v-model="find" type="search" maxlength="60" :placeholder="t('c_personal.svc_find_hint')"></label>
+        <Field :label="t('c_personal.svc_find')">
+            <template #control="{ id }"><input :id="id" class="field-input" v-model="find" type="search" maxlength="60" :placeholder="t('c_personal.svc_find_hint')"></template>
+        </Field>
 
         <!-- Open: the steps, in order, in plain words. -->
         <section v-for="p in opened" :key="p.key" ref="openCard" class="app-setting-card settings-tile--open" :aria-labelledby="`svc-${p.key}`">
             <div class="cluster" style="justify-content: space-between">
                 <h3 :id="`svc-${p.key}`">{{ p.name }}<span v-if="p.label" class="muted"> · {{ p.label }}</span> <span class="settings-pill" :class="state(p).cls">{{ state(p).word }}</span></h3>
-                <button type="button" class="btn btn--ghost" @click="toggle(p)">{{ t('c_personal.svc_close') }}</button>
+                <Btn variant="ghost" @click="toggle(p)">{{ t('c_personal.svc_close') }}</Btn>
             </div>
             <p>{{ p.does }}</p>
             <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
@@ -107,7 +111,7 @@ function addAnother(p) {
                     <p>{{ t('c_personal.svc_step_app_body') }}</p>
                     <p v-if="p.docs"><a class="btn btn--secondary" :href="p.docs" target="_blank" rel="noopener noreferrer">{{ t('c_personal.svc_open_docs', { name: p.name }) }}</a></p>
                     <p>{{ t('c_personal.svc_oauth_redirect') }}</p>
-                    <div class="settings-copy"><code>{{ p.redirect_uri }}</code><button type="button" class="btn btn--secondary" @click="copy(p.redirect_uri)">{{ t('c_personal.copy') }}</button></div>
+                    <div class="settings-copy"><code>{{ p.redirect_uri }}</code><Btn variant="secondary" @click="copy(p.redirect_uri)">{{ t('c_personal.copy') }}</Btn></div>
                 </li>
                 <li v-else-if="p.secret && p.docs">
                     <h4>{{ t('c_personal.svc_step_key', { name: p.name }) }}</h4>
@@ -117,27 +121,26 @@ function addAnother(p) {
                 <li>
                     <h4>{{ t('c_personal.svc_step_enter') }}</h4>
                     <form @submit.prevent="save(p)">
-                        <label v-for="f in p.fields" :key="f.key">{{ f.label }}
-                            <input v-model="form(p).config[f.key]" :name="`${p.key}-${f.key}`" :required="f.required" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true">
-                        </label>
+                        <Field v-for="f in p.fields" :key="f.key" :label="f.label">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="form(p).config[f.key]" :name="`${p.key}-${f.key}`" :required="f.required" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></template>
+                        </Field>
                         <template v-if="p.secret">
-                            <label>{{ p.secret }}
-                                <input v-model="form(p).secret_value" type="text" class="settings-secret" maxlength="8000" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" :name="`key-${p.key}`"
-                                    :required="!p.secret_optional && !form(p).secret_id" :placeholder="form(p).secret_id ? t('c_personal.svc_secret_kept') : t('c_personal.svc_secret_paste')">
-                            </label>
+                            <Field :label="p.secret">
+                                <template #control="{ id }"><input :id="id" v-model="form(p).secret_value" type="text" class="field-input settings-secret" maxlength="8000" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" :name="`key-${p.key}`" :required="!p.secret_optional && !form(p).secret_id" :placeholder="form(p).secret_id ? t('c_personal.svc_secret_kept') : t('c_personal.svc_secret_paste')"></template>
+                            </Field>
                             <p class="muted">{{ t('c_personal.svc_secret_note') }}</p>
                             <details v-if="secrets.length">
                                 <summary>{{ t('c_personal.svc_secret_pick') }}</summary>
-                                <label>{{ t('c_personal.svc_pick_secret') }}
-                                    <select v-model="form(p).secret_id">
-                                        <option value="">{{ t('c_personal.svc_secret_none') }}</option>
-                                        <option v-for="sec in secrets" :key="sec.id" :value="sec.id">{{ sec.name }}{{ sec.hint ? ' …' + sec.hint : '' }}</option>
-                                    </select>
-                                </label>
+                                <Field :label="t('c_personal.svc_pick_secret')">
+                                    <template #control="{ id }"><select :id="id" class="select" v-model="form(p).secret_id">
+                                            <option value="">{{ t('c_personal.svc_secret_none') }}</option>
+                                            <option v-for="sec in secrets" :key="sec.id" :value="sec.id">{{ sec.name }}{{ sec.hint ? ' …' + sec.hint : '' }}</option>
+                                        </select></template>
+                                </Field>
                             </details>
                         </template>
                         <p v-if="p.stream?.how" class="muted">{{ p.stream.how }}</p>
-                        <button class="btn btn--primary" :disabled="busy === p.key">{{ t('c_personal.svc_save') }}</button>
+                        <Btn type="submit" variant="primary" :disabled="busy === p.key">{{ t('c_personal.svc_save') }}</Btn>
                     </form>
                 </li>
                 <li v-if="p.oauth">
@@ -153,14 +156,16 @@ function addAnother(p) {
                     <p v-if="!p.saved" class="muted">{{ t('c_personal.svc_check_later') }}</p>
                     <template v-else>
                         <div class="app-setting-actions">
-                            <button type="button" class="btn btn--secondary" :disabled="busy === p.key" @click="test(p)">{{ t('c_personal.svc_test') }}</button>
-                            <button v-if="['microsoft', 'google'].includes(p.id) && p.saved.account_connected" type="button" class="btn btn--secondary" :disabled="busy === p.key" @click="sync(p)">{{ t('c_personal.svc_oauth_sync') }}</button>
+                            <Btn variant="secondary" :disabled="busy === p.key" @click="test(p)">{{ t('c_personal.svc_test') }}</Btn>
+                            <Btn v-if="['microsoft', 'google'].includes(p.id) && p.saved.account_connected" variant="secondary" :disabled="busy === p.key" @click="sync(p)">{{ t('c_personal.svc_oauth_sync') }}</Btn>
                         </div>
                         <details v-if="p.actions?.length">
                             <summary>{{ t('c_personal.svc_actions') }}</summary>
                             <form v-for="a in p.actions" :key="a.id" @submit.prevent="act(p, a)">
-                                <label v-for="pa in a.params" :key="pa.key">{{ pa.label }} <input v-model="params(p, a)[pa.key]" :required="pa.required" maxlength="4000"></label>
-                                <button class="btn btn--secondary" :disabled="busy === p.key">{{ a.name }}</button>
+                                <Field v-for="pa in a.params" :key="pa.key" :label="pa.label">
+                                    <template #control="{ id }"><input :id="id" class="field-input" v-model="params(p, a)[pa.key]" :required="pa.required" maxlength="4000"></template>
+                                </Field>
+                                <Btn type="submit" variant="secondary" :disabled="busy === p.key">{{ a.name }}</Btn>
                                 <span v-if="a.method !== 'GET'" class="muted">{{ t('c_personal.svc_action_writes') }}</span>
                             </form>
                             <div v-if="answers[p.key]" role="status">
@@ -174,10 +179,12 @@ function addAnother(p) {
 
             <template v-if="p.saved">
                 <form v-if="p.key === p.id" class="cluster" @submit.prevent="addAnother(p)">
-                    <label>{{ t('c_personal.svc_another') }} <input v-model="another[p.id]" maxlength="40" required></label>
-                    <button class="btn btn--secondary">{{ t('c_personal.svc_another_add') }}</button>
+                    <Field :label="t('c_personal.svc_another')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="another[p.id]" maxlength="40" required></template>
+                    </Field>
+                    <Btn type="submit" variant="secondary">{{ t('c_personal.svc_another_add') }}</Btn>
                 </form>
-                <p><button type="button" class="btn btn--danger" :disabled="busy === p.key" @click="remove(p)">{{ t('c_personal.svc_remove') }}</button></p>
+                <p><Btn variant="danger" :disabled="busy === p.key" @click="remove(p)">{{ t('c_personal.svc_remove') }}</Btn></p>
             </template>
         </section>
 
@@ -191,7 +198,7 @@ function addAnother(p) {
                         <h3 :id="`svc-${p.key}`">{{ p.name }}<span v-if="p.label" class="muted"> · {{ p.label }}</span></h3>
                         <p>{{ p.does }}</p>
                         <p><span class="settings-pill" :class="state(p).cls">{{ state(p).word }}</span></p>
-                        <button type="button" class="btn" :class="p.saved ? 'btn--secondary' : 'btn--primary'" @click="toggle(p)">{{ p.saved ? t('c_personal.svc_manage') : t('c_personal.svc_connect') }}</button>
+                        <Btn :variant="p.saved ? 'secondary' : 'primary'" @click="toggle(p)">{{ p.saved ? t('c_personal.svc_manage') : t('c_personal.svc_connect') }}</Btn>
                     </article>
 
                 </template>

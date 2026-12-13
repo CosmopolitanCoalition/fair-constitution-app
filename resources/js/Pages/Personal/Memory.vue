@@ -9,6 +9,8 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ enabled: Boolean, memories: Array, kinds: Array, limit: Number, recall: Number });
 const { t } = useI18n();
@@ -50,7 +52,7 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
         <section class="app-setting-card" aria-labelledby="mem-switch">
             <h3 id="mem-switch">{{ t('c_personal.mem_switch_title') }} <span class="settings-pill">{{ state.enabled ? t('c_personal.mem_on') : t('c_personal.mem_off') }}</span></h3>
             <p class="muted">{{ state.enabled ? t('c_personal.mem_switch_on_note', { n: recall }) : t('c_personal.mem_switch_off_note') }}</p>
-            <button type="button" class="btn btn--secondary" :disabled="busy" @click="setOn(!state.enabled)">{{ state.enabled ? t('c_personal.mem_turn_off') : t('c_personal.mem_turn_on') }}</button>
+            <Btn variant="secondary" :disabled="busy" @click="setOn(!state.enabled)">{{ state.enabled ? t('c_personal.mem_turn_off') : t('c_personal.mem_turn_on') }}</Btn>
         </section>
 
         <section v-if="proposed.length" class="app-setting-card settings-tile--open" aria-labelledby="mem-proposed">
@@ -60,8 +62,8 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
                 <li v-for="m in proposed" :key="m.id" class="cluster" style="justify-content: space-between">
                     <span><strong>{{ m.text }}</strong> <span class="muted">· {{ t(`c_personal.mem_kind_${m.kind}`) }} · {{ t('c_personal.mem_sure', { n: m.confidence }) }}</span></span>
                     <span class="cluster">
-                        <button type="button" class="btn btn--primary" :disabled="busy || !state.enabled" @click="confirm(m)">{{ t('c_personal.mem_keep') }}</button>
-                        <button type="button" class="btn btn--ghost" :disabled="busy" @click="remove(m)">{{ t('c_personal.mem_discard') }}</button>
+                        <Btn variant="primary" :disabled="busy || !state.enabled" @click="confirm(m)">{{ t('c_personal.mem_keep') }}</Btn>
+                        <Btn variant="ghost" :disabled="busy" @click="remove(m)">{{ t('c_personal.mem_discard') }}</Btn>
                     </span>
                 </li>
             </ul>
@@ -74,12 +76,14 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
             <ul class="settings-list">
                 <li v-for="m in kept" :key="m.id">
                     <form v-if="editing && editing.id === m.id" class="cluster" @submit.prevent="saveEdit">
-                        <label>{{ t('c_personal.mem_text') }} <input v-model="editing.text" type="text" required :maxlength="500" autocomplete="off"></label>
-                        <label>{{ t('c_personal.mem_kind') }}
-                            <select v-model="editing.kind"><option v-for="k in kinds" :key="k" :value="k">{{ t(`c_personal.mem_kind_${k}`) }}</option></select>
-                        </label>
-                        <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.mem_save') }}</button>
-                        <button type="button" class="btn btn--ghost" :disabled="busy" @click="editing = null">{{ t('c_personal.mem_cancel') }}</button>
+                        <Field :label="t('c_personal.mem_text')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="editing.text" type="text" required :maxlength="500" autocomplete="off"></template>
+                        </Field>
+                        <Field :label="t('c_personal.mem_kind')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="editing.kind"><option v-for="k in kinds" :key="k" :value="k">{{ t(`c_personal.mem_kind_${k}`) }}</option></select></template>
+                        </Field>
+                        <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.mem_save') }}</Btn>
+                        <Btn variant="ghost" :disabled="busy" @click="editing = null">{{ t('c_personal.mem_cancel') }}</Btn>
                     </form>
                     <div v-else class="cluster" style="justify-content: space-between">
                         <span>
@@ -88,25 +92,27 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
                             <br><span class="muted">{{ t(`c_personal.mem_kind_${m.kind}`) }} · {{ m.source === 'owner' ? t('c_personal.mem_source_owner') : t('c_personal.mem_source_assistant') }} · {{ m.last_used_at ? t('c_personal.mem_last_used', { day: day(m.last_used_at) }) : t('c_personal.mem_never_used') }}</span>
                         </span>
                         <span class="cluster">
-                            <button type="button" class="btn btn--ghost" :disabled="busy" :aria-pressed="m.pinned" @click="pin(m)">{{ m.pinned ? t('c_personal.mem_unpin') : t('c_personal.mem_pin') }}</button>
-                            <button v-if="m.readable" type="button" class="btn btn--ghost" :disabled="busy" @click="startEdit(m)">{{ t('c_personal.mem_edit') }}</button>
-                            <button type="button" class="btn btn--ghost" :disabled="busy" @click="remove(m)">{{ t('c_personal.mem_delete') }}</button>
+                            <Btn variant="ghost" :disabled="busy" :pressed="!!m.pinned" @click="pin(m)">{{ m.pinned ? t('c_personal.mem_unpin') : t('c_personal.mem_pin') }}</Btn>
+                            <Btn v-if="m.readable" variant="ghost" :disabled="busy" @click="startEdit(m)">{{ t('c_personal.mem_edit') }}</Btn>
+                            <Btn variant="ghost" :disabled="busy" @click="remove(m)">{{ t('c_personal.mem_delete') }}</Btn>
                         </span>
                     </div>
                 </li>
             </ul>
-            <button v-if="state.memories.length" type="button" class="btn btn--secondary" :disabled="busy" @click="clearAll">{{ t('c_personal.mem_clear') }}</button>
+            <Btn v-if="state.memories.length" variant="secondary" :disabled="busy" @click="clearAll">{{ t('c_personal.mem_clear') }}</Btn>
         </section>
 
         <section class="app-setting-card" aria-labelledby="mem-add">
             <h3 id="mem-add">{{ t('c_personal.mem_add_title') }}</h3>
             <p v-if="!state.enabled" class="muted">{{ t('c_personal.mem_add_off') }}</p>
             <form v-else class="cluster" @submit.prevent="add">
-                <label>{{ t('c_personal.mem_text') }} <input v-model="fresh.text" type="text" required :maxlength="500" autocomplete="off" :placeholder="t('c_personal.mem_text_example')"></label>
-                <label>{{ t('c_personal.mem_kind') }}
-                    <select v-model="fresh.kind"><option value="">{{ t('c_personal.mem_kind_auto') }}</option><option v-for="k in kinds" :key="k" :value="k">{{ t(`c_personal.mem_kind_${k}`) }}</option></select>
-                </label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.mem_add') }}</button>
+                <Field :label="t('c_personal.mem_text')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="fresh.text" type="text" required :maxlength="500" autocomplete="off" :placeholder="t('c_personal.mem_text_example')"></template>
+                </Field>
+                <Field :label="t('c_personal.mem_kind')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="fresh.kind"><option value="">{{ t('c_personal.mem_kind_auto') }}</option><option v-for="k in kinds" :key="k" :value="k">{{ t(`c_personal.mem_kind_${k}`) }}</option></select></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.mem_add') }}</Btn>
             </form>
         </section>
     </SettingsShell>

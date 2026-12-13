@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
 
 const props = defineProps({ pictures: Array, max: Number });
 const { t } = useI18n();
@@ -47,7 +48,7 @@ async function remove(p) {
                         <span v-if="p.page" class="muted">{{ t('c_personal.shr_page_from', { page: p.page }) }}</span>
                         <div class="shr-actions">
                             <a class="btn btn--secondary btn--sm" :href="p.url" :download="p.name">{{ t('c_personal.shr_page_download') }}</a>
-                            <button type="button" class="btn btn--ghost btn--sm" :disabled="busy" @click="remove(p)">{{ t('c_personal.shr_page_delete') }}</button>
+                            <Btn variant="ghost" size="sm" :disabled="busy" @click="remove(p)">{{ t('c_personal.shr_page_delete') }}</Btn>
                         </div>
                     </div>
                 </li>

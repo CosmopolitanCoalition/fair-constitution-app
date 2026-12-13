@@ -34,6 +34,7 @@
 @import './cga/surface.css' layer(components);
 @import './cga/settings.css' layer(components);
 @import './cga/personal-pages.css' layer(components);
+@import './cga/personal-controls.css' layer(components);
 @import './cga/dev-bar.css' layer(components);
 @import './cga/device-modes.css' layer(components);
 

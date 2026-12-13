@@ -3004,5 +3004,6 @@
   "psa_play": "Play",
   "psa_pause": "Pause",
   "psa_temp_down": "One degree cooler",
-  "psa_temp_up": "One degree warmer"
+  "psa_temp_up": "One degree warmer",
+  "psb_erase": "Erase the last digit"
 }

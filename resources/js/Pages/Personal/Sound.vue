@@ -11,6 +11,9 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { SCREEN, loadSound, player, saveChoices, setOutput } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const { t } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -73,8 +76,8 @@ onMounted(async () => { await loadSound(true); ready.value = true; });
                         </span>
                     </label>
                     <span class="cluster">
-                        <button type="button" class="btn btn--secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_play_on', { name: s.name })" @click="act(s, 'play')">{{ t('c_personal.mdp_play') }}</button>
-                        <button type="button" class="btn btn--secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_pause_on', { name: s.name })" @click="act(s, 'pause')">{{ t('c_personal.mdp_pause') }}</button>
+                        <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_play_on', { name: s.name })" @click="act(s, 'play')">{{ t('c_personal.mdp_play') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy || !sound.canChange" :aria-label="t('c_personal.mdp_pause_on', { name: s.name })" @click="act(s, 'pause')">{{ t('c_personal.mdp_pause') }}</Btn>
                     </span>
                 </div>
             </fieldset>
@@ -94,19 +97,19 @@ onMounted(async () => { await loadSound(true); ready.value = true; });
         <section class="app-setting-card" aria-labelledby="mdp-tracks">
             <h2 id="mdp-tracks">{{ t('c_personal.mdp_tracks_title') }}</h2>
             <p>{{ t('c_personal.mdp_tracks_body') }}</p>
-            <label>{{ t('c_personal.mdp_audio') }}
-                <select :value="sound.audio || ''" :disabled="!sound.canChange" @change="keep({ audio: $event.target.value || null })">
-                    <option value="">{{ t('c_personal.mdp_audio_main') }}</option>
-                    <option v-for="[code, name] in LANGUAGES" :key="code" :value="code">{{ name }}</option>
-                </select>
-            </label>
-            <label>{{ t('c_personal.mdp_captions') }}
-                <select :value="sound.cap || ''" :disabled="!sound.canChange" @change="keep({ cap: $event.target.value || null })">
-                    <option value="">{{ t('c_personal.mdp_cap_first') }}</option>
-                    <option v-for="[code, name] in LANGUAGES" :key="code" :value="code">{{ name }}</option>
-                </select>
-            </label>
-            <label><input type="checkbox" :checked="player.subs" :disabled="!sound.canChange" @change="keep({ captionsOn: $event.target.checked })"> {{ t('c_personal.mdp_cap_on') }}</label>
+            <Field :label="t('c_personal.mdp_audio')">
+                <template #control="{ id }"><select :id="id" class="select" :value="sound.audio || ''" :disabled="!sound.canChange" @change="keep({ audio: $event.target.value || null })">
+                        <option value="">{{ t('c_personal.mdp_audio_main') }}</option>
+                        <option v-for="[code, name] in LANGUAGES" :key="code" :value="code">{{ name }}</option>
+                    </select></template>
+            </Field>
+            <Field :label="t('c_personal.mdp_captions')">
+                <template #control="{ id }"><select :id="id" class="select" :value="sound.cap || ''" :disabled="!sound.canChange" @change="keep({ cap: $event.target.value || null })">
+                        <option value="">{{ t('c_personal.mdp_cap_first') }}</option>
+                        <option v-for="[code, name] in LANGUAGES" :key="code" :value="code">{{ name }}</option>
+                    </select></template>
+            </Field>
+            <CheckboxField :model-value="!!player.subs" :disabled="!sound.canChange" @update:model-value="on => keep({ captionsOn: on })">{{ t('c_personal.mdp_cap_on') }}</CheckboxField>
             <p class="muted">{{ t('c_personal.mdp_tracks_note') }}</p>
         </section>
 

@@ -7,6 +7,8 @@ import { usePage } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
@@ -59,31 +61,37 @@ useSpoken('list', cmd => {
         <section class="app-setting-card" aria-labelledby="add-note">
             <h2 id="add-note">{{ t('c_personal.notes_add') }}</h2>
             <form @submit.prevent="add">
-                <label>{{ t('c_personal.notes_section') }}
-                    <select v-model="form.section"><option v-for="s in SECTIONS" :key="s" :value="s">{{ t(`c_personal.notes_s_${s}`) }}</option></select>
-                </label>
-                <label>{{ t('c_personal.notes_title') }} <input v-model="form.title" maxlength="200"></label>
-                <label>{{ t('c_personal.notes_body') }} <textarea v-model="form.body" required rows="4" maxlength="20000"></textarea></label>
-                <label v-if="households.length">{{ t('c_personal.hh_note_who') }}
-                    <select v-model="form.household_id">
-                        <option value="">{{ t('c_personal.hh_only_me') }}</option>
-                        <option v-for="h in households" :key="h.id" :value="h.id">{{ h.name }}</option>
-                    </select>
-                </label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.notes_save') }}</button>
+                <Field :label="t('c_personal.notes_section')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="form.section"><option v-for="s in SECTIONS" :key="s" :value="s">{{ t(`c_personal.notes_s_${s}`) }}</option></select></template>
+                </Field>
+                <Field :label="t('c_personal.notes_title')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.title" maxlength="200"></template>
+                </Field>
+                <Field :label="t('c_personal.notes_body')">
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.body" required rows="4" maxlength="20000"></textarea></template>
+                </Field>
+                <Field v-if="households.length" :label="t('c_personal.hh_note_who')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="form.household_id">
+                            <option value="">{{ t('c_personal.hh_only_me') }}</option>
+                            <option v-for="h in households" :key="h.id" :value="h.id">{{ h.name }}</option>
+                        </select></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.notes_save') }}</Btn>
             </form>
         </section>
 
         <section class="app-setting-card" aria-labelledby="list-note">
             <h2 id="list-note">{{ t('c_personal.notes_s_all') }}</h2>
             <div class="app-setting-actions">
-                <label>{{ t('c_personal.notes_section') }}
-                    <select v-model="filter.section"><option value="">{{ t('c_personal.notes_s_all') }}</option><option v-for="s in SECTIONS" :key="s" :value="s">{{ t(`c_personal.notes_s_${s}`) }}</option></select>
-                </label>
-                <label>{{ t('c_personal.notes_show') }}
-                    <select v-model="filter.status"><option value="active">{{ t('c_personal.notes_active') }}</option><option value="done">{{ t('c_personal.tasks_done') }}</option><option value="archived">{{ t('c_personal.notes_archived') }}</option></select>
-                </label>
-                <label>{{ t('c_personal.notes_search') }} <input v-model="filter.q" type="search" maxlength="120"></label>
+                <Field :label="t('c_personal.notes_section')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="filter.section"><option value="">{{ t('c_personal.notes_s_all') }}</option><option v-for="s in SECTIONS" :key="s" :value="s">{{ t(`c_personal.notes_s_${s}`) }}</option></select></template>
+                </Field>
+                <Field :label="t('c_personal.notes_show')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="filter.status"><option value="active">{{ t('c_personal.notes_active') }}</option><option value="done">{{ t('c_personal.tasks_done') }}</option><option value="archived">{{ t('c_personal.notes_archived') }}</option></select></template>
+                </Field>
+                <Field :label="t('c_personal.notes_search')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="filter.q" type="search" maxlength="120"></template>
+                </Field>
             </div>
             <p v-if="!notes.length" class="muted">{{ t('c_personal.notes_none') }}</p>
             <ul class="ws-list">
@@ -93,10 +101,10 @@ useSpoken('list', cmd => {
                     <span class="muted"> · {{ t(`c_personal.notes_s_${n.section}`) }} · {{ when(n) }}</span>
                     <p class="ws-body">{{ n.body }}</p>
                     <div class="app-setting-actions">
-                        <button class="btn btn--secondary" :disabled="busy" @click="patch(n, { pinned: !n.pinned })">{{ n.pinned ? t('c_personal.notes_unpin') : t('c_personal.notes_pin') }}</button>
-                        <button class="btn btn--secondary" :disabled="busy" @click="patch(n, { status: n.status === 'done' ? 'active' : 'done' })">{{ n.status === 'done' ? t('c_personal.notes_reopen') : t('c_personal.notes_done') }}</button>
-                        <button v-if="n.status !== 'archived'" class="btn btn--secondary" :disabled="busy" @click="patch(n, { status: 'archived' })">{{ t('c_personal.notes_archive') }}</button>
-                        <button class="btn btn--secondary" :disabled="busy" @click="remove(n)">{{ t('c_personal.ws_remove') }}</button>
+                        <Btn variant="secondary" :disabled="busy" @click="patch(n, { pinned: !n.pinned })">{{ n.pinned ? t('c_personal.notes_unpin') : t('c_personal.notes_pin') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="patch(n, { status: n.status === 'done' ? 'active' : 'done' })">{{ n.status === 'done' ? t('c_personal.notes_reopen') : t('c_personal.notes_done') }}</Btn>
+                        <Btn v-if="n.status !== 'archived'" variant="secondary" :disabled="busy" @click="patch(n, { status: 'archived' })">{{ t('c_personal.notes_archive') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="remove(n)">{{ t('c_personal.ws_remove') }}</Btn>
                     </div>
                     <WhoCanSee v-if="n.user_id === me" kind="note" :id="n.id" />
                 </li>
@@ -108,7 +116,6 @@ useSpoken('list', cmd => {
 </template>
 
 <style scoped>
-.ws-list { list-style: none; padding: 0; }
-.ws-list li { margin-block: 1rem; overflow-wrap: anywhere; }
+.ws-list li { margin-block: 1rem; }
 .ws-body { white-space: pre-wrap; margin-block: 0.25rem; }
 </style>

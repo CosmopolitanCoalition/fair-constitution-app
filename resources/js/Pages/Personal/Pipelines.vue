@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
 
 const { t, locale } = useI18n();
 const busy = ref(false), error = ref('');
@@ -45,7 +46,7 @@ const name = id => flows.value.find(f => String(f.id) === String(id))?.name || i
             <ul class="ws-list">
                 <li v-for="f in flows" :key="f.id">
                     <strong>{{ f.name }}</strong>
-                    <button class="btn btn--secondary" @click="showGraph(f.id)">{{ t('c_personal.pl_show') }}</button>
+                    <Btn variant="secondary" @click="showGraph(f.id)">{{ t('c_personal.pl_show') }}</Btn>
                     <span class="muted"> · {{ f.active ? t('c_personal.pl_active') : t('c_personal.pl_inactive') }} · {{ t('c_personal.pl_nodes', { n: f.nodes }) }}</span>
                     <span v-if="f.last"> · {{ f.last.status }} {{ when(f.last.at) }}</span>
                 </li>
@@ -55,7 +56,7 @@ const name = id => flows.value.find(f => String(f.id) === String(id))?.name || i
             <h2 id="pl-runs">{{ t('c_personal.pl_runs') }}</h2>
             <ul class="ws-list"><li v-for="r in runs" :key="r.id">{{ name(r.workflow) }} · {{ r.status }} · {{ when(r.started) }}</li></ul>
         </section>
-        <button class="btn btn--secondary" :disabled="busy" @click="load">{{ t('c_personal.svc_refresh') }}</button>
+        <Btn variant="secondary" class="pl-refresh" :disabled="busy" @click="load">{{ t('c_personal.svc_refresh') }}</Btn>
         <section v-if="graph" class="app-setting-card" aria-labelledby="pg">
             <h2 id="pg">{{ graph.name }}</h2>
             <svg :viewBox="graph.box" class="pg" role="img" :aria-label="graph.name">
@@ -70,4 +71,8 @@ const name = id => flows.value.find(f => String(f.id) === String(id))?.name || i
     </PageScaffold>
 </template>
 
-<style scoped>.pg { width: 100%; height: auto; max-height: 60vh; } .ws-list { list-style: none; padding: 0; } .ws-list li { margin-block: 0.4rem; overflow-wrap: anywhere; }</style>
+<style scoped>
+.pg { width: 100%; height: auto; max-height: 60vh; }
+/* This button sits between two cards, so it sets its own tap height. */
+.pl-refresh { min-block-size: var(--target-min); justify-self: start; }
+</style>
