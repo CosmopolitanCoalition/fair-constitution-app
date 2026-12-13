@@ -24187,10 +24187,10 @@
     {
       "id": "W-0573",
       "title": "One frame and one menu for the node pages",
-      "phase": "F1",
-      "order": 4,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "The inventory counted 18 node pages.",
       "done_when": "Open each node page. Each shows the same frame and the same menu. The menu marks the current page.",
@@ -24214,6 +24214,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: the node menu is made from the registry and marks the current page. Two merged pages left the strip (5 tabs). The other node pages are reached from Settings or the full map. One frame for all node pages is not done."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set done. Desk 2026-12-13, grand plan fleet 2. Fleet 2: all node pages share one frame and one menu from the registry, with the current page marked."
         }
       ]
     },
@@ -24245,6 +24249,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1, on the demo box. Video list: 5.5 s to 0.18 s (48 KB, paged). Reach document: 3.2 s to 0.08 s (kept copy). Chat room creation refused with status 429: cause was the chat server rate limit on the app's own resident accounts; setting changed, none since 15:16 UTC on 2026-12-13. Chat read: bounded at 4 s with a pause after a miss (was 15 s); still over the 1 s target when the chat server does not answer. Web workers sized from the container: 6 workers, 198 MB each (was 16 workers with a 6 GB cap in a 587 MB container). Test runs log to their own file. Open: 7,017 old failed jobs remain (jobs:failed-report removes them only with a flag); one day of logs to watch; meeting rooms and private rooms still create the chat room inside the page request."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator note: Desk 2026-12-13, grand plan fleet 1. Fleet 1, on the demo box. Video list: 5.5 s to 0.18 s (48 KB, paged). Reach document: 3.2 s to 0.08 s (kept copy). Chat room creation refused with status 429: cause was the chat server rate limit on the app's own resident accounts; setting changed, none since 15:16 UTC on 2026-12-13. Chat read: bounded at 4 s with a pause after a miss (was 15 s); still over the 1 s target when the chat server does not answer. Web workers sized from the container: 6 workers, 198 MB each (was 16 workers with a 6 GB cap in a 587 MB container). Test runs log to their own file. Open: 7,017 old failed jobs remain (jobs:failed-report removes them only with a flag); one day of logs to watch; meeting rooms and private rooms still create the chat room inside the page request."
         }
       ]
     },
@@ -24278,6 +24286,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: the simulation, map and autoscale pumps return after one cheap read when their engine has no active run (BoxRuntimeTest, 15 tests). Not checked: a clean install, and a ten-minute watch of the scheduler."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator note: Desk 2026-12-13, grand plan fleet 1. Fleet 1: the simulation, map and autoscale pumps return after one cheap read when their engine has no active run (BoxRuntimeTest, 15 tests). Not checked: a clean install, and a ten-minute watch of the scheduler."
         }
       ]
     },
@@ -24416,16 +24428,20 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: /node/assistant/tools is merged into /settings/tools and /node/assistant/surfaces into /settings/interfaces; both old addresses redirect. Seen in Edge: /settings/tools. Names changed where two pages only shared a word (Links and peers). Open: two message lists remain (the private rooms page and Messages); /node/assistant holds a choice that no code reads."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator note: Desk 2026-12-13, grand plan fleet 1. Fleet 1: /node/assistant/tools is merged into /settings/tools and /node/assistant/surfaces into /settings/interfaces; both old addresses redirect. Seen in Edge: /settings/tools. Names changed where two pages only shared a word (Links and peers). Open: two message lists remain (the private rooms page and Messages); /node/assistant holds a choice that no code reads."
         }
       ]
     },
     {
       "id": "W-0580",
       "title": "One shell with a device mode: phone, tablet, desktop, TV, car",
-      "phase": "F2",
-      "order": 14,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "The inventory found touch targets of 24 px outside Settings.",
       "done_when": "Open the same page on a phone, a tablet, a desktop, a TV and a car-size screen, or set each mode by hand. One shell draws all five. Control size and text scale change with the mode.",
@@ -24445,16 +24461,20 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 1."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set done. Desk 2026-12-13, grand plan fleet 2. Built and on the demo box. One shell draws phone, tablet, desktop, TV and car. The mode is found from the screen or set by hand in the menu (Layout of this screen). Seen in Edge by hand choice: desktop, phone and TV. Not seen: tablet, car, a real phone, a real TV. Pins: shellModes (9), deviceMode (4)."
         }
       ]
     },
     {
       "id": "W-0581",
       "title": "One menu component for all five device modes",
-      "phase": "F2",
-      "order": 15,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "The entries come from the page registry.",
       "done_when": "Phone: a bottom bar. Tablet and desktop: a side rail. TV: a large bar. Car: a very large bar. All show the same entries.",
@@ -24474,6 +24494,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 2."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set done. Desk 2026-12-13, grand plan fleet 2. Built and on the demo box. One menu component: bottom bar on phone, side rail on tablet and desktop, large bar on TV, very large bar on car, same entries. Seen in Edge: rail, phone bar, TV bar. Flag: on desktop the top bar wraps the person chip to a second row beside the rail."
         }
       ]
     },
@@ -24501,6 +24525,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 3."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: built and mounted in the shell. In TV mode arrow keys move focus by position, Enter activates, Back closes, and the on-screen keyboard opens for a text field. Pin tvInput (12). Not checked with a remote on a TV browser."
         }
       ]
     },
@@ -24528,6 +24556,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: built and on the demo box. Light values for every colour token, contrast pin themeContrast (9), a choice per person (light, dark, follow the device) on the Sign-in and security page, saved on the server, stamped before first paint. ThemeChoiceTest (8 tests) passes. Seen in Edge: the security page in light. Not done: a walk of every menu page in light; colours inside some page files still do not follow the theme."
         }
       ]
     },
@@ -24557,6 +24589,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 5."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: the 43 personal pages use the shared button and field components where one fits. Pins personalBareControls and personalPagesSharedControlsB. Kept as plain tags with the shared class, with reasons: controls that need a hidden label, tile and keypad buttons, list checkboxes, radios with rich labels."
         }
       ]
     },
@@ -24586,6 +24622,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: Node, Operator, Device, Auth, Support and Rooms pages use the shared components; node pages share one frame (NodeFrame) and one menu with the current page marked (also row W-0573). Pin nodePagesControls (6). Not seen in Edge after the change: the node pages and the sign-in page."
         }
       ]
     },
@@ -24615,6 +24655,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 7."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: hand-written colours replaced with tokens in 40 files; 8 kept with reasons (data colours). Pin styleHandColours (6). Four meanings have no token yet: text on a danger fill, an upward shadow, a scrim, a raised surface that follows the theme."
         }
       ]
     },
@@ -24642,6 +24686,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 8."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: on phone, tablet, TV and car the map pages hide the editing tools and show a read-only map with a list; desktop is unchanged. No service, query or geometry code changed. Pin mapReadOnlyTools (8). Not seen in a browser."
         }
       ]
     },
