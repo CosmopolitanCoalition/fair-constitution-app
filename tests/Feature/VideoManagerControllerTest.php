@@ -16,9 +16,10 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 /**
- * W-0449 — the video manager controller. Video publication is an OPERATOR tool,
- * temporary during development (operator ruling 2026-09-16): store and assign
- * gate on is_operator ONLY. Runs on the phpunit sqlite :memory: connection
+ * W-0449 — the video manager controller. store and assign are checked with
+ * VideoManagerAccess: an operator, or the agent of an active organization
+ * (role R-23; pinned over HTTP in VideoManagerUploadTest). A person with
+ * neither is refused. Runs on the phpunit sqlite :memory: connection
  * (phpunit.xml). The media tables are built in setUp by calling the migration's
  * own up() (which also proves it is sqlite-safe); the library root is a temp
  * dir, so real file writes never touch the operator's E:\Subjects. audit_log is

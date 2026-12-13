@@ -21,6 +21,10 @@
 |                        The list is JSON: {"files": {"Subjects/<Subject>/<file>":
 |                        {"bytes": 123, "sha256": "<hex>"}}}. `media:check
 |                        --write-manifest=<file>` writes one from a checked library.
+|   - upload             limits for the video manager (W-0449). A zero means
+|                        "work it out on this box": the piece size comes from the
+|                        PHP request limits, and the largest film comes from the
+|                        free space on the library disk.
 */
 
 return [
@@ -33,5 +37,28 @@ return [
     ),
 
     'manifest_path' => env('CGA_MEDIA_MANIFEST'),
+    'upload' => [
+        // Bytes in one piece of an upload. 0 = from the PHP request limits.
+        'chunk_bytes' => (int) env('CGA_MEDIA_UPLOAD_CHUNK_BYTES', 0),
+
+        // The largest file of each kind, in bytes. 0 = no fixed limit; the
+        // free space on the library disk is then the only limit.
+        'max_bytes' => [
+            'master'   => (int) env('CGA_MEDIA_UPLOAD_MAX_MASTER_BYTES', 0),
+            'audio'    => (int) env('CGA_MEDIA_UPLOAD_MAX_AUDIO_BYTES', 0),
+            'captions' => (int) env('CGA_MEDIA_UPLOAD_MAX_CAPTIONS_BYTES', 4 * 1024 * 1024),
+        ],
+
+        // Space an upload never takes. 0 = the fraction below of the whole disk.
+        'reserve_bytes'    => (int) env('CGA_MEDIA_UPLOAD_RESERVE_BYTES', 0),
+        'reserve_fraction' => (float) env('CGA_MEDIA_UPLOAD_RESERVE_FRACTION', 0.05),
+
+        // An upload that got no new piece for this many hours is cleared.
+        'stale_hours' => (int) env('CGA_MEDIA_UPLOAD_STALE_HOURS', 48),
+
+        // true: the agent of an active organization (role R-23) can manage
+        // films, as well as an operator. false: an operator only.
+        'role_holders' => (bool) env('CGA_MEDIA_UPLOAD_ROLE_HOLDERS', true),
+    ],
 
 ];
