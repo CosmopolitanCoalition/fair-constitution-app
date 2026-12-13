@@ -181,6 +181,10 @@ class OneConversation
         $lockGate = rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class), null, false);
         $reply = $lockGate !== null ? $lockGate->seal($userId, $reply) : $reply;
         $usedLocked = $lockGate !== null && $lockGate->used();
+        if ($lockGate !== null && ! $usedLocked && $conversation !== null) {
+            // On the unlocked own device, an answer or a request that names a locked item is such a turn too: the page text in front can carry it with no tool read.
+            $usedLocked = (bool) rescue(fn () => $lockGate->openHere($userId) && $lockGate->mentions($userId, (string) ($reply['text'] ?? '')."\n".(string) ($turn['said'] ?? '')), false, false);
+        }
         if ($conversation === null) {
             return $reply;
         }

@@ -153,6 +153,21 @@ class LockedAssistantTest extends TestCase
         $this->assertStringContainsString(self::OPEN_NOTE, $text, 'The open shared note is still read.');
         $this->assertHidden($text, 'guest');
         $this->assertStringNotContainsString(LockedAnswers::CLOSED, $text, 'A guest is not told that a member has a locked area.');
+
+        // A task of a shared list that a member locked is not told to a guest. A task of an open shared list is.
+        $now = now();
+        $open = (string) Str::uuid();
+        $closed = (string) Str::uuid();
+        DB::table('task_projects')->insert(['id' => $open, 'user_id' => $ann->id, 'name' => 'Chores', 'household_id' => $h, 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('task_projects')->insert(['id' => $closed, 'user_id' => $ann->id, 'name' => 'Gifts', 'household_id' => $h, 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('personal_tasks')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'project_id' => $open, 'title' => 'Bins', 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('personal_tasks')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'project_id' => $closed, 'title' => 'Wrap the '.self::WORD.' box', 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('locked_items')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'kind' => 'task_list', 'item_id' => $closed, 'created_at' => $now, 'updated_at' => $now]);
+        $tasks = app(AssistantAccess::class)->callAsGuest($h, 'tasks', ['action' => 'list']);
+        $this->assertTrue($tasks['allowed']);
+        $told = app(AssistantTools::class)->shared($tasks['permit'])['text'];
+        $this->assertStringContainsString('Bins', $told, 'The task of the open shared list is still read.');
+        $this->assertHidden($told, 'guest, task of a locked list');
     }
 
     public function test_the_own_device_uses_the_locked_note_only_after_the_unlock_and_does_not_store_the_turn(): void

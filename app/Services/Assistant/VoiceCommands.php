@@ -672,7 +672,9 @@ class VoiceCommands
             if (($no = $this->refused($uid, 'inbox')) !== null) {
                 return $no;
             }
-            $n = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->where('is_read', false)->count();
+            $n = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->where('is_read', false)
+                // Lane locked-assistant (W-0608): a locked message is not counted in a spoken answer.
+                ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'mail'))->count();
             $m = $this->unreadMail($uid, null);
             if (! $m) {
                 Cache::forget('jarvis:mail:'.$uid);
@@ -770,6 +772,8 @@ class VoiceCommands
     private function unreadMail(string $uid, ?array $after): ?object
     {
         return DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->where('is_read', false)
+            // Lane locked-assistant (W-0608): a locked message is not read out in a room.
+            ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'mail'))
             ->when($after, fn ($q) => $q->where(fn ($w) => $w->where('received_at', '<', $after['at'])
                 ->orWhere(fn ($x) => $x->where('received_at', $after['at'])->where('id', '<', $after['id']))))
             ->orderByDesc('received_at')->orderByDesc('id')->first();
@@ -841,7 +845,9 @@ class VoiceCommands
             if (($no = $this->refused($uid, 'inbox')) !== null) {
                 return $no;
             }
-            $m = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->orderByDesc('received_at')->first();
+            $m = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')
+                // Lane locked-assistant (W-0608): a locked message is not read out in a room.
+                ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'mail'))->orderByDesc('received_at')->first();
             if (! $m) {
                 return 'You have no mail.';
             }

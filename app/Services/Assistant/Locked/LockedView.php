@@ -141,9 +141,43 @@ final class LockedView
         if ($this->items === null) {
             return $rows->take(0);
         }
-        $locked = $this->items->among($kind, $rows->map(fn ($r) => (string) ($r->id ?? ''))->all());
+        $asked = $rows->map(fn ($r) => strtolower((string) ($r->id ?? '')))->all();
+        // When the lock cannot be asked, every row is treated as locked.
+        $locked = rescue(fn () => $this->items->among($kind, $asked), $asked, false);
 
         return $locked === [] ? $rows : $rows->reject(fn ($r) => in_array(strtolower((string) ($r->id ?? '')), $locked, true))->values();
+    }
+
+    /**
+     * The rows a guest may be told, after the rows of a locked calendar or a locked task list are
+     * left out. $holders gives the id of the calendar or the list of each row, by the row id.
+     *
+     * @param  Collection<int, object>  $rows  each with an id
+     * @param  array<array-key, mixed>  $holders
+     * @return Collection<int, object>
+     */
+    public function stripHeld(string $holderKind, Collection $rows, array $holders): Collection
+    {
+        if ($rows->isEmpty()) {
+            return $rows;
+        }
+        if ($this->items === null) {
+            return $rows->take(0);
+        }
+        $of = [];
+        foreach ($holders as $rowId => $holderId) {
+            if ($holderId !== null && $holderId !== '') {
+                $of[strtolower((string) $rowId)] = strtolower((string) $holderId);
+            }
+        }
+        if ($of === []) {
+            return $rows;
+        }
+        $asked = array_values(array_unique($of));
+        // When the lock cannot be asked, every calendar or list is treated as locked.
+        $locked = rescue(fn () => $this->items->among($holderKind, $asked), $asked, false);
+
+        return $locked === [] ? $rows : $rows->reject(fn ($r) => in_array($of[strtolower((string) ($r->id ?? ''))] ?? '', $locked, true))->values();
     }
 
     /** @return array<string, list<string>>|null */

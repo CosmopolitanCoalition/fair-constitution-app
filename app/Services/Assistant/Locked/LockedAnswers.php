@@ -104,10 +104,35 @@ class LockedAnswers
         if ($text === '' || ! rescue(fn () => $this->items->closed($userId, request()), true, false)) {
             return $reply;
         }
+        if ($this->mentions($userId, $text)) {
+            // An approval card could name the item too. It is taken off the answer.
+            unset($reply['approval']);
+
+            return ['text' => self::CLOSED, 'denied' => 'locked-closed'] + $reply;
+        }
+
+        return $reply;
+    }
+
+    /** True when the locked area of this person is open for this request: their own device after the unlock. */
+    public function openHere(string $userId): bool
+    {
+        return ! rescue(fn () => $this->items->closed($userId, request()), true, false);
+    }
+
+    /**
+     * True when the text carries the title of an item this person locked, as whole words and
+     * without regard to case. The titles are read by their ids, at most 200 of a kind.
+     * With no list of locked ids the answer is no: the tool handlers have then read nothing that could be locked.
+     */
+    public function mentions(string $userId, string $text): bool
+    {
+        if (trim($text) === '') {
+            return false;
+        }
         $all = rescue(fn () => $this->items->all($userId), null, false);
         if ($all === null || $all === []) {
-            // With no list of locked ids the tool handlers have already read nothing that could be locked.
-            return $reply;
+            return false;
         }
         foreach (self::TITLES as $kind => [$table, $column]) {
             $ids = array_slice(array_values(array_filter($all[$kind] ?? [], fn ($id) => Str::isUuid($id))), 0, 200);
@@ -117,15 +142,13 @@ class LockedAnswers
             $titles = rescue(fn () => DB::table($table)->whereIn('id', $ids)->limit(200)->pluck($column)->all(), [], false);
             foreach ($titles as $title) {
                 $title = trim((string) $title);
-                if (mb_strlen($title) >= self::SHORTEST && mb_stripos($text, $title) !== false) {
-                    // An approval card could name the item too. It is taken off the answer.
-                    unset($reply['approval']);
-
-                    return ['text' => self::CLOSED, 'denied' => 'locked-closed'] + $reply;
+                // Whole words only: a locked calendar named "Work" does not match "network".
+                if (mb_strlen($title) >= self::SHORTEST && preg_match('/(?<![\p{L}\p{N}])'.preg_quote($title, '/').'(?![\p{L}\p{N}])/iu', $text) === 1) {
+                    return true;
                 }
             }
         }
 
-        return $reply;
+        return false;
     }
 }

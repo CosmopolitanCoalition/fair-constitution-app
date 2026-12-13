@@ -140,6 +140,15 @@ class AssistantTools
         });
         // Lane locked-assistant (W-0608): a row that anybody locked is never told to a guest.
         $rows = ($permit->locked ?? Locked\LockedView::sealed(null))->strip(['agenda' => 'event', 'tasks' => 'task', 'journal' => 'note'][$toolId] ?? 'note', $rows);
+        // An event of a calendar that anybody locked, and a task of a list that anybody locked, is not told either.
+        // The holder of each row is read by the row ids, which are at most 50.
+        $holder = ['agenda' => ['personal_events', 'calendar_id', 'calendar'], 'tasks' => ['personal_tasks', 'project_id', 'task_list']][$toolId] ?? null;
+        if ($holder !== null && $rows->isNotEmpty()) {
+            $ids = $rows->map(fn ($r) => (string) ($r->id ?? ''))->filter(fn ($id) => Str::isUuid($id))->values()->all();
+            // When the holders cannot be read, no row is told.
+            $of = rescue(fn () => $ids === [] ? [] : DB::table($holder[0])->whereIn('id', $ids)->limit(200)->pluck($holder[1], 'id')->all(), null, false);
+            $rows = $of === null ? $rows->take(0) : ($permit->locked ?? Locked\LockedView::sealed(null))->stripHeld($holder[2], $rows, $of);
+        }
         if ($rows->isEmpty()) {
             return ['text' => ['agenda' => 'Nothing is coming up on the shared calendar.', 'tasks' => 'The shared lists have no open tasks.', 'journal' => 'The household shares no notes.'][$toolId] ?? 'That is not shared with guests.', 'data' => []];
         }
@@ -269,13 +278,14 @@ class AssistantTools
         $this->unlocked($q, 'mail');
         $unread = (clone $q)->where('is_read', false)->count();
         $flagged = (clone $q)->where('is_flagged', true)->count();
-        $latest = (clone $q)->where('is_read', false)->orderByDesc('received_at')->limit(3)->get(['from_name', 'subject']);
+        $latest = (clone $q)->where('is_read', false)->orderByDesc('received_at')->limit(3)->get(['id', 'from_name', 'subject']);
         $text = "You have {$unread} unread and {$flagged} flagged messages.";
         if ($latest->isNotEmpty()) {
             $text .= "\nNewest unread:\n".$latest->map(fn ($m) => '- '.($m->from_name ?: 'Unknown').': '.($m->subject ?: '(no subject)'))->implode("\n");
         }
 
-        return ['text' => $this->lockLine($text, ['id' => 'mail']), 'data' => ['unread' => $unread, 'flagged' => $flagged]];
+        // On the person's own unlocked device a locked message that is named here marks the turn, so it is not stored in words.
+        return ['text' => $this->lockLine($text, ['id' => 'mail'], $latest), 'data' => ['unread' => $unread, 'flagged' => $flagged]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */

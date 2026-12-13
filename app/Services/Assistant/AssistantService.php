@@ -684,6 +684,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             return '';
         }
         $rows = DB::table('personal_notes')->where('user_id', $userId)->where('section', 'guide')->where('status', 'active')->whereNull('deleted_at')
+            // Lane locked-assistant (W-0608): a locked note is never given to the model as a rule, on any surface.
+            ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'note', 'id', true))
             ->orderBy('created_at')->limit(20)->pluck('body');
 
         return $rows->isEmpty() ? '' : "\n\nThe person's own rules for how you talk to them:\n".$rows->map(fn ($b) => '- '.mb_substr((string) $b, 0, 500))->implode("\n");

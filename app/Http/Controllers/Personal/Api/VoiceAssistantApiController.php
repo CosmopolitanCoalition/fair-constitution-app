@@ -68,7 +68,10 @@ class VoiceAssistantApiController extends Controller
             $said = $ran !== null ? 'Approved. '.$ran : $said;
             $ranTool = $ran !== null ? (string) $row->tool : null;
         }
+        // Lane locked-assistant (W-0608): the last check for a spoken answer that no model made. A room answer never names a locked item.
+        $sealed = fn (string $text): string => (string) rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->seal($uid, ['text' => $text])['text'], \App\Services\Assistant\Locked\LockedAnswers::CLOSED, false);
         if ($said !== null) {
+            $said = $sealed($said);
             $keep($said, $ranTool ?? null);
 
             return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false]);
@@ -76,6 +79,7 @@ class VoiceAssistantApiController extends Controller
         $commands = app(\App\Services\Assistant\VoiceCommands::class);
         $done = $commands->handle($uid, $data['message'], $data['tz'] ?? null);
         if ($done !== null) {
+            $done = $sealed($done);
             $keep($done);
 
             return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $commands->open]);

@@ -7,6 +7,7 @@ use App\Support\DisplaySession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * W-0608 - the default answer about locked items. It reads the table locked_items when the table
@@ -19,8 +20,11 @@ class TableLockedItems implements LockedItems
     /** The most locked items of one person that are listed. Past it the list is "not known". */
     public const MOST = 1000;
 
-    /** Whether the table exists. Read once in a process. */
+    /** Whether the table exists. A yes is kept for the process. A no is asked again after a minute, so a table made later is found without a restart. */
     private static ?bool $table = null;
+
+    /** When the table was last found missing, in seconds. */
+    private static int $missingAt = 0;
 
     public function closed(string $userId, ?Request $request = null): bool
     {
@@ -70,7 +74,8 @@ class TableLockedItems implements LockedItems
 
     public function among(string $kind, array $ids): array
     {
-        $ids = array_values(array_unique(array_map(fn ($id) => strtolower((string) $id), array_slice($ids, 0, 200))));
+        // Only an id in the form of the row ids is asked about. Another form matches no row, and a database with a typed id column refuses it.
+        $ids = array_values(array_unique(array_filter(array_map(fn ($id) => strtolower((string) $id), array_slice($ids, 0, 200)), fn ($id) => Str::isUuid($id))));
         if ($ids === [] || ! $this->hasTable()) {
             return [];
         }
@@ -85,8 +90,12 @@ class TableLockedItems implements LockedItems
 
     private function hasTable(): bool
     {
-        if (self::$table === null || app()->runningUnitTests()) {
+        if (self::$table === true && ! app()->runningUnitTests()) {
+            return true;
+        }
+        if (self::$table === null || app()->runningUnitTests() || time() - self::$missingAt >= 60) {
             self::$table = (bool) rescue(fn () => Schema::hasTable('locked_items'), false, false);
+            self::$missingAt = time();
         }
 
         return self::$table;

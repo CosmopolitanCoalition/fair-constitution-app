@@ -99,7 +99,14 @@ class ScreenContext
             return null;
         }
         // Lane locked-assistant (W-0608): a locked item in front is not named to the assistant while the locked area is closed.
-        if (! rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->passes($userId, $sent['kind'], $sent['id']), false, false)) {
+        // An event of a locked calendar and a task of a locked list are locked with it.
+        $holder = match ($sent['kind']) {
+            'event' => ['calendar', (string) ($row->calendar_id ?? '')],
+            'task' => ['task_list', (string) ($row->project_id ?? '')],
+            default => null,
+        };
+        if (! rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->passes($userId, $sent['kind'], $sent['id'])
+            && ($holder === null || $holder[1] === '' || app(\App\Services\Assistant\Locked\LockedAnswers::class)->passes($userId, $holder[0], $holder[1])), false, false)) {
             return null;
         }
         $label = trim((string) ($row->{$name} ?? ''));

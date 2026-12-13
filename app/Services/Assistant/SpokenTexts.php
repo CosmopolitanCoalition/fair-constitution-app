@@ -45,7 +45,9 @@ class SpokenTexts
             return $no;
         }
         $found = DB::table('crm_contacts')->where('user_id', $uid)->whereNull('deleted_at')->whereNotNull('phone')->where('contact_class', '!=', 'blocked')
-            ->whereRaw('lower(name) like ?', ['%'.addcslashes($to, '%_\\').'%'])->orderBy('name')->limit(4)->get(['name', 'phone']);
+            ->whereRaw('lower(name) like ?', ['%'.addcslashes($to, '%_\\').'%'])
+            // Lane locked-assistant (W-0608): a locked contact is not found by a spoken command.
+            ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'contact'))->orderBy('name')->limit(4)->get(['name', 'phone']);
         if ($found->isEmpty()) {
             return 'I do not have a number for '.$to.'.';
         }
