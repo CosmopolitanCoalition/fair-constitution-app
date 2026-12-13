@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useSpoken } from '@/lib/spokenAct';
 import { useI18n } from 'vue-i18n';
+import { assistantItem } from '@/composables/useAssistant.js';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { isoDate, parseTs, wapi, weekStart } from '@/lib/workspaceApi';
 
@@ -90,7 +91,7 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                     <h3>{{ dayName(d) }} <small>{{ dayLabel(d) }}</small></h3>
                     <p v-if="!dayEvents(d).length" class="muted">{{ t('c_personal.cal_free') }}</p>
                     <ul>
-                        <li v-for="e in dayEvents(d)" :key="e.id">
+                        <li v-for="e in dayEvents(d)" :key="e.id" :data-assistant-item="assistantItem('event', e.id)">
                             <strong>{{ when(e) }}</strong> {{ e.title }}
                             <span v-if="e.location" class="muted"> · {{ e.location }}</span>
                             <button class="btn btn--secondary" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</button>

@@ -639,5 +639,13 @@
   "hh_note_who": "Who sees this note",
   "hh_only_me": "Only me",
   "cal_which": "Calendar",
-  "cal_mine": "My calendar"
+  "cal_mine": "My calendar",
+  "dra_card": "Approval needed",
+  "dra_high": "High risk",
+  "dra_approve": "Approve",
+  "dra_reject": "Reject",
+  "dra_approved": "You approved this.",
+  "dra_rejected": "You rejected this. Nothing was done.",
+  "dra_gone": "This was already decided, or it ran out of time. Ask again if you still want it.",
+  "dra_failed": "That did not go through. Try again."
 }

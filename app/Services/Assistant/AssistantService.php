@@ -27,7 +27,7 @@ class AssistantService
     /**
      * @param  list<array{role: string, text: string}>  $history
      * @param  array{role?: ?string, brain?: ?string, summary?: ?string, screen?: ?array}  $chat  what the conversation itself carries: its role, its model choice, the summary of its older messages, and the screen the person asks from
-     * @return array{text: string, mode: string, tool: ?string, denied: ?string, usage?: array{in: int, out: int}}
+     * @return array{text: string, mode: string, tool: ?string, denied: ?string, approval?: ?array{id: string, title: string, detail: ?string, risk: string, expires_at: string}, usage?: array{in: int, out: int}}  approval is set when denied is 'approval-pending': the request the person decides, so the drawer shows its card
      */
     public function reply(string $userId, string $message, array $history = [], array $chat = []): array
     {
@@ -136,6 +136,7 @@ class AssistantService
         $usage = ['in' => 0, 'out' => 0];
         $lastTool = null;
         $denied = null;
+        $approval = null;
         for ($round = 0; $round <= (int) config('assistant.max_tool_rounds', 4); $round++) {
             try {
                 $res = Http::timeout((int) config('assistant.timeout', 60))
@@ -157,7 +158,7 @@ class AssistantService
             $usage['in'] += (int) ($res->json('usage.prompt_tokens') ?? intdiv(strlen((string) json_encode($messages)), 4));
             $usage['out'] += (int) ($res->json('usage.completion_tokens') ?? intdiv(strlen((string) json_encode($msg)), 4));
             if (! $calls) {
-                return ['text' => trim((string) ($msg['content'] ?? '')) ?: 'I have nothing to add.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'usage' => $usage];
+                return ['text' => trim((string) ($msg['content'] ?? '')) ?: 'I have nothing to add.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
             }
             $messages[] = ['role' => 'assistant', 'content' => $msg['content'] ?? null, 'tool_calls' => $calls];
             foreach ($calls as $call) {
@@ -166,11 +167,12 @@ class AssistantService
                 $r = $this->runTool($userId, $name, $args, 'model');
                 $lastTool = $name;
                 $denied = $r['denied'] ?? $denied;
+                $approval = $r['approval'] ?? $approval;
                 $messages[] = ['role' => 'tool', 'tool_call_id' => $call['id'] ?? $name, 'content' => $r['text']];
             }
         }
 
-        return ['text' => 'I could not finish that. Please ask in a simpler way.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'usage' => $usage];
+        return ['text' => 'I could not finish that. Please ask in a simpler way.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
     }
 
     /**
@@ -206,7 +208,7 @@ class AssistantService
         ]];
     }
 
-    /** @return array{text: string, mode: string, tool: ?string, denied: ?string} */
+    /** @return array{text: string, mode: string, tool: ?string, denied: ?string, approval?: array<string, mixed>} */
     private function runTool(string $userId, string $toolId, array $args, string $mode): array
     {
         if ($toolId === 'briefing') {
@@ -220,7 +222,9 @@ class AssistantService
             return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
         }
         if ($d['needs_approval']) {
-            return ['text' => $this->askApproval($userId, $toolId, $args), 'mode' => $mode, 'tool' => $toolId, 'denied' => 'approval-pending'];
+            $ask = $this->askApproval($userId, $toolId, $args);
+
+            return ['text' => $ask['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => 'approval-pending', 'approval' => $ask['approval']];
         }
         $r = $this->tools->run($userId, $toolId, $args);
         $this->audit($userId, $toolId);
@@ -229,14 +233,19 @@ class AssistantService
         return ['text' => $r['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
     }
 
-    /** Files the tool run as an approval request. The person decides on their screen or by voice. */
-    private function askApproval(string $userId, string $toolId, array $args): string
+    /**
+     * Files the tool run as an approval request. The person decides on their screen, in the drawer or by voice.
+     * The same request asked twice is filed once. The answer carries the request, so the asking screen shows its card.
+     *
+     * @return array{text: string, approval: array{id: string, title: string, detail: ?string, risk: string, expires_at: string}}
+     */
+    private function askApproval(string $userId, string $toolId, array $args): array
     {
         $tool = collect(NodeCatalog::assistantTools())->firstWhere('id', $toolId);
         $name = (string) ($tool['name'] ?? $toolId);
-        $same = DB::table('assistant_approvals')->where('user_id', $userId)->where('status', 'pending')->where('expires_at', '>', now())
-            ->where('tool', $toolId)->where('tool_args', json_encode($args))->exists();
-        if (! $same) {
+        $a = DB::table('assistant_approvals')->where('user_id', $userId)->where('status', 'pending')->where('expires_at', '>', now())
+            ->where('tool', $toolId)->where('tool_args', json_encode($args))->orderBy('created_at')->first();
+        if (! $a) {
             $lines = [];
             foreach ($args as $k => $v) {
                 $lines[] = $k.': '.mb_substr(is_scalar($v) ? (string) $v : (string) json_encode($v), 0, 300);
@@ -246,7 +255,8 @@ class AssistantService
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
         }
 
-        return 'That needs your approval. It is waiting on your screen. You can also say approve or reject.';
+        return ['text' => 'That needs your approval. It is waiting on your screen. You can also say approve or reject.',
+            'approval' => ['id' => (string) $a->id, 'title' => (string) $a->title, 'detail' => $a->detail, 'risk' => (string) $a->risk, 'expires_at' => (string) $a->expires_at]];
     }
 
     /**

@@ -2,6 +2,7 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { assistantItem } from '@/composables/useAssistant.js';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 
@@ -67,7 +68,7 @@ useSpoken('list', cmd => {
             </ul>
         </section>
 
-        <section v-if="open" class="app-setting-card" aria-labelledby="one-contact">
+        <section v-if="open" class="app-setting-card" aria-labelledby="one-contact" :data-assistant-item="assistantItem('contact', open.contact.id)">
             <h2 id="one-contact">{{ open.contact.name }}</h2>
             <p class="muted">{{ [open.contact.organization, open.contact.phone, open.contact.email].filter(Boolean).join(' · ') }}</p>
             <h3>{{ t('c_personal.crm_followups') }}</h3>

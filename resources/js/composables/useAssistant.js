@@ -6,6 +6,32 @@ import { computed, ref, watch } from 'vue';
 
 const STORE = 'cga.assistant.thread';
 
+/* The one item in front (W-0524). A page marks an item with data-assistant-item='{"kind":"task","id":"..."}'.
+   The item the person last touched wins. With none touched, a page that shows exactly one marked item
+   means that item. The node checks the id again before the assistant hears of it. */
+const KINDS = ['task', 'event', 'contact', 'note'];
+let touched = null;
+function readItem(el) {
+    try {
+        const v = JSON.parse(el?.getAttribute('data-assistant-item') || 'null');
+        return v && KINDS.includes(v.kind) && typeof v.id === 'string' && v.id ? { kind: v.kind, id: v.id } : null;
+    } catch {
+        return null;
+    }
+}
+function noteTouch(e) {
+    const el = e.target instanceof Element ? e.target.closest('[data-assistant-item]') : null;
+    if (el) touched = el;
+}
+function itemNow() {
+    if (touched && !touched.isConnected) touched = null;
+    if (touched) return readItem(touched);
+    const all = document.querySelectorAll('main [data-assistant-item]');
+    return all.length === 1 ? readItem(all[0]) : null;
+}
+/* For a page that has no element to mark: the attribute value for one item. */
+export function assistantItem(kind, id) { return id ? JSON.stringify({ kind, id: String(id) }) : null; }
+
 /* The pages this tab showed, newest last. Sent with a message so a short request follows the screen. Never stored. */
 const trail = [];
 function screenNow() {
@@ -13,9 +39,13 @@ function screenNow() {
     if (trail[trail.length - 1] !== path) { trail.push(path); if (trail.length > 6) trail.shift(); }
     const main = document.querySelector('main')?.cloneNode(true);
     main?.querySelectorAll('nav, button, select, input, textarea, svg, script, style, [data-jarvis-card], [data-assistant-drawer]').forEach(n => n.remove());
-    return { path, title: document.title.slice(0, 200), text: (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1) };
+    return { path, title: document.title.slice(0, 200), text: (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1), item: itemNow() };
 }
-if (typeof document !== 'undefined') document.addEventListener('inertia:navigate', () => { const p = window.location.pathname; if (trail[trail.length - 1] !== p) { trail.push(p); if (trail.length > 6) trail.shift(); } });
+if (typeof document !== 'undefined') {
+    document.addEventListener('pointerdown', noteTouch, true);
+    document.addEventListener('focusin', noteTouch, true);
+}
+if (typeof document !== 'undefined') document.addEventListener('inertia:navigate', () => { touched = null; const p = window.location.pathname; if (trail[trail.length - 1] !== p) { trail.push(p); if (trail.length > 6) trail.shift(); } });
 const isOpen = ref(false);
 const listening = ref(false);
 const thread = ref(load());
@@ -24,7 +54,7 @@ function load() {
     try {
         const raw = window.localStorage.getItem(STORE);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.slice(-60) : [];
+        return Array.isArray(parsed) ? parsed.slice(-60).map(m => ({ ...m, deciding: false })) : [];
     } catch {
         return [];
     }
@@ -82,10 +112,31 @@ export function useAssistant() {
             slot.mode = data.mode;
             slot.tool = data.tool;
             slot.denied = data.denied;
+            // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.
+            if (data.denied === 'approval-pending' && data.approval?.id) slot.approval = data.approval;
         } catch {
             slot.text = 'The node did not answer. Check your connection and try again.';
         }
         slot.pending = false;
+    }
+
+    /* Approve or reject the request on one message (W-0524). The same call the screen card makes.
+       An approved tool runs once on the node, and its answer joins the thread. A request that was
+       already decided elsewhere, or ran out of time, says so. */
+    async function decide(message, approve) {
+        if (!message?.approval?.id || message.decision || message.deciding) return;
+        message.deciding = true;
+        try {
+            const { data } = await window.axios.post('/workspace/overlay/decide', { id: message.approval.id, approve });
+            message.decision = approve ? 'approved' : 'rejected';
+            if (approve && data.ran) {
+                thread.value.push({ id: Date.now().toString(36) + 'r' + thread.value.length, role: 'assistant', at: new Date().toISOString(), text: data.ran, tool: message.tool, ran: true });
+            }
+        } catch (e) {
+            if (e?.response?.status === 409) message.decision = 'gone';
+            else message.failed = true;
+        }
+        message.deciding = false;
     }
 
     function clear() { thread.value = []; }
@@ -110,5 +161,5 @@ export function useAssistant() {
         listening.value = false;
     }
 
-    return { isOpen, thread, listening, speechSupported, open, close, toggle, send, clear, suggestionsFor, startListening, stopListening };
+    return { isOpen, thread, listening, speechSupported, open, close, toggle, send, decide, clear, suggestionsFor, startListening, stopListening };
 }
