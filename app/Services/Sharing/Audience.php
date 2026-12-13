@@ -46,7 +46,27 @@ class Audience
 {
     public const RINGS = ['household', 'organization', 'people', 'community', 'public'];
 
-    public const KINDS = ['calendar', 'event', 'task_list', 'note', 'contact', 'profile_field'];
+    public const KINDS = ['calendar', 'event', 'task_list', 'note', 'contact', 'profile_field', 'file', 'data_class'];
+
+    /**
+     * Lane audience-rings: the classes of a person's data. A ring set on a class opens every item
+     * of that class that the person owns. The id of a class is "<person id>:<class>" (classKey).
+     * "kinds" names the item kinds the class covers. "rings" names the rings a class can be opened
+     * to. It is the most that page 8 of the mesh diagram allows for the class as a whole. A class
+     * with no ring in the list is fixed: mail stays with its owner, a file belongs to a household,
+     * and a conversation is read by the people in it.
+     */
+    public const CLASSES = [
+        'notes' => ['kinds' => ['note'], 'rings' => ['household', 'people']],
+        'tasks' => ['kinds' => ['task_list'], 'rings' => ['household', 'people']],
+        'calendar' => ['kinds' => ['calendar'], 'rings' => ['household', 'people']],
+        'free_busy' => ['kinds' => [], 'rings' => ['household', 'people', 'organization', 'community']],
+        'contacts' => ['kinds' => ['contact'], 'rings' => ['household', 'people']],
+        'profile' => ['kinds' => ['profile_field'], 'rings' => ['household', 'people', 'organization', 'community', 'public']],
+        'mail' => ['kinds' => [], 'rings' => []],
+        'files' => ['kinds' => [], 'rings' => []],
+        'room_messages' => ['kinds' => [], 'rings' => []],
+    ];
 
     /** The fields of a person's profile that have an audience. The public name of a person is not one of them. */
     public const PROFILE_FIELDS = ['name', 'email', 'timezone'];
@@ -58,6 +78,8 @@ class Audience
         'task_list' => ['table' => 'task_projects', 'soft' => false, 'household' => true, 'parent' => null],
         'note' => ['table' => 'personal_notes', 'soft' => true, 'household' => true, 'parent' => null],
         'contact' => ['table' => 'crm_contacts', 'soft' => true, 'household' => false, 'parent' => null],
+        // Lane audience-rings: a file belongs to a household. Its members read it.
+        'file' => ['table' => 'household_files', 'soft' => true, 'household' => true, 'parent' => null],
     ];
 
     /** Rings that are never open for a kind. A contact card holds another person's details, so it is never published. */
@@ -65,6 +87,9 @@ class Audience
 
     /** What a join link must allow before it gives sight of a kind. Every other kind needs "datastore". */
     private const LINK_SCOPES = ['calendar' => 'calendar', 'event' => 'calendar', 'profile_field' => 'members'];
+
+    /** Lane audience-rings: what a join link must allow before it gives sight of a class. Every other class needs "datastore". */
+    private const CLASS_LINK_SCOPES = ['calendar' => 'calendar', 'free_busy' => 'calendar', 'profile' => 'members'];
 
     /** The most named people one item can have, and the most rows one list read takes. */
     private const MAX_PEOPLE = 50;
@@ -135,21 +160,117 @@ class Audience
         }
         $orgs = $only === null ? $this->orgsOf($viewerId) : [];
         $linked = $only === null ? $this->linkedTargets($viewerId, 'household') : [];
+        $match = function ($w) use ($households, $linked, $orgs, $viewerId, $only) {
+            $w->where(fn ($q) => $q->where('ring', 'household')->whereIn('ring_id', array_merge($households, $linked)));
+            if ($only === null) {
+                $w->orWhere(fn ($q) => $q->where('ring', 'organization')->whereIn('ring_id', $orgs))
+                    ->orWhere(fn ($q) => $q->where('ring', 'people')->where('ring_id', $viewerId));
+            }
+        };
         $rows = DB::table('item_audiences')->where('kind', $kind)->where('owner_user_id', '!=', $viewerId)
-            ->where(function ($w) use ($households, $linked, $orgs, $viewerId, $only) {
-                $w->where(fn ($q) => $q->where('ring', 'household')->whereIn('ring_id', array_merge($households, $linked)));
-                if ($only === null) {
-                    $w->orWhere(fn ($q) => $q->where('ring', 'organization')->whereIn('ring_id', $orgs))
-                        ->orWhere(fn ($q) => $q->where('ring', 'people')->where('ring_id', $viewerId));
-                }
-            })->limit(self::LIST_LIMIT)->get();
+            ->where($match)->limit(self::LIST_LIMIT)->get();
         foreach ($rows as $row) {
             if ($this->opens($row, $viewerId)) {
                 $ids[] = (string) $row->item_id;
             }
         }
+        // Lane audience-rings: the items of the owners who opened the whole class of this kind to the person.
+        $class = self::classOf($kind);
+        if ($class !== null) {
+            $owners = [];
+            foreach (DB::table('item_audiences')->where('kind', 'data_class')->where('owner_user_id', '!=', $viewerId)
+                ->where($match)->limit(self::LIST_LIMIT)->get() as $row) {
+                if (str_ends_with((string) $row->item_id, ':'.$class) && $this->opens($row, $viewerId)) {
+                    $owners[(string) $row->owner_user_id] = true;
+                }
+            }
+            if ($owners !== []) {
+                // One read by the owner ids. A row a household owns is not part of a person's class.
+                $ids = array_merge($ids, DB::table(self::ITEMS[$kind]['table'])->whereIn('user_id', array_keys($owners))
+                    ->when(self::ITEMS[$kind]['household'] && $this->has(self::ITEMS[$kind]['table'], 'household_id'), fn ($q) => $q->whereNull('household_id'))
+                    ->when(self::ITEMS[$kind]['soft'], fn ($q) => $q->whereNull('deleted_at'))
+                    ->limit(self::LIST_LIMIT)->pluck('id')->map(fn ($v) => (string) $v)->all());
+            }
+        }
 
         return array_values(array_unique($ids));
+    }
+
+    // ── Lane audience-rings: the classes ─────────────────────────────────────────────────────
+
+    /** The id of a class of one person's data as this class keys it. */
+    public static function classKey(string $userId, string $class): string
+    {
+        return $userId.':'.$class;
+    }
+
+    /**
+     * May this person see this whole class of the owner's data right now? The owner always may.
+     * Everybody else may only through a ring the owner opened on the class. An unknown class answers no.
+     */
+    public function mayClass(?string $viewerId, string $ownerId, string $class): bool
+    {
+        $this->memo = [];
+
+        return $this->sees($viewerId, 'data_class', self::classKey($ownerId, $class));
+    }
+
+    /**
+     * The classes other people opened to this person right now, by owner. Named people, households
+     * and organizations are found. The community ring and the public ring are not listed here.
+     *
+     * @return array<string, list<string>> owner id => classes
+     */
+    public function classesOpenTo(string $viewerId): array
+    {
+        $this->memo = [];
+        if (! $this->ready()) {
+            return [];
+        }
+        $households = $this->memberOf($viewerId);
+        $orgs = $this->orgsOf($viewerId);
+        $rows = DB::table('item_audiences')->where('kind', 'data_class')->where('owner_user_id', '!=', $viewerId)
+            ->where(fn ($w) => $w->where(fn ($q) => $q->where('ring', 'household')->whereIn('ring_id', $households))
+                ->orWhere(fn ($q) => $q->where('ring', 'organization')->whereIn('ring_id', $orgs))
+                ->orWhere(fn ($q) => $q->where('ring', 'people')->where('ring_id', $viewerId)))
+            ->limit(self::LIST_LIMIT)->get();
+        $out = [];
+        foreach ($rows as $row) {
+            $class = (string) substr((string) $row->item_id, (int) strpos((string) $row->item_id, ':') + 1);
+            if (isset(self::CLASSES[$class]) && $this->opens($row, $viewerId)) {
+                $out[(string) $row->owner_user_id][$class] = true;
+            }
+        }
+
+        // The classes of each owner, in the order of the list of classes.
+        return array_map(fn ($set) => array_values(array_filter(array_keys(self::CLASSES), fn ($class) => isset($set[$class]))), $out);
+    }
+
+    /** The class that covers a kind of item, or null when no class does. */
+    private static function classOf(string $kind): ?string
+    {
+        foreach (self::CLASSES as $class => $def) {
+            if (in_array($kind, $def['kinds'], true)) {
+                return $class;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The rings that are never open for this item. For a class: every ring its list does not name.
+     *
+     * @return list<string>
+     */
+    private function closedRings(string $kind, ?string $id): array
+    {
+        if ($kind !== 'data_class') {
+            return self::CLOSED[$kind] ?? [];
+        }
+        $class = $id === null ? '' : (string) substr($id, (int) strpos($id, ':') + 1);
+
+        return array_values(array_diff(self::RINGS, self::CLASSES[$class]['rings'] ?? []));
     }
 
     /**
@@ -266,13 +387,13 @@ class Audience
             }
 
             return ['kind' => $kind, 'id' => $id, 'fixed' => true, 'household' => $this->householdNames([$item['household']])[0]['name'] ?? '',
-                'rings' => [], 'options' => $this->options($ownerId, $kind)];
+                'rings' => [], 'options' => $this->options($ownerId, $kind, $id)];
         }
         if ($item['owner'] !== $ownerId) {
             return null;
         }
 
-        return ['kind' => $kind, 'id' => $id, 'fixed' => false, 'household' => null, 'rings' => $this->rings($kind, $id), 'options' => $this->options($ownerId, $kind)];
+        return ['kind' => $kind, 'id' => $id, 'fixed' => false, 'household' => null, 'rings' => $this->rings($kind, $id), 'options' => $this->options($ownerId, $kind, $id)];
     }
 
     /**
@@ -281,15 +402,16 @@ class Audience
      *
      * @return array{households: list<array{id: string, name: string}>, organizations: list<array{id: string, name: string}>, people: list<array{id: string, name: string}>, community: bool, public: bool}
      */
-    public function options(string $ownerId, string $kind): array
+    public function options(string $ownerId, string $kind, ?string $id = null): array
     {
         $this->memo = [];
-        $closed = self::CLOSED[$kind] ?? [];
+        // Lane audience-rings: a class names its own closed rings, so the id is read too.
+        $closed = $this->closedRings($kind, $id);
 
         return [
-            'households' => $this->householdNames($this->memberOf($ownerId, true)),
-            'organizations' => $this->orgNames($this->orgsOf($ownerId)),
-            'people' => array_values(array_map(fn ($p) => ['id' => $p['id'], 'name' => $p['name']], $this->nameable($ownerId))),
+            'households' => in_array('household', $closed, true) ? [] : $this->householdNames($this->memberOf($ownerId, true)),
+            'organizations' => in_array('organization', $closed, true) ? [] : $this->orgNames($this->orgsOf($ownerId)),
+            'people' => in_array('people', $closed, true) ? [] : array_values(array_map(fn ($p) => ['id' => $p['id'], 'name' => $p['name']], $this->nameable($ownerId))),
             'community' => ! in_array('community', $closed, true) && $this->communityOn(),
             'public' => ! in_array('public', $closed, true),
         ];
@@ -320,7 +442,7 @@ class Audience
         foreach ($rings as $ring) {
             $name = is_array($ring) ? (string) ($ring['ring'] ?? '') : '';
             $ringId = is_array($ring) && isset($ring['ring_id']) && is_string($ring['ring_id']) ? $ring['ring_id'] : null;
-            if (! in_array($name, self::RINGS, true) || in_array($name, self::CLOSED[$kind] ?? [], true)) {
+            if (! in_array($name, self::RINGS, true) || in_array($name, $this->closedRings($kind, $id), true)) {
                 return 'That choice is not open for this kind of item.';
             }
             $row = ['ring' => $name, 'ring_id' => null, 'guests' => false, 'link_id' => null];
@@ -329,7 +451,8 @@ class Audience
                     return 'Choose a household you belong to. A guest of a household does not share with it.';
                 }
                 $row['ring_id'] = $ringId;
-                $row['guests'] = ! empty($ring['guests']);
+                // A whole class is never opened to the guests of a household. A guest sees single items only.
+                $row['guests'] = $kind !== 'data_class' && ! empty($ring['guests']);
             } elseif ($name === 'organization') {
                 if ($ringId === null || ! in_array($ringId, $this->orgsOf($ownerId), true)) {
                     return 'Choose an organization you are a member of.';
@@ -404,8 +527,10 @@ class Audience
                 return true;
             }
         }
+        // Lane audience-rings: a ring the owner opened on the whole class of this item. A household's own item has no class.
+        $class = self::classOf($kind);
 
-        return false;
+        return $class !== null && $item['household'] === null && $this->sees($viewerId, 'data_class', self::classKey($item['owner'], $class));
     }
 
     /** Does this one ring row let this viewer see the item right now? */
@@ -413,7 +538,7 @@ class Audience
     {
         $kind = (string) $row->kind;
         $ring = (string) $row->ring;
-        if (in_array($ring, self::CLOSED[$kind] ?? [], true)) {
+        if (in_array($ring, $this->closedRings($kind, (string) $row->item_id), true)) {
             return false;
         }
         if ($ring === 'public') {
@@ -423,7 +548,9 @@ class Audience
             return false;
         }
         $owner = (string) $row->owner_user_id;
-        $scope = self::LINK_SCOPES[$kind] ?? 'datastore';
+        $scope = $kind === 'data_class'
+            ? (self::CLASS_LINK_SCOPES[(string) substr((string) $row->item_id, (int) strpos((string) $row->item_id, ':') + 1)] ?? 'datastore')
+            : (self::LINK_SCOPES[$kind] ?? 'datastore');
         $target = $row->ring_id !== null ? (string) $row->ring_id : '';
 
         return match ($ring) {
@@ -454,6 +581,12 @@ class Audience
             [$owner, $field] = array_pad(explode(':', $id, 2), 2, '');
 
             return Str::isUuid($owner) && in_array($field, self::PROFILE_FIELDS, true) ? ['owner' => $owner, 'household' => null, 'parent' => null] : null;
+        }
+        // Lane audience-rings: a class of one person's data. Its owner is the person in its id.
+        if ($kind === 'data_class') {
+            [$owner, $class] = array_pad(explode(':', $id, 2), 2, '');
+
+            return Str::isUuid($owner) && isset(self::CLASSES[$class]) ? ['owner' => $owner, 'household' => null, 'parent' => null] : null;
         }
         $def = self::ITEMS[$kind] ?? null;
         if ($def === null || ! Str::isUuid($id)) {

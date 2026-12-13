@@ -92,7 +92,8 @@ const nothingToPick = computed(() => {
                     <legend>{{ t('c_personal.aur_households') }}</legend>
                     <div v-for="h in view.options.households" :key="h.id">
                         <label><input v-model="picked.households[h.id]" type="checkbox"> {{ h.name }}</label>
-                        <label v-if="picked.households[h.id]" class="aur-sub"><input v-model="picked.guests[h.id]" type="checkbox"> {{ t('c_personal.aur_guests') }}</label>
+                        <!-- Lane audience-rings: a whole kind of thing is never opened to guests. -->
+                        <label v-if="picked.households[h.id] && kind !== 'data_class'" class="aur-sub"><input v-model="picked.guests[h.id]" type="checkbox"> {{ t('c_personal.aur_guests') }}</label>
                     </div>
                 </fieldset>
                 <fieldset v-if="view.options.organizations.length">

@@ -42,6 +42,8 @@ class HouseholdFilesController extends Controller
     public function download(Request $r, string $id, string $file)
     {
         $this->member($r, $id);
+        // Lane audience-rings: the audience class (W-0504) decides who reads one file.
+        abort_unless(app(\App\Services\Sharing\Audience::class)->may((string) $r->user()->id, 'file', $file), 404);
         $row = $this->files->find($id, $file);
         $disk = Storage::disk($this->files->disk());
         abort_unless($row && $disk->exists((string) $row->path), 404);

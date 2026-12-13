@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Sharing\Audience;
+use App\Services\Sharing\AudienceClasses;
 use App\Support\DisplaySession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -20,7 +21,26 @@ class AudienceController extends Controller
     /** The settings page: who sees each field of the person's own profile. */
     public function page(Request $r)
     {
-        return Inertia::render('Personal/Audience', ['fields' => $this->fields($r)]);
+        $uid = (string) $r->user()->id;
+        $classes = app(AudienceClasses::class);
+
+        // Lane audience-rings: the classes of the person's data, and what other people let the person see.
+        return Inertia::render('Personal/Audience', ['fields' => $this->fields($r), 'classes' => $classes->mine($uid), 'shared' => $classes->sharedWith($uid)]);
+    }
+
+    /**
+     * Lane audience-rings: the times one person is busy in the coming days. Start and end only.
+     * A person who was not given this answers "not found", the same as a person who does not exist.
+     */
+    public function busy(Request $r, string $id)
+    {
+        abort_unless(Str::isUuid($id), 404);
+        $d = $r->validate(['days' => 'nullable|integer|min:1|max:31']);
+        $this->ownDevice($r);
+        $times = app(AudienceClasses::class)->busy((string) $r->user()->id, $id, (int) ($d['days'] ?? 7));
+        abort_unless($times !== null, 404);
+
+        return ['data' => $times];
     }
 
     /** The same data as the page, for a reload after a save. */
