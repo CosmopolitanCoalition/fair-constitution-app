@@ -458,7 +458,8 @@ class LanguagePackageService
             'updated_at' => now()->toIso8601String(),
         ]);
 
-        file_put_contents($path, json_encode($record, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        // A byte that is not UTF-8 is replaced, so the record is never written empty.
+        file_put_contents($path, json_encode($record, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
 
         return $record;
     }

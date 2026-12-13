@@ -338,7 +338,7 @@ class LanguagePackageCatalog
         $total = count($paths);
 
         foreach ($paths as $i => $path) {
-            $name = basename($path);
+            $name = $this->cleanText(basename($path));
             $payload = json_decode((string) @file_get_contents($path), true);
             [$ns, $strings, $problem] = $this->identify($path, $payload, $locale);
 
@@ -899,6 +899,12 @@ class LanguagePackageCatalog
         }
     }
 
+    /** A file name from an upload can hold bytes that are not UTF-8. The report must stay valid JSON. */
+    private function cleanText(string $s): string
+    {
+        return mb_check_encoding($s, 'UTF-8') ? $s : mb_convert_encoding($s, 'UTF-8', 'UTF-8');
+    }
+
     /** The status file as an object tree, so an empty entry stays an object when it is written back. */
     private function loadMeta(string $path): \stdClass
     {
@@ -959,6 +965,9 @@ class LanguagePackageCatalog
         if (file_put_contents($tmp, $bytes) === false) {
             throw new \RuntimeException('could not write ' . $path);
         }
+        // The new file keeps the mode of the file it replaces, so the desk can still edit it.
+        $mode = is_file($path) ? @fileperms($path) : false;
+        @chmod($tmp, $mode !== false ? ($mode & 0777) : 0664);
         if (! @rename($tmp, $path)) {
             @unlink($tmp);
             throw new \RuntimeException('could not write ' . $path);

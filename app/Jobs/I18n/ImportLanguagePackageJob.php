@@ -55,7 +55,11 @@ class ImportLanguagePackageJob implements ShouldQueue
     public function handle(LanguagePackageService $packages, AuditService $audit, LanguagePackageCatalog $catalog): void
     {
         $target = $packages->importDir($this->run);
-        $record = $packages->readRun($this->run) ?? [];
+        $record = $packages->readRun($this->run);
+        // The operator discarded the run while the job waited. There is nothing to check or write.
+        if ($record === null) {
+            return;
+        }
         $locale = (string) ($this->locale ?? $record['locale'] ?? '');
 
         // The write runs only on a run the operator confirmed. Nothing else reaches the catalogues.

@@ -611,6 +611,7 @@
     "Chamber-ops consent knows election_boards, admin_offices, board_seats, departments, and judicial_seats targets, not [:appointable_type].": "Chamber-ops consent knows election_boards, admin_offices, board_seats, departments, and judicial_seats targets, not [:appointable_type].",
     "Charter": "Charter",
     "Charter — :name": "Charter — :name",
+    "Check the package first. Only a checked import can be confirmed.": "Check the package first. Only a checked import can be confirmed.",
     "Chief executive": "Chief executive",
     "Choose a waiting participant in this court to place on the witness stand.": "Choose a waiting participant in this court to place on the witness stand.",
     "Choose an existing organization.": "Choose an existing organization.",
