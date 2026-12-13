@@ -4,7 +4,7 @@ import { normalizeChannels, nextInterval, DEFAULT_CADENCE_MS, HEARTBEAT_MS } fro
 
 /**
  * useLiveRoom — the transport-agnostic freshness layer for the Live Civic Room
- * (Slice 6; store contract docs/plans/scaling/LIVE_ROOM_STORE_CONTRACT.md, desk-
+ * (Slice 6; store contract docs/archive/2026-07/plans/scaling/LIVE_ROOM_STORE_CONTRACT.md, desk-
  * ruled 2026-07-29: Q1 = A uniform 5s with a per-group-map affordance; Q2 = B
  * status-gated with the final-snapshot-before-stop pin).
  *

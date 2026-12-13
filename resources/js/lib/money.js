@@ -2,7 +2,7 @@ import { localeFormat } from '@/composables/useLocaleFormat';
 /**
  * Money formatting for the economy surfaces.
  *
- * TWO RULES FROM THE PROP CONTRACT (docs/plans/economy/ECONOMY_PROP_CONTRACT.md),
+ * TWO RULES FROM THE PROP CONTRACT (docs/archive/2026-09/plans/economy/ECONOMY_PROP_CONTRACT.md),
  * and both are load-bearing here:
  *
  *   1. MONEY IS A STRING. The ledger stores numeric(24,6); putting that through

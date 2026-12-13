@@ -96,7 +96,7 @@ if [[ -n "$PUBLIC_URL" ]]; then
   # seated member. They are already refused on a federated or peered node, but a PUBLIC box
   # deployed with the key still on is the one path by which a fabricated vote could enter a
   # hash-chained record that other nodes take on trust. Refuse at the door, like --seed.
-  # (docs/plans/playtest/DEV_TIME_AND_ROLE_CONTROLS.md §4.)
+  # (docs/archive/2026-07/plans/playtest/DEV_TIME_AND_ROLE_CONTROLS.md §4.)
   if [[ -f .env ]] && grep -qiE '^CGA_DEV_TIME=[[:space:]]*(1|true|on|yes)[[:space:]]*$' .env; then
     echo "ERROR: CGA_DEV_TIME is enabled in .env and cannot be combined with --public-url." >&2
     echo "       The dev clock/role controls can file ballots as a seated member; on a public" >&2
@@ -204,7 +204,7 @@ set_env() {
 
 set_env CONTAINER_PREFIX   "$PREFIX"
 # Pin the compose project so the plain `docker compose exec/down` commands in
-# docs/FRESH-NODE-START.md resolve to the SAME project this script brought up with `-p "$PROJECT"`.
+# docs/archive/2026-07/FRESH-NODE-START.md resolve to the SAME project this script brought up with `-p "$PROJECT"`.
 # Without it, compose derives the project from the directory name and the doc's bare commands miss
 # the just-deployed containers. (.env.example deliberately omits this so each git worktree still
 # auto-derives its own per-dir project and they never collide.)
@@ -530,7 +530,7 @@ art db:seed --class=ClockRegistrySeeder --force
 
 # 3. Federation identity. EVERY deployed node is federation-capable — the mesh is the
 #    point — so this runs UNCONDITIONALLY, not only on --join. A --self-url peer (the
-#    discover→handshake path in docs/FRESH-NODE-START.md, now that mirror-join is retired)
+#    discover→handshake path in docs/archive/2026-07/FRESH-NODE-START.md, now that mirror-join is retired)
 #    needs it too: without it `federation_enabled` stays false, every /api/federation/*
 #    404s, and `mesh:gates` reports "not ready to federate" with no step that fixes it.
 #    `federation:init` is idempotent (reuses the existing server_id), mints the identity

@@ -37,7 +37,7 @@ Further assertions cover foreign/deleted/nonpublic/wrong-currency accounts, dele
 
 The component tests render real `Treasury`, `DataTable` and `HistoryPager` SFCs and verify all nine previous/next/first-page controls, natural place navigation, selection links retaining unrelated cursors, precise money display, truthful currency scope/report state, selected child details and empty-install rendering. Inertia routing is mocked; no browser civic actions are performed.
 
-`tests/Feature/EconomyPropContractTest.php` treasury expectations and `docs/plans/economy/ECONOMY_PROP_CONTRACT.md` were updated for nullable saved totals and independent nested pages. The live-backed feature suite was **not run**; the actual controller/prop behavior was exercised by the private fixture instead.
+`tests/Feature/EconomyPropContractTest.php` treasury expectations and `docs/archive/2026-09/plans/economy/ECONOMY_PROP_CONTRACT.md` were updated for nullable saved totals and independent nested pages. The live-backed feature suite was **not run**; the actual controller/prop behavior was exercised by the private fixture instead.
 
 ## Index deployment and remaining review
 

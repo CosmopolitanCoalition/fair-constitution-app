@@ -12,7 +12,7 @@ use RuntimeException;
 
 /**
  * D4 — "assume a resident/role of a place", the find/relocate half.
- * (Design note: docs/plans/playtest/DEMO_MODE_D4_D5_NOTES.md.)
+ * (Design note: docs/archive/2026-07/plans/playtest/DEMO_MODE_D4_D5_NOTES.md.)
  *
  * Pick a place and a role; this finds the person. The BECOME half stays
  * with the caller (the HTTP door logs the session in; the CLI door prints

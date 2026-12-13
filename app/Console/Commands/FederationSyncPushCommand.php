@@ -28,7 +28,7 @@ class FederationSyncPushCommand extends Command
         // A bare server_id/URL arg used to skip this filter (only the no-arg path applied it),
         // so naming a merely-discovered or untrusted peer targeted it anyway and failed deep in
         // pushTo with a confusing error instead of a clear "no trusted peer" message. Step 9 of
-        // FRESH-NODE-START.md runs AFTER the handshake, so the named peer is trusted by then.
+        // docs/archive/2026-07/FRESH-NODE-START.md (history) runs AFTER the handshake, so the named peer is trusted by then.
         $peers = FederationPeer::query()
             ->whereNull('deleted_at')
             ->where('status', FederationPeer::STATUS_TRUST_ESTABLISHED)

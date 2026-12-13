@@ -1,5 +1,7 @@
 # Jarvis merge plan: Voyager features into Statecraft on Defiant
 
+Index of all documents: `docs/README.md`.
+
 Status: draft for the operator. Written 2026-12-03 by the Defiant session.
 Rule: the code is the authority. Facts below come from the live Voyager code (files dated 2026-11-18 and 2026-11-19) and the live Defiant box. Plan documents on Voyager are older than the code and are not used as fact.
 

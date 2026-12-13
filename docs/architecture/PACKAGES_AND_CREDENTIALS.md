@@ -1,5 +1,7 @@
 # Packages for a node, and credentials as owned assets (2026-12-09)
 
+Index of all documents: `docs/README.md`.
+
 ## Packages
 
 | Need | Choice | State |

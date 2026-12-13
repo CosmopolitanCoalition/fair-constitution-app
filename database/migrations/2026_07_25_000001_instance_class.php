@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
  * whether the dev toolbox is legitimate in this world. They are orthogonal and
  * must never be merged: a sandbox world still bears real consent semantics; a
  * scale_demo world may have dev tooling off. See
- * docs/plans/simworld/SIM_SCALING_PLAN.md §1.
+ * docs/archive/2026-07/plans/simworld/SIM_SCALING_PLAN.md §1.
  */
 return new class extends Migration
 {

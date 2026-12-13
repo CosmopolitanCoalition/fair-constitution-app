@@ -4,7 +4,7 @@
    Phase N string extractor. Finds every user-facing English string hardcoded
    in the Vue tree and turns it into a keyed message with a stable id.
 
-   THE SHAPES IT HANDLES (measured against this repo, see docs/plans/i18n/):
+   THE SHAPES IT HANDLES (measured against this repo, see docs/archive/2026-07/plans/i18n/):
      a) template text nodes, with INLINE GLUE merged so a sentence wrapping a
         <Link> stays ONE message instead of fragmenting into three
      b) text-bearing attributes — static (title="…") and bound-with-a-literal

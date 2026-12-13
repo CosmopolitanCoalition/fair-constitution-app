@@ -13,14 +13,14 @@ use Illuminate\Support\Facades\Schema;
  * ever run to completion (521k sweeps + 903k singles), and its shape is the
  * distilled lesson of four failed runs: a pump as the sole liveness root,
  * SKIP-LOCKED single-unit claims, a DB halt flag, a pause-only pg breaker, and
- * a revert law. `docs/plans/etl/GEODATA_PULL_ENGINE_PLAN.md` already commits to
+ * a revert law. `docs/archive/2026-08/plans/etl/GEODATA_PULL_ENGINE_PLAN.md` already commits to
  * the same retrofit for the ETL. This is the third instance of one pattern.
  *
  * `sim_worker_leases` is deliberately BYTE-COMPATIBLE with
  * `autoscale_worker_leases` so the Step-3 live worker strip renders it with no
  * component changes — the same trick the geodata plan calls out.
  *
- * Design: docs/plans/simworld/SIM_SCALING_PLAN.md §7.
+ * Design: docs/archive/2026-07/plans/simworld/SIM_SCALING_PLAN.md §7.
  */
 return new class extends Migration
 {

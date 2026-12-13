@@ -19,7 +19,7 @@
      - a consumer can resolve a raw flows.js string to its key AT RUNTIME with
        the same function, WITHOUT flows.js carrying hand-added keys it would lose
        on the next regeneration. That contract is documented for lane 6/15 in
-       docs/plans/i18n/waves/flows.md (--wave writes it).
+       docs/archive/2026-07/plans/i18n/waves/flows.md (--wave writes it).
 
    next/prev are deliberately NOT extracted: each is a neighbouring step's
    `action`, so it is already captured and would only add duplicate instances.

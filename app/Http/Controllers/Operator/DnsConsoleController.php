@@ -27,7 +27,7 @@ use Inertia\Response;
  * grant/request/failover remain CLI + mesh flows. The mockup's budget
  * rails, DDNS re-point and wildcard grants have NO backend — they render
  * exactly as the mockup renders them, labeled future, never simulated
- * (see docs/plans/launch/DNS_BROKER_FUTURES.md).
+ * (see docs/archive/2026-07/plans/launch/DNS_BROKER_FUTURES.md).
  */
 class DnsConsoleController extends Controller
 {

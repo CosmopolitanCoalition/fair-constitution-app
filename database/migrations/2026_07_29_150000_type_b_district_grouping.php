@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * THE TYPE B DISTRICT GROUPING SCHEMA (Wave 3, lane 1 — operator rulings
- * B1–B7, brief docs/plans/scaling/TYPE_B_DISTRICT_MAPPER_DESIGN.md).
+ * B1–B7, brief docs/archive/2026-07/plans/scaling/TYPE_B_DISTRICT_MAPPER_DESIGN.md).
  *
  * Stage two of the Type B ladder. When even 2-per-constituent still overflows
  * Type A (`legislatures.type_b_needs_districting`), whole sibling constituents

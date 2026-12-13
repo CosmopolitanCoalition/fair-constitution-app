@@ -1,5 +1,7 @@
 # Cosmopolitan Governance App (CGA)
 
+**Community tools joined with personal, household and organization tools, on a mesh of nodes that people own.**
+
 > ⚠️ **Early development — experimental and unverified.** This is pre-alpha software: not
 > security-audited, not validated in real-world use, and its data formats can change at any time
 > with no migration path. **Do not use it for real elections, real governance decisions, or real
@@ -11,11 +13,32 @@ distributing power between all entities, such that the most individuals would ag
 methods selected are the fairest that can be implemented?* — or — **how do we get eight billion
 people to get along?**
 
-The CGA implements [A Fair Constitution (Cosmopolitan Template)](https://cosmopolitancoalition.org)
-as interactive, automatable software: residency, elections, legislatures, executives, judiciaries,
-organizations, and nested jurisdictions from neighborhood to planetary scale. It is **federated**:
-anyone can run their own world, standalone or joined into a mesh of instances that mirror and
-sync each other's public records.
+## What this is now
+
+This software runs on a box that you own. We call that box a **node**. One node keeps four
+scales of life organized, with one sign-in and one permission system:
+
+- **Personal tools.** Calendar, tasks, notes, contacts, an inbox, messages and calls, a vault
+  for keys, and an assistant that can do only what you may do.
+- **Household tools.** Every person starts in a household of one. A household has members,
+  guests, invites, shared files and a named successor.
+- **Organization tools.** Businesses, nonprofits, parties and informal groups, with members,
+  boards and worker representation.
+- **Community tools.** The CGA implements
+  [A Fair Constitution (Cosmopolitan Template)](https://cosmopolitancoalition.org) as working
+  software: residency, elections, legislatures, executives, courts, and nested jurisdictions
+  from a neighborhood to the planet.
+
+Every node starts with every part. Hosting a community on your node is optional. Seeing the
+communities that other nodes host is part of every node.
+
+Nodes link into a **mesh**. Anybody can create a node. A node asks to join a community, a
+household, an organization or one person, and the owners of that side approve it. Privacy is
+the default: nothing leaves a node unless its owner agreed. The links, the consent record and
+the address model are built on one node. They are not yet proven between two real nodes.
+
+The design is in [docs/architecture/NODE_PARADIGM.md](docs/architecture/NODE_PARADIGM.md).
+Every document is listed in [docs/README.md](docs/README.md).
 
 ---
 
@@ -82,14 +105,17 @@ still building), then reload the page.
 ## Running it on the internet
 
 The steps above give you a world on **your own computer** — perfect for trying it out, and for
-a home node others on your network can reach. To put a node on the **public internet** at your
-own domain, with HTTPS, chat and voice working, follow
-**[docs/FRESH-NODE-START-CLOUD.md](docs/FRESH-NODE-START-CLOUD.md)**.
+a home node others on your network can reach. To reach a node from the **public internet**:
 
-It is the same app and the same one command; a rented cloud machine is just a computer you
-don't have to keep under a desk. The extra work is only what any public address needs: a
-machine, DNS records, and a few open ports. Written against Azure because that is what has
-been tested — any provider with a Linux VM and a public IP works identically.
+- **Through a tunnel.** Sign in as the operator and open `/node/reach`. The page gives the steps
+  for a Cloudflare Tunnel. No open port on your router is needed.
+- **With your own domain and certificates.** Use the operator runbooks in
+  [docs/operator/](docs/operator/README.md): certificates, the DNS broker, chat and calls.
+
+It is the same app and the same one command on a rented cloud machine. The older step-by-step
+cloud guide is kept as history at
+[docs/archive/2026-07/FRESH-NODE-START-CLOUD.md](docs/archive/2026-07/FRESH-NODE-START-CLOUD.md).
+It is not maintained.
 
 ## Map data
 
@@ -185,8 +211,9 @@ For people running servers or contributing code — none of this is needed for a
   `APP_DEBUG=true`) in `.env` to run the hot-reload dev server on port 5173; on a remote dev
   box also set `VITE_DEV_ORIGIN=http://<box-address>:5173`. Re-run the start script after
   changing them.
-- **Technical and contributor documentation** — [docs/](docs/), including the ETL pipeline
-  reference at [scripts/etl/README.md](scripts/etl/README.md).
+- **Technical and contributor documentation.** Start at [docs/README.md](docs/README.md). It lists
+  the current documents and the dated archive. The ETL pipeline reference is at
+  [scripts/etl/README.md](scripts/etl/README.md).
 
 ## License
 

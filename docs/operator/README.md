@@ -1,5 +1,7 @@
 # Operator runbooks — the infrastructure & identity plane
 
+Index of all documents: `docs/README.md`.
+
 This is the documentation for the **Operator Operations console** (`/operator/operations`):
 every infrastructure and identity knob this box runs on. It is **separate from the
 constitution** — `constitutional_settings` govern the *polity* and change only by valid

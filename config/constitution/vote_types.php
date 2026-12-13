@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 |
 | Source of truth: CGA_Constitutional_Roles_Forms_Chart.xlsx sheet
-| "7. Special Vote Types" (transcribed in docs/plans/institutions/
+| "7. Special Vote Types" (transcribed in docs/archive/2026-06/plans/institutions/
 | EXPLORE_registry.md §E), shaped per PHASE_C_DESIGN_votes_laws §B.
 |
 | This is a CONSTITUTIONAL ARTIFACT versioned with code, exactly like

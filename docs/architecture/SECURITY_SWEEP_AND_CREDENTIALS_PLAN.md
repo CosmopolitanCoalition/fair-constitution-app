@@ -1,5 +1,7 @@
 # Plan: multi-user security sweep, then owned credentials and delegated access
 
+Index of all documents: `docs/README.md`.
+
 ## Context
 
 The operator ruled on 2026-12-12 that every outside connection uses one paradigm: a credential belongs to an owner (person, household, organization, community), follows the account to any node, and is used by others only through grants the owner sets. Before that layer is built, sign-in, multi-user access and organization management must be sound, because grants sit on top of them. This plan records what the code does today (read at commit `aab8387c`, which is what Defiant should hold), the defects found, and the build order.

@@ -1,7 +1,7 @@
 // D1 · final rehearsal — the presenter journey as DATA.
 //
 // This module is the single machine-readable source the runner
-// (scripts/demo/d1_rehearsal.mjs) reads. docs/demo/D1_REHEARSAL_PLAN.md is the
+// (scripts/demo/d1_rehearsal.mjs) reads. docs/archive/2026-09/demo/D1_REHEARSAL_PLAN.md is the
 // human copy of the same steps and must be kept in agreement with this file.
 //
 // Prepare-only. The rehearsal itself is BLOCKED (see BLOCKED_BY). No step here

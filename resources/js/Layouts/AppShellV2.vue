@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Layouts/AppShellV2 — the v3 player chrome (Phase 1 of
- * docs/plans/mockups-v3-wiring/MASTER_PLAN.md), ported from mockups/v3
+ * docs/archive/2026-07/plans/mockups-v3-wiring/MASTER_PLAN.md), ported from mockups/v3
  * shell-v2.js. Pages OPT IN via `defineOptions({ layout: AppShellV2 })`
  * while the restyle wave runs; AppShell (v1) remains the default and the
  * KEEP-class surfaces never leave it this campaign.

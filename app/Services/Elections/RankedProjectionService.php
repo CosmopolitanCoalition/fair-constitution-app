@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * The ranked-ballot "if the window closed now" FIRST-PREFERENCE projection
- * (W4 ⑥; spec docs/plans/scaling/RANKEDBALLOT_LIVEAGGREGATE_SPEC.md).
+ * (W4 ⑥; spec docs/archive/2026-07/plans/scaling/RANKEDBALLOT_LIVEAGGREGATE_SPEC.md).
  *
  * It is NOT a full STV run — first preferences + Droop only. The card copy
  * (RankedBallot.vue) promises "surpluses and eliminations transfer at the

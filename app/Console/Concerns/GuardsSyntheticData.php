@@ -26,7 +26,7 @@ use App\Support\InstanceClass;
  * Before this trait existed, none of the 54 artisan commands carried any such
  * check: `elections:demo` would mint 40 permanent users against whatever
  * database `.env` happened to point at. See
- * docs/plans/simworld/SIM_SCALING_PLAN.md §11.
+ * docs/archive/2026-07/plans/simworld/SIM_SCALING_PLAN.md §11.
  */
 trait GuardsSyntheticData
 {

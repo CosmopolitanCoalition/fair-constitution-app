@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 /**
  * PIN (W-0300, Phase J) — the civil-society firewall and the two organisations'
- * settled shape (docs/plans/coalition/PHASE_J_PLAN.md §4, §6, §10, §11).
+ * settled shape (docs/archive/2026-07/plans/coalition/PHASE_J_PLAN.md §4, §6, §10, §11).
  *
  *   1. The Action Fund does not exist and reserves nothing: no row, column, enum,
  *      slug or name anywhere in the code.

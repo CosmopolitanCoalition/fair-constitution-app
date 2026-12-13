@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * W4 ⑥ — the DAILY ranked-standings rollup (spec
- * docs/plans/scaling/RANKEDBALLOT_LIVEAGGREGATE_SPEC.md; operator ruling A:
+ * docs/archive/2026-07/plans/scaling/RANKEDBALLOT_LIVEAGGREGATE_SPEC.md; operator ruling A:
  * daily-batched). Modeled on ApprovalStandingsRollupJob.
  *
  * This is the OUT-OF-BAND, non-request caller that decrypts a ranked_open

@@ -1,6 +1,8 @@
 # The node paradigm
 
-Status: design record, written 2026-11-02 from the operator's direction. Rulings of the same day are in section 9. The mesh, address, sharing and replication designs are in `NODE_MESH_AND_DATA_SHARING.drawio` (fourteen linked pages, merged from the former NODE_PARADIGM.drawio on 2026-11-03). The code is the authority on what is built (see CLAUDE.md). Every "Built" statement below was checked against the repository on this date. Pages 1 (node types) and 4 (ways in) came from the former `NODE_PARADIGM.drawio`. Page 12 is the former "Mesh and addresses" page, kept as a second view of how nodes connect.
+State lines refreshed 2026-12-13 against the repository. Each "Built" statement names the file that proves it. Later rulings (2026-12-12 and 2026-12-13) are in the `_ANS` dict of `docs/plans/ui/tools/gen_app_rubric.py` and are summarized in section 12. The index of all documents is `docs/README.md`.
+
+Status: design record, written 2026-11-02 from the operator's direction. Rulings of the same day are in section 9. The mesh, address, sharing and replication designs are in `NODE_MESH_AND_DATA_SHARING.drawio` (fourteen linked pages, merged from the former NODE_PARADIGM.drawio on 2026-11-03). The code is the authority on what is built (see CLAUDE.md). Every "Built" statement below was checked against the repository on 2026-11-02 unless a later date is given. Pages 1 (node types) and 4 (ways in) came from the former `NODE_PARADIGM.drawio`. Page 12 is the former "Mesh and addresses" page, kept as a second view of how nodes connect.
 
 ## 1. The idea
 
@@ -11,7 +13,7 @@ A node is a self-hosted instance that keeps a set of people, groups and their da
 | Type | You use it to keep | Typical uses | Built today |
 |---|---|---|---|
 | Individual | yourself organized | calendar, tasks, contacts and CRM, inbox, messenger and calls, secret vault, API keys for tools | Yes. Added 2026-11-02. |
-| Household | your close relationships organized | couples, polycules, single and multi family homes, parents together or apart, friends and social networks, people living alone | No. |
+| Household | your close relationships organized | couples, polycules, single and multi family homes, parents together or apart, friends and social networks, people living alone | Yes, as a kit (2026-12-13). Every person starts in a household of one. Members, guests, invites, a named successor and shared files exist. Code: `app/Services/Household/Households.php`, `database/migrations/2026_12_13_120000_create_households.php`, page `resources/js/Pages/Personal/Household.vue`. |
 | Organization | your cohorts organized | businesses and workplaces, private membership groups, charities and NGOs, governing bodies, schools | Partly. The organizations module (Phase 4) exists. Shared files and shared CRM do not. |
 | Community | your communities organized | small and large communities, civic institutions, networks of communities, markets of goods and skills, self-governance tools | Yes. Almost all of Statecraft today is this type, in simulation. |
 
@@ -64,23 +66,30 @@ Places are a choice. The tree follows real places or a custom layout. Setup step
 
 Boxes do not need a type of their own. Individual, household and community kits can all run on one box. Every box joins a household, an organization or a community. Personal, household, organization and community credential stores follow one model: an owner, a scope, and consent to share.
 
-The three open DNS decisions are in the rubric (`docs/plans/ui/tools/gen_app_rubric.py`):
+The three DNS decisions were ruled on 2026-12-12. The answers are recorded in the rubric (`_ANS` in `docs/plans/ui/tools/gen_app_rubric.py`):
 
-| Id | Question | Desk recommendation |
+| Id | Question | Ruling |
 |---|---|---|
-| dns-name-shape | How a node's name maps onto the jurisdiction tree | A: delegated subzones, each community node runs its own zone. Stable key is the jurisdiction slug, never its position. |
-| dns-foreign-domain-keys | How a domain holder lets chosen nodes host its domain | A: ACME challenge delegation by CNAME. No private key leaves the holder. Revoke by deleting one record. |
-| dns-home-node-reach | How a home node behind a router reaches the mesh | B: a community node relays for its families. |
+| dns-name-shape | How a node's name maps onto the jurisdiction tree | A: as drawn on pages 5 and 6 of the mesh diagram. The community tree is the DNS tree. Each community box serves its own zone. The parent delegates to the child. |
+| dns-foreign-domain-keys | How a domain holder lets chosen nodes host its domain | A: a domain and its certificate are an owned credential like any other, with an owner, grants, renewal and a use record. |
+| dns-home-node-reach | How a home node behind a router reaches the mesh | B: every node can be a community node. A box that can be reached relays for boxes that cannot. |
 
 A wildcard certificate covers one label. The demo uses hyphens for that reason (`demo-...`), not dots.
 
-Nothing in DNS is built.
+Built by 2026-12-13:
+
+- Address forms are parsed, printed and stored per person, household and organization: `app/Support/AddressText.php`, `app/Services/Address/AddressBook.php`, `resources/js/lib/addressText.js`, migration `2026_12_18_150000_create_addresses_and_credential_assets.php`.
+- A signed "where to reach me" document is served at `/.well-known/cga-reach`: `app/Services/Node/ReachDocument.php`, route in `routes/web.php`. The node's tree name is a column on `instance_settings` (migration `2026_12_17_150000_instance_settings_tree_name.php`).
+- Zone data for the node's own name, with a child's delegation when its join request is approved: `app/Services/Node/ZoneData.php`, `app/Console/Commands/NodeZoneExportCommand.php`, page `resources/js/Pages/Node/Zone.vue`.
+- A relay plan between two linked nodes: `app/Services/Node/RelayPlan.php`, `app/Console/Commands/NodeRelayConfigCommand.php`.
+
+Not built: a name server on the box. The operator's own server must serve the exported zone file. No relay has carried public traffic (work rows W-0497 and W-0499).
 
 ## 6. Ways in
 
 Any screen can drive a node. Phones, desktops, laptops and TVs use the installed web app or a native app where one exists. A smart speaker is voice only. The Jarvis voice satellite turns a spoken request into a command for the node and can pick which screen shows the answer.
 
-Built today: the installed web app (manifest and service worker in `public/`), the sign-in session, per-user API keys. Prototyped on the second machine: the voice satellite, n8n pipelines, screen routing. Not built: native apps, TV and smart-speaker surfaces.
+Built today: the installed web app (manifest and service worker in `public/`), the sign-in session, per-user API keys. Built by 2026-12-13: device pairing by a short code (`database/migrations/2026_12_17_120000_create_device_pairings.php`, page `resources/js/Pages/Personal/Interfaces.vue`, routes `/settings/interfaces` and `/pair` in `routes/web.php`), a pairing client for the voice satellite (`voice-assistant/statecraft_voice/pair.py`), and display pages for a shared screen (`resources/js/Pages/Personal/DisplayHome.vue`, `DisplayPicker.vue`, `DisplayGuest.vue`). Not built: native apps. No real device has been paired (work row W-0532).
 
 ## 7. What Setup does today and what it needs
 
@@ -88,22 +97,22 @@ Today the wizard walks: bootstrap (migrate, founder account), the solo or join f
 
 Ruling (2026-11-02): no new front door for a fresh node is built now. The work targets the running development instance: interfaces to manage a node in progress, starting with a node profile in the operator area.
 
-Needed, in order:
+Needed, in order (state on 2026-12-13 in brackets):
 
-1. A node profile in the operator area. It shows and changes which node types this host runs. Individual is always on. Community is a switch (simulation, or a real community).
+1. A node profile in the operator area. It shows and changes which node types this host runs. Individual is always on. Community is a switch (simulation, or a real community). [Built: `app/Http/Controllers/Operator/NodeProfileController.php` at `/operator/node`, `app/Services/Node/NodeProfileService.php`, `app/Services/Node/NodeKits.php` as the one owner of "is this kit on", `app/Support/CommunityMode.php`.]
 2. A scope per type: who may hold an account here, which places or groups the data covers, and what is shared outward. The vocabulary is open (rubric `node-scope-vocabulary`).
 3. Resources per type: storage and compute this host offers the mesh, and how a community node sets its allotments and replication target (designs: `NODE_MESH_AND_DATA_SHARING.drawio`, pages 9 and 10).
-4. A measured list of the containers each node set needs (section 10).
-5. An interfaces area: install the web app, issue API keys, pair a voice satellite.
-6. An address area, after the DNS decisions are ruled.
+4. A measured list of the containers each node set needs (section 10). [Built: `app/Services/Node/NodeMeasure.php`.]
+5. An interfaces area: install the web app, issue API keys, pair a voice satellite. [Built: `resources/js/Pages/Personal/Interfaces.vue`.]
+6. An address area, after the DNS decisions are ruled. [Built in part: `resources/js/Pages/Personal/Domains.vue`, `resources/js/Pages/Node/Zone.vue`.]
 
 The full fresh-node front door is a later job. It will assume the data model above.
 
-Storage: one JSON column on `instance_settings` for the hosted types and their scopes. Proposed names `hosted_node_types` and `node_scopes`. Not created.
+Storage: one JSON column on `instance_settings` for the hosted types and their scopes. The columns are `hosted_node_types` and `node_scopes`. Created by `database/migrations/2026_11_04_100000_instance_settings_node_profile.php`.
 
 ## 8. Open decisions
 
-In the rubric: the three DNS questions in section 5. Held until those are ruled: the mail server choice (Postfix with Dovecot, or Stalwart). Ruled: `node-types-default` and `node-scope-vocabulary` (section 9).
+Ruled: `node-types-default` and `node-scope-vocabulary` (section 9), and the three DNS questions (section 5, 2026-12-12). Mail server (`node-mail-server`, 2026-12-12): no product is chosen now. The requirement is that mail servers on different nodes sync with each other. Questions that are still open are in the Questions tab of the rubric.
 
 ## 9. Rulings of 2026-11-02
 
@@ -139,11 +148,20 @@ The compose files define these services. Which ones each node set truly needs is
 
 A box can run one set or all of them. The running demo box runs every set. Measure on it before cutting a service.
 
-The measurement is built (W-0514). `php artisan node:measure` stores what each service uses. `scripts/node-measure-host.sh` adds the containers the app cannot read. The node health page shows the last result per kit. The table above still holds no measured numbers: the command must run on the demo box first.
+The measurement is built (W-0514). `php artisan node:measure` stores what each service uses. `scripts/node-measure-host.sh` adds the containers the app cannot read. The node health page shows the last result per kit. The table above still holds no measured numbers. Work row W-0514 records a first run on the demo box. The containers the app cannot read need `scripts/node-measure-host.sh` on the host.
 
 ## 11. Data privacy and replication (designs)
 
-Proposed, not built. See `NODE_MESH_AND_DATA_SHARING.drawio`.
+Designs: see `NODE_MESH_AND_DATA_SHARING.drawio`. Built in part by 2026-12-13, on one node only. No request, grant or data has crossed two real nodes (work rows W-0503, W-0528).
+
+- Request and approve links (join a community, a household, an organization or one person): `app/Services/Links/JoinLinks.php`, migration `2026_12_17_170000_create_join_requests_and_peer_links.php`. `JoinLinks::allows()` is the hook for later data movement.
+- Consent ledger, append-only, signed and chained: `app/Services/Consent/ConsentLedger.php`, migration `2026_12_18_110000_create_consent_ledger.php`.
+- Who sees one item (the rings of page 8): `app/Services/Sharing/Audience.php`, migration `2026_12_18_100000_create_item_audiences.php`.
+- Volunteered resources: `app/Services/Node/ResourceOffers.php`. Replication records: `app/Services/Replication/`.
+- What runs on this node and bounded reads from a linked node: `app/Services/Node/NodeCapability.php`, `app/Services/Node/RemoteRead.php`.
+- Posts with a scope chosen by the author: `app/Services/Feed/`, migration `2026_12_18_140000_create_feed_posts.php`.
+
+The pages of the diagram:
 
 - Page 1, node types: the four types as circles with the uses each serves.
 - Page 2, clients and the open mesh: the community tree as the DNS tree, boxes with their screens and addresses.
@@ -162,3 +180,24 @@ Proposed, not built. See `NODE_MESH_AND_DATA_SHARING.drawio`.
 - Page 15, the personal assistant (operator ruling 2026-11-03): the assistant is always the user's own and can do only what the user may do now. Permissions are checked at run time with the same system as the user's screens. Role toolkits follow the user's current roles: when a term ends and is not continued, the toolkit is gone on the next call. Personal memory belongs to the user, stays after a role ends and never reopens lost access. The compute comes from a key the user picks: self-hosted, personal cloud, or a community-issued key. A key lends compute only. The operator's key can offer the assistant right after account creation, even in the from-scratch flow. Surfaces are the app chat with browser speech to text and voice capture, the TV, speakers and satellites, and phone channels, each documented as its module is built. Ruled the same day: the assistant's read, quote and write rights on each datastore follow the user's civic role and the owner's post-relationship data-handling policy, set by community representatives and nodes for community data and by households when they establish shared ownership. Shared compute runs through an interface per household, organization and community. Keys propagate as subkeys that relay to models through the issuer's internal keys, node operators share their key layer securely, and the quota belongs to each subkey relationship. This answers the page 14 question about civic roles: the assistant holds no role of its own and takes its toolkit from the user.
 
 Built today and reusable: node identity and signed requests between nodes, a certificate broker for peers, a Headscale tailnet test, Patroni data-tier failover.
+
+## 12. Rulings after 2026-11-02
+
+The full text and the operator's words are in the `_ANS` dict of `docs/plans/ui/tools/gen_app_rubric.py`.
+
+2026-12-12:
+
+- Anybody can create their own node. A node asks to join a community mesh, a household, an organization or one person's mesh. The operators or owners of that side approve it (`node-registration-default`).
+- Every node can be a community node. A family box and a community box can be the same box. Hosting a community is optional. Seeing communities that other nodes host is part of every node (`community-kit-off-menu`, `dns-home-node-reach`).
+- No second factor is required at this stage (`second-factor-scope`).
+- Domains and certificates are owned credentials with renewal (`dns-foreign-domain-keys`). The credential model is in `PACKAGES_AND_CREDENTIALS.md`.
+- A household is an informal organization and is private by default (`household-as-organization`, `household-visibility`).
+
+2026-12-13 (keys `gp-*`):
+
+- One interface and the assistant come first. The second-node proof follows (`gp-order`).
+- The map data on the demo box is real and stays (`gp-sim-data`).
+- Every node starts with every part. The community part may be dormant on small hardware (`gp-small-node`).
+- A new node is approved first by the body it joins. The owners can change that setting (`gp-handshake`).
+- Pages that do the same job are merged (`gp-merge-pages`).
+- Every document points to the latest one. Old documents are archived in date order and are not deleted (`gp-instructions-file`).

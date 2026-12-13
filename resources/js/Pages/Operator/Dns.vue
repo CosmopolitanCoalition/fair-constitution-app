@@ -10,7 +10,7 @@ const localeFmt = useLocaleFormat();
  * The mockup's budget rails, DDNS re-point, wildcard grants and
  * non-Cloudflare providers have NO backend — they render labeled exactly
  * as the mockup labels them (future/stub), never simulated
- * (docs/plans/launch/DNS_BROKER_FUTURES.md holds the design notes).
+ * (docs/archive/2026-07/plans/launch/DNS_BROKER_FUTURES.md holds the design notes).
  * Credential set/forget posts to the EXISTING /federation/broker
  * endpoints — one write path, two doors.
  */

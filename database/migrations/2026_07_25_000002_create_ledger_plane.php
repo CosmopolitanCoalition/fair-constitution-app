@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Phase L slice L-2 — the ledger spine (docs/plans/economy/ECONOMY_ENGINE_PLAN.md §4.2-4.3).
+ * Phase L slice L-2 — the ledger spine (docs/archive/2026-07/plans/economy/ECONOMY_ENGINE_PLAN.md §4.2-4.3).
  *
  * Every value movement in the app becomes a balanced pair of ledger_entries.
  * LedgerService is the only writer; nothing else may debit or credit anything.

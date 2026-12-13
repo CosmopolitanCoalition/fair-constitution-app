@@ -22,7 +22,7 @@ use Inertia\Response;
 
 /**
  * Phase L+M read surfaces. The prop shapes are published FIRST, in
- * docs/plans/economy/ECONOMY_PROP_CONTRACT.md, and pinned by
+ * docs/archive/2026-09/plans/economy/ECONOMY_PROP_CONTRACT.md, and pinned by
  * EconomyPropContractTest — because parallel prop/page work is exactly the
  * geometry that produced the v3 mapper's "Proposing…" freeze (a panel read a
  * key the backend never shipped, the formatter threw inside render, the Vue
