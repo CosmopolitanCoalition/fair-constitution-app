@@ -509,6 +509,9 @@ Route::middleware('auth')->prefix('workspace/routines')->group(function () {
     Route::patch('/{id}', [$rt, 'update'])->whereUuid('id')->middleware('throttle:30,1,jv-routines-save')->name('workspace.routines.update');
     Route::delete('/{id}', [$rt, 'destroy'])->whereUuid('id')->name('workspace.routines.destroy');
     Route::post('/{id}/run', [$rt, 'run'])->whereUuid('id')->middleware('throttle:20,1,jv-routines-run')->name('workspace.routines.run');
+    // W-0601: the owner decides the step a run waits at, and the page looks again at waiting runs.
+    Route::post('/runs/{run}/decide', [$rt, 'decide'])->whereUuid('run')->middleware('throttle:30,1,jv-routines-decide')->name('workspace.routines.decide');
+    Route::post('/check', [$rt, 'check'])->middleware('throttle:30,1,jv-routines-check')->name('workspace.routines.check');
 });
 
 // Kept screen pictures: the pictures of the screen a person told the assistant to keep. Their own list, one picture, delete.

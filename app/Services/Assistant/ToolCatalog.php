@@ -50,6 +50,8 @@ class ToolCatalog
         'organizations' => ['name' => 'Organizations', 'note' => 'Lists the organizations you belong to.'],
         'node' => ['name' => 'This node', 'note' => 'Health of this node and outside accounts.'],
         'screens' => ['name' => 'Screens', 'note' => 'Opens a page on this screen or on one of your paired screens.'],
+        // Lane routines-tools (W-0601).
+        'community' => ['name' => 'Community', 'note' => 'Reads the public record of the communities you live in.'],
     ];
 
     /**
@@ -77,6 +79,24 @@ class ToolCatalog
         ['id' => 'my_organizations', 'name' => 'My organizations', 'toolkit' => 'organizations', 'does' => 'List the organizations you belong to now.', 'reads' => 'The names of the organizations you are an active member of.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Which organizations am I in', 'My organizations'], 'store' => 'organization_records', 'state' => 'partial'],
         ['id' => 'show_page', 'name' => 'Show a page on a screen', 'toolkit' => 'screens', 'does' => 'Open a page on this screen, or on one of your paired screens when you name it. Give the page, for example calendar, tasks, notes, messages, home or media.', 'reads' => 'The names of your paired screens and of the screens of your household.', 'writes' => 'Which page a screen shows. Nothing you said is kept.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Show my', 'Show the', 'Open my', 'Open the', 'Go to my'], 'store' => null, 'state' => 'built'],
         ['id' => 'admin', 'name' => 'Provider admin (Twilio, cloud reads)', 'toolkit' => 'node', 'does' => 'Allow-listed actions on outside accounts.', 'reads' => 'Account details at an outside provider.', 'writes' => 'Changes at an outside provider, only after you approve them.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => [], 'store' => 'vault', 'state' => 'planned'],
+        // Lane routines-tools (W-0601).
+        ['id' => 'rtn_new_laws', 'name' => 'New laws where I live', 'toolkit' => 'community', 'does' => 'Read the newest laws in force in the places where you are a resident.', 'reads' => 'The public record of laws of the communities you live in.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => [], 'store' => 'community_record', 'state' => 'built'],
+    ];
+
+    /**
+     * Lane routines-tools (W-0601). The tools a routine step may run without a card, when the owner
+     * marked that exact step as approved while building it. Each one changes only the owner's own
+     * things and the owner can undo it. A tool that files a form, sends a message to other people,
+     * moves money or casts a ballot is never listed here. A tool that is not listed always asks.
+     */
+    public const PREAPPROVE_SAFE = [
+        'tasks',
+        'journal',
+        'play',
+        'pause',
+        'next',
+        'volume',
+        'show_page',
     ];
 
     /** The tools a guest on a shared display may use, to read only. */
@@ -414,6 +434,17 @@ class ToolCatalog
         }
 
         return $this->rows[$owner] = $out;
+    }
+
+    /**
+     * Lane routines-tools (W-0601). May the owner approve a routine step of this tool in advance?
+     * Only a listed tool, and never one whose class says it asks before it acts.
+     *
+     * @param  array<string, mixed>  $tool  a catalog row
+     */
+    public static function preApprovable(array $tool): bool
+    {
+        return in_array($tool['id'] ?? null, self::PREAPPROVE_SAFE, true) && in_array($tool['class'] ?? null, ['R', 'W'], true);
     }
 
     /** A node before its database update has no switch table. Nothing is switched off there. */

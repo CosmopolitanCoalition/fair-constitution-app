@@ -30,7 +30,10 @@ use Tests\TestCase;
 class AssistantPermissionsTest extends TestCase
 {
     /** The tools that have a handler. A new handler must be added here, and it must pass the check. */
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page',
+        // Lane routines-tools (W-0601).
+        'rtn_new_laws',
+    ];
 
     protected function setUp(): void
     {
