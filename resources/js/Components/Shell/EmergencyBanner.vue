@@ -2,7 +2,7 @@
 const localeFmt = useLocaleFormat();
 /**
  * Shell/EmergencyBanner — cross-surface emergency banner (FE-C1;
- * PHASE_C_DESIGN_frontend.md §A.8). Wired in Layouts/AppShell.vue above
+ * PHASE_C_DESIGN_frontend.md §A.8). Wired in Layouts/AppShellV2.vue above
  * the page slot from the shared prop app.activeEmergencies —
  * HandleInertiaRequests shares active powers whose area covers any
  * jurisdiction in the viewer's association chain ("the county sees the

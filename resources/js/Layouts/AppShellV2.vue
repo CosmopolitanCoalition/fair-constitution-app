@@ -2,15 +2,14 @@
 /**
  * Layouts/AppShellV2 — the v3 player chrome (Phase 1 of
  * docs/plans/mockups-v3-wiring/MASTER_PLAN.md), ported from mockups/v3
- * shell-v2.js. Pages OPT IN via `defineOptions({ layout: AppShellV2 })`
- * while the restyle wave runs; AppShell (v1) remains the default and the
- * KEEP-class surfaces never leave it this campaign.
+ * shell-v2.js. It is the only shell and the default frame of every page
+ * (app.js sets it through DeviceShell). The v1 AppShell is removed.
  *
  * Anatomy (all styling from cga/components-v2.css, scoped .app-shell--v2):
  *   • floating header — the chrome row (wordmark → Home · jurisdiction ·
  *     locale · auth) plus the guided-tour strip beneath it when the tour
  *     mode is armed; slides away on scroll-down, returns on scroll-up;
- *   • main — same default/wide/flush variant contract as AppShell;
+ *   • main — same default/wide/flush variant contract the v1 shell had;
  *   • footer — reused AppFooter (citation · instance · audit seq);
  *   • bottom command bar — Menu (two-tier player nav) + Learn flyouts.
  *

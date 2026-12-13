@@ -6,14 +6,12 @@ const localeFmt = useLocaleFormat();
 // their values never reach this page. Edit/apply controls are a later increment
 // (Tier-A instant edits, then the Tier-B host-apply supervisor + credential pass).
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue';
-import { Head, router, usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import AppShell from '@/Layouts/AppShell.vue';
 import HostNav from '@/Components/Operator/HostNav.vue';
+import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 
-/* KEEP-class (V3 synthesis S1): pinned to the v1 shell when AppShellV2 became
-   the app-wide default — legacy operations console; zero change intended. */
-defineOptions({ layout: AppShell });
+/* This page uses the default frame. PageScaffold sets the tab title and the one page heading. */
 
 const { t } = useI18n();
 
@@ -131,15 +129,11 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 </script>
 
 <template>
-    <Head :title="t('c_operator_pages.operations.head_title', 'Host resources and services')" />
-
-    <div class="mx-auto max-w-5xl space-y-6 p-6">
-        <header>
-            <h1 class="text-lg font-semibold" style="color: var(--gov-fg-strong)">{{ t('c_operator_pages.operations.h1', 'Host resources and services') }}</h1>
-            <p class="mt-1 max-w-3xl text-sm" style="color: var(--gov-fg-muted)">
-                {{ t('c_operator_pages.operations.subtitle', 'Review this host’s infrastructure and edit supported settings. Each setting shows whether it applies immediately, requires a service restart, or is managed elsewhere.') }}
-            </p>
-        </header>
+    <PageScaffold :title="t('c_operator_pages.operations.h1', 'Host resources and services')">
+        <template #intro>
+            {{ t('c_operator_pages.operations.subtitle', 'Review this host’s infrastructure and edit supported settings. Each setting shows whether it applies immediately, requires a service restart, or is managed elsewhere.') }}
+        </template>
+    <div class="space-y-6">
         <HostNav current="operations" />
 
         <p v-if="flash" class="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ flash }}</p>
@@ -336,4 +330,5 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
             </p>
         </template>
     </div>
+    </PageScaffold>
 </template>

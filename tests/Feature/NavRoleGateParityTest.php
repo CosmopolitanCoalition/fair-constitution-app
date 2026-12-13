@@ -8,10 +8,10 @@ use Tests\TestCase;
  * PIN — the client menu must never HIDE a door the server opens.
  *
  * Two role lists describe the same surface. `config/cga/surfaces.php` `roles` is
- * the SERVER's answer to "who is this surface for". The client mirrors it twice —
- * `resources/js/registry/surfaces.js` `roles` and `resources/js/Navigation/nav.js`
- * `enabledRoles` — and MenuNav uses them to decide whether the link is live or
- * rendered dead with a "Requires R-nn" hint.
+ * the SERVER's answer to "who is this surface for". The client mirrors it in
+ * `resources/js/registry/surfaces.js` `roles`, and MenuNav uses that list to decide
+ * whether the link is live or rendered dead with a "Requires R-nn" hint. The
+ * registry is the one menu source: the old shell's own menu file is removed.
  *
  * The asymmetry matters, so this pin is one-directional:
  *
@@ -90,13 +90,12 @@ class NavRoleGateParityTest extends TestCase
     public function test_the_client_menu_never_gates_tighter_than_the_server(): void
     {
         $registry = (string) file_get_contents(base_path('resources/js/registry/surfaces.js'));
-        $nav = (string) file_get_contents(base_path('resources/js/Navigation/nav.js'));
 
         $violations = [];
         $checked = 0;
 
         foreach ($this->serverNavRoles() as $navId => $serverRoles) {
-            foreach ([['registry/surfaces.js', $registry, 'roles'], ['Navigation/nav.js', $nav, 'enabledRoles']] as [$label, $src, $key]) {
+            foreach ([['registry/surfaces.js', $registry, 'roles']] as [$label, $src, $key]) {
                 $client = $this->clientRoles($src, $navId, $key);
                 if ($client === null) {
                     continue; // no row, or no role list = always enabled
@@ -116,7 +115,9 @@ class NavRoleGateParityTest extends TestCase
             }
         }
 
-        $this->assertGreaterThan(20, $checked, 'the parity sweep found almost no role-bearing rows — the parser has drifted from the file format, so this pin is not actually checking anything');
+        // One client file is swept now, so the floor is lower than when two were. It still
+        // fails when the parser reads almost no rows.
+        $this->assertGreaterThan(10, $checked, 'the parity sweep found almost no role-bearing rows — the parser has drifted from the file format, so this pin is not actually checking anything');
 
         $this->assertSame([], $violations, "the client menu gates TIGHTER than the constitution:\n  ".implode("\n  ", $violations));
     }

@@ -21,7 +21,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
 
 const INDEX = 'resources/js/i18n/index.js';
-const SHELL_V1 = 'resources/js/Layouts/AppShell.vue';
 const SHELL_V2 = 'resources/js/Layouts/AppShellV2.vue';
 const REGISTER = 'resources/js/Pages/Auth/Register.vue';
 const GENERATED = 'resources/js/i18n/locales.generated.js';
@@ -30,7 +29,7 @@ const CAT_COMP = 'resources/js/i18n/locales/en/c_institution_components.json';
 
 // ── gap 1: both shells persist through the helper ───────────────────────────
 test('gap 1 — both shells route the header locale switch through persistLocale', () => {
-    for (const rel of [SHELL_V1, SHELL_V2]) {
+    for (const rel of [SHELL_V2]) {
         const src = read(rel);
         assert.match(src, /import\s*\{[^}]*\bpersistLocale\b[^}]*\}\s*from\s*'@\/i18n\/index\.js'/,
             `${rel} imports persistLocale from the i18n module`);

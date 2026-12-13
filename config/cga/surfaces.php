@@ -16,7 +16,7 @@
 |   id        registry key (mirrors the mockup file id, .html dropped)
 |   title     <h1> / <Head> title
 |   module    eyebrow label (civic | electoral | … | system | auth)
-|   nav       sidebar item id carrying aria-current (Navigation/nav.js)
+|   nav       sidebar item id carrying aria-current (resources/js/registry/surfaces.js)
 |   roles     R-xx codes the surface addresses (display, not a gate)
 |   workflows WF-xx ids listed in the About panel
 |   forms     [['id' => F-xx, 'availableTo' => [R-xx] (default: registry

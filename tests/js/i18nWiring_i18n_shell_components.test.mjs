@@ -42,7 +42,6 @@ const PAGE_SEGMENTS = [
   [COMPONENTS, 'Geodata', 'ScanDetectorBars.vue'],
   [COMPONENTS, 'SchemaUpdateBanner.vue'],
   [COMPONENTS, 'SetupStepper.vue'],
-  [COMPONENTS, 'Shell', 'DevBar.vue'],
   [COMPONENTS, 'Shell', 'DevPersonaSwitcher.vue'],
   [COMPONENTS, 'Shell', 'EmergencyBanner.vue'],
   [COMPONENTS, 'ShellV2', 'CmdBar.vue'],
@@ -96,7 +95,7 @@ function literalKeysIn(src) {
 
 // ── SECTION 1 — instrument self-check.
 test('instrument — helpers and lane roster are sane', () => {
-  assert.equal(PAGE_SEGMENTS.length, 20, 'the lane holds 20 pages');
+  assert.equal(PAGE_SEGMENTS.length, 19, 'the lane holds 19 pages');
   assert.deepEqual(
     literalKeysIn("t('c_shell_components.a.b', 'X') and t('leaflet')"),
     ['a.b'],

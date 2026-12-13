@@ -59,7 +59,6 @@ const DEV_EXEMPT = [
     /(^|\/)Pages\/Dev\//,
     /(^|\/)Pages\/Geodata\//,
     /(^|\/)Components\/Geodata\//,
-    /(^|\/)Components\/Shell\/DevBar\.vue$/,
     /(^|\/)Components\/Shell\/DevPersonaSwitcher\.vue$/,
     /(^|\/)Components\/ShellV2\/Dev[A-Za-z]*\.vue$/,
     /(^|\/)Demo\/SimConsole/,
