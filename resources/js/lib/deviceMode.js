@@ -1,0 +1,107 @@
+/**
+ * Device mode: which of five kinds of screen a page is drawn for.
+ *
+ *   phone · tablet · desktop · tv · car
+ *
+ * One shell draws all five. The mode is stamped on the root element as
+ * `data-device="<mode>"`, so style rules and pages read one value. A person may set the
+ * mode by hand on a device; that choice is kept on that device only.
+ *
+ * Pages import `useDeviceMode()` and read `mode` or one of the helpers. They do not
+ * look at the window size themselves.
+ */
+import { computed, readonly, ref } from 'vue';
+
+export const DEVICE_MODES = ['phone', 'tablet', 'desktop', 'tv', 'car'];
+export const DEVICE_MODE_KEY = 'cga.deviceMode';
+
+const TV_AGENT = /\b(smart-?tv|tizen|web0s|webos|aft[a-z]|crkey|bravia|android tv|googletv|hbbtv|roku|appletv|viera|netcast)\b/i;
+const CAR_AGENT = /\b(android automotive|qtcarbrowser|carplay|automotive)\b/i;
+
+/**
+ * Work out the mode from plain facts about the screen. Pure: the same facts give the same mode.
+ * @param {{width:number, height?:number, coarse?:boolean, fine?:boolean, hover?:boolean, agent?:string, car?:boolean}} facts
+ */
+export function detectDeviceMode(facts = {}) {
+    const width = Number(facts.width) || 0;
+    const agent = String(facts.agent || '');
+    if (facts.car || CAR_AGENT.test(agent)) return 'car';
+    if (TV_AGENT.test(agent)) return 'tv';
+    // A large screen with no pointer that can hover and no touch is driven by a remote.
+    if (width >= 1280 && facts.fine === false && facts.coarse === false) return 'tv';
+    if (width > 0 && width < 600) return 'phone';
+    if (width < 1100 && facts.coarse === true && facts.fine !== true) return 'tablet';
+    return 'desktop';
+}
+
+const detected = ref('desktop');
+const chosen = ref(null);
+const mode = computed(() => chosen.value || detected.value);
+let started = false;
+let carSession = false;
+
+function readFacts() {
+    const match = (query) => (typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false);
+    return {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        coarse: match('(any-pointer: coarse)'),
+        fine: match('(any-pointer: fine)'),
+        hover: match('(any-hover: hover)'),
+        agent: window.navigator?.userAgent || '',
+        car: carSession,
+    };
+}
+
+function stamp() {
+    if (typeof document !== 'undefined') document.documentElement.dataset.device = mode.value;
+}
+
+function refresh() {
+    detected.value = detectDeviceMode(readFacts());
+    stamp();
+}
+
+/** Start once, from the shell. `car` is true for a screen paired with the car layout. */
+export function startDeviceMode({ car = false } = {}) {
+    if (typeof window === 'undefined') return;
+    carSession = !!car;
+    if (!started) {
+        started = true;
+        try {
+            const kept = window.localStorage.getItem(DEVICE_MODE_KEY);
+            if (DEVICE_MODES.includes(kept)) chosen.value = kept;
+        } catch (e) { /* storage is closed on this device: the detected mode is used */ }
+        window.addEventListener('resize', refresh, { passive: true });
+    }
+    refresh();
+}
+
+/** Set the mode by hand on this device. `null` returns to the detected mode. */
+export function setDeviceMode(value) {
+    chosen.value = DEVICE_MODES.includes(value) ? value : null;
+    try {
+        if (chosen.value) window.localStorage.setItem(DEVICE_MODE_KEY, chosen.value);
+        else window.localStorage.removeItem(DEVICE_MODE_KEY);
+    } catch (e) { /* the choice then lasts for this page only */ }
+    stamp();
+}
+
+export function useDeviceMode() {
+    return {
+        mode: readonly(mode),
+        detected: readonly(detected),
+        chosen: readonly(chosen),
+        setDeviceMode,
+        /** One column, bottom bar. */
+        isPhone: computed(() => mode.value === 'phone'),
+        /** Driven from across the room with arrow keys. */
+        isTenFoot: computed(() => mode.value === 'tv'),
+        /** Large touch targets, short glances. */
+        isCar: computed(() => mode.value === 'car'),
+        /** Fingers first: phone, tablet and car. */
+        isTouchFirst: computed(() => ['phone', 'tablet', 'car'].includes(mode.value)),
+        /** Tools that need a mouse and a keyboard (map editors, wide tables) show here only. */
+        hasDeskTools: computed(() => mode.value === 'desktop'),
+    };
+}
