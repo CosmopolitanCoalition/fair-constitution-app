@@ -128,7 +128,14 @@ class HandleInertiaRequests extends Middleware
             ],
             'locale' => fn () => app()->getLocale(),
             // W-0583 - the person's theme: "light", "dark" or "device". Null for a guest, who follows the device.
-            'theme' => fn () => \App\Support\ThemeChoice::shared($user ? (string) $user->getKey() : null),
+            // A paired room display stays dark unless the person chose light: the machine behind a
+            // display often reports a light system setting that nobody set.
+            'theme' => function () use ($request, $user) {
+                $choice = \App\Support\ThemeChoice::shared($user ? (string) $user->getKey() : null);
+                $display = $request->hasSession() && (bool) $request->session()->get('kiosk');
+
+                return $display && $choice !== \App\Support\ThemeChoice::LIGHT ? \App\Support\ThemeChoice::DARK : $choice;
+            },
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 // FE-B5 — the one-shot ballot receipt (§D.3): flashed by
