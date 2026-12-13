@@ -80,6 +80,7 @@ const NOT_PAGES = new Set([
     // Data reads a page makes in the background. Each answers with data, not with a page.
     '/settings/boxes/find', '/settings/audience/fields', '/settings/audience/item', '/settings/domains/find',
     '/settings/sound/now', '/settings/runs-where/communities',
+    '/drafts', '/drafts/list',
     '/household/places', '/posts/feed', '/posts/audiences', '/posts/reports', '/posts/circles',
     '/display/people', '/display/idle', '/display/shell', '/display/shell/alerts', '/display/shell/alerts/history', '/display/shell/devices',
     '/broadcasts', '/broadcasts/mine', '/broadcasts/scenes', '/broadcasts/scenes/picture',

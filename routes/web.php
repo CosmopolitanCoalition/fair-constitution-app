@@ -428,6 +428,15 @@ Route::middleware('auth')->prefix('messages')->group(function () {
     Route::post('/{id}/call/token', [$d, 'callToken'])->whereUuid('id')->middleware('throttle:60,1,dmx-call-token')->name('messages.call.token');
 });
 
+// Drafts that follow the person (W-0592): the unsent text of a message, a post or a mail. Signed-in session only.
+Route::middleware('auth')->prefix('drafts')->group(function () {
+    $df = \App\Http\Controllers\Personal\DraftsController::class;
+    Route::get('/', [$df, 'show'])->middleware('throttle:120,1,jv-drf-read')->name('drafts.show');
+    Route::get('/list', [$df, 'index'])->middleware('throttle:30,1,jv-drf-list')->name('drafts.list');
+    Route::put('/', [$df, 'save'])->middleware('throttle:30,1,jv-drf-save')->name('drafts.save');
+    Route::delete('/', [$df, 'destroy'])->middleware('throttle:90,1,jv-drf-clear')->name('drafts.destroy');
+});
+
 // My workspace screens (calendar, tasks, contacts, inbox). The pages call the same API as outside
 // automation, here under the signed-in session (AuthenticateApiKey accepts a session).
 Route::middleware('auth')->get('/jarvis/bar/{state}', [\App\Http\Controllers\Personal\JarvisController::class, 'bar'])->name('jarvis.bar');

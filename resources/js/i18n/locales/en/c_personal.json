@@ -3054,5 +3054,7 @@
   "cth_from_tv": "You had this open on your TV.",
   "cth_from_car": "You had this open in your car.",
   "cth_open": "Open",
-  "cth_dismiss": "Dismiss"
+  "cth_dismiss": "Dismiss",
+  "drf_restored": "This is the text you started earlier. It was kept for you.",
+  "drf_discard": "Throw this draft away"
 }

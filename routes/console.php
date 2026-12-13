@@ -250,3 +250,7 @@ Schedule::command('demo:void-expired')->everyFiveMinutes()->withoutOverlapping()
 // the seat services give immediate awards; this is the backfill door for
 // seats minted by other paths and for holders swept before wiring landed.
 Schedule::command('achievements:sweep')->dailyAt('01:10')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
+
+// W-0592: drafts that were not changed for 30 days are removed. Small groups, one short pass a day.
+Schedule::call(fn () => app(\App\Services\Drafts\Drafts::class)->removeOld())
+    ->name('remove-old-drafts')->dailyAt('03:20')->withoutOverlapping()->onOneServer();

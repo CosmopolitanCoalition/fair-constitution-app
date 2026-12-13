@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 
@@ -30,6 +31,15 @@ const reportText = ref({}); // post id -> text, present while the report box is 
 const lastHidden = ref(null);
 const newCircle = ref('');
 const circleEmail = ref({}); // circle id -> email
+
+// The unsent post follows the person to their next screen, with the audience they chose.
+const unsent = useDraft(() => 'post:new', {
+    get: () => ({ text: draft.value.body, fields: draft.value.body.trim() ? { audience: draft.value.audience } : {} }),
+    set: d => {
+        const audience = d.fields?.audience;
+        draft.value = { body: d.text || '', audience: options.value.some(o => o.value === audience) ? audience : draft.value.audience };
+    },
+});
 
 // How wide each audience is. A post only moves to a smaller one.
 const WIDTH = { me: 0, circle: 1, household: 1, organization: 1, community: 2, public: 3 };
@@ -64,7 +74,7 @@ function place(thread) {
 }
 async function send() {
     const j = await call('', 'POST', { body: draft.value.body, ...split(draft.value.audience) });
-    if (j) { place(j); draft.value.body = ''; notice.value = t('c_personal.cpo_posted'); }
+    if (j) { place(j); draft.value.body = ''; unsent.sent(); notice.value = t('c_personal.cpo_posted'); }
 }
 async function more() {
     const j = await call(`/feed?after=${encodeURIComponent(next.value)}`, 'GET');
@@ -136,8 +146,11 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
         <section class="app-setting-card" aria-labelledby="cpo-write">
             <h3 id="cpo-write">{{ t('c_personal.cpo_write') }}</h3>
             <form @submit.prevent="send">
+                <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
+                    <Btn variant="ghost" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
+                </p>
                 <Field :label="t('c_personal.cpo_body')">
-                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft.body" required rows="3" maxlength="20000"></textarea></template>
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft.body" @blur="unsent.leave()" required rows="3" maxlength="20000"></textarea></template>
                 </Field>
                 <Field :label="t('c_personal.cpo_who')">
                     <template #control="{ id }"><select :id="id" class="select" v-model="draft.audience"><option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option></select></template>
