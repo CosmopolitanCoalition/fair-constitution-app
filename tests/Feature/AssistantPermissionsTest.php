@@ -33,6 +33,8 @@ class AssistantPermissionsTest extends TestCase
     private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page',
         // Lane role-rail.
         'rrl_my_seats',
+        // form-tools lane (W-0596)
+        'frm_forms_here', 'frm_file_form',
     ];
 
     protected function setUp(): void

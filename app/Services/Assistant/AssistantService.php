@@ -203,6 +203,8 @@ class AssistantService
             'journal' => $this->journalArgs($best['p'], $rest),
             // W-0591: the page and the screen are read from the words ("show my calendar on the tv").
             'show_page' => \App\Services\Devices\ScreenActs::words($norm),
+            // form-tools lane (W-0596): a form id and a place are read from the words.
+            'frm_forms_here', 'frm_file_form' => \App\Services\Assistant\Forms\FormTools::words($norm),
             default => [],
         };
 
@@ -481,8 +483,13 @@ class AssistantService
             foreach ($args as $k => $v) {
                 $lines[] = $k.': '.mb_substr(is_scalar($v) ? (string) $v : (string) json_encode($v), 0, 300);
             }
+            // form-tools lane (W-0596): the card of a form filing shows the form and every value under its plain label.
+            // A filing goes into the record, so its card is high risk: it is approved on the screen, never by a spoken word.
+            if ($toolId === 'frm_file_form') {
+                $lines = app(\App\Services\Assistant\Forms\FormTools::class)->cardLines($args);
+            }
             $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => mb_substr('Run: '.$name, 0, 200),
-                'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' ? 'high' : 'normal']);
+                'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
         }
 
@@ -643,6 +650,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],
             'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
             'show_page' => ['page' => ['type' => 'string', 'description' => 'The page to open: calendar, tasks, notes, messages, home, media, or the id of a page'], 'device' => ['type' => 'string', 'description' => 'The name of a paired screen. Leave out to open the page on the screen the person asks from']],
+            // form-tools lane (W-0596)
+            'frm_forms_here' => ['place' => ['type' => 'string', 'enum' => ['community', 'organization', 'court', 'personal'], 'description' => 'Keep the list to the forms of what is in front of the person. Leave out for every form']],
+            'frm_file_form' => ['form_id' => ['type' => 'string', 'description' => 'The id of the form, for example F-IND-010'], 'values' => ['type' => 'object', 'description' => 'The field values by field name. Use only values the person gave or ids of the item on the page in front. Never a password, a key or a ballot choice']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {
