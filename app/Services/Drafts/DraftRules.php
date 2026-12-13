@@ -81,7 +81,7 @@ final class DraftRules
         if (self::keyDenied($key)) {
             return ['problem' => self::DENIED_MESSAGE, 'denied' => true];
         }
-        $shape = '/^[a-z][a-z0-9_]{0,31}(:[A-Za-z0-9_.\-]{1,64}){1,3}$/';
+        $shape = '/^[a-z][a-z0-9_]{0,31}(:[A-Za-z0-9_.\-]{1,64}){1,3}$/D';
         if (strlen($key) > self::MAX_KEY_LENGTH || preg_match($shape, $key) !== 1 || ! in_array(explode(':', $key)[0], self::KINDS, true)) {
             return ['problem' => 'This draft name is not known.', 'denied' => false];
         }

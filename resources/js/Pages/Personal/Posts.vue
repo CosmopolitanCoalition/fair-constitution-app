@@ -32,7 +32,6 @@ const lastHidden = ref(null);
 const newCircle = ref('');
 const circleEmail = ref({}); // circle id -> email
 
-// How wide each audience is. A post only moves to a smaller one.
 // The unsent post follows the person to their next screen, with the audience they chose.
 const unsent = useDraft(() => 'post:new', {
     get: () => ({ text: draft.value.body, fields: draft.value.body.trim() ? { audience: draft.value.audience } : {} }),
@@ -42,6 +41,7 @@ const unsent = useDraft(() => 'post:new', {
     },
 });
 
+// How wide each audience is. A post only moves to a smaller one.
 const WIDTH = { me: 0, circle: 1, household: 1, organization: 1, community: 2, public: 3 };
 const options = computed(() => [
     { value: 'me:', scope: 'me', label: t('c_personal.cpo_scope_me') },
