@@ -6,6 +6,7 @@ use App\Support\ApiKeys;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -210,6 +211,10 @@ class DevicePairing
             if ($keyId) {
                 DB::table('api_keys')->where('id', $keyId)->where('user_id', $userId)->whereNull('revoked_at')
                     ->update(['revoked_at' => now(), 'updated_at' => now()]);
+            }
+            // A removed device gets no more notifications: its notification subscription goes with it.
+            if (Schema::hasTable('web_push_subscriptions') && Schema::hasColumn('web_push_subscriptions', 'device_pairing_id')) {
+                DB::table('web_push_subscriptions')->where('device_pairing_id', $row->id)->delete();
             }
         });
 

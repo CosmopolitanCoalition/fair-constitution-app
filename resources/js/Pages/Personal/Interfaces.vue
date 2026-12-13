@@ -11,10 +11,10 @@ import { appInstalled, installAvailable, installApp } from '@/lib/installedApp';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
-const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, code_minutes: Number });
+const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, code_minutes: Number, notify_devices: Array });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
-const state = ref({ keys: props.keys || [], devices: props.devices || [] });
+const state = ref({ keys: props.keys || [], devices: props.devices || [], notify: props.notify_devices || [] });
 const busy = ref(false), error = ref(''), notice = ref('');
 
 // The steps shown first are the ones for the device in the person's hand.
@@ -38,7 +38,7 @@ async function act(fn, done) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await fn(); if (done) notice.value = done; } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-const take = j => { state.value = { keys: j.keys || [], devices: j.devices || [] }; };
+const take = j => { state.value = { keys: j.keys || [], devices: j.devices || [], notify: j.notify_devices || [] }; };
 const refresh = async () => take(await call('/settings/interfaces/list', 'GET'));
 
 // Pair a device: type the code, see which device it is, pick what it may do, approve.
@@ -57,6 +57,8 @@ const approve = () => act(async () => {
 }, t('c_personal.ifc_pair_done'));
 const cancelPair = () => { found.value = null; pair.value = { code: '', allowed: 'both', name: '' }; };
 const removeDevice = d => act(async () => take(await call(`/settings/interfaces/devices/${d.id}`, 'DELETE')), t('c_personal.ifc_device_removed'));
+// A phone or browser that gets notifications (W-0548). Removing it stops its notifications.
+const removeNotify = d => act(async () => { await call(`/settings/notifications/devices/${d.id}`, 'DELETE'); await refresh(); }, t('c_personal.phn_device_removed'));
 
 // Keys. The key routes of the Connections page issue and revoke. This page shows them in plain words.
 const keyForm = ref({ name: '', days: '', scopes: [] });
@@ -141,6 +143,22 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
                         <span v-else class="muted">{{ d.last_seen_at ? t('c_personal.ifc_device_seen', { when: when(d.last_seen_at) }) : t('c_personal.ifc_device_never') }}</span>
                     </span>
                     <button type="button" class="btn btn--secondary" :disabled="busy" @click="removeDevice(d)">{{ t('c_personal.ifc_device_remove') }}</button>
+                </li>
+            </ul>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="phn-ifc-notify">
+            <h2 id="phn-ifc-notify">{{ t('c_personal.phn_devices_title') }}</h2>
+            <p>{{ t('c_personal.phn_devices_body') }} <a href="/settings/notifications">{{ t('c_personal.phn_ifc_link') }}</a></p>
+            <p v-if="!state.notify.length" class="muted">{{ t('c_personal.phn_devices_none') }}</p>
+            <ul class="settings-list">
+                <li v-for="d in state.notify" :key="d.id" class="cluster" style="justify-content: space-between">
+                    <span>
+                        <strong>{{ d.name || t('c_personal.phn_device_unnamed') }}</strong>
+                        <span v-if="d.paired" class="settings-pill">{{ t('c_personal.phn_device_paired') }}</span>
+                        <br><span class="muted">{{ t('c_personal.phn_device_added', { when: when(d.added_at) }) }}</span>
+                    </span>
+                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="removeNotify(d)">{{ t('c_personal.phn_device_remove') }}</button>
                 </li>
             </ul>
         </section>

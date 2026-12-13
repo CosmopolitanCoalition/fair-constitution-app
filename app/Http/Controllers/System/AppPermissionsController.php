@@ -8,6 +8,7 @@ use App\Services\Notifications\WebPushService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -53,10 +54,40 @@ class AppPermissionsController extends Controller
                 'subscription' => Crypt::encryptString(json_encode($data, JSON_THROW_ON_ERROR)),
                 'session_hash' => hash('sha256', $request->session()->getId()),
                 'created_at' => $existing?->created_at ?? now(), 'updated_at' => now(),
-            ]);
+            ] + $this->deviceColumns($request));
 
             return response()->json(['id' => $id]);
         });
+    }
+
+    /**
+     * A plain name for the device, and the paired device it is when a paired device's own key
+     * opened this session. Removing that paired device then removes this subscription too.
+     */
+    private function deviceColumns(Request $request): array
+    {
+        if (! Schema::hasColumn('web_push_subscriptions', 'device_name')) {
+            return [];
+        }
+        $agent = (string) $request->userAgent();
+        $name = match (true) {
+            str_contains($agent, 'iPhone') => 'iPhone',
+            str_contains($agent, 'iPad') => 'iPad',
+            str_contains($agent, 'Android') => str_contains($agent, 'Mobile') ? 'Android phone' : 'Android tablet',
+            str_contains($agent, 'Windows') => 'Windows computer',
+            str_contains($agent, 'Macintosh') => 'Mac',
+            str_contains($agent, 'Linux') => 'Linux computer',
+            default => 'Browser',
+        };
+        $pairing = null;
+        $key = (string) $request->session()->get('kiosk_key', '');
+        if (Str::isUuid($key) && Schema::hasTable('device_pairings')) {
+            $paired = DB::table('device_pairings')->where('api_key_id', $key)->where('user_id', $request->user()->id)->where('status', 'paired')->first(['id', 'name']);
+            $pairing = $paired?->id;
+            $name = $paired ? (string) $paired->name : $name;
+        }
+
+        return ['device_name' => $name, 'device_pairing_id' => $pairing];
     }
 
     public function preferences(Request $request, string $id)

@@ -22,6 +22,7 @@ class SendAppNotificationsCommand extends Command
         }
         try {
             $notifications->prepareClockReminders();
+            $notifications->prepareTaskReminders();
             $sent = $notifications->deliverBatch($transport);
             $this->info("Accepted by push provider: {$sent}");
         } finally {

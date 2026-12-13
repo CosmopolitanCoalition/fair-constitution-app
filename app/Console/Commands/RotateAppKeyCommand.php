@@ -13,7 +13,8 @@ use RuntimeException;
  * security:rotate-app-key — replace APP_KEY and re-encrypt everything the old key protects (W-0489).
  *
  * Stores covered: instance_settings.private_key_encrypted, oidc_signing_keys.private_pem_encrypted,
- * web_push_keys.private_key, web_push_subscriptions.subscription, user_secrets.ciphertext (per-user vault),
+ * web_push_keys.private_key (empty once the key is in the vault, where its owner key row covers it),
+ * web_push_subscriptions.subscription, user_secrets.ciphertext (per-user vault),
  * and the broker credential file. A row that cannot be opened with the old key is counted and left alone.
  * The database part runs in one transaction. The new .env is staged before the commit, then renamed in.
  * The command never prints a key. Run `php artisan config:clear` and restart workers afterwards.
@@ -117,7 +118,7 @@ class RotateAppKeyCommand extends Command
             return [0, 0];
         }
         $moved = $skipped = 0;
-        DB::table($table)->whereNotNull($col)->orderBy($pk)->select([$pk, $col])->chunk(200, function ($rows) use ($table, $pk, $col, $old, $new, $dry, &$moved, &$skipped) {
+        DB::table($table)->whereNotNull($col)->where($col, '<>', '')->orderBy($pk)->select([$pk, $col])->chunk(200, function ($rows) use ($table, $pk, $col, $old, $new, $dry, &$moved, &$skipped) {
             foreach ($rows as $r) {
                 try {
                     $plain = $old->decryptString((string) $r->$col);

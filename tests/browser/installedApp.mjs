@@ -86,7 +86,9 @@ try {
         for (const key of await caches.keys()) for (const request of await (await caches.open(key)).keys()) result.push(new URL(request.url).pathname);
         return result;
     });
-    assert.deepEqual(cacheContents, ['/app-offline.html']);
+    // Only the offline page, the app icons and built files of the app are kept. No page and no personal answer.
+    assert.ok(cacheContents.includes('/app-offline.html'));
+    for (const kept of cacheContents) assert.match(kept, /^\/(app-offline\.html$|app-icons\/|build\/assets\/)/, kept);
     await context.setOffline(true);
     await page.goto('/civic/residency');
     await expect(page.getByRole('heading', { name: 'Connection needed' })).toBeVisible();

@@ -48,6 +48,17 @@ Route::middleware(['auth', 'throttle:30,1,push-settings'])->prefix('app-notifica
     Route::delete('/subscriptions/{id}', [\App\Http\Controllers\System\AppPermissionsController::class, 'remove'])->whereUuid('id');
     Route::post('/subscriptions/{id}/test', [\App\Http\Controllers\System\AppPermissionsController::class, 'test'])->whereUuid('id')->middleware('throttle:3,1,push-test');
 });
+// The phone app (W-0548): a person's notification choices, the devices that get notifications, the badge, ringing a private room, and text shared into the app.
+Route::middleware('auth')->group(function () {
+    $phn = \App\Http\Controllers\Personal\PhoneAppController::class;
+    Route::get('/settings/notifications', [$phn, 'page'])->name('settings.notifications');
+    Route::get('/settings/notifications/data', [$phn, 'data'])->middleware('throttle:60,1,phn-data')->name('settings.notifications.data');
+    Route::put('/settings/notifications', [$phn, 'save'])->middleware('throttle:30,1,phn-save')->name('settings.notifications.save');
+    Route::delete('/settings/notifications/devices/{id}', [$phn, 'removeDevice'])->whereUuid('id')->middleware('throttle:30,1,phn-device')->name('settings.notifications.devices.remove');
+    Route::post('/app-notifications/seen', [$phn, 'seen'])->middleware('throttle:30,1,phn-seen')->name('app-notifications.seen');
+    Route::post('/app-notifications/ring', [$phn, 'ring'])->middleware('throttle:12,1,phn-ring')->name('app-notifications.ring');
+    Route::get('/share-in', [$phn, 'share'])->middleware('throttle:60,1,phn-share')->name('share.in');
+});
 
 // ── Game-as-OIDC-provider (K3-C.2) — the AUTHORIZE endpoint is the one OIDC route that needs the citizen's
 // session: behind `auth`, an unauthenticated player is sent to the game login (intended preserved) and
