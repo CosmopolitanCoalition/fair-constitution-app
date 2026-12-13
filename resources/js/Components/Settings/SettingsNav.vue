@@ -8,11 +8,13 @@
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { kitFilter } from '@/lib/nodeKits.js';
 
 const props = defineProps({ current: { type: String, default: '' } });
 const { t } = useI18n();
 const page = usePage();
-const items = computed(() => [
+// A page of a kit that is switched off on this node is left out (W-0533).
+const items = computed(() => kitFilter([
     { id: 'home', href: '/settings', label: t('c_personal.set_nav_home'), hint: t('c_personal.set_nav_home_hint') },
     { id: 'profile', href: '/civic/record?tab=settings', label: t('c_personal.set_nav_profile'), hint: t('c_personal.set_nav_profile_hint') },
     { id: 'household', href: '/household', label: t('c_personal.set_nav_household'), hint: t('c_personal.set_nav_household_hint') },
@@ -23,7 +25,7 @@ const items = computed(() => [
     { id: 'access', href: '/system/accessibility', label: t('c_personal.set_nav_access'), hint: t('c_personal.set_nav_access_hint') },
     ...(page.props.auth?.user?.is_operator ? [{ id: 'people', href: '/node/people', label: t('c_personal.set_nav_people'), hint: t('c_personal.set_nav_people_hint') }] : []),
     ...(page.props.auth?.user?.is_operator ? [{ id: 'backups', href: '/node/backups', label: t('c_personal.set_nav_backups'), hint: t('c_personal.set_nav_backups_hint') }] : []),
-]);
+], page.props.nodeKits?.off_paths));
 </script>
 
 <template>

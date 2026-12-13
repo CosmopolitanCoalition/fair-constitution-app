@@ -3,6 +3,7 @@
 namespace App\Services\Assistant;
 
 use App\Services\Node\NodeChoices;
+use App\Services\Node\NodeKits;
 use App\Support\NodeCatalog;
 
 /**
@@ -11,15 +12,21 @@ use App\Support\NodeCatalog;
  * so a store counts only when the person owns it. The owner's per-store rights then
  * narrow it. Stores owned by a household, an organization or a community need an owner
  * policy that does not exist yet, so they are refused. A tool the person switched off
- * is refused. A tool that needs approval is allowed only as a request for approval.
+ * is refused. A tool of a kit that is off on this node is refused. A tool that needs approval
+ * is allowed only as a request for approval.
  */
 class AssistantAccess
 {
-    public function __construct(private readonly NodeChoices $choices) {}
+    public function __construct(private readonly NodeChoices $choices, private readonly ?NodeKits $kits = null) {}
 
     /** @return array{allowed: bool, needs_approval: bool, reason: string} */
     public function decide(string $userId, string $toolId): array
     {
+        // A tool of a kit the node operator switched off is refused for everyone (W-0533).
+        if ($this->kits !== null && ! $this->kits->toolOn($toolId)) {
+            return $this->no('kit-off');
+        }
+
         return $this->decideFrom($this->choices->all($userId), $toolId);
     }
 

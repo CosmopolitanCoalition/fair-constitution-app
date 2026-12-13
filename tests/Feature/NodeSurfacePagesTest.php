@@ -269,6 +269,6 @@ class NodeSurfacePagesTest extends TestCase
         }
         // The write routes of the node group. A new one is added here on purpose.
         sort($nodeWrites);
-        $this->assertSame(['DELETE node/backups/target', 'POST node/assistant/chat', 'POST node/backups/check', 'POST node/backups/target', 'PUT node/choices/{key}'], $nodeWrites);
+        $this->assertSame(['DELETE node/backups/target', 'POST node/assistant/chat', 'POST node/backups/check', 'POST node/backups/target', 'POST node/kits', 'PUT node/choices/{key}'], $nodeWrites);
     }
 }

@@ -369,6 +369,7 @@ class AssistantService
     {
         return match (true) {
             $reason === 'switched-off' => 'You switched that tool off.',
+            $reason === 'kit-off' => 'That is switched off on this node.',
             str_starts_with($reason, 'missing-right') => 'You have not given the assistant that right on this store. Change it under Datastores and permissions.',
             $reason === 'owner-policy-not-set' => 'That store belongs to a shared owner, and its policy is not set yet.',
             default => 'That is not available yet.',
