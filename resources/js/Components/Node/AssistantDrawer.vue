@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
 import { useAssistant } from '@/composables/useAssistant.js';
+import { captureDisplay, capturePage, displayCaptureSupported, wantsPicture } from '@/lib/screenPicture.js';
 
 const { t } = useI18n();
 const page = usePage();
@@ -14,9 +15,40 @@ const path = computed(() => (page.url || '').split('#')[0]);
 const title = computed(() => page.props.surface?.title || document.title || path.value);
 const suggestions = computed(() => suggestionsFor(path.value.split('?')[0]));
 
+// A picture of the screen (W-0566). Nothing is taken until the person presses a share button on the card,
+// each time. A guest display has no signed-in person here, so it never offers the card.
+const canPicture = computed(() => !!page.props.auth?.user);
+const canDisplay = displayCaptureSupported();
+const ask = ref(null); // { text, keep, problem, busy } while the person decides about a picture
 function submit() {
-    send(draft.value, { path: path.value, title: title.value });
+    const text = draft.value.trim();
+    if (!text) return;
     draft.value = '';
+    if (canPicture.value && wantsPicture(text)) { ask.value = { text, keep: false, problem: '', busy: false }; return; }
+    send(text, { path: path.value, title: title.value });
+}
+function offerPicture() {
+    ask.value = { text: draft.value.trim() || t('c_personal.shr_default_ask'), keep: false, problem: '', busy: false };
+    draft.value = '';
+}
+// The person pressed a share button. One picture is taken, sent with their words, and dropped here.
+async function share(how) {
+    const a = ask.value;
+    if (!a || a.busy) return;
+    a.busy = true;
+    a.problem = '';
+    const got = how === 'display' ? await captureDisplay() : await capturePage();
+    if (ask.value !== a) return;
+    a.busy = false;
+    if (!got.ok) { a.problem = t('c_personal.shr_problem_' + (how === 'display' ? got.reason : 'page')); return; }
+    ask.value = null;
+    send(a.text, { path: path.value, title: title.value }, { ...got.picture, keep: a.keep });
+}
+// The person chose not to share. Their words go to the assistant with no picture.
+function noPicture() {
+    const a = ask.value;
+    ask.value = null;
+    if (a) send(a.text, { path: path.value, title: title.value });
 }
 function pick(s) { draft.value = s; }
 function mic() {
@@ -61,8 +93,25 @@ function onKey(e) { if (e.key === 'Escape') close(); }
                     <p v-else class="muted" role="status">{{ t('c_personal.dra_' + m.decision) }}</p>
                     <p v-if="m.failed && !m.decision" class="field-error" role="alert">{{ t('c_personal.dra_failed') }}</p>
                 </section>
+                <p v-if="m.pictured" class="muted drawer-pictured">{{ t('c_personal.shr_sent') }}</p>
+                <p v-if="m.picture?.kept" class="muted drawer-pictured">{{ t('c_personal.shr_kept') }} <Link href="/workspace/screen-pictures">{{ t('c_personal.shr_kept_open') }}</Link></p>
+                <p v-else-if="m.picture?.keep_problem" class="field-error">{{ m.picture.keep_problem }}</p>
+                <p v-else-if="m.picture" class="muted drawer-pictured">{{ t('c_personal.shr_dropped') }}</p>
             </div>
         </div>
+        <!-- The person decides about a picture of the screen. Nothing is taken before a share button is pressed. -->
+        <section v-if="ask" class="drawer-approval" :aria-label="t('c_personal.shr_card')">
+            <p class="drawer-approval-head">{{ t('c_personal.shr_card') }}</p>
+            <p>{{ t('c_personal.shr_explain') }}</p>
+            <label class="drawer-keep"><input v-model="ask.keep" type="checkbox"> {{ t('c_personal.shr_keep') }}</label>
+            <div class="drawer-approval-row drawer-share-row">
+                <button v-if="canDisplay" type="button" class="btn btn--primary btn--sm" :disabled="ask.busy" @click="share('display')">{{ t('c_personal.shr_share_screen') }}</button>
+                <button type="button" class="btn btn--secondary btn--sm" :disabled="ask.busy" @click="share('page')">{{ t('c_personal.shr_share_page') }}</button>
+                <button type="button" class="btn btn--ghost btn--sm" :disabled="ask.busy" @click="noPicture">{{ t('c_personal.shr_no') }}</button>
+            </div>
+            <p class="muted">{{ canDisplay ? t('c_personal.shr_hint_screen') : t('c_personal.shr_hint_page') }}</p>
+            <p v-if="ask.problem" class="field-error" role="alert">{{ ask.problem }}</p>
+        </section>
         <div class="drawer-suggest">
             <button v-for="s in suggestions" :key="s" type="button" class="btn btn--secondary btn--sm" @click="pick(s)">{{ s }}</button>
         </div>
@@ -73,6 +122,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
                 <button v-if="speechSupported" type="button" class="btn btn--secondary btn--sm" :aria-pressed="listening" @click="mic">
                     {{ listening ? t('c_node.drawer.stop', 'Stop listening') : t('c_node.drawer.mic', 'Speak') }}
                 </button>
+                <button v-if="canPicture && !ask" type="button" class="btn btn--secondary btn--sm" @click="offerPicture">{{ t('c_personal.shr_offer') }}</button>
                 <button class="btn btn--primary btn--sm" :disabled="!draft.trim()">{{ t('c_node.drawer.send', 'Send') }}</button>
                 <button v-if="thread.length" type="button" class="btn btn--ghost btn--sm" @click="clear">{{ t('c_node.drawer.clear', 'Clear') }}</button>
             </div>
@@ -95,6 +145,9 @@ function onKey(e) { if (e.key === 'Escape') close(); }
 .drawer-approval-risk { margin-inline-start: .4rem; padding: 0 .4rem; border: 1px solid currentColor; border-radius: var(--radius-sm); }
 .drawer-approval pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--text-sm); }
 .drawer-approval-row { display: flex; gap: .4rem; }
+.drawer-share-row { flex-wrap: wrap; }
+.drawer-keep { display: flex; align-items: center; gap: .4rem; font-size: var(--text-sm); }
+.drawer-pictured { font-size: var(--text-sm); }
 .drawer-suggest { display: flex; flex-wrap: wrap; gap: .35rem; }
 .drawer-form textarea { inline-size: 100%; resize: vertical; }
 .drawer-actions { display: flex; gap: .4rem; justify-content: flex-end; margin-block-start: .4rem; }

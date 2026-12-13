@@ -82,7 +82,10 @@ class AssistantKeyset
      * The model for the person's next call: the first source in their order that can answer.
      * `stopped` is a plain sentence when a subkey was passed over because its limit is spent.
      *
-     * @return array{llm: array{endpoint: string, model: string, key: string, source: string, subkey?: string}|null, stopped: ?string}
+     * `vision` says the model takes pictures: the person's own setting on the connection. A shared key
+     * carries no such setting yet, so it takes no pictures.
+     *
+     * @return array{llm: array{endpoint: string, model: string, key: string, source: string, vision: bool, subkey?: string}|null, stopped: ?string}
      */
     public function resolve(string $userId, ?string $choice = null): array
     {
@@ -97,12 +100,12 @@ class AssistantKeyset
             if ($kind === 'self_hosted') {
                 $local = $this->integrations->load($userId, 'local_model');
                 if ($local && ! empty($local['config']['endpoint']) && ! empty($local['config']['model'])) {
-                    return ['llm' => ['endpoint' => (string) $local['config']['endpoint'], 'model' => (string) $local['config']['model'], 'key' => (string) $local['secret'], 'source' => 'self_hosted'], 'stopped' => null];
+                    return ['llm' => ['endpoint' => (string) $local['config']['endpoint'], 'model' => (string) $local['config']['model'], 'key' => (string) $local['secret'], 'source' => 'self_hosted', 'vision' => self::takesPictures($local['config']['vision'] ?? null)], 'stopped' => null];
                 }
             } elseif ($kind === 'own_key') {
                 $own = $this->integrations->load($userId, 'model');
                 if ($own && ! empty($own['config']['endpoint']) && ! empty($own['config']['model']) && $own['secret']) {
-                    return ['llm' => ['endpoint' => (string) $own['config']['endpoint'], 'model' => (string) $own['config']['model'], 'key' => (string) $own['secret'], 'source' => 'own_key'], 'stopped' => null];
+                    return ['llm' => ['endpoint' => (string) $own['config']['endpoint'], 'model' => (string) $own['config']['model'], 'key' => (string) $own['secret'], 'source' => 'own_key', 'vision' => self::takesPictures($own['config']['vision'] ?? null)], 'stopped' => null];
                 }
             } elseif ($kind === 'subkey') {
                 foreach ($this->liveSubkeys($userId) as $s) {
@@ -120,12 +123,18 @@ class AssistantKeyset
                         continue;
                     }
 
-                    return ['llm' => ['endpoint' => (string) $s->endpoint, 'model' => (string) $s->model, 'key' => $key, 'source' => 'subkey', 'subkey' => (string) $s->id], 'stopped' => null];
+                    return ['llm' => ['endpoint' => (string) $s->endpoint, 'model' => (string) $s->model, 'key' => $key, 'source' => 'subkey', 'subkey' => (string) $s->id, 'vision' => false], 'stopped' => null];
                 }
             }
         }
 
         return ['llm' => null, 'stopped' => $stopped];
+    }
+
+    /** True when a saved "can this model see pictures" setting says yes. An empty or unknown value means no. */
+    public static function takesPictures(mixed $value): bool
+    {
+        return $value === true || (is_scalar($value) && in_array(strtolower(trim((string) $value)), ['yes', 'y', 'true', '1', 'on'], true));
     }
 
     /**

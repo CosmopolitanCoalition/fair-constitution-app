@@ -42,11 +42,11 @@ class Integrations
             ['id' => 'phone', 'name' => 'Phone (softphone service)', 'does' => 'Dials and hangs up through a softphone service you run.', 'secret' => 'Service token',
                 'fields' => [['key' => 'base_url', 'label' => 'Address of the softphone service', 'required' => true], ['key' => 'sip_domain', 'label' => 'SIP domain calls go out through (for example yourname.sip.twilio.com)', 'required' => true]]],
             ['id' => 'local_model', 'name' => 'Local model (Ollama)', 'does' => 'A model on your own network. Say "use the local model" to switch to it.', 'secret' => null,
-                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example http://192.168.1.50:11434/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true]]],
+                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example http://192.168.1.50:11434/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true], ['key' => 'vision', 'label' => 'Can this model see pictures? Type yes or no', 'required' => false]]],
             ['id' => 'media', 'name' => 'Media library', 'does' => 'Browses and plays files from a folder on this box.', 'secret' => null,
                 'fields' => [['key' => 'root_path', 'label' => 'Folder on this box (for example /srv/media)', 'required' => true]]],
             ['id' => 'model', 'name' => 'Assistant model', 'does' => 'The language model that answers free-form questions for you.', 'secret' => 'Model API key',
-                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example https://api.anthropic.com/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true]]],
+                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example https://api.anthropic.com/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true], ['key' => 'vision', 'label' => 'Can this model see pictures? Type yes or no', 'required' => false]]],
         ];
     }
 
