@@ -11,9 +11,11 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array });
 const { t } = useI18n();
+const localeFmt = useLocaleFormat();
 const state = ref({ households: props.households, invitations: props.invitations, rules: props.rules });
 const busy = ref(false), error = ref(''), notice = ref('');
 const invite = ref({}); // household id -> { email, role, relationship }
@@ -52,7 +54,7 @@ const copied = ref('');
 async function copyLink(l) {
     try { await navigator.clipboard.writeText(l.url); copied.value = l.id; } catch { copied.value = ''; }
 }
-const day = iso => { const d = new Date(String(iso).replace(' ', 'T')); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(); };
+const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : localeFmt.date(d); };
 const remove = (h, m) => call(`/${h.id}/members/${m.user_id}`, 'DELETE');
 const respond = (i, accept) => call(`/${i.id}/respond`, 'POST', { accept });
 // The communities the head belongs to. They load when the head opens the registration form.

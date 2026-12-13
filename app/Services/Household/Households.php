@@ -558,7 +558,7 @@ class Households
             ->where('l.household_id', $householdId)->where('l.status', 'pending')->where('l.expires_at', '>', now())->orderBy('l.created_at')
             ->get(['l.id', 'l.name', 'l.email', 'l.role', 'l.relationship', 'l.is_minor', 'l.expires_at', 'i.handle'])
             ->map(fn ($l) => ['id' => $l->id, 'name' => $l->name, 'email' => $l->email, 'role' => $l->role, 'relationship' => $l->relationship,
-                'is_minor' => (bool) $l->is_minor, 'expires_at' => (string) $l->expires_at, 'url' => url('/i/'.$l->handle)])->values()->all();
+                'is_minor' => (bool) $l->is_minor, 'expires_at' => \Illuminate\Support\Carbon::parse($l->expires_at)->toIso8601String(), 'url' => url('/i/'.$l->handle)])->values()->all();
     }
 
     /**
