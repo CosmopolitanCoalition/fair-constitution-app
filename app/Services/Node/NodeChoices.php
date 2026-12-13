@@ -12,7 +12,8 @@ use Illuminate\Support\Str;
  */
 class NodeChoices
 {
-    public const KEYS = ['kits', 'reach', 'stores', 'sharing', 'bundles', 'assistant', 'tools', 'surfaces', 'voice', 'priors'];
+    // "display" holds how the app looks for this person: the light or dark theme (App\Support\ThemeChoice).
+    public const KEYS = ['kits', 'reach', 'stores', 'sharing', 'bundles', 'assistant', 'tools', 'surfaces', 'voice', 'priors', 'display'];
 
     public const MAX_BYTES = 65536;
 
@@ -34,6 +35,20 @@ class NodeChoices
     public function get(string $userId, string $key): ?array
     {
         return $this->all($userId)[$key] ?? null;
+    }
+
+    /**
+     * One choice, read as one row. A page that needs a single key on every load uses this,
+     * so it does not read the person's other choices.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function one(string $userId, string $key): ?array
+    {
+        $raw = DB::table('node_choices')->where(['user_id' => $userId, 'key' => $key])->value('value');
+        $v = $raw === null ? null : json_decode((string) $raw, true);
+
+        return is_array($v) ? $v : null;
     }
 
     /** @param array<string, mixed> $value */

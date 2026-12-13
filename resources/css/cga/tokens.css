@@ -14,6 +14,14 @@
      • GOVERNANCE (the operational app)  — grave, dark, trustworthy
      • BRAND / CIVIC (identity + marketing) — purple + gold, classical, warm
    Use the raw palette tokens to theme; use the semantic tokens to build.
+
+   THEMES. This file holds the DARK set on the bare root. The light set is in
+   cga/theme-light.css. A person picks light, dark or follow the device; the
+   server writes data-theme on the root element for light and dark and writes
+   nothing for follow the device. Every rule reads colours from the semantic
+   tokens, so no component rule knows which theme is on.
+   scripts/style/theme-contrast.mjs measures the text and surface pairs of
+   both themes; tests/js/themeContrast.test.mjs fails on a pair below a limit.
    Font: Instrument Sans + Instrument Serif, SELF-HOSTED (resources/fonts/,
    OFL-1.1) so the system runs fully offline on LAN-only deployments — no
    external requests anywhere.
@@ -86,7 +94,9 @@
   --gov-border-strong: var(--cc-gray-700);   /* input borders                 */
   --gov-fg:            var(--cc-white);       /* headings                      */
   --gov-fg-strong:     var(--cc-gray-200);    /* labels                        */
-  --gov-fg-muted:      var(--cc-gray-400);    /* body copy                     */
+  /* Body copy. Raw gray-400 measured 6.82:1 on a card (gray-900). The small
+     step toward gray-300 lifts it over 7:1 on every token surface. */
+  --gov-fg-muted:      color-mix(in oklch, var(--cc-gray-400) 85%, var(--cc-gray-300));
   /* Hints / citations. The old 45% mix passed on the page (gray-950) but fell
      to about 4.06:1 on the lightest surface this tier lands on (gray-800),
      below the 4.5:1 AA floor for the 12px text it carries. The 80% mix clears
@@ -107,6 +117,29 @@
      for with fallbacks. */
   --gov-accent:         var(--gov-link);
   --gov-surface-subtle: color-mix(in oklch, var(--gov-surface) 60%, var(--gov-bg));
+  /* Gold as a theme token. Rules read these three, never the raw gold steps,
+     because pale gold cannot be read on a light page.
+     --gov-gold-fg    gold text.
+     --gov-gold       gold marks, rings, lines that carry meaning, large figures.
+     --gov-gold-line  quiet gold edges (dashed "planned" frames). */
+  --gov-gold-fg:        var(--cc-gold-300);
+  --gov-gold:           var(--cc-gold-400);
+  --gov-gold-line:      var(--cc-gold-600);
+  /* Selected text, and the text of the demo banner on its purple wash. */
+  --gov-selection-bg:   color-mix(in oklch, var(--cc-purple-500) 50%, transparent);
+  --gov-selection-fg:   var(--cc-white);
+  --gov-demo-fg:        var(--cc-purple-100);
+  /* The veil a hover or a raised row lays over its surface. */
+  --gov-veil:           var(--cc-white);
+  /* The stage that shows live video and shared screens. It is dark in both
+     themes, as a screen that shows pictures is. */
+  --stage-ground:       var(--cc-black);
+  --stage-ink:          var(--cc-white);
+  /* Name labels drawn over map tiles. The tiles do not follow the theme, so
+     these stay the same in both themes. */
+  --map-label-bg:       rgba(0, 0, 0, .60);
+  --map-label-fg:       #e2e8f0;
+  --map-label-shadow:   rgba(0, 0, 0, .95);
 
   /* ========================================================= SEMANTIC: BRAND
      Identity + marketing + civic-card surfaces. Warm, light, classical. */
@@ -213,7 +246,8 @@
   --shadow-md: 0 4px 10px rgba(0,0,0,.35);
   --shadow-lg: 0 14px 34px rgba(0,0,0,.45);
   --shadow-brand: 0 10px 30px rgba(100,50,100,.18);  /* purple-tinted, light bg */
-  --ring-focus: 0 0 0 3px color-mix(in oklch, var(--cc-gold-400) 60%, transparent);
+  --ring-focus: 0 0 0 3px color-mix(in oklch, var(--gov-focus) var(--ring-focus-strength), transparent);
+  --ring-focus-strength: 60%;
 
   /* ================================================================== SPACING
      4px base, matching the app (Tailwind --spacing:.25rem). */
@@ -258,7 +292,7 @@
   --surface-raised:     var(--gov-surface);
   --surface-sunken:     var(--gov-surface-subtle);
   --gov-surface-3:      var(--gov-surface-2);
-  --gov-surface-raised: color-mix(in oklch, var(--cc-white) 5%, transparent);
+  --gov-surface-raised: color-mix(in oklch, var(--gov-veil) 5%, transparent);
   --text-primary:       var(--gov-fg);
   --text-secondary:     var(--gov-fg-muted);
   --text-muted:         var(--gov-fg-muted);
@@ -281,6 +315,18 @@
   --dur-fast: .12s;
   --dur: .18s;
   --dur-slow: .3s;
+}
+
+/* A person who asks the device for more contrast gets stronger quiet text and
+   stronger edges. Same names, higher-contrast values (WCAG SC 1.4.6). The
+   light set has its own block in cga/theme-light.css. */
+@media (prefers-contrast: more) {
+  :root {
+    --gov-fg-muted: var(--cc-gray-200);
+    --gov-fg-subtle: var(--cc-gray-300);
+    --gov-border: var(--cc-gray-700);
+    --gov-border-strong: var(--cc-gray-400);
+  }
 }
 
 /* ============================================================================

@@ -12,6 +12,14 @@
     // removes the FOUT window for body text and headings. Guarded: the woff2
     // files are manifest-tracked via cga/fonts.css url() references, but a
     // stale/partial build must never take the page down over a hint.
+    // The theme (W-0583). The shared "theme" prop holds the signed-in person's choice.
+    // A chosen light or dark theme is written on the root element here, on the server, so the
+    // first paint already has the right colours. "Follow the device" and a guest write nothing:
+    // the style sheet then reads what the device asks for.
+    $themeStamp = \App\Support\ThemeChoice::stamp(data_get($page ?? [], 'props.theme'));
+    // The colour of the browser bar around the page, one per theme. resources/js/lib/theme.js holds the same two values.
+    $themeBar = ['dark' => '#101827', 'light' => '#f7f3f7'];
+
     try {
         $preloadFonts = [
             \Illuminate\Support\Facades\Vite::asset('resources/fonts/instrument-sans-400-latin.woff2'),
@@ -21,14 +29,16 @@
         $preloadFonts = [];
     }
 @endphp
-<html lang="{{ $locale }}" dir="{{ $dir }}">
+<html lang="{{ $locale }}" dir="{{ $dir }}"@if ($themeStamp) data-theme="{{ $themeStamp }}"@endif>
     <head>
         <meta charset="utf-8" />
         {{-- No maximum-scale: disabling pinch-zoom fails WCAG 2.1 AA 1.4.4
              (axe meta-viewport). The viewer must be able to zoom the page. --}}
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="csrf-token" content="{{ csrf_token() }}" />
-        <meta name="theme-color" content="#101827" />
+        {{-- One tag per device setting. A chosen theme writes its colour in both. --}}
+        <meta name="theme-color" data-theme-bar="dark" media="(prefers-color-scheme: dark)" content="{{ $themeBar[$themeStamp ?? 'dark'] }}" />
+        <meta name="theme-color" data-theme-bar="light" media="(prefers-color-scheme: light)" content="{{ $themeBar[$themeStamp ?? 'light'] }}" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <link rel="manifest" href="/manifest.webmanifest" />
@@ -39,6 +49,13 @@
         <style>
             #initial-page-loading { position: fixed; inset: 0 0 auto; z-index: 10000; padding: .6rem .8rem; text-align: end; color: #fff; background: #101827; font: 14px system-ui, sans-serif; border-top: 3px solid #f6c453; }
             #initial-page-loading a { margin-inline-start: .75rem; color: #f6c453; }
+            /* The same notice in the light theme. The app's tokens are not loaded yet, so the values are fixed here. */
+            :root[data-theme='light'] #initial-page-loading { color: #2a1a2a; background: #f7f3f7; border-top-color: #946622; }
+            :root[data-theme='light'] #initial-page-loading a { color: #785020; }
+            @media (prefers-color-scheme: light) {
+                :root:not([data-theme='dark']) #initial-page-loading { color: #2a1a2a; background: #f7f3f7; border-top-color: #946622; }
+                :root:not([data-theme='dark']) #initial-page-loading a { color: #785020; }
+            }
         </style>
         @foreach ($preloadFonts as $font)
         <link rel="preload" href="{{ $font }}" as="font" type="font/woff2" crossorigin />

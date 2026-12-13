@@ -112,6 +112,8 @@ Route::middleware('auth')->group(function () {
 // Personal workspace connections — API keys for outside automation, the per-user secret vault and
 // the mail-send approval queue. Session auth only; nothing here is reachable with an API key.
 Route::get('/settings', [\App\Http\Controllers\Personal\SettingsController::class, 'show'])->middleware('auth')->name('settings.home');
+// Theme (W-0583): the signed-in person saves light, dark or follow the device. Every page reads the choice from the shared "theme" prop.
+Route::put('/settings/theme', [\App\Http\Controllers\Personal\ThemeController::class, 'save'])->middleware(['auth', 'throttle:30,1,lth-save'])->name('settings.theme.save');
 // Assistant tools (W-0525): the page that lists every tool, and the switches of a person, a household head and the node operator.
 Route::middleware('auth')->prefix('settings/tools')->group(function () {
     $tc = \App\Http\Controllers\Personal\AssistantToolsController::class;
