@@ -105,134 +105,134 @@ Each file below is history. Its first line names what replaced it. The folder is
 
 | Last changed | File (old path under `docs/`) | Title |
 |---|---|---|
-| 2026-06-12 | [`plans/institutions/DESIGN_frontend_port.md`](archive/2026-06/plans/institutions/DESIGN_frontend_port.md) | FRONTEND DESIGN-SYSTEM PORT + APP SHELL — Architecture Section |
+| 2026-06-12 | [`plans/institutions/DESIGN_frontend_port.md`](archive/2026-06/plans/institutions/DESIGN_frontend_port.md) | FRONTEND DESIGN-SYSTEM PORT + APP SHELL: Architecture Section |
 | 2026-06-12 | [`plans/institutions/DESIGN_roadmap_phaseA.md`](archive/2026-06/plans/institutions/DESIGN_roadmap_phaseA.md) | CGA MASTER ROADMAP (A–F) + PHASE A IMPLEMENTATION PLAN |
-| 2026-06-12 | [`plans/institutions/DESIGN_schema_engine.md`](archive/2026-06/plans/institutions/DESIGN_schema_engine.md) | CGA MASTER PLAN — SECTION: DATA ARCHITECTURE + CONSTITUTIONAL ENGINE |
+| 2026-06-12 | [`plans/institutions/DESIGN_schema_engine.md`](archive/2026-06/plans/institutions/DESIGN_schema_engine.md) | CGA MASTER PLAN: SECTION: DATA ARCHITECTURE + CONSTITUTIONAL ENGINE |
 | 2026-06-12 | [`plans/institutions/EXPLORE_architecture.md`](archive/2026-06/plans/institutions/EXPLORE_architecture.md) | CGA Authoritative Architecture + Institutions Requirements Map |
-| 2026-06-12 | [`plans/institutions/EXPLORE_civic_electoral.md`](archive/2026-06/plans/institutions/EXPLORE_civic_electoral.md) | CGA Mockup Frontend Data Contracts — CIVIC + ELECTORAL Domains |
-| 2026-06-12 | [`plans/institutions/EXPLORE_jud_org_jur_sys.md`](archive/2026-06/plans/institutions/EXPLORE_jud_org_jur_sys.md) | CGA Mockup Frontend Data Contracts — Judiciary, Organizations, Jurisdictions, System, Shared |
-| 2026-06-12 | [`plans/institutions/EXPLORE_legislature_executive.md`](archive/2026-06/plans/institutions/EXPLORE_legislature_executive.md) | CGA Mockup Frontend Data Contracts — LEGISLATURE & EXECUTIVE Domains |
+| 2026-06-12 | [`plans/institutions/EXPLORE_civic_electoral.md`](archive/2026-06/plans/institutions/EXPLORE_civic_electoral.md) | CGA Mockup Frontend Data Contracts: CIVIC + ELECTORAL Domains |
+| 2026-06-12 | [`plans/institutions/EXPLORE_jud_org_jur_sys.md`](archive/2026-06/plans/institutions/EXPLORE_jud_org_jur_sys.md) | CGA Mockup Frontend Data Contracts: Judiciary, Organizations, Jurisdictions, System, Shared |
+| 2026-06-12 | [`plans/institutions/EXPLORE_legislature_executive.md`](archive/2026-06/plans/institutions/EXPLORE_legislature_executive.md) | CGA Mockup Frontend Data Contracts: LEGISLATURE & EXECUTIVE Domains |
 | 2026-06-12 | [`plans/institutions/EXPLORE_registry.md`](archive/2026-06/plans/institutions/EXPLORE_registry.md) | CGA Data-Model Registry (extracted from canonical spreadsheets) |
-| 2026-06-12 | [`plans/institutions/MASTER_PLAN.md`](archive/2026-06/plans/institutions/MASTER_PLAN.md) | CGA — Institutions Master Architecture Plan + Phase A |
-| 2026-06-12 | [`plans/institutions/PHASE_B_DESIGN_counting_engine.md`](archive/2026-06/plans/institutions/PHASE_B_DESIGN_counting_engine.md) | PHASE B — THE COUNTING ENGINE (PROTECTED): VoteCountingService |
-| 2026-06-12 | [`plans/institutions/PHASE_B_DESIGN_frontend.md`](archive/2026-06/plans/institutions/PHASE_B_DESIGN_frontend.md) | PHASE B — ELECTORAL FRONTEND: 8 SCREENS + COMPONENT WI BREAKDOWN |
-| 2026-06-12 | [`plans/institutions/PHASE_B_DESIGN_schema_lifecycle.md`](archive/2026-06/plans/institutions/PHASE_B_DESIGN_schema_lifecycle.md) | PHASE B — ELECTIONS SCHEMA + LIFECYCLE + CRYPTO + WORK ITEMS |
-| 2026-06-12 | [`plans/institutions/PHASE_B_PLAN.md`](archive/2026-06/plans/institutions/PHASE_B_PLAN.md) | CGA — Phase B: Elections Engine (detailed plan) |
-| 2026-06-12 | [`plans/institutions/PHASE_C_DESIGN_chamber_ops.md`](archive/2026-06/plans/institutions/PHASE_C_DESIGN_chamber_ops.md) | PHASE C DESIGN — CHAMBER OPERATIONS: Sessions · Speaker · Committees · Admin/Oversight · Board Transition · Va |
-| 2026-06-12 | [`plans/institutions/PHASE_C_DESIGN_frontend.md`](archive/2026-06/plans/institutions/PHASE_C_DESIGN_frontend.md) | PHASE C FRONTEND — 16 SCREENS + COMPONENTS |
-| 2026-06-12 | [`plans/institutions/PHASE_C_DESIGN_votes_laws.md`](archive/2026-06/plans/institutions/PHASE_C_DESIGN_votes_laws.md) | PHASE C DESIGN — CHAMBER VOTE ENGINE · BILLS/LAWS/ACTS · REFERENDUMS/PETITIONS/EMERGENCY POWERS |
-| 2026-06-12 | [`plans/institutions/PHASE_C_PLAN.md`](archive/2026-06/plans/institutions/PHASE_C_PLAN.md) | CGA — Phase C: Legislature Operations (detailed plan) |
-| 2026-06-12 | [`plans/institutions/PHASE_D_DESIGN_executive.md`](archive/2026-06/plans/institutions/PHASE_D_DESIGN_executive.md) | PHASE D DESIGN — THE EXECUTIVE BRANCH |
-| 2026-06-12 | [`plans/institutions/PHASE_D_DESIGN_frontend.md`](archive/2026-06/plans/institutions/PHASE_D_DESIGN_frontend.md) | PHASE D FRONTEND — 11 SCREENS + COMPONENTS |
-| 2026-06-12 | [`plans/institutions/PHASE_D_DESIGN_organizations.md`](archive/2026-06/plans/institutions/PHASE_D_DESIGN_organizations.md) | PHASE D DESIGN — SECTION: ORGANIZATIONS (registry · membership/workers · co-determination · board elections ·  |
-| 2026-06-12 | [`plans/institutions/PHASE_D_PLAN.md`](archive/2026-06/plans/institutions/PHASE_D_PLAN.md) | CGA — Phase D: Executive & Organizations (detailed plan) |
-| 2026-06-13 | [`plans/institutions/PHASE_E_DESIGN_cases_juries.md`](archive/2026-06/plans/institutions/PHASE_E_DESIGN_cases_juries.md) | PHASE E DESIGN — CASES, JURIES & ADVOCATES |
-| 2026-06-13 | [`plans/institutions/PHASE_E_DESIGN_challenge_law.md`](archive/2026-06/plans/institutions/PHASE_E_DESIGN_challenge_law.md) | PHASE E DESIGN — THE CONSTITUTIONAL CHALLENGE & LAW |
-| 2026-06-13 | [`plans/institutions/PHASE_E_DESIGN_frontend.md`](archive/2026-06/plans/institutions/PHASE_E_DESIGN_frontend.md) | PHASE E FRONTEND — 6 JUDICIARY SCREENS + COMPONENTS |
-| 2026-06-13 | [`plans/institutions/PHASE_E_DESIGN_judiciary.md`](archive/2026-06/plans/institutions/PHASE_E_DESIGN_judiciary.md) | PHASE E DESIGN — THE JUDICIARY (STRUCTURE) |
-| 2026-06-13 | [`plans/institutions/PHASE_E_PLAN.md`](archive/2026-06/plans/institutions/PHASE_E_PLAN.md) | CGA — Phase E: Judiciary & Law (detailed plan) |
-| 2026-06-14 | [`plans/institutions/PHASE_G_IMPLEMENTATION_PLAN.md`](archive/2026-06/plans/institutions/PHASE_G_IMPLEMENTATION_PLAN.md) | PHASE G — Implementation Plan (Mirror Mesh · Earned Local Autonomy · Reach & Clients) |
-| 2026-06-14 | [`plans/institutions/PHASE_G_MASTER_PLAN.md`](archive/2026-06/plans/institutions/PHASE_G_MASTER_PLAN.md) | CGA — Phase G Master Plan: Federated Adoption, Earned Autonomy & the Social Mesh |
-| 2026-06-14 | [`plans/institutions/PHASE_G_PATRONI_HA_RUNBOOK.md`](archive/2026-06/plans/institutions/PHASE_G_PATRONI_HA_RUNBOOK.md) | Phase G — Patroni HA Runbook (the LEADERSHIP axis) |
+| 2026-06-12 | [`plans/institutions/MASTER_PLAN.md`](archive/2026-06/plans/institutions/MASTER_PLAN.md) | CGA: Institutions Master Architecture Plan + Phase A |
+| 2026-06-12 | [`plans/institutions/PHASE_B_DESIGN_counting_engine.md`](archive/2026-06/plans/institutions/PHASE_B_DESIGN_counting_engine.md) | PHASE B: THE COUNTING ENGINE (PROTECTED): VoteCountingService |
+| 2026-06-12 | [`plans/institutions/PHASE_B_DESIGN_frontend.md`](archive/2026-06/plans/institutions/PHASE_B_DESIGN_frontend.md) | PHASE B: ELECTORAL FRONTEND: 8 SCREENS + COMPONENT WI BREAKDOWN |
+| 2026-06-12 | [`plans/institutions/PHASE_B_DESIGN_schema_lifecycle.md`](archive/2026-06/plans/institutions/PHASE_B_DESIGN_schema_lifecycle.md) | PHASE B: ELECTIONS SCHEMA + LIFECYCLE + CRYPTO + WORK ITEMS |
+| 2026-06-12 | [`plans/institutions/PHASE_B_PLAN.md`](archive/2026-06/plans/institutions/PHASE_B_PLAN.md) | CGA: Phase B: Elections Engine (detailed plan) |
+| 2026-06-12 | [`plans/institutions/PHASE_C_DESIGN_chamber_ops.md`](archive/2026-06/plans/institutions/PHASE_C_DESIGN_chamber_ops.md) | PHASE C DESIGN: CHAMBER OPERATIONS: Sessions · Speaker · Committees · Admin/Oversight · Board Transition · Va |
+| 2026-06-12 | [`plans/institutions/PHASE_C_DESIGN_frontend.md`](archive/2026-06/plans/institutions/PHASE_C_DESIGN_frontend.md) | PHASE C FRONTEND: 16 SCREENS + COMPONENTS |
+| 2026-06-12 | [`plans/institutions/PHASE_C_DESIGN_votes_laws.md`](archive/2026-06/plans/institutions/PHASE_C_DESIGN_votes_laws.md) | PHASE C DESIGN: CHAMBER VOTE ENGINE · BILLS/LAWS/ACTS · REFERENDUMS/PETITIONS/EMERGENCY POWERS |
+| 2026-06-12 | [`plans/institutions/PHASE_C_PLAN.md`](archive/2026-06/plans/institutions/PHASE_C_PLAN.md) | CGA: Phase C: Legislature Operations (detailed plan) |
+| 2026-06-12 | [`plans/institutions/PHASE_D_DESIGN_executive.md`](archive/2026-06/plans/institutions/PHASE_D_DESIGN_executive.md) | PHASE D DESIGN: THE EXECUTIVE BRANCH |
+| 2026-06-12 | [`plans/institutions/PHASE_D_DESIGN_frontend.md`](archive/2026-06/plans/institutions/PHASE_D_DESIGN_frontend.md) | PHASE D FRONTEND: 11 SCREENS + COMPONENTS |
+| 2026-06-12 | [`plans/institutions/PHASE_D_DESIGN_organizations.md`](archive/2026-06/plans/institutions/PHASE_D_DESIGN_organizations.md) | PHASE D DESIGN: SECTION: ORGANIZATIONS (registry · membership/workers · co-determination · board elections ·  |
+| 2026-06-12 | [`plans/institutions/PHASE_D_PLAN.md`](archive/2026-06/plans/institutions/PHASE_D_PLAN.md) | CGA: Phase D: Executive & Organizations (detailed plan) |
+| 2026-06-13 | [`plans/institutions/PHASE_E_DESIGN_cases_juries.md`](archive/2026-06/plans/institutions/PHASE_E_DESIGN_cases_juries.md) | PHASE E DESIGN: CASES, JURIES & ADVOCATES |
+| 2026-06-13 | [`plans/institutions/PHASE_E_DESIGN_challenge_law.md`](archive/2026-06/plans/institutions/PHASE_E_DESIGN_challenge_law.md) | PHASE E DESIGN: THE CONSTITUTIONAL CHALLENGE & LAW |
+| 2026-06-13 | [`plans/institutions/PHASE_E_DESIGN_frontend.md`](archive/2026-06/plans/institutions/PHASE_E_DESIGN_frontend.md) | PHASE E FRONTEND: 6 JUDICIARY SCREENS + COMPONENTS |
+| 2026-06-13 | [`plans/institutions/PHASE_E_DESIGN_judiciary.md`](archive/2026-06/plans/institutions/PHASE_E_DESIGN_judiciary.md) | PHASE E DESIGN: THE JUDICIARY (STRUCTURE) |
+| 2026-06-13 | [`plans/institutions/PHASE_E_PLAN.md`](archive/2026-06/plans/institutions/PHASE_E_PLAN.md) | CGA: Phase E: Judiciary & Law (detailed plan) |
+| 2026-06-14 | [`plans/institutions/PHASE_G_IMPLEMENTATION_PLAN.md`](archive/2026-06/plans/institutions/PHASE_G_IMPLEMENTATION_PLAN.md) | PHASE G: Implementation Plan (Mirror Mesh · Earned Local Autonomy · Reach & Clients) |
+| 2026-06-14 | [`plans/institutions/PHASE_G_MASTER_PLAN.md`](archive/2026-06/plans/institutions/PHASE_G_MASTER_PLAN.md) | CGA: Phase G Master Plan: Federated Adoption, Earned Autonomy & the Social Mesh |
+| 2026-06-14 | [`plans/institutions/PHASE_G_PATRONI_HA_RUNBOOK.md`](archive/2026-06/plans/institutions/PHASE_G_PATRONI_HA_RUNBOOK.md) | Phase G: Patroni HA Runbook (the LEADERSHIP axis) |
 | 2026-06-15 | [`plans/explorations/districting-toolkit-recalibration.md`](archive/2026-06/plans/explorations/districting-toolkit-recalibration.md) | Districting Toolkit & Autoseed Recalibration |
-| 2026-06-17 | [`plans/phase-g-continuation/DECISIONS.md`](archive/2026-06/plans/phase-g-continuation/DECISIONS.md) | Phase G Continuation — Consolidated Operator Decisions |
-| 2026-06-17 | [`plans/phase-g-continuation/ELEVATION-SECURITY-INPUTS.md`](archive/2026-06/plans/phase-g-continuation/ELEVATION-SECURITY-INPUTS.md) | Operator Vision — Elevation, HA, Adversarial Resistance & Mesh SSL (design inputs) |
+| 2026-06-17 | [`plans/phase-g-continuation/DECISIONS.md`](archive/2026-06/plans/phase-g-continuation/DECISIONS.md) | Phase G Continuation: Consolidated Operator Decisions |
+| 2026-06-17 | [`plans/phase-g-continuation/ELEVATION-SECURITY-INPUTS.md`](archive/2026-06/plans/phase-g-continuation/ELEVATION-SECURITY-INPUTS.md) | Operator Vision: Elevation, HA, Adversarial Resistance & Mesh SSL (design inputs) |
 | 2026-06-17 | [`plans/phase-g-continuation/G-OP-operator-mesh-identity.md`](archive/2026-06/plans/phase-g-continuation/G-OP-operator-mesh-identity.md) | DESIGN: Operator-to-Mesh Federated Identity Layer |
-| 2026-06-17 | [`plans/phase-g-continuation/G-VER-legitimacy-gated-versioning.md`](archive/2026-06/plans/phase-g-continuation/G-VER-legitimacy-gated-versioning.md) | DESIGN — Peer Version Tracking & the Constitutional Upgrade-Agreement Protocol |
-| 2026-06-17 | [`plans/phase-g-continuation/G3c-gui-adoption.md`](archive/2026-06/plans/phase-g-continuation/G3c-gui-adoption.md) | DESIGN — GUI-Driven Federation Adoption (Host + Join sides) |
+| 2026-06-17 | [`plans/phase-g-continuation/G-VER-legitimacy-gated-versioning.md`](archive/2026-06/plans/phase-g-continuation/G-VER-legitimacy-gated-versioning.md) | DESIGN: Peer Version Tracking & the Constitutional Upgrade-Agreement Protocol |
+| 2026-06-17 | [`plans/phase-g-continuation/G3c-gui-adoption.md`](archive/2026-06/plans/phase-g-continuation/G3c-gui-adoption.md) | DESIGN: GUI-Driven Federation Adoption (Host + Join sides) |
 | 2026-06-17 | [`plans/phase-g-continuation/G8b-transport-survival-mesh.md`](archive/2026-06/plans/phase-g-continuation/G8b-transport-survival-mesh.md) | Design: Multi-Transport "Survival Mesh" + Universal Bootstrap + Nearest-Node Routing |
 | 2026-06-17 | [`plans/phase-g-continuation/IK-civic-org-powers-and-record.md`](archive/2026-06/plans/phase-g-continuation/IK-civic-org-powers-and-record.md) | Design: Legitimacy-Gated Civic Powers/Duties + Automated Maintenance of the Official Record |
-| 2026-06-17 | [`plans/phase-g-continuation/INDEX.md`](archive/2026-06/plans/phase-g-continuation/INDEX.md) | Phase G Continuation — Design Round (synthesis) |
-| 2026-06-17 | [`plans/phase-g-continuation/K3-social-layer-matrix.md`](archive/2026-06/plans/phase-g-continuation/K3-social-layer-matrix.md) | Social Layer as Matrix — Design Round (roadmap-letter recommendation: **Phase K-M, "The Mesh Commons"**) |
+| 2026-06-17 | [`plans/phase-g-continuation/INDEX.md`](archive/2026-06/plans/phase-g-continuation/INDEX.md) | Phase G Continuation: Design Round (synthesis) |
+| 2026-06-17 | [`plans/phase-g-continuation/K3-social-layer-matrix.md`](archive/2026-06/plans/phase-g-continuation/K3-social-layer-matrix.md) | Social Layer as Matrix: Design Round (roadmap-letter recommendation: **Phase K-M, "The Mesh Commons"**) |
 | 2026-06-17 | [`plans/phase-g-continuation/LM-fiscal-civic-stipend.md`](archive/2026-06/plans/phase-g-continuation/LM-fiscal-civic-stipend.md) | Design: A Player-Controllable Civic Stipend ("thank-you bump") for Operators, Moderators & Office-Holders |
-| 2026-06-18 | [`plans/phase-g-continuation/G8b-CROSS-WAN-TWO-WAY-RUNBOOK.md`](archive/2026-06/plans/phase-g-continuation/G8b-CROSS-WAN-TWO-WAY-RUNBOOK.md) | G8b — Cross-WAN Two-Way Mesh Runbook (rig procedure) |
-| 2026-06-18 | [`plans/phase-g-continuation/G8b-OVERLAY-EGRESS.md`](archive/2026-06/plans/phase-g-continuation/G8b-OVERLAY-EGRESS.md) | G8b — Container ⇄ Host ⇄ Overlay Egress (the two-way datapath) |
-| 2026-06-19 | [`plans/phase-g-continuation/G-RIG-CAMPAIGN.md`](archive/2026-06/plans/phase-g-continuation/G-RIG-CAMPAIGN.md) | Phase G — Rig-Certification Campaign (roles · order · handoffs · halts) |
-| 2026-06-19 | [`plans/phase-g-continuation/K1-IMPLEMENTATION-PLAN.md`](archive/2026-06/plans/phase-g-continuation/K1-IMPLEMENTATION-PLAN.md) | Phase K-1 — The Civic Record Plane — Implementation Plan |
-| 2026-06-19 | [`plans/phase-g-continuation/K3-IMPLEMENTATION-PLAN.md`](archive/2026-06/plans/phase-g-continuation/K3-IMPLEMENTATION-PLAN.md) | Phase K-3 "The Mesh Commons" — Implementation Plan |
-| 2026-06-19 | [`plans/phase-g-continuation/K3-MATRIX-RESEARCH-AND-DESIGN.md`](archive/2026-06/plans/phase-g-continuation/K3-MATRIX-RESEARCH-AND-DESIGN.md) | Matrix as the CGA Social Engine — Research & Design Round (Phase K-3 deepening) |
-| 2026-06-19 | [`plans/phase-g-continuation/K3-N-RIG-CAMPAIGN.md`](archive/2026-06/plans/phase-g-continuation/K3-N-RIG-CAMPAIGN.md) | Phase K-3 (K3-N) — Matrix Mesh Rig-Certification Campaign |
-| 2026-06-19 | [`plans/phase-g-continuation/K3I-CARVEOUTS-FLIP-DESIGN.md`](archive/2026-06/plans/phase-g-continuation/K3I-CARVEOUTS-FLIP-DESIGN.md) | K3-I — The Carve-outs + the Legitimacy Flip + the Legal-Compliance Floor (build spec) |
-| 2026-06-20 | [`plans/phase-g-continuation/MULTIBOX-CAMPAIGN-GK.md`](archive/2026-06/plans/phase-g-continuation/MULTIBOX-CAMPAIGN-GK.md) | Multibox Campaign — Phase G + Phase K (the coordinated three-actor runbook) |
-| 2026-06-21 | [`plans/institutions/PHASE_G_V2_TAILNET_RUNBOOK.md`](archive/2026-06/plans/institutions/PHASE_G_V2_TAILNET_RUNBOOK.md) | Phase G — Headscale / Tailscale tailnet: the overlay-transport runbook |
-| 2026-06-27 | [`plans/phase-g-continuation/MESH-ROLES-AND-CHANNELS-OF-TRUST.md`](archive/2026-06/plans/phase-g-continuation/MESH-ROLES-AND-CHANNELS-OF-TRUST.md) | Mesh Roles & Channels of Trust — Design Doc |
-| 2026-06-27 | [`plans/phase-g-continuation/OPERATOR-ROLES-AND-CONSOLE-DESIGN.md`](archive/2026-06/plans/phase-g-continuation/OPERATOR-ROLES-AND-CONSOLE-DESIGN.md) | Operator Roles & Mesh Reach — Consolidated Design (2026-06-21) |
+| 2026-06-18 | [`plans/phase-g-continuation/G8b-CROSS-WAN-TWO-WAY-RUNBOOK.md`](archive/2026-06/plans/phase-g-continuation/G8b-CROSS-WAN-TWO-WAY-RUNBOOK.md) | G8b: Cross-WAN Two-Way Mesh Runbook (rig procedure) |
+| 2026-06-18 | [`plans/phase-g-continuation/G8b-OVERLAY-EGRESS.md`](archive/2026-06/plans/phase-g-continuation/G8b-OVERLAY-EGRESS.md) | G8b: Container ⇄ Host ⇄ Overlay Egress (the two-way datapath) |
+| 2026-06-19 | [`plans/phase-g-continuation/G-RIG-CAMPAIGN.md`](archive/2026-06/plans/phase-g-continuation/G-RIG-CAMPAIGN.md) | Phase G: Rig-Certification Campaign (roles · order · handoffs · halts) |
+| 2026-06-19 | [`plans/phase-g-continuation/K1-IMPLEMENTATION-PLAN.md`](archive/2026-06/plans/phase-g-continuation/K1-IMPLEMENTATION-PLAN.md) | Phase K-1: The Civic Record Plane: Implementation Plan |
+| 2026-06-19 | [`plans/phase-g-continuation/K3-IMPLEMENTATION-PLAN.md`](archive/2026-06/plans/phase-g-continuation/K3-IMPLEMENTATION-PLAN.md) | Phase K-3 "The Mesh Commons": Implementation Plan |
+| 2026-06-19 | [`plans/phase-g-continuation/K3-MATRIX-RESEARCH-AND-DESIGN.md`](archive/2026-06/plans/phase-g-continuation/K3-MATRIX-RESEARCH-AND-DESIGN.md) | Matrix as the CGA Social Engine: Research & Design Round (Phase K-3 deepening) |
+| 2026-06-19 | [`plans/phase-g-continuation/K3-N-RIG-CAMPAIGN.md`](archive/2026-06/plans/phase-g-continuation/K3-N-RIG-CAMPAIGN.md) | Phase K-3 (K3-N): Matrix Mesh Rig-Certification Campaign |
+| 2026-06-19 | [`plans/phase-g-continuation/K3I-CARVEOUTS-FLIP-DESIGN.md`](archive/2026-06/plans/phase-g-continuation/K3I-CARVEOUTS-FLIP-DESIGN.md) | K3-I: The Carve-outs + the Legitimacy Flip + the Legal-Compliance Floor (build spec) |
+| 2026-06-20 | [`plans/phase-g-continuation/MULTIBOX-CAMPAIGN-GK.md`](archive/2026-06/plans/phase-g-continuation/MULTIBOX-CAMPAIGN-GK.md) | Multibox Campaign: Phase G + Phase K (the coordinated three-actor runbook) |
+| 2026-06-21 | [`plans/institutions/PHASE_G_V2_TAILNET_RUNBOOK.md`](archive/2026-06/plans/institutions/PHASE_G_V2_TAILNET_RUNBOOK.md) | Phase G: Headscale / Tailscale tailnet: the overlay-transport runbook |
+| 2026-06-27 | [`plans/phase-g-continuation/MESH-ROLES-AND-CHANNELS-OF-TRUST.md`](archive/2026-06/plans/phase-g-continuation/MESH-ROLES-AND-CHANNELS-OF-TRUST.md) | Mesh Roles & Channels of Trust: Design Doc |
+| 2026-06-27 | [`plans/phase-g-continuation/OPERATOR-ROLES-AND-CONSOLE-DESIGN.md`](archive/2026-06/plans/phase-g-continuation/OPERATOR-ROLES-AND-CONSOLE-DESIGN.md) | Operator Roles & Mesh Reach: Consolidated Design (2026-06-21) |
 
 ### 2026-07 (60 files)
 
 | Last changed | File (old path under `docs/`) | Title |
 |---|---|---|
-| 2026-07-01 | [`plans/mockups-v3-wiring/WIRING_PLAN.md`](archive/2026-07/plans/mockups-v3-wiring/WIRING_PLAN.md) | v3 Mockup Wiring — Gap Matrix + Phased Plan |
-| 2026-07-02 | [`plans/mockups-v3-wiring/MASTER_PLAN.md`](archive/2026-07/plans/mockups-v3-wiring/MASTER_PLAN.md) | MASTER PLAN — from the v3 contract to a testable World of Statecraft |
-| 2026-07-02 | [`plans/mockups-v3-wiring/OVERNIGHT_RUN_2026-07-02.md`](archive/2026-07/plans/mockups-v3-wiring/OVERNIGHT_RUN_2026-07-02.md) | Overnight run — 2026-07-02 (Phases 0–4 built) |
-| 2026-07-02 | [`plans/mockups-v3-wiring/PHASE_4_DESIGN_peerage.md`](archive/2026-07/plans/mockups-v3-wiring/PHASE_4_DESIGN_peerage.md) | Phase 4 design note — one process to peerage |
-| 2026-07-05 | [`plans/mockups-v3-wiring/PHASE_5_DESIGN_mapper.md`](archive/2026-07/plans/mockups-v3-wiring/PHASE_5_DESIGN_mapper.md) | Phase 5 design note — the manual district mapper, operational |
+| 2026-07-01 | [`plans/mockups-v3-wiring/WIRING_PLAN.md`](archive/2026-07/plans/mockups-v3-wiring/WIRING_PLAN.md) | v3 Mockup Wiring: Gap Matrix + Phased Plan |
+| 2026-07-02 | [`plans/mockups-v3-wiring/MASTER_PLAN.md`](archive/2026-07/plans/mockups-v3-wiring/MASTER_PLAN.md) | MASTER PLAN: from the v3 contract to a testable World of Statecraft |
+| 2026-07-02 | [`plans/mockups-v3-wiring/OVERNIGHT_RUN_2026-07-02.md`](archive/2026-07/plans/mockups-v3-wiring/OVERNIGHT_RUN_2026-07-02.md) | Overnight run: 2026-07-02 (Phases 0–4 built) |
+| 2026-07-02 | [`plans/mockups-v3-wiring/PHASE_4_DESIGN_peerage.md`](archive/2026-07/plans/mockups-v3-wiring/PHASE_4_DESIGN_peerage.md) | Phase 4 design note: one process to peerage |
+| 2026-07-05 | [`plans/mockups-v3-wiring/PHASE_5_DESIGN_mapper.md`](archive/2026-07/plans/mockups-v3-wiring/PHASE_5_DESIGN_mapper.md) | Phase 5 design note: the manual district mapper, operational |
 | 2026-07-25 | [`FRESH-NODE-START-CLOUD.md`](archive/2026-07/FRESH-NODE-START-CLOUD.md) | Run a node in the cloud |
-| 2026-07-25 | [`plans/CGA_PHASE_G_AND_BEYOND_ROADMAP.md`](archive/2026-07/plans/CGA_PHASE_G_AND_BEYOND_ROADMAP.md) | CGA — Phase G and Beyond: Roadmap & Architecture Charter |
-| 2026-07-25 | [`plans/docs-recon/BUILT_INVENTORY_EVIDENCE.md`](archive/2026-07/plans/docs-recon/BUILT_INVENTORY_EVIDENCE.md) | BUILT INVENTORY — Evidence Appendix (machine-generated, 2026-07-25) |
-| 2026-07-25 | [`plans/docs-recon/DELTA_DELIVERABLES_MASTER.md`](archive/2026-07/plans/docs-recon/DELTA_DELIVERABLES_MASTER.md) | Delta Deliverables Master — delegation & orchestration ledger |
-| 2026-07-25 | [`plans/docs-recon/DELTA_INVENTORY.md`](archive/2026-07/plans/docs-recon/DELTA_INVENTORY.md) | Delta Inventory — The Three Authorities vs Built Reality |
-| 2026-07-25 | [`plans/docs-recon/PHASE_LEDGER_A_TO_O.md`](archive/2026-07/plans/docs-recon/PHASE_LEDGER_A_TO_O.md) | Phase Ledger A → O — the complete recounting (2026-07-24) |
-| 2026-07-25 | [`plans/docs-recon/REVIEW_ROUND_2.md`](archive/2026-07/plans/docs-recon/REVIEW_ROUND_2.md) | Review Round 2 — plan deliverables (2026-07-25) |
-| 2026-07-25 | [`plans/economy/ECONOMY_AUDIT_PLAN.md`](archive/2026-07/plans/economy/ECONOMY_AUDIT_PLAN.md) | Economy Engine (Phases L + M) — Audit Plan |
-| 2026-07-25 | [`plans/economy/ECONOMY_ENGINE_PLAN.md`](archive/2026-07/plans/economy/ECONOMY_ENGINE_PLAN.md) | Economy Engine — Phases L + M — Design |
-| 2026-07-25 | [`plans/education/K2_CURRICULUM.md`](archive/2026-07/plans/education/K2_CURRICULUM.md) | K2 — Curriculum Map |
-| 2026-07-25 | [`plans/education/K2_FACTION_CORRECTION.md`](archive/2026-07/plans/education/K2_FACTION_CORRECTION.md) | K2 — Teaching Corrections (the fleet's corrected-wording list) |
-| 2026-07-25 | [`plans/i18n/EXTRACTION_AUDIT.md`](archive/2026-07/plans/i18n/EXTRACTION_AUDIT.md) | Extraction audit — hardcoded user-facing strings |
-| 2026-07-25 | [`plans/i18n/TRANSLATION_SCALING_PLAN.md`](archive/2026-07/plans/i18n/TRANSLATION_SCALING_PLAN.md) | Translation Scaling Plan — Phase N string layer (2026-07-25) |
-| 2026-07-25 | [`plans/launch/AZURE_BRINGUP_PLAN.md`](archive/2026-07/plans/launch/AZURE_BRINGUP_PLAN.md) | Azure Bring-Up Plan — GitHub to an online node |
-| 2026-07-25 | [`plans/scaling/INSTITUTION_SCALING_PLAN.md`](archive/2026-07/plans/scaling/INSTITUTION_SCALING_PLAN.md) | Institution Scaling Plan — provisioning the planet's institutions and rooms |
-| 2026-07-25 | [`plans/simworld/SIM_SCALING_PLAN.md`](archive/2026-07/plans/simworld/SIM_SCALING_PLAN.md) | Simulated World Scaling Plan — the Attained instance (Phase O) |
+| 2026-07-25 | [`plans/CGA_PHASE_G_AND_BEYOND_ROADMAP.md`](archive/2026-07/plans/CGA_PHASE_G_AND_BEYOND_ROADMAP.md) | CGA: Phase G and Beyond: Roadmap & Architecture Charter |
+| 2026-07-25 | [`plans/docs-recon/BUILT_INVENTORY_EVIDENCE.md`](archive/2026-07/plans/docs-recon/BUILT_INVENTORY_EVIDENCE.md) | BUILT INVENTORY: Evidence Appendix (machine-generated, 2026-07-25) |
+| 2026-07-25 | [`plans/docs-recon/DELTA_DELIVERABLES_MASTER.md`](archive/2026-07/plans/docs-recon/DELTA_DELIVERABLES_MASTER.md) | Delta Deliverables Master: delegation & orchestration ledger |
+| 2026-07-25 | [`plans/docs-recon/DELTA_INVENTORY.md`](archive/2026-07/plans/docs-recon/DELTA_INVENTORY.md) | Delta Inventory: The Three Authorities vs Built Reality |
+| 2026-07-25 | [`plans/docs-recon/PHASE_LEDGER_A_TO_O.md`](archive/2026-07/plans/docs-recon/PHASE_LEDGER_A_TO_O.md) | Phase Ledger A → O: the complete recounting (2026-07-24) |
+| 2026-07-25 | [`plans/docs-recon/REVIEW_ROUND_2.md`](archive/2026-07/plans/docs-recon/REVIEW_ROUND_2.md) | Review Round 2: plan deliverables (2026-07-25) |
+| 2026-07-25 | [`plans/economy/ECONOMY_AUDIT_PLAN.md`](archive/2026-07/plans/economy/ECONOMY_AUDIT_PLAN.md) | Economy Engine (Phases L + M): Audit Plan |
+| 2026-07-25 | [`plans/economy/ECONOMY_ENGINE_PLAN.md`](archive/2026-07/plans/economy/ECONOMY_ENGINE_PLAN.md) | Economy Engine: Phases L + M: Design |
+| 2026-07-25 | [`plans/education/K2_CURRICULUM.md`](archive/2026-07/plans/education/K2_CURRICULUM.md) | K2: Curriculum Map |
+| 2026-07-25 | [`plans/education/K2_FACTION_CORRECTION.md`](archive/2026-07/plans/education/K2_FACTION_CORRECTION.md) | K2: Teaching Corrections (the fleet's corrected-wording list) |
+| 2026-07-25 | [`plans/i18n/EXTRACTION_AUDIT.md`](archive/2026-07/plans/i18n/EXTRACTION_AUDIT.md) | Extraction audit: hardcoded user-facing strings |
+| 2026-07-25 | [`plans/i18n/TRANSLATION_SCALING_PLAN.md`](archive/2026-07/plans/i18n/TRANSLATION_SCALING_PLAN.md) | Translation Scaling Plan: Phase N string layer (2026-07-25) |
+| 2026-07-25 | [`plans/launch/AZURE_BRINGUP_PLAN.md`](archive/2026-07/plans/launch/AZURE_BRINGUP_PLAN.md) | Azure Bring-Up Plan: GitHub to an online node |
+| 2026-07-25 | [`plans/scaling/INSTITUTION_SCALING_PLAN.md`](archive/2026-07/plans/scaling/INSTITUTION_SCALING_PLAN.md) | Institution Scaling Plan: provisioning the planet's institutions and rooms |
+| 2026-07-25 | [`plans/simworld/SIM_SCALING_PLAN.md`](archive/2026-07/plans/simworld/SIM_SCALING_PLAN.md) | Simulated World Scaling Plan: the Attained instance (Phase O) |
 | 2026-07-25 | [`plans/ui/TOUR_ACT_COVERAGE.md`](archive/2026-07/plans/ui/TOUR_ACT_COVERAGE.md) | What you'll actually see if you walk the tour today |
-| 2026-07-26 | [`FRESH-NODE-START.md`](archive/2026-07/FRESH-NODE-START.md) | Start a fresh node and join the mesh — the simple guide |
+| 2026-07-26 | [`FRESH-NODE-START.md`](archive/2026-07/FRESH-NODE-START.md) | Start a fresh node and join the mesh: the simple guide |
 | 2026-07-26 | [`plans/TWO_INSTANCES_AND_THE_ROAD_TO_ALPHA.md`](archive/2026-07/plans/TWO_INSTANCES_AND_THE_ROAD_TO_ALPHA.md) | Two instances, and the road to alpha |
-| 2026-07-26 | [`plans/coalition/PHASE_J_PLAN.md`](archive/2026-07/plans/coalition/PHASE_J_PLAN.md) | Phase J — The Coalition as Organization: build plan |
-| 2026-07-26 | [`plans/docs-recon/BUILT_INVENTORY.md`](archive/2026-07/plans/docs-recon/BUILT_INVENTORY.md) | BUILT INVENTORY — The Definitive Code-Level Audit (2026-07-25) |
-| 2026-07-26 | [`plans/docs-recon/OPERATOR_QUEUE.md`](archive/2026-07/plans/docs-recon/OPERATOR_QUEUE.md) | Operator Queue — open decisions |
-| 2026-07-26 | [`plans/fleet/GIT_WORKTREES_PROPOSAL.md`](archive/2026-07/plans/fleet/GIT_WORKTREES_PROPOSAL.md) | Per-lane git worktrees — proposal |
-| 2026-07-26 | [`plans/playtest/DEV_TIME_AND_ROLE_CONTROLS.md`](archive/2026-07/plans/playtest/DEV_TIME_AND_ROLE_CONTROLS.md) | Dev time and role controls — the spec |
+| 2026-07-26 | [`plans/coalition/PHASE_J_PLAN.md`](archive/2026-07/plans/coalition/PHASE_J_PLAN.md) | Phase J: The Coalition as Organization: build plan |
+| 2026-07-26 | [`plans/docs-recon/BUILT_INVENTORY.md`](archive/2026-07/plans/docs-recon/BUILT_INVENTORY.md) | BUILT INVENTORY: The Definitive Code-Level Audit (2026-07-25) |
+| 2026-07-26 | [`plans/docs-recon/OPERATOR_QUEUE.md`](archive/2026-07/plans/docs-recon/OPERATOR_QUEUE.md) | Operator Queue: open decisions |
+| 2026-07-26 | [`plans/fleet/GIT_WORKTREES_PROPOSAL.md`](archive/2026-07/plans/fleet/GIT_WORKTREES_PROPOSAL.md) | Per-lane git worktrees: proposal |
+| 2026-07-26 | [`plans/playtest/DEV_TIME_AND_ROLE_CONTROLS.md`](archive/2026-07/plans/playtest/DEV_TIME_AND_ROLE_CONTROLS.md) | Dev time and role controls: the spec |
 | 2026-07-26 | [`plans/playtest/PLAYTEST_WORKSHEET.md`](archive/2026-07/plans/playtest/PLAYTEST_WORKSHEET.md) | The Playtest Worksheet |
-| 2026-07-28 | [`plans/docs-recon/WHAT_IS_ACTUALLY_BUILT.md`](archive/2026-07/plans/docs-recon/WHAT_IS_ACTUALLY_BUILT.md) | What is actually built — the honest inventory |
-| 2026-07-28 | [`plans/playtest/DEMO_MODE_D4_D5_NOTES.md`](archive/2026-07/plans/playtest/DEMO_MODE_D4_D5_NOTES.md) | Demo mode — D4/D5 design notes + the D6 re-scope |
-| 2026-07-28 | [`plans/playtest/WALK_FINDINGS.md`](archive/2026-07/plans/playtest/WALK_FINDINGS.md) | Walk findings — the operator's walk, digital log |
-| 2026-07-28 | [`plans/ui/V3_GAP_MATRIX.md`](archive/2026-07/plans/ui/V3_GAP_MATRIX.md) | V3 Gap Matrix — the app measured against the 107-screen specification |
-| 2026-07-28 | [`plans/ui/V3_SYNTHESIS_CHARTER.md`](archive/2026-07/plans/ui/V3_SYNTHESIS_CHARTER.md) | V3 Synthesis Charter — make the app BE the v3 mockups |
-| 2026-07-29 | [`plans/docs-recon/FLEET_CONTEXT.md`](archive/2026-07/plans/docs-recon/FLEET_CONTEXT.md) | Fleet Context — the standing brief |
-| 2026-07-29 | [`plans/economy/DESIGN_ROUND_2.md`](archive/2026-07/plans/economy/DESIGN_ROUND_2.md) | The Economy Design Round — Round 2 |
-| 2026-07-29 | [`plans/education/K2_ENGINE_PLAN.md`](archive/2026-07/plans/education/K2_ENGINE_PLAN.md) | K2 — Education Engine Plan (the graded half) |
-| 2026-07-29 | [`plans/i18n/waves/flows.md`](archive/2026-07/plans/i18n/waves/flows.md) | Wave doc — wiring registry/flows.js to i18n (lane 6 / lane 15) |
-| 2026-07-29 | [`plans/i18n/waves/video-player-port.md`](archive/2026-07/plans/i18n/waves/video-player-port.md) | Wave 4 — the multi-track video player, app-ported (lane 5) |
-| 2026-07-29 | [`plans/launch/CLOUD_REHEARSAL_RUNBOOK.md`](archive/2026-07/plans/launch/CLOUD_REHEARSAL_RUNBOOK.md) | Cloud bring-up rehearsal — dry checklist |
-| 2026-07-29 | [`plans/launch/DEMO_MESH_TIME_COORDINATION.md`](archive/2026-07/plans/launch/DEMO_MESH_TIME_COORDINATION.md) | Demo-mesh time coordination — design note (NOT BUILT) |
-| 2026-07-29 | [`plans/launch/DNS_BROKER_FUTURES.md`](archive/2026-07/plans/launch/DNS_BROKER_FUTURES.md) | DNS broker futures — budget rails · DDNS · wildcard (design notes, NOT BUILT) |
-| 2026-07-29 | [`plans/scaling/ACTIVATION_SCALE_REDESIGN.md`](archive/2026-07/plans/scaling/ACTIVATION_SCALE_REDESIGN.md) | Activation & scale — the R-B redesign (DESIGN ONLY) |
-| 2026-07-29 | [`plans/scaling/AMEND_SETTING_WALK.md`](archive/2026-07/plans/scaling/AMEND_SETTING_WALK.md) | Walk journey — amend a constitutional setting (R-C) |
-| 2026-07-29 | [`plans/scaling/B4_HULL_ISLAND_VALIDATION.md`](archive/2026-07/plans/scaling/B4_HULL_ISLAND_VALIDATION.md) | B4 hull-island method — technical validation (lane 1, Wave 3) |
-| 2026-07-29 | [`plans/scaling/LIVE_ROOM_STORE_CONTRACT.md`](archive/2026-07/plans/scaling/LIVE_ROOM_STORE_CONTRACT.md) | The live-room freshness store — CONTRACT (desk review BEFORE composition) |
-| 2026-07-29 | [`plans/scaling/RANKEDBALLOT_LIVEAGGREGATE_SPEC.md`](archive/2026-07/plans/scaling/RANKEDBALLOT_LIVEAGGREGATE_SPEC.md) | RankedBallot liveAggregate — build spec (hand-off, cold-start ready) |
-| 2026-07-29 | [`plans/scaling/TYPE_B_DISTRICT_MAPPER_DESIGN.md`](archive/2026-07/plans/scaling/TYPE_B_DISTRICT_MAPPER_DESIGN.md) | Type B District Mapper — Wave 3 design brief (lane 1) |
-| 2026-07-29 | [`plans/simworld/ATLAS_DESIGN.md`](archive/2026-07/plans/simworld/ATLAS_DESIGN.md) | ATLAS_DESIGN — the public world-metrics surface |
+| 2026-07-28 | [`plans/docs-recon/WHAT_IS_ACTUALLY_BUILT.md`](archive/2026-07/plans/docs-recon/WHAT_IS_ACTUALLY_BUILT.md) | What is actually built: the honest inventory |
+| 2026-07-28 | [`plans/playtest/DEMO_MODE_D4_D5_NOTES.md`](archive/2026-07/plans/playtest/DEMO_MODE_D4_D5_NOTES.md) | Demo mode: D4/D5 design notes + the D6 re-scope |
+| 2026-07-28 | [`plans/playtest/WALK_FINDINGS.md`](archive/2026-07/plans/playtest/WALK_FINDINGS.md) | Walk findings: the operator's walk, digital log |
+| 2026-07-28 | [`plans/ui/V3_GAP_MATRIX.md`](archive/2026-07/plans/ui/V3_GAP_MATRIX.md) | V3 Gap Matrix: the app measured against the 107-screen specification |
+| 2026-07-28 | [`plans/ui/V3_SYNTHESIS_CHARTER.md`](archive/2026-07/plans/ui/V3_SYNTHESIS_CHARTER.md) | V3 Synthesis Charter: make the app BE the v3 mockups |
+| 2026-07-29 | [`plans/docs-recon/FLEET_CONTEXT.md`](archive/2026-07/plans/docs-recon/FLEET_CONTEXT.md) | Fleet Context: the standing brief |
+| 2026-07-29 | [`plans/economy/DESIGN_ROUND_2.md`](archive/2026-07/plans/economy/DESIGN_ROUND_2.md) | The Economy Design Round: Round 2 |
+| 2026-07-29 | [`plans/education/K2_ENGINE_PLAN.md`](archive/2026-07/plans/education/K2_ENGINE_PLAN.md) | K2: Education Engine Plan (the graded half) |
+| 2026-07-29 | [`plans/i18n/waves/flows.md`](archive/2026-07/plans/i18n/waves/flows.md) | Wave doc: wiring registry/flows.js to i18n (lane 6 / lane 15) |
+| 2026-07-29 | [`plans/i18n/waves/video-player-port.md`](archive/2026-07/plans/i18n/waves/video-player-port.md) | Wave 4: the multi-track video player, app-ported (lane 5) |
+| 2026-07-29 | [`plans/launch/CLOUD_REHEARSAL_RUNBOOK.md`](archive/2026-07/plans/launch/CLOUD_REHEARSAL_RUNBOOK.md) | Cloud bring-up rehearsal: dry checklist |
+| 2026-07-29 | [`plans/launch/DEMO_MESH_TIME_COORDINATION.md`](archive/2026-07/plans/launch/DEMO_MESH_TIME_COORDINATION.md) | Demo-mesh time coordination: design note (NOT BUILT) |
+| 2026-07-29 | [`plans/launch/DNS_BROKER_FUTURES.md`](archive/2026-07/plans/launch/DNS_BROKER_FUTURES.md) | DNS broker futures: budget rails · DDNS · wildcard (design notes, NOT BUILT) |
+| 2026-07-29 | [`plans/scaling/ACTIVATION_SCALE_REDESIGN.md`](archive/2026-07/plans/scaling/ACTIVATION_SCALE_REDESIGN.md) | Activation & scale: the R-B redesign (DESIGN ONLY) |
+| 2026-07-29 | [`plans/scaling/AMEND_SETTING_WALK.md`](archive/2026-07/plans/scaling/AMEND_SETTING_WALK.md) | Walk journey: amend a constitutional setting (R-C) |
+| 2026-07-29 | [`plans/scaling/B4_HULL_ISLAND_VALIDATION.md`](archive/2026-07/plans/scaling/B4_HULL_ISLAND_VALIDATION.md) | B4 hull-island method: technical validation (lane 1, Wave 3) |
+| 2026-07-29 | [`plans/scaling/LIVE_ROOM_STORE_CONTRACT.md`](archive/2026-07/plans/scaling/LIVE_ROOM_STORE_CONTRACT.md) | The live-room freshness store: CONTRACT (desk review BEFORE composition) |
+| 2026-07-29 | [`plans/scaling/RANKEDBALLOT_LIVEAGGREGATE_SPEC.md`](archive/2026-07/plans/scaling/RANKEDBALLOT_LIVEAGGREGATE_SPEC.md) | RankedBallot liveAggregate: build spec (hand-off, cold-start ready) |
+| 2026-07-29 | [`plans/scaling/TYPE_B_DISTRICT_MAPPER_DESIGN.md`](archive/2026-07/plans/scaling/TYPE_B_DISTRICT_MAPPER_DESIGN.md) | Type B District Mapper: Wave 3 design brief (lane 1) |
+| 2026-07-29 | [`plans/simworld/ATLAS_DESIGN.md`](archive/2026-07/plans/simworld/ATLAS_DESIGN.md) | ATLAS_DESIGN: the public world-metrics surface |
 | 2026-07-29 | [`plans/simworld/R_A_OBSERVANCE.md`](archive/2026-07/plans/simworld/R_A_OBSERVANCE.md) | R-A observance in the simulated-world engine |
-| 2026-07-29 | [`plans/simworld/SERVICE_SCALE_FORMULA.md`](archive/2026-07/plans/simworld/SERVICE_SCALE_FORMULA.md) | SERVICE_SCALE_FORMULA — how much institution a place gets, and how it grows into it |
-| 2026-07-29 | [`plans/ui/DESK_LEDGER.md`](archive/2026-07/plans/ui/DESK_LEDGER.md) | The desk ledger — rolling fleet record (formerly WAVE2_QUEUE.md) |
-| 2026-07-29 | [`plans/ui/L6W4_SCREEN_GAP_PLAN.md`](archive/2026-07/plans/ui/L6W4_SCREEN_GAP_PLAN.md) | L6W4 — screen gap analysis & build plan |
-| 2026-07-29 | [`plans/ui/L6W5_ATLAS_A11Y_FINDINGS.md`](archive/2026-07/plans/ui/L6W5_ATLAS_A11Y_FINDINGS.md) | Atlas a11y review — L6W5 ③ (findings for lane 4) |
-| 2026-07-29 | [`plans/ui/UI_CLI_PARITY_INVENTORY.md`](archive/2026-07/plans/ui/UI_CLI_PARITY_INVENTORY.md) | UI <-> CLI Parity Inventory — the standing order's debt, sized |
-| 2026-07-29 | [`plans/ui/UI_PUNCHLIST.md`](archive/2026-07/plans/ui/UI_PUNCHLIST.md) | UI punchlist — findings held for after the walk |
-| 2026-07-29 | [`plans/ui/V3_SYNTHESIS_PLAN.md`](archive/2026-07/plans/ui/V3_SYNTHESIS_PLAN.md) | V3 Synthesis Plan — making the app BE the v3 mockups |
-| 2026-07-29 | [`plans/ui/WAVE4_STANDING_ORDERS.md`](archive/2026-07/plans/ui/WAVE4_STANDING_ORDERS.md) | Wave 4 standing orders — the road to a tested, playable game |
-| 2026-07-29 | [`plans/ui/WAVE5_STANDING_ORDERS.md`](archive/2026-07/plans/ui/WAVE5_STANDING_ORDERS.md) | Wave 5 standing orders — the finish line to a tested, playable game |
+| 2026-07-29 | [`plans/simworld/SERVICE_SCALE_FORMULA.md`](archive/2026-07/plans/simworld/SERVICE_SCALE_FORMULA.md) | SERVICE_SCALE_FORMULA: how much institution a place gets, and how it grows into it |
+| 2026-07-29 | [`plans/ui/DESK_LEDGER.md`](archive/2026-07/plans/ui/DESK_LEDGER.md) | The desk ledger: rolling fleet record (formerly WAVE2_QUEUE.md) |
+| 2026-07-29 | [`plans/ui/L6W4_SCREEN_GAP_PLAN.md`](archive/2026-07/plans/ui/L6W4_SCREEN_GAP_PLAN.md) | L6W4: screen gap analysis & build plan |
+| 2026-07-29 | [`plans/ui/L6W5_ATLAS_A11Y_FINDINGS.md`](archive/2026-07/plans/ui/L6W5_ATLAS_A11Y_FINDINGS.md) | Atlas a11y review: L6W5 ③ (findings for lane 4) |
+| 2026-07-29 | [`plans/ui/UI_CLI_PARITY_INVENTORY.md`](archive/2026-07/plans/ui/UI_CLI_PARITY_INVENTORY.md) | UI <-> CLI Parity Inventory: the standing order's debt, sized |
+| 2026-07-29 | [`plans/ui/UI_PUNCHLIST.md`](archive/2026-07/plans/ui/UI_PUNCHLIST.md) | UI punchlist: findings held for after the walk |
+| 2026-07-29 | [`plans/ui/V3_SYNTHESIS_PLAN.md`](archive/2026-07/plans/ui/V3_SYNTHESIS_PLAN.md) | V3 Synthesis Plan: making the app BE the v3 mockups |
+| 2026-07-29 | [`plans/ui/WAVE4_STANDING_ORDERS.md`](archive/2026-07/plans/ui/WAVE4_STANDING_ORDERS.md) | Wave 4 standing orders: the road to a tested, playable game |
+| 2026-07-29 | [`plans/ui/WAVE5_STANDING_ORDERS.md`](archive/2026-07/plans/ui/WAVE5_STANDING_ORDERS.md) | Wave 5 standing orders: the finish line to a tested, playable game |
 
 ### 2026-08 (8 files)
 
 | Last changed | File (old path under `docs/`) | Title |
 |---|---|---|
-| 2026-08-01 | [`plans/etl/GEODATA_PULL_ENGINE_PLAN.md`](archive/2026-08/plans/etl/GEODATA_PULL_ENGINE_PLAN.md) | Geodata Pull Engine — Design Plan (2026-07-20) |
-| 2026-08-04 | [`plans/scaling/INSTITUTION_SCALING_COURTS_ADDENDUM.md`](archive/2026-08/plans/scaling/INSTITUTION_SCALING_COURTS_ADDENDUM.md) | Institution Scaling — Courts, the Map Question, and the Type B Constitutional Options |
-| 2026-08-04 | [`plans/scaling/SETUP_SCALING_PARADIGM_AUDIT.md`](archive/2026-08/plans/scaling/SETUP_SCALING_PARADIGM_AUDIT.md) | Setup-Scale Systems — ETL Paradigm Audit and Integration Plan |
-| 2026-08-04 | [`plans/scaling/SETUP_WIZARD_FIELD_NOTES.md`](archive/2026-08/plans/scaling/SETUP_WIZARD_FIELD_NOTES.md) | Setup Wizard — Field Notes (captured bugs for the integration refactor) |
-| 2026-08-04 | [`plans/scaling/TYPE_A_MAPPER_PERFORMANCE_PLAN.md`](archive/2026-08/plans/scaling/TYPE_A_MAPPER_PERFORMANCE_PLAN.md) | Type A Mapper — Cheap Equivalence Plan |
-| 2026-08-04 | [`plans/scaling/TYPE_B_MAPPER_PLAN.md`](archive/2026-08/plans/scaling/TYPE_B_MAPPER_PLAN.md) | Type B Mapper — Integration Plan and Cheap-Equivalence Review |
+| 2026-08-01 | [`plans/etl/GEODATA_PULL_ENGINE_PLAN.md`](archive/2026-08/plans/etl/GEODATA_PULL_ENGINE_PLAN.md) | Geodata Pull Engine: Design Plan (2026-07-20) |
+| 2026-08-04 | [`plans/scaling/INSTITUTION_SCALING_COURTS_ADDENDUM.md`](archive/2026-08/plans/scaling/INSTITUTION_SCALING_COURTS_ADDENDUM.md) | Institution Scaling: Courts, the Map Question, and the Type B Constitutional Options |
+| 2026-08-04 | [`plans/scaling/SETUP_SCALING_PARADIGM_AUDIT.md`](archive/2026-08/plans/scaling/SETUP_SCALING_PARADIGM_AUDIT.md) | Setup-Scale Systems: ETL Paradigm Audit and Integration Plan |
+| 2026-08-04 | [`plans/scaling/SETUP_WIZARD_FIELD_NOTES.md`](archive/2026-08/plans/scaling/SETUP_WIZARD_FIELD_NOTES.md) | Setup Wizard: Field Notes (captured bugs for the integration refactor) |
+| 2026-08-04 | [`plans/scaling/TYPE_A_MAPPER_PERFORMANCE_PLAN.md`](archive/2026-08/plans/scaling/TYPE_A_MAPPER_PERFORMANCE_PLAN.md) | Type A Mapper: Cheap Equivalence Plan |
+| 2026-08-04 | [`plans/scaling/TYPE_B_MAPPER_PLAN.md`](archive/2026-08/plans/scaling/TYPE_B_MAPPER_PLAN.md) | Type B Mapper: Integration Plan and Cheap-Equivalence Review |
 | 2026-08-29 | [`plans/launch/CLOUD_BURST_SCALING.md`](archive/2026-08/plans/launch/CLOUD_BURST_SCALING.md) | Cloud Burst Scaling (research record, 2026-08-29) |
 | 2026-08-29 | [`plans/launch/RESOURCE_DERIVATION_AUDIT.md`](archive/2026-08/plans/launch/RESOURCE_DERIVATION_AUDIT.md) | Resource Derivation Audit (2026-08-29) |
 
@@ -240,8 +240,8 @@ Each file below is history. Its first line names what replaced it. The folder is
 
 | Last changed | File (old path under `docs/`) | Title |
 |---|---|---|
-| 2026-09-10 | [`plans/education/K2_RETIRED_candidate-profile.md`](archive/2026-09/plans/education/K2_RETIRED_candidate-profile.md) | K2 — RETIRED copy: elections/candidate-profile |
+| 2026-09-10 | [`plans/education/K2_RETIRED_candidate-profile.md`](archive/2026-09/plans/education/K2_RETIRED_candidate-profile.md) | K2: RETIRED copy: elections/candidate-profile |
 | 2026-09-12 | [`ASTRA_INITIAL_REVIEW_2026-09-12.md`](archive/2026-09/ASTRA_INITIAL_REVIEW_2026-09-12.md) | World of Statecraft: initial review |
-| 2026-09-13 | [`plans/economy/ECONOMY_PROP_CONTRACT.md`](archive/2026-09/plans/economy/ECONOMY_PROP_CONTRACT.md) | Economy — Inertia prop contract (v1) |
-| 2026-09-14 | [`demo/D1_REHEARSAL_PLAN.md`](archive/2026-09/demo/D1_REHEARSAL_PLAN.md) | D1 — Final rehearsal plan (prepare-only) |
+| 2026-09-13 | [`plans/economy/ECONOMY_PROP_CONTRACT.md`](archive/2026-09/plans/economy/ECONOMY_PROP_CONTRACT.md) | Economy: Inertia prop contract (v1) |
+| 2026-09-14 | [`demo/D1_REHEARSAL_PLAN.md`](archive/2026-09/demo/D1_REHEARSAL_PLAN.md) | D1: Final rehearsal plan (prepare-only) |
 | 2026-09-14 | [`plans/i18n/MASTER_EXPORT.md`](archive/2026-09/plans/i18n/MASTER_EXPORT.md) | Master string export and import (LG-0) |
