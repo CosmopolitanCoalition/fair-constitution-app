@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Services\Assistant;
+
+use App\Services\Texts\NoTextProvider;
+use App\Services\Texts\TextProvider;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Spoken text message commands: "text Ann saying I am on my way" and "read my texts".
+ * The words go through the one TextProvider door. With no adapter bound, every command gets the
+ * plain answer that texts are not set up. With an adapter, a dictated text is held for the
+ * person's own button press. Nothing is sent from here.
+ */
+class SpokenTexts
+{
+    /** What to say back, or null when the words are not a text command. $t is lower case with no punctuation. */
+    public function handle(string $uid, string $t): ?string
+    {
+        $to = '';
+        $body = '';
+        $read = false;
+        if (preg_match('/^(?:send )?(?:a )?text(?: message)? (?:to )?(.+?) (?:saying|that says|and say|to say) (.+)$/', $t, $m)) {
+            [$to, $body] = [trim($m[1]), trim($m[2])];
+        } elseif (preg_match('/^(?:send|write) (?:a )?text(?: message)?(?: to (.+))?$/', $t, $m)) {
+            $to = trim($m[1] ?? '');
+        } elseif (preg_match('/^(?:read|check)(?: me)?(?: my| the)?(?: new| unread)? (?:texts|text messages)$/', $t)) {
+            $read = true;
+        } else {
+            return null;
+        }
+        $provider = app()->bound(TextProvider::class) ? app(TextProvider::class) : new NoTextProvider;
+        if (! $provider->ready($uid)) {
+            return NoTextProvider::NOT_SET_UP;
+        }
+        if ($read) {
+            // Reading goes on to the texts page and the assistant. This class only dictates.
+            return null;
+        }
+        if ($to === '') {
+            return 'Who is the text for? Say text, then the name, then saying, then your words.';
+        }
+        $found = DB::table('crm_contacts')->where('user_id', $uid)->whereNull('deleted_at')->whereNotNull('phone')->where('contact_class', '!=', 'blocked')
+            ->whereRaw('lower(name) like ?', ['%'.addcslashes($to, '%_\\').'%'])->orderBy('name')->limit(4)->get(['name', 'phone']);
+        if ($found->isEmpty()) {
+            return 'I do not have a number for '.$to.'.';
+        }
+        if ($found->count() > 1) {
+            return 'I found more than one: '.$found->pluck('name')->implode(', ').'. Say the full name.';
+        }
+        if ($body === '') {
+            return 'What should the text say? Say text '.$found[0]->name.' saying, then your words.';
+        }
+
+        return $provider->hold($uid, (string) $found[0]->phone, (string) $found[0]->name, mb_substr(ucfirst($body), 0, 1600));
+    }
+}

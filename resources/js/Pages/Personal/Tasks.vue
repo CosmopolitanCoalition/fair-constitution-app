@@ -2,6 +2,7 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Link } from '@inertiajs/vue3';
 import { assistantItem } from '@/composables/useAssistant.js';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
@@ -48,6 +49,7 @@ useSpoken('list', cmd => {
 <template>
     <PageScaffold>
         <template #intro>{{ t('c_personal.tasks_intro') }}</template>
+        <p><Link href="/workspace/routines">{{ t('c_personal.vrt_from_tasks') }}</Link></p>
 
         <section class="app-setting-card" aria-labelledby="add-task">
             <h2 id="add-task">{{ t('c_personal.tasks_add') }}</h2>

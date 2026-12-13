@@ -23,7 +23,7 @@ class VoiceCommands
         'workflows' => '/workspace/pipelines', 'pipelines' => '/workspace/pipelines',
         'media' => '/workspace/media', 'videos' => '/workspace/media', 'music' => '/workspace/media',
         'notes' => '/workspace/notes', 'tasks' => '/workspace/tasks', 'system' => '/node/health', 'health' => '/node/health',
-        'devices' => '/workspace/devices', 'questions' => '/workspace/questions',
+        'devices' => '/workspace/devices', 'questions' => '/workspace/questions', 'routines' => '/workspace/routines',
         'settings' => '/connections/services', 'services' => '/connections/services',
     ];
 
@@ -65,8 +65,15 @@ class VoiceCommands
             return null;
         }
 
-        return $this->mail($uid, $t, $text) ?? $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
-            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->things($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->people($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
+        return $this->mail($uid, $t, $text) ?? $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->more($uid, $t) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
+            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->things($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->people($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t)
+            ?? app(SpokenRoutines::class)->phrase($uid, $t, $this->tz);
+    }
+
+    /** Spoken tasks, routines by name, and text messages. Each lives in its own class. */
+    private function more(string $uid, string $t): ?string
+    {
+        return app(SpokenTasks::class)->handle($uid, $t, $this->tz) ?? app(SpokenRoutines::class)->handle($uid, $t, $this->tz) ?? app(SpokenTexts::class)->handle($uid, $t);
     }
 
     private function navigate(string $uid, string $t): ?string

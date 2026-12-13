@@ -127,6 +127,8 @@ Route::middleware('api.key:mail:send')->group(function () {
 
 // The voice loop on a node posts what it heard. The reply comes from AssistantService as the key's owner.
 Route::middleware('api.key:assistant:voice')->post('/assistant/voice', [VoiceAssistantApiController::class, 'turn']);
+// Scheduled routine runs the room has not read aloud yet. Each is handed out once.
+Route::middleware('api.key:assistant:voice')->post('/assistant/routines/unspoken', [\App\Http\Controllers\Personal\RoutinesController::class, 'unspoken']);
 
 // A build session asks for a yes and polls for it. Deciding happens on the owner's screen or by voice.
 Route::middleware('api.key:approvals:request')->group(function () {

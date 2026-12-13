@@ -270,6 +270,17 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::prefix('api')->middleware('throttle:240,1,jv-wapi')->group(base_path('routes/personal.php'));
 });
 
+// Routines: a person's own named lists of steps. The page, the saves and the run button.
+Route::middleware('auth')->prefix('workspace/routines')->group(function () {
+    $rt = \App\Http\Controllers\Personal\RoutinesController::class;
+    Route::get('/', [$rt, 'page'])->name('workspace.routines');
+    Route::get('/list', [$rt, 'index'])->name('workspace.routines.list');
+    Route::post('/', [$rt, 'store'])->middleware('throttle:30,1,jv-routines-save')->name('workspace.routines.store');
+    Route::patch('/{id}', [$rt, 'update'])->whereUuid('id')->middleware('throttle:30,1,jv-routines-save')->name('workspace.routines.update');
+    Route::delete('/{id}', [$rt, 'destroy'])->whereUuid('id')->name('workspace.routines.destroy');
+    Route::post('/{id}/run', [$rt, 'run'])->whereUuid('id')->middleware('throttle:20,1,jv-routines-run')->name('workspace.routines.run');
+});
+
 // My node: what this box hosts, the datastores and who may use them, sharing with peers, tools
 // to add, and the assistant with its tools and surfaces. Read pages for any signed-in user.
 Route::middleware('auth')->prefix('node')->group(function () {

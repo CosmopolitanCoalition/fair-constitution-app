@@ -48,6 +48,8 @@ Schedule::command('backup:files')->dailyAt('02:40')->withoutOverlapping(600)->ru
 Schedule::command('backup:deliver')->hourlyAt(30)->withoutOverlapping(600)->runInBackground()->onOneServer();
 
 Schedule::command('accounts:sync')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground()->onOneServer();
+// Routines with a time of day start within the minute. Each is claimed for the day first, so it runs once. No routine with a time means one small query.
+Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────
 // THE run's only liveness root. The old self-rescheduling orchestrator tick
