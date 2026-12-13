@@ -10,6 +10,7 @@ use App\Http\Controllers\Federation\JoinLinkController;
 use App\Http\Controllers\Federation\MeshOperatorController;
 use App\Http\Controllers\Federation\PeerController;
 use App\Http\Controllers\Federation\ReadWriteController;
+use App\Http\Controllers\Federation\ReplicationController;
 use App\Http\Controllers\Federation\RoleGrantController;
 use App\Http\Controllers\Federation\SyncController;
 use App\Http\Controllers\Federation\UpgradeConsentController;
@@ -144,4 +145,8 @@ Route::post('/join-link', [JoinLinkController::class, 'receive'])
 
 // Consent ledger (W-0503) - a pinned peer delivers one signed entry: a grant, a change, a withdrawal or a release. An entry that arrives twice changes nothing.
 Route::post('/consent-entry', [\App\Http\Controllers\Federation\ConsentEntryController::class, 'receive'])
+    ->middleware('federation.signed');
+
+// Copies held for other boxes (W-0505) - a pinned peer sends a sealed part, a proof question, a read-back, a drop or a revoke.
+Route::post('/replication', [ReplicationController::class, 'receive'])
     ->middleware('federation.signed');

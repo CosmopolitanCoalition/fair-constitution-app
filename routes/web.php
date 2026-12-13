@@ -452,6 +452,18 @@ Route::middleware('auth')->prefix('node/offers')->group(function () {
     Route::post('/{id}/ask', [$ro, 'ask'])->whereUuid('id')->middleware('throttle:30,1,jv-node-offers-use')->name('node.offers.ask');
 });
 
+// Copies on other boxes (W-0505): the page, its lists, and the start, send, check, move and stop actions on a copy of my data.
+Route::middleware('auth')->prefix('settings/copies')->group(function () {
+    $cp = \App\Http\Controllers\Personal\CopiesController::class;
+    Route::get('/', [$cp, 'page'])->name('settings.copies');
+    Route::get('/data', [$cp, 'data'])->middleware('throttle:60,1,jv-copies-data')->name('settings.copies.data');
+    Route::post('/', [$cp, 'store'])->middleware('throttle:20,1,jv-copies-start')->name('settings.copies.store');
+    Route::post('/{id}/send', [$cp, 'send'])->whereUuid('id')->middleware('throttle:12,1,jv-copies-send')->name('settings.copies.send');
+    Route::post('/{id}/check', [$cp, 'check'])->whereUuid('id')->middleware('throttle:12,1,jv-copies-check')->name('settings.copies.check');
+    Route::post('/{id}/move', [$cp, 'move'])->whereUuid('id')->middleware('throttle:12,1,jv-copies-move')->name('settings.copies.move');
+    Route::post('/{id}/stop', [$cp, 'stop'])->whereUuid('id')->middleware('throttle:20,1,jv-copies-stop')->name('settings.copies.stop');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against
