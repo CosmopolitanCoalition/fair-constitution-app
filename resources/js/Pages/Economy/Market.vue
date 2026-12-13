@@ -324,7 +324,7 @@ const pageCount = computed(() => (props[tab.value] ?? []).length);
     gap: var(--space-2);
 }
 .mkt-tab--on {
-    background: var(--gov-surface-subtle, rgba(127, 127, 127, 0.12));
+    background: var(--gov-surface-subtle);
     font-weight: 600;
 }
 .mkt-count {

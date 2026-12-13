@@ -51,7 +51,7 @@ const statusLabel = (status) =>
 
 <style scoped>
 .confirmation-context { margin-block: .75rem; }
-.judicial-nomination { border-block-start: 1px solid var(--border, #344054); margin-block-start: 1.25rem; padding-block-start: 1.25rem; }
+.judicial-nomination { border-block-start: 1px solid var(--border); margin-block-start: 1.25rem; padding-block-start: 1.25rem; }
 .judicial-nomination h3 { font-size: 1rem; margin-block-end: .5rem; }
 .judicial-nomination summary { min-block-size: 44px; cursor: pointer; }
 .nomination-statement { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -88,10 +88,10 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer); });
     z-index: 40;
     width: 19rem;
     max-width: calc(100vw - 2rem);
-    background: rgba(13, 22, 34, 0.94);
-    border: 1px solid rgba(94, 234, 212, 0.25);
+    background: color-mix(in oklch, var(--gov-surface) 94%, transparent);
+    border: 1px solid color-mix(in oklch, var(--status-success) 25%, transparent);
     border-radius: 0.5rem;
-    color: #d1dce8;
+    color: var(--gov-fg-strong);
     font-size: 0.75rem;
     backdrop-filter: blur(4px);
 }
@@ -112,7 +112,7 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer); });
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 9999px;
-    background: #2dd4bf;
+    background: var(--status-success);
     animation: bgjobs-pulse 2s ease-in-out infinite;
 }
 @keyframes bgjobs-pulse {
@@ -139,13 +139,13 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer); });
 .bgjobs-bar {
     height: 0.3rem;
     border-radius: 9999px;
-    background: rgba(148, 163, 184, 0.25);
+    background: color-mix(in oklch, var(--gov-fg-muted) 25%, transparent);
     overflow: hidden;
 }
 .bgjobs-fill {
     height: 100%;
     border-radius: 9999px;
-    background: #2dd4bf;
+    background: var(--status-success);
     transition: width 0.6s ease;
 }
 </style>

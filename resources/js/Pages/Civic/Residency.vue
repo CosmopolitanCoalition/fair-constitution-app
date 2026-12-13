@@ -853,7 +853,7 @@ onBeforeUnmount(() => {
     inline-size: 100%;
     block-size: 18rem;
     border-radius: var(--radius-md, 8px);
-    background: var(--gov-surface-2, #eef0f3);
+    background: var(--gov-surface-2);
     overflow: hidden;
 }
 
@@ -868,8 +868,8 @@ onBeforeUnmount(() => {
     margin: 0;
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-md, 8px);
-    background: var(--gov-surface, #fff);
-    border: 1px solid var(--gov-border, #d6d9de);
+    background: var(--gov-surface);
+    border: 1px solid var(--gov-border);
     font-size: 0.875rem;
     pointer-events: none;
     z-index: 500;
@@ -878,9 +878,9 @@ onBeforeUnmount(() => {
 .locate-preview {
     margin-block-end: var(--space-3);
     padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--gov-border, #d6d9de);
+    border: 1px solid var(--gov-border);
     border-radius: var(--radius-md, 8px);
-    background: var(--gov-surface-2, #eef0f3);
+    background: var(--gov-surface-2);
 }
 
 .link-btn {
@@ -913,7 +913,7 @@ onBeforeUnmount(() => {
     list-style: none;
     margin: 0 0 var(--space-3);
     padding: 0;
-    border: 1px solid var(--gov-border, #d6d9de);
+    border: 1px solid var(--gov-border);
     border-radius: var(--radius-md, 8px);
     max-block-size: 16rem;
     overflow-y: auto;
@@ -928,7 +928,7 @@ onBeforeUnmount(() => {
     padding: var(--space-2) var(--space-3);
     background: transparent;
     border: 0;
-    border-block-end: 1px solid var(--gov-border, #d6d9de);
+    border-block-end: 1px solid var(--gov-border);
     cursor: pointer;
     text-align: start;
     font: inherit;
@@ -941,6 +941,6 @@ onBeforeUnmount(() => {
 
 .search-result:hover,
 .search-result:focus-visible {
-    background: var(--gov-surface-2, #eef0f3);
+    background: var(--gov-surface-2);
 }
 </style>

@@ -134,7 +134,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
 
 <style scoped>
 .assistant-drawer { position: fixed; inset-block-start: 4rem; inset-block-end: 7rem; inset-inline-end: 0; inline-size: min(26rem, 100vw); z-index: 60; display: flex; flex-direction: column; gap: .6rem;
-    padding: var(--space-4); background: var(--gov-surface); color: var(--gov-fg); border-inline-start: 1px solid var(--gov-border); box-shadow: var(--shadow-lg, 0 0 24px rgb(0 0 0 / .2)); }
+    padding: var(--space-4); background: var(--gov-surface); color: var(--gov-fg); border-inline-start: 1px solid var(--gov-border); box-shadow: var(--shadow-lg); }
 .assistant-drawer header { display: flex; align-items: center; justify-content: space-between; }
 .assistant-drawer h2 { margin: 0; font-size: var(--text-lg); }
 .drawer-status { margin: 0; padding: .4rem .6rem; border-radius: var(--radius-sm); background: var(--gov-surface-2); font-size: var(--text-sm); }

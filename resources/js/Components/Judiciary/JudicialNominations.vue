@@ -130,13 +130,13 @@ function submit(designation = false) {
 </template>
 
 <style scoped>
-.nomination-section { border-block-start: 1px solid var(--border, #344054); margin-block-start: 1rem; padding-block: 1rem; }
+.nomination-section { border-block-start: 1px solid var(--border); margin-block-start: 1rem; padding-block: 1rem; }
 form { display: grid; gap: .65rem; }
 .choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-block: .65rem; }
 button, input, select, summary { min-block-size: 44px; font: inherit; }
 textarea, input, select { inline-size: 100%; max-inline-size: 42rem; font: inherit; }
 button { inline-size: fit-content; }
-button[aria-pressed="true"] { outline: 2px solid var(--gov-accent, #60a5fa); }
+button[aria-pressed="true"] { outline: 2px solid var(--gov-accent); }
 summary { cursor: pointer; }
 .statement { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

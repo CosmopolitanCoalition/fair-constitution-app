@@ -130,11 +130,11 @@ function submit() {
 
 <style scoped>
 .publish-form { display: grid; gap: .65rem; max-inline-size: 42rem; }
-.preview { border: 1px solid var(--border, #344054); padding: .75rem; border-radius: .5rem; }
+.preview { border: 1px solid var(--border); padding: .75rem; border-radius: .5rem; }
 button, input, select { min-block-size: 44px; font: inherit; }
 input, select { inline-size: 100%; max-inline-size: 42rem; }
 button { inline-size: fit-content; }
-.module-row { border-block-start: 1px solid var(--border, #344054); padding-block: .65rem; }
+.module-row { border-block-start: 1px solid var(--border); padding-block: .65rem; }
 .module-row h3 { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; max-inline-size: 100%; }
 /* W-0438: a long module title must wrap inside the 375 px column, never widen the page. */
 .module-row h3 a { min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }

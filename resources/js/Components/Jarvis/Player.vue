@@ -327,11 +327,11 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .pl { position: fixed; z-index: 80; inset: 3rem 3rem 6rem; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem;
-    background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); box-shadow: 0 10px 36px rgb(0 0 0 / 0.6); }
+    background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); box-shadow: var(--shadow-lg); }
 .pl.mini { inset: auto auto 6rem 1.5rem; width: min(26rem, 90vw); }
 /* A sound file in the small size: only the sound element stays, with no box. The strip shows it. */
 .pl.tucked { inset: auto auto 0 0; width: 0; height: 0; padding: 0; border: 0; box-shadow: none; overflow: hidden; }
-.pl.full { inset: 0; z-index: 200; border-radius: 0; border: 0; padding: 0; gap: 0; background: #000; color: #fff; }
+.pl.full { inset: 0; z-index: 200; border-radius: 0; border: 0; padding: 0; gap: 0; background: var(--cc-black); color: var(--cc-white); }
 .plh, .plc { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .plh strong { margin-inline-end: auto; overflow-wrap: anywhere; }
 .plh button, .plb button { min-height: 2.6rem; padding: 0.3rem 0.8rem; border-radius: 0.6rem; border: 1px solid var(--gov-border, currentColor); background: transparent; color: inherit; cursor: pointer; }
@@ -339,24 +339,24 @@ onBeforeUnmount(() => {
 .pl button:focus-visible, .pl select:focus-visible, .pl input:focus-visible, .pl a:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 2px; }
 .plc label { display: inline-flex; align-items: center; gap: 0.4rem; }
 .plc select { min-height: 2.6rem; padding: 0.2rem 0.5rem; border-radius: 0.6rem; border: 1px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); color: inherit; }
-.pl.full .plc { position: absolute; z-index: 2; inset: 1rem 1rem auto auto; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: rgb(0 0 0 / 0.7); font-size: 1.15rem; }
-.pl.full .plc select { background: #111; color: #fff; border-color: #fff; min-height: 3.2rem; font-size: 1.15rem; }
-.ple { margin: 0; color: var(--gov-danger, #b00020); }
-.pl.full .ple { position: absolute; z-index: 2; inset: 1rem auto auto 1rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: #000; color: #ffb4ab; }
+.pl.full .plc { position: absolute; z-index: 2; inset: 1rem 1rem auto auto; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: color-mix(in oklch, var(--cc-black) 70%, transparent); font-size: 1.15rem; }
+.pl.full .plc select { background: var(--cc-gray-950); color: var(--cc-white); border-color: var(--cc-white); min-height: 3.2rem; font-size: 1.15rem; }
+.ple { margin: 0; color: var(--gov-danger); }
+.pl.full .ple { position: absolute; z-index: 2; inset: 1rem auto auto 1rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: var(--cc-black); color: var(--status-danger-fg); }
 .pl video, .pl img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 .pl.mini video, .pl.mini img { flex: none; max-height: 14rem; }
 .pl audio { width: 100%; }
 .plr p { margin: 0 0 0.5rem; }
 .plb { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
-.plf { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1.25rem 1.1rem; background: #000; }
+.plf { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1.25rem 1.1rem; background: var(--cc-black); }
 .plf .plt { margin: 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
 .pls { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .pls input { flex: 1; height: 2.5rem; }
-.pl.full .plb button { min-height: 4rem; min-width: 6.5rem; padding: 0.5rem 1.2rem; font-size: 1.35rem; border: 2px solid #fff; border-radius: 0.9rem; background: #111; color: #fff; }
-.pl.full .plb button.main { min-width: 10rem; background: #fff; color: #000; font-weight: 700; }
-.pl.full .plb button[aria-pressed="true"] { background: #fff; color: #000; }
-.pl.full button:focus-visible, .pl.full select:focus-visible, .pl.full input:focus-visible { outline: 4px solid #ffd54a; outline-offset: 3px; }
-.plk { margin: 0; text-align: center; font-size: 1rem; color: #cfcfcf; }
+.pl.full .plb button { min-height: 4rem; min-width: 6.5rem; padding: 0.5rem 1.2rem; font-size: 1.35rem; border: 2px solid var(--cc-white); border-radius: 0.9rem; background: var(--cc-gray-950); color: var(--cc-white); }
+.pl.full .plb button.main { min-width: 10rem; background: var(--cc-white); color: var(--cc-black); font-weight: 700; }
+.pl.full .plb button[aria-pressed="true"] { background: var(--cc-white); color: var(--cc-black); }
+.pl.full button:focus-visible, .pl.full select:focus-visible, .pl.full input:focus-visible { outline: 4px solid var(--cc-gold-400); outline-offset: 3px; }
+.plk { margin: 0; text-align: center; font-size: 1rem; color: var(--cc-gray-300); }
 .plq { max-height: 30%; overflow-y: auto; margin: 0; }
 .plq button { background: transparent; border: 0; color: inherit; cursor: pointer; padding: 0.35rem; text-align: start; }
 .plq button[aria-current="true"] { font-weight: 700; text-decoration: underline; }

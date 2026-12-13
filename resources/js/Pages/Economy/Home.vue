@@ -130,11 +130,11 @@ const financeActions = [
 <style scoped>
 .econ-section-title { margin: 0 0 var(--space-3); font-size: 1.05rem; }
 .econ-primary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
-.econ-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-5, 1.25rem); border: 1px solid var(--gov-border); border-radius: var(--radius-md, .5rem); background: var(--gov-surface, #fff); color: inherit; text-decoration: none; }
+.econ-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-5, 1.25rem); border: 1px solid var(--gov-border); border-radius: var(--radius-md, .5rem); background: var(--gov-surface); color: inherit; text-decoration: none; }
 .econ-action h3 { margin: 0; font-size: 1.25rem; }
 .econ-action p { margin: 0; color: var(--gov-fg-muted); font-size: .9rem; line-height: 1.6; }
-.econ-icon { flex-shrink: 0; color: var(--gov-accent, #2456b3); }
-.econ-action-label { display: flex; align-items: center; gap: .5rem; margin-block-start: auto; padding-block-start: var(--space-3); font-weight: 600; color: var(--gov-accent, #2456b3); }
+.econ-icon { flex-shrink: 0; color: var(--gov-accent); }
+.econ-action-label { display: flex; align-items: center; gap: .5rem; margin-block-start: auto; padding-block-start: var(--space-3); font-weight: 600; color: var(--gov-accent); }
 .econ-action--wallet { background: color-mix(in oklch, var(--gov-accent) 8%, var(--gov-surface)); }
 .econ-balance-label { color: var(--gov-fg-muted); font-size: .8rem; }
 .econ-balance { font-size: clamp(1.25rem, 2.4vw, 2rem); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -142,8 +142,8 @@ const financeActions = [
 .econ-shared-action { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); color: inherit; text-decoration: none; border: 1px solid var(--gov-border); border-radius: var(--radius-md, .5rem); }
 .econ-shared-action > span { flex: 1; }
 .econ-hint { display: block; margin-block-start: .3rem; color: var(--gov-fg-muted); font-size: .8125rem; line-height: 1.5; font-weight: 400; }
-.econ-action:hover, .econ-shared-action:hover { border-color: var(--gov-accent, #2456b3); }
-.econ-action:focus-visible, .econ-shared-action:focus-visible, .econ-finance summary:focus-visible, .econ-finance a:focus-visible { outline: 3px solid var(--gov-accent, #2456b3); outline-offset: 3px; }
+.econ-action:hover, .econ-shared-action:hover { border-color: var(--gov-accent); }
+.econ-action:focus-visible, .econ-shared-action:focus-visible, .econ-finance summary:focus-visible, .econ-finance a:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
 .econ-finance { border-block-start: 1px solid var(--gov-border); padding-block-start: var(--space-4); }
 .econ-finance summary { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; }
 .econ-finance summary::after { content: '+'; margin-inline-start: auto; font-size: 1.5rem; }

@@ -373,36 +373,36 @@ function issueShares() {
 </template>
 
 <style scoped>
-.econ-desc { color: var(--gov-fg-muted, #667); }
+.econ-desc { color: var(--gov-fg-muted); }
 .econ-absent {
-    color: var(--gov-fg-muted, #667);
+    color: var(--gov-fg-muted);
     font-style: italic;
     padding: var(--space-3, 1rem);
-    background: var(--gov-surface-subtle, #eef);
+    background: var(--gov-surface-subtle);
     border-radius: 0.5rem;
 }
 .econ-facts { display: flex; flex-wrap: wrap; gap: var(--space-3, 1rem); margin: 0; }
 .econ-facts > div { flex: 1 1 10rem; }
-.econ-facts dt { font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted, #667); }
-.econ-facts dd { margin: 0; font-size: var(--text-lg, 1.25rem); color: var(--gov-fg, #223); }
-.dues-rails { color: var(--gov-fg-muted, #556); margin-block: var(--space-3, 1rem); }
+.econ-facts dt { font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted); }
+.econ-facts dd { margin: 0; font-size: var(--text-lg, 1.25rem); color: var(--gov-fg); }
+.dues-rails { color: var(--gov-fg-muted); margin-block: var(--space-3, 1rem); }
 .dues-rails li { margin-block-end: var(--space-2, 0.5rem); }
 .dues-dials { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3, 1rem); }
-.dues-dial label { display: block; font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted, #667); }
+.dues-dial label { display: block; font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted); }
 .dues-dial-row { display: flex; gap: var(--space-2, 0.5rem); }
 .dues-dial-row input { flex: 1 1 auto; }
-.dues-err { color: var(--gov-danger, #b00); font-size: var(--text-sm, 0.875rem); }
-.econ-note { font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted, #778); }
+.dues-err { color: var(--gov-danger); font-size: var(--text-sm, 0.875rem); }
+.econ-note { font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted); }
 .cap-table { inline-size: 100%; border-collapse: collapse; margin-block: var(--space-3, 1rem); }
-.cap-table th, .cap-table td { text-align: start; padding: var(--space-2, 0.5rem); border-block-end: 1px solid var(--gov-border, #dde); }
+.cap-table th, .cap-table td { text-align: start; padding: var(--space-2, 0.5rem); border-block-end: 1px solid var(--gov-border); }
 .mono { font-family: var(--font-mono, ui-monospace, monospace); }
 .share-pages { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-block: 1rem; }
-.share-composer { margin-block-start: 1rem; padding: 1rem; border: 1px solid var(--gov-border, #445); border-radius: 0.5rem; }
+.share-composer { margin-block-start: 1rem; padding: 1rem; border: 1px solid var(--gov-border); border-radius: 0.5rem; }
 .recipient-search, .share-issue { display: grid; gap: 0.5rem; }
 .recipient-search input, .recipient-search select, .share-issue input { inline-size: 100%; max-inline-size: 30rem; min-inline-size: 0; }
 .recipient-search button, .share-issue > button { justify-self: start; }
 .recipient-results { list-style: none; padding: 0; }
-.recipient-results li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 0.5rem; border-block-end: 1px solid var(--gov-border, #445); }
+.recipient-results li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 0.5rem; border-block-end: 1px solid var(--gov-border); }
 .recipient-results span, .selected-recipient { overflow-wrap: anywhere; }
 .share-issue { margin-block-start: 1.5rem; }
 .dues-dial-row input { min-inline-size: 0; }

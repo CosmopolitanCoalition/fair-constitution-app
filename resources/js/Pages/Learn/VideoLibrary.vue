@@ -200,8 +200,8 @@ function pick(id) {
 .tk-unavailable {
     margin-inline-start: var(--space-2, .5rem);
     font-size: var(--text-xs, .75rem);
-    color: var(--gov-fg-subtle, #94a3b8);
-    border: 1px solid var(--gov-border, #344054);
+    color: var(--gov-fg-subtle);
+    border: 1px solid var(--gov-border);
     border-radius: var(--radius-sm, .25rem);
     padding-inline: .35rem;
 }

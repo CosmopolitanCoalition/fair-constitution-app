@@ -206,11 +206,11 @@ const lifecycleLabel = computed(
 .sync-stripes {
     background-image: linear-gradient(
         45deg,
-        rgba(255, 255, 255, 0.35) 25%,
+        color-mix(in oklch, var(--gov-primary-fg) 35%, transparent) 25%,
         transparent 25%,
         transparent 50%,
-        rgba(255, 255, 255, 0.35) 50%,
-        rgba(255, 255, 255, 0.35) 75%,
+        color-mix(in oklch, var(--gov-primary-fg) 35%, transparent) 50%,
+        color-mix(in oklch, var(--gov-primary-fg) 35%, transparent) 75%,
         transparent 75%,
         transparent
     );

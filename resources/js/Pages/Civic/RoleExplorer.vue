@@ -73,11 +73,11 @@ const home = computed(() => page.props.homeJurisdiction?.current);
 </template>
 
 <style scoped>
-.explorer-place { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--border, #ccd4d8); border-radius: .75rem; }
+.explorer-place { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: .75rem; }
 .explorer-place > div { display: grid; gap: .3rem; margin-inline-end: auto; }
 .role-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem; }
-.role-choice { display: flex; align-items: center; gap: .5rem; padding: .85rem; min-height: 48px; text-align: start; font: inherit; color: inherit; background: var(--surface, transparent); border: 1px solid var(--border, #ccd4d8); border-radius: .5rem; cursor: pointer; }
-.role-choice[aria-pressed="true"] { outline: 2px solid var(--accent, #177b74); outline-offset: -2px; background: color-mix(in srgb, var(--accent, #177b74) 10%, transparent); }
+.role-choice { display: flex; align-items: center; gap: .5rem; padding: .85rem; min-height: 48px; text-align: start; font: inherit; color: inherit; background: var(--surface, transparent); border: 1px solid var(--border); border-radius: .5rem; cursor: pointer; }
+.role-choice[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -2px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .role-workspace { display: grid; gap: 1.5rem; }
 .role-description { max-width: 60rem; }
 .role-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1rem; }

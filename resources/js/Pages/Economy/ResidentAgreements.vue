@@ -215,18 +215,18 @@ const proposeOn = (agreementId, clauseId) => {
 .ra-form button:focus-visible, .ra-search-pages a:focus-visible, .ra-form input:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
 .ra-check { flex-direction: row !important; align-items: center; gap: var(--space-2, 0.5rem); }
 .ra-status { display: flex; gap: var(--space-2, 0.5rem); align-items: center; }
-.ra-terms { color: var(--gov-fg, #223); }
+.ra-terms { color: var(--gov-fg); }
 .ra-signers { display: flex; flex-wrap: wrap; gap: var(--space-3, 1rem); margin-block: var(--space-3, 0.75rem); }
-.ra-signer { color: var(--gov-fg-muted, #667); }
-.ra-signer.signed { color: var(--gov-success, #262); font-weight: 600; }
+.ra-signer { color: var(--gov-fg-muted); }
+.ra-signer.signed { color: var(--gov-success); font-weight: 600; }
 .ra-sign { margin-block: var(--space-2, 0.5rem); }
-.ra-redlines { margin-block-start: var(--space-3, 1rem); border-block-start: 1px solid var(--gov-border, #dde); padding-block-start: var(--space-3, 0.75rem); }
+.ra-redlines { margin-block-start: var(--space-3, 1rem); border-block-start: 1px solid var(--gov-border); padding-block-start: var(--space-3, 0.75rem); }
 .ra-redline { margin-block-end: var(--space-3, 0.75rem); }
 .ra-redline-acts { display: flex; gap: var(--space-2, 0.5rem); }
 .ra-propose { margin-block-start: var(--space-3, 1rem); }
 .ra-propose-row { display: flex; gap: var(--space-2, 0.5rem); margin-block-end: var(--space-2, 0.5rem); }
 .ra-propose-row input { flex: 1 1 auto; }
-.econ-note { font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted, #778); }
-.econ-absent { color: var(--gov-fg-muted, #667); font-style: italic; padding: var(--space-3, 1rem); background: var(--gov-surface-subtle, #eef); border-radius: 0.5rem; }
-.ra-err { color: var(--gov-danger, #b00); font-size: var(--text-sm, 0.875rem); }
+.econ-note { font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted); }
+.econ-absent { color: var(--gov-fg-muted); font-style: italic; padding: var(--space-3, 1rem); background: var(--gov-surface-subtle); border-radius: 0.5rem; }
+.ra-err { color: var(--gov-danger); font-size: var(--text-sm, 0.875rem); }
 </style>

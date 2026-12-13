@@ -204,7 +204,7 @@ const roleLabel = (role) => classLabels.value[role]?.label ?? role;
 <style scoped>
 .stipend-formula {
     font-family: var(--font-mono, monospace);
-    background: var(--gov-surface-subtle, #eef);
+    background: var(--gov-surface-subtle);
     padding: var(--space-3, 1rem);
     border-radius: 0.5rem;
     margin: 0;
@@ -220,12 +220,12 @@ const roleLabel = (role) => classLabels.value[role]?.label ?? role;
 }
 .econ-facts dt {
     font-size: var(--text-sm, 0.875rem);
-    color: var(--gov-fg-muted, #667);
+    color: var(--gov-fg-muted);
 }
 .econ-facts dd {
     margin: 0;
     font-size: var(--text-lg, 1.25rem);
-    color: var(--gov-fg, #223);
+    color: var(--gov-fg);
 }
 .stipend-classes {
     display: grid;
@@ -233,7 +233,7 @@ const roleLabel = (role) => classLabels.value[role]?.label ?? role;
     gap: var(--space-3, 1rem);
 }
 .stipend-class {
-    border: 1px solid var(--gov-border, #dde);
+    border: 1px solid var(--gov-border);
     border-radius: 0.5rem;
     padding: var(--space-3, 1rem);
 }
@@ -244,7 +244,7 @@ const roleLabel = (role) => classLabels.value[role]?.label ?? role;
     gap: var(--space-2, 0.5rem);
 }
 .stipend-bump {
-    color: var(--gov-fg, #223);
+    color: var(--gov-fg);
     font-weight: 600;
 }
 .stipend-examples {
@@ -255,7 +255,7 @@ const roleLabel = (role) => classLabels.value[role]?.label ?? role;
 .stipend-examples td {
     text-align: start;
     padding: var(--space-2, 0.5rem);
-    border-block-end: 1px solid var(--gov-border, #dde);
+    border-block-end: 1px solid var(--gov-border);
 }
 .stipend-split {
     display: grid;

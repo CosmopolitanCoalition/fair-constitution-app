@@ -106,7 +106,7 @@ async function share() {
     flex: 1 1 18rem;
 }
 .invite-error {
-    color: var(--color-danger, #b91c1c);
+    color: var(--color-danger);
     font-size: 0.85rem;
     margin-block-start: var(--space-1);
 }

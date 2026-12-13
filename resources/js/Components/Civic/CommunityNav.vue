@@ -39,10 +39,10 @@ const active = (path) => current.value === path || (path === '/civic/rooms' && c
 
 <style scoped>
 .community-nav { margin-bottom: var(--space-3); }
-.community-nav-links { display: flex; flex-wrap: wrap; gap: .35rem; border-bottom: 1px solid var(--border, #d5dbe0); padding-bottom: .6rem; }
+.community-nav-links { display: flex; flex-wrap: wrap; gap: .35rem; border-bottom: 1px solid var(--border); padding-bottom: .6rem; }
 .community-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; border: 1px solid transparent; border-radius: .5rem; padding: .45rem .75rem; text-decoration: none; font-size: .875rem; color: inherit; }
 .community-nav a:hover { text-decoration: underline; }
-.community-nav a[aria-current="page"] { background: var(--surface-raised, #edf2f4); color: var(--text-primary, #18343d); border-color: var(--border, #aabcc5); font-weight: 650; }
-.community-nav a:focus-visible { outline: 3px solid var(--accent, #a57924); outline-offset: 2px; }
-.community-nav p { margin: .65rem 0 0; font-size: .8rem; color: var(--gov-fg-muted, var(--text-secondary, #566573)); } /* W-0447: the fallback grey measured 3.36:1 on the dark shell; the gov token follows the theme */
+.community-nav a[aria-current="page"] { background: var(--surface-raised); color: var(--text-primary); border-color: var(--border); font-weight: 650; }
+.community-nav a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.community-nav p { margin: .65rem 0 0; font-size: .8rem; color: var(--gov-fg-muted); } /* W-0447: the fallback grey measured 3.36:1 on the dark shell; the gov token follows the theme */
 </style>

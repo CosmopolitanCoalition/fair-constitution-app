@@ -303,7 +303,7 @@ function submitApprove(movementId) {
     gap: var(--space-2, 0.5rem);
 }
 .jl-card {
-    border: 1px solid var(--gov-border, #dde);
+    border: 1px solid var(--gov-border);
     border-radius: 0.5rem;
     padding: var(--space-3, 1rem);
     margin-block-end: var(--space-3, 1rem);
@@ -317,11 +317,11 @@ function submitApprove(movementId) {
 }
 .jl-head h3 {
     margin: 0;
-    color: var(--gov-fg, #223);
+    color: var(--gov-fg);
 }
 .jl-vis {
     font-size: var(--text-sm, 0.875rem);
-    color: var(--gov-fg-muted, #667);
+    color: var(--gov-fg-muted);
 }
 .jl-balance {
     margin-block: var(--space-2, 0.5rem);
@@ -330,10 +330,10 @@ function submitApprove(movementId) {
 .jl-movements h4,
 .jl-propose h4 {
     margin: var(--space-3, 1rem) 0 var(--space-2, 0.5rem);
-    color: var(--gov-fg, #223);
+    color: var(--gov-fg);
 }
 .jl-movement {
-    border-block-start: 1px solid var(--gov-border, #dde);
+    border-block-start: 1px solid var(--gov-border);
     padding-block: var(--space-2, 0.5rem);
 }
 .jl-movement p {
