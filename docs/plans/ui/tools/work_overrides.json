@@ -55,10 +55,10 @@
    "title": "Measure provisioning and sim performance on a disposable host"
   },
   "W-0345": {
-   "status": "deferred",
-   "note": "We will readdress on actual mesh joining.",
-   "date": "2026-09-14",
-   "title": "Verify two-node mesh join, signed transfer and rejoin"
+   "status": "moot",
+   "note": "Operator ruling 2026-12-13: closed as no longer needed (conference period).",
+   "date": "2026-12-13",
+   "title": "x"
   },
   "W-0250": {
    "status": "moot",
@@ -97,10 +97,10 @@
    "title": "Add per-lane test database to retire the freeze-window gate"
   },
   "W-0172": {
-   "status": "deferred",
-   "note": "Not going to do this for now.",
-   "date": "2026-09-14",
-   "title": "Build the Capacitor iOS and Android wrapper with geofenced GPS"
+   "status": "moot",
+   "note": "Operator ruling 2026-12-13: closed as no longer needed (conference period).",
+   "date": "2026-12-13",
+   "title": "x"
   },
   "W-0301": {
    "status": "moot",
@@ -181,10 +181,10 @@
    "title": "Validate demo and beta world modes separately with prerequisites"
   },
   "W-0351": {
-   "status": "blocked",
-   "note": "This will happen post build. Also I thought this was already done.",
-   "date": "2026-09-14",
-   "title": "Execute the full simulated D1 presentation on the demo setup"
+   "status": "moot",
+   "note": "Operator ruling 2026-12-13: closed as no longer needed (conference period).",
+   "date": "2026-12-13",
+   "title": "x"
   },
   "W-0248": {
    "status": "moot",
