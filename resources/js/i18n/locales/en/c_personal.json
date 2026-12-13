@@ -1426,10 +1426,10 @@
   "nbx_name_failed": "The name could not be saved. Try again.",
   "nbx_find_title": "Find the boxes for an address",
   "nbx_find_label": "Address",
-  "nbx_find_sample": "alex@rivers.mecklenburg.nc.usa.earth",
+  "nbx_find_sample": "alex{'@'}rivers.mecklenburg.nc.usa.earth",
   "nbx_find_go": "Find",
   "nbx_find_none": "No box was found for this address.",
-  "nbx_find_invalid": "This is not an address. Write a name, then @, then the places.",
+  "nbx_find_invalid": "This is not an address. Write a name, then {'@'}, then the places.",
   "nbx_find_failed": "The search did not work. Try again.",
   "nbx_find_stopped": "The search stopped early. There may be more boxes."
 }

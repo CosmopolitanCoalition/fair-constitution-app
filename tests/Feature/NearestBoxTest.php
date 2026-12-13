@@ -377,6 +377,22 @@ class NearestBoxTest extends TestCase
         $this->assertSame($sent, Http::recorded()->count());
     }
 
+    public function test_a_listed_box_with_an_address_on_this_machine_or_network_is_not_asked(): void
+    {
+        $this->tree();
+        // Earth lists the box below it at an address on the reader's own machine.
+        $this->boxes['usa']['url'] = 'https://127.0.0.1';
+
+        $result = app(BoxResolver::class)->resolve('alex@'.self::CHAIN);
+        $this->assertSame(['this_box:'.self::CHAIN, 'tree:earth'], $this->names($result));
+        Http::assertSentCount(1);
+
+        Cache::flush();
+        $this->boxes['usa']['url'] = 'https://redis';
+        $this->assertSame(['this_box:'.self::CHAIN, 'tree:earth'], $this->names(app(BoxResolver::class)->resolve('alex@'.self::CHAIN)));
+        Http::assertSentCount(2);
+    }
+
     public function test_the_walk_stops_at_the_hop_limit(): void
     {
         $this->tree();

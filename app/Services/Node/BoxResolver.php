@@ -204,7 +204,7 @@ class BoxResolver
                     continue;
                 }
                 $url = self::webUrl($listed['addresses']);
-                if ($url === null) {
+                if ($url === null || ! self::publicAddress($url)) {
                     continue;
                 }
                 $queue[$pid] = ['server_id' => $pid, 'public_key' => $listed['public_key'], 'url' => $url, 'name' => $listed['name'], 'trust' => 'delegated', 'vouched' => $vouched];
@@ -395,7 +395,40 @@ class BoxResolver
             return ['document' => null, 'reason' => 'unreachable'];
         }
 
-        return $this->reach->open($response->json(), $entry['server_id'], $entry['public_key']);
+        try {
+            return $this->reach->open($response->json(), $entry['server_id'], $entry['public_key']);
+        } catch (\Throwable) {
+            // A signed document with a field of the wrong type is refused. It never stops the lookup.
+            return ['document' => null, 'reason' => 'malformed'];
+        }
+    }
+
+    /**
+     * Is this the address of a box on the public internet? A box that another box's document
+     * listed is asked only at such an address, so a document cannot point this node at its own
+     * machine or its own network. A pinned peer keeps the address the operator gave it.
+     * The check reads the text of the address. It does not look the name up.
+     */
+    private static function publicAddress(string $url): bool
+    {
+        $host = strtolower(trim((string) parse_url($url, PHP_URL_HOST), '[]'));
+        if ($host === '') {
+            return false;
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+        }
+        // A name with one label is a machine on this network, for example a container name.
+        if (! str_contains($host, '.')) {
+            return false;
+        }
+        foreach (['.localhost', '.local', '.internal', '.lan', '.home.arpa'] as $suffix) {
+            if (str_ends_with($host, $suffix)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** @param array{document: array<string, mixed>|null, reason: string|null} $result */
