@@ -17,6 +17,8 @@ const tiles = computed(() => [
         pill: s.value.services ? t('c_personal.set_state_connected', { n: s.value.services }) : t('c_personal.set_state_none'), ok: s.value.services > 0 },
     { href: '/connections', mark: '🗝', title: t('c_personal.set_nav_keys'), body: t('c_personal.set_tile_keys'),
         pill: t('c_personal.set_state_stored', { n: s.value.secrets || 0 }), ok: s.value.secrets > 0 },
+    { href: '/settings/interfaces', mark: '⌁', title: t('c_personal.ifc_nav'), body: t('c_personal.ifc_tile'),
+        pill: s.value.devices ? t('c_personal.ifc_tile_state', { n: s.value.devices }) : null, ok: s.value.devices > 0 },
     { href: '/system/app', mark: '▣', title: t('c_personal.set_nav_app'), body: t('c_personal.set_tile_app') },
     { href: '/system/accessibility', mark: 'Aa', title: t('c_personal.set_nav_access'), body: t('c_personal.set_tile_access') },
     ...(operator.value ? [{ href: '/node/people', mark: '☰', title: t('c_personal.set_nav_people'), body: t('c_personal.set_tile_people') }] : []),
