@@ -3224,14 +3224,21 @@ class SetupController extends Controller
      */
     public function refreshProgressSnapshot(): void
     {
-        $seen = (int) Cache::get('autoscale.progress.viewer_seen', 0);
-        if ($seen === 0 || (now()->timestamp - $seen) > self::PROGRESS_VIEWER_TTL) {
+        if (! self::progressViewerPresent()) {
             return; // nobody watching — do not scan the ledger
         }
         $run = \App\Models\AutoscaleRun::query()->orderByDesc('created_at')->first();
         if ($run !== null) {
             $this->storeProgressSnapshot($run);
         }
+    }
+
+    /** Has a viewer polled the Step 3 dashboard inside PROGRESS_VIEWER_TTL? One cache read. */
+    public static function progressViewerPresent(): bool
+    {
+        $seen = (int) Cache::get('autoscale.progress.viewer_seen', 0);
+
+        return $seen !== 0 && (now()->timestamp - $seen) <= self::PROGRESS_VIEWER_TTL;
     }
 
     /** The in-flight scope list (the live sweep view), indexed and cheap. */

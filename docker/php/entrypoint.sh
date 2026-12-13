@@ -255,5 +255,147 @@ if [ -f /var/www/html/.env ]; then
     chmod 660      /var/www/html/.env 2>/dev/null || true
 fi
 
+# ── php-fpm sized from the container (web container only) ─────────────────
+# The pool used to be a fixed 16 workers and a 256 MB code cache whatever the
+# container was given. On a container of about 590 MB that is more than the
+# container holds, and the kernel killed php-fpm. The numbers below are derived
+# at every start from the memory this container really has, so a resize is
+# followed on the next start and the same file fits a small board and a large
+# server.
+#
+#   limit        the container memory limit (cgroup v2, then v1), or host RAM
+#                when the container has no limit
+#   code cache   an eighth of the limit, 64 to 256 MB (shared by all workers)
+#   budget       80% of the limit, less the code cache
+#   workers      budget / memory one worker needs, 2 at least, 4 per core at most
+#   request cap  half the budget, 128 MB to 6 GB (memory_limit for web requests)
+#
+# Each value has an override, set in .env and passed in by docker-compose:
+#   CGA_FPM_MEM_PCT       share of the limit php-fpm may plan for (default 80)
+#   CGA_FPM_WORKER_MB     memory one worker needs beyond the shared cache (default 64)
+#   CGA_FPM_MAX_CHILDREN  the worker count itself
+#   CGA_FPM_OPCACHE_MB    the code cache size
+#   CGA_FPM_MEMORY_MB     the per-request memory cap
+#   CGA_FPM_MAX_REQUESTS  requests a worker serves before it is replaced (default 500)
+#   CGA_FPM_DERIVE=0      write nothing; the image defaults apply
+# The result is written to two small files that load after the image defaults,
+# and one line is logged so the numbers in use are visible in the container log.
+fpm_whole() {
+    # Print $1 when it is a whole number above zero, else $2.
+    case "$1" in
+        ''|*[!0-9]*) printf '%s' "$2" ;;
+        *) if [ "$1" -gt 0 ]; then printf '%s' "$1"; else printf '%s' "$2"; fi ;;
+    esac
+}
+fpm_limit_mb() {
+    host_kb="$(awk '/^MemTotal:/ {print $2; exit}' /proc/meminfo 2>/dev/null || true)"
+    host_mb=$(( $(fpm_whole "$host_kb" 0) / 1024 ))
+    raw=""
+    if [ -r /sys/fs/cgroup/memory.max ]; then
+        raw="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || true)"
+    elif [ -r /sys/fs/cgroup/memory/memory.limit_in_bytes ]; then
+        raw="$(cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || true)"
+    fi
+    case "$raw" in
+        ''|*[!0-9]*) lim_mb=0 ;;              # "max" or unreadable: no container limit
+        *) if [ "${#raw}" -gt 15 ]; then lim_mb=0; else lim_mb=$(( raw / 1048576 )); fi ;;
+    esac
+    # A limit above host RAM (the cgroup v1 "unlimited" number) is no limit.
+    if [ "$lim_mb" -le 0 ] || { [ "$host_mb" -gt 0 ] && [ "$lim_mb" -gt "$host_mb" ]; }; then
+        lim_mb="$host_mb"
+    fi
+    printf '%s' "$lim_mb"
+}
+case "$*" in
+  *php-fpm*)
+    if [ "${CGA_FPM_DERIVE:-1}" != "0" ]; then
+        limit_mb="$(fpm_limit_mb)"
+        if [ "$limit_mb" -gt 0 ]; then
+            pct="$(fpm_whole "${CGA_FPM_MEM_PCT:-}" 80)"
+            if [ "$pct" -gt 95 ]; then pct=95; fi
+            worker_mb="$(fpm_whole "${CGA_FPM_WORKER_MB:-}" 64)"
+            cores="$(fpm_whole "$(nproc 2>/dev/null || true)" 1)"
+
+            opcache_mb=$(( limit_mb / 8 ))
+            if [ "$opcache_mb" -lt 64 ]; then opcache_mb=64; fi
+            if [ "$opcache_mb" -gt 256 ]; then opcache_mb=256; fi
+            opcache_mb="$(fpm_whole "${CGA_FPM_OPCACHE_MB:-}" "$opcache_mb")"
+
+            budget_mb=$(( limit_mb * pct / 100 - opcache_mb ))
+            if [ "$budget_mb" -lt "$worker_mb" ]; then budget_mb="$worker_mb"; fi
+
+            ceiling=$(( cores * 4 ))
+            if [ "$ceiling" -lt 4 ]; then ceiling=4; fi
+            children=$(( budget_mb / worker_mb ))
+            if [ "$children" -gt "$ceiling" ]; then children="$ceiling"; fi
+            if [ "$children" -lt 2 ]; then children=2; fi
+            children="$(fpm_whole "${CGA_FPM_MAX_CHILDREN:-}" "$children")"
+
+            start=$(( children / 4 ));  if [ "$start" -lt 1 ]; then start=1; fi
+            spare_min=$(( children / 8 )); if [ "$spare_min" -lt 1 ]; then spare_min=1; fi
+            spare_max=$(( children / 2 )); if [ "$spare_max" -lt "$start" ]; then spare_max="$start"; fi
+
+            request_mb=$(( budget_mb / 2 ))
+            if [ "$request_mb" -lt 128 ]; then request_mb=128; fi
+            if [ "$request_mb" -gt 6144 ]; then request_mb=6144; fi
+            request_mb="$(fpm_whole "${CGA_FPM_MEMORY_MB:-}" "$request_mb")"
+            max_requests="$(fpm_whole "${CGA_FPM_MAX_REQUESTS:-}" 500)"
+
+            pool_file=/usr/local/etc/php-fpm.d/zzz-derived-pool.conf
+            ini_file=/usr/local/etc/php/conf.d/zzz-derived.ini
+            if {
+                printf '; Written by docker/php/entrypoint.sh at container start. Do not edit: set CGA_FPM_* in .env.\n'
+                printf '[www]\n'
+                printf 'pm = dynamic\n'
+                printf 'pm.max_children = %s\n' "$children"
+                printf 'pm.start_servers = %s\n' "$start"
+                printf 'pm.min_spare_servers = %s\n' "$spare_min"
+                printf 'pm.max_spare_servers = %s\n' "$spare_max"
+                printf 'pm.max_requests = %s\n' "$max_requests"
+                printf 'php_value[memory_limit] = %sM\n' "$request_mb"
+            } > "$pool_file" 2>/dev/null && {
+                printf '; Written by docker/php/entrypoint.sh at container start. Do not edit: set CGA_FPM_OPCACHE_MB in .env.\n'
+                printf 'opcache.memory_consumption = %s\n' "$opcache_mb"
+            } > "$ini_file" 2>/dev/null; then
+                echo "[entrypoint] php-fpm derived: limit ${limit_mb} MB, ${cores} core(s) -> ${children} workers x ${worker_mb} MB, code cache ${opcache_mb} MB, request cap ${request_mb} MB, recycle after ${max_requests} requests" >&2
+            else
+                echo "[entrypoint] php-fpm derive: could not write the pool files; the image defaults apply" >&2
+            fi
+        else
+            echo "[entrypoint] php-fpm derive: memory limit not readable; the image defaults apply" >&2
+        fi
+    fi
+    ;;
+esac
+
+# ── The scheduler reaps its finished background commands ──────────────────
+# `schedule:work` starts background commands every minute. Each one is left
+# without a parent when the short `schedule:run` process that started it ends,
+# and the kernel hands it to process 1 of the container. When process 1 is PHP
+# it never collects them, so every finished command stays in the process table
+# as a dead entry. Thousands pile up in hours; when the table is full the shell
+# cannot start anything and scheduled commands end with exit code 2.
+#
+# docker-compose now runs the scheduler with `init: true`, which puts a small
+# init at process 1 to collect them. This block covers a container started
+# without it: when this script is process 1 and the command is the scheduler,
+# the shell stays as process 1 (bash collects every finished child, adopted
+# ones included), runs the scheduler as its child, and passes stop signals on.
+case "$*" in
+  *schedule:work*)
+    if [ "$$" = "1" ]; then
+        echo "[entrypoint] scheduler: this shell stays as process 1 and collects finished background commands" >&2
+        docker-php-entrypoint "$@" &
+        child=$!
+        trap 'kill -TERM "$child" 2>/dev/null || true' TERM INT
+        rc=0
+        while kill -0 "$child" 2>/dev/null; do
+            wait "$child" && rc=0 || rc=$?
+        done
+        exit "$rc"
+    fi
+    ;;
+esac
+
 # Hand off to the upstream php image's entrypoint, which exec's CMD.
 exec docker-php-entrypoint "$@"

@@ -7,6 +7,7 @@ use App\Models\SimRun;
 use App\Jobs\SimWorkerJob;
 use App\Services\AuditService;
 use App\Support\HostCapacity;
+use App\Support\RunsInFlight;
 use App\Support\SimClaims;
 use App\Support\SimWorldCounters;
 use Illuminate\Console\Command;
@@ -101,6 +102,16 @@ class SimPumpCommand extends Command
         // advance a run, so the kick must share the tick's gate. A run that
         // cannot get the lock just returns: another pump already holds the
         // engine, and the work it would have done is being done.
+        //
+        // The idle answer comes before the locks and costs one read. With no
+        // queued, running or halted run there is no phase to advance, so the
+        // tick takes no lock and holds no advisory lock.
+        if (! RunsInFlight::active('sim')) {
+            $this->line('No active simulation run. Nothing to do.');
+
+            return self::SUCCESS;
+        }
+
         $lock = Cache::lock(self::EXEC_LOCK, 120);
 
         if (! $lock->get()) {

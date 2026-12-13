@@ -36,7 +36,10 @@ class GeodataChainDownloadCommand extends Command
         $controlDir = base_path('scripts/etl/control');
         $marker     = $controlDir.'/chain_pull.json';
         if (! is_file($marker)) {
-            return self::SUCCESS;   // nothing to chain
+            // The idle answer is one file check and no database read.
+            $this->line('No finished download is waiting. Nothing to do.');
+
+            return self::SUCCESS;
         }
 
         // An active supervisor run (the download itself, or anything else)

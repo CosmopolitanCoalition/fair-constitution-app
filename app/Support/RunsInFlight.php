@@ -33,6 +33,21 @@ final class RunsInFlight
         'media'     => ['table' => 'media_pulls',    'statuses' => ['running', 'halted']],
     ];
 
+    /**
+     * Is a run of this one kind active? One small indexed read and nothing else,
+     * so an every-minute pump can ask it first and stop when the answer is no.
+     * The table is not probed: a pump only runs on a migrated box.
+     */
+    public static function active(string $kind): bool
+    {
+        $spec = self::KINDS[$kind] ?? null;
+        if ($spec === null) {
+            return false;
+        }
+
+        return DB::table($spec['table'])->whereIn('status', $spec['statuses'])->exists();
+    }
+
     /** The kind of the first active run found, or null when the box is idle. */
     public static function any(): ?string
     {

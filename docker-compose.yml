@@ -76,6 +76,16 @@ services:
       # lane pool by MEM_HORIZON, and config:cache (run in THIS container) bakes that width.
       # mem_limit alone never enters the process env (WoS 2026-09-08: memLanes unbounded).
       MEM_HORIZON: ${MEM_HORIZON:-}
+      # php-fpm sizing. The entrypoint derives the worker count, the code cache and
+      # the per-request memory cap from this container's memory limit at every
+      # start. Each of these overrides one derived value; empty means derived.
+      CGA_FPM_DERIVE: ${CGA_FPM_DERIVE:-1}
+      CGA_FPM_MEM_PCT: ${CGA_FPM_MEM_PCT:-}
+      CGA_FPM_WORKER_MB: ${CGA_FPM_WORKER_MB:-}
+      CGA_FPM_MAX_CHILDREN: ${CGA_FPM_MAX_CHILDREN:-}
+      CGA_FPM_OPCACHE_MB: ${CGA_FPM_OPCACHE_MB:-}
+      CGA_FPM_MEMORY_MB: ${CGA_FPM_MEMORY_MB:-}
+      CGA_FPM_MAX_REQUESTS: ${CGA_FPM_MAX_REQUESTS:-}
     healthcheck:
       # vendor/autoload.php exists once the entrypoint's composer install finishes —
       # at which point php-fpm is listening. The generous window (start_period +
@@ -631,6 +641,11 @@ services:
       context: .
       dockerfile: docker/php/Dockerfile
     container_name: ${CONTAINER_PREFIX:-fc}_scheduler
+    # A small init runs as process 1 and collects finished processes. The
+    # scheduler starts background commands every minute; without this each one
+    # stayed in the process table after it ended, and when the table filled,
+    # scheduled commands could not start (exit code 2).
+    init: true
     mem_limit: ${MEM_SCHEDULER:-512m}
     memswap_limit: ${MEM_SCHEDULER:-512m}
     restart: unless-stopped
