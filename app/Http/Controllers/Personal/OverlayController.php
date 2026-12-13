@@ -14,6 +14,10 @@ class OverlayController extends Controller
     {
         $uid = (string) $r->user()->id;
         $a = $approvals->pending($uid);
+        // A shared display cannot decide a maintenance request, so it does not show one.
+        if (\App\Support\DisplaySession::isKiosk($r)) {
+            $a = $a->reject(fn ($x) => $x->kind === 'admin')->values();
+        }
         $card = $a->first() ? ['type' => 'approval'] + (array) $a->first() : null;
         if (! $card) {
             $q = DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')
@@ -41,9 +45,15 @@ class OverlayController extends Controller
     public function decide(Request $r, Approvals $approvals)
     {
         $d = $r->validate(['id' => 'required|uuid', 'approve' => 'required|boolean']);
+        // A request for a maintenance action is decided only by the node owner on their own signed-in session, never on a shared display.
+        $admin = app(\App\Services\Admin\AdminCommands::class);
+        $isAdmin = $admin->owns((string) $r->user()->id, $d['id']);
+        abort_if($isAdmin && ! $admin->mayUse($r), 403, 'Only the node owner decides this, from their own signed-in device.');
         abort_unless($approvals->decide((string) $r->user()->id, $d['id'], (bool) $d['approve'], 'screen'), 409);
-        // An approved request that stands for an assistant tool runs now, once.
-        $ran = $d['approve'] ? app(\App\Services\Assistant\AssistantService::class)->runApproved((string) $r->user()->id, $d['id']) : null;
+        // An approved request that stands for an assistant tool or a maintenance action runs now, once.
+        $ran = $isAdmin
+            ? $admin->decided((string) $r->user()->id, $d['id'], (bool) $d['approve'])
+            : ($d['approve'] ? app(\App\Services\Assistant\AssistantService::class)->runApproved((string) $r->user()->id, $d['id']) : null);
 
         return $this->state($r, $approvals) + ['ran' => $ran];
     }

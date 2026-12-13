@@ -363,6 +363,14 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::get('/assistant/agent/data', [\App\Http\Controllers\Node\CodingAgentController::class, 'data'])->middleware('throttle:60,1,jv-node-agent-data')->name('node.assistant.agent.data');
     Route::get('/assistant/agent/runs/{id}', [\App\Http\Controllers\Node\CodingAgentController::class, 'run'])->whereUuid('id')->middleware('throttle:120,1,jv-node-agent-run')->name('node.assistant.agent.run');
     Route::put('/assistant/agent', [\App\Http\Controllers\Node\CodingAgentController::class, 'save'])->middleware('throttle:20,1,jv-node-agent-save')->name('node.assistant.agent.save');
+    // W-0552, W-0553 - maintenance actions from a fixed catalogue and the assistant lab notes. Both are for the node owner only.
+    Route::get('/commands', [\App\Http\Controllers\Node\AdminCommandsController::class, 'page'])->name('node.commands');
+    Route::get('/commands/data', [\App\Http\Controllers\Node\AdminCommandsController::class, 'data'])->middleware('throttle:60,1,jv-node-commands-data')->name('node.commands.data');
+    Route::post('/commands/run', [\App\Http\Controllers\Node\AdminCommandsController::class, 'run'])->middleware('throttle:20,1,jv-node-commands-run')->name('node.commands.run');
+    Route::get('/lab', [\App\Http\Controllers\Node\AssistantLabController::class, 'page'])->name('node.lab');
+    Route::get('/lab/export', [\App\Http\Controllers\Node\AssistantLabController::class, 'export'])->middleware('throttle:20,1,jv-node-lab-export')->name('node.lab.export');
+    Route::post('/lab', [\App\Http\Controllers\Node\AssistantLabController::class, 'store'])->middleware('throttle:30,1,jv-node-lab-save')->name('node.lab.store');
+    Route::patch('/lab/{id}', [\App\Http\Controllers\Node\AssistantLabController::class, 'update'])->whereUuid('id')->middleware('throttle:60,1,jv-node-lab-save')->name('node.lab.update');
 });
 
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,

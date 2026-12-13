@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Services\Admin\Actions;
+
+use App\Services\Admin\AdminAction;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/** Lists the newest failed background jobs. */
+class FailedJobs extends AdminAction
+{
+    /** The most jobs one answer lists. */
+    public const LIMIT = 10;
+
+    public function id(): string
+    {
+        return 'failed_jobs';
+    }
+
+    public function name(): string
+    {
+        return 'List failed jobs';
+    }
+
+    public function description(): string
+    {
+        return 'Lists the newest failed background jobs, at most ten, with the first line of each error.';
+    }
+
+    public function changes(): bool
+    {
+        return false;
+    }
+
+    public function preview(array $args): string
+    {
+        return 'Read the newest '.self::LIMIT.' rows of the failed jobs list.';
+    }
+
+    public function phrases(): array
+    {
+        return ['failed jobs'];
+    }
+
+    /** A query on the failed jobs table, or null when this node keeps no such table. */
+    public static function table(): ?Builder
+    {
+        $table = (string) (config('queue.failed.table') ?: 'failed_jobs');
+        // The connection the failed-job setting names comes first, then the node's main connection.
+        foreach (array_unique([config('queue.failed.database'), null]) as $connection) {
+            try {
+                if (Schema::connection($connection)->hasTable($table)) {
+                    return DB::connection($connection)->table($table);
+                }
+            } catch (\Throwable) {
+                // A connection that cannot be reached holds no list to read.
+            }
+        }
+
+        return null;
+    }
+
+    public function run(array $args): string
+    {
+        $query = self::table();
+        if ($query === null) {
+            return 'The failed jobs list cannot be read on this node.';
+        }
+        $rows = $query->orderByDesc('id')->limit(self::LIMIT)->get(['uuid', 'queue', 'payload', 'exception', 'failed_at']);
+        if ($rows->isEmpty()) {
+            return 'No failed jobs.';
+        }
+        $lines = [];
+        foreach ($rows as $row) {
+            $name = (string) (json_decode((string) $row->payload, true)['displayName'] ?? 'job');
+            $error = mb_substr((string) strtok((string) $row->exception, "\n"), 0, 200);
+            $lines[] = $row->uuid.' | '.$name.' | queue '.$row->queue.' | failed '.$row->failed_at."\n  ".$error;
+        }
+
+        return implode("\n", $lines);
+    }
+}

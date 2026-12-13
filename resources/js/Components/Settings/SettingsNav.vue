@@ -30,6 +30,8 @@ const items = computed(() => kitFilter([
     ...(page.props.auth?.user?.is_operator ? [{ id: 'backups', href: '/node/backups', label: t('c_personal.set_nav_backups'), hint: t('c_personal.set_nav_backups_hint') }] : []),
     ...(page.props.auth?.user?.is_operator ? [{ id: 'assistant_shared', href: '/node/assistant/shared', label: t('c_personal.afl_nav'), hint: t('c_personal.afl_nav_hint') }] : []),
     ...(page.props.auth?.user?.is_operator ? [{ id: 'agent', href: '/node/assistant/agent', label: t('c_personal.cab_nav'), hint: t('c_personal.cab_nav_hint') }] : []),
+    ...(page.props.auth?.user?.is_operator ? [{ id: 'commands', href: '/node/commands', label: t('c_personal.acl_nav_commands'), hint: t('c_personal.acl_nav_commands_hint') }] : []),
+    ...(page.props.auth?.user?.is_operator ? [{ id: 'lab', href: '/node/lab', label: t('c_personal.acl_nav_lab'), hint: t('c_personal.acl_nav_lab_hint') }] : []),
 ], page.props.nodeKits?.off_paths));
 </script>
 
