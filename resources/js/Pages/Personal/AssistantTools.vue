@@ -1,0 +1,115 @@
+<script setup>
+/**
+ * The assistant tools page (W-0525). It lists every tool the assistant has, in plain words:
+ * what it does, what it reads, what it changes, and whether it asks first.
+ * A person switches a tool or a whole toolkit for their own assistant. The head of a household
+ * switches it for the household's shared display. The node operator forbids it for everyone.
+ * The node comes first, then the household, then the person.
+ */
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import { csrfFetch } from '@/lib/csrf';
+
+const props = defineProps({ toolkits: Array, tools: Array, households: Array, can_node: Boolean });
+const { t } = useI18n();
+const state = ref({ toolkits: props.toolkits, tools: props.tools, households: props.households });
+const busy = ref(false), error = ref(''), notice = ref('');
+// Who the switches on the page are for: "me", "node", or the id of a household this person heads.
+const scope = ref('me');
+const home = computed(() => state.value.households.find(h => h.id === scope.value) || null);
+const toolsOf = kit => state.value.tools.filter(x => x.toolkit === kit.id);
+
+// Is the toolkit switch on, for the owner chosen above?
+const kitOn = kit => {
+    if (scope.value === 'node') return !kit.node_off;
+    if (home.value) return !home.value.toolkits_off.includes(kit.id);
+    return !kit.mine_off;
+};
+// Is the tool switch on, for the owner chosen above?
+const toolOn = x => {
+    if (scope.value === 'node') return !x.node_off;
+    if (home.value) return !home.value.tools_off.includes(x.id);
+    return !x.mine_off;
+};
+// The node's limit locks the switch for everyone but the operator's own node view.
+const kitLocked = kit => scope.value !== 'node' && kit.node_off;
+const toolLocked = x => scope.value !== 'node' && (x.node_off || state.value.toolkits.find(k => k.id === x.toolkit)?.node_off);
+// Why a tool does not run for this person right now, in one sentence. Empty when it runs.
+const why = x => {
+    if (x.status === 'not_built') return t('c_personal.tcs_why_not_built');
+    if (!x.kit_on) return t('c_personal.tcs_why_kit');
+    if (toolLocked(x) || (scope.value === 'node' && !toolOn(x))) return t('c_personal.tcs_why_node');
+    if (scope.value === 'me' && !x.on) return t('c_personal.tcs_why_mine');
+    return '';
+};
+
+// A refused or failed switch puts the checkbox back, so the page never shows a state that was not saved.
+async function flip(kind, id, on, box = null) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const body = { scope: home.value ? 'household' : scope.value, household_id: home.value?.id || null, kind, id, on };
+        const r = await csrfFetch('/settings/tools/switch', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        state.value = { toolkits: j.toolkits, tools: j.tools, households: j.households };
+        notice.value = t('c_personal.tcs_saved');
+    } catch (e) { error.value = e.message; if (box) box.checked = !on; } finally { busy.value = false; }
+}
+</script>
+
+<template>
+    <SettingsShell current="tools" :title="t('c_personal.tcs_title')">
+        <template #intro>{{ t('c_personal.tcs_intro') }}</template>
+        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+
+        <section class="app-setting-card" aria-labelledby="tcs-who">
+            <h3 id="tcs-who">{{ t('c_personal.tcs_who') }}</h3>
+            <label>{{ t('c_personal.tcs_who_label') }}
+                <select v-model="scope" :disabled="busy">
+                    <option value="me">{{ t('c_personal.tcs_who_me') }}</option>
+                    <option v-for="h in state.households" :key="h.id" :value="h.id">{{ t('c_personal.tcs_who_household', { name: h.name }) }}</option>
+                    <option v-if="can_node" value="node">{{ t('c_personal.tcs_who_node') }}</option>
+                </select>
+            </label>
+            <p class="muted">{{ scope === 'node' ? t('c_personal.tcs_who_node_note') : home ? t('c_personal.tcs_who_household_note') : t('c_personal.tcs_who_me_note') }}</p>
+            <p class="muted">{{ t('c_personal.tcs_order') }}</p>
+        </section>
+
+        <section v-for="kit in state.toolkits" :key="kit.id" class="app-setting-card" :aria-labelledby="`tcs-kit-${kit.id}`">
+            <h3 :id="`tcs-kit-${kit.id}`">{{ kit.name }}</h3>
+            <p class="muted">{{ kit.note }}</p>
+            <label>
+                <input type="checkbox" :checked="kitOn(kit) && !kitLocked(kit)" :disabled="busy || kitLocked(kit)" @change="flip('toolkit', kit.id, $event.target.checked, $event.target)">
+                {{ t('c_personal.tcs_kit_switch', { name: kit.name }) }}
+            </label>
+            <p v-if="kitLocked(kit)" class="muted">{{ t('c_personal.tcs_kit_locked') }}</p>
+
+            <ul class="tcs-tools">
+                <li v-for="x in toolsOf(kit)" :key="x.id">
+                    <h4>{{ x.name }} <span class="settings-pill" :class="{ 'settings-pill--ok': x.status === 'built' }">{{ t(`c_personal.tcs_status_${x.status}`) }}</span></h4>
+                    <p>{{ x.does }}</p>
+                    <dl>
+                        <dt>{{ t('c_personal.tcs_reads') }}</dt><dd>{{ x.reads }}</dd>
+                        <dt>{{ t('c_personal.tcs_writes') }}</dt><dd>{{ x.writes }}</dd>
+                        <dt>{{ t('c_personal.tcs_asks') }}</dt><dd>{{ x.needs_approval ? t('c_personal.tcs_asks_yes') : t('c_personal.tcs_asks_no') }}</dd>
+                    </dl>
+                    <label>
+                        <input type="checkbox" :checked="toolOn(x) && !toolLocked(x)" :disabled="busy || toolLocked(x)" @change="flip('tool', x.id, $event.target.checked, $event.target)">
+                        {{ t('c_personal.tcs_tool_switch', { name: x.name }) }}
+                    </label>
+                    <p v-if="why(x)" class="muted" role="note">{{ why(x) }}</p>
+                </li>
+            </ul>
+        </section>
+    </SettingsShell>
+</template>
+
+<style scoped>
+.tcs-tools { padding: 0; list-style: none; }
+.tcs-tools > li { margin-block: 1rem; padding-block-end: 1rem; border-block-end: 1px solid var(--border, currentColor); overflow-wrap: anywhere; }
+.tcs-tools > li:last-child { border-block-end: 0; }
+.tcs-tools dt { font-weight: 600; }
+.tcs-tools dd { margin-inline-start: 0; margin-block-end: 0.5rem; }
+</style>

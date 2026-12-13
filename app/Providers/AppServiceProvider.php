@@ -24,14 +24,15 @@ class AppServiceProvider extends ServiceProvider
         // cloud provider — the TranslationGate's privacy rail still forbids it on private rooms.
         $this->app->bind(TranslationProvider::class, LocalStubTranslationProvider::class);
 
-        // W-0516, W-0522 - the assistant permission check always gets its four parts: the person's choices,
-        // the node kits, the role derivation and the households. Its constructor lets a unit test leave
-        // the last three out, and the container gives a parameter with a default its default. So it is built here.
+        // W-0516, W-0522, W-0525 - the assistant permission check always gets its five parts: the person's choices,
+        // the node kits, the role derivation, the households and the tool catalog. Its constructor lets a unit test leave
+        // the last four out, and the container gives a parameter with a default its default. So it is built here.
         $this->app->bind(\App\Services\Assistant\AssistantAccess::class, fn ($app) => new \App\Services\Assistant\AssistantAccess(
             $app->make(\App\Services\Node\NodeChoices::class),
             $app->make(\App\Services\Node\NodeKits::class),
             $app->make(\App\Domain\Engine\Contracts\ResolvesRoles::class),
             $app->make(\App\Services\Household\Households::class),
+            $app->make(\App\Services\Assistant\ToolCatalog::class),
         ));
     }
 

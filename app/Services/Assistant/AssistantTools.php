@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
  * A handler runs only with a Permit, and only the permission check (AssistantAccess) makes one.
  * So no handler reads a store before the check. tests/Feature/AssistantPermissionsTest.php pins this.
  * The briefing is composed by AssistantService from the other tools, each checked on its own.
- * The catalog in NodeCatalog lists more tools. A tool with no handler here is "not built".
+ * The tool catalog (ToolCatalog) lists more tools. A tool with no handler here is "not built".
  */
 class AssistantTools
 {

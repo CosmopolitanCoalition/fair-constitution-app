@@ -98,6 +98,13 @@ Route::middleware('auth')->group(function () {
 // Personal workspace connections — API keys for outside automation, the per-user secret vault and
 // the mail-send approval queue. Session auth only; nothing here is reachable with an API key.
 Route::get('/settings', [\App\Http\Controllers\Personal\SettingsController::class, 'show'])->middleware('auth')->name('settings.home');
+// Assistant tools (W-0525): the page that lists every tool, and the switches of a person, a household head and the node operator.
+Route::middleware('auth')->prefix('settings/tools')->group(function () {
+    $tc = \App\Http\Controllers\Personal\AssistantToolsController::class;
+    Route::get('/', [$tc, 'page'])->name('settings.tools');
+    Route::get('/list', [$tc, 'index'])->name('settings.tools.list');
+    Route::post('/switch', [$tc, 'set'])->middleware('throttle:60,1,jv-tool-switch')->name('settings.tools.switch');
+});
 // Households: members, invitations and what is shared.
 Route::middleware('auth')->prefix('household')->group(function () {
     $h = \App\Http\Controllers\Personal\HouseholdController::class;

@@ -21,12 +21,14 @@ use Illuminate\Support\Str;
  * The assistant is always the person's own. It never holds more than the person does. A call is
  * allowed only when all of these say yes:
  *  1. The kit the tool belongs to is on for this node.
- *  2. The person holds, right now, a role of the toolkit the tool belongs to. Roles are derived
+ *  2. The node operator has not forbidden the tool, and on a shared display the household has
+ *     not switched it off. The tool catalog (ToolCatalog) owns the tool list and these switches (W-0525).
+ *  3. The person holds, right now, a role of the toolkit the tool belongs to. Roles are derived
  *     from facts on each call, so a role that ended a minute ago refuses the next call.
- *  3. The person has not switched the tool off.
- *  4. The policy of the store the tool reads or writes allows it. A store is one of five classes:
+ *  4. The person has not switched the tool off, alone or with its toolkit.
+ *  5. The policy of the store the tool reads or writes allows it. A store is one of five classes:
  *     owner-only, household-shared, organization, community, public.
- *  5. The person gave the assistant the right (read or write) on that store.
+ *  6. The person gave the assistant the right (read or write) on that store.
  *
  * A refusal has a plain sentence, and a refused call is recorded in assistant_refusals.
  * A tool that needs approval is allowed only as a request for approval.
@@ -39,6 +41,7 @@ class AssistantAccess
     /**
      * The roles that open each toolkit. One of them is enough. R-01 is every signed-in person.
      * The household toolkit also needs a membership, which the store policy checks.
+     * These are the role toolkits. The switch groups of the tool catalog are a different list.
      */
     public const TOOLKIT_ROLES = [
         'personal' => ['R-01'],
@@ -53,6 +56,9 @@ class AssistantAccess
     /** The household store a tool also reads, beside the person's own store. */
     public const SHARED_STORES = ['agenda' => 'household_calendar', 'tasks' => 'household_calendar', 'journal' => 'household_notes'];
 
+    /** The switches above the person, and the reason each one gives. */
+    private const SWITCH_REASONS = ['kit' => 'kit-off', 'node' => 'node-forbids', 'household' => 'household-off'];
+
     /** How long a recorded refusal is kept. */
     private const KEEP_DAYS = 90;
 
@@ -61,17 +67,28 @@ class AssistantAccess
         private readonly ?NodeKits $kits = null,
         private readonly ?ResolvesRoles $roles = null,
         private readonly ?Households $households = null,
+        private readonly ?ToolCatalog $catalog = null,
     ) {}
+
+    /** The catalog made here when none was given. Kept, so one request reads the switches once. */
+    private ?ToolCatalog $made = null;
+
+    /** The tool catalog, which owns the switches. It is made on first use when none was given. */
+    private function catalog(): ToolCatalog
+    {
+        return $this->catalog ?? ($this->made ??= app(ToolCatalog::class));
+    }
 
     /**
      * One tool call for a signed-in person. The answer carries the permit the handler needs, or the
      * sentence to say. A refusal is recorded.
+     * $householdId is set for a turn on that household's shared display. Its switches then apply too.
      *
      * @return array<string, mixed>  the decision, plus text (string) and permit (?Permit)
      */
-    public function call(string $userId, string $toolId, string $surface = 'assistant'): array
+    public function call(string $userId, string $toolId, string $surface = 'assistant', ?string $householdId = null): array
     {
-        $d = $this->decide($userId, $toolId);
+        $d = $this->decide($userId, $toolId, $householdId);
         if (! $d['allowed']) {
             $this->record($userId, null, $d, $surface);
 
@@ -90,6 +107,14 @@ class AssistantAccess
      */
     public function callAsGuest(string $householdId, string $toolId, array $args = [], string $surface = 'display'): array
     {
+        // The node and the household head switch tools for the shared display. A guest has no switches of their own.
+        $by = $this->catalog()->state($toolId, null, $householdId)['by'];
+        if (isset(self::SWITCH_REASONS[$by])) {
+            $d = $this->no(self::SWITCH_REASONS[$by], self::tool($toolId));
+            $this->record(null, $householdId, $d, $surface);
+
+            return $d + ['text' => 'That is switched off on this display.', 'permit' => null];
+        }
         $d = $this->decideGuest($toolId, $args);
         if (! $d['allowed']) {
             $this->record(null, $householdId, $d, $surface);
@@ -131,15 +156,17 @@ class AssistantAccess
     /**
      * May the assistant run this tool for this person right now? Nothing is recorded here, so the
      * tool list a model is shown can ask as often as it needs.
+     * $householdId is set for a turn on that household's shared display. Its switches then apply too.
      *
      * @return array<string, mixed>  allowed, needs_approval, reason, tool, store, class, toolkit, need, households, writable
      */
-    public function decide(string $userId, string $toolId): array
+    public function decide(string $userId, string $toolId, ?string $householdId = null): array
     {
         $tool = self::tool($toolId);
-        // A tool of a kit the node operator switched off is refused for everyone (W-0533).
-        if ($this->kits !== null && ! $this->kits->toolOn($toolId)) {
-            return $this->no('kit-off', $tool);
+        // The switches above the person, in order: the kit of the node (W-0533), the node, then the household (W-0525).
+        $by = $this->catalog()->state($toolId, null, $householdId)['by'];
+        if (isset(self::SWITCH_REASONS[$by])) {
+            return $this->no(self::SWITCH_REASONS[$by], $tool);
         }
         // The roles are derived now. A role the person no longer holds opens nothing (W-0516).
         if ($tool !== null && ($no = $this->roleRefusal($userId, self::toolkitOf($tool))) !== null) {
@@ -174,10 +201,12 @@ class AssistantAccess
         if ($tool === null) {
             return $this->no('unknown-tool');
         }
-        if (! in_array($tool['status'], ['built', 'partial'], true) || ! AssistantTools::has($toolId)) {
+        // The catalog reports a tool with no handler as not built, whatever its row claims.
+        if ($tool['status'] === 'not_built') {
             return $this->no('not-built', $tool);
         }
-        if (! empty(($choices['tools']['off'] ?? [])[$toolId])) {
+        // The person switched the tool off, alone or with its toolkit.
+        if (ToolCatalog::personOff(is_array($choices['tools'] ?? null) ? $choices['tools'] : [], $toolId)) {
             return $this->no('switched-off', $tool);
         }
 
@@ -393,6 +422,8 @@ class AssistantAccess
         return match (true) {
             $reason === 'switched-off' => 'You switched that tool off.',
             $reason === 'kit-off' => 'That is switched off on this node.',
+            $reason === 'node-forbids' => 'This node does not allow that tool.',
+            $reason === 'household-off' => 'Your household switched that tool off on this display.',
             str_starts_with($reason, 'missing-right') => 'You have not given the assistant that right on this store. Change it under Datastores and permissions.',
             $reason === 'role-not-held' => 'You do not hold the role that this needs right now.',
             $reason === 'not-a-member' => 'You are not a member of a household that shares this.',
@@ -525,13 +556,7 @@ class AssistantAccess
     /** @return array<string, mixed>|null */
     private static function tool(string $id): ?array
     {
-        foreach (NodeCatalog::assistantTools() as $t) {
-            if ($t['id'] === $id) {
-                return $t;
-            }
-        }
-
-        return null;
+        return ToolCatalog::find($id);
     }
 
     /** @return array<string, mixed>|null */
