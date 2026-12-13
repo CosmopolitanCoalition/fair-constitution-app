@@ -34,6 +34,10 @@ class AppServiceProvider extends ServiceProvider
             $app->make(\App\Services\Household\Households::class),
             $app->make(\App\Services\Assistant\ToolCatalog::class),
         ));
+
+        // W-0519 - the node-level model key. The assistant asks this interface; a keyset can take it over.
+        $this->app->singleton(\App\Services\Assistant\NodeAssistant::class);
+        $this->app->bind(\App\Services\Assistant\NodeModelKey::class, fn ($app) => $app->make(\App\Services\Assistant\NodeAssistant::class));
     }
 
     /**

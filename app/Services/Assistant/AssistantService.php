@@ -36,6 +36,9 @@ class AssistantService
     /** Set when a shared key was passed over because its limit is spent and no other model can answer. A plain sentence. */
     private ?string $stopped = null;
 
+    /** Why the node's model is not used for this request: quota or off. Null when it is used or the node has none. */
+    private ?string $held = null;
+
     /**
      * @param  list<array{role: string, text: string}>  $history
      * @param  array{role?: ?string, brain?: ?string, summary?: ?string, screen?: ?array, guest_household?: ?string, display_household?: ?string}  $chat  what the conversation itself carries: its role, its model choice, the summary of its older messages, the screen the person asks from, and the household of the shared display the turn is on
@@ -53,8 +56,33 @@ class AssistantService
         $this->screen = $this->guest === null ? $this->screens->current($userId, $chat['screen'] ?? null) : null;
         $this->said = $message;
         $llm = $this->llm($userId, $chat['brain'] ?? null);
+        $this->held = null;
+        // The node's own model is the last source. It has a daily number of requests a person. A guest turn
+        // is not counted, and it gets the node's model only while the operator shares that model with people.
+        $node = $llm !== null && ($llm['node'] ?? false);
+        if ($node && $this->guest !== null) {
+            if (! app(NodeAssistant::class)->shared()) {
+                $this->held = 'off';
+                $llm = null;
+            }
+        } elseif ($node) {
+            $gate = app(NodeAssistant::class)->admit($userId);
+            if ($gate !== 'ok') {
+                $this->held = $gate;
+                $llm = null;
+            }
+        }
+        if ($llm !== null) {
+            // A model answers this turn, so a shared key that was passed over needs no sentence.
+            $this->stopped = null;
+        }
+        // A memory phrase is answered here, with no model call. It uses none of the day's requests.
         if (($memory = $this->memoryPhrase($userId, $message, $llm !== null)) !== null) {
             return $memory;
+        }
+        if ($llm !== null && $node && $this->guest === null) {
+            // One request on the node's model is counted for the person.
+            app(NodeAssistant::class)->count($userId);
         }
         if ($llm) {
             return $this->viaModel($userId, $message, $history, $llm, $chat);
@@ -87,11 +115,20 @@ class AssistantService
             return $this->runTool($userId, $short['tool'], $short['args'], 'router');
         }
         if ($best === null) {
-            if ($this->stopped !== null) {
+            $try = 'Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".';
+            // A shared key whose limit is spent is told first, when the node's model was not held back as well.
+            if ($this->stopped !== null && $this->held === null) {
                 return $this->out($this->stopped, 'limit');
             }
+            $text = match ($this->held) {
+                'quota' => 'You have used today\'s requests on the model this node shares. I can still run tools by phrase. '.$try.' To keep asking free questions today, add your own model key under Settings, Services.',
+                'off' => $this->guest !== null
+                    ? 'The operator of this node does not share a model with guests. I can still run tools by phrase. Try: "What is on today".'
+                    : 'The operator of this node does not share a model, and you have not added your own model key. I can still run tools by phrase. '.$try.' You can add your own model key under Settings, Services.',
+                default => 'No model is connected to this node, so I can only run tools by phrase. '.$try,
+            };
 
-            return $this->out('No model is connected to this node, so I can only run tools by phrase. Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".', 'router');
+            return $this->stopped !== null ? $this->out($this->stopped.' '.$text, 'limit') : $this->out($text, 'router');
         }
         $after = $best['p'] === '' ? '' : trim(substr($norm, strpos($norm, $best['p']) + strlen($best['p'])));
         $rest = trim(preg_replace('/^(to|that)\s+/', '', $after));
@@ -124,20 +161,23 @@ class AssistantService
         if ($picked['llm'] !== null) {
             return $picked['llm'];
         }
-        $node = $this->nodeModel();
-        $this->stopped = $node === null ? $picked['stopped'] : null;
+        // The node's model is the last source. reply() clears the sentence when a model answers the turn.
+        $this->stopped = $picked['stopped'];
 
-        return $node;
+        return $this->nodeModel();
     }
 
-    /** The node-wide model from the node's own settings, or null when none is set. @return array{endpoint: string, model: string, key: string}|null */
+    /**
+     * The node-wide model, or null when none is set. NodeModelKey is the one owner of that answer.
+     * The `node` mark tells reply() that the node's daily number applies.
+     *
+     * @return array{endpoint: string, model: string, key: string, node: bool}|null
+     */
     private function nodeModel(): ?array
     {
-        if (config('assistant.endpoint') && config('assistant.model')) {
-            return ['endpoint' => (string) config('assistant.endpoint'), 'model' => (string) config('assistant.model'), 'key' => (string) config('assistant.api_key')];
-        }
+        $m = app(NodeModelKey::class)->model();
 
-        return null;
+        return $m === null ? null : $m + ['node' => true];
     }
 
     /** @return array<string, string> */
@@ -239,6 +279,10 @@ class AssistantService
     {
         $llm = $this->llm($userId, $brain);
         if (! $llm || $messages === []) {
+            return null;
+        }
+        // A person who may not use the node's model right now gets no summary from it either.
+        if (($llm['node'] ?? false) && app(NodeAssistant::class)->admit($userId) !== 'ok') {
             return null;
         }
         $lines = array_map(fn ($m) => (($m['role'] ?? '') === 'assistant' ? 'Assistant: ' : 'Person: ').mb_substr((string) ($m['text'] ?? ''), 0, 1500), $messages);

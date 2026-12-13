@@ -337,6 +337,13 @@ Route::middleware('auth')->prefix('node')->group(function () {
     // W-0523 - the assistant behind the drawer. W-0522 - every tool run passes AssistantAccess.
     Route::post('/assistant/chat', [\App\Http\Controllers\Node\AssistantChatController::class, 'chat'])
         ->middleware('throttle:40,1')->name('node.assistant.chat');
+    // W-0519 - the assistant from the first login: the first-login step, and the model the operator shares with everyone.
+    Route::get('/assistant/start', [\App\Http\Controllers\Node\NodeAssistantController::class, 'start'])->name('node.assistant.start');
+    Route::post('/assistant/start/done', [\App\Http\Controllers\Node\NodeAssistantController::class, 'finish'])->middleware('throttle:20,1,jv-node-assistant-start')->name('node.assistant.start.done');
+    Route::get('/assistant/shared', [\App\Http\Controllers\Node\NodeAssistantController::class, 'page'])->name('node.assistant.shared');
+    Route::get('/assistant/shared/data', [\App\Http\Controllers\Node\NodeAssistantController::class, 'data'])->middleware('throttle:60,1,jv-node-assistant-shared-data')->name('node.assistant.shared.data');
+    Route::post('/assistant/shared', [\App\Http\Controllers\Node\NodeAssistantController::class, 'save'])->middleware('throttle:20,1,jv-node-assistant-shared')->name('node.assistant.shared.save');
+    Route::delete('/assistant/shared', [\App\Http\Controllers\Node\NodeAssistantController::class, 'forget'])->middleware('throttle:20,1,jv-node-assistant-shared')->name('node.assistant.shared.forget');
     // W-0521 - the choices on these screens are saved on the node, per person.
     Route::get('/choices', [\App\Http\Controllers\Node\NodeChoicesController::class, 'index'])->name('node.choices');
     Route::put('/choices/{key}', [\App\Http\Controllers\Node\NodeChoicesController::class, 'update'])->name('node.choices.save');

@@ -97,6 +97,14 @@ class RegisteredUserController extends Controller
         $this->redeemPendingInvite($request, $user);
 
         // WI-8: /civic is the default landing, but a carried destination (invite or auth-bounce) wins.
-        return redirect()->intended('/civic')->with('status', 'Account created — your Individual record now exists.');
+        // W-0519: when the operator shares the assistant with new people, the first page introduces it.
+        $landing = '/civic';
+        try {
+            $landing = app(\App\Services\Assistant\NodeAssistant::class)->offersFirstStep() ? '/node/assistant/start' : '/civic';
+        } catch (\Throwable) {
+            // The account exists. A missing assistant setting never stops the sign-up.
+        }
+
+        return redirect()->intended($landing)->with('status', 'Account created — your Individual record now exists.');
     }
 }

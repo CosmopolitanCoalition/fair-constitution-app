@@ -30,6 +30,8 @@ const dropSub = id => { choices.value.quota.subkeys = choices.value.quota.subkey
         <PreviewBanner />
 
         <p><button type="button" class="btn btn--primary" @click="open()">{{ t('c_node.assistant.open', 'Open the assistant drawer') }}</button></p>
+        <!-- W-0519 - the first-login step, and the model the node shares with everyone. -->
+        <p><Link href="/node/assistant/start">{{ t('c_personal.afl_start_link') }}</Link> · <Link href="/node/assistant/shared">{{ t('c_personal.afl_shared_link') }}</Link></p>
 
         <section class="app-setting-card" aria-labelledby="a-brain">
             <h2 id="a-brain">{{ t('c_node.assistant.brain', 'Where its compute comes from') }}</h2>
