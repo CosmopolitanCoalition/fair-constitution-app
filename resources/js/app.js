@@ -4,6 +4,7 @@ import { createApp, h } from 'vue';
 import { createInertiaApp, router, usePage } from '@inertiajs/vue3';
 import { startPhoneApp } from './lib/phoneApp.js';
 import { startScreenActs } from './lib/screenActs.js';
+import { startBuildWatch } from './lib/buildWatch.js';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import DeviceShell from '@/Layouts/DeviceShell.vue';
 import NavigationProgress from '@/Components/Shell/NavigationProgress.vue';
@@ -27,6 +28,9 @@ function initialLocaleFromPage() {
 const bootLocale = initialLocaleFromPage();
 registerAppWorker();
 await Promise.all([loadLocale('en'), bootLocale && bootLocale !== 'en' ? loadLocale(bootLocale) : null]);
+
+// A page that stays open (a room display, a car screen) reloads itself after a new build.
+startBuildWatch();
 
 createInertiaApp({
     // One accessible indicator handles both Inertia and ordinary page links.
