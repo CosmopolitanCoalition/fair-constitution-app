@@ -58,6 +58,7 @@
     },
     {
       "id": "page_access",
+      "internal": true,
       "name": "Check access to the chosen Page",
       "method": "GET",
       "path": "/{page_id}?fields=id,name,access_token",
@@ -71,6 +72,7 @@
     },
     {
       "id": "go_live",
+      "internal": true,
       "name": "Go live on the chosen Page now",
       "method": "POST",
       "path": "/{page_id}/live_videos",

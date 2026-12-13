@@ -159,5 +159,9 @@ class PushBroadcastTest extends TestCase
         $answer = $targets->address((string) $u->id, 'facebook');
         $this->assertIsArray($answer);
         $this->assertStringContainsString('Page ID is required.', $answer['error']);
+
+        // The two calls that carry the Page's token serve the node only. A page cannot run them.
+        $this->actingAs($u)->postJson('/connections/services/facebook/run/page_access', ['params' => ['page_id' => '777']])->assertStatus(404);
+        $this->actingAs($u)->postJson('/connections/services/facebook/run/go_live', ['params' => ['page_id' => '777']])->assertStatus(404);
     }
 }
