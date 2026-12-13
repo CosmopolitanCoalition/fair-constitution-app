@@ -3,10 +3,14 @@ import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { assistantItem } from '@/composables/useAssistant.js';
+import { usePage } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 
 const { t, locale } = useI18n();
+// The signed-in person. The "Who can see this" control shows on their own items only.
+const me = usePage().props.auth?.user?.id;
 const SECTIONS = ['note', 'backlog', 'idea', 'scratch', 'decision', 'guide'];
 const busy = ref(false), error = ref('');
 const notes = ref([]);
@@ -94,6 +98,7 @@ useSpoken('list', cmd => {
                         <button v-if="n.status !== 'archived'" class="btn btn--secondary" :disabled="busy" @click="patch(n, { status: 'archived' })">{{ t('c_personal.notes_archive') }}</button>
                         <button class="btn btn--secondary" :disabled="busy" @click="remove(n)">{{ t('c_personal.ws_remove') }}</button>
                     </div>
+                    <WhoCanSee v-if="n.user_id === me" kind="note" :id="n.id" />
                 </li>
             </ul>
         </section>

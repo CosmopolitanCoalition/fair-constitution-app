@@ -13,7 +13,9 @@ class CrmApiController extends Controller
     public function contacts(Request $r)
     {
         $d = $r->validate(['q' => 'nullable|string|max:120', 'limit' => 'nullable|integer|min:1|max:200']);
-        $q = DB::table('crm_contacts')->where('user_id', $r->user()->id)->whereNull('deleted_at')
+        // Own contacts, and the contact cards other people opened to the person (W-0504).
+        $shared = app(\App\Services\Sharing\Audience::class)->readable((string) $r->user()->id, 'contact');
+        $q = DB::table('crm_contacts')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('id', $shared))->whereNull('deleted_at')
             ->when($d['q'] ?? null, function ($q, $v) {
                 $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $v).'%';
                 $q->where(fn ($w) => $w->whereRaw('lower(name) like ?', [strtolower($like)])->orWhereRaw('lower(organization) like ?', [strtolower($like)])->orWhereRaw('lower(email) like ?', [strtolower($like)]));
@@ -40,7 +42,13 @@ class CrmApiController extends Controller
 
     public function show(Request $r, string $id)
     {
-        $c = $this->own($r, $id);
+        // A card that another person opened shows the card only. The notes and follow-ups stay with its owner.
+        abort_unless(app(\App\Services\Sharing\Audience::class)->may((string) $r->user()->id, 'contact', $id), 404);
+        $c = DB::table('crm_contacts')->where('id', $id)->whereNull('deleted_at')->first();
+        abort_unless($c, 404);
+        if ((string) $c->user_id !== (string) $r->user()->id) {
+            return ['data' => $c, 'notes' => [], 'followups' => []];
+        }
 
         return ['data' => $c, 'notes' => DB::table('crm_notes')->where('contact_id', $c->id)->orderByDesc('created_at')->limit(50)->get(),
             'followups' => DB::table('crm_followups')->where('contact_id', $c->id)->whereNull('done_at')->orderBy('due_at')->get()];

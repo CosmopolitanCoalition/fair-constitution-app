@@ -20,8 +20,11 @@ class NotesApiController extends Controller
             'q' => 'nullable|string|max:120',
             'limit' => 'nullable|integer|min:1|max:500',
         ]);
-        $households = app(\App\Services\Household\Households::class)->ids((string) $r->user()->id);
-        $q = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('household_id', $households))->whereNull('deleted_at')
+        // Own notes, the notes of the person's households, and single notes opened to the person (W-0504).
+        $audience = app(\App\Services\Sharing\Audience::class);
+        $households = $audience->households((string) $r->user()->id);
+        $single = $audience->readable((string) $r->user()->id, 'note');
+        $q = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('household_id', $households)->orWhereIn('id', $single))->whereNull('deleted_at')
             ->where('status', $d['status'] ?? 'active')
             ->when($d['section'] ?? null, fn ($q, $v) => $q->where('section', $v))
             ->when($d['q'] ?? null, function ($q, $v) {

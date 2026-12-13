@@ -12,7 +12,8 @@ class TasksApiController extends Controller
 {
     public function projects(Request $r)
     {
-        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'task_projects');
+        // Own lists, and the lists other people let the person see (W-0504).
+        $shared = app(\App\Services\Sharing\Audience::class)->readable((string) $r->user()->id, 'task_list');
 
         return ['data' => DB::table('task_projects')->where(fn ($q) => $q->where(fn ($o) => $o->where('user_id', $r->user()->id)->whereNull('household_id'))->orWhereIn('id', $shared))->orderBy('name')->get()];
     }
@@ -29,7 +30,7 @@ class TasksApiController extends Controller
     public function index(Request $r)
     {
         $d = $r->validate(['status' => 'nullable|in:open,done,cancelled', 'project_id' => 'nullable|uuid', 'due_before' => 'nullable|date', 'limit' => 'nullable|integer|min:1|max:500']);
-        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'task_projects');
+        $shared = app(\App\Services\Sharing\Audience::class)->readable((string) $r->user()->id, 'task_list');
         $q = DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('project_id', $shared))->whereNull('deleted_at')
             ->where('status', $d['status'] ?? 'open')
             ->when($d['project_id'] ?? null, fn ($q, $v) => $q->where('project_id', $v))
