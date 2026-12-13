@@ -3,6 +3,7 @@
 namespace App\Services\Continuity;
 
 use App\Services\Node\NodeKits;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -72,13 +73,17 @@ class ContinueHere
     {
         $address = trim($address);
         if ($address === '' || strlen($address) > 600 || $address[0] !== '/' || str_starts_with($address, '//')
-            || str_contains($address, '\\') || preg_match('/[\x00-\x20\x7f]/', $address) === 1) {
+            || str_contains($address, '\\') || preg_match('/[\x00-\x20\x7f]/', $address) === 1
+            || ! mb_check_encoding($address, 'UTF-8')) {
             return null;
         }
         $address = explode('#', $address, 2)[0];
         [$path, $rawQuery] = array_pad(explode('?', $address, 2), 2, '');
         $path = $path === '/' ? '/' : rtrim($path, '/');
-        if ($path === '' || strlen($path) > 200 || str_contains($path, '/../') || str_ends_with($path, '/..')) {
+        // A path with a percent sign is refused. The route check decodes it, so "/%6Cogin" would
+        // pass the excluded list as text and still match the sign-in page.
+        if ($path === '' || strlen($path) > 200 || str_contains($path, '%')
+            || str_contains($path, '/../') || str_ends_with($path, '/..')) {
             return null;
         }
         if (self::excluded($path) || ! $this->served($path)) {
@@ -208,12 +213,17 @@ class ContinueHere
                 DB::table('continue_records')->where('id', $oldest)->where('user_id', $uid)->delete();
             }
         }
-        DB::table('continue_records')->insert($values + [
-            'id' => (string) Str::uuid(),
-            'user_id' => $uid,
-            'device_id' => $device,
-            'created_at' => $now,
-        ]);
+        try {
+            DB::table('continue_records')->insert($values + [
+                'id' => (string) Str::uuid(),
+                'user_id' => $uid,
+                'device_id' => $device,
+                'created_at' => $now,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Two writes of one new device arrived together. The other write made the row.
+            DB::table('continue_records')->where('user_id', $uid)->where('device_id', $device)->update($values);
+        }
 
         return true;
     }
@@ -281,7 +291,17 @@ class ContinueHere
             }
             $route = Route::getRoutes()->match(Request::create($path, 'GET'));
 
-            return ! $route->isFallback;
+            if ($route->isFallback) {
+                return false;
+            }
+            // An address that carries a token, a code or a key in its path is a one-time or secret link.
+            foreach ($route->parameterNames() as $name) {
+                if (preg_match(self::SECRET_WORDS, (string) $name) === 1) {
+                    return false;
+                }
+            }
+
+            return true;
         } catch (\Throwable) {
             // No GET route has this address.
             return false;

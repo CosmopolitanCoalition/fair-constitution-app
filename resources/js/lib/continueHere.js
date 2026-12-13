@@ -105,7 +105,7 @@ export function admitAddress(address) {
     const text = String(address ?? '');
     if (!text.startsWith('/') || text.startsWith('//') || text.includes('\\') || /[\s\x00-\x1f]/.test(text)) return null;
     const { path, rawQuery } = splitAddress(text);
-    if (!path || path.length > 200 || isExcluded(path) || !pageFor(path)) return null;
+    if (!path || path.length > 200 || path.includes('%') || isExcluded(path) || !pageFor(path)) return null;
     const query = safeQuery(rawQuery);
     return query ? path + '?' + query : path;
 }

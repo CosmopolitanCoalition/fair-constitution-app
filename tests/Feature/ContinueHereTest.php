@@ -102,7 +102,7 @@ class ContinueHereTest extends TestCase
             '/operator', '/operator/login', '/operator/operations', '/node', '/node/health', '/setup/operator',
             '/assistant-keys', '/connections', '/connections/security', '/settings/domains', '/settings/interfaces',
             '/elections/open-ballot', '/elections/ranked-ballot', '/elections/'.Str::uuid().'/ranked-ballot',
-            '/display', '/api/continue-here', '/no-such-page', 'https://example.test/workspace/notes', '//example.test/workspace/notes', 'workspace/notes',
+            '/display', '/api/continue-here', '/no-such-page', '/%6Cogin', '/elections/ranked-b%61llot', '/workspace/%6Eotes', 'https://example.test/workspace/notes', '//example.test/workspace/notes', 'workspace/notes',
         ];
         foreach ($never as $address) {
             $this->assertFalse($svc->record($ann->id, self::PHONE, 'phone', $address), $address);

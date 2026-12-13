@@ -38,6 +38,7 @@ const signedIn = ref(false);
 const dismissed = ref([]);
 let started = false;
 let readTimer = null;
+let reading = false;
 let readWait = READ_MS;
 let memoryDevice = null;
 
@@ -95,13 +96,21 @@ function note() {
 
 async function read() {
     readTimer = null;
-    if (!signedIn.value) return;
+    if (!signedIn.value || reading) return;
     if (typeof document !== 'undefined' && document.hidden) {
         readTimer = setTimeout(read, readWait);
         return;
     }
     const startedAt = Date.now();
-    const answer = await call('/api/continue-here?device=' + encodeURIComponent(continueDevice()));
+    // One read at a time. A page opened while a read is in flight does not start a second poll.
+    reading = true;
+    let answer = null;
+    try {
+        answer = await call('/api/continue-here?device=' + encodeURIComponent(continueDevice()));
+    } finally {
+        reading = false;
+    }
+    if (!signedIn.value) return;
     const next = answer ? answer.continue ?? null : record.value;
     const changed = JSON.stringify(next) !== JSON.stringify(record.value);
     if (answer) record.value = next;
@@ -120,7 +129,7 @@ function onNavigate(page) {
         return;
     }
     note();
-    if (readTimer === null) read();
+    if (readTimer === null && !reading) read();
 }
 
 /**
