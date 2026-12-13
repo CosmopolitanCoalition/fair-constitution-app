@@ -2982,5 +2982,6 @@
   "pmg_links_paths": "The path a message takes",
   "pmg_links_paths_note": "The app tries each step in order and shows which one it used.",
   "pmg_links_peers": "Other nodes this node knows",
-  "pmg_links_no_peers": "This node knows no other node yet."
+  "pmg_links_no_peers": "This node knows no other node yet.",
+  "tvi_kb_hint": "Use the arrows to pick a key. Press OK to type it. Press Back to close the keyboard."
 }

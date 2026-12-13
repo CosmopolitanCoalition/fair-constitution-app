@@ -1,0 +1,264 @@
+/* TV input for any page (W-0582). On a television a person has a remote: four arrows, Enter
+   and Back. This file turns those keys into focus moves, activation and "go back", and it opens
+   the on-screen keyboard for a text field. It acts only when the device mode is "tv". In the
+   other four modes every function here returns at once and touches nothing.
+
+   The value of a field is never read into a log and never leaves the field. */
+import { keyboardWanted } from './displayShell.js';
+
+export const TV_DIRECTIONS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+/* The message the on-screen keyboard listens for. `detail.kind` is open, close, move or press. */
+export const TV_KEYBOARD_EVENT = 'cga:tv-keyboard';
+
+const BACK_KEYS = ['Escape', 'BrowserBack', 'GoBack'];
+/* Back on a webOS remote and on a Tizen remote. They send a number and no key name. */
+const BACK_CODES = [461, 10009];
+const EDGE = 1;
+
+/**
+ * What one key press means on a television. Returns null in every other device mode, for a key
+ * a page already handled, for a key a script made, and for a key with Ctrl, Alt or the system key held.
+ * @returns {{kind:'move', dir:string}|{kind:'activate'}|{kind:'back'}|null}
+ */
+export function tvKeyIntent(mode, e) {
+    if (mode !== 'tv' || !e) return null;
+    // A key that a script made (the on-screen keyboard's Enter, the Escape passed to a layer) is not a remote.
+    if (e.isTrusted === false) return null;
+    if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return null;
+    const dir = TV_DIRECTIONS[e.key];
+    if (dir) return { kind: 'move', dir };
+    if (e.key === 'Enter') return { kind: 'activate' };
+    if (BACK_KEYS.includes(e.key) || BACK_CODES.includes(e.keyCode)) return { kind: 'back' };
+    return null;
+}
+
+/* A box read along the direction of travel: `a` runs the way the arrow points, `c` runs across it. */
+function along(box, dir) {
+    if (dir === 'right') return { a0: box.left, a1: box.right, c0: box.top, c1: box.bottom };
+    if (dir === 'left') return { a0: -box.right, a1: -box.left, c0: box.top, c1: box.bottom };
+    if (dir === 'down') return { a0: box.top, a1: box.bottom, c0: box.left, c1: box.right };
+    return { a0: -box.bottom, a1: -box.top, c0: box.left, c1: box.right };
+}
+
+/**
+ * The spatial pick. `from` is the box of the control that has the focus. `boxes` are the boxes of
+ * the controls a person can reach. Each box is { left, top, right, bottom }. Returns the place in
+ * `boxes` of the nearest control in that direction, or -1 when there is none.
+ *
+ * A control in line with the focused one costs only its distance. A control off to the side
+ * also pays twice its sideways gap, so the arrow keeps to rows and columns where it can.
+ */
+export function pickInDirection(from, boxes, dir) {
+    if (!from || !Array.isArray(boxes) || !Object.values(TV_DIRECTIONS).includes(dir)) return -1;
+    const f = along(from, dir);
+    const fMid = (f.a0 + f.a1) / 2, fAcross = (f.c0 + f.c1) / 2;
+    let best = -1, bestCost = Infinity, bestOff = Infinity;
+    for (let i = 0; i < boxes.length; i++) {
+        if (!boxes[i]) continue;
+        const c = along(boxes[i], dir);
+        if (!(c.a1 > c.a0) || !(c.c1 > c.c0)) continue; // a control with no size cannot be seen
+        if ((c.a0 + c.a1) / 2 <= fMid + EDGE) continue; // not in that direction
+        const inside = c.a0 >= f.a0 && c.a1 <= f.a1 && c.c0 >= f.c0 && c.c1 <= f.c1;
+        const around = c.a0 <= f.a0 && c.a1 >= f.a1 && c.c0 <= f.c0 && c.c1 >= f.c1;
+        if (around && !inside) continue; // a box that holds the focused control is not "next to" it
+        const inLine = Math.min(c.c1, f.c1) - Math.max(c.c0, f.c0) > EDGE;
+        // In line: it must reach past the focused control, or sit inside it. Off to the side: it must start past the middle.
+        if (inLine ? !(c.a1 > f.a1 + EDGE || inside) : c.a0 < fMid) continue;
+        const gap = Math.max(0, c.a0 - f.a1);
+        const side = inLine ? 0 : Math.max(0, c.c0 - f.c1, f.c0 - c.c1);
+        const cost = gap + side * 2;
+        const off = Math.abs((c.c0 + c.c1) / 2 - fAcross);
+        if (cost < bestCost || (cost === bestCost && off < bestOff)) { best = i; bestCost = cost; bestOff = off; }
+    }
+    return best;
+}
+
+/* ------------------------------------------------------------------ the page */
+
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
+/* A control under one of these cannot be reached: hidden parts, switched-off parts, and the
+   on-screen keyboard, which has a cursor of its own. */
+const UNREACHABLE = '[hidden], [inert], [aria-hidden="true"], [data-tv-input="off"], .osk';
+/* An open layer that keeps the focus inside it until it closes. */
+const LAYERS = 'dialog[open], [aria-modal="true"], [data-tv-layer]';
+/* Parts that keep their own arrow keys: the assistant's question card, and any part a page marks. */
+const OWN_KEYS = '[data-jarvis-card], [data-tv-keys="own"]';
+
+const plainBox = r => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+const tagOf = el => String(el?.tagName || '').toUpperCase();
+const typeOf = el => String(el?.type || '').toLowerCase();
+
+/** Can the arrows land on this control? Not when it is disabled, hidden, or has no size. */
+export function canFocus(el, win = null) {
+    if (!el || el.disabled) return false;
+    if (el.getAttribute?.('tabindex') === '-1' || el.getAttribute?.('aria-disabled') === 'true') return false;
+    if (tagOf(el) === 'INPUT' && typeOf(el) === 'hidden') return false;
+    if (el.closest?.(UNREACHABLE)) return false;
+    const r = el.getBoundingClientRect?.();
+    if (!r || !(r.right > r.left) || !(r.bottom > r.top)) return false;
+    const style = win?.getComputedStyle?.(el);
+    return !(style && (style.visibility === 'hidden' || style.visibility === 'collapse' || style.display === 'none'));
+}
+
+function visible(el) {
+    const r = el?.getBoundingClientRect?.();
+    return !!r && r.right > r.left && r.bottom > r.top;
+}
+
+/* The open layer on top, or null. The last one in the page is the one opened last. */
+function topLayer(doc) {
+    const open = [...doc.querySelectorAll(LAYERS)].filter(visible);
+    return open.length ? open[open.length - 1] : null;
+}
+
+function keyboardOpen(doc) {
+    return !!doc.querySelector('.osk');
+}
+
+function tellKeyboard(doc, win, detail) {
+    doc.dispatchEvent(new win.CustomEvent(TV_KEYBOARD_EVENT, { detail }));
+}
+
+/* Scroll the nearest part of the page that can still move in that direction. */
+function scrollToward(el, dir, doc, win) {
+    const dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    const dy = dir === 'up' ? -1 : dir === 'down' ? 1 : 0;
+    const root = doc.scrollingElement || doc.documentElement;
+    for (let node = el && el !== doc.body ? el.parentElement : doc.querySelector('main'); node; node = node.parentElement) {
+        const last = node === root || node === doc.body || node === doc.documentElement;
+        const box = last ? root : node;
+        const style = last ? null : win.getComputedStyle(box);
+        const scrolls = last || /(auto|scroll)/.test(dy ? style.overflowY : style.overflowX);
+        const room = dy
+            ? (dy > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop)
+            : (dx > 0 ? box.scrollWidth - box.clientWidth - Math.abs(box.scrollLeft) : Math.abs(box.scrollLeft));
+        if (scrolls && room > 1) {
+            box.scrollBy({ left: dx * box.clientWidth * 0.4, top: dy * box.clientHeight * 0.4, behavior: 'smooth' });
+            return true;
+        }
+        if (last) break;
+    }
+    return false;
+}
+
+function move(e, dir, doc, win) {
+    const active = doc.activeElement;
+    const tag = tagOf(active), type = typeOf(active);
+    const sideways = dir === 'left' || dir === 'right';
+    // A slider and a player use left and right themselves.
+    if (sideways && ((tag === 'INPUT' && type === 'range') || tag === 'VIDEO' || tag === 'AUDIO')) return null;
+    const layer = topLayer(doc);
+    const scope = layer || doc;
+    const all = [...scope.querySelectorAll(FOCUSABLE)].filter(el => canFocus(el, win));
+    const held = active && active !== doc.body && active !== doc.documentElement && visible(active) && (!layer || layer.contains(active));
+    let target = null;
+    if (held) {
+        const others = all.filter(el => el !== active);
+        const at = pickInDirection(plainBox(active.getBoundingClientRect()), others.map(el => plainBox(el.getBoundingClientRect())), dir);
+        target = at >= 0 ? others[at] : null;
+    } else {
+        // Nothing has the focus yet: start at the first control on the screen, in the page body when it has one.
+        const onScreen = all.filter(el => {
+            const r = el.getBoundingClientRect();
+            return r.bottom > 0 && r.right > 0 && r.top < win.innerHeight && r.left < win.innerWidth;
+        });
+        target = onScreen.find(el => el.closest('main, [role="main"]')) || onScreen[0] || null;
+    }
+    if (target) {
+        e.preventDefault();
+        target.focus({ preventScroll: true });
+        // This also scrolls every scrolling box around the control, so the control is in view.
+        target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        return 'move';
+    }
+    // No control that way. A form control must not change its value on an arrow, so the page is scrolled here.
+    if (held && ['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) {
+        e.preventDefault();
+        scrollToward(active, dir, doc, win);
+        return 'scroll';
+    }
+    return null; // the browser scrolls the page
+}
+
+function activate(e, doc, win) {
+    const el = doc.activeElement;
+    if (!el || el === doc.body) return null;
+    const tag = tagOf(el), type = typeOf(el);
+    if (keyboardWanted(true, el)) {
+        e.preventDefault();
+        tellKeyboard(doc, win, { kind: 'open', field: el });
+        return 'keyboard';
+    }
+    if (tag === 'INPUT' && (type === 'checkbox' || type === 'radio')) {
+        e.preventDefault();
+        el.click();
+        return 'activate';
+    }
+    if (tag === 'SELECT' || (tag === 'INPUT' && ['date', 'time', 'datetime-local', 'month', 'week', 'color', 'file'].includes(type))) {
+        e.preventDefault();
+        try { if (typeof el.showPicker === 'function') el.showPicker(); else el.click(); } catch { el.click(); }
+        return 'activate';
+    }
+    return null; // a link and a button act on Enter by themselves
+}
+
+function back(e, doc, win) {
+    const layer = topLayer(doc) || [...doc.querySelectorAll('details.popover[open]')].pop() || null;
+    if (!layer) {
+        if (win.history.length <= 1) return null;
+        e.preventDefault();
+        win.history.back();
+        return 'back';
+    }
+    // The page closes its own layer on Escape. A remote's Back key is passed on as Escape.
+    if (e.key !== 'Escape') {
+        e.preventDefault();
+        (doc.activeElement || doc.body).dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+    }
+    // A layer of the browser's own kind that is still open after that is closed here.
+    win.setTimeout(() => {
+        if (!layer.isConnected) return;
+        if (tagOf(layer) === 'DIALOG' && layer.open) {
+            if (layer.dispatchEvent(new win.Event('cancel', { cancelable: true }))) layer.close();
+        } else if (tagOf(layer) === 'DETAILS' && layer.open) {
+            layer.removeAttribute('open');
+            layer.querySelector('summary')?.focus();
+        }
+    }, 0);
+    return 'layer';
+}
+
+/**
+ * One key press on a television. `ctx.mode` is the device mode. Returns what was done, or null
+ * when the key was left to the page and the browser. Outside the "tv" mode it returns null
+ * before it looks at the page.
+ */
+export function tvKeydown(e, ctx = {}) {
+    const intent = tvKeyIntent(ctx.mode, e);
+    if (!intent) return null;
+    const doc = ctx.doc || document, win = ctx.win || window;
+    const active = doc.activeElement;
+    if (active?.closest?.(OWN_KEYS)) return null;
+    if ((!active || active === doc.body) && doc.querySelector('[data-jarvis-card]')) return null;
+    if (keyboardOpen(doc)) {
+        // The keyboard is up: the arrows move its cursor, Enter presses the key, Back puts it away.
+        e.preventDefault();
+        tellKeyboard(doc, win, intent.kind === 'move' ? { kind: 'move', dir: intent.dir } : { kind: intent.kind === 'activate' ? 'press' : 'close' });
+        return 'keyboard';
+    }
+    if (intent.kind === 'move') return move(e, intent.dir, doc, win);
+    if (intent.kind === 'activate') return activate(e, doc, win);
+    return back(e, doc, win);
+}
+
+/**
+ * A click or a touch on a text field on a television opens the on-screen keyboard for it.
+ * Outside the "tv" mode it returns false before it looks at the page.
+ */
+export function tvClick(e, ctx = {}) {
+    if (ctx.mode !== 'tv' || !e) return false;
+    const doc = ctx.doc || document, win = ctx.win || window;
+    if (!keyboardWanted(true, e.target) || e.target.closest?.(UNREACHABLE)) return false;
+    tellKeyboard(doc, win, { kind: 'open', field: e.target });
+    return true;
+}
