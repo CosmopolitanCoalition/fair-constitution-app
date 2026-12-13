@@ -55,7 +55,7 @@ test('index.js has no eager glob and exports the loader; app.js preloads before 
 });
 
 test('both shells switch locales through setLocale()', () => {
-    for (const rel of ['resources/js/Layouts/AppShellV2.vue', 'resources/js/Layouts/AppShell.vue']) {
+    for (const rel of ['resources/js/Layouts/AppShellV2.vue']) {
         const src = read(rel);
         assert.match(src, /import \{[^}]*setLocale[^}]*\} from '@\/i18n\/index\.js'/, `${rel} imports setLocale`);
         assert.match(src, /setLocale\(code\)/, `${rel} calls setLocale on change`);

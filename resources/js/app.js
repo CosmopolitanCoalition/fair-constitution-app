@@ -33,9 +33,8 @@ createInertiaApp({
         const page = await resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue'));
         /* AppShellV2 — the v3 shell — is the DEFAULT persistent layout
            (V3_SYNTHESIS_PLAN §2 S1; the mockups are the spec, operator ruling
-           2026-07-28). Pages may override (layout wrapper function or an
-           explicit v1 AppShell pin — the KEEP-class dev kits and the legacy
-           operations console do) or opt out entirely with
+           2026-07-28). It is the only shell. Pages may override with a layout
+           wrapper function or opt out entirely with
            `defineOptions({ layout: null })` — auth and setup pages do. A
            presence check (not `??=`) so an explicit `layout: null` keeps the
            page bare. */

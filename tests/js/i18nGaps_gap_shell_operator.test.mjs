@@ -47,10 +47,8 @@ const enDir = path.join(jsRoot, 'i18n/locales/en');
 
 // File paths built from segments (census note) — never a single literal.
 const FILES = [
-  ['Layouts', 'AppShell.vue'],
   ['Layouts', 'AppShellV2.vue'],
   ['Components/Shell', 'AppFooter.vue'],
-  ['Components/Shell', 'AppHeader.vue'],
   ['Components/Shell', 'JurisdictionRail.vue'],
   ['Components/Shell', 'JurisdictionSwitcher.vue'],
   ['Components/ShellV2', 'MenuNav.vue'],
@@ -209,7 +207,7 @@ test('instrument — helpers detect wiring, keys, raw text and raw attributes', 
   assert.deepEqual(scan(astOf('<i aria-labelledby="an-id">{{ x }}</i>')).attrHits, []);
   assert.deepEqual(scan(astOf('<i :title="t(\'k\')">{{ x }}</i>')).attrHits, []);
   assert.deepEqual(scan(astOf('<i data-no-i18n title="Raw">{{ x }}</i>')).attrHits, []);
-  assert.equal(FILES.length, 26, 'the full lane file set');
+  assert.equal(FILES.length, 24, 'the full lane file set');
   console.log(`  files: ${FILES.length}`);
 });
 

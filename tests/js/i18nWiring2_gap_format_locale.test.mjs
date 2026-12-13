@@ -23,7 +23,6 @@ import { localeFormat, normalizeLocale, useLocaleFormat } from '../../resources/
 
 const JS_ROOT = fileURLToPath(new URL('../../resources/js', import.meta.url));
 const EXCLUDE = new Set([
-    'Layouts/AppShell.vue',
     'Layouts/AppShellV2.vue',
     'Pages/Auth/Register.vue',
     'composables/useLocaleFormat.js',

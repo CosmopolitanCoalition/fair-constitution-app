@@ -6,7 +6,7 @@
 //       choice server-side through POST /locale (LocaleController stores it in
 //       the session under the key SetLocale reads), in addition to localStorage,
 //       so a guest's header choice survives a full reload.
-//   (2) SETTINGS IN THE FLYOUT — both shells (AppShellV2, AppShell) show a
+//   (2) SETTINGS IN THE FLYOUT — the shell (AppShellV2) shows a
 //       Settings entry ABOVE Log out, linking to /civic/record?tab=settings,
 //       through the c_gap_shell_operator settings keys.
 //   (3) LINK-SYNTAX PROPAGATION is asserted PHP/CLI-side (check.mjs); the JS
@@ -25,7 +25,6 @@ const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'ut
 const INDEX = 'resources/js/i18n/index.js';
 const SHELLS = [
     ['resources/js/Layouts/AppShellV2.vue', 'app_shell_v2'],
-    ['resources/js/Layouts/AppShell.vue', 'app_shell'],
 ];
 const EN_CAT = 'resources/js/i18n/locales/en/c_gap_shell_operator.json';
 

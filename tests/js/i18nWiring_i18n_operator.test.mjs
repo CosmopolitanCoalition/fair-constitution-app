@@ -41,7 +41,6 @@ const PAGES = [
     [['Pages', 'Dev'], 'ExecutiveOrgKit.vue'],
     [['Pages', 'Dev'], 'JudiciaryKit.vue'],
     [['Pages', 'Dev'], 'LegislatureKit.vue'],
-    [['Pages', 'Operator'], 'Console.vue'],
     [['Pages', 'Operator'], 'Dns.vue'],
     [['Pages', 'Operator'], 'Identity.vue'],
     [['Pages', 'Operator'], 'Mesh.vue'],
@@ -51,9 +50,9 @@ const PAGES = [
     [['Pages', 'Operator'], 'Versioning.vue'],
 ];
 
-// Console.vue is a compatibility component (it re-exports Home.vue) with no user
+// A compatibility component that only re-exports another page has no user
 // text of its own — a legitimate SKIP for the useI18n and raw-sentence checks.
-const WRAPPERS = new Set(['Console.vue']);
+const WRAPPERS = new Set([]);
 
 function pageAbs([dir, file]) {
     return path.join(jsRoot, ...dir, file);
@@ -137,7 +136,7 @@ test('instrument — helpers behave', () => {
     assert.equal(rawSentences('<p>{{ t(\'c_operator_pages.x.y\', \'This is fine\') }}</p>').length, 0);
     assert.equal(rawSentences('<code>python3 scripts/ops/infra_supervisor.py</code>').length, 0);
     assert.equal(rawSentences('<p data-no-i18n>fixture example text here now</p>').length, 0);
-    assert.equal(PAGES.length, 13, 'the full lane list');
+    assert.equal(PAGES.length, 12, 'the full lane list');
     console.log(`  lane pages: ${PAGES.length}`);
 });
 
