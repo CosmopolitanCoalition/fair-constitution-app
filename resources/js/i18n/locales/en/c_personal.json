@@ -3044,5 +3044,15 @@
   "ocv_kind_tv": "TV",
   "ocv_kind_car": "car",
   "ocv_kind_display": "room display",
-  "ocv_kind_voice": "room voice"
+  "ocv_kind_voice": "room voice",
+  "cth_region": "Continue where you were",
+  "cth_line_item": "Continue: {page} · {item}",
+  "cth_line_page": "Continue: {page}",
+  "cth_from_phone": "You had this open on your phone.",
+  "cth_from_tablet": "You had this open on your tablet.",
+  "cth_from_desktop": "You had this open on your computer.",
+  "cth_from_tv": "You had this open on your TV.",
+  "cth_from_car": "You had this open in your car.",
+  "cth_open": "Open",
+  "cth_dismiss": "Dismiss"
 }
