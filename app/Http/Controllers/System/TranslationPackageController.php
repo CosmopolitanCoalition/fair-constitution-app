@@ -21,8 +21,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * halt/resume are gated in TranslationCoverageController: is_operator or 403.
  * These queue real work against the real catalogs.
  *
- * THE SCRIPTS NEVER RUN HERE. Export and import are always queued onto the
- * default queue (Horizon); this controller only gates, records the run and
+ * THE WORK NEVER RUNS HERE. Export and import are always queued onto the
+ * long lane (Horizon); this controller only gates, records the run and
  * dispatches. The card polls status() every 2s, the same contract the live
  * deck uses.
  */
@@ -120,8 +120,12 @@ class TranslationPackageController extends Controller
         if ($record === null) {
             return response()->json(['error' => __('Unknown run.')], 404);
         }
+        // Only a checked import can be confirmed. The report must exist before any write.
+        if (($record['kind'] ?? '') !== 'import' || ($record['status'] ?? '') !== 'dry_run_ready') {
+            return response()->json(['error' => __('Check the package first. Only a checked import can be confirmed.')], 409);
+        }
 
-        $this->packages->writeRun($run, ['status' => 'confirm_queued']);
+        $this->packages->writeRun($run, ['status' => 'confirm_queued', 'confirmed_by' => (string) $request->user()?->getKey()]);
 
         ImportLanguagePackageJob::dispatch(
             $run,

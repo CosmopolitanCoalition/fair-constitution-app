@@ -2,31 +2,33 @@
 
 namespace App\Jobs\I18n;
 
+use App\Services\I18n\LanguagePackageCatalog;
 use App\Services\I18n\LanguagePackageService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Symfony\Component\Process\Process;
 
 /**
- * W-0446 — build a language package (operator ruling 2026-09-15).
+ * W-0446. Build a language package (operator ruling 2026-09-15).
  *
- * Runs scripts/i18n/export_master.py --locale <code> --out <run>/export in the
- * container (python3), then zips the chunk files into <run>/<code>-package.zip.
- * The English master (locale en) goes through the same script and lands in
- * the same layout: one hierarchy for every language (operator order 2026-09-15).
- * The board's card polls the run record and offers the zip once the state is
- * ready. The script NEVER runs inside the web request — only here.
+ * LanguagePackageCatalog writes the package tree into <run>/export/<code>,
+ * then this job zips it into <run>/<code>-package.zip. The catalogue is PHP:
+ * the app image has no Python. The English master (locale en) goes through
+ * the same door and lands in the same layout: one hierarchy for every
+ * language. The board's card polls the run record, shows the progress and
+ * offers the zip once the state is ready. The export never runs inside the
+ * web request, only here.
  *
  * THE LANE. Both package jobs ride the long-running supervisor
  * (connection redis-long, queue long-running: no worker timeout, 4 h
  * retry_after), never the 60 s default lane that killed the first Hindi
- * export (2026-09-15). The job's own timeout matches the script budget.
+ * export (2026-09-15). The job's own timeout is the budget for one export.
  *
  * The run record is the single source of truth the card reads:
  *   status: exporting -> ready | failed
+ *   progress: {done, total, label}, one step per namespace
  */
 class ExportLanguagePackageJob implements ShouldQueue
 {
@@ -35,10 +37,10 @@ class ExportLanguagePackageJob implements ShouldQueue
     public int $tries = 1;
 
     /** A long export must not be reaped mid-write; the whole run is one chunk here. */
-    private const PROCESS_TIMEOUT_SECONDS = 1800;
+    private const JOB_TIMEOUT_SECONDS = 1800;
 
     /** The worker's ceiling for this job: the script budget, never the default lane's 60 s. */
-    public int $timeout = self::PROCESS_TIMEOUT_SECONDS;
+    public int $timeout = self::JOB_TIMEOUT_SECONDS;
 
     public const CONNECTION = 'redis-long';
     public const QUEUE = 'long-running';
@@ -48,7 +50,7 @@ class ExportLanguagePackageJob implements ShouldQueue
         $this->onConnection(self::CONNECTION)->onQueue(self::QUEUE);
     }
 
-    public function handle(LanguagePackageService $packages): void
+    public function handle(LanguagePackageService $packages, LanguagePackageCatalog $catalog): void
     {
         $packages->assertExportable($this->locale);
 
@@ -60,17 +62,22 @@ class ExportLanguagePackageJob implements ShouldQueue
         ]);
 
         try {
-            $cmd = $packages->exportCommand($this->locale, $this->run);
             $packages->ensureDir($packages->exportDir($this->run));
 
-            $process = new Process($cmd, base_path());
-            $process->setTimeout(self::PROCESS_TIMEOUT_SECONDS);
-            $process->run();
+            // The PHP catalogue writes the package tree. The card reads the progress from the run record.
+            $run = $this->run;
+            $summary = $catalog->export(
+                $this->locale,
+                $packages->exportDir($this->run),
+                static function (int $done, int $total, string $label) use ($packages, $run): void {
+                    $packages->writeRun($run, ['progress' => ['done' => $done, 'total' => $total, 'label' => $label]]);
+                },
+            );
 
-            if (! $process->isSuccessful()) {
+            if ($summary['files'] === 0) {
                 $packages->writeRun($this->run, [
                     'status' => 'failed',
-                    'error' => trim($process->getErrorOutput() ?: $process->getOutput()),
+                    'error' => 'The English catalogue has no strings to export.',
                     'finished_at' => now()->toIso8601String(),
                 ]);
 
@@ -86,6 +93,7 @@ class ExportLanguagePackageJob implements ShouldQueue
             $packages->writeRun($this->run, [
                 'status' => 'ready',
                 'files' => $fileCount,
+                'summary' => $summary,
                 'zip' => basename($zipPath),
                 'finished_at' => now()->toIso8601String(),
             ]);

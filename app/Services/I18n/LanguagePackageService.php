@@ -9,12 +9,13 @@ use Illuminate\Support\Str;
  * W-0446 — language package export / import (operator ruling 2026-09-15,
  * integrated into the /system/translations board).
  *
- * PURE + DB-FREE. This service only shapes commands, paths and small JSON
- * records under one store directory. It never runs a script, touches the
- * database, or reaches the network. The queued jobs
- * (App\Jobs\I18n\ExportLanguagePackageJob / ImportLanguagePackageJob) own the
- * process execution and the audit write; this class hands them the exact
- * command line and the exact paths, and parses the importer's dry-run report.
+ * PURE + DB-FREE. This service is the run store: paths and small JSON
+ * records under one store directory. It never touches the database or the
+ * network. The queued jobs (App\Jobs\I18n\ExportLanguagePackageJob /
+ * ImportLanguagePackageJob) do the work through LanguagePackageCatalog, the
+ * PHP reader and writer of the package tree, and own the audit write. The
+ * command builders and the report parser below serve the desk's Python
+ * tools, which read and write the same tree.
  *
  * THE STORE. Everything lives under one base directory,
  * storage/app/i18n-packages by default. A path handed in from a request

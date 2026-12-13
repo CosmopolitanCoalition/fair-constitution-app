@@ -3,6 +3,7 @@
 namespace App\Jobs\I18n;
 
 use App\Services\AuditService;
+use App\Services\I18n\LanguagePackageCatalog;
 use App\Services\I18n\LanguagePackageService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -12,21 +13,23 @@ use Illuminate\Queue\SerializesModels;
 use Symfony\Component\Process\Process;
 
 /**
- * W-0446 — import a translated package (operator ruling 2026-09-15).
+ * W-0446. Import a translated package (operator ruling 2026-09-15).
  *
  * Two phases, one job class:
- *   confirm=false  DRY RUN. Runs import_translated.py --dry-run and captures
- *                  accepted / rejected counts into the run record. Writes
- *                  nothing to the catalogs. The card shows the report.
- *   confirm=true   REAL IMPORT. Runs import_translated.py (no --dry-run), then
- *                  refreshes coverage.json with node scripts/i18n/check.mjs
- *                  --warn-only IF node is reachable, else records
- *                  "coverage refresh pending" for the desk. Writes ONE audit
- *                  entry recording locale, counts and the operator.
+ *   confirm=false  DRY RUN. LanguagePackageCatalog checks every string and
+ *                  the report goes into the run record: keys added, changed,
+ *                  missing, placeholders that do not match, keys not in the
+ *                  catalogue. Writes nothing to the catalogues.
+ *   confirm=true   THE WRITE. Runs only on a run the operator confirmed. The
+ *                  same check runs again and the accepted strings are
+ *                  written, one catalogue file at a time. Then coverage.json
+ *                  is refreshed with node scripts/i18n/check.mjs --warn-only
+ *                  when node is reachable. Writes ONE audit entry with the
+ *                  locale, the counts and the operator.
  *
- * The scripts run here, never in the web request. node lives in the fc_vite
- * container, not fc_app, so the coverage refresh is attempted and, when the
- * binary is absent, is deferred rather than failing the import.
+ * The catalogue is PHP: the app image has no Python. The work runs here,
+ * never in the web request. One job handles one package and one language, so
+ * the write is bounded by the size of one language's catalogues.
  */
 class ImportLanguagePackageJob implements ShouldQueue
 {
@@ -34,10 +37,10 @@ class ImportLanguagePackageJob implements ShouldQueue
 
     public int $tries = 1;
 
-    private const PROCESS_TIMEOUT_SECONDS = 1800;
+    private const JOB_TIMEOUT_SECONDS = 1800;
 
-    /** The worker's ceiling for this job: the script budget, never the default lane's 60 s. */
-    public int $timeout = self::PROCESS_TIMEOUT_SECONDS;
+    /** The worker's ceiling for this job, never the default lane's 60 s. */
+    public int $timeout = self::JOB_TIMEOUT_SECONDS;
 
     public function __construct(
         public string $run,
@@ -49,35 +52,56 @@ class ImportLanguagePackageJob implements ShouldQueue
         $this->onConnection(ExportLanguagePackageJob::CONNECTION)->onQueue(ExportLanguagePackageJob::QUEUE);
     }
 
-    public function handle(LanguagePackageService $packages, AuditService $audit): void
+    public function handle(LanguagePackageService $packages, AuditService $audit, LanguagePackageCatalog $catalog): void
     {
         $target = $packages->importDir($this->run);
+        $record = $packages->readRun($this->run) ?? [];
+        $locale = (string) ($this->locale ?? $record['locale'] ?? '');
+
+        // The write runs only on a run the operator confirmed. Nothing else reaches the catalogues.
+        if ($this->confirm && ($record['status'] ?? '') !== 'confirm_queued') {
+            return;
+        }
 
         $packages->writeRun($this->run, [
             'kind' => 'import',
             'status' => $this->confirm ? 'importing' : 'dry_running',
             'started_at' => now()->toIso8601String(),
+            'progress' => null,
         ]);
 
         try {
+            if (! $packages->isTargetLocale($locale) || $packages->isSourceLocale($locale)) {
+                $packages->writeRun($this->run, [
+                    'status' => 'failed',
+                    'error' => 'The package names no language the app can import.',
+                    'finished_at' => now()->toIso8601String(),
+                ]);
+
+                return;
+            }
+
             // A zip upload is unpacked inside the run first; the importer walks the tree.
             $unpacked = $packages->unpackUpload($target);
             if ($unpacked['zips'] > 0) {
                 $packages->writeRun($this->run, ['unpacked' => $unpacked]);
             }
 
-            $cmd = $packages->importCommand($target, dryRun: ! $this->confirm, locale: $this->locale);
-            $process = new Process($cmd, base_path());
-            $process->setTimeout(self::PROCESS_TIMEOUT_SECONDS);
-            $process->run();
+            $run = $this->run;
+            $report = $catalog->import(
+                $target,
+                $locale,
+                dryRun: ! $this->confirm,
+                progress: static function (int $done, int $total, string $label) use ($packages, $run): void {
+                    $packages->writeRun($run, ['progress' => ['done' => $done, 'total' => $total, 'label' => $label]]);
+                },
+            );
 
-            $report = $packages->parseDryRunReport($process->getOutput());
-
-            if (! $process->isSuccessful()) {
+            if ($report['files'] === 0) {
                 $packages->writeRun($this->run, [
                     'status' => 'failed',
                     'report' => $report,
-                    'error' => trim($process->getErrorOutput() ?: $process->getOutput()),
+                    'error' => 'No package file was found in the upload.',
                     'finished_at' => now()->toIso8601String(),
                 ]);
 
@@ -94,8 +118,9 @@ class ImportLanguagePackageJob implements ShouldQueue
                 return;
             }
 
-            // Real import done. Refresh coverage if node is reachable here.
-            $coverage = $this->refreshCoverage();
+            // The write is done. Refresh coverage if node is reachable here. The
+            // coverage script measures the app's own catalogues only.
+            $coverage = $catalog->isDefaultRoot() ? $this->refreshCoverage() : 'coverage refresh skipped';
 
             $packages->writeRun($this->run, [
                 'status' => 'imported',
@@ -110,8 +135,11 @@ class ImportLanguagePackageJob implements ShouldQueue
                 event: 'language_package.imported',
                 payload: [
                     'run' => $this->run,
-                    'locale' => $this->locale,
+                    'locale' => $locale,
                     'accepted' => $report['accepted'],
+                    'added' => $report['added'],
+                    'changed' => $report['changed'],
+                    'written' => $report['written'],
                     'rejected' => $report['rejected'],
                     'files' => $report['files'],
                     'coverage_refresh' => $coverage,

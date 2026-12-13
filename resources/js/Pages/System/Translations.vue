@@ -302,6 +302,15 @@ async function discardRun(run) {
 
 const pkgRecoverable = (r) => r.status === 'failed' || r.stale === true;
 
+// A job that is waiting or working. The card shows its progress.
+const lpkInFlight = (r) => ['queued', 'exporting', 'dry_running', 'importing', 'confirm_queued'].includes(r.status) && !r.stale;
+
+// Refused lines that are not in the placeholder list or the unknown key list.
+function lpkOtherRejections(r) {
+    return (r.report?.rejections ?? []).filter((x) =>
+        !['placeholder mismatch', 'laravel token mismatch', 'key not in the English namespace'].includes(x.reason));
+}
+
 async function requestLanguageSubmit() {
     if (!requestLocale.value) return;
     const done = await pkgPost('/system/translations/languages/request', {
@@ -748,6 +757,64 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                 · {{ t('c_system.translations.pkg_dry_report', '{accepted} accepted, {unchanged} unchanged, {rejected} rejected', { named: { accepted: r.report.accepted, unchanged: r.report.unchanged ?? 0, rejected: r.report.rejected } }) }}
                             </span>
                             <span v-if="r.status === 'failed' && r.error" class="gloss pkg-error" data-no-i18n>· {{ r.error }}</span>
+                            <!-- Progress of a running job, one step per file. -->
+                            <span v-if="lpkInFlight(r) && r.progress" class="gloss lpk-block" data-no-i18n>
+                                {{ t('c_personal.lpk_progress', 'File {done} of {total}', { named: { done: r.progress.done, total: r.progress.total } }) }}
+                                <progress class="lpk-bar" :max="r.progress.total || 1" :value="r.progress.done || 0"></progress>
+                            </span>
+                            <!-- The check report of an import. It shows before anything is written. -->
+                            <details v-if="r.kind === 'import' && r.report && r.report.added !== undefined" class="lpk-report" :open="r.status === 'dry_run_ready'">
+                                <summary>{{ r.status === 'imported'
+                                    ? t('c_personal.lpk_report_done', 'What was written')
+                                    : t('c_personal.lpk_report_title', 'Check report. Nothing is written yet.') }}</summary>
+                                <ul class="lpk-counts">
+                                    <li>{{ t('c_personal.lpk_added', 'New translations: {n}', { named: { n: r.report.added } }) }}</li>
+                                    <li>{{ t('c_personal.lpk_changed', 'Changed translations: {n}', { named: { n: r.report.changed } }) }}</li>
+                                    <li>{{ t('c_personal.lpk_same', 'Already in the app: {n}', { named: { n: r.report.same } }) }}</li>
+                                    <li>{{ t('c_personal.lpk_unchanged', 'Still in English, skipped: {n}', { named: { n: r.report.unchanged } }) }}</li>
+                                    <li>{{ t('c_personal.lpk_missing', 'Not in the package: {n}', { named: { n: r.report.missing } }) }}</li>
+                                    <li>{{ t('c_personal.lpk_placeholders', 'Placeholders that do not match: {n}', { named: { n: r.report.placeholder_count } }) }}</li>
+                                    <li>{{ t('c_personal.lpk_unknown', 'Keys the app does not have: {n}', { named: { n: r.report.unknown_count } }) }}</li>
+                                    <li>{{ t('c_personal.lpk_rejected', 'Refused in total: {n}', { named: { n: r.report.rejected } }) }}</li>
+                                </ul>
+                                <p v-if="r.report.rejected" class="gloss">{{ t('c_personal.lpk_rejected_hint', 'A refused line is left out. The other lines are not affected.') }}</p>
+                                <template v-if="r.report.placeholders?.length">
+                                    <h4>{{ t('c_personal.lpk_placeholders_title', 'Placeholders that do not match') }}</h4>
+                                    <ul class="lpk-list" data-no-i18n>
+                                        <li v-for="(x, i) in r.report.placeholders" :key="'p' + i">
+                                            <code>{{ x.namespace }} · {{ x.key }}</code>
+                                            <span class="gloss">{{ t('c_personal.lpk_expected_found', 'English has {expected}. The package has {found}.', { named: { expected: (x.expected || []).join(' ') || '0', found: (x.found || []).join(' ') || '0' } }) }}</span>
+                                        </li>
+                                    </ul>
+                                </template>
+                                <template v-if="r.report.unknown?.length">
+                                    <h4>{{ t('c_personal.lpk_unknown_title', 'Keys the app does not have') }}</h4>
+                                    <ul class="lpk-list" data-no-i18n>
+                                        <li v-for="(x, i) in r.report.unknown" :key="'u' + i"><code>{{ x.namespace }} · {{ x.key }}</code></li>
+                                    </ul>
+                                </template>
+                                <template v-if="lpkOtherRejections(r).length">
+                                    <h4>{{ t('c_personal.lpk_other_title', 'Other refused lines') }}</h4>
+                                    <ul class="lpk-list" data-no-i18n>
+                                        <li v-for="(x, i) in lpkOtherRejections(r)" :key="'r' + i">
+                                            <code>{{ x.namespace }} · {{ x.key }}</code> <span class="gloss">{{ x.reason }}</span>
+                                        </li>
+                                    </ul>
+                                </template>
+                                <template v-if="r.report.missing_keys?.length">
+                                    <h4>{{ t('c_personal.lpk_missing_title', 'Not in the package') }}</h4>
+                                    <ul class="lpk-list" data-no-i18n>
+                                        <li v-for="(x, i) in r.report.missing_keys" :key="'m' + i"><code>{{ x.namespace }} · {{ x.key }}</code></li>
+                                    </ul>
+                                </template>
+                                <template v-if="r.report.skipped?.length">
+                                    <h4>{{ t('c_personal.lpk_skipped_title', 'Files that were not read') }}</h4>
+                                    <ul class="lpk-list" data-no-i18n>
+                                        <li v-for="(x, i) in r.report.skipped" :key="'s' + i"><code>{{ x.file }}</code> <span class="gloss">{{ x.reason }}</span></li>
+                                    </ul>
+                                </template>
+                                <p class="gloss">{{ t('c_personal.lpk_list_limit', 'Each list shows the first 200 lines. The counts are complete.') }}</p>
+                            </details>
                         </td>
                         <td class="pkg-actions">
                             <a v-if="r.kind === 'export' && r.status === 'ready'" class="btn btn--sm" :href="downloadHref(r.run, r.locale)">
@@ -760,7 +827,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                             <button v-if="pkgRecoverable(r)" class="btn btn--sm btn--primary" :disabled="pkgBusy" @click="retryRun(r.run)">
                                 {{ t('c_system.translations.pkg_retry', 'Retry') }}
                             </button>
-                            <button v-if="pkgRecoverable(r) || r.status === 'ready' || r.status === 'imported'" class="btn btn--sm" :disabled="pkgBusy" @click="discardRun(r.run)">
+                            <button v-if="pkgRecoverable(r) || r.status === 'ready' || r.status === 'imported' || r.status === 'dry_run_ready'" class="btn btn--sm" :disabled="pkgBusy" @click="discardRun(r.run)">
                                 {{ t('c_system.translations.pkg_discard', 'Discard') }}
                             </button>
                             <span v-if="!pkgRecoverable(r) && !['ready', 'imported', 'dry_run_ready'].includes(r.status)" class="gloss">—</span>
@@ -770,7 +837,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             </table>
 
             <!-- REQUEST A LANGUAGE -->
-            <h3>{{ t('c_system.translations.pkg_request_title', 'Request a language') }}</h3>
+            <h3 id="lpk-request">{{ t('c_system.translations.pkg_request_title', 'Request a language') }}</h3>
             <p class="gloss">{{ t('c_system.translations.pkg_request_hint', 'Record a language nobody has opened yet. It appears in the list below.') }}</p>
             <div class="pkg-request">
                 <label class="pkg-label">
@@ -804,6 +871,10 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                 <Link class="btn btn--primary" :href="`/support/report?ref=${encodeURIComponent('Add a language')}`">
                     {{ t('c_system.translations.request_language', 'Request a language') }} <Icon name="arrow-right" size="sm" />
                 </Link>
+                <!-- The operator records the request on this page, in the language packages card. -->
+                <a v-if="viewer.isOperator" class="btn" href="#lpk-request">
+                    {{ t('c_personal.lpk_add_language', 'Add a language to the list') }}
+                </a>
                 <Link class="btn" href="/videos">
                     {{ t('c_system.translations.see_videos', 'See the video library') }} <Icon name="arrow-right" size="sm" />
                 </Link>
@@ -878,6 +949,14 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
 .pkg-table th, .pkg-table td { text-align: left; padding: 0.4rem 0.5rem; vertical-align: top; }
 .pkg-actions { display: flex; flex-wrap: wrap; gap: var(--space-2, 0.5rem); }
 .pkg-error { display: block; overflow-wrap: anywhere; }
+.lpk-block { display: block; }
+.lpk-bar { display: block; width: 100%; max-width: 16rem; }
+.lpk-report { margin-block-start: var(--space-2, 0.5rem); }
+.lpk-report summary { cursor: pointer; }
+.lpk-report h4 { margin: var(--space-2, 0.5rem) 0 0; font-size: 0.9rem; }
+.lpk-counts, .lpk-list { margin: var(--space-1, 0.25rem) 0 0; padding-inline-start: 1.1rem; }
+.lpk-list { max-height: 14rem; overflow: auto; }
+.lpk-list code { overflow-wrap: anywhere; }
 .pkg-request { display: flex; flex-wrap: wrap; gap: var(--space-3, 0.75rem); align-items: flex-end; }
 .pkg-request .pkg-label { flex: 1 1 12rem; }
 .pkg-requests { margin: var(--space-2, 0.5rem) 0 0; padding-inline-start: 1.1rem; }
