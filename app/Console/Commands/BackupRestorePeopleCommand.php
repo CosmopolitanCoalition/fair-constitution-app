@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Services\Backup\BackupStore;
 use App\Services\Backup\PeopleRestore;
 use Illuminate\Console\Command;
+use Illuminate\Database\QueryException;
 
 /**
  * Restore of a people backup. Without `--live` the rows go into a scratch place and each table is
@@ -61,6 +62,11 @@ class BackupRestorePeopleCommand extends Command
             }
 
             return $code;
+        } catch (QueryException $e) {
+            // The full text of a database error holds the rows of the failed batch. Only the database's own message is shown.
+            $this->error('The database refused a batch: '.mb_substr((string) ($e->getPrevious()?->getMessage() ?? $e->getMessage()), 0, 300));
+
+            return self::FAILURE;
         } catch (\InvalidArgumentException|\RuntimeException $e) {
             $this->error($e->getMessage());
 

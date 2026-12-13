@@ -173,8 +173,8 @@ class FilesRestoreCheck
             throw new \InvalidArgumentException('Name a scratch folder.');
         }
         $mine = $this->real($into);
-        $guarded = [...array_values($this->files->stores()), (string) config('backup.root'), $dir];
-        foreach ($guarded as $path) {
+        $guarded = [...array_values($this->files->stores()), (string) config('backup.root'), (string) config('backup.people_dir'), $dir];
+        foreach (array_filter($guarded, fn ($p) => trim((string) $p) !== '') as $path) {
             $theirs = $this->real(rtrim(str_replace('\\', '/', $path), '/'));
             if ($theirs !== '' && (str_starts_with("$mine/", "$theirs/") || str_starts_with("$theirs/", "$mine/"))) {
                 throw new \RuntimeException('The scratch folder must be apart from the live file folders and from the backups.');

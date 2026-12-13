@@ -131,7 +131,8 @@ class PeopleRestore
             return $out;
         }
         [$load, $out['skipped']] = $this->plan($dir);
-        $stateDir = $this->store->root('restore-state').'/'.sha1($dir.'|'.(string) ($this->store->manifest($dir)['made_at'] ?? ''));
+        // The mode is part of the name: a stopped run is continued only by a run of the same mode.
+        $stateDir = $this->store->root('restore-state').'/'.sha1($dir.'|'.(string) ($this->store->manifest($dir)['made_at'] ?? '').'|'.$mode);
         $state = $this->store->readProgress($stateDir);
 
         // First the count: how many rows of the backup are in the live tables now. Nothing is written.
