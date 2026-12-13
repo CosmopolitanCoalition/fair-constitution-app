@@ -57,6 +57,10 @@ class HandleInertiaRequests extends Middleware
         } catch (\Illuminate\Database\QueryException) {
             $user = null;
         }
+        // A shared display with a guest, or locked, shows no person: the session still belongs to the last member.
+        if (\App\Support\DisplaySession::mode($request) !== null) {
+            $user = null;
+        }
 
         $instance = null;
         $shellInstance = function () use (&$instance): array {

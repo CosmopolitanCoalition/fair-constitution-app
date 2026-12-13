@@ -31,7 +31,8 @@ class ScopeSharedDisplay
         }
         $mode = DisplaySession::mode($request);
         if ($mode === null) {
-            if (DisplaySession::openedByPin($request) && ! $request->isMethodSafe() && $request->is('connections', 'connections/*', 'display/pin')) {
+            // Linking an outside sign-in account starts with a GET, so it is refused for every method.
+            if (DisplaySession::openedByPin($request) && ($request->is('auth/*') || (! $request->isMethodSafe() && $request->is('connections', 'connections/*', 'display/pin')))) {
                 return $this->refuse($request, 'A display opened with a PIN cannot change sign-in settings. Use your own device.', '/display');
             }
 

@@ -54,10 +54,13 @@ class DisplayController extends Controller
 
             return response()->json(['message' => 'Too many wrong tries. Wait, then try again.', 'retry_after' => $wait], 429);
         }
+        // Each try is counted before the PIN is checked, so tries sent at the same moment cannot pass the limit together.
+        $shortTries = RateLimiter::hit($short, 900);
+        $dayTries = RateLimiter::hit($day, 86400);
+        if ($shortTries > self::TRIES_SHORT || $dayTries > self::TRIES_DAY) {
+            return response()->json(['message' => 'Too many wrong tries. Wait, then try again.', 'retry_after' => max(RateLimiter::availableIn($short), $dayTries > self::TRIES_DAY ? RateLimiter::availableIn($day) : 0)], 429);
+        }
         if (! $this->display->checkPin($d['user_id'], $d['pin'])) {
-            RateLimiter::hit($short, 900);
-            RateLimiter::hit($day, 86400);
-
             return response()->json(['message' => 'That PIN is not right.'], 422);
         }
         RateLimiter::clear($short);
