@@ -1,0 +1,149 @@
+/* ============================================================================
+   cga/theme-light.css - the LIGHT set of the colour tokens.
+   ----------------------------------------------------------------------------
+   The dark set is the bare root block in cga/tokens.css. This file changes
+   token values only. No component rule belongs here.
+
+   The light set is written twice, with the same values:
+     1. for "follow the device": the device asks for light and the person has
+        not chosen dark;
+     2. for a person who chose light, whatever the device asks for.
+   CSS cannot share one block between a media query and a selector, so the two
+   copies are kept the same by scripts/style/theme-contrast.mjs (the test
+   tests/js/themeContrast.test.mjs fails when they differ, when a themed token
+   has no light value, or when a text and surface pair is below its limit).
+
+   Tokens that are the same in both themes stay in tokens.css only: the raw
+   palette ramps, the brand set, the level colours (--adm-N), the map and chart
+   colours, sizes and type. Tokens built with var() from the ones below
+   (aliases, --gov-accent, --gov-surface-subtle, --ring-focus) follow by
+   themselves.
+   ============================================================================ */
+
+/* 1. Follow the device. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    /* Surfaces: near-white with a slight purple hue, the hue of the accent. */
+    --gov-bg:            oklch(.968 .007 325);
+    --gov-surface:       oklch(.993 .003 325);
+    --gov-surface-2:     oklch(.978 .006 325);
+    --gov-border:        oklch(.875 .014 325);
+    --gov-border-strong: oklch(.62 .025 325);
+    /* Text: headings, labels, body copy, hints. */
+    --gov-fg:            oklch(.19 .035 325);
+    --gov-fg-strong:     oklch(.29 .035 325);
+    --gov-fg-muted:      oklch(.40 .03 325);
+    --gov-fg-subtle:     oklch(.49 .028 325);
+    /* Action, focus, link. Pale gold cannot be read on a light page, so the
+       gold tokens take the dark steps of the same ramp. */
+    --gov-primary-hover: var(--cc-purple-700);
+    --gov-focus:         var(--cc-gold-700);
+    --ring-focus-strength: 100%;
+    --gov-link:          var(--cc-gold-800);
+    --gov-gold-fg:       var(--cc-gold-800);
+    --gov-gold:          var(--cc-gold-700);
+    --gov-gold-line:     var(--cc-gold-600);
+    --gov-selection-bg:  color-mix(in oklch, var(--cc-purple-500) 28%, transparent);
+    --gov-selection-fg:  var(--gov-fg);
+    --gov-demo-fg:       var(--cc-purple-800);
+    --gov-veil:          var(--cc-purple-950);
+    /* Status. The plain colour is text and edges. The -fg colour is text on the tinted ground. */
+    --status-success:    #17744c;
+    --status-success-fg: #0c4a30;
+    --status-warning:    #8a5a00;
+    --status-warning-fg: #5a3a00;
+    --status-danger:     #b3261e;
+    --status-danger-fg:  #7a1712;
+    --status-info:       var(--cc-blue-700);
+    --status-info-fg:    #173a85;
+    /* Level labels: the level colour, darkened to be read on its own tint. */
+    --adm-0-fg: color-mix(in oklch, var(--adm-0) 80%, var(--cc-black));
+    --adm-1-fg: color-mix(in oklch, var(--adm-1) 80%, var(--cc-black));
+    --adm-2-fg: color-mix(in oklch, var(--adm-2) 80%, var(--cc-black));
+    --adm-3-fg: color-mix(in oklch, var(--adm-3) 80%, var(--cc-black));
+    --adm-4-fg: color-mix(in oklch, var(--adm-4) 70%, var(--cc-black));
+    --adm-5-fg: color-mix(in oklch, var(--adm-5) 70%, var(--cc-black));
+    /* Achievement colours. */
+    --xp-gold:     var(--cc-gold-700);
+    --xp-gold-lo:  var(--cc-gold-800);
+    --rank-bronze: #8a5f1c;
+    --rank-silver: #5d6875;
+    --rank-gold:   var(--cc-gold-700);
+    /* Shadows are soft on a light page and carry the purple hue. */
+    --shadow-sm: 0 1px 2px rgba(45, 22, 45, .10);
+    --shadow-md: 0 4px 10px rgba(45, 22, 45, .12);
+    --shadow-lg: 0 14px 34px rgba(45, 22, 45, .16);
+  }
+}
+
+/* 2. The person chose light. */
+:root[data-theme='light'] {
+  /* Surfaces: near-white with a slight purple hue, the hue of the accent. */
+  --gov-bg:            oklch(.968 .007 325);
+  --gov-surface:       oklch(.993 .003 325);
+  --gov-surface-2:     oklch(.978 .006 325);
+  --gov-border:        oklch(.875 .014 325);
+  --gov-border-strong: oklch(.62 .025 325);
+  /* Text: headings, labels, body copy, hints. */
+  --gov-fg:            oklch(.19 .035 325);
+  --gov-fg-strong:     oklch(.29 .035 325);
+  --gov-fg-muted:      oklch(.40 .03 325);
+  --gov-fg-subtle:     oklch(.49 .028 325);
+  /* Action, focus, link. Pale gold cannot be read on a light page, so the
+     gold tokens take the dark steps of the same ramp. */
+  --gov-primary-hover: var(--cc-purple-700);
+  --gov-focus:         var(--cc-gold-700);
+  --ring-focus-strength: 100%;
+  --gov-link:          var(--cc-gold-800);
+  --gov-gold-fg:       var(--cc-gold-800);
+  --gov-gold:          var(--cc-gold-700);
+  --gov-gold-line:     var(--cc-gold-600);
+  --gov-selection-bg:  color-mix(in oklch, var(--cc-purple-500) 28%, transparent);
+  --gov-selection-fg:  var(--gov-fg);
+  --gov-demo-fg:       var(--cc-purple-800);
+  --gov-veil:          var(--cc-purple-950);
+  /* Status. The plain colour is text and edges. The -fg colour is text on the tinted ground. */
+  --status-success:    #17744c;
+  --status-success-fg: #0c4a30;
+  --status-warning:    #8a5a00;
+  --status-warning-fg: #5a3a00;
+  --status-danger:     #b3261e;
+  --status-danger-fg:  #7a1712;
+  --status-info:       var(--cc-blue-700);
+  --status-info-fg:    #173a85;
+  /* Level labels: the level colour, darkened to be read on its own tint. */
+  --adm-0-fg: color-mix(in oklch, var(--adm-0) 80%, var(--cc-black));
+  --adm-1-fg: color-mix(in oklch, var(--adm-1) 80%, var(--cc-black));
+  --adm-2-fg: color-mix(in oklch, var(--adm-2) 80%, var(--cc-black));
+  --adm-3-fg: color-mix(in oklch, var(--adm-3) 80%, var(--cc-black));
+  --adm-4-fg: color-mix(in oklch, var(--adm-4) 70%, var(--cc-black));
+  --adm-5-fg: color-mix(in oklch, var(--adm-5) 70%, var(--cc-black));
+  /* Achievement colours. */
+  --xp-gold:     var(--cc-gold-700);
+  --xp-gold-lo:  var(--cc-gold-800);
+  --rank-bronze: #8a5f1c;
+  --rank-silver: #5d6875;
+  --rank-gold:   var(--cc-gold-700);
+  /* Shadows are soft on a light page and carry the purple hue. */
+  --shadow-sm: 0 1px 2px rgba(45, 22, 45, .10);
+  --shadow-md: 0 4px 10px rgba(45, 22, 45, .12);
+  --shadow-lg: 0 14px 34px rgba(45, 22, 45, .16);
+}
+
+/* More contrast, asked for by the device: stronger quiet text and edges. */
+@media (prefers-contrast: more) and (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --gov-fg-muted:      oklch(.30 .03 325);
+    --gov-fg-subtle:     oklch(.38 .028 325);
+    --gov-border:        oklch(.62 .025 325);
+    --gov-border-strong: oklch(.42 .03 325);
+  }
+}
+@media (prefers-contrast: more) {
+  :root[data-theme='light'] {
+    --gov-fg-muted:      oklch(.30 .03 325);
+    --gov-fg-subtle:     oklch(.38 .028 325);
+    --gov-border:        oklch(.62 .025 325);
+    --gov-border-strong: oklch(.42 .03 325);
+  }
+}

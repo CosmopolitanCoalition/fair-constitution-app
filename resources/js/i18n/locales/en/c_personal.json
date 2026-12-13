@@ -2993,5 +2993,12 @@
   "shm_mode_tv": "TV",
   "shm_mode_car": "Car",
   "shm_reply": "What the assistant heard and said",
-  "tvi_kb_hint": "Use the arrows to pick a key. Press OK to type it. Press Back to close the keyboard."
+  "tvi_kb_hint": "Use the arrows to pick a key. Press OK to type it. Press Back to close the keyboard.",
+  "lth_title": "Light or dark",
+  "lth_body": "Choose how the app looks. Your choice is saved to your account. It is the same on every device you sign in on.",
+  "lth_device": "Same as this device",
+  "lth_light": "Light",
+  "lth_dark": "Dark",
+  "lth_hint": "With Same as this device, the app is light when the device is set to light and dark when it is set to dark.",
+  "lth_saved": "Saved."
 }

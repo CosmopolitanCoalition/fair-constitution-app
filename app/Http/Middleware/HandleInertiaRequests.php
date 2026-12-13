@@ -36,6 +36,7 @@ use Inertia\Middleware;
  *   instance            { name, setupComplete } — server-side successor of
  *                       AppLayout's fetch('/api/setup/state') round trip.
  *   locale              app locale (chrome i18n arrives with the layout WI).
+ *   theme               the person's theme choice: 'light' | 'dark' | 'device', null for a guest.
  *   flash.status        one-shot status line (e.g. post-registration).
  *
  * Role/instance/jurisdiction props are lazy closures: Inertia resolves
@@ -126,6 +127,8 @@ class HandleInertiaRequests extends Middleware
                 'activeEmergencies' => fn () => $this->activeEmergencyProps($user),
             ],
             'locale' => fn () => app()->getLocale(),
+            // W-0583 - the person's theme: "light", "dark" or "device". Null for a guest, who follows the device.
+            'theme' => fn () => \App\Support\ThemeChoice::shared($user ? (string) $user->getKey() : null),
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 // FE-B5 — the one-shot ballot receipt (§D.3): flashed by

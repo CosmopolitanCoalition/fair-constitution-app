@@ -28,6 +28,7 @@
    ────────────────────────────────────────────────────────────────────────── */
 @import './cga/fonts.css' layer(base);
 @import './cga/tokens.css' layer(base);
+@import './cga/theme-light.css' layer(base);
 @import './cga/components.css' layer(components);
 @import './cga/components-v2.css' layer(components);
 @import './cga/surface.css' layer(components);
@@ -70,7 +71,7 @@
     --color-adm-3-fg: var(--adm-3-fg);
     --color-adm-4-fg: var(--adm-4-fg);
     --color-adm-5-fg: var(--adm-5-fg);
-    --color-gold: var(--cc-gold-400);
+    --color-gold: var(--gov-gold);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -82,8 +83,8 @@
 
 .jurisdiction-name-label {
     transform: translate(-50%, -50%);
-    background: rgba(0, 0, 0, 0.60);
-    color: #e2e8f0;
+    background: var(--map-label-bg);
+    color: var(--map-label-fg);
     border-radius: 3px;
     padding: 2px 5px;
     font-size: 13px;
@@ -92,19 +93,19 @@
     pointer-events: none;
     text-align: center;
     line-height: 1.4;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+    text-shadow: 0 1px 3px var(--map-label-shadow);
 }
 /* Wong colorblind-safe palette — same set the District Mapper uses for
    distinct district fills. Picking two visually maximally-distinct
    entries from it (orange vs sky blue) so the Pop / Members labels stay
    separable for operators with red-green or blue-yellow colour deficits. */
 .jurisdiction-pop-label {
-    color: #E69F00;   /* Wong orange — matches the "Population" toggle button */
+    color: var(--wong-orange);   /* Wong orange — matches the "Population" toggle button */
     font-size: 12px;
     font-weight: 500;
 }
 .jurisdiction-members-label {
-    color: #56B4E9;   /* Wong sky-blue — matches the "Members" toggle button */
+    color: var(--wong-skyblue);   /* Wong sky-blue — matches the "Members" toggle button */
     font-size: 12px;
     font-weight: 600;
 }
