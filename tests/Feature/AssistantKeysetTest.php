@@ -74,6 +74,7 @@ class AssistantKeysetTest extends TestCase
             (require base_path("database/migrations/$m.php"))->up();
         }
         config(['assistant.endpoint' => null, 'assistant.model' => null, 'assistant.api_key' => null]);
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         Cache::flush();
         Http::fake(['*' => Http::response(['choices' => [['message' => ['role' => 'assistant', 'content' => 'Hello from the model.']]], 'usage' => ['prompt_tokens' => 40, 'completion_tokens' => 10]])]);
@@ -115,7 +116,7 @@ class AssistantKeysetTest extends TestCase
     {
         return $this->actingAs($issuer)->postJson('/assistant-keys/subkeys', $extra + [
             'credential_id' => $credentialId, 'as' => 'operator', 'email' => $to->email, 'label' => 'Shared model',
-            'endpoint' => 'https://shared.example.test/v1', 'model' => 'shared-model', 'requests_per_day' => 50,
+            'endpoint' => 'https://203.0.113.7/v1', 'model' => 'shared-model', 'requests_per_day' => 50,
         ]);
     }
 
@@ -150,7 +151,7 @@ class AssistantKeysetTest extends TestCase
         $this->actingAs($bo)->putJson('/assistant-keys/order', ['order' => ['subkey', 'self_hosted', 'own_key']])->assertOk()
             ->assertJsonPath('order', ['subkey', 'self_hosted', 'own_key'])->assertJsonPath('saved', true);
         $this->ask($bo);
-        $this->assertSame(['https://shared.example.test/v1/chat/completions', 'Bearer '.self::ISSUER_KEY], $this->lastCall());
+        $this->assertSame(['https://203.0.113.7/v1/chat/completions', 'Bearer '.self::ISSUER_KEY], $this->lastCall());
 
         // The self-hosted model first.
         $this->actingAs($bo)->putJson('/assistant-keys/order', ['order' => ['self_hosted', 'own_key']])->assertOk();
@@ -169,7 +170,7 @@ class AssistantKeysetTest extends TestCase
         // A source that is not set up is passed over: with only the shared key in the list, it answers.
         $this->actingAs($bo)->putJson('/assistant-keys/order', ['order' => ['subkey']])->assertOk();
         $this->ask($bo);
-        $this->assertSame('https://shared.example.test/v1/chat/completions', $this->lastCall()[0]);
+        $this->assertSame('https://203.0.113.7/v1/chat/completions', $this->lastCall()[0]);
     }
 
     public function test_a_spent_quota_stops_the_call_with_a_plain_sentence(): void
@@ -237,6 +238,12 @@ class AssistantKeysetTest extends TestCase
         $this->assertSame('router', $this->ask($bo)['mode']);
         $this->assertNotNull(DB::table('credential_grants')->where('id', $forBo->grant_id)->value('revoked_at'));
 
+        // An ordinary grant of the same key to the same person leaves the share in force.
+        $this->actingAs($op)->postJson("/connections/secrets/$key/grants", ['email' => $cy->email])->assertCreated();
+        $this->assertNull(DB::table('credential_grants')->where('id', $forCy->grant_id)->value('revoked_at'));
+        $this->assertSame('model', $this->ask($cy)['mode']);
+        Http::assertSentCount(4);
+
         // The owner of the key ends the grant on the key's own page. The share stops too.
         $this->actingAs($op)->deleteJson("/connections/secrets/$key/grants/{$forCy->grant_id}")->assertNoContent();
         $this->assertSame('router', $this->ask($cy)['mode']);
@@ -244,7 +251,7 @@ class AssistantKeysetTest extends TestCase
         // A share with an end date stops after it.
         $this->travel(2)->days();
         $this->assertSame('router', $this->ask($dee)['mode']);
-        Http::assertSentCount(3);
+        Http::assertSentCount(4);
     }
 
     public function test_the_key_never_appears_in_any_response(): void
@@ -287,7 +294,7 @@ class AssistantKeysetTest extends TestCase
         $bo = $this->person('bo@example.test');
         $cy = $this->person('cy@example.test');
         $annKey = $this->keep($ann, 'family key', self::OWN_KEY);
-        $base = ['email' => $bo->email, 'label' => 'Family model', 'endpoint' => 'https://shared.example.test/v1', 'model' => 'shared-model', 'requests_per_day' => 5];
+        $base = ['email' => $bo->email, 'label' => 'Family model', 'endpoint' => 'https://203.0.113.7/v1', 'model' => 'shared-model', 'requests_per_day' => 5];
 
         // A person who is not the operator cannot share for the node. Nobody shares a key they do not hold.
         $this->actingAs($ann)->postJson('/assistant-keys/subkeys', $base + ['credential_id' => $annKey, 'as' => 'operator'])->assertStatus(422);

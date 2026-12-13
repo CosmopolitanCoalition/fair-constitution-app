@@ -198,10 +198,11 @@ class AssistantKeyset
     public function used(string $subkeyId, string $span): array
     {
         $start = $span === 'month' ? now()->utc()->startOfMonth() : now()->utc()->startOfDay();
-        $rows = DB::table('assistant_subkey_uses')->where('subkey_id', $subkeyId)->where('created_at', '>=', $start)
-            ->whereIn('outcome', ['ok', 'error'])->get(['tokens_in', 'tokens_out']);
+        // One counted row. The use lines themselves are not read, so a busy month costs the same as a quiet one.
+        $row = DB::table('assistant_subkey_uses')->where('subkey_id', $subkeyId)->where('created_at', '>=', $start)
+            ->whereIn('outcome', ['ok', 'error'])->selectRaw('count(*) as requests, coalesce(sum(tokens_in + tokens_out), 0) as tokens')->first();
 
-        return ['requests' => $rows->count(), 'tokens' => (int) ($rows->sum('tokens_in') + $rows->sum('tokens_out'))];
+        return ['requests' => (int) ($row->requests ?? 0), 'tokens' => (int) ($row->tokens ?? 0)];
     }
 
     /**
