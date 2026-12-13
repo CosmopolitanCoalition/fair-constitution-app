@@ -133,7 +133,7 @@ class DistrictChildSeatsTest extends TestCase
         ]);
     }
 
-    private function seed(): void
+    private function seedTree(): void
     {
         // Counted for G on map A: 5 + 6 + 7 + 2 + 8 + 5 = 33 seats, 0 + 1 + 0 + 1 + 0 + 0 = 2 bonus.
         $this->district(5, 0, ['G']);              // depth 0
@@ -156,7 +156,7 @@ class DistrictChildSeatsTest extends TestCase
 
     public function test_sums_follow_the_depth_map_and_deleted_rules(): void
     {
-        $this->seed();
+        $this->seedTree();
         $giants = [$this->j['G'], $this->j['G2']];
 
         // Chunk 2 forces every query to run in several bounded pieces.
@@ -181,7 +181,7 @@ class DistrictChildSeatsTest extends TestCase
 
     public function test_only_listed_giant_children_of_the_scope_receive_sums(): void
     {
-        $this->seed();
+        $this->seedTree();
 
         $this->assertSame([], DistrictChildSeats::sums($this->scope, [], $this->leg, $this->mapA, 2));
 
