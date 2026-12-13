@@ -61,6 +61,10 @@ class HouseholdFiles
         if (! $me) {
             return [];
         }
+        // Lane audience-rings: the audience class (W-0504) says whether the person reads what this household owns.
+        if (! in_array($householdId, app(\App\Services\Sharing\Audience::class)->households($userId), true)) {
+            return [];
+        }
         $rows = DB::table('household_files')->where('household_id', $householdId)->whereNull('deleted_at')->orderByDesc('created_at')->orderBy('name')->limit(500)->get();
         $people = DB::table('users')->whereIn('id', $rows->pluck('user_id')->filter()->unique()->values())->get(['id', 'name', 'display_name'])->keyBy('id');
 

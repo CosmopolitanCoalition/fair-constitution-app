@@ -500,7 +500,8 @@ class Routines
             return $no;
         }
         $in = $access->households($userId, 'household_calendar');
-        $shared = $in === [] ? [] : DB::table('personal_calendars')->whereIn('household_id', $in)->pluck('id')->all();
+        // Lane audience-rings: the audience class (W-0504) says which calendars those households let the person see.
+        $shared = $in === [] ? [] : app(\App\Services\Sharing\Audience::class)->readable($userId, 'calendar', $in);
         $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $shared))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
             ->where('starts_at', '>=', now()->utc()->format('Y-m-d H:i:s'))->where('starts_at', '<=', now($tz)->endOfDay()->utc()->format('Y-m-d H:i:s'))
             ->orderBy('starts_at')->limit(6)->get(['title', 'starts_at']);

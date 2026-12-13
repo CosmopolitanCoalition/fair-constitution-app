@@ -65,7 +65,8 @@ class VoiceCommands
     {
         $households = app(AssistantAccess::class)->households($uid, 'household_calendar');
 
-        return $households === [] ? [] : DB::table('personal_calendars')->whereIn('household_id', $households)->pluck('id')->map(fn ($v) => (string) $v)->all();
+        // Lane audience-rings: the audience class (W-0504) says which calendars those households let the person see.
+        return $households === [] ? [] : app(\App\Services\Sharing\Audience::class)->readable($uid, 'calendar', $households);
     }
 
     private function screen(string $uid, string $act, string $arg = ''): void

@@ -172,6 +172,8 @@ Route::middleware('auth')->prefix('settings/audience')->group(function () {
     Route::get('/item', [$au, 'show'])->middleware('throttle:240,1,aur-item')->name('settings.audience.item');
     Route::put('/item', [$au, 'save'])->middleware('throttle:60,1,aur-save')->name('settings.audience.save');
     Route::get('/person/{id}', [$au, 'person'])->whereUuid('id')->middleware('throttle:120,1,aur-person')->name('settings.audience.person');
+    // Lane audience-rings: the busy times of a person who opened them to the reader. Start and end only.
+    Route::get('/person/{id}/busy', [$au, 'busy'])->whereUuid('id')->middleware('throttle:60,1,aud-busy')->name('settings.audience.busy');
 });
 
 // Addresses and domains (W-0495, W-0498): a person's mesh addresses, and own domains with their certificates and the boxes that host them.

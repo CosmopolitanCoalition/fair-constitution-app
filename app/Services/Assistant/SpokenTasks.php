@@ -184,6 +184,11 @@ class SpokenTasks
         // The shared lists come only from the households the permission check names for the person now.
         $in = $this->access->households($uid, 'household_calendar', $writable);
         $shared = $in === [] ? [] : DB::table('task_projects')->whereIn('household_id', $in)->pluck('id')->map(fn ($v) => (string) $v)->all();
+        // Lane audience-rings: for a read, the audience class (W-0504) says which lists those households let the person see.
+        // A change still takes only the lists a household owns: a ring gives sight and never the right to change.
+        if (! $writable && $in !== []) {
+            $shared = app(\App\Services\Sharing\Audience::class)->readable($uid, 'task_list', $in);
+        }
 
         return DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('project_id', $shared))->whereNull('deleted_at')
             // Lane locked-assistant (W-0608): a spoken answer in a room never reads, names or counts a locked task or a task of a locked list.

@@ -92,10 +92,13 @@ class ScreenContext
         if (! $mine && $sharedStore !== null) {
             // A shared row counts only from a household the check names for the person now.
             $in = $access->households($userId, $sharedStore);
+            // Lane audience-rings: the audience class (W-0504) says what those households let the person see.
+            $audience = app(\App\Services\Sharing\Audience::class);
             $mine = $in !== [] && match ($sent['kind']) {
-                'task' => ! empty($row->project_id) && DB::table('task_projects')->where('id', $row->project_id)->whereIn('household_id', $in)->exists(),
-                'event' => DB::table('personal_calendars')->where('id', $row->calendar_id)->whereIn('household_id', $in)->exists(),
-                'note' => ! empty($row->household_id) && in_array((string) $row->household_id, $in, true),
+                'task' => ! empty($row->project_id) && in_array((string) $row->project_id, $audience->readable($userId, 'task_list', $in), true),
+                'event' => in_array((string) $row->calendar_id, $audience->readable($userId, 'calendar', $in), true) || in_array((string) $row->id, $audience->readable($userId, 'event', $in), true),
+                'note' => (! empty($row->household_id) && in_array((string) $row->household_id, array_intersect($in, $audience->households($userId)), true))
+                    || in_array((string) $row->id, $audience->readable($userId, 'note', $in), true),
                 default => false,
             };
         }
