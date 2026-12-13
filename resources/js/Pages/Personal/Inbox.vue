@@ -5,6 +5,9 @@ import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const { t, locale } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -79,18 +82,18 @@ useSpoken('list', cmd => {
         <section class="app-setting-card" aria-labelledby="mail-list">
             <h2 id="mail-list">{{ t('c_personal.mail_messages') }}</h2>
             <div class="app-setting-actions">
-                <label><input type="checkbox" v-model="view.unread"> {{ t('c_personal.mail_only_unread') }}</label>
-                <label><input type="checkbox" v-model="view.flagged"> {{ t('c_personal.mail_only_flagged') }}</label>
-                <label>{{ t('c_personal.mail_account') }}
-                    <select v-model="view.account"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="a in counts.data" :key="a.account" :value="a.account">{{ a.account }}</option></select>
-                </label>
+                <CheckboxField v-model="view.unread">{{ t('c_personal.mail_only_unread') }}</CheckboxField>
+                <CheckboxField v-model="view.flagged">{{ t('c_personal.mail_only_flagged') }}</CheckboxField>
+                <Field :label="t('c_personal.mail_account')"><template #control="{ id }">
+                    <select :id="id" v-model="view.account" class="select"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="a in counts.data" :key="a.account" :value="a.account">{{ a.account }}</option></select>
+                </template></Field>
             </div>
             <p v-if="!messages.length" class="muted">{{ t('c_personal.mail_none') }}</p>
             <ul class="ws-list">
                 <li v-for="m in messages" :key="m.id">
-                    <button class="btn btn--secondary" :disabled="busy" @click="read(m)"><strong v-if="!m.is_read">{{ m.subject || t('c_personal.mail_no_subject') }}</strong><template v-else>{{ m.subject || t('c_personal.mail_no_subject') }}</template></button>
+                    <Btn variant="secondary" :disabled="busy" @click="read(m)"><strong v-if="!m.is_read">{{ m.subject || t('c_personal.mail_no_subject') }}</strong><template v-else>{{ m.subject || t('c_personal.mail_no_subject') }}</template></Btn>
                     <span class="muted"> {{ m.from_name || m.from_email }} · {{ stamp(m.received_at) }} · {{ m.account }}</span>
-                    <button class="btn btn--secondary" :disabled="busy" @click="flag(m)">{{ m.is_flagged ? t('c_personal.mail_unflag') : t('c_personal.mail_flag') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="flag(m)">{{ m.is_flagged ? t('c_personal.mail_unflag') : t('c_personal.mail_flag') }}</Btn>
                     <p class="muted">{{ m.preview }}</p>
                 </li>
             </ul>
@@ -109,17 +112,17 @@ useSpoken('list', cmd => {
                 <h3>{{ d.subject }} <small>({{ t('c_personal.mail_status_' + d.status) }})</small></h3>
                 <p class="muted">{{ t('c_personal.to') }}: {{ addresses(d) }}</p>
                 <pre class="ws-body">{{ d.body }}</pre>
-                <button v-if="d.status === 'draft'" class="btn btn--secondary" :disabled="busy" @click="ask(d)">{{ t('c_personal.mail_ask') }}</button>
+                <Btn v-if="d.status === 'draft'" variant="secondary" :disabled="busy" @click="ask(d)">{{ t('c_personal.mail_ask') }}</Btn>
                 <template v-if="d.status === 'pending'">
-                    <button class="btn btn--primary" :disabled="busy" @click="run(() => decide(d, 'approve'))">{{ t('c_personal.approve') }}</button>
-                    <button class="btn btn--secondary" :disabled="busy" @click="run(() => decide(d, 'reject'))">{{ t('c_personal.reject') }}</button>
+                    <Btn variant="primary" :disabled="busy" @click="run(() => decide(d, 'approve'))">{{ t('c_personal.approve') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="run(() => decide(d, 'reject'))">{{ t('c_personal.reject') }}</Btn>
                 </template>
             </article>
             <form @submit.prevent="save">
-                <label>{{ t('c_personal.to') }} <input v-model="draft.to" required :placeholder="t('c_personal.mail_to_hint')"></label>
-                <label>{{ t('c_personal.mail_subject') }} <input v-model="draft.subject" required maxlength="400"></label>
-                <label>{{ t('c_personal.mail_body') }} <textarea v-model="draft.body" required rows="6"></textarea></label>
-                <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.mail_save_draft') }}</button>
+                <Field :label="t('c_personal.to')"><template #control="{ id }"><input :id="id" v-model="draft.to" required :placeholder="t('c_personal.mail_to_hint')" class="field-input"></template></Field>
+                <Field :label="t('c_personal.mail_subject')"><template #control="{ id }"><input :id="id" v-model="draft.subject" required maxlength="400" class="field-input"></template></Field>
+                <Field :label="t('c_personal.mail_body')"><template #control="{ id }"><textarea :id="id" v-model="draft.body" required rows="6" class="field-input"></textarea></template></Field>
+                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.mail_save_draft') }}</Btn>
             </form>
         </section>
 

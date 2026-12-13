@@ -10,6 +10,8 @@ import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ initial: { type: Object, default: () => ({}) } });
 const { t } = useI18n();
@@ -88,19 +90,16 @@ function stop(copy) {
                 <Link href="/node/sharing">{{ t('c_personal.rep_no_boxes_link') }}</Link>
             </p>
             <form v-else @submit.prevent="start">
-                <label for="rep-owner">{{ t('c_personal.rep_owner_label') }}</label>
-                <select id="rep-owner" v-model="ownerKey">
+                <Field id="rep-owner" :label="t('c_personal.rep_owner_label')"><template #control="{ id }"><select :id="id" v-model="ownerKey" class="select">
                     <option v-for="o in owners" :key="`${o.type}:${o.id}`" :value="`${o.type}:${o.id}`">{{ ownerName(o) }}</option>
-                </select>
-                <label for="rep-store">{{ t('c_personal.rep_store_label') }}</label>
-                <select id="rep-store" v-model="store" required>
+                </select></template></Field>
+                <Field id="rep-store" :label="t('c_personal.rep_store_label')"><template #control="{ id }"><select :id="id" v-model="store" required class="select">
                     <option v-for="s in owner?.stores || []" :key="s" :value="s">{{ t(`c_personal.rep_store_${s}`) }}</option>
-                </select>
-                <label for="rep-box">{{ t('c_personal.rep_box_label') }}</label>
-                <select id="rep-box" v-model="linkId" required>
+                </select></template></Field>
+                <Field id="rep-box" :label="t('c_personal.rep_box_label')"><template #control="{ id }"><select :id="id" v-model="linkId" required class="select">
                     <option v-for="b in boxes" :key="b.link_id" :value="b.link_id">{{ boxName(b) }}</option>
-                </select>
-                <button class="btn btn--primary" :disabled="busy !== '' || !store || !linkId">{{ t('c_personal.rep_start_go') }}</button>
+                </select></template></Field>
+                <Btn variant="primary" type="submit" :disabled="busy !== '' || !store || !linkId">{{ t('c_personal.rep_start_go') }}</Btn>
             </form>
             <p class="muted">{{ t('c_personal.rep_key_note') }}</p>
         </section>
@@ -122,17 +121,17 @@ function stop(copy) {
                     </small>
                     <p v-if="c.problem" class="muted" role="status">{{ c.problem }}</p>
                     <div v-if="c.health !== 'stopped' && c.health !== 'stopping'" class="cluster">
-                        <button type="button" class="btn btn--primary" :disabled="busy !== ''" @click="send(c)">{{ c.parts_bad > 0 ? t('c_personal.rep_repair') : t('c_personal.rep_send') }}</button>
-                        <button type="button" class="btn btn--secondary" :disabled="busy !== '' || c.parts_held === 0" @click="check(c)">{{ t('c_personal.rep_check') }}</button>
+                        <Btn variant="primary" :disabled="busy !== ''" @click="send(c)">{{ c.parts_bad > 0 ? t('c_personal.rep_repair') : t('c_personal.rep_send') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy !== '' || c.parts_held === 0" @click="check(c)">{{ t('c_personal.rep_check') }}</Btn>
                         <template v-if="otherBoxes(c).length > 0">
                             <label :for="`rep-move-${c.id}`" class="visually-hidden">{{ t('c_personal.rep_move_label') }}</label>
-                            <select :id="`rep-move-${c.id}`" v-model="moveTo[c.id]">
+                            <select :id="`rep-move-${c.id}`" v-model="moveTo[c.id]" class="select">
                                 <option :value="undefined" disabled>{{ t('c_personal.rep_move_label') }}</option>
                                 <option v-for="b in otherBoxes(c)" :key="b.link_id" :value="b.link_id">{{ boxName(b) }}</option>
                             </select>
-                            <button type="button" class="btn btn--secondary" :disabled="busy !== '' || !moveTo[c.id]" @click="move(c)">{{ t('c_personal.rep_move') }}</button>
+                            <Btn variant="secondary" :disabled="busy !== '' || !moveTo[c.id]" @click="move(c)">{{ t('c_personal.rep_move') }}</Btn>
                         </template>
-                        <button type="button" class="btn btn--secondary" :disabled="busy !== ''" @click="stop(c)">{{ t('c_personal.rep_stop') }}</button>
+                        <Btn variant="secondary" :disabled="busy !== ''" @click="stop(c)">{{ t('c_personal.rep_stop') }}</Btn>
                     </div>
                 </li>
             </ul>

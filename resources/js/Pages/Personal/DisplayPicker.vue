@@ -17,6 +17,7 @@ import { passkeysSupported, unlockDisplayWithPasskey } from '@/lib/passkeys';
 import { remoteKeys } from '@/lib/remoteKeys';
 import { pinKey } from '@/lib/displayIdle';
 import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
+import Btn from '@/Components/Ui/Btn.vue';
 
 defineOptions({ layout: null });
 const props = defineProps({ kiosk: Boolean, mode: String, limited: Boolean, me: String, people: Array });
@@ -159,11 +160,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
                 </div>
             </div>
             <p v-if="picked.has_passkey && canPasskey">
-                <button type="button" class="btn btn--secondary dsp-big" :disabled="busy" @click="usePasskey">{{ t('c_personal.gst_use_passkey') }}</button>
+                <Btn variant="secondary" class="dsp-big" :disabled="busy" @click="usePasskey">{{ t('c_personal.gst_use_passkey') }}</Btn>
             </p>
             <p v-if="!picked.has_pin && !(picked.has_passkey && canPasskey)" class="muted">{{ t('c_personal.gst_no_way_long') }}</p>
             <p v-if="isMe"><a class="btn btn--ghost dsp-big" href="/workspace">{{ t('c_personal.gst_cancel') }}</a></p>
-            <p><button type="button" class="btn btn--ghost dsp-big" :disabled="busy" @click="back">{{ t('c_personal.gst_other_person') }}</button></p>
+            <p><Btn variant="ghost" class="dsp-big" :disabled="busy" @click="back">{{ t('c_personal.gst_other_person') }}</Btn></p>
         </section>
 
         <p v-if="error" id="gst-error" role="alert" class="field-error">{{ error }}</p>

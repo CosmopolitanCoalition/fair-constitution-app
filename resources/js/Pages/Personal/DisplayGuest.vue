@@ -11,6 +11,8 @@ import { csrfFetch } from '@/lib/csrf';
 import { useDisplayIdle } from '@/composables/useDisplayIdle';
 import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 defineOptions({ layout: null });
 defineProps({ household: String, events: Array, tasks: Array, notes: Array });
@@ -55,7 +57,7 @@ async function leave() {
                 <h1>{{ t('c_personal.gst_guest_title') }}</h1>
                 <p class="page-intro">{{ t('c_personal.gst_guest_intro', { name: household }) }}</p>
             </div>
-            <button type="button" class="btn btn--primary" :disabled="busy" @click="leave">{{ t('c_personal.gst_leave') }}</button>
+            <Btn variant="primary" :disabled="busy" @click="leave">{{ t('c_personal.gst_leave') }}</Btn>
         </header>
 
         <section class="app-setting-card" aria-labelledby="gst-events">
@@ -83,9 +85,8 @@ async function leave() {
                 <li v-for="(m, i) in talk" :key="i"><strong>{{ m.role === 'user' ? t('c_personal.gst_you') : t('c_personal.gst_assistant') }}:</strong> <span style="white-space: pre-line">{{ m.text }}</span></li>
             </ul>
             <form class="cluster" @submit.prevent="ask">
-                <label for="gst-q">{{ t('c_personal.gst_ask_label') }}</label>
-                <input id="gst-q" v-model="message" maxlength="2000" autocomplete="off" required>
-                <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.gst_ask_send') }}</button>
+                <Field id="gst-q" :label="t('c_personal.gst_ask_label')"><template #control="{ id }"><input :id="id" v-model="message" maxlength="2000" autocomplete="off" required class="field-input"></template></Field>
+                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.gst_ask_send') }}</Btn>
             </form>
         </section>
 
@@ -95,4 +96,6 @@ async function leave() {
 
 <style scoped>
 .gst-page { min-height: 100vh; max-inline-size: 60rem; margin-inline: auto; padding: var(--space-12, 3rem) var(--space-4, 1rem); }
+/* The button above the cards is as tall as any other tap target. */
+.gst-page .btn { min-block-size: var(--target-min); }
 </style>

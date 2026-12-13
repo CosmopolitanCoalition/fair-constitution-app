@@ -10,6 +10,8 @@ import { usePage } from '@inertiajs/vue3';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useNearestBox } from '@/composables/useNearestBox';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ this_box: Object, can_name: Boolean, stores: Array, well_known_path: String });
 const { t } = useI18n();
@@ -78,12 +80,12 @@ async function find() {
                         <small v-else-if="timing(b)" class="muted">{{ t('c_personal.nbx_answer_ms', { ms: timing(b).ms }) }}</small>
                         <small v-else class="muted">{{ t('c_personal.nbx_not_measured') }}</small>
                     </span>
-                    <button v-if="!picked(b)" type="button" class="btn btn--secondary" :disabled="box.busy.value || timing(b)?.failed" @click="box.choose(b.server_id)">{{ t('c_personal.nbx_use_this') }}</button>
+                    <Btn v-if="!picked(b)" variant="secondary" :disabled="box.busy.value || timing(b)?.failed" @click="box.choose(b.server_id)">{{ t('c_personal.nbx_use_this') }}</Btn>
                 </li>
             </ul>
             <div class="cluster">
-                <button type="button" class="btn btn--primary" :disabled="box.busy.value" @click="load">{{ t('c_personal.nbx_measure') }}</button>
-                <button v-if="box.state.value.pick" type="button" class="btn btn--secondary" @click="box.choose(null)">{{ t('c_personal.nbx_choose_for_me') }}</button>
+                <Btn variant="primary" :disabled="box.busy.value" @click="load">{{ t('c_personal.nbx_measure') }}</Btn>
+                <Btn v-if="box.state.value.pick" variant="secondary" @click="box.choose(null)">{{ t('c_personal.nbx_choose_for_me') }}</Btn>
             </div>
             <p class="muted">{{ t('c_personal.nbx_privacy_note') }}</p>
         </section>
@@ -93,19 +95,17 @@ async function find() {
             <p v-if="thisBox?.name">{{ t('c_personal.nbx_this_name', { name: thisBox.name }) }}</p>
             <p v-else class="muted">{{ t('c_personal.nbx_this_no_name') }}</p>
             <form v-if="can_name" @submit.prevent="saveName">
-                <label for="nbx-name">{{ t('c_personal.nbx_name_label') }}</label>
-                <input id="nbx-name" v-model="name" type="text" maxlength="255" autocomplete="off" spellcheck="false" :placeholder="t('c_personal.nbx_name_sample')">
+                <Field id="nbx-name" :label="t('c_personal.nbx_name_label')"><template #control="{ id }"><input :id="id" v-model="name" type="text" maxlength="255" autocomplete="off" spellcheck="false" :placeholder="t('c_personal.nbx_name_sample')" class="field-input"></template></Field>
                 <p class="muted">{{ t('c_personal.nbx_name_note') }}</p>
-                <button class="btn btn--primary">{{ t('c_personal.nbx_name_save') }}</button>
+                <Btn variant="primary" type="submit">{{ t('c_personal.nbx_name_save') }}</Btn>
             </form>
         </section>
 
         <section class="app-setting-card" aria-labelledby="nbx-find">
             <h3 id="nbx-find">{{ t('c_personal.nbx_find_title') }}</h3>
             <form @submit.prevent="find">
-                <label for="nbx-address">{{ t('c_personal.nbx_find_label') }}</label>
-                <input id="nbx-address" v-model="address" type="text" maxlength="320" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.nbx_find_sample')">
-                <button class="btn btn--secondary" :disabled="finding">{{ t('c_personal.nbx_find_go') }}</button>
+                <Field id="nbx-address" :label="t('c_personal.nbx_find_label')"><template #control="{ id }"><input :id="id" v-model="address" type="text" maxlength="320" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.nbx_find_sample')" class="field-input"></template></Field>
+                <Btn variant="secondary" type="submit" :disabled="finding">{{ t('c_personal.nbx_find_go') }}</Btn>
             </form>
             <div v-if="found" role="status">
                 <p v-if="found.boxes.length === 0" class="muted">{{ t('c_personal.nbx_find_none') }}</p>

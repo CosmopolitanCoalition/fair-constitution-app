@@ -3000,5 +3000,9 @@
   "lth_light": "Light",
   "lth_dark": "Dark",
   "lth_hint": "With Same as this device, the app is light when the device is set to light and dark when it is set to dark.",
-  "lth_saved": "Saved."
+  "lth_saved": "Saved.",
+  "psa_play": "Play",
+  "psa_pause": "Pause",
+  "psa_temp_down": "One degree cooler",
+  "psa_temp_up": "One degree warmer"
 }

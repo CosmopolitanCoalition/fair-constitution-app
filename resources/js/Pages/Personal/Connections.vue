@@ -4,6 +4,9 @@ import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array, twoFactorOn: Boolean, types: Array });
 const { t } = useI18n();
@@ -93,16 +96,16 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                 <strong>{{ t('c_personal.new_key_title') }}</strong>
                 <p>{{ t('c_personal.new_key_body') }}</p>
                 <code>{{ newKey }}</code>
-                <button class="btn btn--secondary" @click="copyKey">{{ t('c_personal.copy') }}</button>
+                <Btn variant="secondary" @click="copyKey">{{ t('c_personal.copy') }}</Btn>
             </div>
             <form @submit.prevent="createKey">
-                <label>{{ t('c_personal.key_name') }} <input v-model="keyForm.name" required maxlength="80" :placeholder="t('c_personal.key_name_hint')"></label>
-                <label>{{ t('c_personal.key_days') }} <input v-model="keyForm.days" type="number" min="1" max="730"></label>
+                <Field :label="t('c_personal.key_name')"><template #control="{ id }"><input :id="id" v-model="keyForm.name" required maxlength="80" :placeholder="t('c_personal.key_name_hint')" class="field-input"></template></Field>
+                <Field :label="t('c_personal.key_days')"><template #control="{ id }"><input :id="id" v-model="keyForm.days" type="number" min="1" max="730" class="field-input"></template></Field>
                 <fieldset>
                     <legend>{{ t('c_personal.scopes') }}</legend>
-                    <label v-for="s in scopes" :key="s"><input type="checkbox" :value="s" v-model="keyForm.scopes"> {{ s }}</label>
+                    <CheckboxField v-for="s in scopes" :key="s" :model-value="keyForm.scopes.includes(s)" @update:model-value="on => keyForm.scopes = on ? [...keyForm.scopes, s] : keyForm.scopes.filter(x => x !== s)">{{ s }}</CheckboxField>
                 </fieldset>
-                <button class="btn btn--primary" :disabled="busy || !keyForm.scopes.length">{{ t('c_personal.create_key') }}</button>
+                <Btn variant="primary" type="submit" :disabled="busy || !keyForm.scopes.length">{{ t('c_personal.create_key') }}</Btn>
             </form>
             <p v-if="!keys.length" class="muted">{{ t('c_personal.no_keys') }}</p>
             <ul>
@@ -111,7 +114,7 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                     <span class="muted"> {{ t('c_personal.last_used') }}: {{ k.last_used_at || t('c_personal.never_used') }}</span>
                     <span v-if="k.expires_at" class="muted"> {{ t('c_personal.expires') }}: {{ k.expires_at }}</span>
                     <span v-if="k.revoked_at"> {{ t('c_personal.revoked') }}</span>
-                    <button v-else class="btn btn--secondary" :disabled="busy" @click="revoke(k.id)">{{ t('c_personal.revoke') }}</button>
+                    <Btn v-else variant="secondary" :disabled="busy" @click="revoke(k.id)">{{ t('c_personal.revoke') }}</Btn>
                 </li>
             </ul>
         </section>
@@ -119,26 +122,26 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
         <section class="app-setting-card" aria-labelledby="secrets-title">
             <h2 id="secrets-title">{{ t('c_personal.secrets_title') }}</h2>
             <p>{{ t('c_personal.secrets_body') }} <a href="/connections/security">{{ t('c_personal.sec_link') }}</a></p>
-            <label v-if="twoFactorOn">{{ t('c_personal.cred_code') }} <input v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></label>
+            <Field v-if="twoFactorOn" :label="t('c_personal.cred_code')"><template #control="{ id }"><input :id="id" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" class="field-input"></template></Field>
             <form @submit.prevent="saveSecret">
-                <label>{{ t('c_personal.secret_name') }} <input v-model="secretForm.name" required maxlength="80"></label>
-                <label>{{ t('c_personal.cred_type') }}
-                    <select v-model="secretForm.type" @change="secretForm.details = {}">
+                <Field :label="t('c_personal.secret_name')"><template #control="{ id }"><input :id="id" v-model="secretForm.name" required maxlength="80" class="field-input"></template></Field>
+                <Field :label="t('c_personal.cred_type')"><template #control="{ id }">
+                    <select :id="id" v-model="secretForm.type" @change="secretForm.details = {}" class="select">
                         <option value="">{{ t('c_personal.cred_type_other') }}</option>
                         <option v-for="ty in types" :key="ty.id" :value="ty.id">{{ ty.name }}</option>
                     </select>
-                </label>
-                <label v-if="!secretType">{{ t('c_personal.secret_provider') }} <input v-model="secretForm.provider" required maxlength="40"></label>
-                <label v-for="fd in secretType?.fields || []" :key="fd.key">{{ fd.label }} <input v-model="secretForm.details[fd.key]" :required="fd.required" maxlength="300" autocomplete="off"></label>
-                <label v-if="secretType?.multiline">{{ secretType.secret }} <textarea v-model="secretForm.value" required rows="6" autocomplete="off" spellcheck="false"></textarea></label>
-                <label v-else>{{ secretType ? secretType.secret : t('c_personal.secret_value') }} <input v-model="secretForm.value" type="text" class="settings-secret" data-1p-ignore data-lpignore="true" name="vault-value" required autocomplete="off"></label>
-                <label v-if="organizations.length">{{ t('c_personal.cred_owner') }}
-                    <select v-model="secretForm.organization_id">
+                </template></Field>
+                <Field v-if="!secretType" :label="t('c_personal.secret_provider')"><template #control="{ id }"><input :id="id" v-model="secretForm.provider" required maxlength="40" class="field-input"></template></Field>
+                <Field v-for="fd in secretType?.fields || []" :key="fd.key" :label="fd.label"><template #control="{ id }"><input :id="id" v-model="secretForm.details[fd.key]" :required="fd.required" maxlength="300" autocomplete="off" class="field-input"></template></Field>
+                <Field v-if="secretType?.multiline" :label="secretType.secret"><template #control="{ id }"><textarea :id="id" v-model="secretForm.value" required rows="6" autocomplete="off" spellcheck="false" class="field-input"></textarea></template></Field>
+                <Field v-else :label="secretType ? secretType.secret : t('c_personal.secret_value')"><template #control="{ id }"><input :id="id" v-model="secretForm.value" type="text" class="field-input settings-secret" data-1p-ignore data-lpignore="true" name="vault-value" required autocomplete="off"></template></Field>
+                <Field v-if="organizations.length" :label="t('c_personal.cred_owner')"><template #control="{ id }">
+                    <select :id="id" v-model="secretForm.organization_id" class="select">
                         <option value="">{{ t('c_personal.cred_owner_me') }}</option>
                         <option v-for="o in organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
                     </select>
-                </label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.save_secret') }}</button>
+                </template></Field>
+                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.save_secret') }}</Btn>
             </form>
             <p v-if="!secrets.length" class="muted">{{ t('c_personal.no_secrets') }}</p>
             <ul>
@@ -147,15 +150,14 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                     <span v-if="Object.keys(s.details || {}).length" class="muted"> {{ Object.values(s.details).join(' · ') }}</span>
                     <template v-if="revealing[s.id]?.value !== undefined">
                         <code>{{ revealing[s.id].value }}</code>
-                        <button class="btn btn--secondary" @click="hide(s.id)">{{ t('c_personal.hide') }}</button>
+                        <Btn variant="secondary" @click="hide(s.id)">{{ t('c_personal.hide') }}</Btn>
                     </template>
                     <template v-else>
-                        <input type="password" autocomplete="current-password" :aria-label="t('c_personal.confirm_password')" :placeholder="t('c_personal.confirm_password')"
-                               :value="revealing[s.id]?.password || ''" @input="revealing = { ...revealing, [s.id]: { password: $event.target.value } }">
-                        <button class="btn btn--secondary" :disabled="busy" @click="reveal(s.id)">{{ t('c_personal.reveal') }}</button>
+                        <Field :label="t('c_personal.confirm_password')"><template #control="{ id }"><input :id="id" type="password" autocomplete="current-password" class="field-input" :value="revealing[s.id]?.password || ''" @input="revealing = { ...revealing, [s.id]: { password: $event.target.value } }"></template></Field>
+                        <Btn variant="secondary" :disabled="busy" @click="reveal(s.id)">{{ t('c_personal.reveal') }}</Btn>
                     </template>
-                    <button class="btn btn--secondary" :disabled="busy" @click="removeSecret(s.id)">{{ t('c_personal.delete') }}</button>
-                    <button class="btn btn--secondary" :disabled="busy" :aria-expanded="!!sharing[s.id]" @click="toggleSharing(s.id)">{{ t('c_personal.cred_sharing') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="removeSecret(s.id)">{{ t('c_personal.delete') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" :aria-expanded="!!sharing[s.id]" @click="toggleSharing(s.id)">{{ t('c_personal.cred_sharing') }}</Btn>
                     <span class="muted"> {{ t('c_personal.cred_owned_by') }}: {{ s.owner_label }}</span>
                     <span v-if="s.grants" class="muted"> · {{ t('c_personal.cred_shared_count', { n: s.grants }) }}</span>
                     <span v-if="s.pending" class="muted"> · {{ t('c_personal.cred_offered_to', { who: s.pending }) }}</span>
@@ -167,35 +169,35 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                             <li v-for="g in sharing[s.id].grants" :key="g.id">
                                 <strong>{{ g.grantee }}</strong>
                                 <span v-if="g.expires_at" class="muted"> {{ t('c_personal.expires') }}: {{ g.expires_at }}</span>
-                                <button class="btn btn--secondary" :disabled="busy" @click="unshare(s.id, g.id)">{{ t('c_personal.cred_stop') }}</button>
+                                <Btn variant="secondary" :disabled="busy" @click="unshare(s.id, g.id)">{{ t('c_personal.cred_stop') }}</Btn>
                             </li>
                         </ul>
                         <form @submit.prevent="share(s.id)">
-                            <label>{{ t('c_personal.cred_person_email') }} <input v-model="sharing[s.id].email" type="email" maxlength="255" autocomplete="off"></label>
-                            <label v-if="organizations.length">{{ t('c_personal.cred_or_org') }}
-                                <select v-model="sharing[s.id].organization_id">
+                            <Field :label="t('c_personal.cred_person_email')"><template #control="{ id }"><input :id="id" v-model="sharing[s.id].email" type="email" maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                            <Field v-if="organizations.length" :label="t('c_personal.cred_or_org')"><template #control="{ id }">
+                                <select :id="id" v-model="sharing[s.id].organization_id" class="select">
                                     <option value="">{{ t('c_personal.cred_none') }}</option>
                                     <option v-for="o in organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
                                 </select>
-                            </label>
-                            <label>{{ t('c_personal.cred_days') }} <input v-model="sharing[s.id].days" type="number" min="1" max="3650"></label>
-                            <button class="btn btn--primary" :disabled="busy || (!sharing[s.id].email && !sharing[s.id].organization_id)">{{ t('c_personal.cred_share') }}</button>
+                            </template></Field>
+                            <Field :label="t('c_personal.cred_days')"><template #control="{ id }"><input :id="id" v-model="sharing[s.id].days" type="number" min="1" max="3650" class="field-input"></template></Field>
+                            <Btn variant="primary" type="submit" :disabled="busy || (!sharing[s.id].email && !sharing[s.id].organization_id)">{{ t('c_personal.cred_share') }}</Btn>
                         </form>
                         <h3>{{ t('c_personal.cred_transfer_title') }}</h3>
                         <p class="muted">{{ t('c_personal.cred_transfer_body') }}</p>
                         <p v-if="sharing[s.id].pending">
                             {{ t('c_personal.cred_offered_to', { who: sharing[s.id].pending }) }}
-                            <button class="btn btn--secondary" :disabled="busy" @click="settle(s.id, 'decline')">{{ t('c_personal.cred_withdraw') }}</button>
+                            <Btn variant="secondary" :disabled="busy" @click="settle(s.id, 'decline')">{{ t('c_personal.cred_withdraw') }}</Btn>
                         </p>
                         <form v-else @submit.prevent="offer(s.id)">
-                            <label>{{ t('c_personal.cred_person_email') }} <input v-model="sharing[s.id].to_email" type="email" maxlength="255" autocomplete="off"></label>
-                            <label v-if="organizations.length">{{ t('c_personal.cred_or_org') }}
-                                <select v-model="sharing[s.id].to_organization_id">
+                            <Field :label="t('c_personal.cred_person_email')"><template #control="{ id }"><input :id="id" v-model="sharing[s.id].to_email" type="email" maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                            <Field v-if="organizations.length" :label="t('c_personal.cred_or_org')"><template #control="{ id }">
+                                <select :id="id" v-model="sharing[s.id].to_organization_id" class="select">
                                     <option value="">{{ t('c_personal.cred_none') }}</option>
                                     <option v-for="o in organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
                                 </select>
-                            </label>
-                            <button class="btn btn--secondary" :disabled="busy || (!sharing[s.id].to_email && !sharing[s.id].to_organization_id)">{{ t('c_personal.cred_offer') }}</button>
+                            </template></Field>
+                            <Btn variant="secondary" type="submit" :disabled="busy || (!sharing[s.id].to_email && !sharing[s.id].to_organization_id)">{{ t('c_personal.cred_offer') }}</Btn>
                         </form>
                         <h3>{{ t('c_personal.cred_log_title') }}</h3>
                         <p v-if="!sharing[s.id].uses.length" class="muted">{{ t('c_personal.cred_no_uses') }}</p>
@@ -215,8 +217,8 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
             <ul>
                 <li v-for="c in incoming" :key="c.id">
                     <strong>{{ c.name }}</strong> {{ c.provider }} <span class="muted">{{ t('c_personal.cred_from_to', { from: c.from, to: c.to }) }}</span>
-                    <button class="btn btn--primary" :disabled="busy" @click="settle(c.id, 'accept')">{{ t('c_personal.cred_accept') }}</button>
-                    <button class="btn btn--secondary" :disabled="busy" @click="settle(c.id, 'decline')">{{ t('c_personal.cred_decline') }}</button>
+                    <Btn variant="primary" :disabled="busy" @click="settle(c.id, 'accept')">{{ t('c_personal.cred_accept') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="settle(c.id, 'decline')">{{ t('c_personal.cred_decline') }}</Btn>
                 </li>
             </ul>
         </section>
@@ -236,9 +238,9 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
             <article v-for="d in pending" :key="d.id">
                 <h3>{{ d.subject }}</h3>
                 <p>{{ t('c_personal.to') }}: {{ JSON.parse(d.to_addresses).join(', ') }}</p>
-                <pre>{{ d.body }}</pre>
-                <button class="btn btn--primary" :disabled="busy" @click="decide(d.id, 'approve')">{{ t('c_personal.approve') }}</button>
-                <button class="btn btn--secondary" :disabled="busy" @click="decide(d.id, 'reject')">{{ t('c_personal.reject') }}</button>
+                <pre class="psa-pre">{{ d.body }}</pre>
+                <Btn variant="primary" :disabled="busy" @click="decide(d.id, 'approve')">{{ t('c_personal.approve') }}</Btn>
+                <Btn variant="secondary" :disabled="busy" @click="decide(d.id, 'reject')">{{ t('c_personal.reject') }}</Btn>
             </article>
         </section>
 

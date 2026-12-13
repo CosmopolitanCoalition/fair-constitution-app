@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { wapi } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const { t } = useI18n();
 const busy = ref(false), error = ref('');
@@ -35,37 +37,37 @@ const label = d => t(`c_personal.dev_d_${d}`);
                     <strong>{{ d.name }}</strong> <span class="muted">· {{ d.state }}</span>
                     <div class="app-setting-actions">
                         <template v-if="dom === 'media_player'">
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'turn_on'))">{{ t('c_personal.dev_on') }}</button>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'turn_off'))">{{ t('c_personal.dev_off') }}</button>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'volume_down'))">−</button>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'volume_up'))">+</button>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'volume_mute', { is_volume_muted: !d.attributes.is_volume_muted }))">{{ t('c_personal.dev_mute') }}</button>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'media_play'))">▶</button>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'media_pause'))">❚❚</button>
-                            <label v-if="d.attributes.source_list?.length">{{ t('c_personal.dev_source') }}
-                                <select :value="d.attributes.source || ''" @change="run(act(d, 'select_source', { source: $event.target.value }))">
+                            <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'turn_on'))">{{ t('c_personal.dev_on') }}</Btn>
+                            <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'turn_off'))">{{ t('c_personal.dev_off') }}</Btn>
+                            <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.dev_vol_down')" @click="run(act(d, 'volume_down'))">−</Btn>
+                            <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.dev_vol_up')" @click="run(act(d, 'volume_up'))">+</Btn>
+                            <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'volume_mute', { is_volume_muted: !d.attributes.is_volume_muted }))">{{ t('c_personal.dev_mute') }}</Btn>
+                            <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.psa_play')" @click="run(act(d, 'media_play'))">▶</Btn>
+                            <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.psa_pause')" @click="run(act(d, 'media_pause'))">❚❚</Btn>
+                            <Field v-if="d.attributes.source_list?.length" :label="t('c_personal.dev_source')"><template #control="{ id }">
+                                <select :id="id" :value="d.attributes.source || ''" @change="run(act(d, 'select_source', { source: $event.target.value }))" class="select">
                                     <option v-for="s in d.attributes.source_list" :key="s" :value="s">{{ s }}</option>
                                 </select>
-                            </label>
+                            </template></Field>
                         </template>
                         <template v-else-if="dom === 'climate'">
                             <span class="muted">{{ d.attributes.current_temperature }}° → {{ d.attributes.temperature }}°</span>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'set_temperature', { temperature: (d.attributes.temperature || 20) - 1 }))">−</button>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'set_temperature', { temperature: (d.attributes.temperature || 20) + 1 }))">+</button>
+                            <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.psa_temp_down')" @click="run(act(d, 'set_temperature', { temperature: (d.attributes.temperature || 20) - 1 }))">−</Btn>
+                            <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.psa_temp_up')" @click="run(act(d, 'set_temperature', { temperature: (d.attributes.temperature || 20) + 1 }))">+</Btn>
                         </template>
                         <template v-else-if="dom === 'cover'">
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'open_cover'))">{{ t('c_personal.dev_open') }}</button>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'close_cover'))">{{ t('c_personal.dev_close') }}</button>
+                            <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'open_cover'))">{{ t('c_personal.dev_open') }}</Btn>
+                            <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'close_cover'))">{{ t('c_personal.dev_close') }}</Btn>
                         </template>
                         <template v-else-if="dom === 'lock'">
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'lock'))">{{ t('c_personal.dev_lock') }}</button>
+                            <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'lock'))">{{ t('c_personal.dev_lock') }}</Btn>
                         </template>
                         <template v-else-if="dom === 'scene'">
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'turn_on'))">{{ t('c_personal.dev_run') }}</button>
+                            <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'turn_on'))">{{ t('c_personal.dev_run') }}</Btn>
                         </template>
                         <template v-else>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'turn_on'))">{{ t('c_personal.dev_on') }}</button>
-                            <button class="btn btn--secondary" :disabled="busy" @click="run(act(d, 'turn_off'))">{{ t('c_personal.dev_off') }}</button>
+                            <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'turn_on'))">{{ t('c_personal.dev_on') }}</Btn>
+                            <Btn variant="secondary" :disabled="busy" @click="run(act(d, 'turn_off'))">{{ t('c_personal.dev_off') }}</Btn>
                         </template>
                     </div>
                 </li>
