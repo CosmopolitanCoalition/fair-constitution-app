@@ -94,6 +94,9 @@ Route::post('/locale', [LocaleController::class, 'store'])->name('locale.store')
 // silent master + a per-language audio + captions. Distinct /videos path so it
 // never collides with the /learn/{track} catch-all below.
 Route::get('/videos', [\App\Http\Controllers\Media\VideoLibraryController::class, 'index'])->name('videos');
+// One film with its language tables, as JSON. The library page asks for it when the viewer picks a film.
+Route::get('/videos/{id}/details', [\App\Http\Controllers\Media\VideoLibraryController::class, 'details'])
+    ->where('id', '[A-Za-z0-9_-]{1,80}')->middleware('throttle:240,1,jv-rqp-video-details')->name('videos.details');
 
 // W-0432 — the signed-in viewer's video player preferences (audio/caption
 // language, link flag, captions-on, volume, mute). Behind `auth`: a guest has
@@ -378,7 +381,8 @@ Route::middleware('auth')->prefix('messenger')->group(function () {
     Route::put('/state', [$m, 'saveState'])->middleware('throttle:120,1');
     Route::get('/conversations', [$m, 'conversations'])->middleware('throttle:120,1');
     Route::get('/public-options', [$m, 'publicOptions'])->middleware('throttle:30,1');
-    Route::get('/conversations/{key}/messages', [$m, 'messages'])->where('key', $key)->middleware('throttle:240,1');
+    // The thread read has its own count, so a busy dock poll cannot use up the limit of other pages.
+    Route::get('/conversations/{key}/messages', [$m, 'messages'])->where('key', $key)->middleware('throttle:240,1,jv-rqp-msg-thread');
     Route::post('/conversations/{key}/messages', [$m, 'send'])->where('key', $key)->middleware('throttle:30,1');
 });
 

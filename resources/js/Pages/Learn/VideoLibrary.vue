@@ -12,7 +12,7 @@
  *
  * The registered surface connects playback guidance to the Learn flyout.
  */
-import { ref, computed } from 'vue';
+import { ref, computed, reactive, watch } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -26,7 +26,12 @@ defineOptions({ layout: AppShellV2 });
 
 const props = defineProps({
     surface: { type: Object, required: true },
+    // One page of the film list. A row holds what the list shows and the track counts.
     videos: { type: Array, default: () => [] },
+    // The film the page opens on, with its audio and caption language tables.
+    current: { type: Object, default: null },
+    // Where this page sits in the whole list: { page, pages, total, per_page }.
+    pager: { type: Object, default: () => ({ page: 1, pages: 1, total: 0, per_page: 24 }) },
     baseUrl: { type: String, default: null },
     // LE-3: a catalog id to open on (from ?v=), validated server-side. Null
     // opens the first film.
@@ -46,7 +51,37 @@ const initialId = props.preselect && props.videos.some((v) => v.id === props.pre
     ? props.preselect
     : (props.videos[0]?.id ?? null);
 const currentId = ref(initialId);
-const current = computed(() => props.videos.find((v) => v.id === currentId.value) ?? null);
+
+// The language tables of a film are loaded when the film is chosen, and kept for this visit.
+const details = reactive({});
+if (props.current?.id) details[props.current.id] = props.current;
+const asked = new Set();
+async function loadDetails(id) {
+    if (!id || details[id] || asked.has(id) || typeof fetch !== 'function') return;
+    asked.add(id);
+    try {
+        const response = await fetch(`/videos/${encodeURIComponent(id)}/details`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!response.ok) throw new Error(String(response.status));
+        const data = await response.json();
+        if (data?.video?.id === id) details[id] = data.video;
+    } catch {
+        asked.delete(id); // the next choice of this film asks again
+    }
+}
+// The player list: a film with loaded tables replaces its list row.
+const playlist = computed(() => props.videos.map((v) => details[v.id] ?? v));
+const current = computed(() => playlist.value.find((v) => v.id === currentId.value) ?? null);
+// Load the chosen film, and the film after it so the automatic advance starts with sound.
+watch(currentId, (id) => {
+    void loadDetails(id);
+    const at = props.videos.findIndex((v) => v.id === id);
+    if (at >= 0 && props.videos[at + 1]) void loadDetails(props.videos[at + 1].id);
+}, { immediate: true });
+
+const pageHref = (n) => `/videos?page=${n}`;
+const hasPages = computed(() => props.pager.pages > 1);
+const hasPrevPage = computed(() => props.pager.page > 1);
+const hasNextPage = computed(() => props.pager.page < props.pager.pages);
 
 function fmt(s) {
     if (!s) return '';
@@ -103,7 +138,7 @@ function pick(id) {
             <MultiTrackVideoPlayer
                 v-if="current"
                 :video="current"
-                :playlist="videos"
+                :playlist="playlist"
                 :base-url="current.available ? baseUrl : null"
                 :initial-locale="locale"
                 :server-prefs="videoPrefs"
@@ -116,7 +151,7 @@ function pick(id) {
         <!-- Library list -->
         <section aria-labelledby="lib-h">
             <h2 id="lib-h">{{ t('c_front.video_library.films_h', 'Films') }}</h2>
-            <p class="page-intro">{{ t('c_front.video_library.count_line', { n: videos.length }) }}</p>
+            <p class="page-intro">{{ t('c_front.video_library.count_line', { n: pager.total || videos.length }) }}</p>
             <div class="lesson-list">
                 <button
                     v-for="v in videos"
@@ -140,15 +175,27 @@ function pick(id) {
                             :title="t('c_front.video_library.unavailable_hint', 'This film is not on this server yet.')"
                         >{{ t('c_front.video_library.unavailable', 'Not available yet') }}</span>
                     </span>
-                    <span class="tk-meta">{{ t('c_front.video_library.track_meta', { audio: v.audio.length, captions: v.captions.length }) }}</span>
+                    <span class="tk-meta">{{ t('c_front.video_library.track_meta', { audio: v.audio_count ?? 0, captions: v.captions_count ?? 0 }) }}</span>
                 </button>
             </div>
+            <nav v-if="hasPages" class="rqp-pager" :aria-label="t('c_personal.rqp_videos_pages', 'Pages of the film list')">
+                <Link v-if="hasPrevPage" class="btn" :href="pageHref(pager.page - 1)">{{ t('c_personal.rqp_videos_prev', 'Previous page') }}</Link>
+                <span>{{ t('c_personal.rqp_videos_page', { page: pager.page, pages: pager.pages }, 'Page {page} of {pages}') }}</span>
+                <Link v-if="hasNextPage" class="btn" :href="pageHref(pager.page + 1)">{{ t('c_personal.rqp_videos_next', 'Next page') }}</Link>
+            </nav>
         </section>
 
     </PageScaffold>
 </template>
 
 <style scoped>
+/* The page links under the film list. */
+.rqp-pager {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3, .75rem);
+    margin-block-start: var(--space-3, .75rem);
+}
 /* W-0449: the honest "not available yet" tag in the film list. */
 .tk-unavailable {
     margin-inline-start: var(--space-2, .5rem);

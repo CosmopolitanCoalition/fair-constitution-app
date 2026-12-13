@@ -28,7 +28,8 @@ class ReachController extends Controller
     {
         try {
             $enabled = $identity->isEnabled();
-            $envelope = $enabled ? $reach->envelope() : null;
+            // The signed document is kept until one of its inputs changes.
+            $envelope = $enabled ? $reach->cachedEnvelope() : null;
         } catch (\Throwable) {
             $envelope = null;
         }

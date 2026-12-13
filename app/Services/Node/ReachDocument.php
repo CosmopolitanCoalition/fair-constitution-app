@@ -5,6 +5,7 @@ namespace App\Services\Node;
 use App\Models\FederationPeer;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\TransportService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -36,6 +37,9 @@ class ReachDocument
 
     /** The largest signed text this node accepts from another box, in bytes. */
     private const MAX_BYTES = 262144;
+
+    /** The cache key of the signed document this node serves. */
+    public const ENVELOPE_CACHE_KEY = 'reach.envelope.v1';
 
     /** A document dated this many seconds ahead of this node's clock is refused. */
     private const CLOCK_SLACK_SECONDS = 300;
@@ -102,6 +106,7 @@ class ReachDocument
         // The identity service makes the settings row when the node has none yet.
         $this->identity->ensureIdentity();
         DB::table('instance_settings')->whereNull('deleted_at')->update(['tree_name' => $clean, 'updated_at' => now()]);
+        $this->forgetEnvelope();
 
         try {
             app(\App\Services\AuditService::class)->append(
@@ -193,6 +198,85 @@ class ReachDocument
             'payload' => $payload,
             'signature' => $this->identity->sign($payload),
         ];
+    }
+
+    /**
+     * The signed document, kept until one of its inputs changes.
+     *
+     * The inputs are the settings row of this node (name, key, kits), the peer rows, the transport
+     * rows of this node and two configuration values. One small stamp is read from them on each
+     * call. The kept document is served while the stamp is the same and the document is younger
+     * than `cga.reach.envelope_cache_seconds`. That limit also bounds a change this stamp cannot
+     * see. The limit is never longer than half the life of the document, so a served document is
+     * never close to its end date.
+     *
+     * @return array{protocol: string, version: int, server_id: string, payload: string, signature: string}
+     */
+    public function cachedEnvelope(): array
+    {
+        $ttl = max(60, (int) config('cga.reach.document_ttl_seconds', 86400));
+        $life = max(1, min((int) config('cga.reach.envelope_cache_seconds', 300), intdiv($ttl, 2)));
+
+        $kept = Cache::get(self::ENVELOPE_CACHE_KEY);
+        if (is_array($kept) && is_array($kept['envelope'] ?? null)
+            && now()->timestamp - (int) ($kept['made_at'] ?? 0) < $life
+            && ($kept['stamp'] ?? null) === $this->inputStamp()) {
+            return $kept['envelope'];
+        }
+
+        $envelope = $this->envelope();
+        // The stamp is read after the document is made. Making the first document can create the
+        // node key, and that changes the settings row.
+        Cache::put(self::ENVELOPE_CACHE_KEY, ['stamp' => $this->inputStamp(), 'made_at' => now()->timestamp, 'envelope' => $envelope], $life);
+
+        return $envelope;
+    }
+
+    /** Drops the kept document. Called when this class changes one of its inputs. */
+    public function forgetEnvelope(): void
+    {
+        Cache::forget(self::ENVELOPE_CACHE_KEY);
+    }
+
+    /**
+     * A short text that changes when an input of the document changes. It reads one settings row
+     * and one count with the newest change time from each of two small tables.
+     */
+    private function inputStamp(): string
+    {
+        $parts = [
+            (string) config('cga.federation_self_url'),
+            (string) config('cga.reach.document_ttl_seconds', 86400),
+        ];
+        try {
+            $row = (array) DB::table('instance_settings')->whereNull('deleted_at')->first();
+            // The stored node key is not an input of the stamp text. The public key is.
+            unset($row['private_key_encrypted']);
+            $parts[] = json_encode($row);
+            $serverId = (string) ($row['server_id'] ?? '');
+        } catch (\Throwable) {
+            $parts[] = 'no-settings';
+            $serverId = '';
+        }
+        try {
+            $peers = DB::table('federation_peers')->selectRaw('count(*) as n, max(updated_at) as newest')->first();
+            $parts[] = ($peers->n ?? 0).'|'.($peers->newest ?? '');
+        } catch (\Throwable) {
+            $parts[] = 'no-peers';
+        }
+        try {
+            // The id column is a uuid. An empty text is not asked for: PostgreSQL refuses it.
+            if ($serverId === '') {
+                throw new \RuntimeException('no server id');
+            }
+            $transports = DB::table('federation_transports')->where('server_id', $serverId)
+                ->selectRaw('count(*) as n, max(updated_at) as newest')->first();
+            $parts[] = ($transports->n ?? 0).'|'.($transports->newest ?? '');
+        } catch (\Throwable) {
+            $parts[] = 'no-transports';
+        }
+
+        return sha1(implode("\n", $parts));
     }
 
     /**
@@ -301,6 +385,7 @@ class ReachDocument
             ];
             $peer->metadata = $metadata;
             $peer->save();
+            $this->forgetEnvelope();
         } catch (\Throwable) {
             // The lookup still answers when the note cannot be saved.
         }

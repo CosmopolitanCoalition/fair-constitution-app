@@ -2,8 +2,11 @@
 
 namespace App\Services\Matrix;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -16,12 +19,34 @@ use Illuminate\Support\Str;
  */
 class MatrixClientService
 {
+    /** Set while timeline reads are paused after a slow or absent homeserver answer. */
+    public const READ_PAUSE_KEY = 'matrix.read.paused';
+
     private function http(): PendingRequest
     {
         return Http::baseUrl(rtrim((string) config('matrix.synapse_url'), '/'))
             ->withToken((string) config('matrix.appservice.as_token'))
             ->acceptJson()
             ->timeout(15);
+    }
+
+    /**
+     * The client for a timeline read made inside a page request. It waits a few seconds at most
+     * and makes one attempt, so a slow homeserver cannot hold a web worker.
+     */
+    private function readHttp(): PendingRequest
+    {
+        return Http::baseUrl(rtrim((string) config('matrix.synapse_url'), '/'))
+            ->withToken((string) config('matrix.appservice.as_token'))
+            ->acceptJson()
+            ->connectTimeout(max(1, (int) config('matrix.read.connect_timeout', 2)))
+            ->timeout(max(1, (int) config('matrix.read.timeout', 4)));
+    }
+
+    /** Are timeline reads paused right now? */
+    public function readsPaused(): bool
+    {
+        return (bool) Cache::get(self::READ_PAUSE_KEY, false);
     }
 
     /** ?user_id= for appservice impersonation of a namespaced user (null = act as the appservice sender). */
@@ -63,7 +88,24 @@ class MatrixClientService
         );
         $path = '/_matrix/client/v3/rooms/'.rawurlencode($roomId).'/messages';
 
-        return $this->http()->withQueryParameters($query)->get($path)->throw()->json();
+        // After one read got no answer in time, the next reads fail at once for a short while.
+        // One request pays the wait. The others do not queue behind the same slow homeserver.
+        if ($this->readsPaused()) {
+            throw new MatrixReadPaused('Matrix timeline reads are paused after a slow answer.');
+        }
+
+        try {
+            return $this->readHttp()->withQueryParameters($query)->get($path)->throw()->json();
+        } catch (ConnectionException $e) {
+            $pause = max(1, (int) config('matrix.read.pause_seconds', 20));
+            Cache::put(self::READ_PAUSE_KEY, true, $pause);
+            // One log line per five minutes, however many reads fail.
+            if (Cache::add(self::READ_PAUSE_KEY.'.logged', true, 300)) {
+                Log::warning('Matrix timeline read got no answer in time. Reads pause for '.$pause.' seconds after each miss.');
+            }
+
+            throw $e;
+        }
     }
 
     /** The homeserver's supported room versions + default, queried LIVE (never hardcode — K3-E gate). */

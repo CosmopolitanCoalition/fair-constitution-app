@@ -511,6 +511,8 @@ return [
             explode(',', (string) env('CGA_REACH_MESH_ROOTS', 'worldofstatecraft.org'))
         ))),
         'document_ttl_seconds' => (int) env('CGA_REACH_DOCUMENT_TTL_SECONDS', 86400),
+        // How long this node reuses its own signed document when no input has changed.
+        'envelope_cache_seconds' => (int) env('CGA_REACH_ENVELOPE_CACHE_SECONDS', 300),
         'cache_seconds' => (int) env('CGA_REACH_CACHE_SECONDS', 600),
         'hop_limit' => (int) env('CGA_REACH_HOP_LIMIT', 8),
         'time_limit_seconds' => (float) env('CGA_REACH_TIME_LIMIT_SECONDS', 4),

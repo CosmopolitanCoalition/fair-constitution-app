@@ -2960,5 +2960,9 @@
   "prg_translations": "Translations",
   "prg_simworld": "Simulated world",
   "prg_sign_in": "Sign in",
-  "prg_sign_in_verify": "Second sign-in step"
+  "prg_sign_in_verify": "Second sign-in step",
+  "rqp_videos_pages": "Pages of the film list",
+  "rqp_videos_prev": "Previous page",
+  "rqp_videos_next": "Next page",
+  "rqp_videos_page": "Page {page} of {pages}"
 }

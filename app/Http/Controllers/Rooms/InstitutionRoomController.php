@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Rooms;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\Matrix\ProvisionMatrixRoomJob;
 use App\Models\Advocate;
 use App\Models\Board;
 use App\Models\BoardSeat;
@@ -56,7 +57,7 @@ class InstitutionRoomController extends Controller
             'role' => (string) $member->id === (string) $legislature->speaker_id ? 'speaker' : 'legislator',
             'seat' => $member->seat_no,
         ])->all();
-        $room = $this->room($request, MatrixRoom::ENTITY_LEGISLATURE, $legislature->id, true, fn () => $this->rooms->reconcileLegislature($legislature));
+        $room = $this->room($request, MatrixRoom::ENTITY_LEGISLATURE, $legislature->id, true);
 
         return $this->page($request, 'legislature', __('Legislative chamber'), $legislature->jurisdiction_id,
             $legislature->id, $room, $rows, $members->count() > self::ROSTER_LIMIT,
@@ -89,7 +90,7 @@ class InstitutionRoomController extends Controller
             ->limit(self::ROSTER_LIMIT + 1)->get(['user_id', 'seat_no']);
         foreach ($jurors as $juror) $rows[] = ['user_id' => (string) $juror->user_id, 'role' => 'juror', 'seat' => $juror->seat_no];
         $truncated = count($rows) > self::ROSTER_LIMIT;
-        $room = $this->room($request, MatrixRoom::ENTITY_CASE, $case->id, true, fn () => $this->rooms->reconcileCase($case));
+        $room = $this->room($request, MatrixRoom::ENTITY_CASE, $case->id, true);
 
         return $this->page($request, 'court', (string) $case->title, $case->jurisdiction_id,
             $case->id, $room, array_slice($rows, 0, self::ROSTER_LIMIT), $truncated, '/cases/'.$case->id);
@@ -111,7 +112,7 @@ class InstitutionRoomController extends Controller
             'user_id' => (string) $seat->holder_user_id,
             'role' => (string) $seat->id === (string) $board->chair_seat_id ? 'chair' : 'board_member', 'seat' => $seat->seat_no,
         ])->all();
-        $room = $this->room($request, MatrixRoom::ENTITY_BOARD, $board->id, false, fn () => $this->rooms->reconcileBoard($board));
+        $room = $this->room($request, MatrixRoom::ENTITY_BOARD, $board->id, false);
         $record = $board->boardable_type === Board::BOARDABLE_ORGANIZATIONS
             ? '/organizations/'.$board->boardable_id.'/board-elections' : '/departments/'.$board->boardable_id;
 
@@ -180,7 +181,12 @@ class InstitutionRoomController extends Controller
             && $room->room_type === ($public ? MatrixRoom::ROOM_INSTITUTION : MatrixRoom::ROOM_ORG_PRIVATE);
     }
 
-    private function room(Request $request, string $type, string $id, bool $public, callable $provision): ?MatrixRoom
+    /**
+     * The existing room of this institution, or null. A page request never creates a room and never
+     * waits for the homeserver: a full visit that finds no room asks a queued job to create it, and
+     * the page shows the room on a later visit.
+     */
+    private function room(Request $request, string $type, string $id, bool $public): ?MatrixRoom
     {
         $room = $this->existingRoom($type, $id);
         $isRefresh = $request->headers->has('X-Inertia-Partial-Data')
@@ -188,7 +194,7 @@ class InstitutionRoomController extends Controller
         $isPrefetch = str_contains(strtolower($request->header('Purpose', '').' '.$request->header('Sec-Purpose', '')), 'prefetch');
         // Automatic refreshes, previews, and HEAD requests must remain reads during an outage.
         if ($room === null && $request->isMethod('GET') && ! $isRefresh && ! $isPrefetch) {
-            try { $room = $provision(); } catch (\Throwable $error) { report($error); }
+            try { ProvisionMatrixRoomJob::request($type, $id); } catch (\Throwable $error) { report($error); }
         }
         return $this->validRoom($room, $public) && $room->entity_type === $type && (string) $room->entity_id === $id ? $room : null;
     }

@@ -129,4 +129,23 @@ return [
         'provider'      => env('MATRIX_TRANSLATION_PROVIDER', 'local-stub'), // 'local-stub' | a cloud id (Phase N)
         'default_target' => env('MATRIX_TRANSLATION_DEFAULT_TARGET', 'en'),
     ],
+
+    // Timeline reads made inside a page request. One attempt with a short wait. After a miss the
+    // reads pause, so one slow homeserver answer does not hold every web worker. `cache_seconds`
+    // is how long the messenger reuses the last answer for a conversation.
+    'read' => [
+        'timeout'         => (int) env('MATRIX_READ_TIMEOUT', 4),
+        'connect_timeout' => (int) env('MATRIX_READ_CONNECT_TIMEOUT', 2),
+        'pause_seconds'   => (int) env('MATRIX_READ_PAUSE_SECONDS', 20),
+        'cache_seconds'   => (int) env('MATRIX_READ_CACHE_SECONDS', 5),
+        'stale_seconds'   => (int) env('MATRIX_READ_STALE_SECONDS', 900),
+    ],
+
+    // Room creation runs in a queued job. When the homeserver answers "too many requests" the job
+    // waits for the time the homeserver names. `default_wait` is used when it names none.
+    'provision' => [
+        'default_wait' => (int) env('MATRIX_PROVISION_DEFAULT_WAIT', 30),
+        'max_wait'     => (int) env('MATRIX_PROVISION_MAX_WAIT', 900),
+        'give_up_hours' => (int) env('MATRIX_PROVISION_GIVE_UP_HOURS', 6),
+    ],
 ];
