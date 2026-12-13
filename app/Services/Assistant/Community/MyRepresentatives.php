@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Services\Assistant\Community;
+
+use App\Services\RepresentativesResolver;
+
+/**
+ * W-0599 - "who represents me".
+ *
+ * The members come from RepresentativesResolver, the service behind the Representatives
+ * tab of the person's record page. They are grouped by place and by chamber. A long
+ * chamber is cut to a few names with the number of the rest.
+ */
+final class MyRepresentatives
+{
+    /** The address of the tab that shows the same list. */
+    public const PAGE = '/civic/record?tab=representatives';
+
+    /** The most places one answer names. */
+    private const PLACE_CAP = 6;
+
+    /** The most names one chamber line carries. */
+    private const NAME_CAP = 5;
+
+    public function __construct(private readonly PersonPlaces $places, private readonly RepresentativesResolver $resolver) {}
+
+    /** @return array{text: string, data: array<string, mixed>} */
+    public function answer(string $userId): array
+    {
+        $user = $this->places->person($userId);
+        if ($user === null || $this->places->of($userId) === []) {
+            return PersonPlaces::missing('who represents you');
+        }
+        $rows = $this->resolver->forUser($user);
+        if ($rows === []) {
+            return ['text' => 'No representative is seated for the places you live in yet. Page: '.self::PAGE, 'data' => ['chambers' => [], 'href' => self::PAGE]];
+        }
+
+        // The resolver gives the most local place first. The groups keep that order.
+        $groups = [];
+        foreach ($rows as $row) {
+            $key = $row['legislature_id'].'|'.($row['seat_type'] ?? 'a');
+            $groups[$key] ??= ['legislature_id' => $row['legislature_id'], 'place' => (string) ($row['jurisdiction']['name'] ?? 'Your community'),
+                'chamber' => ($row['seat_type'] ?? 'a') === 'b' ? 'B' : 'A', 'members' => []];
+            $groups[$key]['members'][] = ['member_id' => $row['member_id'], 'name' => (string) ($row['name'] ?? 'A member'), 'is_speaker' => (bool) $row['is_speaker']];
+        }
+
+        $lines = [];
+        $legislatures = [];
+        $left = 0;
+        foreach ($groups as $g) {
+            $legislatures[$g['legislature_id']] = true;
+            if (count($legislatures) > self::PLACE_CAP) {
+                $left++;
+
+                continue;
+            }
+            $names = array_map(fn (array $m) => $m['name'].($m['is_speaker'] ? ' (speaker)' : ''), array_slice($g['members'], 0, self::NAME_CAP));
+            $more = count($g['members']) - count($names);
+            $lines[] = '- '.$g['place'].', chamber '.$g['chamber'].': '.implode(', ', $names).($more > 0 ? ' and '.$more.' more' : '').'.';
+        }
+        if ($left > 0) {
+            $lines[] = 'The page lists the chambers of your other places.';
+        }
+
+        return ['text' => "Your representatives:\n".implode("\n", $lines)."\nPage: ".self::PAGE,
+            'data' => ['chambers' => array_values($groups), 'href' => self::PAGE]];
+    }
+}

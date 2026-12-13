@@ -203,6 +203,8 @@ class AssistantService
             'journal' => $this->journalArgs($best['p'], $rest),
             // W-0591: the page and the screen are read from the words ("show my calendar on the tv").
             'show_page' => \App\Services\Devices\ScreenActs::words($norm),
+            // community-read lane (W-0599): the words after the phrase name the bill or the body.
+            'community_bills', 'community_meeting' => \App\Services\Assistant\Community\CommunityReadTools::words($best['tool'], $rest),
             default => [],
         };
 
@@ -643,6 +645,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],
             'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
             'show_page' => ['page' => ['type' => 'string', 'description' => 'The page to open: calendar, tasks, notes, messages, home, media, or the id of a page'], 'device' => ['type' => 'string', 'description' => 'The name of a paired screen. Leave out to open the page on the screen the person asks from']],
+            // community-read lane (W-0599)
+            'community_bills' => ['query' => ['type' => 'string', 'description' => 'Words from the title of the bill. Leave out to list the newest bills']],
+            'community_meeting' => ['body' => ['type' => 'string', 'description' => 'The name of a place or of a committee. Leave out for the person\'s own legislature']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

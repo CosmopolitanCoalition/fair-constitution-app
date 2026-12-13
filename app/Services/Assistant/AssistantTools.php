@@ -15,7 +15,10 @@ use Illuminate\Support\Str;
  */
 class AssistantTools
 {
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page',
+        // community-read lane (W-0599)
+        'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance',
+    ];
 
     /**
      * What is missing before a tool can run, as a sentence to say, or null when the arguments are complete.
@@ -133,6 +136,8 @@ class AssistantTools
             'play', 'pause', 'next', 'volume' => app(\App\Services\Media\SoundTools::class)->run($userId, $permit->toolId, $args),
             // W-0591: open a page on the asking screen or on a named paired screen.
             'show_page' => app(\App\Services\Devices\ScreenActs::class)->show($userId, $args),
+            // community-read lane (W-0599): six reads of community state, each as the person the permit names.
+            'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance' => app(\App\Services\Assistant\Community\CommunityReadTools::class)->answer($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

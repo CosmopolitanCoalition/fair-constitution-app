@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Services\Assistant\Community;
+
+use App\Models\CaseParty;
+use App\Models\CourtCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * W-0599 - "my cases and their next step".
+ *
+ * It reads only the cases in which the asking person is an active party. The party row is
+ * the same fact the case page checks before it lets a party appeal. No other person's id is
+ * ever part of the read, so a person never gets the cases of another person.
+ */
+final class MyCases
+{
+    /** The address of the docket of the person's own courts. */
+    public const PAGE = '/judiciary/docket';
+
+    /** The most party rows read, and the most cases one answer lists. */
+    private const PARTY_CAP = 40;
+
+    private const CAP = 8;
+
+    /** Where each case stands and what comes next, in plain words. */
+    private const STEPS = [
+        CourtCase::STATUS_FILED => ['filed', 'The court decides whether it takes the case.'],
+        CourtCase::STATUS_ACCEPTED => ['accepted by the court', 'The court seats the judges who hear it.'],
+        CourtCase::STATUS_PANELED => ['with its judges', 'The first hearing and the evidence.'],
+        CourtCase::STATUS_JURY_EMPANELED => ['with its jury', 'The arguments are heard.'],
+        CourtCase::STATUS_HEARD => ['heard', 'The judges deliberate.'],
+        CourtCase::STATUS_DELIBERATION => ['in deliberation', 'The judgement.'],
+        CourtCase::STATUS_DECIDED => ['decided', 'The written opinion closes the case. A party may appeal.'],
+        CourtCase::STATUS_SENTENCED => ['sentenced', 'The written opinion closes the case. A party may appeal.'],
+        CourtCase::STATUS_CLOSED => ['closed', 'Nothing more is due.'],
+        CourtCase::STATUS_DISMISSED => ['dismissed', 'Nothing more is due.'],
+        CourtCase::STATUS_APPEALED => ['under appeal', 'The appeal court hears the appeal.'],
+    ];
+
+    /** Where a case stands and its next step. @return array{0: string, 1: string} */
+    public static function step(string $status): array
+    {
+        return self::STEPS[$status] ?? [str_replace('_', ' ', $status), 'The case page shows the next step.'];
+    }
+
+    /** @return array{text: string, data: array<string, mixed>} */
+    public function answer(string $userId): array
+    {
+        $roles = [];
+        $parties = DB::table('case_parties')->where('party_user_id', $userId)->where('status', CaseParty::STATUS_ACTIVE)->whereNull('deleted_at')
+            ->orderByDesc('created_at')->limit(self::PARTY_CAP)->get(['case_id', 'party_role']);
+        foreach ($parties as $p) {
+            $roles[(string) $p->case_id] ??= (string) $p->party_role;
+        }
+        if ($roles === []) {
+            return ['text' => 'You are not a party to a case. Page: '.self::PAGE, 'data' => ['cases' => [], 'href' => self::PAGE]];
+        }
+
+        $rows = DB::table('cases')->whereIn('id', array_keys($roles))->whereNull('deleted_at')
+            ->orderByDesc('created_at')->limit(self::PARTY_CAP)
+            ->get(['id', 'docket_no', 'title', 'kind', 'status', 'judiciary_id'])
+            // A case that is still running comes before a finished one.
+            ->sortBy(fn ($c) => in_array((string) $c->status, CourtCase::TERMINAL_STATUSES, true) ? 1 : 0)->values();
+        if ($rows->isEmpty()) {
+            return ['text' => 'You are not a party to a case. Page: '.self::PAGE, 'data' => ['cases' => [], 'href' => self::PAGE]];
+        }
+
+        $lines = [];
+        $data = [];
+        foreach ($rows->take(self::CAP) as $c) {
+            [$stands, $next] = self::step((string) $c->status);
+            // A constitutional challenge is shown on the challenge tracker of its court. Every other case has its own page.
+            $href = (string) $c->kind === CourtCase::KIND_CONSTITUTIONAL ? '/judiciaries/'.$c->judiciary_id.'/challenges' : '/cases/'.$c->id;
+            $role = $roles[(string) $c->id];
+            $lines[] = '- '.$c->docket_no.' '.Str::limit((string) $c->title, 80).'. You are the '.$role.'. It is '.$stands.'. Next: '.$next.' Page: '.$href;
+            $data[] = ['id' => (string) $c->id, 'docket_no' => (string) $c->docket_no, 'status' => (string) $c->status, 'party_role' => $role, 'next' => $next, 'href' => $href];
+        }
+        $more = $rows->count() - count($lines);
+
+        return ['text' => "Your cases:\n".implode("\n", $lines).($more > 0 ? "\nAnd ".$more.' more on the docket page.' : '')."\nAll your courts: ".self::PAGE,
+            'data' => ['cases' => $data, 'href' => self::PAGE]];
+    }
+}
