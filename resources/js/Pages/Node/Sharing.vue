@@ -1,8 +1,8 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import { Link } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import NodeNav from '@/Components/Node/NodeNav.vue';
-import PreviewBanner from '@/Components/Node/PreviewBanner.vue';
 import JoinLinks from '@/Components/Node/JoinLinks.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ResourceOffers from '@/Components/Node/ResourceOffers.vue';
@@ -10,28 +10,32 @@ import { ref } from 'vue';
 
 defineProps({ sharing: Object, peers: Array, audiences: Array, stores: Array });
 const { t } = useI18n();
+// This page is about who this node is linked to. What a person shares under a link is the page at /settings/sharing.
 // Links, join requests and resource offers are all kept by the node. Nothing on this page is held in the browser.
 // The links list is loaded again when a link is ended from the relationship chart.
 const linksVersion = ref(0);
 </script>
 
 <template>
-    <PageScaffold :title="t('c_node.sharing.title', 'Sharing and peers')">
-        <template #intro>{{ t('c_node.sharing.intro', 'Households and organizations link to each other directly. Data stays local and takes the shortest path. A link is a signed grant that either side can end.') }}</template>
+    <PageScaffold :title="t('c_personal.pmg_links_title')">
+        <template #intro>{{ t('c_personal.pmg_links_intro') }}</template>
         <NodeNav current="sharing" />
-        <PreviewBanner />
+        <p class="app-setting-card" role="note">
+            {{ t('c_personal.pmg_links_data_note') }}
+            <Link href="/settings/sharing">{{ t('c_personal.pmg_links_data_link') }}</Link>
+        </p>
 
         <section class="app-setting-card" aria-labelledby="sh-paths">
-            <h2 id="sh-paths">{{ t('c_node.sharing.paths', 'The path a message takes') }}</h2>
+            <h2 id="sh-paths">{{ t('c_personal.pmg_links_paths') }}</h2>
             <ol>
                 <li v-for="p in sharing.paths" :key="p.id"><strong>{{ p.label }}</strong> <span class="muted">{{ p.note }}</span></li>
             </ol>
-            <p class="muted">{{ t('c_node.sharing.paths_note', 'The client tries each step in order and shows which one it used.') }}</p>
+            <p class="muted">{{ t('c_personal.pmg_links_paths_note') }}</p>
         </section>
 
         <section class="app-setting-card" aria-labelledby="sh-links">
-            <h2 id="sh-links">{{ t('c_node.sharing.links', 'Peer circles') }}</h2>
-            <p v-if="!peers.length" class="muted">{{ t('c_node.sharing.no_peers', 'No federation peers are known to this box yet.') }}</p>
+            <h2 id="sh-links">{{ t('c_personal.pmg_links_peers') }}</h2>
+            <p v-if="!peers.length" class="muted">{{ t('c_personal.pmg_links_no_peers') }}</p>
             <ul v-if="peers.length">
                 <li v-for="p in peers" :key="p.id">{{ p.name }} <StatusBadge tone="info">{{ p.status }}</StatusBadge></li>
             </ul>

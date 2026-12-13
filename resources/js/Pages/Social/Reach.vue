@@ -81,7 +81,7 @@ function selectJurisdiction(event) {
 </script>
 
 <template>
-    <PageScaffold :surface="surface" :title="t('c_civic.reach.page_title', 'Reach')">
+    <PageScaffold :surface="surface" :title="t('c_civic.reach.page_title', 'Resident reach')">
         <template #intro>
             <p class="text-sm text-gray-400">
                 {{ t('c_civic.reach.intro', 'How many of the people who live in a place have verified their residency here. A signal of how alive a place is, and nothing more.') }}

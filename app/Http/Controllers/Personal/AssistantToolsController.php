@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\ToolCatalog;
 use App\Services\Household\Households;
 use App\Services\Node\NodeKits;
@@ -15,6 +16,8 @@ use Inertia\Inertia;
  * W-0525 - the assistant tools page in Settings. Everyone reads the whole list.
  * A person switches a tool or a toolkit for their own assistant. The head of a household
  * switches it for the household's shared display. The node operator forbids it for everyone.
+ * The page also shows what the permission check says for each tool right now, and the requests
+ * the node refused. The former page at /node/assistant/tools showed those two parts. It now leads here.
  */
 class AssistantToolsController extends Controller
 {
@@ -65,7 +68,34 @@ class AssistantToolsController extends Controller
     {
         $uid = (string) $r->user()->id;
 
-        return $this->catalog->listing($uid, $this->headed($uid)) + ['can_node' => DisplaySession::operator($r)];
+        return $this->catalog->listing($uid, $this->headed($uid)) + ['can_node' => DisplaySession::operator($r)] + $this->rightNow($uid);
+    }
+
+    /**
+     * What the permission check says for this person right now, tool by tool, the tool sets the
+     * person holds now, and the newest requests the node refused. A node that lacks a table the
+     * check reads shows these parts empty. The switches on the page still work there.
+     *
+     * @return array{access: array<string, array{allowed: bool, reason: ?string}>, held_toolkits: list<string>, refusals: list<array<string, mixed>>}
+     */
+    private function rightNow(string $userId): array
+    {
+        $access = app(AssistantAccess::class);
+        $decisions = rescue(function () use ($access, $userId) {
+            $out = [];
+            foreach (ToolCatalog::all() as $tool) {
+                $d = $access->decide($userId, (string) $tool['id']);
+                $out[(string) $tool['id']] = ['allowed' => (bool) $d['allowed'], 'reason' => $d['allowed'] ? null : (string) $d['reason']];
+            }
+
+            return $out;
+        }, [], false);
+
+        return [
+            'access' => $decisions,
+            'held_toolkits' => rescue(fn () => $access->toolkits($userId), [], false),
+            'refusals' => $access->refusals($userId),
+        ];
     }
 
     /**

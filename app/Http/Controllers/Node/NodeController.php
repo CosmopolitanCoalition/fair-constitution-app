@@ -83,37 +83,16 @@ class NodeController extends Controller
         ]);
     }
 
+    /** The tools page is the one under Settings. This address is kept so that no old link breaks. */
     public function tools(Request $request)
     {
-        $id = (string) $request->user()->id;
-        $access = app(\App\Services\Assistant\AssistantAccess::class);
-        // A tool that belongs to a kit that is off is left out.
-        $tools = collect(NodeCatalog::assistantTools())->filter(fn ($t) => app(NodeKits::class)->toolOn($t['id']))->values();
-
-        return Inertia::render('Node/AssistantTools', [
-            'tools' => $tools->all(),
-            // W-0516, W-0522 - what the permission check says for this person right now, tool by tool.
-            'access' => $tools->mapWithKeys(function ($t) use ($access, $id) {
-                $d = $access->decide($id, $t['id']);
-
-                return [$t['id'] => ['allowed' => $d['allowed'], 'reason' => $d['reason'], 'toolkit' => $d['toolkit'], 'class' => $d['class'],
-                    'text' => $d['allowed'] ? null : \App\Services\Assistant\AssistantAccess::sentence($d['reason'])]];
-            })->all(),
-            'toolkits' => $access->toolkits($id),
-            'refusals' => $access->refusals($id),
-            'classes' => NodeCatalog::safetyClasses(),
-            'levels' => NodeCatalog::surfaceLevels(),
-            'inventory' => NodeCatalog::jarvisInventory(),
-        ]);
+        return redirect()->route('settings.tools');
     }
 
+    /** Where the assistant can be used is part of the Interfaces page. This address is kept so that no old link breaks. */
     public function surfaces(Request $request)
     {
-        return Inertia::render('Node/AssistantSurfaces', [
-            'surfaces' => NodeCatalog::assistantSurfaces(),
-            'levels' => NodeCatalog::surfaceLevels(),
-            'external' => collect(NodeCatalog::externalConnections())->whereIn('id', ['alexa', 'twilio', 'telegram', 'whatsapp'])->values()->all(),
-        ]);
+        return redirect()->route('settings.interfaces');
     }
 
     /** Facts about the box that exist today. */
