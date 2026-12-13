@@ -82,13 +82,14 @@ class MediaTransfer
 
         // Already on disk and sound (a raced resume, or a plan that did not
         // mark it skipped): do not re-fetch. A file that is short or damaged
-        // against its integrity record is removed and fetched again.
+        // against its integrity record is fetched again. It stays on disk
+        // until the new file has passed its checks; the rename in publish()
+        // then replaces it. A fetch that fails removes nothing.
         if ($this->size($destAbs) > 0) {
             $ledger = $this->ledger();
             if ($ledger->verdict($ledger->find((string) $item->dest), $destAbs) === 'present') {
                 return ['status' => 'skipped', 'bytes' => $this->size($destAbs)];
             }
-            @unlink($destAbs);
         }
 
         try {

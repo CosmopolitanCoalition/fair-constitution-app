@@ -120,7 +120,20 @@ class MediaLibrarySetupController extends Controller
             'url' => ['nullable', 'string', 'max:500', 'url:http,https'],
         ]);
 
-        if (! $library->saveWebsiteBase($data['url'] ?? null)) {
+        // The status read is public and shows this address, and every file
+        // path is joined to its end. So it holds no user name, no password,
+        // no query and no fragment.
+        $url = $data['url'] ?? null;
+        if (is_string($url) && $url !== '') {
+            $parts = parse_url($url);
+            if (! is_array($parts) || empty($parts['host'])
+                || isset($parts['user']) || isset($parts['pass'])
+                || isset($parts['query']) || isset($parts['fragment'])) {
+                return response()->json(['error' => __('Give the address without a user name, a password, a question mark or a # sign.')], 422);
+            }
+        }
+
+        if (! $library->saveWebsiteBase($url)) {
             return response()->json(['error' => __('The address could not be saved yet. Update the database first.')], 503);
         }
 

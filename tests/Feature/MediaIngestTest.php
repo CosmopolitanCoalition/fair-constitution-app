@@ -515,6 +515,14 @@ class MediaIngestTest extends TestCase
         $this->actingAs($operator)
             ->postJson('/api/setup/wizard/step2/media/source', ['url' => 'ftp://mirror.example.test/films'])
             ->assertStatus(422);
+        // The status read is public, so an address never holds a password.
+        $this->actingAs($operator)
+            ->postJson('/api/setup/wizard/step2/media/source', ['url' => 'https://name:secret@mirror.example.test/films'])
+            ->assertStatus(422);
+        $this->actingAs($operator)
+            ->postJson('/api/setup/wizard/step2/media/source', ['url' => $mirror.'?key=secret'])
+            ->assertStatus(422);
+        $this->assertSame(self::BASE, app(MediaLibraryService::class)->websiteBase());
         $this->actingAs($operator)
             ->postJson('/api/setup/wizard/step2/media/source', ['url' => $mirror.'/'])
             ->assertOk()

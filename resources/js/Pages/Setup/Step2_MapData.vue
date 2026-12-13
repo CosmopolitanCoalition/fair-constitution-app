@@ -517,6 +517,18 @@ async function startMediaPull() {
         mediaError.value = t('c_setup.step2_media.err_from_required', 'Enter the source folder to copy from.')
         return
     }
+    // An address that was typed and not saved is saved first, so the download
+    // reads from the address the page shows.
+    if (mediaSource.value === 'web' && media.value) {
+        const typed = mediaSourceUrlInput.value.trim().replace(/\/+$/, '')
+        if (typed !== '' && typed !== media.value.source_url) {
+            await saveMediaSource(false)
+            if (mediaSourceError.value) {
+                mediaError.value = mediaSourceError.value
+                return
+            }
+        }
+    }
     mediaBusy.value = true
     try {
         const body = { source: mediaSource.value }
