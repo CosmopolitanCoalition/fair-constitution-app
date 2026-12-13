@@ -79,9 +79,22 @@ class NodeController extends Controller
 
     public function tools(Request $request)
     {
+        $id = (string) $request->user()->id;
+        $access = app(\App\Services\Assistant\AssistantAccess::class);
+        // A tool that belongs to a kit that is off is left out.
+        $tools = collect(NodeCatalog::assistantTools())->filter(fn ($t) => app(NodeKits::class)->toolOn($t['id']))->values();
+
         return Inertia::render('Node/AssistantTools', [
-            // A tool that belongs to a kit that is off is left out.
-            'tools' => collect(NodeCatalog::assistantTools())->filter(fn ($t) => app(NodeKits::class)->toolOn($t['id']))->values()->all(),
+            'tools' => $tools->all(),
+            // W-0516, W-0522 - what the permission check says for this person right now, tool by tool.
+            'access' => $tools->mapWithKeys(function ($t) use ($access, $id) {
+                $d = $access->decide($id, $t['id']);
+
+                return [$t['id'] => ['allowed' => $d['allowed'], 'reason' => $d['reason'], 'toolkit' => $d['toolkit'], 'class' => $d['class'],
+                    'text' => $d['allowed'] ? null : \App\Services\Assistant\AssistantAccess::sentence($d['reason'])]];
+            })->all(),
+            'toolkits' => $access->toolkits($id),
+            'refusals' => $access->refusals($id),
             'classes' => NodeCatalog::safetyClasses(),
             'levels' => NodeCatalog::surfaceLevels(),
             'inventory' => NodeCatalog::jarvisInventory(),

@@ -27,7 +27,7 @@ Work rows are in `docs/plans/ui/tools/work.json`. "State" is read from the code,
 |---|---|---|---|
 | N-hhadmin | Household accounts, invites, roles | W-0491, W-0492 | open |
 | P-85 rings of trust | Who sees what | W-0504 | open |
-| N-private | Private, household, guest scopes | W-0504, W-0522 | open. The assistant check already refuses stores owned by a shared owner. |
+| N-private | Private, household, guest scopes | W-0504, W-0522 | open. One check decides every assistant tool call at call time: current roles, the person's switches, and the store class (owner-only, household-shared, organization, community, public). Household stores follow membership and the guest rule. Refusals are recorded. The relationship-end rules (end at once, keep read, sealed) are not built. |
 | N-spaces | Shared household calendar, tasks, notes, media | W-0493 | open |
 | P-115 portable profile | Persona, memory, permissions travel with the person | W-0517, W-0531, W-0518 | open |
 | N-grant, N-xmsg | Consent grants and cross-node messages | W-0503, W-0528 | open |

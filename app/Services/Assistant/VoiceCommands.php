@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
  * Spoken commands that need no model: move around the screen, the calendar, the player, the room
  * devices, the call, the answer style, and mail read aloud with a dictated reply. A command that is not known here returns null and goes on
  * to the assistant. Every command acts as the key's owner on their own rows.
+ * A command that reads the calendar, the mail or the contacts asks the assistant permission check first.
  */
 class VoiceCommands
 {
@@ -48,6 +49,23 @@ class VoiceCommands
         $a = Cache::get('jarvis:act:'.$uid);
 
         return $a ? $a + ['age' => max(0, time() - (int) $a['at'])] : null;
+    }
+
+    /**
+     * The sentence to say when the assistant may not read this store for the person now, or null
+     * when it may. The one permission check decides it and records a refusal.
+     */
+    private function refused(string $uid, string $store): ?string
+    {
+        return app(AssistantAccess::class)->refusal($uid, $store);
+    }
+
+    /** @return list<string> the shared calendars the assistant may read for the person now */
+    private function sharedCalendars(string $uid): array
+    {
+        $households = app(AssistantAccess::class)->households($uid, 'household_calendar');
+
+        return $households === [] ? [] : DB::table('personal_calendars')->whereIn('household_id', $households)->pluck('id')->map(fn ($v) => (string) $v)->all();
     }
 
     private function screen(string $uid, string $act, string $arg = ''): void
@@ -212,6 +230,9 @@ class VoiceCommands
         if (strlen($digits) >= 7 && preg_match('/^[0-9 ]+$/', $who)) {
             [$name, $number] = [implode(' ', str_split($digits)), $digits];
         } else {
+            if (($no = $this->refused($uid, 'contacts')) !== null) {
+                return $no;
+            }
             $found = DB::table('crm_contacts')->where('user_id', $uid)->whereNull('deleted_at')->whereNotNull('phone')->where('contact_class', '!=', 'blocked')
                 ->whereRaw('lower(name) like ?', ['%'.addcslashes($who, '%_\\').'%'])->orderBy('name')->limit(4)->get(['name', 'phone']);
             if ($found->isEmpty()) {
@@ -403,7 +424,10 @@ class VoiceCommands
             return '';
         }
         if (preg_match('/^(what is next|whats next|what s next|next meeting|next appointment|when is my next (meeting|appointment))$/', $t)) {
-            $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('calendar_id', app(\App\Services\Household\Households::class)->shared($uid, 'personal_calendars')))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+            if (($no = $this->refused($uid, 'calendar')) !== null) {
+                return $no;
+            }
+            $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('calendar_id', $this->sharedCalendars($uid)))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', now())->orderBy('starts_at')->first(['title', 'starts_at', 'location']);
 
             return $e ? 'Next is '.$e->title.', '.$this->when((string) $e->starts_at).($e->location ? ', at '.$e->location : '').'.' : 'Nothing else is on your calendar.';
@@ -412,7 +436,10 @@ class VoiceCommands
             // Tomorrow runs from midnight to midnight in the person's own time zone. The rows are stored in UTC.
             $from = now($this->tz)->addDay()->startOfDay();
             $to = $from->copy()->addDay();
-            $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('calendar_id', app(\App\Services\Household\Households::class)->shared($uid, 'personal_calendars')))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+            if (($no = $this->refused($uid, 'calendar')) !== null) {
+                return $no;
+            }
+            $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('calendar_id', $this->sharedCalendars($uid)))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', $from->copy()->utc())->where('starts_at', '<', $to->copy()->utc())->orderBy('starts_at')->limit(8)->get(['title', 'starts_at']);
             if ($rows->isEmpty()) {
                 return 'Nothing is on your calendar tomorrow.';
@@ -603,17 +630,17 @@ class VoiceCommands
             }
             // The reply was asked for with no words yet. Whatever is said next is the reply.
             if ($draft['body'] === null) {
-                return $this->heardReply($uid, $draft, $raw);
+                return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, $raw);
             }
             if (preg_match('/^\W*(?:change it to|make it say|instead say)\W+(.+)$/isu', trim($raw), $m)) {
-                return $this->heardReply($uid, $draft, $m[1]);
+                return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, $m[1]);
             }
             if (preg_match('/^(read it back|read that back|read the reply|read the reply back|read back the reply|read my reply)$/', $t)) {
-                return $this->heardReply($uid, $draft, (string) $draft['body']);
+                return $this->refused($uid, 'inbox') ?? $this->heardReply($uid, $draft, (string) $draft['body']);
             }
             // The read-back ends with a question, so a plain yes or no is an answer to it.
             if (preg_match('/^(send|send it|send that|send the reply|yes|yes please|yeah|yes send it|ok send it|okay send it)$/', $t)) {
-                return $this->fileReply($uid, $draft);
+                return $this->refused($uid, 'inbox') ?? $this->fileReply($uid, $draft);
             }
             if (preg_match('/^(no|no thanks|dont|dont send it|do not send it)$/', $t)) {
                 Cache::forget($key);
@@ -622,6 +649,9 @@ class VoiceCommands
             }
         }
         if (preg_match('/^(read|check)( me)?( my| the)?( unread| new)? (mail|email|emails|inbox)$/', $t)) {
+            if (($no = $this->refused($uid, 'inbox')) !== null) {
+                return $no;
+            }
             $n = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->where('is_read', false)->count();
             $m = $this->unreadMail($uid, null);
             if (! $m) {
@@ -634,6 +664,9 @@ class VoiceCommands
             return 'You have '.$n.' unread '.Str::plural('message', $n).'. '.$this->mailWords($m);
         }
         if (preg_match('/^read( me)?( the)? next( one| mail| email| message)?$/', $t)) {
+            if (($no = $this->refused($uid, 'inbox')) !== null) {
+                return $no;
+            }
             $m = $this->unreadMail($uid, Cache::get('jarvis:mail:'.$uid));
             if (! $m) {
                 return 'That was the last unread message.';
@@ -647,6 +680,11 @@ class VoiceCommands
         $reply = preg_match('/^reply\b/', $t) && preg_match('/^\W*(?:(?:please|can you|could you|would you)\W+)?reply\b(?:\s+to\s+(?:it|that|this|him|her|them))?[\s,.:]*(?:(?:saying|with)\b[\s,.:]*)?(.*)$/isu', trim($raw), $r) ? trim($r[1]) : null;
         if (! $again && $mark === null && $reply === null) {
             return null;
+        }
+        // Reading again, a mark and a reply all act on the message that was just read to the person.
+        // They need the same read right as the reading did.
+        if (($no = $this->refused($uid, 'inbox')) !== null) {
+            return $no;
         }
         $at = Cache::get('jarvis:mail:'.$uid);
         // The message is looked up again with its owner, so a place in the list never reaches another person's mail.
@@ -742,6 +780,9 @@ class VoiceCommands
         $mail = str_contains($m[2], 'mail');
         // The apostrophe is gone by now, so "anns" is tried as said and then as "ann".
         $names = array_unique([$m[1], preg_replace('/ ?s$/', '', $m[1])]);
+        if (($no = $this->refused($uid, 'contacts')) !== null) {
+            return $no;
+        }
         $found = collect();
         foreach ($names as $name) {
             if (strlen($name) < 2) {
@@ -775,6 +816,9 @@ class VoiceCommands
     private function readOut(string $uid, string $t): ?string
     {
         if (preg_match('/^read( me)?( my| the)? (newest|latest|last)( unread)? (mail|email|message)$/', $t)) {
+            if (($no = $this->refused($uid, 'inbox')) !== null) {
+                return $no;
+            }
             $m = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->orderByDesc('received_at')->first();
             if (! $m) {
                 return 'You have no mail.';

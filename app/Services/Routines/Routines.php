@@ -259,9 +259,9 @@ class Routines
         return match ($step['kind']) {
             'say' => $text.(preg_match('/[.!?]$/', $text) ? '' : '.'),
             'events' => $this->events($userId, $tz),
-            'tasks_due' => app(SpokenTasks::class)->due($userId, 'today', $tz),
+            'tasks_due' => app(\App\Services\Assistant\AssistantAccess::class)->refusal($userId, 'tasks', 'read', 'routine') ?? app(SpokenTasks::class)->due($userId, 'today', $tz),
             'mail_count' => $this->mail($userId),
-            'add_task' => app(SpokenTasks::class)->add($userId, $text, $tz),
+            'add_task' => app(\App\Services\Assistant\AssistantAccess::class)->refusal($userId, 'tasks', 'write', 'routine') ?? app(SpokenTasks::class)->add($userId, $text, $tz),
             'scene' => $this->scene($userId, $text),
             default => '',
         };
@@ -270,7 +270,13 @@ class Routines
     /** What is still to come today on the person's own calendars and the calendars shared with them. */
     private function events(string $userId, string $tz): string
     {
-        $shared = app(\App\Services\Household\Households::class)->shared($userId, 'personal_calendars');
+        // A routine speaks through the assistant, so the assistant permission check decides what it may read.
+        $access = app(\App\Services\Assistant\AssistantAccess::class);
+        if (($no = $access->refusal($userId, 'calendar', 'read', 'routine')) !== null) {
+            return $no;
+        }
+        $in = $access->households($userId, 'household_calendar');
+        $shared = $in === [] ? [] : DB::table('personal_calendars')->whereIn('household_id', $in)->pluck('id')->all();
         $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $shared))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
             ->where('starts_at', '>=', now()->utc()->format('Y-m-d H:i:s'))->where('starts_at', '<=', now($tz)->endOfDay()->utc()->format('Y-m-d H:i:s'))
             ->orderBy('starts_at')->limit(6)->get(['title', 'starts_at']);
@@ -284,6 +290,9 @@ class Routines
 
     private function mail(string $userId): string
     {
+        if (($no = app(\App\Services\Assistant\AssistantAccess::class)->refusal($userId, 'inbox', 'read', 'routine')) !== null) {
+            return $no;
+        }
         $n = DB::table('mail_messages')->where('user_id', $userId)->whereNull('deleted_at')->where('is_read', false)->count();
 
         return $n === 0 ? 'You have no unread mail.' : 'You have '.$n.' unread '.Str::plural('message', $n).'.';
