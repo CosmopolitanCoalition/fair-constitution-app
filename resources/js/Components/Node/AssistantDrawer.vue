@@ -10,7 +10,35 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const { t } = useI18n();
 const page = usePage();
-const { isOpen, thread, listening, speechSupported, close, send, decide, clear, suggestionsFor, startListening, stopListening } = useAssistant();
+const { isOpen, thread, listening, speechSupported, close, attach, send, decide, startNew, removeConversation, suggestionsFor, startListening, stopListening } = useAssistant();
+// One conversation (W-0588). The thread comes from the node. A cached thread of another person is dropped before it shows.
+attach(page.props.auth?.user?.id || null);
+watch(() => page.props.auth?.user?.id || null, id => attach(id));
+// A turn from another device shows where it came from: spoken, or the kind of device.
+const KINDS = ['phone', 'tablet', 'desktop', 'tv', 'car', 'display', 'voice'];
+function origin(m) {
+    if (!m.stored || m.role !== 'user') return '';
+    const kind = KINDS.includes(m.device_kind) ? t('c_personal.ocv_kind_' + m.device_kind) : '';
+    if (m.channel === 'spoken') return kind ? t('c_personal.ocv_spoken_on', { device: kind }) : t('c_personal.ocv_spoken');
+    return kind ? t('c_personal.ocv_typed_on', { device: kind }) : '';
+}
+// New conversation and delete. Delete asks once more before it runs.
+const working = ref(false);
+const confirmDelete = ref(false);
+const problem = ref('');
+async function fresh() {
+    if (working.value) return;
+    working.value = true; problem.value = ''; confirmDelete.value = false;
+    if (!(await startNew())) problem.value = t('c_personal.ocv_problem');
+    working.value = false;
+}
+async function removeNow() {
+    if (working.value) return;
+    working.value = true; problem.value = '';
+    if (!(await removeConversation())) problem.value = t('c_personal.ocv_problem');
+    confirmDelete.value = false;
+    working.value = false;
+}
 const draft = ref('');
 const log = ref(null);
 const path = computed(() => (page.url || '').split('#')[0]);
@@ -78,7 +106,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
         <div ref="log" class="drawer-log" aria-live="polite">
             <p v-if="!thread.length" class="muted">{{ t('c_node.drawer.empty', 'Ask in your own words, or pick a start below.') }}</p>
             <div v-for="m in thread" :key="m.id" class="drawer-msg" :class="'drawer-msg--' + m.role">
-                <span class="muted">{{ m.role === 'user' ? t('c_node.drawer.you', 'You') : t('c_node.drawer.assistant', 'Assistant') }}</span>
+                <span class="muted">{{ m.role === 'user' ? t('c_node.drawer.you', 'You') : t('c_node.drawer.assistant', 'Assistant') }}<template v-if="origin(m)"> · {{ origin(m) }}</template></span>
                 <p>{{ m.pending ? t('c_node.drawer.working', 'Working on it...') : m.text }}</p>
                 <!-- A tool that needs a yes. The person decides here, and the tool's answer joins the thread. -->
                 <section v-if="m.approval" class="drawer-approval" :aria-label="t('c_personal.dra_card')">
@@ -126,9 +154,22 @@ function onKey(e) { if (e.key === 'Escape') close(); }
                 </Btn>
                 <Btn variant="secondary" size="sm" v-if="canPicture && !ask" @click="offerPicture">{{ t('c_personal.shr_offer') }}</Btn>
                 <Btn type="submit" variant="primary" size="sm" :disabled="!draft.trim()">{{ t('c_node.drawer.send', 'Send') }}</Btn>
-                <Btn variant="ghost" size="sm" v-if="thread.length" @click="clear">{{ t('c_node.drawer.clear', 'Clear') }}</Btn>
             </div>
         </form>
+        <!-- The conversation is kept on the node for this person. These two acts change it on every device. -->
+        <div v-if="canPicture" class="drawer-actions drawer-conversation">
+            <template v-if="!confirmDelete">
+                <Btn variant="ghost" size="sm" :disabled="working || !thread.length" @click="fresh">{{ t('c_personal.ocv_new') }}</Btn>
+                <Btn variant="ghost" size="sm" :disabled="working || !thread.length" @click="confirmDelete = true">{{ t('c_personal.ocv_delete') }}</Btn>
+            </template>
+            <template v-else>
+                <span class="muted" role="status">{{ t('c_personal.ocv_delete_ask') }}</span>
+                <Btn variant="danger" size="sm" :disabled="working" @click="removeNow">{{ t('c_personal.ocv_delete_yes') }}</Btn>
+                <Btn variant="secondary" size="sm" :disabled="working" @click="confirmDelete = false">{{ t('c_personal.ocv_delete_no') }}</Btn>
+            </template>
+        </div>
+        <p v-if="canPicture" class="muted drawer-pictured">{{ t('c_personal.ocv_kept_note') }}</p>
+        <p v-if="problem" class="field-error" role="alert">{{ problem }}</p>
     </aside>
 </template>
 

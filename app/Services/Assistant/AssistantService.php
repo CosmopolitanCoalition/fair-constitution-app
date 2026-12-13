@@ -334,9 +334,15 @@ class AssistantService
             'tools' => $owner ? $this->toolSchemas($userId) : [],
         ], fn (string $name, array $args) => $this->runTool($userId, $name, $args, 'agent'));
 
-        if ($run->conversation_id && DB::table('assistant_conversations')->where('id', $run->conversation_id)->where('user_id', $userId)->exists()) {
+        $kept = $run->conversation_id ? DB::table('assistant_conversations')->where('id', $run->conversation_id)->where('user_id', $userId)->value('channel') : null;
+        if ($kept !== null) {
+            $body = (string) $reply['text'];
+            if ($kept === OneConversation::MAIN) {
+                // The person's one conversation keeps no secret value and no ballot choice (W-0588).
+                $body = TurnRedactor::isBallot('', is_string($reply['tool'] ?? null) ? $reply['tool'] : null) ? TurnRedactor::BALLOT : mb_substr(TurnRedactor::text($body), 0, 8000);
+            }
             DB::table('assistant_messages')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'conversation_id' => $run->conversation_id, 'user_id' => $userId,
-                'role' => 'assistant', 'body' => (string) $reply['text'], 'mode' => 'agent', 'tool' => $reply['tool'] ?? null, 'created_at' => now()]);
+                'role' => 'assistant', 'body' => $body, 'mode' => 'agent', 'tool' => $reply['tool'] ?? null, 'created_at' => now()]);
         }
 
         return $reply;

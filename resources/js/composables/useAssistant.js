@@ -1,10 +1,25 @@
 /* The assistant drawer state, shared by the nav button, the drawer and the node pages.
    The drawer is on every page. It carries the page the person is on, so the assistant
-   can offer help that fits. Each message goes to the node (POST /node/assistant/chat). The
-   thread is also kept in this browser. */
+   can offer help that fits. Each message goes to the node (POST /node/assistant/chat).
+
+   One conversation (W-0588). The thread is kept on the node, one conversation a person. A typed
+   turn and a spoken turn from any device go to it. The drawer reads it from the node when it
+   opens and asks again every few seconds while it is open, slower when nothing changes. The copy
+   in this browser is only a cache, so the drawer opens with something to show. The cache is
+   dropped when another person uses this browser. */
 import { computed, ref, watch } from 'vue';
+import { nextPollDelay } from '../lib/pollBackoff.js';
 
 const STORE = 'cga.assistant.thread';
+/* Which conversation the cached thread is, whose it is, and the change mark the node gave for it. */
+const STORE_CONVERSATION = 'cga.assistant.conversation';
+/* A random name this browser gives itself, so a turn shows which device it came from. */
+const STORE_DEVICE = 'cga.assistant.device';
+const READ_URL = '/assistant-conversation';
+/* The normal pace of the poll while the drawer is open. */
+const POLL_MS = 4000;
+/* A read that takes longer than this is given up, so a slow node is not held. */
+const READ_TIMEOUT_MS = 8000;
 
 /* The one item in front (W-0524). A page marks an item with data-assistant-item='{"kind":"task","id":"..."}'.
    The item the person last touched wins. With none touched, a page that shows exactly one marked item
@@ -49,6 +64,123 @@ if (typeof document !== 'undefined') document.addEventListener('inertia:navigate
 const isOpen = ref(false);
 const listening = ref(false);
 const thread = ref(load());
+const conversation = ref(loadConversation());
+/* True while a read from the node is under way. */
+const syncing = ref(false);
+/* The last words the microphone heard, so a turn sent from them is marked as spoken. */
+let lastHeard = null;
+
+function loadConversation() {
+    try {
+        const v = JSON.parse(window.localStorage.getItem(STORE_CONVERSATION) || 'null');
+        return v && typeof v === 'object' ? { owner: v.owner ?? null, id: v.id ?? null, rev: v.rev ?? null } : { owner: null, id: null, rev: null };
+    } catch {
+        return { owner: null, id: null, rev: null };
+    }
+}
+function keepConversation() {
+    try { window.localStorage.setItem(STORE_CONVERSATION, JSON.stringify(conversation.value)); } catch { /* storage blocked */ }
+}
+
+/* This device, as the node stores it with a turn: a random id made here, and the device mode the shell stamped. */
+function deviceNow() {
+    let id = null;
+    try {
+        id = window.localStorage.getItem(STORE_DEVICE);
+        if (!id) {
+            id = 'b-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+            window.localStorage.setItem(STORE_DEVICE, id);
+        }
+    } catch { /* storage blocked: the turn carries no device id */ }
+    return { id, kind: document.documentElement?.dataset?.device || 'other' };
+}
+
+/* One turn from the node as a line of the thread. */
+function lineFrom(turn) {
+    return {
+        id: turn.id, role: turn.role === 'assistant' ? 'assistant' : 'user', text: turn.text || '', at: turn.at, stored: true,
+        channel: turn.channel || 'typed', device_id: turn.device_id || null, device_kind: turn.device_kind || 'other',
+        mode: turn.mode ?? undefined, tool: turn.tool ?? undefined, denied: turn.denied ?? undefined,
+        ...(turn.pictured ? { pictured: true } : {}), ...(turn.ran ? { ran: true } : {}),
+        ...(turn.picture ? { picture: turn.picture } : {}), ...(turn.approval ? { approval: turn.approval } : {}),
+    };
+}
+
+/* Put what the node answered into the thread. A line this browser already shows keeps what only
+   this browser knows about it (a decision made here, the page it was asked from). A line that is
+   still waiting for its answer, or that failed to send after the newest stored turn, stays at the end. */
+function applyThread(data) {
+    if (!data || data.changed === false) return false;
+    if (data.id === null || data.id === undefined) {
+        // The node holds no conversation. A thread that came from the node is gone; one that never left this browser stays.
+        const had = conversation.value.id !== null;
+        conversation.value = { owner: conversation.value.owner, id: null, rev: null };
+        keepConversation();
+        if (had) thread.value = thread.value.filter(m => m.pending);
+        return had;
+    }
+    const mine = new Map(thread.value.map(m => [m.id, m]));
+    const turns = Array.isArray(data.turns) ? data.turns : [];
+    const newest = turns.length ? String(turns[turns.length - 1].at || '') : '';
+    const lines = turns.map(turn => {
+        const here = mine.get(turn.id);
+        const line = lineFrom(turn);
+        // An approval the node no longer returns is decided or timed out. A decision made here keeps its line.
+        return here ? { ...here, ...line, ...(here.approval && !line.approval && here.decision ? { approval: here.approval } : {}) } : line;
+    });
+    const known = new Set(turns.map(turn => turn.id));
+    const waiting = thread.value.filter(m => !known.has(m.id) && (m.pending || m.sending || (m.unsent && String(m.at || '').replace('T', ' ') > newest.replace('T', ' '))));
+    thread.value = [...lines, ...waiting];
+    conversation.value = { owner: conversation.value.owner, id: data.id, rev: data.rev ?? null };
+    keepConversation();
+    return true;
+}
+
+/* Read the conversation from the node. The change mark goes with the request, so an unchanged
+   conversation costs one small answer. Never throws. */
+async function sync() {
+    if (syncing.value || !window.axios?.get) return { ok: false, changed: false, tookMs: 0 };
+    syncing.value = true;
+    const started = Date.now();
+    try {
+        const params = conversation.value.id && conversation.value.rev ? { rev: conversation.value.rev } : {};
+        const { data } = await window.axios.get(READ_URL, { params, timeout: READ_TIMEOUT_MS });
+        // While a turn of this browser waits for its answer the thread is left alone. The next read brings both.
+        const busy = thread.value.some(m => m.pending);
+        const changed = busy ? false : applyThread(data);
+        return { ok: true, changed, tookMs: Date.now() - started };
+    } catch {
+        return { ok: false, changed: false, tookMs: Date.now() - started };
+    } finally {
+        syncing.value = false;
+    }
+}
+
+/* The poll. It runs only while the drawer is open and the page is in front. It keeps its normal
+   pace while turns arrive, waits longer when nothing changes, and much longer after a slow answer. */
+let pollTimer = null;
+let pollWait = POLL_MS;
+const later = (fn, ms) => (typeof setTimeout === 'function' ? setTimeout(fn, ms) : null);
+function stopPoll() {
+    if (pollTimer !== null && typeof clearTimeout === 'function') clearTimeout(pollTimer);
+    pollTimer = null;
+}
+async function pollOnce() {
+    pollTimer = null;
+    if (!isOpen.value) return;
+    const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+    const answer = hidden ? { ok: true, changed: false, tookMs: 0 } : await sync();
+    if (!isOpen.value) return;
+    pollWait = nextPollDelay(POLL_MS, pollWait, answer);
+    pollTimer = later(pollOnce, pollWait);
+}
+/* Read now and start the pace again. Used when the drawer opens and after this browser sends a turn. */
+function pollNow() {
+    stopPoll();
+    pollWait = POLL_MS;
+    if (isOpen.value) pollOnce();
+}
+watch(isOpen, open => { if (open) pollNow(); else stopPoll(); });
 
 function load() {
     try {
@@ -88,6 +220,15 @@ let recognizer = null;
 export function useAssistant() {
     const speechSupported = computed(() => !!speechCtor());
 
+    /* The drawer says who is signed in. A cached thread of another person is dropped before it is shown. */
+    function attach(owner) {
+        const who = owner ? String(owner) : null;
+        if (conversation.value.owner === who) return;
+        thread.value = [];
+        conversation.value = { owner: who, id: null, rev: null };
+        keepConversation();
+    }
+
     function open() { isOpen.value = true; }
     function close() { isOpen.value = false; stopListening(); }
     function toggle() { isOpen.value ? close() : open(); }
@@ -104,13 +245,28 @@ export function useAssistant() {
     async function send(text, context, picture = null) {
         const body = (text || '').trim();
         if (!body) return;
+        // Words the microphone just heard, sent as they were heard, are a spoken turn.
+        const spoken = !!lastHeard && lastHeard.text === body && Date.now() - lastHeard.at < 60000;
+        lastHeard = null;
+        const channel = spoken ? 'spoken' : 'typed';
         const history = thread.value.filter(m => !m.pending).slice(-12).map(m => ({ role: m.role, text: m.text }));
-        thread.value.push({ id: Date.now().toString(36) + thread.value.length, role: 'user', text: body, at: new Date().toISOString(), context, ...(picture ? { pictured: true } : {}) });
+        thread.value.push({ id: Date.now().toString(36) + thread.value.length, role: 'user', text: body, at: new Date().toISOString(), context, sending: true, channel, ...(picture ? { pictured: true } : {}) });
+        const mine = thread.value[thread.value.length - 1];
         thread.value.push({ id: Date.now().toString(36) + 'a' + thread.value.length, role: 'assistant', at: new Date().toISOString(), pending: true, text: '' });
         const slot = thread.value[thread.value.length - 1];
         try {
-            const { data } = await window.axios.post('/node/assistant/chat', { message: body, history, screen: screenNow(),
+            const { data } = await window.axios.post('/node/assistant/chat', { message: body, history, screen: screenNow(), channel, device: deviceNow(),
                 ...(picture ? { picture: { data: picture.data, type: picture.type, consent: true, keep: !!picture.keep } } : {}) });
+            // The node stored both lines. They take the node's ids, so the next read matches them to these lines.
+            if (data.conversation?.id) {
+                if (data.conversation.said) mine.id = data.conversation.said;
+                if (data.conversation.answer) slot.id = data.conversation.answer;
+                mine.stored = slot.stored = true;
+                if (conversation.value.id !== data.conversation.id) {
+                    conversation.value = { owner: conversation.value.owner, id: data.conversation.id, rev: null };
+                    keepConversation();
+                }
+            }
             slot.text = data.text;
             slot.mode = data.mode;
             slot.tool = data.tool;
@@ -121,8 +277,12 @@ export function useAssistant() {
             if (data.picture) slot.picture = { seen: !!data.picture.seen, kept: data.picture.kept || null, keep_problem: data.picture.keep_problem || null };
         } catch {
             slot.text = 'The node did not answer. Check your connection and try again.';
+            mine.unsent = slot.unsent = true;
         }
+        delete mine.sending;
         slot.pending = false;
+        // Turns from other devices may have arrived in between. The open drawer reads the node now.
+        pollNow();
     }
 
     /* Approve or reject the request on one message (W-0524). The same call the screen card makes.
@@ -145,7 +305,35 @@ export function useAssistant() {
         message.deciding = false;
     }
 
+    /* Empties the copy in this browser only. The conversation on the node is not touched. */
     function clear() { thread.value = []; }
+
+    /* Start a new conversation on the node. The one before it stays in the person's saved conversations. */
+    async function startNew() {
+        try {
+            const { data } = await window.axios.post(READ_URL + '/new', {}, { timeout: READ_TIMEOUT_MS });
+            thread.value = [];
+            applyThread({ ...data, changed: true });
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    /* Delete this conversation and all of its turns on the node, and the copy in this browser. */
+    async function removeConversation() {
+        if (!conversation.value.id) { thread.value = []; return true; }
+        try {
+            const { data } = await window.axios.delete(READ_URL + '/' + conversation.value.id, { timeout: READ_TIMEOUT_MS });
+            thread.value = [];
+            conversation.value = { owner: conversation.value.owner, id: null, rev: null };
+            keepConversation();
+            applyThread({ ...data, changed: true });
+            return true;
+        } catch {
+            return false;
+        }
+    }
 
     /* Browser speech to text. Fills the composer through onText. */
     function startListening(onText, lang) {
@@ -155,7 +343,11 @@ export function useAssistant() {
         recognizer.lang = lang || document.documentElement.lang || 'en-US';
         recognizer.interimResults = true;
         recognizer.continuous = false;
-        recognizer.onresult = e => onText(Array.from(e.results).map(r => r[0].transcript).join(' '));
+        recognizer.onresult = e => {
+            const heard = Array.from(e.results).map(r => r[0].transcript).join(' ');
+            lastHeard = { text: heard.trim(), at: Date.now() };
+            onText(heard);
+        };
         recognizer.onend = () => { listening.value = false; recognizer = null; };
         recognizer.onerror = () => { listening.value = false; recognizer = null; };
         listening.value = true;
@@ -167,5 +359,5 @@ export function useAssistant() {
         listening.value = false;
     }
 
-    return { isOpen, thread, listening, speechSupported, open, close, toggle, send, decide, clear, suggestionsFor, startListening, stopListening };
+    return { isOpen, thread, conversation, syncing, listening, speechSupported, open, close, toggle, attach, sync, send, decide, clear, startNew, removeConversation, suggestionsFor, startListening, stopListening };
 }

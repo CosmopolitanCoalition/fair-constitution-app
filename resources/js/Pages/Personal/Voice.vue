@@ -12,8 +12,10 @@ const prefs = ref({ short: false, read_aloud: true });
 const runs = ref([]);
 async function load() {
     prefs.value = await wapi('/voice/settings');
-    const list = (await wapi('/conversations')).data.find(c => c.channel === 'voice');
-    runs.value = list ? (await wapi(`/conversations/${list.id}`)).messages.slice(-30).reverse() : [];
+    // Spoken turns are in the person's one conversation (W-0588). A box before that change has a voice conversation.
+    const all = (await wapi('/conversations')).data;
+    const list = all.find(c => c.channel === 'main') || all.find(c => c.channel === 'voice');
+    runs.value = list ? (await wapi(`/conversations/${list.id}`)).messages.filter(m => list.channel !== 'main' || m.channel === 'spoken').slice(-30).reverse() : [];
 }
 async function run(action) { busy.value = true; error.value = ''; notice.value = ''; try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; } }
 onMounted(() => run(load));

@@ -1,0 +1,465 @@
+<?php
+
+namespace App\Services\Assistant;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * The one conversation a person has with the assistant on this node (W-0588).
+ *
+ * A typed turn from the drawer and a spoken turn from the voice loop or a room display go to
+ * the same conversation, in the order they arrived. The drawer on any device reads it here.
+ *
+ * Privacy (operator ruling 2026-12-13). A conversation belongs to one person. Every read and
+ * write in this class is by that person's id. Nothing here is sent to another node. A turn is
+ * passed through TurnRedactor before it is stored, so a ballot ranking, a password, a key, a
+ * token or a PIN is never kept. The rows are deleted with the account by the foreign key.
+ *
+ * Size. A conversation keeps at most MAX_TURNS turns. Older turns are folded into the summary
+ * field and removed. Every read is bounded by the conversation id and a limit.
+ */
+class OneConversation
+{
+    /** The channel value of the conversation row that is the person's one conversation. */
+    public const MAIN = 'main';
+
+    /** The most turns one conversation keeps. Older turns are folded into the summary. */
+    public const MAX_TURNS = 200;
+
+    /** The most turns one read returns to a screen. */
+    public const PAGE = 60;
+
+    /** The turns sent to the model with a new turn. */
+    public const HISTORY = 12;
+
+    /** The longest summary kept when no model writes it. */
+    private const SUMMARY_MAX = 2000;
+
+    private const KINDS = ['phone', 'tablet', 'desktop', 'tv', 'car', 'display', 'voice'];
+
+    /** Whether this box has the columns the one conversation needs. Read once in a process. */
+    private static ?bool $ready = null;
+
+    /** True when the tables and columns exist. A box before its database update keeps answering without storing. */
+    public function ready(): bool
+    {
+        if (self::$ready === null || app()->runningUnitTests()) {
+            // The columns of 2026_12_22 are the newest this class needs. A missing table reads as a missing column.
+            self::$ready = (bool) rescue(fn () => Schema::hasColumn('assistant_messages', 'seq') && Schema::hasColumn('assistant_conversations', 'revision'), false, false);
+        }
+
+        return self::$ready;
+    }
+
+    /** The person's current conversation, or null when they have none yet. */
+    public function current(string $userId): ?object
+    {
+        if (! $this->ready()) {
+            return null;
+        }
+
+        return DB::table('assistant_conversations')->where('user_id', $userId)->where('channel', self::MAIN)->whereNull('deleted_at')
+            ->orderByDesc('updated_at')->orderByDesc('created_at')->first();
+    }
+
+    /** The person's current conversation. One is made when they have none. */
+    public function open(string $userId): ?object
+    {
+        if (! $this->ready()) {
+            return null;
+        }
+
+        return $this->current($userId) ?? $this->fresh($userId);
+    }
+
+    /**
+     * Start a new conversation. The one before it stays in the person's saved conversations as an
+     * ordinary chat, so exactly one conversation is the current one. An empty current conversation
+     * is used again, so pressing the button twice makes no second row.
+     */
+    public function startNew(string $userId): ?object
+    {
+        if (! $this->ready()) {
+            return null;
+        }
+        $now = $this->current($userId);
+        if ($now !== null && ! DB::table('assistant_messages')->where('conversation_id', $now->id)->exists()) {
+            return $now;
+        }
+        // At most a handful of rows: a person has one main conversation at a time.
+        DB::table('assistant_conversations')->where('user_id', $userId)->where('channel', self::MAIN)->update(['channel' => 'chat']);
+
+        return $this->fresh($userId);
+    }
+
+    /** Delete one conversation of this person with all of its turns. Returns false when it is not theirs. */
+    public function remove(string $userId, string $conversationId): bool
+    {
+        if (! $this->ready()) {
+            return false;
+        }
+        $own = DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->exists();
+        if (! $own) {
+            return false;
+        }
+        DB::transaction(function () use ($userId, $conversationId) {
+            DB::table('assistant_messages')->where('conversation_id', $conversationId)->where('user_id', $userId)->delete();
+            DB::table('assistant_conversations')->where('id', $conversationId)->where('user_id', $userId)->delete();
+        });
+
+        return true;
+    }
+
+    /**
+     * The device a turn came from. The browser names itself with a random id it made and its
+     * device mode. Both are checked here. Nothing else about the device is kept.
+     *
+     * @param  array{id?: mixed, kind?: mixed}|null  $sent
+     * @return array{id: ?string, kind: string}
+     */
+    public function device(?array $sent, ?string $fixedKind = null, ?string $fixedId = null): array
+    {
+        $id = $fixedId ?? (is_string($sent['id'] ?? null) ? $sent['id'] : null);
+        $kind = $fixedKind ?? (is_string($sent['kind'] ?? null) ? $sent['kind'] : '');
+
+        return [
+            'id' => $id !== null && preg_match('/^[A-Za-z0-9:_\-]{1,64}$/', $id) ? $id : null,
+            'kind' => in_array($kind, self::KINDS, true) ? $kind : 'other',
+        ];
+    }
+
+    /**
+     * Store what the person said, before the assistant answers, so another screen shows it at once.
+     * Returns what the answer step needs. With no storage on this box the conversation is null and
+     * nothing is kept.
+     *
+     * @param  array{id: ?string, kind: string}  $device
+     * @param  array<string, mixed>  $facts  plain facts about the turn, for example ['pictured' => true]
+     * @return array{conversation: ?object, history: list<array{role: string, text: string}>, ballot: bool, said: string, said_id: ?string}
+     */
+    public function begin(string $userId, string $said, string $channel, array $device, array $facts = []): array
+    {
+        $ballot = TurnRedactor::isBallot($said);
+        $turn = ['conversation' => null, 'history' => [], 'ballot' => $ballot, 'said' => $said, 'said_id' => null];
+        $conversation = rescue(fn () => $this->open($userId), null, false);
+        if ($conversation === null) {
+            return $turn;
+        }
+        $turn['conversation'] = $conversation;
+        rescue(function () use (&$turn, $conversation, $userId, $said, $channel, $device, $facts, $ballot) {
+            $turn['history'] = $this->history($conversation);
+            $turn['said_id'] = $this->insert($conversation, $userId, 'user', $ballot ? TurnRedactor::BALLOT : $said, $channel, $device, $facts);
+            if (str_starts_with((string) $conversation->title, 'New conversation') && ! $ballot) {
+                DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)
+                    ->update(['title' => Str::limit(TurnRedactor::text($said), 60, '')]);
+            }
+        }, null, false);
+
+        return $turn;
+    }
+
+    /**
+     * Store the assistant's answer to a turn that begin() opened, and return the answer with the
+     * conversation's id and the ids of the two stored turns added. The answer itself goes back to the person whole.
+     * Only the stored copy is redacted.
+     *
+     * @param  array{conversation: ?object, history: array, ballot: bool, said: string}  $turn
+     * @param  array<string, mixed>  $reply  what AssistantService::reply returned
+     * @param  array{id: ?string, kind: string}  $device
+     * @return array<string, mixed>
+     */
+    public function finish(array $turn, string $userId, array $reply, string $channel, array $device): array
+    {
+        $conversation = $turn['conversation'] ?? null;
+        if ($conversation === null) {
+            return $reply;
+        }
+        $answerId = null;
+        rescue(function () use ($turn, $conversation, $userId, $reply, $channel, $device, &$answerId) {
+            $tool = is_string($reply['tool'] ?? null) ? $reply['tool'] : null;
+            $ballot = ($turn['ballot'] ?? false) || TurnRedactor::isBallot('', $tool);
+            if ($ballot && ! ($turn['ballot'] ?? false)) {
+                // The tool that answered is a ballot tool. The words the person said are replaced too.
+                $this->blankLastUserTurn($conversation, $userId);
+            }
+            $facts = array_filter([
+                'denied' => is_string($reply['denied'] ?? null) ? $reply['denied'] : null,
+                // Only the id of an approval request is kept. Its title and detail stay with the request.
+                'approval_id' => ! $ballot && is_string($reply['approval']['id'] ?? null) ? $reply['approval']['id'] : null,
+                'picture' => isset($reply['picture']) ? ['seen' => (bool) ($reply['picture']['seen'] ?? false), 'kept' => (bool) ($reply['picture']['kept'] ?? false)] : null,
+            ], fn ($v) => $v !== null);
+            $answerId = $this->insert($conversation, $userId, 'assistant', $ballot ? TurnRedactor::BALLOT : (string) ($reply['text'] ?? ''), $channel, $device, $facts,
+                is_string($reply['mode'] ?? null) ? $reply['mode'] : null, $tool);
+            $usage = is_array($reply['usage'] ?? null) ? $reply['usage'] : [];
+            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update([
+                'tokens_in' => DB::raw('tokens_in + '.(int) ($usage['in'] ?? 0)), 'tokens_out' => DB::raw('tokens_out + '.(int) ($usage['out'] ?? 0)), 'turns' => DB::raw('turns + 1'),
+            ]);
+            $this->fold($conversation, $userId);
+        }, null, false);
+
+        // The ids of the two stored turns go back, so the screen that sent the turn matches its lines to them.
+        return $reply + ['conversation' => ['id' => (string) $conversation->id, 'said' => $turn['said_id'] ?? null, 'answer' => $answerId]];
+    }
+
+    /**
+     * One whole turn: store the words, ask the assistant, store the answer. The voice loop uses this.
+     *
+     * @param  array{id: ?string, kind: string}  $device
+     * @param  array<string, mixed>  $chat  extra facts for AssistantService::reply, for example the screen
+     * @return array<string, mixed>
+     */
+    public function turn(AssistantService $assistant, string $userId, string $said, string $channel, array $device, array $chat = []): array
+    {
+        $turn = $this->begin($userId, $said, $channel, $device);
+
+        return $this->finish($turn, $userId, $assistant->reply($userId, $said, $turn['history'], $chat + $this->carried($turn)), $channel, $device);
+    }
+
+    /**
+     * What the conversation carries into a turn: its role, its model choice and the summary of its
+     * older turns. Empty when nothing is stored on this box.
+     *
+     * @param  array{conversation: ?object}  $turn
+     * @return array<string, mixed>
+     */
+    public function carried(array $turn): array
+    {
+        $c = $turn['conversation'] ?? null;
+
+        return $c === null ? [] : ['role' => $c->role_text ?? null, 'brain' => $c->brain ?? null, 'summary' => $c->summary ?? null, 'conversation' => (string) $c->id];
+    }
+
+    /**
+     * Store one finished turn that did not pass begin() and finish(), for example a tool's answer
+     * after an approval. The tool arguments, when given, are stored with every secret field removed.
+     *
+     * @param  array{id: ?string, kind: string}  $device
+     * @param  array<string, mixed>  $facts
+     */
+    public function append(string $userId, string $role, string $text, string $channel, array $device, array $facts = [], ?string $tool = null): ?string
+    {
+        $conversation = $this->open($userId);
+        if ($conversation === null) {
+            return null;
+        }
+        $ballot = TurnRedactor::isBallot($role === 'user' ? $text : '', $tool);
+        if ($ballot) {
+            unset($facts['args'], $facts['approval_id']);
+        }
+        $id = $this->insert($conversation, $userId, $role === 'assistant' ? 'assistant' : 'user', $ballot ? TurnRedactor::BALLOT : $text, $channel, $device, $facts, null, $tool);
+        $this->fold($conversation, $userId);
+
+        return $id;
+    }
+
+    /**
+     * Add the answer of a tool that ran after the person approved it. It joins the current
+     * conversation, so every screen of the person shows it. With no current conversation nothing is kept.
+     */
+    public function noteRan(string $userId, string $text, ?string $tool = null): void
+    {
+        if ($this->current($userId) !== null) {
+            $this->append($userId, 'assistant', $text, 'typed', $this->device(null), ['ran' => true], $tool);
+        }
+    }
+
+    /**
+     * What a screen shows: the latest turns of the person's conversation, oldest first.
+     * When the screen already holds this conversation at this change mark, only "unchanged" goes back.
+     *
+     * @return array{id: ?string, rev: ?string, changed: bool, summary?: ?string, turns?: list<array<string, mixed>>}
+     */
+    public function thread(string $userId, ?string $haveRev = null): array
+    {
+        $c = $this->current($userId);
+        if ($c === null) {
+            return ['id' => null, 'rev' => null, 'changed' => $haveRev !== null && $haveRev !== '', 'summary' => null, 'turns' => []];
+        }
+        $rev = $this->rev((string) $c->id);
+        if ($haveRev !== null && hash_equals($rev, $haveRev)) {
+            return ['id' => (string) $c->id, 'rev' => $rev, 'changed' => false];
+        }
+        $rows = DB::table('assistant_messages')->where('conversation_id', $c->id)->where('user_id', $userId)
+            ->orderByDesc('created_at')->orderByDesc('seq')->limit(self::PAGE)
+            ->get(['id', 'role', 'body', 'mode', 'tool', 'channel', 'device_id', 'device_kind', 'meta', 'created_at'])->reverse()->values();
+        $approvals = $this->openApprovals($userId, $rows);
+        $turns = [];
+        foreach ($rows as $m) {
+            $facts = json_decode((string) ($m->meta ?? ''), true) ?: [];
+            $turn = [
+                'id' => (string) $m->id, 'role' => $m->role === 'assistant' ? 'assistant' : 'user', 'text' => (string) $m->body,
+                'at' => rescue(fn () => \Illuminate\Support\Carbon::parse($m->created_at)->toIso8601String(), (string) $m->created_at, false), 'channel' => $m->channel ?: 'typed', 'device_id' => $m->device_id, 'device_kind' => $m->device_kind ?: 'other',
+                'mode' => $m->mode, 'tool' => $m->tool, 'denied' => $facts['denied'] ?? null,
+            ];
+            if (! empty($facts['pictured'])) {
+                $turn['pictured'] = true;
+            }
+            if (! empty($facts['ran'])) {
+                $turn['ran'] = true;
+            }
+            if (is_array($facts['picture'] ?? null)) {
+                // Whether the model saw the shared picture, and whether the person kept it. The picture itself is never here.
+                $turn['picture'] = ['seen' => ! empty($facts['picture']['seen']), 'kept' => ! empty($facts['picture']['kept']) ? true : null, 'keep_problem' => null];
+            }
+            if (isset($facts['approval_id'], $approvals[$facts['approval_id']])) {
+                $turn['approval'] = $approvals[$facts['approval_id']];
+            }
+            $turns[] = $turn;
+        }
+
+        return ['id' => (string) $c->id, 'rev' => $rev, 'changed' => true, 'summary' => $c->summary ?? null, 'turns' => $turns];
+    }
+
+    /**
+     * The change mark of a conversation: the start of its id, its change counter and its number of
+     * turns. The id is in it so a new conversation started on another device never reads as the old
+     * one unchanged. The number of turns is in it because the coding agent adds its late answer
+     * without the counter.
+     */
+    public function rev(string $conversationId): string
+    {
+        $revision = (int) DB::table('assistant_conversations')->where('id', $conversationId)->value('revision');
+        $count = DB::table('assistant_messages')->where('conversation_id', $conversationId)->count();
+
+        return substr($conversationId, 0, 8).'.'.$revision.'.'.$count;
+    }
+
+    /** @return list<array{role: string, text: string}> the newest turns outside the summary, oldest first */
+    public function history(object $conversation): array
+    {
+        $q = DB::table('assistant_messages')->where('conversation_id', $conversation->id);
+        if (! empty($conversation->summary_through)) {
+            $q->where('created_at', '>', $conversation->summary_through);
+        }
+
+        return $q->orderByDesc('created_at')->orderByDesc('seq')->limit(self::HISTORY)->get(['role', 'body'])
+            ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body])->values()->all();
+    }
+
+    private function fresh(string $userId): object
+    {
+        $id = (string) Str::uuid();
+        DB::table('assistant_conversations')->insert(['id' => $id, 'user_id' => $userId, 'title' => 'New conversation', 'channel' => self::MAIN, 'created_at' => now(), 'updated_at' => now()]);
+
+        return DB::table('assistant_conversations')->where('id', $id)->first();
+    }
+
+    /**
+     * Add one turn at the end of the conversation. The counter update takes the conversation row
+     * first, so two turns that arrive together get two places, in the order they were stored.
+     *
+     * @param  array{id: ?string, kind: string}  $device
+     * @param  array<string, mixed>  $facts
+     */
+    private function insert(object $conversation, string $userId, string $role, string $text, string $channel, array $device, array $facts = [], ?string $mode = null, ?string $tool = null): string
+    {
+        if (isset($facts['args']) && is_array($facts['args'])) {
+            $facts['args'] = TurnRedactor::args($facts['args']);
+        } else {
+            unset($facts['args']);
+        }
+        $body = mb_substr(TurnRedactor::text($text), 0, 8000);
+        $meta = $facts === [] ? null : json_encode($facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $id = (string) Str::uuid();
+
+        DB::transaction(function () use ($conversation, $userId, $role, $body, $channel, $device, $meta, $mode, $tool, $id) {
+            $now = now();
+            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)
+                ->update(['revision' => DB::raw('revision + 1'), 'updated_at' => $now]);
+            $seq = (int) DB::table('assistant_conversations')->where('id', $conversation->id)->value('revision');
+            DB::table('assistant_messages')->insert([
+                'id' => $id, 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => $role, 'body' => $body,
+                'mode' => $mode !== null ? mb_substr($mode, 0, 12) : null, 'tool' => $tool !== null ? mb_substr($tool, 0, 40) : null,
+                'channel' => $channel === 'spoken' ? 'spoken' : 'typed', 'device_id' => $device['id'] ?? null, 'device_kind' => $device['kind'] ?? 'other',
+                'seq' => $seq, 'meta' => $meta, 'created_at' => $now,
+            ]);
+        });
+
+        return $id;
+    }
+
+    /** Replace the newest stored words of the person in this conversation with the ballot mark. */
+    private function blankLastUserTurn(object $conversation, string $userId): void
+    {
+        $id = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->where('user_id', $userId)->where('role', 'user')
+            ->orderByDesc('created_at')->orderByDesc('seq')->value('id');
+        if ($id) {
+            DB::table('assistant_messages')->where('id', $id)->update(['body' => TurnRedactor::BALLOT]);
+        }
+    }
+
+    /**
+     * Keep the conversation within MAX_TURNS. The oldest turns past the limit are folded into the
+     * summary as short plain lines and removed. No model is asked here, so this costs one small
+     * read and one small write. A model summary, when one is wanted, is made by Conversations::compact.
+     */
+    private function fold(object $conversation, string $userId): void
+    {
+        $count = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->count();
+        $over = $count - self::MAX_TURNS;
+        if ($over <= 0) {
+            return;
+        }
+        // A batch is folded at once, so the fold does not run on every turn.
+        $take = min($count - self::PAGE, $over + 20);
+        $old = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->where('user_id', $userId)
+            ->orderBy('created_at')->orderBy('seq')->limit($take)->get(['id', 'role', 'body', 'created_at']);
+        if ($old->isEmpty()) {
+            return;
+        }
+        $now = DB::table('assistant_conversations')->where('id', $conversation->id)->first(['summary', 'summary_through']);
+        $summary = (string) ($now->summary ?? '');
+        $added = 0;
+        foreach ($old as $m) {
+            // A turn the model summary already covers is not written into the summary twice.
+            if (! empty($now->summary_through) && strtotime((string) $m->created_at) < strtotime((string) $now->summary_through)) {
+                continue;
+            }
+            $summary .= ($summary === '' ? '' : "\n").($m->role === 'assistant' ? 'Assistant: ' : 'Person: ').Str::limit(trim((string) preg_replace('/\s+/', ' ', (string) $m->body)), 120);
+            $added++;
+        }
+        if (mb_strlen($summary) > self::SUMMARY_MAX) {
+            // The newest part of the summary is kept.
+            $summary = '...'.mb_substr($summary, -(self::SUMMARY_MAX - 3));
+        }
+        DB::transaction(function () use ($conversation, $userId, $old, $summary, $added) {
+            DB::table('assistant_messages')->whereIn('id', $old->pluck('id')->all())->where('user_id', $userId)->delete();
+            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update([
+                'summary' => $summary === '' ? null : $summary,
+                'summary_through' => $old->last()->created_at,
+                'compacted_count' => DB::raw('compacted_count + '.(int) $added),
+                'revision' => DB::raw('revision + 1'),
+            ]);
+        });
+    }
+
+    /**
+     * The approval requests among these turns that still wait for the person, by id. A request is
+     * read from the person's own approvals, so its card returns on any of their screens.
+     *
+     * @param  \Illuminate\Support\Collection<int, object>  $rows
+     * @return array<string, array{id: string, title: string, detail: ?string, risk: string, expires_at: string}>
+     */
+    private function openApprovals(string $userId, $rows): array
+    {
+        $ids = [];
+        foreach ($rows as $m) {
+            $facts = json_decode((string) ($m->meta ?? ''), true) ?: [];
+            if (is_string($facts['approval_id'] ?? null) && Str::isUuid($facts['approval_id'])) {
+                $ids[] = $facts['approval_id'];
+            }
+        }
+        if ($ids === [] || ! rescue(fn () => Schema::hasTable('assistant_approvals'), false, false)) {
+            return [];
+        }
+        $out = [];
+        foreach (DB::table('assistant_approvals')->whereIn('id', array_slice(array_unique($ids), 0, self::PAGE))->where('user_id', $userId)
+            ->where('status', 'pending')->where('expires_at', '>', now())->get(['id', 'title', 'detail', 'risk', 'expires_at']) as $a) {
+            $out[(string) $a->id] = ['id' => (string) $a->id, 'title' => (string) $a->title, 'detail' => $a->detail, 'risk' => (string) $a->risk, 'expires_at' => (string) $a->expires_at];
+        }
+
+        return $out;
+    }
+}

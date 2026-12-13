@@ -4,16 +4,21 @@ namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
 use App\Services\Assistant\AssistantService;
+use App\Services\Assistant\OneConversation;
 use App\Services\Assistant\ScreenPictures;
 use App\Services\Household\SharedDisplay;
 use App\Support\DisplaySession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** W-0523 - the drawer posts what the person said. The reply comes from AssistantService. */
+/**
+ * W-0523 - the drawer posts what the person said. The reply comes from AssistantService.
+ * W-0588 - the words and the reply are stored in the person's one conversation on the node, so
+ * every screen of the person shows the same thread. A guest display stores nothing.
+ */
 class AssistantChatController extends Controller
 {
-    public function chat(Request $request, AssistantService $assistant, ScreenPictures $pictures): JsonResponse
+    public function chat(Request $request, AssistantService $assistant, ScreenPictures $pictures, OneConversation $one): JsonResponse
     {
         $data = $request->validate([
             'message' => ['required', 'string', 'max:4000'],
@@ -38,6 +43,11 @@ class AssistantChatController extends Controller
             'picture.type' => ['required_with:picture', 'string', 'max:40'],
             'picture.consent' => ['exclude_without:picture', 'accepted'],
             'picture.keep' => ['nullable', 'boolean'],
+            // Where the turn came from (W-0588): typed or spoken, and the device's own random id and its kind.
+            'channel' => ['nullable', 'string', 'in:typed,spoken'],
+            'device' => ['nullable', 'array'],
+            'device.id' => ['nullable', 'string', 'max:64'],
+            'device.kind' => ['nullable', 'string', 'max:16'],
         ]);
         $sent = $data['picture'] ?? null;
 
@@ -51,37 +61,48 @@ class AssistantChatController extends Controller
             return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['guest_household' => app(SharedDisplay::class)->household($request)]));
         }
 
+        $uid = (string) $request->user()->id;
+        // The turn joins the person's one conversation. A locked display stores nothing: it is not a person's own screen.
+        $keeps = DisplaySession::mode($request) === null;
+        $channel = ($data['channel'] ?? null) === 'spoken' ? 'spoken' : 'typed';
+        $device = DisplaySession::isKiosk($request) ? $one->device(null, 'display', DisplaySession::key($request)) : $one->device($data['device'] ?? null);
+        $turn = $keeps ? $one->begin($uid, $data['message'], $channel, $device, $sent !== null ? ['pictured' => true] : [])
+            : ['conversation' => null, 'history' => [], 'ballot' => false, 'said' => $data['message']];
+        // The thread on the node is the history. A box that stores no conversation uses what the drawer sent.
+        $history = $turn['conversation'] !== null ? $turn['history'] : ($data['history'] ?? []);
+        $carried = $one->carried($turn);
+        $done = fn (array $out): JsonResponse => response()->json($one->finish($turn, $uid, $out, $channel, $device));
+
         // W-0552 - the node owner asks for a maintenance action by name. It comes from the fixed catalogue, never from command text.
         if (($admin = app(\App\Services\Admin\AdminCommands::class)->chat($request, $data['message'])) !== null) {
-            return response()->json($admin);
+            return $done($admin);
         }
 
-        $uid = (string) $request->user()->id;
         if ($sent === null) {
             // A member who took a shared display over keeps their own assistant. The household's tool switches for the display apply too.
             $display = DisplaySession::isKiosk($request) ? rescue(fn () => app(SharedDisplay::class)->household($request), null, false) : null;
 
-            return response()->json($assistant->reply($uid, $data['message'], $data['history'] ?? [], ['screen' => $data['screen'] ?? null, 'display_household' => $display]));
+            return $done($assistant->reply($uid, $data['message'], $history, ['screen' => $data['screen'] ?? null, 'display_household' => $display] + $carried));
         }
 
         // A locked display shares no picture either.
         if (DisplaySession::mode($request) !== null) {
-            return response()->json(['text' => 'This display does not share a picture of the screen.', 'mode' => 'router', 'tool' => null, 'denied' => 'guest-no-picture']);
+            return $done(['text' => 'This display does not share a picture of the screen.', 'mode' => 'router', 'tool' => null, 'denied' => 'guest-no-picture']);
         }
         if (! $pictures->allow($uid)) {
-            return response()->json(['text' => 'You shared several pictures just now. Wait a minute and try again.', 'mode' => 'router', 'tool' => null, 'denied' => 'picture-throttled']);
+            return $done(['text' => 'You shared several pictures just now. Wait a minute and try again.', 'mode' => 'router', 'tool' => null, 'denied' => 'picture-throttled']);
         }
         $picture = $pictures->read($sent);
         if (! $picture['ok']) {
-            return response()->json(['text' => $picture['text'], 'mode' => 'router', 'tool' => null, 'denied' => $picture['denied']]);
+            return $done(['text' => $picture['text'], 'mode' => 'router', 'tool' => null, 'denied' => $picture['denied']]);
         }
-        $out = $assistant->reply($uid, $data['message'], $data['history'] ?? [], ['screen' => $data['screen'] ?? null,
-            'picture' => ['type' => $picture['type'], 'data' => base64_encode($picture['bytes'])]]);
+        $out = $assistant->reply($uid, $data['message'], $history, ['screen' => $data['screen'] ?? null,
+            'picture' => ['type' => $picture['type'], 'data' => base64_encode($picture['bytes'])]] + $carried);
         // The picture is kept only when the person said so. Otherwise it ends with this request.
         $kept = ! empty($sent['keep']) ? $pictures->keep($uid, $picture['type'], $picture['bytes'], $data['screen']['path'] ?? null) : null;
         $out['picture'] = ['seen' => ($out['denied'] ?? null) !== 'no-vision' && ($out['mode'] ?? '') === 'model',
             'kept' => is_array($kept) ? $kept : null, 'keep_problem' => is_string($kept) ? $kept : null];
 
-        return response()->json($out);
+        return $done($out);
     }
 }
