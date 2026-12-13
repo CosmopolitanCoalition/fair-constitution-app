@@ -1392,5 +1392,18 @@
   "acl_lab_list_note": "Newest first. A dropped note stays in this list and is left out of the file.",
   "acl_lab_empty": "No notes yet.",
   "acl_lab_export": "Download the notes as a text file",
-  "acl_lab_export_note": "The file holds your notes and the attached answers. Read it before you send it to anyone."
+  "acl_lab_export_note": "The file holds your notes and the attached answers. Read it before you send it to anyone.",
+  "cmo_banner_title": "This is a simulation",
+  "cmo_banner_body": "The people, votes and offices on this page are generated. They are not real people.",
+  "cmo_title": "Community mode",
+  "cmo_body": "Choose what the community pages on this box show.",
+  "cmo_legend": "Choose one. You can change it later.",
+  "cmo_simulation": "Simulation",
+  "cmo_simulation_note": "The generated world. Every community page says it is simulated.",
+  "cmo_real": "Real community",
+  "cmo_real_note": "Only real people count. Lists, counts and elections leave simulated people out.",
+  "cmo_keeps_data": "Changing this choice does not delete anything. You can switch back at any time.",
+  "cmo_only_operator": "Only the node operator can change this choice.",
+  "cmo_saved": "Saved. The community pages now use this choice.",
+  "cmo_failed": "The choice was not saved. Try again."
 }

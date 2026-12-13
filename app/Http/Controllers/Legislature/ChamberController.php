@@ -50,7 +50,8 @@ class ChamberController extends Controller
 
         $viewer  = $this->viewerMember($legislature, $request->user());
 
-        $members = LegislatureMember::query()
+        // The roster of a real community lists real people only (W-0494).
+        $members = \App\Support\CommunityMode::people(LegislatureMember::query())
             ->where('legislature_id', $legislature->id)
             ->whereIn('status', LegislatureMember::CURRENT_STATUSES)
             ->with(['user:id,display_name', 'district:id,district_number'])

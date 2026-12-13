@@ -26,6 +26,8 @@ class NodeController extends Controller
             'counts' => $this->counts($request->user()->id),
             // Only the node operator switches a kit. Everyone reads the state.
             'can_switch' => (bool) $request->user()->is_operator,
+            // W-0494 - how the Community kit runs: the simulation or a real community.
+            'community' => \App\Support\CommunityMode::shared('/node'),
         ]);
     }
 

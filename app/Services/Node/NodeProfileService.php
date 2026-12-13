@@ -78,6 +78,8 @@ class NodeProfileService
         $s->hosted_node_types = $after['hosted'];
         $s->node_scopes = $after['scopes'];
         $s->save();
+        // The remembered community mode is dropped, so the next civic read sees this save (W-0494).
+        \App\Support\CommunityMode::flush();
 
         try {
             app(\App\Services\AuditService::class)->append(

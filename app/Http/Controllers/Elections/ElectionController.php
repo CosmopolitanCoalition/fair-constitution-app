@@ -199,7 +199,8 @@ class ElectionController extends Controller
             ->sortBy(fn (ElectionRace $r) => [$r->seat_kind, $r->district?->district_number ?? PHP_INT_MAX])
             ->values();
 
-        $candidateCounts = Candidacy::query()
+        // Candidate counts of a real community count real people only (W-0494).
+        $candidateCounts = \App\Support\CommunityMode::people(Candidacy::query())
             ->where('election_id', $model->id)
             ->whereNotNull('race_id')
             ->standing()
@@ -207,7 +208,7 @@ class ElectionController extends Controller
             ->groupBy('race_id')
             ->pluck('n', 'race_id');
 
-        $validatedCandidates = Candidacy::query()
+        $validatedCandidates = \App\Support\CommunityMode::people(Candidacy::query())
             ->where('election_id', $model->id)
             ->whereIn('status', [
                 Candidacy::STATUS_VALIDATED,

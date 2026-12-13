@@ -109,6 +109,8 @@ class HandleInertiaRequests extends Middleware
             'homeJurisdiction' => fn () => $this->jurisdictionProps($user),
             // W-0533 - the kits that are on, and the paths the menu hides for a kit that is off.
             'nodeKits' => fn () => app(\App\Services\Node\NodeKits::class)->shared(),
+            // W-0494 - simulation or real community, and whether this page shows the simulation banner.
+            'communityMode' => fn () => \App\Support\CommunityMode::shared($request->path()),
             'instance' => $shellInstance,
             // Atlas and federation have their own `instance` page payload.
             // Navigation must retain the box's mode on those pages too.

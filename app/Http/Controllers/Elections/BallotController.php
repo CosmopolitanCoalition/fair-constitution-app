@@ -327,8 +327,9 @@ class BallotController extends Controller
      */
     private function finalists(ElectionRace $race): array
     {
-        return DB::table('candidacies as c')
-            ->join('users as u', 'u.id', '=', 'c.user_id')
+        // The ballot of a real community lists real people only (W-0494).
+        return \App\Support\CommunityMode::joinedUsers(DB::table('candidacies as c')
+            ->join('users as u', 'u.id', '=', 'c.user_id'), 'u')
             ->leftJoin('approval_standings as s', function ($join) {
                 $join->on('s.candidacy_id', '=', 'c.id')->where('s.is_frozen', true);
             })
@@ -350,7 +351,7 @@ class BallotController extends Controller
     /** Count only — the list is search-driven, never enumerated (§B.5). */
     private function writeInsAvailable(ElectionRace $race): int
     {
-        return Candidacy::query()
+        return \App\Support\CommunityMode::people(Candidacy::query())
             ->where('race_id', (string) $race->id)
             ->whereIn('status', BallotSubmission::RANKABLE_STATUSES)
             ->where('status', '!=', Candidacy::STATUS_FINALIST)
@@ -372,8 +373,8 @@ class BallotController extends Controller
 
         $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
 
-        return DB::table('candidacies as c')
-            ->join('users as u', 'u.id', '=', 'c.user_id')
+        return \App\Support\CommunityMode::joinedUsers(DB::table('candidacies as c')
+            ->join('users as u', 'u.id', '=', 'c.user_id'), 'u')
             ->where('c.race_id', (string) $race->id)
             ->whereIn('c.status', BallotSubmission::RANKABLE_STATUSES)
             ->where('c.status', '!=', Candidacy::STATUS_FINALIST)

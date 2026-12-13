@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\DB;
  * electorate); peg-quorum parallelism (denominator = all who COULD vote;
  * absent = no). Real population stays provenance data. Pinned by
  * ReferendumShieldTest / the petition threshold math.
+ *
+ * W-0494: every count here passes through CommunityMode::people(). A node that runs a
+ * real community counts real people only. A node that runs the simulation counts everyone.
  */
 final class CivicPopulation
 {
@@ -33,6 +36,16 @@ final class CivicPopulation
      */
     public static function forDisplay(string $jurisdictionId): int
     {
+        // A real community counts real people only (W-0494). The maintained counter holds
+        // everyone, so this mode reads its own cached count.
+        if (CommunityMode::realOnly()) {
+            return (int) \Illuminate\Support\Facades\Cache::flexible(
+                'civic_population.real.'.$jurisdictionId,
+                [600, 86400],
+                fn () => self::of($jurisdictionId),
+            );
+        }
+
         // The maintained counter (residents:recount) answers with one primary-key read.
         // Before its first run, or for a place it has not seen, the cached exact count answers.
         try {
@@ -55,7 +68,7 @@ final class CivicPopulation
 
     public static function of(string $jurisdictionId): int
     {
-        return (int) DB::table('residency_confirmations')
+        return (int) CommunityMode::people(DB::table('residency_confirmations'))
             ->where('jurisdiction_id', $jurisdictionId)
             ->where('is_active', true)
             ->count();
@@ -75,7 +88,7 @@ final class CivicPopulation
             return 0;
         }
 
-        return (int) DB::table('residency_confirmations')
+        return (int) CommunityMode::people(DB::table('residency_confirmations'))
             ->whereIn('jurisdiction_id', $affectedJurisdictionIds)
             ->where('is_active', true)
             ->distinct()
