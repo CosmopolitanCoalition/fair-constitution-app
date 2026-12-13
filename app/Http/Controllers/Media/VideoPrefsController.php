@@ -44,7 +44,7 @@ class VideoPrefsController extends Controller
         }
 
         return [
-            'videoPrefs' => UserMediaPref::documentFor((string) $user->id),
+            'videoPrefs' => self::own(UserMediaPref::documentFor((string) $user->id)),
             'prefsEndpoint' => route('api.me.video-prefs.update'),
         ];
     }
@@ -54,7 +54,7 @@ class VideoPrefsController extends Controller
         $user = $request->user();
         abort_unless($user !== null, 401);
 
-        return response()->json(UserMediaPref::documentFor((string) $user->id) ?? []);
+        return response()->json(self::own(UserMediaPref::documentFor((string) $user->id)) ?? []);
     }
 
     public function update(Request $request): JsonResponse
@@ -79,6 +79,18 @@ class VideoPrefsController extends Controller
         $pref->prefs = array_merge($pref->prefs ?? [], $validated);
         $pref->save();
 
-        return response()->json($pref->prefs);
+        return response()->json(self::own($pref->prefs));
+    }
+
+    /**
+     * The player's own keys of the document. Other features keep their records in the same
+     * document (broadcast scenes); those stay out of the player's answers and page props.
+     *
+     * @param  array<string, mixed>|null  $doc
+     * @return array<string, mixed>|null
+     */
+    private static function own(?array $doc): ?array
+    {
+        return $doc === null ? null : array_intersect_key($doc, array_flip(self::ALLOWED));
     }
 }

@@ -9,6 +9,7 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { Radio, Square } from 'lucide-vue-next';
 import Btn from '@/Components/Ui/Btn.vue';
+import BroadcastScenes from '@/Components/Civic/Room/BroadcastScenes.vue';
 import { broadcast, endBroadcast, listBroadcasts, startBroadcast, stopBroadcast } from '@/lib/roomBroadcast.js';
 
 const props = defineProps({
@@ -98,6 +99,7 @@ onBeforeUnmount(() => clearInterval(poll));
                     <select v-model="broadcast.layout" class="form-select rounded border-black/10 bg-transparent py-1 text-xs dark:border-white/10">
                         <option value="grid">{{ tx('layout_grid', 'Everyone the same size') }}</option>
                         <option value="speaker">{{ tx('layout_speaker', 'Speaker large') }}</option>
+                        <option value="screen">{{ t('c_personal.bsc_layout_screen') }}</option>
                     </select>
                 </label>
                 <label class="inline-flex items-center gap-1.5"><input v-model="broadcast.muted" type="checkbox" class="rounded" /> {{ tx('mute', 'Sound off in the broadcast') }}</label>
@@ -138,6 +140,9 @@ onBeforeUnmount(() => clearInterval(poll));
                 <Btn variant="primary" type="submit" :disabled="!canStart">{{ tx('go', 'Go live') }}</Btn>
             </form>
         </template>
+
+        <!-- Scenes: layouts, title and name strips, and the person's picture. Set up before going live, switched while live. -->
+        <BroadcastScenes v-if="inCall || mineHere" />
 
         <p v-if="broadcast.error" class="text-sm text-amber-300" role="alert">{{ broadcast.error }}</p>
 
