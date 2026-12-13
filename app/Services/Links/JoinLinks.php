@@ -1,0 +1,849 @@
+<?php
+
+namespace App\Services\Links;
+
+use App\Domain\Organizations\StaffTask;
+use App\Models\FederationPeer;
+use App\Models\User;
+use App\Services\Federation\FederationClient;
+use App\Services\Organizations\OrgDelegationService;
+use App\Support\RealPeople;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * Join requests and peer links (W-0528, operator ruling 2026-12-12).
+ *
+ * A node or a person REQUESTS a link. The side that is asked approves it. There is one model for
+ * four kinds of target:
+ *
+ *   community     the operators of the community node approve
+ *   household     a head of the household approves
+ *   organization  the agent approves, or a delegate who holds the membership task
+ *   person        the person approves
+ *
+ * The target is on this node, or on another node that this node already trusts. A request to
+ * another node travels over the signed peer channel (FederationClient). Both nodes then hold a
+ * row with the same wire_id. A message that arrives twice never makes a second row and never
+ * changes a request that is already decided.
+ *
+ * An approved request makes a peer link. The link is the permission. It moves no data. Either
+ * side ends it, and it stops on this node in the same step. The other node is told right away,
+ * and again by `links:resend` if it could not be reached.
+ *
+ * Methods that change something return null when they succeed, or one plain sentence that says
+ * why they did not.
+ */
+class JoinLinks
+{
+    public const KINDS = ['community', 'household', 'organization', 'person'];
+
+    /** What a link can allow. The request names some of these. The approver may allow fewer. */
+    public const SCOPES = ['members', 'calendar', 'datastore', 'messages', 'storage', 'compute'];
+
+    /** Kinds that a node asks for when the target is on another node. Only the node operator sends these. */
+    private const NODE_KINDS = ['community', 'organization'];
+
+    /** The path on the other node that takes every join-link message. */
+    public const WIRE_PATH = '/api/federation/join-link';
+
+    private const TRUSTED = [
+        FederationPeer::STATUS_TRUST_ESTABLISHED, FederationPeer::STATUS_SYNCING,
+        FederationPeer::STATUS_CONFLICT_RESOLUTION, FederationPeer::STATUS_BORDER_SETTLED,
+    ];
+
+    /** How many rows each list on the page holds. */
+    private const LIST_LIMIT = 100;
+
+    public function __construct(private readonly FederationClient $client) {}
+
+    /** True when this node holds the tables. A box before its database update has none. */
+    public function ready(): bool
+    {
+        return Schema::hasTable('join_requests') && Schema::hasTable('peer_links') && Schema::hasTable('join_link_events');
+    }
+
+    // ── Sending a request ────────────────────────────────────────────────────────────────────
+
+    /**
+     * Sends a join request. With no peer the target is on this node. With a peer the request
+     * goes to that node.
+     *
+     * @param  list<string>  $scopes
+     */
+    public function send(User $by, string $kind, ?string $peerId, string $targetRef, array $scopes, ?string $message): ?string
+    {
+        if (! $this->ready()) {
+            return 'This node is not ready for join requests yet.';
+        }
+        if (! in_array($kind, self::KINDS, true)) {
+            return 'Choose what you want to join.';
+        }
+        $scopes = $this->cleanScopes($scopes);
+        if ($scopes === []) {
+            return 'Choose at least one thing to ask for.';
+        }
+        $message = $message !== null && trim($message) !== '' ? mb_substr(trim($message), 0, 500) : null;
+        $targetRef = mb_substr(trim($targetRef), 0, 190);
+
+        return $peerId === null || $peerId === ''
+            ? $this->sendLocal($by, $kind, $targetRef, $scopes, $message)
+            : $this->sendRemote($by, $kind, $peerId, $targetRef, $scopes, $message);
+    }
+
+    private function sendLocal(User $by, string $kind, string $targetRef, array $scopes, ?string $message): ?string
+    {
+        $me = (string) $by->id;
+        $target = $this->resolve($kind, $targetRef);
+        if ($target === null) {
+            return match ($kind) {
+                'household' => 'No household was found. Enter the email address of a head of the household.',
+                'organization' => 'No organization was found. Enter the code of the organization.',
+                default => 'No person with that email address was found on this node.',
+            };
+        }
+        if ($kind === 'person' && $target['id'] === $me) {
+            return 'You cannot send a request to yourself.';
+        }
+        if ($kind === 'household' && DB::table('household_members')->where('household_id', $target['id'])->where('user_id', $me)->where('status', 'active')->exists()) {
+            return 'You are already a member of this household.';
+        }
+
+        $same = fn (string $table) => DB::table($table)->where('direction', 'local')->where('kind', $kind)->where('requester_user_id', $me)
+            ->when($target['id'] === null, fn ($q) => $q->whereNull('target_id'), fn ($q) => $q->where('target_id', $target['id']));
+        if ($same('join_requests')->where('status', 'pending')->exists()) {
+            return 'You already have a request waiting there.';
+        }
+        if ($same('peer_links')->where('status', 'active')->exists()) {
+            return 'You already have a link there.';
+        }
+
+        $id = (string) Str::uuid();
+        DB::table('join_requests')->insert([
+            'id' => $id, 'wire_id' => $id, 'direction' => 'local', 'kind' => $kind,
+            'target_id' => $target['id'], 'target_ref' => $targetRef !== '' ? $targetRef : null, 'target_label' => $target['label'],
+            'requester_user_id' => $me, 'requester_name' => $this->nameOf($by),
+            'scopes' => json_encode($scopes), 'message' => $message, 'status' => 'pending',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->record($id, 'sent', $by, null, ['kind' => $kind, 'scopes' => $scopes]);
+
+        return null;
+    }
+
+    private function sendRemote(User $by, string $kind, string $peerId, string $targetRef, array $scopes, ?string $message): ?string
+    {
+        if (! $this->federationOn()) {
+            return 'Links to other nodes are switched off on this node.';
+        }
+        if (in_array($kind, self::NODE_KINDS, true) && ! $this->isOperator($by)) {
+            return 'Only the operator of this node can ask another node for this.';
+        }
+        $peer = Str::isUuid($peerId) ? FederationPeer::query()->find($peerId) : null;
+        if ($peer === null || ! $peer->isTrusted()) {
+            return 'This node does not know that node yet.';
+        }
+        if ($kind !== 'community' && $targetRef === '') {
+            return 'Say who or what you want to join on the other node.';
+        }
+
+        $me = (string) $by->id;
+        $server = (string) $peer->server_id;
+        $same = fn (string $table) => DB::table($table)->where('direction', 'outgoing')->where('kind', $kind)->where('peer_server_id', $server)
+            ->when(! in_array($kind, self::NODE_KINDS, true), fn ($q) => $q->where('requester_user_id', $me));
+        if ($same('join_requests')->where('status', 'pending')->when($targetRef !== '', fn ($q) => $q->where('target_ref', $targetRef))->exists()) {
+            return 'A request is already waiting there.';
+        }
+
+        $id = (string) Str::uuid();
+        $peerName = $this->peerName($peer);
+        DB::table('join_requests')->insert([
+            'id' => $id, 'wire_id' => $id, 'direction' => 'outgoing', 'kind' => $kind,
+            'target_id' => null, 'target_ref' => $targetRef !== '' ? $targetRef : null,
+            'target_label' => mb_substr($targetRef !== '' ? $targetRef : $peerName, 0, 160),
+            'requester_user_id' => $me, 'requester_name' => $this->nameOf($by),
+            'peer_server_id' => $server, 'peer_name' => $peerName,
+            'scopes' => json_encode($scopes), 'message' => $message, 'status' => 'pending', 'owed' => 'request',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->record($id, 'sent', $by, null, ['kind' => $kind, 'scopes' => $scopes, 'to_server_id' => $server]);
+        $this->deliverRequestRow($id);
+
+        // The other node may have answered that it holds no such target.
+        $row = DB::table('join_requests')->where('id', $id)->first();
+        if ($row !== null && $row->status === 'refused') {
+            return 'The other node did not find that. Check the address and send the request again.';
+        }
+
+        return null;
+    }
+
+    // ── Deciding, withdrawing, ending ────────────────────────────────────────────────────────
+
+    /** True when this person is an approver of the request's target on this node. */
+    public function mayDecide(User $by, object $request): bool
+    {
+        return in_array($request->direction, ['local', 'incoming'], true)
+            && $this->approves($by, (string) $request->kind, $request->target_id !== null ? (string) $request->target_id : null);
+    }
+
+    /**
+     * The approver decides a waiting request. With $approve true and a shorter $scopes list the
+     * link allows only those. A request is decided once.
+     *
+     * @param  list<string>|null  $scopes
+     */
+    public function decide(User $by, string $requestId, bool $approve, ?array $scopes, ?string $note): ?string
+    {
+        $row = $this->ready() ? DB::table('join_requests')->where('id', $requestId)->first() : null;
+        if ($row === null || ! $this->mayDecide($by, $row)) {
+            return 'This request is not yours to decide.';
+        }
+        if ($row->status !== 'pending') {
+            return 'This request is already decided.';
+        }
+        $asked = $this->listOf($row->scopes);
+        $granted = $approve ? ($scopes === null ? $asked : array_values(array_intersect($asked, $this->cleanScopes($scopes)))) : [];
+        if ($approve && $granted === []) {
+            return 'Choose at least one thing to allow, or refuse the request.';
+        }
+        $note = $note !== null && trim($note) !== '' ? mb_substr(trim($note), 0, 300) : null;
+        $remote = $row->direction === 'incoming';
+
+        $done = DB::transaction(function () use ($row, $by, $approve, $granted, $note, $remote) {
+            // The status check is part of the update, so two answers at the same moment make one decision.
+            $changed = DB::table('join_requests')->where('id', $row->id)->where('status', 'pending')->update([
+                'status' => $approve ? 'approved' : 'refused',
+                'granted_scopes' => $approve ? json_encode($granted) : null,
+                'decided_by_user_id' => (string) $by->id, 'decided_by_name' => $this->nameOf($by),
+                'decision_note' => $note, 'decided_at' => now(), 'owed' => $remote ? 'decision' : null, 'updated_at' => now(),
+            ]);
+            if ($changed !== 1) {
+                return false;
+            }
+            if ($approve) {
+                $this->makeLink($row, $granted);
+            }
+
+            return true;
+        });
+        if (! $done) {
+            return 'This request is already decided.';
+        }
+
+        if ($approve && $asked !== $granted) {
+            $this->record((string) $row->wire_id, 'approved_narrower', $by, null, ['asked' => $asked, 'scopes' => $granted, 'note' => $note]);
+        } else {
+            $this->record((string) $row->wire_id, $approve ? 'approved' : 'refused', $by, null, ['scopes' => $granted, 'note' => $note]);
+        }
+        if ($remote) {
+            $this->deliverRequestRow((string) $row->id);
+        }
+
+        return null;
+    }
+
+    /** The person who asked takes a waiting request back. */
+    public function withdraw(User $by, string $requestId): ?string
+    {
+        $row = $this->ready() ? DB::table('join_requests')->where('id', $requestId)->first() : null;
+        if ($row === null || ! $this->onRequesterSide($row, $this->standing($by))) {
+            return 'This request is not yours.';
+        }
+        $remote = $row->direction === 'outgoing';
+        $changed = DB::table('join_requests')->where('id', $row->id)->where('status', 'pending')
+            ->update(['status' => 'withdrawn', 'decided_at' => now(), 'owed' => $remote ? 'withdraw' : null, 'updated_at' => now()]);
+        if ($changed !== 1) {
+            return 'This request is already decided.';
+        }
+        $this->record((string) $row->wire_id, 'withdrawn', $by, null, []);
+        if ($remote) {
+            $this->deliverRequestRow((string) $row->id);
+        }
+
+        return null;
+    }
+
+    /** Either side ends a link. It stops on this node in this step. */
+    public function end(User $by, string $linkId): ?string
+    {
+        $row = $this->ready() ? DB::table('peer_links')->where('id', $linkId)->first() : null;
+        if ($row === null) {
+            return 'This link is not yours.';
+        }
+        $standing = $this->standing($by);
+        // The binding check for an organization asks the organizations module, as decide() does.
+        $target = $this->onTargetSide($row, $standing) && $this->approves($by, (string) $row->kind, $row->target_id !== null ? (string) $row->target_id : null);
+        $requester = $this->onRequesterSide($row, $standing);
+        if (! $target && ! $requester) {
+            return 'This link is not yours.';
+        }
+        $side = $requester ? 'requester' : 'target';
+        $remote = $row->direction !== 'local';
+        $changed = DB::table('peer_links')->where('id', $row->id)->where('status', 'active')->update([
+            'status' => 'ended', 'ended_side' => $side, 'ended_by_user_id' => (string) $by->id, 'ended_by_name' => $this->nameOf($by),
+            'ended_at' => now(), 'owed' => $remote ? 'end' : null, 'updated_at' => now(),
+        ]);
+        if ($changed !== 1) {
+            return 'This link has already ended.';
+        }
+        $this->record((string) $row->wire_id, 'ended', $by, null, ['side' => $side]);
+        if ($remote) {
+            $this->deliverLinkRow((string) $row->id);
+        }
+
+        return null;
+    }
+
+    /** Does this link allow this thing right now? Later features that move data ask here. */
+    public function allows(string $linkId, string $scope): bool
+    {
+        if (! $this->ready()) {
+            return false;
+        }
+        $row = DB::table('peer_links')->where('id', $linkId)->where('status', 'active')->first();
+
+        return $row !== null && in_array($scope, $this->listOf($row->scopes), true);
+    }
+
+    // ── What the Sharing page shows ──────────────────────────────────────────────────────────
+
+    /** My links, my requests, and the requests that wait for me. */
+    public function view(User $by): array
+    {
+        $out = [
+            'ready' => $this->ready(), 'kinds' => self::KINDS, 'scopes' => self::SCOPES,
+            'operator' => $this->isOperator($by), 'peers' => [], 'links' => [], 'requests' => [], 'waiting' => [],
+        ];
+        if (! $out['ready']) {
+            return $out;
+        }
+        $s = $this->standing($by);
+        $out['peers'] = $this->peers();
+
+        $waiting = DB::table('join_requests')->where('status', 'pending')->where(fn ($q) => $this->whereTargetSide($q, $s))
+            ->orderByDesc('created_at')->limit(self::LIST_LIMIT)->get();
+        $mine = DB::table('join_requests')->where(fn ($q) => $this->whereRequesterSide($q, $s))
+            ->orderByDesc('created_at')->limit(self::LIST_LIMIT)->get();
+        $links = DB::table('peer_links')->where(fn ($q) => $q->where(fn ($w) => $this->whereRequesterSide($w, $s))->orWhere(fn ($w) => $this->whereTargetSide($w, $s)))
+            ->orderBy('status')->orderByDesc('created_at')->limit(self::LIST_LIMIT)->get();
+
+        $out['waiting'] = $waiting->map(fn ($r) => $this->shapeRequest($r, $s))->values()->all();
+        $out['requests'] = $mine->map(fn ($r) => $this->shapeRequest($r, $s))->values()->all();
+        $out['links'] = $links->map(fn ($l) => [
+            'id' => $l->id, 'kind' => $l->kind, 'direction' => $l->direction,
+            'who' => $l->requester_name, 'target' => $l->target_label, 'node' => $l->peer_name,
+            'scopes' => $this->listOf($l->scopes), 'status' => $l->status,
+            'my_side' => $this->onRequesterSide($l, $s) ? 'requester' : 'target',
+            'ended_side' => $l->ended_side, 'ended_by' => $l->ended_by_name, 'ended_at' => $l->ended_at,
+            'since' => $l->created_at, 'not_told' => $l->owed !== null,
+            'can_end' => $l->status === 'active',
+        ])->values()->all();
+
+        return $out;
+    }
+
+    private function shapeRequest(object $r, array $s): array
+    {
+        $pending = $r->status === 'pending';
+
+        return [
+            'id' => $r->id, 'kind' => $r->kind, 'direction' => $r->direction,
+            'who' => $r->requester_name, 'target' => $r->target_label, 'node' => $r->peer_name,
+            'scopes' => $this->listOf($r->scopes), 'granted' => $r->granted_scopes !== null ? $this->listOf($r->granted_scopes) : null,
+            'message' => $r->message, 'status' => $r->status,
+            'decided_by' => $r->decided_by_name, 'note' => $r->decision_note, 'decided_at' => $r->decided_at,
+            'at' => $r->created_at, 'not_told' => $r->owed !== null,
+            'can_decide' => $pending && $this->onTargetSide($r, $s),
+            'can_withdraw' => $pending && $this->onRequesterSide($r, $s),
+        ];
+    }
+
+    // ── Messages from another node ───────────────────────────────────────────────────────────
+
+    /**
+     * Takes one join-link message from a trusted node. The signature is already checked. The
+     * sender is the node the signature names, never a value in the body.
+     *
+     * @return array{0: int, 1: array<string, mixed>} the HTTP status and the answer
+     */
+    public function receive(FederationPeer $peer, array $body): array
+    {
+        if (! $this->ready()) {
+            return [503, ['state' => 'not_ready']];
+        }
+        $wire = (string) ($body['wire_id'] ?? '');
+        if (! Str::isUuid($wire)) {
+            return [422, ['state' => 'invalid']];
+        }
+        $server = (string) $peer->server_id;
+
+        return match ((string) ($body['type'] ?? '')) {
+            'request' => $this->receiveRequest($peer, $server, $wire, $body),
+            'decision' => $this->receiveDecision($server, $wire, $body),
+            'withdraw' => $this->receiveWithdraw($server, $wire),
+            'end' => $this->receiveEnd($server, $wire),
+            default => [422, ['state' => 'invalid']],
+        };
+    }
+
+    private function receiveRequest(FederationPeer $peer, string $server, string $wire, array $body): array
+    {
+        $existing = DB::table('join_requests')->where('wire_id', $wire)->first();
+        if ($existing !== null) {
+            // The same request again. It makes no second row and it never reopens a decided request.
+            return (string) $existing->peer_server_id === $server && $existing->direction === 'incoming'
+                ? [200, ['state' => $existing->status]]
+                : [409, ['state' => 'conflict']];
+        }
+        $kind = (string) ($body['kind'] ?? '');
+        $scopes = $this->cleanScopes(is_array($body['scopes'] ?? null) ? $body['scopes'] : []);
+        $who = mb_substr(trim((string) ($body['requester_name'] ?? '')), 0, 160);
+        if (! in_array($kind, self::KINDS, true) || $scopes === [] || $who === '') {
+            return [422, ['state' => 'invalid']];
+        }
+        $ref = mb_substr(trim((string) ($body['target_ref'] ?? '')), 0, 190);
+        $target = $this->resolve($kind, $ref);
+        if ($target === null) {
+            return [404, ['state' => 'not_found']];
+        }
+        $message = trim((string) ($body['message'] ?? ''));
+
+        try {
+            DB::table('join_requests')->insert([
+                'id' => (string) Str::uuid(), 'wire_id' => $wire, 'direction' => 'incoming', 'kind' => $kind,
+                'target_id' => $target['id'], 'target_ref' => $ref !== '' ? $ref : null, 'target_label' => $target['label'],
+                'requester_user_id' => null, 'requester_name' => $who,
+                'peer_server_id' => $server, 'peer_name' => $this->peerName($peer),
+                'scopes' => json_encode($scopes), 'message' => $message !== '' ? mb_substr($message, 0, 500) : null, 'status' => 'pending',
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // The same message arrived twice at the same moment. The first one made the row.
+            if (! DB::table('join_requests')->where('wire_id', $wire)->where('peer_server_id', $server)->exists()) {
+                throw $e;
+            }
+
+            return [200, ['state' => 'pending']];
+        }
+        $this->record($wire, 'received', null, $server, ['kind' => $kind, 'scopes' => $scopes, 'requester_name' => $who]);
+
+        return [200, ['state' => 'pending']];
+    }
+
+    private function receiveDecision(string $server, string $wire, array $body): array
+    {
+        // Only the node this request was sent to can decide it.
+        $row = DB::table('join_requests')->where('wire_id', $wire)->where('direction', 'outgoing')->where('peer_server_id', $server)->first();
+        if ($row === null) {
+            return [404, ['state' => 'not_found']];
+        }
+        if ($row->status !== 'pending') {
+            return [200, ['state' => $row->status]];
+        }
+        $decision = (string) ($body['decision'] ?? '');
+        if (! in_array($decision, ['approved', 'refused'], true)) {
+            return [422, ['state' => 'invalid']];
+        }
+        $approve = $decision === 'approved';
+        // The link never allows more than was asked for.
+        $granted = $approve ? array_values(array_intersect($this->listOf($row->scopes), $this->cleanScopes(is_array($body['scopes'] ?? null) ? $body['scopes'] : []))) : [];
+        if ($approve && $granted === []) {
+            return [422, ['state' => 'invalid']];
+        }
+        $by = mb_substr(trim((string) ($body['decided_by_name'] ?? '')), 0, 160);
+        $note = mb_substr(trim((string) ($body['note'] ?? '')), 0, 300);
+
+        $done = DB::transaction(function () use ($row, $approve, $granted, $by, $note) {
+            $changed = DB::table('join_requests')->where('id', $row->id)->where('status', 'pending')->update([
+                'status' => $approve ? 'approved' : 'refused', 'granted_scopes' => $approve ? json_encode($granted) : null,
+                'decided_by_name' => $by !== '' ? $by : null, 'decision_note' => $note !== '' ? $note : null,
+                'decided_at' => now(), 'owed' => null, 'updated_at' => now(),
+            ]);
+            if ($changed === 1 && $approve) {
+                $this->makeLink($row, $granted);
+            }
+
+            return $changed === 1;
+        });
+        if ($done) {
+            $this->record($wire, $approve ? 'approved' : 'refused', null, $server, ['scopes' => $granted, 'decided_by_name' => $by]);
+        }
+
+        return [200, ['state' => $approve ? 'approved' : 'refused']];
+    }
+
+    private function receiveWithdraw(string $server, string $wire): array
+    {
+        $row = DB::table('join_requests')->where('wire_id', $wire)->where('direction', 'incoming')->where('peer_server_id', $server)->first();
+        if ($row === null) {
+            return [404, ['state' => 'not_found']];
+        }
+        $changed = DB::table('join_requests')->where('id', $row->id)->where('status', 'pending')
+            ->update(['status' => 'withdrawn', 'decided_at' => now(), 'updated_at' => now()]);
+        if ($changed === 1) {
+            $this->record($wire, 'withdrawn', null, $server, []);
+
+            return [200, ['state' => 'withdrawn']];
+        }
+
+        return [200, ['state' => $row->status]];
+    }
+
+    private function receiveEnd(string $server, string $wire): array
+    {
+        $row = DB::table('peer_links')->where('wire_id', $wire)->whereIn('direction', ['outgoing', 'incoming'])->where('peer_server_id', $server)->first();
+        if ($row === null) {
+            return [404, ['state' => 'not_found']];
+        }
+        // The other node ended it, so the side that ended it is the side this node is not.
+        $changed = DB::table('peer_links')->where('id', $row->id)->where('status', 'active')->update([
+            'status' => 'ended', 'ended_side' => $row->direction === 'outgoing' ? 'target' : 'requester',
+            'ended_at' => now(), 'owed' => null, 'updated_at' => now(),
+        ]);
+        if ($changed === 1) {
+            $this->record($wire, 'ended', null, $server, ['side' => $row->direction === 'outgoing' ? 'target' : 'requester']);
+        }
+
+        return [200, ['state' => 'ended']];
+    }
+
+    // ── Delivery to another node ─────────────────────────────────────────────────────────────
+
+    /**
+     * Sends every message that another node has not received yet. `links:resend` calls this.
+     * Returns how many were delivered.
+     */
+    public function resend(int $limit = 200): int
+    {
+        if (! $this->ready() || ! $this->federationOn()) {
+            return 0;
+        }
+        $sent = 0;
+        foreach (DB::table('join_requests')->whereNotNull('owed')->orderBy('updated_at')->limit($limit)->pluck('id') as $id) {
+            $sent += $this->deliverRequestRow((string) $id) ? 1 : 0;
+        }
+        foreach (DB::table('peer_links')->whereNotNull('owed')->orderBy('updated_at')->limit($limit)->pluck('id') as $id) {
+            $sent += $this->deliverLinkRow((string) $id) ? 1 : 0;
+        }
+
+        return $sent;
+    }
+
+    /** Delivers the message a request row owes. True when the other node has it. */
+    private function deliverRequestRow(string $id): bool
+    {
+        $row = DB::table('join_requests')->where('id', $id)->first();
+        if ($row === null || $row->owed === null || $row->peer_server_id === null) {
+            return false;
+        }
+        $payload = match ($row->owed) {
+            'request' => ['type' => 'request', 'wire_id' => $row->wire_id, 'kind' => $row->kind, 'target_ref' => (string) ($row->target_ref ?? ''),
+                'requester_name' => $row->requester_name, 'scopes' => $this->listOf($row->scopes), 'message' => (string) ($row->message ?? '')],
+            'decision' => ['type' => 'decision', 'wire_id' => $row->wire_id, 'decision' => $row->status,
+                'scopes' => $row->granted_scopes !== null ? $this->listOf($row->granted_scopes) : [],
+                'decided_by_name' => (string) ($row->decided_by_name ?? ''), 'note' => (string) ($row->decision_note ?? '')],
+            'withdraw' => ['type' => 'withdraw', 'wire_id' => $row->wire_id],
+            default => null,
+        };
+        if ($payload === null) {
+            return false;
+        }
+        $status = $this->tell((string) $row->peer_server_id, $payload);
+        if ($status === null) {
+            return false;
+        }
+        if ($row->owed === 'request' && $status === 404) {
+            // The other node holds no such household, organization or person. The request ends here.
+            DB::table('join_requests')->where('id', $id)->where('status', 'pending')->update([
+                'status' => 'refused', 'decision_note' => 'The other node did not find it.', 'decided_at' => now(), 'owed' => null, 'updated_at' => now(),
+            ]);
+            $this->record((string) $row->wire_id, 'not_found', null, (string) $row->peer_server_id, []);
+
+            return true;
+        }
+        // 404 on a decision or a withdrawal means the other node no longer holds the request. Nothing more is owed.
+        if (($status >= 200 && $status < 300) || $status === 404) {
+            DB::table('join_requests')->where('id', $id)->where('owed', $row->owed)->update(['owed' => null]);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /** Tells the other node that a link ended. True when the other node has it. */
+    private function deliverLinkRow(string $id): bool
+    {
+        $row = DB::table('peer_links')->where('id', $id)->first();
+        if ($row === null || $row->owed !== 'end' || $row->peer_server_id === null) {
+            return false;
+        }
+        $status = $this->tell((string) $row->peer_server_id, ['type' => 'end', 'wire_id' => $row->wire_id]);
+        if ($status !== null && (($status >= 200 && $status < 300) || $status === 404)) {
+            DB::table('peer_links')->where('id', $id)->update(['owed' => null]);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /** Posts one signed message to a trusted node. Returns the HTTP status, or null when the node was not reached. */
+    private function tell(string $serverId, array $payload): ?int
+    {
+        try {
+            if (! $this->federationOn()) {
+                return null;
+            }
+            $peer = FederationPeer::query()->where('server_id', $serverId)->first();
+            if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
+                return null;
+            }
+
+            return $this->client->post((string) $peer->url, self::WIRE_PATH, $payload)->status();
+        } catch (\Throwable) {
+            // The local step already stands. The message stays owed and is sent again later.
+            return null;
+        }
+    }
+
+    // ── Who stands where ─────────────────────────────────────────────────────────────────────
+
+    /**
+     * The binding approver check. Community: a node operator. Household: an active head.
+     * Organization: the agent, or a delegate with the membership task. Person: that person.
+     */
+    private function approves(User $by, string $kind, ?string $targetId): bool
+    {
+        $me = (string) $by->id;
+
+        return match ($kind) {
+            'community' => $this->isOperator($by),
+            'person' => $targetId !== null && $targetId === $me,
+            'household' => $targetId !== null && Schema::hasTable('household_members')
+                && DB::table('household_members')->where('household_id', $targetId)->where('user_id', $me)->where('role', 'head')->where('status', 'active')->exists(),
+            'organization' => $targetId !== null && Schema::hasTable('organizations')
+                && app(OrgDelegationService::class)->mayPerform($targetId, $by, StaffTask::MEMBERSHIP),
+            default => false,
+        };
+    }
+
+    /**
+     * What this person stands for on this node: the households they head and the organizations
+     * they act for. The lists on the page are built from it.
+     *
+     * @return array{me: string, operator: bool, households: list<string>, orgs: list<string>}
+     */
+    private function standing(User $by): array
+    {
+        $me = (string) $by->id;
+        $households = Schema::hasTable('household_members')
+            ? DB::table('household_members')->where('user_id', $me)->where('role', 'head')->where('status', 'active')->limit(200)->pluck('household_id')->map(fn ($v) => (string) $v)->all()
+            : [];
+        $orgs = [];
+        if (Schema::hasTable('organizations')) {
+            $soft = Schema::hasColumn('organizations', 'deleted_at');
+            $orgs = DB::table('organizations')->where('agent_user_id', $me)->when($soft, fn ($q) => $q->whereNull('deleted_at'))->limit(200)->pluck('id')->map(fn ($v) => (string) $v)->all();
+            if (Schema::hasTable('org_staff_grants')) {
+                $delegated = DB::table('org_staff_grants as g')->join('organizations as o', 'o.id', '=', 'g.organization_id')
+                    ->where('g.grantee_user_id', $me)->where('g.task', StaffTask::MEMBERSHIP)->where('g.status', 'active')->whereNull('g.deleted_at')
+                    ->where('o.status', '!=', 'dissolved')->when($soft, fn ($q) => $q->whereNull('o.deleted_at'))
+                    ->limit(200)->pluck('o.id')->map(fn ($v) => (string) $v)->all();
+                $orgs = array_values(array_unique(array_merge($orgs, $delegated)));
+            }
+        }
+
+        return ['me' => $me, 'operator' => $this->isOperator($by), 'households' => $households, 'orgs' => $orgs];
+    }
+
+    /** Is this person on the asking side of a request or a link on this node? */
+    private function onRequesterSide(object $row, array $s): bool
+    {
+        if (! in_array($row->direction, ['local', 'outgoing'], true)) {
+            return false;
+        }
+        if ($row->requester_user_id !== null && (string) $row->requester_user_id === $s['me']) {
+            return true;
+        }
+
+        // A request that the node made to another node belongs to every operator of the node.
+        return $s['operator'] && $row->direction === 'outgoing' && in_array($row->kind, self::NODE_KINDS, true);
+    }
+
+    /** Is this person an approver of the target of a request or a link on this node? */
+    private function onTargetSide(object $row, array $s): bool
+    {
+        if (! in_array($row->direction, ['local', 'incoming'], true)) {
+            return false;
+        }
+        $target = $row->target_id !== null ? (string) $row->target_id : null;
+
+        return match ((string) $row->kind) {
+            'community' => $s['operator'],
+            'person' => $target === $s['me'],
+            'household' => $target !== null && in_array($target, $s['households'], true),
+            'organization' => $target !== null && in_array($target, $s['orgs'], true),
+            default => false,
+        };
+    }
+
+    /** The same rule as onRequesterSide, as a query filter. */
+    private function whereRequesterSide($q, array $s): void
+    {
+        $q->whereIn('direction', ['local', 'outgoing'])->where(function ($w) use ($s) {
+            $w->where('requester_user_id', $s['me']);
+            if ($s['operator']) {
+                $w->orWhere(fn ($p) => $p->where('direction', 'outgoing')->whereIn('kind', self::NODE_KINDS));
+            }
+        });
+    }
+
+    /** The same rule as onTargetSide, as a query filter. */
+    private function whereTargetSide($q, array $s): void
+    {
+        $q->whereIn('direction', ['local', 'incoming'])->where(function ($w) use ($s) {
+            $w->where(fn ($p) => $p->where('kind', 'person')->where('target_id', $s['me']));
+            if ($s['households'] !== []) {
+                $w->orWhere(fn ($p) => $p->where('kind', 'household')->whereIn('target_id', $s['households']));
+            }
+            if ($s['orgs'] !== []) {
+                $w->orWhere(fn ($p) => $p->where('kind', 'organization')->whereIn('target_id', $s['orgs']));
+            }
+            if ($s['operator']) {
+                $w->orWhere('kind', 'community');
+            }
+        });
+    }
+
+    // ── Small helpers ────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Finds the target on this node. A community is this node. A person is found by email
+     * address. A household is found by the email address of one of its heads, or by its id.
+     * An organization is found by its id.
+     *
+     * @return array{id: ?string, label: string}|null
+     */
+    private function resolve(string $kind, string $ref): ?array
+    {
+        $ref = trim($ref);
+        if ($kind === 'community') {
+            return ['id' => null, 'label' => $this->nodeName()];
+        }
+        if ($kind === 'person') {
+            $p = RealPeople::byEmail($ref);
+
+            return $p !== null ? ['id' => (string) $p->id, 'label' => mb_substr((string) (($p->display_name ?? null) ?: $p->name), 0, 160)] : null;
+        }
+        if ($kind === 'household') {
+            if (! Schema::hasTable('households') || $ref === '') {
+                return null;
+            }
+            if (Str::isUuid($ref)) {
+                $h = DB::table('households')->where('id', $ref)->whereNull('deleted_at')->first(['id', 'name']);
+            } else {
+                $p = RealPeople::byEmail($ref);
+                $h = $p === null ? null : DB::table('households as h')->join('household_members as m', 'm.household_id', '=', 'h.id')
+                    ->where('m.user_id', $p->id)->where('m.role', 'head')->where('m.status', 'active')->whereNull('h.deleted_at')
+                    ->orderBy('h.created_at')->select('h.id', 'h.name')->first();
+            }
+
+            return $h !== null ? ['id' => (string) $h->id, 'label' => mb_substr((string) $h->name, 0, 160)] : null;
+        }
+        if ($kind === 'organization') {
+            if (! Schema::hasTable('organizations') || ! Str::isUuid($ref)) {
+                return null;
+            }
+            $o = DB::table('organizations')->where('id', $ref)->where('status', '!=', 'dissolved')
+                ->when(Schema::hasColumn('organizations', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))->first(['id', 'name']);
+
+            return $o !== null ? ['id' => (string) $o->id, 'label' => mb_substr((string) $o->name, 0, 160)] : null;
+        }
+
+        return null;
+    }
+
+    /** Makes the link row for an approved request. The link carries the request's wire_id. */
+    private function makeLink(object $request, array $granted): void
+    {
+        DB::table('peer_links')->insert([
+            'id' => (string) Str::uuid(), 'wire_id' => $request->wire_id, 'join_request_id' => $request->id,
+            'direction' => $request->direction, 'kind' => $request->kind,
+            'target_id' => $request->target_id, 'target_label' => $request->target_label,
+            'requester_user_id' => $request->requester_user_id, 'requester_name' => $request->requester_name,
+            'peer_server_id' => $request->peer_server_id, 'peer_name' => $request->peer_name,
+            'scopes' => json_encode(array_values($granted)), 'status' => 'active',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /** Writes one line of the record. Every step of a request and a link is kept. */
+    private function record(string $wireId, string $event, ?User $actor, ?string $serverId, array $detail): void
+    {
+        DB::table('join_link_events')->insert([
+            'id' => (string) Str::uuid(), 'wire_id' => $wireId, 'event' => $event,
+            'actor_user_id' => $actor !== null ? (string) $actor->id : null, 'actor_name' => $actor !== null ? $this->nameOf($actor) : null,
+            'actor_server_id' => $serverId, 'detail' => $detail !== [] ? json_encode($detail) : null, 'created_at' => now(),
+        ]);
+    }
+
+    /** The trusted nodes a request can go to. Empty when links to other nodes are off. */
+    private function peers(): array
+    {
+        if (! $this->federationOn() || ! Schema::hasTable('federation_peers')) {
+            return [];
+        }
+
+        return DB::table('federation_peers')->whereNull('deleted_at')->whereIn('status', self::TRUSTED)->orderBy('created_at')->limit(50)->get(['id', 'name', 'url'])
+            ->map(fn ($p) => ['id' => (string) $p->id, 'name' => (string) ($p->name ?: $p->url)])->all();
+    }
+
+    private function federationOn(): bool
+    {
+        if (! Schema::hasTable('instance_settings') || ! Schema::hasColumn('instance_settings', 'federation_enabled')) {
+            return false;
+        }
+
+        return (bool) DB::table('instance_settings')->whereNull('deleted_at')->value('federation_enabled');
+    }
+
+    private function nodeName(): string
+    {
+        $name = Schema::hasTable('instance_settings') ? (string) DB::table('instance_settings')->whereNull('deleted_at')->value('instance_name') : '';
+
+        return trim($name) !== '' ? mb_substr(trim($name), 0, 160) : 'This community';
+    }
+
+    private function peerName(FederationPeer $peer): string
+    {
+        return mb_substr((string) ($peer->name ?: $peer->url ?: $peer->server_id), 0, 160);
+    }
+
+    private function isOperator(User $by): bool
+    {
+        return (bool) ($by->is_operator ?? false);
+    }
+
+    private function nameOf(User $by): string
+    {
+        return mb_substr((string) (($by->display_name ?? null) ?: $by->name), 0, 160);
+    }
+
+    /** Keeps the known scope names, once each, in the fixed order. */
+    private function cleanScopes(array $scopes): array
+    {
+        $scopes = array_filter($scopes, 'is_string');
+
+        return array_values(array_intersect(self::SCOPES, $scopes));
+    }
+
+    /** Reads a stored list. The database returns it as text or as a list. */
+    private function listOf(mixed $value): array
+    {
+        $list = is_string($value) ? json_decode($value, true) : $value;
+
+        return is_array($list) ? array_values(array_filter($list, 'is_string')) : [];
+    }
+}
