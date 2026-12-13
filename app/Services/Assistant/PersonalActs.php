@@ -203,7 +203,46 @@ class PersonalActs
      */
     public function missing(string $userId, string $toolId, array $args): ?string
     {
-        return $this->plan($userId, $toolId, $args)['problem'];
+        try {
+            return $this->plan($userId, $toolId, $args)['problem'];
+        } catch (\Throwable $e) {
+            // A box that lacks a table cannot check the values. Nothing is filed.
+            report($e);
+
+            return 'That is not available on this box yet.';
+        }
+    }
+
+    /** The values each tool takes, in the order the approval card shows them. */
+    private const VALUES = [
+        'pac_invite' => ['email', 'role', 'household'],
+        'pac_message' => ['to', 'text'],
+        'pac_post' => ['audience', 'text'],
+        'pac_setting' => ['setting', 'value'],
+        'pac_device' => ['device', 'action'],
+    ];
+
+    /**
+     * The values of one tool call that go on to the check and to the approval card: only the values
+     * the tool knows, in a fixed order, each as plain text. A value the tool does not know is dropped,
+     * so the card shows no line that the act does not use. A name is one line. The text of a message
+     * or a post comes last and keeps its own lines.
+     *
+     * @param  array<string, mixed>  $args
+     * @return array<string, mixed>
+     */
+    public static function shown(string $toolId, array $args): array
+    {
+        $out = [];
+        foreach (self::VALUES[$toolId] ?? [] as $key) {
+            $value = trim(self::str($args, $key));
+            $out[$key] = $key === 'text' ? $value : trim((string) preg_replace('/\s+/u', ' ', $value));
+        }
+        if ($toolId === 'pac_device' && is_numeric($args['level'] ?? null)) {
+            $out['level'] = (int) $args['level'];
+        }
+
+        return $out;
     }
 
     /**
@@ -363,19 +402,26 @@ class PersonalActs
      */
     public function run(string $userId, string $toolId, array $args): array
     {
-        $plan = $this->plan($userId, $toolId, $args);
-        if ($plan['problem'] !== null) {
-            return ['text' => (string) $plan['problem'], 'data' => []];
-        }
+        try {
+            $plan = $this->plan($userId, $toolId, $args);
+            if ($plan['problem'] !== null) {
+                return ['text' => (string) $plan['problem'], 'data' => []];
+            }
 
-        return ['text' => match ($toolId) {
-            'pac_invite' => $this->invite($userId, $plan),
-            'pac_message' => $this->send($plan),
-            'pac_post' => $this->post($userId, $plan),
-            'pac_setting' => $this->change($userId, (string) $plan['setting'], (string) $plan['value']),
-            'pac_device' => $this->operate($userId, $plan),
-            default => 'That tool is not built yet.',
-        }, 'data' => []];
+            return ['text' => match ($toolId) {
+                'pac_invite' => $this->invite($userId, $plan),
+                'pac_message' => $this->send($plan),
+                'pac_post' => $this->post($userId, $plan),
+                'pac_setting' => $this->change($userId, (string) $plan['setting'], (string) $plan['value']),
+                'pac_device' => $this->operate($userId, $plan),
+                default => 'That tool is not built yet.',
+            }, 'data' => []];
+        } catch (\Throwable $e) {
+            // The approved request is answered with a sentence, so it does not stay open with no result.
+            report($e);
+
+            return ['text' => 'That did not work. Open the page and check what was done.', 'data' => []];
+        }
     }
 
     /** The household service decides. It checks again that the person is the head. */
@@ -428,7 +474,7 @@ class PersonalActs
     {
         $kind = self::SETTINGS[$key]['kind'];
         $field = self::SETTINGS[$key]['field'];
-        $done = 'Your '.$key.' is now '.$value.'.';
+        $done = 'Changed '.$key.' to '.$value.'.';
 
         if ($kind === 'theme') {
             ThemeChoice::save($userId, $value);

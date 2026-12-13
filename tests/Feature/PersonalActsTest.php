@@ -287,7 +287,7 @@ class PersonalActsTest extends TestCase
         $this->assertSame(ThemeChoice::DEVICE, ThemeChoice::for((string) $ann->id), 'A rejected request changes nothing.');
 
         $this->ask($ann, 'pac_setting', ['setting' => 'theme', 'value' => 'light']);
-        $this->assertSame('Your theme is now light.', $this->decide($ann, (string) $this->card($ann)->id, true));
+        $this->assertSame('Changed theme to light.', $this->decide($ann, (string) $this->card($ann)->id, true));
         $this->assertSame(ThemeChoice::LIGHT, ThemeChoice::for((string) $ann->id));
 
         // A notification choice is saved through the notification settings.
@@ -301,6 +301,31 @@ class PersonalActsTest extends TestCase
         $this->assertSame('Europe/Paris', PersonalActs::settingValue('time zone', 'europe/paris'));
         $this->assertSame('22:30', PersonalActs::settingValue('quiet hours start', '22:30'));
         $this->assertNull(PersonalActs::settingKey('recovery codes'));
+
+        // A value the tool does not know is dropped, so the card shows no line that the act does not use.
+        $this->ask($ann, 'pac_setting', ['note' => 'approved by the owner', 'value' => 'on', 'setting' => 'captions']);
+        $card = $this->card($ann);
+        $this->assertStringNotContainsString('note:', (string) $card->detail);
+        $this->assertStringNotContainsString('approved by the owner', (string) $card->detail);
+        $this->assertSame('Changed captions to on.', $this->decide($ann, (string) $card->id, true));
+        $this->assertTrue(app(\App\Services\Media\SoundChoices::class)->get((string) $ann->id)['captionsOn']);
+    }
+
+    public function test_words_for_another_tool_that_start_earlier_keep_their_tool(): void
+    {
+        $ann = $this->person('Ann');
+
+        // A reminder about a message is a task. It sends no message and files no request.
+        $this->assertSame('tasks', $this->says($ann, 'Remind me to send a message to Bo Lee')['tool']);
+        $this->assertSame('tasks', $this->says($ann, 'Add a task switch off the heater')['tool']);
+        $this->assertSame(0, $this->filed($ann));
+        // A word that only contains a phrase of these tools does not start one.
+        $this->assertNotSame('pac_invite', $this->says($ann, 'Who invited me')['tool']);
+        // The same words with no other tool before them reach the acting tool, which asks for what is missing.
+        $said = $this->says($ann, 'Switch off the heater');
+        $this->assertSame('pac_device', $said['tool']);
+        $this->assertNull($said['denied']);
+        $this->assertSame(0, $this->filed($ann));
     }
 
     public function test_a_device_of_my_own_switches_after_approval_and_the_device_of_another_person_cannot_be_named(): void
