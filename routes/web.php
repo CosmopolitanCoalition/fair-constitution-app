@@ -462,6 +462,21 @@ Route::middleware('auth')->prefix('drafts')->group(function () {
     Route::delete('/', [$df, 'destroy'])->middleware('throttle:90,1,jv-drf-clear')->name('drafts.destroy');
 });
 
+// Locked area (W-0607, lane locked-area): mark items locked, set the PIN, and the second unlock of this session.
+Route::middleware('auth')->group(function () {
+    $lk = \App\Http\Controllers\Personal\LockedAreaController::class;
+    Route::get('/settings/locked-area', [$lk, 'page'])->name('settings.locked-area');
+    Route::get('/locked-area/state', [$lk, 'state'])->middleware('throttle:120,1,lck-state')->name('locked-area.state');
+    Route::post('/locked-area/items', [$lk, 'lock'])->middleware('throttle:60,1,lck-lock')->name('locked-area.lock');
+    Route::delete('/locked-area/items', [$lk, 'release'])->middleware('throttle:60,1,lck-release')->name('locked-area.release');
+    Route::put('/locked-area/pin', [$lk, 'setPin'])->middleware('throttle:6,1,lck-pin-set')->name('locked-area.pin.set');
+    Route::delete('/locked-area/pin', [$lk, 'clearPin'])->middleware('throttle:6,1,lck-pin-clear')->name('locked-area.pin.clear');
+    Route::post('/locked-area/unlock', [$lk, 'unlock'])->middleware('throttle:10,1,lck-unlock')->name('locked-area.unlock');
+    Route::post('/locked-area/passkey/options', [$lk, 'passkeyOptions'])->middleware('throttle:20,1,lck-passkey-options')->name('locked-area.passkey.options');
+    Route::post('/locked-area/passkey', [$lk, 'passkey'])->middleware('throttle:10,1,lck-passkey')->name('locked-area.passkey');
+    Route::post('/locked-area/close', [$lk, 'close'])->middleware('throttle:60,1,lck-close')->name('locked-area.close');
+});
+
 // My workspace screens (calendar, tasks, contacts, inbox). The pages call the same API as outside
 // automation, here under the signed-in session (AuthenticateApiKey accepts a session).
 Route::middleware('auth')->get('/jarvis/bar/{state}', [\App\Http\Controllers\Personal\JarvisController::class, 'bar'])->name('jarvis.bar');

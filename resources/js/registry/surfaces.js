@@ -87,6 +87,8 @@ const PAGE_ROWS = [
     { id: 'profile-settings', label: 'Profile', icon: 'user', href: '/civic/record?tab=settings', area: 'settings', labelKey: 'c_personal.set_nav_profile' },
     { id: 'household', label: 'Household', icon: 'home', href: '/household', area: 'settings', labelKey: 'c_personal.set_nav_household', kit: 'household' },
     { id: 'settings-audience', label: 'Who sees what', icon: 'users', href: '/settings/audience', area: 'settings', labelKey: 'c_personal.aur_nav' },
+    /* W-0607: the locked area. The notes page links to it. It has no line in the Settings list yet. */
+    { id: 'settings-locked-area', label: 'Locked area', icon: 'lock', href: '/settings/locked-area', area: 'settings', labelKey: 'c_personal.lck_title' },
     { id: 'settings-tools', label: 'Assistant tools', icon: 'list-checks', href: '/settings/tools', area: 'settings', labelKey: 'c_personal.set_nav_tools' },
     { id: 'settings-memory', label: 'Memory', icon: 'file-text', href: '/settings/memory', area: 'settings', labelKey: 'c_personal.set_nav_memory' },
     { id: 'workspace-security', label: 'Sign-in security', icon: 'lock', href: '/connections/security', area: 'settings' },

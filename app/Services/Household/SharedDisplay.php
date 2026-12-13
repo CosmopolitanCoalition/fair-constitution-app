@@ -208,6 +208,8 @@ class SharedDisplay
             'tasks' => $lists === [] ? [] : DB::table('personal_tasks')->whereIn('project_id', $lists)->whereNull('deleted_at')->where('status', 'open')
                 ->orderByRaw('due_at is null')->orderBy('due_at')->limit(50)->get(['id', 'title', 'due_at'])->all(),
             'notes' => $notes === [] ? [] : DB::table('personal_notes')->whereIn('id', $notes)->whereNull('deleted_at')->where('status', 'active')
+                // Lane locked-area (W-0607): a locked note never shows to a guest on a shared display.
+                ->tap(fn ($q) => \App\Support\LockedArea::exclude($q, null, '', 'note', 'personal_notes.id', 'personal_notes.user_id'))
                 ->orderByDesc('pinned')->orderByDesc('updated_at')->limit(30)->get(['id', 'title', 'body'])->all(),
         ];
     }

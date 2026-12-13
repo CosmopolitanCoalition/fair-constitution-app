@@ -32,6 +32,10 @@ class NotesApiController extends Controller
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $v).'%';
                 $q->where(fn ($w) => $w->where('body', 'ilike', $like)->orWhere('title', 'ilike', $like));
             });
+        // Lane locked-area (W-0607): a locked note is left out in the query until its owner unlocks in this session.
+        // The answer says only that a locked area exists.
+        $q = \App\Support\LockedArea::exclude($q, $r, (string) $r->user()->id, 'note', 'personal_notes.id', 'personal_notes.user_id');
+        $lockedArea = ['exists' => \App\Support\LockedArea::exists((string) $r->user()->id), 'open' => \App\Support\LockedArea::isOpen($r, false)];
 
         // Lane labels-projects (W-0604): the label filter of this list. The owner rule above stays in the query.
         app(\App\Services\Labels\Labels::class)->narrow($q, (string) $r->user()->id, $r->query('label_id'), 'note');
@@ -39,6 +43,7 @@ class NotesApiController extends Controller
         $q = app(\App\Services\Personal\Groupings::class)->scope($q, (string) $r->user()->id, 'note_folder', $d['grouping'] ?? null);
 
         return ['data' => $q->orderByDesc('pinned')->orderByDesc('updated_at')->limit($d['limit'] ?? 200)->get()];
+        return ['data' => $q->orderByDesc('pinned')->orderByDesc('updated_at')->limit($d['limit'] ?? 200)->get(), 'locked_area' => $lockedArea];
     }
 
     public function store(Request $r)
@@ -97,7 +102,10 @@ class NotesApiController extends Controller
     private function own(Request $r, string $id): object
     {
         $households = app(\App\Services\Household\Households::class)->ids((string) $r->user()->id, true);
-        $n = DB::table('personal_notes')->where('id', $id)->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('household_id', $households))->whereNull('deleted_at')->first();
+        $n = DB::table('personal_notes')->where('id', $id)->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('household_id', $households))->whereNull('deleted_at')
+            // Lane locked-area (W-0607): a locked note is not found until its owner unlocks in this session.
+            ->tap(fn ($q) => \App\Support\LockedArea::exclude($q, $r, (string) $r->user()->id, 'note', 'personal_notes.id', 'personal_notes.user_id'))
+            ->first();
         abort_unless($n, 404, 'Note not found.');
 
         return $n;
