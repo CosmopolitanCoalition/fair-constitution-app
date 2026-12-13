@@ -15,6 +15,7 @@ import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useCall } from '@/lib/callSession.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 
@@ -39,6 +40,12 @@ const address = ref('');
 const group = ref({ open: false, title: '', source: 'addresses', household_id: '', circle_id: '', addresses: '' });
 const thread = ref(null);
 let timer = null;
+// The unsent text follows the person to their next screen. A conversation that is read in the
+// Matrix app has no text field here, so it has no draft.
+const unsent = useDraft(
+    () => (current.value?.encryption?.readable_here && !current.value.blocked_by_me ? `message:${current.value.id}` : null),
+    { get: () => ({ text: draft.value }), set: d => { draft.value = d.text || ''; } },
+);
 
 const households = computed(() => props.groups?.households || []);
 const circles = computed(() => props.groups?.circles || []);
@@ -145,6 +152,7 @@ async function send() {
     messages.value.push(j.message);
     current.value.last_seq = j.message.seq; current.value.last_read_seq = j.message.seq;
     draft.value = ''; replyTo.value = null; file.value = null;
+    unsent.sent();
     if (fileInput.value) fileInput.value.value = '';
     if (j.message.delivery === 'failed') error.value = t('c_personal.dmx_not_delivered');
     nextTick(() => { if (thread.value) thread.value.scrollTop = thread.value.scrollHeight; });
@@ -326,8 +334,11 @@ onBeforeUnmount(() => clearInterval(timer));
                     <p v-if="replyTo" class="muted">{{ t('c_personal.dmx_replying', { name: replyTo.mine ? t('c_personal.dmx_you') : replyTo.sender }) }}
                         <Btn variant="ghost" @click="replyTo = null">{{ t('c_personal.dmx_cancel') }}</Btn>
                     </p>
+                    <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
+                        <Btn variant="ghost" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
+                    </p>
                     <Field :label="t('c_personal.dmx_message')">
-                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft" rows="2" maxlength="8000" @keydown.enter.exact.prevent="(draft.trim() || file) && !busy && send()"></textarea></template>
+                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft" rows="2" maxlength="8000" @blur="unsent.leave()" @keydown.enter.exact.prevent="(draft.trim() || file) && !busy && send()"></textarea></template>
                     </Field>
                     <Field v-if="!current.other_box" :label="t('c_personal.dmx_file', { n: current.file_max_mb })">
                         <template #control="{ id }"><input :id="id" class="field-input" ref="fileInput" type="file" @change="pickFile"></template>

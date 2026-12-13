@@ -3027,5 +3027,7 @@
   "mro_stat_panels": "Panels",
   "mro_stat_chamber": "Whole chamber",
   "mro_map_name": "Map shown: {name}",
-  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer."
+  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer.",
+  "drf_restored": "This is the text you started earlier. It was kept for you.",
+  "drf_discard": "Throw this draft away"
 }

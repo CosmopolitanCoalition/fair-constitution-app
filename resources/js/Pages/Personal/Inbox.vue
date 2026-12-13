@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -16,6 +17,11 @@ const messages = ref([]), drafts = ref([]);
 const view = ref({ unread: false, flagged: false, account: '' });
 const opened = ref(null);
 const draft = ref({ to: '', subject: '', body: '' });
+// The mail the person is writing follows them to their next screen until they save it below.
+const unsent = useDraft(() => 'mail:new', {
+    get: () => ({ text: draft.value.body, fields: { to: draft.value.to, subject: draft.value.subject } }),
+    set: d => { draft.value = { to: d.fields?.to || '', subject: d.fields?.subject || '', body: d.text || '' }; },
+});
 
 async function run(action) {
     busy.value = true; error.value = ''; notice.value = '';
@@ -43,6 +49,7 @@ const save = () => run(async () => {
     const to = draft.value.to.split(/[\s,;]+/).filter(Boolean);
     await wapi('/mail/drafts', 'POST', { to_addresses: to, subject: draft.value.subject, body: draft.value.body });
     draft.value = { to: '', subject: '', body: '' };
+    unsent.sent();
     notice.value = t('c_personal.ws_saved');
     await load();
 });
@@ -118,7 +125,10 @@ useSpoken('list', cmd => {
                     <Btn variant="secondary" :disabled="busy" @click="run(() => decide(d, 'reject'))">{{ t('c_personal.reject') }}</Btn>
                 </template>
             </article>
-            <form @submit.prevent="save">
+            <form @submit.prevent="save" @focusout="unsent.leave()">
+                <p v-if="unsent.restored.value" role="status" class="muted">{{ t('c_personal.drf_restored') }}
+                    <Btn variant="ghost" @click="unsent.discard()">{{ t('c_personal.drf_discard') }}</Btn>
+                </p>
                 <Field :label="t('c_personal.to')"><template #control="{ id }"><input :id="id" v-model="draft.to" required :placeholder="t('c_personal.mail_to_hint')" class="field-input"></template></Field>
                 <Field :label="t('c_personal.mail_subject')"><template #control="{ id }"><input :id="id" v-model="draft.subject" required maxlength="400" class="field-input"></template></Field>
                 <Field :label="t('c_personal.mail_body')"><template #control="{ id }"><textarea :id="id" v-model="draft.body" required rows="6" class="field-input"></textarea></template></Field>
