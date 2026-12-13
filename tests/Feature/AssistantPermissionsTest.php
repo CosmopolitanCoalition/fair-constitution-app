@@ -375,7 +375,10 @@ class AssistantPermissionsTest extends TestCase
         DB::table('organizations')->insert(['id' => $org, 'name' => 'Co-op', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('org_memberships')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'user_id' => $head->id, 'created_at' => now(), 'updated_at' => now()]);
         $this->assertNull($this->ask($head->id, 'my_organizations')['denied']);
-        $this->assertStringContainsString('Family dinner', $this->ask($head->id, 'agenda', ['days' => 7])['text']);
+        // The head made the shared event, so it is also the head's own row. A second member reads it only as a shared row.
+        $b = $this->person('ben@example.test');
+        $this->join($h, $b, 'adult');
+        $this->assertStringContainsString('Family dinner', $this->ask($b->id, 'agenda', ['days' => 7])['text']);
 
         // The node saves a profile with only the Individual kit.
         Schema::dropIfExists('instance_settings');
@@ -393,7 +396,7 @@ class AssistantPermissionsTest extends TestCase
         $this->assertSame('That is switched off on this node.', $r['text']);
         $this->assertNotContains('organization', app(AssistantAccess::class)->toolkits($head->id));
         // The person's own calendar still answers. The shared calendar of the household kit is left out.
-        $own = $this->ask($head->id, 'agenda', ['days' => 7]);
+        $own = $this->ask($b->id, 'agenda', ['days' => 7]);
         $this->assertNull($own['denied']);
         $this->assertStringNotContainsString('Family dinner', $own['text']);
         $this->assertSame('kit-off', app(AssistantAccess::class)->callAsGuest($h, 'tasks', ['action' => 'list'])['reason']);
