@@ -170,6 +170,30 @@ Route::middleware('auth')->prefix('household/{id}/files')->group(function () {
     Route::patch('/{file}', [$f, 'rename'])->whereUuid(['id', 'file'])->name('household.files.rename');
     Route::delete('/{file}', [$f, 'destroy'])->whereUuid(['id', 'file'])->name('household.files.destroy');
 });
+// Posts with a chosen audience (W-0541): the home feed, replies, reactions, circles, hide and report.
+Route::middleware('auth')->prefix('posts')->group(function () {
+    $p = \App\Http\Controllers\Personal\PostsController::class;
+    Route::get('/', [$p, 'page'])->name('posts.page');
+    Route::get('/feed', [$p, 'feed'])->name('posts.feed');
+    Route::get('/audiences', [$p, 'audiences'])->name('posts.audiences');
+    Route::post('/', [$p, 'store'])->middleware('throttle:30,1')->name('posts.store');
+    Route::get('/reports', [$p, 'reports'])->name('posts.reports');
+    Route::post('/reports/{report}', [$p, 'decide'])->whereUuid('report')->name('posts.reports.decide');
+    Route::get('/circles', [$p, 'circles'])->name('posts.circles');
+    Route::post('/circles', [$p, 'circleStore'])->middleware('throttle:20,1')->name('posts.circles.store');
+    Route::patch('/circles/{circle}', [$p, 'circleRename'])->whereUuid('circle')->name('posts.circles.rename');
+    Route::delete('/circles/{circle}', [$p, 'circleDestroy'])->whereUuid('circle')->name('posts.circles.destroy');
+    Route::post('/circles/{circle}/members', [$p, 'circleAdd'])->whereUuid('circle')->middleware('throttle:30,1')->name('posts.circles.members.store');
+    Route::delete('/circles/{circle}/members/{user}', [$p, 'circleRemove'])->whereUuid(['circle', 'user'])->name('posts.circles.members.destroy');
+    Route::get('/{post}', [$p, 'show'])->whereUuid('post')->name('posts.show');
+    Route::patch('/{post}', [$p, 'narrow'])->whereUuid('post')->name('posts.narrow');
+    Route::delete('/{post}', [$p, 'destroy'])->whereUuid('post')->name('posts.destroy');
+    Route::post('/{post}/replies', [$p, 'reply'])->whereUuid('post')->middleware('throttle:60,1')->name('posts.replies.store');
+    Route::post('/{post}/react', [$p, 'react'])->whereUuid('post')->name('posts.react');
+    Route::post('/{post}/hide', [$p, 'hide'])->whereUuid('post')->name('posts.hide');
+    Route::delete('/{post}/hide', [$p, 'unhide'])->whereUuid('post')->name('posts.unhide');
+    Route::post('/{post}/report', [$p, 'report'])->whereUuid('post')->middleware('throttle:20,1')->name('posts.report');
+});
 
 // Shared display: the person picker, unlock by display PIN or passkey, guest mode, and the person's own display PIN.
 Route::middleware('auth')->prefix('display')->group(function () {
