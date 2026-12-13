@@ -28,8 +28,9 @@ class NotesApiController extends Controller
             ->where('status', $d['status'] ?? 'active')
             ->when($d['section'] ?? null, fn ($q, $v) => $q->where('section', $v))
             ->when($d['q'] ?? null, function ($q, $v) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $v).'%';
-                $q->where(fn ($w) => $w->where('body', 'ilike', $like)->orWhere('title', 'ilike', $like));
+                // Lane leak-tests (W-0609): the match ignores letter case with lower(), which every database this code runs on accepts.
+                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($v)).'%';
+                $q->where(fn ($w) => $w->whereRaw('lower(body) like ?', [$like])->orWhereRaw('lower(title) like ?', [$like]));
             });
 
         return ['data' => $q->orderByDesc('pinned')->orderByDesc('updated_at')->limit($d['limit'] ?? 200)->get()];
