@@ -21,7 +21,7 @@
    sandbox, public, and sitemap: false (kept out of the full map).
 
    Rules the pin tests/js/pageRegistry.test.mjs holds:
-     - every GET page route in routes/web.php has a row here;
+     - every GET page route in routes/web.php and routes/auth.php has a row here;
      - no two rows share an address;
      - a menu list names pages by id and holds no address of its own.
 
@@ -144,6 +144,9 @@ const PAGE_ROWS = [
     { id: 'launchpad', label: 'Welcome', icon: 'globe', href: '/launchpad', area: 'me', contract: 'index.html' },
     { id: 'join', label: 'You’re invited (arrival)', icon: 'user', href: null, area: 'me', contract: 'civic/join.html', phase: 3 },
     { id: 'onboarding', label: 'Create your account', icon: 'user', href: '/register', area: 'me', contract: 'civic/onboarding.html' },
+    /* The sign-in pages (routes/auth.php). A person reaches them from the front page, not from a menu. */
+    { id: 'sign-in', label: 'Sign in', icon: 'lock', href: '/login', area: 'me', labelKey: 'c_personal.prg_sign_in', sitemap: false },
+    { id: 'sign-in-verify', label: 'Second sign-in step', icon: 'lock', href: '/login/verify', area: 'me', labelKey: 'c_personal.prg_sign_in_verify', sitemap: false },
     { id: 'residency', label: 'Say where you live', icon: 'map-pin', href: '/civic/residency', area: 'me', contract: 'civic/residency.html' },
     { id: 'relocation', label: 'Move somewhere new', icon: 'map', href: '/civic/relocation', area: 'me', contract: 'civic/relocation.html' },
     { id: 'my-record', label: 'My profile', icon: 'file-text', href: '/civic/record', area: 'me', contract: 'civic/my-civic-life.html' },

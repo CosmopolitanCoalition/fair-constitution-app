@@ -2,7 +2,7 @@
 //
 // THE PAGE REGISTRY PIN. resources/js/registry/surfaces.js owns every page address.
 // These checks fail when:
-//   - a GET page route in routes/web.php has no row in the registry;
+//   - a GET page route in routes/web.php or routes/auth.php has no row in the registry;
 //   - two rows share an address, or two rows share an id;
 //   - a row points at an address no route serves;
 //   - a menu list file holds an address of its own;
@@ -107,10 +107,10 @@ function isDataReadOfAPage(address) {
     return !!cut && registered.has(cut[1]);
 }
 
-/** The addresses in routes/web.php that must each have a row. */
+/** The addresses in routes/web.php and routes/auth.php that must each have a row. */
 function pageAddresses() {
     const out = new Set();
-    for (const route of webRoutes) {
+    for (const route of [...webRoutes, ...authRoutes]) {
         // /legislature/{sub?} is also the page /legislature.
         const address = route.replace(/\/\{[^}]+\?\}$/, '') || '/';
         // A route with a record in its address has no row. See the header of surfaces.js.
@@ -124,12 +124,13 @@ function pageAddresses() {
 
 test('the route reader finds the routes', () => {
     assert.ok(webRoutes.length > 300, 'the reader found only ' + webRoutes.length + ' GET routes in routes/web.php');
+    for (const known of ['/login', '/login/verify', '/register']) assert.ok(authRoutes.includes(known), 'the reader lost the route ' + known);
     for (const known of ['/', '/settings/tools', '/household/{id}/files', '/node/reach', '/civic/record', '/system/audit-chain', '/operator/dns', '/dev/electoral-kit']) {
         assert.ok(webRoutes.includes(known), 'the reader lost the route ' + known);
     }
 });
 
-test('every GET page route in routes/web.php has a row', () => {
+test('every GET page route in routes/web.php and routes/auth.php has a row', () => {
     const missing = [...pageAddresses()].filter((address) => !registered.has(address));
     assert.deepEqual(missing, [], 'These page routes have no row in registry/surfaces.js. Add a row, or add the address to NOT_PAGES when it is not a page: ' + missing.join(', '));
 });
