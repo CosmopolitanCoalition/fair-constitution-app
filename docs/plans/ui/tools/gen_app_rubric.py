@@ -5,9 +5,15 @@ The operator's order: one list of work, one list of open questions, default to
 showing only open questions, consolidate the fleets and waves, carry the
 sortable order of operations, one file to pay attention to.
 
-Three tabs render from work.json (built by migrate_to_work.py) plus the
-QUESTIONS/_ANS decision channel kept in this file unchanged:
+Four tabs render from work.json plus the QUESTIONS/_ANS decision channel kept
+in this file unchanged. work.json began as the 2026-09-14 fold made by
+migrate_to_work.py; since then rows are added to it directly, statuses change
+through apply_work_changes.py (work_overrides.json), and the grand plan
+(stages, fleets, blockers, merges) is applied by apply_work_plan.py
+(work_plan.json):
   WORK      the sortable order of operations. Default. Done and moot hidden.
+  PLAN      the grand plan: stages, fleets, the lanes of each fleet and the
+            rows that cover each lane.
   QUESTIONS the operator's decision channel. Copy and Export unchanged.
   ARCHIVE   done and moot items grouped by original list and wave.
 
@@ -16,8 +22,11 @@ Validate:  python3 docs/plans/ui/tools/gen_app_rubric.py --check
 Self-test: python3 docs/plans/ui/tools/gen_app_rubric.py --selftest
 
 --check validates work.json (unique ids, unique order among open items, known
-phases, resolvable depends_on, a done_when on every open item). The generator
-refuses to write when --check fails.
+phases, resolvable depends_on, a done_when on every open item, a known blocker
+on every open item, no dependency on a moot row, a row for every plan lane)
+and the question list (every question is either answered or shown as open on
+the page; see check_questions). The generator refuses to write when --check
+fails.
 """
 import json, io, sys, os
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -775,6 +784,8 @@ for _q in QUESTIONS:
 # work.json load and validation
 # ---------------------------------------------------------------------------
 ACTIONABLE = ('open', 'blocked', 'awaiting_go', 'deferred')
+# What an open row waits on. One real outside part, or none (desk or build work).
+BLOCKERS = ('none', 'second_node', 'provider_account', 'device', 'operator_run')
 
 
 def check_work(work):
@@ -806,17 +817,114 @@ def check_work(work):
                 order_seen[o] = it.get('id')
             if not (it.get('done_when') or '').strip():
                 faults.append('%s: open item has no done_when' % it.get('id'))
+            if it.get('blocker') not in BLOCKERS:
+                faults.append('%s: open item has blocker %r; use one of %s'
+                              % (it.get('id'), it.get('blocker'), ', '.join(BLOCKERS)))
     idset = set(ids)
+    status_of = {it.get('id'): it.get('status') for it in items}
     for it in items:
         for d in it.get('depends_on', []):
             if d not in idset:
                 faults.append('%s: depends_on %s does not resolve' % (it.get('id'), d))
+            elif it.get('status') in ACTIONABLE and status_of.get(d) == 'moot':
+                faults.append('%s: open item depends on moot row %s' % (it.get('id'), d))
+    # The grand plan: every stage names known fleet phases, every fleet phase names a
+    # known stage, and every lane of a fleet has at least one row that exists.
+    stages = work.get('stages', [])
+    stage_ids = {s.get('id') for s in stages}
+    for s in stages:
+        for fid in s.get('fleets', []):
+            if fid not in phase_ids:
+                faults.append('stage %s: fleet %s is not a phase' % (s.get('id'), fid))
+    for p in work.get('phases', []):
+        if 'stage' in p and p.get('stage') not in stage_ids:
+            faults.append('phase %s: unknown stage %r' % (p.get('id'), p.get('stage')))
+        for ln in p.get('lanes', []):
+            rows = ln.get('rows', [])
+            if not rows:
+                faults.append('phase %s lane %s has no row' % (p.get('id'), ln.get('n')))
+            for r in rows:
+                if r not in idset:
+                    faults.append('phase %s lane %s: row %s does not resolve' % (p.get('id'), ln.get('n'), r))
     # The page maps over these fields; a string there throws before any row renders
     # (2026-09-15: three desk-created items carried evidence as a string, Work tab empty).
     for it in items:
         for key in ('evidence', 'depends_on', 'sources', 'history'):
             if not isinstance(it.get(key), list):
                 faults.append('%s: %s must be a list' % (it.get('id'), key))
+    return faults
+
+
+def check_questions(questions=None, answers=None, html=None):
+    """Return a list of fault strings for the question list. Empty list means valid.
+
+    The Questions tab shows a question in exactly two cases: status 'open' (the
+    default view, with its options to pick from) or status 'resolved' (behind
+    "Show resolved"). A question in any other state is on no view, so the
+    operator never sees it. This check holds every question to one of the two:
+
+      answered   the id is in _ANS, so the fold above made it 'resolved' with
+                 the ruling in its detail and no options; or it was written
+                 'resolved' with the ruling already in its detail.
+      open       status 'open', a lane, and two or more options with a key and
+                 a text, which is what the page draws and exports.
+
+    An answer in _ANS for an id that is no question is also a fault (a ruling
+    that the page shows nowhere). With html given, each question id must be in
+    the page data and the page stamp must give the same open count.
+
+    The literal "status":"open" on a question that _ANS answers is history and
+    is left as written; the fold decides what the page shows.
+    """
+    questions = QUESTIONS if questions is None else questions
+    answers = _ANS if answers is None else answers
+    faults = []
+    seen = set()
+    for x in questions:
+        qid = x.get('id')
+        if not qid:
+            faults.append('a question has no id: %r' % (x.get('q') or '')[:60])
+            continue
+        if qid in seen:
+            faults.append('question %s: duplicate id' % qid)
+        seen.add(qid)
+        st = x.get('status')
+        if not (x.get('q') or '').strip():
+            faults.append('question %s: no question text' % qid)
+        if qid in answers:
+            if st != 'resolved':
+                faults.append('question %s: answered in _ANS but status is %r' % (qid, st))
+            if not str(x.get('detail') or '').startswith('RULED = '):
+                faults.append('question %s: answered in _ANS but the ruling is not in its detail' % qid)
+            if x.get('options'):
+                faults.append('question %s: answered in _ANS but still carries options' % qid)
+        elif st == 'resolved':
+            if not (x.get('detail') or '').strip():
+                faults.append('question %s: resolved with no ruling text' % qid)
+        elif st == 'open':
+            opts = x.get('options')
+            if not isinstance(opts, list) or len(opts) < 2:
+                faults.append('question %s: open with fewer than two options' % qid)
+            else:
+                keys = [o.get('k') for o in opts if isinstance(o, dict)]
+                if len(keys) != len(opts) or any(not k for k in keys) or len(set(keys)) != len(keys):
+                    faults.append('question %s: open with a missing or repeated option key' % qid)
+                if any(not (o.get('t') or '').strip() for o in opts if isinstance(o, dict)):
+                    faults.append('question %s: open with an option that has no text' % qid)
+            if x.get('lane') in (None, ''):
+                faults.append('question %s: open with no lane' % qid)
+        else:
+            faults.append('question %s: status %r is neither answered nor open, so the page shows it nowhere' % (qid, st))
+    for qid in answers:
+        if qid not in seen:
+            faults.append('_ANS %s: answer for a question that does not exist' % qid)
+    if html is not None:
+        for x in questions:
+            if x.get('id') and ('"id":%s' % json.dumps(x['id'])) not in html:
+                faults.append('question %s: not in the page data' % x['id'])
+        nopen = len([x for x in questions if x.get('status') == 'open'])
+        if ('%d open questions' % nopen) not in html:
+            faults.append('the page stamp does not show %d open questions' % nopen)
     return faults
 
 
@@ -929,15 +1037,21 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 .flab select{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;color:var(--ink);font:inherit;font-size:.82rem;padding:.3rem .5rem}
 .wgrp-h{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:.4rem .95rem;background:var(--accent-soft);border-top:1px solid var(--line)}
 .tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.stage-h{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:1.1rem 0 .4rem}
+.lane{padding:.55rem .95rem;border-top:1px solid var(--line)}
+.lane-t{font-weight:600}
+.lane-r{display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap;padding:.15rem 0 0 1.2rem;font-size:.9rem}
+.lane-need{padding:.55rem .95rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 </style>
 <div class="wrap">
 <p class="eyebrow">Fair Constitution App · Consolidated Work</p>
 <h1>One list of work. One list of questions.</h1>
 <p class="stamp">%%STAMP%% · click a column to sort · click a row for the detail · done and moot are hidden until you toggle them</p>
 <div class="tiles" id="tiles"></div>
-<div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole punch list in one sortable table: past waves, fleets and the demo lists consolidated. Every closed item is kept as done, so nothing is lost. Open items carry the order of operations. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>, built by <code>migrate_to_work.py</code> from the screens, capabilities, debt, fleet, punch and review lists.</div>
+<div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. Open items carry the order of operations: fleet, then lane. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: six stages, fourteen fleets, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
 <div class="views" role="tablist">
   <button class="view-btn" role="tab" data-v="work" aria-selected="true">Work</button>
+  <button class="view-btn" role="tab" data-v="plan" aria-selected="false">Plan</button>
   <button class="view-btn" role="tab" data-v="questions" aria-selected="false">Open Questions</button>
   <button class="view-btn" role="tab" data-v="archive" aria-selected="false">Archive</button>
 </div>
@@ -946,7 +1060,7 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
   <span id="filters"></span>
 </div>
 <div id="body"></div>
-<p class="foot">Generated from <code>work.json</code> (built by <code>migrate_to_work.py</code>) and the QUESTIONS list in this generator. The Work tab carries the sortable order of operations. Validate with <code>--check</code>.</p>
+<p class="foot">Generated from <code>work.json</code> and the QUESTIONS list in this generator. The grand plan is applied from <code>work_plan.json</code> by <code>apply_work_plan.py</code>. Status changes are applied from <code>work_overrides.json</code> by <code>apply_work_changes.py</code>. Validate with <code>--check</code>.</p>
 </div>
 <script>
 const D=%%DATA%%;
@@ -982,7 +1096,13 @@ function tile(lbl,num,sub){return `<div class="tile"><p class="lbl">${esc(lbl)}<
 function renderTiles(){
   const acts=items.filter(isAct);
   let h='';
-  D.phases.filter(p=>p.id!=='done').forEach(p=>{const n=acts.filter(it=>it.phase===p.id).length;h+=tile(p.name,n,'open items');});
+  const staged={};
+  (D.stages||[]).forEach(s=>{const n=acts.filter(it=>s.fleets.indexOf(it.phase)>=0).length;s.fleets.forEach(f=>staged[f]=1);h+=tile(s.name,n,'open items · '+s.fleets[0]+(s.fleets.length>1?' to '+s.fleets[s.fleets.length-1]:''));});
+  const rest=acts.filter(it=>!staged[it.phase]).length;
+  if(D.stages&&D.stages.length){if(rest)h+=tile('No fleet yet',rest,'open items in older phases');}
+  else D.phases.filter(p=>p.id!=='done').forEach(p=>{const n=acts.filter(it=>it.phase===p.id).length;h+=tile(p.name,n,'open items');});
+  const waits=acts.filter(it=>it.blocker&&it.blocker!=='none').length;
+  h+=tile('Waiting on an outside part',waits,'second node, account, device or operator run');
   h+=tile('Awaiting GO',acts.filter(it=>it.status==='awaiting_go').length,'operator go');
   h+=tile('Blocked',acts.filter(it=>it.status==='blocked').length,'host or ruling');
   h+=tile('Open questions',D.questions.filter(x=>x.status==='open').length,'decisions');
@@ -991,10 +1111,10 @@ function renderTiles(){
 function ctrlHTML(){
   if(view==='work'){
     const sel=(id,cur,vals,lab)=>`<label class="flab">${id[0].toUpperCase()+id.slice(1)} <select id="f_${id}">`+vals.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v==='all'?'all':(lab?lab(v):v))}</option>`).join('')+`</select></label>`;
-    const phs=['all'].concat(D.phases.filter(p=>p.id!=='done').map(p=>p.id));
+    const phs=['all'].concat(D.phases.filter(p=>p.id!=='done'&&(p.stage||items.some(it=>it.phase===p.id&&isAct(it)))).map(p=>p.id));
     const kinds=['all'].concat([...new Set(items.map(i=>i.kind))].sort());
     const stats=['all'].concat([...new Set(items.map(i=>i.status))].sort());
-    const blks=['all'].concat([...new Set(items.map(i=>i.blocker))].sort());
+    const blks=['all'].concat([...new Set(items.filter(i=>showDone||isAct(i)).map(i=>i.blocker||''))].sort());
     return sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
   }
   if(view==='questions'){return `<button class="chip" id="qres" aria-pressed="${qShowResolved}">Show resolved</button>`;}
@@ -1017,7 +1137,7 @@ function workRows(){
     if(flt.phase!=='all'&&it.phase!==flt.phase)return false;
     if(flt.kind!=='all'&&it.kind!==flt.kind)return false;
     if(flt.status!=='all'&&it.status!==flt.status)return false;
-    if(flt.blocker!=='all'&&it.blocker!==flt.blocker)return false;
+    if(flt.blocker!=='all'&&(it.blocker||'')!==flt.blocker)return false;
     if(showChanged&&!changed(it.id))return false;
     if(q){const hay=(it.id+' '+it.title+' '+it.detail+' '+it.done_when+' '+it.sources.map(s=>s.list+' '+s.ref).join(' ')).toLowerCase();if(hay.indexOf(q)<0)return false;}
     return true;
@@ -1034,6 +1154,8 @@ function exportChanges(){
   if(L.length===1)L.push('\n(no changes)');
   return L.join('\n');
 }
+// An evidence entry is {label, href} on migrated rows and a plain path on desk-created rows.
+function evHTML(e){return typeof e==='string'?`<span class="meta">${esc(e)}</span>`:`<a href="${esc(e.href)}">${esc(e.label)}</a>`;}
 function detailHTML(it){
   const idmap={};items.forEach(x=>idmap[x.id]=x.title);
   let h='<dl>';
@@ -1041,7 +1163,7 @@ function detailHTML(it){
   if(it.detail)h+=`<dt>Detail</dt><dd>${hi(it.detail)}</dd>`;
   if(it.depends_on&&it.depends_on.length)h+=`<dt>Depends on</dt><dd>${it.depends_on.map(d=>`<span class="srcbadge">${esc(d)}</span>${esc(idmap[d]||'')}`).join(' · ')}</dd>`;
   if(it.sources&&it.sources.length)h+=`<dt>Sources</dt><dd>${it.sources.map(s=>`<span class="srcbadge">${esc(s.list)}${s.wave?' '+esc(s.wave):''}</span>${esc(s.ref)}`).join('<br>')}</dd>`;
-  if(it.evidence&&it.evidence.length)h+=`<dt>Evidence</dt><dd>${it.evidence.map(e=>`<a href="${esc(e.href)}">${esc(e.label)}</a>`).join(' · ')}</dd>`;
+  if(it.evidence&&it.evidence.length)h+=`<dt>Evidence</dt><dd>${it.evidence.map(evHTML).join(' · ')}</dd>`;
   if(it.history&&it.history.length)h+=`<dt>History</dt><dd><ul>${it.history.map(x=>`<li><span class="meta">${esc(x.date)}</span> ${hi(x.note)}</li>`).join('')}</ul></dd>`;
   return h+'</dl>'+ovrHTML(it);
 }
@@ -1076,13 +1198,43 @@ function archiveView(){
     waves.forEach(w=>{
       h+=`<div class="wgrp-h">wave ${esc(w)} · ${g[l][w].length}</div>`;
       g[l][w].forEach(it=>{
-        const ev=(it.evidence||[]).map(e=>`<a href="${esc(e.href)}">${esc(e.label)}</a>`).join(' · ');
+        const ev=(it.evidence||[]).map(evHTML).join(' · ');
         h+=`<div class="scr"><button class="scr-head" aria-expanded="false"><span class="dot d-${SCO[it.status]}"></span><span class="scr-title">${hi(it.title)}</span><span class="pill p-${it.status}">${SLB[it.status]}</span></button><div class="detail hidden"><dl><dt>Detail</dt><dd>${hi(it.detail)}</dd>${ev?`<dt>Evidence</dt><dd>${ev}</dd>`:''}<dt>Id</dt><dd class="meta">${esc(it.id)}</dd></dl></div></div>`;
       });
     });
     h+='</div></section>';
   });
   return h||'<div class="detail">No archived items.</div>';
+}
+// Plan tab: stages, fleets, the lanes of each fleet and the rows that cover each lane.
+function planView(){
+  if(!D.stages||!D.stages.length)return '<div class="detail">No plan is stored in work.json.</div>';
+  const byId={};items.forEach(it=>byId[it.id]=it);
+  const ph={};D.phases.forEach(p=>ph[p.id]=p);
+  const rowLine=id=>{const it=byId[id];if(!it)return '';const b=it.blocker&&it.blocker!=='none'?` <span class="srcbadge">${esc(it.blocker)}</span>`:'';return `<div class="lane-r"><span class="meta">${esc(it.id)}</span><span>${hi(it.title)}</span><span class="pill p-${it.status}">${SLB[it.status]||it.status}</span>${b}</div>`;};
+  const match=t=>!q||String(t).toLowerCase().indexOf(q)>=0;
+  let h='<p class="stamp">Six stages, fourteen fleets. Each lane lists the rows that cover it. Open a fleet to see its lanes.</p>';
+  D.stages.forEach(s=>{
+    h+=`<h2 class="stage-h">${esc(s.name)}</h2>`;
+    s.fleets.forEach(fid=>{
+      const p=ph[fid];if(!p)return;
+      const mine=items.filter(it=>it.phase===fid&&isAct(it));
+      const laneIds={};(p.lanes||[]).forEach(l=>l.rows.forEach(r=>laneIds[r]=1));
+      const extra=mine.filter(it=>!laneIds[it.id]);
+      const closed=Object.keys(laneIds).filter(id=>byId[id]&&!isAct(byId[id])).length;
+      const waits=mine.filter(it=>it.blocker&&it.blocker!=='none').length;
+      const hit=q&&(match(p.name)||(p.lanes||[]).some(l=>match(l.text)||l.rows.some(r=>byId[r]&&match(byId[r].id+' '+byId[r].title)))||extra.some(it=>match(it.id+' '+it.title)));
+      h+=`<section class="area"><button class="area-head" aria-expanded="${hit?'true':'false'}"><span class="area-name">${esc(p.name)}</span><span class="bar"></span><span class="counts">${mine.length} open · ${waits} waiting · ${closed} closed</span><span class="chev">›</span></button><div class="rows${hit?'':' hidden'}">`;
+      h+=`<div class="lane-need">${esc(p.goal||'')}${p.needs?' '+esc(p.needs):''}</div>`;
+      (p.lanes||[]).forEach(l=>{h+=`<div class="lane"><div class="lane-t">${l.n}. ${hi(l.text)}</div>${l.rows.map(rowLine).join('')}</div>`;});
+      if(extra.length)h+=`<div class="lane"><div class="lane-t">Other open rows in this fleet</div>${extra.map(it=>rowLine(it.id)).join('')}</div>`;
+      h+='</div></section>';
+    });
+  });
+  const staged={};D.stages.forEach(s=>s.fleets.forEach(f=>staged[f]=1));
+  const rest=items.filter(it=>isAct(it)&&!staged[it.phase]);
+  if(rest.length){h+=`<h2 class="stage-h">No fleet yet</h2><section class="area"><button class="area-head" aria-expanded="false"><span class="area-name">Open rows that no lane on the plan covers</span><span class="bar"></span><span class="counts">${rest.length} open</span><span class="chev">›</span></button><div class="rows hidden"><div class="lane">${rest.map(it=>rowLine(it.id)).join('')}</div></div></section>`;}
+  return h;
 }
 function questionsView(){
   const vis=D.questions.filter(r=>(r.status==='open'||(qShowResolved&&r.status==='resolved'))&&(!q||(r.q+' '+r.detail).toLowerCase().includes(q)));
@@ -1104,6 +1256,9 @@ function render(){
     b.querySelectorAll('.wreset').forEach(bt=>bt.addEventListener('click',e=>{const id=e.target.dataset.id;saveOvr(id,'sel','');saveOvr(id,'notes','');const open=[...b.querySelectorAll('tr.drow:not(.hidden)')].map(x=>x.dataset.for);render();open.forEach(x=>{const dr=b.querySelector('tr.drow[data-for="'+CSS.escape(x)+'"]');if(dr)dr.classList.remove('hidden');});}));
     const wx=document.getElementById('wexport');if(wx)wx.addEventListener('click',()=>{const txt=exportChanges();const o=document.getElementById('wexport-out');o.textContent=txt;document.getElementById('wexport-wrap').classList.remove('hidden');try{navigator.clipboard.writeText(txt);}catch(e){}});
     const wc=document.getElementById('wexport-copy');if(wc)wc.addEventListener('click',()=>{const t=document.getElementById('wexport-out').textContent;const done=()=>{wc.textContent='✓ Copied';wc.classList.add('ok');setTimeout(()=>{wc.textContent='⧉ Copy';wc.classList.remove('ok');},1400);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>{});}else{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();}});
+    return;}
+  if(view==='plan'){b.innerHTML=planView();
+    b.querySelectorAll('.area-head').forEach(hh=>{const list=hh.nextElementSibling;if(!list)return;hh.addEventListener('click',()=>{const hid=list.classList.toggle('hidden');hh.setAttribute('aria-expanded',String(!hid));});});
     return;}
   if(view==='archive'){b.innerHTML=archiveView();
     b.querySelectorAll('.area-head').forEach(hh=>{const list=hh.nextElementSibling;if(!list)return;hh.addEventListener('click',()=>{const hid=list.classList.toggle('hidden');hh.setAttribute('aria-expanded',String(!hid));});});
@@ -1136,14 +1291,14 @@ renderTiles();buildControls();render();
 
 def build_html(work):
     data = {'asOf': work.get('asOf'), 'head': work.get('head'),
-            'phases': work.get('phases', []), 'items': work.get('items', []),
-            'questions': QUESTIONS}
+            'phases': work.get('phases', []), 'stages': work.get('stages', []),
+            'items': work.get('items', []), 'questions': QUESTIONS}
     acts = [it for it in work.get('items', []) if it.get('status') in ACTIONABLE]
     qopen = len([x for x in QUESTIONS if x['status'] == 'open'])
     stamp = ('As of %s · main @ %s · %d open work items · %d open questions · one file'
              % (work.get('asOf'), work.get('head'), len(acts), qopen))
     return (TEMPLATE
-            .replace('%%DATA%%', json.dumps(data, separators=(',', ':')))
+            .replace('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))
             .replace('%%STAMP%%', stamp))
 
 
@@ -1179,6 +1334,46 @@ def selftest():
     assert any('duplicate order' in x for x in f), f
     assert any('does not resolve' in x for x in f), f
     assert any('done_when' in x for x in f), f
+    # blocker values, a dependency on a moot row, and the plan lanes
+    planned = json.loads(json.dumps(good))
+    planned['stages'] = [{'id': 'S0', 'name': 'Stage 0', 'fleets': ['P1']}]
+    planned['phases'][0].update({'stage': 'S0', 'lanes': [{'n': 1, 'text': 'a lane', 'rows': ['W-0001']}]})
+    assert check_work(planned) == [], check_work(planned)
+    planned['items'][0]['blocker'] = 'operator_go'
+    planned['items'][0]['depends_on'] = ['W-0002']
+    planned['items'][1]['status'] = 'moot'
+    planned['phases'][0]['lanes'].append({'n': 2, 'text': 'no row', 'rows': []})
+    planned['phases'][0]['lanes'].append({'n': 3, 'text': 'bad row', 'rows': ['W-9999']})
+    planned['stages'].append({'id': 'S1', 'name': 'Stage 1', 'fleets': ['F9']})
+    f = check_work(planned)
+    assert any('has blocker' in x for x in f), f
+    assert any('depends on moot row' in x for x in f), f
+    assert any('lane 2 has no row' in x for x in f), f
+    assert any('row W-9999 does not resolve' in x for x in f), f
+    assert any('fleet F9 is not a phase' in x for x in f), f
+    # questions: every question is answered or shown as open
+    qs = [
+        {'id': 'a', 'q': 'A?', 'status': 'resolved', 'lane': 'x', 'detail': 'RULED = A. yes'},
+        {'id': 'b', 'q': 'B?', 'status': 'open', 'lane': 'x', 'detail': 'd',
+         'options': [{'k': 'A', 't': 'one'}, {'k': 'B', 't': 'two'}]},
+        {'id': 'c', 'q': 'C?', 'status': 'resolved', 'lane': 'x', 'detail': 'ruled in the text'},
+    ]
+    assert check_questions(qs, {'a': ('A', 'yes', '')}) == [], check_questions(qs, {'a': ('A', 'yes', '')})
+    badq = [
+        {'id': 'a', 'q': 'A?', 'status': 'open', 'lane': 'x', 'detail': 'never folded',
+         'options': [{'k': 'A', 't': 'one'}, {'k': 'B', 't': 'two'}]},
+        {'id': 'b', 'q': 'B?', 'status': 'open', 'lane': 'x', 'detail': 'd', 'options': [{'k': 'A', 't': 'one'}]},
+        {'id': 'c', 'q': 'C?', 'status': 'parked', 'lane': 'x', 'detail': 'd'},
+        {'id': 'c', 'q': 'C again?', 'status': 'resolved', 'lane': 'x', 'detail': ''},
+    ]
+    f = check_questions(badq, {'a': ('A', 'yes', ''), 'zz': ('A', 'yes', '')})
+    assert any('answered in _ANS but status' in x for x in f), f
+    assert any('fewer than two options' in x for x in f), f
+    assert any('neither answered nor open' in x for x in f), f
+    assert any('duplicate id' in x for x in f), f
+    assert any('no ruling text' in x for x in f), f
+    assert any('does not exist' in x for x in f), f
+    assert check_questions() == [], ('the real question list failed its check', check_questions()[:10])
     # the real file, if present, must pass
     p = os.path.join(_HERE, 'work.json')
     if os.path.exists(p):
@@ -1188,6 +1383,7 @@ def selftest():
         # and it must render
         h = build_html(real)
         assert '<title>' in h and '%%DATA%%' not in h
+        assert check_questions(html=h) == [], check_questions(html=h)[:10]
     print('gen_app_rubric selftest OK')
 
 
@@ -1198,19 +1394,30 @@ def main():
         return
     work = load_work()
     faults = check_work(work)
+    # the question check reads the page data too, so a question that the page would not carry is a fault
+    qfaults = check_questions(html=build_html(work)) if not faults else check_questions()
     if '--check' in argv:
-        if faults:
-            print('work.json FAILED --check:')
-            for x in faults:
-                print('  -', x)
+        if faults or qfaults:
+            if faults:
+                print('work.json FAILED --check:')
+                for x in faults:
+                    print('  -', x)
+            if qfaults:
+                print('QUESTIONS FAILED --check:')
+                for x in qfaults:
+                    print('  -', x)
             sys.exit(1)
-        print('work.json OK ·', len(work.get('items', [])), 'items ·',
-              sum(1 for it in work['items'] if it['status'] in ACTIONABLE), 'open ·',
-              len(work.get('phases', [])), 'phases')
+        acts = [it for it in work['items'] if it['status'] in ACTIONABLE]
+        print('work.json OK ·', len(work.get('items', [])), 'items ·', len(acts), 'open ·',
+              len(work.get('phases', [])), 'phases ·', len(work.get('stages', [])), 'stages')
+        print('blockers ·', ' · '.join('%s %d' % (b, sum(1 for it in acts if it.get('blocker') == b)) for b in BLOCKERS))
+        print('questions OK ·', len(QUESTIONS), 'questions ·',
+              sum(1 for x in QUESTIONS if x['status'] == 'resolved'), 'answered ·',
+              sum(1 for x in QUESTIONS if x['status'] == 'open'), 'open on the page')
         return
-    if faults:
-        print('REFUSING TO WRITE: work.json failed --check:')
-        for x in faults:
+    if faults or qfaults:
+        print('REFUSING TO WRITE: --check failed:')
+        for x in faults + qfaults:
             print('  -', x)
         sys.exit(1)
     html = build_html(work)
