@@ -24080,10 +24080,10 @@
     {
       "id": "W-0570",
       "title": "One page registry; every menu is derived from it",
-      "phase": "F1",
-      "order": 1,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "The inventory found six menu lists with no shared source and about 25 pages in no menu.",
       "done_when": "Open each menu: the side menu, the Settings menu, the node menu, the host menu, the assistant bar and the home tiles. Every entry comes from the registry file. Every page a person may open is in a menu or is marked as reached from another page. A test fails when a page is in no list.",
@@ -24101,16 +24101,24 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 1."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Built and on the demo box. One registry file owns 172 page addresses. The side menu, the Settings menu, the node menu, the host menu, the assistant bar and the home tiles are made from it. Proof: tests/js/pageRegistry.test.mjs (11 checks) and NavRoleGateParityTest pass. Seen in Edge: Settings menu, node tabs, home tiles."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set done. Desk 2026-12-13, grand plan fleet 1. Built and on the demo box. One registry file owns 172 page addresses. The side menu, the Settings menu, the node menu, the host menu, the assistant bar and the home tiles are made from it. Proof: tests/js/pageRegistry.test.mjs (11 checks) and NavRoleGateParityTest pass. Seen in Edge: Settings menu, node tabs, home tiles."
         }
       ]
     },
     {
       "id": "W-0571",
       "title": "Retire the old shell, the old menu file and one dead page",
-      "phase": "F1",
-      "order": 2,
+      "phase": "done",
+      "order": null,
       "kind": "debt",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "One shell remains. The old shell components and the old menu file leave the code.",
       "done_when": "Search the code for the old shell and the old menu file: no page uses them. Open ten pages that used the old shell: each opens in the one shell. The address of the dead page redirects or answers not found.",
@@ -24130,16 +24138,24 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 2."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Built and on the demo box. The old shell, the old menu file, three old shell parts and the dead operator page are deleted. The four Dev pages and Operations use the one shell. Seen in Edge: /operator/operations. Flag: its sign-in notice is a white card on the dark page."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set done. Desk 2026-12-13, grand plan fleet 1. Built and on the demo box. The old shell, the old menu file, three old shell parts and the dead operator page are deleted. The four Dev pages and Operations use the one shell. Seen in Edge: /operator/operations. Flag: its sign-in notice is a white card on the dark page."
         }
       ]
     },
     {
       "id": "W-0572",
       "title": "Define the undefined style names; shared card and form classes",
-      "phase": "F1",
-      "order": 3,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "The inventory found 23 style names that pages use and no file defines. Newer personal pages show almost no styling.",
       "done_when": "A scan of the page files finds no style name without a definition. Open Messages, Notes and Contacts: buttons, cards and fields look the same as on the community home page.",
@@ -24157,6 +24173,14 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 3."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Built and on the demo box. Undefined style names: 32 before, 0 after (scripts/style/undefined-css-vars.mjs; pin styleUndefinedVars 7 checks). Card, field, button and list rules apply outside Settings. Seen in Edge: Messages and Notes now show cards and styled fields. Contacts was not viewed."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set done. Desk 2026-12-13, grand plan fleet 1. Built and on the demo box. Undefined style names: 32 before, 0 after (scripts/style/undefined-css-vars.mjs; pin styleUndefinedVars 7 checks). Card, field, button and list rules apply outside Settings. Seen in Edge: Messages and Notes now show cards and styled fields. Contacts was not viewed."
         }
       ]
     },
@@ -24186,6 +24210,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: the node menu is made from the registry and marks the current page. Two merged pages left the strip (5 tabs). The other node pages are reached from Settings or the full map. One frame for all node pages is not done."
         }
       ]
     },
@@ -24213,6 +24241,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 5."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1, on the demo box. Video list: 5.5 s to 0.18 s (48 KB, paged). Reach document: 3.2 s to 0.08 s (kept copy). Chat room creation refused with status 429: cause was the chat server rate limit on the app's own resident accounts; setting changed, none since 15:16 UTC on 2026-12-13. Chat read: bounded at 4 s with a pause after a miss (was 15 s); still over the 1 s target when the chat server does not answer. Web workers sized from the container: 6 workers, 198 MB each (was 16 workers with a 6 GB cap in a 587 MB container). Test runs log to their own file. Open: 7,017 old failed jobs remain (jobs:failed-report removes them only with a flag); one day of logs to watch; meeting rooms and private rooms still create the chat room inside the page request."
         }
       ]
     },
@@ -24242,16 +24274,20 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: the simulation, map and autoscale pumps return after one cheap read when their engine has no active run (BoxRuntimeTest, 15 tests). Not checked: a clean install, and a ten-minute watch of the scheduler."
         }
       ]
     },
     {
       "id": "W-0576",
       "title": "Documents: old plans marked as history, node documents refreshed, counts corrected",
-      "phase": "F1",
-      "order": 9,
+      "phase": "done",
+      "order": null,
       "kind": "content",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "The code is the authority. Planning documents are history.",
       "done_when": "Open any plan document dated before 2026-12: its first lines say it is history and name the current document. The node documents give the same form count, page count and kit names as the code.",
@@ -24269,16 +24305,24 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 7."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Built. Node documents refreshed against the code. Form count 132 matches the pin. CLAUDE.md has a pointer section; no ruling text changed. Proof: tests/Unit/DocumentsInOrderTest.php (4 tests, 514 assertions) passes on the demo box."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set done. Desk 2026-12-13, grand plan fleet 1. Built. Node documents refreshed against the code. Form count 132 matches the pin. CLAUDE.md has a pointer section; no ruling text changed. Proof: tests/Unit/DocumentsInOrderTest.php (4 tests, 514 assertions) passes on the demo box."
         }
       ]
     },
     {
       "id": "W-0577",
       "title": "Work list: each open row names what it waits for; duplicates merged",
-      "phase": "F1",
-      "order": 10,
+      "phase": "done",
+      "order": null,
       "kind": "debt",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Built by apply_work_plan.py from work_plan.json. The blocker values are second_node, provider_account, device, operator_run and none.",
       "done_when": "Run python3 docs/plans/ui/tools/gen_app_rubric.py --check: it passes. In the Work tab pick each blocker value in the filter: every open row is under one of the five values. W-0531, W-0529 and W-0507 show as moot and name the row that carries them.",
@@ -24296,16 +24340,24 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 8."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Built. gen_app_rubric.py --check passes. Every open row carries one of five blocker values (none 103, operator_run 24, provider_account 19, device 16, second_node 12). W-0531, W-0529 and W-0507 are moot and name the row that carries them. 100 plan rows added for fleets F1 to F14."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set done. Desk 2026-12-13, grand plan fleet 1. Built. gen_app_rubric.py --check passes. Every open row carries one of five blocker values (none 103, operator_run 24, provider_account 19, device 16, second_node 12). W-0531, W-0529 and W-0507 are moot and name the row that carries them. 100 plan rows added for fleets F1 to F14."
         }
       ]
     },
     {
       "id": "W-0578",
       "title": "Old documents archived in date order; every document points to the latest",
-      "phase": "F1",
-      "order": 11,
+      "phase": "done",
+      "order": null,
       "kind": "content",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruled 2026-12-13: older documents are archived in date order and never deleted.",
       "done_when": "Open the archive folder: the documents are in date order and none was deleted. Open any archived document: its first lines link to the latest document on the same subject.",
@@ -24323,6 +24375,14 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 9."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Built. 125 old documents moved to docs/archive/<year-month>/ by the month of their last change; none deleted. Each starts with a line that says it is history and names what replaced it. docs/README.md is the one entry point with a dated index."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set done. Desk 2026-12-13, grand plan fleet 1. Built. 125 old documents moved to docs/archive/<year-month>/ by the month of their last change; none deleted. Each starts with a line that says it is history and names what replaced it. docs/README.md is the one entry point with a dated index."
         }
       ]
     },
@@ -24352,6 +24412,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 10."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: /node/assistant/tools is merged into /settings/tools and /node/assistant/surfaces into /settings/interfaces; both old addresses redirect. Seen in Edge: /settings/tools. Names changed where two pages only shared a word (Links and peers). Open: two message lists remain (the private rooms page and Messages); /node/assistant holds a choice that no code reads."
         }
       ]
     },
