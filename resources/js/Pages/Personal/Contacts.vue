@@ -10,6 +10,11 @@ import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+// folders-books lane (W-0605): the contact book the list shows, and the person's books.
+import GroupingBar from '@/Components/Personal/GroupingBar.vue';
+import GroupingMove from '@/Components/Personal/GroupingMove.vue';
+import { isOneGrouping, moveToGrouping } from '@/lib/groupings';
+const book = ref('all'), books = ref([]);
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own cards only.
@@ -30,12 +35,13 @@ async function run(action) {
 let shown = '', asked = 0;
 async function list(q) {
     const n = ++asked;
-    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}`)).data;
+    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}${book.value !== 'all' ? `&grouping=${book.value}` : ''}`)).data; // folders-books lane: one book or all
     if (n === asked) { contacts.value = rows; shown = q; }
 }
 const load = () => list(query.value);
 onMounted(() => run(load));
 const search = () => run(load);
+watch(book, () => run(() => list(shown))); // folders-books lane
 // Another screen of the same person changed a contact. Read the list again in the background, and
 // the open card when it is one of the changed ones. The forms are not touched, so typing stays.
 let stale = null;
@@ -55,7 +61,9 @@ watch(busy, on => { if (!on && stale) refresh(stale); });
 useChangeFeed(['contact'], refresh);
 const add = () => run(async () => {
     const f = form.value;
-    await wapi('/contacts', 'POST', { name: f.name, phone: f.phone || null, email: f.email || null, organization: f.organization || null });
+    const made = await wapi('/contacts', 'POST', { name: f.name, phone: f.phone || null, email: f.email || null, organization: f.organization || null });
+    // folders-books lane: a new contact goes into the book the list shows.
+    if (isOneGrouping(book.value)) await moveToGrouping('contact_book', made.data.id, book.value);
     form.value = { name: '', phone: '', email: '', organization: '' };
     await load();
 });
@@ -90,12 +98,15 @@ useSpoken('list', cmd => {
                 <Field :label="t('c_personal.crm_search')"><template #control="{ id }"><input :id="id" v-model="query" type="search" maxlength="120" class="field-input"></template></Field>
                 <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.crm_search_go') }}</Btn>
             </form>
+            <!-- folders-books lane (W-0605) -->
+            <GroupingBar kind="contact_book" v-model="book" v-model:groupings="books" />
             <p v-if="!contacts.length" class="muted">{{ t('c_personal.crm_none') }}</p>
             <ul class="ws-list">
                 <li v-for="c in contacts" :key="c.id">
                     <Btn variant="secondary" :disabled="busy" @click="show(c.id)">{{ c.name }}</Btn>
                     <span class="muted"> {{ [c.organization, c.phone, c.email].filter(Boolean).join(' · ') }}</span>
                     <span v-if="c.contact_class !== 'standard'"> · {{ t('c_personal.crm_class_' + c.contact_class) }}</span>
+                    <GroupingMove v-if="c.user_id === me" kind="contact_book" :item="c.id" :current="c.grouping_id" :groupings="books" :label="c.name" @moved="run(() => list(shown))" />
                 </li>
             </ul>
         </section>

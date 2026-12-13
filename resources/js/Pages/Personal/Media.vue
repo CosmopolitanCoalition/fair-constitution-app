@@ -5,6 +5,11 @@ import { mediaSrc, playItem, player } from '@/lib/player';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+// folders-books lane (W-0605): the library the list shows, and the person's libraries.
+import { watch } from 'vue';
+import GroupingBar from '@/Components/Personal/GroupingBar.vue';
+import GroupingMove from '@/Components/Personal/GroupingMove.vue';
+const library = ref('all'), libraries = ref([]);
 
 const { t } = useI18n();
 const error = ref('');
@@ -12,7 +17,7 @@ const path = ref('');
 const items = ref([]);
 async function load(p = '') {
     try {
-        const r = await fetch(`/workspace/media/browse?path=${encodeURIComponent(p)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        const r = await fetch(`/workspace/media/browse?path=${encodeURIComponent(p)}&library=${encodeURIComponent(library.value)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `Request failed (${r.status})`);
         const out = await r.json();
         path.value = out.path; items.value = out.items; error.value = '';
@@ -34,6 +39,7 @@ useSpoken('media', a => {
     } else sayToPage('player', a);
 });
 onMounted(() => load());
+watch(library, () => load(path.value)); // folders-books lane
 </script>
 
 <template>
@@ -43,6 +49,8 @@ onMounted(() => load());
 
         <section class="app-setting-card" aria-labelledby="md-list">
             <h2 id="md-list">/{{ crumbs.join('/') }}</h2>
+            <!-- folders-books lane (W-0605) -->
+            <GroupingBar kind="media_library" v-model="library" v-model:groupings="libraries" />
             <Btn v-if="path" variant="secondary" @click="up">{{ t('c_personal.md_up') }}</Btn>
             <p v-if="!items.length && !error" class="muted">{{ t('c_personal.notes_none') }}</p>
             <Btn variant="secondary" :pressed="tiles" @click="setTiles(!tiles)">{{ t('c_personal.md_tiles') }}</Btn>
@@ -53,6 +61,7 @@ onMounted(() => load());
                         <span v-else :class="{ 'md-big': tiles }" aria-hidden="true">{{ it.dir ? '▣' : it.kind === 'audio' ? '♪' : it.kind === 'image' ? '▧' : '▶' }}</span>
                         <span>{{ it.name }}</span>
                     </Btn>
+                    <GroupingMove kind="media_library" :item="it.path" :current="it.library" :groupings="libraries" :label="it.name" @moved="load(path)" />
                 </li>
             </ul>
         </section>

@@ -12,7 +12,7 @@ class CrmApiController extends Controller
 {
     public function contacts(Request $r)
     {
-        $d = $r->validate(['q' => 'nullable|string|max:120', 'limit' => 'nullable|integer|min:1|max:200']);
+        $d = $r->validate(['q' => 'nullable|string|max:120', 'limit' => 'nullable|integer|min:1|max:200', 'grouping' => 'nullable|string|max:36']);
         // Own contacts, and the contact cards other people opened to the person (W-0504).
         $shared = app(\App\Services\Sharing\Audience::class)->readable((string) $r->user()->id, 'contact');
         $q = DB::table('crm_contacts')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('id', $shared))->whereNull('deleted_at')
@@ -20,6 +20,9 @@ class CrmApiController extends Controller
                 $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $v).'%';
                 $q->where(fn ($w) => $w->whereRaw('lower(name) like ?', [strtolower($like)])->orWhereRaw('lower(organization) like ?', [strtolower($like)])->orWhereRaw('lower(email) like ?', [strtolower($like)]));
             });
+
+        // folders-books lane (W-0605): one contact book, the contacts with no book, or all when nothing is asked.
+        $q = app(\App\Services\Personal\Groupings::class)->scope($q, (string) $r->user()->id, 'contact_book', $d['grouping'] ?? null);
 
         return ['data' => $q->orderBy('name')->limit($d['limit'] ?? 50)->get()];
     }

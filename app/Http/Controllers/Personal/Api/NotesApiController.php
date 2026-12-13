@@ -19,6 +19,7 @@ class NotesApiController extends Controller
             'status' => 'nullable|in:active,done,archived',
             'q' => 'nullable|string|max:120',
             'limit' => 'nullable|integer|min:1|max:500',
+            'grouping' => 'nullable|string|max:36', // folders-books lane (W-0605): all, default, or the id of one folder
         ]);
         // Own notes, the notes of the person's households, and single notes opened to the person (W-0504).
         $audience = app(\App\Services\Sharing\Audience::class);
@@ -31,6 +32,9 @@ class NotesApiController extends Controller
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $v).'%';
                 $q->where(fn ($w) => $w->where('body', 'ilike', $like)->orWhere('title', 'ilike', $like));
             });
+
+        // folders-books lane (W-0605): one folder, the notes with no folder, or all when nothing is asked.
+        $q = app(\App\Services\Personal\Groupings::class)->scope($q, (string) $r->user()->id, 'note_folder', $d['grouping'] ?? null);
 
         return ['data' => $q->orderByDesc('pinned')->orderByDesc('updated_at')->limit($d['limit'] ?? 200)->get()];
     }
