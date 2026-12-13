@@ -13,6 +13,9 @@ url: http://nginx
 as_token: {{AS_TOKEN}}
 hs_token: {{HS_TOKEN}}
 sender_localpart: cga-appservice
+# The app makes rooms and posts for residents (@u-*) in bursts. The homeserver's per-user rate
+# limit is for outside clients; with it on, room creation is refused with status 429.
+rate_limited: false
 # Receive ephemeral EDUs (typing/receipts) — harmless, useful for the live client later.
 de.sorunome.msc2409.push_ephemeral: true
 namespaces:
