@@ -3,6 +3,7 @@ import { registerAppWorker } from './lib/installedApp.js';
 import { createApp, h } from 'vue';
 import { createInertiaApp, router, usePage } from '@inertiajs/vue3';
 import { startPhoneApp } from './lib/phoneApp.js';
+import { startScreenActs } from './lib/screenActs.js';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import DeviceShell from '@/Layouts/DeviceShell.vue';
 import NavigationProgress from '@/Components/Shell/NavigationProgress.vue';
@@ -70,6 +71,8 @@ createInertiaApp({
         // The phone app (W-0548): the badge, a tapped notification and sign-out. The signed-in person is read from the page each time.
         const shown = usePage();
         startPhoneApp({ signedIn: () => Boolean(shown.props?.auth?.user), router });
+        // Send to screen (W-0591): after the assistant answers "show a page", this screen opens the page.
+        startScreenActs({ axios: window.axios, router });
     },
 }).catch((error) => {
     const notice = document.getElementById('initial-page-loading');

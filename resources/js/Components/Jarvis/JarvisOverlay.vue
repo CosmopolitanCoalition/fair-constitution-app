@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
 import { router, usePage } from '@inertiajs/vue3';
 import CallCard from '@/Components/Jarvis/CallCard.vue';
 import { holdForPage, sayToPage } from '@/lib/spokenAct';
+import { runScreenAct } from '@/lib/screenActs';
 import { player } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
 import { wapi } from '@/lib/workspaceApi';
@@ -74,6 +75,8 @@ function take(j) {
     presence.value = j.presence; card.value = j.card; pending.value = j.pending; hasPhone.value = j.phone;
     duck(j.presence?.age < 90 ? j.presence.state : 'idle');
     follow(j.act);
+    // W-0591: a page sent to this screen by name, or asked from this screen. It runs once.
+    runScreenAct(j.screen_act, { visit: href => router.visit(href), here: () => page.url });
 }
 async function poll() {
     try {

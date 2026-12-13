@@ -286,6 +286,11 @@ Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/shell/devices/act', [$s, 'deviceAct'])->middleware('throttle:60,1,jv-scp-device-act')->name('display.shell.devices.act');
 });
 
+// Send to screen (W-0591): a screen takes its next act, once. The same call marks a paired screen as online.
+Route::middleware('auth')->prefix('display')->group(function () {
+    Route::post('/acts/take', [\App\Http\Controllers\Device\ScreenActController::class, 'take'])->middleware('throttle:120,1,jv-sts-take')->name('display.acts.take');
+});
+
 // Room broadcasts: a person in a live room sends it out through this node's stream server.
 Route::middleware('auth')->prefix('broadcasts')->group(function () {
     $b = \App\Http\Controllers\Broadcast\BroadcastController::class;

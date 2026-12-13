@@ -27,6 +27,8 @@ class OverlayController extends Controller
 
         return ['presence' => $approvals->presence($uid), 'card' => $card, 'pending' => $a->count(),
             'act' => \App\Services\Assistant\VoiceCommands::screenAct($uid),
+            // W-0591: the next act sent to this screen by name, or asked from this screen. It is given once.
+            'screen_act' => rescue(fn () => app(\App\Services\Devices\ScreenActs::class)->next($r), null, false),
             'phone' => DB::table('user_integrations')->where('user_id', $uid)->where('provider', 'phone')->where('enabled', true)->exists()];
     }
 

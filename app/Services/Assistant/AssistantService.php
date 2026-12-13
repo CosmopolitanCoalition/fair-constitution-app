@@ -162,12 +162,20 @@ class AssistantService
                 }
             }
         }
+        // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
+        $pageTool = null;
+        if ($best !== null && $best['tool'] === 'show_page' && \App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null) {
+            $pageTool = $best;
+            $best = null;
+        }
         if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
         }
         if ($best === null && $this->guest === null && ($short = $this->screens->shortRequest($userId, $this->screen, $norm))) {
             return $this->runTool($userId, $short['tool'], $short['args'], 'router');
         }
+        // No other tool took the words. The page tool answers that it does not know the page.
+        $best ??= $pageTool;
         if ($best === null) {
             $try = 'Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".';
             // A shared key whose limit is spent is told first, when the node's model was not held back as well.
@@ -191,6 +199,8 @@ class AssistantService
             'tasks' => in_array($best['p'], ['add a task', 'remind me'], true) ? ['action' => 'add', 'title' => $rest] : ['action' => 'list'],
             'contacts' => ['query' => $rest],
             'journal' => $this->journalArgs($best['p'], $rest),
+            // W-0591: the page and the screen are read from the words ("show my calendar on the tv").
+            'show_page' => \App\Services\Devices\ScreenActs::words($norm),
             default => [],
         };
 
@@ -630,6 +640,7 @@ When the person tells you a lasting fact about themselves that will help later, 
             'contacts' => ['query' => ['type' => 'string']],
             'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],
             'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
+            'show_page' => ['page' => ['type' => 'string', 'description' => 'The page to open: calendar, tasks, notes, messages, home, media, or the id of a page'], 'device' => ['type' => 'string', 'description' => 'The name of a paired screen. Leave out to open the page on the screen the person asks from']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {
