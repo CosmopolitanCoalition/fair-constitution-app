@@ -1,0 +1,636 @@
+<?php
+
+namespace App\Services\Node;
+
+use App\Services\Assistant\ToolCatalog;
+use App\Services\Integrations\Integrations;
+use App\Services\Integrations\OAuthAccounts;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * W-0526 - the one owner of bundles. A bundle is a named set of assistant toolkits, pages and
+ * outside connections, for example "Mail and calendar". This class answers "is this bundle
+ * installed for this person", installs and removes a bundle, and checks what works.
+ *
+ * Two owners choose. The node comes first, then the person:
+ *
+ *   the node     the operator adds a bundle for everyone, or blocks it for everyone
+ *   a person     the person adds or removes a bundle for themselves
+ *
+ * Installing switches the bundle's toolkits on through the tool catalog (ToolCatalog). Removing
+ * switches them off. No data is deleted by a removal. The tool catalog stays the owner of the
+ * tool switches: this class never writes a switch itself.
+ *
+ * A connection is made by the person on the connected services pages. This class only reads
+ * whether it is made and asks the service whether it answers. It never starts or stops a
+ * container: the web process has no control over the programs on the box.
+ */
+class Bundles
+{
+    /** The owner name of the node's own rows in node_bundles. */
+    public const NODE = 'node';
+
+    /** The connected services that have a guided setup page (ServicesController::setup). */
+    public const GUIDED = ['home_assistant', 'zabbix', 'cloudflare'];
+
+    /**
+     * Every bundle. "kit" is the node kit the bundle needs. "toolkits" are ids in ToolCatalog::TOOLKITS;
+     * a toolkit belongs to one bundle at most. "pages" are the pages the bundle shows. "connections"
+     * are groups of connected services: one made service of a group is enough for the group.
+     * "keeps" says what stays on the node when the bundle is removed.
+     */
+    public const CATALOG = [
+        'mail_calendar' => [
+            'name' => 'Mail and calendar',
+            'note' => 'Your calendar, your contacts and your inbox, and the assistant tools that read them.',
+            'kit' => 'individual',
+            'toolkits' => ['calendar', 'mail', 'people'],
+            'pages' => [
+                ['href' => '/workspace/calendar', 'name' => 'Calendar'],
+                ['href' => '/workspace/inbox', 'name' => 'Inbox'],
+                ['href' => '/workspace/contacts', 'name' => 'Contacts'],
+            ],
+            'connections' => [
+                ['id' => 'account', 'name' => 'A mail and calendar account', 'providers' => ['microsoft', 'google'], 'required' => true,
+                    'why' => 'Without an account, the calendar and inbox hold only what you type here.'],
+            ],
+            'keeps' => 'Your events, contacts and copied mail stay on this node. So does the account connection.',
+        ],
+        'tasks_notes' => [
+            'name' => 'Tasks and notes',
+            'note' => 'Your task list and your notes, and the assistant tools that read and add to them.',
+            'kit' => 'individual',
+            'toolkits' => ['tasks', 'notes'],
+            'pages' => [
+                ['href' => '/workspace/tasks', 'name' => 'Tasks'],
+                ['href' => '/workspace/notes', 'name' => 'Notes'],
+            ],
+            'connections' => [],
+            'keeps' => 'Your tasks and notes stay on this node.',
+        ],
+        'home_media' => [
+            'name' => 'Home media',
+            'note' => 'Music and video from a folder on this box, played on your screens and speakers.',
+            'kit' => 'individual',
+            'toolkits' => ['media'],
+            'pages' => [
+                ['href' => '/workspace/media', 'name' => 'Media'],
+                ['href' => '/workspace/devices', 'name' => 'Devices'],
+            ],
+            'connections' => [
+                ['id' => 'library', 'name' => 'A media folder', 'providers' => ['media'], 'required' => true,
+                    'why' => 'The media page needs a folder on this box to browse.'],
+                ['id' => 'player', 'name' => 'A screen or speaker', 'providers' => ['home_assistant', 'lg_webos', 'kodi', 'roku', 'sonos', 'denon', 'musiccast', 'upnp_renderer'], 'required' => false,
+                    'why' => 'With a screen or speaker connected, media plays in a room.'],
+            ],
+            'keeps' => 'Your media files are never touched. The folder setting and the device connections stay.',
+        ],
+        'streaming' => [
+            'name' => 'Streaming',
+            'note' => 'Send a live room out to a streaming service, and keep your own list of broadcasts.',
+            'kit' => 'individual',
+            'toolkits' => [],
+            'pages' => [
+                ['href' => '/broadcasts/send', 'name' => 'Start a broadcast'],
+                ['href' => '/broadcasts/mine', 'name' => 'My broadcasts'],
+            ],
+            'connections' => [
+                ['id' => 'target', 'name' => 'A place to stream to', 'providers' => ['youtube_key', 'twitch_key', 'facebook_key', 'rtmp', 'restream'], 'required' => true,
+                    'why' => 'A broadcast needs the stream key of one service.'],
+            ],
+            'keeps' => 'Your past broadcasts and your stream keys stay.',
+        ],
+        'voice' => [
+            'name' => 'Voice',
+            'note' => 'Speak to the assistant and hear a summary of your day.',
+            'kit' => 'individual',
+            'toolkits' => ['daily'],
+            'pages' => [
+                ['href' => '/workspace/voice', 'name' => 'Voice'],
+                ['href' => '/workspace/jarvis', 'name' => 'Assistant'],
+            ],
+            'connections' => [
+                ['id' => 'model', 'name' => 'A language model', 'providers' => ['model', 'local_model'], 'required' => false,
+                    'why' => 'With a model connected, the assistant answers open questions. Without one it knows only its fixed commands.'],
+            ],
+            'keeps' => 'Your conversations and the model connection stay.',
+        ],
+        'phone_texts' => [
+            'name' => 'Phone and texts',
+            'note' => 'Calls and text messages on your own lines.',
+            'kit' => 'individual',
+            'toolkits' => ['phone'],
+            'pages' => [
+                ['href' => '/workspace/texts', 'name' => 'Texts'],
+                ['href' => '/workspace/phone', 'name' => 'Phone'],
+            ],
+            'connections' => [
+                ['id' => 'texts', 'name' => 'A text message line', 'providers' => ['texts'], 'required' => true,
+                    'why' => 'Texts are read and sent through your own line.'],
+                ['id' => 'phone', 'name' => 'A softphone service', 'providers' => ['phone'], 'required' => false,
+                    'why' => 'Calls from this node need a softphone service that you run.'],
+            ],
+            'keeps' => 'Your line settings stay. Messages stay with your provider.',
+        ],
+        'node_care' => [
+            'name' => 'Node care',
+            'note' => 'The health of this node, and the outside services that watch and reach it.',
+            'kit' => 'individual',
+            'toolkits' => ['node'],
+            'pages' => [
+                ['href' => '/node/health', 'name' => 'Node health'],
+            ],
+            'connections' => [
+                ['id' => 'monitoring', 'name' => 'Monitoring', 'providers' => ['zabbix'], 'required' => false,
+                    'why' => 'Monitoring watches your other machines.'],
+                ['id' => 'reach', 'name' => 'A domain and tunnel', 'providers' => ['cloudflare'], 'required' => false,
+                    'why' => 'A tunnel makes this node reachable from outside your home.'],
+            ],
+            'keeps' => 'The health history and the service connections stay.',
+        ],
+        'organizations' => [
+            'name' => 'Organizations',
+            'note' => 'The organizations you belong to, and the assistant tool that lists them.',
+            'kit' => 'organization',
+            'toolkits' => ['organizations'],
+            'pages' => [
+                ['href' => '/organizations', 'name' => 'Organizations'],
+            ],
+            'connections' => [],
+            'keeps' => 'Your memberships and the records of each organization stay.',
+        ],
+    ];
+
+    /** Whether the bundle table exists. Read once for each instance. */
+    private ?bool $hasTable = null;
+
+    /** Whether the connected services table exists. Read once for each instance. */
+    private ?bool $hasServices = null;
+
+    public function __construct(
+        private readonly ToolCatalog $tools,
+        private readonly NodeKits $kits,
+        private readonly Integrations $integrations,
+    ) {}
+
+    /** @return array<string, mixed>|null one bundle with its id, or null when it does not exist */
+    public static function find(string $bundleId): ?array
+    {
+        return isset(self::CATALOG[$bundleId]) ? ['id' => $bundleId] + self::CATALOG[$bundleId] : null;
+    }
+
+    /**
+     * Is this bundle installed for this person right now? This is the one answer every caller reads.
+     * The node comes first: a kit that is off or a block by the operator beats a person's install.
+     * Then the person's own choice. With no choice by the person, the node's install counts.
+     */
+    public function installed(string $userId, string $bundleId): bool
+    {
+        $bundle = self::find($bundleId);
+        if ($bundle === null) {
+            return false;
+        }
+
+        return $this->answer($bundle, $this->states(self::NODE)[$bundleId] ?? null, $this->states($userId)[$bundleId] ?? null)['installed'];
+    }
+
+    /**
+     * The same answer with its reason. "by" is one of: kit, node, person, nobody. It is null when
+     * the bundle is installed.
+     *
+     * @param  array<string, mixed>  $bundle
+     * @return array{installed: bool, by: ?string}
+     */
+    private function answer(array $bundle, ?string $nodeState, ?string $mineState): array
+    {
+        if (! $this->kits->on((string) $bundle['kit'])) {
+            return ['installed' => false, 'by' => 'kit'];
+        }
+        if ($nodeState === 'blocked') {
+            return ['installed' => false, 'by' => 'node'];
+        }
+        if ($mineState === 'installed') {
+            return ['installed' => true, 'by' => null];
+        }
+        if ($mineState === 'removed') {
+            return ['installed' => false, 'by' => 'person'];
+        }
+
+        return $nodeState === 'installed' ? ['installed' => true, 'by' => null] : ['installed' => false, 'by' => 'nobody'];
+    }
+
+    /**
+     * A person adds a bundle for themselves. The bundle's toolkits and tools are switched on for
+     * the person through the tool catalog. Returns a sentence when it cannot be done, else null.
+     */
+    public function install(string $userId, string $bundleId): ?string
+    {
+        $bundle = self::find($bundleId);
+        if ($bundle === null) {
+            return 'That bundle does not exist.';
+        }
+        if (! $this->tableExists()) {
+            return 'This node needs a database update before that can be saved.';
+        }
+        if (! $this->kits->on((string) $bundle['kit'])) {
+            return self::kitSentence((string) $bundle['kit']);
+        }
+        if (($this->states(self::NODE)[$bundleId] ?? null) === 'blocked') {
+            return 'This node does not allow this bundle.';
+        }
+
+        // Only a switch the person set to off is changed. A tool the node forbids stays off, and the check says so.
+        $listing = $this->tools->listing($userId);
+        foreach ($listing['toolkits'] as $toolkit) {
+            if (in_array($toolkit['id'], $bundle['toolkits'], true) && $toolkit['mine_off']) {
+                $this->tools->setPerson($userId, 'toolkit', (string) $toolkit['id'], true);
+            }
+        }
+        foreach ($listing['tools'] as $tool) {
+            if (in_array($tool['toolkit'], $bundle['toolkits'], true) && $tool['mine_off']) {
+                $this->tools->setPerson($userId, 'tool', (string) $tool['id'], true);
+            }
+        }
+        $this->write($userId, 'person', $bundleId, 'installed', $userId);
+
+        return null;
+    }
+
+    /**
+     * A person removes a bundle for themselves. The bundle's toolkits are switched off for the
+     * person. Nothing is deleted: the data and the connections stay. Returns a sentence when it
+     * cannot be done, else null.
+     */
+    public function remove(string $userId, string $bundleId): ?string
+    {
+        $bundle = self::find($bundleId);
+        if ($bundle === null) {
+            return 'That bundle does not exist.';
+        }
+        if (! $this->tableExists()) {
+            return 'This node needs a database update before that can be saved.';
+        }
+        foreach ($bundle['toolkits'] as $toolkit) {
+            $this->tools->setPerson($userId, 'toolkit', (string) $toolkit, false);
+        }
+        $this->write($userId, 'person', $bundleId, 'removed', $userId);
+
+        return null;
+    }
+
+    /**
+     * The node operator chooses for the whole node. The caller checks that the person is the operator.
+     * "installed" adds the bundle for everyone who did not remove it. "blocked" forbids its toolkits
+     * for everyone. "open" leaves the choice to each person. Returns a sentence when it cannot be done.
+     */
+    public function setNode(string $bundleId, string $state, string $byUserId): ?string
+    {
+        $bundle = self::find($bundleId);
+        if ($bundle === null) {
+            return 'That bundle does not exist.';
+        }
+        if (! in_array($state, ['installed', 'blocked', 'open'], true)) {
+            return 'That choice does not exist.';
+        }
+        if (! $this->tableExists()) {
+            return 'This node needs a database update before that can be saved.';
+        }
+        $before = $this->states(self::NODE)[$bundleId] ?? null;
+        // A block switches the toolkits off for the node. An install lifts the node's limit on them.
+        // Opening lifts the limit only when this bundle's block set it.
+        if ($state === 'blocked' || $state === 'installed' || $before === 'blocked') {
+            foreach ($bundle['toolkits'] as $toolkit) {
+                $problem = $this->tools->setNode('toolkit', (string) $toolkit, $state !== 'blocked', $byUserId);
+                if ($problem !== null) {
+                    return $problem;
+                }
+            }
+        }
+        $this->write(self::NODE, 'node', $bundleId, $state === 'open' ? null : $state, $byUserId);
+
+        return null;
+    }
+
+    /**
+     * What the bundles page shows one person: every bundle, who chose what, its tools with the
+     * state of each, its pages, and its connections with whether each is made.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listing(string $userId): array
+    {
+        $node = $this->states(self::NODE);
+        $mine = $this->states($userId);
+        $tools = $this->toolStates($userId);
+        $services = $this->services($userId);
+        $out = [];
+        foreach (array_keys(self::CATALOG) as $id) {
+            $bundle = self::find($id);
+            $answer = $this->answer($bundle, $node[$id] ?? null, $mine[$id] ?? null);
+            $out[] = [
+                'id' => $id, 'name' => $bundle['name'], 'note' => $bundle['note'], 'keeps' => $bundle['keeps'],
+                'kit' => $bundle['kit'], 'kit_on' => $this->kits->on((string) $bundle['kit']),
+                'node' => $node[$id] ?? 'open', 'mine' => $mine[$id] ?? 'none',
+                'installed' => $answer['installed'], 'by' => $answer['by'],
+                'tools' => array_values(array_filter($tools, fn ($t) => in_array($t['toolkit'], $bundle['toolkits'], true))),
+                // The pages are shown as links when the bundle is installed.
+                'pages' => $bundle['pages'],
+                'connections' => array_map(fn ($group) => $this->groupView($group, $services), $bundle['connections']),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * The check: for each bundle, what works and what is missing, in plain sentences.
+     * A missing item is a kit that is off, a block by the node, a tool that is switched off,
+     * a connection that is not made, or a service that does not answer.
+     * With $live set, each made connection of an installed bundle is asked now. Otherwise the
+     * result of its last test is read.
+     *
+     * @return list<array{id: string, name: string, installed: bool, ok: bool, works: list<string>, missing: list<array<string, mixed>>, notes: list<array<string, mixed>>}>
+     */
+    public function check(string $userId, ?string $bundleId = null, bool $live = true): array
+    {
+        $node = $this->states(self::NODE);
+        $mine = $this->states($userId);
+        $tools = $this->toolStates($userId);
+        $services = $this->services($userId);
+        $asked = [];
+        $out = [];
+        foreach (array_keys(self::CATALOG) as $id) {
+            if ($bundleId !== null && $bundleId !== $id) {
+                continue;
+            }
+            $bundle = self::find($id);
+            $answer = $this->answer($bundle, $node[$id] ?? null, $mine[$id] ?? null);
+            $works = [];
+            $missing = [];
+            $notes = [];
+
+            if ($answer['by'] === 'kit') {
+                $missing[] = self::item('kit', self::kitSentence((string) $bundle['kit']), [['name' => 'This node', 'href' => '/node']]);
+            } elseif ($answer['by'] === 'node') {
+                $missing[] = self::item('node', 'This node does not allow this bundle. The node operator can change that.');
+            } elseif (! $answer['installed']) {
+                $missing[] = self::item('not-added', $answer['by'] === 'person' ? 'You removed this bundle. Add it again to use it.' : 'You have not added this bundle yet.');
+            } else {
+                $works[] = 'The bundle is added.';
+            }
+
+            foreach ($tools as $tool) {
+                if (! in_array($tool['toolkit'], $bundle['toolkits'], true)) {
+                    continue;
+                }
+                if ($tool['on']) {
+                    $works[] = $tool['name'].' works.';
+                } elseif ($tool['by'] === 'not-built') {
+                    $notes[] = self::item('not-built', $tool['name'].' is not built yet. Nothing is wrong on your side.');
+                } elseif ($tool['by'] === 'kit') {
+                    // The kit sentence above already says it once for the whole bundle.
+                    continue;
+                } elseif ($tool['by'] === 'node') {
+                    $missing[] = self::item('tool', 'This node does not allow the tool '.$tool['name'].'.');
+                } else {
+                    $missing[] = self::item('tool', 'You switched the tool '.$tool['name'].' off.', [['name' => 'Assistant tools', 'href' => '/settings/tools']]);
+                }
+            }
+
+            foreach ($bundle['connections'] as $group) {
+                $made = array_values(array_filter($services, fn ($s) => $s['made'] && in_array($s['base'], $group['providers'], true)));
+                if ($made === []) {
+                    $text = $group['name'].' is not connected. '.$group['why'];
+                    if ($group['required']) {
+                        $missing[] = self::item('connection', $text, $this->links($group));
+                    } else {
+                        $notes[] = self::item('connection', $text, $this->links($group));
+                    }
+
+                    continue;
+                }
+                foreach ($made as $service) {
+                    $asked[$service['key']] ??= $this->ask($userId, $service, $live && $answer['installed']);
+                    $result = $asked[$service['key']];
+                    if ($result['ok'] === false) {
+                        $missing[] = self::item('service', $service['name'].' does not answer. '.$result['message'], [['name' => 'Connected services', 'href' => '/connections/services']]);
+                    } elseif ($result['ok'] === true) {
+                        $works[] = $service['name'].' answers.';
+                    } else {
+                        $works[] = $service['name'].' is connected. It was not tested yet.';
+                    }
+                }
+            }
+
+            $out[] = ['id' => $id, 'name' => $bundle['name'], 'installed' => $answer['installed'], 'ok' => $missing === [],
+                'works' => $works, 'missing' => $missing, 'notes' => $notes];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Does one connected service answer? With $live it is asked now and the result is kept on its
+     * row, as the test button on the services page does. Without $live the last result is read.
+     * A television that shows a prompt on its screen is never asked here: that test waits for the person.
+     *
+     * @param  array<string, mixed>  $service
+     * @return array{ok: ?bool, message: string}  ok is null when the service was never tested
+     */
+    private function ask(string $userId, array $service, bool $live): array
+    {
+        if ($live && ! $service['prompts']) {
+            try {
+                $result = $this->integrations->ping($userId, (string) $service['key']);
+            } catch (\Throwable) {
+                $result = ['ok' => false, 'message' => 'The service did not answer.'];
+            }
+            DB::table('user_integrations')->where(['user_id' => $userId, 'provider' => $service['key']])->update([
+                'last_status' => $result['ok'] ? 'ok' : 'failed', 'last_message' => mb_substr((string) $result['message'], 0, 200), 'last_checked_at' => now(),
+            ]);
+
+            return ['ok' => (bool) $result['ok'], 'message' => (string) $result['message']];
+        }
+        if ($service['last_status'] === null) {
+            return ['ok' => null, 'message' => ''];
+        }
+
+        return ['ok' => $service['last_status'] === 'ok', 'message' => (string) ($service['last_message'] ?? '')];
+    }
+
+    /**
+     * The person's connected services that are switched on. "made" is true when the required
+     * settings are filled in and, for an account sign-in, the account is connected.
+     * A person has at most a few dozen of these rows.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function services(string $userId): array
+    {
+        $this->hasServices ??= Schema::hasTable('user_integrations');
+        if (! $this->hasServices) {
+            return [];
+        }
+        $out = [];
+        $rows = DB::table('user_integrations')->where('user_id', $userId)->where('enabled', true)->orderBy('created_at')
+            ->get(['provider', 'config', 'last_status', 'last_message']);
+        foreach ($rows as $row) {
+            $key = (string) $row->provider;
+            $provider = Integrations::provider($key);
+            if ($provider === null) {
+                continue;
+            }
+            $config = json_decode((string) $row->config, true) ?: [];
+            $made = true;
+            foreach ($provider['fields'] ?? [] as $field) {
+                if (! empty($field['required']) && trim((string) ($config[$field['key']] ?? '')) === '') {
+                    $made = false;
+                }
+            }
+            if ($made && isset($provider['oauth'])) {
+                $made = app(OAuthAccounts::class)->connected($config);
+            }
+            $label = trim((string) ($config['_label'] ?? ''));
+            $out[] = [
+                'key' => $key, 'base' => Integrations::base($key),
+                'name' => $label !== '' && $label !== $key ? $provider['name'].' ('.$label.')' : (string) $provider['name'],
+                'made' => $made, 'prompts' => ($provider['protocol'] ?? '') === 'ssap',
+                'last_status' => $row->last_status, 'last_message' => $row->last_message,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * One connection group for the page: is it made, and where each of its services is set up.
+     *
+     * @param  array<string, mixed>  $group
+     * @param  list<array<string, mixed>>  $services
+     * @return array<string, mixed>
+     */
+    private function groupView(array $group, array $services): array
+    {
+        $madeBases = [];
+        foreach ($services as $service) {
+            if ($service['made']) {
+                $madeBases[$service['base']] = true;
+            }
+        }
+        $providers = [];
+        foreach ($this->links($group) as $link) {
+            $providers[] = $link + ['made' => isset($madeBases[$link['id']])];
+        }
+
+        return ['id' => $group['id'], 'name' => $group['name'], 'why' => $group['why'], 'required' => (bool) $group['required'],
+            'made' => array_intersect($group['providers'], array_keys($madeBases)) !== [], 'providers' => $providers];
+    }
+
+    /**
+     * Where a person sets up each service of a connection group: the guided setup when the
+     * service has one, else the connected services page.
+     *
+     * @param  array<string, mixed>  $group
+     * @return list<array{id: string, name: string, href: string}>
+     */
+    private function links(array $group): array
+    {
+        $out = [];
+        foreach ($group['providers'] as $id) {
+            $provider = Integrations::provider((string) $id);
+            if ($provider === null) {
+                // A connector file that is not on this node is left out.
+                continue;
+            }
+            $out[] = ['id' => (string) $id, 'name' => (string) $provider['name'],
+                'href' => in_array($id, self::GUIDED, true) ? '/connections/services/'.$id.'/setup' : '/connections/services'];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Every tool with whether it runs for this person now and, if not, who switched it off:
+     * not-built, kit, node or person. The tool catalog gives the facts.
+     *
+     * @return list<array{id: string, name: string, toolkit: string, on: bool, by: ?string}>
+     */
+    private function toolStates(string $userId): array
+    {
+        $listing = $this->tools->listing($userId);
+        $nodeOff = [];
+        foreach ($listing['toolkits'] as $toolkit) {
+            $nodeOff[$toolkit['id']] = (bool) $toolkit['node_off'];
+        }
+        $out = [];
+        foreach ($listing['tools'] as $tool) {
+            $by = null;
+            if (! $tool['on']) {
+                $by = match (true) {
+                    $tool['status'] === 'not_built' => 'not-built',
+                    ! $tool['kit_on'] => 'kit',
+                    $tool['node_off'] || ! empty($nodeOff[$tool['toolkit']]) => 'node',
+                    default => 'person',
+                };
+            }
+            $out[] = ['id' => (string) $tool['id'], 'name' => (string) $tool['name'], 'toolkit' => (string) $tool['toolkit'], 'on' => (bool) $tool['on'], 'by' => $by];
+        }
+
+        return $out;
+    }
+
+    /**
+     * One line of a check.
+     *
+     * @param  list<array<string, string>>  $links
+     * @return array{kind: string, text: string, links: list<array<string, string>>}
+     */
+    private static function item(string $kind, string $text, array $links = []): array
+    {
+        return ['kind' => $kind, 'text' => $text, 'links' => $links];
+    }
+
+    /** The sentence for a bundle whose node kit is off. */
+    private static function kitSentence(string $kit): string
+    {
+        return 'The '.ucfirst($kit).' part of this node is switched off. The node operator switches it on under This node.';
+    }
+
+    /**
+     * The bundle choices of one owner: bundle id to state.
+     *
+     * @return array<string, string>
+     */
+    private function states(string $owner): array
+    {
+        if (! $this->tableExists()) {
+            return [];
+        }
+        $out = [];
+        foreach (DB::table('node_bundles')->where('owner', $owner)->get(['bundle', 'state']) as $row) {
+            $out[(string) $row->bundle] = (string) $row->state;
+        }
+
+        return $out;
+    }
+
+    /** Saves the choice of one owner for one bundle. A null state removes the choice. */
+    private function write(string $owner, string $ownerKind, string $bundleId, ?string $state, string $byUserId): void
+    {
+        DB::table('node_bundles')->where(['owner' => $owner, 'bundle' => $bundleId])->delete();
+        if ($state !== null) {
+            DB::table('node_bundles')->insert([
+                'id' => (string) Str::uuid(), 'owner' => $owner, 'owner_kind' => $ownerKind, 'bundle' => $bundleId, 'state' => $state,
+                'set_by' => $byUserId, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+    }
+
+    /** A node before its database update has no bundle table. Nothing is installed there. */
+    private function tableExists(): bool
+    {
+        return $this->hasTable ??= Schema::hasTable('node_bundles');
+    }
+}

@@ -58,6 +58,10 @@ class NodeController extends Controller
     public function bundles(Request $request)
     {
         return Inertia::render('Node/Bundles', [
+            // W-0526 - the bundles a person installs, removes and checks. The bundle class owns the answer.
+            'sets' => app(\App\Services\Node\Bundles::class)->listing((string) $request->user()->id),
+            'can_node' => \App\Support\DisplaySession::operator($request),
+            // The self-hosted programs and outside services, for reading. This page does not start or stop them.
             'bundles' => NodeCatalog::bundles(),
             'external' => NodeCatalog::externalConnections(),
             'host' => $this->hostSize(),
