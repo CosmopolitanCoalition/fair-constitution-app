@@ -242,6 +242,16 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::delete('/services/{provider}', [$sv, 'remove'])->name('connections.services.remove');
     Route::post('/drafts/{id}/reject', [$c, 'rejectDraft'])->name('connections.drafts.reject');
 });
+// Assistant keys: the order of a person's model sources, and shared model keys with limits (issue, see, end, use log).
+Route::middleware('auth')->prefix('assistant-keys')->group(function () {
+    $k = \App\Http\Controllers\Personal\AssistantKeysController::class;
+    Route::get('/', [$k, 'show'])->name('assistant-keys.show');
+    Route::get('/list', [$k, 'list'])->name('assistant-keys.list');
+    Route::put('/order', [$k, 'order'])->middleware('throttle:30,1,jv-akeys-order')->name('assistant-keys.order');
+    Route::post('/subkeys', [$k, 'issue'])->middleware('throttle:20,1,jv-akeys-issue')->name('assistant-keys.subkeys.issue');
+    Route::delete('/subkeys/{id}', [$k, 'revoke'])->whereUuid('id')->name('assistant-keys.subkeys.revoke');
+    Route::get('/subkeys/{id}/uses', [$k, 'uses'])->whereUuid('id')->middleware('throttle:60,1,jv-akeys-uses')->name('assistant-keys.subkeys.uses');
+});
 
 // The floating messenger and call dock — JSON for the shell, signed-in session only.
 Route::middleware('auth')->prefix('messenger')->group(function () {

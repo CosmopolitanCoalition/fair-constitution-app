@@ -23,6 +23,9 @@ class CredentialAccess
     /** connect: attach the credential to one of your own service connections; the node calls the service for you. */
     public const USES = ['connect'];
 
+    /** assistant: the node calls a model with the credential for the grantee's assistant. A subkey grant names this use only. */
+    public const ASSISTANT = 'assistant';
+
     private const NOBODY = '00000000-0000-0000-0000-000000000000';
 
     private ?bool $hasOrganizations = null;
@@ -120,7 +123,7 @@ class CredentialAccess
     public function log(object $credential, ?string $actorId, string $use, string $outcome, ?string $grantId = null, ?string $detail = null): void
     {
         // The node opens a connected credential on every call. One line per actor, use and outcome every ten minutes is enough.
-        if (in_array($use, self::USES, true) && ! Cache::add('cred-use:'.$credential->id.':'.$actorId.':'.$use.':'.$outcome, 1, 600)) {
+        if (($use === self::ASSISTANT || in_array($use, self::USES, true)) && ! Cache::add('cred-use:'.$credential->id.':'.$actorId.':'.$use.':'.$outcome, 1, 600)) {
             return;
         }
         DB::table('credential_uses')->insert([

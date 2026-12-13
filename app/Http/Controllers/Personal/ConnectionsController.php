@@ -168,7 +168,13 @@ class ConnectionsController extends Controller
         $where = ['credential_id' => $row->id, 'grantee_type' => $type, 'grantee_id' => $granteeId];
         abort_if(DB::table('credential_grants')->where('credential_id', $row->id)->whereNull('revoked_at')->count() >= 50
             && ! DB::table('credential_grants')->where($where)->whereNull('revoked_at')->exists(), 422, 'Too many grants on this credential.');
-        DB::table('credential_grants')->where($where)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+        // A new grant replaces the earlier grant to the same party. A share made on the Assistant keys page
+        // (the one use "assistant") has its own limits and its own end, so it stays in force.
+        $earlier = DB::table('credential_grants')->where($where)->whereNull('revoked_at')->get(['id', 'uses'])
+            ->reject(fn ($g) => in_array(CredentialAccess::ASSISTANT, json_decode((string) $g->uses, true) ?: [], true))->pluck('id')->all();
+        if ($earlier !== []) {
+            DB::table('credential_grants')->whereIn('id', $earlier)->update(['revoked_at' => now(), 'updated_at' => now()]);
+        }
         $grantId = (string) Str::uuid();
         DB::table('credential_grants')->insert($where + [
             'id' => $grantId, 'uses' => json_encode(CredentialAccess::USES), 'expires_at' => isset($d['days']) ? now()->addDays((int) $d['days']) : null,
