@@ -313,15 +313,17 @@ class OneConversation
     }
 
     /**
-     * The change mark of a conversation: its change counter and its number of turns. The number of
-     * turns is in it because the coding agent adds its late answer without the counter.
+     * The change mark of a conversation: the start of its id, its change counter and its number of
+     * turns. The id is in it so a new conversation started on another device never reads as the old
+     * one unchanged. The number of turns is in it because the coding agent adds its late answer
+     * without the counter.
      */
     public function rev(string $conversationId): string
     {
         $revision = (int) DB::table('assistant_conversations')->where('id', $conversationId)->value('revision');
         $count = DB::table('assistant_messages')->where('conversation_id', $conversationId)->count();
 
-        return $revision.'.'.$count;
+        return substr($conversationId, 0, 8).'.'.$revision.'.'.$count;
     }
 
     /** @return list<array{role: string, text: string}> the newest turns outside the summary, oldest first */

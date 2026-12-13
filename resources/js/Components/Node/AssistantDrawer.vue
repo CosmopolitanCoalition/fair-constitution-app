@@ -168,7 +168,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
                 <Btn variant="secondary" size="sm" :disabled="working" @click="confirmDelete = false">{{ t('c_personal.ocv_delete_no') }}</Btn>
             </template>
         </div>
-        <p class="muted drawer-pictured">{{ t('c_personal.ocv_kept_note') }}</p>
+        <p v-if="canPicture" class="muted drawer-pictured">{{ t('c_personal.ocv_kept_note') }}</p>
         <p v-if="problem" class="field-error" role="alert">{{ problem }}</p>
     </aside>
 </template>

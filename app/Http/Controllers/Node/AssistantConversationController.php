@@ -20,7 +20,8 @@ class AssistantConversationController extends Controller
     {
         $data = $request->validate(['rev' => ['nullable', 'string', 'max:40']]);
         if (DisplaySession::mode($request) !== null) {
-            return response()->json(['id' => null, 'rev' => null, 'changed' => false, 'summary' => null, 'turns' => []]);
+            // "changed" with no conversation: a thread of the person before, cached in this browser, is dropped.
+            return response()->json(['id' => null, 'rev' => null, 'changed' => true, 'summary' => null, 'turns' => []]);
         }
 
         return response()->json($one->thread((string) $request->user()->id, $data['rev'] ?? null));
