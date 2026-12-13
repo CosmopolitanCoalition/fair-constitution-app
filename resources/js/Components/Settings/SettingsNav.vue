@@ -28,6 +28,7 @@ const items = computed(() => kitFilter([
     { id: 'assistant-keys', href: '/assistant-keys', label: t('c_personal.aks_nav'), hint: t('c_personal.aks_nav_hint') },
     { id: 'interfaces', href: '/settings/interfaces', label: t('c_personal.ifc_nav'), hint: t('c_personal.ifc_nav_hint') },
     { id: 'notifications', href: '/settings/notifications', label: t('c_personal.phn_nav'), hint: t('c_personal.phn_nav_hint') },
+    { id: 'sound', href: '/settings/sound', label: t('c_personal.mdp_nav'), hint: t('c_personal.mdp_nav_hint') },
     { id: 'app', href: '/system/app', label: t('c_personal.set_nav_app'), hint: t('c_personal.set_nav_app_hint') },
     { id: 'boxes', href: '/settings/boxes', label: t('c_personal.nbx_nav'), hint: t('c_personal.nbx_nav_hint') },
     { id: 'sharing', href: '/settings/sharing', label: t('c_personal.cns_nav'), hint: t('c_personal.cns_nav_hint') },

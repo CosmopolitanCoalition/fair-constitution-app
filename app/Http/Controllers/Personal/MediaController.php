@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Integrations\Integrations;
+use App\Services\Media\PersonalMediaFolder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -66,6 +67,17 @@ class MediaController extends Controller
         $root = $this->root($r, $i);
         $file = $this->resolve($root, trim((string) $r->query('path', ''), '/'));
         abort_unless($file && is_file($file), 404);
+        // W-0554: one language of several caption files beside the video, when the player asks for it.
+        $lang = (string) $r->query('lang', '');
+        if ($lang !== '') {
+            $sub = app(PersonalMediaFolder::class)->captionFile($root, trim((string) $r->query('path', ''), '/'), $lang);
+            $text = $sub ? (string) file_get_contents($sub) : '';
+            if ($sub && str_ends_with(strtolower($sub), '.srt')) {
+                $text = "WEBVTT\n\n".preg_replace('/(\d{2}:\d{2}:\d{2}),(\d{3})/', '$1.$2', $text);
+            }
+
+            return response($text !== '' ? $text : "WEBVTT\n\n", 200, ['Content-Type' => 'text/vtt; charset=utf-8']);
+        }
         $base = preg_replace('/\.[^.\/]+$/', '', $file);
         foreach (['.vtt', '.srt', '.en.vtt', '.en.srt'] as $end) {
             $sub = realpath($base.$end);
@@ -80,6 +92,24 @@ class MediaController extends Controller
         }
 
         return response("WEBVTT\n\n", 200, ['Content-Type' => 'text/vtt; charset=utf-8']);
+    }
+
+    /** W-0554: the caption files and the extra sound files beside a video, each with its language. */
+    public function tracks(Request $r, Integrations $i, PersonalMediaFolder $folder)
+    {
+        return $folder->tracks($this->root($r, $i), trim((string) $r->query('path', ''), '/'));
+    }
+
+    /**
+     * W-0554: one file for a speaker. The address holds a long random word that the node made a
+     * short time ago for one file of one person. A speaker has no session, so no sign-in is asked.
+     */
+    public function out(string $token, PersonalMediaFolder $folder): BinaryFileResponse
+    {
+        $file = $folder->outFile($token);
+        abort_unless($file !== null, 404, 'File not found.');
+
+        return response()->file($file);
     }
 
     private function root(Request $r, Integrations $i): string

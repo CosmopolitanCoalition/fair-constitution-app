@@ -70,6 +70,12 @@ class VoiceCommands
 
     private function screen(string $uid, string $act, string $arg = ''): void
     {
+        self::sendToScreen($uid, $act, $arg);
+    }
+
+    /** Asks the person's display to do one thing. The display follows it within a few seconds. */
+    public static function sendToScreen(string $uid, string $act, string $arg = ''): void
+    {
         Cache::put('jarvis:act:'.$uid, ['n' => (string) Str::uuid(), 'act' => $act, 'arg' => $arg, 'at' => time()], 60);
     }
 
@@ -84,7 +90,7 @@ class VoiceCommands
         }
 
         return $this->mail($uid, $t, $text) ?? $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->more($uid, $t) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
-            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->things($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->people($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t)
+            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->sound($uid, $t) ?? $this->things($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->people($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t)
             ?? app(SpokenRoutines::class)->phrase($uid, $t, $this->tz);
     }
 
@@ -299,6 +305,12 @@ class VoiceCommands
         }
 
         return app(\App\Services\Integrations\DeviceActions::class)->run($uid, $name, $role, $n !== null ? max(0, min(100, $n)) : null);
+    }
+
+    /** Play, pause, skip and volume on a speaker by its name, and "play a title on a speaker" (W-0554). The media tools run them after the permission check. */
+    private function sound(string $uid, string $t): ?string
+    {
+        return rescue(fn () => app(\App\Services\Media\SoundTools::class)->phrase($uid, $t), null, false);
     }
 
     private function home(string $uid, string $t): ?string
