@@ -133,6 +133,10 @@ class AssistantMemoryTest extends TestCase
         $this->assertSame('I did not keep it.', $this->say($ann, "No, don't remember that")['text']);
         $this->assertSame(1, DB::table('assistant_memories')->count());
         $id = $memories->propose($uid, 'Has a dog named Rex', 'fact', 90, 'My dog Rex needs a walk')['memory']['id'];
+        // An old proposal is not confirmed by words. The page decides it.
+        DB::table('assistant_memories')->where('id', $id)->update(['created_at' => now()->subHours(2)]);
+        $this->assertSame('router', $this->say($ann, 'Keep it.')['mode']);
+        $this->assertSame('proposed', DB::table('assistant_memories')->where('id', $id)->value('status'));
         $this->actingAs($ann)->postJson("/settings/memory/$id/confirm")->assertOk();
         $this->assertSame(2, DB::table('assistant_memories')->where('status', 'kept')->count());
     }

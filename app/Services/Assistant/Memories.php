@@ -30,6 +30,9 @@ class Memories
     /** The longest memory text, in characters. */
     public const TEXT = 500;
 
+    /** How long a proposal can be answered by voice or text ("yes, remember that"), in minutes. After that the page decides it. */
+    public const ANSWER_MINUTES = 30;
+
     /** Is memory on for this person? It is on until the person switches it off. */
     public function enabled(string $uid): bool
     {
@@ -284,7 +287,10 @@ class Memories
                 return 'Kept. I will remember: "'.$kept['text'].'".';
             case 'confirm':
             case 'decline':
-                $last = DB::table('assistant_memories')->where('user_id', $uid)->where('status', 'proposed')->orderByDesc('created_at')->first();
+                // Only a proposal made a short time ago is answered by these words. An older one is decided on the page,
+                // so "keep it" said about something else does not confirm a proposal the person has not read.
+                $last = DB::table('assistant_memories')->where('user_id', $uid)->where('status', 'proposed')
+                    ->where('created_at', '>=', now()->subMinutes(self::ANSWER_MINUTES))->orderByDesc('created_at')->first();
                 if (! $last) {
                     // Nothing waits for an answer, so these words mean something else.
                     return null;
@@ -301,6 +307,10 @@ class Memories
 
                 return 'Kept. I will remember: "'.$this->present($last)['text'].'".';
             case 'forget':
+                if (KeywordRecall::words($ask['rest']) === []) {
+                    // "Forget about it" names no subject. It is not a memory request.
+                    return null;
+                }
                 $gone = $this->forget($uid, $ask['rest']);
                 if ($gone['deleted'] !== []) {
                     return 'Forgotten: "'.implode('"; "', $gone['deleted']).'".';
