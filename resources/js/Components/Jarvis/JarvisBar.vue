@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
+import TabGroupBar from '@/Components/Display/TabGroupBar.vue';
 import { remoteKeys } from '@/lib/remoteKeys';
 import { useDisplayIdle } from '@/composables/useDisplayIdle';
 
@@ -54,6 +55,8 @@ const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: '
             <a class="jtab" href="/jarvis/bar/off?to=/civic">{{ t('c_personal.jbar_off') }}</a>
             <span class="jclock">{{ clock }}</span>
         </div>
+        <!-- The person's own tab groups on this display, and the way to the app launcher. -->
+        <TabGroupBar />
     </nav>
 </template>
 

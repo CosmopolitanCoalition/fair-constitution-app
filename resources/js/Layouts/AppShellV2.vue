@@ -23,6 +23,8 @@ import { useI18n } from 'vue-i18n';
 import AppFooter from '@/Components/Shell/AppFooter.vue';
 import JarvisBar from '@/Components/Jarvis/JarvisBar.vue';
 import JarvisOverlay from '@/Components/Jarvis/JarvisOverlay.vue';
+import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
+import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
 import Player from '@/Components/Jarvis/Player.vue';
 import DockHost from '@/Components/Shell/DockHost.vue';
 import DemoSessionBanner from '@/Components/ShellV2/DemoSessionBanner.vue';
@@ -357,6 +359,9 @@ onBeforeUnmount(() => {
         <main id="main" class="main-content" :class="mainClass">
             <JarvisBar v-if="page.props.jarvis" />
             <JarvisOverlay v-if="page.props.jarvis" />
+            <!-- The display shell: alerts on a display, and the on-screen keyboard on a TV kiosk only. -->
+            <DisplayAlerts v-if="page.props.jarvis" />
+            <OnScreenKeyboard v-if="page.props.kiosk" />
             <Player />
             <div class="shell-banners" style="flex-shrink: 0">
                 <SchemaUpdateBanner />
