@@ -3027,5 +3027,22 @@
   "mro_stat_panels": "Panels",
   "mro_stat_chamber": "Whole chamber",
   "mro_map_name": "Map shown: {name}",
-  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer."
+  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer.",
+  "ocv_new": "New conversation",
+  "ocv_delete": "Delete this conversation",
+  "ocv_delete_ask": "Delete this conversation on every device?",
+  "ocv_delete_yes": "Yes, delete it",
+  "ocv_delete_no": "Keep it",
+  "ocv_problem": "That did not go through. Try again.",
+  "ocv_kept_note": "This conversation is kept on your node. Only you can read it. Typed and spoken turns from all your devices are here.",
+  "ocv_spoken": "spoken",
+  "ocv_spoken_on": "spoken, {device}",
+  "ocv_typed_on": "{device}",
+  "ocv_kind_phone": "phone",
+  "ocv_kind_tablet": "tablet",
+  "ocv_kind_desktop": "computer",
+  "ocv_kind_tv": "TV",
+  "ocv_kind_car": "car",
+  "ocv_kind_display": "room display",
+  "ocv_kind_voice": "room voice"
 }

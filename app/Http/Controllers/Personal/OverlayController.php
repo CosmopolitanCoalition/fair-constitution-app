@@ -55,6 +55,15 @@ class OverlayController extends Controller
             ? $admin->decided((string) $r->user()->id, $d['id'], (bool) $d['approve'])
             : ($d['approve'] ? app(\App\Services\Assistant\AssistantService::class)->runApproved((string) $r->user()->id, $d['id']) : null);
 
+        if (is_string($ran) && $ran !== '') {
+            // The tool's answer joins the person's one conversation, so their other screens show it too (W-0588).
+            rescue(function () use ($r, $d, $ran) {
+                $tool = \Illuminate\Support\Facades\Schema::hasColumn('assistant_approvals', 'tool')
+                    ? \Illuminate\Support\Facades\DB::table('assistant_approvals')->where('id', $d['id'])->where('user_id', $r->user()->id)->value('tool') : null;
+                app(\App\Services\Assistant\OneConversation::class)->noteRan((string) $r->user()->id, $ran, is_string($tool) ? $tool : null);
+            }, null, false);
+        }
+
         return $this->state($r, $approvals) + ['ran' => $ran];
     }
 }

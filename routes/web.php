@@ -374,6 +374,13 @@ Route::middleware('auth')->prefix('assistant-keys')->group(function () {
     Route::delete('/subkeys/{id}', [$k, 'revoke'])->whereUuid('id')->name('assistant-keys.subkeys.revoke');
     Route::get('/subkeys/{id}/uses', [$k, 'uses'])->whereUuid('id')->middleware('throttle:60,1,jv-akeys-uses')->name('assistant-keys.subkeys.uses');
 });
+// W-0588 - the person's one conversation with the assistant: the drawer on any device reads it, starts a new one, or deletes it.
+Route::middleware('auth')->prefix('assistant-conversation')->group(function () {
+    $oc = \App\Http\Controllers\Node\AssistantConversationController::class;
+    Route::get('/', [$oc, 'show'])->middleware('throttle:60,1,jv-ocv-read')->name('assistant-conversation.show');
+    Route::post('/new', [$oc, 'fresh'])->middleware('throttle:20,1,jv-ocv-new')->name('assistant-conversation.new');
+    Route::delete('/{id}', [$oc, 'destroy'])->whereUuid('id')->middleware('throttle:20,1,jv-ocv-delete')->name('assistant-conversation.destroy');
+});
 
 // The floating messenger and call dock — JSON for the shell, signed-in session only.
 Route::middleware('auth')->prefix('messenger')->group(function () {

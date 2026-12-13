@@ -49,28 +49,45 @@ class VoiceAssistantApiController extends Controller
             'history.*.role' => ['nullable', 'string', 'max:12'],
             'history.*.text' => ['nullable', 'string', 'max:2000'],
         ]);
-        $said = $approvals->spoken((string) $request->user()->id, $data['message']);
+        $uid = (string) $request->user()->id;
+        // W-0588 - a spoken turn joins the one conversation of the person who owns the voice key, the same one the drawer shows.
+        $one = app(\App\Services\Assistant\OneConversation::class);
+        $device = $one->device(null, 'voice', 'key:'.(string) $request->attributes->get('api_key_id', ''));
+        // A turn answered with no model (a decision or a command) is stored as the spoken words and the spoken answer.
+        $keep = function (string $text, ?string $tool = null) use ($one, $uid, $data, $device): void {
+            if ($one->ready()) {
+                $one->finish($one->begin($uid, $data['message'], 'spoken', $device), $uid, ['text' => $text, 'mode' => 'router', 'tool' => $tool], 'spoken', $device);
+            }
+        };
+        $said = $approvals->spoken($uid, $data['message']);
         if ($said === 'Approved.') {
             // The request just approved by voice may stand for an assistant tool. It runs now, and its answer is spoken.
-            $uid = (string) $request->user()->id;
-            $id = \Illuminate\Support\Facades\DB::table('assistant_approvals')->where('user_id', $uid)->where('status', 'approved')->where('decided_via', 'voice')
-                ->whereNotNull('tool')->whereNull('result')->orderByDesc('decided_at')->value('id');
-            $ran = $id ? app(\App\Services\Assistant\AssistantService::class)->runApproved($uid, (string) $id) : null;
+            $row = \Illuminate\Support\Facades\DB::table('assistant_approvals')->where('user_id', $uid)->where('status', 'approved')->where('decided_via', 'voice')
+                ->whereNotNull('tool')->whereNull('result')->orderByDesc('decided_at')->first(['id', 'tool']);
+            $ran = $row ? app(\App\Services\Assistant\AssistantService::class)->runApproved($uid, (string) $row->id) : null;
             $said = $ran !== null ? 'Approved. '.$ran : $said;
+            $ranTool = $ran !== null ? (string) $row->tool : null;
         }
         if ($said !== null) {
+            $keep($said, $ranTool ?? null);
+
             return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false]);
         }
         $commands = app(\App\Services\Assistant\VoiceCommands::class);
-        $done = $commands->handle((string) $request->user()->id, $data['message'], $data['tz'] ?? null);
+        $done = $commands->handle($uid, $data['message'], $data['tz'] ?? null);
         if ($done !== null) {
+            $keep($done);
+
             return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $commands->open]);
         }
-        // The voice conversation is one standing chat: it keeps its own thread, role and summary on the node.
-        $uid = (string) $request->user()->id;
-        $cid = \Illuminate\Support\Facades\DB::table('assistant_conversations')->where('user_id', $uid)->where('channel', 'voice')->whereNull('deleted_at')->orderByDesc('updated_at')->value('id')
-            ?? ConversationsApiController::create($uid, 'Voice', 'voice');
-        $reply = app(\App\Services\Assistant\Conversations::class)->turn(\Illuminate\Support\Facades\DB::table('assistant_conversations')->find($cid), $uid, $data['message']);
+        if ($one->ready()) {
+            $reply = $one->turn($assistant, $uid, $data['message'], 'spoken', $device);
+        } else {
+            // A box before its database update keeps the older voice conversation.
+            $cid = \Illuminate\Support\Facades\DB::table('assistant_conversations')->where('user_id', $uid)->where('channel', 'voice')->whereNull('deleted_at')->orderByDesc('updated_at')->value('id')
+                ?? ConversationsApiController::create($uid, 'Voice', 'voice');
+            $reply = app(\App\Services\Assistant\Conversations::class)->turn(\Illuminate\Support\Facades\DB::table('assistant_conversations')->find($cid), $uid, $data['message']);
+        }
         $prefs = app(\App\Services\Node\NodeChoices::class)->get($uid, 'voice') ?? [];
         $speech = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[*_#>`|~]+/', ' ', (string) ($reply['text'] ?? ''))));
         $sentences = preg_split('/(?<=[.!?])\s+/', $speech) ?: [];
