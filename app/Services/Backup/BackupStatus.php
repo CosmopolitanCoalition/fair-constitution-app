@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Services\Backup;
+
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * What the operator sees about backups: the newest backup of each kind, its last check, its last
+ * delivery, and the last good delivery. Also runs a check of the newest backup and records it.
+ */
+class BackupStatus
+{
+    public function __construct(
+        private readonly BackupStore $store,
+        private readonly BackupDelivery $delivery,
+        private readonly PeopleBackup $people,
+    ) {}
+
+    /**
+     * The state of every backup kind. $manage adds the target's address and the text of failures,
+     * which only the operator sees.
+     *
+     * @return array<string, mixed>
+     */
+    public function summary(bool $manage): array
+    {
+        $ready = $this->delivery->ready();
+        $target = $this->delivery->target();
+        $kinds = [];
+        foreach (BackupStore::KINDS as $kind) {
+            $dir = $this->store->newest($kind);
+            $manifest = $dir ? $this->store->manifest($dir) : null;
+            $check = $ready ? $this->last('check', $kind) : null;
+            $sent = $ready ? $this->last('deliver', $kind) : null;
+            $good = $ready ? $this->last('deliver', $kind, 'done') : null;
+            $kinds[] = [
+                'kind' => $kind,
+                'last_backup' => $dir ? ['name' => basename($dir), 'made_at' => $manifest['made_at'] ?? null, 'bytes' => $this->store->bytes($dir)] : null,
+                'last_check' => $check ? ['status' => $check->status, 'backup' => $check->backup, 'at' => $this->iso($check->finished_at ?? $check->started_at), 'detail' => $manage ? $check->detail : null] : null,
+                'last_delivery' => $sent ? ['status' => $sent->status, 'backup' => $sent->backup, 'at' => $this->iso($sent->finished_at ?? $sent->started_at), 'detail' => $manage ? $sent->detail : null,
+                    'files_done' => (int) $sent->files_done, 'files_total' => (int) $sent->files_total, 'bytes_done' => (int) $sent->bytes_done, 'bytes_total' => (int) $sent->bytes_total] : null,
+                'last_good_delivery' => $good ? ['backup' => $good->backup, 'at' => $this->iso($good->finished_at)] : null,
+            ];
+        }
+        $shown = null;
+        if ($target && $manage) {
+            $o = $this->delivery->options($target);
+            $shown = ['kind' => $target->kind, 'destination' => $target->destination, 'port' => $o['port'] ?? null, 'endpoint' => $o['endpoint'] ?? null,
+                'region' => $o['region'] ?? null, 'prefix' => $o['prefix'] ?? null, 'has_secret' => (bool) $target->secret_id];
+        }
+
+        return ['ready' => $ready, 'can_manage' => $manage, 'target_set' => (bool) $target, 'target' => $shown, 'kinds' => $kinds];
+    }
+
+    /**
+     * Backup problems for the node health page: a failed delivery or a failed check of the newest
+     * backup. The failure text is included only with $detail.
+     *
+     * @return list<array{kind: string, what: string, at: mixed, detail: ?string}>
+     */
+    public function health(bool $detail): array
+    {
+        if (! $this->delivery->ready()) {
+            return [];
+        }
+        $problems = [];
+        foreach (BackupStore::KINDS as $kind) {
+            foreach (['deliver' => 'delivery', 'check' => 'check'] as $action => $what) {
+                $event = $this->last($action, $kind);
+                if ($event && $event->status === 'failed') {
+                    $problems[] = ['kind' => $kind, 'what' => $what, 'at' => $this->iso($event->finished_at ?? $event->started_at), 'detail' => $detail ? $event->detail : null];
+                }
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Checks the newest backup of a kind against its manifest and records the result.
+     *
+     * @return array{status: string, backup?: string, problems?: list<string>}  status is no_backup, done or failed
+     */
+    public function check(string $kind): array
+    {
+        $dir = $this->store->newest($kind);
+        if ($dir === null) {
+            return ['status' => 'no_backup'];
+        }
+        $id = (string) Str::uuid();
+        $record = $this->delivery->ready();
+        $files = $this->store->files($dir) ?? [];
+        if ($record) {
+            DB::table('backup_events')->insert(['id' => $id, 'action' => 'check', 'kind' => $kind, 'backup' => basename($dir), 'status' => 'running',
+                'files_total' => count($files), 'bytes_total' => $this->store->bytes($dir), 'started_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        }
+        try {
+            // The people backup also counts the rows in each file.
+            $problems = $kind === 'people' ? $this->people->verify($dir) : $this->store->check($dir);
+        } catch (\Throwable $e) {
+            $problems = ['The check could not finish: '.mb_substr($e->getMessage(), 0, 300)];
+        }
+        if ($record) {
+            DB::table('backup_events')->where('id', $id)->update(['status' => $problems ? 'failed' : 'done', 'files_done' => count($files),
+                'detail' => $problems ? mb_substr(implode(' ', array_slice($problems, 0, 5)), 0, 1000) : null, 'finished_at' => now(), 'updated_at' => now()]);
+        }
+
+        return ['status' => $problems ? 'failed' : 'done', 'backup' => basename($dir), 'problems' => $problems];
+    }
+
+    /** A stored time as ISO 8601 text, which every browser reads. */
+    private function iso(mixed $time): ?string
+    {
+        return $time ? Carbon::parse($time)->toIso8601String() : null;
+    }
+
+    /** The newest event of an action and kind, optionally of one status. */
+    private function last(string $action, string $kind, ?string $status = null): ?object
+    {
+        return DB::table('backup_events')->where('action', $action)->where('kind', $kind)
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->orderByDesc('started_at')->orderByDesc('backup')->orderByDesc('updated_at')->first();
+    }
+}

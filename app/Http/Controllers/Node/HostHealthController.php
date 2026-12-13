@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Node;
 use App\Http\Controllers\Controller;
 use App\Services\Assistant\HostHealth;
 use App\Services\Assistant\RoomDevices;
+use App\Services\Backup\BackupStatus;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -22,6 +23,12 @@ class HostHealthController extends Controller
         $out = $health->snapshot();
         if ($room->allowed((string) $request->user()->id)) {
             $out['system'] = $room->system();
+        }
+        // Failed backup checks and deliveries. The failure text is for the node operator only.
+        try {
+            $out['backup_problems'] = app(BackupStatus::class)->health((bool) $request->user()->is_operator);
+        } catch (\Throwable) {
+            $out['backup_problems'] = [];
         }
 
         return response()->json($out);

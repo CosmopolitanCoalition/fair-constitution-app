@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 
@@ -46,6 +47,14 @@ const bars = computed(() => {
             </div>
         </section>
         <p v-else class="muted">{{ t('c_loading.loading') }}</p>
+        <section v-if="snap?.backup_problems?.length" class="app-setting-card" aria-labelledby="hb" role="alert">
+            <h2 id="hb">{{ t('c_personal.bkd_health_title') }}</h2>
+            <p v-for="(p, i) in snap.backup_problems" :key="i" class="field-error">
+                {{ t(p.what === 'delivery' ? 'c_personal.bkd_health_delivery_failed' : 'c_personal.bkd_health_check_failed', { kind: t(`c_personal.bkd_kind_${p.kind}`) }) }}
+                <span v-if="p.detail" class="muted"> {{ p.detail }}</span>
+            </p>
+            <Link href="/node/backups">{{ t('c_personal.bkd_health_open') }}</Link>
+        </section>
         <template v-if="snap?.system">
             <section class="app-setting-card" aria-labelledby="hp">
                 <h2 id="hp">{{ t('c_personal.health_programs') }}</h2>

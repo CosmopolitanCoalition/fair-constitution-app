@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 /**
  * Tier 1 backup of real people's rows. `backup:people` writes one backup and checks it.
  * `--manifest` only lists what a backup would hold. `--verify=<folder>` checks an old one.
- * A second box receives the folder by its own pull (rsync or a mounted share) of BACKUP_PEOPLE_DIR.
+ * `backup:deliver` sends the newest checked backup to the backup target the operator set.
  */
 class BackupPeopleCommand extends Command
 {
@@ -22,7 +22,8 @@ class BackupPeopleCommand extends Command
 
     public function handle(PeopleBackup $backup): int
     {
-        $root = rtrim((string) (env('BACKUP_PEOPLE_DIR') ?: storage_path('app/backups/people')), '/');
+        // Read from config, so a cached config and `backup:deliver` name the same folder.
+        $root = rtrim((string) (config('backup.people_dir') ?: storage_path('app/backups/people')), '/');
         if ($this->option('manifest') || $this->getName() === 'backup:manifest' || $this->input->getFirstArgument() === 'backup:manifest') {
             $t = $backup->tables();
             $this->line(json_encode(['rule' => RealPeople::PREDICATE, 'real_people' => RealPeople::query()->count(), 'tables' => $t['included'], 'left_out_no_user_index' => $t['left_out'], 'folder' => $root], JSON_PRETTY_PRINT));

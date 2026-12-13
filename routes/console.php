@@ -41,6 +41,11 @@ Schedule::command('app:notifications')->everyMinute()->withoutOverlapping(2)->ru
 // Connected Microsoft and Google accounts: calendar and contacts, copied every half hour. No account connected means one small query.
 // Tier 1 backup: the rows of real people, hourly, checked after each write.
 Schedule::command('backup:people')->hourly()->withoutOverlapping(50)->runInBackground()->onOneServer();
+// The chat databases and people's files, once a night. Then the newest checked backups go to the
+// backup target, each hour at half past. With no target set, the delivery ends in one small query.
+Schedule::command('backup:matrix')->dailyAt('02:10')->withoutOverlapping(600)->runInBackground()->onOneServer();
+Schedule::command('backup:files')->dailyAt('02:40')->withoutOverlapping(600)->runInBackground()->onOneServer();
+Schedule::command('backup:deliver')->hourlyAt(30)->withoutOverlapping(600)->runInBackground()->onOneServer();
 
 Schedule::command('accounts:sync')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground()->onOneServer();
 

@@ -263,6 +263,12 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::get('/people', [\App\Http\Controllers\Node\PeopleController::class, 'show'])->name('node.people');
     Route::get('/health', [\App\Http\Controllers\Node\HostHealthController::class, 'page'])->name('node.health');
     Route::get('/health/data', [\App\Http\Controllers\Node\HostHealthController::class, 'data'])->middleware('throttle:60,1,jv-node-health-data')->name('node.health.data');
+    // Backups: when each kind was last made, checked and sent. The operator sets the target and starts a check.
+    Route::get('/backups', [\App\Http\Controllers\Node\BackupsController::class, 'page'])->name('node.backups');
+    Route::get('/backups/data', [\App\Http\Controllers\Node\BackupsController::class, 'data'])->middleware('throttle:60,1,jv-node-backups-data')->name('node.backups.data');
+    Route::post('/backups/target', [\App\Http\Controllers\Node\BackupsController::class, 'target'])->middleware('throttle:20,1,jv-node-backups-target')->name('node.backups.target');
+    Route::delete('/backups/target', [\App\Http\Controllers\Node\BackupsController::class, 'forget'])->middleware('throttle:20,1,jv-node-backups-target')->name('node.backups.forget');
+    Route::post('/backups/check', [\App\Http\Controllers\Node\BackupsController::class, 'check'])->middleware('throttle:6,1,jv-node-backups-check')->name('node.backups.check');
     Route::get('/data', [$n, 'data'])->name('node.data');
     Route::get('/sharing', [$n, 'sharing'])->name('node.sharing');
     Route::get('/bundles', [$n, 'bundles'])->name('node.bundles');

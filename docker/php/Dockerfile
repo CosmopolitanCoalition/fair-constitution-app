@@ -7,6 +7,7 @@ LABEL description="Fair Constitution App — PHP 8.4 service"
 # postgresql-client provides pg_dump / pg_restore, used by Phase P.9's
 # MapDataExportService / MapDataImportService for portable backup/restore
 # of the full map-data state (jurisdictions + worldpop_rasters + meta).
+# rsync + openssh-client let `backup:deliver` send backups to a second box over ssh.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     curl \
@@ -15,6 +16,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     libpq-dev \
     postgresql-client \
+    rsync \
+    openssh-client \
     libpng-dev \
     libjpeg-dev \
     libfreetype6-dev \
