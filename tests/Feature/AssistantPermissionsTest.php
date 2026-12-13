@@ -43,6 +43,8 @@ class AssistantPermissionsTest extends TestCase
         'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device',
         // Lane routines-tools (W-0601).
         'rtn_new_laws',
+        // Lane ballot-path (W-0602).
+        'blt_cast_ballot', 'blt_ballot_approve',
     ];
 
     protected function setUp(): void

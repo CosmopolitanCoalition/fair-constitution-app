@@ -388,6 +388,10 @@ class OneConversation
         if ($id) {
             DB::table('assistant_messages')->where('id', $id)->update(['body' => TurnRedactor::BALLOT]);
         }
+        // W-0602: a conversation with no title took its title from these words. The title goes back to what it was.
+        if (str_starts_with((string) $conversation->title, 'New conversation')) {
+            DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update(['title' => (string) $conversation->title]);
+        }
     }
 
     /**

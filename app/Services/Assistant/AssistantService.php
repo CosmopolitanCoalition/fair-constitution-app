@@ -243,6 +243,8 @@ class AssistantService
             'community_bills', 'community_meeting' => \App\Services\Assistant\Community\CommunityReadTools::words($best['tool'], $rest),
             // Lane personal-acts (W-0600): the values are read from the person's own words, with capital letters and punctuation kept.
             'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device' => app(PersonalActs::class)->words($userId, $best['tool'], $message),
+            // Lane ballot-path (W-0602): the ballot tools read the names from the person's own words.
+            'blt_cast_ballot', 'blt_ballot_approve' => ['text' => $message],
             default => [],
         };
 
@@ -707,6 +709,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             'pac_post' => ['audience' => ['type' => 'string', 'description' => 'Who reads the post: Only me, Public, or a kind and a name, for example Household: Lake house'], 'text' => ['type' => 'string', 'description' => 'The full text of the post, at most 300 characters']],
             'pac_setting' => ['setting' => ['type' => 'string', 'enum' => array_keys(PersonalActs::SETTINGS)], 'value' => ['type' => 'string', 'description' => 'The new value: light, dark or device for the theme, on or off for a switch, a time as HH:MM, the English name of a language, or a time zone such as Europe/Paris']],
             'pac_device' => ['device' => ['type' => 'string', 'description' => 'The full name of one of the person\'s own connected devices'], 'action' => ['type' => 'string', 'enum' => ['on', 'off', 'level']], 'level' => ['type' => 'integer', 'description' => 'The level to set, when the action is level']],
+            // Lane ballot-path (W-0602).
+            'blt_cast_ballot' => ['ranking' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the candidates in the person\'s order, first choice first, as the person said them'], 'race' => ['type' => 'string', 'description' => 'The name of the race or of its place. Needed only when more than one race is open to the person']],
+            'blt_ballot_approve' => ['candidates' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the candidates the person approves, as the person said them'], 'race' => ['type' => 'string', 'description' => 'The name of the race or of its place. Needed only when more than one race is open to the person']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

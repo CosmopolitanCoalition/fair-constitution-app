@@ -121,7 +121,7 @@ class ApprovalController extends Controller
             ->where('election_id', $model->id)
             ->findOrFail($validated['candidacy_id']);
 
-        $this->assertFootprint($request->user(), $candidacy);
+        self::assertFootprint($request->user(), $candidacy);
 
         $this->approvals->cast($request->user(), $candidacy);
 
@@ -142,7 +142,7 @@ class ApprovalController extends Controller
 
         // Revocation is symmetric and unceremonious (design §D) — same
         // window, same footprint, no confirm step anywhere.
-        $this->assertFootprint($request->user(), $row);
+        self::assertFootprint($request->user(), $row);
 
         $this->approvals->revoke($request->user(), $row);
 
@@ -157,8 +157,11 @@ class ApprovalController extends Controller
      * Art. I footprint gate: approving requires an active association
      * inside the candidacy's race footprint. NOT chain-recorded on
      * rejection (see class docblock).
+     *
+     * Public and static so the assistant's ballot card (W-0602) passes the same gate before it
+     * records an approval. There is one gate, and it lives here.
      */
-    private function assertFootprint(?User $user, Candidacy $candidacy): void
+    public static function assertFootprint(?User $user, Candidacy $candidacy): void
     {
         if ($candidacy->race_id === null) {
             throw new ConstitutionalViolation(

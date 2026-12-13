@@ -254,3 +254,6 @@ Schedule::command('achievements:sweep')->dailyAt('01:10')->withoutOverlapping()-
 // W-0592: drafts that were not changed for 30 days are removed. Small groups, one short pass a day.
 Schedule::call(fn () => app(\App\Services\Drafts\Drafts::class)->removeOld())
     ->name('remove-old-drafts')->dailyAt('03:20')->withoutOverlapping()->onOneServer();
+
+// W-0602: a ballot card of the assistant waits ten minutes. Past that time its sealed choices are destroyed.
+Schedule::command('assistant:ballot-cards-sweep')->everyMinute()->withoutOverlapping(5)->onOneServer();

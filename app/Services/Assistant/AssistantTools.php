@@ -28,6 +28,8 @@ class AssistantTools
         'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device',
         // Lane routines-tools (W-0601).
         'rtn_new_laws',
+        // Lane ballot-path (W-0602).
+        'blt_cast_ballot', 'blt_ballot_approve',
     ];
 
     /**
@@ -167,6 +169,8 @@ class AssistantTools
             'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device' => app(PersonalActs::class)->run($userId, $permit->toolId, $args),
             // Lane routines-tools (W-0601): the newest laws in the places where the person is a resident.
             'rtn_new_laws' => app(\App\Services\Routines\CommunityReads::class)->newLaws($userId),
+            // Lane ballot-path (W-0602): the ballot tools make a sealed ballot card. They cast nothing themselves.
+            'blt_cast_ballot', 'blt_ballot_approve' => app(BallotTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

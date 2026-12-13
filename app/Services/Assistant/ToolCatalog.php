@@ -65,6 +65,8 @@ class ToolCatalog
         'home_devices' => ['name' => 'Home devices', 'note' => 'Switches one of your connected devices, after you approve it.'],
         // Lane routines-tools (W-0601).
         'community' => ['name' => 'Community', 'note' => 'Reads the public record of the communities you live in.'],
+        // Lane ballot-path (W-0602).
+        'voting' => ['name' => 'Voting', 'note' => 'Carries your choices to a ballot. Nothing is cast before you approve the ballot card.'],
     ];
 
     /**
@@ -133,6 +135,9 @@ class ToolCatalog
         'next',
         'volume',
         'show_page',
+        // Lane ballot-path (W-0602). These two make their own approval card, with the choices under a seal, so their class is W and not A.
+        ['id' => 'blt_cast_ballot', 'name' => 'Cast my ballot', 'toolkit' => 'voting', 'does' => 'Prepare your ranked ballot for a race that is open to you. Give the names in your order of choice. You see the race and the full ranking on a ballot card, and the ballot is cast only after you approve that card.', 'reads' => 'The races open to you and the names on the ballot.', 'writes' => 'One ballot, cast as you, after you approve the ballot card. Your ranking is kept only under a seal on that card and is destroyed when the card is approved, refused or ten minutes old.', 'class' => 'W', 'min_surface' => 'S1', 'phrases' => ['Cast my ballot', 'Rank my ballot', 'Mark my ballot', 'Fill in my ballot'], 'store' => null, 'state' => 'built'],
+        ['id' => 'blt_ballot_approve', 'name' => 'Approve on the open ballot', 'toolkit' => 'voting', 'does' => 'Prepare your approvals for the open ballot, the first phase of an election. Give the names you approve. You see the race and every name on a card, and the approvals are recorded only after you approve that card.', 'reads' => 'The races open to you and the names on the open ballot.', 'writes' => 'Your approvals, recorded as you, after you approve the card. Your choices are kept only under a seal on that card and are destroyed when the card is approved, refused or ten minutes old.', 'class' => 'W', 'min_surface' => 'S1', 'phrases' => ['On the open ballot approve', 'Open ballot approve', 'Approve on the open ballot'], 'store' => null, 'state' => 'built'],
     ];
 
     /** The tools a guest on a shared display may use, to read only. */

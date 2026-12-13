@@ -69,7 +69,9 @@ class ConversationsApiController extends Controller
         $c = $this->own($r, $id);
         $d = $r->validate(['message' => 'required|string|max:2000']);
         $reply = $conversations->turn($c, (string) $r->user()->id, $d['message']);
-        if (str_starts_with($c->title, 'New conversation')) {
+        // W-0602: a ballot choice never becomes the title of a conversation.
+        $ballot = \App\Services\Assistant\TurnRedactor::isBallot($d['message'], is_string($reply['tool'] ?? null) ? $reply['tool'] : null);
+        if (str_starts_with($c->title, 'New conversation') && ! $ballot) {
             DB::table('assistant_conversations')->where('id', $c->id)->update(['title' => Str::limit($d['message'], 60, '')]);
         }
 
@@ -88,9 +90,12 @@ class ConversationsApiController extends Controller
     public static function record(string $conversationId, string $userId, string $said, array $reply): void
     {
         $now = now();
+        // W-0602: a ballot choice is stored as the fixed sentence on both sides.
+        $ballot = \App\Services\Assistant\TurnRedactor::isBallot($said, is_string($reply['tool'] ?? null) ? $reply['tool'] : null);
+        $mark = \App\Services\Assistant\TurnRedactor::BALLOT;
         DB::table('assistant_messages')->insert([
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'user', 'body' => $said, 'mode' => null, 'tool' => null, 'created_at' => $now],
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'assistant', 'body' => (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addSecond()],
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? $mark : $said, 'mode' => null, 'tool' => null, 'created_at' => $now],
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? $mark : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addSecond()],
         ]);
         DB::table('assistant_conversations')->where('id', $conversationId)->update(['updated_at' => now()]);
     }

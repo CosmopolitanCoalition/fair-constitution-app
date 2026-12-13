@@ -277,6 +277,9 @@ export function useAssistant() {
             slot.text = data.text;
             slot.mode = data.mode;
             slot.tool = data.tool;
+            // W-0602: a ballot tool answered. The words that named the choices leave this browser's thread and its
+            // stored copy now. The node stores the same sentence in their place.
+            if (/^blt_/.test(data.tool || '')) mine.text = 'A ballot choice. It is not kept in the conversation.';
             slot.denied = data.denied;
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.
             if (data.denied === 'approval-pending' && data.approval?.id) slot.approval = data.approval;

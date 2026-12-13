@@ -56,7 +56,10 @@ class TurnRedactor
         return (bool) preg_match('/\brank(?:ing|ed|s)?\b.{0,200}\b(first|second|third|1st|2nd|3rd|number (?:one|two|three|\d)|#?\d)\b/isu', $said)
             || (bool) preg_match('/\b(first|second|third|1st|2nd|3rd|top|last) (choice|preference|pick)\b/iu', $said)
             || (bool) preg_match('/\b(i|we|i\'ll|i will) vote(?:d)? for\b/iu', $said)
-            || (bool) preg_match('/\b(my|cast (?:my|a)|mark (?:my|the)) ballot\b.{0,200}\b(first|second|third|1st|2nd|3rd|\d)\b/isu', $said);
+            || (bool) preg_match('/\b(my|cast (?:my|a)|mark (?:my|the)) ballot\b.{0,200}\b(first|second|third|1st|2nd|3rd|\d)\b/isu', $said)
+            // W-0602: the words that start a ballot tool. The names that follow them are a ballot choice with or without "first" and "second".
+            || (bool) preg_match('/\b(cast|rank|mark|fill in|fill out) (my|a|the) ballot\b/iu', $said)
+            || (bool) preg_match('/\bopen ballot\b.{0,60}\bapprov|\bapprov\w*\b.{0,60}\bopen ballot\b/isu', $said);
     }
 
     /**
