@@ -46,7 +46,7 @@ class InterfacesController extends Controller
             $this->wrong($r);
         }
 
-        return response()->json(['name' => $device->name, 'kind' => $device->kind]);
+        return response()->json(['name' => $device->name, 'kind' => $device->kind, 'layout' => DevicePairing::layout($device->layout ?? null)]);
     }
 
     /** Approves a code and sets what the device may do. The device then collects its own key. */
@@ -56,11 +56,12 @@ class InterfacesController extends Controller
             'code' => 'required|string|max:20',
             'allowed' => ['required', Rule::in(array_keys(DevicePairing::ALLOW))],
             'name' => 'nullable|string|max:80',
+            'layout' => ['nullable', Rule::in(DevicePairing::LAYOUTS)],
         ]);
         $uid = (string) $r->user()->id;
         $this->refuseWhenThrottled($r);
         abort_if($this->pairing->count($uid) >= DevicePairing::MAX_DEVICES, 422, 'Remove an old device first.');
-        if (! $this->pairing->approve($uid, $d['code'], $d['allowed'], $d['name'] ?? null)) {
+        if (! $this->pairing->approve($uid, $d['code'], $d['allowed'], $d['name'] ?? null, $d['layout'] ?? null)) {
             $this->wrong($r);
         }
 
@@ -119,6 +120,7 @@ class InterfacesController extends Controller
             'devices' => $this->pairing->devices($uid),
             'scopes' => ApiKeys::SCOPES,
             'allow' => array_keys(DevicePairing::ALLOW),
+            'layouts' => DevicePairing::LAYOUTS,
             'code_minutes' => DevicePairing::CODE_MINUTES,
         ];
     }

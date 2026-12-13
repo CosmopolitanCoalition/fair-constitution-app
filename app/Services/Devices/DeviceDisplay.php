@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Services\Devices;
+
+use App\Models\User;
+use App\Support\ApiKeys;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Cookie;
+
+/**
+ * A paired screen that runs in a browser (W-0532, W-0549).
+ *
+ * The screen opens /pair. After a person approves its code, the node keeps the device key in a
+ * cookie that page scripts cannot read, and opens the display session of that person. On the next
+ * start the screen opens /pair again and the cookie signs it in. Removing the device revokes the
+ * key, so the cookie stops working at once.
+ *
+ * A screen paired with the car layout carries a mark in its session. KeepCarLayout reads the mark
+ * and keeps the screen on the short set of car pages.
+ */
+class DeviceDisplay
+{
+    /** The cookie that holds the device key. It is sent to /pair only. */
+    public const COOKIE = 'cga_device';
+
+    public const COOKIE_PATH = '/pair';
+
+    /** Minutes the cookie lasts: five years. The key behind it can be revoked at any time. */
+    private const COOKIE_MINUTES = 2628000;
+
+    /** The session key that holds the layout of this screen. */
+    public const SESSION_LAYOUT = 'device_layout';
+
+    /** The pages of the car layout, in the order of the buttons. Navigation is a link out and is not in this list. */
+    public const CAR_PAGES = [
+        ['id' => 'assistant', 'href' => '/car'],
+        ['id' => 'calls', 'href' => '/workspace/phone'],
+        ['id' => 'messages', 'href' => '/workspace/texts'],
+        ['id' => 'media', 'href' => '/workspace/media'],
+    ];
+
+    /**
+     * Paths a car screen always reaches besides its pages: pairing, the sign-in link of a display,
+     * the person picker of a shared display, and sign-in and sign-out.
+     */
+    private const CAR_ALWAYS = ['pair', 'pair/*', 'kiosk/enter', 'display', 'display/*', 'login', 'logout'];
+
+    public function __construct(private readonly DevicePairing $pairing) {}
+
+    /** The live key row for a device key that may sign in a display, or null. */
+    public function liveKey(string $presented): ?object
+    {
+        $key = ApiKeys::find($presented);
+
+        return $key && in_array('kiosk:login', json_decode((string) $key->scopes, true) ?: [], true) ? $key : null;
+    }
+
+    /**
+     * Opens the display session of the key's owner in this browser. Returns the first page to
+     * show, or null when the account cannot sign in. The session is the same kind the sign-in
+     * link of a TV opens (KioskEntryController), plus the layout of this device.
+     */
+    public function enter(Request $request, object $key): ?string
+    {
+        $user = User::query()->find($key->user_id);
+        if (! $user || in_array((string) $user->status, ['closed', 'deceased'], true)) {
+            return null;
+        }
+        $layout = $this->pairing->layoutOfKey((string) $key->id);
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
+        $request->session()->put('kiosk', true);
+        // A fresh sign-in by the device's own key ends guest mode and the lock.
+        $request->session()->forget('display');
+        $request->session()->put(self::SESSION_LAYOUT, $layout);
+
+        return $layout === 'car' ? '/car' : '/workspace';
+    }
+
+    /** True when this session is a screen paired with the car layout. */
+    public static function isCar(Request $request): bool
+    {
+        return $request->hasSession() && $request->session()->get(self::SESSION_LAYOUT) === 'car';
+    }
+
+    /** The cookie that keeps the device key on the screen. Page scripts cannot read it. */
+    public function cookie(string $key): Cookie
+    {
+        return new Cookie(self::COOKIE, $key, now()->addMinutes(self::COOKIE_MINUTES), self::COOKIE_PATH, null, self::secure(), true, false, 'lax');
+    }
+
+    /** The cookie that removes a device key that stopped working. */
+    public function forgetCookie(): Cookie
+    {
+        return new Cookie(self::COOKIE, '', 1, self::COOKIE_PATH, null, self::secure(), true, false, 'lax');
+    }
+
+    /** The session setting for secure cookies. With no setting, the cookie is secure when the request is. */
+    private static function secure(): ?bool
+    {
+        $secure = config('session.secure');
+
+        return $secure === null ? null : (bool) $secure;
+    }
+
+    /** Path patterns a car screen may open as a page. */
+    public static function carPatterns(): array
+    {
+        $patterns = self::CAR_ALWAYS;
+        foreach (self::CAR_PAGES as $page) {
+            $path = trim($page['href'], '/');
+            $patterns[] = $path;
+            $patterns[] = $path.'/*';
+        }
+
+        return $patterns;
+    }
+
+    /**
+     * What the car frame needs: its pages and the address of the Navigation button.
+     *
+     * @return array{pages: list<array{id: string, href: string}>, navigation_url: string}
+     */
+    public static function carProps(): array
+    {
+        $url = trim((string) config('devices.car_navigation_url', ''));
+        // Only a web address or a map-app link is opened. Anything else falls back to the default map site.
+        if (preg_match('#^(https?://|geo:)[^\s<>"\']+$#i', $url) !== 1) {
+            $url = 'https://www.openstreetmap.org/';
+        }
+
+        return ['pages' => self::CAR_PAGES, 'navigation_url' => $url];
+    }
+}

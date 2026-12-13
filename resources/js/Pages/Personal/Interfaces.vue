@@ -11,7 +11,7 @@ import { appInstalled, installAvailable, installApp } from '@/lib/installedApp';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
-const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, code_minutes: Number });
+const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, layouts: Array, code_minutes: Number });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const state = ref({ keys: props.keys || [], devices: props.devices || [] });
@@ -42,20 +42,22 @@ const take = j => { state.value = { keys: j.keys || [], devices: j.devices || []
 const refresh = async () => take(await call('/settings/interfaces/list', 'GET'));
 
 // Pair a device: type the code, see which device it is, pick what it may do, approve.
-const pair = ref({ code: '', allowed: 'both', name: '' });
+const pair = ref({ code: '', allowed: 'both', name: '', layout: 'standard' });
 const found = ref(null);
 const checkCode = () => act(async () => {
     found.value = null;
     found.value = await call('/settings/interfaces/pair/check', 'POST', { code: pair.value.code });
     pair.value.name = found.value.name;
+    // The layout the device asked for is the first choice. The person can change it.
+    pair.value.layout = found.value.layout || 'standard';
     pair.value.allowed = found.value.kind === 'voice' ? 'voice' : found.value.kind === 'tv' ? 'display' : 'both';
 });
 const approve = () => act(async () => {
     take(await call('/settings/interfaces/pair', 'POST', pair.value));
-    pair.value = { code: '', allowed: 'both', name: '' };
+    pair.value = { code: '', allowed: 'both', name: '', layout: 'standard' };
     found.value = null;
 }, t('c_personal.ifc_pair_done'));
-const cancelPair = () => { found.value = null; pair.value = { code: '', allowed: 'both', name: '' }; };
+const cancelPair = () => { found.value = null; pair.value = { code: '', allowed: 'both', name: '', layout: 'standard' }; };
 const removeDevice = d => act(async () => take(await call(`/settings/interfaces/devices/${d.id}`, 'DELETE')), t('c_personal.ifc_device_removed'));
 
 // Keys. The key routes of the Connections page issue and revoke. This page shows them in plain words.
@@ -79,6 +81,8 @@ const setExpiry = k => act(async () => {
     take(await call(`/settings/interfaces/keys/${k.id}/expiry`, 'PUT', { days: expiry.value[k.id] ? Number(expiry.value[k.id]) : null }));
     expiry.value[k.id] = '';
 }, t('c_personal.ifc_key_expiry_saved'));
+// The address a screen with a browser opens to pair itself.
+const pairAddress = (typeof window === 'undefined' ? '' : window.location.origin) + '/pair';
 const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
 </script>
 
@@ -120,6 +124,10 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
                     <legend>{{ t('c_personal.ifc_pair_allow') }}</legend>
                     <label v-for="a in allow" :key="a"><input v-model="pair.allowed" type="radio" :value="a"> <strong>{{ t(`c_personal.ifc_allow_${a}`) }}</strong> · {{ t(`c_personal.ifc_allow_${a}_does`) }}</label>
                 </fieldset>
+                <fieldset v-if="pair.allowed !== 'voice' && (layouts || []).length > 1">
+                    <legend>{{ t('c_personal.dvs_layout_legend') }}</legend>
+                    <label v-for="l in layouts" :key="l"><input v-model="pair.layout" type="radio" :value="l"> <strong>{{ t(`c_personal.dvs_layout_${l}`) }}</strong> · {{ t(`c_personal.dvs_layout_${l}_does`) }}</label>
+                </fieldset>
                 <div class="cluster">
                     <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.ifc_pair_approve') }}</button>
                     <button type="button" class="btn btn--secondary" :disabled="busy" @click="cancelPair">{{ t('c_personal.ifc_pair_cancel') }}</button>
@@ -135,7 +143,7 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
                 <li v-for="d in state.devices" :key="d.id" class="cluster" style="justify-content: space-between">
                     <span>
                         <strong>{{ d.name }}</strong>
-                        <span class="muted"> · {{ t(`c_personal.ifc_kind_${d.kind}`) }} · {{ t(`c_personal.ifc_allow_${d.allowed}`) }}</span>
+                        <span class="muted"> · {{ t(`c_personal.ifc_kind_${d.kind}`) }} · {{ t(`c_personal.ifc_allow_${d.allowed}`) }}<template v-if="d.layout === 'car'"> · {{ t('c_personal.dvs_layout_car') }}</template></span>
                         <br>
                         <span v-if="!d.collected" class="settings-pill">{{ t('c_personal.ifc_device_waiting') }}</span>
                         <span v-else class="muted">{{ d.last_seen_at ? t('c_personal.ifc_device_seen', { when: when(d.last_seen_at) }) : t('c_personal.ifc_device_never') }}</span>
@@ -187,6 +195,7 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
             <h2 id="ifc-maker">{{ t('c_personal.ifc_maker_title') }}</h2>
             <p>{{ t('c_personal.ifc_maker_body') }}</p>
             <p><code>python -m statecraft_voice.pair</code></p>
+            <p>{{ t('c_personal.dvs_screen_hint') }} <code>{{ pairAddress }}</code></p>
             <p class="muted">{{ t('c_personal.ifc_maker_note') }}</p>
         </section>
     </SettingsShell>

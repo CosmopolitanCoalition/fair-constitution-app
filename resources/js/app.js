@@ -3,7 +3,7 @@ import { registerAppWorker } from './lib/installedApp.js';
 import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import DeviceShell from '@/Layouts/DeviceShell.vue';
 import NavigationProgress from '@/Components/Shell/NavigationProgress.vue';
 import { i18n, loadLocale } from '@/i18n/index.js';
 
@@ -38,8 +38,10 @@ createInertiaApp({
            `defineOptions({ layout: null })` — auth and setup pages do. A
            presence check (not `??=`) so an explicit `layout: null` keeps the
            page bare. */
+        /* DeviceShell is AppShellV2 for every session but one: a screen paired
+           with the car layout gets the car frame (W-0549). */
         if (!('layout' in page.default)) {
-            page.default.layout = AppShellV2;
+            page.default.layout = DeviceShell;
         }
         return page;
     },

@@ -6,6 +6,7 @@ use App\Support\ApiKeys;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -30,6 +31,9 @@ class DevicePairing
         'both' => ['kiosk:login', 'assistant:voice'],
     ];
 
+    /** The page layouts of a paired screen. "car" has large buttons and a short set of pages (W-0549). */
+    public const LAYOUTS = ['standard', 'car'];
+
     /** Minutes a code can be typed, and minutes an approved device has to collect its key. */
     public const CODE_MINUTES = 10;
 
@@ -47,9 +51,11 @@ class DevicePairing
      * A device asks to be paired. The answer holds the code to show and the secret to poll with.
      * Both are given here and nowhere else.
      *
+     * The device can ask for a page layout. The person who approves can change it.
+     *
      * @return array{code: string, poll_token: string, expires_in: int, interval: int}
      */
-    public function start(string $name, string $kind): array
+    public function start(string $name, string $kind, ?string $layout = null): array
     {
         // Requests nobody approved are dropped a day after they ran out. The index on expires_at bounds this.
         DB::table('device_pairings')->where('status', 'waiting')->where('expires_at', '<', now()->subDay())->delete();
@@ -69,7 +75,7 @@ class DevicePairing
             'code_hash' => self::hashCode($code), 'poll_hash' => hash('sha256', $poll),
             'status' => 'waiting', 'expires_at' => now()->addMinutes(self::CODE_MINUTES),
             'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + (self::hasLayout() ? ['layout' => self::layout($layout)] : []));
 
         return [
             'code' => substr($code, 0, 4).'-'.substr($code, 4),
@@ -85,6 +91,28 @@ class DevicePairing
         return strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $typed));
     }
 
+    /** A known layout name. Anything else is the standard layout. */
+    public static function layout(?string $layout): string
+    {
+        return in_array($layout, self::LAYOUTS, true) ? $layout : 'standard';
+    }
+
+    /** True when the table has the layout column. A box before that database update has standard screens only. */
+    private static function hasLayout(): bool
+    {
+        return Schema::hasColumn('device_pairings', 'layout');
+    }
+
+    /** The layout of the paired device that holds this key. Standard when the key is not a paired device's key. */
+    public function layoutOfKey(string $apiKeyId): string
+    {
+        if (! self::hasLayout()) {
+            return 'standard';
+        }
+
+        return self::layout(DB::table('device_pairings')->where('api_key_id', $apiKeyId)->where('status', 'paired')->value('layout'));
+    }
+
     private static function hashCode(string $code): string
     {
         return hash('sha256', 'device-pairing:'.self::normalize($code));
@@ -97,14 +125,15 @@ class DevicePairing
     public function waiting(string $typed): ?object
     {
         return DB::table('device_pairings')->where('code_hash', self::hashCode($typed))
-            ->where('status', 'waiting')->where('expires_at', '>', now())->first(['id', 'name', 'kind']);
+            ->where('status', 'waiting')->where('expires_at', '>', now())
+            ->first(self::hasLayout() ? ['id', 'name', 'kind', 'layout'] : ['id', 'name', 'kind']);
     }
 
     /**
      * A person approves a code. True when the code was live and is now theirs. A code works once:
      * the update only matches a row that still waits.
      */
-    public function approve(string $userId, string $typed, string $allowed, ?string $name = null): bool
+    public function approve(string $userId, string $typed, string $allowed, ?string $name = null, ?string $layout = null): bool
     {
         if (! isset(self::ALLOW[$allowed])) {
             return false;
@@ -112,6 +141,10 @@ class DevicePairing
         $set = ['status' => 'approved', 'user_id' => $userId, 'allowed' => $allowed, 'approved_at' => now(), 'updated_at' => now()];
         if ($name !== null && trim($name) !== '') {
             $set['name'] = Str::limit(trim($name), 80, '');
+        }
+        // With no layout chosen at approval, the layout the device asked for stays.
+        if ($layout !== null && self::hasLayout()) {
+            $set['layout'] = self::layout($layout);
         }
 
         return DB::table('device_pairings')->where('code_hash', self::hashCode($typed))
@@ -121,7 +154,7 @@ class DevicePairing
     /**
      * The device polls with its secret. The status is waiting, paired (with the key, once) or gone.
      *
-     * @return array{status: string, key?: string, allowed?: string, scopes?: list<string>}
+     * @return array{status: string, key?: string, key_id?: string, allowed?: string, scopes?: list<string>, layout?: string}
      */
     public function collect(string $pollToken): array
     {
@@ -157,7 +190,7 @@ class DevicePairing
             return ['status' => 'gone'];
         }
 
-        return ['status' => 'paired', 'key' => $issued['key'], 'allowed' => (string) $row->allowed, 'scopes' => $scopes];
+        return ['status' => 'paired', 'key' => $issued['key'], 'key_id' => $issued['id'], 'allowed' => (string) $row->allowed, 'scopes' => $scopes, 'layout' => self::layout($row->layout ?? null)];
     }
 
     /** How many devices the person has that are approved or paired. */
@@ -189,6 +222,7 @@ class DevicePairing
 
             return [
                 'id' => $d->id, 'name' => $d->name, 'kind' => $d->kind, 'allowed' => $d->allowed,
+                'layout' => self::layout($d->layout ?? null),
                 'collected' => $d->status === 'paired',
                 'paired_at' => $d->approved_at,
                 'last_seen_at' => $key?->last_used_at,

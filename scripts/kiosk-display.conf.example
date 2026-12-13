@@ -1,0 +1,27 @@
+# Settings of a full-screen Statecraft display (scripts/install-kiosk-display.sh).
+# Copy this file, set NODE_URL, and give the copy to the install script.
+# The box reads /etc/statecraft-kiosk/kiosk.conf at every start, so a change needs only a restart.
+
+# The address of your node, as you type it in a browser. No path after it. This line is required.
+# NODE_URL=https://node.example
+
+# The name the box shows in the list of paired devices. Empty = the host name of the box.
+DEVICE_NAME=
+
+# standard = the usual pages for a TV, a desk or a wall.
+# car      = large buttons and five pages: assistant, calls, messages, media and navigation.
+# The person who approves the code can change this choice.
+LAYOUT=standard
+
+# The Linux account the display runs as. The install script makes it when it does not exist.
+KIOSK_USER=statecraft-kiosk
+
+# The browser program. Empty = the first of chromium, chromium-browser, google-chrome that is installed.
+BROWSER=
+
+# yes = the install script installs cage (the full-screen session), a browser and curl when they are absent.
+INSTALL_PACKAGES=yes
+
+# yes = switch off the desktop login screen of the box, so the display owns the screen.
+# no  = leave it. Use no on a box that is also a desktop computer.
+REPLACE_DISPLAY_MANAGER=no

@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers\Device;
+
+use App\Http\Controllers\Controller;
+use App\Services\Devices\DeviceDisplay;
+use App\Services\Devices\DevicePairing;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+
+/**
+ * The device side of pairing for a screen that runs in a browser (W-0532), and the home page of
+ * the car layout (W-0549).
+ *
+ * A new screen opens /pair. The page asks the node for a short code (POST /api/v1/devices/pair),
+ * shows it large, and asks here every few seconds whether a person approved it. When they did,
+ * this controller collects the device key, keeps it in a cookie that page scripts cannot read, and
+ * opens the display session. The key never reaches the page. A screen that was paired before is
+ * signed in by its cookie as soon as it opens /pair.
+ */
+class DevicePairController extends Controller
+{
+    /** How many times the page asks for a new code by itself before it waits for a touch. */
+    private const RENEWALS = 6;
+
+    public function __construct(private readonly DevicePairing $pairing, private readonly DeviceDisplay $display) {}
+
+    public function page(Request $request)
+    {
+        $held = (string) $request->cookie(DeviceDisplay::COOKIE, '');
+        if ($held !== '') {
+            $key = $this->display->liveKey($held);
+            $to = $key ? $this->display->enter($request, $key) : null;
+            if ($to !== null) {
+                return redirect($to);
+            }
+        }
+
+        $kind = (string) $request->query('kind', 'tv');
+        $response = Inertia::render('Device/Pair', [
+            // The install script passes the name and the layout of the box in the address.
+            'name' => Str::limit(trim((string) $request->query('name', '')), 80, ''),
+            'kind' => in_array($kind, DevicePairing::KINDS, true) ? $kind : 'tv',
+            'layout' => DevicePairing::layout((string) $request->query('layout', '')),
+            'code_minutes' => DevicePairing::CODE_MINUTES,
+            'renewals' => self::RENEWALS,
+        ])->toResponse($request);
+
+        // A key that stopped working is dropped, so the screen pairs again from a clean start.
+        if ($held !== '') {
+            $response->headers->setCookie($this->display->forgetCookie());
+        }
+
+        return $response;
+    }
+
+    /**
+     * The page asks whether its code was approved. The answer is waiting, gone, or paired. On
+     * paired the display session is open and the answer names the first page. The key is not in
+     * the answer.
+     */
+    public function enter(Request $request): JsonResponse
+    {
+        $d = $request->validate(['poll_token' => 'required|string|size:48']);
+        $answer = $this->pairing->collect($d['poll_token']);
+        if ($answer['status'] !== 'paired') {
+            // 410 tells the page to stop: the code ran out, was refused, or was used.
+            return response()->json(['status' => $answer['status']], $answer['status'] === 'gone' ? 410 : 200);
+        }
+
+        $key = $this->display->liveKey($answer['key']);
+        $to = $key ? $this->display->enter($request, $key) : null;
+        if ($to === null) {
+            // The person allowed voice only, or the account cannot sign in. A screen cannot use
+            // this key, so the key is revoked and the device leaves the person's list.
+            DB::table('api_keys')->where('id', $answer['key_id'])->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+
+            return response()->json(['status' => 'paired', 'display' => false]);
+        }
+
+        return response()->json(['status' => 'paired', 'display' => true, 'to' => $to])->withCookie($this->display->cookie($answer['key']));
+    }
+
+    /** The home page of the car layout: the assistant and the large buttons. Any signed-in person can open it. */
+    public function car(Request $request)
+    {
+        return Inertia::render('Device/Car', ['car' => DeviceDisplay::carProps(), 'on_car_screen' => DeviceDisplay::isCar($request)]);
+    }
+}

@@ -88,6 +88,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 \App\Http\Middleware\TrackSignedInSession::class,
                 // A shared display in guest mode or locked reaches the picker and the guest page only.
                 \App\Http\Middleware\ScopeSharedDisplay::class,
+                // A screen paired with the car layout opens its short set of pages only (W-0549).
+                \App\Http\Middleware\KeepCarLayout::class,
                 \App\Http\Middleware\HandleInertiaRequests::class,
                 // Setup lock — pins every web navigation to the wizard until
                 // setup_completed_at is set (allow-listing the setup/operator/auth
