@@ -496,4 +496,25 @@ return [
         ],
     ],
 
+    /*
+    | W-0500 - how a client finds its nearest box. Each node serves a signed "where to reach me"
+    | document. The resolver reads the documents of known peers to find the boxes for an address.
+    | mesh_roots: names a short address may leave out (earth means earth.<root>).
+    | document_ttl_seconds: how long a served document stays valid.
+    | cache_seconds: how long a fetched document is reused. hop_limit: the most documents one
+    | lookup fetches. time_limit_seconds: the longest one lookup runs. hop_timeout_seconds: the
+    | longest one fetch waits.
+    */
+    'reach' => [
+        'mesh_roots' => array_values(array_filter(array_map(
+            fn ($v) => strtolower(trim($v)),
+            explode(',', (string) env('CGA_REACH_MESH_ROOTS', 'worldofstatecraft.org'))
+        ))),
+        'document_ttl_seconds' => (int) env('CGA_REACH_DOCUMENT_TTL_SECONDS', 86400),
+        'cache_seconds' => (int) env('CGA_REACH_CACHE_SECONDS', 600),
+        'hop_limit' => (int) env('CGA_REACH_HOP_LIMIT', 8),
+        'time_limit_seconds' => (float) env('CGA_REACH_TIME_LIMIT_SECONDS', 4),
+        'hop_timeout_seconds' => (float) env('CGA_REACH_HOP_TIMEOUT_SECONDS', 2),
+    ],
+
 ];
