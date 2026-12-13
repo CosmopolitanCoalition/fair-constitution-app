@@ -75,6 +75,11 @@ class DeviceDisplay
         // A fresh sign-in by the device's own key ends guest mode and the lock.
         $request->session()->forget('display');
         $request->session()->put(self::SESSION_LAYOUT, $layout);
+        // The key that opened the session names the paired device, as it does for the sign-in link of a TV
+        // (KioskEntryController). The display keeps this name through every change of person, so a page
+        // sent to this screen by name reaches it (W-0591).
+        $request->session()->put('kiosk_key', (string) $key->id);
+        $request->session()->put('display.device', (string) $key->id);
 
         return $layout === 'car' ? '/car' : '/workspace';
     }

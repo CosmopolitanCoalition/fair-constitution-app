@@ -1,0 +1,410 @@
+<?php
+
+namespace App\Services\Devices;
+
+use App\Services\Assistant\VoiceCommands;
+use App\Services\Household\Households;
+use App\Services\Node\NodeKits;
+use App\Support\DisplaySession;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * W-0591 - send to screen. The assistant tool "show a page on a screen" files one next act for a
+ * screen, and the screen reads it once.
+ *
+ * With no screen named, the screen that asked opens the page. The act is kept for that browser
+ * session only. A request with no browser session (a voice device, a queued turn) goes to the
+ * person's room display through the screen command the display already follows.
+ *
+ * With a screen named, the act goes to one paired screen. A person can name their own paired
+ * screens and the paired screens of the members of their household. The screen must be online:
+ * it was seen on its poll in the last minute and a half.
+ *
+ * What is kept: the person who asked, the screen, the id of a page of the page registry and its
+ * address, for one minute. No words the person said are kept. The screen takes an act by deleting
+ * its row, so an act runs once and leaves nothing behind.
+ *
+ * Privacy rules:
+ *  - A private page opens on a screen only while the person who asked is signed in on that screen.
+ *  - A screen in guest mode, or a locked screen, opens nothing.
+ *  - A screen of another household cannot be named.
+ */
+class ScreenActs
+{
+    /** The id of the assistant tool. */
+    public const TOOL = 'show_page';
+
+    /** Seconds an act waits for its screen. */
+    public const SECONDS = 60;
+
+    /** A screen is online when its poll was seen within this many seconds. */
+    public const ONLINE_SECONDS = 90;
+
+    /** The session value that names one browser session as a screen. It holds no personal data. */
+    public const SESSION_KEY = 'sts_screen';
+
+    /** Words that mean the screen the person asks from. */
+    private const HERE = ['here', 'this screen', 'this device', 'this display', 'this one', 'this tv', 'this phone', 'this'];
+
+    /** Words that mean a kind of screen and not its name. An empty list means every paired screen. */
+    private const KIND_WORDS = ['tv' => ['tv'], 'television' => ['tv'], 'telly' => ['tv'], 'phone' => ['phone'], 'screen' => [], 'display' => [], 'monitor' => []];
+
+    /** @var array<string, bool> whether a table exists, read once for each instance */
+    private array $tables = [];
+
+    public function __construct(private readonly Households $households, private readonly NodeKits $kits) {}
+
+    /**
+     * The tool: open a page on the asking screen, or on a named screen.
+     * $args holds "page" and, for a named screen, "device". Both are plain words.
+     *
+     * @param  array<string, mixed>  $args
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    public function show(string $userId, array $args, ?Request $request = null): array
+    {
+        $said = is_scalar($args['page'] ?? null) ? trim((string) $args['page']) : '';
+        if ($said === '') {
+            return self::refuse('Tell me which page to open. For example: show my calendar.', 'no-page');
+        }
+        $page = ScreenPages::find($said);
+        if ($page === null) {
+            return self::refuse('I do not know a page called "'.Str::limit(ScreenPages::normalize($said) ?: $said, 60, '').'". Try '.ScreenPages::examples().'.', 'unknown-page');
+        }
+        if ($this->kits->blocks($page['href']) !== null) {
+            return self::refuse('The '.$page['name'].' page is switched off on this node.', 'page-off');
+        }
+        if (! $this->has('screen_acts')) {
+            return self::refuse('This node needs a database update before a page can be sent to a screen.', 'not-ready');
+        }
+        $device = is_scalar($args['device'] ?? null) ? self::deviceWord((string) $args['device']) : '';
+
+        return $device === '' || in_array($device, self::HERE, true)
+            ? $this->here($userId, $page, $request ?? request())
+            : $this->onDevice($userId, $page, $device);
+    }
+
+    /**
+     * The tool arguments in what a person typed, for the phrase router. The words are already in
+     * lower case with no punctuation. "show my calendar on the tv" gives the page and the screen.
+     *
+     * @return array{page?: string, device?: string}
+     */
+    public static function words(string $norm): array
+    {
+        if (preg_match('/\b(?:show|open|put|go to|bring up|display)(?: me)?(?: up)? (.+)$/', $norm, $m) !== 1) {
+            return [];
+        }
+        $rest = trim($m[1]);
+        if (preg_match('/^(.+?) (?:on|onto) (.+)$/', $rest, $s) === 1) {
+            return ['page' => trim($s[1]), 'device' => trim($s[2])];
+        }
+
+        return ['page' => $rest];
+    }
+
+    /**
+     * The next act for the screen that makes this request, or null. The act is taken: it is given
+     * once. The same call marks a paired screen as online.
+     *
+     * @return array{n: string, kind: string, href: string, page: string}|null
+     */
+    public function next(Request $request): ?array
+    {
+        if (! $request->hasSession() || $request->user() === null) {
+            return null;
+        }
+        $userId = (string) $request->user()->getAuthIdentifier();
+        $mode = DisplaySession::mode($request);
+        $deviceId = $this->deviceOf($request);
+        if ($deviceId !== null) {
+            // Nobody is signed in on a screen that a guest uses or a lock holds.
+            Cache::put('sts:seen:'.$deviceId, ['at' => time(), 'who' => $mode === null ? self::who($userId) : ''], 120);
+        }
+        if ($mode !== null) {
+            return null;
+        }
+        $screenKey = (string) $request->session()->get(self::SESSION_KEY, '');
+        $screenKey = self::validKey($screenKey) ? $screenKey : '';
+        // A mark in the cache says an act waits. With no mark the database is not asked.
+        $waiting = ($deviceId !== null && Cache::has('sts:flag:d:'.$deviceId)) || ($screenKey !== '' && Cache::has('sts:flag:s:'.$screenKey));
+        if (! $waiting || ! $this->has('screen_acts')) {
+            return null;
+        }
+        $rows = DB::table('screen_acts')->where('expires_at', '>', now())
+            ->where(function ($w) use ($deviceId, $screenKey, $userId) {
+                if ($deviceId !== null) {
+                    $w->where('device_id', $deviceId);
+                }
+                if ($screenKey !== '') {
+                    $w->orWhere(fn ($o) => $o->whereNull('device_id')->where('user_id', $userId)->where('screen_key', $screenKey));
+                }
+            })->orderBy('created_at')->limit(5)->get(['id', 'user_id', 'device_id', 'page_id', 'href', 'private']);
+        foreach ($rows as $row) {
+            if ($row->device_id !== null && (string) $row->user_id !== $userId) {
+                // Another member of the household asked. A private page waits for that person's own sign-in.
+                if ((bool) $row->private) {
+                    continue;
+                }
+                // The person who asked must still be allowed to name this screen.
+                if (! in_array($deviceId, array_column($this->screens((string) $row->user_id), 'id'), true)) {
+                    DB::table('screen_acts')->where('id', $row->id)->delete();
+
+                    continue;
+                }
+            }
+            // Deleting the row is the take. Only one request deletes it, so the act runs once.
+            if (ScreenPages::allowsAddress((string) $row->href) && DB::table('screen_acts')->where('id', $row->id)->where('expires_at', '>', now())->delete() === 1) {
+                return ['n' => (string) $row->id, 'kind' => 'navigate', 'href' => (string) $row->href, 'page' => (string) $row->page_id];
+            }
+        }
+
+        return null;
+    }
+
+    /** Removes every waiting act a person filed. For an account that closes. */
+    public function forget(string $userId): void
+    {
+        if ($this->has('screen_acts')) {
+            DB::table('screen_acts')->where('user_id', $userId)->delete();
+        }
+    }
+
+    /**
+     * The paired screens a person can name: their own and those of the members of their
+     * households. A screen whose key was revoked is left out.
+     *
+     * @return list<array{id: string, name: string, kind: string, own: bool}>
+     */
+    public function screens(string $userId): array
+    {
+        if (! $this->has('device_pairings')) {
+            return [];
+        }
+        $owners = [$userId];
+        if ($this->kits->on('household') && $this->has('households')) {
+            // A member with the guest role does not send pages to the household's screens.
+            $homes = $this->households->ids($userId, true);
+            if ($homes !== []) {
+                $members = DB::table('household_members')->whereIn('household_id', $homes)->where('status', 'active')->where('role', '!=', 'guest')
+                    ->limit(200)->pluck('user_id')->map(fn ($v) => (string) $v)->all();
+                $owners = array_values(array_unique(array_merge($owners, $members)));
+            }
+        }
+        $rows = DB::table('device_pairings')->whereIn('user_id', $owners)->where('status', 'paired')->whereIn('allowed', ['display', 'both'])
+            ->orderBy('name')->limit(200)->get(['id', 'user_id', 'name', 'kind', 'api_key_id']);
+        if ($rows->isEmpty()) {
+            return [];
+        }
+        $live = DB::table('api_keys')->whereIn('id', $rows->pluck('api_key_id')->filter()->values()->all())->whereNull('revoked_at')
+            ->pluck('id')->map(fn ($v) => (string) $v)->all();
+        $out = [];
+        foreach ($rows as $d) {
+            if ($d->api_key_id && in_array((string) $d->api_key_id, $live, true)) {
+                $out[] = ['id' => (string) $d->id, 'name' => (string) $d->name, 'kind' => (string) $d->kind, 'own' => (string) $d->user_id === $userId];
+            }
+        }
+
+        return $out;
+    }
+
+    /** True when the screen was seen on its poll a short time ago. */
+    public function online(string $deviceId): bool
+    {
+        return self::fresh(Cache::get('sts:seen:'.$deviceId));
+    }
+
+    /** The name of this browser session as a screen. It is made on first use and kept in the session. */
+    public static function screenKey(Request $request): string
+    {
+        $key = (string) $request->session()->get(self::SESSION_KEY, '');
+        if (! self::validKey($key)) {
+            $key = Str::random(40);
+            $request->session()->put(self::SESSION_KEY, $key);
+        }
+
+        return $key;
+    }
+
+    /**
+     * The asking screen opens the page.
+     *
+     * @param  array{id: string, href: string, name: string, private: bool}  $page
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function here(string $userId, array $page, Request $request): array
+    {
+        $act = ['kind' => 'navigate', 'href' => $page['href'], 'page' => $page['id']];
+        if (! $request->hasSession()) {
+            // A voice device or a queued turn has no screen of its own. The person's room display opens the page.
+            VoiceCommands::sendToScreen($userId, 'nav', $page['href']);
+
+            return ['text' => 'Opening '.$page['name'].' on your display.', 'data' => ['act' => $act, 'where' => 'display']];
+        }
+        $id = $this->file($userId, null, self::screenKey($request), $page);
+
+        return ['text' => 'Opening '.$page['name'].'.', 'data' => ['act' => ['n' => $id] + $act, 'where' => 'here']];
+    }
+
+    /**
+     * A named screen opens the page.
+     *
+     * @param  array{id: string, href: string, name: string, private: bool}  $page
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function onDevice(string $userId, array $page, string $said): array
+    {
+        $screens = $this->screens($userId);
+        if ($screens === []) {
+            return self::refuse('You have no paired screen. Pair one under Settings, Interfaces.', 'no-screens');
+        }
+        $found = self::match($screens, $said);
+        if ($found === []) {
+            return self::refuse('I do not know a screen called "'.Str::limit($said, 60, '').'". Your screens are: '.self::names($screens).'.', 'unknown-device');
+        }
+        if (count($found) > 1) {
+            $online = array_values(array_filter($found, fn ($d) => $this->online($d['id'])));
+            if (count($online) !== 1) {
+                return self::refuse('More than one screen fits: '.self::names($found).'. Say the full name of one.', 'many-devices');
+            }
+            $found = $online;
+        }
+        $screen = $found[0];
+        $seen = Cache::get('sts:seen:'.$screen['id']);
+        if (! self::fresh($seen)) {
+            return self::refuse($screen['name'].' is not online. Turn it on and try again.', 'device-offline');
+        }
+        $who = (string) ($seen['who'] ?? '');
+        if ($who === '') {
+            return self::refuse('Nobody is signed in on '.$screen['name'].'. Pick a person on it first, then ask again.', 'nobody-signed-in');
+        }
+        if ($page['private'] && $who !== self::who($userId)) {
+            return self::refuse('The '.$page['name'].' page shows private things. Sign in on '.$screen['name'].' first, then ask again.', 'needs-sign-in');
+        }
+        $this->file($userId, $screen['id'], null, $page);
+
+        return ['text' => 'Opening '.$page['name'].' on '.$screen['name'].'.', 'data' => ['where' => $screen['id'], 'device' => $screen['name'], 'page' => $page['id']]];
+    }
+
+    /**
+     * Files the one next act of a screen. An older act for the same screen is replaced.
+     *
+     * @param  array{id: string, href: string, name: string, private: bool}  $page
+     */
+    private function file(string $userId, ?string $deviceId, ?string $screenKey, array $page): string
+    {
+        // Acts that ran out are dropped. The index on expires_at bounds this.
+        DB::table('screen_acts')->where('expires_at', '<', now())->delete();
+        if ($deviceId !== null) {
+            DB::table('screen_acts')->where('device_id', $deviceId)->delete();
+        } else {
+            DB::table('screen_acts')->where('user_id', $userId)->whereNull('device_id')->where('screen_key', $screenKey)->delete();
+        }
+        $id = (string) Str::uuid();
+        DB::table('screen_acts')->insert([
+            'id' => $id, 'user_id' => $userId, 'device_id' => $deviceId, 'screen_key' => $deviceId === null ? $screenKey : null,
+            'page_id' => $page['id'], 'href' => $page['href'], 'private' => $page['private'],
+            'expires_at' => now()->addSeconds(self::SECONDS), 'created_at' => now(),
+        ]);
+        Cache::put($deviceId !== null ? 'sts:flag:d:'.$deviceId : 'sts:flag:s:'.$screenKey, 1, self::SECONDS);
+
+        return $id;
+    }
+
+    /**
+     * The paired screen behind this request, or null. A paired screen is a display session that
+     * its device key opened. The session keeps the id of that key through every change of person.
+     */
+    private function deviceOf(Request $request): ?string
+    {
+        if (! DisplaySession::isKiosk($request)) {
+            return null;
+        }
+        $keyId = (string) ($request->session()->get('display.device') ?: $request->session()->get('kiosk_key', ''));
+        if (preg_match('/^[A-Za-z0-9\-]{1,60}$/', $keyId) !== 1) {
+            return null;
+        }
+        // The device of a key does not change, so one read is kept for a few minutes.
+        // A node before its database update has no pairing table. No screen is paired there.
+        $id = Cache::remember('sts:dev:'.$keyId, 300, fn () => (string) rescue(fn () => DB::table('device_pairings')->where('api_key_id', $keyId)->where('status', 'paired')->value('id'), '', false));
+
+        return $id !== '' ? (string) $id : null;
+    }
+
+    /**
+     * The screens a person means by a word: an exact name first, then a part of a name, then a
+     * kind of screen. The person's own screens come before the household's.
+     *
+     * @param  list<array{id: string, name: string, kind: string, own: bool}>  $screens
+     * @return list<array{id: string, name: string, kind: string, own: bool}>
+     */
+    private static function match(array $screens, string $said): array
+    {
+        $exact = array_values(array_filter($screens, fn ($d) => self::deviceWord($d['name']) === $said));
+        $part = array_values(array_filter($screens, function ($d) use ($said) {
+            $name = self::deviceWord($d['name']);
+
+            return $name !== '' && (str_contains($name, $said) || str_contains($said, $name));
+        }));
+        $kind = [];
+        if (isset(self::KIND_WORDS[$said])) {
+            $kinds = self::KIND_WORDS[$said];
+            $kind = array_values(array_filter($screens, fn ($d) => $kinds === [] || in_array($d['kind'], $kinds, true)));
+        }
+        foreach ([$exact, $part, $kind] as $found) {
+            if ($found !== []) {
+                $own = array_values(array_filter($found, fn ($d) => $d['own']));
+
+                return $own !== [] ? $own : $found;
+            }
+        }
+
+        return [];
+    }
+
+    /** The name of a screen as a person says it: lower case, no "the" or "my" in front. */
+    private static function deviceWord(string $said): string
+    {
+        $s = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N} ]+/u', ' ', mb_strtolower($said))));
+
+        return trim((string) preg_replace('/^(?:the|my|our) /', '', $s));
+    }
+
+    /** @param list<array{id: string, name: string, kind: string, own: bool}> $screens */
+    private static function names(array $screens): string
+    {
+        return implode(', ', array_slice(array_values(array_unique(array_column($screens, 'name'))), 0, 8));
+    }
+
+    /** The person on a screen, as a value that does not name them. */
+    private static function who(string $userId): string
+    {
+        return hash('sha256', 'screen-act-person:'.$userId);
+    }
+
+    private static function fresh(mixed $seen): bool
+    {
+        return is_array($seen) && (time() - (int) ($seen['at'] ?? 0)) <= self::ONLINE_SECONDS;
+    }
+
+    private static function validKey(string $key): bool
+    {
+        return preg_match('/^[A-Za-z0-9\-]{8,64}$/', $key) === 1;
+    }
+
+    /** @return array{text: string, data: array<string, mixed>} */
+    private static function refuse(string $text, string $reason): array
+    {
+        return ['text' => $text, 'data' => ['refused' => $reason]];
+    }
+
+    /** A node before its database update has no table. Each answer is read once for each instance. */
+    private function has(string $table): bool
+    {
+        return $this->tables[$table] ??= Schema::hasTable($table);
+    }
+}
