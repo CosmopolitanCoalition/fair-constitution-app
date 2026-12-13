@@ -37,7 +37,7 @@ class ConversationsApiController extends Controller
     public function rename(Request $r, string $id)
     {
         $c = $this->own($r, $id);
-        $d = $r->validate(['title' => 'sometimes|required|string|max:120', 'role_text' => 'sometimes|nullable|string|max:2000', 'brain' => 'sometimes|nullable|in:main,local']);
+        $d = $r->validate(['title' => 'sometimes|required|string|max:120', 'role_text' => 'sometimes|nullable|string|max:2000', 'brain' => 'sometimes|nullable|in:main,local,agent']);
         if ($d !== []) {
             DB::table('assistant_conversations')->where('id', $c->id)->update($d + ['updated_at' => now()]);
         }

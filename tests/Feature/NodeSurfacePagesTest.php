@@ -33,6 +33,7 @@ class NodeSurfacePagesTest extends TestCase
         '/node/assistant' => 'Node/Assistant',
         '/node/assistant/tools' => 'Node/AssistantTools',
         '/node/assistant/surfaces' => 'Node/AssistantSurfaces',
+        '/node/assistant/agent' => 'Node/CodingAgent',
         '/settings' => 'Personal/Settings',
         '/household' => 'Personal/Household',
         '/connections' => 'Personal/Connections',
@@ -269,6 +270,6 @@ class NodeSurfacePagesTest extends TestCase
         }
         // The write routes of the node group. A new one is added here on purpose.
         sort($nodeWrites);
-        $this->assertSame(['DELETE node/assistant/shared', 'DELETE node/backups/target', 'POST node/assistant/chat', 'POST node/assistant/shared', 'POST node/assistant/start/done', 'POST node/backups/check', 'POST node/backups/target', 'POST node/kits', 'PUT node/choices/{key}'], $nodeWrites);
+        $this->assertSame(['DELETE node/assistant/shared', 'DELETE node/backups/target', 'POST node/assistant/chat', 'POST node/assistant/shared', 'POST node/assistant/start/done', 'POST node/backups/check', 'POST node/backups/target', 'POST node/kits', 'PUT node/assistant/agent', 'PUT node/choices/{key}'], $nodeWrites);
     }
 }

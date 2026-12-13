@@ -28,6 +28,8 @@ class Conversations
     {
         $reply = $this->assistant->reply($userId, $message, $this->recent($conversation), [
             'role' => $conversation->role_text ?? null, 'brain' => $conversation->brain ?? null, 'summary' => $conversation->summary ?? null,
+            // The coding agent answers later, from the queue. It adds its answer to this conversation.
+            'conversation' => (string) $conversation->id,
         ]);
         $now = now();
         DB::table('assistant_messages')->insert([

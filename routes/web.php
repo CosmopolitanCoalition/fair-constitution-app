@@ -358,6 +358,11 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::put('/choices/{key}', [\App\Http\Controllers\Node\NodeChoicesController::class, 'update'])->name('node.choices.save');
     // W-0533 - the node operator switches a kit on or off for the whole node.
     Route::post('/kits', [\App\Http\Controllers\Node\NodeKitsController::class, 'set'])->middleware('throttle:30,1,jv-node-kits')->name('node.kits.set');
+    // W-0564 - the coding agent as the assistant brain. Anyone signed in opens the page. Only the node owner sees and saves its settings and its runs.
+    Route::get('/assistant/agent', [\App\Http\Controllers\Node\CodingAgentController::class, 'page'])->name('node.assistant.agent');
+    Route::get('/assistant/agent/data', [\App\Http\Controllers\Node\CodingAgentController::class, 'data'])->middleware('throttle:60,1,jv-node-agent-data')->name('node.assistant.agent.data');
+    Route::get('/assistant/agent/runs/{id}', [\App\Http\Controllers\Node\CodingAgentController::class, 'run'])->whereUuid('id')->middleware('throttle:120,1,jv-node-agent-run')->name('node.assistant.agent.run');
+    Route::put('/assistant/agent', [\App\Http\Controllers\Node\CodingAgentController::class, 'save'])->middleware('throttle:20,1,jv-node-agent-save')->name('node.assistant.agent.save');
 });
 
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,

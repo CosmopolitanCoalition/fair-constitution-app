@@ -38,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
         // W-0519 - the node-level model key. The assistant asks this interface; a keyset can take it over.
         $this->app->singleton(\App\Services\Assistant\NodeAssistant::class);
         $this->app->bind(\App\Services\Assistant\NodeModelKey::class, fn ($app) => $app->make(\App\Services\Assistant\NodeAssistant::class));
+
+        // W-0564 - the runner that starts the owner's coding agent program. Tests bind a fake here.
+        $this->app->bind(\App\Services\Assistant\Brain\AgentProcess::class, \App\Services\Assistant\Brain\HostAgentProcess::class);
     }
 
     /**
