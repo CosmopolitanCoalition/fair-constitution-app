@@ -6,8 +6,10 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({
     ready: Boolean, can_manage: Boolean, method: String, host: String, token_stored: Boolean, last_check: Object,
@@ -40,7 +42,7 @@ const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
 </script>
 
 <template>
-    <SettingsShell current="reach" :title="t('c_personal.tun_title')">
+    <NodeFrame page="node-reach" :title="t('c_personal.tun_title')">
         <template #intro>{{ t('c_personal.tun_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -97,23 +99,23 @@ const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
                 <h3 id="tun-step2">{{ t('c_personal.tun_step2_title') }}</h3>
                 <p class="muted">{{ t('c_personal.tun_step2_note') }}</p>
                 <form v-if="state.ready" class="tun-form" @submit.prevent="save">
-                    <label>{{ t('c_personal.tun_way') }}
-                        <select v-model="form.method">
+                    <Field :label="t('c_personal.tun_way')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="form.method">
                             <option value="tunnel">{{ t('c_personal.tun_way_tunnel') }}</option>
                             <option value="relay">{{ t('c_personal.tun_way_relay') }}</option>
                             <option value="address">{{ t('c_personal.tun_way_address') }}</option>
-                        </select>
-                    </label>
-                    <label>{{ t('c_personal.tun_host_label') }}
-                        <input v-model="form.host" type="text" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="home.example.org">
-                    </label>
-                    <label v-if="form.method === 'tunnel'">{{ t('c_personal.tun_token_label') }}
-                        <textarea v-model="form.token" rows="3" maxlength="6000" autocomplete="off" spellcheck="false"></textarea>
-                    </label>
+                        </select></template>
+                    </Field>
+                    <Field :label="t('c_personal.tun_host_label')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.host" type="text" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="home.example.org"></template>
+                    </Field>
+                    <Field v-if="form.method === 'tunnel'" :label="t('c_personal.tun_token_label')">
+                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.token" rows="3" maxlength="6000" autocomplete="off" spellcheck="false"></textarea></template>
+                    </Field>
                     <p v-if="form.method === 'tunnel'" class="muted">{{ state.token_stored ? t('c_personal.tun_token_keep_note') : t('c_personal.tun_token_note') }}</p>
                     <div class="cluster">
-                        <button type="submit" class="btn btn--primary" :disabled="busy">{{ t('c_personal.tun_save') }}</button>
-                        <button v-if="state.host" type="button" class="btn btn--ghost" :disabled="busy" @click="remove">{{ t('c_personal.tun_remove') }}</button>
+                        <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.tun_save') }}</Btn>
+                        <Btn variant="ghost" v-if="state.host" :disabled="busy" @click="remove">{{ t('c_personal.tun_remove') }}</Btn>
                     </div>
                 </form>
             </section>
@@ -133,7 +135,7 @@ const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
             <section class="app-setting-card" aria-labelledby="tun-step4">
                 <h3 id="tun-step4">{{ t('c_personal.tun_step4_title') }}</h3>
                 <p class="muted">{{ t('c_personal.tun_step4_note') }}</p>
-                <button type="button" class="btn btn--secondary" :disabled="busy || !state.host" @click="check">{{ t('c_personal.tun_check_now') }}</button>
+                <Btn variant="secondary" :disabled="busy || !state.host" @click="check">{{ t('c_personal.tun_check_now') }}</Btn>
                 <div v-if="state.checked" role="status" class="tun-result">
                     <p><span class="settings-pill">{{ t(`c_personal.tun_status_${statusKey(state.checked.status)}`) }}</span></p>
                     <p>{{ t(`c_personal.tun_help_${statusKey(state.checked.status)}`) }}</p>
@@ -141,7 +143,7 @@ const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
                 </div>
             </section>
         </template>
-    </SettingsShell>
+    </NodeFrame>
 </template>
 
 <style scoped>

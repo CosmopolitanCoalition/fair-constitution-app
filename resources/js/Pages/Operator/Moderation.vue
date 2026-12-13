@@ -50,6 +50,8 @@ const legalBases = [
 
 <template>
     <PageScaffold :surface="surface" :title="t('c_operator_pages.moderation.page_title', 'Moderation & the legal floor')">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <HostNav current="moderation" />
         <template #intro>
             {{ t('c_operator_pages.moderation.intro', "The operator holds no power to remove on viewpoint — hosting buys no say. Below the flip an operator can only relay narrow protections, everything logged; the moment a government seats itself, removal authority passes to judges and the operator's relay leg closes automatically.") }}

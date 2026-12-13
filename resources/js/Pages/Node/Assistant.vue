@@ -1,12 +1,13 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import NodeNav from '@/Components/Node/NodeNav.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import PreviewBanner from '@/Components/Node/PreviewBanner.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useNodeChoices } from '@/lib/nodeChoices.js';
 import { useAssistant } from '@/composables/useAssistant.js';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ brains: Array, tiers: Array, stores: Array, rights: Array, vault: Object });
 const { t } = useI18n();
@@ -24,12 +25,11 @@ const dropSub = id => { choices.value.quota.subkeys = choices.value.quota.subkey
 </script>
 
 <template>
-    <PageScaffold :title="t('c_node.assistant.title', 'Assistant')">
+    <NodeFrame page="node-assistant" :title="t('c_node.assistant.title', 'Assistant')">
         <template #intro>{{ t('c_node.assistant.intro', 'The assistant is your own. It can do what you may do right now, and nothing more. Its tools follow your current roles. Its memory belongs to you. Its compute comes from a key you choose.') }}</template>
-        <NodeNav current="assistant" />
         <PreviewBanner />
 
-        <p><button type="button" class="btn btn--primary" @click="open()">{{ t('c_node.assistant.open', 'Open the assistant drawer') }}</button></p>
+        <p><Btn variant="primary" @click="open()">{{ t('c_node.assistant.open', 'Open the assistant drawer') }}</Btn></p>
         <!-- W-0519 - the first-login step, and the model the node shares with everyone. -->
         <p><Link href="/node/assistant/start">{{ t('c_personal.afl_start_link') }}</Link> · <Link href="/node/assistant/shared">{{ t('c_personal.afl_shared_link') }}</Link></p>
 
@@ -38,7 +38,7 @@ const dropSub = id => { choices.value.quota.subkeys = choices.value.quota.subkey
             <p>{{ t('c_node.assistant.brain_body', 'A key lends compute only. The permission check still governs your data.') }}</p>
             <fieldset>
                 <legend>{{ t('c_node.assistant.brain_legend', 'Choose one. You can switch at any time.') }}</legend>
-                <label v-for="b in brains" :key="b.id" class="block">
+                <label v-for="b in brains" :key="b.id" class="radio">
                     <input type="radio" name="brain" :value="b.id" v-model="choices.brain">
                     <strong>{{ b.label }}</strong> <StatusBadge :tone="tone(b.status)">{{ b.status }}</StatusBadge>
                     <span class="muted"> {{ b.source }}</span>
@@ -51,13 +51,17 @@ const dropSub = id => { choices.value.quota.subkeys = choices.value.quota.subkey
             <h2 id="a-sub">{{ t('c_node.assistant.subkeys', 'Subkeys you issue') }}</h2>
             <p>{{ t('c_node.assistant.subkeys_body', 'A household, organization or community can issue subkeys that relay to models through its own keys. The quota belongs to each subkey relationship, not to a person.') }}</p>
             <form @submit.prevent="addSubkey">
-                <label>{{ t('c_node.assistant.sub_name', 'Relationship') }} <input v-model="choices.draftSub.name" maxlength="80"></label>
-                <label>{{ t('c_node.assistant.sub_quota', 'Quota (requests per day)') }} <input v-model.number="choices.draftSub.quota" type="number" min="0"></label>
-                <button class="btn btn--secondary">{{ t('c_node.sharing.add', 'Add to the list') }}</button>
+                <Field :label="t('c_node.assistant.sub_name', 'Relationship')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="choices.draftSub.name" maxlength="80"></template>
+                </Field>
+                <Field :label="t('c_node.assistant.sub_quota', 'Quota (requests per day)')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model.number="choices.draftSub.quota" type="number" min="0"></template>
+                </Field>
+                <Btn type="submit" variant="secondary">{{ t('c_node.sharing.add', 'Add to the list') }}</Btn>
             </form>
             <ul>
                 <li v-for="s in choices.quota.subkeys" :key="s.id">{{ s.name }} · {{ s.quota }} / {{ t('c_node.assistant.day', 'day') }}
-                    <button type="button" class="btn btn--secondary btn--sm" @click="dropSub(s.id)">{{ t('c_node.remove', 'Remove') }}</button></li>
+                    <Btn variant="secondary" size="sm" @click="dropSub(s.id)">{{ t('c_node.remove', 'Remove') }}</Btn></li>
             </ul>
         </section>
 
@@ -78,5 +82,5 @@ const dropSub = id => { choices.value.quota.subkeys = choices.value.quota.subkey
                     <span class="muted"> {{ x.model ? t('c_node.assistant.uses_model', 'uses a model') : t('c_node.assistant.no_model', 'no model') }} · {{ x.example }}</span></li>
             </ol>
         </section>
-    </PageScaffold>
+    </NodeFrame>
 </template>

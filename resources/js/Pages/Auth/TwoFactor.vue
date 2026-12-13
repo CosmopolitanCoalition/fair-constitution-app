@@ -22,7 +22,7 @@ const submit = () => form.post('/login/verify', { onFinish: () => form.reset('co
 
 <template>
     <Head :title="t('c_front.twofactor.head_title', 'Enter your code')" />
-    <main id="main" class="twofactor-page">
+    <main id="main" class="twofactor-page ndp">
         <div class="stack">
             <header>
                 <h1>{{ t('c_front.twofactor.title', 'Enter your code') }}</h1>
@@ -44,7 +44,7 @@ const submit = () => form.post('/login/verify', { onFinish: () => form.reset('co
                     </div>
                 </form>
                 <div v-if="canPasskey" class="stack" style="margin-block-start: var(--space-4)">
-                    <div class="cluster"><button type="button" class="btn btn--secondary" @click="usePasskey">{{ t('c_front.twofactor.passkey', 'Use a passkey instead') }}</button></div>
+                    <div class="cluster"><Btn variant="secondary" @click="usePasskey">{{ t('c_front.twofactor.passkey', 'Use a passkey instead') }}</Btn></div>
                     <p v-if="passkeyError" role="alert" class="field-error">{{ passkeyError }}</p>
                 </div>
             </Card>

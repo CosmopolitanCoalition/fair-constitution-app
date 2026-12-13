@@ -8,6 +8,9 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const emit = defineEmits(['links-changed']);
 const { t } = useI18n();
@@ -15,6 +18,8 @@ const state = ref({ ready: true, owner: false, resources: [], audience_kinds: []
 const loaded = ref(false), busy = ref(false), error = ref(''), notice = ref('');
 const blank = () => ({ resource: 'storage', amount: '', audience_kind: 'community', audience_id: '', link_ids: [], on: true });
 const draft = ref(blank());
+// One value is put into a list of ticked values, or taken out of it.
+const tick = (list, value, on) => { const i = list.indexOf(value); if (on && i < 0) list.push(value); else if (!on && i >= 0) list.splice(i, 1); };
 const edits = ref({}); // offer id -> the amount typed for it
 const asks = ref({}); // offer id and link id -> the amount typed for it
 const shares = ref({}); // resource and link id -> the amount typed for it
@@ -126,20 +131,20 @@ onMounted(() => call('', 'GET'));
                     </p>
                     <p class="muted">{{ t('c_personal.rso_used_line', { used: size(o.used, o.base), left: size(o.left, o.base) }) }}</p>
                     <div v-if="state.owner" class="cluster">
-                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="flip(o)">{{ o.on ? t('c_personal.rso_switch_off') : t('c_personal.rso_switch_on') }}</button>
-                        <label>{{ t('c_personal.rso_new_amount', { unit: unit(o.base) }) }}
-                            <input v-model="edits[o.id]" type="number" min="0" step="any" inputmode="decimal" autocomplete="off">
-                        </label>
-                        <button type="button" class="btn btn--secondary btn--sm" :disabled="busy || !(Number(edits[o.id]) > 0)" @click="resize(o)">{{ t('c_personal.rso_save_amount') }}</button>
+                        <Btn variant="secondary" size="sm" :disabled="busy" @click="flip(o)">{{ o.on ? t('c_personal.rso_switch_off') : t('c_personal.rso_switch_on') }}</Btn>
+                        <Field :label="t('c_personal.rso_new_amount', { unit: unit(o.base) })">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="edits[o.id]" type="number" min="0" step="any" inputmode="decimal" autocomplete="off"></template>
+                        </Field>
+                        <Btn variant="secondary" size="sm" :disabled="busy || !(Number(edits[o.id]) > 0)" @click="resize(o)">{{ t('c_personal.rso_save_amount') }}</Btn>
                     </div>
                     <ul v-if="o.requests.length" class="settings-list">
                         <li v-for="u in o.requests" :key="u.id">
                             <strong>{{ u.who }}</strong> · {{ size(u.amount, o.base) }}
                             <StatusBadge :tone="tone(u.status)">{{ t(`c_personal.rso_use_${u.status}`) }}</StatusBadge>
                             <span class="cluster">
-                                <button v-if="u.status === 'asked'" type="button" class="btn btn--primary btn--sm" :disabled="busy" @click="answer(u, true)">{{ t('c_personal.rso_accept') }}</button>
-                                <button v-if="u.status === 'asked'" type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="answer(u, false)">{{ t('c_personal.rso_refuse') }}</button>
-                                <button v-if="u.status === 'accepted'" type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="stop(u)">{{ t('c_personal.rso_end_use') }}</button>
+                                <Btn variant="primary" size="sm" v-if="u.status === 'asked'" :disabled="busy" @click="answer(u, true)">{{ t('c_personal.rso_accept') }}</Btn>
+                                <Btn variant="secondary" size="sm" v-if="u.status === 'asked'" :disabled="busy" @click="answer(u, false)">{{ t('c_personal.rso_refuse') }}</Btn>
+                                <Btn variant="secondary" size="sm" v-if="u.status === 'accepted'" :disabled="busy" @click="stop(u)">{{ t('c_personal.rso_end_use') }}</Btn>
                             </span>
                         </li>
                     </ul>
@@ -149,36 +154,36 @@ onMounted(() => call('', 'GET'));
             <form v-if="state.owner" @submit.prevent="offer">
                 <h3>{{ t('c_personal.rso_new_title') }}</h3>
                 <p class="muted">{{ t('c_personal.rso_new_note') }}</p>
-                <label>{{ t('c_personal.rso_what') }}
-                    <select v-model="draft.resource">
+                <Field :label="t('c_personal.rso_what')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="draft.resource">
                         <option v-for="r in state.resources" :key="r.id" :value="r.id">{{ t(`c_personal.rso_res_${r.id}`) }}</option>
-                    </select>
-                </label>
+                    </select></template>
+                </Field>
                 <p class="muted">{{ t(`c_personal.rso_res_${draft.resource}_note`) }}</p>
-                <label>{{ t('c_personal.rso_amount', { unit: unit(draftBase) }) }}
-                    <input v-model="draft.amount" type="number" min="0" step="any" inputmode="decimal" autocomplete="off">
-                </label>
-                <label>{{ t('c_personal.rso_who') }}
-                    <select v-model="draft.audience_kind">
+                <Field :label="t('c_personal.rso_amount', { unit: unit(draftBase) })">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="draft.amount" type="number" min="0" step="any" inputmode="decimal" autocomplete="off"></template>
+                </Field>
+                <Field :label="t('c_personal.rso_who')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="draft.audience_kind">
                         <option v-for="k in state.audience_kinds" :key="k" :value="k">{{ t(`c_personal.rso_aud_${k}`) }}</option>
-                    </select>
-                </label>
+                    </select></template>
+                </Field>
                 <template v-if="['household', 'organization'].includes(draft.audience_kind)">
-                    <label v-if="audienceList.length">{{ t(`c_personal.rso_pick_${draft.audience_kind}`) }}
-                        <select v-model="draft.audience_id">
+                    <Field v-if="audienceList.length" :label="t(`c_personal.rso_pick_${draft.audience_kind}`)">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="draft.audience_id">
                             <option value="">{{ t('c_personal.rso_pick_one') }}</option>
                             <option v-for="a in audienceList" :key="a.id" :value="a.id">{{ a.label }}</option>
-                        </select>
-                    </label>
+                        </select></template>
+                    </Field>
                     <p v-else class="muted">{{ t('c_personal.rso_no_audience') }}</p>
                 </template>
                 <fieldset v-if="draft.audience_kind === 'links'">
                     <legend>{{ t('c_personal.rso_pick_links') }}</legend>
                     <p v-if="!state.audiences.links.length" class="muted">{{ t('c_personal.rso_no_audience') }}</p>
-                    <label v-for="l in state.audiences.links" :key="l.id"><input v-model="draft.link_ids" type="checkbox" :value="l.id"> {{ l.label }}</label>
+                    <CheckboxField v-for="l in state.audiences.links" :key="l.id" :model-value="draft.link_ids.includes(l.id)" :value="l.id" @update:model-value="tick(draft.link_ids, l.id, $event)">{{ l.label }}</CheckboxField>
                 </fieldset>
-                <label><input v-model="draft.on" type="checkbox"> {{ t('c_personal.rso_start_on') }}</label>
-                <button class="btn btn--primary" :disabled="busy || !canOffer">{{ t('c_personal.rso_offer') }}</button>
+                <CheckboxField v-model="draft.on">{{ t('c_personal.rso_start_on') }}</CheckboxField>
+                <Btn type="submit" variant="primary" :disabled="busy || !canOffer">{{ t('c_personal.rso_offer') }}</Btn>
             </form>
         </template>
     </section>
@@ -194,10 +199,10 @@ onMounted(() => call('', 'GET'));
                 <li v-for="m in state.members" :key="m.link_id" class="cluster">
                     <strong>{{ m.who }}</strong>
                     <span class="muted">{{ shareOf(p.resource, m.link_id) ? t('c_personal.rso_share_now', { amount: size(shareOf(p.resource, m.link_id), p.base) }) : t('c_personal.rso_share_none') }}</span>
-                    <label>{{ t('c_personal.rso_share', { unit: unit(p.base) }) }}
-                        <input v-model="shares[`${p.resource} ${m.link_id}`]" type="number" min="0" step="any" inputmode="decimal" autocomplete="off">
-                    </label>
-                    <button type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="allot(p, m)">{{ t('c_personal.rso_set_share') }}</button>
+                    <Field :label="t('c_personal.rso_share', { unit: unit(p.base) })">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="shares[`${p.resource} ${m.link_id}`]" type="number" min="0" step="any" inputmode="decimal" autocomplete="off"></template>
+                    </Field>
+                    <Btn variant="secondary" size="sm" :disabled="busy" @click="allot(p, m)">{{ t('c_personal.rso_set_share') }}</Btn>
                 </li>
             </ul>
         </div>
@@ -212,9 +217,9 @@ onMounted(() => call('', 'GET'));
                 <strong>{{ t(`c_personal.rso_res_${u.resource}`) }}</strong> · {{ size(u.amount, u.base) }}
                 <span v-if="u.through" class="muted"> · {{ t('c_personal.rso_through', { name: u.through }) }}</span>
                 <StatusBadge :tone="tone(u.status)">{{ t(`c_personal.rso_use_${u.status}`) }}</StatusBadge>
-                <button v-if="u.can_end" type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="stop(u)">
+                <Btn variant="secondary" size="sm" v-if="u.can_end" :disabled="busy" @click="stop(u)">
                     {{ u.status === 'asked' ? t('c_personal.rso_take_back') : t('c_personal.rso_end_use') }}
-                </button>
+                </Btn>
             </li>
         </ul>
 
@@ -223,10 +228,10 @@ onMounted(() => call('', 'GET'));
         <ul class="settings-list">
             <li v-for="a in state.available" :key="`${a.offer_id} ${a.link_id}`" class="cluster">
                 <span><strong>{{ t(`c_personal.rso_res_${a.resource}`) }}</strong> · {{ t('c_personal.rso_left', { left: size(a.left, a.base) }) }} · {{ t('c_personal.rso_through', { name: a.through }) }}</span>
-                <label>{{ t('c_personal.rso_amount', { unit: unit(a.base) }) }}
-                    <input v-model="asks[`${a.offer_id} ${a.link_id}`]" type="number" min="0" step="any" inputmode="decimal" autocomplete="off">
-                </label>
-                <button type="button" class="btn btn--primary btn--sm" :disabled="busy || !(Number(asks[`${a.offer_id} ${a.link_id}`]) > 0)" @click="ask(a)">{{ t('c_personal.rso_ask') }}</button>
+                <Field :label="t('c_personal.rso_amount', { unit: unit(a.base) })">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="asks[`${a.offer_id} ${a.link_id}`]" type="number" min="0" step="any" inputmode="decimal" autocomplete="off"></template>
+                </Field>
+                <Btn variant="primary" size="sm" :disabled="busy || !(Number(asks[`${a.offer_id} ${a.link_id}`]) > 0)" @click="ask(a)">{{ t('c_personal.rso_ask') }}</Btn>
             </li>
         </ul>
     </section>
@@ -260,9 +265,9 @@ onMounted(() => call('', 'GET'));
             <ul v-else>
                 <li v-for="u in chosen.uses" :key="u.resource">{{ t('c_personal.rso_detail_use', { what: t(`c_personal.rso_res_${u.resource}`), amount: size(u.amount, u.base) }) }}</li>
             </ul>
-            <button v-if="chosen.can_end" type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="endLink(chosen)">
+            <Btn variant="secondary" size="sm" v-if="chosen.can_end" :disabled="busy" @click="endLink(chosen)">
                 {{ ending === chosen.id ? t('c_personal.jrq_end_sure') : t('c_personal.jrq_end') }}
-            </button>
+            </Btn>
         </div>
     </section>
 </template>

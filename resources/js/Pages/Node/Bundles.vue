@@ -10,10 +10,11 @@
 import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import NodeNav from '@/Components/Node/NodeNav.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ sets: Array, can_node: Boolean, bundles: Array, external: Array, host: Object });
 const { t } = useI18n();
@@ -70,23 +71,22 @@ const toolWhy = x => x.on ? t('c_personal.bnd_tool_on') : t(`c_personal.bnd_tool
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.bnd_title')">
+    <NodeFrame page="node-bundles" :title="t('c_personal.bnd_title')">
         <template #intro>{{ t('c_personal.bnd_intro') }}</template>
-        <NodeNav current="bundles" />
         <p v-if="notice" role="status" class="app-setting-card">{{ notice }}</p>
         <p v-if="error" role="alert" class="app-setting-card">{{ error }}</p>
 
         <section class="app-setting-card" aria-labelledby="bnd-who">
             <h2 id="bnd-who">{{ t('c_personal.bnd_who') }}</h2>
-            <label v-if="can_node">{{ t('c_personal.bnd_who_label') }}
-                <select v-model="scope" :disabled="busy">
+            <Field v-if="can_node" :label="t('c_personal.bnd_who_label')">
+                <template #control="{ id }"><select :id="id" class="select" v-model="scope" :disabled="busy">
                     <option value="me">{{ t('c_personal.bnd_who_me') }}</option>
                     <option value="node">{{ t('c_personal.bnd_who_node') }}</option>
-                </select>
-            </label>
+                </select></template>
+            </Field>
             <p class="muted">{{ scope === 'node' ? t('c_personal.bnd_who_node_note') : t('c_personal.bnd_who_me_note') }}</p>
             <p class="muted">{{ t('c_personal.bnd_order') }}</p>
-            <button type="button" :disabled="busy" @click="check()">{{ t('c_personal.bnd_check_all') }}</button>
+            <Btn variant="secondary" :disabled="busy" @click="check()">{{ t('c_personal.bnd_check_all') }}</Btn>
         </section>
 
         <article v-for="b in sets" :key="b.id" class="app-setting-card" :aria-labelledby="'bnd-' + b.id">
@@ -98,14 +98,14 @@ const toolWhy = x => x.on ? t('c_personal.bnd_tool_on') : t(`c_personal.bnd_tool
             <p class="muted">{{ stateLine(b) }} {{ nodeLine(b) }}</p>
 
             <p v-if="scope === 'me'" class="bnd-actions">
-                <button v-if="!b.installed" type="button" :disabled="busy || b.by === 'kit' || b.by === 'node'" @click="act(b, 'install')">{{ t('c_personal.bnd_add') }}</button>
-                <button v-else type="button" :disabled="busy" @click="act(b, 'remove')">{{ t('c_personal.bnd_remove') }}</button>
-                <button type="button" :disabled="busy" @click="check(b)">{{ t('c_personal.bnd_check') }}</button>
+                <Btn variant="secondary" v-if="!b.installed" :disabled="busy || b.by === 'kit' || b.by === 'node'" @click="act(b, 'install')">{{ t('c_personal.bnd_add') }}</Btn>
+                <Btn variant="secondary" v-else :disabled="busy" @click="act(b, 'remove')">{{ t('c_personal.bnd_remove') }}</Btn>
+                <Btn variant="secondary" :disabled="busy" @click="check(b)">{{ t('c_personal.bnd_check') }}</Btn>
             </p>
             <p v-else class="bnd-actions">
-                <button type="button" :disabled="busy || b.node === 'installed'" @click="act(b, 'install')">{{ t('c_personal.bnd_node_add') }}</button>
-                <button type="button" :disabled="busy || b.node === 'open'" @click="act(b, 'open')">{{ t('c_personal.bnd_node_leave') }}</button>
-                <button type="button" :disabled="busy || b.node === 'blocked'" @click="act(b, 'block')">{{ t('c_personal.bnd_node_block') }}</button>
+                <Btn variant="secondary" :disabled="busy || b.node === 'installed'" @click="act(b, 'install')">{{ t('c_personal.bnd_node_add') }}</Btn>
+                <Btn variant="secondary" :disabled="busy || b.node === 'open'" @click="act(b, 'open')">{{ t('c_personal.bnd_node_leave') }}</Btn>
+                <Btn variant="secondary" :disabled="busy || b.node === 'blocked'" @click="act(b, 'block')">{{ t('c_personal.bnd_node_block') }}</Btn>
             </p>
             <p class="muted">{{ t('c_personal.bnd_keeps') }} {{ b.keeps }}</p>
 
@@ -187,7 +187,7 @@ const toolWhy = x => x.on ? t('c_personal.bnd_tool_on') : t(`c_personal.bnd_tool
                 </li>
             </ul>
         </section>
-    </PageScaffold>
+    </NodeFrame>
 </template>
 
 <style scoped>

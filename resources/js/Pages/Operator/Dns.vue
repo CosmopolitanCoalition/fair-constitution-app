@@ -22,6 +22,7 @@ import HostNav from '@/Components/Operator/HostNav.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 import Card from '@/Components/Ui/Card.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Stat from '@/Components/Ui/Stat.vue';
@@ -70,6 +71,8 @@ const fmtEpoch = (n) => (n ? localeFmt.date(new Date(n * 1000)) : '—');
 
 <template>
     <PageScaffold :surface="surface" :title="t('c_operator_pages.dns.page_title', 'DNS & certificates')">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <HostNav current="dns" />
         <template #intro>
             {{ t('c_operator_pages.dns.intro', 'Real names and real certificates for mesh nodes: an authority grants, a broker writes the record and proves the name, and the node serves on a real cert. The token that writes DNS is sealed on the broker box — write-only, encrypted, never shown to anyone again.') }}
@@ -130,10 +133,17 @@ const fmtEpoch = (n) => (n ? localeFmt.date(new Date(n * 1000)) : '—');
                     {{ t('c_operator_pages.dns.drop_cred_body', 'The token is encrypted at rest and never read back to any screen. Setting it makes this box able to broker the domain.') }}
                 </p>
                 <div class="cluster">
-                    <input v-model="credDomain" type="text" :aria-label="t('c_operator_pages.dns.cred_domain_label', 'Broker domain')" :placeholder="t('c_operator_pages.dns.cred_domain_ph', 'domain (example.org)')" />
-                    <input v-model="credZone" type="text" :aria-label="t('c_operator_pages.dns.cred_zone_label', 'Cloudflare zone id')" :placeholder="t('c_operator_pages.dns.cred_zone_ph', 'zone id')" />
-                    <input v-model="credToken" type="password" :aria-label="t('c_operator_pages.dns.cred_token_label', 'API token')" :placeholder="t('c_operator_pages.dns.cred_token_ph', 'API token (write-only)')" />
-                    <Btn :disabled="busy || !credDomain || !credZone || !credToken" @click="setCredential">{{ t('c_operator_pages.dns.set', 'Set') }}</Btn>
+                    <Field :label="t('c_operator_pages.dns.cred_domain_label', 'Broker domain')">
+                        <template #control="{ id }"><input :id="id" v-model="credDomain" class="field-input" type="text" autocomplete="off" spellcheck="false" :placeholder="t('c_operator_pages.dns.cred_domain_ph', 'domain (example.org)')" /></template>
+                    </Field>
+                    <Field :label="t('c_operator_pages.dns.cred_zone_label', 'Cloudflare zone id')">
+                        <template #control="{ id }"><input :id="id" v-model="credZone" class="field-input" type="text" autocomplete="off" spellcheck="false" :placeholder="t('c_operator_pages.dns.cred_zone_ph', 'zone id')" /></template>
+                    </Field>
+                    <!-- A key field is a text field that hides what is typed, so a browser never offers a saved sign-in password for it. -->
+                    <Field :label="t('c_operator_pages.dns.cred_token_label', 'API token')">
+                        <template #control="{ id }"><input :id="id" v-model="credToken" class="field-input ndp-secret" type="text" autocomplete="off" spellcheck="false" :placeholder="t('c_operator_pages.dns.cred_token_ph', 'API token (write-only)')" /></template>
+                    </Field>
+                    <Btn variant="primary" :disabled="busy || !credDomain || !credZone || !credToken" @click="setCredential">{{ t('c_operator_pages.dns.set', 'Set') }}</Btn>
                 </div>
             </Card>
 

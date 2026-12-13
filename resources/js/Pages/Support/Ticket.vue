@@ -68,6 +68,8 @@ function dateOf(iso) {
 
 <template>
     <PageScaffold :surface="surface" :title="t('c_front.ticket.page_title', { id: report.public_id })">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <template #intro>
             {{ report.subject || t('c_front.ticket.default_subject', 'A support report.') }}
         </template>

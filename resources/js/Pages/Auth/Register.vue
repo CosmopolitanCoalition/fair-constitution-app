@@ -90,7 +90,7 @@ function submit() {
 <template>
     <Head :title="t('c_front.register.head_title', 'Create your account')" />
 
-    <main id="main" class="register-page">
+    <main id="main" class="register-page ndp">
         <div class="stack">
             <Banner v-if="continuationLabel" tone="info" :title="t('c_front.register.invited_title', 'You were invited')" style="margin-block-end: var(--space-2)">
                 <template v-if="inviterName">{{ t('c_front.register.invited_prefix', { inviter: inviterName }) }} <strong>{{ continuationLabel }}</strong> {{ t('c_front.register.land_after', '— you’ll land there right after.') }}</template>

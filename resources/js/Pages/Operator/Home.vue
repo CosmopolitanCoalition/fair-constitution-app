@@ -156,6 +156,8 @@ const scope = computed(() => data.value?.scope ?? null);
 
 <template>
     <PageScaffold :surface="surface" :title="text('overview_title', 'Host overview')">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <template #intro>
             {{ text('intro', 'Check this host’s readiness, manage its services, and connect it with other hosts.') }}
         </template>

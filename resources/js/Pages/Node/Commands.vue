@@ -6,8 +6,10 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ can_use: Boolean, ready: Boolean, actions: Array, runs: Array });
 const { t, locale } = useI18n();
@@ -58,7 +60,7 @@ function when(v) {
 </script>
 
 <template>
-    <SettingsShell current="commands" :title="t('c_personal.acl_title')">
+    <NodeFrame page="node-commands" :title="t('c_personal.acl_title')">
         <template #intro>{{ t('c_personal.acl_intro') }}</template>
         <p v-if="!can_use" role="status" class="settings-notice">{{ t('c_personal.acl_owner_only') }}</p>
         <p v-else-if="!ready" role="status" class="settings-notice">{{ t('c_personal.acl_not_ready') }}</p>
@@ -70,8 +72,8 @@ function when(v) {
             <pre class="acl-out">{{ waiting.detail }}</pre>
             <p class="muted">{{ t('c_personal.acl_approve_note') }}</p>
             <div class="cluster">
-                <button type="button" class="btn btn--primary" :disabled="busy" @click="decide(waiting.id, waiting.name, true)">{{ t('c_personal.acl_approve') }}</button>
-                <button type="button" class="btn btn--ghost" :disabled="busy" @click="decide(waiting.id, waiting.name, false)">{{ t('c_personal.acl_reject') }}</button>
+                <Btn variant="primary" :disabled="busy" @click="decide(waiting.id, waiting.name, true)">{{ t('c_personal.acl_approve') }}</Btn>
+                <Btn variant="ghost" :disabled="busy" @click="decide(waiting.id, waiting.name, false)">{{ t('c_personal.acl_reject') }}</Btn>
             </div>
         </section>
 
@@ -84,10 +86,10 @@ function when(v) {
             <h3 :id="`acl-${a.id}`">{{ a.name }} <span class="settings-pill">{{ a.changes ? t('c_personal.acl_mark_change') : t('c_personal.acl_mark_read') }}</span></h3>
             <p class="muted">{{ a.description }}</p>
             <template v-if="can_use && ready">
-                <label v-for="(label, key) in a.fields" :key="key" class="acl-field">{{ label }}
-                    <input type="text" :value="field(a.id, key)" maxlength="100" autocomplete="off" spellcheck="false" @input="setField(a.id, key, $event.target.value)">
-                </label>
-                <button type="button" class="btn btn--secondary" :disabled="busy" @click="run(a)">{{ a.changes ? t('c_personal.acl_ask') : t('c_personal.acl_run') }}</button>
+                <Field v-for="(label, key) in a.fields" :key="key" class="acl-field" :label="label">
+                    <template #control="{ id }"><input :id="id" class="field-input" type="text" :value="field(a.id, key)" maxlength="100" autocomplete="off" spellcheck="false" @input="setField(a.id, key, $event.target.value)"></template>
+                </Field>
+                <Btn variant="secondary" :disabled="busy" @click="run(a)">{{ a.changes ? t('c_personal.acl_ask') : t('c_personal.acl_run') }}</Btn>
             </template>
         </section>
 
@@ -100,14 +102,14 @@ function when(v) {
                     <div><strong>{{ r.name }}</strong> <span class="settings-pill">{{ t(`c_personal.acl_status_${r.status}`) }}</span> <span class="muted">{{ when(r.at) }} · {{ r.via === 'chat' ? t('c_personal.acl_via_chat') : t('c_personal.acl_via_page') }}</span></div>
                     <div class="muted acl-preview">{{ r.preview }}</div>
                     <div v-if="r.status === 'waiting' && r.approval_id" class="cluster">
-                        <button type="button" class="btn btn--primary" :disabled="busy" @click="decide(r.approval_id, r.name, true)">{{ t('c_personal.acl_approve') }}</button>
-                        <button type="button" class="btn btn--ghost" :disabled="busy" @click="decide(r.approval_id, r.name, false)">{{ t('c_personal.acl_reject') }}</button>
+                        <Btn variant="primary" :disabled="busy" @click="decide(r.approval_id, r.name, true)">{{ t('c_personal.acl_approve') }}</Btn>
+                        <Btn variant="ghost" :disabled="busy" @click="decide(r.approval_id, r.name, false)">{{ t('c_personal.acl_reject') }}</Btn>
                     </div>
                     <details v-if="r.output"><summary>{{ t('c_personal.acl_show_result') }}</summary><pre class="acl-out">{{ r.output }}</pre></details>
                 </li>
             </ul>
         </section>
-    </SettingsShell>
+    </NodeFrame>
 </template>
 
 <style scoped>

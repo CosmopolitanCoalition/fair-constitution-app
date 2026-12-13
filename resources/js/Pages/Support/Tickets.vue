@@ -73,6 +73,8 @@ function dateOf(iso) {
 
 <template>
     <PageScaffold :surface="surface" :title="isOperator ? t('c_front.tickets.title_operator', 'Support queue') : t('c_front.tickets.title_self', 'Your reports')">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <template #intro>
             <template v-if="isOperator">
                 {{ t('c_front.tickets.intro_operator', 'Every report filed on this instance, newest activity first — the triage queue. Abuse and illegal-content reports route to the moderation & legal floor and are flagged off-queue here.') }}

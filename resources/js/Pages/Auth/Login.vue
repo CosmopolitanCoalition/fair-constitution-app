@@ -61,7 +61,7 @@ function submit() {
 <template>
     <Head :title="t('c_front.login.head_title', 'Log in')" />
 
-    <main id="main" class="login-page">
+    <main id="main" class="login-page ndp">
         <div class="stack">
             <header>
                 <span class="eyebrow">{{ t('c_front.login.eyebrow', 'Welcome back') }}</span>
@@ -137,7 +137,7 @@ function submit() {
 
                 <div v-if="canPasskey" class="stack" style="margin-block-start: var(--space-4)">
                     <div class="cluster">
-                        <button type="button" class="btn btn--secondary" @click="usePasskey">{{ t('c_front.login.passkey', 'Sign in with a passkey') }}</button>
+                        <Btn variant="secondary" @click="usePasskey">{{ t('c_front.login.passkey', 'Sign in with a passkey') }}</Btn>
                     </div>
                     <p v-if="passkeyError" role="alert" class="field-error">{{ passkeyError }}</p>
                 </div>

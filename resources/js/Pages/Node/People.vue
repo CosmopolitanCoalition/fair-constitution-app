@@ -2,8 +2,10 @@
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ people: Array, total: Number, q: String, page: Number, more: Boolean, registration: String });
 const { t } = useI18n();
@@ -25,15 +27,17 @@ async function resetLink(person, clear) {
 </script>
 
 <template>
-    <SettingsShell current="people" :title="t('c_personal.set_nav_people')">
+    <NodeFrame page="node-people" :title="t('c_personal.set_nav_people')">
         <template #intro>{{ t('c_personal.people_intro') }}</template>
 
         <section class="app-setting-card" aria-labelledby="people-h">
             <h2 id="people-h">{{ t('c_personal.people_title', { n: total }) }}</h2>
             <p class="muted">{{ t('c_personal.people_registration') }}: <strong>{{ registration }}</strong></p>
             <form class="cluster" @submit.prevent="go(1)">
-                <label>{{ t('c_personal.people_find') }} <input v-model="search" maxlength="120" type="search"></label>
-                <button class="btn btn--secondary">{{ t('c_personal.people_search') }}</button>
+                <Field :label="t('c_personal.people_find')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="search" maxlength="120" type="search"></template>
+                </Field>
+                <Btn type="submit" variant="secondary">{{ t('c_personal.people_search') }}</Btn>
             </form>
             <div v-if="link" role="status" class="app-setting-card">
                 <strong>{{ t('c_personal.sec_reset_made') }}</strong> ({{ link.email }})
@@ -57,17 +61,17 @@ async function resetLink(person, clear) {
                             <td>{{ t('c_personal.people_secrets', { n: p.secrets }) }} · {{ t('c_personal.people_services', { n: p.services }) }}</td>
                             <td>{{ p.last_seen || t('c_personal.people_never') }}</td>
                             <td>
-                                <button class="btn btn--secondary" :disabled="busy" @click="resetLink(p, false)">{{ t('c_personal.people_reset') }}</button>
-                                <button v-if="p.two_factor" class="btn btn--secondary" :disabled="busy" @click="resetLink(p, true)">{{ t('c_personal.people_reset_2fa') }}</button>
+                                <Btn variant="secondary" :disabled="busy" @click="resetLink(p, false)">{{ t('c_personal.people_reset') }}</Btn>
+                                <Btn variant="secondary" v-if="p.two_factor" :disabled="busy" @click="resetLink(p, true)">{{ t('c_personal.people_reset_2fa') }}</Btn>
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
             <div class="cluster">
-                <button v-if="page > 1" class="btn btn--secondary" @click="go(page - 1)">{{ t('c_personal.people_prev') }}</button>
-                <button v-if="more" class="btn btn--secondary" @click="go(page + 1)">{{ t('c_personal.people_next') }}</button>
+                <Btn variant="secondary" v-if="page > 1" @click="go(page - 1)">{{ t('c_personal.people_prev') }}</Btn>
+                <Btn variant="secondary" v-if="more" @click="go(page + 1)">{{ t('c_personal.people_next') }}</Btn>
             </div>
         </section>
-    </SettingsShell>
+    </NodeFrame>
 </template>

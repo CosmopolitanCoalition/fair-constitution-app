@@ -9,6 +9,9 @@ import { useI18n } from 'vue-i18n';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
@@ -21,6 +24,8 @@ const ending = ref(''); // the link whose end button waits for a second press
 
 // The approver starts with everything that was asked for ticked, and unticks what they do not allow.
 const answerOf = r => (answer.value[r.id] ??= { scopes: [...r.scopes], note: '' });
+// One value is put into a list of ticked values, or taken out of it.
+const tick = (list, value, on) => { const i = list.indexOf(value); if (on && i < 0) list.push(value); else if (!on && i >= 0) list.splice(i, 1); };
 // A community or an organization on another node is asked by the node, so only its operator sends that.
 const kinds = computed(() => state.value.kinds.filter(k => !draft.value.peer_id || state.value.operator || !['community', 'organization'].includes(k)));
 const needsTarget = computed(() => draft.value.kind !== 'community');
@@ -77,14 +82,16 @@ onMounted(() => call('', 'GET'));
                     <template v-if="r.can_decide">
                         <fieldset>
                             <legend>{{ t('c_personal.jrq_allow_legend') }}</legend>
-                            <label v-for="s in r.scopes" :key="s"><input v-model="answerOf(r).scopes" type="checkbox" :value="s"> {{ t(`c_personal.jrq_scope_${s}`) }}</label>
+                            <CheckboxField v-for="s in r.scopes" :key="s" :model-value="answerOf(r).scopes.includes(s)" :value="s" @update:model-value="tick(answerOf(r).scopes, s, $event)">{{ t(`c_personal.jrq_scope_${s}`) }}</CheckboxField>
                         </fieldset>
-                        <label>{{ t('c_personal.jrq_note') }} <input v-model="answerOf(r).note" maxlength="300" autocomplete="off"></label>
+                        <Field :label="t('c_personal.jrq_note')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="answerOf(r).note" maxlength="300" autocomplete="off"></template>
+                        </Field>
                         <div class="cluster">
-                            <button type="button" class="btn btn--primary" :disabled="busy || !answerOf(r).scopes.length" @click="decide(r, true)">
+                            <Btn variant="primary" :disabled="busy || !answerOf(r).scopes.length" @click="decide(r, true)">
                                 {{ answerOf(r).scopes.length < r.scopes.length ? t('c_personal.jrq_approve_less') : t('c_personal.jrq_approve') }}
-                            </button>
-                            <button type="button" class="btn btn--secondary" :disabled="busy" @click="decide(r, false)">{{ t('c_personal.jrq_refuse') }}</button>
+                            </Btn>
+                            <Btn variant="secondary" :disabled="busy" @click="decide(r, false)">{{ t('c_personal.jrq_refuse') }}</Btn>
                         </div>
                     </template>
                 </li>
@@ -104,9 +111,9 @@ onMounted(() => call('', 'GET'));
                         {{ l.ended_side === l.my_side ? t('c_personal.jrq_ended_here', { day: day(l.ended_at) }) : t('c_personal.jrq_ended_there', { day: day(l.ended_at) }) }}
                         <span v-if="l.not_told"> {{ t('c_personal.jrq_not_told') }}</span>
                     </p>
-                    <button v-if="l.can_end" type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="end(l)">
+                    <Btn variant="secondary" size="sm" v-if="l.can_end" :disabled="busy" @click="end(l)">
                         {{ ending === l.id ? t('c_personal.jrq_end_sure') : t('c_personal.jrq_end') }}
-                    </button>
+                    </Btn>
                 </li>
             </ul>
 
@@ -124,35 +131,35 @@ onMounted(() => call('', 'GET'));
                     <p v-if="r.status === 'approved' && r.granted" class="muted">{{ t('c_personal.jrq_allowed', { scopes: scopeNames(r.granted) }) }}</p>
                     <p v-if="r.decided_by && r.status !== 'pending'" class="muted">{{ t('c_personal.jrq_decided_by', { name: r.decided_by }) }}<span v-if="r.note"> · {{ r.note }}</span></p>
                     <p v-if="r.not_told" class="muted">{{ t('c_personal.jrq_not_told') }}</p>
-                    <button v-if="r.can_withdraw" type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="withdraw(r)">{{ t('c_personal.jrq_withdraw') }}</button>
+                    <Btn variant="secondary" size="sm" v-if="r.can_withdraw" :disabled="busy" @click="withdraw(r)">{{ t('c_personal.jrq_withdraw') }}</Btn>
                 </li>
             </ul>
 
             <form @submit.prevent="send">
                 <h3>{{ t('c_personal.jrq_new_title') }}</h3>
                 <p class="muted">{{ t('c_personal.jrq_new_note') }}</p>
-                <label v-if="state.peers.length">{{ t('c_personal.jrq_where') }}
-                    <select v-model="draft.peer_id" @change="pickPlace">
+                <Field v-if="state.peers.length" :label="t('c_personal.jrq_where')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="draft.peer_id" @change="pickPlace">
                         <option value="">{{ t('c_personal.jrq_where_here') }}</option>
                         <option v-for="p in state.peers" :key="p.id" :value="p.id">{{ p.name }}</option>
-                    </select>
-                </label>
-                <label>{{ t('c_personal.jrq_kind') }}
-                    <select v-model="draft.kind">
+                    </select></template>
+                </Field>
+                <Field :label="t('c_personal.jrq_kind')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="draft.kind">
                         <option v-for="k in kinds" :key="k" :value="k">{{ t(`c_personal.jrq_kind_${k}`) }}</option>
-                    </select>
-                </label>
-                <label v-if="needsTarget">{{ t(`c_personal.jrq_target_${draft.kind}`) }}
-                    <input v-model="draft.target" maxlength="190" autocomplete="off">
-                </label>
+                    </select></template>
+                </Field>
+                <Field v-if="needsTarget" :label="t(`c_personal.jrq_target_${draft.kind}`)">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="draft.target" maxlength="190" autocomplete="off"></template>
+                </Field>
                 <fieldset>
                     <legend>{{ t('c_personal.jrq_ask_legend') }}</legend>
-                    <label v-for="s in state.scopes" :key="s"><input v-model="draft.scopes" type="checkbox" :value="s"> {{ t(`c_personal.jrq_scope_${s}`) }}</label>
+                    <CheckboxField v-for="s in state.scopes" :key="s" :model-value="draft.scopes.includes(s)" :value="s" @update:model-value="tick(draft.scopes, s, $event)">{{ t(`c_personal.jrq_scope_${s}`) }}</CheckboxField>
                 </fieldset>
-                <label>{{ t('c_personal.jrq_message') }}
-                    <textarea v-model="draft.message" maxlength="500" rows="2"></textarea>
-                </label>
-                <button class="btn btn--primary" :disabled="busy || !canSend">{{ t('c_personal.jrq_send') }}</button>
+                <Field :label="t('c_personal.jrq_message')">
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="draft.message" maxlength="500" rows="2"></textarea></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy || !canSend">{{ t('c_personal.jrq_send') }}</Btn>
             </form>
         </template>
     </section>

@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 
 const props = defineProps({ kit: { type: String, required: true } });
 const { t } = useI18n();
@@ -16,7 +16,7 @@ const kitName = computed(() => t('c_personal.kit_name_' + props.kit));
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.kit_off_title')">
+    <NodeFrame :title="t('c_personal.kit_off_title')">
         <section class="app-setting-card" role="status">
             <p><strong>{{ t('c_personal.kit_off_body', { kit: kitName }) }}</strong></p>
             <p v-if="isOperator">{{ t('c_personal.kit_off_operator') }}</p>
@@ -27,5 +27,5 @@ const kitName = computed(() => t('c_personal.kit_name_' + props.kit));
                 <Link href="/workspace">{{ t('c_personal.kit_off_home') }}</Link>
             </p>
         </section>
-    </PageScaffold>
+    </NodeFrame>
 </template>

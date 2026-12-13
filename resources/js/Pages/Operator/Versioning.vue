@@ -118,6 +118,8 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 
 <template>
     <PageScaffold :surface="surface">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <HostNav current="versioning" />
         <template #intro>
             {{ t('c_operator_pages.versioning.intro', 'How a version changes hands across the mesh — what this node runs, what every peer advertises, and the open proposals waiting on consent. Every constitutional change is screened by the hardened filter first, then agreed by the people who actually hold the power.') }}

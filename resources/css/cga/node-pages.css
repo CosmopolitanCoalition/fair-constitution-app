@@ -1,0 +1,44 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   The node, host, sign-in, support, device and room pages.
+
+   Two things switch these rules on:
+     .node-frame   the frame every page under /node shares (Components/Node/NodeFrame.vue)
+     .ndp          the root of a sign-in page or the rooms list
+     .ndp-page     a hidden mark at the top of a host, support or room page
+   Colours come from tokens only. Sizes come from --target-min.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* The node frame is one column: the node menu sits above the page, not beside it. */
+.node-frame.settings { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+
+/* Every control is at least as tall as a finger or a remote needs. */
+:is(.node-frame, .ndp, .page-scaffold:has(> .ndp-page)) :is(.btn, .field-input, .select, .checkbox, .radio) { min-block-size: var(--target-min); }
+:is(.node-frame, .ndp, .page-scaffold:has(> .ndp-page)) :is(.checkbox, .radio) input { inline-size: 1.35rem; block-size: 1.35rem; flex: none; }
+
+/* Nothing inside a card or the page may be wider than the screen: a long line wraps or scrolls inside its own box. */
+.node-frame .settings-body > *, .node-frame .app-setting-card > *, .page-scaffold:has(> .ndp-page) .app-setting-card > * { min-inline-size: 0; }
+.node-frame pre, .page-scaffold:has(> .ndp-page) .app-setting-card pre { max-inline-size: 100%; overflow-x: auto; }
+
+/* A field inside a form with its own gap adds no space of its own. */
+:is(.node-frame, .page-scaffold:has(> .ndp-page)) :is(form, .cluster, .ndp-row) > .field { margin-block-end: 0; }
+.node-frame .field { margin-block-end: 0; }
+/* A field in a row of fields takes the room it needs and never pushes the row wider than the screen. */
+:is(.node-frame, .page-scaffold:has(> .ndp-page)) .cluster > .field { flex: 1 1 12rem; min-inline-size: 0; }
+
+/* A choice with a note under its name: the note may wrap under the name. */
+.node-frame label.radio { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+
+/* A key field hides what is typed without being a password field, so a browser never offers a saved sign-in password for it. */
+input.ndp-secret { -webkit-text-security: disc; font-family: var(--font-mono); }
+input.ndp-secret:placeholder-shown { -webkit-text-security: none; font-family: inherit; }
+
+/* A row of one setting on the host resources page: name, state, value, actions. */
+.ndp-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--gov-border); }
+.ndp-row:last-child { border-block-end: 0; }
+.ndp-row > .ndp-row-name { flex: 0 1 12rem; min-inline-size: 0; color: var(--gov-fg-strong); }
+.ndp-row > .ndp-row-note { flex-basis: 100%; color: var(--gov-fg-muted); font-size: var(--text-sm); }
+.ndp-row > .field { flex: 1 1 12rem; min-inline-size: 0; margin-block-end: 0; }
+.ndp-row > .field > .field-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ndp-value { font-family: var(--font-mono); font-size: var(--text-sm); overflow-wrap: anywhere; color: var(--gov-fg); }
+.ndp-value--unset { color: var(--gov-fg-muted); }
+.ndp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); }

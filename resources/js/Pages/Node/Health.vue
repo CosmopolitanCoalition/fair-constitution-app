@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 
 const { t } = useI18n();
 const snap = ref(null), error = ref('');
@@ -47,7 +47,7 @@ const bars = computed(() => {
 </script>
 
 <template>
-    <PageScaffold>
+    <NodeFrame page="node-health">
         <template #intro>{{ t('c_personal.health_intro') }}</template>
         <section v-if="snap" class="app-setting-card" aria-labelledby="hh">
             <h2 id="hh">{{ t('c_personal.health_title') }}</h2>
@@ -137,7 +137,7 @@ const bars = computed(() => {
             </section>
         </template>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-    </PageScaffold>
+    </NodeFrame>
 </template>
 
 <style scoped>

@@ -39,7 +39,7 @@ function submit() {
 <template>
     <Head :title="t('c_front.operator_login.head_title', 'Operator sign-in')" />
 
-    <main id="main" class="login-page">
+    <main id="main" class="login-page ndp">
         <div class="stack">
             <header>
                 <span class="eyebrow">{{ t('c_front.operator_login.eyebrow', 'Infrastructure') }}</span>
