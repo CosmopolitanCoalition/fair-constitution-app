@@ -136,6 +136,15 @@ Route::middleware('auth')->prefix('settings/boxes')->group(function () {
     Route::get('/find', [$rc, 'find'])->middleware('throttle:20,1')->name('settings.boxes.find');
     Route::post('/name', [$rc, 'name'])->middleware('throttle:20,1')->name('settings.boxes.name');
 });
+// Who can see this (W-0504): the audience of one item or one profile field, set by its owner and decided at each read.
+Route::middleware('auth')->prefix('settings/audience')->group(function () {
+    $au = \App\Http\Controllers\Personal\AudienceController::class;
+    Route::get('/', [$au, 'page'])->name('settings.audience');
+    Route::get('/fields', [$au, 'fields'])->name('settings.audience.fields');
+    Route::get('/item', [$au, 'show'])->middleware('throttle:240,1,aur-item')->name('settings.audience.item');
+    Route::put('/item', [$au, 'save'])->middleware('throttle:60,1,aur-save')->name('settings.audience.save');
+    Route::get('/person/{id}', [$au, 'person'])->whereUuid('id')->middleware('throttle:120,1,aur-person')->name('settings.audience.person');
+});
 // Households: members, invitations and what is shared.
 Route::middleware('auth')->prefix('household')->group(function () {
     $h = \App\Http\Controllers\Personal\HouseholdController::class;

@@ -3,10 +3,14 @@ import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { assistantItem } from '@/composables/useAssistant.js';
+import { usePage } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 
 const { t, locale } = useI18n();
+// The signed-in person. The "Who can see this" control shows on their own cards only.
+const me = usePage().props.auth?.user?.id;
 const busy = ref(false), error = ref('');
 const contacts = ref([]), query = ref('');
 const open = ref(null); // { contact, notes, followups }
@@ -71,6 +75,8 @@ useSpoken('list', cmd => {
         <section v-if="open" class="app-setting-card" aria-labelledby="one-contact" :data-assistant-item="assistantItem('contact', open.contact.id)">
             <h2 id="one-contact">{{ open.contact.name }}</h2>
             <p class="muted">{{ [open.contact.organization, open.contact.phone, open.contact.email].filter(Boolean).join(' · ') }}</p>
+            <WhoCanSee v-if="open.contact.user_id === me" :key="open.contact.id" kind="contact" :id="open.contact.id" />
+            <p v-else class="muted">{{ t('c_personal.aur_shared_card') }}</p>
             <h3>{{ t('c_personal.crm_followups') }}</h3>
             <p v-if="!open.followups.length" class="muted">{{ t('c_personal.crm_followups_none') }}</p>
             <ul class="ws-list">

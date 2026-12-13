@@ -13,8 +13,8 @@ class CalendarApiController extends Controller
 {
     public function calendars(Request $r)
     {
-        // The person's own calendars, and the ones a household of theirs shares.
-        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'personal_calendars');
+        // The person's own calendars, and the ones other people let them see (W-0504): a household's, or one opened by its owner.
+        $shared = app(\App\Services\Sharing\Audience::class)->readable((string) $r->user()->id, 'calendar');
 
         return ['data' => DB::table('personal_calendars')->where(fn ($q) => $q->where(fn ($o) => $o->where('user_id', $r->user()->id)->whereNull('household_id'))->orWhereIn('id', $shared))->orderBy('name')->get()];
     }
@@ -22,8 +22,11 @@ class CalendarApiController extends Controller
     public function events(Request $r)
     {
         $d = $r->validate(['from' => 'nullable|date', 'to' => 'nullable|date', 'limit' => 'nullable|integer|min:1|max:500']);
-        $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'personal_calendars');
-        $q = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('calendar_id', $shared))->whereNull('deleted_at')
+        // Own events, events on a calendar the person may see, and single events opened to the person (W-0504).
+        $audience = app(\App\Services\Sharing\Audience::class);
+        $shared = $audience->readable((string) $r->user()->id, 'calendar');
+        $single = $audience->readable((string) $r->user()->id, 'event');
+        $q = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('calendar_id', $shared)->orWhereIn('id', $single))->whereNull('deleted_at')
             ->when($d['from'] ?? null, fn ($q, $v) => $q->where('ends_at', '>=', $v))
             ->when($d['to'] ?? null, fn ($q, $v) => $q->where('starts_at', '<', $v));
 

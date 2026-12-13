@@ -3,10 +3,14 @@ import { computed, onMounted, ref } from 'vue';
 import { useSpoken } from '@/lib/spokenAct';
 import { useI18n } from 'vue-i18n';
 import { assistantItem } from '@/composables/useAssistant.js';
+import { usePage } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { isoDate, parseTs, wapi, weekStart } from '@/lib/workspaceApi';
 
 const { t, locale } = useI18n();
+// The signed-in person. The "Who can see this" control shows on their own items only.
+const me = usePage().props.auth?.user?.id;
 const busy = ref(false), error = ref(''), notice = ref('');
 const view = ref('week');
 const anchor = ref(new Date());
@@ -95,6 +99,7 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                             <strong>{{ when(e) }}</strong> {{ e.title }}
                             <span v-if="e.location" class="muted"> · {{ e.location }}</span>
                             <button class="btn btn--secondary" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</button>
+                            <WhoCanSee v-if="e.user_id === me" kind="event" :id="e.id" />
                         </li>
                     </ul>
                 </div>

@@ -134,14 +134,15 @@ class AssistantTools
     }
 
     /**
-     * The ids of the rows of $table (calendars or task lists) that belong to these households.
+     * The ids of the items of one kind that the households of the permit let the person see.
+     * The audience class (W-0504) decides, the same as for every other read path.
      *
      * @param  list<string>  $households
      * @return list<string>
      */
-    private function sharedRows(string $table, array $households): array
+    private function sharedRows(string $userId, string $kind, array $households): array
     {
-        return $households === [] ? [] : DB::table($table)->whereIn('household_id', $households)->pluck('id')->map(fn ($v) => (string) $v)->all();
+        return $households === [] ? [] : app(\App\Services\Sharing\Audience::class)->readable($userId, $kind, $households);
     }
 
     /**
@@ -167,7 +168,7 @@ class AssistantTools
     private function agenda(string $userId, int $days, array $households): array
     {
         $days = max(1, min(31, $days));
-        $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $this->sharedRows('personal_calendars', $households)))->whereNull('deleted_at')
+        $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $this->sharedRows($userId, 'calendar', $households))->orWhereIn('id', $this->sharedRows($userId, 'event', $households)))->whereNull('deleted_at')
             ->where('status', '!=', 'cancelled')
             ->where('starts_at', '>=', now()->startOfDay())->where('starts_at', '<', now()->startOfDay()->addDays($days))
             ->orderBy('starts_at')->limit(25)->get(['title', 'starts_at', 'location']);
@@ -210,7 +211,7 @@ class AssistantTools
 
             return ['text' => 'Added the task: '.Str::limit($title, 240, '').'.', 'data' => ['task_id' => $id]];
         }
-        $rows = DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', $this->sharedRows('task_projects', $households)))->whereNull('deleted_at')->where('status', 'open')
+        $rows = DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', $this->sharedRows($userId, 'task_list', $households)))->whereNull('deleted_at')->where('status', 'open')
             ->orderByRaw('due_at is null')->orderBy('due_at')->orderBy('priority')->limit(15)->get(['title', 'due_at']);
         if ($rows->isEmpty()) {
             return ['text' => 'You have no open tasks.', 'data' => ['tasks' => []]];
@@ -233,7 +234,7 @@ class AssistantTools
 
             return ['text' => 'Saved to '.['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section].'.', 'data' => ['note_id' => $id]];
         }
-        $rows = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('household_id', $households))->whereNull('deleted_at')->where('status', 'active')
+        $rows = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('household_id', $households)->orWhereIn('id', $this->sharedRows($userId, 'note', $households)))->whereNull('deleted_at')->where('status', 'active')
             ->when($section !== 'note', fn ($q) => $q->where('section', $section))
             ->orderByDesc('pinned')->orderByDesc('updated_at')->limit(8)->get(['section', 'title', 'body']);
         if ($rows->isEmpty()) {

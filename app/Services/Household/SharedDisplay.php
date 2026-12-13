@@ -192,16 +192,20 @@ class SharedDisplay
      */
     public function shared(string $householdId): array
     {
-        $calendars = DB::table('personal_calendars')->where('household_id', $householdId)->pluck('id')->all();
-        $lists = DB::table('task_projects')->where('household_id', $householdId)->pluck('id')->all();
+        // The audience class (W-0504) says what a guest sees: what the household owns, and what a member opened to the household with guests included.
+        $audience = app(\App\Services\Sharing\Audience::class);
+        $calendars = $audience->guestItems($householdId, 'calendar');
+        $lists = $audience->guestItems($householdId, 'task_list');
+        $single = $audience->guestItems($householdId, 'event');
+        $notes = $audience->guestItems($householdId, 'note');
 
         return [
             'household' => (string) DB::table('households')->where('id', $householdId)->value('name'),
-            'events' => $calendars === [] ? [] : DB::table('personal_events')->whereIn('calendar_id', $calendars)->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+            'events' => $calendars === [] && $single === [] ? [] : DB::table('personal_events')->where(fn ($w) => $w->whereIn('calendar_id', $calendars)->orWhereIn('id', $single))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
                 ->where('ends_at', '>=', now())->orderBy('starts_at')->limit(30)->get(['id', 'title', 'starts_at', 'ends_at', 'location'])->all(),
             'tasks' => $lists === [] ? [] : DB::table('personal_tasks')->whereIn('project_id', $lists)->whereNull('deleted_at')->where('status', 'open')
                 ->orderByRaw('due_at is null')->orderBy('due_at')->limit(50)->get(['id', 'title', 'due_at'])->all(),
-            'notes' => DB::table('personal_notes')->where('household_id', $householdId)->whereNull('deleted_at')->where('status', 'active')
+            'notes' => $notes === [] ? [] : DB::table('personal_notes')->whereIn('id', $notes)->whereNull('deleted_at')->where('status', 'active')
                 ->orderByDesc('pinned')->orderByDesc('updated_at')->limit(30)->get(['id', 'title', 'body'])->all(),
         ];
     }

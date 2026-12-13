@@ -2,12 +2,15 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { assistantItem } from '@/composables/useAssistant.js';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 
 const { t, locale } = useI18n();
+// The signed-in person. The "Who can see this" control shows on their own items only.
+const me = usePage().props.auth?.user?.id;
 const busy = ref(false), error = ref('');
 const tasks = ref([]), projects = ref([]);
 const filter = ref({ status: 'open', project_id: '' });
@@ -89,6 +92,13 @@ useSpoken('list', cmd => {
 
         <section class="app-setting-card" aria-labelledby="proj-task">
             <h2 id="proj-task">{{ t('c_personal.tasks_projects') }}</h2>
+            <ul class="ws-list">
+                <li v-for="p in projects" :key="p.id">
+                    <strong>{{ p.name }}</strong>
+                    <span v-if="p.household_id" class="settings-pill">{{ t('c_personal.hh_shared') }}</span>
+                    <WhoCanSee v-if="p.user_id === me || p.household_id" kind="task_list" :id="p.id" />
+                </li>
+            </ul>
             <form @submit.prevent="addProject">
                 <label>{{ t('c_personal.tasks_project_name') }} <input v-model="newProject" required maxlength="120"></label>
                 <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.tasks_project_add') }}</button>
