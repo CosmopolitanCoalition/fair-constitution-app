@@ -243,7 +243,9 @@ class PublicAccess
             // One request. No retry and no redirect is followed.
             $res = Http::timeout(8)->connectTimeout(5)->withoutRedirecting()->acceptJson()->get($url);
         } catch (ConnectionException $e) {
-            $certificate = preg_match('/cURL error (35|51|58|59|60|77|83|90|91)\b|ssl|tls|certificate/i', $e->getMessage()) === 1;
+            // The message names the address. A name such as ssl.example.org must not read as a certificate fault.
+            $message = str_ireplace((string) parse_url($url, PHP_URL_HOST), '', $e->getMessage());
+            $certificate = preg_match('/cURL error (35|51|58|59|60|77|83|90|91)\b|\bssl\b|\btls\b|certificate/i', $message) === 1;
 
             return ['status' => $certificate ? 'certificate' : 'not_reachable', 'detail' => null];
         } catch (\Throwable) {

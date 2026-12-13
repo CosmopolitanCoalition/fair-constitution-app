@@ -58,6 +58,7 @@ class NodePublicAccessTest extends TestCase
                 'sign_in_redirect' => Http::response('', 302, ['Location' => 'https://elsewhere.example.test/']),
                 'tunnel_down' => Http::response('error code: 1033', 530),
                 'bad_certificate' => throw new ConnectionException('cURL error 60: SSL certificate problem: unable to get local issuer certificate'),
+                'named_ssl' => throw new ConnectionException('cURL error 7: Failed to connect to ssl.example.test port 443'),
                 default => throw new ConnectionException('cURL error 7: Failed to connect to the address'),
             };
         });
@@ -169,6 +170,12 @@ class NodePublicAccessTest extends TestCase
             $this->assertSame($status, $access->check()['status'], $mode);
             $this->assertSame($status, DB::table('node_public_access')->value('last_check_status'), $mode);
         }
+        // An address whose name holds "ssl" and that does not answer is not a certificate fault.
+        DB::table('node_public_access')->update(['public_host' => 'ssl.example.test']);
+        $this->mode = 'named_ssl';
+        $this->assertSame('not_reachable', $access->check()['status']);
+        DB::table('node_public_access')->update(['public_host' => 'home.example.test']);
+
         // Each check asks the check path of the saved address, over https.
         Http::assertSent(fn ($request) => $request->url() === 'https://home.example.test'.PublicAccess::CHECK_PATH && $request->method() === 'GET');
 
