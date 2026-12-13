@@ -313,6 +313,14 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::put('/choices/{key}', [\App\Http\Controllers\Node\NodeChoicesController::class, 'update'])->name('node.choices.save');
     // W-0533 - the node operator switches a kit on or off for the whole node.
     Route::post('/kits', [\App\Http\Controllers\Node\NodeKitsController::class, 'set'])->middleware('throttle:30,1,jv-node-kits')->name('node.kits.set');
+    // W-0552, W-0553 - maintenance actions from a fixed catalogue and the assistant lab notes. Both are for the node owner only.
+    Route::get('/commands', [\App\Http\Controllers\Node\AdminCommandsController::class, 'page'])->name('node.commands');
+    Route::get('/commands/data', [\App\Http\Controllers\Node\AdminCommandsController::class, 'data'])->middleware('throttle:60,1,jv-node-commands-data')->name('node.commands.data');
+    Route::post('/commands/run', [\App\Http\Controllers\Node\AdminCommandsController::class, 'run'])->middleware('throttle:20,1,jv-node-commands-run')->name('node.commands.run');
+    Route::get('/lab', [\App\Http\Controllers\Node\AssistantLabController::class, 'page'])->name('node.lab');
+    Route::get('/lab/export', [\App\Http\Controllers\Node\AssistantLabController::class, 'export'])->middleware('throttle:20,1,jv-node-lab-export')->name('node.lab.export');
+    Route::post('/lab', [\App\Http\Controllers\Node\AssistantLabController::class, 'store'])->middleware('throttle:30,1,jv-node-lab-save')->name('node.lab.store');
+    Route::patch('/lab/{id}', [\App\Http\Controllers\Node\AssistantLabController::class, 'update'])->whereUuid('id')->middleware('throttle:60,1,jv-node-lab-save')->name('node.lab.update');
 });
 
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,

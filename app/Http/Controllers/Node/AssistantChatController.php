@@ -37,6 +37,11 @@ class AssistantChatController extends Controller
             return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['guest_household' => app(SharedDisplay::class)->household($request)]));
         }
 
+        // W-0552 - the node owner asks for a maintenance action by name. It comes from the fixed catalogue, never from command text.
+        if (($admin = app(\App\Services\Admin\AdminCommands::class)->chat($request, $data['message'])) !== null) {
+            return response()->json($admin);
+        }
+
         return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['screen' => $data['screen'] ?? null]));
     }
 }
