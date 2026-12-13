@@ -39,7 +39,10 @@ class GeodataPumpCommand extends Command
             ->whereIn('status', ['running', 'halted'])
             ->orderBy('created_at')
             ->get();
+        // The idle answer is the one read above: no running or halted run.
         if ($runs->isEmpty()) {
+            $this->line('No active map data run. Nothing to do.');
+
             return self::SUCCESS;
         }
 

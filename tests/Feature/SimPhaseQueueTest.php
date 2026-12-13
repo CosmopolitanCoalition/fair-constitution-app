@@ -323,10 +323,17 @@ class SimPhaseQueueTest extends TestCase
 
     public function test_a_second_pump_cannot_enter_after_the_cache_lock_expires(): void
     {
+        // A pump with no unfinished run returns from its idle check and takes no
+        // lock. A parked run makes both pumps go on to the locks, and the pump
+        // that holds them reads the run and stops there.
+        DB::table('sim_runs')->insert(['id' => (string) Str::uuid(), 'phase' => 'counting', 'status' => 'halted', 'phase_timings' => '{}', 'halt_requested_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $observed = false;
         $this->watch = true;
         DB::listen(function ($query) use (&$observed) {
-            if (! $this->watch || ! str_contains($query->sql, 'from "sim_runs"')) {
+            // The trigger is the run read INSIDE the locked section (select * ...).
+            // The pump's idle check (select exists ...) runs before the locks and
+            // is not the point this pin tests.
+            if (! $this->watch || ! str_starts_with($query->sql, 'select * from "sim_runs"')) {
                 return;
             }
             $this->watch = false;

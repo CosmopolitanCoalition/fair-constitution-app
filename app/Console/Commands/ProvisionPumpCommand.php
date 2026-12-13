@@ -32,8 +32,11 @@ class ProvisionPumpCommand extends Command
 
     public function handle(ProvisionRunControl $control): int
     {
+        // The idle answer is this one read: no live run means nothing to advance.
         $run = $control->liveRun();
         if ($run === null) {
+            $this->line('No active institution run. Nothing to do.');
+
             return self::SUCCESS;
         }
 

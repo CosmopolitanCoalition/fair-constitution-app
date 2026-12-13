@@ -26,6 +26,13 @@ class AutoscaleProgressSnapshotCommand extends Command
 
     public function handle(): int
     {
+        // The idle answer is one cache read: nobody has the dashboard open.
+        if (! SetupController::progressViewerPresent()) {
+            $this->line('Nobody is watching the district dashboard. Nothing to do.');
+
+            return self::SUCCESS;
+        }
+
         app(SetupController::class)->refreshProgressSnapshot();
 
         return self::SUCCESS;

@@ -70,6 +70,14 @@ class AutoscalePumpCommand extends Command
 
     public function handle(): int
     {
+        // The idle answer comes first and costs one read: no unfinished run and
+        // no world being built means every duty below has nothing to do.
+        if (! self::engineHasWork()) {
+            $this->line('No active district run and no world build. Nothing to do.');
+
+            return self::SUCCESS;
+        }
+
         $this->worldBuildTick();
 
         $runs = AutoscaleRun::query()
@@ -514,6 +522,23 @@ class AutoscalePumpCommand extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * One read that answers "is there anything for this pump to advance?".
+     * True when a run is queued, sizing, mapping or halted, or when a world
+     * build is in progress. These are the same rows handle() and
+     * worldBuildTick() act on, asked in a single statement.
+     */
+    public static function engineHasWork(): bool
+    {
+        $row = DB::selectOne("
+            SELECT CASE WHEN EXISTS (SELECT 1 FROM autoscale_runs WHERE status IN ('queued', 'sizing', 'mapping', 'halted'))
+                          OR EXISTS (SELECT 1 FROM world_builds WHERE status = 'building')
+                        THEN 1 ELSE 0 END AS busy
+        ");
+
+        return (int) ($row->busy ?? 0) === 1;
     }
 
     /**
