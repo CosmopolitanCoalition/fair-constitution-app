@@ -222,10 +222,16 @@ class OutsideThreads
             $thread = $this->open($uid, $kind, $address, isset($m['name']) ? (string) $m['name'] : null, $card);
             $at = $m['at'] ?? now();
             $body = (string) ($m['body'] ?? '');
+            $external = empty($m['external_id']) ? null : mb_substr((string) $m['external_id'], 0, 200);
+            // The unique index names the channel. A channel that was removed and set up again has a new id,
+            // so the thread is asked too: a message it already holds is not stored a second time.
+            if ($external !== null && DB::table('outside_messages')->where('thread_id', $thread->id)->where('direction', 'in')->where('external_id', $external)->exists()) {
+                continue;
+            }
             $n = DB::table('outside_messages')->insertOrIgnore([
                 'id' => (string) Str::uuid(), 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channel->id,
                 'direction' => 'in', 'kind' => 'message', 'subject' => isset($m['subject']) ? mb_substr((string) $m['subject'], 0, 400) : null,
-                'body' => $body, 'external_id' => empty($m['external_id']) ? null : mb_substr((string) $m['external_id'], 0, 200),
+                'body' => $body, 'external_id' => $external,
                 'status' => 'received', 'created_at' => $at, 'updated_at' => now(),
             ]);
             if ($n === 0) {
@@ -348,9 +354,15 @@ class OutsideThreads
         }
         $thread = $this->thread($uid, (string) $message->thread_id);
         $channel = $thread ? $this->channelFor($thread, $message->channel_id) : null;
-        $result = $channel
-            ? $this->adapter((string) $thread->channel_kind)->send($channel, $thread, $message)
-            : ['state' => 'failed', 'error' => 'Set up this channel first.'];
+        try {
+            $result = $channel
+                ? $this->adapter((string) $thread->channel_kind)->send($channel, $thread, $message)
+                : ['state' => 'failed', 'error' => 'Set up this channel first.'];
+        } catch (\Throwable $e) {
+            // The message was claimed as "approved". Without this it would stay there and could not be sent again.
+            report($e);
+            $result = ['state' => 'failed', 'error' => 'The message could not be sent.'];
+        }
         $state = in_array($result['state'] ?? '', ['sent', 'approved', 'rejected', 'failed'], true) ? $result['state'] : 'failed';
         DB::table('outside_messages')->where('id', $messageId)->update([
             'status' => $state, 'sent_at' => $state === 'sent' ? now() : null,
