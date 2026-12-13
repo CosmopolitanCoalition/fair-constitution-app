@@ -7,10 +7,13 @@ import { csrfFetch } from '@/lib/csrf';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
+// Lane many-accounts (W-0606): the name the person gave the account an item was copied from.
+import { useAccountNames } from '@/composables/useAccountNames.js';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 
 const { t, locale } = useI18n();
+const { accountName } = useAccountNames(); // lane many-accounts
 const busy = ref(false), error = ref(''), notice = ref('');
 const counts = ref({ data: [], total: { unread: 0, flagged: 0, due: 0 } });
 const messages = ref([]), drafts = ref([]);
@@ -82,7 +85,7 @@ useSpoken('list', cmd => {
             <h2 id="mail-counts">{{ t('c_personal.mail_counts') }}</h2>
             <p>{{ t('c_personal.mail_totals', { unread: counts.total.unread, flagged: counts.total.flagged, due: counts.total.due }) }}</p>
             <ul class="ws-list">
-                <li v-for="a in counts.data" :key="a.account"><strong>{{ a.account }}</strong> · {{ t('c_personal.mail_totals', { unread: a.unread, flagged: a.flagged, due: a.due }) }}</li>
+                <li v-for="a in counts.data" :key="a.account"><strong>{{ accountName(a.account) }}</strong> · {{ t('c_personal.mail_totals', { unread: a.unread, flagged: a.flagged, due: a.due }) }}</li>
             </ul>
         </section>
 
@@ -92,21 +95,21 @@ useSpoken('list', cmd => {
                 <CheckboxField v-model="view.unread">{{ t('c_personal.mail_only_unread') }}</CheckboxField>
                 <CheckboxField v-model="view.flagged">{{ t('c_personal.mail_only_flagged') }}</CheckboxField>
                 <Field :label="t('c_personal.mail_account')"><template #control="{ id }">
-                    <select :id="id" v-model="view.account" class="select"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="a in counts.data" :key="a.account" :value="a.account">{{ a.account }}</option></select>
+                    <select :id="id" v-model="view.account" class="select"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="a in counts.data" :key="a.account" :value="a.account">{{ accountName(a.account) }}</option></select>
                 </template></Field>
             </div>
             <p v-if="!messages.length" class="muted">{{ t('c_personal.mail_none') }}</p>
             <ul class="ws-list">
                 <li v-for="m in messages" :key="m.id">
                     <Btn variant="secondary" :disabled="busy" @click="read(m)"><strong v-if="!m.is_read">{{ m.subject || t('c_personal.mail_no_subject') }}</strong><template v-else>{{ m.subject || t('c_personal.mail_no_subject') }}</template></Btn>
-                    <span class="muted"> {{ m.from_name || m.from_email }} · {{ stamp(m.received_at) }} · {{ m.account }}</span>
+                    <span class="muted"> {{ m.from_name || m.from_email }} · {{ stamp(m.received_at) }} · {{ accountName(m.account) }}</span>
                     <Btn variant="secondary" :disabled="busy" @click="flag(m)">{{ m.is_flagged ? t('c_personal.mail_unflag') : t('c_personal.mail_flag') }}</Btn>
                     <p class="muted">{{ m.preview }}</p>
                 </li>
             </ul>
             <article v-if="opened" class="app-setting-card" aria-live="polite">
                 <h3>{{ opened.subject }}</h3>
-                <p class="muted">{{ opened.from_name }} {{ opened.from_email }} · {{ stamp(opened.received_at) }}</p>
+                <p class="muted">{{ opened.from_name }} {{ opened.from_email }} · {{ stamp(opened.received_at) }} · {{ accountName(opened.account) }}</p>
                 <pre class="ws-body">{{ opened.body || opened.preview }}</pre>
             </article>
         </section>

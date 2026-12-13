@@ -210,6 +210,14 @@ class ServicesController extends Controller
     public function remove(Request $request, string $provider)
     {
         $old = DB::table('user_integrations')->where(['user_id' => $request->user()->id, 'provider' => $provider])->value('config');
+        // Lane many-accounts (W-0606): the items copied from this one account go with it, or stay as the person's own when asked.
+        // Other accounts of the same service are not touched. A large account answers 202 and the page calls again.
+        if (in_array(Integrations::base($provider), \App\Services\Integrations\AccountSync::PROVIDERS, true)) {
+            $items = app(\App\Services\Integrations\ProviderAccounts::class)->removeItems((string) $request->user()->id, $provider, $request->boolean('keep_items'));
+            if (! $items['done']) {
+                return response()->json($items, 202);
+            }
+        }
         app(\App\Services\Integrations\OAuthAccounts::class)->forget((string) $request->user()->id, json_decode((string) $old, true) ?: []);
         DB::table('user_integrations')->where(['user_id' => $request->user()->id, 'provider' => $provider])->delete();
 

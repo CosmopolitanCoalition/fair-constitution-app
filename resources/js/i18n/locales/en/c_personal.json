@@ -3172,5 +3172,17 @@
   "blt_gone": "That card is no longer waiting. Say your choices again.",
   "blt_receipt_intro": "This is your receipt. It shows once. Keep it if you want to check later that your ballot was counted.",
   "blt_receipt_hash": "Receipt:",
-  "blt_receipt_salt": "Check value:"
+  "blt_receipt_salt": "Check value:",
+  "mac_name": "Name of this account",
+  "mac_name_hint": "For example Work or Home. This name tells your accounts apart.",
+  "mac_accounts_title": "Your accounts of {name}",
+  "mac_this_one": "This is the account that is open.",
+  "mac_add_name": "Add another account. Give it a name.",
+  "mac_add_note": "The new account uses the same settings. You only sign in with the other account.",
+  "mac_add_go": "Add account",
+  "mac_remove": "Remove this account",
+  "mac_remove_what": "Removing this account also removes the mail, events and contacts that were copied from it. Your other accounts stay as they are. A contact that has your own notes is kept.",
+  "mac_keep": "Keep the copied events and contacts as my own",
+  "mac_removed": "The account is removed.",
+  "mac_from": "from {account}"
 }
