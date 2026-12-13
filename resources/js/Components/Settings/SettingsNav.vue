@@ -31,6 +31,7 @@ const items = computed(() => kitFilter([
     { id: 'boxes', href: '/settings/boxes', label: t('c_personal.nbx_nav'), hint: t('c_personal.nbx_nav_hint') },
     { id: 'sharing', href: '/settings/sharing', label: t('c_personal.cns_nav'), hint: t('c_personal.cns_nav_hint') },
     { id: 'copies', href: '/settings/copies', label: t('c_personal.rep_nav'), hint: t('c_personal.rep_nav_hint') },
+    { id: 'domains', href: '/settings/domains', label: t('c_personal.adr_nav'), hint: t('c_personal.adr_nav_hint') },
     { id: 'access', href: '/system/accessibility', label: t('c_personal.set_nav_access'), hint: t('c_personal.set_nav_access_hint') },
     ...(page.props.auth?.user?.is_operator ? [{ id: 'people', href: '/node/people', label: t('c_personal.set_nav_people'), hint: t('c_personal.set_nav_people_hint') }] : []),
     ...(page.props.auth?.user?.is_operator ? [{ id: 'backups', href: '/node/backups', label: t('c_personal.set_nav_backups'), hint: t('c_personal.set_nav_backups_hint') }] : []),

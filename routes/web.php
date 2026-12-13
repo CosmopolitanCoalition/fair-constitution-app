@@ -145,6 +145,25 @@ Route::middleware('auth')->prefix('settings/audience')->group(function () {
     Route::put('/item', [$au, 'save'])->middleware('throttle:60,1,aur-save')->name('settings.audience.save');
     Route::get('/person/{id}', [$au, 'person'])->whereUuid('id')->middleware('throttle:120,1,aur-person')->name('settings.audience.person');
 });
+
+// Addresses and domains (W-0495, W-0498): a person's mesh addresses, and own domains with their certificates and the boxes that host them.
+Route::middleware('auth')->prefix('settings/domains')->group(function () {
+    $dc = \App\Http\Controllers\Personal\DomainsController::class;
+    Route::get('/', [$dc, 'show'])->name('settings.domains');
+    Route::get('/list', [$dc, 'list'])->middleware('throttle:60,1')->name('settings.domains.list');
+    Route::get('/find', [$dc, 'find'])->middleware('throttle:20,1')->name('settings.domains.find');
+    Route::post('/addresses', [$dc, 'claimAddress'])->middleware('throttle:30,1');
+    Route::delete('/addresses/{id}', [$dc, 'releaseAddress'])->whereUuid('id');
+    Route::post('/alias', [$dc, 'alias'])->middleware('throttle:30,1');
+    Route::post('/', [$dc, 'addDomain'])->middleware('throttle:20,1');
+    Route::delete('/certificates/{id}', [$dc, 'removeCertificate'])->whereUuid('id');
+    Route::post('/{id}/renewal', [$dc, 'renewal'])->whereUuid('id');
+    Route::post('/{id}/verify', [$dc, 'verify'])->whereUuid('id')->middleware('throttle:10,1');
+    Route::post('/{id}/boxes', [$dc, 'grantBox'])->whereUuid('id')->middleware('throttle:30,1');
+    Route::delete('/{id}/boxes/{grantId}', [$dc, 'revokeBox'])->whereUuid('id')->whereUuid('grantId');
+    Route::post('/{id}/certificates', [$dc, 'certificate'])->whereUuid('id')->middleware('throttle:10,1');
+    Route::delete('/{id}', [$dc, 'removeDomain'])->whereUuid('id');
+});
 // Households: members, invitations and what is shared.
 Route::middleware('auth')->prefix('household')->group(function () {
     $h = \App\Http\Controllers\Personal\HouseholdController::class;

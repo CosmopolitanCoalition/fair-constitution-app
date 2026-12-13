@@ -32,6 +32,37 @@ final class CredentialTypes
         ];
     }
 
+    /**
+     * Credentials that are owned assets with their own page (Domains and certificates). They are kept
+     * in the same vault with the same owner and grants. The general credential form does not offer
+     * them, and find() does not return them, so their secret part is never shown or attached.
+     * A domain's facts (state, verification record, renewal date) and a certificate's facts (the
+     * domain, the expiry, the renewal state) are in credential_assets.
+     *
+     * @return list<array{id: string, name: string, secret: string, owners: list<string>, fields: list<array{key: string, label: string, required: bool}>}>
+     */
+    public static function assets(): array
+    {
+        $f = fn (string $key, string $label, bool $required = false) => ['key' => $key, 'label' => $label, 'required' => $required];
+        $owners = ['user', 'household', 'organization', 'community'];
+
+        return [
+            ['id' => 'domain', 'name' => 'Domain', 'secret' => 'Verification code', 'owners' => $owners, 'fields' => [$f('domain', 'Domain name', true)]],
+            ['id' => 'certificate', 'name' => 'Certificate', 'secret' => 'Private key', 'owners' => $owners, 'fields' => [$f('domain', 'Domain name', true)]],
+        ];
+    }
+
+    public static function findAsset(string $id): ?array
+    {
+        foreach (self::assets() as $type) {
+            if ($type['id'] === $id) {
+                return $type;
+            }
+        }
+
+        return null;
+    }
+
     public static function find(string $id): ?array
     {
         foreach (self::all() as $type) {

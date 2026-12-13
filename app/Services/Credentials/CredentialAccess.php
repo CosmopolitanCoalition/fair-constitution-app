@@ -26,6 +26,9 @@ class CredentialAccess
     /** assistant: the node calls a model with the credential for the grantee's assistant. A subkey grant names this use only. */
     public const ASSISTANT = 'assistant';
 
+    /** The kind of a domain or certificate row. Its secret is used by the node only, through DomainAssets. */
+    public const ASSET_KIND = 'asset';
+
     private const NOBODY = '00000000-0000-0000-0000-000000000000';
 
     private ?bool $hasOrganizations = null;
@@ -47,6 +50,12 @@ class CredentialAccess
     /** The secret for a use the actor is allowed, or null. The node calls this. The result is never sent to a browser. */
     public function open(string $actorId, object $credential, string $use): ?string
     {
+        // A domain or a certificate is never opened for a person or attached to a connection.
+        if (($credential->kind ?? null) === self::ASSET_KIND) {
+            $this->log($credential, $actorId, $use, 'refused', null, 'asset');
+
+            return null;
+        }
         $manages = $this->manages($actorId, $credential);
         $grant = $manages ? null : $this->grantFor($actorId, $credential, $use);
         if (! $manages && $grant === null) {
@@ -69,7 +78,7 @@ class CredentialAccess
     {
         $cols = ['id', 'name', 'provider', 'hint', 'owner_type', 'owner_id'];
         $managedOrgs = $this->organizationsManagedBy($actorId);
-        $own = DB::table('user_secrets')->where(fn ($q) => $q
+        $own = DB::table('user_secrets')->where('kind', '!=', self::ASSET_KIND)->where(fn ($q) => $q
             ->where(fn ($w) => $w->where('owner_type', 'user')->where('owner_id', $actorId))
             ->orWhere(fn ($w) => $w->where('owner_type', 'organization')->whereIn('owner_id', $managedOrgs ?: [self::NOBODY])))
             ->orderBy('name')->get($cols)->map(fn ($r) => (array) $r + ['access' => 'owner']);
