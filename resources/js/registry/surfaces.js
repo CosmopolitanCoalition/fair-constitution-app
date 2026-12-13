@@ -47,6 +47,7 @@ export const SITEMAP = [
         { id: 'workspace-pipelines', label: 'Workflows', icon: 'list-checks', href: '/workspace/pipelines' },
         { id: 'workspace-devices', label: 'Home and TV', icon: 'sliders', href: '/workspace/devices' },
         { id: 'workspace-texts', label: 'Texts', icon: 'message-square', href: '/workspace/texts' },
+        { id: 'workspace-messages', label: 'Messages', icon: 'message-square', href: '/messages' },
         { id: 'workspace-phone', label: 'Phone', icon: 'users', href: '/workspace/phone' },
         { id: 'workspace-media', label: 'Media', icon: 'globe', href: '/workspace/media' },
         { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis' },

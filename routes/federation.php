@@ -4,6 +4,7 @@ use App\Http\Controllers\Federation\AdoptionController;
 use App\Http\Controllers\Federation\BrokerCredentialShareController;
 use App\Http\Controllers\Federation\CertGrantController;
 use App\Http\Controllers\Federation\CertRequestController;
+use App\Http\Controllers\Federation\DirectMessageController;
 use App\Http\Controllers\Federation\FlipController;
 use App\Http\Controllers\Federation\GeodataController;
 use App\Http\Controllers\Federation\JoinLinkController;
@@ -141,6 +142,10 @@ Route::get('/geodata/seed/page', [GeodataController::class, 'seedPage'])
 // Join requests and peer links (W-0528) - a pinned peer delivers a join request, the decision on
 // one, a withdrawal, or the end of a link. A message that arrives twice changes nothing.
 Route::post('/join-link', [JoinLinkController::class, 'receive'])
+    ->middleware('federation.signed');
+
+// Person-to-person messages (W-0546) - a pinned peer delivers one message for a person of this node. A message that arrives twice changes nothing.
+Route::post('/direct-message', [DirectMessageController::class, 'receive'])
     ->middleware('federation.signed');
 
 // Consent ledger (W-0503) - a pinned peer delivers one signed entry: a grant, a change, a withdrawal or a release. An entry that arrives twice changes nothing.

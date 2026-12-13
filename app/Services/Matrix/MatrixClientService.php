@@ -147,6 +147,14 @@ class MatrixClientService
         $join->throw();
     }
 
+    /** Removes a member from a room, as the appservice. Used when a person blocks the other person of a conversation. */
+    public function kick(string $roomId, string $mxid, string $reason): array
+    {
+        $path = '/_matrix/client/v3/rooms/'.rawurlencode($roomId).'/kick';
+
+        return (array) $this->http()->post($path, ['user_id' => $mxid, 'reason' => $reason])->throw()->json();
+    }
+
     /** Best-effort UI removal (Art. I §5.7 — never "erased"); the durable artifact is the carve-out log. */
     public function redact(string $roomId, string $eventId, string $reason, ?string $asUser = null): array
     {

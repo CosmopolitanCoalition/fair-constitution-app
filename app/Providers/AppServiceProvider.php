@@ -41,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
 
         // W-0564 - the runner that starts the owner's coding agent program. Tests bind a fake here.
         $this->app->bind(\App\Services\Assistant\Brain\AgentProcess::class, \App\Services\Assistant\Brain\HostAgentProcess::class);
+
+        // W-0546 - the way a message reaches a person on another node: the signed node channel, under a peer link. Tests bind a fake here.
+        $this->app->bind(\App\Services\Messages\MessageTransport::class, \App\Services\Messages\PeerLinkTransport::class);
     }
 
     /**
