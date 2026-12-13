@@ -111,6 +111,15 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::delete('/{id}/members/{user}', [$h, 'remove'])->whereUuid(['id', 'user']);
     Route::post('/{id}/spaces', [$h, 'space'])->whereUuid('id');
 });
+// Household files: every member reads and downloads; a member who is not a guest adds; the uploader or the head renames and deletes.
+Route::middleware('auth')->prefix('household/{id}/files')->group(function () {
+    $f = \App\Http\Controllers\Personal\HouseholdFilesController::class;
+    Route::get('/', [$f, 'index'])->whereUuid('id')->name('household.files.index');
+    Route::post('/', [$f, 'store'])->whereUuid('id')->middleware('throttle:30,1')->name('household.files.store');
+    Route::get('/{file}', [$f, 'download'])->whereUuid(['id', 'file'])->name('household.files.download');
+    Route::patch('/{file}', [$f, 'rename'])->whereUuid(['id', 'file'])->name('household.files.rename');
+    Route::delete('/{file}', [$f, 'destroy'])->whereUuid(['id', 'file'])->name('household.files.destroy');
+});
 
 // Room broadcasts: a person in a live room sends it out through this node's stream server.
 Route::middleware('auth')->prefix('broadcasts')->group(function () {
