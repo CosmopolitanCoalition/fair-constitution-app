@@ -104,8 +104,14 @@ class HouseholdFiles
         if (! is_string($stored) || $stored === '') {
             return 'The file could not be saved. Try again.';
         }
-        DB::table('household_files')->insert(['id' => $id, 'household_id' => $householdId, 'user_id' => $userId, 'name' => $name, 'mime' => $mime,
-            'bytes' => $bytes, 'path' => $stored, 'created_at' => now(), 'updated_at' => now()]);
+        try {
+            DB::table('household_files')->insert(['id' => $id, 'household_id' => $householdId, 'user_id' => $userId, 'name' => $name, 'mime' => $mime,
+                'bytes' => $bytes, 'path' => $stored, 'created_at' => now(), 'updated_at' => now()]);
+        } catch (\Throwable $e) {
+            // No row, so no bytes: a file with no row is never listed, counted or deleted.
+            Storage::disk($this->disk())->delete($stored);
+            throw $e;
+        }
 
         return null;
     }
