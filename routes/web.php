@@ -150,18 +150,18 @@ Route::middleware('auth')->prefix('settings/audience')->group(function () {
 Route::middleware('auth')->prefix('settings/domains')->group(function () {
     $dc = \App\Http\Controllers\Personal\DomainsController::class;
     Route::get('/', [$dc, 'show'])->name('settings.domains');
-    Route::get('/list', [$dc, 'list'])->middleware('throttle:60,1')->name('settings.domains.list');
-    Route::get('/find', [$dc, 'find'])->middleware('throttle:20,1')->name('settings.domains.find');
-    Route::post('/addresses', [$dc, 'claimAddress'])->middleware('throttle:30,1');
+    Route::get('/list', [$dc, 'list'])->middleware('throttle:60,1,jv-domains-list')->name('settings.domains.list');
+    Route::get('/find', [$dc, 'find'])->middleware('throttle:20,1,jv-domains-find')->name('settings.domains.find');
+    Route::post('/addresses', [$dc, 'claimAddress'])->middleware('throttle:30,1,jv-domains-address');
     Route::delete('/addresses/{id}', [$dc, 'releaseAddress'])->whereUuid('id');
-    Route::post('/alias', [$dc, 'alias'])->middleware('throttle:30,1');
-    Route::post('/', [$dc, 'addDomain'])->middleware('throttle:20,1');
+    Route::post('/alias', [$dc, 'alias'])->middleware('throttle:30,1,jv-domains-alias');
+    Route::post('/', [$dc, 'addDomain'])->middleware('throttle:20,1,jv-domains-add');
     Route::delete('/certificates/{id}', [$dc, 'removeCertificate'])->whereUuid('id');
     Route::post('/{id}/renewal', [$dc, 'renewal'])->whereUuid('id');
-    Route::post('/{id}/verify', [$dc, 'verify'])->whereUuid('id')->middleware('throttle:10,1');
-    Route::post('/{id}/boxes', [$dc, 'grantBox'])->whereUuid('id')->middleware('throttle:30,1');
+    Route::post('/{id}/verify', [$dc, 'verify'])->whereUuid('id')->middleware('throttle:10,1,jv-domains-verify');
+    Route::post('/{id}/boxes', [$dc, 'grantBox'])->whereUuid('id')->middleware('throttle:30,1,jv-domains-box');
     Route::delete('/{id}/boxes/{grantId}', [$dc, 'revokeBox'])->whereUuid('id')->whereUuid('grantId');
-    Route::post('/{id}/certificates', [$dc, 'certificate'])->whereUuid('id')->middleware('throttle:10,1');
+    Route::post('/{id}/certificates', [$dc, 'certificate'])->whereUuid('id')->middleware('throttle:10,1,jv-domains-cert');
     Route::delete('/{id}', [$dc, 'removeDomain'])->whereUuid('id');
 });
 // Households: members, invitations and what is shared.
