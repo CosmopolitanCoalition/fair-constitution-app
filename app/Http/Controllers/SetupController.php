@@ -75,6 +75,13 @@ class SetupController extends Controller
             return redirect('/');
         }
 
+        // W-0559: a new box first asks what it is for. A box with no community hosted on it
+        // stays on the personal first run and never reaches the map, district or simulation steps.
+        $firstRun = \App\Services\Node\FirstRun::entry($settings);
+        if ($firstRun !== null) {
+            return redirect($firstRun);
+        }
+
         // ORDER (operator ruling 2026-07-05): JOIN-or-START is the FIRST question
         // after schema — before the operator account, before the cosmic address.
         // Joining means the mesh already constrains most settings, so the fork

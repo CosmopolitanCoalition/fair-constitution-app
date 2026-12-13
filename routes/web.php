@@ -395,6 +395,13 @@ Route::get('/setup/step/{n}', [SetupController::class, 'step'])
     ->where('n', '[0-6]')
     ->name('setup.step');
 
+// W-0559 - the personal first run of a new node: what the box is for, the check, the owner account, the name, the finish page.
+Route::get('/setup/personal/{step?}', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'page'])->where('step', '[a-z]+')->name('setup.personal');
+Route::post('/api/setup/personal/purpose', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'purpose'])->middleware('throttle:30,1,fno-purpose')->name('api.setup.personal.purpose');
+Route::post('/api/setup/personal/owner', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'owner'])->middleware('throttle:10,1,fno-owner')->name('api.setup.personal.owner');
+Route::post('/api/setup/personal/profile', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'saveProfile'])->middleware(['auth', 'throttle:30,1,fno-profile'])->name('api.setup.personal.profile');
+Route::post('/api/setup/personal/finish', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'finish'])->middleware(['auth', 'throttle:30,1,fno-finish'])->name('api.setup.personal.finish');
+
 // Roles-campaign Phase 1 — the SOLO/JOIN fork (first question after the operator account) + the
 // JOIN (mirror-onboarding) screen. SOLO falls through to the build steps above; JOIN connects to a host.
 Route::get('/setup/mode', [SetupController::class, 'mode'])->name('setup.mode');
