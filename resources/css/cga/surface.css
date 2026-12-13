@@ -56,14 +56,18 @@
 .app-setting-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .settings details > summary, .app-setting-card details > summary, .settings-card details > summary { cursor: pointer; min-block-size: 2.75rem; display: flex; align-items: center; color: var(--gov-link); }
 
-/* Lists of things a person owns: one row each, actions at the end. */
-.settings ul, .app-setting-card ul, .settings-card ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
-.settings ul > li, .app-setting-card ul > li, .settings-card ul > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4);
+/* Lists of things a person owns: one row each, actions at the end.
+   Inside the Settings frame every list is a row list. In a card on any other
+   page the row look goes to a list with no class and to .settings-list. A list
+   that carries its own class (a tile grid, a tab strip) keeps its own design.
+   :where() adds no weight, so the three scopes weigh the same. */
+.settings ul, .app-setting-card ul:where(:not([class]), .settings-list), .settings-card ul:where(:not([class]), .settings-list) { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.settings ul > li, .app-setting-card ul:where(:not([class]), .settings-list) > li, .settings-card ul:where(:not([class]), .settings-list) > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4);
   border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-subtle); }
-.settings ul > li > .btn:first-of-type, .app-setting-card ul > li > .btn:first-of-type, .settings-card ul > li > .btn:first-of-type { margin-inline-start: auto; }
+.settings ul > li > .btn:first-of-type, .app-setting-card ul:where(:not([class]), .settings-list) > li > .btn:first-of-type, .settings-card ul:where(:not([class]), .settings-list) > li > .btn:first-of-type { margin-inline-start: auto; }
 .settings ul > li > .app-setting-card, .settings ul > li > form,
-.app-setting-card ul > li > .app-setting-card, .app-setting-card ul > li > form,
-.settings-card ul > li > .app-setting-card, .settings-card ul > li > form { flex-basis: 100%; }
+.app-setting-card ul:where(:not([class]), .settings-list) > li > .app-setting-card, .app-setting-card ul:where(:not([class]), .settings-list) > li > form,
+.settings-card ul:where(:not([class]), .settings-list) > li > .app-setting-card, .settings-card ul:where(:not([class]), .settings-list) > li > form { flex-basis: 100%; }
 .settings table, .app-setting-card table, .settings-card table { inline-size: 100%; border-collapse: collapse; }
 .settings th, .settings td, .app-setting-card th, .app-setting-card td, .settings-card th, .settings-card td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--gov-border); vertical-align: top; }
 

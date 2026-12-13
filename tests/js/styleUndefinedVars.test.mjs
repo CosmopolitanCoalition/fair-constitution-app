@@ -59,11 +59,18 @@ test('a card looks the same with or without the Settings frame', async () => {
     assert.match(shared, /\n\.settings-notice \{/);
     assert.match(shared, /\n\.settings-list \{/);
     // The field, label, button and list rules name all three scopes, so one rule serves every page.
-    for (const tail of ['label', 'select', 'textarea', '.btn', 'ul', 'ul > li', 'table', 'fieldset']) {
+    for (const tail of ['label', 'select', 'textarea', '.btn', 'table', 'fieldset']) {
         for (const scope of ['.settings', '.app-setting-card', '.settings-card']) {
             assert.ok(new RegExp(`(^|[,\\n]\\s*)${(scope + ' ' + tail).replace(/[.>]/g, '\\$&')}\\s*[,{]`, 'm').test(shared), `${scope} ${tail} is in the shared sheet`);
         }
     }
+    // Lists: every list inside the Settings frame is a row list. In a card on another page only a
+    // list with no class, or .settings-list, takes the row look, so a page's own tile grid keeps its design.
+    const own = ':where(:not([class]), .settings-list)';
+    for (const tail of ['', ' > li']) {
+        assert.ok(shared.includes(`\n.settings ul${tail}, .app-setting-card ul${own}${tail}, .settings-card ul${own}${tail} {`), `the list rule ul${tail} covers the three scopes`);
+    }
+    assert.doesNotMatch(shared, /\.(app-setting-card|settings-card) ul( > li)?\s*[,{>]/, 'no card rule restyles a list that has its own class');
     // The Settings frame sheet keeps only the frame: no card, field or list rule is left in it.
     assert.doesNotMatch(frame, /\.app-setting-card\s*[,{]/);
     assert.doesNotMatch(frame, /\.settings (label|select|textarea|ul|table|form)\b/);

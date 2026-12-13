@@ -245,7 +245,7 @@
 
   /* ================================================================== ALIASES
      Names that pages and components already use, each pointed at the token it
-     means. Before 2026-12-20 these names were read and defined nowhere, so a
+     means. Before 2026-12-13 these names were read and defined nowhere, so a
      rule that used one fell back to a hard-coded colour or to nothing.
      New code uses the token on the right, not the alias.
      scripts/style/undefined-css-vars.mjs lists any name that is read and not
