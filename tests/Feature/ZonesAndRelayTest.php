@@ -196,6 +196,29 @@ class ZonesAndRelayTest extends TestCase
         $this->assertStringNotContainsString('oak', (string) app(ZoneData::class)->zoneFile());
     }
 
+    public function test_a_box_cannot_take_a_name_this_box_uses_or_a_name_an_older_link_holds(): void
+    {
+        Http::fake(['*' => Http::response(['state' => 'approved'], 200)]);
+        $op = $this->person('op@example.test', true);
+        // Each box states its own name. The oldest link keeps a name.
+        $nodes = [
+            'Oak node' => ['oak.elm.earth', 'https://203.0.113.9'],
+            'Twin node' => ['oak.elm.earth', 'https://203.0.113.20'],
+            'Under node' => ['deep.oak.elm.earth', 'https://203.0.113.21'],
+            'Ns node' => ['ns.elm.earth', 'https://203.0.113.22'],
+        ];
+        foreach ($nodes as $label => [$name, $url]) {
+            $this->joins($this->otherNode($label, $name, $url), $op);
+            $this->travel(2)->seconds();
+        }
+
+        $states = collect(app(ZoneData::class)->children())->pluck('state', 'label')->all();
+        $this->assertSame(['Oak node' => 'delegated', 'Twin node' => 'taken', 'Under node' => 'taken', 'Ns node' => 'taken'], $states);
+        // The zone hands over the name once, and the name server name of this box stays its own.
+        $this->assertSame(['oak', 'ns.oak'], array_column($this->recordsOf('child'), 'name'));
+        $this->assertSame([['name' => '@', 'type' => 'NS', 'value' => 'ns', 'group' => 'self', 'about' => null]], $this->recordsOf('self'));
+    }
+
     public function test_the_zone_is_written_as_a_standard_zone_file_and_for_a_home_resolver(): void
     {
         Http::fake(['*' => Http::response(['state' => 'approved'], 200)]);

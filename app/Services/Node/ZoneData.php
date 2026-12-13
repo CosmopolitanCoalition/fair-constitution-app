@@ -47,12 +47,17 @@ class ZoneData
 
     private const TTL_MAX = 86400;
 
+    /** Names this box uses for itself in its zone. A box below this one cannot hold one of them. */
+    private const OWN_LABELS = ['ns', 'mail', 'turn', 'live'];
+
+    private bool $isReady = false;
+
     public function __construct(private readonly ReachDocument $reach) {}
 
     /** True when this node holds the zone table. A box before its database update has none. */
     public function ready(): bool
     {
-        return Schema::hasTable('node_zone');
+        return $this->isReady = $this->isReady || Schema::hasTable('node_zone');
     }
 
     public function row(): ?object
@@ -197,6 +202,7 @@ class ZoneData
      *   needs_address  the child's name server sits under the child's own name and no address is saved for it
      *   no_name        the child has not published a tree name, or this box has none
      *   outside        the child's name is not below the name of this box
+     *   taken          the name is one this box uses for itself, or a box with an older link holds it or a name above or below it
      *
      * @return list<array<string, mixed>>
      */
@@ -213,10 +219,12 @@ class ZoneData
 
         // One community link per box. The list is capped: one zone file names at most this many children.
         $links = DB::table('peer_links')->where('direction', 'incoming')->where('kind', 'community')->where('status', 'active')
-            ->whereNotNull('peer_server_id')->orderBy('created_at')->limit(2000)->get();
+            ->whereNotNull('peer_server_id')->orderBy('created_at')->orderBy('id')->limit(2000)->get();
 
         $out = [];
         $seen = [];
+        // The names that boxes with older links hold. Each box states its own name, so the oldest link keeps a name.
+        $held = [];
         foreach ($links as $link) {
             $server = strtolower((string) $link->peer_server_id);
             if (isset($seen[$server])) {
@@ -246,6 +254,12 @@ class ZoneData
                 continue;
             }
             $child['relative'] = substr($name, 0, -strlen('.'.$self));
+            if (self::nameTaken($child['relative'], $held)) {
+                $out[] = ['state' => 'taken'] + $child;
+
+                continue;
+            }
+            $held[] = $child['relative'];
             if ($relay !== null) {
                 $out[] = ['state' => 'relayed'] + $child;
 
@@ -368,6 +382,12 @@ class ZoneData
         }
         if (Schema::hasTable('node_relays')) {
             $latest[] = DB::table('node_relays')->where('role', 'relay')->max('updated_at');
+        }
+        // The name and the address of a child come from its peer row. The name of this box comes from the node settings.
+        foreach (['federation_peers', 'instance_settings', 'node_public_access'] as $table) {
+            if (Schema::hasTable($table)) {
+                $latest[] = DB::table($table)->max('updated_at');
+            }
         }
         $serial = 1;
         foreach ($latest as $at) {
@@ -499,6 +519,8 @@ class ZoneData
             'name' => $this->name(),
             'origin' => $this->origin(),
             'ipv4' => $this->ipv4(),
+            // The address the operator saved. `ipv4` can also come from the Reach page.
+            'ipv4_saved' => self::ip($row->ipv4 ?? null, 4),
             'ipv6' => $this->ipv6(),
             'lan_ipv4' => self::ip($row->lan_ipv4 ?? null, 4),
             'ttl' => $this->ttl(),
@@ -522,6 +544,27 @@ class ZoneData
         $flag = $family === 6 ? FILTER_FLAG_IPV6 : FILTER_FLAG_IPV4;
 
         return filter_var($text, FILTER_VALIDATE_IP, $flag) !== false ? $text : null;
+    }
+
+    /**
+     * True when a box cannot hold this name below this box: the first place of the name is one
+     * this box uses for itself, or the name is the same as, above or below a name that is held.
+     *
+     * @param  list<string>  $held
+     */
+    private static function nameTaken(string $relative, array $held): bool
+    {
+        $labels = explode('.', $relative);
+        if (in_array(end($labels), self::OWN_LABELS, true)) {
+            return true;
+        }
+        foreach ($held as $other) {
+            if ($other === $relative || str_ends_with($relative, '.'.$other) || str_ends_with($other, '.'.$relative)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -569,8 +612,10 @@ class ZoneData
         $urls[] = (string) ($peer['url'] ?? '');
         foreach ($urls as $url) {
             $host = parse_url($url, PHP_URL_HOST);
-            if (is_string($host) && $host !== '') {
-                return strtolower(trim($host, '[]'));
+            $host = is_string($host) ? strtolower(trim($host, '[]')) : '';
+            // The other box wrote this address. Only an address in numbers or a plain host name goes into the zone.
+            if ($host !== '' && (self::ip($host, 4) ?? self::ip($host, 6) ?? ReachDocument::normalizeName($host)) !== null) {
+                return $host;
             }
         }
 

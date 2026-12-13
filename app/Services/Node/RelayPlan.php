@@ -8,6 +8,7 @@ use App\Services\Credentials\CredentialAccess;
 use App\Services\Credentials\PersonalSecrets;
 use App\Services\Federation\FederationClient;
 use App\Support\CredentialVault;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -131,7 +132,9 @@ class RelayPlan
             if ($text !== '' && $network === null) {
                 throw ValidationException::withMessages(['relay_network' => 'Give a private range, for example 10.88.0.0/24.']);
             }
-            if ($network !== null && $network !== $this->network() && DB::table('node_relays')->where('role', 'relay')->where('status', 'active')->exists()) {
+            // The range in use after this save. An empty field means the range of the node settings.
+            $next = $network ?? self::cidr((string) config('cga.relay.network', '10.88.0.0/24')) ?? '10.88.0.0/24';
+            if ($next !== $this->network() && DB::table('node_relays')->where('role', 'relay')->whereIn('status', ['offered', 'active'])->exists()) {
                 throw ValidationException::withMessages(['relay_network' => 'End the relays this box serves before you change the range.']);
             }
             $uplink = $this->uplink();
@@ -276,6 +279,11 @@ class RelayPlan
                 return 'The private range of the other node is in use on this box. One side must change its range.';
             }
         }
+        // The tunnel must not take the addresses of the home network of this box.
+        $lan = ZoneData::ip($this->zone->row()->lan_ipv4 ?? null, 4);
+        if ($lan !== null && self::overlaps($lan.'/32', $plan['network'])) {
+            return 'The private range of the other node is the range of the home network of this box. The other node must change its range.';
+        }
         DB::table('node_relays')->where('id', $row->id)->update([
             'status' => 'active', 'peer_public_key' => $plan['public_key'], 'network' => $plan['network'],
             'my_address' => $plan['client_address'], 'peer_address' => $plan['relay_address'], 'endpoint' => $plan['endpoint'], 'updated_at' => now(),
@@ -316,11 +324,16 @@ class RelayPlan
             return 0;
         }
         $ended = 0;
-        foreach (DB::table('node_relays')->whereIn('status', self::LIVE)->orderBy('created_at')->limit(2000)->get() as $row) {
-            $active = DB::table('peer_links')->where('id', $row->link_id)->where('status', 'active')->exists();
-            if (! $active) {
-                $this->close($row, null);
-                $ended++;
+        $rows = DB::table('node_relays')->whereIn('status', self::LIVE)->orderBy('created_at')->limit(2000)->get();
+        foreach ($rows->chunk(200) as $chunk) {
+            // One read of the links for each group of relays.
+            $active = DB::table('peer_links')->whereIn('id', $chunk->pluck('link_id')->all())->where('status', 'active')->pluck('id')
+                ->mapWithKeys(fn ($id) => [(string) $id => true])->all();
+            foreach ($chunk as $row) {
+                if (! isset($active[(string) $row->link_id])) {
+                    $this->close($row, null);
+                    $ended++;
+                }
             }
         }
 
@@ -464,9 +477,11 @@ class RelayPlan
         }
         $secret = $this->secretRow($rows->first());
         $private = $secret !== null ? CredentialVault::open($secret) : null;
-        if ($secret !== null) {
+        // The scheduler opens the key every few minutes to keep the file in step. One line an hour for each outcome is enough.
+        $outcome = $private === null ? 'refused' : 'ok';
+        if ($secret !== null && Cache::add('relay-file-use:'.$secret->id.':'.$outcome, 1, 3600)) {
             try {
-                app(CredentialAccess::class)->log($secret, null, 'relay_file', $private === null ? 'refused' : 'ok');
+                app(CredentialAccess::class)->log($secret, null, 'relay_file', $outcome);
             } catch (\Throwable) {
                 // The file is still written when the use log cannot be.
             }
@@ -523,6 +538,7 @@ class RelayPlan
     {
         $out = [
             'ready' => $this->ready(), 'can_manage' => $canManage, 'host' => null, 'port' => null, 'network' => null,
+            'saved' => ['host' => null, 'port' => null, 'network' => null],
             'relays' => [], 'can_offer' => [], 'can_ask' => [], 'commands' => self::COMMANDS,
             'folder' => 'storage/'.self::CONFIG_DIR, 'files' => self::FILES,
         ];
@@ -533,6 +549,9 @@ class RelayPlan
         $out['host'] = $this->host();
         $out['port'] = $this->port();
         $out['network'] = $this->network();
+        // What the operator saved. The three values above fall back to the address of this box and to the node settings.
+        $saved = $this->zone->row();
+        $out['saved'] = ['host' => $saved->relay_host ?? null, 'port' => $saved->relay_port ?? null, 'network' => $saved->relay_network ?? null];
 
         $rows = DB::table('node_relays')->orderByDesc('updated_at')->limit(200)->get();
         $taken = [];

@@ -11,7 +11,7 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({
-    ready: Boolean, can_manage: Boolean, name: String, origin: String, ipv4: String, ipv6: String, lan_ipv4: String, ttl: Number,
+    ready: Boolean, can_manage: Boolean, name: String, origin: String, ipv4: String, ipv4_saved: String, ipv6: String, lan_ipv4: String, ttl: Number,
     services: Array, services_on: Array, children: Array, records: Array, zone_file: String, export_dir: String, commands: Object, relay: Object,
 });
 const { t } = useI18n();
@@ -19,9 +19,10 @@ const state = ref({ ...props });
 const busy = ref(false), error = ref(''), notice = ref('');
 
 const fill = s => ({
-    ipv4: s.ipv4 || '', ipv6: s.ipv6 || '', lan_ipv4: s.lan_ipv4 || '', services: [...(s.services_on || [])],
+    ipv4: s.ipv4_saved || '', ipv6: s.ipv6 || '', lan_ipv4: s.lan_ipv4 || '', services: [...(s.services_on || [])],
     child_addresses: Object.fromEntries((s.children || []).map(c => [c.server_id, c.saved_address || ''])),
-    relay_host: s.relay?.host || '', relay_port: s.relay?.port || '', relay_network: s.relay?.network || '',
+    // Only what the operator saved goes into the form. An empty field keeps the value this box works out itself.
+    relay_host: s.relay?.saved?.host || '', relay_port: s.relay?.saved?.port || '', relay_network: s.relay?.saved?.network || '',
 });
 const form = ref(fill(props));
 
@@ -45,7 +46,7 @@ const groups = ['self', 'service', 'child', 'relay'];
 const grouped = computed(() => groups.map(g => ({ id: g, rows: (state.value.records || []).filter(r => r.group === g) })).filter(g => g.rows.length));
 const types = ['A', 'AAAA', 'NS', 'MX', 'TXT', 'SRV', 'NAPTR'];
 const typeKey = v => (types.includes(v) ? v : 'other');
-const childStates = ['delegated', 'relayed', 'needs_address', 'no_name', 'outside'];
+const childStates = ['delegated', 'relayed', 'needs_address', 'no_name', 'outside', 'taken'];
 const childKey = v => (childStates.includes(v) ? v : 'no_name');
 const relayStates = ['offered', 'asked', 'active', 'ended'];
 const relayKey = v => (relayStates.includes(v) ? v : 'ended');
@@ -98,7 +99,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                     <strong>{{ c.name || c.label }}</strong>
                     <span class="settings-pill">{{ t(`c_personal.znr_child_${childKey(c.state)}`) }}</span>
                     <span class="muted">{{ t(`c_personal.znr_child_${childKey(c.state)}_note`) }}</span>
-                    <label v-if="state.can_manage && c.state !== 'relayed'">{{ t('c_personal.znr_child_address_label') }}
+                    <label v-if="state.can_manage && ['delegated', 'needs_address'].includes(c.state)">{{ t('c_personal.znr_child_address_label') }}
                         <input v-model="form.child_addresses[c.server_id]" type="text" maxlength="45" autocomplete="off" spellcheck="false">
                     </label>
                 </li>

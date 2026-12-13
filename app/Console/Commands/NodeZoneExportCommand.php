@@ -28,6 +28,11 @@ class NodeZoneExportCommand extends Command
             return self::FAILURE;
         }
         $root = $this->option('root') !== null ? (string) $this->option('root') : null;
+        if ($root !== null && \App\Services\Node\ReachDocument::normalizeName($root) === null) {
+            $this->error('The mesh root is not a valid name.');
+
+            return self::FAILURE;
+        }
         $origin = $zone->origin($root);
         if ($origin === null) {
             $this->error('This box has no name in the tree yet. Set the name first.');

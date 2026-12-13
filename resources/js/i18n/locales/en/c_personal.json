@@ -1900,6 +1900,8 @@
   "znr_child_needs_address_note": "Enter the address of that box from outside. Its operator can tell you. Or offer it a relay.",
   "znr_child_no_name": "No name yet",
   "znr_child_no_name_note": "This box or that box has not set a name in the tree.",
+  "znr_child_taken": "Name in use",
+  "znr_child_taken_note": "This box uses that name for itself, or a box with an older link holds it. That box must choose another name.",
   "znr_child_outside": "Not under this name",
   "znr_child_outside_note": "The name of that box does not end with the name of this box, so this list cannot hold it.",
   "znr_child_address_label": "Address of that box from outside (optional)",
