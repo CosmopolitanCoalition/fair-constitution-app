@@ -412,8 +412,12 @@ class Bundles
                     continue;
                 }
                 foreach ($made as $service) {
-                    $asked[$service['key']] ??= $this->ask($userId, $service, $live && $answer['installed']);
-                    $result = $asked[$service['key']];
+                    // One service is asked once for each check. A last result that was only read is kept
+                    // apart, so a bundle that is not added never hides the live answer for an added one.
+                    $now = $live && $answer['installed'];
+                    $slot = $service['key'].($now ? '|live' : '|last');
+                    $asked[$slot] ??= $this->ask($userId, $service, $now);
+                    $result = $asked[$slot];
                     if ($result['ok'] === false) {
                         $missing[] = self::item('service', $service['name'].' does not answer. '.$result['message'], [['name' => 'Connected services', 'href' => '/connections/services']]);
                     } elseif ($result['ok'] === true) {
