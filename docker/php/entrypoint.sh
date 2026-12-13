@@ -265,7 +265,9 @@ fi
 #
 #   limit        the container memory limit (cgroup v2, then v1), or host RAM
 #                when the container has no limit
-#   code cache   an eighth of the limit, 64 to 256 MB (shared by all workers)
+#   code cache   a quarter of the limit, 96 to 256 MB (shared by all workers).
+#                Measured on the demo box: 1,245 of the app's files used 53 MB, so an
+#                eighth (73 MB) left too little room for the rest.
 #   budget       80% of the limit, less the code cache
 #   workers      budget / memory one worker needs, 2 at least, 4 per core at most
 #   request cap  half the budget, 128 MB to 6 GB (memory_limit for web requests)
@@ -316,8 +318,8 @@ case "$*" in
             worker_mb="$(fpm_whole "${CGA_FPM_WORKER_MB:-}" 64)"
             cores="$(fpm_whole "$(nproc 2>/dev/null || true)" 1)"
 
-            opcache_mb=$(( limit_mb / 8 ))
-            if [ "$opcache_mb" -lt 64 ]; then opcache_mb=64; fi
+            opcache_mb=$(( limit_mb / 4 ))
+            if [ "$opcache_mb" -lt 96 ]; then opcache_mb=96; fi
             if [ "$opcache_mb" -gt 256 ]; then opcache_mb=256; fi
             opcache_mb="$(fpm_whole "${CGA_FPM_OPCACHE_MB:-}" "$opcache_mb")"
 
