@@ -969,6 +969,46 @@
    "note": "Desk 2026-12-13, grand plan fleet 2. Fleet 2: on phone, tablet, TV and car the map pages hide the editing tools and show a read-only map with a list; desktop is unchanged. No service, query or geometry code changed. Pin mapReadOnlyTools (8). Not seen in a browser.",
    "date": "2026-12-13",
    "title": "Map pages: a read-only map with a list on phone, tablet and TV"
+  },
+  "W-0588": {
+   "note": "Desk 2026-12-13, grand plan fleet 3. Built and on the demo box. The conversation is kept on the node per person. Typed turns and spoken turns join one conversation. Secret values and ballot rankings are removed before a turn is stored. OneConversationTest (6 tests) passes. Not walked on two real devices with voice.",
+   "date": "2026-12-13",
+   "title": "One conversation on the node for typed and spoken turns"
+  },
+  "W-0523": {
+   "note": "Desk 2026-12-13, grand plan fleet 3. Fleet 3 found no stub reply in the drawer path: the drawer calls the real assistant service and now stores each turn on the node.",
+   "date": "2026-12-13",
+   "title": "Assistant chat service behind the drawer"
+  },
+  "W-0589": {
+   "note": "Desk 2026-12-13, grand plan fleet 3. Built and on the demo box. A per-person record of the last page and item, offered on another device of the same person as a Continue card on the home page. Sign-in, ballot, secret and operator pages are never recorded. ContinueHereTest (7 tests) passes. Pages do not yet name the item in front; the card offers the page.",
+   "date": "2026-12-13",
+   "title": "Continue here: last page, the item in front, the open draft"
+  },
+  "W-0590": {
+   "note": "Desk 2026-12-13, grand plan fleet 3. Built and on the demo box. A change feed per person carries ids and kinds only. Tasks, Notes, Calendar and Contacts reload changed rows while the page is visible. ChangeFeedTest (7 tests) passes. Open: a household member other than the actor and the owner gets no feed row for a shared item. Not walked on two screens.",
+   "date": "2026-12-13",
+   "title": "One change feed per person: an edit on one screen appears on the others"
+  },
+  "W-0591": {
+   "note": "Desk 2026-12-13, grand plan fleet 3. Built and on the demo box. The assistant tool 'show a page on a screen' opens a page on the asking device or on a named device of the same person or household. ScreenActsTest (7 tests) passes. On a guest display the words keep their read answer. Not walked with a real TV.",
+   "date": "2026-12-13",
+   "title": "Send to screen: the asking device or a named device follows an assistant act"
+  },
+  "W-0592": {
+   "note": "Desk 2026-12-13, grand plan fleet 3. Built and on the demo box. Drafts for messages, posts and mail are kept per person and read on another device. One server class refuses ballot, ranking, password, PIN, key and token kinds. PersonalDraftsTest (4 tests) passes.",
+   "date": "2026-12-13",
+   "title": "Drafts follow the person; ballot rankings and secrets never do"
+  },
+  "W-0593": {
+   "note": "Desk 2026-12-13, grand plan fleet 3. Built and on the demo box. One home page at /workspace with a right-now block, tiles, the Continue card, continue watching and a community block. Seen in Edge. OneHomeTest (9 tests) passes. Open: /civic (Today) still exists as its own page and does not redirect; the paired display home and the car page stay because they do a separate job.",
+   "date": "2026-12-13",
+   "title": "One home page in place of five start pages"
+  },
+  "W-0594": {
+   "note": "Desk 2026-12-13, grand plan fleet 3. Built and on the demo box. The play position is saved per person and item and offered on another device; a dismissed alert is marked for the person. PlayerFollowTest (5 tests) passes. Not walked with a film on two devices.",
+   "date": "2026-12-13",
+   "title": "The player position and alert state follow the person"
   }
  }
 }

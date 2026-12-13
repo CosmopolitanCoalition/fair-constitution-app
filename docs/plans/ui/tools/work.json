@@ -21632,6 +21632,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F3 (was phase N4, order 105). Blocker: none (was none). Basis: Latest note: streaming, a brain choice per person and a drawer check in a signed-in browser remain. Build and desk work."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Fleet 3 found no stub reply in the drawer path: the drawer calls the real assistant service and now stores each turn on the node."
         }
       ]
     },
@@ -24529,6 +24533,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: built and mounted in the shell. In TV mode arrow keys move focus by position, Enter activates, Back closes, and the on-screen keyboard opens for a text field. Pin tvInput (12). Not checked with a remote on a TV browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator note: Desk 2026-12-13, grand plan fleet 2. Fleet 2: built and mounted in the shell. In TV mode arrow keys move focus by position, Enter activates, Back closes, and the on-screen keyboard opens for a text field. Pin tvInput (12). Not checked with a remote on a TV browser."
         }
       ]
     },
@@ -24560,6 +24568,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: built and on the demo box. Light values for every colour token, contrast pin themeContrast (9), a choice per person (light, dark, follow the device) on the Sign-in and security page, saved on the server, stamped before first paint. ThemeChoiceTest (8 tests) passes. Seen in Edge: the security page in light. Not done: a walk of every menu page in light; colours inside some page files still do not follow the theme."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator note: Desk 2026-12-13, grand plan fleet 2. Fleet 2: built and on the demo box. Light values for every colour token, contrast pin themeContrast (9), a choice per person (light, dark, follow the device) on the Sign-in and security page, saved on the server, stamped before first paint. ThemeChoiceTest (8 tests) passes. Seen in Edge: the security page in light. Not done: a walk of every menu page in light; colours inside some page files still do not follow the theme."
         }
       ]
     },
@@ -24593,6 +24605,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: the 43 personal pages use the shared button and field components where one fits. Pins personalBareControls and personalPagesSharedControlsB. Kept as plain tags with the shared class, with reasons: controls that need a hidden label, tile and keypad buttons, list checkboxes, radios with rich labels."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator note: Desk 2026-12-13, grand plan fleet 2. Fleet 2: the 43 personal pages use the shared button and field components where one fits. Pins personalBareControls and personalPagesSharedControlsB. Kept as plain tags with the shared class, with reasons: controls that need a hidden label, tile and keypad buttons, list checkboxes, radios with rich labels."
         }
       ]
     },
@@ -24626,6 +24642,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: Node, Operator, Device, Auth, Support and Rooms pages use the shared components; node pages share one frame (NodeFrame) and one menu with the current page marked (also row W-0573). Pin nodePagesControls (6). Not seen in Edge after the change: the node pages and the sign-in page."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator note: Desk 2026-12-13, grand plan fleet 2. Fleet 2: Node, Operator, Device, Auth, Support and Rooms pages use the shared components; node pages share one frame (NodeFrame) and one menu with the current page marked (also row W-0573). Pin nodePagesControls (6). Not seen in Edge after the change: the node pages and the sign-in page."
         }
       ]
     },
@@ -24659,6 +24679,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: hand-written colours replaced with tokens in 40 files; 8 kept with reasons (data colours). Pin styleHandColours (6). Four meanings have no token yet: text on a danger fill, an upward shadow, a scrim, a raised surface that follows the theme."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator note: Desk 2026-12-13, grand plan fleet 2. Fleet 2: hand-written colours replaced with tokens in 40 files; 8 kept with reasons (data colours). Pin styleHandColours (6). Four meanings have no token yet: text on a danger fill, an upward shadow, a scrim, a raised surface that follows the theme."
         }
       ]
     },
@@ -24690,6 +24714,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: on phone, tablet, TV and car the map pages hide the editing tools and show a read-only map with a list; desktop is unchanged. No service, query or geometry code changed. Pin mapReadOnlyTools (8). Not seen in a browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator note: Desk 2026-12-13, grand plan fleet 2. Fleet 2: on phone, tablet, TV and car the map pages hide the editing tools and show a read-only map with a list; desktop is unchanged. No service, query or geometry code changed. Pin mapReadOnlyTools (8). Not seen in a browser."
         }
       ]
     },
@@ -24719,6 +24747,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 1."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The conversation is kept on the node per person. Typed turns and spoken turns join one conversation. Secret values and ballot rankings are removed before a turn is stored. OneConversationTest (6 tests) passes. Not walked on two real devices with voice."
         }
       ]
     },
@@ -24746,6 +24778,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 2."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. A per-person record of the last page and item, offered on another device of the same person as a Continue card on the home page. Sign-in, ballot, secret and operator pages are never recorded. ContinueHereTest (7 tests) passes. Pages do not yet name the item in front; the card offers the page."
         }
       ]
     },
@@ -24773,6 +24809,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 3."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. A change feed per person carries ids and kinds only. Tasks, Notes, Calendar and Contacts reload changed rows while the page is visible. ChangeFeedTest (7 tests) passes. Open: a household member other than the actor and the owner gets no feed row for a shared item. Not walked on two screens."
         }
       ]
     },
@@ -24802,6 +24842,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The assistant tool 'show a page on a screen' opens a page on the asking device or on a named device of the same person or household. ScreenActsTest (7 tests) passes. On a guest display the words keep their read answer. Not walked with a real TV."
         }
       ]
     },
@@ -24832,6 +24876,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 5."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. Drafts for messages, posts and mail are kept per person and read on another device. One server class refuses ballot, ranking, password, PIN, key and token kinds. PersonalDraftsTest (4 tests) passes."
         }
       ]
     },
@@ -24861,6 +24909,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. One home page at /workspace with a right-now block, tiles, the Continue card, continue watching and a community block. Seen in Edge. OneHomeTest (9 tests) passes. Open: /civic (Today) still exists as its own page and does not redirect; the paired display home and the car page stay because they do a separate job."
         }
       ]
     },
@@ -24888,6 +24940,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 7."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The play position is saved per person and item and offered on another device; a dismissed alert is marked for the person. PlayerFollowTest (5 tests) passes. Not walked with a film on two devices."
         }
       ]
     },
