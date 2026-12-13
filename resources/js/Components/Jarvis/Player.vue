@@ -266,6 +266,16 @@ watch(() => player.item?.path, async () => {
     loadTracks(item);
     if (item.kind === 'audio' && onSpeaker()) { fail(await playOnSpeaker(item)); player.playing = !error.value; }
 });
+/* The person chose to resume the item that is open already. The path did not change, so the watch above did not run.
+   This watch stands after it: for a new item the watch above takes the start first, and this one sees nothing. */
+watch(() => player.startAt, start => {
+    if (!start) return;
+    player.startAt = null;
+    if (player.item?.path !== start.path) return;
+    offer.value = null; held = false; stoodStill = false; gate = saveGate(Date.now());
+    seekTo(start.at);
+    el.value?.play?.()?.catch(() => {});
+});
 
 /* Keys of a keyboard and of a remote. Media keys work in every size. The other keys work in full screen. */
 function onKey(e) {

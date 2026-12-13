@@ -176,7 +176,7 @@ class PlayPositions
     private static function cleanPath(string $path): ?string
     {
         $path = trim(str_replace('\\', '/', $path), '/');
-        if ($path === '' || strlen($path) > 1000 || preg_match('/[\x00-\x1F\x7F]/', $path) === 1) {
+        if ($path === '' || mb_strlen($path) > 1000 || preg_match('/[\x00-\x1F\x7F]/', $path) === 1) {
             return null;
         }
         foreach (explode('/', $path) as $part) {
