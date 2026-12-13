@@ -170,6 +170,11 @@ class LabelsProjectsTest extends TestCase
         $this->postJson("/labels/$project/items", ['kind' => 'note', 'key' => $note])->assertStatus(422);
         $this->patchJson("/labels/$project", ['status' => 'active'])->assertOk();
         $this->postJson("/labels/$project/items", ['kind' => 'note', 'key' => $note])->assertOk();
+        // A date is year-month-day only, and the end date is never before the start date.
+        $this->postJson('/labels', ['kind' => 'project', 'name' => 'Loose date', 'starts_on' => 'next week'])->assertStatus(422);
+        $this->patchJson("/labels/$project", ['starts_on' => '2027-03-02', 'ends_on' => '2027-03-01'])->assertStatus(422);
+        $this->patchJson("/labels/$project", ['starts_on' => '2027-03-02'])->assertOk();
+        $this->patchJson("/labels/$project", ['ends_on' => '2027-03-01'])->assertStatus(422);
         // A rename to a name that is taken is refused.
         $this->label($a, 'Garden', 'project');
         $this->patchJson("/labels/$project", ['name' => 'Garden'])->assertStatus(422);

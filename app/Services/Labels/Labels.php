@@ -195,6 +195,12 @@ class Labels
                 }
             }
         }
+        // The end date of a project is never before its start date. Both dates are year-month-day text.
+        $starts = array_key_exists('starts_on', $set) ? $set['starts_on'] : $label->starts_on;
+        $ends = array_key_exists('ends_on', $set) ? $set['ends_on'] : $label->ends_on;
+        if ($starts && $ends && substr((string) $ends, 0, 10) < substr((string) $starts, 0, 10)) {
+            return 'The end date is before the start date.';
+        }
         // A label always has a status. An empty one is left as it was.
         if (array_key_exists('status', $set) && ! in_array($set['status'], ['active', 'archived'], true)) {
             unset($set['status']);
@@ -252,10 +258,8 @@ class Labels
             }
             $row += ['item_key' => strtolower($key), 'item_id' => strtolower($key), 'item_path' => null];
         }
-        $exists = DB::table('label_items')->where('label_id', $row['label_id'])->where('item_kind', $kind)->where('item_key', $row['item_key'])->exists();
-        if (! $exists) {
-            DB::table('label_items')->insert($row + ['id' => (string) Str::uuid(), 'added_by' => $userId, 'created_at' => now()]);
-        }
+        // The unique key of the table keeps one row for each label and item. A second add at the same moment changes nothing.
+        DB::table('label_items')->insertOrIgnore($row + ['id' => (string) Str::uuid(), 'added_by' => $userId, 'created_at' => now()]);
 
         return true;
     }

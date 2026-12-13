@@ -38,8 +38,8 @@ class LabelsController extends Controller
             'name' => 'required|string|max:80',
             'color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'description' => 'nullable|string|max:4000',
-            'starts_on' => 'nullable|date',
-            'ends_on' => 'nullable|date|after_or_equal:starts_on',
+            'starts_on' => 'nullable|date_format:Y-m-d',
+            'ends_on' => 'nullable|date_format:Y-m-d|after_or_equal:starts_on',
             'owner_type' => 'nullable|in:user,organization',
             'owner_id' => 'nullable|uuid',
         ]);
@@ -56,8 +56,8 @@ class LabelsController extends Controller
             'name' => 'sometimes|required|string|max:80',
             'color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'description' => 'sometimes|nullable|string|max:4000',
-            'starts_on' => 'sometimes|nullable|date',
-            'ends_on' => 'sometimes|nullable|date',
+            'starts_on' => 'sometimes|nullable|date_format:Y-m-d',
+            'ends_on' => 'sometimes|nullable|date_format:Y-m-d',
             'status' => 'sometimes|required|in:active,archived',
         ]);
         $uid = (string) $r->user()->id;
