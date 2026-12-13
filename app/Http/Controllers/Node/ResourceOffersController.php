@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers\Node;
+
+use App\Http\Controllers\Controller;
+use App\Services\Node\ResourceOffers;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * W-0506, W-0507, W-0529 - the offers section of the Sharing page: what this node offers, what
+ * a person uses from others, the community shares and the relationship chart. Any signed-in
+ * person reads it. Each action is checked in the service: only the node owner offers, shares
+ * out and answers, and only a person with an approved link asks.
+ */
+class ResourceOffersController extends Controller
+{
+    public function __construct(private readonly ResourceOffers $offers) {}
+
+    public function index(Request $r): JsonResponse
+    {
+        return response()->json($this->offers->view($r->user()));
+    }
+
+    /** The node owner makes a new offer. */
+    public function store(Request $r): JsonResponse
+    {
+        $data = $r->validate([
+            'resource' => ['required', Rule::in(array_keys(ResourceOffers::RESOURCES))],
+            'amount' => ['required', 'integer', 'min:1'],
+            'audience_kind' => ['required', Rule::in(ResourceOffers::AUDIENCES)],
+            'audience_id' => ['nullable', 'uuid'],
+            'link_ids' => ['nullable', 'array', 'max:100'],
+            'link_ids.*' => ['uuid'],
+            'on' => ['required', 'boolean'],
+        ]);
+
+        return $this->answer($r, $this->offers->offer($r->user(), $data['resource'], (int) $data['amount'], $data['audience_kind'],
+            $data['audience_id'] ?? null, $data['link_ids'] ?? [], (bool) $data['on']));
+    }
+
+    /** The node owner changes the amount of an offer, or switches it on or off. */
+    public function change(Request $r, string $id): JsonResponse
+    {
+        $data = $r->validate([
+            'amount' => ['nullable', 'integer', 'min:1'],
+            'on' => ['nullable', 'boolean'],
+        ]);
+
+        return $this->answer($r, $this->offers->change($r->user(), $id,
+            isset($data['amount']) ? (int) $data['amount'] : null, isset($data['on']) ? (bool) $data['on'] : null));
+    }
+
+    /** The node owner sets the share of the community pool for one member. */
+    public function allot(Request $r): JsonResponse
+    {
+        $data = $r->validate([
+            'resource' => ['required', Rule::in(array_keys(ResourceOffers::RESOURCES))],
+            'link_id' => ['required', 'uuid'],
+            'amount' => ['required', 'integer', 'min:0'],
+        ]);
+
+        return $this->answer($r, $this->offers->allot($r->user(), $data['resource'], $data['link_id'], (int) $data['amount']));
+    }
+
+    /** A person asks for part of an offer through one of their links. */
+    public function ask(Request $r, string $id): JsonResponse
+    {
+        $data = $r->validate([
+            'link_id' => ['required', 'uuid'],
+            'amount' => ['required', 'integer', 'min:1'],
+        ]);
+
+        return $this->answer($r, $this->offers->ask($r->user(), $id, $data['link_id'], (int) $data['amount']));
+    }
+
+    /** The node owner accepts or refuses a request. */
+    public function decide(Request $r, string $id): JsonResponse
+    {
+        $data = $r->validate(['accept' => ['required', 'boolean']]);
+
+        return $this->answer($r, $this->offers->decide($r->user(), $id, (bool) $data['accept']));
+    }
+
+    public function end(Request $r, string $id): JsonResponse
+    {
+        return $this->answer($r, $this->offers->end($r->user(), $id));
+    }
+
+    /** The fresh lists after a change, or the sentence that says why nothing changed. */
+    private function answer(Request $r, ?string $error): JsonResponse
+    {
+        return $error !== null
+            ? response()->json(['message' => $error], 422)
+            : response()->json($this->offers->view($r->user()));
+    }
+}
