@@ -11,7 +11,7 @@ use Tests\TestCase;
  * Holds the invariants the lane exists to guarantee:
  *   - every package route is registered under the system prefix;
  *   - the controller gates every action operator-only and NEVER runs a script;
- *   - the scripts run only in the queued jobs;
+ *   - the export and the import run only in the queued jobs, through the PHP catalogue;
  *   - the import job writes exactly one audit entry.
  */
 class Wiring_w0446_language_packagesTest extends TestCase
@@ -54,18 +54,28 @@ class Wiring_w0446_language_packagesTest extends TestCase
         $this->assertStringContainsString('ImportLanguagePackageJob::dispatch', $ctrl);
     }
 
-    public function test_the_jobs_run_the_scripts(): void
+    public function test_the_jobs_run_the_php_catalogue(): void
     {
+        // The app image has no Python (docker/php/Dockerfile). The jobs call the PHP port.
         $export = $this->read('app/Jobs/I18n/ExportLanguagePackageJob.php');
         $import = $this->read('app/Jobs/I18n/ImportLanguagePackageJob.php');
 
         $this->assertStringContainsString('ShouldQueue', $export);
-        $this->assertStringContainsString('Symfony\\Component\\Process\\Process', $export);
+        $this->assertSame(1, substr_count($export, '$catalog->export('));
+        $this->assertStringNotContainsString('Symfony\\Component\\Process', $export);
         $this->assertStringContainsString('ShouldQueue', $import);
-        $this->assertStringContainsString('Symfony\\Component\\Process\\Process', $import);
+        $this->assertSame(1, substr_count($import, '$catalog->import('));
+        foreach ([$export, $import] as $src) {
+            $this->assertStringNotContainsString("'python3'", $src);
+            $this->assertStringNotContainsString('exportCommand(', $src);
+            $this->assertStringNotContainsString('importCommand(', $src);
+        }
         // Coverage refresh is attempted through node, deferred when unreachable.
         $this->assertStringContainsString('check.mjs', $import);
         $this->assertStringContainsString('coverage refresh pending', $import);
+        // The write runs only on a run the operator confirmed.
+        $this->assertStringContainsString("!== 'confirm_queued'", $import);
+        $this->assertStringContainsString("!== 'dry_run_ready'", $this->read('app/Http/Controllers/System/TranslationPackageController.php'));
     }
 
     public function test_the_jobs_ride_the_long_lane_and_close_their_record_on_failure(): void
@@ -107,11 +117,17 @@ class Wiring_w0446_language_packagesTest extends TestCase
         $export = $this->read('app/Jobs/I18n/ExportLanguagePackageJob.php');
         $this->assertStringNotContainsString('stageSourceMaster', $export);
         $this->assertStringNotContainsString('isSourceLocale', $export, 'the export job never branches on the locale');
-        $this->assertSame(1, substr_count($export, '$packages->exportCommand('));
+        $this->assertSame(1, substr_count($export, '$catalog->export('));
 
         $svc = $this->read('app/Services/I18n/LanguagePackageService.php');
         $this->assertStringNotContainsString('stageSourceMaster', $svc);
-        $this->assertStringNotContainsString('file_put_contents($dir', $svc, 'PHP never writes package files; the script does');
+        $this->assertStringNotContainsString('file_put_contents($dir', $svc, 'the run store never writes package files; the catalogue class does');
+
+        // The PHP catalogue writes the same tree the script writes.
+        $cat = $this->read('app/Services/I18n/LanguagePackageCatalog.php');
+        $this->assertStringContainsString("'ui/' . \$ns . '.json'", $cat);
+        $this->assertStringContainsString("'php/' . \$locale . '.json'", $cat);
+        $this->assertStringContainsString("'/README.txt'", $cat);
 
         // The tree: README.txt, ui/<namespace>.json, php/<code>.json, every file complete.
         $py = $this->read('scripts/i18n/export_master.py');
@@ -126,10 +142,10 @@ class Wiring_w0446_language_packagesTest extends TestCase
         $this->assertStringContainsString('if parent == "ui":', $imp);
         $this->assertStringContainsString('if parent == "php":', $imp);
         $job = $this->read('app/Jobs/I18n/ImportLanguagePackageJob.php');
-        $this->assertStringContainsString('locale: $this->locale', $job);
+        $this->assertStringContainsString('$catalog->import(', $job);
         // A zip upload is unpacked inside the run before the importer walks it (defect 2026-09-15).
         $this->assertStringContainsString('$packages->unpackUpload($target)', $job);
-        $this->assertLessThan(strpos($job, '$packages->importCommand('), strpos($job, '$packages->unpackUpload('), 'unpack comes before the importer');
+        $this->assertLessThan(strpos($job, '$catalog->import('), strpos($job, '$packages->unpackUpload('), 'unpack comes before the importer');
     }
 
     public function test_the_import_job_writes_one_audit_entry(): void
