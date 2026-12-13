@@ -123,8 +123,8 @@ class Groupings
 
     /**
      * Narrows a list query of notes or contacts to one grouping.
-     * No value or "all" changes nothing. "default" keeps the person's items with no grouping and
-     * the items other people shared. An id keeps the person's own items of that grouping.
+     * No value or "all" changes nothing. "default" keeps the person's items with no grouping, the
+     * items that name a grouping the person does not have, and the items other people shared. An id keeps the person's own items of that grouping.
      */
     public function scope(Builder $q, string $userId, string $kind, ?string $grouping): Builder
     {
@@ -133,7 +133,11 @@ class Groupings
             return $q;
         }
         if ($grouping === 'default') {
-            return $q->where(fn ($w) => $w->whereNull('grouping_id')->orWhere('user_id', '!=', $userId));
+            // An item that names a grouping the person no longer has (a copy from another node, or a
+            // grouping deleted at the same moment) counts as an item with no grouping, so no item is lost from every list.
+            $have = array_column($this->all($userId, $kind), 'id');
+
+            return $q->where(fn ($w) => $w->whereNull('grouping_id')->orWhereNotIn('grouping_id', $have)->orWhere('user_id', '!=', $userId));
         }
         $id = (string) $this->own($userId, $kind, $grouping)->id;
 
