@@ -61,6 +61,7 @@ class PeopleBackup
             'tables' => $done, 'left_out' => $tables['left_out']];
         file_put_contents("$dir/manifest.json", json_encode($manifest, JSON_PRETTY_PRINT));
         @unlink("$dir/progress.json");
+        app(BackupStore::class)->handOver($dir);
 
         return $manifest;
     }

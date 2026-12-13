@@ -190,6 +190,31 @@ class BackupStore
         }
     }
 
+    /**
+     * A backup written by a root process (the scheduler) is given to the owner of the storage folder,
+     * so the web process that shows the Backups page can read it. The folder modes stay private.
+     */
+    public function handOver(string $dir): void
+    {
+        $base = storage_path('app');
+        $owner = @fileowner($base);
+        if (! function_exists('posix_geteuid') || posix_geteuid() !== 0 || ! $owner || ! is_dir($dir)) {
+            return;
+        }
+        $group = (int) @filegroup($base);
+        $paths = [$dir];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST) as $f) {
+            $paths[] = $f->getPathname();
+        }
+        for ($up = dirname($dir); str_starts_with($up, $base) && $up !== $base; $up = dirname($up)) {
+            $paths[] = $up;
+        }
+        foreach ($paths as $path) {
+            @chown($path, $owner);
+            @chgrp($path, $group);
+        }
+    }
+
     public function readProgress(string $dir): array
     {
         return is_file("$dir/progress.json") ? (json_decode((string) file_get_contents("$dir/progress.json"), true) ?: []) : [];
@@ -207,6 +232,7 @@ class BackupStore
         file_put_contents("$dir/manifest.json.part", json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
         rename("$dir/manifest.json.part", "$dir/manifest.json");
         @unlink("$dir/progress.json");
+        $this->handOver($dir);
     }
 
     // ── Sizes worked out from the box ───────────────────────────────────────
