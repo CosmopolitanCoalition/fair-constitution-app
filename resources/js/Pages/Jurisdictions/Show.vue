@@ -85,14 +85,14 @@
                              #56B4E9 sky-blue = Members. -->
                         <div class="flex flex-wrap items-baseline gap-4 mt-3">
                             <div>
-                                <span class="text-lg font-semibold tabular-nums" style="color: #E69F00">{{ formatPop(jurisdiction.population) }}</span>
+                                <span class="text-lg font-semibold tabular-nums" style="color: var(--wong-orange)">{{ formatPop(jurisdiction.population) }}</span>
                                 <span class="text-xs text-gray-300 ml-1">{{ t('c_jurisdictions.show.stat_population', 'population') }}</span>
                                 <span v-if="jurisdiction.population_year" class="text-[10px] text-gray-300 ml-1">
                                     ({{ jurisdiction.population_year }})
                                 </span>
                             </div>
                             <div>
-                                <span class="text-lg font-semibold tabular-nums" style="color: #56B4E9">{{ localeFmt.number(childCount) }}</span>
+                                <span class="text-lg font-semibold tabular-nums" style="color: var(--wong-skyblue)">{{ localeFmt.number(childCount) }}</span>
                                 <span class="text-xs text-gray-300 ml-1">{{ t('c_jurisdictions.show.stat_places_within', 'places within') }}</span>
                             </div>
                         </div>
@@ -472,7 +472,7 @@
                         :class="showPop
                             ? 'border-transparent text-white'
                             : 'bg-gray-900/80 border-gray-700 text-gray-200 hover:text-white hover:border-gray-500'"
-                        :style="showPop ? { backgroundColor: '#E69F00', borderColor: '#E69F00' } : null"
+                        :style="showPop ? { backgroundColor: 'var(--wong-orange)', borderColor: 'var(--wong-orange)' } : null"
                     >{{ t('c_jurisdictions.show.btn_population', 'Population') }}</button>
                     <button
                         type="button"
@@ -483,7 +483,7 @@
                         :class="showMembers
                             ? 'border-transparent text-white'
                             : 'bg-gray-900/80 border-gray-700 text-gray-200 hover:text-white hover:border-gray-500'"
-                        :style="showMembers ? { backgroundColor: '#56B4E9', borderColor: '#56B4E9' } : null"
+                        :style="showMembers ? { backgroundColor: 'var(--wong-skyblue)', borderColor: 'var(--wong-skyblue)' } : null"
                     >{{ t('c_jurisdictions.show.btn_members', 'Members') }}</button>
                     <button
                         type="button"
@@ -497,6 +497,21 @@
                     >{{ t('c_jurisdictions.show.btn_raster', 'Raster') }}</button>
                 </div>
             </div>
+
+            <!-- The places inside, as a list (phone, tablet, television, car). A tap on a
+                 row moves the map to that place; "Open" goes to its own map. -->
+            <aside v-if="mapTools.readOnlyList && hasChildren" class="jurisdiction-places"
+                   :aria-label="t('c_personal.mro_places_title')">
+                <ReadOnlyMapList :rows="placeRows"
+                                 :title="t('c_personal.mro_places_title')"
+                                 :empty-text="loading ? t('c_personal.mro_loading') : t('c_personal.mro_places_empty')"
+                                 :selected-id="selectedPlace"
+                                 :arrow-keys="mapTools.arrowKeyList"
+                                 :open-label="t('c_personal.mro_open')"
+                                 :show-seats="false"
+                                 @focus="focusPlace"
+                                 @open="row => openMap(row.id)" />
+            </aside>
     </div>
 
     <!-- Acknowledge-open-flags modal — shown when accept-maps 422s with
@@ -560,6 +575,9 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import GeodataFlagQueue from '@/Components/Geodata/GeodataFlagQueue.vue'
+import ReadOnlyMapList from '@/Components/Legislature/ReadOnlyMapList.vue'
+import { mapToolsFor } from '@/Components/Legislature/mapTools'
+import { useDeviceMode } from '@/lib/deviceMode'
 import { csrfFetch } from '@/lib/csrf'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -573,6 +591,13 @@ defineOptions({
 })
 
 const { t } = useI18n()
+
+// Which tools this screen shows. The setup tools (accept, reopen, activate, the repair
+// queue) show in the desktop mode only; every other mode gets the map and a list of the
+// places inside. This hides tools, it grants nothing: the server checks every write itself.
+const { mode: deviceMode } = useDeviceMode()
+const mapTools   = computed(() => mapToolsFor(deviceMode.value))
+const hasEditors = computed(() => mapTools.value.editors)
 
 const props = defineProps({
     surface:             { type: Object, default: null },
@@ -707,7 +732,7 @@ const page = usePage()
 const setupComplete = computed(() => Boolean(props.map_acceptance.setup_completed_at)
     || page.props.shellInstance?.setupComplete === true || page.props.instance?.setupComplete === true)
 // Setup tools require an explicit unfinished setup, not simply missing state.
-const setupToolsVisible = computed(() => isOperator.value && !setupComplete.value
+const setupToolsVisible = computed(() => hasEditors.value && isOperator.value && !setupComplete.value
     && (page.props.shellInstance ?? page.props.instance)?.setupComplete === false)
 
 function openMap(slug) {
@@ -947,6 +972,30 @@ const leafOutlineStyle = { fillColor: '#4a7c59', fillOpacity: 0.15, color: '#2d4
 // layers after onMounted. Initialised inside onMounted; layers added after.
 let mapInstance = null
 let mapResizeObserver = null
+
+// ── The list of places inside (read-only modes) ─────────────────────────────
+// The rows come from the same children layer the map draws. Nothing more is asked
+// of the server for the list.
+const placeRows     = ref([])
+const selectedPlace = ref(null)
+let placeLayers = null   // slug → the shapes of that place on the map, set when the map is built
+
+// A tap on a row: light the place up and move the map to it. Nothing is saved.
+function focusPlace(row) {
+    if (!mapInstance || !placeLayers) return
+    const lit = (slug, hover) => (placeLayers.get(slug) || []).forEach(({ featureLayer, defaultStyle }) => {
+        try { featureLayer.setStyle(hover ? childHoverStyle : defaultStyle) } catch (e) {}
+    })
+    if (selectedPlace.value) lit(selectedPlace.value, false)
+    selectedPlace.value = row.id
+    lit(row.id, true)
+    // The first shape is the place itself; the others are its copies one world east and west.
+    const first = (placeLayers.get(row.id) || [])[0]?.featureLayer
+    try {
+        const bounds = first?.getBounds()
+        if (bounds?.isValid()) mapInstance.fitBounds(bounds, { padding: [40, 40] })
+    } catch (e) {}
+}
 let initialMapBounds = null
 function fitInitialMap(bounds) {
     initialMapBounds = bounds
@@ -971,6 +1020,7 @@ onBeforeUnmount(() => {
     mapResizeObserver?.disconnect()
     mapInstance?.remove()
     mapInstance = null
+    placeLayers = null
 })
 let rasterLayer = null   // L.TileLayer — see P.6.x.1
 
@@ -1378,6 +1428,7 @@ onMounted(async () => {
     // state tracks which slug is active so we can clear it cleanly when
     // a new mouseover fires (the sticky-highlight fix from before).
     const featureLayerRegistry = new Map()
+    placeLayers = featureLayerRegistry
     function registerFeatureLayer(slug, featureLayer, defaultStyle) {
         if (!featureLayerRegistry.has(slug)) featureLayerRegistry.set(slug, [])
         featureLayerRegistry.get(slug).push({ featureLayer, defaultStyle })
@@ -1489,6 +1540,9 @@ onMounted(async () => {
         if (props.hasChildren) {
             const childGeojson = await fetchMap(`/api/jurisdictions/${jurisdictionId}/children.geojson`).then(r => r.json())
             if (mapRequests.signal.aborted) return
+            placeRows.value = childGeojson.features
+                .filter(f => f.properties?.slug)
+                .map(f => ({ id: f.properties.slug, name: f.properties.name, population: f.properties.population, canOpen: true }))
 
             ancestorsToLoad.forEach((ancestor, i) => {
                 addContextLayer(ancestorGeojsons[i], ancestorsToLoad.length - i)
@@ -1580,7 +1634,15 @@ onMounted(async () => {
 .jurisdiction-details { inline-size: 20rem; flex-shrink: 0; min-block-size: 0; overscroll-behavior: contain; }
 .jurisdiction-map-panel { flex: 1; min-inline-size: 0; min-block-size: 0; overflow: hidden; }
 .jurisdiction-mobile-toolbar { display: none; }
+/* The list of places inside, for the read-only modes: beside the map on a wide screen. */
+.jurisdiction-places { display: flex; flex-direction: column; flex: 0 0 18rem; min-block-size: 0; min-inline-size: 0; overflow: hidden;
+    background: var(--gov-surface); border-inline-start: 1px solid var(--gov-border); }
+.jurisdiction-places > * { flex: 1; min-block-size: 0; }
+[data-device="tv"] .jurisdiction-places { flex-basis: 28rem; }
 @media (max-width: 64rem) {
+    /* Below the map where the page is one column. It gives way to the details view. */
+    .jurisdiction-places { flex: 0 1 42%; inline-size: 100%; border-inline-start: 0; border-block-start: 1px solid var(--gov-border); }
+    .jurisdiction-explorer--details .jurisdiction-places { display: none; }
     .jurisdiction-explorer { flex-direction: column; }
     .jurisdiction-mobile-toolbar { display: flex; flex-shrink: 0; align-items: center; gap: .75rem; padding: .35rem .75rem; border-block-end: 1px solid var(--gov-border); }
     .jurisdiction-mobile-toolbar h1 { flex: 1; min-inline-size: 0; margin: 0; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }

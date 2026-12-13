@@ -221,8 +221,8 @@ const statusTone = (s) =>
 </template>
 
 <style scoped>
-.door-actions { border-block-start: 1px solid var(--border, #344054); margin-block-start: 1rem; padding-block-start: 1rem; display: grid; gap: .65rem; }
+.door-actions { border-block-start: 1px solid var(--border); margin-block-start: 1rem; padding-block-start: 1rem; display: grid; gap: .65rem; }
 .door-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .door-actions button { min-block-size: 44px; font: inherit; inline-size: fit-content; }
-.hint { color: var(--gov-muted, #94a3b8); }
+.hint { color: var(--gov-muted); }
 </style>

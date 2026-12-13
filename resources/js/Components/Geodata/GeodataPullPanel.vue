@@ -834,8 +834,8 @@ onBeforeUnmount(() => {
 /* The paused-run banner breathes its border so a wall of ambient amber can't
    swallow it (2026-08-06: a 5-hour operator hold went unnoticed overnight). */
 @keyframes pulseBorder {
-    0%, 100% { border-color: rgb(245 158 11); }
-    50%      { border-color: rgb(245 158 11 / 0.25); }
+    0%, 100% { border-color: var(--status-warning); }
+    50%      { border-color: color-mix(in oklch, var(--status-warning) 25%, transparent); }
 }
 .animate-pulse-border { animation: pulseBorder 1.6s ease-in-out infinite; }
 </style>

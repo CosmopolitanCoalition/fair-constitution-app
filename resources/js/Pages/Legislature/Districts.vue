@@ -18,11 +18,11 @@
                 {{ active_map && active_map.status === 'active' ? t('c_legislature_pages.districts.back_to_setup', '← Back to Setup') : t('c_legislature_pages.districts.return_to_setup', '← Return to Setup') }}
             </button>
         </div>
-        <div class="lm-split flex flex-1 min-h-0 overflow-hidden">
+        <div class="lm-split flex flex-1 min-h-0 overflow-hidden" :class="{ 'lm-split--readonly': !hasEditors }">
 
             <!-- ══ Left panel ══════════════════════════════════════════════ -->
             <!-- max-w-96 prevents content overflow from bleeding onto the map -->
-            <aside class="lm-sidebar w-96 max-w-96 shrink-0 bg-gray-900 border-r border-gray-800 flex flex-col overflow-hidden">
+            <aside v-if="hasEditors" class="lm-sidebar w-96 max-w-96 shrink-0 bg-gray-900 border-r border-gray-800 flex flex-col overflow-hidden">
 
                 <!-- Header -->
                 <div class="px-4 py-3 border-b border-gray-800 shrink-0">
@@ -1482,8 +1482,49 @@
 
             </aside>
 
+            <!-- Read-only panel for a phone, a tablet, a television and a car screen:
+                 the same map, a short header and a list. No editor is drawn here.
+                 This is a matter of layout only. The server checks every write itself. -->
+            <aside v-else class="lm-readonly" :aria-label="t('c_personal.mro_panel_label')">
+                <div class="lm-readonly-head">
+                    <div class="lm-readonly-kicker">{{ $t('places.legislative_maps') }} · {{ $t('places.district_map') }}</div>
+                    <h1 class="lm-readonly-title">{{ scope.name }}</h1>
+                    <nav v-if="ancestors.length > 1" class="lm-readonly-trail" :aria-label="t('c_personal.mro_trail_label')">
+                        <template v-for="(anc, i) in ancestors" :key="anc.id">
+                            <a v-if="i < ancestors.length - 1" href="#" @click.prevent="drillTo(anc.id)">{{ anc.name }}</a>
+                            <span v-else class="lm-readonly-here">{{ anc.name }}</span>
+                            <span v-if="i < ancestors.length - 1" aria-hidden="true">›</span>
+                        </template>
+                    </nav>
+                    <dl class="lm-readonly-stats">
+                        <div><dt>{{ t('c_personal.mro_stat_seats') }}</dt><dd>{{ localeFmt.number(scope_seats ?? 0) }}</dd></div>
+                        <div><dt>{{ t('c_personal.mro_stat_districts') }}</dt><dd>{{ districtsRef.length }}</dd></div>
+                        <div><dt>{{ t('c_personal.mro_stat_chamber') }}</dt><dd>{{ localeFmt.number(legislatureSeats) }}</dd></div>
+                    </dl>
+                    <p v-if="props.active_map?.name" class="lm-readonly-map">{{ t('c_personal.mro_map_name', { name: props.active_map.name }) }}</p>
+                    <a v-if="isRootScope && hasChildren" class="lm-readonly-link"
+                       :href="`/legislatures/${legislature.slug ?? legislature.id}/panels`">
+                        {{ t('c_legislature_pages.districts.view_panels', 'View Legislative Panels →') }}
+                    </a>
+                    <a v-if="legislature.chamber_seated" class="lm-readonly-link"
+                       :href="`/legislatures/${legislature.id}/chamber`">
+                        {{ t('c_legislature_pages.districts.chamber_link', 'Chamber →') }}
+                    </a>
+                    <p class="lm-readonly-note">{{ t('c_personal.mro_desk_note') }}</p>
+                </div>
+                <ReadOnlyMapList class="lm-readonly-list"
+                                 :rows="readOnlyRows"
+                                 :title="t('c_personal.mro_districts_title')"
+                                 :empty-text="mapLoading ? t('c_personal.mro_loading') : t('c_personal.mro_empty')"
+                                 :selected-id="readOnlySelectedId"
+                                 :arrow-keys="mapTools.arrowKeyList"
+                                 :open-label="t('c_personal.mro_open')"
+                                 @focus="focusReadOnlyRow"
+                                 @open="openReadOnlyRow" />
+            </aside>
+
             <!-- ══ Right panel: map ════════════════════════════════════ -->
-            <div class="flex-1 flex flex-col min-w-0 relative">
+            <div class="lm-mapwrap flex-1 flex flex-col min-w-0 relative">
                 <!-- Map loading indicator — circular progress ring -->
                 <div v-if="mapLoading"
                      class="absolute inset-0 z-[1000] flex items-center justify-center pointer-events-none">
@@ -1720,6 +1761,9 @@ import { Head, router, usePage } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import { csrfHeaders } from '@/lib/csrf'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
+import ReadOnlyMapList from '@/Components/Legislature/ReadOnlyMapList.vue'
+import { mapToolsFor } from '@/Components/Legislature/mapTools'
+import { useDeviceMode } from '@/lib/deviceMode'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw'
@@ -1733,6 +1777,13 @@ defineOptions({
 })
 
 const { t } = useI18n()
+
+// Which tools this screen shows. The editors show in the desktop mode only; every
+// other mode gets the read-only map with a list. This hides tools, it grants nothing:
+// the server checks every write itself.
+const { mode: deviceMode } = useDeviceMode()
+const mapTools   = computed(() => mapToolsFor(deviceMode.value))
+const hasEditors = computed(() => mapTools.value.editors)
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 const props = defineProps({
@@ -2651,6 +2702,9 @@ function refreshJursLabels() {
 
 // Reference to the Leaflet map instance (set in onMounted)
 let _map = null
+// district_id → the drawn shapes of that district on the map. The read-only list
+// uses it to move the map to a district that has no member places.
+let _readOnlyDistrictLayers = new Map()
 let _reinitRevision = 0   // incremented on every reinitMapLayers() call; guards against stale fetches
 
 // Floor zoom so the world fills the container vertically (256·2^z = h → z = log2(h/256)).
@@ -2811,6 +2865,84 @@ const assignableChildren = computed(() =>
 const giantChildren = computed(() =>
     childrenRef.value.filter(c => isGiantChild(c))
 )
+
+// ── Read-only list (phone, tablet, television, car) ───────────────────────────
+// One row for each district at this level, then one row for each place that has its
+// own districts one level down. The rows read what the page already holds.
+const readOnlyPlaceId = ref(null)   // the place row that was tapped last
+const readOnlyRows = computed(() => [
+    ...districtsRef.value.map(d => ({
+        id:         d.id,
+        name:       d.name || t('c_personal.mro_unnamed'),
+        seats:      d.seats,
+        population: d.population > 0
+            ? d.population
+            : (d.members ?? []).reduce((s, m) => s + (m.population ?? 0), 0),
+        color:      districtFillColor(d.color_index),
+    })),
+    ...giantChildren.value.map(c => ({
+        id:         `place:${c.id}`,
+        placeId:    c.id,
+        name:       c.name,
+        seats:      seatsOf(c),
+        population: c.population,
+        note:       t('c_personal.mro_has_own_districts'),
+        canOpen:    true,
+    })),
+])
+const readOnlySelectedId = computed(() =>
+    selectedDistrictId.value ?? (readOnlyPlaceId.value ? `place:${readOnlyPlaceId.value}` : null)
+)
+
+// Move the map to the shapes of one district. Copies of a shape that sit a whole world
+// to the east or west are left out, so the view never zooms out to the whole planet.
+function fitLayersNear(layers) {
+    if (!_map) return
+    let bounds = null
+    for (const layer of layers) {
+        let b = null
+        try { b = layer.getBounds() } catch (_) { continue }
+        if (!b?.isValid?.()) continue
+        if (!bounds) { bounds = L.latLngBounds(b.getSouthWest(), b.getNorthEast()); continue }
+        if (Math.abs(b.getCenter().lng - bounds.getCenter().lng) < 180) bounds.extend(b)
+    }
+    if (bounds?.isValid()) _map.fitBounds(bounds, { padding: [30, 30], maxZoom: 10 })
+}
+
+// A tap on a row: mark it and move the map to it. Nothing is saved.
+function focusReadOnlyRow(row) {
+    if (row.placeId) {
+        selectedDistrictId.value = null
+        readOnlyPlaceId.value = row.placeId
+        restyleAll()
+        fitLayersNear(copiesOf(row.placeId).slice(0, 1))
+        return
+    }
+    readOnlyPlaceId.value = null
+    selectedDistrictId.value = row.id
+    restyleAll()
+    const dist = districtsRef.value.find(x => x.id === row.id)
+    if ((dist?.members ?? []).length > 0) panMapToDistrict(row.id)
+    else fitLayersNear((_readOnlyDistrictLayers.get(row.id) ?? []).map(entry => entry.layer))
+}
+
+// "Open" on a place row goes one level down, the same as a tap on that place on the map.
+function openReadOnlyRow(row) {
+    if (row.placeId) drillTo(row.placeId)
+}
+
+// The screen changed to a mode without the editors (a window made narrow, or a mode set
+// by hand): close any edit that is open, so no half-made change is left on the map.
+watch(hasEditors, (on) => {
+    if (on) return
+    cancelEdit()
+    discardAutoseedPlan()
+    if (drawMode.value) exitDrawMode()
+    clearAutoStepTimer()
+    mapSelectorOpen.value = false
+    newMapFormOpen.value  = false
+    massToolPanel.value   = null
+})
 
 // ── Optimal district configuration hint ───────────────────────────────────────
 // Giants (frac >= 9.5) are excluded from the pool upfront — their seats appear
@@ -3891,6 +4023,7 @@ function toggleSelectDistrict(districtId, fromMap = false) {
 }
 
 function startEdit(districtId) {
+    if (!hasEditors.value) return
     cancelEdit()
     selectedDistrictId.value = districtId
     editingDistrictId.value  = districtId
@@ -3898,6 +4031,7 @@ function startEdit(districtId) {
 }
 
 function startNewDistrict() {
+    if (!hasEditors.value) return
     cancelEdit()
     selectedDistrictId.value = null
     editingDistrictId.value  = 'new'
@@ -3925,6 +4059,7 @@ function cancelEdit() {
 }
 
 function togglePendingAdd(jid) {
+    if (!hasEditors.value) return
     const s = new Set(pendingAdd.value)
     if (s.has(jid)) s.delete(jid)
     else            s.add(jid)
@@ -3938,6 +4073,7 @@ function togglePendingAdd(jid) {
 }
 
 function togglePendingRemove(jid) {
+    if (!hasEditors.value) return
     const s = new Set(pendingRemove.value)
     if (s.has(jid)) s.delete(jid)
     else            s.add(jid)
@@ -3947,6 +4083,7 @@ function togglePendingRemove(jid) {
 
 // ── Unassigned click handler ──────────────────────────────────────────────────
 function handleUnassignedClick(child, fromSidebar = false) {
+    if (!hasEditors.value) return
     // Only compositable (non-giant) jurisdictions can be added
     if (isGiantChild(child)) return
     if (!editingDistrictId.value) {
@@ -4005,6 +4142,7 @@ async function loadWizardSteps() {
 // ── Auto-step timer ───────────────────────────────────────────────────────────
 
 function startAutoStepTimer() {
+    if (!hasEditors.value) return
     clearAutoStepTimer()
     if (!wizardAutoStep.value) return
     wizardAutoCountdown.value = wizardAutoDelay.value
@@ -4058,6 +4196,7 @@ const scopeComplete = computed(() =>
 // Returns true if we navigated away (skip fired), false if we stayed.
 // onMounted calls this after wizard bootstrap; the scope watch calls it too.
 async function runWizardAutoActions() {
+    if (!hasEditors.value) return false
     // Capture completion state BEFORE auto-seed so skip-seeded only fires when
     // the scope was already complete on arrival — not because we just seeded it.
     const wasAlreadyComplete = scopeComplete.value
@@ -4161,6 +4300,7 @@ function wizardStepUp() {
 
 // ── Phase H — manual draw mode (split-line bisection OR freeform polygon) ─────
 function enterDrawMode() {
+    if (!hasEditors.value) return
     if (!_map || !isLeafGiantScope.value) return
     drawMode.value = true
     drawError.value = ''
@@ -5819,6 +5959,7 @@ async function reinitMapLayers() {
             // district_id → [{layer, feat}] — populated during onEachFeature so that
             // mouseover can highlight ALL jurisdictions in the same district at once.
             const districtLayerMap = new Map()
+            _readOnlyDistrictLayers = districtLayerMap
 
             // fillOpacity 0.33 = ~67% transparent so the Protomaps basemap and
             // the optional WorldPop raster show through underneath. Border
@@ -6471,15 +6612,15 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
 <style>
 /* Ocean background — no tile layer needed */
 #legislature-map .leaflet-container {
-    background: #000000 !important;
+    background: var(--cc-black) !important;
 }
 
 
 /* Shared tooltip styling */
 .leaflet-legislature-tooltip {
-    background: rgba(15, 23, 42, 0.95);
-    border: 1px solid #334155;
-    color: #e2e8f0;
+    background: color-mix(in oklch, var(--cc-gray-900) 95%, transparent);
+    border: 1px solid var(--cc-gray-700);
+    color: var(--cc-gray-200);
     font-size: 12px;
     line-height: 1.5;
     padding: 6px 9px;
@@ -6496,14 +6637,14 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
 .fade-enter-from, .fade-leave-to       { opacity: 0; }
 
 /* bg-gray-850 utility (not in default Tailwind) */
-.bg-gray-850 { background-color: #1a2332; }
+.bg-gray-850 { background-color: color-mix(in oklch, var(--cc-gray-800) 50%, var(--cc-gray-900)); }
 
 /* District name/info combined badge — centered on PointOnSurface centroid.
    Content grows with each active toggle: name, then seats, then pop/frac. */
 .district-label-name {
     transform: translate(-50%, -50%);    /* center the div on the anchor point */
-    background: rgba(15, 23, 42, 0.88);
-    color: #e2e8f0;
+    background: color-mix(in oklch, var(--cc-gray-900) 88%, transparent);
+    color: var(--cc-gray-200);
     border: 2px solid;                   /* color set via inline style */
     border-radius: 4px;
     padding: 3px 8px;
@@ -6522,15 +6663,15 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
     display: block;
     font-size: 11px;
     font-weight: 400;
-    color: #f1f5f9;
+    color: var(--cc-gray-100);
     letter-spacing: 0.02em;
 }
 
 /* Jurisdiction name labels — subdued, centered on polygon bounding-box center */
 .jurisdiction-name-label {
     transform: translate(-50%, -50%);
-    background: rgba(0, 0, 0, 0.60);
-    color: #e2e8f0;
+    background: color-mix(in oklch, var(--cc-black) 60%, transparent);
+    color: var(--cc-gray-200);
     border-radius: 3px;
     padding: 2px 5px;
     font-size: 13px;
@@ -6542,7 +6683,7 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
     text-shadow: 0 1px 3px rgba(0,0,0,0.95);
 }
 .jurisdiction-pop-label {
-    color: #94a3b8;
+    color: var(--cc-gray-400);
     font-size: 12px;
     font-weight: 400;
 }
@@ -6618,4 +6759,53 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
     .lm-sidebar-list  { flex: 0 0 auto; min-height: 0; overflow: visible; }
     .lm-sidebar-list .sticky { position: static; }
 }
+
+/* ── Read-only layout (phone, tablet, television, car). The editors are not drawn in
+   these modes; the map keeps pan and zoom, and a list sits beside or below it. The
+   mode comes from the root element's data-device, never from the window size. */
+.lm-readonly { display: flex; flex-direction: column; flex: 0 0 22rem; max-inline-size: 42%;
+               min-block-size: 0; min-inline-size: 0; overflow: hidden;
+               background: var(--gov-surface); border-inline-end: 1px solid var(--gov-border); }
+.lm-readonly-head { flex-shrink: 0; padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--gov-border);
+                    display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-readonly-kicker { font-size: var(--text-xs); color: var(--gov-fg-muted); }
+.lm-readonly-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-bold); color: var(--gov-fg); overflow-wrap: anywhere; }
+.lm-readonly-trail { display: flex; flex-wrap: wrap; gap: var(--space-1); font-size: var(--text-xs); color: var(--gov-fg-muted); }
+.lm-readonly-trail a, .lm-readonly-link { color: var(--gov-link); }
+.lm-readonly-here { color: var(--gov-fg-strong); font-weight: var(--weight-medium); }
+.lm-readonly-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.lm-readonly-stats div { background: var(--gov-surface-subtle); border: 1px solid var(--gov-border); border-radius: var(--radius-md); padding: var(--space-2); text-align: center; }
+.lm-readonly-stats dt { font-size: var(--text-xs); color: var(--gov-fg-muted); }
+.lm-readonly-stats dd { margin: 0; font-size: var(--text-base); font-weight: var(--weight-semibold); color: var(--gov-fg); font-variant-numeric: tabular-nums; }
+.lm-readonly-map, .lm-readonly-note { margin: 0; font-size: var(--text-xs); color: var(--gov-fg-muted); }
+.lm-readonly-link { font-size: var(--text-sm); min-block-size: var(--target-min); display: inline-flex; align-items: center; }
+.lm-readonly-list { flex: 1 1 auto; min-block-size: 0; }
+.lm-split--readonly .lm-mapwrap { min-block-size: 0; }
+.lm-split--readonly .lm-mapside { flex: 1 1 auto; min-block-size: 0; }
+
+/* Tablet and television: the list stays beside the map. The older portrait rule for a
+   narrow window stacks the editor panel; it does not apply to this layout. */
+.lm-split.lm-split--readonly { flex-direction: row; }
+
+/* Phone and car: the map on top, the list below it. */
+[data-device="phone"] .lm-split--readonly,
+[data-device="car"] .lm-split--readonly { flex-direction: column-reverse; }
+[data-device="phone"] .lm-split--readonly .lm-mapwrap,
+[data-device="car"] .lm-split--readonly .lm-mapwrap { flex: 1 1 55%; }
+[data-device="phone"] .lm-split--readonly .lm-readonly,
+[data-device="car"] .lm-split--readonly .lm-readonly { flex: 1 1 45%; max-inline-size: 100%; inline-size: 100%;
+               border-inline-end: 0; border-block-start: 1px solid var(--gov-border); overflow-y: auto; }
+[data-device="phone"] .lm-split--readonly .lm-readonly-list,
+[data-device="car"] .lm-split--readonly .lm-readonly-list { flex: 0 0 auto; }
+[data-device="phone"] .lm-split--readonly .lm-readonly-note,
+[data-device="car"] .lm-split--readonly .lm-readonly-note { display: none; }
+
+/* Television: a wider list with larger type, read from across the room. */
+[data-device="tv"] .lm-split--readonly .lm-readonly { flex-basis: 30rem; }
+[data-device="tv"] .lm-readonly-title { font-size: var(--text-2xl); }
+[data-device="tv"] .lm-readonly-kicker,
+[data-device="tv"] .lm-readonly-trail,
+[data-device="tv"] .lm-readonly-stats dt,
+[data-device="tv"] .lm-readonly-map,
+[data-device="tv"] .lm-readonly-note { font-size: var(--text-sm); }
 </style>
