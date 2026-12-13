@@ -14,6 +14,11 @@ import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-06
 // Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
 import LabelFilter from '@/Components/Labels/LabelFilter.vue';
 import ItemLabels from '@/Components/Labels/ItemLabels.vue';
+// folders-books lane (W-0605): the folder the list shows, and the person's folders.
+import GroupingBar from '@/Components/Personal/GroupingBar.vue';
+import GroupingMove from '@/Components/Personal/GroupingMove.vue';
+import { isOneGrouping, moveToGrouping } from '@/lib/groupings';
+const folder = ref('all'), folders = ref([]);
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
@@ -39,6 +44,7 @@ async function load() {
     if (filter.value.section) q.set('section', filter.value.section);
     if (filter.value.q.trim()) q.set('q', filter.value.q.trim());
     if (labelId.value) q.set('label_id', labelId.value); // lane labels-projects
+    if (folder.value !== 'all') q.set('grouping', folder.value); // folders-books lane
     const list = (await wapi(`/notes?${q}`)).data;
     if (n === asked) notes.value = list;
 }
@@ -46,7 +52,7 @@ async function load() {
 const labelId = ref('');
 watch(labelId, () => run(load));
 onMounted(() => run(load));
-watch(() => [filter.value.section, filter.value.status], () => run(load));
+watch(() => [filter.value.section, filter.value.status, folder.value], () => run(load));
 // Another screen of the same person changed a note. Read the list again in the background.
 // The form and the buttons are not touched, so what the person is typing stays.
 let stale = false;
@@ -62,7 +68,9 @@ watch(() => filter.value.q, () => { clearTimeout(timer); timer = setTimeout(() =
 
 const add = () => run(async () => {
     const f = form.value;
-    await wapi('/notes', 'POST', { section: f.section, title: f.title || null, body: f.body, household_id: f.household_id || null });
+    const made = await wapi('/notes', 'POST', { section: f.section, title: f.title || null, body: f.body, household_id: f.household_id || null });
+    // folders-books lane: a new note goes into the folder the list shows.
+    if (isOneGrouping(folder.value)) await moveToGrouping('note_folder', made.data.id, folder.value);
     form.value = { ...f, title: '', body: '' };
     await load();
 });
@@ -106,6 +114,8 @@ useSpoken('list', cmd => {
 
         <section class="app-setting-card" aria-labelledby="list-note">
             <h2 id="list-note">{{ t('c_personal.notes_s_all') }}</h2>
+            <!-- folders-books lane (W-0605) -->
+            <GroupingBar kind="note_folder" v-model="folder" v-model:groupings="folders" />
             <div class="app-setting-actions">
                 <Field :label="t('c_personal.notes_section')">
                     <template #control="{ id }"><select :id="id" class="select" v-model="filter.section"><option value="">{{ t('c_personal.notes_s_all') }}</option><option v-for="s in SECTIONS" :key="s" :value="s">{{ t(`c_personal.notes_s_${s}`) }}</option></select></template>
@@ -132,6 +142,7 @@ useSpoken('list', cmd => {
                         <Btn v-if="n.status !== 'archived'" variant="secondary" :disabled="busy" @click="patch(n, { status: 'archived' })">{{ t('c_personal.notes_archive') }}</Btn>
                         <Btn variant="secondary" :disabled="busy" @click="remove(n)">{{ t('c_personal.ws_remove') }}</Btn>
                     </div>
+                    <GroupingMove v-if="n.user_id === me" kind="note_folder" :item="n.id" :current="n.grouping_id" :groupings="folders" :label="n.title || ''" @moved="run(load)" />
                     <WhoCanSee v-if="n.user_id === me" kind="note" :id="n.id" />
                     <ItemLabels kind="note" :item-key="n.id" @changed="labelId && refresh()" />
                 </li>

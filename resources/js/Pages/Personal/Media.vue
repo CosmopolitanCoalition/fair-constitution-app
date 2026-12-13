@@ -8,6 +8,11 @@ import Btn from '@/Components/Ui/Btn.vue';
 // Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
 import LabelFilter from '@/Components/Labels/LabelFilter.vue';
 import ItemLabels from '@/Components/Labels/ItemLabels.vue';
+// folders-books lane (W-0605): the library the list shows, and the person's libraries.
+import { watch } from 'vue';
+import GroupingBar from '@/Components/Personal/GroupingBar.vue';
+import GroupingMove from '@/Components/Personal/GroupingMove.vue';
+const library = ref('all'), libraries = ref([]);
 
 const { t } = useI18n();
 const error = ref('');
@@ -19,6 +24,7 @@ async function load(p = '') {
     try {
         // Lane labels-projects (W-0604): with a label chosen, the server lists the files under that label.
         const r = await fetch(labelId.value ? `/workspace/media/browse?label_id=${labelId.value}` : `/workspace/media/browse?path=${encodeURIComponent(p)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        const r = await fetch(`/workspace/media/browse?path=${encodeURIComponent(p)}&library=${encodeURIComponent(library.value)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `Request failed (${r.status})`);
         const out = await r.json();
         path.value = out.path; items.value = out.items; error.value = '';
@@ -40,6 +46,7 @@ useSpoken('media', a => {
     } else sayToPage('player', a);
 });
 onMounted(() => load());
+watch(library, () => load(path.value)); // folders-books lane
 </script>
 
 <template>
@@ -49,6 +56,8 @@ onMounted(() => load());
 
         <section class="app-setting-card" aria-labelledby="md-list">
             <h2 id="md-list">/{{ crumbs.join('/') }}</h2>
+            <!-- folders-books lane (W-0605) -->
+            <GroupingBar kind="media_library" v-model="library" v-model:groupings="libraries" />
             <Btn v-if="path" variant="secondary" @click="up">{{ t('c_personal.md_up') }}</Btn>
             <LabelFilter v-model="labelId" />
             <p v-if="!items.length && !error" class="muted">{{ t('c_personal.notes_none') }}</p>
@@ -61,6 +70,7 @@ onMounted(() => load());
                         <span>{{ it.name }}</span>
                     </Btn>
                     <ItemLabels v-if="!it.dir" kind="media" :item-key="it.path" @changed="labelId && load('')" />
+                    <GroupingMove kind="media_library" :item="it.path" :current="it.library" :groupings="libraries" :label="it.name" @moved="load(path)" />
                 </li>
             </ul>
         </section>

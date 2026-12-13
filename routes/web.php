@@ -496,6 +496,15 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     // W-0590 change feed: what changed for the signed-in person since a sequence number (ids and kinds only).
     Route::get('/changes', [\App\Http\Controllers\Personal\ChangeFeedController::class, 'since'])->middleware('throttle:120,1,jv-chf-read')->name('workspace.changes');
 });
+// W-0605 note folders, contact books and media libraries of the signed-in person: the list, the saves and the move of one item.
+Route::middleware('auth')->prefix('workspace/groupings/{kind}')->where(['kind' => 'note_folder|contact_book|media_library'])->group(function () {
+    $fld = \App\Http\Controllers\Personal\GroupingsController::class;
+    Route::get('/', [$fld, 'index'])->middleware('throttle:120,1,jv-fld-list')->name('workspace.groupings.list');
+    Route::post('/', [$fld, 'store'])->middleware('throttle:30,1,jv-fld-add')->name('workspace.groupings.store');
+    Route::post('/move', [$fld, 'move'])->middleware('throttle:120,1,jv-fld-move')->name('workspace.groupings.move');
+    Route::patch('/{id}', [$fld, 'update'])->whereUuid('id')->middleware('throttle:30,1,jv-fld-rename')->name('workspace.groupings.update');
+    Route::delete('/{id}', [$fld, 'destroy'])->whereUuid('id')->middleware('throttle:30,1,jv-fld-delete')->name('workspace.groupings.destroy');
+});
 
 // W-0604 labels, tags and projects: one label model on notes, contacts, tasks, mail and media, the filter of each list, and the page of one project.
 Route::middleware('auth')->prefix('labels')->group(function () {

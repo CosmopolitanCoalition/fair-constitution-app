@@ -53,6 +53,8 @@ class MediaController extends Controller
             $items[] = ['art' => $art ? ltrim($rel.'/'.($isDir ? $name.'/' : '').basename($art), '/') : null, 'name' => $name, 'dir' => $isDir, 'path' => ltrim($rel.'/'.$name, '/'), 'kind' => $isDir ? 'folder' : (in_array($ext, ['mp3', 'm4a', 'ogg', 'oga', 'opus', 'wav', 'flac'], true) ? 'audio' : (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) ? 'image' : 'video'))];
         }
         usort($items, fn ($a, $b) => [$b['dir'], strtolower($a['name'])] <=> [$a['dir'], strtolower($b['name'])]);
+        // folders-books lane (W-0605): one library, the items with no library, or all. No value changes nothing.
+        $items = app(\App\Services\Personal\Groupings::class)->mediaFilter((string) $r->user()->id, is_string($r->query('library')) ? $r->query('library') : null, $items);
 
         return ['path' => $rel, 'items' => $items];
     }
