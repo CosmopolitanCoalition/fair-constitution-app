@@ -525,12 +525,6 @@ class AutoscalePumpCommand extends Command
     }
 
     /**
-     * PHASE-2 LIVENESS (operator plan 2026-08-31): a building world with a
-     * stale lease gets its job re-dispatched — the sizing-dispatch throttle
-     * pattern, no new schedule entry. Never fires beside a truly active run
-     * (the job's own guard also refuses).
-     */
-    /**
      * One read that answers "is there anything for this pump to advance?".
      * True when a run is queued, sizing, mapping or halted, or when a world
      * build is in progress. These are the same rows handle() and
@@ -547,6 +541,12 @@ class AutoscalePumpCommand extends Command
         return (int) ($row->busy ?? 0) === 1;
     }
 
+    /**
+     * PHASE-2 LIVENESS (operator plan 2026-08-31): a building world with a
+     * stale lease gets its job re-dispatched — the sizing-dispatch throttle
+     * pattern, no new schedule entry. Never fires beside a truly active run
+     * (the job's own guard also refuses).
+     */
     private function worldBuildTick(): void
     {
         if (DB::table('autoscale_runs')->whereIn('status', ['queued', 'sizing', 'mapping'])->exists()) {
