@@ -244,4 +244,39 @@ class NodeKitSwitchTest extends TestCase
         (require base_path('database/migrations/2026_12_15_120000_household_kit_on_for_existing_boxes.php'))->up();
         $this->assertNull(DB::table('instance_settings')->value('hosted_node_types'));
     }
+
+    public function test_the_update_turns_community_on_unless_an_operator_saved_the_profile(): void
+    {
+        $file = base_path('database/migrations/2026_12_15_120000_household_kit_on_for_existing_boxes.php');
+
+        // The list the earlier fill wrote on a box that had not finished setup. No operator save is on record.
+        $this->profile(['individual', 'organization'], false);
+        (require $file)->up();
+        $this->assertSame(['individual', 'household', 'organization', 'community'], $this->hosted());
+
+        // An operator saved the profile without Community. That choice is kept.
+        Schema::dropIfExists('audit_log');
+        Schema::create('audit_log', function ($t) {
+            $t->increments('seq');
+            $t->string('module');
+            $t->string('event');
+        });
+        DB::table('audit_log')->insert(['module' => 'operator', 'event' => 'node_profile.changed']);
+        $this->profile(['individual', 'organization']);
+        (require $file)->up();
+        $this->assertSame(['individual', 'household', 'organization'], $this->hosted());
+        Schema::dropIfExists('audit_log');
+    }
+
+    public function test_the_first_switch_on_a_node_with_no_saved_profile_changes_only_that_kit(): void
+    {
+        $this->profile(null);
+        $this->actingAs($this->person('op@example.test', true));
+
+        $this->get('/node')->assertOk()->assertInertia(fn (Assert $p) => $p->where('kits.1.on', true)->where('kits.3.on', true));
+        $this->postJson('/node/kits', ['kit' => 'community', 'on' => false])->assertOk()
+            ->assertJsonPath('kits.1.on', true)->assertJsonPath('kits.2.on', true)->assertJsonPath('kits.3.on', false);
+        $this->assertSame(['individual', 'household', 'organization'], $this->hosted());
+        $this->get('/household')->assertOk();
+    }
 }

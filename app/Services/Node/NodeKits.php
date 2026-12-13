@@ -84,10 +84,9 @@ class NodeKits
             return $this->state = ['hosted' => $this->profile->normalize($list, null)['hosted'], 'saved' => true, 'setup_done' => $setupDone];
         }
 
-        // No saved profile: the list a new box starts with, shown on the node page.
-        $hosted = $setupDone ? ['individual', 'organization', 'community'] : ['individual', 'organization'];
-
-        return $this->state = ['hosted' => $hosted, 'saved' => false, 'setup_done' => $setupDone];
+        // No saved profile: nothing is refused, so every kit counts as on. The node page shows the
+        // same, and the first switch saves a list that changes only the kit the operator chose.
+        return $this->state = ['hosted' => NodeProfileService::KITS, 'saved' => false, 'setup_done' => $setupDone];
     }
 
     /** Drops the remembered state, so the next read sees a change made in this request. */
@@ -197,7 +196,8 @@ class NodeKits
     }
 
     /**
-     * Switches one kit on or off and saves the node profile. The scope text of each kit is kept.
+     * Switches one kit on or off and saves the node profile. The scope text of every kit that
+     * stays on is kept. The profile store holds scope text only for a kit that is on.
      *
      * @return list<array<string, mixed>> the rows for the node page after the change
      */

@@ -121,9 +121,9 @@ class NodeSurfacePagesTest extends TestCase
         $this->actingAs($dana)->get('/node')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/Home')
             ->where('node.name', null)->where('node.federation', false)->where('node.setup_done', false)->has('node.host')
             ->has('kits', 4)->where('kits.0.id', 'individual')->where('kits.0.on', true)->where('kits.0.locked', true)
-            ->where('kits.1.id', 'household')->where('kits.1.on', false)
+            ->where('kits.1.id', 'household')->where('kits.1.on', true)
             ->where('kits.2.id', 'organization')->where('kits.2.on', true)
-            ->where('kits.3.id', 'community')->where('kits.3.on', false)
+            ->where('kits.3.id', 'community')->where('kits.3.on', true)
             ->has('counts', 6)->where('counts.api_keys', 0)->where('counts.personal_tasks', 0)->where('counts.personal_events', 0));
     }
 
