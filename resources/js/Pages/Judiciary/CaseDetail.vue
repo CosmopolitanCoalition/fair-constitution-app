@@ -27,6 +27,7 @@ import { computed, ref } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -835,6 +836,9 @@ function submitRuling() {
                 {{ t('c_institutions.case_detail.about', 'The case lifecycle is WF-JUD-03; jury paneling is WF-JUD-04; a constitutional finding branches into WF-JUD-05. Major constitutional questions take the full court instead of a severity-scaled panel (CLK-16, hardened). The Case state machine renders live above.') }}
             </p>
         </template>
+
+        <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
+        <ThisItemInFront item-kind="case" :item-id="kase.id" :item-title="kase.title" />
     </PageScaffold>
 </template>
 

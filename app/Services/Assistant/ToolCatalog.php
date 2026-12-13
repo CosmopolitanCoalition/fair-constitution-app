@@ -54,6 +54,8 @@ class ToolCatalog
         'offices' => ['name' => 'Offices you hold', 'note' => 'Reads the seats you hold now. These tools are there only while you hold the seat.'],
         // form-tools lane (W-0596)
         'forms' => ['name' => 'Forms', 'note' => 'Lists the forms your roles allow and files one after you approve it.'],
+        // Lane this-context (W-0598).
+        'this' => ['name' => 'The item in front of you', 'note' => 'Tells you about the election, bill, petition, court case, organization or place you have open.'],
     ];
 
     /**
@@ -88,6 +90,9 @@ class ToolCatalog
         // form-tools lane (W-0596): the two general form tools. Their logic is in App\Services\Assistant\Forms\FormTools.
         ['id' => 'frm_forms_here', 'name' => 'Forms I may file', 'toolkit' => 'forms', 'does' => 'List the forms your current roles allow. Give place (community, organization, court or personal) to keep the list to what is in front of you.', 'reads' => 'The roles you hold now and the list of forms.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['What can I file', 'Which forms can I file', 'Forms I may file'], 'store' => null, 'state' => 'built'],
         ['id' => 'frm_file_form', 'name' => 'File a form', 'toolkit' => 'forms', 'does' => 'File one form in your own name. Give the form id and the field values. It asks for each missing value, shows a card with every value, and files only after you approve. A secret ballot or a key is never filed this way.', 'reads' => 'The field list of the form.', 'writes' => 'One filing in the record, in your name, after you approve it. The form makes the same checks as on its page.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['File the form', 'File form'], 'store' => null, 'state' => 'built'],
+        // Lane this-context (W-0598). The words "what is this" and "save this" are answered by ThisItem, with the item the page stated.
+        ['id' => 'this_item', 'name' => 'What is this', 'toolkit' => 'this', 'does' => 'Tell about the one election, race, bill, petition, court case, organization or place the person has open: its name, its state, its dates and what the person can do there. Give the kind and the id of the item.', 'reads' => 'The public facts of the item you have open, and your own standing on it.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
+        ['id' => 'this_keep', 'name' => 'Save this to my notes', 'toolkit' => 'this', 'does' => 'Save the election, race, bill, petition, court case, organization or place the person has open as one note of their own. Asks the owner first. Give the kind and the id of the item.', 'reads' => 'The public facts of the item you have open.', 'writes' => 'One new note of your own, after you approve it.', 'class' => 'A', 'min_surface' => 'S2', 'phrases' => [], 'store' => 'assistant_memory', 'state' => 'built'],
     ];
 
     /** The tools a guest on a shared display may use, to read only. */

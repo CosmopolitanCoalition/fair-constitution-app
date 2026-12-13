@@ -654,6 +654,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             // form-tools lane (W-0596)
             'frm_forms_here' => ['place' => ['type' => 'string', 'enum' => ['community', 'organization', 'court', 'personal'], 'description' => 'Keep the list to the forms of what is in front of the person. Leave out for every form']],
             'frm_file_form' => ['form_id' => ['type' => 'string', 'description' => 'The id of the form, for example F-IND-010'], 'values' => ['type' => 'object', 'description' => 'The field values by field name. Use only values the person gave or ids of the item on the page in front. Never a password, a key or a ballot choice']],
+            // Lane this-context (W-0598): the kind and the id come from the item in front, as the screen lines give them.
+            'this_item' => ['kind' => ['type' => 'string', 'enum' => ThisItem::KINDS], 'id' => ['type' => 'string', 'description' => 'The id of the item in front of the person']],
+            'this_keep' => ['kind' => ['type' => 'string', 'enum' => ThisItem::KINDS], 'id' => ['type' => 'string', 'description' => 'The id of the item in front of the person']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

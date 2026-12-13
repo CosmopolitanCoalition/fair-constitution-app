@@ -20,6 +20,7 @@ import { computed, ref } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -874,6 +875,9 @@ const documentColumns = [
                 {{ t('c_institutions.org_detail.about', 'This profile is a public record. The endorsement handshake, the membership and worker join paths, and the co-determination scale all run on one organization model — there is no faction layer.') }}
             </p>
         </template>
+
+        <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
+        <ThisItemInFront item-kind="organization" :item-id="organization.id" :item-title="organization.name" />
     </PageScaffold>
 </template>
 

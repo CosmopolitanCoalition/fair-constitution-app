@@ -15,6 +15,7 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import JurisdictionRail from '@/Components/Shell/JurisdictionRail.vue';
 import AdmChip from '@/Components/Ui/AdmChip.vue';
@@ -220,6 +221,9 @@ const fmt = (n) => localeFmt.number(Number(n ?? 0));
                 </div>
             </div>
         </div>
+
+        <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
+        <ThisItemInFront item-kind="place" :item-id="j.id" :item-title="j.name" />
     </PageScaffold>
 </template>
 

@@ -44,6 +44,13 @@ function itemNow() {
     const all = document.querySelectorAll('main [data-assistant-item]');
     return all.length === 1 ? readItem(all[0]) : null;
 }
+/* The item a detail page stated (W-0598, lib/thisItem.js): an election, a race, a bill, a petition, a case,
+   an organization or a place. It is used when the person touched no marked item. The node reads it again by its id. */
+const PAGE_KINDS = ['election', 'race', 'bill', 'petition', 'case', 'organization', 'place'];
+function pageItemNow() {
+    const v = typeof window !== 'undefined' ? window.__cgaThisItem : null;
+    return v && PAGE_KINDS.includes(v.kind) && typeof v.id === 'string' && /^[0-9a-f-]{36}$/i.test(v.id) ? { kind: v.kind, id: v.id } : null;
+}
 /* For a page that has no element to mark: the attribute value for one item. */
 export function assistantItem(kind, id) { return id ? JSON.stringify({ kind, id: String(id) }) : null; }
 
@@ -54,7 +61,7 @@ function screenNow() {
     if (trail[trail.length - 1] !== path) { trail.push(path); if (trail.length > 6) trail.shift(); }
     const main = document.querySelector('main')?.cloneNode(true);
     main?.querySelectorAll('nav, button, select, input, textarea, svg, script, style, [data-jarvis-card], [data-assistant-drawer]').forEach(n => n.remove());
-    return { path, title: document.title.slice(0, 200), text: (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1), item: itemNow() };
+    return { path, title: document.title.slice(0, 200), text: (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1), item: itemNow() || pageItemNow() };
 }
 if (typeof document !== 'undefined') {
     document.addEventListener('pointerdown', noteTouch, true);

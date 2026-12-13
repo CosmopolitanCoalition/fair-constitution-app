@@ -35,6 +35,8 @@ class AssistantPermissionsTest extends TestCase
         'rrl_my_seats',
         // form-tools lane (W-0596)
         'frm_forms_here', 'frm_file_form',
+        // Lane this-context (W-0598).
+        'this_item', 'this_keep',
     ];
 
     protected function setUp(): void

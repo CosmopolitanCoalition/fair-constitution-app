@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Assistant\AssistantService;
 use App\Services\Assistant\OneConversation;
 use App\Services\Assistant\ScreenPictures;
+use App\Services\Assistant\ThisItem;
 use App\Services\Household\SharedDisplay;
 use App\Support\DisplaySession;
 use Illuminate\Http\JsonResponse;
@@ -87,7 +88,14 @@ class AssistantChatController extends Controller
             // A member who took a shared display over keeps their own assistant. The household's tool switches for the display apply too.
             $display = DisplaySession::isKiosk($request) ? rescue(fn () => app(SharedDisplay::class)->household($request), null, false) : null;
 
-            return $done($assistant->reply($uid, $data['message'], $history, ['screen' => $data['screen'] ?? null, 'display_household' => $display] + $carried));
+            // W-0598 - "what is this?" and "save this" about the election, bill, petition, case, organization or place in front.
+            $front = app(ThisItem::class);
+            if (($about = $front->chat($uid, $data['message'], $data['screen'] ?? null, $display)) !== null) {
+                return $done($about);
+            }
+
+            // An approval card of any tool that acts on the item in front names that item.
+            return $done($front->card($uid, $data['screen'] ?? null, $assistant->reply($uid, $data['message'], $history, ['screen' => $data['screen'] ?? null, 'display_household' => $display] + $carried)));
         }
 
         // A locked display shares no picture either.

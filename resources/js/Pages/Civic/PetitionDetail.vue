@@ -14,6 +14,7 @@ import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import AdmChip from '@/Components/Ui/AdmChip.vue';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -208,5 +209,8 @@ function toggleSignature() {
                 <Link href="/civic/petitions">{{ t('c_civic.petition_detail.all_petitions', '← All petitions') }}</Link>
             </p>
         </template>
+
+        <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
+        <ThisItemInFront item-kind="petition" :item-id="petition.id" :item-title="petition.title" />
     </PageScaffold>
 </template>

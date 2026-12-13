@@ -20,6 +20,8 @@ class AssistantTools
         'rrl_my_seats',
         // form-tools lane (W-0596)
         'frm_forms_here', 'frm_file_form',
+        // Lane this-context (W-0598).
+        'this_item', 'this_keep',
     ];
 
     /**
@@ -147,6 +149,9 @@ class AssistantTools
             // form-tools lane (W-0596): the forms the person may file, and one filing. The filing arm is reached only from an approved request.
             'frm_forms_here' => app(\App\Services\Assistant\Forms\FormTools::class)->mayFile($userId, $args),
             'frm_file_form' => app(\App\Services\Assistant\Forms\FormTools::class)->file($userId, $args),
+            // Lane this-context (W-0598): tell about the item in front, or save it to the person's notes after approval.
+            'this_item' => app(ThisItem::class)->tool($userId, $args),
+            'this_keep' => app(ThisItem::class)->keep($userId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

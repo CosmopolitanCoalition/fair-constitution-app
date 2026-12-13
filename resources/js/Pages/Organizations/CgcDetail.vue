@@ -20,6 +20,7 @@ import { computed } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -391,5 +392,8 @@ function submitRemoval() {
                 {{ t('c_institutions.cgc_detail.about', 'A Common Good Corporation is public property held for the common good. The legislature charters it (F-LEG-019), an executive department oversees it, and its intellectual property is perpetually public domain (Art. III §5). It is otherwise regulated exactly like a private enterprise — and runs the same co-determination scale as every other board (Art. III §6).') }}
             </p>
         </template>
+
+        <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
+        <ThisItemInFront item-kind="organization" :item-id="organization.id" :item-title="organization.name" />
     </PageScaffold>
 </template>
