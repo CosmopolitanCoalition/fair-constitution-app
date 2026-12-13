@@ -516,6 +516,9 @@ class BallotTools
      */
     private function castApprovals(User $user, string $electionId, array $ids): array
     {
+        if ($ids === []) {
+            return [false, 'Nothing was recorded. The card held no name.'];
+        }
         $done = 0;
         $refused = null;
         foreach ($ids as $id) {

@@ -530,6 +530,10 @@ class AssistantBallotPathTest extends TestCase
         $this->actingAs($ann)->postJson('/workspace/overlay/decide', ['id' => $sixth->id, 'approve' => false])->assertOk();
         $this->assertNull(DB::table('assistant_approvals')->where('id', $sixth->id)->value('sealed'));
 
+        // The room voice state is held two minutes in the cache. Heard words that state a ballot choice are not held there.
+        app(Approvals::class)->setPresence((string) $ann->id, 'thinking', $words, null);
+        $this->assertSame(TurnRedactor::BALLOT, app(Approvals::class)->presence((string) $ann->id)['heard']);
+
         $this->assertSame(0, DB::table('ballot_envelopes')->count(), 'No card of this test cast a ballot.');
         $this->assertSame(0, DB::table('assistant_approvals')->whereNotNull('sealed')->count(), 'No seal is left.');
         $this->assertNoChoiceIn($this->kept(), $e, 'A store or the log');

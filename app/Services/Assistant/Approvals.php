@@ -64,6 +64,10 @@ class Approvals
     public function setPresence(string $uid, string $state, ?string $heard, ?string $reply): void
     {
         $old = Cache::get('jarvis:presence:'.$uid) ?? [];
+        // W-0602: words that state a ballot choice are not held, even for the two minutes of this state.
+        if ($heard !== null && TurnRedactor::isBallot($heard)) {
+            $heard = TurnRedactor::BALLOT;
+        }
         $fresh = $state === 'listening' && ($old['state'] ?? '') !== 'listening';
         Cache::put('jarvis:presence:'.$uid, [
             'state' => $state,

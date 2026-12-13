@@ -32,9 +32,11 @@ class Conversations
             'conversation' => (string) $conversation->id,
         ]);
         $now = now();
+        // W-0602: a turn that states a ballot choice, or that a ballot tool answered, is stored as the fixed sentence on both sides.
+        $ballot = TurnRedactor::isBallot($message, is_string($reply['tool'] ?? null) ? $reply['tool'] : null);
         DB::table('assistant_messages')->insert([
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'user', 'body' => $message, 'mode' => null, 'tool' => null, 'created_at' => $now],
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'assistant', 'body' => (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addMicrosecond()],
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? TurnRedactor::BALLOT : $message, 'mode' => null, 'tool' => null, 'created_at' => $now],
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? TurnRedactor::BALLOT : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addMicrosecond()],
         ]);
         $this->count($conversation->id, $reply['usage'] ?? null, 1);
         if ($this->pending($conversation)->count() > self::COMPACT_AFTER) {
