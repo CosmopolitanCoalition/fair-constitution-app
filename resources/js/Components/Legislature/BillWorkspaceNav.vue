@@ -53,5 +53,5 @@ const sections = ['text', 'votes', 'history'];
 .bill-tabs a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .55rem 1rem; border-radius: var(--radius-md); text-decoration: none; color: inherit; }
 .bill-tabs a[aria-current="page"] { background: var(--gov-surface-2); box-shadow: inset 0 0 0 1px var(--gov-border); font-weight: 700; }
 .bill-sections { display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; font-size: var(--text-sm); }
-.bill-workspace a:focus-visible { outline: 3px solid var(--gov-accent, #a57924); outline-offset: 3px; }
+.bill-workspace a:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
 </style>

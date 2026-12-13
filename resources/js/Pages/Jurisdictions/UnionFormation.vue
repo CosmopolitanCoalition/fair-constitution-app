@@ -245,10 +245,10 @@ const diffRows = (diff) =>
 </template>
 
 <style scoped>
-.door-actions { border-block-start: 1px solid var(--border, #344054); margin-block-start: 1rem; padding-block-start: 1rem; display: grid; gap: .65rem; }
+.door-actions { border-block-start: 1px solid var(--border); margin-block-start: 1rem; padding-block-start: 1rem; display: grid; gap: .65rem; }
 .door-row { display: grid; gap: .5rem; }
 .door-actions button, .door-row input { min-block-size: 44px; font: inherit; }
 .door-row input { inline-size: 100%; max-inline-size: 20rem; }
 .door-actions button { inline-size: fit-content; }
-.hint { color: var(--gov-muted, #94a3b8); }
+.hint { color: var(--gov-muted); }
 </style>

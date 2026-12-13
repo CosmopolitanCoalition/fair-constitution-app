@@ -47,5 +47,5 @@ const more = ['sessions', 'committees', 'oversight', 'referendums', 'settings', 
 .leg-tools summary { cursor: pointer; text-decoration: underline; }
 .leg-more { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding-block: .3rem .6rem; }
 .leg-more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.leg-workspace a:focus-visible, .leg-tools summary:focus-visible { outline: 3px solid var(--gov-accent, #a57924); outline-offset: 3px; }
+.leg-workspace a:focus-visible, .leg-tools summary:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
 </style>

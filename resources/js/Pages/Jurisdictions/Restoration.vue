@@ -252,10 +252,10 @@ const tierState = (n) => {
 </template>
 
 <style scoped>
-.door-actions { border-block-start: 1px solid var(--border, #344054); margin-block-start: 1rem; padding-block-start: 1rem; display: grid; gap: .65rem; }
+.door-actions { border-block-start: 1px solid var(--border); margin-block-start: 1rem; padding-block-start: 1rem; display: grid; gap: .65rem; }
 .door-block { display: grid; gap: .5rem; padding-block: .5rem; }
 .door-actions button, .door-actions input, .door-actions select { min-block-size: 44px; font: inherit; }
 .door-actions input, .door-actions select { inline-size: 100%; max-inline-size: 26rem; }
 .door-actions button { inline-size: fit-content; }
-.hint { color: var(--gov-muted, #94a3b8); }
+.hint { color: var(--gov-muted); }
 </style>
