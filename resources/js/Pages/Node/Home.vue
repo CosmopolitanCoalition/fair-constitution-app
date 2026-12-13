@@ -33,7 +33,7 @@ async function setKit(kit, event) {
 }
 /* The node operator chooses how the Community kit runs. The node saves the choice, then the page
    is read again. Nothing is deleted when the choice changes. */
-const modeBusy = ref(false), modeError = ref(''), modeNotice = ref('');
+const modeBusy = ref(false), modeError = ref(''), modeNotice = ref(''), modeDraw = ref(0);
 async function setMode(mode) {
     if (mode === props.community.mode) return;
     modeBusy.value = true; modeError.value = ''; modeNotice.value = '';
@@ -45,6 +45,8 @@ async function setMode(mode) {
         router.reload();
     } catch (e) {
         modeError.value = e.message || t('c_personal.cmo_failed');
+        // The choice was not saved, so the buttons are drawn again from the saved mode.
+        modeDraw.value += 1;
     } finally {
         modeBusy.value = false;
     }
@@ -117,7 +119,7 @@ const cards = [
             <p v-if="!can_switch" class="muted">{{ t('c_personal.cmo_only_operator') }}</p>
             <p v-if="modeError" role="alert">{{ modeError }}</p>
             <p v-if="modeNotice" role="status">{{ modeNotice }}</p>
-            <fieldset :disabled="!can_switch || modeBusy">
+            <fieldset :key="modeDraw" :disabled="!can_switch || modeBusy">
                 <legend>{{ t('c_personal.cmo_legend') }}</legend>
                 <label>
                     <input type="radio" name="community-mode" value="simulation" :checked="community.mode === 'simulation'" @change="setMode('simulation')">
