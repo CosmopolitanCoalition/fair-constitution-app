@@ -2992,5 +2992,6 @@
   "shm_mode_desktop": "Desktop",
   "shm_mode_tv": "TV",
   "shm_mode_car": "Car",
-  "shm_reply": "What the assistant heard and said"
+  "shm_reply": "What the assistant heard and said",
+  "tvi_kb_hint": "Use the arrows to pick a key. Press OK to type it. Press Back to close the keyboard."
 }
