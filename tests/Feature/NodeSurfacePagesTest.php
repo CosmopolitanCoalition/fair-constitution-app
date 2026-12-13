@@ -148,6 +148,7 @@ class NodeSurfacePagesTest extends TestCase
             ->missing('stores.0.table')->missing('stores.0.note'));
 
         $this->get('/node/bundles')->assertInertia(fn (Assert $p) => $p->component('Node/Bundles')
+            ->has('sets', count(\App\Services\Node\Bundles::CATALOG))->where('sets.0.installed', false)->where('can_node', false)
             ->has('bundles', count(NodeCatalog::bundles()))->has('external', count(NodeCatalog::externalConnections()))
             ->has('host.memory_mb')->has('host.disk_free_gb'));
     }
@@ -270,6 +271,6 @@ class NodeSurfacePagesTest extends TestCase
         }
         // The write routes of the node group. A new one is added here on purpose.
         sort($nodeWrites);
-        $this->assertSame(['DELETE node/assistant/shared', 'DELETE node/backups/target', 'PATCH node/lab/{id}', 'POST node/assistant/chat', 'POST node/assistant/shared', 'POST node/assistant/start/done', 'POST node/backups/check', 'POST node/backups/target', 'POST node/commands/run', 'POST node/kits', 'POST node/lab', 'PUT node/assistant/agent', 'PUT node/choices/{key}'], $nodeWrites);
+        $this->assertSame(['DELETE node/assistant/shared', 'DELETE node/backups/target', 'PATCH node/lab/{id}', 'POST node/assistant/chat', 'POST node/assistant/shared', 'POST node/assistant/start/done', 'POST node/backups/check', 'POST node/backups/target', 'POST node/bundles/check', 'POST node/bundles/set', 'POST node/commands/run', 'POST node/kits', 'POST node/lab', 'PUT node/assistant/agent', 'PUT node/choices/{key}'], $nodeWrites);
     }
 }

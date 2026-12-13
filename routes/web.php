@@ -356,6 +356,9 @@ Route::middleware('auth')->prefix('node')->group(function () {
     // W-0521 - the choices on these screens are saved on the node, per person.
     Route::get('/choices', [\App\Http\Controllers\Node\NodeChoicesController::class, 'index'])->name('node.choices');
     Route::put('/choices/{key}', [\App\Http\Controllers\Node\NodeChoicesController::class, 'update'])->name('node.choices.save');
+    // W-0526 - a person adds or removes a bundle, the node operator sets the node's choice, and the check says what works.
+    Route::post('/bundles/set', [\App\Http\Controllers\Node\NodeBundlesController::class, 'set'])->middleware('throttle:30,1,jv-node-bundles-set')->name('node.bundles.set');
+    Route::post('/bundles/check', [\App\Http\Controllers\Node\NodeBundlesController::class, 'check'])->middleware('throttle:12,1,jv-node-bundles-check')->name('node.bundles.check');
     // W-0533 - the node operator switches a kit on or off for the whole node.
     Route::post('/kits', [\App\Http\Controllers\Node\NodeKitsController::class, 'set'])->middleware('throttle:30,1,jv-node-kits')->name('node.kits.set');
     // W-0564 - the coding agent as the assistant brain. Anyone signed in opens the page. Only the node owner sees and saves its settings and its runs.
