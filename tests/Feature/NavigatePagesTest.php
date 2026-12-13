@@ -194,6 +194,8 @@ class NavigatePagesTest extends TestCase
         // Words that name no page do not open one, and a task request is still a task request.
         $this->assertStringStartsWith('I do not know a page called "flux capacitor".', $this->says($ann, 'Take me to the flux capacitor')['text']);
         $this->assertSame('tasks', $this->says($ann, 'Remind me to go to the bank')['tool']);
+        // "go to" sits inside "go tomorrow". Words with no page after them are not a page request.
+        $this->assertNull($this->says($ann, 'Where do we go tomorrow')['tool']);
         $this->assertNull($this->waiting());
     }
 
