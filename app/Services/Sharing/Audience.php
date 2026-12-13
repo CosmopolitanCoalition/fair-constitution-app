@@ -34,6 +34,7 @@ use Illuminate\Support\Str;
  *  - A person who left a household does not see what is shared with that household.
  *  - An owner who left a household or an organization no longer shares with it.
  *  - A person named through a join link loses sight when the link ends (JoinLinks::allows).
+ *  - A person named as a member of a household of the owner loses sight when they share no household.
  *  - A person who is not a member, and who holds a join link to a household, counts as a guest of it.
  *
  * A ring gives sight. It never gives the right to change the item.
@@ -426,7 +427,11 @@ class Audience
         $target = $row->ring_id !== null ? (string) $row->ring_id : '';
 
         return match ($ring) {
-            'people' => $target === $viewerId && ($row->link_id === null || $this->linkAllows((string) $row->link_id, $scope)),
+            // A person named as a household member keeps sight only while both are still in one household.
+            // A person named through a join link keeps sight only while the link stands and allows it.
+            'people' => $target === $viewerId && ($row->link_id === null
+                ? array_intersect($this->memberOf($owner), $this->memberOf($viewerId)) !== []
+                : $this->linkAllows((string) $row->link_id, $scope)),
             // The owner has to be a full member still. A full member sees it. A guest sees it when guests are included.
             'household' => in_array($target, $this->memberOf($owner, true), true)
                 && (in_array($target, $this->memberOf($viewerId, true), true)

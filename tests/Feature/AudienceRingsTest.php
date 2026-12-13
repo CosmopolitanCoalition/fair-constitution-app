@@ -329,6 +329,11 @@ class AudienceRingsTest extends TestCase
         $this->assertFalse($aud->may($c->id, 'event', $event));
         $this->assertSame([], $titles($c));
         $this->assertTrue($aud->may($b->id, 'event', $event));
+        // Bo leaves the household. He was named as a member, so he loses sight at once too.
+        DB::table('household_members')->where('user_id', $b->id)->update(['status' => 'left']);
+        $this->assertFalse($aud->may($b->id, 'event', $event));
+        $this->assertSame([], $titles($b));
+        $this->assertTrue($aud->may($a->id, 'event', $event));
     }
 
     public function test_the_community_ring_and_the_public_ring(): void
