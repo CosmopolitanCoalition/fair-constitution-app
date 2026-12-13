@@ -56,8 +56,8 @@ class ScreenPages
     /** Pages outside those areas that also show no person's own items. The media page lists the media folder. */
     private const OPEN_PAGES = ['workspace-media'];
 
-    /** An address a screen may be sent to: a path on this node, with no record id to fill in. */
-    private const ADDRESS = '#^/[A-Za-z0-9/_\-.?=&%]{0,190}$#';
+    /** An address a screen may be sent to: a path on this node, with no record id to fill in. Two slashes at the start name another host and are refused. */
+    private const ADDRESS = '#^/(?!/)[A-Za-z0-9/_\-.?=&%]{0,190}$#';
 
     /** @var array<string, array{id: string, href: string, name: string, area: string}>|null the registry rows, by id */
     private static ?array $rows = null;

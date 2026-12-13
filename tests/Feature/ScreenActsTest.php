@@ -320,6 +320,8 @@ class ScreenActsTest extends TestCase
         $reply = $this->says($ann, 'Show my flux capacitor');
         $this->assertSame('I do not know a page called "flux capacitor". Try calendar, tasks, notes, messages, home or media.', $reply['text']);
         $this->assertStringStartsWith('I do not know a page called', $this->says($ann, 'Show my flux capacitor on the tv')['text']);
+        // Words that name no page, and that another tool answers, go to that tool as before.
+        $this->assertSame('tasks', $this->says($ann, 'Show my open tasks')['tool']);
         // An address is never taken from what was said or from a model. Only a page of the registry opens.
         foreach (['https://example.test/x', '//example.test/x', '/workspace/calendar', '../etc', ''] as $bad) {
             $answer = app(ScreenActs::class)->show((string) $ann->id, ['page' => $bad, 'device' => 'tv'], Request::create('/'));

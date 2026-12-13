@@ -162,12 +162,20 @@ class AssistantService
                 }
             }
         }
+        // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
+        $pageTool = null;
+        if ($best !== null && $best['tool'] === 'show_page' && \App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null) {
+            $pageTool = $best;
+            $best = null;
+        }
         if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
         }
         if ($best === null && $this->guest === null && ($short = $this->screens->shortRequest($userId, $this->screen, $norm))) {
             return $this->runTool($userId, $short['tool'], $short['args'], 'router');
         }
+        // No other tool took the words. The page tool answers that it does not know the page.
+        $best ??= $pageTool;
         if ($best === null) {
             $try = 'Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".';
             // A shared key whose limit is spent is told first, when the node's model was not held back as well.

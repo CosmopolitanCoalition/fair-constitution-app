@@ -123,7 +123,7 @@ class ScreenActs
         $deviceId = $this->deviceOf($request);
         if ($deviceId !== null) {
             // Nobody is signed in on a screen that a guest uses or a lock holds.
-            Cache::put('sts:seen:'.$deviceId, ['at' => time(), 'who' => $mode === null ? self::who($userId) : ''], 120);
+            Cache::put('sts:seen:'.$deviceId, ['at' => now()->getTimestamp(), 'who' => $mode === null ? self::who($userId) : ''], 120);
         }
         if ($mode !== null) {
             return null;
@@ -388,7 +388,7 @@ class ScreenActs
 
     private static function fresh(mixed $seen): bool
     {
-        return is_array($seen) && (time() - (int) ($seen['at'] ?? 0)) <= self::ONLINE_SECONDS;
+        return is_array($seen) && (now()->getTimestamp() - (int) ($seen['at'] ?? 0)) <= self::ONLINE_SECONDS;
     }
 
     private static function validKey(string $key): bool
