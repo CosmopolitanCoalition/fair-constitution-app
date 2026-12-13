@@ -86,8 +86,11 @@ async function post(url, body, json = true) {
     return r.status === 204 ? null : r.json();
 }
 
-export async function listBroadcasts(room) {
-    const r = await fetch(`/broadcasts?room=${encodeURIComponent(room ?? '')}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+/** A public room is named with its jurisdiction, so the node can check that the person may enter it. */
+export async function listBroadcasts(room, jurisdictionId = null) {
+    const q = new URLSearchParams({ room: room ?? '' });
+    if (jurisdictionId) q.set('jurisdiction_id', jurisdictionId);
+    const r = await fetch(`/broadcasts?${q}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.json();
 }

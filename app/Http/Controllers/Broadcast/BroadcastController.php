@@ -19,13 +19,17 @@ class BroadcastController extends Controller
         $uid = (string) $r->user()->id;
         $this->broadcasts->sweep();
         $room = (string) $r->query('room', '');
+        $jurisdiction = $r->query('jurisdiction_id');
+        // The person's own broadcasts always show. Other people's show only to a person who may enter the room.
+        $inRoom = $this->broadcasts->mayRead($r->user(), $room, is_string($jurisdiction) ? $jurisdiction : null);
         $live = DB::table('room_broadcasts')->where('status', '!=', 'ended')
-            ->where(fn ($q) => $q->where('user_id', $uid)->when($room !== '', fn ($w) => $w->orWhere('room', $room)))->orderBy('started_at')->get();
+            ->where(fn ($q) => $q->where('user_id', $uid)->when($inRoom, fn ($w) => $w->orWhere('room', $room)))->orderBy('started_at')->get();
 
         return response()->json([
             'ready' => Broadcasts::ready(),
             'accounts' => $targets->accounts($uid),
             'push_to' => config('room_broadcast.rtmp_public') ? rtrim((string) config('room_broadcast.rtmp_public'), '/').'/live' : null,
+            'in_room' => $inRoom,
             'live' => $live->map(fn ($b) => $this->broadcasts->view($b, $uid) + ['can_end' => $this->broadcasts->mayEnd($r->user(), $b) !== null])->values(),
         ]);
     }

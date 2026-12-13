@@ -4,6 +4,7 @@ namespace App\Services\Broadcast;
 
 use App\Models\MatrixRoom;
 use App\Models\User;
+use App\Services\Integrations\Integrations;
 use App\Services\Matrix\MatrixPostingGateService;
 use App\Support\HostCapacity;
 use Illuminate\Support\Facades\Crypt;
@@ -126,16 +127,51 @@ class Broadcasts
         }
     }
 
-    /** What a page may know about a broadcast. Never an address or a key. */
+    /** A person may see who broadcasts a room only when the person may enter that room. */
+    public function mayRead(User $user, string $room, ?string $jurisdictionId = null): bool
+    {
+        if ($room === '') {
+            return false;
+        }
+        try {
+            $jurisdictionId === null || $jurisdictionId === ''
+                ? $this->gate->assertMayAccessPrivateRoom($user, $room)
+                : $this->gate->assertMayAccessCommons($user, $jurisdictionId, $room);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * The kinds of place a broadcast goes to: the service names, each one time. This is what other
+     * people in the room see. The name a person gave an account stays with that person.
+     *
+     * @return list<string>
+     */
+    public function places(object $b): array
+    {
+        $out = [];
+        foreach (json_decode((string) $b->targets, true) ?: [] as $target) {
+            $tpl = Integrations::provider((string) ($target['key'] ?? ''));
+            $out[] = (string) ($tpl['name'] ?? 'Streaming service');
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    /** What a page may know about a broadcast. Never an address or a key. Account names go to the broadcaster only. */
     public function view(object $b, ?string $viewerId = null): array
     {
         [$w, $h] = self::picture($b->framing);
+        $mine = $viewerId !== null && (string) $b->user_id === $viewerId;
 
         return [
             'id' => $b->id, 'title' => $b->title, 'room' => $b->room, 'source' => $b->source, 'framing' => $b->framing, 'status' => $b->status,
-            'mine' => $viewerId !== null && (string) $b->user_id === $viewerId,
+            'mine' => $mine,
             'by' => (string) (DB::table('users')->where('id', $b->user_id)->value('display_name') ?: DB::table('users')->where('id', $b->user_id)->value('name')),
-            'targets' => json_decode((string) $b->targets, true) ?: [], 'on_node' => (bool) $b->on_node,
+            'targets' => $mine ? (json_decode((string) $b->targets, true) ?: []) : [], 'places' => $this->places($b), 'on_node' => (bool) $b->on_node,
             'relay_ready' => $b->relay_seen_at !== null && now()->diffInSeconds($b->relay_seen_at, true) < 20,
             'width' => $w, 'height' => $h, 'started_at' => $b->started_at, 'ended_at' => $b->ended_at,
             'watch_url' => $b->on_node ? url('/live/'.$b->id) : null,

@@ -34,6 +34,10 @@ let poll = null;
 
 const mineHere = computed(() => broadcast.info && broadcast.info.room === props.room);
 const others = computed(() => live.value.filter((b) => !b.mine && b.room === props.room));
+// Everyone in the room is told when it goes out, whoever started it.
+const roomIsOut = computed(() => others.value.length > 0 || Boolean(mineHere.value));
+// Other people's broadcasts show the kind of place only: the service names and this node.
+const placesOf = (b) => [...(b.places ?? []), ...(b.on_node ? [t('c_personal.coh_this_node')] : [])].join(', ');
 const clock = computed(() => {
     const s = broadcast.seconds;
     return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');
@@ -42,7 +46,7 @@ const canStart = computed(() => props.inCall && broadcast.phase === 'idle' && (o
 
 async function load() {
     try {
-        const r = await listBroadcasts(props.room);
+        const r = await listBroadcasts(props.room, props.jurisdictionId);
         ready.value = r.ready;
         accounts.value = r.accounts;
         live.value = r.live;
@@ -72,6 +76,11 @@ onBeforeUnmount(() => clearInterval(poll));
 
 <template>
     <div v-if="inCall || others.length || mineHere" class="space-y-2 rounded-xl border border-black/10 p-3 text-sm dark:border-white/10">
+        <!-- The notice every person in the room sees while the room goes out -->
+        <p v-if="roomIsOut" class="flex items-start gap-2 rounded-lg bg-red-600/15 px-3 py-2 font-medium text-red-200" role="status">
+            <Radio :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{{ t('c_personal.coh_notice') }} {{ t('c_personal.coh_notice_detail') }}</span>
+        </p>
         <!-- Live now, from this browser -->
         <div v-if="mineHere" class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
@@ -102,6 +111,7 @@ onBeforeUnmount(() => clearInterval(poll));
 
         <!-- Not live: the start button, then the choices -->
         <template v-else-if="inCall">
+            <p v-if="others.length && ready" class="text-xs text-gray-300">{{ t('c_personal.coh_also') }}</p>
             <div class="flex flex-wrap items-center gap-2">
                 <Btn variant="secondary" :pressed="open" :disabled="!ready" @click="open = !open">
                     <Radio :size="16" class="mr-1.5 inline" aria-hidden="true" />{{ tx('button', 'Broadcast this room') }}
@@ -135,7 +145,7 @@ onBeforeUnmount(() => clearInterval(poll));
         <ul v-if="others.length" class="space-y-1 text-xs text-gray-300">
             <li v-for="b in others" :key="b.id" class="flex flex-wrap items-center gap-2">
                 <Radio :size="13" class="text-red-400" aria-hidden="true" />
-                {{ tx('other_live', '{name} is broadcasting this room.', { name: b.by }) }}
+                {{ placesOf(b) ? t('c_personal.coh_other_to', { name: b.by, places: placesOf(b) }) : t('c_personal.coh_other', { name: b.by }) }}
                 <a v-if="b.watch_url" :href="b.watch_url" target="_blank" rel="noopener" class="underline">{{ tx('watch', 'Watch') }}</a>
                 <button v-if="b.can_end" type="button" class="underline" @click="endOther(b)">{{ tx('end_other', 'End it') }}</button>
             </li>

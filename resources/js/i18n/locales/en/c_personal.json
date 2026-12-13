@@ -849,5 +849,11 @@
   "bkd_health_title": "Backups",
   "bkd_health_delivery_failed": "The last delivery of this backup failed: {kind}.",
   "bkd_health_check_failed": "The newest backup failed its check: {kind}.",
-  "bkd_health_open": "Open the backups page"
+  "bkd_health_open": "Open the backups page",
+  "coh_notice": "This room is being broadcast.",
+  "coh_notice_detail": "People outside the room can see and hear it.",
+  "coh_this_node": "this node",
+  "coh_other": "{name} is broadcasting this room.",
+  "coh_other_to": "{name} is broadcasting this room to {places}.",
+  "coh_also": "You can broadcast this room to your own accounts at the same time. Each broadcast stops on its own."
 }
