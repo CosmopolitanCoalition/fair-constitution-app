@@ -247,6 +247,8 @@ class PhoneAppTest extends TestCase
         $this->subscribeAs($bo);
 
         $choices = ['messages' => true, 'calls' => false, 'reminders' => true, 'quiet_on' => false, 'quiet_from' => '22:00', 'quiet_until' => '07:00'];
+        // The subscribe helper signed a person in. A guest request needs the guard cleared first.
+        $this->app['auth']->forgetGuards();
         $this->putJson('/settings/notifications', $choices)->assertStatus(401);
         $this->actingAs($bo)->putJson('/settings/notifications', ['quiet_from' => '25:00'] + $choices)->assertStatus(422);
         $this->actingAs($bo)->putJson('/settings/notifications', ['quiet_on' => true, 'quiet_from' => '08:00', 'quiet_until' => '08:00'] + $choices)->assertStatus(422);
@@ -270,6 +272,8 @@ class PhoneAppTest extends TestCase
         $boPhone = $this->subscribeAs($bo);
         $this->subscribeAs($cy);
 
+        // The subscribe helper signed a person in. A guest request needs the guard cleared first.
+        $this->app['auth']->forgetGuards();
         $this->postJson('/app-notifications/ring', ['space' => $space])->assertStatus(401);
         $this->actingAs($cy)->postJson('/app-notifications/ring', ['space' => $space])->assertStatus(403);
         $this->assertSame([], $this->sender->sent);
