@@ -64,7 +64,7 @@ class MediaPullCommand extends Command
         }
 
         if ($this->option('halt')) {
-            return $this->haltRun();
+            return $this->haltRun($planner);
         }
 
         if ($this->option('resume') || $this->option('requeue-running')) {
@@ -269,16 +269,15 @@ class MediaPullCommand extends Command
         return ($fresh->items_failed ?? 0) > 0 ? self::FAILURE : self::SUCCESS;
     }
 
-    private function haltRun(): int
+    private function haltRun(MediaPullPlanner $planner): int
     {
-        $pull = MediaPull::query()->where('status', 'running')->orderByDesc('created_at')->first();
-        if ($pull === null) {
+        // MediaPullPlanner::halt is the single owner (the wizard shares it).
+        if ($planner->halt() === 0) {
             $this->line('No running media pull to halt.');
 
             return self::SUCCESS;
         }
-        $pull->forceFill(['status' => 'halted', 'updated_at' => now()])->save();
-        $this->info('Halted run '.substr($pull->id, 0, 8).'. In-flight items stop at their next tick; continue with media:pull --resume (add --sync to run inline) or from the wizard.');
+        $this->info('Halted. In-flight items stop at their next tick; continue with media:pull --resume (add --sync to run inline) or from the wizard.');
 
         return self::SUCCESS;
     }

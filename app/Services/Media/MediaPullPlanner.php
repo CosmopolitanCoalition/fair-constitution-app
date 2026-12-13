@@ -6,6 +6,7 @@ use App\Jobs\Media\PullMediaItemJob;
 use App\Models\MediaPull;
 use App\Models\MediaPullItem;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
@@ -32,7 +33,229 @@ class MediaPullPlanner
     /** Bounded insert size (ETL paradigm: never one unchunked statement). */
     private const INSERT_CHUNK = 500;
 
-    public function __construct(private readonly MediaLibraryService $library) {}
+    public function __construct(
+        private readonly MediaLibraryService $library,
+        private readonly MediaFileLedger $ledger,
+    ) {}
+
+    /**
+     * HALT (escape-hatch law). The ONE owner of halt for the wizard and the
+     * CLI. It seizes: every running run flips to halted in one guarded write,
+     * whatever its lanes are doing, and nothing about the run can refuse it.
+     * A live lane sees the flag at its next tick, keeps its .part and returns
+     * its item to the pool; a queued job exits before it claims. The stop
+     * costs at most the file in flight, and that file resumes by Range.
+     * Returns the count of runs halted.
+     */
+    public function halt(): int
+    {
+        $halted = 0;
+        foreach (MediaPull::query()->where('status', 'running')->get() as $pull) {
+            $n = DB::table('media_pulls')
+                ->where('id', $pull->id)
+                ->where('status', 'running')
+                ->update([
+                    'status'     => 'halted',
+                    'options'    => json_encode($this->clockStopped($pull)),
+                    'updated_at' => now(),
+                ]);
+            $halted += $n;
+        }
+
+        return $halted;
+    }
+
+    /**
+     * The seconds a run has spent running, with halted time left out. The run
+     * keeps `active_seconds` (closed stretches) and `resumed_at` (the start of
+     * the open stretch) in its options.
+     */
+    public function elapsedSeconds(MediaPull $pull): int
+    {
+        $options = is_array($pull->options) ? $pull->options : [];
+        $closed = (int) ($options['active_seconds'] ?? 0);
+
+        if ($pull->status === 'halted') {
+            return $closed;
+        }
+
+        $from = isset($options['resumed_at']) ? strtotime((string) $options['resumed_at']) : false;
+        if ($from === false) {
+            $from = $pull->started_at?->getTimestamp() ?? time();
+        }
+        $to = $pull->status === 'running'
+            ? time()
+            : ($pull->finished_at?->getTimestamp() ?? time());
+
+        return $closed + max(0, $to - $from);
+    }
+
+    /**
+     * The live progress of a run: bytes done, an estimate of the bytes left,
+     * the measured rate and the time left.
+     *
+     * The estimate is real. The bytes left of a file whose size is known are
+     * exact. A file whose size is not known yet counts as the mean size of the
+     * files of its kind (master, audio, captions) that this run has already
+     * sized. While a kind with files left has no sized file, there is no
+     * estimate and `eta_seconds` is null: the card says so and shows no time.
+     * The rate is the run's own bytes over its own running seconds.
+     *
+     * @return array{elapsed_seconds: int, bytes_done: int, bytes_left: int|null, bytes_total: int|null, rate_bps: int, eta_seconds: int|null, exact: bool}
+     */
+    public function progress(MediaPull $pull): array
+    {
+        // Mean known size per kind, over this run's items (bounded by one run).
+        $means = [];
+        $sized = DB::table('media_pull_items')
+            ->where('pull_id', $pull->id)
+            ->whereNotNull('bytes_expected')
+            ->where('bytes_expected', '>', 0)
+            ->groupBy('kind')
+            ->selectRaw('kind, sum(bytes_expected) as total, count(*) as n')
+            ->get();
+        foreach ($sized as $row) {
+            $means[(string) $row->kind] = (int) $row->n > 0 ? (float) $row->total / (int) $row->n : 0.0;
+        }
+
+        // The files left, summed per kind in the database: the exact bytes left
+        // of the sized files, and the count and bytes so far of the unsized.
+        $left = 0.0;
+        $exact = true;
+        $known = true;
+        $open = DB::table('media_pull_items')
+            ->where('pull_id', $pull->id)
+            ->whereIn('status', ['pending', 'running'])
+            ->groupBy('kind')
+            ->selectRaw(
+                'kind, '
+                .'sum(case when bytes_expected > 0 then (case when bytes_expected > bytes_done then bytes_expected - bytes_done else 0 end) else 0 end) as sized_left, '
+                .'sum(case when bytes_expected > 0 then 0 else 1 end) as unsized_n, '
+                .'sum(case when bytes_expected > 0 then 0 else bytes_done end) as unsized_done'
+            )
+            ->get();
+        foreach ($open as $row) {
+            $left += (float) $row->sized_left;
+
+            $unsized = (int) $row->unsized_n;
+            if ($unsized === 0) {
+                continue;
+            }
+            $exact = false;
+            if (! isset($means[(string) $row->kind])) {
+                $known = false;
+
+                continue;
+            }
+            $left += max(0.0, $unsized * $means[(string) $row->kind] - (float) $row->unsized_done);
+        }
+
+        $partial = (int) DB::table('media_pull_items')
+            ->where('pull_id', $pull->id)
+            ->where('status', 'running')
+            ->sum('bytes_done');
+        $bytesDone = (int) $pull->bytes_done + $partial;
+
+        $elapsed = $this->elapsedSeconds($pull);
+        $rate = $elapsed > 0 ? (int) floor($bytesDone / $elapsed) : 0;
+        $bytesLeft = $known ? (int) round($left) : null;
+
+        return [
+            'elapsed_seconds' => $elapsed,
+            'bytes_done'      => $bytesDone,
+            'bytes_left'      => $bytesLeft,
+            'bytes_total'     => $bytesLeft !== null ? $bytesDone + $bytesLeft : null,
+            'rate_bps'        => $rate,
+            'eta_seconds'     => $bytesLeft !== null && $rate > 0 && $pull->status === 'running'
+                ? (int) ceil($bytesLeft / $rate)
+                : null,
+            'exact'           => $exact && $known,
+        ];
+    }
+
+    /**
+     * The run's options with the running clock stopped: the open stretch is
+     * added to active_seconds and resumed_at is cleared.
+     *
+     * @return array<string, mixed>
+     */
+    private function clockStopped(MediaPull $pull): array
+    {
+        $options = is_array($pull->options) ? $pull->options : [];
+        $options['active_seconds'] = $this->elapsedSeconds($pull);
+        unset($options['resumed_at']);
+
+        return $options;
+    }
+
+    /**
+     * The run's options with the running clock started now. A run that
+     * finished keeps the time it already ran.
+     *
+     * @return array<string, mixed>
+     */
+    private function clockStarted(MediaPull $pull): array
+    {
+        $options = is_array($pull->options) ? $pull->options : [];
+        if ($pull->status !== 'running') {
+            $options['active_seconds'] = $this->elapsedSeconds($pull);
+            $options['resumed_at'] = now()->toIso8601String();
+        }
+
+        return $options;
+    }
+
+    /**
+     * The source's file list, when the source publishes one
+     * (MediaLibraryService::manifestPath). Keyed by the source path, each
+     * entry holds the size and the SHA-256 the source promises. One bounded
+     * request for one small JSON file. Any failure returns an empty list and
+     * the run goes on without it.
+     *
+     * @return array<string, array{bytes: int|null, sha256: string|null}>
+     */
+    public function manifest(string $base): array
+    {
+        $path = $this->library->manifestPath();
+        if ($path === null || $base === '') {
+            return [];
+        }
+
+        try {
+            $response = Http::timeout(MediaTransfer::CONNECT_TIMEOUT)
+                ->acceptJson()
+                ->get($this->library->urlFor($path, $base));
+            if (! $response->successful()) {
+                return [];
+            }
+            $files = $response->json('files');
+        } catch (\Throwable) {
+            return [];
+        }
+
+        if (! is_array($files)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($files as $sourcePath => $entry) {
+            if (! is_string($sourcePath) || ! is_array($entry)) {
+                continue;
+            }
+            $bytes = isset($entry['bytes']) && is_numeric($entry['bytes']) && (int) $entry['bytes'] > 0
+                ? (int) $entry['bytes']
+                : null;
+            $sha = isset($entry['sha256']) && is_string($entry['sha256']) && preg_match('/^[0-9a-fA-F]{64}$/', $entry['sha256']) === 1
+                ? strtolower($entry['sha256'])
+                : null;
+            if ($bytes === null && $sha === null) {
+                continue;
+            }
+            $out[ltrim($sourcePath, '/')] = ['bytes' => $bytes, 'sha256' => $sha];
+        }
+
+        return $out;
+    }
 
     /** True when a run is already running or halted (only one at a time). */
     public function activePull(): ?MediaPull
@@ -132,7 +355,12 @@ class MediaPullPlanner
             return $dispatch ? $this->dispatchItems($pull, $reclaimed) : 0;
         }
 
-        $pull->forceFill(['status' => 'running', 'finished_at' => null, 'updated_at' => now()])->save();
+        $pull->forceFill([
+            'options'     => $this->clockStarted($pull),
+            'status'      => 'running',
+            'finished_at' => null,
+            'updated_at'  => now(),
+        ])->save();
 
         return $dispatch ? $this->dispatchPending($pull) : 0;
     }
@@ -171,6 +399,7 @@ class MediaPullPlanner
             ->update(['status' => 'pending', 'error' => null, 'updated_at' => now()]);
         if ($reset > 0) {
             $pull->forceFill([
+                'options'      => $this->clockStarted($pull),
                 'status'       => 'running',
                 'items_failed' => 0,
                 'finished_at'  => null,
@@ -198,6 +427,25 @@ class MediaPullPlanner
         array $options = [],
     ): MediaPull {
         $plan = $this->library->planItems($subjects, $kinds);
+
+        // A web source may publish a file list (sizes and SHA-256). Its
+        // promises go into the integrity record, then the plan is read again:
+        // a file on disk that does not match the list is planned as a fetch.
+        $manifest = $source === 'web' ? $this->manifest((string) ($sourceRef ?? '')) : [];
+        if ($manifest !== []) {
+            $promised = [];
+            foreach ($plan as $p) {
+                $entry = $manifest[ltrim($p['source_path'], '/')] ?? null;
+                if ($entry !== null) {
+                    $promised[] = ['dest' => $p['dest'], 'bytes' => $entry['bytes'], 'sha256' => $entry['sha256']];
+                }
+            }
+            $this->ledger->expectMany($promised);
+            $plan = $this->library->planItems($subjects, $kinds);
+        }
+        $options['manifest'] = $manifest !== [];
+        $options['active_seconds'] = 0;
+        $options['resumed_at'] = now()->toIso8601String();
 
         $folderBase = $source === 'folder' ? (string) ($sourceRef ?? '') : null;
 
@@ -234,6 +482,11 @@ class MediaPullPlanner
                     $expected = (int) filesize($abs);
                     $bytesTotal += $expected;
                 }
+            }
+            $listed = $manifest[ltrim($p['source_path'], '/')]['bytes'] ?? null;
+            if ($expected === null && $listed !== null) {
+                $expected = (int) $listed;
+                $bytesTotal += $expected;
             }
 
             $rows[] = [

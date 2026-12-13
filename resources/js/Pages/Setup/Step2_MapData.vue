@@ -382,25 +382,89 @@ const mediaDirError       = ref('')
 const mediaDirMessage     = ref('')
 const mediaDirCommand     = ref('')
 let mediaPollTimer = null
-// Measured item-completion rate for a rough ETA — an EMA of the items_done
-// delta between polls, never a fabricated bar.
-const mediaRate = { items: 0, at: 0, ips: 0 }
-
 const mediaPull = computed(() => media.value?.pull || null)
 const mediaPullActive = computed(() => !!mediaPull.value && ['running', 'halted'].includes(mediaPull.value.status))
 const mediaHasFilms = computed(() => (media.value?.inventory?.subjects_with_master || 0) > 0)
+// The bar follows bytes when the server can size the whole run, else files.
 const mediaProgressPct = computed(() => {
     const p = mediaPull.value
-    if (!p || !p.items_total) return 0
+    if (!p) return 0
+    if (p.bytes_total_estimate > 0) return Math.min(100, Math.round((p.bytes_done / p.bytes_total_estimate) * 100))
+    if (!p.items_total) return 0
     return Math.min(100, Math.round((p.items_done / p.items_total) * 100))
 })
+// The time left comes from the server: bytes left over the measured rate.
+// With no sized file of some kind yet there is no estimate, and the card says so.
 const mediaEtaLabel = computed(() => {
     const p = mediaPull.value
-    if (!p || p.status !== 'running' || mediaRate.ips <= 0) return ''
-    const left = Math.max(0, p.items_total - p.items_done)
-    if (left === 0) return ''
-    return t('c_setup.step2_media.progress_eta', { eta: mediaHumanDuration(left / mediaRate.ips) })
+    if (!p || p.status !== 'running') return ''
+    if (p.eta_seconds == null) return t('c_personal.vin_eta_wait')
+    return t(p.estimate_exact ? 'c_personal.vin_eta' : 'c_personal.vin_eta_about', { time: mediaHumanDuration(p.eta_seconds) })
 })
+function mediaItemPct(c) {
+    if (!c || !c.bytes_expected) return 0
+    return Math.min(100, Math.round((c.bytes_done / c.bytes_expected) * 100))
+}
+
+// The download address (a setting; the public website is the default).
+const mediaSourceUrlInput = ref('')
+const mediaSourceBusy     = ref(false)
+const mediaSourceNote     = ref('')
+const mediaSourceError    = ref('')
+async function saveMediaSource(reset = false) {
+    mediaSourceNote.value = ''
+    mediaSourceError.value = ''
+    mediaSourceBusy.value = true
+    try {
+        const res = await csrfFetch('/api/setup/wizard/step2/media/source', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ url: reset ? null : (mediaSourceUrlInput.value.trim() || null) }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) {
+            mediaSourceError.value = data.error || t('c_personal.vin_source_err')
+            return
+        }
+        mediaSourceUrlInput.value = data.source_url || ''
+        if (media.value) {
+            media.value.source_url = data.source_url
+            media.value.source_url_default = data.source_url_default
+        }
+        mediaSourceNote.value = t('c_personal.vin_source_saved')
+    } catch (e) {
+        mediaSourceError.value = e.message || String(e)
+    } finally {
+        mediaSourceBusy.value = false
+    }
+}
+
+// The presence check: which films and tracks are on this box.
+const mediaCheck      = ref(null)
+const mediaCheckBusy  = ref(false)
+const mediaCheckError = ref('')
+const mediaCheckOpen  = computed(() => (mediaCheck.value?.films || []).filter(f => !f.complete))
+async function runMediaCheck() {
+    mediaCheckError.value = ''
+    mediaCheckBusy.value = true
+    try {
+        const res = await fetch('/api/setup/wizard/step2/media/check', { headers: { Accept: 'application/json' } })
+        if (!res.ok) {
+            mediaCheckError.value = t('c_personal.vin_check_err')
+            return
+        }
+        mediaCheck.value = await res.json()
+    } catch (e) {
+        mediaCheckError.value = e.message || String(e)
+    } finally {
+        mediaCheckBusy.value = false
+    }
+}
+function mediaFileStateLabel(state) {
+    return state === 'present' ? t('c_personal.vin_state_present')
+        : state === 'missing' ? t('c_personal.vin_state_missing')
+        : t('c_personal.vin_state_damaged')
+}
 
 function mediaHumanBytes(n) {
     n = Number(n) || 0
@@ -425,17 +489,11 @@ async function fetchMedia() {
         })
         if (!res.ok) return
         const data = await res.json()
-        const p = data.pull
-        if (p && p.status === 'running') {
-            const now = Date.now() / 1000
-            if (mediaRate.at > 0 && now > mediaRate.at) {
-                const inst = (p.items_done - mediaRate.items) / (now - mediaRate.at)
-                if (inst > 0) mediaRate.ips = mediaRate.ips ? mediaRate.ips * 0.6 + inst * 0.4 : inst
-            }
-            mediaRate.items = p.items_done
-            mediaRate.at = now
-        }
+        // A run that just ended changes what is on the box: read the check again.
+        const was = media.value?.pull?.status
         media.value = data
+        if (mediaSourceUrlInput.value === '' && data.source_url) mediaSourceUrlInput.value = data.source_url
+        if (mediaCheck.value && was === 'running' && data.pull?.status !== 'running') runMediaCheck()
         if (mediaDirInput.value === '' && data.env_path) mediaDirInput.value = data.env_path
         if (mediaPullActive.value && !mediaPollTimer) startMediaPolling()
         if (!mediaPullActive.value) stopMediaPolling()
@@ -458,6 +516,18 @@ async function startMediaPull() {
     if (mediaSource.value === 'folder' && mediaFrom.value.trim() === '') {
         mediaError.value = t('c_setup.step2_media.err_from_required', 'Enter the source folder to copy from.')
         return
+    }
+    // An address that was typed and not saved is saved first, so the download
+    // reads from the address the page shows.
+    if (mediaSource.value === 'web' && media.value) {
+        const typed = mediaSourceUrlInput.value.trim().replace(/\/+$/, '')
+        if (typed !== '' && typed !== media.value.source_url) {
+            await saveMediaSource(false)
+            if (mediaSourceError.value) {
+                mediaError.value = mediaSourceError.value
+                return
+            }
+        }
     }
     mediaBusy.value = true
     try {
@@ -1468,6 +1538,29 @@ onBeforeUnmount(() => {
                                :placeholder="t('c_setup.step2_media.from_ph', '/media-source')"
                                class="mt-1 w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700 text-gray-200 text-xs font-mono focus:border-blue-500 focus:outline-none" />
                     </label>
+                    <!-- The download address: a setting, the public website by default. -->
+                    <div v-if="mediaSource === 'web'" class="mt-2 max-w-xl">
+                        <label class="block">
+                            <span class="text-gray-300 text-xs">{{ t('c_personal.vin_source_label') }}</span>
+                            <input type="text" inputmode="url" v-model="mediaSourceUrlInput" :disabled="mediaPullActive"
+                                   :placeholder="media?.source_url_default || ''"
+                                   class="mt-1 w-full px-2 py-1.5 rounded bg-gray-950 border border-gray-700 text-gray-200 text-xs font-mono focus:border-blue-500 focus:outline-none" />
+                        </label>
+                        <p class="text-gray-400 text-[11px] mt-1">{{ t('c_personal.vin_source_help') }}</p>
+                        <div class="flex items-center gap-2 flex-wrap mt-2">
+                            <button type="button" @click="saveMediaSource(false)" :disabled="mediaSourceBusy || mediaPullActive"
+                                    class="bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:text-gray-400 text-white text-xs px-3 py-1.5 rounded-md transition-colors">
+                                {{ t('c_personal.vin_source_save') }}
+                            </button>
+                            <button v-if="media && media.source_url !== media.source_url_default" type="button"
+                                    @click="saveMediaSource(true)" :disabled="mediaSourceBusy || mediaPullActive"
+                                    class="text-xs text-gray-300 hover:text-white underline">
+                                {{ t('c_personal.vin_source_reset') }}
+                            </button>
+                            <span v-if="mediaSourceNote" class="text-emerald-300 text-xs" role="status">{{ mediaSourceNote }}</span>
+                            <span v-if="mediaSourceError" class="text-red-400 text-xs" role="alert">{{ mediaSourceError }}</span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Subject picker -->
@@ -1535,7 +1628,14 @@ onBeforeUnmount(() => {
                         <div class="h-full bg-emerald-500" :style="{ width: mediaProgressPct + '%' }"></div>
                     </div>
                     <div class="flex items-center gap-3 flex-wrap text-[11px] text-gray-400 mt-1">
-                        <span>{{ t('c_setup.step2_media.progress_bytes', { done: mediaHumanBytes(mediaPull.bytes_done) }) }}</span>
+                        <span v-if="mediaPull.bytes_total_estimate > 0">
+                            {{ t(mediaPull.estimate_exact ? 'c_personal.vin_bytes_of' : 'c_personal.vin_bytes_of_about', { done: mediaHumanBytes(mediaPull.bytes_done), total: mediaHumanBytes(mediaPull.bytes_total_estimate) }) }}
+                        </span>
+                        <span v-else>{{ t('c_setup.step2_media.progress_bytes', { done: mediaHumanBytes(mediaPull.bytes_done) }) }}</span>
+                        <span>{{ t('c_personal.vin_elapsed', { time: mediaHumanDuration(mediaPull.elapsed_seconds || 0) }) }}</span>
+                        <span v-if="mediaPull.status === 'running' && mediaPull.rate_bps > 0">
+                            {{ t('c_personal.vin_rate', { rate: mediaHumanBytes(mediaPull.rate_bps) }) }}
+                        </span>
                         <span v-if="mediaEtaLabel">{{ mediaEtaLabel }}</span>
                         <span v-if="mediaPull.items_failed > 0" class="text-amber-300">
                             {{ t('c_setup.step2_media.progress_failed', { n: mediaPull.items_failed }) }}
@@ -1547,8 +1647,64 @@ onBeforeUnmount(() => {
                         <ul class="space-y-0.5">
                             <li v-for="(c, i) in mediaPull.current" :key="i" class="text-[11px] text-gray-400 font-mono break-all">
                                 {{ t('c_setup.step2_media.current_item', { subject: c.subject, kind: c.kind }) }}
-                                <span v-if="c.bytes_expected">{{ mediaHumanBytes(c.bytes_done) }} / {{ mediaHumanBytes(c.bytes_expected) }}</span>
+                                <span v-if="c.track_name"> {{ c.track_name }} </span>
+                                <span v-if="c.bytes_expected">{{ mediaHumanBytes(c.bytes_done) }} / {{ mediaHumanBytes(c.bytes_expected) }} ({{ mediaItemPct(c) }}%)</span>
                                 <span v-else>{{ mediaHumanBytes(c.bytes_done) }}</span>
+                                <div v-if="c.bytes_expected" role="progressbar"
+                                     :aria-valuenow="mediaItemPct(c)" aria-valuemin="0" aria-valuemax="100"
+                                     :aria-label="t('c_personal.vin_file_progress', { subject: c.subject })"
+                                     class="h-1 w-full rounded bg-gray-800 overflow-hidden mt-0.5">
+                                    <div class="h-full bg-emerald-500" :style="{ width: mediaItemPct(c) + '%' }"></div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <p v-if="mediaPull && mediaPull.status === 'halted'" class="text-amber-200 text-xs mb-4" role="status">
+                    {{ t('c_personal.vin_halted_note') }}
+                </p>
+
+                <!-- The presence check: which films and tracks are on this box. -->
+                <div class="pt-4 border-t border-gray-800 mb-4">
+                    <div class="flex items-center justify-between gap-3 flex-wrap mb-1">
+                        <h3 class="text-white text-sm font-semibold">{{ t('c_personal.vin_check_title') }}</h3>
+                        <button type="button" @click="runMediaCheck" :disabled="mediaCheckBusy"
+                                class="bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:text-gray-400 text-white text-xs px-3 py-1.5 rounded-md transition-colors">
+                            {{ mediaCheckBusy ? t('c_personal.vin_check_busy') : t('c_personal.vin_check_button') }}
+                        </button>
+                    </div>
+                    <p class="text-gray-400 text-xs mb-2">{{ t('c_personal.vin_check_help') }}</p>
+                    <p v-if="mediaCheckError" class="text-red-400 text-xs" role="alert">{{ mediaCheckError }}</p>
+
+                    <div v-if="mediaCheck" role="status">
+                        <p class="text-gray-200 text-xs">
+                            {{ t('c_personal.vin_check_films', { done: mediaCheck.totals.films_complete, total: mediaCheck.totals.films }) }}
+                            {{ t('c_personal.vin_check_files', { present: mediaCheck.totals.files_present, total: mediaCheck.totals.files_expected }) }}
+                        </p>
+                        <p v-if="mediaCheck.totals.files_missing + mediaCheck.totals.files_damaged === 0" class="text-emerald-300 text-xs mt-1">
+                            {{ t('c_personal.vin_check_all_good') }}
+                        </p>
+                        <p v-else class="text-amber-200 text-xs mt-1">
+                            {{ t('c_personal.vin_check_problems', { missing: mediaCheck.totals.files_missing, damaged: mediaCheck.totals.files_damaged }) }}
+                        </p>
+                        <p v-if="!mediaCheck.recorded" class="text-gray-400 text-[11px] mt-1">{{ t('c_personal.vin_check_no_record') }}</p>
+
+                        <ul v-if="mediaCheckOpen.length" class="mt-2 space-y-1 max-h-64 overflow-y-auto">
+                            <li v-for="f in mediaCheckOpen" :key="f.subject" class="text-[11px] text-gray-300 border border-gray-800 rounded px-2 py-1">
+                                <span class="text-gray-100 font-semibold">{{ f.title }}</span>
+                                <span class="ml-2">{{ t('c_personal.vin_check_video', { state: mediaFileStateLabel(f.master) }) }}</span>
+                                <span class="ml-2">{{ t('c_personal.vin_check_audio', { present: f.audio.present, total: f.audio.expected }) }}</span>
+                                <span class="ml-2">{{ t('c_personal.vin_check_captions', { present: f.captions.present, total: f.captions.expected }) }}</span>
+                                <p v-if="f.audio.missing.length" class="text-gray-400 break-words">
+                                    {{ t('c_personal.vin_check_audio_missing', { names: f.audio.missing.join(', ') }) }}
+                                </p>
+                                <p v-if="f.captions.missing.length" class="text-gray-400 break-words">
+                                    {{ t('c_personal.vin_check_captions_missing', { names: f.captions.missing.join(', ') }) }}
+                                </p>
+                                <p v-if="f.audio.damaged.length || f.captions.damaged.length" class="text-amber-200 break-words">
+                                    {{ t('c_personal.vin_check_damaged', { names: f.audio.damaged.concat(f.captions.damaged).join(', ') }) }}
+                                </p>
                             </li>
                         </ul>
                     </div>
