@@ -114,6 +114,12 @@ Route::middleware('auth')->group(function () {
 Route::get('/settings', [\App\Http\Controllers\Personal\SettingsController::class, 'show'])->middleware('auth')->name('settings.home');
 // Theme (W-0583): the signed-in person saves light, dark or follow the device. Every page reads the choice from the shared "theme" prop.
 Route::put('/settings/theme', [\App\Http\Controllers\Personal\ThemeController::class, 'save'])->middleware(['auth', 'throttle:30,1,lth-save'])->name('settings.theme.save');
+// Continue here (W-0589): a person's browser keeps where they are, and another of their devices reads it. Each call touches the signed-in person's rows only.
+Route::middleware('auth')->prefix('api/continue-here')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Personal\ContinueController::class, 'show'])->middleware('throttle:30,1,cth-read')->name('continue-here.show');
+    Route::put('/', [\App\Http\Controllers\Personal\ContinueController::class, 'save'])->middleware('throttle:12,1,cth-save')->name('continue-here.save');
+    Route::post('/dismiss', [\App\Http\Controllers\Personal\ContinueController::class, 'dismiss'])->middleware('throttle:30,1,cth-dismiss')->name('continue-here.dismiss');
+});
 // Assistant tools (W-0525): the page that lists every tool, and the switches of a person, a household head and the node operator.
 Route::middleware('auth')->prefix('settings/tools')->group(function () {
     $tc = \App\Http\Controllers\Personal\AssistantToolsController::class;

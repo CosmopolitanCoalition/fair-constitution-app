@@ -3027,5 +3027,15 @@
   "mro_stat_panels": "Panels",
   "mro_stat_chamber": "Whole chamber",
   "mro_map_name": "Map shown: {name}",
-  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer."
+  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer.",
+  "cth_region": "Continue where you were",
+  "cth_line_item": "Continue: {page} · {item}",
+  "cth_line_page": "Continue: {page}",
+  "cth_from_phone": "You had this open on your phone.",
+  "cth_from_tablet": "You had this open on your tablet.",
+  "cth_from_desktop": "You had this open on your computer.",
+  "cth_from_tv": "You had this open on your TV.",
+  "cth_from_car": "You had this open in your car.",
+  "cth_open": "Open",
+  "cth_dismiss": "Dismiss"
 }
