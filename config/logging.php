@@ -20,7 +20,7 @@ return [
 
     // A test run writes to its own file (the `testing` channel below), whatever LOG_CHANNEL says.
     // A test run on a box that also serves people must never write into that box's laravel.log.
-    'default' => env('APP_ENV') === 'testing' ? 'testing' : env('LOG_CHANNEL', 'stack'),
+    'default' => (env('APP_ENV') === 'testing' || env('LOG_CHANNEL') === 'testing') ? 'testing' : env('LOG_CHANNEL', 'stack'),
 
     /*
     |--------------------------------------------------------------------------
@@ -141,7 +141,7 @@ return [
 
         // The last-resort file when a channel cannot be built. A test run has its own.
         'emergency' => [
-            'path' => storage_path(env('APP_ENV') === 'testing' ? 'logs/testing.log' : 'logs/laravel.log'),
+            'path' => storage_path((env('APP_ENV') === 'testing' || env('LOG_CHANNEL') === 'testing') ? 'logs/testing.log' : 'logs/laravel.log'),
         ],
 
     ],
