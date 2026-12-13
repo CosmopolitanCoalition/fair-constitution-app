@@ -25,7 +25,15 @@ async function run(action) {
     busy.value = true; error.value = '';
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-const load = async () => { contacts.value = (await wapi(`/contacts?q=${encodeURIComponent(query.value)}`)).data; };
+// The search words of the list that is shown. A background read uses these, never words the person is still typing.
+// Two reads can be on the way at once. The newest one wins.
+let shown = '', asked = 0;
+async function list(q) {
+    const n = ++asked;
+    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}`)).data;
+    if (n === asked) { contacts.value = rows; shown = q; }
+}
+const load = () => list(query.value);
 onMounted(() => run(load));
 const search = () => run(load);
 // Another screen of the same person changed a contact. Read the list again in the background, and
@@ -35,7 +43,7 @@ async function refresh(changes) {
     if (busy.value) { stale = { ids: [...(stale?.ids || []), ...changes.ids], all: Boolean(stale?.all || changes.all) }; return; }
     stale = null;
     try {
-        await load();
+        await list(shown);
         const id = open.value?.contact?.id;
         if (id && (changes.all || changes.ids.includes(id))) {
             const out = await wapi(`/contacts/${id}`);

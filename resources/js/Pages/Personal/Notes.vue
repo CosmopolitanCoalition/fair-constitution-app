@@ -26,11 +26,15 @@ async function run(action) {
     busy.value = true; error.value = '';
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
+// Two reads can be on the way at once (a filter change and a background read). The newest one wins.
+let asked = 0;
 async function load() {
+    const n = ++asked;
     const q = new URLSearchParams({ status: filter.value.status });
     if (filter.value.section) q.set('section', filter.value.section);
     if (filter.value.q.trim()) q.set('q', filter.value.q.trim());
-    notes.value = (await wapi(`/notes?${q}`)).data;
+    const list = (await wapi(`/notes?${q}`)).data;
+    if (n === asked) notes.value = list;
 }
 onMounted(() => run(load));
 watch(() => [filter.value.section, filter.value.status], () => run(load));

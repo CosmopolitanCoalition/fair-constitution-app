@@ -108,6 +108,9 @@ class CrmApiController extends Controller
     {
         $n = DB::table('crm_followups')->where('id', $id)->where('user_id', $r->user()->id)->update(['done_at' => now(), 'updated_at' => now()]);
         abort_unless($n, 404);
+        // The card of the contact changed. The row names the contact, never the follow-up (W-0590).
+        $contact = DB::table('crm_followups')->where('id', $id)->where('user_id', $r->user()->id)->value('contact_id');
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'contact', $contact !== null ? (string) $contact : null, 'changed');
 
         return ['done' => true];
     }

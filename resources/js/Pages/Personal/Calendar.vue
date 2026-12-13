@@ -47,9 +47,13 @@ async function run(action) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
+// Two reads can be on the way at once (a change of the shown days and a background read). The newest one wins.
+let asked = 0;
 async function loadEvents() {
+    const n = ++asked;
     const from = range.value.from, end = addDays(from, range.value.count);
-    events.value = (await wapi(`/events?from=${from.toISOString()}&to=${end.toISOString()}&limit=500`)).data;
+    const list = (await wapi(`/events?from=${from.toISOString()}&to=${end.toISOString()}&limit=500`)).data;
+    if (n === asked) events.value = list;
 }
 async function load() {
     await loadEvents();
