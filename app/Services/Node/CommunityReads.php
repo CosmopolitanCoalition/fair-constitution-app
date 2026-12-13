@@ -19,7 +19,8 @@ use Illuminate\Support\Str;
  * the answer says so and the page tells the person what to do.
  *
  * Every read here returns public facts only: names of places and titles of the public record.
- * No person is named and nothing is written.
+ * A title can name a person, as it does on the public records page of this node. No other
+ * fact about a person is read, and nothing is written.
  */
 class CommunityReads
 {

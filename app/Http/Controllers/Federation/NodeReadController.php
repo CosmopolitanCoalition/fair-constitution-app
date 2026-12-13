@@ -22,8 +22,11 @@ class NodeReadController extends Controller
 {
     public function read(Request $request, NodeCapability $capability, CommunityReads $communities, RemoteRead $remote): JsonResponse
     {
-        $what = (string) $request->query('what');
-        $nonce = (string) $request->query('nonce');
+        // A query value can arrive as a list (what[]=x). Only a text is read, so a list is refused below.
+        $what = $request->query('what');
+        $what = is_string($what) ? $what : '';
+        $nonce = $request->query('nonce');
+        $nonce = is_string($nonce) ? $nonce : '';
         $id = $request->query('id');
         $id = is_string($id) && $id !== '' ? $id : null;
 
