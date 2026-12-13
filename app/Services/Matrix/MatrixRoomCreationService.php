@@ -165,6 +165,55 @@ class MatrixRoomCreationService
     }
 
     /**
+     * An END-TO-END ENCRYPTED room for a person-to-person conversation. Encryption is switched on in
+     * the first state of the room, so no message is ever written in the clear. The people are invited
+     * by their Matrix ids and their own Matrix apps hold the keys. The appservice creates the room and
+     * cannot read its messages. No matrix_rooms row is written: the conversation row keeps the room id.
+     *
+     * @param  list<string>  $inviteMxids
+     * @return array{room_id: string, room_version: string}
+     */
+    public function createEncryptedRoom(?string $title, array $inviteMxids, bool $direct): array
+    {
+        $versions = $this->client->roomVersions();
+        $version = in_array(self::REQUIRED_VERSION, $versions['available'] ?? [], true)
+            ? self::REQUIRED_VERSION
+            : (string) ($versions['default'] ?? self::REQUIRED_VERSION);
+
+        $created = $this->client->createRoom($this->buildEncryptedRoomBody($title, $version, $inviteMxids, $direct));
+
+        return ['room_id' => (string) ($created['room_id'] ?? ''), 'room_version' => $version];
+    }
+
+    /**
+     * The createRoom body of an encrypted conversation room. Private, invite only, history from the
+     * invitation on, and m.room.encryption in the first state.
+     *
+     * @param  list<string>  $inviteMxids
+     */
+    public function buildEncryptedRoomBody(?string $title, string $version, array $inviteMxids, bool $direct): array
+    {
+        $body = [
+            'room_version' => $version,
+            'preset'       => 'private_chat',
+            'visibility'   => 'private',
+            'invite'       => array_values($inviteMxids),
+            'is_direct'    => $direct,
+            'initial_state' => [
+                ['type' => 'm.room.encryption', 'state_key' => '', 'content' => ['algorithm' => 'm.megolm.v1.aes-sha2']],
+                ['type' => 'm.room.history_visibility', 'state_key' => '', 'content' => ['history_visibility' => 'invited']],
+                ['type' => 'm.room.guest_access', 'state_key' => '', 'content' => ['guest_access' => 'forbidden']],
+            ],
+        ];
+        // A room name is not encrypted in Matrix. A conversation of two people gets no name.
+        if ($title !== null && trim($title) !== '') {
+            $body['name'] = trim($title);
+        }
+
+        return $body;
+    }
+
+    /**
      * The private-room createRoom body. Same no-human power clamp as the commons (the appservice is the
      * sole actor; access is gated off-Matrix), but PRIVATE: visibility private, NOT world_readable
      * (history 'shared' — the appservice creator still reads it to serve the in-app timeline), no alias.

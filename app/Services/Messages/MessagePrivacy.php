@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Services\Messages;
+
+use App\Services\Matrix\MatrixClientService;
+use App\Services\Matrix\MatrixPostingGateService;
+use App\Services\Matrix\MatrixRoomCreationService;
+use App\Support\SecretVault;
+
+/**
+ * The one class that says how a conversation is protected, and that says it truthfully.
+ *
+ *   matrix  The conversation is an encrypted Matrix room. The keys are in each person's own Matrix
+ *           app. This node cannot read the messages, so the page does not show or send them.
+ *   sealed  The messages are stored on this node, sealed with the node's vault. The node opens
+ *           them to show them. This is NOT end-to-end encryption, and the page says so.
+ *
+ * A conversation keeps the mode it was made with. A room that could not be made falls back to
+ * sealed, and the label follows the stored mode, never the wish.
+ */
+class MessagePrivacy
+{
+    public const SEALED = 'sealed';
+
+    public const MATRIX = 'matrix';
+
+    public function __construct(
+        private readonly MatrixRoomCreationService $rooms,
+        private readonly MatrixPostingGateService $posting,
+        private readonly MatrixClientService $client,
+    ) {}
+
+    /** Does this node run Matrix? The appservice keys are set when it does. */
+    public function matrixRuns(): bool
+    {
+        return trim((string) config('matrix.appservice.as_token')) !== '' && trim((string) config('matrix.appservice.hs_token')) !== '';
+    }
+
+    /** The mode a new conversation on this node asks for. */
+    public function wanted(): string
+    {
+        return config('messages.encryption', 'auto') !== 'sealed' && $this->matrixRuns() ? self::MATRIX : self::SEALED;
+    }
+
+    /**
+     * Makes the encrypted room of a conversation and invites its people. Returns the room id, or
+     * null when the room could not be made.
+     *
+     * @param  list<string>  $userIds
+     */
+    public function openRoom(?string $title, array $userIds, bool $direct): ?string
+    {
+        try {
+            $mxids = array_values($this->posting->matrixUserIdsFor($userIds));
+            $made = $this->rooms->createEncryptedRoom($title, $mxids, $direct);
+
+            return $made['room_id'] !== '' ? $made['room_id'] : null;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+    }
+
+    /** Takes one person out of an encrypted room. True when the homeserver did it. */
+    public function removeFromRoom(string $roomId, string $userId): bool
+    {
+        try {
+            $mxid = $this->posting->matrixUserIdsFor([$userId])[$userId] ?? null;
+            if ($mxid === null) {
+                return false;
+            }
+            $this->client->kick($roomId, $mxid, 'Removed from the conversation.');
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** Seals a text for one conversation. A sealed text copied to another conversation does not open. */
+    public function seal(string $conversationId, string $plain): string
+    {
+        return SecretVault::seal('dm:'.$conversationId, $plain);
+    }
+
+    public function open(string $conversationId, ?string $sealed): string
+    {
+        return $sealed === null || $sealed === '' ? '' : (string) SecretVault::open('dm:'.$conversationId, $sealed);
+    }
+
+    /**
+     * What the page says about a conversation's protection.
+     *
+     * @return array{mode: string, end_to_end: bool, sealed_at_rest: bool, readable_here: bool}
+     */
+    public function label(string $mode): array
+    {
+        $matrix = $mode === self::MATRIX;
+
+        return [
+            'mode' => $matrix ? self::MATRIX : self::SEALED,
+            'end_to_end' => $matrix,
+            'sealed_at_rest' => ! $matrix,
+            // The node has no key of an encrypted room, so this page cannot show its messages.
+            'readable_here' => ! $matrix,
+        ];
+    }
+}

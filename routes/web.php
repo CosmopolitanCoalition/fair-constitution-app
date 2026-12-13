@@ -336,6 +336,28 @@ Route::middleware('auth')->prefix('messenger')->group(function () {
     Route::post('/conversations/{key}/messages', [$m, 'send'])->where('key', $key)->middleware('throttle:30,1');
 });
 
+// Person-to-person messages (W-0546): the list of conversations, one conversation, files, calls, mute, block and report. Signed-in session only.
+Route::middleware('auth')->prefix('messages')->group(function () {
+    $d = \App\Http\Controllers\Personal\DirectMessagesController::class;
+    Route::get('/', [$d, 'page'])->name('messages.page');
+    Route::get('/list', [$d, 'index'])->middleware('throttle:120,1,dmx-list')->name('messages.list');
+    Route::post('/', [$d, 'start'])->middleware('throttle:20,1,dmx-start')->name('messages.start');
+    Route::delete('/blocks/{block}', [$d, 'unblock'])->whereUuid('block')->middleware('throttle:30,1,dmx-unblock')->name('messages.unblock');
+    Route::post('/reports/{report}', [$d, 'closeReport'])->whereUuid('report')->middleware('throttle:30,1,dmx-report-close')->name('messages.reports.close');
+    Route::get('/{id}', [$d, 'show'])->whereUuid('id')->middleware('throttle:240,1,dmx-show')->name('messages.show');
+    Route::post('/{id}/messages', [$d, 'send'])->whereUuid('id')->middleware('throttle:60,1,dmx-send')->name('messages.send');
+    Route::post('/{id}/messages/{message}/retry', [$d, 'retry'])->whereUuid(['id', 'message'])->middleware('throttle:30,1,dmx-retry')->name('messages.retry');
+    Route::delete('/{id}/messages/{message}', [$d, 'destroy'])->whereUuid(['id', 'message'])->middleware('throttle:60,1,dmx-delete')->name('messages.destroy');
+    Route::get('/{id}/files/{file}', [$d, 'file'])->whereUuid(['id', 'file'])->middleware('throttle:120,1,dmx-file')->name('messages.file');
+    Route::post('/{id}/read', [$d, 'read'])->whereUuid('id')->middleware('throttle:240,1,dmx-read')->name('messages.read');
+    Route::post('/{id}/mute', [$d, 'mute'])->whereUuid('id')->middleware('throttle:30,1,dmx-mute')->name('messages.mute');
+    Route::post('/{id}/leave', [$d, 'leave'])->whereUuid('id')->middleware('throttle:30,1,dmx-leave')->name('messages.leave');
+    Route::post('/{id}/block', [$d, 'block'])->whereUuid('id')->middleware('throttle:30,1,dmx-block')->name('messages.block');
+    Route::post('/{id}/report', [$d, 'report'])->whereUuid('id')->middleware('throttle:10,1,dmx-report')->name('messages.report');
+    Route::post('/{id}/call', [$d, 'call'])->whereUuid('id')->middleware('throttle:20,1,dmx-call')->name('messages.call');
+    Route::post('/{id}/call/token', [$d, 'callToken'])->whereUuid('id')->middleware('throttle:60,1,dmx-call-token')->name('messages.call.token');
+});
+
 // My workspace screens (calendar, tasks, contacts, inbox). The pages call the same API as outside
 // automation, here under the signed-in session (AuthenticateApiKey accepts a session).
 Route::middleware('auth')->get('/jarvis/bar/{state}', [\App\Http\Controllers\Personal\JarvisController::class, 'bar'])->name('jarvis.bar');
