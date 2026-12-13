@@ -177,7 +177,8 @@ class AssistantService
             return $this->runTool($userId, $short['tool'], $short['args'], 'router');
         }
         // No other tool took the words. The page tool answers that it does not know the page.
-        $best ??= $pageTool;
+        // W-0597: the short phrases ("go to") also sit inside other words ("go tomorrow"). With no page words, the page tool does not answer.
+        $best ??= $pageTool !== null && \App\Services\Devices\ScreenActs::words($norm) !== [] ? $pageTool : null;
         if ($best === null) {
             $try = 'Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".';
             // A shared key whose limit is spent is told first, when the node's model was not held back as well.

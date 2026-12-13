@@ -58,6 +58,11 @@ class AssistantChatController extends Controller
                 return response()->json(['text' => 'Guest mode does not share a picture of the screen.', 'mode' => 'router', 'tool' => null, 'denied' => 'guest-no-picture']);
             }
 
+            // W-0597 - a guest asks for a page. A page a guest may read opens. Any other page is refused. Nothing is kept.
+            if (($page = rescue(fn () => app(\App\Services\Devices\ScreenActs::class)->guestAnswer($data['message']), null, false)) !== null) {
+                return response()->json($page);
+            }
+
             return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['guest_household' => app(SharedDisplay::class)->household($request)]));
         }
 

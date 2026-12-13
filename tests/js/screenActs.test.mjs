@@ -132,3 +132,19 @@ test('every spoken page word of the node names a row of the page registry', asyn
         assert.ok(pairs.some(p => p[1] === word), `the word "${word}" is known`);
     }
 });
+
+test('an answer for a guest carries its act, and a refused answer carries none', async () => {
+    const { replyAct } = await import('../../resources/js/lib/screenActs.js');
+    const guestAct = act({ href: '/display', page: 'display-picker' });
+    assert.deepEqual(replyAct({ tool: 'show_page', denied: null, screen_act: guestAct }), guestAct);
+    assert.equal(replyAct({ tool: 'show_page', denied: 'guest-page', screen_act: guestAct }), null);
+    assert.equal(replyAct({ tool: 'agenda', denied: null, screen_act: guestAct }), null);
+    assert.equal(replyAct({ tool: 'show_page', denied: null }), null);
+    assert.equal(replyAct(null), null);
+    // The guest page runs the act with the same once-only rule as every other screen.
+    const went = [];
+    assert.equal(runScreenAct(replyAct({ tool: 'show_page', screen_act: guestAct }), { visit: h => went.push(h), here: () => '/display/guest', store: memory() }), true);
+    assert.deepEqual(went, ['/display']);
+    const page = await readFile(new URL('../../resources/js/Pages/Personal/DisplayGuest.vue', import.meta.url), 'utf8');
+    assert.match(page, /runScreenAct\(replyAct\(reply\),/);
+});
