@@ -41,6 +41,7 @@ async function fixture({ stored = null, path = '/workspace/tasks', title = 'Task
     const document = {
         title,
         documentElement: { lang: 'en-GB' },
+        querySelectorAll: () => [],
         addEventListener: (name, fn) => { (listeners[name] ??= []).push(fn); },
         querySelector: sel => (sel === 'main' ? {
             cloneNode: () => ({
@@ -156,7 +157,8 @@ test('the screen payload is path, title, text and trail, each within its limit',
     await api.send('add milk');
 
     const { screen } = posts[0].body;
-    assert.deepEqual(Object.keys(screen).sort(), ['path', 'text', 'title', 'trail']);
+    assert.deepEqual(Object.keys(screen).sort(), ['item', 'path', 'text', 'title', 'trail']);
+    assert.equal(screen.item, null, 'no item is marked on this page');
     assert.equal(screen.path, '/workspace/tasks');
     assert.equal(screen.title.length, 200);
     assert.equal(screen.text.length, 1500);
