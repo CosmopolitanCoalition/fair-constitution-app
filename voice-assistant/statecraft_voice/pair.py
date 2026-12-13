@@ -34,7 +34,11 @@ def main(argv=None):
     # The voice address ends in /assistant/voice. The pairing address sits beside it.
     base = settings()["api_url"].rsplit("/assistant/", 1)[0]
 
-    status, start = _post(base + "/devices/pair", {"name": name, "kind": "voice"})
+    try:
+        status, start = _post(base + "/devices/pair", {"name": name, "kind": "voice"})
+    except OSError as e:
+        print("The node did not answer at %s (%s). Check api_url in the settings." % (base, e), file=sys.stderr)
+        return 1
     if status != 201 or "code" not in start:
         print("The node did not give a code (answer %s). Check api_url in the settings." % status, file=sys.stderr)
         return 1

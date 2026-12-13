@@ -253,4 +253,28 @@ class DevicePairingTest extends TestCase
         $this->actingAs($ann)->deleteJson("/connections/keys/{$made['id']}")->assertNoContent();
         $this->actingAs($ann)->getJson('/settings/interfaces/list')->assertJsonCount(0, 'keys');
     }
+
+    public function test_a_display_opened_with_a_pin_cannot_pair_a_device_or_change_a_key(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $paired = $this->device('Hall screen', 'tv');
+        $this->actingAs($ann)->postJson('/settings/interfaces/pair', ['code' => $paired['code'], 'allowed' => 'display'])->assertStatus(201);
+        $this->postJson('/api/v1/devices/pair/poll', ['poll_token' => $paired['poll_token']])->assertOk();
+        $id = DB::table('device_pairings')->value('id');
+        $handMade = ApiKeys::issue((string) $ann->id, 'Automation', ['calendar:read']);
+        $d = $this->device();
+
+        // A short PIN must not be the way to a new key. The page is still readable.
+        $this->withSession(['kiosk' => true, 'display' => ['opened_by' => 'pin']]);
+        $this->postJson('/settings/interfaces/pair', ['code' => $d['code'], 'allowed' => 'both'])->assertForbidden();
+        $this->postJson('/settings/interfaces/pair/check', ['code' => $d['code']])->assertForbidden();
+        $this->deleteJson("/settings/interfaces/devices/$id")->assertForbidden();
+        $this->putJson("/settings/interfaces/keys/{$handMade['id']}/expiry", ['days' => 700])->assertForbidden();
+        $this->getJson('/settings/interfaces/list')->assertOk()->assertJsonCount(1, 'devices');
+
+        $this->assertSame('waiting', DB::table('device_pairings')->where('name', 'Kitchen speaker')->value('status'));
+        $this->assertSame('paired', DB::table('device_pairings')->where('id', $id)->value('status'));
+        $this->assertNull(DB::table('api_keys')->where('id', $handMade['id'])->value('expires_at'));
+        $this->assertSame(2, DB::table('api_keys')->whereNull('revoked_at')->count());
+    }
 }
