@@ -54,6 +54,8 @@ Schedule::command('node:measure')->hourlyAt(20)->withoutOverlapping(30)->onOneSe
 Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Join requests, decisions and link endings that another node has not received yet are sent again. Nothing owed means two small queries.
 Schedule::command('links:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Consent ledger entries that another node has not received yet are sent again. Nothing owed means one small query.
+Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────
 // THE run's only liveness root. The old self-rescheduling orchestrator tick

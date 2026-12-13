@@ -310,6 +310,40 @@ class JoinLinks
         return $row !== null && in_array($scope, $this->listOf($row->scopes), true);
     }
 
+    /**
+     * The links this person stands on, each with the sides they stand on: 'requester', 'target'
+     * or both. With a link id it answers for that one link and uses the binding approver check.
+     * The consent ledger asks here who may give or take back a grant under a link.
+     *
+     * @return list<array{link: object, sides: list<string>}>
+     */
+    public function linksOf(User $by, ?string $linkId = null): array
+    {
+        if (! $this->ready() || ($linkId !== null && ! Str::isUuid($linkId))) {
+            return [];
+        }
+        $s = $this->standing($by);
+        $rows = $linkId !== null
+            ? DB::table('peer_links')->where('id', $linkId)->limit(1)->get()
+            : DB::table('peer_links')->where(fn ($q) => $q->where(fn ($w) => $this->whereRequesterSide($w, $s))->orWhere(fn ($w) => $this->whereTargetSide($w, $s)))
+                ->orderBy('status')->orderByDesc('created_at')->limit(self::LIST_LIMIT)->get();
+        $out = [];
+        foreach ($rows as $row) {
+            $sides = [];
+            if ($this->onRequesterSide($row, $s)) {
+                $sides[] = 'requester';
+            }
+            if ($this->onTargetSide($row, $s) && ($linkId === null || $this->approves($by, (string) $row->kind, $row->target_id !== null ? (string) $row->target_id : null))) {
+                $sides[] = 'target';
+            }
+            if ($sides !== []) {
+                $out[] = ['link' => $row, 'sides' => $sides];
+            }
+        }
+
+        return $out;
+    }
+
     // ── What the Sharing page shows ──────────────────────────────────────────────────────────
 
     /** My links, my requests, and the requests that wait for me. */

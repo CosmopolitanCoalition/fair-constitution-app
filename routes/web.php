@@ -419,6 +419,18 @@ Route::middleware('auth')->prefix('node/links')->group(function () {
     Route::post('/{id}/end', [$jl, 'end'])->whereUuid('id')->middleware('throttle:30,1,jv-node-links-end')->name('node.links.end');
 });
 
+// Consent ledger (W-0503): the page "What I share and what is shared with me", and the share, change, withdraw, give back and history actions.
+Route::middleware('auth')->prefix('settings/sharing')->group(function () {
+    $cn = \App\Http\Controllers\Personal\ConsentController::class;
+    Route::get('/', [$cn, 'page'])->name('settings.sharing');
+    Route::get('/list', [$cn, 'data'])->middleware('throttle:60,1,jv-consent-data')->name('settings.sharing.list');
+    Route::post('/', [$cn, 'store'])->middleware('throttle:20,1,jv-consent-share')->name('settings.sharing.store');
+    Route::post('/{id}', [$cn, 'update'])->whereUuid('id')->middleware('throttle:30,1,jv-consent-change')->name('settings.sharing.update');
+    Route::post('/{id}/withdraw', [$cn, 'withdraw'])->whereUuid('id')->middleware('throttle:30,1,jv-consent-end')->name('settings.sharing.withdraw');
+    Route::post('/{id}/release', [$cn, 'release'])->whereUuid('id')->middleware('throttle:30,1,jv-consent-end')->name('settings.sharing.release');
+    Route::get('/{id}/history', [$cn, 'history'])->whereUuid('id')->middleware('throttle:60,1,jv-consent-data')->name('settings.sharing.history');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against
