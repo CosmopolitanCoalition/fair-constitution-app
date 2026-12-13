@@ -1,0 +1,112 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   The shared working-page look: cards, form fields, buttons, lists, pills and
+   notices. One set of rules for every page, so a card on a Personal page looks
+   the same as a card on a Settings page.
+
+   Three places switch these rules on:
+     .settings            the frame of the Settings area (settings.css)
+     .app-setting-card    a card anywhere in the app
+     .settings-card       the older name for the same card
+   Inside any of them a page writes ordinary labels, inputs, lists and tables
+   and gets the shared look. Tap targets are 2.75rem high.
+
+   The last block gives a plain button, input, select or textarea inside
+   PageScaffold (.page-scaffold) the same look when it has no class at all.
+   Those rules have no weight, so any class or scoped style wins over them.
+
+   This file loads before settings.css. Rules there that share a weight with
+   rules here keep the last word, as they did when both lived in one file.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Cards. */
+.app-setting-card, .settings-card { padding: var(--space-5); border: 1px solid var(--gov-border); border-radius: .75rem; background: var(--gov-surface); margin: 0; display: grid; gap: var(--space-4); }
+@media (min-width: 40rem) { .app-setting-card, .settings-card { padding: var(--space-6); } }
+.app-setting-card .app-setting-card { background: var(--gov-surface-subtle); }
+.app-setting-card > h2, .settings-card > h2 { margin: 0; font-size: var(--text-xl); }
+.app-setting-card > h3, .settings-card > h3 { margin: 0; font-size: var(--text-lg); }
+.app-setting-card p, .settings-card p { margin: 0; max-inline-size: 46rem; }
+.settings .muted, .app-setting-card .muted, .settings-card .muted { color: var(--gov-fg-muted); }
+.settings code, .app-setting-card code, .settings-card code { overflow-wrap: anywhere; }
+.settings pre, .app-setting-card pre, .settings-card pre { padding: var(--space-3); border-radius: var(--radius-md); background: var(--gov-bg); border: 1px solid var(--gov-border); font-size: var(--text-sm); margin: 0; }
+
+/* Forms: the label sits above its field and the field fills the row. */
+.settings form, .app-setting-card form, .settings-card form { display: grid; gap: var(--space-4); max-inline-size: 40rem; }
+.settings form.cluster, .app-setting-card form.cluster, .settings-card form.cluster { display: flex; align-items: flex-end; max-inline-size: none; }
+.settings label, .app-setting-card label, .settings-card label { display: grid; gap: var(--space-2); font-weight: var(--weight-medium); color: var(--gov-fg-strong); }
+.settings label:has(> input[type="checkbox"]), .settings label:has(> input[type="radio"]),
+.app-setting-card label:has(> input[type="checkbox"]), .app-setting-card label:has(> input[type="radio"]),
+.settings-card label:has(> input[type="checkbox"]), .settings-card label:has(> input[type="radio"]) { display: flex; align-items: center; gap: var(--space-3); min-block-size: 2.75rem; font-weight: var(--weight-regular); }
+.settings input:not([type="checkbox"]):not([type="radio"]), .settings select, .settings textarea,
+.app-setting-card input:not([type="checkbox"]):not([type="radio"]), .app-setting-card select, .app-setting-card textarea,
+.settings-card input:not([type="checkbox"]):not([type="radio"]), .settings-card select, .settings-card textarea {
+  inline-size: 100%; min-block-size: 2.75rem; padding: var(--space-2) var(--space-3); font: inherit; font-weight: var(--weight-regular);
+  color: var(--gov-fg); background: var(--gov-bg); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md); }
+.settings input[type="checkbox"], .settings input[type="radio"],
+.app-setting-card input[type="checkbox"], .app-setting-card input[type="radio"],
+.settings-card input[type="checkbox"], .settings-card input[type="radio"] { inline-size: 1.35rem; block-size: 1.35rem; flex: none; accent-color: var(--gov-primary); }
+.settings textarea, .app-setting-card textarea, .settings-card textarea { font-family: var(--font-mono); font-size: var(--text-sm); }
+.settings input:focus-visible, .settings select:focus-visible, .settings textarea:focus-visible,
+.app-setting-card input:focus-visible, .app-setting-card select:focus-visible, .app-setting-card textarea:focus-visible,
+.settings-card input:focus-visible, .settings-card select:focus-visible, .settings-card textarea:focus-visible { outline: 2px solid var(--gov-focus); outline-offset: 2px; }
+.settings fieldset, .app-setting-card fieldset, .settings-card fieldset { border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-1); margin: 0; }
+.settings legend, .app-setting-card legend, .settings-card legend { padding-inline: var(--space-2); font-weight: var(--weight-medium); }
+
+/* Buttons: the .btn classes of components.css, at tap-target height. */
+.settings .btn, .app-setting-card .btn, .settings-card .btn { min-block-size: 2.75rem; padding-inline: var(--space-5); justify-self: start; }
+.app-setting-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.settings details > summary, .app-setting-card details > summary, .settings-card details > summary { cursor: pointer; min-block-size: 2.75rem; display: flex; align-items: center; color: var(--gov-link); }
+
+/* Lists of things a person owns: one row each, actions at the end.
+   Inside the Settings frame every list is a row list. In a card on any other
+   page the row look goes to a list with no class and to .settings-list. A list
+   that carries its own class (a tile grid, a tab strip) keeps its own design.
+   :where() adds no weight, so the three scopes weigh the same. */
+.settings ul, .app-setting-card ul:where(:not([class]), .settings-list), .settings-card ul:where(:not([class]), .settings-list) { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.settings ul > li, .app-setting-card ul:where(:not([class]), .settings-list) > li, .settings-card ul:where(:not([class]), .settings-list) > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-subtle); }
+.settings ul > li > .btn:first-of-type, .app-setting-card ul:where(:not([class]), .settings-list) > li > .btn:first-of-type, .settings-card ul:where(:not([class]), .settings-list) > li > .btn:first-of-type { margin-inline-start: auto; }
+.settings ul > li > .app-setting-card, .settings ul > li > form,
+.app-setting-card ul:where(:not([class]), .settings-list) > li > .app-setting-card, .app-setting-card ul:where(:not([class]), .settings-list) > li > form,
+.settings-card ul:where(:not([class]), .settings-list) > li > .app-setting-card, .settings-card ul:where(:not([class]), .settings-list) > li > form { flex-basis: 100%; }
+.settings table, .app-setting-card table, .settings-card table { inline-size: 100%; border-collapse: collapse; }
+.settings th, .settings td, .app-setting-card th, .app-setting-card td, .settings-card th, .settings-card td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--gov-border); vertical-align: top; }
+
+/* A plain list of rows: members, shared spaces. */
+.settings-list { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-2); }
+.settings-list > li { padding: var(--space-2) 0; border-bottom: 1px solid var(--gov-border); flex-wrap: wrap; }
+.settings-list > li:last-child { border-bottom: 0; }
+
+/* Status. Never colour alone: each pill carries a word and a mark. */
+.settings-pill { display: inline-flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-3); border-radius: 999px; font-size: var(--text-sm); font-weight: var(--weight-medium);
+  border: 1px solid var(--gov-border-strong); color: var(--gov-fg-muted); }
+.settings-pill::before { content: "○"; }
+.settings-pill--ok { border-color: color-mix(in oklch, var(--status-success) 60%, transparent); color: var(--status-success-fg); background: color-mix(in oklch, var(--status-success) 16%, transparent); }
+.settings-pill--ok::before { content: "✓"; }
+.settings-pill--warn { border-color: color-mix(in oklch, var(--status-warning) 60%, transparent); color: var(--status-warning-fg); background: color-mix(in oklch, var(--status-warning) 16%, transparent); }
+.settings-pill--warn::before { content: "!"; font-weight: var(--weight-bold); }
+.settings-notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--gov-border-strong); background: var(--gov-surface-2); }
+.settings-notice--error { border-color: color-mix(in oklch, var(--status-danger) 60%, transparent); color: var(--status-danger-fg); }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Defaults inside PageScaffold. A button, input, select or textarea that has
+   no class gets the shared look. :where() gives these rules no weight, so a
+   class, a utility or a scoped page style always wins over them.
+   ────────────────────────────────────────────────────────────────────────── */
+:where(.page-scaffold) :where(button:not([class]), input:not([class]):is([type="submit"], [type="button"], [type="reset"])) {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-block-size: 2.75rem; padding-block: var(--space-2); padding-inline: var(--space-5);
+  border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md);
+  background: var(--gov-surface-2); color: var(--gov-fg-strong);
+  font-family: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--lh-sm); cursor: pointer;
+  transition: background-color var(--dur) var(--ease-standard), border-color var(--dur) var(--ease-standard), color var(--dur) var(--ease-standard); }
+:where(.page-scaffold) :where(button:not([class]), input:not([class]):is([type="submit"], [type="button"], [type="reset"])):where(:hover) { border-color: var(--gov-fg-subtle); color: var(--gov-fg); }
+/* The button that sends a form is the main action of that form. */
+:where(.page-scaffold) :where(button:not([class])[type="submit"], input:not([class])[type="submit"]) { background: var(--gov-primary); border-color: var(--gov-primary); color: var(--gov-primary-fg); }
+:where(.page-scaffold) :where(button:not([class])[type="submit"], input:not([class])[type="submit"]):where(:hover) { background: var(--gov-primary-hover); border-color: var(--gov-primary-hover); color: var(--gov-primary-fg); }
+:where(.page-scaffold) :where(button:not([class]), input:not([class])):where([disabled], [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
+:where(.page-scaffold) :where(
+  input:not([class]):not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], [type="image"], [type="submit"], [type="button"], [type="reset"]),
+  select:not([class]), textarea:not([class])) {
+  max-inline-size: 100%; min-block-size: 2.75rem; padding: var(--space-2) var(--space-3); font: inherit; font-weight: var(--weight-regular);
+  color: var(--gov-fg); background: var(--gov-bg); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md); }
+:where(.page-scaffold) :where(input:not([class]):is([type="checkbox"], [type="radio"])) { inline-size: 1.35rem; block-size: 1.35rem; flex: none; accent-color: var(--gov-primary); }

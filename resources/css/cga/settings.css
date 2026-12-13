@@ -1,7 +1,9 @@
 /* ──────────────────────────────────────────────────────────────────────────
    The Settings area: one look for every personal settings page, from a phone
-   to a television. Plain forms get their styling from the `.settings` scope,
-   so a page writes ordinary labels and inputs. Tap targets are 2.75rem high.
+   to a television. This file holds only what belongs to the Settings frame:
+   the two-column layout, the navigation, the tiles and the numbered steps.
+   Cards, form fields, buttons, lists, pills and notices are in surface.css,
+   so they look the same on a Settings page and on any other page.
    ────────────────────────────────────────────────────────────────────────── */
 .settings { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 64rem) { .settings { grid-template-columns: 17rem minmax(0, 1fr); gap: var(--space-8); } }
@@ -23,53 +25,6 @@
   .settings > .settings-nav a[aria-current="page"] small { color: color-mix(in oklch, var(--gov-primary-fg) 80%, transparent); }
 }
 .settings-body { display: grid; gap: var(--space-5); min-inline-size: 0; }
-
-/* Cards. */
-.settings .app-setting-card, .settings-card { padding: var(--space-5); border: 1px solid var(--gov-border); border-radius: .75rem; background: var(--gov-surface); margin: 0; display: grid; gap: var(--space-4); }
-@media (min-width: 40rem) { .settings .app-setting-card, .settings-card { padding: var(--space-6); } }
-.settings .app-setting-card .app-setting-card { background: var(--gov-surface-subtle); }
-.settings .app-setting-card > h2, .settings-card > h2 { margin: 0; font-size: var(--text-xl); }
-.settings .app-setting-card > h3, .settings-card > h3 { margin: 0; font-size: var(--text-lg); }
-.settings .app-setting-card p, .settings-card p { margin: 0; max-inline-size: 46rem; }
-.settings .muted { color: var(--gov-fg-muted); }
-.settings code { overflow-wrap: anywhere; }
-.settings pre { padding: var(--space-3); border-radius: var(--radius-md); background: var(--gov-bg); border: 1px solid var(--gov-border); font-size: var(--text-sm); margin: 0; }
-
-/* Forms: the label sits above its field and the field fills the row. */
-.settings form { display: grid; gap: var(--space-4); max-inline-size: 40rem; }
-.settings form.cluster { display: flex; align-items: flex-end; max-inline-size: none; }
-.settings label { display: grid; gap: var(--space-2); font-weight: var(--weight-medium); color: var(--gov-fg-strong); }
-.settings label:has(> input[type="checkbox"]), .settings label:has(> input[type="radio"]) { display: flex; align-items: center; gap: var(--space-3); min-block-size: 2.75rem; font-weight: var(--weight-regular); }
-.settings input:not([type="checkbox"]):not([type="radio"]), .settings select, .settings textarea {
-  inline-size: 100%; min-block-size: 2.75rem; padding: var(--space-2) var(--space-3); font: inherit; font-weight: var(--weight-regular);
-  color: var(--gov-fg); background: var(--gov-bg); border: 1px solid var(--gov-border-strong); border-radius: var(--radius-md); }
-.settings input[type="checkbox"], .settings input[type="radio"] { inline-size: 1.35rem; block-size: 1.35rem; flex: none; accent-color: var(--gov-primary); }
-.settings textarea { font-family: var(--font-mono); font-size: var(--text-sm); }
-.settings input:focus-visible, .settings select:focus-visible, .settings textarea:focus-visible { outline: 2px solid var(--gov-focus); outline-offset: 2px; }
-.settings fieldset { border: 1px solid var(--gov-border); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-1); margin: 0; }
-.settings legend { padding-inline: var(--space-2); font-weight: var(--weight-medium); }
-.settings .btn { min-block-size: 2.75rem; padding-inline: var(--space-5); justify-self: start; }
-.settings .app-setting-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-
-/* Lists of things a person owns: one row each, actions at the end. */
-.settings ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
-.settings ul > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--gov-border); border-radius: var(--radius-lg); background: var(--gov-surface-subtle); }
-.settings ul > li > .btn:first-of-type { margin-inline-start: auto; }
-.settings ul > li > .app-setting-card, .settings ul > li > form { flex-basis: 100%; }
-.settings table { inline-size: 100%; border-collapse: collapse; }
-.settings th, .settings td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--gov-border); vertical-align: top; }
-
-/* Status. Never colour alone: each pill carries a word and a mark. */
-.settings-pill { display: inline-flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-3); border-radius: 999px; font-size: var(--text-sm); font-weight: var(--weight-medium);
-  border: 1px solid var(--gov-border-strong); color: var(--gov-fg-muted); }
-.settings-pill::before { content: "○"; }
-.settings-pill--ok { border-color: color-mix(in oklch, var(--status-success) 60%, transparent); color: var(--status-success-fg); background: color-mix(in oklch, var(--status-success) 16%, transparent); }
-.settings-pill--ok::before { content: "✓"; }
-.settings-pill--warn { border-color: color-mix(in oklch, var(--status-warning) 60%, transparent); color: var(--status-warning-fg); background: color-mix(in oklch, var(--status-warning) 16%, transparent); }
-.settings-pill--warn::before { content: "!"; font-weight: var(--weight-bold); }
-.settings-notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--gov-border-strong); background: var(--gov-surface-2, var(--gov-surface)); }
-.settings-notice--error { border-color: color-mix(in oklch, var(--status-danger) 60%, transparent); color: var(--status-danger-fg); }
 
 /* Tiles: the hub and the list of services. */
 .settings-tiles { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
@@ -97,13 +52,7 @@ a.settings-tile:hover, a.settings-tile:focus-visible { border-color: var(--gov-p
 .settings-group-title { margin: var(--space-4) 0 0; font-size: var(--text-xl); }
 
 /* A key field hides what is typed without being a password field, so a browser never offers a saved sign-in password for it. */
-.settings input.settings-secret { -webkit-text-security: disc; font-family: var(--font-mono); }
-.settings input.settings-secret:placeholder-shown { -webkit-text-security: none; font-family: inherit; }
+.app-setting-card input.settings-secret, .settings-card input.settings-secret, .settings input.settings-secret { -webkit-text-security: disc; font-family: var(--font-mono); }
+.app-setting-card input.settings-secret:placeholder-shown, .settings-card input.settings-secret:placeholder-shown, .settings input.settings-secret:placeholder-shown { -webkit-text-security: none; font-family: inherit; }
 .settings-tile { grid-template-rows: auto auto 1fr auto; }
 .settings-tile .btn { align-self: end; justify-self: start; }
-.settings details > summary { cursor: pointer; min-block-size: 2.75rem; display: flex; align-items: center; color: var(--gov-link); }
-
-/* A plain list of rows inside a settings card: members, shared spaces. */
-.settings-list { list-style: none; margin: 0 0 var(--space-4, 1rem); padding: 0; display: grid; gap: var(--space-2, 0.5rem); }
-.settings-list > li { padding: var(--space-2, 0.5rem) 0; border-bottom: 1px solid var(--border, rgba(127, 127, 127, 0.25)); flex-wrap: wrap; }
-.settings-list > li:last-child { border-bottom: 0; }
