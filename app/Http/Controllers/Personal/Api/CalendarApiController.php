@@ -42,6 +42,8 @@ class CalendarApiController extends Controller
         DB::table('personal_events')->insert($this->row($d) + [
             'id' => $id, 'user_id' => $r->user()->id, 'calendar_id' => $cal->id, 'created_at' => now(), 'updated_at' => now(),
         ]);
+        // Tell the person's other screens that an event was added (ids only, W-0590).
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'event', $id, 'added');
 
         return response()->json(['data' => DB::table('personal_events')->find($id)], 201);
     }
@@ -55,6 +57,7 @@ class CalendarApiController extends Controller
         abort_if(CarbonImmutable::parse($ends)->lte(CarbonImmutable::parse($starts)), 422, 'The end must be after the start.');
         abort_if(! ($d['force'] ?? false) && $this->conflicts($r->user()->id, $starts, $ends, $e->id), 409, 'That time overlaps another event.');
         DB::table('personal_events')->where('id', $e->id)->update($this->row($d) + ['updated_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $e->user_id], 'event', (string) $e->id, 'changed');
 
         return ['data' => DB::table('personal_events')->find($e->id)];
     }
@@ -63,6 +66,7 @@ class CalendarApiController extends Controller
     {
         $e = $this->own($r, $id);
         DB::table('personal_events')->where('id', $e->id)->update(['status' => 'cancelled', 'updated_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $e->user_id], 'event', (string) $e->id, 'changed');
 
         return ['data' => DB::table('personal_events')->find($e->id)];
     }
@@ -149,6 +153,9 @@ class CalendarApiController extends Controller
                 + ['id' => (string) Str::uuid(), 'created_at' => now()],
             );
         }
+
+        // One row for the whole pull: the screens load the list again.
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'event', null, 'synced');
 
         return ['synced' => count($d['events'])];
     }

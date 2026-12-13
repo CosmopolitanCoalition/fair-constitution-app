@@ -41,6 +41,8 @@ class NotesApiController extends Controller
         $this->checkHousehold($r, $d);
         $id = (string) Str::uuid();
         DB::table('personal_notes')->insert($d + ['id' => $id, 'user_id' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
+        // Tell the person's other screens that a note was added (ids only, W-0590).
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'note', $id, 'added');
 
         return response()->json(['data' => DB::table('personal_notes')->find($id)], 201);
     }
@@ -51,6 +53,7 @@ class NotesApiController extends Controller
         $d = $this->rules($r, false);
         $this->checkHousehold($r, $d);
         DB::table('personal_notes')->where('id', $n->id)->update($d + ['updated_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $n->user_id], 'note', (string) $n->id, 'changed');
 
         return ['data' => DB::table('personal_notes')->find($n->id)];
     }
@@ -59,6 +62,7 @@ class NotesApiController extends Controller
     {
         $n = $this->own($r, $id);
         DB::table('personal_notes')->where('id', $n->id)->update(['deleted_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $n->user_id], 'note', (string) $n->id, 'removed');
 
         return response()->noContent();
     }

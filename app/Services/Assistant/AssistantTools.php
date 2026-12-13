@@ -210,6 +210,7 @@ class AssistantTools
                 'id' => $id, 'user_id' => $userId, 'title' => Str::limit($title, 240, ''), 'status' => 'open',
                 'priority' => 3, 'created_at' => now(), 'updated_at' => now(),
             ]);
+            app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'task', $id, 'added');
 
             return ['text' => 'Added the task: '.Str::limit($title, 240, '').'.', 'data' => ['task_id' => $id]];
         }
@@ -233,6 +234,7 @@ class AssistantTools
             }
             $id = (string) Str::uuid();
             DB::table('personal_notes')->insert(['id' => $id, 'user_id' => $userId, 'section' => $section, 'body' => Str::limit($body, 20000, ''), 'created_at' => now(), 'updated_at' => now()]);
+            app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'note', $id, 'added');
 
             return ['text' => 'Saved to '.['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section].'.', 'data' => ['note_id' => $id]];
         }

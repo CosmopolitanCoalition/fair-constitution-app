@@ -117,5 +117,7 @@ class Approvals
                 'body' => $answer, 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
+        // A Decisions note was filed. The person's open note screens load their list again (W-0590).
+        app(\App\Services\Personal\ChangeFeed::class)->record($uid, 'note', null, 'synced');
     }
 }

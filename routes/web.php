@@ -459,6 +459,8 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::post('/overlay/ui', [$ov, 'screen'])->middleware('throttle:60,1,jv-overlay-ui')->name('workspace.overlay.ui');
     Route::post('/overlay/decide', [$ov, 'decide'])->middleware('throttle:60,1,jv-overlay-decide')->name('workspace.overlay.decide');
     Route::prefix('api')->middleware('throttle:240,1,jv-wapi')->group(base_path('routes/personal.php'));
+    // W-0590 change feed: what changed for the signed-in person since a sequence number (ids and kinds only).
+    Route::get('/changes', [\App\Http\Controllers\Personal\ChangeFeedController::class, 'since'])->middleware('throttle:120,1,jv-chf-read')->name('workspace.changes');
 });
 
 // W-0554 sound and tracks: where sound plays (this screen or a speaker), the player's track choices, and one file for a speaker.
