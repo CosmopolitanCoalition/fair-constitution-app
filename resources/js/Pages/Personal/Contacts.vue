@@ -99,7 +99,7 @@ useSpoken('list', cmd => {
                     <Btn variant="secondary" :disabled="busy" @click="show(c.id)">{{ c.name }}</Btn>
                     <span class="muted"> {{ [c.organization, c.phone, c.email].filter(Boolean).join(' · ') }}</span>
                     <span v-if="c.contact_class !== 'standard'"> · {{ t('c_personal.crm_class_' + c.contact_class) }}</span>
-                    <span v-if="c.external_source" class="muted"> · {{ t('c_personal.mac_from', { account: accountName(c.external_source) }) }}</span>
+                    <span v-if="c.external_source && c.user_id === me" class="muted"> · {{ t('c_personal.mac_from', { account: accountName(c.external_source) }) }}</span>
                 </li>
             </ul>
         </section>
@@ -107,7 +107,7 @@ useSpoken('list', cmd => {
         <section v-if="open" class="app-setting-card" aria-labelledby="one-contact" :data-assistant-item="assistantItem('contact', open.contact.id)">
             <h2 id="one-contact">{{ open.contact.name }}</h2>
             <p class="muted">{{ [open.contact.organization, open.contact.phone, open.contact.email].filter(Boolean).join(' · ') }}</p>
-            <p v-if="open.contact.external_source" class="muted">{{ t('c_personal.mac_from', { account: accountName(open.contact.external_source) }) }}</p>
+            <p v-if="open.contact.external_source && open.contact.user_id === me" class="muted">{{ t('c_personal.mac_from', { account: accountName(open.contact.external_source) }) }}</p>
             <WhoCanSee v-if="open.contact.user_id === me" :key="open.contact.id" kind="contact" :id="open.contact.id" />
             <p v-else class="muted">{{ t('c_personal.aur_shared_card') }}</p>
             <h3>{{ t('c_personal.crm_followups') }}</h3>

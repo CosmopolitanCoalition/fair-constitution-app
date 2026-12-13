@@ -158,6 +158,7 @@ class ProviderAccounts
                 $out['kept'] += $q->update(['external_source' => null, 'external_id' => null, 'updated_at' => now()]);
             } else {
                 $out['events'] += $q->delete();
+                $this->forgetLinks('event', $ids);
             }
         }
 
@@ -177,29 +178,53 @@ class ProviderAccounts
             $gone = array_values(array_diff($ids, $own));
             if ($gone !== []) {
                 $out['contacts'] += DB::table('crm_contacts')->where('user_id', $userId)->whereIn('id', $gone)->delete();
+                $this->forgetLinks('contact', $gone);
             }
         }
 
         $out['done'] = ! $this->hasItems($userId, $key, $keep);
         if ($out['done']) {
             // The calendar that held the account's events. It stays as the person's own when it still holds events.
+            // Its source becomes "kept". The source "native" names the one calendar that new events go to by default.
             foreach (DB::table('personal_calendars')->where('user_id', $userId)->where('source', $key)->limit(20)->pluck('id') as $calendarId) {
                 $used = $keep || DB::table('personal_events')->where('calendar_id', $calendarId)->exists();
-                $used
-                    ? DB::table('personal_calendars')->where('id', $calendarId)->update(['source' => 'native', 'updated_at' => now()])
-                    : DB::table('personal_calendars')->where('id', $calendarId)->delete();
+                if ($used) {
+                    DB::table('personal_calendars')->where('id', $calendarId)->update(['source' => 'kept', 'updated_at' => now()]);
+                } else {
+                    DB::table('personal_calendars')->where('id', $calendarId)->delete();
+                    $this->forgetLinks('calendar', [(string) $calendarId]);
+                }
             }
         }
         // One feed row per kind: the person's open screens load their lists again.
         $feed = app(\App\Services\Personal\ChangeFeed::class);
-        if ($out['events'] > 0) {
+        if ($out['events'] > 0 || $out['kept'] > 0) {
             $feed->record($userId, 'event', null, 'synced');
         }
-        if ($out['contacts'] > 0) {
+        if ($out['contacts'] > 0 || $out['kept'] > 0) {
             $feed->record($userId, 'contact', null, 'synced');
         }
 
         return $out;
+    }
+
+    /**
+     * Rows in other tables that name removed items by id and have no foreign key: the "who can see
+     * this" rows, and the contact link of an outside thread. One bounded statement per table.
+     *
+     * @param  list<string>  $ids
+     */
+    private function forgetLinks(string $kind, array $ids): void
+    {
+        if ($ids === []) {
+            return;
+        }
+        if (Schema::hasTable('item_audiences')) {
+            DB::table('item_audiences')->where('kind', $kind)->whereIn('item_id', $ids)->delete();
+        }
+        if ($kind === 'contact' && Schema::hasTable('outside_threads')) {
+            DB::table('outside_threads')->whereIn('contact_id', $ids)->update(['contact_id' => null, 'updated_at' => now()]);
+        }
     }
 
     /** True while rows of this account are left to remove or hand over. */

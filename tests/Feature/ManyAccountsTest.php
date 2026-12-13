@@ -195,7 +195,7 @@ class ManyAccountsTest extends TestCase
         $this->assertSame(1, DB::table('personal_events')->where('user_id', $u->id)->whereNull('external_source')->count());
         $this->assertSame(4, DB::table('crm_contacts')->where('user_id', $u->id)->count());
         $this->assertSame(2, DB::table('crm_contacts')->where('user_id', $u->id)->whereNull('external_source')->count());
-        $this->assertSame('native', DB::table('personal_calendars')->where(['user_id' => $u->id, 'name' => 'Work'])->value('source'));
+        $this->assertSame('kept', DB::table('personal_calendars')->where(['user_id' => $u->id, 'name' => 'Work'])->value('source'));
         $this->assertSame(1, DB::table('mail_messages')->where(['user_id' => $u->id, 'account' => 'microsoft.work'])->count());
         // The Home account's items keep their mark.
         $this->assertSame(1, DB::table('personal_events')->where(['user_id' => $u->id, 'external_source' => 'microsoft'])->count());

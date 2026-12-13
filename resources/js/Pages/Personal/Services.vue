@@ -73,10 +73,13 @@ const sync = p => run(p.key, async () => { const r = await call(`/${p.key}/sync`
 const keepItems = reactive({});
 const copies = p => ['microsoft', 'google'].includes(p.id);
 const remove = p => run(p.key, async () => {
-    for (let i = 0; i < 50; i++) {
+    let done = false;
+    for (let i = 0; i < 50 && !done; i++) {
         const r = await call(`/${p.key}`, 'DELETE', { keep_items: Boolean(keepItems[p.key]) });
-        if (!r || r.done !== false) break;
+        done = !r || r.done !== false;
     }
+    // The account is still there when its items are not all gone. The person presses the button again.
+    if (!done) throw new Error(t('c_personal.failed'));
     delete forms[p.key]; openKey.value = ''; notice.value = t('c_personal.mac_removed'); refresh();
 });
 const act = (p, a) => run(p.key, async () => {
