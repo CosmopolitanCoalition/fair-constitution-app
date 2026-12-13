@@ -164,7 +164,9 @@ class AssistantService
         }
         // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
         $pageTool = null;
-        if ($best !== null && $best['tool'] === 'show_page' && \App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null) {
+        if ($best !== null && $best['tool'] === 'show_page' && (\App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null
+                // A guest on a shared display reads what is shared; the page tool is refused there, so the words keep their read answer.
+                || \App\Support\DisplaySession::isGuest(request()))) {
             $pageTool = $best;
             $best = null;
         }
