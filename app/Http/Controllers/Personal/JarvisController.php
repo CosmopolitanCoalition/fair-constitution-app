@@ -3,19 +3,15 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Home\HomeNow;
 use App\Services\Node\NodeChoices;
+use App\Support\HomePage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
-/** The Jarvis home screen, its "right now" data, the screen-bar switch and the voice settings. */
+/** The voice page, the "right now" data of the workspace API, the screen-bar switch and the voice settings. The home page is HomeController. */
 class JarvisController extends Controller
 {
-    public function home()
-    {
-        return Inertia::render('Personal/Home');
-    }
-
     public function voice()
     {
         return Inertia::render('Personal/Voice');
@@ -26,28 +22,15 @@ class JarvisController extends Controller
     {
         abort_unless(in_array($state, ['on', 'off'], true), 404);
         $state === 'on' ? $request->session()->put('jarvis_shell', true) : $request->session()->forget('jarvis_shell');
-        $to = (string) $request->query('to', '/workspace');
+        $to = (string) $request->query('to', HomePage::PATH);
 
-        return redirect(preg_match('#^/[A-Za-z0-9/_\-]*$#', $to) ? $to : '/workspace');
+        return redirect(preg_match('#^/(?!/)[A-Za-z0-9/_\-]*$#', $to) ? $to : HomePage::PATH);
     }
 
-    public function now(Request $request)
+    /** The "right now" values of the workspace API. The home page reads the same owner (HomeNow). */
+    public function now(Request $request, HomeNow $home)
     {
-        $uid = (string) $request->user()->id;
-        $events = DB::table('personal_events')->where('user_id', $uid)->whereNull('deleted_at')->where('status', '!=', 'cancelled')
-            ->where('ends_at', '>=', now())->where('starts_at', '<', now()->endOfDay())->orderBy('starts_at')->limit(5)->get(['id', 'title', 'starts_at', 'location']);
-        $tasks = DB::table('personal_tasks')->where('user_id', $uid)->whereNull('deleted_at')->where('status', 'open');
-        $mail = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at');
-
-        return [
-            'events' => $events,
-            'tasks_open' => (clone $tasks)->count(),
-            'tasks_next' => (clone $tasks)->orderByRaw('due_at is null')->orderBy('due_at')->limit(3)->get(['id', 'title', 'due_at']),
-            'mail_unread' => (clone $mail)->where('is_read', false)->count(),
-            'notes' => DB::table('personal_notes')->where('user_id', $uid)->whereNull('deleted_at')->where('status', 'active')->count(),
-            'questions' => DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')->count(),
-            'services' => DB::table('user_integrations')->where('user_id', $uid)->where('enabled', true)->pluck('provider'),
-        ];
+        return $home->personal((string) $request->user()->id, true);
     }
 
     public function voiceSettings(Request $request, NodeChoices $choices)

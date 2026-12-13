@@ -41,8 +41,9 @@ class KioskEntryController extends Controller
         $request->session()->put('display.device', (string) $key->id);
         DB::table('api_keys')->where('id', $key->id)->update(['last_used_at' => now()]);
 
-        $to = (string) $request->query('to', '/civic');
+        // W-0593: a screen that names no page opens the one home page.
+        $to = (string) $request->query('to', \App\Support\HomePage::PATH);
 
-        return redirect(preg_match('#^/[A-Za-z0-9/_\-.?=&%]*$#', $to) ? $to : '/civic');
+        return redirect(preg_match('#^/(?!/)[A-Za-z0-9/_\-.?=&%]*$#', $to) ? $to : \App\Support\HomePage::PATH);
     }
 }

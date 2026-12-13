@@ -96,11 +96,11 @@ class RegisteredUserController extends Controller
         // arrived via /i/{token} both gets credited to their inviter AND lands where they were headed.
         $this->redeemPendingInvite($request, $user);
 
-        // WI-8: /civic is the default landing, but a carried destination (invite or auth-bounce) wins.
+        // W-0593: the one home page is the default landing, but a carried destination (invite or auth-bounce) wins.
         // W-0519: when the operator shares the assistant with new people, the first page introduces it.
-        $landing = '/civic';
+        $landing = \App\Support\HomePage::PATH;
         try {
-            $landing = app(\App\Services\Assistant\NodeAssistant::class)->offersFirstStep() ? '/node/assistant/start' : '/civic';
+            $landing = app(\App\Services\Assistant\NodeAssistant::class)->offersFirstStep() ? '/node/assistant/start' : \App\Support\HomePage::PATH;
         } catch (\Throwable) {
             // The account exists. A missing assistant setting never stops the sign-up.
         }

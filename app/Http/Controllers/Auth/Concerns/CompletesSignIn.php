@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth\Concerns;
 
 use App\Models\User;
 use App\Services\Auth\TwoFactor;
+use App\Support\HomePage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +36,7 @@ trait CompletesSignIn
         $request->session()->regenerate();
         $this->redeemPendingInvite($request, $user);
 
-        return redirect()->intended('/civic');
+        // W-0593: the one home page, unless the person was going to another page before signing in.
+        return redirect()->intended(HomePage::PATH);
     }
 }

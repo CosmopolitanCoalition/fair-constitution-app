@@ -249,7 +249,7 @@ class DeviceSideTest extends TestCase
         $key = $this->postJson('/api/v1/devices/pair/poll', ['poll_token' => $d['poll_token']])->assertOk()->json('key');
         $url = $this->postJson('/api/v1/kiosk/ticket', [], ['Authorization' => 'Bearer '.$key, 'Accept' => 'application/json'])->assertOk()->json('url');
 
-        $this->get($url)->assertRedirect('/civic')->assertSessionHas(DeviceDisplay::SESSION_LAYOUT, 'car');
+        $this->get($url)->assertRedirect('/workspace')->assertSessionHas(DeviceDisplay::SESSION_LAYOUT, 'car');
         $this->assertAuthenticatedAs($ann);
         $this->get('/civic')->assertRedirect('/car');
         // A page address given as a list is read as absent, not as an error.

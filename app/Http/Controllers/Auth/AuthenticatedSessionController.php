@@ -97,7 +97,7 @@ class AuthenticatedSessionController extends Controller
         RateLimiter::clear($throttleKey);
 
         // The session opens here, or after the code page when the person's second factor is on.
-        // /civic is the default landing; a carried destination (invite or auth-bounce) wins.
+        // The one home page is the default landing; a carried destination (invite or auth-bounce) wins.
         return $this->completeSignIn($request, $request->user(), $request->boolean('remember'));
     }
 
