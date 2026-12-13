@@ -1,18 +1,24 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { sayToPage, useSpoken } from '@/lib/spokenAct';
 import { mediaSrc, playItem, player } from '@/lib/player';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+// Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
+import LabelFilter from '@/Components/Labels/LabelFilter.vue';
+import ItemLabels from '@/Components/Labels/ItemLabels.vue';
 
 const { t } = useI18n();
 const error = ref('');
 const path = ref('');
 const items = ref([]);
+const labelId = ref('');
+watch(labelId, () => load(''));
 async function load(p = '') {
     try {
-        const r = await fetch(`/workspace/media/browse?path=${encodeURIComponent(p)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        // Lane labels-projects (W-0604): with a label chosen, the server lists the files under that label.
+        const r = await fetch(labelId.value ? `/workspace/media/browse?label_id=${labelId.value}` : `/workspace/media/browse?path=${encodeURIComponent(p)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `Request failed (${r.status})`);
         const out = await r.json();
         path.value = out.path; items.value = out.items; error.value = '';
@@ -44,6 +50,7 @@ onMounted(() => load());
         <section class="app-setting-card" aria-labelledby="md-list">
             <h2 id="md-list">/{{ crumbs.join('/') }}</h2>
             <Btn v-if="path" variant="secondary" @click="up">{{ t('c_personal.md_up') }}</Btn>
+            <LabelFilter v-model="labelId" />
             <p v-if="!items.length && !error" class="muted">{{ t('c_personal.notes_none') }}</p>
             <Btn variant="secondary" :pressed="tiles" @click="setTiles(!tiles)">{{ t('c_personal.md_tiles') }}</Btn>
             <ul :class="tiles ? 'md-tiles' : 'ws-list'">
@@ -53,6 +60,7 @@ onMounted(() => load());
                         <span v-else :class="{ 'md-big': tiles }" aria-hidden="true">{{ it.dir ? '▣' : it.kind === 'audio' ? '♪' : it.kind === 'image' ? '▧' : '▶' }}</span>
                         <span>{{ it.name }}</span>
                     </Btn>
+                    <ItemLabels v-if="!it.dir" kind="media" :item-key="it.path" @changed="labelId && load('')" />
                 </li>
             </ul>
         </section>

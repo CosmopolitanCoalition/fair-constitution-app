@@ -10,6 +10,9 @@ import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
+import LabelFilter from '@/Components/Labels/LabelFilter.vue';
+import ItemLabels from '@/Components/Labels/ItemLabels.vue';
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
@@ -33,9 +36,13 @@ async function load() {
     const q = new URLSearchParams({ status: filter.value.status });
     if (filter.value.section) q.set('section', filter.value.section);
     if (filter.value.q.trim()) q.set('q', filter.value.q.trim());
+    if (labelId.value) q.set('label_id', labelId.value); // lane labels-projects
     const list = (await wapi(`/notes?${q}`)).data;
     if (n === asked) notes.value = list;
 }
+// Lane labels-projects (W-0604): the chosen label goes to the server with each read of the list.
+const labelId = ref('');
+watch(labelId, () => run(load));
 onMounted(() => run(load));
 watch(() => [filter.value.section, filter.value.status], () => run(load));
 // Another screen of the same person changed a note. Read the list again in the background.
@@ -107,6 +114,7 @@ useSpoken('list', cmd => {
                 <Field :label="t('c_personal.notes_search')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="filter.q" type="search" maxlength="120"></template>
                 </Field>
+                <LabelFilter v-model="labelId" />
             </div>
             <p v-if="!notes.length" class="muted">{{ t('c_personal.notes_none') }}</p>
             <ul class="ws-list">
@@ -122,6 +130,7 @@ useSpoken('list', cmd => {
                         <Btn variant="secondary" :disabled="busy" @click="remove(n)">{{ t('c_personal.ws_remove') }}</Btn>
                     </div>
                     <WhoCanSee v-if="n.user_id === me" kind="note" :id="n.id" />
+                    <ItemLabels kind="note" :item-key="n.id" @changed="labelId && refresh()" />
                 </li>
             </ul>
         </section>

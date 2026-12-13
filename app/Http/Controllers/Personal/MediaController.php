@@ -24,6 +24,11 @@ class MediaController extends Controller
 
     public function browse(Request $r, Integrations $i)
     {
+        // Lane labels-projects (W-0604): with a label chosen, the list is the files the person put under that label.
+        $labelId = $r->query('label_id');
+        if ($labelId !== null && $labelId !== '') {
+            return ['path' => '', 'items' => app(\App\Services\Labels\Labels::class)->media((string) $r->user()->id, is_string($labelId) ? $labelId : null)];
+        }
         $root = $this->root($r, $i);
         $rel = trim((string) $r->query('path', ''), '/');
         $dir = $this->resolve($root, $rel);

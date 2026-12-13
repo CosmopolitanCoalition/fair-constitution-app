@@ -36,6 +36,9 @@ class TasksApiController extends Controller
             ->when($d['project_id'] ?? null, fn ($q, $v) => $q->where('project_id', $v))
             ->when($d['due_before'] ?? null, fn ($q, $v) => $q->where('due_at', '<=', $v));
 
+        // Lane labels-projects (W-0604): the label filter of this list. The owner rule above stays in the query.
+        app(\App\Services\Labels\Labels::class)->narrow($q, (string) $r->user()->id, $r->query('label_id'), 'task');
+
         return ['data' => $q->orderByRaw('due_at asc nulls last')->orderBy('priority')->limit($d['limit'] ?? 200)->get()];
     }
 

@@ -9,6 +9,9 @@ import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
+import LabelFilter from '@/Components/Labels/LabelFilter.vue';
+import ItemLabels from '@/Components/Labels/ItemLabels.vue';
 
 const { t, locale } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -32,12 +35,16 @@ async function load() {
     if (view.value.unread) q.set('unread', '1');
     if (view.value.flagged) q.set('flagged', '1');
     if (view.value.account) q.set('account', view.value.account);
+    if (labelId.value) q.set('label_id', labelId.value); // lane labels-projects
     counts.value = await wapi('/mail/counts');
     const all = (await wapi(`/mail/messages?${q}`)).data;
     const words = (view.value.q || '').toLowerCase();
     messages.value = words ? all.filter(m => `${m.from_name} ${m.from_email} ${m.subject} ${m.preview}`.toLowerCase().includes(words)) : all;
     drafts.value = (await wapi('/mail/drafts')).data;
 }
+// Lane labels-projects (W-0604): the chosen label goes to the server with each read of the list.
+const labelId = ref('');
+watch(labelId, () => run(load));
 onMounted(() => run(load));
 watch(view, () => run(load), { deep: true });
 const read = m => run(async () => { opened.value = (await wapi(`/mail/messages/${m.id}`)).data; if (!m.is_read) await wapi(`/mail/messages/${m.id}`, 'PATCH', { is_read: true }); await load(); });
@@ -94,6 +101,7 @@ useSpoken('list', cmd => {
                 <Field :label="t('c_personal.mail_account')"><template #control="{ id }">
                     <select :id="id" v-model="view.account" class="select"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="a in counts.data" :key="a.account" :value="a.account">{{ a.account }}</option></select>
                 </template></Field>
+                <LabelFilter v-model="labelId" />
             </div>
             <p v-if="!messages.length" class="muted">{{ t('c_personal.mail_none') }}</p>
             <ul class="ws-list">
@@ -101,6 +109,7 @@ useSpoken('list', cmd => {
                     <Btn variant="secondary" :disabled="busy" @click="read(m)"><strong v-if="!m.is_read">{{ m.subject || t('c_personal.mail_no_subject') }}</strong><template v-else>{{ m.subject || t('c_personal.mail_no_subject') }}</template></Btn>
                     <span class="muted"> {{ m.from_name || m.from_email }} · {{ stamp(m.received_at) }} · {{ m.account }}</span>
                     <Btn variant="secondary" :disabled="busy" @click="flag(m)">{{ m.is_flagged ? t('c_personal.mail_unflag') : t('c_personal.mail_flag') }}</Btn>
+                    <ItemLabels kind="mail" :item-key="m.id" @changed="labelId && run(load)" />
                     <p class="muted">{{ m.preview }}</p>
                 </li>
             </ul>

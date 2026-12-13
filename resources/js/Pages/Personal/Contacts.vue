@@ -10,6 +10,9 @@ import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
+import LabelFilter from '@/Components/Labels/LabelFilter.vue';
+import ItemLabels from '@/Components/Labels/ItemLabels.vue';
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own cards only.
@@ -30,10 +33,14 @@ async function run(action) {
 let shown = '', asked = 0;
 async function list(q) {
     const n = ++asked;
-    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}`)).data;
+    // Lane labels-projects (W-0604): the chosen label goes to the server with the search words.
+    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}${labelId.value ? `&label_id=${labelId.value}` : ''}`)).data;
     if (n === asked) { contacts.value = rows; shown = q; }
 }
 const load = () => list(query.value);
+// Lane labels-projects (W-0604): the chosen label goes to the server with each read of the list.
+const labelId = ref('');
+watch(labelId, () => run(load));
 onMounted(() => run(load));
 const search = () => run(load);
 // Another screen of the same person changed a contact. Read the list again in the background, and
@@ -90,12 +97,14 @@ useSpoken('list', cmd => {
                 <Field :label="t('c_personal.crm_search')"><template #control="{ id }"><input :id="id" v-model="query" type="search" maxlength="120" class="field-input"></template></Field>
                 <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.crm_search_go') }}</Btn>
             </form>
+            <LabelFilter v-model="labelId" />
             <p v-if="!contacts.length" class="muted">{{ t('c_personal.crm_none') }}</p>
             <ul class="ws-list">
                 <li v-for="c in contacts" :key="c.id">
                     <Btn variant="secondary" :disabled="busy" @click="show(c.id)">{{ c.name }}</Btn>
                     <span class="muted"> {{ [c.organization, c.phone, c.email].filter(Boolean).join(' · ') }}</span>
                     <span v-if="c.contact_class !== 'standard'"> · {{ t('c_personal.crm_class_' + c.contact_class) }}</span>
+                    <ItemLabels kind="contact" :item-key="c.id" @changed="labelId && search()" />
                 </li>
             </ul>
         </section>
