@@ -6,6 +6,7 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { RECIPES } from '@/lib/setupRecipes';
 import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ providers: Array, groups: Object, secrets: Array });
@@ -67,20 +68,38 @@ const save = p => run(p.key, async () => {
 });
 const test = p => run(p.key, async () => { const r = await call(`/${p.key}/test`, 'POST'); notice.value = `${p.name}: ${r.message}`; refresh(); });
 const sync = p => run(p.key, async () => { const r = await call(`/${p.key}/sync`, 'POST'); notice.value = `${p.name}: ${r.message}`; refresh(); });
-const remove = p => run(p.key, async () => { await call(`/${p.key}`, 'DELETE'); delete forms[p.key]; openKey.value = ''; refresh(); });
+// Lane many-accounts (W-0606): removing one account takes its copied items with it, or leaves them as the person's own.
+// A large account is removed in parts: the server answers 202 until its items are gone.
+const keepItems = reactive({});
+const copies = p => ['microsoft', 'google'].includes(p.id);
+const remove = p => run(p.key, async () => {
+    let done = false;
+    for (let i = 0; i < 50 && !done; i++) {
+        const r = await call(`/${p.key}`, 'DELETE', { keep_items: Boolean(keepItems[p.key]) });
+        done = !r || r.done !== false;
+    }
+    // The account is still there when its items are not all gone. The person presses the button again.
+    if (!done) throw new Error(t('c_personal.failed'));
+    delete forms[p.key]; openKey.value = ''; notice.value = t('c_personal.mac_removed'); refresh();
+});
 const act = (p, a) => run(p.key, async () => {
     const r = await call(`/${p.key}/run/${a.id}`, 'POST', { params: actionForms[`${p.key}:${a.id}`] || {} });
     answers[p.key] = { name: a.name, ok: r.ok, status: r.status, text: typeof r.answer === 'string' ? r.answer : JSON.stringify(r.answer, null, 2) };
 });
 const params = (p, a) => actionForms[`${p.key}:${a.id}`] || (actionForms[`${p.key}:${a.id}`] = {});
 const copy = text => run('', async () => { await navigator.clipboard.writeText(text); notice.value = t('c_personal.copied'); });
-/* A further account of the same service: its key is "service.slot". The slot comes from the name the person gives it. */
+/* Lane many-accounts (W-0606): a further account of the same service. The person gives its name. The node picks
+   a free key and copies the service settings of the open account, so the person only signs in with the other account. */
+const accountsOf = p => props.providers.filter(x => x.id === p.id && x.saved);
 function addAnother(p) {
-    const label = (another[p.id] || '').trim();
-    const slot = label.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
-    const key = `${p.id}.${slot}`;
-    if (!slot || key.length > 24 || props.providers.some(x => x.key === key)) { error.value = t('c_personal.svc_another_taken'); return; }
-    run(key, async () => { await call(`/${key}`, 'PUT', { config: {}, draft: true, label }); another[p.id] = ''; openKey.value = key; refresh(); });
+    const name = (another[p.id] || '').trim();
+    if (!name) return;
+    run(p.key, async () => {
+        const r = await csrfFetch('/connections/accounts', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ service: p.id, name, copy_from: p.key }) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || t('c_personal.failed'));
+        const made = await r.json();
+        another[p.id] = ''; openKey.value = made.key; refresh();
+    });
 }
 </script>
 
@@ -121,6 +140,10 @@ function addAnother(p) {
                 <li>
                     <h4>{{ t('c_personal.svc_step_enter') }}</h4>
                     <form @submit.prevent="save(p)">
+                        <!-- Lane many-accounts: the name the person gives this account. The lists of mail, events and contacts show it. -->
+                        <Field :label="t('c_personal.mac_name')" :hint="t('c_personal.mac_name_hint')">
+                            <template #control="{ id, describedBy }"><input :id="id" :aria-describedby="describedBy" class="field-input" v-model="form(p).label" :name="`${p.key}-account-name`" maxlength="60" autocomplete="off"></template>
+                        </Field>
                         <Field v-for="f in p.fields" :key="f.key" :label="f.label">
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="form(p).config[f.key]" :name="`${p.key}-${f.key}`" :required="f.required" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></template>
                         </Field>
@@ -178,13 +201,26 @@ function addAnother(p) {
             </ol>
 
             <template v-if="p.saved">
-                <form v-if="p.key === p.id" class="cluster" @submit.prevent="addAnother(p)">
-                    <Field :label="t('c_personal.svc_another')">
-                        <template #control="{ id }"><input :id="id" class="field-input" v-model="another[p.id]" maxlength="40" required></template>
+                <!-- Lane many-accounts (W-0606): the person's accounts of this service by name, with add and remove. -->
+                <h4>{{ t('c_personal.mac_accounts_title', { name: p.name }) }}</h4>
+                <ul class="mac-accounts">
+                    <li v-for="a in accountsOf(p)" :key="a.key" class="cluster">
+                        <span><strong>{{ a.label || a.name }}</strong> <span class="settings-pill" :class="state(a).cls">{{ state(a).word }}</span></span>
+                        <span v-if="a.key === p.key" class="muted">{{ t('c_personal.mac_this_one') }}</span>
+                        <Btn v-else variant="secondary" @click="toggle(a)">{{ t('c_personal.svc_manage') }}</Btn>
+                    </li>
+                </ul>
+                <form class="cluster" @submit.prevent="addAnother(p)">
+                    <Field :label="t('c_personal.mac_add_name')" :hint="t('c_personal.mac_add_note')">
+                        <template #control="{ id, describedBy }"><input :id="id" :aria-describedby="describedBy" class="field-input" v-model="another[p.id]" maxlength="60" required></template>
                     </Field>
-                    <Btn type="submit" variant="secondary">{{ t('c_personal.svc_another_add') }}</Btn>
+                    <Btn type="submit" variant="secondary" :disabled="busy === p.key">{{ t('c_personal.mac_add_go') }}</Btn>
                 </form>
-                <p><Btn variant="danger" :disabled="busy === p.key" @click="remove(p)">{{ t('c_personal.svc_remove') }}</Btn></p>
+                <template v-if="copies(p)">
+                    <p class="muted">{{ t('c_personal.mac_remove_what') }}</p>
+                    <CheckboxField v-model="keepItems[p.key]">{{ t('c_personal.mac_keep') }}</CheckboxField>
+                </template>
+                <p><Btn variant="danger" :disabled="busy === p.key" @click="remove(p)">{{ copies(p) ? t('c_personal.mac_remove') : t('c_personal.svc_remove') }}</Btn></p>
             </template>
         </section>
 
@@ -207,3 +243,9 @@ function addAnother(p) {
         <p v-if="!sections.length" class="muted">{{ t('c_personal.svc_find_none') }}</p>
     </SettingsShell>
 </template>
+
+<style scoped>
+/* Lane many-accounts: the list of a person's accounts of one service. */
+.mac-accounts { list-style: none; padding: 0; }
+.mac-accounts li { margin-block: 0.5rem; justify-content: space-between; overflow-wrap: anywhere; }
+</style>

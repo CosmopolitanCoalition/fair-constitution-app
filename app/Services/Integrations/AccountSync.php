@@ -258,7 +258,7 @@ class AccountSync
         $calendar = DB::table('personal_calendars')->where('user_id', $userId)->where('source', $source)->first();
         if (! $calendar) {
             $calendarId = (string) Str::uuid();
-            DB::table('personal_calendars')->insert(['id' => $calendarId, 'user_id' => $userId, 'name' => ucfirst($source), 'source' => $source, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('personal_calendars')->insert(['id' => $calendarId, 'user_id' => $userId, 'name' => app(ProviderAccounts::class)->calendarName($userId, $source) /* lane many-accounts: the account's own name */, 'source' => $source, 'created_at' => now(), 'updated_at' => now()]);
         } else {
             $calendarId = (string) $calendar->id;
         }

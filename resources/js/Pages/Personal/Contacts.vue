@@ -9,6 +9,8 @@ import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
+// Lane many-accounts (W-0606): the name the person gave the account an item was copied from.
+import { useAccountNames } from '@/composables/useAccountNames.js';
 import Field from '@/Components/Ui/Field.vue';
 // Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
 import LabelFilter from '@/Components/Labels/LabelFilter.vue';
@@ -20,6 +22,7 @@ import { isOneGrouping, moveToGrouping } from '@/lib/groupings';
 const book = ref('all'), books = ref([]);
 
 const { t, locale } = useI18n();
+const { accountName } = useAccountNames(); // lane many-accounts
 // The signed-in person. The "Who can see this" control shows on their own cards only.
 const me = usePage().props.auth?.user?.id;
 const busy = ref(false), error = ref('');
@@ -117,6 +120,7 @@ useSpoken('list', cmd => {
                     <span v-if="c.contact_class !== 'standard'"> · {{ t('c_personal.crm_class_' + c.contact_class) }}</span>
                     <ItemLabels kind="contact" :item-key="c.id" @changed="labelId && search()" />
                     <GroupingMove v-if="c.user_id === me" kind="contact_book" :item="c.id" :current="c.grouping_id" :groupings="books" :label="c.name" @moved="run(() => list(shown))" />
+                    <span v-if="c.external_source && c.user_id === me" class="muted"> · {{ t('c_personal.mac_from', { account: accountName(c.external_source) }) }}</span>
                 </li>
             </ul>
         </section>
@@ -124,6 +128,7 @@ useSpoken('list', cmd => {
         <section v-if="open" class="app-setting-card" aria-labelledby="one-contact" :data-assistant-item="assistantItem('contact', open.contact.id)">
             <h2 id="one-contact">{{ open.contact.name }}</h2>
             <p class="muted">{{ [open.contact.organization, open.contact.phone, open.contact.email].filter(Boolean).join(' · ') }}</p>
+            <p v-if="open.contact.external_source && open.contact.user_id === me" class="muted">{{ t('c_personal.mac_from', { account: accountName(open.contact.external_source) }) }}</p>
             <WhoCanSee v-if="open.contact.user_id === me" :key="open.contact.id" kind="contact" :id="open.contact.id" />
             <p v-else class="muted">{{ t('c_personal.aur_shared_card') }}</p>
             <h3>{{ t('c_personal.crm_followups') }}</h3>

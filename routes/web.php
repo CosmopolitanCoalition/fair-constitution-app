@@ -387,6 +387,12 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::delete('/services/{provider}', [$sv, 'remove'])->name('connections.services.remove');
     Route::post('/drafts/{id}/reject', [$c, 'rejectDraft'])->name('connections.drafts.reject');
 });
+// Lane many-accounts (W-0606): the names of a person's accounts for the lists, and adding one more account of a service.
+Route::middleware('auth')->prefix('connections')->group(function () {
+    $ma = \App\Http\Controllers\Personal\AccountsController::class;
+    Route::get('/services/list', [$ma, 'names'])->middleware('throttle:120,1,jv-mac-names')->name('connections.accounts.names');
+    Route::post('/accounts', [$ma, 'store'])->middleware('throttle:20,1,jv-mac-add')->name('connections.accounts.store');
+});
 // Assistant keys: the order of a person's model sources, and shared model keys with limits (issue, see, end, use log).
 Route::middleware('auth')->prefix('assistant-keys')->group(function () {
     $k = \App\Http\Controllers\Personal\AssistantKeysController::class;

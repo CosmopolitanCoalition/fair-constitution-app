@@ -9,10 +9,13 @@ import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { isoDate, parseTs, wapi, weekStart } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
+// Lane many-accounts (W-0606): the name the person gave the account an item was copied from.
+import { useAccountNames } from '@/composables/useAccountNames.js';
 import Field from '@/Components/Ui/Field.vue';
 import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
 
 const { t, locale } = useI18n();
+const { accountName } = useAccountNames(); // lane many-accounts
 // The signed-in person. The "Who can see this" control shows on their own items only.
 const me = usePage().props.auth?.user?.id;
 const orgOwner = useOrgOwners();
@@ -124,6 +127,8 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                             <span v-if="e.location" class="muted"> · {{ e.location }}</span>
                             <span v-if="eventOrg(e)" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(eventOrg(e)) || t('c_personal.oas_an_org') }) }}</span>
                             <Btn v-if="!eventOrg(e)" variant="secondary" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</Btn>
+                            <span v-if="e.external_source && e.user_id === me" class="muted"> · {{ t('c_personal.mac_from', { account: accountName(e.external_source) }) }}</span>
+                            <Btn variant="secondary" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</Btn>
                             <WhoCanSee v-if="e.user_id === me" kind="event" :id="e.id" />
                         </li>
                     </ul>

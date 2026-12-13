@@ -27,7 +27,9 @@ class Integrations
             ['id' => 'microsoft', 'name' => 'Microsoft account', 'does' => 'Your Microsoft 365 or Outlook account: calendar, contacts and the inbox, read only. You register an app at Microsoft, then sign in here.', 'secret' => 'Client secret of your app registration (leave empty for a public client)', 'secret_optional' => true,
                 'fields' => [['key' => 'client_id', 'label' => 'Application (client) ID', 'required' => true], ['key' => 'tenant', 'label' => 'Tenant (leave empty for any Microsoft account)', 'required' => false]],
                 'oauth' => ['authorize' => 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize', 'token' => 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token',
-                    'scopes' => 'offline_access User.Read Calendars.Read Contacts.Read Mail.Read', 'api' => 'https://graph.microsoft.com/v1.0', 'ping' => '/me']],
+                    'scopes' => 'offline_access User.Read Calendars.Read Contacts.Read Mail.Read', 'api' => 'https://graph.microsoft.com/v1.0', 'ping' => '/me',
+                    // Lane many-accounts: the provider asks which account to use, so a second account can be signed in.
+                    'extra' => ['prompt' => 'select_account']]],
             ['id' => 'google', 'name' => 'Google account', 'does' => 'Your Google account: calendar, contacts and the Gmail inbox, read only. You make an OAuth client at Google, then sign in here.', 'secret' => 'Client secret of your OAuth client',
                 'fields' => [['key' => 'client_id', 'label' => 'Client ID', 'required' => true]],
                 'oauth' => ['authorize' => 'https://accounts.google.com/o/oauth2/v2/auth', 'token' => 'https://oauth2.googleapis.com/token',
