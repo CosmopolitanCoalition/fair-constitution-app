@@ -150,14 +150,28 @@ class AssistantService
     {
         $norm = $this->normalize($message);
         $best = null;
+        // Lane personal-acts (W-0600): the longest phrase of a tool that acts for the person, and where it starts in the words.
+        $act = null;
         // Every built tool is matched by phrase. A tool that is switched off is refused by name when it runs.
         foreach (ToolCatalog::all() as $tool) {
             if ($tool['status'] === 'not_built') {
                 continue;
             }
+            $acts = in_array($tool['id'], PersonalActs::TOOLS, true);
             foreach ($tool['phrases'] as $phrase) {
                 $p = $this->normalize($phrase);
-                if ($p !== '' && str_contains($norm, $p) && ($best === null || strlen($p) > strlen($best['p']))) {
+                if ($p === '') {
+                    continue;
+                }
+                if ($acts) {
+                    // A phrase of these tools must be whole words: "invited" is not "invite".
+                    if (preg_match('/(?<![\p{L}\p{N}])'.preg_quote($p, '/').'(?![\p{L}\p{N}])/u', $norm, $m, PREG_OFFSET_CAPTURE) && ($act === null || strlen($p) > strlen($act['p']))) {
+                        $act = ['tool' => $tool['id'], 'p' => $p, 'at' => (int) $m[0][1]];
+                    }
+
+                    continue;
+                }
+                if (str_contains($norm, $p) && ($best === null || strlen($p) > strlen($best['p']))) {
                     $best = ['tool' => $tool['id'], 'p' => $p];
                 }
             }
@@ -177,6 +191,9 @@ class AssistantService
                     }
                 }
             }
+        // The words of another tool that start earlier keep their tool: "remind me to send a message to Sam" adds a task.
+        if ($act !== null && ($best === null || $act['at'] < (int) strpos($norm, $best['p']))) {
+            $best = ['tool' => $act['tool'], 'p' => $act['p']];
         }
         // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
         $pageTool = null;
@@ -224,6 +241,8 @@ class AssistantService
             'frm_forms_here', 'frm_file_form' => \App\Services\Assistant\Forms\FormTools::words($norm),
             // community-read lane (W-0599): the words after the phrase name the bill or the body.
             'community_bills', 'community_meeting' => \App\Services\Assistant\Community\CommunityReadTools::words($best['tool'], $rest),
+            // Lane personal-acts (W-0600): the values are read from the person's own words, with capital letters and punctuation kept.
+            'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device' => app(PersonalActs::class)->words($userId, $best['tool'], $message),
             default => [],
         };
 
@@ -447,6 +466,10 @@ class AssistantService
         }
         if ($toolId === 'briefing') {
             return $this->briefing($userId, $mode);
+        }
+        // Lane personal-acts (W-0600): only the values the tool knows go on, in a fixed order. The approval card shows those and no other line.
+        if (in_array($toolId, PersonalActs::TOOLS, true)) {
+            $args = PersonalActs::shown($toolId, $args);
         }
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
             return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
@@ -678,6 +701,12 @@ When the person tells you a lasting fact about themselves that will help later, 
             // community-read lane (W-0599)
             'community_bills' => ['query' => ['type' => 'string', 'description' => 'Words from the title of the bill. Leave out to list the newest bills']],
             'community_meeting' => ['body' => ['type' => 'string', 'description' => 'The name of a place or of a committee. Leave out for the person\'s own legislature']],
+            // Lane personal-acts (W-0600).
+            'pac_invite' => ['email' => ['type' => 'string', 'description' => 'The email address of the person to invite'], 'role' => ['type' => 'string', 'enum' => ['adult', 'child', 'guest']], 'household' => ['type' => 'string', 'description' => 'The full name of the household. The person must be its head']],
+            'pac_message' => ['to' => ['type' => 'string', 'description' => 'The full name of one of the person\'s own conversations or contacts'], 'text' => ['type' => 'string', 'description' => 'The full text of the message, at most 300 characters']],
+            'pac_post' => ['audience' => ['type' => 'string', 'description' => 'Who reads the post: Only me, Public, or a kind and a name, for example Household: Lake house'], 'text' => ['type' => 'string', 'description' => 'The full text of the post, at most 300 characters']],
+            'pac_setting' => ['setting' => ['type' => 'string', 'enum' => array_keys(PersonalActs::SETTINGS)], 'value' => ['type' => 'string', 'description' => 'The new value: light, dark or device for the theme, on or off for a switch, a time as HH:MM, the English name of a language, or a time zone such as Europe/Paris']],
+            'pac_device' => ['device' => ['type' => 'string', 'description' => 'The full name of one of the person\'s own connected devices'], 'action' => ['type' => 'string', 'enum' => ['on', 'off', 'level']], 'level' => ['type' => 'integer', 'description' => 'The level to set, when the action is level']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {
