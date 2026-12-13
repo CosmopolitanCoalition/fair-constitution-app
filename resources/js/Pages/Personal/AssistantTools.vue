@@ -44,7 +44,8 @@ const why = x => {
     return '';
 };
 
-async function flip(kind, id, on) {
+// A refused or failed switch puts the checkbox back, so the page never shows a state that was not saved.
+async function flip(kind, id, on, box = null) {
     busy.value = true; error.value = ''; notice.value = '';
     try {
         const body = { scope: home.value ? 'household' : scope.value, household_id: home.value?.id || null, kind, id, on };
@@ -53,7 +54,7 @@ async function flip(kind, id, on) {
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
         state.value = { toolkits: j.toolkits, tools: j.tools, households: j.households };
         notice.value = t('c_personal.tcs_saved');
-    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+    } catch (e) { error.value = e.message; if (box) box.checked = !on; } finally { busy.value = false; }
 }
 </script>
 
@@ -80,7 +81,7 @@ async function flip(kind, id, on) {
             <h3 :id="`tcs-kit-${kit.id}`">{{ kit.name }}</h3>
             <p class="muted">{{ kit.note }}</p>
             <label>
-                <input type="checkbox" :checked="kitOn(kit) && !kitLocked(kit)" :disabled="busy || kitLocked(kit)" @change="flip('toolkit', kit.id, $event.target.checked)">
+                <input type="checkbox" :checked="kitOn(kit) && !kitLocked(kit)" :disabled="busy || kitLocked(kit)" @change="flip('toolkit', kit.id, $event.target.checked, $event.target)">
                 {{ t('c_personal.tcs_kit_switch', { name: kit.name }) }}
             </label>
             <p v-if="kitLocked(kit)" class="muted">{{ t('c_personal.tcs_kit_locked') }}</p>
@@ -95,7 +96,7 @@ async function flip(kind, id, on) {
                         <dt>{{ t('c_personal.tcs_asks') }}</dt><dd>{{ x.needs_approval ? t('c_personal.tcs_asks_yes') : t('c_personal.tcs_asks_no') }}</dd>
                     </dl>
                     <label>
-                        <input type="checkbox" :checked="toolOn(x) && !toolLocked(x)" :disabled="busy || toolLocked(x)" @change="flip('tool', x.id, $event.target.checked)">
+                        <input type="checkbox" :checked="toolOn(x) && !toolLocked(x)" :disabled="busy || toolLocked(x)" @change="flip('tool', x.id, $event.target.checked, $event.target)">
                         {{ t('c_personal.tcs_tool_switch', { name: x.name }) }}
                     </label>
                     <p v-if="why(x)" class="muted" role="note">{{ why(x) }}</p>
