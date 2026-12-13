@@ -898,5 +898,11 @@
   "bkr_database_title": "Whole database",
   "bkr_database_note": "A copy of every table of this node, without the simulated people. The node operator starts it. It does not run by itself.",
   "bkr_database_tables": "Tables",
-  "bkr_database_tables_fmt": "{written} written, {left_out} left out"
+  "bkr_database_tables_fmt": "{written} written, {left_out} left out",
+  "coh_notice": "This room is being broadcast.",
+  "coh_notice_detail": "People outside the room can see and hear it.",
+  "coh_this_node": "this node",
+  "coh_other": "{name} is broadcasting this room.",
+  "coh_other_to": "{name} is broadcasting this room to {places}.",
+  "coh_also": "You can broadcast this room to your own accounts at the same time. Each broadcast stops on its own."
 }

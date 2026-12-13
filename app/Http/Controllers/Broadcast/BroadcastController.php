@@ -19,13 +19,17 @@ class BroadcastController extends Controller
         $uid = (string) $r->user()->id;
         $this->broadcasts->sweep();
         $room = (string) $r->query('room', '');
+        $jurisdiction = $r->query('jurisdiction_id');
+        // The person's own broadcasts always show. Other people's show only to a person who may enter the room.
+        $inRoom = $this->broadcasts->mayRead($r->user(), $room, is_string($jurisdiction) ? $jurisdiction : null);
         $live = DB::table('room_broadcasts')->where('status', '!=', 'ended')
-            ->where(fn ($q) => $q->where('user_id', $uid)->when($room !== '', fn ($w) => $w->orWhere('room', $room)))->orderBy('started_at')->get();
+            ->where(fn ($q) => $q->where('user_id', $uid)->when($inRoom, fn ($w) => $w->orWhere('room', $room)))->orderBy('started_at')->get();
 
         return response()->json([
             'ready' => Broadcasts::ready(),
             'accounts' => $targets->accounts($uid),
             'push_to' => config('room_broadcast.rtmp_public') ? rtrim((string) config('room_broadcast.rtmp_public'), '/').'/live' : null,
+            'in_room' => $inRoom,
             'live' => $live->map(fn ($b) => $this->broadcasts->view($b, $uid) + ['can_end' => $this->broadcasts->mayEnd($r->user(), $b) !== null])->values(),
         ]);
     }
@@ -113,7 +117,13 @@ class BroadcastController extends Controller
         $b = DB::table('room_broadcasts')->where('id', $id)->where('on_node', true)->first();
         abort_unless($b, 404);
 
-        return Inertia::render('Live/Watch', ['broadcast' => $this->broadcasts->view($b, $r->user() ? (string) $r->user()->id : null)]);
+        $view = $this->broadcasts->view($b, $r->user() ? (string) $r->user()->id : null);
+        // Anyone with the link reads this page. The services a person sends to are for the room, not for the public.
+        if (! $view['mine']) {
+            unset($view['places']);
+        }
+
+        return Inertia::render('Live/Watch', ['broadcast' => $view]);
     }
 
     public function watchState(string $id)

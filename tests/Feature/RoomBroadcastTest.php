@@ -186,4 +186,79 @@ class RoomBroadcastTest extends TestCase
         $this->assertSame(['ended', 'call'], [DB::table('room_broadcasts')->where('id', $b)->value('status'), DB::table('room_broadcasts')->where('id', $b)->value('ended_by')]);
         $this->assertSame('live', DB::table('room_broadcasts')->where('id', $id)->value('status'));
     }
+
+    public function test_two_people_broadcast_one_room_and_each_sees_only_their_own_accounts(): void
+    {
+        $a = $this->user();
+        $b = $this->user();
+        $member = $this->user();
+        $outsider = $this->user();
+        // This gate admits everyone to "!open" rooms except the outsider.
+        $this->app->bind(MatrixPostingGateService::class, fn () => new class((string) $outsider->id) extends MatrixPostingGateService
+        {
+            public function __construct(private readonly string $denied) {}
+
+            public function assertMayAccessPrivateRoom(User $actor, string $matrixRoomId): void
+            {
+                if (! str_starts_with($matrixRoomId, '!open') || (string) $actor->getKey() === $this->denied) {
+                    throw new \RuntimeException('no');
+                }
+            }
+        });
+        $account = function (User $u, string $provider, string $label, string $key): void {
+            $secret = app(\App\Services\Credentials\PersonalSecrets::class)->keep((string) $u->id, 'Stream key', 'rtmp', $key);
+            DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'provider' => $provider,
+                'config' => json_encode(['server' => 'rtmps://live.example.test/app', 'label' => $label]), 'secret_id' => $secret, 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        };
+        $account($a, 'rtmp.club', 'Club channel', 'key-aaa');
+        $account($b, 'rtmp.team', 'Team page', 'key-bbb');
+        $list = '/broadcasts?room='.urlencode('!open:x');
+
+        // The second person starts while the first is live. Both run.
+        $first = $this->actingAs($a)->postJson('/broadcasts', ['room' => '!open:x', 'on_node' => false, 'accounts' => ['rtmp.club']])->assertOk()->json('broadcast.id');
+        $second = $this->actingAs($b)->postJson('/broadcasts', ['room' => '!open:x', 'on_node' => true, 'accounts' => ['rtmp.team']])->assertOk()->json('broadcast.id');
+        $this->assertSame(2, DB::table('room_broadcasts')->where('room', '!open:x')->where('status', '!=', 'ended')->count());
+        $this->assertCount(2, explode("\n", trim($this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->getContent())));
+
+        // Each broadcaster sees their own account by name, and the other's as a kind of place only.
+        foreach ([[$a, $first, $second, 'Club channel', 'Team page', 'rtmp.club'], [$b, $second, $first, 'Team page', 'Club channel', 'rtmp.team']] as [$who, $own, $theirs, $ownLabel, $otherLabel, $ownKey]) {
+            $res = $this->actingAs($who)->getJson($list)->assertOk();
+            $this->assertTrue($res->json('in_room'));
+            $rows = collect($res->json('live'))->keyBy('id');
+            $this->assertCount(2, $rows);
+            $this->assertSame([true, [['key' => $ownKey, 'name' => $ownLabel]]], [$rows[$own]['mine'], $rows[$own]['targets']]);
+            $this->assertSame([false, [], ['Stream target (RTMP)'], false], [$rows[$theirs]['mine'], $rows[$theirs]['targets'], $rows[$theirs]['places'], $rows[$theirs]['can_end']]);
+            $this->assertStringNotContainsString($otherLabel, $res->getContent());
+            $this->assertStringNotContainsString('key-', $res->getContent());
+        }
+
+        // A person in the room who does not broadcast sees who is live and where, with no account names.
+        $res = $this->actingAs($member)->getJson($list)->assertOk();
+        $rows = collect($res->json('live'))->keyBy('id');
+        $this->assertSame([$a->name, $b->name], [$rows[$first]['by'], $rows[$second]['by']]);
+        $this->assertSame([false, true], [$rows[$first]['on_node'], $rows[$second]['on_node']]);
+        $this->assertSame([[], []], [$rows[$first]['targets'], $rows[$second]['targets']]);
+        $this->assertStringNotContainsString('Club channel', $res->getContent());
+        $this->assertStringNotContainsString('Team page', $res->getContent());
+
+        // A person who may not enter the room sees nothing of it.
+        $res = $this->actingAs($outsider)->getJson($list)->assertOk();
+        $this->assertSame([false, []], [$res->json('in_room'), $res->json('live')]);
+        $this->assertStringNotContainsString($a->name, $res->getContent());
+
+        // One co-host may not end the other's broadcast. Ending one leaves the other running.
+        $this->actingAs($a)->postJson('/broadcasts/'.$second.'/stop')->assertStatus(403);
+        $this->actingAs($b)->postJson('/broadcasts/'.$second.'/stop')->assertOk();
+        $this->assertSame('ended', DB::table('room_broadcasts')->where('id', $second)->value('status'));
+        $this->assertNotSame('ended', DB::table('room_broadcasts')->where('id', $first)->value('status'));
+        $this->assertSame([$first], collect($this->actingAs($member)->getJson($list)->json('live'))->pluck('id')->all());
+        $jobs = $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->getContent();
+        $this->assertStringStartsWith($first."\t", $jobs);
+        $this->assertStringNotContainsString($second, $jobs);
+
+        // Starting again in the same room replaces only that person's own broadcast.
+        $again = $this->actingAs($a)->postJson('/broadcasts', ['room' => '!open:x', 'on_node' => true])->assertOk()->json('broadcast.id');
+        $this->assertSame('ended', DB::table('room_broadcasts')->where('id', $first)->value('status'));
+        $this->assertSame([$again], DB::table('room_broadcasts')->where('status', '!=', 'ended')->pluck('id')->all());
+    }
 }
