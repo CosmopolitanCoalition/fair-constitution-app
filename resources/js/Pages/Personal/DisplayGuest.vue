@@ -94,5 +94,5 @@ async function leave() {
 </template>
 
 <style scoped>
-.gst-page { min-height: 100vh; max-inline-size: 60rem; margin-inline: auto; padding: var(--space-7, 3rem) var(--space-4, 1rem); }
+.gst-page { min-height: 100vh; max-inline-size: 60rem; margin-inline: auto; padding: var(--space-12, 3rem) var(--space-4, 1rem); }
 </style>

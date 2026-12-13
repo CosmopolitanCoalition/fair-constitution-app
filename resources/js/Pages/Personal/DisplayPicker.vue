@@ -171,7 +171,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
 </template>
 
 <style scoped>
-.gst-page { min-height: 100vh; max-inline-size: 60rem; margin-inline: auto; padding: var(--space-7, 3rem) var(--space-4, 1rem); }
+.gst-page { min-height: 100vh; max-inline-size: 60rem; margin-inline: auto; padding: var(--space-12, 3rem) var(--space-4, 1rem); }
 .gst-tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
 .gst-tile { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; inline-size: 100%; min-block-size: 10rem; padding: 1rem; font: inherit; font-size: 1.15rem;
     cursor: pointer; border-radius: 1rem; border: 2px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); }

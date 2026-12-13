@@ -45,7 +45,7 @@ const eyebrow = computed(() => meta.value?.module ?? null);
 <template>
     <Head :title="pageTitle" />
 
-    <div class="stack">
+    <div class="stack page-scaffold">
         <header>
             <span v-if="eyebrow" class="eyebrow">{{ eyebrow }}</span>
             <h1>{{ pageTitle }}</h1>

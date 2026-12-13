@@ -221,6 +221,61 @@
   --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem;  --space-10: 2.5rem;
   --space-12: 3rem;  --space-16: 4rem;
 
+  /* --space-7 completes the 4px scale between 6 and 8. */
+  --space-7: 1.75rem;
+
+  /* ============================================================ SIZE AND SCALE
+     Not used by any rule yet. They are the one place the later sizing work
+     reads from.
+     --target-min  the smallest side of anything a finger or a remote taps.
+     --ui-scale    one multiplier for a whole screen: 1 on a desk, larger on a
+                   television read from across the room. */
+  --target-min: 2.75rem;
+  --ui-scale: 1;
+
+  /* One breakpoint scale. A custom property cannot be read inside a media
+     query condition, so a media query writes the same rem value by hand and
+     names the step in a comment. Scripts and container queries read these. */
+  --bp-sm: 40rem;    /* large phone, small tablet upright  */
+  --bp-md: 48rem;    /* tablet upright                     */
+  --bp-lg: 64rem;    /* tablet on its side, small laptop   */
+  --bp-xl: 80rem;    /* desktop                            */
+  --bp-2xl: 96rem;   /* wide desktop                       */
+  --bp-tv: 120rem;   /* full-screen television             */
+
+  /* ================================================================== ALIASES
+     Names that pages and components already use, each pointed at the token it
+     means. Before 2026-12-20 these names were read and defined nowhere, so a
+     rule that used one fell back to a hard-coded colour or to nothing.
+     New code uses the token on the right, not the alias.
+     scripts/style/undefined-css-vars.mjs lists any name that is read and not
+     defined; tests/js/styleUndefinedVars.test.mjs fails on a new one. */
+  --border:             var(--gov-border);
+  --line:               var(--gov-border);
+  --gov-line:           var(--gov-border);
+  --surface:            var(--gov-surface);
+  --surface-2:          var(--gov-surface-2);
+  --surface-raised:     var(--gov-surface);
+  --surface-sunken:     var(--gov-surface-subtle);
+  --gov-surface-3:      var(--gov-surface-2);
+  --gov-surface-raised: color-mix(in oklch, var(--cc-white) 5%, transparent);
+  --text-primary:       var(--gov-fg);
+  --text-secondary:     var(--gov-fg-muted);
+  --text-muted:         var(--gov-fg-muted);
+  --ink-muted:          var(--gov-fg-muted);
+  --gov-muted:          var(--gov-fg-muted);
+  --gov-text-muted:     var(--gov-fg-muted);
+  --accent:             var(--gov-accent);
+  --gov-accent-soft:    color-mix(in oklch, var(--gov-accent) 16%, transparent);
+  --gov-primary-soft:   color-mix(in oklch, var(--gov-primary) 30%, transparent);
+  --danger:             var(--status-danger);
+  --color-danger:       var(--status-danger);
+  --gov-danger:         var(--status-danger);
+  --gov-success:        var(--status-success);
+  --gov-good:           var(--status-success-fg);
+  --gov-good-s:         color-mix(in oklch, var(--status-success) 16%, var(--gov-bg));
+  --radius-2:           var(--radius-md);
+
   --ease-standard: cubic-bezier(.4, 0, .2, 1);
   --ease-out: cubic-bezier(0, 0, .2, 1);
   --dur-fast: .12s;
