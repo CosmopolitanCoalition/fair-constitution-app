@@ -190,13 +190,17 @@ class Households
     /**
      * The head registers the household with a community they belong to. The household becomes a
      * formal organization there, and its name goes on the public record.
+     *
+     * The organization and the link from the household to it are written in one transaction. When
+     * the link cannot be written, the organization is undone with it, so no organization is left
+     * without a household. A refusal by the organizations module changes nothing and is kept on
+     * the record there.
      */
     public function register(string $byId, string $householdId, string $jurisdictionId): ?string
     {
         if ($this->membership($byId, $householdId)?->role !== 'head') {
             return 'Only the head of the household registers it.';
         }
-        $household = DB::table('households')->find($householdId);
         if ($this->registeredOrg($householdId) !== null) {
             return 'This household is already registered.';
         }
@@ -205,13 +209,31 @@ class Households
             return 'Choose a community you belong to.';
         }
         try {
-            $organizationId = $registrar->register($byId, (string) $household->name, $jurisdictionId);
-        } catch (ConstitutionalViolation $e) {
-            return $e->getMessage();
-        }
-        DB::table('households')->where('id', $householdId)->update(['organization_id' => $organizationId, 'updated_at' => now()]);
+            return DB::transaction(function () use ($registrar, $byId, $householdId, $jurisdictionId) {
+                // The row is held for the length of the transaction, so two requests cannot both register it.
+                $household = DB::table('households')->where('id', $householdId)->whereNull('deleted_at')->lockForUpdate()->first();
+                if (! $household) {
+                    throw new RegistrationUndone;
+                }
+                if ($this->registeredOrg($householdId) !== null) {
+                    return 'This household is already registered.';
+                }
+                try {
+                    $organizationId = $registrar->register($byId, (string) $household->name, $jurisdictionId);
+                } catch (ConstitutionalViolation $e) {
+                    // The refusal is caught inside the transaction, so the record of it is kept.
+                    return $e->getMessage();
+                }
+                $linked = DB::table('households')->where('id', $householdId)->whereNull('deleted_at')->update(['organization_id' => $organizationId, 'updated_at' => now()]);
+                if ($linked !== 1) {
+                    throw new RegistrationUndone;
+                }
 
-        return null;
+                return null;
+            });
+        } catch (RegistrationUndone) {
+            return 'The household could not be registered. Nothing was changed. Try again.';
+        }
     }
 
     /** The head withdraws the registration. The household is private again. */
@@ -230,11 +252,21 @@ class Households
 
             return null;
         }
+        $registrar = app(HouseholdRegistrar::class);
+        // The withdrawal is a filing in the agent's own name. Another head cannot file it.
+        if (($registrar->describe([(string) $organizationId])[(string) $organizationId]['agent_user_id'] ?? null) !== $byId) {
+            return 'The household is registered in the name of another head. That person withdraws the registration.';
+        }
+        if ($problem = $registrar->withdrawBlocker((string) $organizationId)) {
+            return $problem;
+        }
         try {
-            app(HouseholdRegistrar::class)->withdraw($byId, (string) $organizationId);
+            $registrar->withdraw($byId, (string) $organizationId);
         } catch (ConstitutionalViolation $e) {
             return $e->getMessage();
         }
+        // When this write is lost, the household still shows as private, because a dissolved
+        // organization is no registration. The next withdrawal clears the link.
         DB::table('households')->where('id', $householdId)->update(['organization_id' => null, 'updated_at' => now()]);
 
         return null;
@@ -246,32 +278,49 @@ class Households
      * with no other member is closed, and its registration is withdrawn. A household whose
      * other members are all children or guests stays open with no head. The person then leaves every
      * household.
+     *
+     * Returns one entry for each household the person was in. "outcome" is left, passed_on, closed
+     * or no_head. "head_user_id" is the new head when there is one. "registration_problem" is the
+     * sentence the organizations module gave when it refused the hand-over or the withdrawal.
+     *
+     * @return list<array{household_id: string, outcome: string, head_user_id: ?string, registration_problem: ?string}>
      */
-    public function accountClosing(string $userId): void
+    public function accountClosing(string $userId): array
     {
+        $report = [];
         $rows = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
             ->where('m.user_id', $userId)->whereIn('m.status', ['active', 'invited'])->get(['m.id', 'm.household_id', 'm.role', 'm.status', 'h.organization_id']);
         foreach ($rows as $row) {
             $householdId = (string) $row->household_id;
+            $entry = ['household_id' => $householdId, 'outcome' => 'left', 'head_user_id' => null, 'registration_problem' => null];
             if ($row->status === 'active' && $row->role === 'head') {
-                $heir = $this->otherHead($householdId, $userId) ?? $this->successor($householdId, $userId)
+                $other = $this->otherHead($householdId, $userId);
+                $heir = $other ?? $this->successor($householdId, $userId)
                     ?? DB::table('household_members')->where('household_id', $householdId)->where('status', 'active')->where('role', 'adult')->where('user_id', '!=', $userId)->orderBy('joined_at')->value('user_id');
                 $others = DB::table('household_members')->where('household_id', $householdId)->where('status', 'active')->where('user_id', '!=', $userId)->exists();
                 if ($heir !== null) {
                     // A refusal to hand the organization on does not hold up the closing account.
-                    $this->passAgency($userId, $householdId, $userId, (string) $heir);
+                    $entry['registration_problem'] = $this->passAgency($userId, $householdId, $userId, (string) $heir);
                     DB::table('household_members')->where('household_id', $householdId)->where('user_id', $heir)->update(['role' => 'head', 'updated_at' => now()]);
+                    $entry['outcome'] = $other !== null ? 'left' : 'passed_on';
+                    $entry['head_user_id'] = (string) $heir;
                 } elseif (! $others) {
                     if ($row->organization_id !== null) {
-                        $this->withdraw($userId, $householdId);
+                        $entry['registration_problem'] = $this->withdraw($userId, $householdId);
                     }
                     DB::table('households')->where('id', $householdId)->update(['deleted_at' => now(), 'updated_at' => now()]);
+                    $entry['outcome'] = 'closed';
+                } else {
+                    $entry['outcome'] = 'no_head';
                 }
                 $this->forgetSuccessor($householdId, array_values(array_filter([$userId, $heir !== null ? (string) $heir : null])));
             }
             DB::table('household_members')->where('id', $row->id)->update(['status' => 'left', 'updated_at' => now()]);
             $this->forgetSuccessor($householdId, [$userId]);
+            $report[] = $entry;
         }
+
+        return $report;
     }
 
     /** Another active head of the household, the one who joined first. */

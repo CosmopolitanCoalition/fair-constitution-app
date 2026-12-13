@@ -20,7 +20,7 @@ class AuthenticateApiKey
         abort_unless($key, 401, 'Missing or invalid API key.');
         abort_unless(in_array($scope, json_decode($key->scopes, true) ?: [], true), 403, 'This key lacks the '.$scope.' scope.');
         $user = \App\Models\User::query()->find($key->user_id);
-        abort_unless($user && $user->status !== 'closed', 401, 'Account unavailable.');
+        abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 401, 'Account unavailable.');
         $request->setUserResolver(fn () => $user);
         $request->attributes->set('api_key_id', $key->id);
 
