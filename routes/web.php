@@ -121,6 +121,12 @@ Route::middleware('auth')->prefix('broadcasts')->group(function () {
     Route::post('/{id}/chunk', [$b, 'chunk'])->whereUuid('id')->name('broadcasts.chunk');
     Route::post('/{id}/stop', [$b, 'stop'])->whereUuid('id')->name('broadcasts.stop');
 });
+// A stream sent in by another tool or node: the page that starts one, and the person's own list of broadcasts.
+Route::middleware('auth')->prefix('broadcasts')->group(function () {
+    $b = \App\Http\Controllers\Broadcast\BroadcastController::class;
+    Route::get('/send', [$b, 'sendPage'])->name('broadcasts.send');
+    Route::get('/mine', [$b, 'mine'])->name('broadcasts.mine');
+});
 // Anyone with the link watches a broadcast that its owner put on this node.
 Route::get('/live/{id}', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watch'])->whereUuid('id')->name('live.watch');
 Route::get('/live/{id}/state', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watchState'])->whereUuid('id')->middleware('throttle:60,1');

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, reactive, ref } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -85,6 +85,7 @@ function addAnother(p) {
 <template>
     <SettingsShell current="services" :title="t('c_personal.set_nav_services')">
         <template #intro>{{ t('c_personal.svc_intro') }}</template>
+        <p><Link class="btn btn--secondary" href="/broadcasts/send">{{ t('c_personal.pbr_link') }}</Link> <span class="muted">{{ t('c_personal.pbr_link_note') }}</span></p>
 
         <label>{{ t('c_personal.svc_find') }} <input v-model="find" type="search" maxlength="60" :placeholder="t('c_personal.svc_find_hint')"></label>
 

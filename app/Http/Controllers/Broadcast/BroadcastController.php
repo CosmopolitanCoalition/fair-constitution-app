@@ -30,6 +30,36 @@ class BroadcastController extends Controller
         ]);
     }
 
+    /** The page that starts a broadcast fed by another tool or node, and lists the person's broadcasts. */
+    public function sendPage(Request $r, StreamTargets $targets)
+    {
+        return Inertia::render('Personal/StreamIn', $this->own($r, $targets));
+    }
+
+    /** The person's running and recent broadcasts, with the accounts each one goes to. */
+    public function mine(Request $r, StreamTargets $targets)
+    {
+        return response()->json($this->own($r, $targets));
+    }
+
+    /** @return array<string, mixed> */
+    private function own(Request $r, StreamTargets $targets): array
+    {
+        $uid = (string) $r->user()->id;
+        $this->broadcasts->sweep();
+        // Read through the (user_id, status) index. A person has few broadcasts.
+        $rows = DB::table('room_broadcasts')->where('user_id', $uid)->orderByDesc('started_at')->limit(25)->get();
+        $push = (string) config('room_broadcast.rtmp_public');
+
+        return [
+            'ready' => Broadcasts::ready(),
+            'accounts' => $targets->accounts($uid),
+            'push_to' => $push !== '' ? rtrim($push, '/').'/live' : null,
+            'running' => $rows->where('status', '!=', 'ended')->map(fn ($b) => $this->broadcasts->view($b, $uid))->values()->all(),
+            'recent' => $rows->where('status', 'ended')->map(fn ($b) => $this->broadcasts->view($b, $uid) + ['ended_by' => $b->ended_by])->values()->all(),
+        ];
+    }
+
     public function start(Request $r)
     {
         $d = $r->validate([

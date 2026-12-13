@@ -2,7 +2,7 @@
   "id": "facebook",
   "name": "Facebook Pages",
   "group": "social",
-  "does": "Pages you manage: list them and publish posts.",
+  "does": "Pages you manage: list them, publish posts, and broadcast live to one Page.",
   "docs": "https://developers.facebook.com/docs/facebook-login/guides/advanced/manual-flow",
   "secret": "App secret of your Meta app",
   "fields": [
@@ -10,6 +10,11 @@
       "key": "client_id",
       "label": "Client ID of your app",
       "required": true
+    },
+    {
+      "key": "page_id",
+      "label": "Page ID to go live on (run 'Pages I manage' after sign-in to see your Page IDs)",
+      "required": false
     }
   ],
   "api": "https://graph.facebook.com/v21.0",
@@ -17,7 +22,7 @@
   "oauth": {
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",
-    "scopes": "pages_show_list,pages_read_engagement,pages_manage_posts",
+    "scopes": "pages_show_list,pages_read_engagement,pages_manage_posts,publish_video",
     "pkce": false
   },
   "actions": [
@@ -25,7 +30,7 @@
       "id": "my_pages",
       "name": "Pages I manage",
       "method": "GET",
-      "path": "/me/accounts?fields=id,name",
+      "path": "/me/accounts?fields=id,name&limit=100",
       "params": []
     },
     {
@@ -50,10 +55,63 @@
           "required": false
         }
       ]
+    },
+    {
+      "id": "page_access",
+      "name": "Check access to the chosen Page",
+      "method": "GET",
+      "path": "/{page_id}?fields=id,name,access_token",
+      "params": [
+        {
+          "key": "page_id",
+          "label": "Page ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "go_live",
+      "name": "Go live on the chosen Page now",
+      "method": "POST",
+      "path": "/{page_id}/live_videos",
+      "params": [
+        {
+          "key": "page_id",
+          "label": "Page ID",
+          "required": true
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "required": false
+        }
+      ],
+      "json": {
+        "status": "LIVE_NOW",
+        "title": "{title|Live}"
+      }
     }
   ],
   "stream": {
     "protocol": "rtmps",
-    "how": "The action 'Start a live video on a Page' returns the address to send the stream to."
+    "how": "To broadcast to a Page: sign in, run 'Pages I manage', copy the ID of one Page into the Page ID field above, and save. If you connected before the Page ID field existed, sign in again so Facebook asks for the live video permission.",
+    "resolve": {
+      "steps": [
+        {
+          "action": "page_access",
+          "take": {
+            "page_token": "access_token"
+          }
+        },
+        {
+          "action": "go_live",
+          "token": "page_token",
+          "take": {
+            "stream_url": "secure_stream_url"
+          }
+        }
+      ],
+      "url": "{stream_url}"
+    }
   }
 }
