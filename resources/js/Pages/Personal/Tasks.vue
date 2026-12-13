@@ -12,6 +12,9 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
+// Lane labels-projects (W-0604): the label filter of this list and the labels on each row.
+import LabelFilter from '@/Components/Labels/LabelFilter.vue';
+import ItemLabels from '@/Components/Labels/ItemLabels.vue';
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
@@ -33,11 +36,15 @@ async function load() {
     const n = ++asked;
     const q = new URLSearchParams({ status: filter.value.status });
     if (filter.value.project_id) q.set('project_id', filter.value.project_id);
+    if (labelId.value) q.set('label_id', labelId.value); // lane labels-projects
     const list = (await wapi(`/tasks?${q}`)).data;
     if (n !== asked) return;
     tasks.value = list;
     projects.value = (await wapi('/projects')).data;
 }
+// Lane labels-projects (W-0604): the chosen label goes to the server with each read of the list.
+const labelId = ref('');
+watch(labelId, () => run(load));
 onMounted(() => run(load));
 watch(filter, () => run(load), { deep: true });
 // Another screen of the same person changed a task. Read the list again in the background.
@@ -105,6 +112,7 @@ useSpoken('list', cmd => {
                 <Field :label="t('c_personal.tasks_project')">
                     <template #control="{ id }"><select :id="id" class="select" v-model="filter.project_id"><option value="">{{ t('c_personal.tasks_all') }}</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></template>
                 </Field>
+                <LabelFilter v-model="labelId" />
             </div>
             <p v-if="!tasks.length" class="muted">{{ t('c_personal.tasks_none') }}</p>
             <ul class="ws-list">
@@ -114,6 +122,8 @@ useSpoken('list', cmd => {
                     <span v-if="task.due_at" :class="{ 'field-error': overdue(task) }"> · {{ t('c_personal.tasks_due_on', { date: due(task) }) }}</span>
                     <span v-if="taskOrg(task)" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(taskOrg(task)) || t('c_personal.oas_an_org') }) }}</span>
                     <Btn v-else variant="secondary" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
+                    <ItemLabels kind="task" :item-key="task.id" @changed="labelId && refresh()" />
                 </li>
             </ul>
         </section>

@@ -497,6 +497,21 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/changes', [\App\Http\Controllers\Personal\ChangeFeedController::class, 'since'])->middleware('throttle:120,1,jv-chf-read')->name('workspace.changes');
 });
 
+// W-0604 labels, tags and projects: one label model on notes, contacts, tasks, mail and media, the filter of each list, and the page of one project.
+Route::middleware('auth')->prefix('labels')->group(function () {
+    $lb = \App\Http\Controllers\Personal\LabelsController::class;
+    Route::get('/', [$lb, 'page'])->name('labels.page');
+    Route::get('/list', [$lb, 'index'])->middleware('throttle:120,1,lbl-list')->name('labels.list');
+    Route::post('/', [$lb, 'store'])->middleware('throttle:30,1,lbl-make')->name('labels.store');
+    Route::post('/lookup', [$lb, 'lookup'])->middleware('throttle:240,1,lbl-lookup')->name('labels.lookup');
+    Route::patch('/{id}', [$lb, 'update'])->whereUuid('id')->middleware('throttle:60,1,lbl-change')->name('labels.update');
+    Route::delete('/{id}', [$lb, 'destroy'])->whereUuid('id')->middleware('throttle:30,1,lbl-remove')->name('labels.destroy');
+    Route::post('/{id}/items', [$lb, 'attach'])->whereUuid('id')->middleware('throttle:120,1,lbl-attach')->name('labels.attach');
+    Route::post('/{id}/items/remove', [$lb, 'detach'])->whereUuid('id')->middleware('throttle:120,1,lbl-detach')->name('labels.detach');
+    Route::get('/projects/{id}', [$lb, 'project'])->whereUuid('id')->name('labels.project');
+    Route::get('/projects/{id}/items', [$lb, 'projectItems'])->whereUuid('id')->middleware('throttle:120,1,lbl-project')->name('labels.project.items');
+});
+
 // W-0554 sound and tracks: where sound plays (this screen or a speaker), the player's track choices, and one file for a speaker.
 Route::middleware('auth')->group(function () {
     $so = \App\Http\Controllers\Personal\SoundController::class;

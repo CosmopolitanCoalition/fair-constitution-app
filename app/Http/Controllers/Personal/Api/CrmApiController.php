@@ -21,6 +21,9 @@ class CrmApiController extends Controller
                 $q->where(fn ($w) => $w->whereRaw('lower(name) like ?', [strtolower($like)])->orWhereRaw('lower(organization) like ?', [strtolower($like)])->orWhereRaw('lower(email) like ?', [strtolower($like)]));
             });
 
+        // Lane labels-projects (W-0604): the label filter of this list. The owner rule above stays in the query.
+        app(\App\Services\Labels\Labels::class)->narrow($q, (string) $r->user()->id, $r->query('label_id'), 'contact');
+
         return ['data' => $q->orderBy('name')->limit($d['limit'] ?? 50)->get()];
     }
 

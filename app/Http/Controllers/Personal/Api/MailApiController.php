@@ -22,6 +22,9 @@ class MailApiController extends Controller
             ->when(array_key_exists('flagged', $d) && $d['flagged'], fn ($q) => $q->where('is_flagged', true))
             ->when($d['account'] ?? null, fn ($q, $v) => $q->where('account', $v));
 
+        // Lane labels-projects (W-0604): the label filter of this list. The owner rule above stays in the query.
+        app(\App\Services\Labels\Labels::class)->narrow($q, (string) $r->user()->id, $r->query('label_id'), 'mail');
+
         return ['data' => $q->orderByDesc('received_at')->limit($d['limit'] ?? 50)
             ->get(['id', 'account', 'from_name', 'from_email', 'subject', 'preview', 'received_at', 'is_read', 'is_flagged', 'due_at'])];
     }

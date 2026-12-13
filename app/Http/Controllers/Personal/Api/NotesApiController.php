@@ -32,6 +32,9 @@ class NotesApiController extends Controller
                 $q->where(fn ($w) => $w->where('body', 'ilike', $like)->orWhere('title', 'ilike', $like));
             });
 
+        // Lane labels-projects (W-0604): the label filter of this list. The owner rule above stays in the query.
+        app(\App\Services\Labels\Labels::class)->narrow($q, (string) $r->user()->id, $r->query('label_id'), 'note');
+
         return ['data' => $q->orderByDesc('pinned')->orderByDesc('updated_at')->limit($d['limit'] ?? 200)->get()];
     }
 
