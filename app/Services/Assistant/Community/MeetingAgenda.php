@@ -101,7 +101,7 @@ final class MeetingAgenda
     {
         $ids = array_column($legislatures, 'id');
         $find = fn (string $words) => DB::table('committees')->whereIn('legislature_id', $ids)->where('status', '!=', 'dissolved')->whereNull('deleted_at')
-            ->whereRaw('lower(name) like ?', ['%'.str_replace(['%', '_'], ['\%', '\_'], mb_strtolower($words)).'%'])
+            ->whereRaw("lower(name) like ? escape '\\'", ['%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], mb_strtolower($words)).'%'])
             ->orderBy('name')->limit(self::COMMITTEE_CAP)->get(['id', 'name']);
         $committees = $find($name);
         // "the finance committee" also finds a committee named "Finance".

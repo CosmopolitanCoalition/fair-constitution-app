@@ -623,6 +623,9 @@ class CommunityReadToolsTest extends TestCase
         $this->assertStringContainsString('Clean Water Act (Rivertown): in committee. Page: /bills/'.$water, $this->say($ann, 'What is the status of the bill clean water')['text']);
         $this->assertStringContainsString('No meeting of Finance is scheduled. Page: /committees/'.$finance, $this->say($ann, 'When is the next meeting of the finance committee')['text']);
 
+        // Words that begin with the phrase of a tool that saves keep that tool.
+        $this->assertSame('tasks', $this->say($ann, 'Remind me of the next meeting')['tool']);
+
         // The person switches one tool off, then the whole toolkit.
         app(NodeChoices::class)->put((string) $ann->id, 'tools', ['off' => [CommunityReadTools::BALANCE => true]]);
         $this->assertSame('switched-off', $this->ask($ann, CommunityReadTools::BALANCE)['denied']);

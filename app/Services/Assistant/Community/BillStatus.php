@@ -60,7 +60,7 @@ final class BillStatus
 
         $query = self::named($query);
         $rows = DB::table('bills')->whereIn('legislature_id', array_keys($byId))->whereNull('deleted_at')
-            ->when($query !== '', fn ($q) => $q->whereRaw('lower(title) like ?', ['%'.str_replace(['%', '_'], ['\%', '\_'], mb_strtolower($query)).'%']))
+            ->when($query !== '', fn ($q) => $q->whereRaw("lower(title) like ? escape '\\'", ['%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], mb_strtolower($query)).'%']))
             ->orderByDesc('introduced_at')->limit(self::CAP)
             ->get(['id', 'legislature_id', 'title', 'status', 'introduced_at']);
         if ($rows->isEmpty()) {

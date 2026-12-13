@@ -162,6 +162,22 @@ class AssistantService
                 }
             }
         }
+        // community-read lane (W-0599): words that begin with the phrase of a tool that saves keep that tool
+        // ("Remind me of the next meeting" adds a task, "Note that my balance is low" saves a note).
+        if ($best !== null && in_array($best['tool'], \App\Services\Assistant\Community\CommunityReadTools::IDS, true)) {
+            foreach (ToolCatalog::all() as $tool) {
+                if ($tool['status'] === 'not_built' || $tool['class'] === 'R' || $tool['id'] === 'show_page') {
+                    continue;
+                }
+                foreach ($tool['phrases'] as $phrase) {
+                    $p = $this->normalize($phrase);
+                    if ($p !== '' && str_starts_with($norm, $p)) {
+                        $best = ['tool' => $tool['id'], 'p' => $p];
+                        break 2;
+                    }
+                }
+            }
+        }
         // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
         $pageTool = null;
         if ($best !== null && $best['tool'] === 'show_page' && (\App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null
