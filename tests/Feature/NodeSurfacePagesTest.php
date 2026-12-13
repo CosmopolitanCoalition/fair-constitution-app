@@ -1,0 +1,274 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\User;
+use App\Support\NodeCatalog;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+/**
+ * W-0534 - every My node page, and the settings, connections, household and workspace pages.
+ * A guest is sent to sign in. A signed-in person gets the right page with its main values.
+ * The page for the node operator refuses everyone else. Every route in these groups needs a sign-in.
+ * Runs on the sqlite fixture connection with a minimal users table.
+ */
+class NodeSurfacePagesTest extends TestCase
+{
+    /** Each read page any signed-in person may open, with the page component it renders. */
+    private const PAGES = [
+        '/node' => 'Node/Home',
+        '/node/health' => 'Node/Health',
+        '/node/data' => 'Node/Data',
+        '/node/sharing' => 'Node/Sharing',
+        '/node/bundles' => 'Node/Bundles',
+        '/node/assistant' => 'Node/Assistant',
+        '/node/assistant/tools' => 'Node/AssistantTools',
+        '/node/assistant/surfaces' => 'Node/AssistantSurfaces',
+        '/settings' => 'Personal/Settings',
+        '/household' => 'Personal/Household',
+        '/connections' => 'Personal/Connections',
+        '/connections/security' => 'Personal/Security',
+        '/connections/services' => 'Personal/Services',
+        '/workspace' => 'Personal/Home',
+        '/workspace/voice' => 'Personal/Voice',
+        '/workspace/calendar' => 'Personal/Calendar',
+        '/workspace/tasks' => 'Personal/Tasks',
+        '/workspace/contacts' => 'Personal/Contacts',
+        '/workspace/inbox' => 'Personal/Inbox',
+        '/workspace/notes' => 'Personal/Notes',
+        '/workspace/jarvis' => 'Personal/Jarvis',
+        '/workspace/pipelines' => 'Personal/Pipelines',
+        '/workspace/devices' => 'Personal/Devices',
+        '/workspace/texts' => 'Personal/Texts',
+        '/workspace/phone' => 'Personal/Phone',
+        '/workspace/receptionist' => 'Personal/Receptionist',
+        '/workspace/media' => 'Personal/Media',
+        '/workspace/questions' => 'Personal/Questions',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Schema::dropIfExists('users');
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
+            '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_12_160000_signin_providers_and_two_factor',
+            '2026_12_12_180000_passkeys_and_reset_links', '2026_12_12_200000_create_user_sessions_table', '2026_12_13_120000_create_households'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        // No model and no room device in the fixture: the assistant answers from its own router.
+        config(['assistant.endpoint' => null, 'assistant.model' => null, 'services.device.url' => null]);
+        // The shared page chrome reads civic tables this fixture does not hold.
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+    }
+
+    private function person(string $email, bool $operator = false): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => ucfirst(strtok($email, '@')), 'email' => $email, 'password' => Hash::make('pw'), 'is_operator' => $operator, 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    public function test_a_guest_is_sent_to_sign_in_on_every_page(): void
+    {
+        foreach (array_keys(self::PAGES) + [99 => '/node/people'] as $path) {
+            $this->get($path)->assertRedirect('/login');
+        }
+        // The data calls answer a guest with "not signed in" and change nothing.
+        $this->getJson('/node/health/data')->assertUnauthorized();
+        $this->getJson('/node/choices')->assertUnauthorized();
+        $this->getJson('/household/list')->assertUnauthorized();
+        $this->putJson('/node/choices/kits', ['on' => ['household' => true]])->assertUnauthorized();
+        $this->postJson('/node/assistant/chat', ['message' => 'hello'])->assertUnauthorized();
+        $this->assertSame(0, DB::table('node_choices')->count());
+        $this->assertSame(0, DB::table('households')->count());
+    }
+
+    public function test_a_signed_in_person_opens_every_page_and_gets_the_right_component(): void
+    {
+        $this->actingAs($this->person('dana@example.test'));
+        foreach (self::PAGES as $path => $component) {
+            $this->get($path)->assertOk()->assertInertia(fn (Assert $p) => $p->component($component));
+        }
+    }
+
+    public function test_the_node_home_shows_the_box_the_kits_and_the_counts(): void
+    {
+        $dana = $this->person('dana@example.test');
+
+        $this->actingAs($dana)->get('/node')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/Home')
+            ->where('node.name', null)->where('node.federation', false)->where('node.setup_done', false)->has('node.host')
+            ->has('kits', 4)->where('kits.0.id', 'individual')->where('kits.0.on', true)->where('kits.0.locked', true)
+            ->where('kits.1.id', 'household')->where('kits.1.on', false)
+            ->where('kits.2.id', 'organization')->where('kits.2.on', true)
+            ->where('kits.3.id', 'community')->where('kits.3.on', false)
+            ->has('counts', 6)->where('counts.api_keys', 0)->where('counts.personal_tasks', 0)->where('counts.personal_events', 0));
+    }
+
+    public function test_the_data_sharing_and_bundles_pages_carry_the_catalog(): void
+    {
+        $this->actingAs($this->person('dana@example.test'));
+        $stores = count(NodeCatalog::datastores());
+
+        $this->get('/node/data')->assertInertia(fn (Assert $p) => $p->component('Node/Data')
+            ->has('stores', $stores)->where('stores.0.id', 'calendar')->where('stores.0.count', 0)
+            // A store with no table of its own has no count.
+            ->where('stores.4.id', 'messages')->where('stores.4.count', null)
+            ->has('audiences', count(NodeCatalog::AUDIENCES))->where('audiences.0.id', 'me')
+            ->has('rights', count(NodeCatalog::ASSISTANT_RIGHTS))->has('after', count(NodeCatalog::AFTER_RELATIONSHIP))
+            ->has('replication', count(NodeCatalog::replication())));
+
+        $this->get('/node/sharing')->assertInertia(fn (Assert $p) => $p->component('Node/Sharing')
+            ->has('sharing')->has('peers', 0)->has('audiences', count(NodeCatalog::AUDIENCES))
+            ->has('stores', $stores)->where('stores.0.id', 'calendar')->has('stores.0.name')->has('stores.0.owner')
+            // The sharing page gets the short form of a store: no table name and no note.
+            ->missing('stores.0.table')->missing('stores.0.note'));
+
+        $this->get('/node/bundles')->assertInertia(fn (Assert $p) => $p->component('Node/Bundles')
+            ->has('bundles', count(NodeCatalog::bundles()))->has('external', count(NodeCatalog::externalConnections()))
+            ->has('host.memory_mb')->has('host.disk_free_gb'));
+    }
+
+    public function test_the_assistant_pages_carry_the_tools_the_surfaces_and_the_vault_counts(): void
+    {
+        $this->actingAs($this->person('dana@example.test'));
+
+        $this->get('/node/assistant')->assertInertia(fn (Assert $p) => $p->component('Node/Assistant')
+            ->has('brains', count(NodeCatalog::brains()))->has('tiers', count(NodeCatalog::tiers()))
+            ->has('stores', count(NodeCatalog::datastores()))->where('stores.0.id', 'calendar')->where('stores.0.assistant', ['read'])->where('stores.0.after', 'drop')
+            ->missing('stores.0.table')
+            ->has('rights', count(NodeCatalog::ASSISTANT_RIGHTS))
+            ->where('vault.keys', 0)->has('vault.secrets'));
+
+        $this->get('/node/assistant/tools')->assertInertia(fn (Assert $p) => $p->component('Node/AssistantTools')
+            ->has('tools', count(NodeCatalog::assistantTools()))->has('classes', count(NodeCatalog::safetyClasses()))
+            ->has('levels', count(NodeCatalog::surfaceLevels()))->has('inventory'));
+
+        $this->get('/node/assistant/surfaces')->assertInertia(fn (Assert $p) => $p->component('Node/AssistantSurfaces')
+            ->has('surfaces', count(NodeCatalog::assistantSurfaces()))->has('levels', count(NodeCatalog::surfaceLevels()))->has('external'));
+    }
+
+    public function test_the_people_page_is_for_the_node_operator_only(): void
+    {
+        $operator = $this->person('op@example.test', true);
+        $dana = $this->person('dana@example.test');
+
+        $this->actingAs($dana)->get('/node/people')->assertForbidden();
+        $this->actingAs($operator)->get('/node/people')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/People')
+            ->where('total', 2)->has('people', 2)->where('page', 1)->where('more', false)->where('q', '')->has('registration'));
+        $this->get('/node/people?q=op')->assertOk()->assertInertia(fn (Assert $p) => $p->where('total', 1)->has('people', 1)
+            ->where('people.0.email', 'op@example.test')->where('people.0.operator', true)->missing('people.0.password'));
+        // A role gates the action. The other node pages stay open to a person who is not the operator.
+        $this->actingAs($dana)->get('/node')->assertOk();
+    }
+
+    public function test_health_data_and_choices_answer_the_signed_in_person(): void
+    {
+        $dana = $this->person('dana@example.test');
+        $sam = $this->person('sam@example.test');
+
+        $this->actingAs($dana)->getJson('/node/health/data')->assertOk()
+            ->assertJsonStructure(['cores', 'load', 'memory' => ['total', 'used', 'pct'], 'swap' => ['total', 'used', 'pct'], 'disks', 'uptime_seconds'])
+            // Programs and services of the box are for the person the box is set up for. Nobody is, here.
+            ->assertJsonMissingPath('system');
+
+        $this->getJson('/node/choices')->assertOk()->assertJsonCount(0);
+        $this->putJson('/node/choices/kits', ['on' => ['household' => true]])->assertOk()->assertJson(['saved' => true]);
+        $this->putJson('/node/choices/not-a-key', ['x' => 1])->assertNotFound();
+        $this->getJson('/node/choices')->assertOk()->assertJsonPath('kits.on.household', true);
+        // Each person reads only their own choices.
+        $this->actingAs($sam)->getJson('/node/choices')->assertOk()->assertJsonCount(0);
+    }
+
+    public function test_the_assistant_chat_refuses_a_turn_with_no_message_or_a_screen_with_no_path(): void
+    {
+        $this->actingAs($this->person('dana@example.test'));
+
+        $this->postJson('/node/assistant/chat', [])->assertStatus(422)->assertJsonValidationErrors(['message']);
+        $this->postJson('/node/assistant/chat', ['message' => 'hello', 'screen' => ['title' => 'T']])->assertStatus(422)->assertJsonValidationErrors(['screen.path']);
+        $this->postJson('/node/assistant/chat', ['message' => 'hello', 'screen' => ['path' => '/node', 'trail' => array_fill(0, 9, '/a')]])
+            ->assertStatus(422)->assertJsonValidationErrors(['screen.trail']);
+    }
+
+    public function test_settings_household_and_connections_show_the_persons_own_state(): void
+    {
+        $dana = $this->person('dana@example.test');
+        $operator = $this->person('op@example.test', true);
+        DB::table('user_two_factor')->insert(['user_id' => $operator->id, 'secret_encrypted' => 'x', 'confirmed_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->actingAs($dana)->get('/settings')->assertInertia(fn (Assert $p) => $p->component('Personal/Settings')
+            ->where('person.name', 'Dana')->where('person.email', 'dana@example.test')
+            // The operator's second factor is not Dana's.
+            ->where('state.two_factor', false)->where('state.passkeys', 0)->has('state.sessions')
+            ->where('state.services', 0)->where('state.secrets', 0)->where('state.keys', 0));
+
+        $this->get('/household')->assertInertia(fn (Assert $p) => $p->component('Personal/Household')
+            ->has('home_id')->has('households', 1)->where('households.0.name', 'Dana household')->where('households.0.my_role', 'head')
+            ->has('households.0.members', 1)->where('households.0.members.0.me', true)->has('invitations', 0));
+        $this->getJson('/household/list')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.shared_with_others', false);
+
+        $this->get('/connections')->assertInertia(fn (Assert $p) => $p->component('Personal/Connections')
+            ->has('scopes')->has('keys', 0)->has('secrets', 0)->has('types')->has('shared', 0)->has('incoming', 0)
+            ->has('organizations', 0)->where('twoFactorOn', false)->has('pending', 0));
+
+        $this->get('/connections/security')->assertInertia(fn (Assert $p) => $p->component('Personal/Security')
+            ->where('twoFactor.on', false)->where('twoFactor.recovery_left', 0)->has('passkeys', 0)->has('identities', 0)->has('available', 0)
+            ->where('operator', false)->has('providers', 0)->has('secrets', 0)->has('callbackBase')->has('registration'));
+
+        $this->get('/connections/services')->assertInertia(fn (Assert $p) => $p->component('Personal/Services')
+            ->has('providers')->where('providers.0.saved', null)->has('groups')->has('secrets', 0));
+
+        // The security page tells the operator that the sign-in provider list is theirs to manage.
+        $this->actingAs($operator)->get('/connections/security')->assertInertia(fn (Assert $p) => $p->component('Personal/Security')
+            ->where('operator', true)->where('twoFactor.on', true));
+    }
+
+    public function test_every_route_in_these_groups_needs_a_sign_in(): void
+    {
+        $groups = ['node' => 0, 'settings' => 0, 'household' => 0, 'connections' => 0, 'workspace' => 0];
+        $nodeWrites = [];
+        foreach (Route::getRoutes() as $route) {
+            $uri = trim($route->uri(), '/');
+            $group = explode('/', $uri)[0];
+            if (! isset($groups[$group])) {
+                continue;
+            }
+            $groups[$group]++;
+            $verbs = implode('|', $route->methods());
+            $this->assertContains('auth', $route->gatherMiddleware(), "$verbs /$uri has no sign-in check.");
+            if ($group === 'node' && array_diff($route->methods(), ['GET', 'HEAD']) !== []) {
+                // A node write is never reachable through a read verb as well.
+                $this->assertNotContains('GET', $route->methods(), "$verbs /$uri writes on a read verb.");
+                $nodeWrites[] = $verbs.' '.$uri;
+            }
+        }
+        foreach ($groups as $group => $count) {
+            $this->assertGreaterThan(0, $count, "No routes found under /$group.");
+        }
+        // The write routes of the node group. A new one is added here on purpose.
+        sort($nodeWrites);
+        $this->assertSame(['POST node/assistant/chat', 'PUT node/choices/{key}'], $nodeWrites);
+    }
+}
