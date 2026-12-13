@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * The places a person can broadcast to: each connected service whose template has a "stream" part.
  * A template states how its send address is found ("stream.resolve"): fixed parts, the saved key,
- * or a short list of calls to the service that return the address or the key.
+ * or a short list of calls to the service that return the address or the key. A step with "token"
+ * is sent with a token that an earlier step returned.
  */
 class StreamTargets
 {
@@ -25,7 +26,9 @@ class StreamTargets
             if (! $tpl || empty($tpl['stream']['resolve'])) {
                 continue;
             }
-            $label = trim((string) (json_decode((string) $row->config, true)['label'] ?? ''));
+            // The name the person gave this account on its card is saved as "_label".
+            $config = json_decode((string) $row->config, true) ?: [];
+            $label = trim((string) ($config['_label'] ?? $config['label'] ?? ''));
             $out[] = ['key' => $row->provider, 'name' => $label !== '' ? $label : $tpl['name'], 'service' => $tpl['name']];
         }
 
@@ -52,9 +55,17 @@ class StreamTargets
         }
         foreach ((array) ($spec['steps'] ?? []) as $step) {
             $call = ConnectorTemplates::call($tpl, (string) $step['action'], $c['config'], $vars);
-            $client = is_array($call) ? $this->integrations->client($userId, $key) : null;
+            if (is_string($call)) {
+                // A setting the step needs is empty, for example the Page to go live on.
+                return ['error' => $call.' Open the account in Connected accounts and fill it in.'];
+            }
+            $client = $this->integrations->client($userId, $key);
             if (! $client) {
                 return ['error' => 'The service refused the saved sign-in. Connect the account again.'];
+            }
+            // A step may be sent with a token an earlier step returned (a Page's own token) in place of the person's.
+            if (! empty($step['token']) && ($vars[(string) $step['token']] ?? '') !== '') {
+                $client = $client->withToken($vars[(string) $step['token']]);
             }
             try {
                 $json = ConnectorTemplates::send($client, $call)->throw()->json() ?? [];
@@ -77,6 +88,6 @@ class StreamTargets
     /** Only plain RTMP addresses pass. The address goes into a command line of the stream server. */
     public static function valid(string $url): bool
     {
-        return strlen($url) <= 1000 && (bool) preg_match('#^rtmps?://[A-Za-z0-9.-]+(:\d{1,5})?(/[A-Za-z0-9._~%+=&?/-]*)$#', $url);
+        return strlen($url) <= 1000 && (bool) preg_match('#^rtmps?://[A-Za-z0-9.-]+(:\d{1,5})?(/[A-Za-z0-9._~%+=&?/_-]*)$#', $url);
     }
 }

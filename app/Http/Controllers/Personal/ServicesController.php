@@ -24,6 +24,8 @@ class ServicesController extends Controller
         $cards = [];
         foreach (array_merge(Integrations::catalog(), \App\Services\Integrations\ConnectorTemplates::all()) as $p) {
             $p += ['group' => self::BUILT_IN_GROUPS[$p['id']] ?? 'home', 'actions' => []];
+            // A call marked "internal" serves the node only (a step that returns a token). The card does not offer it.
+            $p['actions'] = array_values(array_filter($p['actions'], fn ($a) => empty($a['internal'])));
             if (isset($p['oauth'])) {
                 $p['redirect_uri'] = \App\Services\Integrations\OAuthAccounts::redirectUri($p['id']);
             }
@@ -148,6 +150,8 @@ class ServicesController extends Controller
     {
         abort_unless(Integrations::validKey($provider), 404);
         $template = Integrations::provider($provider);
+        // A call marked "internal" answers with a token. It is never run from a page.
+        abort_if(! empty(collect($template['actions'] ?? [])->firstWhere('id', $action)['internal']), 404);
         $uid = (string) $request->user()->id;
         $c = $integrations->load($uid, $provider);
         abort_unless($c, 422, 'Save and connect this service first.');
