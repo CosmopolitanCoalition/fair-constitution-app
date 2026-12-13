@@ -2,6 +2,7 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { assistantItem } from '@/composables/useAssistant.js';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 
@@ -75,7 +76,7 @@ useSpoken('list', cmd => {
             </div>
             <p v-if="!tasks.length" class="muted">{{ t('c_personal.tasks_none') }}</p>
             <ul class="ws-list">
-                <li v-for="task in tasks" :key="task.id">
+                <li v-for="task in tasks" :key="task.id" :data-assistant-item="assistantItem('task', task.id)">
                     <label><input type="checkbox" :checked="task.status === 'done'" :disabled="busy" @change="toggle(task)"> {{ task.title }}</label>
                     <span v-if="task.project_id" class="muted"> · {{ projectName(task.project_id) }}</span>
                     <span v-if="task.due_at" :class="{ 'field-error': overdue(task) }"> · {{ t('c_personal.tasks_due_on', { date: due(task) }) }}</span>

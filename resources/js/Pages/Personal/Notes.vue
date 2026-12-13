@@ -2,6 +2,7 @@
 import { useSpoken } from '@/lib/spokenAct';
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { assistantItem } from '@/composables/useAssistant.js';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
 
@@ -82,7 +83,7 @@ useSpoken('list', cmd => {
             </div>
             <p v-if="!notes.length" class="muted">{{ t('c_personal.notes_none') }}</p>
             <ul class="ws-list">
-                <li v-for="n in notes" :key="n.id">
+                <li v-for="n in notes" :key="n.id" :data-assistant-item="assistantItem('note', n.id)">
                     <strong v-if="n.title">{{ n.title }}</strong>
                     <span v-if="n.household_id" class="settings-pill">{{ t('c_personal.hh_shared') }}</span>
                     <span class="muted"> · {{ t(`c_personal.notes_s_${n.section}`) }} · {{ when(n) }}</span>

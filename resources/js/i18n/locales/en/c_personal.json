@@ -693,5 +693,13 @@
   "hhr_reg_open": "Open its organization page",
   "hhr_reg_withdraw": "Withdraw the registration",
   "hhr_reg_withdraw_note": "Withdrawing makes the household private again. The public record of the registration stays.",
-  "hhr_reg_withdrawn": "Withdrawn. This household is private again."
+  "hhr_reg_withdrawn": "Withdrawn. This household is private again.",
+  "dra_card": "Approval needed",
+  "dra_high": "High risk",
+  "dra_approve": "Approve",
+  "dra_reject": "Reject",
+  "dra_approved": "You approved this.",
+  "dra_rejected": "You rejected this. Nothing was done.",
+  "dra_gone": "This was already decided, or it ran out of time. Ask again if you still want it.",
+  "dra_failed": "That did not go through. Try again."
 }

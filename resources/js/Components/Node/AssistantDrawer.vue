@@ -7,7 +7,7 @@ import { useAssistant } from '@/composables/useAssistant.js';
 
 const { t } = useI18n();
 const page = usePage();
-const { isOpen, thread, listening, speechSupported, close, send, clear, suggestionsFor, startListening, stopListening } = useAssistant();
+const { isOpen, thread, listening, speechSupported, close, send, decide, clear, suggestionsFor, startListening, stopListening } = useAssistant();
 const draft = ref('');
 const log = ref(null);
 const path = computed(() => (page.url || '').split('#')[0]);
@@ -31,7 +31,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
 </script>
 
 <template>
-    <aside v-if="isOpen" class="assistant-drawer" role="complementary" :aria-label="t('c_node.drawer.label', 'Assistant')" @keydown="onKey">
+    <aside v-if="isOpen" class="assistant-drawer" data-assistant-drawer role="complementary" :aria-label="t('c_node.drawer.label', 'Assistant')" @keydown="onKey">
         <header>
             <h2>{{ t('c_node.drawer.title', 'Assistant') }}</h2>
             <button type="button" class="btn btn--ghost btn--sm" :aria-label="t('c_node.drawer.close', 'Close the assistant')" @click="close"><Icon name="x" size="sm" /></button>
@@ -46,6 +46,21 @@ function onKey(e) { if (e.key === 'Escape') close(); }
             <div v-for="m in thread" :key="m.id" class="drawer-msg" :class="'drawer-msg--' + m.role">
                 <span class="muted">{{ m.role === 'user' ? t('c_node.drawer.you', 'You') : t('c_node.drawer.assistant', 'Assistant') }}</span>
                 <p>{{ m.pending ? t('c_node.drawer.working', 'Working on it...') : m.text }}</p>
+                <!-- A tool that needs a yes. The person decides here, and the tool's answer joins the thread. -->
+                <section v-if="m.approval" class="drawer-approval" :aria-label="t('c_personal.dra_card')">
+                    <p class="drawer-approval-head">
+                        {{ t('c_personal.dra_card') }}
+                        <span v-if="m.approval.risk === 'high'" class="drawer-approval-risk">{{ t('c_personal.dra_high') }}</span>
+                    </p>
+                    <strong>{{ m.approval.title }}</strong>
+                    <pre v-if="m.approval.detail">{{ m.approval.detail }}</pre>
+                    <div v-if="!m.decision" class="drawer-approval-row">
+                        <button type="button" class="btn btn--primary btn--sm" :disabled="m.deciding" @click="decide(m, true)">{{ t('c_personal.dra_approve') }}</button>
+                        <button type="button" class="btn btn--secondary btn--sm" :disabled="m.deciding" @click="decide(m, false)">{{ t('c_personal.dra_reject') }}</button>
+                    </div>
+                    <p v-else class="muted" role="status">{{ t('c_personal.dra_' + m.decision) }}</p>
+                    <p v-if="m.failed && !m.decision" class="field-error" role="alert">{{ t('c_personal.dra_failed') }}</p>
+                </section>
             </div>
         </div>
         <div class="drawer-suggest">
@@ -75,6 +90,11 @@ function onKey(e) { if (e.key === 'Escape') close(); }
 .drawer-msg { padding: .5rem .7rem; border-radius: var(--radius-sm); background: var(--gov-surface-2); }
 .drawer-msg--user { background: var(--gov-surface-3, var(--gov-surface-2)); border-inline-start: 3px solid var(--gov-primary); }
 .drawer-msg p { margin: .15rem 0 0; white-space: pre-wrap; }
+.drawer-approval { margin-block-start: .5rem; padding: .5rem .6rem; border: 1px solid var(--gov-border); border-radius: var(--radius-sm); background: var(--gov-surface); display: flex; flex-direction: column; gap: .35rem; }
+.drawer-approval-head { font-size: var(--text-sm); font-weight: 600; }
+.drawer-approval-risk { margin-inline-start: .4rem; padding: 0 .4rem; border: 1px solid currentColor; border-radius: var(--radius-sm); }
+.drawer-approval pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--text-sm); }
+.drawer-approval-row { display: flex; gap: .4rem; }
 .drawer-suggest { display: flex; flex-wrap: wrap; gap: .35rem; }
 .drawer-form textarea { inline-size: 100%; resize: vertical; }
 .drawer-actions { display: flex; gap: .4rem; justify-content: flex-end; margin-block-start: .4rem; }

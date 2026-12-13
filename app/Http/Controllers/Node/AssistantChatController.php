@@ -24,6 +24,10 @@ class AssistantChatController extends Controller
             'screen.text' => ['nullable', 'string', 'max:4000'],
             'screen.trail' => ['nullable', 'array', 'max:8'],
             'screen.trail.*' => ['string', 'max:200'],
+            // The one item in front on that page, when the page declares one. ScreenContext checks it.
+            'screen.item' => ['nullable', 'array'],
+            'screen.item.kind' => ['nullable', 'string', 'max:16'],
+            'screen.item.id' => ['nullable', 'string', 'max:64'],
         ]);
 
         return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['screen' => $data['screen'] ?? null]));
