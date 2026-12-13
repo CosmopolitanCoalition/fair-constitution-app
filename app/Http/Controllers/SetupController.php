@@ -134,6 +134,10 @@ class SetupController extends Controller
         if ($settings->setup_mode === 'join') {
             return redirect('/setup');
         }
+        // W-0559: a box on the personal first run has no build steps.
+        if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE) {
+            return redirect('/setup');
+        }
 
         // Gate forward progression: step n is reachable iff every applicable
         // step before it is done, and n itself applies (a skipped step has no page).
@@ -264,6 +268,10 @@ class SetupController extends Controller
         // but the fork decides what comes AFTER this step).
         if ($settings->setup_mode === null) {
             return redirect('/setup/mode');
+        }
+        // W-0559: a box on the personal first run makes its owner account there.
+        if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE) {
+            return redirect('/setup');
         }
         // Once the account exists, a JOIN instance belongs on the join screen.
         if ($settings->setup_mode === 'join' && User::query()->exists()) {

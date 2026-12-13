@@ -79,6 +79,7 @@ class PersonalFirstRunTest extends TestCase
             $repository->log($name, 1);
         }
 
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
     }
 
@@ -96,6 +97,17 @@ class PersonalFirstRunTest extends TestCase
         DB::table('users')->insert(['id' => $id, 'name' => ucfirst(strtok($email, '@')), 'email' => $email, 'password' => Hash::make('pw'), 'is_operator' => $operator, 'created_at' => now(), 'updated_at' => now()]);
 
         return User::query()->findOrFail($id);
+    }
+
+    /**
+     * Ends the sign-in the owner request made. The session store lives for the whole test, so
+     * dropping the guard alone would leave the owner signed in on the next request.
+     */
+    private function signOut(): void
+    {
+        auth()->guard('web')->logout();
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
     }
 
     private function settings(): object
@@ -153,6 +165,9 @@ class PersonalFirstRunTest extends TestCase
             ->has('check.services', 4)
             ->has('check.host.disks'));
         $this->get('/setup/personal/profile')->assertRedirect('/setup/personal/check');
+        // The build steps and the operator page of the community wizard are closed on this path.
+        $this->get('/setup/step/0')->assertRedirect('/setup');
+        $this->get('/setup/operator')->assertRedirect('/setup');
 
         // The first account is the node owner and operator.
         $this->get('/setup/personal/owner')->assertOk();
@@ -234,7 +249,7 @@ class PersonalFirstRunTest extends TestCase
         $this->assertNotSame('', $ownerId);
 
         // A visitor with no account.
-        app('auth')->forgetGuards();
+        $this->signOut();
         $this->postJson('/api/setup/personal/owner', $this->ownerForm('second@example.test'))->assertStatus(409);
         $this->assertSame(1, DB::table('users')->count());
         $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => true])->assertForbidden();

@@ -56,6 +56,14 @@ class PersonalFirstRunController extends Controller
             return redirect($request->user() === null ? '/login' : '/');
         }
 
+        // An operator account made outside the owner page is the node owner. Without this the
+        // owner page would stay open and refuse every form, because an account exists.
+        if ($settings->first_run_owner_id === null && $settings->setup_mode === FirstRun::MODE
+            && (bool) $request->user()?->is_operator && $this->firstRun->choice($settings)['answered']) {
+            $this->firstRun->claimOwner((string) $request->user()->id);
+            $settings->refresh();
+        }
+
         $current = $this->firstRun->step($settings);
         if ($step === null || ! $this->firstRun->reachable($step, $settings)) {
             return redirect('/setup/personal/'.$current);
