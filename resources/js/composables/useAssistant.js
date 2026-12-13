@@ -98,22 +98,27 @@ export function useAssistant() {
     }
 
     /* One turn: show the person's words, then the node's reply (W-0523). A failed call
-       says so in the thread and nothing else is lost. */
-    async function send(text, context) {
+       says so in the thread and nothing else is lost. A picture of the screen (W-0566) rides beside
+       the screen text, only when the person just agreed to share it. The thread keeps a mark that a
+       picture was shared, never the picture. */
+    async function send(text, context, picture = null) {
         const body = (text || '').trim();
         if (!body) return;
         const history = thread.value.filter(m => !m.pending).slice(-12).map(m => ({ role: m.role, text: m.text }));
-        thread.value.push({ id: Date.now().toString(36) + thread.value.length, role: 'user', text: body, at: new Date().toISOString(), context });
+        thread.value.push({ id: Date.now().toString(36) + thread.value.length, role: 'user', text: body, at: new Date().toISOString(), context, ...(picture ? { pictured: true } : {}) });
         thread.value.push({ id: Date.now().toString(36) + 'a' + thread.value.length, role: 'assistant', at: new Date().toISOString(), pending: true, text: '' });
         const slot = thread.value[thread.value.length - 1];
         try {
-            const { data } = await window.axios.post('/node/assistant/chat', { message: body, history, screen: screenNow() });
+            const { data } = await window.axios.post('/node/assistant/chat', { message: body, history, screen: screenNow(),
+                ...(picture ? { picture: { data: picture.data, type: picture.type, consent: true, keep: !!picture.keep } } : {}) });
             slot.text = data.text;
             slot.mode = data.mode;
             slot.tool = data.tool;
             slot.denied = data.denied;
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.
             if (data.denied === 'approval-pending' && data.approval?.id) slot.approval = data.approval;
+            // What became of a shared picture: whether the model saw it, and where it is when the person kept it.
+            if (data.picture) slot.picture = { seen: !!data.picture.seen, kept: data.picture.kept || null, keep_problem: data.picture.keep_problem || null };
         } catch {
             slot.text = 'The node did not answer. Check your connection and try again.';
         }

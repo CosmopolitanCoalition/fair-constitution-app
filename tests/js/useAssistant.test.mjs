@@ -183,6 +183,23 @@ test('the screen payload fits what the node accepts', async () => {
     assert.ok(textMax >= 1500, 'the node accepts the longest text the drawer sends');
 });
 
+test('a shared picture rides beside the screen with its consent mark, and the thread never holds it', async () => {
+    const { api, posts, saved } = await fixture({ reply: { text: 'I see a list.', mode: 'model', tool: null, denied: null, picture: { seen: true, kept: null, keep_problem: null } } });
+    await api.send('look at my screen', { path: '/workspace/tasks' }, { data: 'data:image/jpeg;base64,AAAA', type: 'image/jpeg', width: 4, height: 4, quality: 0.8, source: 'page', keep: false });
+    await Vue.nextTick();
+
+    assert.deepEqual(posts[0].body.picture, { data: 'data:image/jpeg;base64,AAAA', type: 'image/jpeg', consent: true, keep: false });
+    assert.deepEqual(Object.keys(posts[0].body.screen).sort(), ['item', 'path', 'text', 'title', 'trail'], 'the picture is not part of the screen text');
+    assert.equal(api.thread.value[0].pictured, true);
+    assert.deepEqual(JSON.parse(JSON.stringify(api.thread.value[1].picture)), { seen: true, kept: null, keep_problem: null });
+    assert.ok(!JSON.stringify(saved()).includes('base64'), 'the picture is not kept in the browser');
+
+    // A turn with no picture sends no picture key at all.
+    await api.send('add milk');
+    assert.ok(!('picture' in posts[1].body));
+    assert.equal(api.thread.value[2].pictured, undefined);
+});
+
 test('a failed call writes the failure line and keeps the words the person sent', async () => {
     const { api, posts, saved } = await fixture({ fail: true });
     await api.send('what is on today?');

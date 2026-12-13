@@ -285,6 +285,15 @@ Route::middleware('auth')->prefix('workspace/routines')->group(function () {
     Route::post('/{id}/run', [$rt, 'run'])->whereUuid('id')->middleware('throttle:20,1,jv-routines-run')->name('workspace.routines.run');
 });
 
+// Kept screen pictures: the pictures of the screen a person told the assistant to keep. Their own list, one picture, delete.
+Route::middleware('auth')->prefix('workspace/screen-pictures')->group(function () {
+    $sp = \App\Http\Controllers\Personal\ScreenPicturesController::class;
+    Route::get('/', [$sp, 'page'])->name('workspace.screen-pictures');
+    Route::get('/list', [$sp, 'index'])->name('workspace.screen-pictures.list');
+    Route::get('/{id}', [$sp, 'show'])->whereUuid('id')->name('workspace.screen-pictures.show');
+    Route::delete('/{id}', [$sp, 'destroy'])->whereUuid('id')->name('workspace.screen-pictures.destroy');
+});
+
 // My node: what this box hosts, the datastores and who may use them, sharing with peers, tools
 // to add, and the assistant with its tools and surfaces. Read pages for any signed-in user.
 Route::middleware('auth')->prefix('node')->group(function () {
