@@ -4,7 +4,8 @@ namespace App\Services\Replication;
 
 /**
  * The default allowance: a fixed amount per link when the operator set one, else a share of the
- * disk space that is free right now. A box with no readable disk figure lends nothing.
+ * disk space the link could use: what is free right now plus what the link already holds. What the
+ * link already holds counts against its share. A box with no readable disk figure lends nothing.
  */
 class DiskShareAllowance implements HoldingAllowance
 {
@@ -22,6 +23,6 @@ class DiskShareAllowance implements HoldingAllowance
         $free = (float) (@disk_free_space($at) ?: 0);
         $share = max(0.0, min(1.0, (float) config('replication.hold_share', 0.10)));
 
-        return (int) floor($free * $share);
+        return (int) max(0, floor(($free + $heldBytes) * $share) - $heldBytes);
     }
 }

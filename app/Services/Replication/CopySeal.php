@@ -86,6 +86,18 @@ class CopySeal
         DB::table('credential_owner_keys')->where('owner_type', self::KEY_OWNER_TYPE)->where('owner_id', $copyId)->delete();
     }
 
+    /**
+     * The id of a part: the same key, unit and number always give the same id. Two runs that send
+     * the same part at the same time write one file on the holder and one row here. The id is a
+     * keyed hash, so the holder learns nothing about the unit from it.
+     */
+    public function partId(string $key, string $unit, int $seq): string
+    {
+        $hex = substr(hash_hmac('sha256', 'part|'.$unit.'|'.$seq, $key), 0, 32);
+
+        return substr($hex, 0, 8).'-'.substr($hex, 8, 4).'-'.substr($hex, 12, 4).'-'.substr($hex, 16, 4).'-'.substr($hex, 20, 12);
+    }
+
     /** Seals one part. The result is what the holder stores. */
     public function seal(string $key, string $copyId, string $partId, int $keyVersion, string $plain): string
     {

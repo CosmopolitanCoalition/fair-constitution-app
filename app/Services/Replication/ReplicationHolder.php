@@ -43,6 +43,12 @@ class ReplicationHolder
         if (! $this->ready()) {
             return [503, ['state' => 'not_ready']];
         }
+        // Only plain values are read. A list where a word belongs is an invalid message, never an error.
+        foreach (['type', 'copy', 'part', 'link', 'sha256', 'data', 'nonce', 'offset', 'length'] as $field) {
+            if (isset($body[$field]) && ! is_scalar($body[$field])) {
+                return [422, ['state' => 'invalid']];
+            }
+        }
         $copy = (string) ($body['copy'] ?? '');
         if (! Str::isUuid($copy)) {
             return [422, ['state' => 'invalid']];

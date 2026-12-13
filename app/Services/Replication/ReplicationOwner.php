@@ -164,7 +164,7 @@ class ReplicationOwner
                 break;
             }
 
-            $partId = $row !== null ? (string) $row->id : (string) Str::uuid();
+            $partId = $row !== null ? (string) $row->id : $this->seal->partId($key, $unit['unit'], $unit['seq']);
             $sealed = $this->seal->seal($key, $copyId, $partId, $version, $unit['plain']);
             $cipherSha = hash('sha256', $sealed);
             $answer = $this->transport()->send((string) $copy->holder_server_id, [
@@ -181,12 +181,16 @@ class ReplicationOwner
                 $fields['sent_at'] = now();
                 $fields['proved_at'] = now();
             }
+            $place = ['copy_id' => $copyId, 'unit' => $unit['unit'], 'seq' => $unit['seq']];
             if ($row !== null) {
                 DB::table('replication_parts')->where('id', $partId)->update($fields);
             } else {
-                DB::table('replication_parts')->insert($fields + [
-                    'id' => $partId, 'copy_id' => $copyId, 'unit' => $unit['unit'], 'seq' => $unit['seq'], 'created_at' => now(),
-                ]);
+                try {
+                    DB::table('replication_parts')->insert($fields + $place + ['id' => $partId, 'created_at' => now()]);
+                } catch (\Throwable) {
+                    // Another run saved this part a moment ago. The id is the same, so one row stands.
+                    DB::table('replication_parts')->where($place)->update($fields);
+                }
             }
             if (! $held) {
                 $error = $this->why($answer);
