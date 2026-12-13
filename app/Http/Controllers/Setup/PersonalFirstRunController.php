@@ -1,0 +1,259 @@
+<?php
+
+namespace App\Http\Controllers\Setup;
+
+use App\Http\Controllers\Controller;
+use App\Http\Middleware\SetLocale;
+use App\Models\InstanceSettings;
+use App\Models\User;
+use App\Services\Identity\OperatorIdentityService;
+use App\Services\Node\FirstRun;
+use App\Services\Node\FirstRunCheck;
+use App\Services\Node\NodeProfileService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * W-0559 - the personal first run of a new node.
+ *
+ * Pages: what the box is for, the hardware and software check, the owner account, the name with
+ * time zone and language, and the finish page. A box that hosts a community leaves for the
+ * community setup wizard after the check page.
+ *
+ * Who may act: before any account exists, the first visitor. After that, only the node owner
+ * (the operator account). A box that finished setup is sent to the home page.
+ */
+class PersonalFirstRunController extends Controller
+{
+    public function __construct(
+        private readonly FirstRun $firstRun,
+        private readonly NodeProfileService $profile,
+    ) {}
+
+    /** GET /setup/personal and /setup/personal/{step} - one page of the first run. */
+    public function page(Request $request, ?string $step = null): Response|RedirectResponse
+    {
+        if (! FirstRun::available()) {
+            return redirect('/setup'); // the database update comes first
+        }
+        $settings = InstanceSettings::current();
+        if ($settings->isSetupComplete()) {
+            return redirect('/');
+        }
+        if (! FirstRun::open($settings)) {
+            return redirect('/setup'); // the community wizard is running on this box
+        }
+        if ($this->taken($request)) {
+            // A visitor signs in. A signed-in person who is not the owner goes to the cover page.
+            return redirect($request->user() === null ? '/login' : '/');
+        }
+
+        // An operator account made outside the owner page is the node owner. Without this the
+        // owner page would stay open and refuse every form, because an account exists.
+        if ($settings->first_run_owner_id === null && $settings->setup_mode === FirstRun::MODE
+            && (bool) $request->user()?->is_operator && $this->firstRun->choice($settings)['answered']) {
+            $this->firstRun->claimOwner((string) $request->user()->id);
+            $settings->refresh();
+        }
+
+        $current = $this->firstRun->step($settings);
+        if ($step === null || ! $this->firstRun->reachable($step, $settings)) {
+            return redirect('/setup/personal/'.$current);
+        }
+
+        $choice = $this->firstRun->choice($settings);
+        $user = $request->user();
+
+        return Inertia::render('Setup/PersonalFirstRun', [
+            'step' => $step,
+            'steps' => $choice['community'] ? ['purpose', 'check'] : FirstRun::STEPS,
+            'choice' => $choice,
+            'node_name' => $settings->instance_name === 'Unnamed Instance' ? null : $settings->instance_name,
+            'has_owner' => $settings->first_run_owner_id !== null,
+            'owner' => $user === null ? null : [
+                'name' => $user->name,
+                'timezone' => $user->timezone,
+                'locale' => $user->locale,
+            ],
+            'check' => $step === 'check' ? app(FirstRunCheck::class)->report() : null,
+            'locales' => $step === 'profile' ? $this->locales() : [],
+            'kits_on' => $step === 'finish' ? $this->profile->read()['hosted'] : [],
+        ]);
+    }
+
+    /** POST /api/setup/personal/purpose - what this box is for. Sets the kits. */
+    public function purpose(Request $request): JsonResponse
+    {
+        $settings = InstanceSettings::current();
+        if (! FirstRun::available() || ! FirstRun::open($settings)) {
+            return response()->json(['error' => __('Setup is past this step on this node.')], 409);
+        }
+        abort_if($this->taken($request), 403);
+
+        $data = $request->validate([
+            'uses' => ['present', 'array'],
+            'uses.*' => [Rule::in(FirstRun::USES)],
+            'community' => ['required', 'boolean'],
+        ]);
+
+        $user = $request->user();
+        $settings = $this->firstRun->choose($data['uses'], (bool) $data['community'], $user?->id === null ? null : (string) $user->id);
+        // An operator account made before this step is the node owner.
+        if ($user !== null && $settings->first_run_owner_id === null) {
+            $this->firstRun->claimOwner((string) $user->id);
+        }
+
+        return response()->json([
+            'choice' => $this->firstRun->choice($settings),
+            'next' => '/setup/personal/check',
+        ]);
+    }
+
+    /**
+     * POST /api/setup/personal/owner - the first account. It is the node owner and operator.
+     * It is made once. Any later request is refused, signed in or not.
+     */
+    public function owner(Request $request): JsonResponse
+    {
+        $settings = InstanceSettings::current();
+        if (! FirstRun::available() || $settings->isSetupComplete() || $settings->setup_mode !== FirstRun::MODE) {
+            return response()->json(['error' => __('This step is not open on this node.')], 409);
+        }
+        if ($settings->first_run_owner_id !== null || User::query()->exists()) {
+            return response()->json(['error' => __('This node already has an owner.')], 409);
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $operatorAccount = null;
+        try {
+            $user = DB::transaction(function () use ($data, &$operatorAccount) {
+                $owner = User::create([
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'password' => Hash::make($data['password']),
+                    'terms_accepted_at' => now(),
+                    'is_operator' => true,
+                ]);
+                // Two visitors can send this form at the same moment. Only one of them writes the owner field.
+                if (! $this->firstRun->claimOwner((string) $owner->id)) {
+                    throw new \DomainException('owner_taken');
+                }
+                // The owner also gets the operator account, the same as the founder of a community node.
+                if (Schema::hasTable('operator_accounts')) {
+                    $operatorAccount = app(OperatorIdentityService::class)->register($data['email'], $data['password']);
+                }
+
+                return $owner;
+            });
+        } catch (\DomainException) {
+            return response()->json(['error' => __('This node already has an owner.')], 409);
+        }
+
+        Auth::login($user);
+        if ($operatorAccount !== null) {
+            Auth::guard('operator')->login($operatorAccount);
+        }
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+
+        return response()->json(['next' => '/setup/personal/profile']);
+    }
+
+    /** POST /api/setup/personal/profile - the node name, and the owner's time zone and language. */
+    public function saveProfile(Request $request): JsonResponse
+    {
+        $settings = $this->ownerStep($request);
+        if ($settings instanceof JsonResponse) {
+            return $settings;
+        }
+
+        $data = $request->validate([
+            'node_name' => ['required', 'string', 'max:120'],
+            'timezone' => ['required', 'timezone'],
+            'locale' => ['required', Rule::in(SetLocale::supported())],
+        ]);
+
+        $user = $request->user();
+        $user->timezone = $data['timezone'];
+        $user->locale = $data['locale'];
+        $user->save();
+
+        $settings->instance_name = trim($data['node_name']);
+        $this->firstRun->profileDone($settings);
+
+        return response()->json(['next' => '/setup/personal/finish']);
+    }
+
+    /** POST /api/setup/personal/finish - ends the first run. Setup is complete. */
+    public function finish(Request $request): JsonResponse
+    {
+        $settings = $this->ownerStep($request);
+        if ($settings instanceof JsonResponse) {
+            return $settings;
+        }
+        if ($this->firstRun->step($settings) !== 'finish') {
+            return response()->json(['error' => __('Give the node a name first.')], 422);
+        }
+
+        $this->firstRun->finish($settings);
+
+        return response()->json(['ok' => true, 'next' => '/']);
+    }
+
+    /**
+     * The settings row for a step that belongs to the node owner on the personal path.
+     * Anyone else gets status 403. A box off the personal path gets a refusal answer.
+     */
+    private function ownerStep(Request $request): InstanceSettings|JsonResponse
+    {
+        abort_unless((bool) $request->user()?->is_operator, 403);
+
+        $settings = InstanceSettings::current();
+        if (! FirstRun::available() || $settings->isSetupComplete() || $settings->setup_mode !== FirstRun::MODE) {
+            return response()->json(['error' => __('This step is not open on this node.')], 409);
+        }
+
+        return $settings;
+    }
+
+    /** True when an account exists and this request is not the node owner's. */
+    private function taken(Request $request): bool
+    {
+        if ((bool) $request->user()?->is_operator) {
+            return false;
+        }
+
+        // One existence check. It reads no rows.
+        return User::query()->exists();
+    }
+
+    /**
+     * The languages a person can pick: every language with a catalog.
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    private function locales(): array
+    {
+        $registry = (array) config('locales.locales', []);
+        $out = [];
+        foreach (SetLocale::supported() as $code) {
+            $out[] = ['code' => $code, 'name' => (string) ($registry[$code]['endonym'] ?? $code)];
+        }
+
+        return $out;
+    }
+}

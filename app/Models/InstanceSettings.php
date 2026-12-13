@@ -76,6 +76,8 @@ class InstanceSettings extends Model
         'infra_overrides',
         'hosted_node_types',              // W-0490 — node kits this box runs
         'node_scopes',                    // W-0490 — free-form scope per kit
+        'first_run',                      // W-0559 — answers of the personal first run
+        'first_run_owner_id',             // W-0559 — the node owner, written once by the first account
     ];
 
     protected $casts = [
@@ -98,6 +100,7 @@ class InstanceSettings extends Model
         'infra_overrides' => 'array',
         'hosted_node_types' => 'array',
         'node_scopes' => 'array',
+        'first_run' => 'array',
         'demo_time_skew_tolerated' => 'boolean',
     ];
 
