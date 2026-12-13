@@ -36,7 +36,7 @@ class AssistantChatController extends Controller
             'picture' => ['nullable', 'array'],
             'picture.data' => ['required_with:picture', 'string', 'max:12000000'],
             'picture.type' => ['required_with:picture', 'string', 'max:40'],
-            'picture.consent' => ['required_with:picture', 'accepted'],
+            'picture.consent' => ['exclude_without:picture', 'accepted'],
             'picture.keep' => ['nullable', 'boolean'],
         ]);
         $sent = $data['picture'] ?? null;
