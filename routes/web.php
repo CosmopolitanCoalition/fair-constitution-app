@@ -127,6 +127,15 @@ Route::middleware('auth')->prefix('settings/memory')->group(function () {
     Route::post('/{id}/confirm', [$m, 'confirm'])->whereUuid('id');
     Route::delete('/{id}', [$m, 'destroy'])->whereUuid('id');
 });
+// Nearest box (W-0500): the signed "where to reach me" document of this node, and the page where a person sees and picks their boxes.
+Route::get('/.well-known/cga-reach', [\App\Http\Controllers\Node\ReachController::class, 'wellKnown'])->middleware('throttle:120,1')->name('reach.well-known');
+Route::middleware('auth')->prefix('settings/boxes')->group(function () {
+    $rc = \App\Http\Controllers\Node\ReachController::class;
+    Route::get('/', [$rc, 'page'])->name('settings.boxes');
+    Route::get('/list', [$rc, 'list'])->middleware('throttle:60,1')->name('settings.boxes.list');
+    Route::get('/find', [$rc, 'find'])->middleware('throttle:20,1')->name('settings.boxes.find');
+    Route::post('/name', [$rc, 'name'])->middleware('throttle:20,1')->name('settings.boxes.name');
+});
 // Households: members, invitations and what is shared.
 Route::middleware('auth')->prefix('household')->group(function () {
     $h = \App\Http\Controllers\Personal\HouseholdController::class;
