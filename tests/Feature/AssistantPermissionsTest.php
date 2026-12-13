@@ -41,6 +41,8 @@ class AssistantPermissionsTest extends TestCase
         'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance',
         // Lane personal-acts (W-0600).
         'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device',
+        // Lane routines-tools (W-0601).
+        'rtn_new_laws',
     ];
 
     protected function setUp(): void

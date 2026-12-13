@@ -26,6 +26,8 @@ class AssistantTools
         'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance',
         // Lane personal-acts (W-0600).
         'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device',
+        // Lane routines-tools (W-0601).
+        'rtn_new_laws',
     ];
 
     /**
@@ -163,6 +165,8 @@ class AssistantTools
             'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance' => app(\App\Services\Assistant\Community\CommunityReadTools::class)->answer($userId, $permit->toolId, $args),
             // Lane personal-acts (W-0600): household invite, message, post, setting and home device. Each ran through an approval first.
             'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device' => app(PersonalActs::class)->run($userId, $permit->toolId, $args),
+            // Lane routines-tools (W-0601): the newest laws in the places where the person is a resident.
+            'rtn_new_laws' => app(\App\Services\Routines\CommunityReads::class)->newLaws($userId),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

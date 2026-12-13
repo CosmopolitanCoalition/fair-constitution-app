@@ -63,6 +63,8 @@ class ToolCatalog
         'messages_posts' => ['name' => 'Messages and posts', 'note' => 'Sends a message or writes a post, after you approve it.'],
         'my_settings' => ['name' => 'My settings', 'note' => 'Changes one of a short list of your own settings, after you approve it.'],
         'home_devices' => ['name' => 'Home devices', 'note' => 'Switches one of your connected devices, after you approve it.'],
+        // Lane routines-tools (W-0601).
+        'community' => ['name' => 'Community', 'note' => 'Reads the public record of the communities you live in.'],
     ];
 
     /**
@@ -113,6 +115,24 @@ class ToolCatalog
         ['id' => 'pac_post', 'name' => 'Write a post', 'toolkit' => 'messages_posts', 'does' => 'Write a post for a named audience. Give the audience and the full text.', 'reads' => 'The names of the households, circles, organizations and communities you can post to.', 'writes' => 'One post from you, after you approve the audience and the text.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Write a post', 'Post to', 'Post for'], 'store' => null, 'state' => 'built'],
         ['id' => 'pac_setting', 'name' => 'Change one of my settings', 'toolkit' => 'my_settings', 'does' => 'Change one of these settings of yours: theme, language, time zone, notification choices, quiet hours, captions. It never changes a password, a key, a sharing setting or a security setting.', 'reads' => 'Nothing.', 'writes' => 'One of your own settings from a fixed list, after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Set my', 'Change my'], 'store' => null, 'state' => 'built'],
         ['id' => 'pac_device', 'name' => 'Switch a home device', 'toolkit' => 'home_devices', 'does' => 'Switch one of your connected devices on or off, or set its level. Give the full name of the device.', 'reads' => 'The names of the devices you connected.', 'writes' => 'The state of one of your own devices, after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Turn on', 'Turn off', 'Switch on', 'Switch off', 'Turn the', 'Set the level of'], 'store' => null, 'state' => 'built'],
+        // Lane routines-tools (W-0601).
+        ['id' => 'rtn_new_laws', 'name' => 'New laws where I live', 'toolkit' => 'community', 'does' => 'Read the newest laws in force in the places where you are a resident.', 'reads' => 'The public record of laws of the communities you live in.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => [], 'store' => 'community_record', 'state' => 'built'],
+    ];
+
+    /**
+     * Lane routines-tools (W-0601). The tools a routine step may run without a card, when the owner
+     * marked that exact step as approved while building it. Each one changes only the owner's own
+     * things and the owner can undo it. A tool that files a form, sends a message to other people,
+     * moves money or casts a ballot is never listed here. A tool that is not listed always asks.
+     */
+    public const PREAPPROVE_SAFE = [
+        'tasks',
+        'journal',
+        'play',
+        'pause',
+        'next',
+        'volume',
+        'show_page',
     ];
 
     /** The tools a guest on a shared display may use, to read only. */
@@ -451,6 +471,17 @@ class ToolCatalog
         }
 
         return $this->rows[$owner] = $out;
+    }
+
+    /**
+     * Lane routines-tools (W-0601). May the owner approve a routine step of this tool in advance?
+     * Only a listed tool, and never one whose class says it asks before it acts.
+     *
+     * @param  array<string, mixed>  $tool  a catalog row
+     */
+    public static function preApprovable(array $tool): bool
+    {
+        return in_array($tool['id'] ?? null, self::PREAPPROVE_SAFE, true) && in_array($tool['class'] ?? null, ['R', 'W'], true);
     }
 
     /** A node before its database update has no switch table. Nothing is switched off there. */
