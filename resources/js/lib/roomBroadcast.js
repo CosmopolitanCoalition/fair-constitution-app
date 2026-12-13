@@ -6,12 +6,14 @@
  * The state lives in this module, not in a component, so a broadcast continues when the page changes.
  */
 import { reactive } from 'vue';
+import { arrangement, fitText, insetBoxes, normalizeScene, pictureBox, stripBoxes } from './broadcastScenes.js';
 
 export const broadcast = reactive({
     phase: 'idle', // idle | starting | live | stopping
     info: null, // what the server says about the broadcast
     error: null,
-    layout: 'grid', // grid | speaker
+    layout: 'grid', // grid | speaker | screen (the shared screen with one person in a corner)
+    scene: null, // the scene on air: its title strip, name strip and picture choices (lib/broadcastScenes.js)
     muted: false, // sound off in the broadcast only; the call still hears the person
     seconds: 0,
 });
@@ -22,6 +24,23 @@ const MIME = ['video/webm;codecs=h264,opus', 'video/webm;codecs=vp8,opus', 'vide
 
 function csrf() {
     return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+}
+
+// The overlay picture of the scene on air. It is the person's own upload, read from this node.
+let sceneImg = null;
+let sceneImgUrl = null;
+
+/**
+ * Put a scene on air, or take the scene off with null. It works before and during a broadcast:
+ * the next drawn frame uses it. pictureUrl is the person's overlay picture, or null when there is none.
+ */
+export function applyScene(scene, pictureUrl = null) {
+    broadcast.scene = scene ? normalizeScene(scene) : null;
+    if (broadcast.scene) broadcast.layout = broadcast.scene.layout;
+    if (pictureUrl !== sceneImgUrl) {
+        sceneImgUrl = pictureUrl;
+        sceneImg = pictureUrl ? Object.assign(new Image(), { src: pictureUrl }) : null;
+    }
 }
 
 /** A timer that keeps time in a hidden tab. Page timers slow to one a second there; a worker's do not. */
@@ -159,11 +178,17 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
             const items = [];
             if (screen) items.push({ el: videoFor(screen.screenTrack), contain: true, label: `${nameOf(screen.identity, screen)} · screen` });
             const speaking = people.find((p) => p.isSpeaking);
-            const ordered = broadcast.layout === 'speaker' && speaking && !screen ? [speaking, ...people.filter((p) => p !== speaking)] : people;
+            // The scene decides the arrangement. With a shared screen, the screen layout shows the screen and one person in a corner.
+            const sc = broadcast.scene;
+            const strips = stripBoxes(sc, W, H);
+            const top = strips.title ? strips.title.h : 0; // the people are drawn under the title strip
+            const how = arrangement(broadcast.layout, Boolean(screen));
+            const ordered = how === 'inset' ? [speaking ?? screen]
+                : how === 'speaker' && speaking && !screen ? [speaking, ...people.filter((p) => p !== speaking)] : people;
             for (const p of ordered) items.push({ el: videoFor(p.videoTrack), contain: false, label: nameOf(p.identity, p), speaking: p.isSpeaking });
             ctx.fillStyle = '#0b0f17';
             ctx.fillRect(0, 0, W, H);
-            const boxes = tiles(items.length, W, H, broadcast.layout, Boolean(screen));
+            const boxes = (how === 'inset' ? insetBoxes(W, H - top) : tiles(items.length, W, H - top, how, Boolean(screen))).map((b) => ({ ...b, y: b.y + top }));
             const fs = Math.max(14, Math.round(Math.min(W, H) * 0.028));
             items.forEach((it, i) => {
                 const b = boxes[i];
@@ -187,6 +212,42 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
                 ctx.fillStyle = '#fff';
                 ctx.fillText(text, b.x + fs / 2, b.y + b.h - fs * 0.35, b.w - fs);
             });
+            if (strips.title) {
+                const b = strips.title;
+                ctx.fillStyle = 'rgba(11,15,23,.88)';
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+                ctx.font = `600 ${b.font}px system-ui, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#fff';
+                ctx.fillText(fitText(sc.title, b.w - b.h, (s) => ctx.measureText(s).width), b.x + b.w / 2, b.y + b.h / 2);
+            }
+            if (strips.lower) {
+                const b = strips.lower;
+                const pad = Math.round(b.nameFont * 0.6);
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.font = `700 ${b.nameFont}px system-ui, sans-serif`;
+                const name = fitText(sc.lower_name, b.w - pad * 2, (s) => ctx.measureText(s).width);
+                let wide = ctx.measureText(name).width;
+                ctx.font = `500 ${b.noteFont}px system-ui, sans-serif`;
+                const note = b.note ? fitText(sc.lower_note, b.w - pad * 2, (s) => ctx.measureText(s).width) : '';
+                wide = Math.max(wide, ctx.measureText(note).width) + pad * 2;
+                // The strip is as wide as its text needs, with a colored bar at its start.
+                ctx.fillStyle = 'rgba(11,15,23,.88)';
+                ctx.fillRect(b.x, b.y, wide, b.h);
+                ctx.fillStyle = '#34d399';
+                ctx.fillRect(b.x, b.y, Math.max(3, Math.round(pad / 4)), b.h);
+                ctx.fillStyle = '#cbd5e1';
+                if (note) ctx.fillText(note, b.x + pad, b.y + b.h * 0.74);
+                ctx.fillStyle = '#fff';
+                ctx.font = `700 ${b.nameFont}px system-ui, sans-serif`;
+                ctx.fillText(name, b.x + pad, b.y + b.h * (note ? 0.34 : 0.5));
+            }
+            if (sc?.picture && sceneImg?.complete && sceneImg.naturalWidth) {
+                const b = pictureBox(sc, W, H, sceneImg.naturalWidth, sceneImg.naturalHeight, how === 'inset');
+                if (b) ctx.drawImage(sceneImg, b.x, b.y, b.w, b.h);
+            }
             for (const [id, el] of videos) if (el.srcObject.getTracks()[0]?.readyState === 'ended') { el.srcObject = null; videos.delete(id); }
         };
         draw();

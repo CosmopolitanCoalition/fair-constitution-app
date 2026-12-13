@@ -158,6 +158,15 @@ Route::middleware('auth')->prefix('broadcasts')->group(function () {
     Route::get('/send', [$b, 'sendPage'])->name('broadcasts.send');
     Route::get('/mine', [$b, 'mine'])->name('broadcasts.mine');
 });
+// Broadcast scenes: a person's own layouts, title and name strips, and overlay picture for a room broadcast.
+Route::middleware('auth')->prefix('broadcasts/scenes')->group(function () {
+    $s = \App\Http\Controllers\Broadcast\BroadcastScenesController::class;
+    Route::get('/', [$s, 'show'])->name('broadcasts.scenes.show');
+    Route::put('/', [$s, 'save'])->middleware('throttle:60,1')->name('broadcasts.scenes.save');
+    Route::get('/picture', [$s, 'picture'])->name('broadcasts.scenes.picture');
+    Route::post('/picture', [$s, 'upload'])->middleware('throttle:20,1')->name('broadcasts.scenes.picture.upload');
+    Route::delete('/picture', [$s, 'removePicture'])->name('broadcasts.scenes.picture.remove');
+});
 // Anyone with the link watches a broadcast that its owner put on this node.
 Route::get('/live/{id}', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watch'])->whereUuid('id')->name('live.watch');
 Route::get('/live/{id}/state', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watchState'])->whereUuid('id')->middleware('throttle:60,1');
