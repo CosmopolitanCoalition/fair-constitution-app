@@ -702,86 +702,15 @@ class LegislatureController extends Controller
         $mapFilter  = $mapId !== null ? 'AND ld.map_id = :map_id' : '';
         $mapBindings = $mapId !== null ? ['map_id' => $mapId] : [];
 
-        // child_assigned_seats: seats committed inside each child's subtree at any depth.
-        // A correlated one-level subquery misses grandchildren (e.g. Earth → India →
-        // states → sub-state districts at adm_level 4+). A WITH RECURSIVE CTE walks
-        // all descendants (depth-limited to 5 levels) so that Earth scope correctly
-        // sums UP/Maharashtra's sub-districts that contain deep-hierarchy members.
-        // PDO does not allow reusing named parameters — scope_id_r / leg_id2 / map_id2 are
-        // distinct aliases for the same values used in the outer query.
-        $childMapFilter2 = $mapId !== null ? 'AND ld2.map_id = :map_id2' : '';
-        $childMapFilter3 = $mapId !== null ? 'AND ld3.map_id = :map_id3' : '';
-        $childMapBindings = $mapId !== null ? ['map_id2' => $mapId, 'map_id3' => $mapId] : [];
-
-        // Cascade giant set — seeds the giant-descent CTE by the one-frame law,
-        // not a re-derived flat share (2026-08-10).
-        $childGiantIn = $this->giantDescendantIdList($scopeId, $legislature_id);
-
+        // child_assigned_seats: seats committed inside each giant child's subtree.
+        // Only giant children (cascade verdict) ever have sub-districts. A
+        // non-giant is composited at this scope, so its figure is always 0.
+        // The sums come from App\Support\DistrictChildSeats after this select.
+        // That class starts from the districts of this legislature and map and
+        // climbs each member's parent chain UP to the giant child. The old
+        // statement walked every giant child's whole subtree DOWN first (India
+        // has about 650,000 descendants) and held one query for minutes.
         $children = DB::select("
-            WITH RECURSIVE giant_children AS (
-                -- Only giant children (cascade verdict) ever have sub-districts;
-                -- non-giants are always composited at this scope level so their
-                -- child_assigned_seats is always 0. Scoping the seed to giants only reduces
-                -- CTE rows from millions (all descendants of all ~232 countries) to just the
-                -- subtrees of the giant countries.
-                SELECT id
-                FROM   jurisdictions
-                WHERE  parent_id  = :scope_id_r
-                  AND  deleted_at IS NULL
-                  AND  id IN ({$childGiantIn})
-            ),
-            desc_tree AS (
-                -- Seed: giant children only (root_child_id tracks which giant each
-                -- descendant belongs to so we can GROUP BY it in child_committed)
-                SELECT id, id AS root_child_id, 0 AS lvl
-                FROM   giant_children
-                UNION ALL
-                -- Recurse: one level deeper, capped at lvl 4 (covers 4 levels of
-                -- descent from a giant country — e.g. country → state → county → local)
-                SELECT j.id, d.root_child_id, d.lvl + 1
-                FROM   jurisdictions j
-                JOIN   desc_tree d ON j.parent_id = d.id
-                WHERE  j.deleted_at IS NULL
-                  AND  d.lvl < 4
-            ),
-            child_committed AS (
-                -- For each scope child, sum the seats of DISTINCT districts whose members
-                -- appear anywhere in that child's subtree.  DISTINCT on (district id,
-                -- root_child_id) prevents counting a district's seats once per member.
-                -- The second branch adds DRAWN districts (leaf-giant subdivisions):
-                -- their memberships carry a subdivision_id and no jurisdiction, so
-                -- the jurisdiction-side join alone leaves every drawn seat invisible
-                -- to the parent scope's counters. The UNION dedupes by district id
-                -- (a district is never reachable both ways).
-                SELECT distinct_d.root_child_id,
-                       SUM(distinct_d.seats) AS child_assigned_seats,
-                       SUM(distinct_d.bonus_seats) AS child_bonus_seats
-                FROM (
-                    SELECT DISTINCT ld2.id, ld2.seats, COALESCE(ld2.bonus_seats, 0) AS bonus_seats, dt.root_child_id
-                    FROM   desc_tree dt
-                    JOIN   legislature_district_jurisdictions ldj2
-                               ON ldj2.jurisdiction_id = dt.id
-                    JOIN   legislature_districts ld2
-                               ON ld2.id = ldj2.district_id
-                              AND ld2.legislature_id = :leg_id2
-                              AND ld2.deleted_at IS NULL
-                              {$childMapFilter2}
-                    UNION
-                    SELECT DISTINCT ld3.id, ld3.seats, COALESCE(ld3.bonus_seats, 0) AS bonus_seats, dt3.root_child_id
-                    FROM   desc_tree dt3
-                    JOIN   district_subdivisions ds3
-                               ON ds3.parent_jurisdiction_id = dt3.id
-                              AND ds3.deleted_at IS NULL
-                    JOIN   legislature_district_jurisdictions ldj3
-                               ON ldj3.subdivision_id = ds3.id
-                    JOIN   legislature_districts ld3
-                               ON ld3.id = ldj3.district_id
-                              AND ld3.legislature_id = :leg_id3
-                              AND ld3.deleted_at IS NULL
-                              {$childMapFilter3}
-                ) distinct_d
-                GROUP BY distinct_d.root_child_id
-            )
             SELECT DISTINCT ON (j.id)
                 j.id,
                 j.name,
@@ -798,10 +727,9 @@ class LegislatureController extends Controller
                 ld.seats                                           AS district_seats,
                 ld.floor_override,
                 (SELECT COUNT(*) FROM jurisdictions c WHERE c.parent_id = j.id AND c.deleted_at IS NULL) AS child_count,
-                COALESCE(cc.child_assigned_seats, 0)               AS child_assigned_seats,
-                COALESCE(cc.child_bonus_seats, 0)                  AS child_bonus_seats
+                0                                                  AS child_assigned_seats,
+                0                                                  AS child_bonus_seats
             FROM jurisdictions j
-            LEFT JOIN child_committed cc ON cc.root_child_id = j.id
             LEFT JOIN legislature_district_jurisdictions ldj ON ldj.jurisdiction_id = j.id
             LEFT JOIN legislature_districts ld
                 ON ld.id = ldj.district_id
@@ -814,13 +742,23 @@ class LegislatureController extends Controller
         ", array_merge([
             'quota'              => $quota,
             'leg_id'             => $legislature_id,
-            'leg_id2'            => $legislature_id,
-            'leg_id3'            => $legislature_id,
             'scope_id'           => $scopeId,
-            'scope_id_r'         => $scopeId,
-            // total_seats_c/root_pop_c/giant_threshold_c removed 2026-08-10:
-            // the seed gates on {$childGiantIn} (cascade), not a flat share.
-        ], $mapBindings, $childMapBindings));
+        ], $mapBindings));
+
+        // Giant children of this scope, by the cascade (the one-frame law).
+        // giantChildrenForScope() returns direct children of the scope only,
+        // so its keys are the old seed set: the scope's children that the
+        // giant-descent list held. The scope itself is never its own child.
+        $uuidShape = '/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/';
+        $giantChildIds = array_values(array_filter(
+            array_map('strval', array_keys($this->districting->giantChildrenForScope($scopeId, $legislature_id))),
+            fn ($id) => $id !== (string) $scopeId && preg_match($uuidShape, $id)
+        ));
+        $childSeats = \App\Support\DistrictChildSeats::sums((string) $scopeId, $giantChildIds, (string) $legislature_id, $mapId);
+        foreach ($children as $c) {
+            $c->child_assigned_seats = $childSeats[$c->id]['seats'] ?? 0;
+            $c->child_bonus_seats    = $childSeats[$c->id]['bonus'] ?? 0;
+        }
 
         // Re-sort in PHP after DISTINCT ON forces ORDER BY j.id above.
         usort($children, fn($a, $b) => $b->population - $a->population);
@@ -1209,7 +1147,7 @@ class LegislatureController extends Controller
         // leaf merge above.
         //
         // Appended AFTER flags/stats ON PURPOSE: a drawn district's seats
-        // already reach this scope's counters through the child_committed
+        // already reach this scope's counters through the DistrictChildSeats
         // subdivision branch (child_assigned_seats / drawn_seats), so letting
         // these rows into the flag math would count each giant's budget twice.
         // fractional_seats / deviation_pct read the district's STORED
