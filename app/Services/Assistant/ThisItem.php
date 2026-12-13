@@ -3,6 +3,7 @@
 namespace App\Services\Assistant;
 
 use App\Models\Election;
+use App\Services\Node\NodeChoices;
 use App\Services\Node\NodeKits;
 use App\Services\Personal\ChangeFeed;
 use Illuminate\Support\Carbon;
@@ -175,6 +176,7 @@ class ThisItem
             return ['text' => 'That needs your approval. The card shows what will be saved. You can also say approve or reject.',
                 'mode' => 'router', 'tool' => $tool, 'denied' => 'approval-pending', 'approval' => $this->ask($userId, $sheet)];
         }
+        $this->audit($userId, $tool);
 
         return ['text' => $intent === 'acts' ? self::actsText($sheet) : self::text($sheet), 'mode' => 'router', 'tool' => $tool, 'denied' => null];
     }
@@ -348,11 +350,37 @@ class ThisItem
     private function mayRead(string $userId, string $kind): bool
     {
         $d = $this->access->decideStore($userId, 'community_record', 'read');
-        if (! $d['allowed'] && ($d['reason'] ?? null) !== 'kit-off') {
+        if (! $d['allowed'] && (($d['reason'] ?? null) !== 'kit-off' || ! $this->keepsRight($userId))) {
             return false;
         }
 
         return $kind !== 'organization' || app(NodeKits::class)->on('organization');
+    }
+
+    /**
+     * On a node that hosts no community the store check stops at the hosting switch, before it reads
+     * the person's own choice. So the choice is read here: a person who took the read right away keeps it away.
+     * A choice that cannot be read closes the read.
+     */
+    private function keepsRight(string $userId): bool
+    {
+        try {
+            $own = (app(NodeChoices::class)->get($userId, 'stores') ?? [])['stores']['community_record']['assistant'] ?? null;
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return $own === null || in_array('read', (array) $own, true);
+    }
+
+    /** One line in the audit record for a read of the item in front, as every other tool run has. */
+    private function audit(string $userId, string $toolId): void
+    {
+        try {
+            app(\App\Services\AuditService::class)->append('assistant', 'tool.run', ['tool' => $toolId], 'users', $userId);
+        } catch (\Throwable) {
+            // The answer was given. A missing audit sink does not undo it.
+        }
     }
 
     /**
