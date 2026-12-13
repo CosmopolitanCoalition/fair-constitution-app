@@ -410,6 +410,30 @@ services:
     networks:
       - fc_network
 
+  # --- Tunnel (opt-in: `--profile tunnel`) -------------------------------
+  # Reach this node from outside without an open port (W-0539). Off by default:
+  #   docker compose exec app php artisan node:tunnel-token   # writes the token file
+  #   docker compose --profile tunnel up -d tunnel
+  # The tunnel makes an outbound connection to the provider. In the provider's
+  # dashboard the public hostname of the tunnel points at http://nginx:80.
+  # The token is read from a file the operator writes. It is never in .env.
+  # Runs as root inside the container so it can read the owner-only token file.
+  tunnel:
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    container_name: ${CONTAINER_PREFIX:-fc}_tunnel
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    user: "0:0"
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN_FILE: /run/tunnel/token
+    depends_on:
+      - nginx
+    volumes:
+      - ./storage/app/tunnel:/run/tunnel:ro
+    networks:
+      - fc_network
+
   # ─── Redis 7 ─────────────────────────────────────────────────
   # ─── Redis queue instance (operator order 2026-08-30, the split) ──
   # Queues and worker leases must NEVER be evicted: the shared instance
