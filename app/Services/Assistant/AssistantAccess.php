@@ -11,20 +11,37 @@ use App\Support\NodeCatalog;
  * The assistant is always the person's own. It never holds more than the person does,
  * so a store counts only when the person owns it. The owner's per-store rights then
  * narrow it. Stores owned by a household, an organization or a community need an owner
- * policy that does not exist yet, so they are refused. A tool the person switched off
- * is refused. A tool of a kit that is off on this node is refused. A tool that needs approval
+ * policy that does not exist yet, so they are refused. A tool that needs approval
  * is allowed only as a request for approval.
+ *
+ * The tool catalog (ToolCatalog) owns the tool list and the switches. A tool of a kit that
+ * is off, a tool the node forbids, a tool the household switched off for its shared display
+ * and a tool the person switched off are all refused here, in that order.
  */
 class AssistantAccess
 {
-    public function __construct(private readonly NodeChoices $choices, private readonly ?NodeKits $kits = null) {}
+    public function __construct(private readonly NodeChoices $choices, private readonly ?NodeKits $kits = null, private readonly ?ToolCatalog $catalog = null) {}
 
-    /** @return array{allowed: bool, needs_approval: bool, reason: string} */
-    public function decide(string $userId, string $toolId): array
+    /** The catalog made here when none was given. Kept, so one request reads the switches once. */
+    private ?ToolCatalog $made = null;
+
+    /** The container leaves an optional class argument empty, so the catalog is made on first use. */
+    private function catalog(): ToolCatalog
     {
-        // A tool of a kit the node operator switched off is refused for everyone (W-0533).
-        if ($this->kits !== null && ! $this->kits->toolOn($toolId)) {
-            return $this->no('kit-off');
+        return $this->catalog ?? ($this->made ??= app(ToolCatalog::class));
+    }
+
+    /**
+     * $householdId is set for a turn on that household's shared display. Its switches then apply too.
+     *
+     * @return array{allowed: bool, needs_approval: bool, reason: string}
+     */
+    public function decide(string $userId, string $toolId, ?string $householdId = null): array
+    {
+        // The switches above the person: the kit (W-0533), the node, then the household (W-0525).
+        $by = $this->catalog()->state($toolId, null, $householdId)['by'];
+        if (in_array($by, ['kit', 'node', 'household'], true)) {
+            return $this->no(['kit' => 'kit-off', 'node' => 'node-forbids', 'household' => 'household-off'][$by]);
         }
 
         return $this->decideFrom($this->choices->all($userId), $toolId);
@@ -40,10 +57,10 @@ class AssistantAccess
         if ($tool === null) {
             return $this->no('unknown-tool');
         }
-        if (! in_array($tool['status'], ['built', 'partial'], true) || ! AssistantTools::has($toolId)) {
+        if ($tool['status'] === 'not_built') {
             return $this->no('not-built');
         }
-        if (! empty(($choices['tools']['off'] ?? [])[$toolId])) {
+        if (ToolCatalog::personOff(is_array($choices['tools'] ?? null) ? $choices['tools'] : [], $toolId)) {
             return $this->no('switched-off');
         }
 
@@ -76,13 +93,7 @@ class AssistantAccess
     /** @return array<string, mixed>|null */
     private function tool(string $id): ?array
     {
-        foreach (NodeCatalog::assistantTools() as $t) {
-            if ($t['id'] === $id) {
-                return $t;
-            }
-        }
-
-        return null;
+        return ToolCatalog::find($id);
     }
 
     /** @return array<string, mixed>|null */

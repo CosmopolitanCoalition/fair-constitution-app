@@ -119,24 +119,13 @@ class NodeCatalog
         ];
     }
 
-    /** The Jarvis assistant's tool catalog. Safety class: R read, W reversible write, A needs approval. */
+    /**
+     * The assistant's tools, in the shape the node pages read. The tool catalog service owns the list.
+     * Safety class: R read, W reversible write, A needs approval.
+     */
     public static function assistantTools(): array
     {
-        return [
-            ['id' => 'agenda', 'name' => 'Agenda', 'does' => 'Read today\'s and this week\'s events.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['What is on today', 'What is my week'], 'store' => 'calendar', 'status' => 'partial'],
-            ['id' => 'inbox_summary', 'name' => 'Inbox summary', 'does' => 'Count and summarize unread mail and flags.', 'class' => 'R', 'min_surface' => 'S1', 'phrases' => ['Summarize my inbox'], 'store' => 'inbox', 'status' => 'partial'],
-            ['id' => 'tasks', 'name' => 'Tasks and reminders', 'does' => 'Capture, list and complete tasks.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Add a task', 'Remind me'], 'store' => 'tasks', 'status' => 'partial'],
-            ['id' => 'contacts', 'name' => 'Contact search', 'does' => 'Find a person and their lines.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Find a contact'], 'store' => 'contacts', 'status' => 'partial'],
-            ['id' => 'schedule', 'name' => 'Scheduling', 'does' => 'Book an event on the calendar. Asks the owner first.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Book a meeting'], 'store' => 'calendar', 'status' => 'partial'],
-            ['id' => 'draft_mail', 'name' => 'Draft and send mail', 'does' => 'Draft replies. Sending asks the owner.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Reply to this'], 'store' => 'inbox', 'status' => 'partial'],
-            ['id' => 'texts', 'name' => 'Texts', 'does' => 'Read and dictate replies to texts.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Read my texts'], 'store' => 'messages', 'status' => 'planned'],
-            ['id' => 'phone', 'name' => 'Softphone', 'does' => 'Place and answer calls. Confirms before every dial.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Call'], 'store' => null, 'status' => 'planned'],
-            ['id' => 'play', 'name' => 'Play and transport', 'does' => 'Play media in a room, pause, stop.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Play in the kitchen', 'Pause'], 'store' => null, 'status' => 'planned'],
-            ['id' => 'journal', 'name' => 'Journal and notes', 'does' => 'Write notes to the assistant memory.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Note that', 'Take a note', 'Remember that', 'Add to the backlog', 'I have an idea', 'Scratch pad', 'Read my notes'], 'store' => 'assistant_memory', 'status' => 'partial'],
-            ['id' => 'server_status', 'name' => 'Server status', 'does' => 'Read box and service health.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Server status', 'How is the system doing'], 'store' => null, 'status' => 'partial'],
-            ['id' => 'briefing', 'name' => 'Briefing now', 'does' => 'One spoken summary of agenda, inbox and tasks.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Brief me'], 'store' => null, 'status' => 'planned'],
-            ['id' => 'admin', 'name' => 'Provider admin (Twilio, cloud reads)', 'does' => 'Allow-listed actions on outside accounts.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => [], 'store' => 'vault', 'status' => 'planned'],
-        ];
+        return \App\Services\Assistant\ToolCatalog::legacyRows();
     }
 
     public static function safetyClasses(): array

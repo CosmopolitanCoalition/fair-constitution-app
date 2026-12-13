@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
  * W-0523 - the tools the assistant can run today. Each reads or writes only the signed-in
  * person's own rows. The permission check (AssistantAccess) runs before any handler.
  * The briefing is composed by AssistantService from the other tools, each checked on its own.
- * The catalog in NodeCatalog lists more tools. A tool with no handler here is "not built".
+ * The tool catalog (ToolCatalog) lists more tools. A tool with no handler here is "not built".
  */
 class AssistantTools
 {
@@ -86,6 +86,12 @@ class AssistantTools
             'tasks' => "Open shared tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n"),
             default => "Shared notes:\n".$rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n"),
         }, 'data' => []];
+    }
+
+    /** @return list<string> the ids of the tools that have a handler here */
+    public static function ids(): array
+    {
+        return self::HANDLERS;
     }
 
     public static function has(string $toolId): bool

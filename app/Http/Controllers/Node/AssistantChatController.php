@@ -37,6 +37,9 @@ class AssistantChatController extends Controller
             return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['guest_household' => app(SharedDisplay::class)->household($request)]));
         }
 
-        return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['screen' => $data['screen'] ?? null]));
+        // A member who took a shared display over keeps their own assistant. The household's tool switches for the display apply too.
+        $display = DisplaySession::isKiosk($request) ? rescue(fn () => app(SharedDisplay::class)->household($request), null, false) : null;
+
+        return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['screen' => $data['screen'] ?? null, 'display_household' => $display]));
     }
 }

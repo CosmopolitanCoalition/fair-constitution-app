@@ -1,0 +1,414 @@
+<?php
+
+namespace App\Services\Assistant;
+
+use App\Services\Node\NodeChoices;
+use App\Services\Node\NodeKits;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * W-0525 - the one owner of the assistant's tools.
+ *
+ * It answers: which tools exist, which toolkit and node kit each belongs to, whether it is
+ * built, what it reads and writes in plain words, and whether it asks for approval first.
+ * It also owns the switches. Three owners can switch a tool or a whole toolkit off:
+ *
+ *   the node       the operator forbids it for everyone on this node
+ *   a household    the head switches it off for the household's shared display
+ *   a person       the person switches it off for their own assistant
+ *
+ * The node comes first, then the household, then the person. A switch only takes away.
+ * Nobody can switch on what an owner above them switched off.
+ *
+ * The household switch applies to a turn on that household's shared display: a guest turn,
+ * and the turn of a member who took the display over. A person's own devices follow the
+ * node and the person only.
+ *
+ * A person's switches are kept with their other node choices (NodeChoices, key "tools").
+ * Node and household switches are rows in assistant_tool_switches. A row means "off".
+ */
+class ToolCatalog
+{
+    /** The owner name of the node's own rows in assistant_tool_switches. */
+    public const NODE = 'node';
+
+    /** Toolkits: groups of tools a person can switch as one. */
+    public const TOOLKITS = [
+        'calendar' => ['name' => 'Calendar', 'note' => 'Reads your events and books new ones.'],
+        'mail' => ['name' => 'Mail', 'note' => 'Reads your inbox and drafts replies.'],
+        'tasks' => ['name' => 'Tasks', 'note' => 'Reads and adds tasks.'],
+        'people' => ['name' => 'Contacts', 'note' => 'Finds people in your contacts.'],
+        'notes' => ['name' => 'Notes', 'note' => 'Reads and saves notes.'],
+        'phone' => ['name' => 'Phone and texts', 'note' => 'Calls and text messages.'],
+        'media' => ['name' => 'Media', 'note' => 'Plays music and video.'],
+        'daily' => ['name' => 'Daily summary', 'note' => 'One summary of your day.'],
+        'node' => ['name' => 'This node', 'note' => 'Health of this node and outside accounts.'],
+    ];
+
+    /**
+     * Every tool. "class" is the safety class: R reads, W makes a change the owner can undo,
+     * A asks the owner before it acts. "store" is the datastore the tool uses, if any.
+     * "state" is what is claimed here: built, partial or planned. A tool with no handler in
+     * AssistantTools is reported as not built, whatever this says.
+     */
+    private const TOOLS = [
+        ['id' => 'agenda', 'name' => 'Agenda', 'toolkit' => 'calendar', 'does' => 'Read today\'s and this week\'s events.', 'reads' => 'Your calendar and the calendars your household shares.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['What is on today', 'What is my week'], 'store' => 'calendar', 'state' => 'built'],
+        ['id' => 'inbox_summary', 'name' => 'Inbox summary', 'toolkit' => 'mail', 'does' => 'Count unread and flagged mail and name the newest unread.', 'reads' => 'The sender and subject of your mail.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S1', 'phrases' => ['Summarize my inbox'], 'store' => 'inbox', 'state' => 'built'],
+        ['id' => 'tasks', 'name' => 'Tasks and reminders', 'toolkit' => 'tasks', 'does' => 'List open tasks and add a task.', 'reads' => 'Your open tasks and the lists your household shares.', 'writes' => 'New tasks on your own list.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Add a task', 'Remind me'], 'store' => 'tasks', 'state' => 'partial'],
+        ['id' => 'contacts', 'name' => 'Contact search', 'toolkit' => 'people', 'does' => 'Find a person and their lines.', 'reads' => 'Names, organizations, email addresses and phone numbers in your contacts.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Find a contact'], 'store' => 'contacts', 'state' => 'built'],
+        ['id' => 'schedule', 'name' => 'Scheduling', 'toolkit' => 'calendar', 'does' => 'Book an event on the calendar. Asks the owner first.', 'reads' => 'Nothing.', 'writes' => 'One new event on your own calendar, after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Book a meeting'], 'store' => 'calendar', 'state' => 'built'],
+        ['id' => 'draft_mail', 'name' => 'Draft and send mail', 'toolkit' => 'mail', 'does' => 'Draft replies. Sending asks the owner.', 'reads' => 'The message you reply to.', 'writes' => 'A draft. A message is sent only after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Reply to this'], 'store' => 'inbox', 'state' => 'planned'],
+        ['id' => 'texts', 'name' => 'Texts', 'toolkit' => 'phone', 'does' => 'Read and dictate replies to texts.', 'reads' => 'Your text messages.', 'writes' => 'A text, sent only after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Read my texts'], 'store' => 'messages', 'state' => 'planned'],
+        ['id' => 'phone', 'name' => 'Softphone', 'toolkit' => 'phone', 'does' => 'Place and answer calls. Confirms before every dial.', 'reads' => 'Nothing.', 'writes' => 'A phone call, placed only after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Call'], 'store' => null, 'state' => 'planned'],
+        ['id' => 'play', 'name' => 'Play and transport', 'toolkit' => 'media', 'does' => 'Play media in a room, pause, stop.', 'reads' => 'Your media library.', 'writes' => 'What plays in a room.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Play in the kitchen', 'Pause'], 'store' => null, 'state' => 'planned'],
+        ['id' => 'journal', 'name' => 'Journal and notes', 'toolkit' => 'notes', 'does' => 'Save a note and read your latest notes.', 'reads' => 'Your notes and the notes your household shares.', 'writes' => 'New notes of your own.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Note that', 'Take a note', 'Remember that', 'Add to the backlog', 'I have an idea', 'Scratch pad', 'Read my notes'], 'store' => 'assistant_memory', 'state' => 'built'],
+        ['id' => 'server_status', 'name' => 'Server status', 'toolkit' => 'node', 'does' => 'Read box and service health.', 'reads' => 'Memory, disk and service health of this node.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Server status', 'How is the system doing'], 'store' => null, 'state' => 'built'],
+        ['id' => 'briefing', 'name' => 'Briefing now', 'toolkit' => 'daily', 'does' => 'One spoken summary of agenda, inbox and tasks.', 'reads' => 'What the agenda, inbox summary and tasks tools read. Each part follows its own switch.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Brief me'], 'store' => null, 'state' => 'built'],
+        ['id' => 'admin', 'name' => 'Provider admin (Twilio, cloud reads)', 'toolkit' => 'node', 'does' => 'Allow-listed actions on outside accounts.', 'reads' => 'Account details at an outside provider.', 'writes' => 'Changes at an outside provider, only after you approve them.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => [], 'store' => 'vault', 'state' => 'planned'],
+    ];
+
+    /** The tools a guest on a shared display may use, to read only. */
+    public const GUEST_TOOLS = ['agenda', 'tasks', 'journal'];
+
+    /** Whether the switch table exists. Read once for each instance. */
+    private ?bool $hasTable = null;
+
+    /** How long one read of an owner's switches is reused. A long-running worker sees a change after this. */
+    private const REUSE_SECONDS = 5.0;
+
+    /** @var array<string, array{tool: array<string, bool>, toolkit: array<string, bool>}> switched-off rows by owner */
+    private array $rows = [];
+
+    /** @var array<string, float> when each owner's rows were read */
+    private array $readAt = [];
+
+    public function __construct(private readonly NodeChoices $choices, private readonly NodeKits $kits) {}
+
+    /**
+     * Every tool with its derived facts: the node kit it belongs to, its status
+     * (built, partial or not_built) and whether it asks for approval.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function all(): array
+    {
+        $out = [];
+        foreach (self::TOOLS as $t) {
+            $built = AssistantTools::has($t['id']) && in_array($t['state'], ['built', 'partial'], true);
+            $out[] = [
+                'id' => $t['id'], 'name' => $t['name'], 'toolkit' => $t['toolkit'],
+                'kit' => $t['store'] === null ? 'individual' : NodeKits::kitForStore($t['store']),
+                'does' => $t['does'], 'reads' => $t['reads'], 'writes' => $t['writes'],
+                'class' => $t['class'], 'needs_approval' => $t['class'] === 'A',
+                'min_surface' => $t['min_surface'], 'phrases' => $t['phrases'], 'store' => $t['store'],
+                'status' => $built ? $t['state'] : 'not_built',
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function find(string $toolId): ?array
+    {
+        foreach (self::all() as $t) {
+            if ($t['id'] === $toolId) {
+                return $t;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<string> the ids of the tools this catalog says are built or partly built */
+    public static function claimedBuilt(): array
+    {
+        $ids = [];
+        foreach (self::TOOLS as $t) {
+            if ($t['state'] !== 'planned') {
+                $ids[] = $t['id'];
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The rows in the shape the older node pages read (NodeCatalog::assistantTools).
+     * Status there is built, partial or planned.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function legacyRows(): array
+    {
+        $out = [];
+        foreach (self::TOOLS as $t) {
+            $out[] = ['id' => $t['id'], 'name' => $t['name'], 'does' => $t['does'], 'class' => $t['class'], 'min_surface' => $t['min_surface'],
+                'phrases' => $t['phrases'], 'store' => $t['store'], 'status' => $t['state']];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Did the person switch this tool off, alone or with its toolkit?
+     * $toolsChoice is the person's saved "tools" choice: off and toolkits_off, each a map of id to true.
+     *
+     * @param  array<string, mixed>  $toolsChoice
+     */
+    public static function personOff(array $toolsChoice, string $toolId): bool
+    {
+        if (! empty(($toolsChoice['off'] ?? [])[$toolId])) {
+            return true;
+        }
+        $toolkit = null;
+        foreach (self::TOOLS as $t) {
+            if ($t['id'] === $toolId) {
+                $toolkit = $t['toolkit'];
+                break;
+            }
+        }
+
+        return $toolkit !== null && ! empty(($toolsChoice['toolkits_off'] ?? [])[$toolkit]);
+    }
+
+    /**
+     * Is the tool on for this turn, and if not, who switched it off.
+     * "by" is one of: unknown, not-built, kit, node, household, person. It is null when the tool is on.
+     * Pass no person for a guest turn. Pass a household for a turn on its shared display.
+     *
+     * @return array{on: bool, by: ?string}
+     */
+    public function state(string $toolId, ?string $userId, ?string $householdId = null): array
+    {
+        $tool = self::find($toolId);
+        if ($tool === null) {
+            return ['on' => false, 'by' => 'unknown'];
+        }
+
+        return $this->stateOf($tool, $userId === null ? null : ($this->choices->get($userId, 'tools') ?? []), $householdId);
+    }
+
+    /**
+     * The same answer for a tool row already in hand. $mine is the person's saved "tools" choice,
+     * or null for a turn with no person.
+     *
+     * @param  array<string, mixed>  $tool
+     * @param  array<string, mixed>|null  $mine
+     * @return array{on: bool, by: ?string}
+     */
+    private function stateOf(array $tool, ?array $mine, ?string $householdId): array
+    {
+        if ($tool['status'] === 'not_built') {
+            return ['on' => false, 'by' => 'not-built'];
+        }
+        if (! $this->kits->on($tool['kit'])) {
+            return ['on' => false, 'by' => 'kit'];
+        }
+        if ($this->ownerOff(self::NODE, $tool)) {
+            return ['on' => false, 'by' => 'node'];
+        }
+        if ($householdId !== null && $householdId !== '' && $this->ownerOff($householdId, $tool)) {
+            return ['on' => false, 'by' => 'household'];
+        }
+        if ($mine !== null && self::personOff($mine, (string) $tool['id'])) {
+            return ['on' => false, 'by' => 'person'];
+        }
+
+        return ['on' => true, 'by' => null];
+    }
+
+    /**
+     * The tools that are on for one turn. The assistant offers these and no others.
+     * A guest turn (no person) is also held to the guest list.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function forTurn(?string $userId, ?string $householdId = null): array
+    {
+        $out = [];
+        // The person's own switches are read once for the turn.
+        $mine = $userId === null ? null : ($this->choices->get($userId, 'tools') ?? []);
+        foreach (self::all() as $tool) {
+            if ($userId === null && ! in_array($tool['id'], self::GUEST_TOOLS, true)) {
+                continue;
+            }
+            if ($this->stateOf($tool, $mine, $householdId)['on']) {
+                $out[] = $tool;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * What the tools page shows one person: every tool and toolkit with the state of each switch.
+     * $households are the households the person heads: id and name.
+     *
+     * @param  list<array{id: string, name: string}>  $households
+     * @return array{toolkits: list<array<string, mixed>>, tools: list<array<string, mixed>>, households: list<array<string, mixed>>}
+     */
+    public function listing(string $userId, array $households = []): array
+    {
+        $mine = $this->choices->get($userId, 'tools') ?? [];
+        $node = $this->offRows(self::NODE);
+        $toolkits = [];
+        foreach (self::TOOLKITS as $id => $kit) {
+            $toolkits[] = ['id' => $id, 'name' => $kit['name'], 'note' => $kit['note'],
+                'node_off' => isset($node['toolkit'][$id]),
+                'mine_off' => ! empty(($mine['toolkits_off'] ?? [])[$id])];
+        }
+        $tools = [];
+        foreach (self::all() as $tool) {
+            $tools[] = $tool + [
+                'kit_on' => $this->kits->on($tool['kit']),
+                'node_off' => isset($node['tool'][$tool['id']]),
+                'mine_off' => ! empty(($mine['off'] ?? [])[$tool['id']]),
+                'on' => $this->stateOf($tool, $mine, null)['on'],
+            ];
+        }
+        $homes = [];
+        foreach ($households as $h) {
+            $rows = $this->offRows((string) $h['id']);
+            $homes[] = ['id' => (string) $h['id'], 'name' => (string) $h['name'], 'tools_off' => array_keys($rows['tool']), 'toolkits_off' => array_keys($rows['toolkit'])];
+        }
+
+        return ['toolkits' => $toolkits, 'tools' => $tools, 'households' => $homes];
+    }
+
+    /**
+     * A person switches a tool or a toolkit for their own assistant.
+     * Returns a sentence when it cannot be done, else null.
+     */
+    public function setPerson(string $userId, string $kind, string $id, bool $on): ?string
+    {
+        if (($problem = $this->problem($kind, $id, $on)) !== null) {
+            return $problem;
+        }
+        $mine = $this->choices->get($userId, 'tools') ?? [];
+        $key = $kind === 'toolkit' ? 'toolkits_off' : 'off';
+        $map = is_array($mine[$key] ?? null) ? $mine[$key] : [];
+        if ($on) {
+            unset($map[$id]);
+        } else {
+            $map[$id] = true;
+        }
+        $mine[$key] = $map;
+        // An empty map is saved as an object, so the page reads it the same way each time.
+        foreach (['off', 'toolkits_off'] as $k) {
+            if (! is_array($mine[$k] ?? null) || $mine[$k] === []) {
+                $mine[$k] = new \stdClass;
+            }
+        }
+        $this->choices->put($userId, 'tools', $mine);
+
+        return null;
+    }
+
+    /**
+     * The head of a household switches a tool or a toolkit for the household's shared display.
+     * The caller checks that the person is the head. Returns a sentence when it cannot be done.
+     */
+    public function setHousehold(string $householdId, string $kind, string $id, bool $on, string $byUserId): ?string
+    {
+        if (($problem = $this->problem($kind, $id, $on)) !== null) {
+            return $problem;
+        }
+
+        return $this->write($householdId, 'household', $kind, $id, $on, $byUserId);
+    }
+
+    /**
+     * The node operator forbids or allows a tool or a toolkit for everyone on this node.
+     * The caller checks that the person is the operator. Returns a sentence when it cannot be done.
+     */
+    public function setNode(string $kind, string $id, bool $on, string $byUserId): ?string
+    {
+        if (($problem = $this->problem($kind, $id, false)) !== null) {
+            return $problem;
+        }
+
+        return $this->write(self::NODE, 'node', $kind, $id, $on, $byUserId);
+    }
+
+    /** The reason a switch is refused: an unknown id, or switching on what the node forbids. */
+    private function problem(string $kind, string $id, bool $on): ?string
+    {
+        if ($kind === 'toolkit') {
+            if (! isset(self::TOOLKITS[$id])) {
+                return 'That toolkit does not exist.';
+            }
+            if ($on && isset($this->offRows(self::NODE)['toolkit'][$id])) {
+                return 'This node does not allow that toolkit.';
+            }
+
+            return null;
+        }
+        $tool = $kind === 'tool' ? self::find($id) : null;
+        if ($tool === null) {
+            return 'That tool does not exist.';
+        }
+        if ($on && $this->ownerOff(self::NODE, $tool)) {
+            return 'This node does not allow that tool.';
+        }
+
+        return null;
+    }
+
+    /** Adds or removes one "off" row of an owner. */
+    private function write(string $owner, string $ownerKind, string $kind, string $id, bool $on, string $byUserId): ?string
+    {
+        if (! $this->tableExists()) {
+            return 'This node needs a database update before that can be saved.';
+        }
+        DB::table('assistant_tool_switches')->where(['owner' => $owner, 'kind' => $kind, 'subject' => $id])->delete();
+        if (! $on) {
+            DB::table('assistant_tool_switches')->insert([
+                'id' => (string) Str::uuid(), 'owner' => $owner, 'owner_kind' => $ownerKind, 'kind' => $kind, 'subject' => $id,
+                'set_by' => $byUserId, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        unset($this->rows[$owner]);
+
+        return null;
+    }
+
+    /** @param array<string, mixed> $tool */
+    private function ownerOff(string $owner, array $tool): bool
+    {
+        $rows = $this->offRows($owner);
+
+        return isset($rows['tool'][$tool['id']]) || isset($rows['toolkit'][$tool['toolkit']]);
+    }
+
+    /**
+     * The tools and toolkits one owner switched off. One read is reused for a few seconds.
+     *
+     * @return array{tool: array<string, bool>, toolkit: array<string, bool>}
+     */
+    private function offRows(string $owner): array
+    {
+        if (isset($this->rows[$owner]) && (microtime(true) - ($this->readAt[$owner] ?? 0.0)) < self::REUSE_SECONDS) {
+            return $this->rows[$owner];
+        }
+        $this->readAt[$owner] = microtime(true);
+        $out = ['tool' => [], 'toolkit' => []];
+        if ($this->tableExists()) {
+            foreach (DB::table('assistant_tool_switches')->where('owner', $owner)->get(['kind', 'subject']) as $row) {
+                if (isset($out[$row->kind])) {
+                    $out[$row->kind][(string) $row->subject] = true;
+                }
+            }
+        }
+
+        return $this->rows[$owner] = $out;
+    }
+
+    /** A node before its database update has no switch table. Nothing is switched off there. */
+    private function tableExists(): bool
+    {
+        return $this->hasTable ??= Schema::hasTable('assistant_tool_switches');
+    }
+}

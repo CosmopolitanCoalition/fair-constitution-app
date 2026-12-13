@@ -2,7 +2,6 @@
 
 namespace App\Services\Assistant;
 
-use App\Support\NodeCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -11,7 +10,7 @@ use Illuminate\Support\Facades\Http;
  * Every tool run passes AssistantAccess first, at run time. With no model endpoint
  * configured, a phrase router maps what the person says to the tool catalog. With an
  * endpoint (OpenAI chat-completions format), the model chooses tools and sees only the
- * tools the person has allowed.
+ * tools the person has allowed. The tool list of a turn comes from ToolCatalog only (W-0525).
  */
 class AssistantService
 {
@@ -19,6 +18,7 @@ class AssistantService
         private readonly AssistantAccess $access,
         private readonly AssistantTools $tools,
         private readonly ScreenContext $screens,
+        private readonly ToolCatalog $catalog,
     ) {}
 
     /** The screen in front of the person for the request being answered. Never stored. */
@@ -27,12 +27,12 @@ class AssistantService
     /** The household a guest on a shared display reads from. Null for a person's own assistant. */
     private ?string $guest = null;
 
-    /** The tools a guest may use, to read only. */
-    private const GUEST_TOOLS = ['agenda', 'tasks', 'journal'];
+    /** The household whose shared display this turn is on, when a member took the display over. Its tool switches apply. */
+    private ?string $display = null;
 
     /**
      * @param  list<array{role: string, text: string}>  $history
-     * @param  array{role?: ?string, brain?: ?string, summary?: ?string, screen?: ?array}  $chat  what the conversation itself carries: its role, its model choice, the summary of its older messages, and the screen the person asks from
+     * @param  array{role?: ?string, brain?: ?string, summary?: ?string, screen?: ?array, guest_household?: ?string, display_household?: ?string}  $chat  what the conversation itself carries: its role, its model choice, the summary of its older messages, the screen the person asks from, and the household of the shared display the turn is on
      * @return array{text: string, mode: string, tool: ?string, denied: ?string, approval?: ?array{id: string, title: string, detail: ?string, risk: string, expires_at: string}, usage?: array{in: int, out: int}}  approval is set when denied is 'approval-pending': the request the person decides, so the drawer shows its card
      */
     public function reply(string $userId, string $message, array $history = [], array $chat = []): array
@@ -42,6 +42,7 @@ class AssistantService
             return $this->out('Say or type something and I will try to help.', 'router');
         }
         $this->guest = is_string($chat['guest_household'] ?? null) && $chat['guest_household'] !== '' ? $chat['guest_household'] : null;
+        $this->display = $this->guest === null && is_string($chat['display_household'] ?? null) && $chat['display_household'] !== '' ? $chat['display_household'] : null;
         // A guest has no screen context: the display's last pages belong to the person before.
         $this->screen = $this->guest === null ? $this->screens->current($userId, $chat['screen'] ?? null) : null;
         $llm = $this->llm($userId, $chat['brain'] ?? null);
@@ -57,8 +58,9 @@ class AssistantService
     {
         $norm = $this->normalize($message);
         $best = null;
-        foreach (NodeCatalog::assistantTools() as $tool) {
-            if (! AssistantTools::has($tool['id'])) {
+        // Every built tool is matched by phrase. A tool that is switched off is refused by name when it runs.
+        foreach (ToolCatalog::all() as $tool) {
+            if ($tool['status'] === 'not_built') {
                 continue;
             }
             foreach ($tool['phrases'] as $phrase) {
@@ -241,12 +243,12 @@ class AssistantService
         if ($this->guest !== null) {
             return $this->runForGuest($toolId, $args, $mode);
         }
-        if ($toolId === 'briefing') {
-            return $this->briefing($userId, $mode);
-        }
-        $d = $this->access->decide($userId, $toolId);
+        $d = $this->access->decide($userId, $toolId, $this->display);
         if (! $d['allowed']) {
             return ['text' => $this->deniedText($d['reason']), 'mode' => $mode, 'tool' => $toolId, 'denied' => $d['reason']];
+        }
+        if ($toolId === 'briefing') {
+            return $this->briefing($userId, $mode);
         }
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
             return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
@@ -272,6 +274,11 @@ class AssistantService
      */
     private function runForGuest(string $toolId, array $args, string $mode): array
     {
+        // The node and the household head switch tools for the shared display. A guest has no switches of their own.
+        $by = $this->catalog->state($toolId, null, $this->guest)['by'];
+        if (in_array($by, ['kit', 'node', 'household'], true)) {
+            return ['text' => 'That is switched off on this display.', 'mode' => $mode, 'tool' => $toolId, 'denied' => ['kit' => 'kit-off', 'node' => 'node-forbids', 'household' => 'household-off'][$by]];
+        }
         $writes = match ($toolId) {
             'agenda' => false,
             'tasks' => ($args['action'] ?? 'list') !== 'list',
@@ -279,7 +286,7 @@ class AssistantService
             default => null,
         };
         if ($writes === null) {
-            $class = collect(NodeCatalog::assistantTools())->firstWhere('id', $toolId)['class'] ?? 'W';
+            $class = ToolCatalog::find($toolId)['class'] ?? 'W';
 
             return $class === 'R'
                 ? ['text' => 'Guest mode shows only what the household shares. That is not shared with guests.', 'mode' => $mode, 'tool' => $toolId, 'denied' => 'guest-not-shared']
@@ -300,7 +307,7 @@ class AssistantService
      */
     private function askApproval(string $userId, string $toolId, array $args): array
     {
-        $tool = collect(NodeCatalog::assistantTools())->firstWhere('id', $toolId);
+        $tool = ToolCatalog::find($toolId);
         $name = (string) ($tool['name'] ?? $toolId);
         $a = DB::table('assistant_approvals')->where('user_id', $userId)->where('status', 'pending')->where('expires_at', '>', now())
             ->where('tool', $toolId)->where('tool_args', json_encode($args))->orderBy('created_at')->first();
@@ -348,7 +355,7 @@ class AssistantService
     {
         $parts = [];
         foreach ([['agenda', ['days' => 1]], ['inbox_summary', []], ['tasks', ['action' => 'list']]] as [$id, $args]) {
-            $d = $this->access->decide($userId, $id);
+            $d = $this->access->decide($userId, $id, $this->display);
             $parts[] = $d['allowed'] ? $this->tools->run($userId, $id, $args)['text'] : $this->deniedText($d['reason']);
         }
         $this->audit($userId, 'briefing');
@@ -360,12 +367,12 @@ class AssistantService
     private function rightNow(string $userId): string
     {
         $line = "\n\nRight now (UTC): ".now()->utc()->format('l j F Y H:i').'.';
-        if ($this->access->decide($userId, 'agenda')['allowed']) {
+        if ($this->access->decide($userId, 'agenda', $this->display)['allowed']) {
             $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', app(\App\Services\Household\Households::class)->shared($userId, 'personal_calendars')))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', now())->orderBy('starts_at')->first(['title', 'starts_at']);
             $line .= $e ? ' Next event: '.mb_substr((string) $e->title, 0, 80).' at '.$e->starts_at.'.' : ' No coming events.';
         }
-        if ($this->access->decide($userId, 'tasks')['allowed']) {
+        if ($this->access->decide($userId, 'tasks', $this->display)['allowed']) {
             $line .= ' Open tasks: '.DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', app(\App\Services\Household\Households::class)->shared($userId, 'task_projects')))->whereNull('deleted_at')->where('status', 'open')->count().'.';
         }
 
@@ -386,6 +393,8 @@ class AssistantService
         return match (true) {
             $reason === 'switched-off' => 'You switched that tool off.',
             $reason === 'kit-off' => 'That is switched off on this node.',
+            $reason === 'node-forbids' => 'This node does not allow that tool.',
+            $reason === 'household-off' => 'Your household switched that tool off on this display.',
             str_starts_with($reason, 'missing-right') => 'You have not given the assistant that right on this store. Change it under Datastores and permissions.',
             $reason === 'owner-policy-not-set' => 'That store belongs to a shared owner, and its policy is not set yet.',
             default => 'That is not available yet.',
@@ -402,18 +411,21 @@ class AssistantService
             'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],
             'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
         ];
-        $out = [];
-        foreach (NodeCatalog::assistantTools() as $t) {
-            if ($this->guest !== null) {
+        // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
+        if ($this->guest !== null) {
+            $out = [];
+            foreach ($this->catalog->forTurn(null, $this->guest) as $t) {
                 // A guest sees the read tools only, with no "add" action offered.
-                if (in_array($t['id'], self::GUEST_TOOLS, true)) {
-                    $out[] = ['type' => 'function', 'function' => ['name' => $t['id'], 'description' => 'Read what the household shares with guests: '.['agenda' => 'coming events on the shared calendars.', 'tasks' => 'open tasks on the shared lists.', 'journal' => 'the shared notes.'][$t['id']],
-                        'parameters' => ['type' => 'object', 'properties' => (object) ($t['id'] === 'agenda' ? [] : ['action' => ['type' => 'string', 'enum' => ['list']]])]]];
-                }
-
-                continue;
+                $out[] = ['type' => 'function', 'function' => ['name' => $t['id'], 'description' => 'Read what the household shares with guests: '.['agenda' => 'coming events on the shared calendars.', 'tasks' => 'open tasks on the shared lists.', 'journal' => 'the shared notes.'][$t['id']],
+                    'parameters' => ['type' => 'object', 'properties' => (object) ($t['id'] === 'agenda' ? [] : ['action' => ['type' => 'string', 'enum' => ['list']]])]]];
             }
-            if (! AssistantTools::has($t['id']) || ! $this->access->decide($userId, $t['id'])['allowed']) {
+
+            return $out;
+        }
+        $out = [];
+        // The catalog gives the tools that are switched on. The person's rights on each store then narrow the list.
+        foreach ($this->catalog->forTurn($userId, $this->display) as $t) {
+            if (! $this->access->decide($userId, $t['id'], $this->display)['allowed']) {
                 continue;
             }
             $out[] = ['type' => 'function', 'function' => [
