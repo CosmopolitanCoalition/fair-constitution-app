@@ -1,6 +1,7 @@
 /* The one player of this display. It lives outside the pages, so playing goes on while you move around. */
 import { reactive } from 'vue';
 import { csrfFetch } from '@/lib/csrf';
+import { dropLocal, keepLocal, localContinue, readLocal, resumeOffer, saveBody } from '@/lib/playPosition';
 
 export const SCREEN = 'screen';
 
@@ -12,11 +13,14 @@ export const player = reactive({
     sound: { loaded: false, connected: false, canChange: true, speakers: [], output: SCREEN, outputName: null, audio: null, cap: null },
     // What the chosen speaker plays now: { name, state, title, volume }, or null.
     remote: null,
+    // Where the next item starts, in seconds, when the person already chose to resume it: { path, at }, or null.
+    startAt: null,
 });
 export const mediaSrc = it => `/workspace/media/stream?path=${encodeURIComponent(it.path)}`;
 
-export function playItem(item, siblings = []) {
+export function playItem(item, siblings = [], startAt = null) {
     player.list = siblings.filter(i => !i.dir && i.kind !== 'image');
+    player.startAt = startAt !== null && item ? { path: item.path, at: Number(startAt) || 0 } : null;
     player.item = item;
     player.mini = false;
 }
@@ -116,4 +120,44 @@ export async function loadNow() {
         player.remote = j.speaker || null;
         return player.remote;
     } catch { return null; }
+}
+
+/* The position of what plays (W-0594). With a person signed in the node keeps it, so it follows
+   the person to their other devices. With nobody signed in (a shared TV) this device keeps it. */
+const localStore = () => { try { return window.localStorage; } catch { return null; } };
+
+/** The resume offer for one item: { position, length, text }, or null. A slow or missing answer gives null. */
+export async function loadOffer(item, signedIn) {
+    if (!signedIn) return resumeOffer(readLocal(localStore(), item.path));
+    try {
+        const r = await fetch(`/workspace/media/position?path=${encodeURIComponent(item.path)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: AbortSignal.timeout?.(4000) });
+        return r.ok ? resumeOffer((await r.json()).offer) : null;
+    } catch { return null; }
+}
+
+/**
+ * Saves the position of one item. `leaving` is true when the page closes, so the browser still sends it.
+ * Returns true when a save went out or was kept on this device.
+ */
+export function savePosition(item, position, length, event, signedIn, leaving = false) {
+    const body = saveBody(item, position, length, event);
+    if (!body) return false;
+    if (!signedIn) { keepLocal(localStore(), body, Date.now()); return true; }
+    csrfFetch('/workspace/media/position', { method: 'PUT', headers: JSON_HEAD, body: JSON.stringify(body), keepalive: leaving }).catch(() => { /* the next save tries again */ });
+    return true;
+}
+
+/** The person starts one item again, or takes it off the continue list. */
+export async function forgetPosition(item, signedIn) {
+    if (!signedIn) { dropLocal(localStore(), item.path); return; }
+    try { await csrfFetch('/workspace/media/position', { method: 'DELETE', headers: JSON_HEAD, body: JSON.stringify({ path: item.path }) }); } catch { /* the next save replaces it */ }
+}
+
+/** The items the person began and did not finish, the latest first. */
+export async function loadContinue(signedIn) {
+    if (!signedIn) return localContinue(localStore());
+    try {
+        const r = await fetch('/workspace/media/continue', { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: AbortSignal.timeout?.(4000) });
+        return r.ok ? ((await r.json()).items || []) : [];
+    } catch { return []; }
 }

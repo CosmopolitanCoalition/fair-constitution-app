@@ -4,14 +4,20 @@
  * other screens, and full screen with large controls for a remote or a keyboard.
  * A video can have several sound tracks and caption languages. The choice is kept for the person.
  * A sound file plays on this screen or on the speaker the person chose under Sound settings.
+ * The position of a film or a long sound file is saved for the person (W-0594), so another device
+ * offers to resume. With nobody signed in, the position stays on this device only.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import NowPlaying from '@/Components/Jarvis/NowPlaying.vue';
-import { SCREEN, closePlayer, loadSound, mediaSrc, onSpeaker, playOnSpeaker, player, saveChoices, setAutoplay, setOutput, speakerAct, stepItem, subsSrc } from '@/lib/player';
+import { SCREEN, closePlayer, forgetPosition, loadOffer, loadSound, mediaSrc, onSpeaker, playOnSpeaker, player, saveChoices, savePosition, setAutoplay, setOutput, speakerAct, stepItem, subsSrc } from '@/lib/player';
+import { saveGate, tracked } from '@/lib/playPosition';
 
 const { t } = useI18n();
+const page = usePage();
+// A shared display with a guest, or locked, shows no person. It keeps positions on the device only.
+const signedIn = computed(() => !!page.props.auth?.user);
 const root = ref(null);
 const el = ref(null);
 const dub = ref(null);
@@ -48,6 +54,62 @@ const clock = s => {
     return n >= 3600 ? `${Math.floor(n / 3600)}:${two(Math.floor(n / 60) % 60)}:${two(n % 60)}` : `${Math.floor(n / 60)}:${two(n % 60)}`;
 };
 const fail = msg => { error.value = msg === 'failed' ? t('c_personal.failed') : (msg || ''); };
+
+/* The position follows the person (W-0594). */
+// The resume offer that waits for an answer: { position, text }, or null.
+const offer = ref(null);
+const offerBtn = ref(null);
+// True while the offer is asked for or waits for an answer. No save goes out then, so the kept position stays.
+let held = false;
+// The save rate: at most one save in 15 seconds while the item plays, and one on pause, stop and page leave.
+let gate = saveGate(Date.now());
+// What plays now and how far it is: { item, position, length }.
+let last = null;
+// Where the item starts when the person already chose to resume it.
+let wantAt = null;
+// True when the item stands still because of the offer. A press on play after that is an answer.
+let stoodStill = false;
+
+function keep(event, leaving = false) {
+    if (held || !last) return;
+    const at = Date.now();
+    if (!gate.wanted(event, last.position, at)) return;
+    if (savePosition(last.item, last.position, last.length, event, signedIn.value, leaving)) gate.sent(event, last.position, at);
+}
+async function askOffer(item) {
+    if (!tracked(item)) return;
+    const start = player.startAt?.path === item.path ? player.startAt.at : null;
+    player.startAt = null;
+    if (start !== null) { wantAt = start; return; }
+    held = true;
+    const [found] = await Promise.all([loadOffer(item, signedIn.value), loadSound()]);
+    // The person moved to another item while the answer came. That item asked for itself.
+    if (player.item?.path !== item.path) return;
+    if (!found || (item.kind === 'audio' && onSpeaker())) { held = false; return; }
+    offer.value = found;
+    // A sound file in the small size has no box. The player opens so the person sees the question.
+    if (item.kind === 'audio') player.mini = false;
+    if (!el.value || el.value.paused) stoodStill = true; else el.value.pause();
+    nextTick(() => offerBtn.value?.focus());
+}
+/* The answer to the offer: resume from the kept position, or start again from the beginning. */
+function takeOffer(yes) {
+    const o = offer.value;
+    offer.value = null; held = false; stoodStill = false;
+    if (!o || !player.item) return;
+    if (yes) seekTo(o.position);
+    else { seekTo(0); forgetPosition(player.item, signedIn.value); }
+    gate = saveGate(Date.now());
+    el.value?.play?.()?.catch(() => {});
+}
+function applyStart() {
+    if (wantAt === null || !el.value) return;
+    el.value.currentTime = wantAt;
+    wantAt = null;
+}
+function onAudioReady(e) { length.value = e.target.duration || 0; applyStart(); }
+const onLeave = () => keep('leave', true);
+const onHidden = () => { if (document.visibilityState === 'hidden') keep('leave', true); };
 
 /* Captions: show the chosen language and hide the others. */
 function applyCaptions() {
@@ -101,6 +163,7 @@ function syncDub() {
 function ready() {
     readInside();
     length.value = el.value?.duration || 0;
+    applyStart();
     applyCaptions();
     // The person's kept sound language is used when this video has it.
     const kept = player.sound.audio;
@@ -131,7 +194,7 @@ function toggle() {
     if (v.paused) v.play()?.catch(() => {}); else v.pause();
 }
 function pause() { if (remote.value) { toSpeaker('pause'); player.playing = false; } else el.value?.pause(); }
-function resume() { if (remote.value) { toSpeaker('play'); player.playing = true; } else el.value?.play?.()?.catch(() => {}); }
+function resume() { if (offer.value) { takeOffer(true); return; } if (remote.value) { toSpeaker('play'); player.playing = true; } else el.value?.play?.()?.catch(() => {}); }
 function seek(by) { if (el.value?.currentTime !== undefined) { el.value.currentTime = Math.max(0, el.value.currentTime + by); syncDub(); } }
 function seekTo(at) { if (el.value?.currentTime !== undefined) { el.value.currentTime = Number(at); syncDub(); } }
 function setVolume(level) {
@@ -146,10 +209,22 @@ function mute(on) {
     if (el.value) el.value.muted = on || !!dubSrc.value;
     syncDub();
 }
-const ended = () => { if (player.autoplay) stepItem(1); };
-const onPlay = () => { player.playing = true; syncDub(); };
-const onPause = () => { player.playing = false; syncDub(); };
-const onTime = () => { now.value = el.value?.currentTime || 0; syncDub(); };
+// A finished item is marked finished. Nothing more is saved for it unless the person plays it again.
+const ended = () => { keep('ended'); last = null; if (player.autoplay) stepItem(1); };
+function onPlay() {
+    player.playing = true; syncDub();
+    // The person pressed play and did not answer the offer: the item goes on from where it is now.
+    if (offer.value && stoodStill) { offer.value = null; held = false; stoodStill = false; gate = saveGate(Date.now()); }
+}
+function onPause() {
+    player.playing = false; syncDub();
+    if (offer.value) stoodStill = true;
+    keep('pause');
+}
+function onTime() {
+    now.value = el.value?.currentTime || 0; syncDub();
+    if (player.item && el.value) { last = { item: player.item, position: now.value, length: length.value || el.value.duration || 0 }; keep('tick'); }
+}
 function onVolume() {
     const v = el.value;
     if (!v) return;
@@ -180,12 +255,26 @@ async function pickOutput(id) {
 
 /* A new item: read its tracks, and send a sound file to the speaker when one is chosen. */
 watch(() => player.item?.path, async () => {
+    // The item that played until now gets its last save. Then the new item starts with a clean state.
+    keep('stop');
+    last = null; offer.value = null; held = false; stoodStill = false; wantAt = null; gate = saveGate(Date.now());
     error.value = ''; now.value = 0; length.value = 0;
     const item = player.item;
     if (!item) return;
+    askOffer(item);
     await loadSound();
     loadTracks(item);
     if (item.kind === 'audio' && onSpeaker()) { fail(await playOnSpeaker(item)); player.playing = !error.value; }
+});
+/* The person chose to resume the item that is open already. The path did not change, so the watch above did not run.
+   This watch stands after it: for a new item the watch above takes the start first, and this one sees nothing. */
+watch(() => player.startAt, start => {
+    if (!start) return;
+    player.startAt = null;
+    if (player.item?.path !== start.path) return;
+    offer.value = null; held = false; stoodStill = false; gate = saveGate(Date.now());
+    seekTo(start.at);
+    el.value?.play?.()?.catch(() => {});
 });
 
 /* Keys of a keyboard and of a remote. Media keys work in every size. The other keys work in full screen. */
@@ -229,11 +318,16 @@ onMounted(() => {
     window.addEventListener('jarvis:act', spoken);
     window.addEventListener('keydown', onKey);
     document.addEventListener('fullscreenchange', onFullChange);
+    window.addEventListener('pagehide', onLeave);
+    document.addEventListener('visibilitychange', onHidden);
 });
 onBeforeUnmount(() => {
     window.removeEventListener('jarvis:act', spoken);
     window.removeEventListener('keydown', onKey);
     document.removeEventListener('fullscreenchange', onFullChange);
+    window.removeEventListener('pagehide', onLeave);
+    document.removeEventListener('visibilitychange', onHidden);
+    keep('stop');
 });
 </script>
 
@@ -272,6 +366,12 @@ onBeforeUnmount(() => {
             <Link v-else-if="isAudio && player.sound.loaded" href="/settings/sound">{{ t('c_personal.mdp_connect_link') }}</Link>
         </div>
         <p v-if="error && !tucked" class="ple" role="alert">{{ error }}</p>
+        <!-- The person played this item before, here or on another device. -->
+        <div v-if="offer && !tucked" class="plo" role="group" :aria-label="t('c_personal.plf_offer_label')">
+            <p role="status">{{ t('c_personal.plf_offer_text', { time: offer.text }) }}</p>
+            <button ref="offerBtn" type="button" class="main" @click="takeOffer(true)">{{ t('c_personal.plf_resume', { time: offer.text }) }}</button>
+            <button type="button" @click="takeOffer(false)">{{ t('c_personal.plf_start_again') }}</button>
+        </div>
 
         <video v-if="isVideo" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!player.full" autoplay playsinline
             @ended="ended" @loadedmetadata="ready" @play="onPlay" @pause="onPause" @timeupdate="onTime" @seeked="syncDub" @ratechange="syncDub" @volumechange="onVolume" @dblclick="setFull(!player.full)">
@@ -280,7 +380,7 @@ onBeforeUnmount(() => {
         <!-- A sound file beside the video in another language. It plays in step with the picture. -->
         <audio v-if="isVideo && dubSrc" ref="dub" :key="dubSrc" :src="dubSrc" :aria-label="t('c_personal.mdp_audio')" preload="auto" @canplay="syncDub"></audio>
         <audio v-if="isAudio && !remote" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!tucked" autoplay
-            @ended="ended" @play="onPlay" @pause="onPause" @timeupdate="onTime" @loadedmetadata="length = $event.target.duration || 0" @volumechange="onVolume"></audio>
+            @ended="ended" @play="onPlay" @pause="onPause" @timeupdate="onTime" @loadedmetadata="onAudioReady" @volumechange="onVolume"></audio>
         <!-- A sound file that plays on a speaker: the controls ask the speaker. -->
         <div v-else-if="remote && !tucked" class="plr">
             <p role="status">{{ t('c_personal.mdp_on_speaker', { name: player.sound.outputName || '' }) }}</p>
@@ -342,6 +442,14 @@ onBeforeUnmount(() => {
 .pl.full .plc { position: absolute; z-index: 2; inset: 1rem 1rem auto auto; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: color-mix(in oklch, var(--cc-black) 70%, transparent); font-size: 1.15rem; }
 .pl.full .plc select { background: var(--cc-gray-950); color: var(--cc-white); border-color: var(--cc-white); min-height: 3.2rem; font-size: 1.15rem; }
 .ple { margin: 0; color: var(--gov-danger); }
+.plo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; border: 2px solid var(--gov-primary, Highlight); }
+.plo p { margin: 0 auto 0 0; }
+.plo button { min-height: 2.8rem; padding: 0.4rem 1rem; border-radius: 0.6rem; border: 1px solid var(--gov-border-strong, currentColor); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.plo button.main { background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); font-weight: 700; }
+.pl.full .plo { position: absolute; z-index: 3; inset: 40% 10% auto; justify-content: center; padding: 1.25rem; background: var(--cc-black); color: var(--cc-white); border-color: var(--cc-white); font-size: 1.35rem; }
+.pl.full .plo p { flex-basis: 100%; margin: 0; text-align: center; }
+.pl.full .plo button { min-height: 4rem; padding: 0.5rem 1.6rem; font-size: 1.35rem; border: 2px solid var(--cc-white); background: var(--cc-gray-950); color: var(--cc-white); }
+.pl.full .plo button.main { background: var(--cc-white); color: var(--cc-black); }
 .pl.full .ple { position: absolute; z-index: 2; inset: 1rem auto auto 1rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: var(--cc-black); color: var(--status-danger-fg); }
 .pl video, .pl img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 .pl.mini video, .pl.mini img { flex: none; max-height: 14rem; }

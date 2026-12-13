@@ -3069,5 +3069,15 @@
   "ohm_petition": "Petition to sign: {title}",
   "ohm_closes": "closes {day}",
   "ohm_nothing_open": "Nothing is open to vote on or sign right now.",
-  "ohm_community_more": "Open today in your community"
+  "ohm_community_more": "Open today in your community",
+  "plf_offer_label": "Resume or start again",
+  "plf_offer_text": "You stopped at {time}.",
+  "plf_resume": "Resume from {time}",
+  "plf_start_again": "Start again",
+  "plf_continue_title": "Continue watching",
+  "plf_at_of": "At {time} of {length}",
+  "plf_at": "At {time}",
+  "plf_progress": "{n} percent played",
+  "plf_remove": "Remove",
+  "plf_remove_named": "Remove {name} from this list"
 }
