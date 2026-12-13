@@ -7,8 +7,11 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({
     ready: Boolean, can_manage: Boolean, name: String, origin: String, ipv4: String, ipv4_saved: String, ipv6: String, lan_ipv4: String, ttl: Number,
@@ -38,6 +41,8 @@ async function call(path, data, done) {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 const save = () => call('', form.value, t('c_personal.znr_saved'));
+// One service is switched on or off in the list the form sends.
+const setService = (s, on) => { form.value.services = on ? [...new Set([...form.value.services, s])] : form.value.services.filter(x => x !== s); };
 const offer = id => call('/relay/offer', { link_id: id }, t('c_personal.znr_offer_done'));
 const ask = id => call('/relay/ask', { link_id: id }, t('c_personal.znr_ask_done'));
 const end = id => call(`/relay/${id}/end`, null, t('c_personal.znr_end_done'));
@@ -54,7 +59,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
 </script>
 
 <template>
-    <SettingsShell current="zone" :title="t('c_personal.znr_title')">
+    <NodeFrame page="node-zone" :title="t('c_personal.znr_title')">
         <template #intro>{{ t('c_personal.znr_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -99,9 +104,9 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                     <strong>{{ c.name || c.label }}</strong>
                     <span class="settings-pill">{{ t(`c_personal.znr_child_${childKey(c.state)}`) }}</span>
                     <span class="muted">{{ t(`c_personal.znr_child_${childKey(c.state)}_note`) }}</span>
-                    <label v-if="state.can_manage && ['delegated', 'needs_address'].includes(c.state)">{{ t('c_personal.znr_child_address_label') }}
-                        <input v-model="form.child_addresses[c.server_id]" type="text" maxlength="45" autocomplete="off" spellcheck="false">
-                    </label>
+                    <Field v-if="state.can_manage && ['delegated', 'needs_address'].includes(c.state)" :label="t('c_personal.znr_child_address_label')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.child_addresses[c.server_id]" type="text" maxlength="45" autocomplete="off" spellcheck="false"></template>
+                    </Field>
                 </li>
             </ul>
         </section>
@@ -111,38 +116,35 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                 <h3 id="znr-edit">{{ t('c_personal.znr_edit_title') }}</h3>
                 <p class="muted">{{ t('c_personal.znr_edit_note') }}</p>
                 <form class="znr-form" @submit.prevent="save">
-                    <label>{{ t('c_personal.znr_ipv4_label') }}
-                        <input v-model="form.ipv4" type="text" maxlength="45" autocomplete="off" spellcheck="false">
-                    </label>
-                    <label>{{ t('c_personal.znr_ipv6_label') }}
-                        <input v-model="form.ipv6" type="text" maxlength="45" autocomplete="off" spellcheck="false">
-                    </label>
-                    <label>{{ t('c_personal.znr_lan_label') }}
-                        <input v-model="form.lan_ipv4" type="text" maxlength="45" autocomplete="off" spellcheck="false">
-                    </label>
+                    <Field :label="t('c_personal.znr_ipv4_label')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.ipv4" type="text" maxlength="45" autocomplete="off" spellcheck="false"></template>
+                    </Field>
+                    <Field :label="t('c_personal.znr_ipv6_label')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.ipv6" type="text" maxlength="45" autocomplete="off" spellcheck="false"></template>
+                    </Field>
+                    <Field :label="t('c_personal.znr_lan_label')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.lan_ipv4" type="text" maxlength="45" autocomplete="off" spellcheck="false"></template>
+                    </Field>
                     <fieldset>
                         <legend>{{ t('c_personal.znr_services_legend') }}</legend>
                         <p class="muted">{{ t('c_personal.znr_services_note') }}</p>
-                        <label v-for="s in state.services" :key="s" class="znr-check">
-                            <input v-model="form.services" type="checkbox" :value="s">
-                            <span>{{ t(`c_personal.znr_service_${s}`) }}</span>
-                        </label>
+                        <CheckboxField v-for="s in state.services" :key="s" :model-value="form.services.includes(s)" :value="s" @update:model-value="setService(s, $event)">{{ t(`c_personal.znr_service_${s}`) }}</CheckboxField>
                     </fieldset>
                     <fieldset>
                         <legend>{{ t('c_personal.znr_relay_settings_legend') }}</legend>
                         <p class="muted">{{ t('c_personal.znr_relay_settings_note') }}</p>
-                        <label>{{ t('c_personal.znr_relay_host_label') }}
-                            <input v-model="form.relay_host" type="text" maxlength="300" autocomplete="off" spellcheck="false">
-                        </label>
-                        <label>{{ t('c_personal.znr_relay_port_label') }}
-                            <input v-model="form.relay_port" type="number" min="1" max="65535" inputmode="numeric">
-                        </label>
-                        <label>{{ t('c_personal.znr_relay_network_label') }}
-                            <input v-model="form.relay_network" type="text" maxlength="18" autocomplete="off" spellcheck="false">
-                        </label>
+                        <Field :label="t('c_personal.znr_relay_host_label')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="form.relay_host" type="text" maxlength="300" autocomplete="off" spellcheck="false"></template>
+                        </Field>
+                        <Field :label="t('c_personal.znr_relay_port_label')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="form.relay_port" type="number" min="1" max="65535" inputmode="numeric"></template>
+                        </Field>
+                        <Field :label="t('c_personal.znr_relay_network_label')">
+                            <template #control="{ id }"><input :id="id" class="field-input" v-model="form.relay_network" type="text" maxlength="18" autocomplete="off" spellcheck="false"></template>
+                        </Field>
                     </fieldset>
                     <div class="cluster">
-                        <button type="submit" class="btn btn--primary" :disabled="busy">{{ t('c_personal.znr_save') }}</button>
+                        <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.znr_save') }}</Btn>
                     </div>
                 </form>
             </section>
@@ -172,7 +174,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                     <span class="settings-pill">{{ t(`c_personal.znr_relay_${relayKey(r.status)}`) }}</span>
                     <span v-if="r.my_address" class="muted">{{ t('c_personal.znr_relay_addresses_fmt', { mine: r.my_address, theirs: r.peer_address }) }}</span>
                     <span v-if="r.not_told" class="muted">{{ t('c_personal.znr_relay_not_told') }}</span>
-                    <button v-if="r.can_end" type="button" class="btn btn--ghost" :disabled="busy" @click="end(r.id)">{{ t('c_personal.znr_relay_end') }}</button>
+                    <Btn variant="ghost" v-if="r.can_end" :disabled="busy" @click="end(r.id)">{{ t('c_personal.znr_relay_end') }}</Btn>
                 </li>
             </ul>
 
@@ -183,7 +185,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                     <ul class="znr-list">
                         <li v-for="l in state.relay.can_offer" :key="l.link_id">
                             <strong>{{ l.node }}</strong>
-                            <button type="button" class="btn btn--secondary" :disabled="busy" @click="offer(l.link_id)">{{ t('c_personal.znr_offer_button') }}</button>
+                            <Btn variant="secondary" :disabled="busy" @click="offer(l.link_id)">{{ t('c_personal.znr_offer_button') }}</Btn>
                         </li>
                     </ul>
                 </div>
@@ -193,7 +195,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                     <ul class="znr-list">
                         <li v-for="l in state.relay.can_ask" :key="l.link_id">
                             <strong>{{ l.node }}</strong>
-                            <button type="button" class="btn btn--secondary" :disabled="busy" @click="ask(l.link_id)">{{ t('c_personal.znr_ask_button') }}</button>
+                            <Btn variant="secondary" :disabled="busy" @click="ask(l.link_id)">{{ t('c_personal.znr_ask_button') }}</Btn>
                         </li>
                     </ul>
                 </div>
@@ -209,7 +211,7 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                 </div>
             </template>
         </section>
-    </SettingsShell>
+    </NodeFrame>
 </template>
 
 <style scoped>

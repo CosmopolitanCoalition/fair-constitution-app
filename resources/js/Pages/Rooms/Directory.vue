@@ -16,7 +16,7 @@ const scope = () => props.selectedPlace ? '&jurisdiction=' + encodeURIComponent(
 
 <template>
     <Head :title="t('c_civic.directory.head_title', 'Live rooms')" />
-    <div class="rooms-directory">
+    <div class="rooms-directory ndp">
         <header><h1>{{ t('c_civic.directory.title', 'Live rooms') }}</h1><p>{{ t('c_civic.directory.lede', 'Find a place to talk, attend a hearing or join your institution. Rooms support text, voice and video.') }}</p></header>
         <nav class="room-nav" :aria-label="t('c_civic.directory.nav_location', 'Room location')">
             <strong v-if="selectedPlace">{{ selectedPlace.name }}</strong>

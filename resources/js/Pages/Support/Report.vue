@@ -92,6 +92,8 @@ function submit() {
 
 <template>
     <PageScaffold :title="t('c_front.report.page_title', 'Report a problem')">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <template #intro>
             {{ t('c_front.report.intro', 'Report a problem — a bug, a question, or something that needs review. You get a reference number back so you can follow up.') }}
         </template>

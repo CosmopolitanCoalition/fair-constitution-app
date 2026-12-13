@@ -31,7 +31,7 @@ const label = (key, fallback) => t('c_host.nav.' + key, fallback);
 <style scoped>
 .host-navigation { margin-block: var(--space-4); }
 .host-nav { display: flex; flex-wrap: wrap; gap: .35rem; border-block-end: 1px solid var(--gov-border); padding-block-end: .5rem; }
-.host-nav a { padding: .5rem .7rem; border-radius: var(--radius-sm); color: var(--gov-fg); text-decoration: none; }
+.host-nav a { display: inline-flex; align-items: center; min-block-size: var(--target-min); padding: .5rem .7rem; border-radius: var(--radius-sm); color: var(--gov-fg); text-decoration: none; }
 .host-nav a.active { background: var(--gov-surface-2); font-weight: var(--weight-semibold); box-shadow: inset 0 -2px var(--gov-primary); }
 .host-nav a:focus-visible { outline: 2px solid var(--gov-primary); outline-offset: 2px; }
 .host-nav--context { border: 0; margin-block-start: .35rem; font-size: var(--text-sm); }

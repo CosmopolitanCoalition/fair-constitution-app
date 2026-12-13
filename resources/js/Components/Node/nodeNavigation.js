@@ -2,4 +2,4 @@
    registry (registry/surfaces.js, NODE_MENU). This file holds no address. */
 import { NODE_NAV } from '../../registry/surfaces.js';
 
-export const NODE_PAGES = NODE_NAV.map(({ key, href, label }) => ({ key, href, label }));
+export const NODE_PAGES = NODE_NAV.map(({ key, page, href, label }) => ({ key, page, href, label }));

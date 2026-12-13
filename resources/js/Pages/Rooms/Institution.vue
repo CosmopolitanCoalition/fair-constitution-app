@@ -8,6 +8,8 @@ import CivicFloor from '@/Components/Civic/Room/CivicFloor.vue';
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useLiveRoom } from '@/composables/useLiveRoom';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 defineOptions({ layout: AppShellV2 });
 const props = defineProps({
@@ -54,6 +56,8 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
 
 <template>
     <PageScaffold :title="title || text('courtroom', 'Courtroom')">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <template #intro>{{ private ? text('private_board_intro', 'Meet with the current seated members of this board.') : text('institution_intro', 'Watch the room, join the conversation, and follow its official record.') }}</template>
         <nav class="room-links" :aria-label="text('room_navigation', 'Room navigation')">
             <Link :href="jurisdiction ? '/rooms?jurisdiction=' + jurisdiction.id : '/rooms'" class="btn">{{ text('all_rooms', 'Browse rooms') }}</Link>
@@ -77,10 +81,10 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
             <p v-if="witnessName" role="status">{{ text('active_witness', { name: witnessName }) }}</p>
             <p v-if="variant === 'court'" class="room-note">{{ text('witness_position_note', 'The presiding judge can invite a waiting participant to the witness stand. Formal testimony is recorded through the case workspace.') }}</p>
             <div class="room-links">
-                <button v-if="floorControls.canRequest" type="button" class="btn btn--secondary" :disabled="floorForm.processing" @click="floorAction(floorControls.myHandRaised ? 'lower' : 'raise')">{{ floorControls.myHandRaised ? text('lower_hand', 'Lower my hand') : text('raise_hand', 'Raise my hand') }}</button>
+                <Btn variant="secondary" v-if="floorControls.canRequest" :disabled="floorForm.processing" @click="floorAction(floorControls.myHandRaised ? 'lower' : 'raise')">{{ floorControls.myHandRaised ? text('lower_hand', 'Lower my hand') : text('raise_hand', 'Raise my hand') }}</Btn>
                 <template v-if="floorControls.canPreside">
-                    <button type="button" class="btn btn--primary" :disabled="floorForm.processing || !floorControls.queue?.length" @click="floorAction('recognize')">{{ text('recognize_next', 'Recognize next speaker') }}</button>
-                    <button type="button" class="btn btn--secondary" :disabled="floorForm.processing || !floorHolder" @click="floorAction('yield')">{{ text('yield_floor', 'Yield the floor') }}</button>
+                    <Btn variant="primary" :disabled="floorForm.processing || !floorControls.queue?.length" @click="floorAction('recognize')">{{ text('recognize_next', 'Recognize next speaker') }}</Btn>
+                    <Btn variant="secondary" :disabled="floorForm.processing || !floorHolder" @click="floorAction('yield')">{{ text('yield_floor', 'Yield the floor') }}</Btn>
                 </template>
             </div>
             <p v-for="(error, key) in floorForm.errors" :key="key" role="alert">{{ error }}</p>
@@ -88,8 +92,8 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
                 <li v-for="person in floorControls.queue" :key="person.handle">
                     <strong>{{ person.display_name || senderName(person.handle) }}</strong>
                     <div v-if="floorControls.canPreside" class="room-links">
-                        <button type="button" class="btn btn--secondary" :disabled="floorForm.processing" :aria-label="text('recognize_aria', { name: person.display_name || senderName(person.handle) })" @click="floorAction('recognize', person.handle)">{{ text('recognize_person', 'Recognize') }}</button>
-                        <button v-if="variant === 'court'" type="button" class="btn btn--secondary" :disabled="floorForm.processing" :aria-label="text('invite_witness_aria', { name: person.display_name || senderName(person.handle) })" @click="floorAction('witness', person.handle)">{{ text('call_witness', 'Invite to witness stand') }}</button>
+                        <Btn variant="secondary" :disabled="floorForm.processing" :aria-label="text('recognize_aria', { name: person.display_name || senderName(person.handle) })" @click="floorAction('recognize', person.handle)">{{ text('recognize_person', 'Recognize') }}</Btn>
+                        <Btn variant="secondary" v-if="variant === 'court'" :disabled="floorForm.processing" :aria-label="text('invite_witness_aria', { name: person.display_name || senderName(person.handle) })" @click="floorAction('witness', person.handle)">{{ text('call_witness', 'Invite to witness stand') }}</Btn>
                     </div>
                 </li>
             </ol>
@@ -104,10 +108,12 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
                 <li v-for="message in messages" :key="message.id"><strong>{{ senderName(message.sender) }}</strong><p>{{ message.body }}</p></li>
             </ol>
             <form v-if="mayJoin" class="room-compose" @submit.prevent="send">
-                <label for="room-message">{{ text('discussion_message', 'Message to this room') }}</label>
-                <textarea id="room-message" v-model="compose.body" rows="3" maxlength="4000" required :aria-invalid="Boolean(compose.errors.body)" :aria-describedby="compose.errors.body ? 'room-message-error' : undefined" />
-                <p v-if="compose.errors.body" id="room-message-error" role="alert">{{ compose.errors.body }}</p>
-                <button type="submit" class="btn btn--primary" :disabled="compose.processing || !compose.body.trim()">{{ text('send_message', 'Send message') }}</button>
+                <Field id="room-message" :label="text('discussion_message', 'Message to this room')" :error="compose.errors.body" required>
+                    <template #control="{ id, invalid, describedBy }">
+                        <textarea :id="id" v-model="compose.body" class="field-input" rows="3" maxlength="4000" required :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
+                    </template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="compose.processing || !compose.body.trim()">{{ text('send_message', 'Send message') }}</Btn>
             </form>
         </section>
     </PageScaffold>
@@ -121,6 +127,6 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
 .room-messages li { padding: .85rem; border: 1px solid var(--gov-border); border-radius: .5rem; overflow-wrap: anywhere; }
 .room-messages p { white-space: pre-wrap; margin-block: .4rem 0; }
 .room-compose { display: grid; gap: .5rem; margin-block-start: 1rem; }
-.room-compose textarea { width: 100%; min-height: 6rem; padding: .7rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--gov-border); border-radius: .4rem; }
-.room-compose button { justify-self: start; }
+.room-compose textarea { min-height: 6rem; }
+.room-compose :deep(.btn) { justify-self: start; }
 </style>

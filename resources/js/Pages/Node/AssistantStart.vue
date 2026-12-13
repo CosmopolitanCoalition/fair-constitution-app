@@ -7,8 +7,10 @@
 import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ status: Object, finished: Boolean, examples: Array });
 const { t } = useI18n();
@@ -37,7 +39,7 @@ async function finish() {
 </script>
 
 <template>
-    <SettingsShell current="" :title="t('c_personal.afl_start_title')">
+    <NodeFrame page="node-assistant-start" :title="t('c_personal.afl_start_title')">
         <template #intro>{{ t('c_personal.afl_start_intro') }}</template>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 
@@ -58,13 +60,13 @@ async function finish() {
             <h3 id="afl-try">{{ t('c_personal.afl_try_title') }}</h3>
             <p class="muted">{{ t('c_personal.afl_try_note') }}</p>
             <div class="cluster">
-                <button v-for="e in examples" :key="e" type="button" class="btn btn--ghost" :disabled="busy" @click="ask(e)">{{ e }}</button>
+                <Btn variant="ghost" v-for="e in examples" :key="e" :disabled="busy" @click="ask(e)">{{ e }}</Btn>
             </div>
             <form class="afl-form" @submit.prevent="ask()">
-                <label>{{ t('c_personal.afl_try_label') }}
-                    <input v-model="message" type="text" maxlength="4000" autocomplete="off">
-                </label>
-                <button type="submit" class="btn btn--primary" :disabled="busy || !message.trim()">{{ t('c_personal.afl_try_send') }}</button>
+                <Field :label="t('c_personal.afl_try_label')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="message" type="text" maxlength="4000" autocomplete="off"></template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy || !message.trim()">{{ t('c_personal.afl_try_send') }}</Btn>
             </form>
             <div v-if="answer" class="afl-answer" role="status" aria-live="polite">
                 <strong>{{ t('c_personal.afl_answer') }}</strong>
@@ -81,11 +83,11 @@ async function finish() {
         </section>
 
         <div class="cluster">
-            <button v-if="!done" type="button" class="btn btn--primary" :disabled="busy" @click="finish">{{ t('c_personal.afl_finish') }}</button>
+            <Btn variant="primary" v-if="!done" :disabled="busy" @click="finish">{{ t('c_personal.afl_finish') }}</Btn>
             <p v-else role="status" class="settings-notice">{{ t('c_personal.afl_finished') }}</p>
             <Link href="/workspace" class="btn btn--ghost">{{ t('c_personal.afl_go_home') }}</Link>
         </div>
-    </SettingsShell>
+    </NodeFrame>
 </template>
 
 <style scoped>

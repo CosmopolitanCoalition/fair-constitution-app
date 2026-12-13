@@ -1,8 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import NodeNav from '@/Components/Node/NodeNav.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import JoinLinks from '@/Components/Node/JoinLinks.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ResourceOffers from '@/Components/Node/ResourceOffers.vue';
@@ -17,9 +16,8 @@ const linksVersion = ref(0);
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.pmg_links_title')">
+    <NodeFrame page="node-sharing" :title="t('c_personal.pmg_links_title')">
         <template #intro>{{ t('c_personal.pmg_links_intro') }}</template>
-        <NodeNav current="sharing" />
         <p class="app-setting-card" role="note">
             {{ t('c_personal.pmg_links_data_note') }}
             <Link href="/settings/sharing">{{ t('c_personal.pmg_links_data_link') }}</Link>
@@ -45,5 +43,5 @@ const linksVersion = ref(0);
 
         <!-- What this node offers, what it uses from others, the community shares and the relationship chart. -->
         <ResourceOffers @links-changed="linksVersion++" />
-    </PageScaffold>
+    </NodeFrame>
 </template>

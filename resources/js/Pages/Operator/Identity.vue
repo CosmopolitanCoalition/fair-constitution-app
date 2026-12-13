@@ -136,6 +136,8 @@ const checkSteps = forwardedChecks.map((c, i) => ({
 
 <template>
     <PageScaffold :surface="surface">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <HostNav current="identity" />
         <template #intro>
             {{ t('c_operator_pages.identity.intro', "The identity layer that lets a server know who you are across the mesh, and lets a citizen’s public standing travel with them onto a server that isn’t home. Two separate identities live here — yours as an operator, and the attested standing of a citizen passing through. They never touch.") }}

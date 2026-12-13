@@ -6,8 +6,10 @@
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ ready: Boolean, can_manage: Boolean, target_set: Boolean, target: Object, kinds: Array, database: Object });
 const { t } = useI18n();
@@ -58,7 +60,7 @@ const mb = n => {
 </script>
 
 <template>
-    <SettingsShell current="backups" :title="t('c_personal.set_nav_backups')">
+    <NodeFrame page="node-backups" :title="t('c_personal.set_nav_backups')">
         <template #intro>{{ t('c_personal.bkd_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -117,34 +119,46 @@ const mb = n => {
             <p v-else>{{ t('c_personal.bkd_target_set_hidden') }}</p>
 
             <form v-if="state.can_manage && state.ready" class="bkd-form" @submit.prevent="save">
-                <label>{{ t('c_personal.bkd_kind') }}
-                    <select v-model="form.kind">
+                <Field :label="t('c_personal.bkd_kind')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="form.kind">
                         <option value="folder">{{ t('c_personal.bkd_target_folder') }}</option>
                         <option value="rsync">{{ t('c_personal.bkd_target_rsync') }}</option>
                         <option value="s3">{{ t('c_personal.bkd_target_s3') }}</option>
-                    </select>
-                </label>
-                <label>{{ t(`c_personal.bkd_destination_${form.kind}`) }}
-                    <input v-model="form.destination" type="text" required maxlength="500" autocomplete="off" spellcheck="false">
-                </label>
+                    </select></template>
+                </Field>
+                <Field :label="t(`c_personal.bkd_destination_${form.kind}`)">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.destination" type="text" required maxlength="500" autocomplete="off" spellcheck="false"></template>
+                </Field>
                 <template v-if="form.kind === 'rsync'">
-                    <label>{{ t('c_personal.bkd_port') }} <input v-model.number="form.port" type="number" min="1" max="65535"></label>
-                    <label>{{ t('c_personal.bkd_ssh_key') }}
-                        <textarea v-model="form.secret" rows="4" maxlength="16000" autocomplete="off" spellcheck="false"></textarea>
-                    </label>
+                    <Field :label="t('c_personal.bkd_port')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model.number="form.port" type="number" min="1" max="65535"></template>
+                    </Field>
+                    <Field :label="t('c_personal.bkd_ssh_key')">
+                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.secret" rows="4" maxlength="16000" autocomplete="off" spellcheck="false"></textarea></template>
+                    </Field>
                     <p class="muted">{{ t('c_personal.bkd_ssh_key_note') }}</p>
                 </template>
                 <template v-if="form.kind === 's3'">
-                    <label>{{ t('c_personal.bkd_endpoint') }} <input v-model="form.endpoint" type="text" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://"></label>
-                    <label>{{ t('c_personal.bkd_region') }} <input v-model="form.region" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
-                    <label>{{ t('c_personal.bkd_prefix') }} <input v-model="form.prefix" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
-                    <label>{{ t('c_personal.bkd_access_key') }} <input v-model="form.access_key" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
-                    <label>{{ t('c_personal.bkd_secret_key') }} <input v-model="form.secret" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+                    <Field :label="t('c_personal.bkd_endpoint')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.endpoint" type="text" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://"></template>
+                    </Field>
+                    <Field :label="t('c_personal.bkd_region')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.region" type="text" maxlength="40" autocomplete="off" spellcheck="false"></template>
+                    </Field>
+                    <Field :label="t('c_personal.bkd_prefix')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.prefix" type="text" maxlength="200" autocomplete="off" spellcheck="false"></template>
+                    </Field>
+                    <Field :label="t('c_personal.bkd_access_key')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.access_key" type="text" maxlength="200" autocomplete="off" spellcheck="false"></template>
+                    </Field>
+                    <Field :label="t('c_personal.bkd_secret_key')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.secret" type="text" maxlength="200" autocomplete="off" spellcheck="false"></template>
+                    </Field>
                     <p class="muted">{{ t('c_personal.bkd_secret_key_note') }}</p>
                 </template>
                 <div class="cluster">
-                    <button type="submit" class="btn btn--primary" :disabled="busy">{{ t('c_personal.bkd_save') }}</button>
-                    <button v-if="state.target_set" type="button" class="btn btn--ghost" :disabled="busy" @click="remove">{{ t('c_personal.bkd_remove') }}</button>
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.bkd_save') }}</Btn>
+                    <Btn variant="ghost" v-if="state.target_set" :disabled="busy" @click="remove">{{ t('c_personal.bkd_remove') }}</Btn>
                 </div>
             </form>
             <p v-else-if="!state.can_manage" class="muted">{{ t('c_personal.bkd_operator_only') }}</p>
@@ -153,9 +167,9 @@ const mb = n => {
         <section v-if="state.can_manage" class="app-setting-card" aria-labelledby="bkd-check">
             <h3 id="bkd-check">{{ t('c_personal.bkd_check_title') }}</h3>
             <p class="muted">{{ t('c_personal.bkd_check_note') }}</p>
-            <button type="button" class="btn btn--secondary" :disabled="busy" @click="check">{{ t('c_personal.bkd_check_now') }}</button>
+            <Btn variant="secondary" :disabled="busy" @click="check">{{ t('c_personal.bkd_check_now') }}</Btn>
         </section>
-    </SettingsShell>
+    </NodeFrame>
 </template>
 
 <style scoped>

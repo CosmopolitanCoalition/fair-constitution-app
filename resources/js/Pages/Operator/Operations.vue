@@ -10,6 +10,10 @@ import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import HostNav from '@/Components/Operator/HostNav.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import Banner from '@/Components/Ui/Banner.vue';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 
 /* This page uses the default frame. PageScaffold sets the tab title and the one page heading. */
 
@@ -107,24 +111,11 @@ onBeforeUnmount(() => {
     if (applyTimer) clearInterval(applyTimer);
 });
 
-const tierBadge = (tier) =>
-    ({
-        instant: 'bg-emerald-100 text-emerald-800',
-        restart: 'bg-amber-100 text-amber-800',
-        locked: 'bg-slate-200 text-slate-700',
-    }[tier] || 'bg-slate-100 text-slate-600');
-
-const stateBadge = (state) =>
-    ({
-        established: 'bg-emerald-100 text-emerald-800',
-        requested: 'bg-amber-100 text-amber-800',
-        qualifiable: 'bg-sky-100 text-sky-800',
-        lapsed: 'bg-rose-100 text-rose-700',
-        needs_config: 'bg-slate-100 text-slate-600',
-    }[state] || 'bg-slate-100 text-slate-600');
-
-const certClass = (cert) =>
-    cert.expired ? 'text-rose-700 font-semibold' : cert.expiring ? 'text-amber-700 font-medium' : 'text-slate-700';
+// The colour of each small label comes from the shared badge tones, so it follows the theme.
+const tierTone = (tier) => ({ instant: 'success', restart: 'warning', locked: 'neutral' }[tier] || 'neutral');
+const stateTone = (state) => ({ established: 'success', requested: 'warning', qualifiable: 'info', lapsed: 'danger', needs_config: 'neutral' }[state] || 'neutral');
+const certTone = (cert) => (cert.expired ? 'danger' : cert.expiring ? 'warning' : 'neutral');
+const applyTone = computed(() => ({ applied: 'info', failed: 'emergency' }[applyState.value?.lifecycle] || 'info'));
 const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
 </script>
 
@@ -133,202 +124,182 @@ const fmtDate = (iso) => (iso ? localeFmt.date(new Date(iso)) : '—');
         <template #intro>
             {{ t('c_operator_pages.operations.subtitle', 'Review this host’s infrastructure and edit supported settings. Each setting shows whether it applies immediately, requires a service restart, or is managed elsewhere.') }}
         </template>
-    <div class="space-y-6">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <HostNav current="operations" />
 
-        <p v-if="flash" class="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ flash }}</p>
-        <p v-if="tuningError" class="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ tuningError }}</p>
-        <p v-if="applyError" class="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ applyError }}</p>
+        <Banner v-if="flash" tone="info">{{ flash }}</Banner>
+        <Banner v-if="tuningError" tone="emergency">{{ tuningError }}</Banner>
+        <Banner v-if="applyError" tone="emergency">{{ applyError }}</Banner>
 
-        <!-- Not an operator → sign-in gate, no infra data -->
-        <section v-if="!authed" class="rounded-lg border border-slate-200 bg-white p-6">
-            <h2 class="text-sm font-semibold text-slate-900">{{ t('c_operator_pages.operations.signin_title', 'Operator sign-in required') }}</h2>
-            <p class="mt-2 text-sm text-slate-600">
-                {{ t('c_operator_pages.operations.signin_body', 'The operations inventory is shown only to a signed-in operator.') }}
-            </p>
-            <a href="/operator/login"
-               class="mt-3 inline-block rounded bg-sky-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-800">
-                {{ t('c_operator_pages.operations.signin_link', 'Sign in as an operator →') }}
-            </a>
+        <!-- Not an operator: the sign-in card, and no data about the host. -->
+        <section v-if="!authed" class="app-setting-card" aria-labelledby="ops-signin-h">
+            <h2 id="ops-signin-h">{{ t('c_operator_pages.operations.signin_title', 'Operator sign-in required') }}</h2>
+            <p>{{ t('c_operator_pages.operations.signin_body', 'The operations inventory is shown only to a signed-in operator.') }}</p>
+            <Btn as="a" href="/operator/login" variant="primary">{{ t('c_operator_pages.operations.signin_link', 'Sign in as an operator →') }}</Btn>
         </section>
 
         <template v-else>
-            <!-- Tier legend -->
             <!-- The instance class act (operator ruling 2026-09-17) -->
-            <section class="rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="instance-class-h">
-                <h2 id="instance-class-h" class="text-sm font-semibold text-slate-900">{{ t('c_operator_pages.operations.instance_class_h', 'Instance class') }}</h2>
-                <p class="mt-1 text-sm text-slate-600">
+            <section class="app-setting-card" aria-labelledby="instance-class-h">
+                <h2 id="instance-class-h">{{ t('c_operator_pages.operations.instance_class_h', 'Instance class') }}</h2>
+                <p>
                     {{ t('c_operator_pages.operations.instance_class_body', 'production runs a real world. scale_demo arms demo mode: guests go through the motions, their writes are session-scoped and purged, nothing enters the permanent record. Changing the class is an operator act recorded on the audit log.') }}
                 </p>
-                <p class="mt-2 text-sm text-slate-700">
+                <p>
                     {{ t('c_operator_pages.operations.instance_class_current', 'Current class') }}: <code>{{ instanceClass }}</code>
                 </p>
-                <form class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="submitInstanceClass">
-                    <label class="block text-sm text-slate-700">
-                        <span class="block text-xs font-medium text-slate-500">{{ t('c_operator_pages.operations.instance_class_target', 'New class') }}</span>
-                        <select :value="classDraft ?? instanceClass" data-no-i18n class="mt-1 rounded border border-slate-300 px-2 py-1.5 text-sm" @change="classDraft = $event.target.value">
-                            <option value="production">production</option>
-                            <option value="scale_demo">scale_demo</option>
-                        </select>
-                    </label>
-                    <label class="block text-sm text-slate-700">
-                        <span class="block text-xs font-medium text-slate-500">{{ t('c_operator_pages.operations.instance_class_reason', 'Reason (recorded)') }}</span>
-                        <input v-model="classReason" type="text" maxlength="200" class="mt-1 w-64 rounded border border-slate-300 px-2 py-1.5 text-sm" />
-                    </label>
-                    <button type="submit" :disabled="classBusy || (classDraft ?? instanceClass) === instanceClass"
-                            class="rounded bg-sky-700 px-3 py-1.5 text-sm font-medium text-white disabled:bg-slate-300">
+                <form @submit.prevent="submitInstanceClass">
+                    <Field :label="t('c_operator_pages.operations.instance_class_target', 'New class')">
+                        <template #control="{ id }">
+                            <select :id="id" class="select" :value="classDraft ?? instanceClass" data-no-i18n @change="classDraft = $event.target.value">
+                                <option value="production">production</option>
+                                <option value="scale_demo">scale_demo</option>
+                            </select>
+                        </template>
+                    </Field>
+                    <Field :label="t('c_operator_pages.operations.instance_class_reason', 'Reason (recorded)')">
+                        <template #control="{ id }"><input :id="id" v-model="classReason" class="field-input" type="text" maxlength="200" /></template>
+                    </Field>
+                    <Btn type="submit" variant="primary" :disabled="classBusy || (classDraft ?? instanceClass) === instanceClass">
                         {{ classBusy ? t('c_operator_pages.operations.instance_class_saving', 'Recording…') : t('c_operator_pages.operations.instance_class_submit', 'Change class') }}
-                    </button>
+                    </Btn>
                 </form>
             </section>
-            <section class="rounded-lg border border-slate-200 bg-white p-4">
-                <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('c_operator_pages.operations.apply_tiers', 'Apply tiers') }}</h2>
-                <ul class="mt-2 grid gap-2 sm:grid-cols-3">
-                    <li v-for="tier in tiers" :key="tier.key" class="text-xs text-slate-600">
-                        <span class="rounded px-2 py-0.5 font-medium" :class="tierBadge(tier.key)">{{ tier.label }}</span>
-                        <span class="ml-1">{{ tier.note }}</span>
+
+            <!-- What each apply tier means -->
+            <section class="app-setting-card" aria-labelledby="ops-tiers-h">
+                <h2 id="ops-tiers-h">{{ t('c_operator_pages.operations.apply_tiers', 'Apply tiers') }}</h2>
+                <ul>
+                    <li v-for="tier in tiers" :key="tier.key">
+                        <StatusBadge :tone="tierTone(tier.key)">{{ tier.label }}</StatusBadge>
+                        <span class="muted">{{ tier.note }}</span>
                     </li>
                 </ul>
-                <p class="mt-3 text-xs text-slate-500">
-                    {{ t('c_operator_pages.operations.signed_in_as', 'Signed in as') }} <span class="font-medium text-slate-700">{{ operator }}</span>{{ t('c_operator_pages.operations.secrets_note', '. Secrets show only whether they are set — values never leave the box.') }}
+                <p class="muted">
+                    {{ t('c_operator_pages.operations.signed_in_as', 'Signed in as') }} <strong>{{ operator }}</strong>{{ t('c_operator_pages.operations.secrets_note', '. Secrets show only whether they are set — values never leave the box.') }}
                 </p>
             </section>
 
-            <!-- One card per infra domain -->
-            <section v-for="s in sections" :key="s.key" class="rounded-lg border border-slate-200 bg-white p-5">
-                <div class="flex items-baseline justify-between gap-4">
-                    <div>
-                        <h2 class="text-sm font-semibold text-slate-900">{{ s.label }}</h2>
-                        <p class="mt-0.5 max-w-2xl text-xs text-slate-500">{{ s.summary }}</p>
-                    </div>
+            <!-- One card for each part of the host -->
+            <section v-for="s in sections" :key="s.key" class="app-setting-card" :aria-labelledby="'ops-' + s.key">
+                <div class="ndp-head">
+                    <h2 :id="'ops-' + s.key">{{ s.label }}</h2>
                     <a v-if="s.doc" :href="`https://github.com/CosmopolitanCoalition/fair-constitution-app/blob/main/${s.doc}`"
-                       target="_blank" rel="noopener"
-                       class="shrink-0 text-xs font-medium text-sky-700 hover:underline">{{ t('c_operator_pages.operations.runbook', 'Runbook ↗') }}</a>
+                       target="_blank" rel="noopener">{{ t('c_operator_pages.operations.runbook', 'Runbook ↗') }}</a>
                 </div>
+                <p class="muted">{{ s.summary }}</p>
 
-                <!-- Knobs -->
-                <div class="mt-3 divide-y divide-slate-100">
-                    <div v-for="it in s.items" :key="it.key" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                        <span class="w-48 shrink-0 text-sm text-slate-700">{{ it.label }}</span>
-                        <span class="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase" :class="tierBadge(it.tier)">{{ it.tier }}</span>
+                <!-- The settings of this part -->
+                <div>
+                    <div v-for="it in s.items" :key="it.key" class="ndp-row">
+                        <span class="ndp-row-name">{{ it.label }}</span>
+                        <StatusBadge :tone="tierTone(it.tier)">{{ it.tier }}</StatusBadge>
 
-                        <span v-if="it.secret" class="text-sm">
-                            <span v-if="!it.configured" class="text-slate-600">{{ t('c_operator_pages.operations.not_set', 'not set') }}</span>
-                            <span v-else class="text-slate-700">{{ t('c_operator_pages.operations.configured', 'configured') }}</span>
-                            <span v-if="it.dev_default" class="ml-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-medium text-rose-700">{{ t('c_operator_pages.operations.dev_default', 'dev default — rotate') }}</span>
-                        </span>
-
-                        <!-- Editable boolean (federation enabled) -->
-                        <button v-else-if="it.control === 'bool'" type="button" @click="toggleBool(it)"
-                                class="rounded border px-2 py-0.5 text-xs font-medium"
-                                :class="it.value === 'yes' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white text-slate-600'">
-                            {{ it.value === 'yes' ? t('c_operator_pages.operations.enabled_disable', 'Enabled — disable') : t('c_operator_pages.operations.disabled_enable', 'Disabled — enable') }}
-                        </button>
-
-                        <!-- Editable int / text (instant-tier override) -->
-                        <template v-else-if="it.editable">
-                            <input :value="draftVal(it)" @input="drafts[it.key] = $event.target.value" :aria-label="it.label"
-                                   :type="it.control === 'int' ? 'number' : 'text'"
-                                   class="w-44 rounded border border-slate-300 px-2 py-0.5 font-mono text-sm" />
-                            <button type="button" @click="saveTuning(it)"
-                                    class="rounded bg-sky-700 px-2 py-0.5 text-xs font-medium text-white hover:bg-sky-800">{{ t('c_operator_pages.operations.save', 'Save') }}</button>
-                            <span v-if="it.overridden" class="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">{{ t('c_operator_pages.operations.overridden', 'overridden') }}</span>
-                            <button v-if="it.overridden" type="button" @click="resetTuning(it)" class="text-xs text-slate-500 underline hover:text-slate-700">{{ t('c_operator_pages.operations.reset', 'reset') }}</button>
+                        <template v-if="it.secret">
+                            <span v-if="!it.configured" class="muted">{{ t('c_operator_pages.operations.not_set', 'not set') }}</span>
+                            <span v-else>{{ t('c_operator_pages.operations.configured', 'configured') }}</span>
+                            <StatusBadge v-if="it.dev_default" tone="danger">{{ t('c_operator_pages.operations.dev_default', 'dev default — rotate') }}</StatusBadge>
                         </template>
 
-                        <!-- Read-only -->
-                        <span v-else class="break-all font-mono text-sm" :class="it.configured ? 'text-slate-800' : 'text-slate-600'">
+                        <!-- A setting that is on or off (federation enabled) -->
+                        <Btn v-else-if="it.control === 'bool'" variant="secondary" @click="toggleBool(it)">
+                            {{ it.value === 'yes' ? t('c_operator_pages.operations.enabled_disable', 'Enabled — disable') : t('c_operator_pages.operations.disabled_enable', 'Disabled — enable') }}
+                        </Btn>
+
+                        <!-- A number or a text the operator may change at once -->
+                        <template v-else-if="it.editable">
+                            <Field :label="it.label">
+                                <template #control="{ id }">
+                                    <input :id="id" class="field-input ndp-value" :value="draftVal(it)" :type="it.control === 'int' ? 'number' : 'text'" @input="drafts[it.key] = $event.target.value" />
+                                </template>
+                            </Field>
+                            <Btn variant="primary" @click="saveTuning(it)">{{ t('c_operator_pages.operations.save', 'Save') }}</Btn>
+                            <StatusBadge v-if="it.overridden" tone="success">{{ t('c_operator_pages.operations.overridden', 'overridden') }}</StatusBadge>
+                            <Btn v-if="it.overridden" variant="ghost" @click="resetTuning(it)">{{ t('c_operator_pages.operations.reset', 'reset') }}</Btn>
+                        </template>
+
+                        <!-- A value that is only read here -->
+                        <span v-else class="ndp-value" :class="{ 'ndp-value--unset': !it.configured }">
                             {{ it.configured ? it.value : '—' }}
                         </span>
 
-                        <span v-if="it.note" class="basis-full pl-48 text-xs text-slate-600">{{ it.note }}</span>
+                        <span v-if="it.note" class="ndp-row-note">{{ it.note }}</span>
                     </div>
                 </div>
 
-                <!-- Installed certs -->
-                <div v-if="s.certs" class="mt-4">
-                    <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('c_operator_pages.operations.installed_certs', 'Installed certificates') }}</h3>
-                    <p v-if="!s.certs.length" class="mt-1 text-xs text-slate-600">{{ t('c_operator_pages.operations.none_tls', 'None installed under the TLS path.') }}</p>
-                    <ul v-else class="mt-1 space-y-1">
-                        <li v-for="c in s.certs" :key="c.fqdn" class="flex flex-wrap items-center gap-x-3 text-sm" :class="certClass(c)">
-                            <span class="font-mono">{{ c.fqdn }}</span>
-                            <span class="text-xs">{{ t('c_operator_pages.operations.cert_expires', { date: fmtDate(c.not_after) }) }}</span>
-                            <span v-if="c.expired" class="text-xs font-semibold">{{ t('c_operator_pages.operations.cert_expired', '· EXPIRED') }}</span>
-                            <span v-else-if="c.days_left !== null" class="text-xs">{{ t('c_operator_pages.operations.cert_days_left', { days: c.days_left }) }}</span>
+                <!-- Installed certificates -->
+                <template v-if="s.certs">
+                    <h3>{{ t('c_operator_pages.operations.installed_certs', 'Installed certificates') }}</h3>
+                    <p v-if="!s.certs.length" class="muted">{{ t('c_operator_pages.operations.none_tls', 'None installed under the TLS path.') }}</p>
+                    <ul v-else>
+                        <li v-for="c in s.certs" :key="c.fqdn">
+                            <span class="ndp-value">{{ c.fqdn }}</span>
+                            <span>{{ t('c_operator_pages.operations.cert_expires', { date: fmtDate(c.not_after) }) }}</span>
+                            <StatusBadge v-if="c.expired" tone="danger">{{ t('c_operator_pages.operations.cert_expired', '· EXPIRED') }}</StatusBadge>
+                            <StatusBadge v-else-if="c.days_left !== null" :tone="certTone(c)">{{ t('c_operator_pages.operations.cert_days_left', { days: c.days_left }) }}</StatusBadge>
                         </li>
                     </ul>
-                    <p v-if="s.grants && s.grants.length" class="mt-2 text-xs text-slate-500">
-                        {{ t('c_operator_pages.operations.grants_ready', 'Delivered grants ready to issue:') }} <span class="font-mono">{{ s.grants.join(', ') }}</span>
+                    <p v-if="s.grants && s.grants.length" class="muted">
+                        {{ t('c_operator_pages.operations.grants_ready', 'Delivered grants ready to issue:') }} <span class="ndp-value">{{ s.grants.join(', ') }}</span>
                     </p>
-                </div>
+                </template>
 
-                <!-- Broker credentials (write-only — domains/zones only) -->
-                <div v-if="s.credentials" class="mt-4">
-                    <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('c_operator_pages.operations.dns_credentials', 'DNS credentials') }}</h3>
-                    <p v-if="!s.credentials.length" class="mt-1 text-xs text-slate-600">
+                <!-- DNS credentials. Only the domain and the zone are shown, never the token. -->
+                <template v-if="s.credentials">
+                    <h3>{{ t('c_operator_pages.operations.dns_credentials', 'DNS credentials') }}</h3>
+                    <p v-if="!s.credentials.length" class="muted">
                         {{ t('c_operator_pages.operations.no_dns_cred', 'No DNS credential stored. Set one (write-only) on the Federation console.') }}
                     </p>
-                    <ul v-else class="mt-1 space-y-1">
-                        <li v-for="c in s.credentials" :key="c.domain" class="flex flex-wrap items-center gap-x-3 text-sm text-slate-700">
-                            <span class="font-mono">{{ c.domain }}</span>
-                            <span class="text-xs text-slate-500">{{ t('c_operator_pages.operations.zone', { id: c.zone_id || '—' }) }}</span>
-                            <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase text-slate-600">{{ c.source }}</span>
-                            <span class="text-[10px] text-emerald-700">{{ t('c_operator_pages.operations.token_stored', 'token stored ✓') }}</span>
+                    <ul v-else>
+                        <li v-for="c in s.credentials" :key="c.domain">
+                            <span class="ndp-value">{{ c.domain }}</span>
+                            <span class="muted">{{ t('c_operator_pages.operations.zone', { id: c.zone_id || '—' }) }}</span>
+                            <StatusBadge tone="neutral">{{ c.source }}</StatusBadge>
+                            <StatusBadge tone="success">{{ t('c_operator_pages.operations.token_stored', 'token stored ✓') }}</StatusBadge>
                         </li>
                     </ul>
-                </div>
+                </template>
 
                 <!-- Capability channels -->
-                <div v-if="s.channels && s.channels.length" class="mt-4">
-                    <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('c_operator_pages.operations.capability_channels', 'Capability channels') }}</h3>
-                    <ul class="mt-1 flex flex-wrap gap-2">
-                        <li v-for="ch in s.channels" :key="ch.capability" class="flex items-center gap-1.5 text-sm">
-                            <span class="font-mono text-xs text-slate-700">{{ ch.capability }}</span>
-                            <span class="rounded px-1.5 py-0.5 text-[10px] font-medium" :class="stateBadge(ch.state)">{{ ch.state || t('c_operator_pages.operations.unknown', 'unknown') }}</span>
+                <template v-if="s.channels && s.channels.length">
+                    <h3>{{ t('c_operator_pages.operations.capability_channels', 'Capability channels') }}</h3>
+                    <ul>
+                        <li v-for="ch in s.channels" :key="ch.capability">
+                            <span class="ndp-value">{{ ch.capability }}</span>
+                            <StatusBadge :tone="stateTone(ch.state)">{{ ch.state || t('c_operator_pages.operations.unknown', 'unknown') }}</StatusBadge>
                         </li>
                     </ul>
-                </div>
+                </template>
             </section>
 
-            <!-- Phase 3 — restart-tier host-apply (LiveKit ICE networking) -->
-            <section class="rounded-lg border border-amber-200 bg-amber-50/40 p-5">
-                <h2 class="text-sm font-semibold text-slate-900">{{ t('c_operator_pages.operations.apply_restart_title', 'Apply restart-tier changes — LiveKit networking') }}</h2>
-                <p class="mt-1 max-w-2xl text-xs text-slate-600">
-                    {{ t('c_operator_pages.operations.apply_restart_before', 'These knobs are env-baked, so applying rewrites') }} <code class="font-mono" data-no-i18n>.env</code> {{ t('c_operator_pages.operations.apply_restart_mid', "and recreates the container — which the app can't do from inside itself. A host-side supervisor does it: run") }}
-                    <code class="font-mono" data-no-i18n>python3 scripts/ops/infra_supervisor.py</code> {{ t('c_operator_pages.operations.apply_restart_after', 'on the host first (see the LiveKit runbook). No secrets are applyable here.') }}
+            <!-- Changes that need a restart (LiveKit networking). A program on the host applies them. -->
+            <section class="app-setting-card" aria-labelledby="ops-apply-h">
+                <h2 id="ops-apply-h">{{ t('c_operator_pages.operations.apply_restart_title', 'Apply restart-tier changes — LiveKit networking') }}</h2>
+                <p class="muted">
+                    {{ t('c_operator_pages.operations.apply_restart_before', 'These knobs are env-baked, so applying rewrites') }} <code data-no-i18n>.env</code> {{ t('c_operator_pages.operations.apply_restart_mid', "and recreates the container — which the app can't do from inside itself. A host-side supervisor does it: run") }}
+                    <code data-no-i18n>python3 scripts/ops/infra_supervisor.py</code> {{ t('c_operator_pages.operations.apply_restart_after', 'on the host first (see the LiveKit runbook). No secrets are applyable here.') }}
                 </p>
 
-                <div class="mt-3 space-y-2">
-                    <div v-for="a in APPLYABLE" :key="a.key" class="flex flex-wrap items-center gap-2">
-                        <span class="w-56 shrink-0 text-sm text-slate-700">{{ a.label }}</span>
-                        <input :value="applyVal(a)" @input="applyDrafts[a.key] = $event.target.value" :aria-label="a.label"
-                               class="w-72 rounded border border-slate-300 px-2 py-0.5 font-mono text-sm" />
-                    </div>
-                </div>
-                <button type="button" @click="submitApply"
-                        class="mt-3 rounded bg-amber-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-700">
-                    {{ t('c_operator_pages.operations.apply_recreate', 'Apply & recreate') }}
-                </button>
+                <Field v-for="a in APPLYABLE" :key="a.key" :label="a.label">
+                    <template #control="{ id }">
+                        <input :id="id" class="field-input ndp-value" :value="applyVal(a)" @input="applyDrafts[a.key] = $event.target.value" />
+                    </template>
+                </Field>
+                <Btn variant="primary" @click="submitApply">{{ t('c_operator_pages.operations.apply_recreate', 'Apply & recreate') }}</Btn>
 
-                <div v-if="applyState && applyState.lifecycle !== 'idle'"
-                     class="mt-3 rounded border px-3 py-2 text-sm"
-                     :class="{
-                        'border-sky-200 bg-sky-50 text-sky-800': ['pending', 'applying'].includes(applyState.lifecycle),
-                        'border-emerald-200 bg-emerald-50 text-emerald-800': applyState.lifecycle === 'applied',
-                        'border-rose-200 bg-rose-50 text-rose-700': applyState.lifecycle === 'failed',
-                     }">
-                    <span class="font-medium">{{ applyLabel }}</span>
+                <Banner v-if="applyState && applyState.lifecycle !== 'idle'" :tone="applyTone" role="status">
+                    <strong>{{ applyLabel }}</strong>
                     <span v-if="applyState.lifecycle === 'pending' && !applyState.supervisor_seen">
-                        {{ t('c_operator_pages.operations.waiting_supervisor_before', '— waiting for the host supervisor. Is') }} <code class="font-mono" data-no-i18n>scripts/ops/infra_supervisor.py</code> {{ t('c_operator_pages.operations.waiting_supervisor_after', 'running on the host?') }}
+                        {{ t('c_operator_pages.operations.waiting_supervisor_before', '— waiting for the host supervisor. Is') }} <code data-no-i18n>scripts/ops/infra_supervisor.py</code> {{ t('c_operator_pages.operations.waiting_supervisor_after', 'running on the host?') }}
                     </span>
                     <span v-if="applyState.error"> — {{ applyState.error }}</span>
-                </div>
+                </Banner>
             </section>
 
-            <p class="text-xs text-slate-600">
-                {{ t('c_operator_pages.operations.footer_before', 'Instant-tier knobs are edited in place (applied on the next request). Restart-tier LiveKit networking is applied via the host supervisor above. Secret rotation is intentionally not yet wired — it is gated on the credential-security pass; rotate via') }} <code class="font-mono" data-no-i18n>matrix:setup</code> {{ t('c_operator_pages.operations.footer_after', 'for now.') }}
+            <p class="app-setting-card" role="note">
+                {{ t('c_operator_pages.operations.footer_before', 'Instant-tier knobs are edited in place (applied on the next request). Restart-tier LiveKit networking is applied via the host supervisor above. Secret rotation is intentionally not yet wired — it is gated on the credential-security pass; rotate via') }} <code data-no-i18n>matrix:setup</code> {{ t('c_operator_pages.operations.footer_after', 'for now.') }}
             </p>
         </template>
-    </div>
     </PageScaffold>
 </template>

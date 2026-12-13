@@ -15,7 +15,7 @@ const submit = () => form.post(`/reset/${props.token}`, { onFinish: () => form.r
 
 <template>
     <Head :title="t('c_front.reset.title', 'Set a new password')" />
-    <main id="main" class="reset-page">
+    <main id="main" class="reset-page ndp">
         <div class="stack">
             <header>
                 <h1>{{ t('c_front.reset.title', 'Set a new password') }}</h1>

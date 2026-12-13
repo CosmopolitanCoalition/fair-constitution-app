@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
 import { useAssistant } from '@/composables/useAssistant.js';
 import { captureDisplay, capturePage, displayCaptureSupported, wantsPicture } from '@/lib/screenPicture.js';
+import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const { t } = useI18n();
 const page = usePage();
@@ -66,7 +68,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
     <aside v-if="isOpen" class="assistant-drawer" data-assistant-drawer role="complementary" :aria-label="t('c_node.drawer.label', 'Assistant')" @keydown="onKey">
         <header>
             <h2>{{ t('c_node.drawer.title', 'Assistant') }}</h2>
-            <button type="button" class="btn btn--ghost btn--sm" :aria-label="t('c_node.drawer.close', 'Close the assistant')" @click="close"><Icon name="x" size="sm" /></button>
+            <Btn variant="ghost" size="sm" :aria-label="t('c_node.drawer.close', 'Close the assistant')" @click="close"><Icon name="x" size="sm" /></Btn>
         </header>
         <p class="drawer-context muted">{{ t('c_node.drawer.here', 'You are on') }}: <strong>{{ title }}</strong></p>
         <p class="drawer-status" role="status">
@@ -87,8 +89,8 @@ function onKey(e) { if (e.key === 'Escape') close(); }
                     <strong>{{ m.approval.title }}</strong>
                     <pre v-if="m.approval.detail">{{ m.approval.detail }}</pre>
                     <div v-if="!m.decision" class="drawer-approval-row">
-                        <button type="button" class="btn btn--primary btn--sm" :disabled="m.deciding" @click="decide(m, true)">{{ t('c_personal.dra_approve') }}</button>
-                        <button type="button" class="btn btn--secondary btn--sm" :disabled="m.deciding" @click="decide(m, false)">{{ t('c_personal.dra_reject') }}</button>
+                        <Btn variant="primary" size="sm" :disabled="m.deciding" @click="decide(m, true)">{{ t('c_personal.dra_approve') }}</Btn>
+                        <Btn variant="secondary" size="sm" :disabled="m.deciding" @click="decide(m, false)">{{ t('c_personal.dra_reject') }}</Btn>
                     </div>
                     <p v-else class="muted" role="status">{{ t('c_personal.dra_' + m.decision) }}</p>
                     <p v-if="m.failed && !m.decision" class="field-error" role="alert">{{ t('c_personal.dra_failed') }}</p>
@@ -103,28 +105,28 @@ function onKey(e) { if (e.key === 'Escape') close(); }
         <section v-if="ask" class="drawer-approval" :aria-label="t('c_personal.shr_card')">
             <p class="drawer-approval-head">{{ t('c_personal.shr_card') }}</p>
             <p>{{ t('c_personal.shr_explain') }}</p>
-            <label class="drawer-keep"><input v-model="ask.keep" type="checkbox"> {{ t('c_personal.shr_keep') }}</label>
+            <CheckboxField v-model="ask.keep">{{ t('c_personal.shr_keep') }}</CheckboxField>
             <div class="drawer-approval-row drawer-share-row">
-                <button v-if="canDisplay" type="button" class="btn btn--primary btn--sm" :disabled="ask.busy" @click="share('display')">{{ t('c_personal.shr_share_screen') }}</button>
-                <button type="button" class="btn btn--secondary btn--sm" :disabled="ask.busy" @click="share('page')">{{ t('c_personal.shr_share_page') }}</button>
-                <button type="button" class="btn btn--ghost btn--sm" :disabled="ask.busy" @click="noPicture">{{ t('c_personal.shr_no') }}</button>
+                <Btn variant="primary" size="sm" v-if="canDisplay" :disabled="ask.busy" @click="share('display')">{{ t('c_personal.shr_share_screen') }}</Btn>
+                <Btn variant="secondary" size="sm" :disabled="ask.busy" @click="share('page')">{{ t('c_personal.shr_share_page') }}</Btn>
+                <Btn variant="ghost" size="sm" :disabled="ask.busy" @click="noPicture">{{ t('c_personal.shr_no') }}</Btn>
             </div>
             <p class="muted">{{ canDisplay ? t('c_personal.shr_hint_screen') : t('c_personal.shr_hint_page') }}</p>
             <p v-if="ask.problem" class="field-error" role="alert">{{ ask.problem }}</p>
         </section>
         <div class="drawer-suggest">
-            <button v-for="s in suggestions" :key="s" type="button" class="btn btn--secondary btn--sm" @click="pick(s)">{{ s }}</button>
+            <Btn variant="secondary" size="sm" v-for="s in suggestions" :key="s" @click="pick(s)">{{ s }}</Btn>
         </div>
         <form class="drawer-form" @submit.prevent="submit">
             <label class="visually-hidden" for="assistant-input">{{ t('c_node.drawer.input', 'Message to the assistant') }}</label>
-            <textarea id="assistant-input" v-model="draft" rows="2" :placeholder="t('c_node.drawer.placeholder', 'Type or use the microphone')" @keydown.enter.exact.prevent="submit" />
+            <textarea id="assistant-input" v-model="draft" class="field-input" rows="2" :placeholder="t('c_node.drawer.placeholder', 'Type or use the microphone')" @keydown.enter.exact.prevent="submit"></textarea>
             <div class="drawer-actions">
-                <button v-if="speechSupported" type="button" class="btn btn--secondary btn--sm" :aria-pressed="listening" @click="mic">
+                <Btn variant="secondary" size="sm" v-if="speechSupported" :pressed="listening" @click="mic">
                     {{ listening ? t('c_node.drawer.stop', 'Stop listening') : t('c_node.drawer.mic', 'Speak') }}
-                </button>
-                <button v-if="canPicture && !ask" type="button" class="btn btn--secondary btn--sm" @click="offerPicture">{{ t('c_personal.shr_offer') }}</button>
-                <button class="btn btn--primary btn--sm" :disabled="!draft.trim()">{{ t('c_node.drawer.send', 'Send') }}</button>
-                <button v-if="thread.length" type="button" class="btn btn--ghost btn--sm" @click="clear">{{ t('c_node.drawer.clear', 'Clear') }}</button>
+                </Btn>
+                <Btn variant="secondary" size="sm" v-if="canPicture && !ask" @click="offerPicture">{{ t('c_personal.shr_offer') }}</Btn>
+                <Btn type="submit" variant="primary" size="sm" :disabled="!draft.trim()">{{ t('c_node.drawer.send', 'Send') }}</Btn>
+                <Btn variant="ghost" size="sm" v-if="thread.length" @click="clear">{{ t('c_node.drawer.clear', 'Clear') }}</Btn>
             </div>
         </form>
     </aside>
@@ -146,7 +148,9 @@ function onKey(e) { if (e.key === 'Escape') close(); }
 .drawer-approval pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--text-sm); }
 .drawer-approval-row { display: flex; gap: .4rem; }
 .drawer-share-row { flex-wrap: wrap; }
-.drawer-keep { display: flex; align-items: center; gap: .4rem; font-size: var(--text-sm); }
+/* Every button and tick box in the drawer is tall enough for a finger or a remote. */
+.assistant-drawer :deep(.btn), .assistant-drawer :deep(.checkbox) { min-block-size: var(--target-min); }
+.drawer-actions, .drawer-approval-row { flex-wrap: wrap; }
 .drawer-pictured { font-size: var(--text-sm); }
 .drawer-suggest { display: flex; flex-wrap: wrap; gap: .35rem; }
 .drawer-form textarea { inline-size: 100%; resize: vertical; }

@@ -7,6 +7,8 @@ import HostNav from '@/Components/Operator/HostNav.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -47,6 +49,8 @@ const save = () => form.post('/operator/node', { preserveScroll: true });
 
 <template>
     <PageScaffold :title="t('c_host.node.title', 'Node profile')">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <template #intro>{{ t('c_host.node.intro', 'Choose which kinds of node this box runs and what each one covers. The Individual kit is always on.') }}</template>
         <HostNav current="node" />
 
@@ -56,27 +60,23 @@ const save = () => form.post('/operator/node', { preserveScroll: true });
         </Banner>
 
         <form v-else @submit.prevent="save" class="node-profile">
-            <Banner v-if="error" tone="danger">{{ error }}</Banner>
-            <Banner v-else-if="form.recentlySuccessful" tone="success">{{ t('c_host.node.saved', 'Node profile saved.') }}</Banner>
+            <Banner v-if="error" tone="emergency">{{ error }}</Banner>
+            <Banner v-else-if="form.recentlySuccessful" tone="info">{{ t('c_host.node.saved', 'Node profile saved.') }}</Banner>
 
             <section v-for="k in kits" :key="k.id" class="app-setting-card" :aria-labelledby="'kit-' + k.id">
                 <h2 :id="'kit-' + k.id">{{ t('c_host.node.kit.' + k.id, KIT_TEXT[k.id][0]) }}</h2>
                 <p>{{ t('c_host.node.kit.' + k.id + '.note', KIT_TEXT[k.id][1]) }}</p>
-                <label class="row">
-                    <input type="checkbox" :checked="isOn(k.id)" :disabled="k.locked" @change="toggle(k.id)" />
-                    {{ k.locked ? t('c_host.node.always', 'Always on') : t('c_host.node.runs', 'This box runs this kit') }}
-                </label>
+                <CheckboxField :model-value="isOn(k.id)" :disabled="k.locked" @change="toggle(k.id)">{{ k.locked ? t('c_host.node.always', 'Always on') : t('c_host.node.runs', 'This box runs this kit') }}</CheckboxField>
                 <template v-if="isOn(k.id)">
-                    <label v-if="k.id === 'community'" class="field">{{ t('c_host.node.mode', 'Community mode') }}
-                        <select v-model="form.scopes.community.mode">
+                    <Field v-if="k.id === 'community'" :label="t('c_host.node.mode', 'Community mode')">
+                        <template #control="{ id }"><select :id="id" class="select" v-model="form.scopes.community.mode">
                             <option value="simulation">{{ t('c_host.node.mode.simulation', 'Simulation') }}</option>
                             <option value="real">{{ t('c_host.node.mode.real', 'Real community') }}</option>
-                        </select>
-                    </label>
-                    <label class="field">{{ t('c_host.node.scope', 'Scope') }}
-                        <textarea v-model="form.scopes[k.id].scope" rows="2" maxlength="500"
-                            :placeholder="t('c_host.node.scope_ph', 'Who and what this kit covers on this box. Free text.')"></textarea>
-                    </label>
+                        </select></template>
+                    </Field>
+                    <Field :label="t('c_host.node.scope', 'Scope')">
+                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.scopes[k.id].scope" rows="2" maxlength="500" :placeholder="t('c_host.node.scope_ph', 'Who and what this kit covers on this box. Free text.')"></textarea></template>
+                    </Field>
                 </template>
             </section>
 
@@ -87,7 +87,4 @@ const save = () => form.post('/operator/node', { preserveScroll: true });
 
 <style scoped>
 .node-profile { display: grid; gap: var(--space-4); }
-.row { display: flex; align-items: center; gap: .5rem; }
-.field { display: grid; gap: .25rem; margin-block-start: var(--space-2); }
-textarea, select { font: inherit; padding: .4rem .5rem; border: 1px solid var(--gov-border); border-radius: var(--radius-sm); background: var(--gov-surface); color: var(--gov-fg); }
 </style>

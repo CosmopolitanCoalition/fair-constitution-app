@@ -149,6 +149,8 @@ const syncColumns = [
 
 <template>
     <PageScaffold :surface="surface" :title="t('c_operator_pages.mesh.page_title', 'Peers and sync')">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <HostNav current="mesh" />
         <p><Link href="/operator/federation">{{ t('c_operator_pages.mesh.open_controls', 'Open connection, invitation, and access controls') }}</Link></p>
         <template #intro>

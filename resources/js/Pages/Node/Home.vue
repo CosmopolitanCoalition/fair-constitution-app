@@ -2,12 +2,13 @@
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import PageScaffold from '@/Components/Surface/PageScaffold.vue';
-import NodeNav from '@/Components/Node/NodeNav.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import PreviewBanner from '@/Components/Node/PreviewBanner.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useNodeChoices } from '@/lib/nodeChoices.js';
 import { csrfFetch } from '@/lib/csrf';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 
 const props = defineProps({ node: Object, kits: Array, counts: Object, can_switch: Boolean, community: { type: Object, default: () => ({ on: false, mode: null }) } });
 const { t } = useI18n();
@@ -67,9 +68,8 @@ const cards = [
 </script>
 
 <template>
-    <PageScaffold :title="t('c_node.home.title', 'This node')">
+    <NodeFrame page="node-home" :title="t('c_node.home.title', 'This node')">
         <template #intro>{{ t('c_node.home.intro', 'What this box hosts, where it lives, and how people reach it. Everyone starts in a household of one.') }}</template>
-        <NodeNav current="home" />
         <PreviewBanner />
 
         <section class="app-setting-card" aria-labelledby="node-id">
@@ -92,10 +92,7 @@ const cards = [
             <p v-if="kitNotice" role="status">{{ kitNotice }}</p>
             <ul>
                 <li v-for="k in kits" :key="k.id">
-                    <label>
-                        <input type="checkbox" :checked="k.on" :disabled="k.locked || !can_switch || kitBusy" @change="setKit(k, $event)">
-                        <strong>{{ k.label }}</strong>
-                    </label>
+                    <CheckboxField :model-value="k.on" :disabled="k.locked || !can_switch || kitBusy" @change="setKit(k, $event)"><strong>{{ k.label }}</strong></CheckboxField>
                     <span class="muted"> {{ k.note }}</span>
                     <!-- A kit that needs its own container: the state the node can see, and the step for the operator. -->
                     <div v-if="k.on && k.services && k.services.length">
@@ -121,12 +118,12 @@ const cards = [
             <p v-if="modeNotice" role="status">{{ modeNotice }}</p>
             <fieldset :key="modeDraw" :disabled="!can_switch || modeBusy">
                 <legend>{{ t('c_personal.cmo_legend') }}</legend>
-                <label>
+                <label class="radio">
                     <input type="radio" name="community-mode" value="simulation" :checked="community.mode === 'simulation'" @change="setMode('simulation')">
                     <strong>{{ t('c_personal.cmo_simulation') }}</strong>
                     <span class="muted"> {{ t('c_personal.cmo_simulation_note') }}</span>
                 </label>
-                <label>
+                <label class="radio">
                     <input type="radio" name="community-mode" value="real" :checked="community.mode === 'real'" @change="setMode('real')">
                     <strong>{{ t('c_personal.cmo_real') }}</strong>
                     <span class="muted"> {{ t('c_personal.cmo_real_note') }}</span>
@@ -139,7 +136,7 @@ const cards = [
             <h2 id="node-reach">{{ t('c_node.home.reach', 'How people reach this box') }}</h2>
             <fieldset>
                 <legend>{{ t('c_node.home.reach_legend', 'Choose one. You can change it later.') }}</legend>
-                <label v-for="r in REACH" :key="r[0]"><input type="radio" name="reach" :value="r[0]" v-model="reach.value"> {{ r[1] }}</label>
+                <RadioGroup v-model="reach.value" name="reach" :label="t('c_node.home.reach', 'How people reach this box')" :options="REACH.map(r => ({ value: r[0], label: r[1] }))" />
             </fieldset>
         </section>
 
@@ -163,5 +160,5 @@ const cards = [
                 </article>
             </div>
         </section>
-    </PageScaffold>
+    </NodeFrame>
 </template>

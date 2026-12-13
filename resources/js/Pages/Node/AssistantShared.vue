@@ -8,8 +8,11 @@
 import { onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({ ready: Boolean, can_manage: Boolean, enabled: Boolean, model_set: Boolean, daily_requests: Number, saved: Boolean, endpoint: String, model: String, has_key: Boolean, from_file: Boolean });
 const { t } = useI18n();
@@ -38,7 +41,7 @@ onMounted(fill);
 </script>
 
 <template>
-    <SettingsShell current="assistant_shared" :title="t('c_personal.afl_shared_title')">
+    <NodeFrame page="node-assistant-shared" :title="t('c_personal.afl_shared_title')">
         <template #intro>{{ t('c_personal.afl_shared_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -57,33 +60,30 @@ onMounted(fill);
         <section class="app-setting-card" aria-labelledby="afl-set">
             <h3 id="afl-set">{{ t('c_personal.afl_set_title') }}</h3>
             <form v-if="state.can_manage && state.ready" class="afl-form" @submit.prevent="save">
-                <label class="afl-check">
-                    <input v-model="form.enabled" type="checkbox">
-                    <span>{{ t('c_personal.afl_enabled') }}</span>
-                </label>
+                <CheckboxField v-model="form.enabled"><span>{{ t('c_personal.afl_enabled') }}</span></CheckboxField>
                 <p class="muted">{{ t('c_personal.afl_enabled_note') }}</p>
-                <label>{{ t('c_personal.afl_endpoint') }}
-                    <input v-model="form.endpoint" type="text" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://">
-                </label>
-                <label>{{ t('c_personal.afl_model') }}
-                    <input v-model="form.model" type="text" maxlength="120" autocomplete="off" spellcheck="false">
-                </label>
-                <label>{{ t('c_personal.afl_key') }}
-                    <input v-model="form.key" type="text" maxlength="4000" autocomplete="off" spellcheck="false">
-                </label>
+                <Field :label="t('c_personal.afl_endpoint')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.endpoint" type="text" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://"></template>
+                </Field>
+                <Field :label="t('c_personal.afl_model')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.model" type="text" maxlength="120" autocomplete="off" spellcheck="false"></template>
+                </Field>
+                <Field :label="t('c_personal.afl_key')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.key" type="text" maxlength="4000" autocomplete="off" spellcheck="false"></template>
+                </Field>
                 <p class="muted">{{ state.has_key ? t('c_personal.afl_key_stored') : t('c_personal.afl_key_note') }}</p>
-                <label>{{ t('c_personal.afl_daily') }}
-                    <input v-model.number="form.daily_requests" type="number" min="0" max="100000" required>
-                </label>
+                <Field :label="t('c_personal.afl_daily')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model.number="form.daily_requests" type="number" min="0" max="100000" required></template>
+                </Field>
                 <p class="muted">{{ t('c_personal.afl_daily_note') }}</p>
                 <div class="cluster">
-                    <button type="submit" class="btn btn--primary" :disabled="busy">{{ t('c_personal.afl_save') }}</button>
-                    <button v-if="state.endpoint" type="button" class="btn btn--ghost" :disabled="busy" @click="remove">{{ t('c_personal.afl_remove') }}</button>
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.afl_save') }}</Btn>
+                    <Btn variant="ghost" v-if="state.endpoint" :disabled="busy" @click="remove">{{ t('c_personal.afl_remove') }}</Btn>
                 </div>
             </form>
             <p v-else-if="!state.can_manage" class="muted">{{ t('c_personal.afl_operator_only') }}</p>
         </section>
-    </SettingsShell>
+    </NodeFrame>
 </template>
 
 <style scoped>

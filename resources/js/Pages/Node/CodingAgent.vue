@@ -6,8 +6,11 @@
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({ ready: Boolean, can_manage: Boolean, on: Boolean, settings: Object, problem: String, limits: Object, runs: Array });
 const { t } = useI18n();
@@ -52,7 +55,7 @@ const when = v => (v ? new Date(v).toLocaleString() : '');
 </script>
 
 <template>
-    <SettingsShell current="agent" :title="t('c_personal.cab_title')">
+    <NodeFrame page="node-assistant-agent" :title="t('c_personal.cab_title')">
         <template #intro>{{ t('c_personal.cab_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -79,29 +82,29 @@ const when = v => (v ? new Date(v).toLocaleString() : '');
                 <span v-if="state.problem" class="field-error"> {{ t(`c_personal.cab_problem_${state.problem.replaceAll('-', '_')}`) }}</span>
             </p>
             <form v-if="state.ready" class="cab-form" @submit.prevent="save">
-                <label class="cab-check"><input v-model="form.enabled" type="checkbox"> {{ t('c_personal.cab_enabled') }}</label>
-                <label>{{ t('c_personal.cab_command') }}
-                    <input v-model="form.command" type="text" maxlength="500" autocomplete="off" spellcheck="false">
-                </label>
+                <CheckboxField v-model="form.enabled">{{ t('c_personal.cab_enabled') }}</CheckboxField>
+                <Field :label="t('c_personal.cab_command')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.command" type="text" maxlength="500" autocomplete="off" spellcheck="false"></template>
+                </Field>
                 <p class="muted">{{ t('c_personal.cab_command_note') }}</p>
-                <label>{{ t('c_personal.cab_folders') }}
-                    <textarea v-model="form.folders" rows="3" autocomplete="off" spellcheck="false"></textarea>
-                </label>
+                <Field :label="t('c_personal.cab_folders')">
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.folders" rows="3" autocomplete="off" spellcheck="false"></textarea></template>
+                </Field>
                 <p class="muted">{{ t('c_personal.cab_folders_note') }}</p>
-                <label>{{ t('c_personal.cab_working_folder') }}
-                    <input v-model="form.working_folder" type="text" maxlength="500" autocomplete="off" spellcheck="false">
-                </label>
+                <Field :label="t('c_personal.cab_working_folder')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.working_folder" type="text" maxlength="500" autocomplete="off" spellcheck="false"></template>
+                </Field>
                 <p class="muted">{{ t('c_personal.cab_working_folder_note') }}</p>
-                <label>{{ t('c_personal.cab_time_limit') }}
-                    <input v-model.number="form.time_limit_seconds" type="number" :min="state.limits.time_min" :max="state.limits.time_max">
-                </label>
-                <label>{{ t('c_personal.cab_output_limit') }}
-                    <input v-model.number="form.output_limit_kb" type="number" :min="state.limits.output_min" :max="state.limits.output_max">
-                </label>
-                <label class="cab-check"><input v-model="form.every_turn" type="checkbox"> {{ t('c_personal.cab_every_turn') }}</label>
+                <Field :label="t('c_personal.cab_time_limit')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model.number="form.time_limit_seconds" type="number" :min="state.limits.time_min" :max="state.limits.time_max"></template>
+                </Field>
+                <Field :label="t('c_personal.cab_output_limit')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model.number="form.output_limit_kb" type="number" :min="state.limits.output_min" :max="state.limits.output_max"></template>
+                </Field>
+                <CheckboxField v-model="form.every_turn">{{ t('c_personal.cab_every_turn') }}</CheckboxField>
                 <p class="muted">{{ t('c_personal.cab_every_turn_note') }}</p>
                 <div class="cluster">
-                    <button type="submit" class="btn btn--primary" :disabled="busy">{{ t('c_personal.cab_save') }}</button>
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.cab_save') }}</Btn>
                 </div>
             </form>
         </section>
@@ -124,7 +127,7 @@ const when = v => (v ? new Date(v).toLocaleString() : '');
                 </ul>
             </article>
         </section>
-    </SettingsShell>
+    </NodeFrame>
 </template>
 
 <style scoped>

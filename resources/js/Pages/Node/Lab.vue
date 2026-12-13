@@ -6,8 +6,10 @@
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ ready: Boolean, notes: Array, turns: Array, kinds: Array, statuses: Array });
 const { t, locale } = useI18n();
@@ -42,7 +44,7 @@ function when(v) {
 </script>
 
 <template>
-    <SettingsShell current="lab" :title="t('c_personal.acl_lab_title')">
+    <NodeFrame page="node-lab" :title="t('c_personal.acl_lab_title')">
         <template #intro>{{ t('c_personal.acl_lab_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -51,22 +53,22 @@ function when(v) {
         <section v-if="ready" class="app-setting-card" aria-labelledby="acl-lab-new">
             <h3 id="acl-lab-new">{{ t('c_personal.acl_lab_new_title') }}</h3>
             <form class="acl-lab-form" @submit.prevent="save">
-                <label>{{ t('c_personal.acl_lab_kind') }}
-                    <select v-model="form.kind">
+                <Field :label="t('c_personal.acl_lab_kind')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="form.kind">
                         <option v-for="k in kinds" :key="k" :value="k">{{ t(`c_personal.acl_lab_kind_${k}`) }}</option>
-                    </select>
-                </label>
-                <label>{{ form.kind === 'fault' ? t('c_personal.acl_lab_body_fault') : t('c_personal.acl_lab_body_idea') }}
-                    <textarea v-model="form.body" rows="4" maxlength="4000" required></textarea>
-                </label>
-                <label v-if="form.kind === 'fault'">{{ t('c_personal.acl_lab_turn') }}
-                    <select v-model="form.turn_id">
+                    </select></template>
+                </Field>
+                <Field :label="form.kind === 'fault' ? t('c_personal.acl_lab_body_fault') : t('c_personal.acl_lab_body_idea')">
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.body" rows="4" maxlength="4000" required></textarea></template>
+                </Field>
+                <Field v-if="form.kind === 'fault'" :label="t('c_personal.acl_lab_turn')">
+                    <template #control="{ id }"><select :id="id" class="select" v-model="form.turn_id">
                         <option value="">{{ t('c_personal.acl_lab_turn_none') }}</option>
                         <option v-for="x in turns" :key="x.id" :value="x.id">{{ when(x.at) }} · {{ x.text }}</option>
-                    </select>
-                </label>
+                    </select></template>
+                </Field>
                 <p v-if="form.kind === 'fault' && !turns.length" class="muted">{{ t('c_personal.acl_lab_turn_empty') }}</p>
-                <div class="cluster"><button type="submit" class="btn btn--primary" :disabled="busy">{{ t('c_personal.acl_lab_save') }}</button></div>
+                <div class="cluster"><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.acl_lab_save') }}</Btn></div>
             </form>
         </section>
 
@@ -79,17 +81,17 @@ function when(v) {
                     <div><span class="settings-pill">{{ t(`c_personal.acl_lab_kind_${n.kind}`) }}</span> <span class="muted">{{ when(n.at) }}</span></div>
                     <p class="acl-lab-body">{{ n.body }}</p>
                     <p v-if="n.turn_id" class="muted acl-lab-body">{{ t('c_personal.acl_lab_turn_said') }} {{ n.turn_text }}<br><small>{{ t('c_personal.acl_lab_turn_id_fmt', { id: n.turn_id }) }}</small></p>
-                    <label>{{ t('c_personal.acl_lab_status') }}
-                        <select :value="n.status" :disabled="busy" @change="setStatus(n, $event.target.value)">
+                    <Field :label="t('c_personal.acl_lab_status')">
+                        <template #control="{ id }"><select :id="id" class="select" :value="n.status" :disabled="busy" @change="setStatus(n, $event.target.value)">
                             <option v-for="s in statuses" :key="s" :value="s">{{ t(`c_personal.acl_lab_status_${s}`) }}</option>
-                        </select>
-                    </label>
+                        </select></template>
+                    </Field>
                 </li>
             </ul>
             <p><a class="btn btn--secondary" href="/node/lab/export" download>{{ t('c_personal.acl_lab_export') }}</a></p>
             <p class="muted">{{ t('c_personal.acl_lab_export_note') }}</p>
         </section>
-    </SettingsShell>
+    </NodeFrame>
 </template>
 
 <style scoped>

@@ -200,6 +200,8 @@ const METERS = [
 
 <template>
     <PageScaffold :surface="surface" :title="t('c_operator_pages.roles.page_title', 'Host capabilities')">
+        <!-- This mark switches on the shared control sizes for this page (resources/css/cga/node-pages.css). -->
+        <span class="ndp-page" hidden></span>
         <HostNav current="roles" />
         <template #intro>
             {{ t('c_operator_pages.roles.intro', 'A box’s “role” is nothing more than the set of capability channels it runs. Trust here is composable — you add the channels you can serve, one at a time. There are no tiers to climb and no rank to earn.') }}
