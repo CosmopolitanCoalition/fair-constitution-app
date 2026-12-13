@@ -126,6 +126,7 @@ export function useAssistant() {
     async function decide(message, approve) {
         if (!message?.approval?.id || message.decision || message.deciding) return;
         message.deciding = true;
+        message.failed = false;
         try {
             const { data } = await window.axios.post('/workspace/overlay/decide', { id: message.approval.id, approve });
             message.decision = approve ? 'approved' : 'rejected';
