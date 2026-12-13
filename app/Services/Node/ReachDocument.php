@@ -5,7 +5,6 @@ namespace App\Services\Node;
 use App\Models\FederationPeer;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\TransportService;
-use App\Support\NodeCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -120,20 +119,14 @@ class ReachDocument
     }
 
     /**
-     * The datastores this node offers: the built stores of the kits that are on.
+     * The datastores this node offers. The capability map (NodeCapability) is the one owner of
+     * that answer: the built stores of the kits that are on.
      *
      * @return list<string>
      */
     public function datastores(): array
     {
-        $out = [];
-        foreach (NodeCatalog::datastores() as $store) {
-            if (in_array($store['status'], ['built', 'partial'], true) && $this->kits->storeOn($store['id'])) {
-                $out[] = (string) $store['id'];
-            }
-        }
-
-        return $out;
+        return NodeCapability::storesServedBy($this->kits);
     }
 
     /**

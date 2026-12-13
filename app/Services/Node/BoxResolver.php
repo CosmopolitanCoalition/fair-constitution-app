@@ -324,6 +324,26 @@ class BoxResolver
     }
 
     /**
+     * Reads the document of one trusted peer and keeps what it said. Returns true when the
+     * document was read and passed every check.
+     */
+    public function refreshPeer(string $serverId): bool
+    {
+        $peer = $this->reach->pinnedPeers()[$serverId] ?? null;
+        if ($peer === null || ! $peer['trusted'] || $peer['url'] === '') {
+            return false;
+        }
+        $hopTimeout = max(0.2, (float) config('cga.reach.hop_timeout_seconds', 2));
+        $result = $this->fetch(['server_id' => $serverId, 'public_key' => $peer['public_key'], 'url' => $peer['url']], $hopTimeout);
+        if ($result['document'] === null) {
+            return false;
+        }
+        $this->reach->remember($serverId, $result['document']);
+
+        return true;
+    }
+
+    /**
      * Nearest first: this box, then the boxes that carry the full chain (the home mesh of the
      * address), then the boxes above it in the tree, the lowest place first.
      *

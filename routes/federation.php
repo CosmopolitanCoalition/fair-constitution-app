@@ -141,3 +141,8 @@ Route::get('/geodata/seed/page', [GeodataController::class, 'seedPage'])
 // one, a withdrawal, or the end of a link. A message that arrives twice changes nothing.
 Route::post('/join-link', [JoinLinkController::class, 'receive'])
     ->middleware('federation.signed');
+
+// Node capability (W-0550) - a pinned peer reads one public thing this node serves: its community
+// list, or the public summary of one community. GET only. The answer is signed by this node.
+Route::get('/node-read', [\App\Http\Controllers\Federation\NodeReadController::class, 'read'])
+    ->middleware(['federation.signed', 'throttle:120,1']);
