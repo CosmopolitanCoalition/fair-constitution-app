@@ -141,3 +141,7 @@ Route::get('/geodata/seed/page', [GeodataController::class, 'seedPage'])
 // one, a withdrawal, or the end of a link. A message that arrives twice changes nothing.
 Route::post('/join-link', [JoinLinkController::class, 'receive'])
     ->middleware('federation.signed');
+
+// Consent ledger (W-0503) - a pinned peer delivers one signed entry: a grant, a change, a withdrawal or a release. An entry that arrives twice changes nothing.
+Route::post('/consent-entry', [\App\Http\Controllers\Federation\ConsentEntryController::class, 'receive'])
+    ->middleware('federation.signed');
