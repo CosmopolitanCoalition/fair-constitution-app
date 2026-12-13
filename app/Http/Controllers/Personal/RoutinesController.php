@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
-use App\Services\Integrations\Integrations;
 use App\Services\Routines\Routines;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 /** The routines page: a person makes, changes, removes and starts their own routines. */
@@ -13,7 +13,7 @@ class RoutinesController extends Controller
 {
     public function __construct(private readonly Routines $routines) {}
 
-    public function page(Request $r, Integrations $integrations)
+    public function page(Request $r)
     {
         $uid = (string) $r->user()->id;
 
@@ -22,7 +22,8 @@ class RoutinesController extends Controller
             'kinds' => array_map(fn ($kind, $needsWords) => ['id' => $kind, 'needs_words' => $needsWords], array_keys(Routines::KINDS), array_values(Routines::KINDS)),
             'max_steps' => Routines::MAX_STEPS,
             // The scene step works only through the person's own Home Assistant. The page says so when it is not connected.
-            'home_assistant' => $integrations->load($uid, 'home_assistant') !== null,
+            // The row is only looked at. The stored secret is not opened to draw a page.
+            'home_assistant' => DB::table('user_integrations')->where('user_id', $uid)->where('provider', 'home_assistant')->where('enabled', true)->exists(),
             'timezone' => (string) ($r->user()->timezone ?: config('app.timezone')),
         ]);
     }

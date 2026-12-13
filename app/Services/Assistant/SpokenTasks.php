@@ -30,12 +30,12 @@ class SpokenTasks
             return $this->refused($uid) ?? $this->add($uid, $m[1], $tz);
         }
         if (preg_match('/^(?:move|push|put off|postpone|reschedule) (?:the |my )?(?:task )?(.+?) (?:to|until|till|for) ('.self::DAYS.')$/', $t, $m)) {
-            return $this->refused($uid) ?? $this->move($uid, $m[1], $m[2], $tz);
+            return $this->move($uid, $m[1], $m[2], $tz, self::named($t));
         }
         if (preg_match('/^(?:mark|check off|tick off|complete|finish) (?:the |my )?(?:task )?(.+?) (?:as |is )?(?:done|complete|completed|finished)$/', $t, $m)
             || preg_match('/^(?:complete|finish|check off|tick off) (?:the |my )?(?:task )?(.+)$/', $t, $m)
             || preg_match('/^i (?:finished|completed) (?:the |my )?(?:task )?(.+)$/', $t, $m)) {
-            return $this->refused($uid) ?? $this->complete($uid, $m[1]);
+            return $this->complete($uid, $m[1], self::named($t));
         }
         if (preg_match('/^(?:what is|whats|what s|what tasks are|which tasks are|what are my tasks) due(?: (today|tomorrow|this week))?$/', $t, $m)
             || preg_match('/^what do i (?:need|have) to do(?: (today|tomorrow|this week))?$/', $t, $m)) {
@@ -109,9 +109,16 @@ class SpokenTasks
         return 'Added the task: '.$title.($day ? ', due '.$this->dayWords($day) : '').'.';
     }
 
-    private function complete(string $uid, string $name): string
+    /** Null when the words name no task of the speaker and the word "task" was not said. The words then go on to the other commands. */
+    private function complete(string $uid, string $name, bool $named): ?string
     {
-        $task = $this->pick($uid, $name);
+        $task = $this->pick($uid, $name, $named);
+        if ($task === null) {
+            return null;
+        }
+        if (($no = $this->refused($uid)) !== null) {
+            return $no;
+        }
         if (is_string($task)) {
             return $task;
         }
@@ -121,9 +128,16 @@ class SpokenTasks
         return 'Done: '.rtrim((string) $task->title, '.!? ').'.';
     }
 
-    private function move(string $uid, string $name, string $day, string $tz): string
+    /** Null when the words name no task of the speaker and the word "task" was not said, so "move the meeting to Friday" goes on to the assistant. */
+    private function move(string $uid, string $name, string $day, string $tz, bool $named): ?string
     {
-        $task = $this->pick($uid, $name);
+        $task = $this->pick($uid, $name, $named);
+        if ($task === null) {
+            return null;
+        }
+        if (($no = $this->refused($uid)) !== null) {
+            return $no;
+        }
         if (is_string($task)) {
             return $task;
         }
@@ -136,8 +150,9 @@ class SpokenTasks
     /**
      * The one open task the spoken name means, or a sentence to say when there is none or more than one.
      * "It" means the task named last. Only tasks the speaker may change are looked at.
+     * When nothing matches and the word "task" was not said, the answer is null: the words were not about a task.
      */
-    private function pick(string $uid, string $name): object|string
+    private function pick(string $uid, string $name, bool $named): object|string|null
     {
         $name = trim($name);
         if (in_array($name, ['it', 'that', 'this', 'that one', 'this one', 'that task', 'this task'], true)) {
@@ -150,7 +165,7 @@ class SpokenTasks
         $open = $this->mine($uid, true)->where('status', 'open')->orderBy('title')->limit(300)->get(['id', 'title']);
         $hits = $open->filter(fn ($r) => str_contains(self::words((string) $r->title), $name))->values();
         if ($hits->isEmpty()) {
-            return 'I found no open task like '.$name.'.';
+            return $named ? 'I found no open task like '.$name.'.' : null;
         }
         $exact = $hits->filter(fn ($r) => self::words((string) $r->title) === $name)->values();
         if ($hits->count() > 1 && $exact->count() !== 1) {
@@ -194,6 +209,12 @@ class SpokenTasks
     private function remember(string $uid, string $taskId): void
     {
         Cache::put('jarvis:task:'.$uid, $taskId, 1800);
+    }
+
+    /** True when the word "task" was said, so the words are about a task even when no title matches. */
+    private static function named(string $t): bool
+    {
+        return (bool) preg_match('/(^| )tasks?( |$)/', $t);
     }
 
     private function refused(string $uid): ?string

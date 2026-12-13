@@ -272,8 +272,12 @@ class RoutinesTest extends TestCase
         $this->assertSame('Done: Call the dentist.', $this->say($a, 'check off call the dentist'));
 
         // Another person's task is not found, finished or moved.
-        $this->assertSame('I found no open task like secret errand.', $this->say($a, 'finish secret errand'));
-        $this->assertSame('I found no open task like secret errand.', $this->say($a, 'move secret errand to tomorrow'));
+        $this->assertSame('I found no open task like secret errand.', $this->say($a, 'finish the task secret errand'));
+        $this->assertSame('I found no open task like secret errand.', $this->say($a, 'move the task secret errand to tomorrow'));
+        // Words that name no task of the speaker, with the word "task" not said, are not a task command. They go on to the assistant.
+        $this->assertNull($this->say($a, 'finish secret errand'));
+        $this->assertNull($this->say($a, 'move secret errand to tomorrow'));
+        $this->assertNull($this->say($a, 'reschedule the meeting for Friday'));
         $row = DB::table('personal_tasks')->where('id', $theirs)->first();
         $this->assertSame(['open', '2027-03-01 17:00:00'], [$row->status, (string) $row->due_at]);
         $this->assertSame('You have 1 task due today. Secret errand.', $this->say($b, 'what do I need to do today'));
