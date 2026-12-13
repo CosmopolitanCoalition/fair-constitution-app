@@ -58,7 +58,8 @@ class RepresentativesResolver
             return [];
         }
 
-        $members = LegislatureMember::query()
+        // The representatives of a real community are real people only (W-0494).
+        $members = \App\Support\CommunityMode::people(LegislatureMember::query())
             ->current()
             ->whereIn('legislature_id', $legislatures->keys())
             ->with('user:id,name,display_name')

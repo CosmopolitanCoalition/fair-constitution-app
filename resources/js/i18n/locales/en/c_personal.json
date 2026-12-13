@@ -1632,5 +1632,18 @@
   "ifc_scope_receptionist_use": "answer callers and book appointments for you",
   "ifc_maker_title": "For a device you set up yourself",
   "ifc_maker_body": "A voice speaker that runs the Statecraft voice program gets its code with this command. It shows the code, waits for you to type it here, and saves its own key.",
-  "ifc_maker_note": "Other devices ask this node for a code in the same way. The device never sees your password."
+  "ifc_maker_note": "Other devices ask this node for a code in the same way. The device never sees your password.",
+  "cmo_banner_title": "This is a simulation",
+  "cmo_banner_body": "The people, votes and offices on this page are generated. They are not real people.",
+  "cmo_title": "Community mode",
+  "cmo_body": "Choose what the community pages on this box show.",
+  "cmo_legend": "Choose one. You can change it later.",
+  "cmo_simulation": "Simulation",
+  "cmo_simulation_note": "The generated world. Every community page says it is simulated.",
+  "cmo_real": "Real community",
+  "cmo_real_note": "Only real people count. Lists, counts and elections leave simulated people out.",
+  "cmo_keeps_data": "Changing this choice does not delete anything. You can switch back at any time.",
+  "cmo_only_operator": "Only the node operator can change this choice.",
+  "cmo_saved": "Saved. The community pages now use this choice.",
+  "cmo_failed": "The choice was not saved. Try again."
 }

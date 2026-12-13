@@ -50,7 +50,8 @@ final class ApprovalDirectory
         ];
         $date = DB::table('approval_standings')->where('race_id', $race->id)->where('is_frozen', true)->max('as_of_date')
             ?? DB::table('approval_standings')->where('race_id', $race->id)->max('as_of_date');
-        $query = DB::table('candidacies as c')->join('users as u', 'u.id', '=', 'c.user_id')
+        // The candidate list of a real community lists real people only (W-0494).
+        $query = CommunityMode::joinedUsers(DB::table('candidacies as c')->join('users as u', 'u.id', '=', 'c.user_id'), 'u')
             ->leftJoin('social_profiles as p', fn ($join) => $join->on('p.user_id', '=', 'u.id')->whereNull('p.deleted_at'))
             ->leftJoin('approval_standings as s', function ($join) use ($race, $date) {
                 $join->on('s.candidacy_id', '=', 'c.id')->where('s.race_id', $race->id);

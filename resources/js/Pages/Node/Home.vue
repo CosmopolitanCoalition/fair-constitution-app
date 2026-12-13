@@ -9,7 +9,7 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useNodeChoices } from '@/lib/nodeChoices.js';
 import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ node: Object, kits: Array, counts: Object, can_switch: Boolean });
+const props = defineProps({ node: Object, kits: Array, counts: Object, can_switch: Boolean, community: { type: Object, default: () => ({ on: false, mode: null }) } });
 const { t } = useI18n();
 const kitBusy = ref(false), kitError = ref(''), kitNotice = ref('');
 
@@ -29,6 +29,26 @@ async function setKit(kit, event) {
         kitError.value = e.message || t('c_personal.kit_failed');
     } finally {
         kitBusy.value = false;
+    }
+}
+/* The node operator chooses how the Community kit runs. The node saves the choice, then the page
+   is read again. Nothing is deleted when the choice changes. */
+const modeBusy = ref(false), modeError = ref(''), modeNotice = ref(''), modeDraw = ref(0);
+async function setMode(mode) {
+    if (mode === props.community.mode) return;
+    modeBusy.value = true; modeError.value = ''; modeNotice.value = '';
+    try {
+        const r = await csrfFetch('/node/community-mode', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ mode }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || '');
+        modeNotice.value = t('c_personal.cmo_saved');
+        router.reload();
+    } catch (e) {
+        modeError.value = e.message || t('c_personal.cmo_failed');
+        // The choice was not saved, so the buttons are drawn again from the saved mode.
+        modeDraw.value += 1;
+    } finally {
+        modeBusy.value = false;
     }
 }
 const reach = useNodeChoices('reach', { value: 'tunnel' });
@@ -90,6 +110,29 @@ const cards = [
                     </div>
                 </li>
             </ul>
+        </section>
+
+        <!-- W-0494: shown while the Community kit is on. Everyone reads the mode. Only the operator changes it. -->
+        <section v-if="community.on" class="app-setting-card" aria-labelledby="node-community-mode">
+            <h2 id="node-community-mode">{{ t('c_personal.cmo_title') }}</h2>
+            <p>{{ t('c_personal.cmo_body') }}</p>
+            <p v-if="!can_switch" class="muted">{{ t('c_personal.cmo_only_operator') }}</p>
+            <p v-if="modeError" role="alert">{{ modeError }}</p>
+            <p v-if="modeNotice" role="status">{{ modeNotice }}</p>
+            <fieldset :key="modeDraw" :disabled="!can_switch || modeBusy">
+                <legend>{{ t('c_personal.cmo_legend') }}</legend>
+                <label>
+                    <input type="radio" name="community-mode" value="simulation" :checked="community.mode === 'simulation'" @change="setMode('simulation')">
+                    <strong>{{ t('c_personal.cmo_simulation') }}</strong>
+                    <span class="muted"> {{ t('c_personal.cmo_simulation_note') }}</span>
+                </label>
+                <label>
+                    <input type="radio" name="community-mode" value="real" :checked="community.mode === 'real'" @change="setMode('real')">
+                    <strong>{{ t('c_personal.cmo_real') }}</strong>
+                    <span class="muted"> {{ t('c_personal.cmo_real_note') }}</span>
+                </label>
+            </fieldset>
+            <p class="muted">{{ t('c_personal.cmo_keeps_data') }}</p>
         </section>
 
         <section class="app-setting-card" aria-labelledby="node-reach">

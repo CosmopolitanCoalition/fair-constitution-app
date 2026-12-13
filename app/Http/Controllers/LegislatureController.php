@@ -333,7 +333,8 @@ class LegislatureController extends Controller
             ->first(['id', 'name', 'slug']);
 
         // The full roster lives on Members & chamber. Overview needs only its count.
-        $currentMembers = DB::table('legislature_members')
+        // A real community counts real people only (W-0494).
+        $currentMembers = \App\Support\CommunityMode::people(DB::table('legislature_members'))
             ->where('legislature_id', $legislature_id)
             ->whereIn('status', ['elected', 'seated'])
             ->whereNull('deleted_at');

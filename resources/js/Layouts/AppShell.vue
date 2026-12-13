@@ -40,6 +40,7 @@ import DevPersonaSwitcher from '@/Components/Shell/DevPersonaSwitcher.vue';
 import EmergencyBanner from '@/Components/Shell/EmergencyBanner.vue';
 import JurisdictionSwitcher from '@/Components/Shell/JurisdictionSwitcher.vue';
 import SchemaUpdateBanner from '@/Components/SchemaUpdateBanner.vue';
+import SimulationBanner from '@/Components/Shell/SimulationBanner.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -388,6 +389,7 @@ onBeforeUnmount(() => {
                 <SchemaUpdateBanner />
                 <!-- Art. II §7 · CLK-03 — renders nothing when no power is
                      active; every page gets the banner for free. -->
+                <SimulationBanner />
                 <EmergencyBanner :emergencies="activeEmergencies" />
                 <Banner v-if="!user && surface" tone="info" :title="t('c_gap_shell_operator.app_shell.guest_title', 'You’re viewing as a guest')">
                     {{ t('c_gap_shell_operator.app_shell.guest_public', 'These proceedings are public record (Art. II §2).') }}
