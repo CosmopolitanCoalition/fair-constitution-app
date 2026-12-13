@@ -7,6 +7,7 @@ import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { assistantItem } from '@/composables/useAssistant.js';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -32,6 +33,16 @@ async function load() {
 }
 onMounted(() => run(load));
 watch(filter, () => run(load), { deep: true });
+// Another screen of the same person changed a task. Read the list again in the background.
+// The form and the buttons are not touched, so what the person is typing stays.
+let stale = false;
+async function refresh() {
+    if (busy.value) { stale = true; return; }
+    stale = false;
+    try { await load(); } catch { /* the next change reads again */ }
+}
+watch(busy, on => { if (!on && stale) refresh(); });
+useChangeFeed(['task'], refresh);
 const add = () => run(async () => {
     const f = form.value;
     await wapi('/tasks', 'POST', { title: f.title, priority: Number(f.priority), due_at: f.due ? new Date(`${f.due}T17:00`).toISOString() : null, project_id: f.project_id || null });

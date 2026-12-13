@@ -104,6 +104,7 @@ class SpokenTasks
             'id' => $id, 'user_id' => $uid, 'title' => $title, 'status' => 'open', 'priority' => 3,
             'due_at' => $due, 'created_at' => now(), 'updated_at' => now(),
         ]);
+        app(\App\Services\Personal\ChangeFeed::class)->record($uid, 'task', $id, 'added');
         $this->remember($uid, $id);
 
         return 'Added the task: '.$title.($day ? ', due '.$this->dayWords($day) : '').'.';
@@ -123,6 +124,7 @@ class SpokenTasks
             return $task;
         }
         DB::table('personal_tasks')->where('id', $task->id)->update(['status' => 'done', 'completed_at' => now(), 'updated_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$uid, $task->user_id ?? null], 'task', (string) $task->id, 'changed');
         $this->remember($uid, (string) $task->id);
 
         return 'Done: '.rtrim((string) $task->title, '.!? ').'.';
@@ -142,6 +144,7 @@ class SpokenTasks
             return $task;
         }
         DB::table('personal_tasks')->where('id', $task->id)->update(['due_at' => $this->day($day, $tz), 'updated_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$uid, $task->user_id ?? null], 'task', (string) $task->id, 'changed');
         $this->remember($uid, (string) $task->id);
 
         return 'Moved '.rtrim((string) $task->title, '.!? ').' to '.$this->dayWords($day).'.';

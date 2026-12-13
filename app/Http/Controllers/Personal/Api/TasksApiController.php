@@ -45,6 +45,8 @@ class TasksApiController extends Controller
         $this->checkProject($r, $d);
         $id = (string) Str::uuid();
         DB::table('personal_tasks')->insert($d + ['id' => $id, 'user_id' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
+        // Tell the person's other screens that a task was added (ids only, W-0590).
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'task', $id, 'added');
 
         return response()->json(['data' => DB::table('personal_tasks')->find($id)], 201);
     }
@@ -60,6 +62,7 @@ class TasksApiController extends Controller
             $d['completed_at'] = null;
         }
         DB::table('personal_tasks')->where('id', $t->id)->update($d + ['updated_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $t->user_id], 'task', (string) $t->id, 'changed');
 
         return ['data' => DB::table('personal_tasks')->find($t->id)];
     }
@@ -68,6 +71,7 @@ class TasksApiController extends Controller
     {
         $t = $this->own($r, $id);
         DB::table('personal_tasks')->where('id', $t->id)->update(['deleted_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $t->user_id], 'task', (string) $t->id, 'removed');
 
         return response()->noContent();
     }
@@ -87,6 +91,9 @@ class TasksApiController extends Controller
                 + ['id' => (string) Str::uuid(), 'created_at' => now()],
             );
         }
+
+        // One row for the whole pull: the screens load the list again.
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'task', null, 'synced');
 
         return ['synced' => count($d['tasks'])];
     }

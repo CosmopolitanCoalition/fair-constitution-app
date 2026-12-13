@@ -50,6 +50,13 @@ class AccountSync
         }
         $this->storeEvents($userId, $provider, $events, $eventsWhole ? [$from, $to] : null);
         $this->storeContacts($userId, $provider, $contacts);
+        // One feed row per kind for the whole copy: the person's open screens load their lists again (W-0590).
+        if ($events !== []) {
+            app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'event', null, 'synced');
+        }
+        if ($contacts !== []) {
+            app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'contact', null, 'synced');
+        }
         // Mail is its own permission at the provider. An account connected before mail was asked for copies the rest and says so.
         $mail = null;
         try {

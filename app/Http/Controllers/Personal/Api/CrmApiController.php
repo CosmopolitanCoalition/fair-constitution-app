@@ -59,6 +59,8 @@ class CrmApiController extends Controller
         $d = $this->rules($r, true);
         $id = (string) Str::uuid();
         DB::table('crm_contacts')->insert($this->clean($d) + ['id' => $id, 'user_id' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
+        // Tell the person's other screens that a contact was added (ids only, W-0590).
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'contact', $id, 'added');
 
         return response()->json(['data' => DB::table('crm_contacts')->find($id)], 201);
     }
@@ -67,6 +69,7 @@ class CrmApiController extends Controller
     {
         $c = $this->own($r, $id);
         DB::table('crm_contacts')->where('id', $c->id)->update($this->clean($this->rules($r, false)) + ['updated_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'contact', (string) $c->id, 'changed');
 
         return ['data' => DB::table('crm_contacts')->find($c->id)];
     }
@@ -77,6 +80,8 @@ class CrmApiController extends Controller
         $d = $r->validate(['body' => 'required|string|max:10000', 'channel' => 'nullable|in:note,call,text,email,meeting']);
         $nid = (string) Str::uuid();
         DB::table('crm_notes')->insert($d + ['id' => $nid, 'user_id' => $r->user()->id, 'contact_id' => $c->id, 'created_at' => now(), 'updated_at' => now()]);
+        // The card of this contact changed. The row names the contact, never the note.
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'contact', (string) $c->id, 'changed');
 
         return response()->json(['data' => DB::table('crm_notes')->find($nid)], 201);
     }
@@ -94,6 +99,7 @@ class CrmApiController extends Controller
         $d = $r->validate(['what' => 'required|string|max:240', 'due_at' => 'nullable|date']);
         $fid = (string) Str::uuid();
         DB::table('crm_followups')->insert($d + ['id' => $fid, 'user_id' => $r->user()->id, 'contact_id' => $c->id, 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'contact', (string) $c->id, 'changed');
 
         return response()->json(['data' => DB::table('crm_followups')->find($fid)], 201);
     }
@@ -122,6 +128,9 @@ class CrmApiController extends Controller
                 + ['id' => (string) Str::uuid(), 'created_at' => now()],
             );
         }
+
+        // One row for the whole pull: the screens load the list again.
+        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'contact', null, 'synced');
 
         return ['synced' => count($d['contacts'])];
     }

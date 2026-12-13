@@ -7,6 +7,7 @@ import { usePage } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 
@@ -33,6 +34,16 @@ async function load() {
 }
 onMounted(() => run(load));
 watch(() => [filter.value.section, filter.value.status], () => run(load));
+// Another screen of the same person changed a note. Read the list again in the background.
+// The form and the buttons are not touched, so what the person is typing stays.
+let stale = false;
+async function refresh() {
+    if (busy.value) { stale = true; return; }
+    stale = false;
+    try { await load(); } catch { /* the next change reads again */ }
+}
+watch(busy, on => { if (!on && stale) refresh(); });
+useChangeFeed(['note'], refresh);
 let timer = null;
 watch(() => filter.value.q, () => { clearTimeout(timer); timer = setTimeout(() => run(load), 300); });
 

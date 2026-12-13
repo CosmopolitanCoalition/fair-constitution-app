@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useSpoken } from '@/lib/spokenAct';
 import { useI18n } from 'vue-i18n';
 import { assistantItem } from '@/composables/useAssistant.js';
@@ -7,6 +7,7 @@ import { usePage } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { isoDate, parseTs, wapi, weekStart } from '@/lib/workspaceApi';
+import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 
@@ -46,13 +47,26 @@ async function run(action) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await action(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-async function load() {
+async function loadEvents() {
     const from = range.value.from, end = addDays(from, range.value.count);
     events.value = (await wapi(`/events?from=${from.toISOString()}&to=${end.toISOString()}&limit=500`)).data;
+}
+async function load() {
+    await loadEvents();
     rules.value = (await wapi('/availability')).data;
     calendars.value = (await wapi('/calendars')).data;
 }
 onMounted(() => run(load));
+// Another screen of the same person changed an event. Read the shown days again in the background.
+// The form and the buttons are not touched, so what the person is typing stays.
+let stale = false;
+async function refresh() {
+    if (busy.value) { stale = true; return; }
+    stale = false;
+    try { await loadEvents(); } catch { /* the next change reads again */ }
+}
+watch(busy, on => { if (!on && stale) refresh(); });
+useChangeFeed(['event'], refresh);
 const shift = n => {
     const a = anchor.value;
     anchor.value = view.value === 'day' ? addDays(a, n) : view.value === 'month' ? new Date(a.getFullYear(), a.getMonth() + n, 1) : addDays(a, n * 7);
