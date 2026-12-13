@@ -56,6 +56,9 @@ class JoinLinks
     /** How many rows each list on the page holds. */
     private const LIST_LIMIT = 100;
 
+    /** Nodes that did not answer during the current resend() run. They are not tried again in that run. */
+    private array $unreachable = [];
+
     public function __construct(private readonly FederationClient $client) {}
 
     /** True when this node holds the tables. A box before its database update has none. */
@@ -299,7 +302,7 @@ class JoinLinks
     /** Does this link allow this thing right now? Later features that move data ask here. */
     public function allows(string $linkId, string $scope): bool
     {
-        if (! $this->ready()) {
+        if (! Str::isUuid($linkId) || ! $this->ready()) {
             return false;
         }
         $row = DB::table('peer_links')->where('id', $linkId)->where('status', 'active')->first();
@@ -487,6 +490,14 @@ class JoinLinks
 
             return [200, ['state' => 'withdrawn']];
         }
+        // The approval and the withdrawal crossed on the way. The node that asked holds no link, so this one ends.
+        if ($row->status === 'approved') {
+            $ended = DB::table('peer_links')->where('wire_id', $wire)->where('direction', 'incoming')->where('peer_server_id', $server)->where('status', 'active')
+                ->update(['status' => 'ended', 'ended_side' => 'requester', 'ended_at' => now(), 'owed' => null, 'updated_at' => now()]);
+            if ($ended === 1) {
+                $this->record($wire, 'ended', null, $server, ['side' => 'requester', 'reason' => 'withdrawn']);
+            }
+        }
 
         return [200, ['state' => $row->status]];
     }
@@ -521,6 +532,7 @@ class JoinLinks
             return 0;
         }
         $sent = 0;
+        $this->unreachable = [];
         foreach (DB::table('join_requests')->whereNotNull('owed')->orderBy('updated_at')->limit($limit)->pluck('id') as $id) {
             $sent += $this->deliverRequestRow((string) $id) ? 1 : 0;
         }
@@ -550,27 +562,31 @@ class JoinLinks
         if ($payload === null) {
             return false;
         }
-        $status = $this->tell((string) $row->peer_server_id, $payload);
-        if ($status === null) {
-            return false;
+        $answer = $this->tell((string) $row->peer_server_id, $payload);
+        if ($answer === null) {
+            return $this->later('join_requests', $id);
         }
-        if ($row->owed === 'request' && $status === 404) {
-            // The other node holds no such household, organization or person. The request ends here.
+        [$status, $state] = $answer;
+        // Only the answer of the join-link endpoint counts. A node with links switched off, or one
+        // that does not have this feature yet, also answers 404, and the message stays owed.
+        if ($row->owed === 'request' && in_array($state, ['not_found', 'invalid', 'conflict'], true)) {
+            // The other node holds no such household, organization or person, or it did not take the request. The request ends here.
             DB::table('join_requests')->where('id', $id)->where('status', 'pending')->update([
-                'status' => 'refused', 'decision_note' => 'The other node did not find it.', 'decided_at' => now(), 'owed' => null, 'updated_at' => now(),
+                'status' => 'refused', 'decision_note' => $state === 'not_found' ? 'The other node did not find it.' : 'The other node did not take the request.',
+                'decided_at' => now(), 'owed' => null, 'updated_at' => now(),
             ]);
-            $this->record((string) $row->wire_id, 'not_found', null, (string) $row->peer_server_id, []);
+            $this->record((string) $row->wire_id, $state === 'not_found' ? 'not_found' : 'not_taken', null, (string) $row->peer_server_id, []);
 
             return true;
         }
-        // 404 on a decision or a withdrawal means the other node no longer holds the request. Nothing more is owed.
-        if (($status >= 200 && $status < 300) || $status === 404) {
+        // "not_found" on a decision or a withdrawal means the other node no longer holds the request. Nothing more is owed.
+        if (($status >= 200 && $status < 300) || $state === 'not_found') {
             DB::table('join_requests')->where('id', $id)->where('owed', $row->owed)->update(['owed' => null]);
 
             return true;
         }
 
-        return false;
+        return $this->later('join_requests', $id);
     }
 
     /** Tells the other node that a link ended. True when the other node has it. */
@@ -580,31 +596,54 @@ class JoinLinks
         if ($row === null || $row->owed !== 'end' || $row->peer_server_id === null) {
             return false;
         }
-        $status = $this->tell((string) $row->peer_server_id, ['type' => 'end', 'wire_id' => $row->wire_id]);
-        if ($status !== null && (($status >= 200 && $status < 300) || $status === 404)) {
+        $answer = $this->tell((string) $row->peer_server_id, ['type' => 'end', 'wire_id' => $row->wire_id]);
+        // "not_found" is the join-link endpoint saying it holds no such link. A plain 404 is not that answer.
+        if ($answer !== null && (($answer[0] >= 200 && $answer[0] < 300) || $answer[1] === 'not_found')) {
             DB::table('peer_links')->where('id', $id)->update(['owed' => null]);
 
             return true;
         }
 
+        return $this->later('peer_links', $id);
+    }
+
+    /** A message that was not delivered goes to the back of the line, so newer messages are not held up by it. Returns false. */
+    private function later(string $table, string $id): bool
+    {
+        DB::table($table)->where('id', $id)->whereNotNull('owed')->update(['updated_at' => now()]);
+
         return false;
     }
 
-    /** Posts one signed message to a trusted node. Returns the HTTP status, or null when the node was not reached. */
-    private function tell(string $serverId, array $payload): ?int
+    /**
+     * Posts one signed message to a trusted node. Returns the HTTP status and the "state" of the
+     * answer, or null when the node was not reached.
+     *
+     * @return array{0: int, 1: string}|null
+     */
+    private function tell(string $serverId, array $payload): ?array
     {
+        if (isset($this->unreachable[$serverId])) {
+            return null;
+        }
         try {
             if (! $this->federationOn()) {
                 return null;
             }
             $peer = FederationPeer::query()->where('server_id', $serverId)->first();
             if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
+                $this->unreachable[$serverId] = true;
+
                 return null;
             }
+            $response = $this->client->post((string) $peer->url, self::WIRE_PATH, $payload);
+            $state = $response->json('state');
 
-            return $this->client->post((string) $peer->url, self::WIRE_PATH, $payload)->status();
+            return [$response->status(), is_string($state) ? $state : ''];
         } catch (\Throwable) {
             // The local step already stands. The message stays owed and is sent again later.
+            $this->unreachable[$serverId] = true;
+
             return null;
         }
     }

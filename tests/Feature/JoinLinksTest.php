@@ -461,4 +461,34 @@ class JoinLinksTest extends TestCase
         $this->fromNode($oak, ['type' => 'end', 'wire_id' => (string) Str::uuid()])->assertNotFound();
         Http::assertSentCount(2);
     }
+
+    public function test_only_the_join_link_answer_closes_a_message_and_a_crossed_withdrawal_ends_the_link(): void
+    {
+        $oak = $this->otherNode('Oak node');
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        app(Households::class)->home($ann->id);
+        // First a 404 that is not the answer of the join-link endpoint (links switched off there). Then its real "not found".
+        Http::fake(['*' => Http::sequence()->push(['message' => ''], 404)->push(['state' => 'not_found'], 404)->push(['state' => 'approved'], 200)]);
+
+        $this->actingAs($bo)->postJson('/node/links/requests', ['kind' => 'person', 'peer_id' => $oak['id'], 'target' => 'kim@oak.example.test', 'scopes' => ['calendar']])->assertOk();
+        $row = DB::table('join_requests')->first();
+        $this->assertSame(['pending', 'request'], [$row->status, $row->owed]);
+        $this->assertSame(1, app(JoinLinks::class)->resend());
+        $row = DB::table('join_requests')->first();
+        $this->assertSame(['refused', null], [$row->status, $row->owed]);
+        $this->assertSame(1, DB::table('join_link_events')->where('event', 'not_found')->count());
+
+        // The other node asks, the head approves, and a withdrawal that crossed the approval arrives after it.
+        $wire = (string) Str::uuid();
+        $this->fromNode($oak, ['type' => 'request', 'wire_id' => $wire, 'kind' => 'household', 'target_ref' => 'ann@example.test', 'requester_name' => 'Kim', 'scopes' => ['calendar']])->assertOk();
+        $incoming = (string) DB::table('join_requests')->where('wire_id', $wire)->value('id');
+        $this->answer($ann, $incoming, true)->assertOk();
+        $link = DB::table('peer_links')->where('wire_id', $wire)->first();
+        $this->assertTrue(app(JoinLinks::class)->allows($link->id, 'calendar'));
+        $this->fromNode($oak, ['type' => 'withdraw', 'wire_id' => $wire])->assertOk()->assertJsonPath('state', 'approved');
+        $this->assertFalse(app(JoinLinks::class)->allows($link->id, 'calendar'));
+        $this->assertSame(['ended', 'requester'], [DB::table('peer_links')->where('id', $link->id)->value('status'), DB::table('peer_links')->where('id', $link->id)->value('ended_side')]);
+        $this->assertFalse(app(JoinLinks::class)->allows('not-an-id', 'calendar'));
+    }
 }
