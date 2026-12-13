@@ -17130,6 +17130,10 @@
         {
           "date": "2026-09-15",
           "note": "Operator plan (9:30 PM Eastern): hand the English master to a model, get an identical Hindi package back, import it; the box is off during the translation. Round-trip check found that a zip upload was never unpacked (the importer reads *.json only): fixed b58599bf, unpackUpload writes each .json entry inside <run>/import/unpacked with a zip-slip guard, the job unpacks before the importer. PINS WRITTEN, NOT RUN: the stack is off and the host has no PHP. When the box is back: docker restart fc_horizon, then phpunit tests/Unit/LanguagePackageServiceTest.php tests/Unit/Wiring_w0446_language_packagesTest.php, then Import. Upload limits verified in the repo config: nginx 512m on the app route, php 20G. A Hindi tree is 2.2 MB unzipped, about 560 KB zipped, largest file c_education.json 287 KB (1,023 keys)."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Operator set open. Desk 2026-12-13, fleet 6. Built: export and import as queued jobs in PHP (the app container has no Python), a dry-run report before any write, a placeholder check per key, an audit entry. Proof: LanguagePackageCatalogTest (9 tests), Wiring_w0446_language_packagesTest (7 tests). One pin was renamed because the jobs now call the PHP catalogue and not the scripts. Imported text reaches pages after the next front-end build."
         }
       ]
     },
@@ -17286,6 +17290,10 @@
         {
           "date": "2026-09-19",
           "note": "Docker came up on box E. PHP pins green in fc_app: MediaPullReclaimTest, MediaPullCommandTest, MediaLibrarySetupControllerTest, MediaTransferTest, BindMountCheckTest, MediaLibraryServiceTest, MediaMetaMergeTest = 48 tests, 142 assertions, OK. Committed and pushed."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: a resumable download in Setup Step 2 with per-file progress, halt that seizes, a size and checksum record per file, and media:check. Proof: MediaIngestTest (7 tests) and the card pin (4 tests). media:check on the demo box reports 0 of 61 films present. No download was run."
         }
       ]
     },
@@ -17327,6 +17335,10 @@
         {
           "date": "2026-09-16",
           "note": "PHP gate green 1268c789 (evening, Eastern): 49 tests, 365 assertions in fc_app after three repairs (MediaMeta table probe cached per connection; NavRoleGateParityTest recorded gap pruned per its own instruction; manager test binds the request before the user resolver). Migration applied on box E; config cache re-baked; /videos, /videos/manage, /setup/step/2, /learn and the media status endpoint answer 200 (library empty: 0 of 61 masters). Pushed: main == origin/main. Still open: the operator's docker compose up -d for the new mounts, then a playback check in his Edge."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: /videos/manage lists every film with tracks and surfaces; upload in pieces with resume; type checked by content; assign to a surface; hide or remove. Proof: VideoManagerUploadTest (9 tests), VideoManagerControllerTest (6 tests), the upload pin (8 tests). The waiting-file folder is refused by the web server on the demo box (403). No film was uploaded."
         }
       ]
     },
@@ -19205,6 +19217,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: parse and print of every address form, stored per person, household and organization, unique in a zone, with a resolver. Proof: AddressBookTest (5 tests) and the JS pin (11 tests). One defect fixed after merge: the domain routes shared one rate count."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: parse and print of every address form, stored per person, household and organization, unique in a zone, with a resolver. Proof: AddressBookTest (5 tests) and the JS pin (11 tests). One defect fixed after merge: the domain routes shared one rate count."
         }
       ]
     },
@@ -19277,6 +19293,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: zone data for the node's own name. A child node's delegation appears when its join request is approved and goes when the link ends. Export as a standard zone file and as a home resolver file. Page /node/zone. Proof: ZonesAndRelayTest (5 tests). No name server runs: the operator's own server must serve the file."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: zone data for the node's own name. A child node's delegation appears when its join request is approved and goes when the link ends. Export as a standard zone file and as a home resolver file. Page /node/zone. Proof: ZonesAndRelayTest (5 tests). No name server runs: the operator's own server must serve the file."
         }
       ]
     },
@@ -19316,6 +19336,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built to the operator ruling of 2026-12-12: a domain and a certificate are owned credentials with renewal dates, grants to boxes, and a daily check. Page /settings/domains. No certificate is requested: that step records that it needs a certificate service. The node does not serve a granted domain yet."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built to the operator ruling of 2026-12-12: a domain and a certificate are owned credentials with renewal dates, grants to boxes, and a daily check. Page /settings/domains. No certificate is requested: that step records that it needs a certificate service. The node does not serve a granted domain yet."
         }
       ]
     },
@@ -19351,6 +19375,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk: unblocked. W-0496 is ruled."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: two linked nodes exchange public keys and an address plan and each writes a tunnel file. Private keys stay on their own box. The relay service is off by default. Not built: passing public traffic through the tunnel. No relay has run."
         },
         {
           "date": "2026-12-13",
@@ -19496,6 +19524,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: an append-only, signed and chained record of each grant, change and withdrawal. A grant needs an approved link. Withdrawal refuses the next call and is sent to the other node. Page /settings/sharing. Proof: ConsentLedgerTest (6 tests); consent:resend runs on the demo box schedule. No data path asks the ledger yet. No entry has crossed two real nodes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: an append-only, signed and chained record of each grant, change and withdrawal. A grant needs an approved link. Withdrawal refuses the next call and is sent to the other node. Page /settings/sharing. Proof: ConsentLedgerTest (6 tests); consent:resend runs on the demo box schedule. No data path asks the ledger yet. No entry has crossed two real nodes."
         }
       ]
     },
@@ -19531,6 +19563,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: one audience class decides at read time who sees a calendar, event, task list, note, contact card or profile field. Rings: me, a household, an organization, named people, a community, everyone. Default is only me. Leaving a household ends sight at once. Settings page /settings/audience. Proof: AudienceRingsTest (10 tests) on the demo box. Not built: sight for people on other nodes, a summary level (free or busy only), mail and files. Page not seen in a browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: one audience class decides at read time who sees a calendar, event, task list, note, contact card or profile field. Rings: me, a household, an organization, named people, a community, everyone. Default is only me. Leaving a household ends sight at once. Settings page /settings/audience. Proof: AudienceRingsTest (10 tests) on the demo box. Not built: sight for people on other nodes, a summary level (free or busy only), mail and files. Page not seen in a browser."
         }
       ]
     },
@@ -19562,6 +19598,10 @@
         {
           "date": "2026-11-03",
           "note": "Added from the operator node rulings of 2026-11-02 and 2026-11-03. Roadmap draft for operator review and refinement."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: an owner chooses stores and linked boxes. Copies are sealed with a key the holder never has. The holder answers proof questions. A bad part is repaired alone. Revoke rotates the key. Page /settings/copies. Proof: ReplicationTest (7 tests); replication:run runs on the demo box with 0 copies. Not built: import of a read-back copy into the tables, key escrow. No copy has moved between two real boxes."
         },
         {
           "date": "2026-12-13",
@@ -19602,6 +19642,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: an owner offers storage, relay, a shared model or backup space. The amount cannot exceed what node:measure reports as spare. Only an approved link can take an offer. Proof: ResourceOffersTest (5 tests). An accepted offer is a record only: no data moves. Offers across two nodes are not built."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: an owner offers storage, relay, a shared model or backup space. The amount cannot exceed what node:measure reports as spare. Only an approved link can take an offer. Proof: ResourceOffersTest (5 tests). An accepted offer is a record only: no data moves. Offers across two nodes are not built."
         }
       ]
     },
@@ -19634,6 +19678,10 @@
         {
           "date": "2026-11-03",
           "note": "Added from the operator node rulings of 2026-11-02 and 2026-11-03. Roadmap draft for operator review and refinement."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built with W-0506: a community operator sets a share per member from the volunteered pool. Shares never exceed the pool. Proof: ResourceOffersTest."
         },
         {
           "date": "2026-12-13",
@@ -20623,6 +20671,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built with W-0506: a chart of this node's links as inline SVG. Not seen in a browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built with W-0506: a chart of this node's links as inline SVG. Not seen in a browser."
         }
       ]
     },
@@ -20758,6 +20810,10 @@
         {
           "date": "2026-12-12",
           "note": "Operator note: Desk 2026-12-12, fleet 5. The node side of pairing is built (see W-0510). Not built: the device side, display routing, phone and message channels."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. The device side of pairing is built: /pair for a screen and a pairing client for the voice satellite (voice-assistant/statecraft_voice/pair.py). No real device has paired."
         }
       ]
     },
@@ -21123,6 +21179,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: posts with a scope chosen by the author (me, household, organization, a named circle, community, public), circles, replies and reactions that inherit the scope, a home feed with keyset paging, report and hide. Page /posts. Proof: CommunityPostsTest (7 tests). Not built: media in posts, posts across nodes. Flag: a person is added to a circle by email with no consent step."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: posts with a scope chosen by the author (me, household, organization, a named circle, community, public), circles, replies and reactions that inherit the scope, a home feed with keyset paging, report and hide. Page /posts. Proof: CommunityPostsTest (7 tests). Not built: media in posts, posts across nodes. Flag: a person is added to a circle by email with no consent step."
         }
       ]
     },
@@ -21415,6 +21475,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: one conversation list at /messages. Start by address. Text, replies, read state, one file per message, groups from a household or a circle, a call from a conversation, mute, block and report. Proof: DirectMessagesTest (9 tests) on the demo box. Encryption is stated truthfully: on a node with Matrix a conversation is an encrypted Matrix room and the page cannot show it (no Matrix crypto client in the browser); otherwise messages are sealed on the box and the page says they are not end-to-end encrypted. Not built: files and calls across nodes, people of other nodes in groups. No message has crossed two real nodes. Page not seen in a browser."
         }
       ]
     },
@@ -21446,6 +21510,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: a channel adapter interface, an email adapter over the connected mail account, a generic telephone and text adapter set by an owned credential, an outside-threads store matched to contact cards, replies through the existing approval rules, page People outside the mesh. Proof: OutsideChannelsTest (7 tests). No call is placed: that state records that it needs a telephone service. No provider is connected. Flag: the outbound address check refuses few private addresses."
         }
       ]
     },
@@ -21477,6 +21545,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: a full app manifest, a service worker with an offline page and a safe cache rule, web push with keys made on the box and sealed, notification settings with quiet hours, an incoming-call notification, a badge count. Proof: PhoneAppTest (11 tests) and the service worker pin (8 tests). The manifest answers on the demo box. No push has reached a real phone. A new message does not send a push yet."
         }
       ]
     },
@@ -21506,6 +21578,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: page /pair where a new screen shows a short code and enters the display when the owner approves; an install script for a Linux box; a car layout with large targets and a short page set. Proof: DeviceSideTest (11 tests); /pair answers on the demo box. The install script has not run on a box. No car screen has been used."
         }
       ]
     },
@@ -21535,6 +21611,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: a map of what this node serves, what a linked node serves, and what is not available. A personal box reads the community list and one public summary from a linked node, read-only, bounded and cached. Page /settings/runs-where. Proof: NodeCapabilityTest (8 tests). The civic pages do not use the map yet. No read has crossed two real nodes."
         },
         {
           "date": "2026-12-13",
@@ -21771,6 +21851,10 @@
         {
           "date": "2026-12-12",
           "note": "Operator note: Desk 2026-12-12. Sonos control (play, pause, skip, volume) is built as a direct connector with spoken commands. Playing chosen music to a speaker is not built."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: audio and caption choice kept per person, a full-screen player, sound output to this screen or a speaker through the device connectors, assistant tools for play, pause, next and volume. Proof: MediaSoundParityTest (6 tests). No speaker is connected. Flag: older voice phrases (mute, power, number words) do not pass the new tool switch."
         }
       ]
     },
@@ -21803,6 +21887,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built on the display: tab groups per person and display, an app launcher that hides pages whose kit is off, an on-screen keyboard in kiosk mode, system alerts with a history, a device control panel. Proof: DisplayShellTest (4 tests) and the JS pin (10 tests). Alerts arrive by a 20 second poll. No system event sends an alert yet. Not seen on the kiosk."
         }
       ]
     },
