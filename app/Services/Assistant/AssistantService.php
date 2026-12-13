@@ -2,6 +2,9 @@
 
 namespace App\Services\Assistant;
 
+use App\Services\Assistant\Brain\CodingAgent;
+use App\Services\Assistant\Brain\CodingAgentBrain;
+use App\Services\Assistant\Brain\ModelBrain;
 use App\Support\NodeCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -44,7 +47,12 @@ class AssistantService
         $this->guest = is_string($chat['guest_household'] ?? null) && $chat['guest_household'] !== '' ? $chat['guest_household'] : null;
         // A guest has no screen context: the display's last pages belong to the person before.
         $this->screen = $this->guest === null ? $this->screens->current($userId, $chat['screen'] ?? null) : null;
-        $llm = $this->llm($userId, $chat['brain'] ?? null);
+        // W-0564 - the owner's coding agent answers when the owner chose it. The turn is filed for the queue here.
+        if ($this->guest === null && ($filed = app(CodingAgent::class)->file($userId, $message, $history, $chat)) !== null) {
+            return $filed;
+        }
+        $brain = in_array($chat['brain'] ?? null, ['main', 'local'], true) ? $chat['brain'] : null;
+        $llm = $this->llm($userId, $brain);
         if ($llm) {
             return $this->viaModel($userId, $message, $history, $llm, $chat);
         }
@@ -150,56 +158,75 @@ class AssistantService
         $system = $this->guest !== null
             ? 'You are the household assistant on a shared display. A guest is using it. You can read what the household shares with guests: the shared calendar, the shared task lists and the shared notes. You cannot change or save anything, and you know nothing private about any member. If a tool is missing, say you cannot do it. Keep answers short and plain.'
             : null;
-        $messages = $system !== null ? [['role' => 'system', 'content' => $system]] : [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId)
+        $turn = [
+            'user_id' => $userId,
+            'system' => $system ?? $this->instructions($userId, $chat),
+            'history' => $this->recentMessages($history),
+            'message' => $message,
+            'tools' => $this->toolSchemas($userId),
+        ];
+
+        return (new ModelBrain($llm))->answer($turn, fn (string $name, array $args) => $this->runTool($userId, $name, $args, 'model'));
+    }
+
+    /** The standing instructions of a person's own assistant: who it acts for, the time, the screen, their rules, the conversation's role and summary. */
+    private function instructions(string $userId, array $chat): string
+    {
+        return 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId)
             .(trim((string) ($chat['role'] ?? '')) !== '' ? "\n\nYour role in this conversation, set by the person:\n".mb_substr(trim((string) $chat['role']), 0, 2000) : '')
-            .(trim((string) ($chat['summary'] ?? '')) !== '' ? "\n\nSummary of the earlier part of this conversation:\n".mb_substr(trim((string) $chat['summary']), 0, 6000) : '')]];
+            .(trim((string) ($chat['summary'] ?? '')) !== '' ? "\n\nSummary of the earlier part of this conversation:\n".mb_substr(trim((string) $chat['summary']), 0, 6000) : '');
+    }
+
+    /**
+     * The recent messages in the form a brain reads.
+     *
+     * @param  list<array{role: string, text: string}>  $history
+     * @return list<array{role: string, content: string}>
+     */
+    private function recentMessages(array $history): array
+    {
+        $out = [];
         foreach (array_slice($history, -((int) config('assistant.history_turns', 12))) as $h) {
-            $role = ($h['role'] ?? '') === 'assistant' ? 'assistant' : 'user';
-            $messages[] = ['role' => $role, 'content' => mb_substr((string) ($h['text'] ?? ''), 0, 2000)];
-        }
-        $messages[] = ['role' => 'user', 'content' => $message];
-
-        $tools = $this->toolSchemas($userId);
-        $usage = ['in' => 0, 'out' => 0];
-        $lastTool = null;
-        $denied = null;
-        $approval = null;
-        for ($round = 0; $round <= (int) config('assistant.max_tool_rounds', 4); $round++) {
-            try {
-                $res = Http::timeout((int) config('assistant.timeout', 60))
-                    ->withToken($llm['key'])
-                    ->post(rtrim($llm['endpoint'], '/').'/chat/completions', array_filter([
-                        'model' => $llm['model'],
-                        'messages' => $messages,
-                        'tools' => $tools ?: null,
-                    ]));
-            } catch (\Throwable $e) {
-                return $this->out('The assistant model did not answer. Try again in a moment.', 'error');
-            }
-            if (! $res->successful()) {
-                return $this->out('The assistant model returned an error.', 'error');
-            }
-            $msg = $res->json('choices.0.message') ?? [];
-            $calls = $msg['tool_calls'] ?? [];
-            // The model's own count when it gives one. Otherwise an estimate: four characters a token.
-            $usage['in'] += (int) ($res->json('usage.prompt_tokens') ?? intdiv(strlen((string) json_encode($messages)), 4));
-            $usage['out'] += (int) ($res->json('usage.completion_tokens') ?? intdiv(strlen((string) json_encode($msg)), 4));
-            if (! $calls) {
-                return ['text' => trim((string) ($msg['content'] ?? '')) ?: 'I have nothing to add.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
-            }
-            $messages[] = ['role' => 'assistant', 'content' => $msg['content'] ?? null, 'tool_calls' => $calls];
-            foreach ($calls as $call) {
-                $name = (string) ($call['function']['name'] ?? '');
-                $args = json_decode((string) ($call['function']['arguments'] ?? '{}'), true) ?: [];
-                $r = $this->runTool($userId, $name, $args, 'model');
-                $lastTool = $name;
-                $denied = $r['denied'] ?? $denied;
-                $approval = $r['approval'] ?? $approval;
-                $messages[] = ['role' => 'tool', 'tool_call_id' => $call['id'] ?? $name, 'content' => $r['text']];
-            }
+            $out[] = ['role' => ($h['role'] ?? '') === 'assistant' ? 'assistant' : 'user', 'content' => mb_substr((string) ($h['text'] ?? ''), 0, 2000)];
         }
 
-        return ['text' => 'I could not finish that. Please ask in a simpler way.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
+        return $out;
+    }
+
+    /**
+     * W-0564 - answers one filed turn with the coding agent brain. A queued job calls this. The turn
+     * is always the owner's own: no guest and no screen. Tools the agent asks for run through
+     * runTool, so the access check and the approval card apply. The answer is recorded on the run
+     * and, when the turn came from a saved conversation, added to that conversation.
+     */
+    public function agentTurn(string $runId): ?array
+    {
+        // One worker takes the run. A second worker that holds the same job finds it taken and stops.
+        if (DB::table('coding_agent_runs')->where('id', $runId)->where('status', 'queued')->update(['status' => 'running', 'started_at' => now(), 'updated_at' => now()]) !== 1) {
+            return null;
+        }
+        $run = DB::table('coding_agent_runs')->where('id', $runId)->first();
+        $userId = (string) $run->user_id;
+        $this->guest = null;
+        $this->screen = null;
+        $filed = json_decode((string) ($run->turn ?? '{}'), true) ?: [];
+        // A person who is not the owner gets no instructions built and no tool list: the brain refuses first.
+        $owner = app(CodingAgent::class)->refusal($userId) === null;
+        $reply = app(CodingAgentBrain::class)->answer([
+            'user_id' => $userId,
+            'run_id' => $runId,
+            'system' => $owner ? $this->instructions($userId, $filed) : '',
+            'history' => $owner ? $this->recentMessages(is_array($filed['history'] ?? null) ? $filed['history'] : []) : [],
+            'message' => (string) $run->request,
+            'tools' => $owner ? $this->toolSchemas($userId) : [],
+        ], fn (string $name, array $args) => $this->runTool($userId, $name, $args, 'agent'));
+
+        if ($run->conversation_id && DB::table('assistant_conversations')->where('id', $run->conversation_id)->where('user_id', $userId)->exists()) {
+            DB::table('assistant_messages')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'conversation_id' => $run->conversation_id, 'user_id' => $userId,
+                'role' => 'assistant', 'body' => (string) $reply['text'], 'mode' => 'agent', 'tool' => $reply['tool'] ?? null, 'created_at' => now()]);
+        }
+
+        return $reply;
     }
 
     /**
@@ -331,6 +358,10 @@ class AssistantService
             return null;
         }
         $a = DB::table('assistant_approvals')->find($approvalId);
+        if ((string) $a->tool === CodingAgent::WRITE_TOOL) {
+            // W-0564 - a write the coding agent proposed. A queued job writes the file and records the result.
+            return app(CodingAgent::class)->approvedWrite($approvalId);
+        }
         $d = $this->access->decide($userId, (string) $a->tool);
         if (! $d['allowed']) {
             $text = $this->deniedText($d['reason']);

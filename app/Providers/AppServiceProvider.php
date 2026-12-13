@@ -23,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
         // fresh instance translates with NO third party and NO rail exception. An operator may bind a
         // cloud provider — the TranslationGate's privacy rail still forbids it on private rooms.
         $this->app->bind(TranslationProvider::class, LocalStubTranslationProvider::class);
+
+        // W-0564 - the runner that starts the owner's coding agent program. Tests bind a fake here.
+        $this->app->bind(\App\Services\Assistant\Brain\AgentProcess::class, \App\Services\Assistant\Brain\HostAgentProcess::class);
     }
 
     /**
