@@ -158,10 +158,14 @@ html[data-device] {
 [data-device="tv"] .shell-menu-item { font-size: var(--text-sm); padding-inline: var(--space-4); }
 [data-device="car"] .shell-menu-item {
   font-size: var(--text-base); font-weight: var(--weight-semibold);
-  border-width: 2px; border-color: var(--gov-border); border-radius: var(--radius-lg);
+  border-width: 2px; border-radius: var(--radius-lg);
   min-inline-size: 6rem;
 }
+/* The edge of a car entry. :where keeps this rule weaker than the mark of the current page. */
+:where([data-device="car"]) .shell-menu-item { border-color: var(--gov-border); }
 [data-device="car"] .shell-menu-glyph { font-size: var(--text-2xl); }
+/* A remote and a finger at the length of an arm: the focus mark of an entry stays thick. */
+[data-device="tv"] .shell-menu-item:focus-visible,
 [data-device="car"] .shell-menu-item:focus-visible { outline-width: 4px; }
 /* The voice button of the car bar is always in sight at the end of the row. */
 .shell-menu-voice { border-color: var(--gov-border-strong); }
