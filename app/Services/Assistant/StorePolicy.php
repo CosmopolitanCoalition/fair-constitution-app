@@ -70,7 +70,8 @@ class StorePolicy
         }
         $all = $this->judged($userId, $kind, $storeId, $need, $ownerId);
         if ($all === []) {
-            return self::answer(false, $kind === 'household' ? 'not-a-member' : 'not-an-org-member', $kind, $ownerId);
+            // No relationship, now or before. The answer names no owner, so a refusal never shows the name of an owner the person has no tie to.
+            return self::answer(false, $kind === 'household' ? 'not-a-member' : 'not-an-org-member', $kind);
         }
         // A current relationship that allows the call comes first, then a former one that keeps read.
         foreach ([false, true] as $former) {
@@ -110,6 +111,20 @@ class StorePolicy
         }
 
         return $ids;
+    }
+
+    /**
+     * May the assistant read this household store for a guest on the household's shared display?
+     * A guest is not a member. A guest reads only a store the household shares with every member.
+     */
+    public function guestReads(string $householdId, string $storeId): bool
+    {
+        $store = self::store($storeId);
+        if ($store === null || self::ownerKind($store) !== 'household') {
+            return false;
+        }
+
+        return $this->policies('household', [$householdId], $storeId)[$householdId]['audience'] === 'members';
     }
 
     /**

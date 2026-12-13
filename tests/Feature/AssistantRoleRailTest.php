@@ -273,6 +273,11 @@ class AssistantRoleRailTest extends TestCase
         // "Nobody" closes the store to every member's assistant, the head included.
         $this->assertNull(app(StorePolicy::class)->set($head->id, 'household', $h, 'household_notes', 'nobody', 'drop'));
         $this->assertSame('owner-not-shared', $access->decideStore($head->id, 'household_notes', 'read', $h)['reason']);
+
+        // A guest on the household's shared display follows the same policy. The calendar is still shared.
+        $guest = $access->callAsGuest($h, 'journal', ['action' => 'list']);
+        $this->assertSame([false, 'owner-not-shared'], [$guest['allowed'], $guest['reason']]);
+        $this->assertTrue($access->callAsGuest($h, 'agenda')['allowed']);
     }
 
     public function test_a_former_member_reads_nothing_and_each_after_rule_takes_effect(): void
@@ -344,6 +349,8 @@ class AssistantRoleRailTest extends TestCase
         $this->assertSame([true, 'organization', $org, 'officer'], [$o['allowed'], $o['owner_kind'], $o['owner_id'], $o['relation']]);
         $this->assertSame('ok', $reason($member));
         $this->assertSame('not-an-org-member', $reason($outside));
+        // A refusal for a person with no tie to the owner names no owner.
+        $this->assertNull($access->decideStore($outside->id, 'organization_records', 'read', $org)['owner_id']);
         $this->assertSame('role-not-held', $reason($nobody));
         // The assistant does not write the records of an organization.
         $this->assertSame('owner-policy-not-set', $reason($officer, 'write'));

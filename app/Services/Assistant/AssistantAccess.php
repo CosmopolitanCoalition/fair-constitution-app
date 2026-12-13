@@ -133,6 +133,14 @@ class AssistantAccess
 
             return $d + ['text' => self::sentence($d['reason']), 'permit' => null];
         }
+        // The household's policy for the store applies to a guest too (W-0522). A store kept for the head, or for nobody, is closed to a guest.
+        $sharedId = self::SHARED_STORES[$toolId] ?? null;
+        if ($this->policy !== null && $sharedId !== null && ! rescue(fn () => $this->policy->guestReads($householdId, $sharedId), false, false)) {
+            $d = ['owner_kind' => 'household', 'owner_id' => $householdId] + $this->no('owner-not-shared', self::tool($toolId), self::store($sharedId));
+            $this->record(null, $householdId, $d, $surface);
+
+            return $d + ['text' => self::sentence($d['reason']), 'permit' => null];
+        }
 
         return $d + ['text' => '', 'permit' => new Permit(null, $toolId, 'read', [$householdId], [], true)];
     }
