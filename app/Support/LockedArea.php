@@ -54,12 +54,18 @@ class LockedArea
     /** True when the tables of the locked area are on this node. Asked once for each request. */
     public static function ready(): bool
     {
+        // Only "yes" is kept. A worker that started before the migration asks again, so it never
+        // goes on reading locked items after the tables arrive.
         $app = app();
-        if (! $app->bound('locked_area.ready')) {
-            $app->instance('locked_area.ready', Schema::hasTable('locked_areas') && Schema::hasTable('locked_area_pins'));
+        if ($app->bound('locked_area.ready')) {
+            return true;
         }
+        if (! Schema::hasTable('locked_areas') || ! Schema::hasTable('locked_area_pins')) {
+            return false;
+        }
+        $app->instance('locked_area.ready', true);
 
-        return (bool) $app->make('locked_area.ready');
+        return true;
     }
 
     /** The idle time in seconds after which an open area closes. Read from one config value. */

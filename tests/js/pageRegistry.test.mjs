@@ -83,6 +83,8 @@ const NOT_PAGES = new Set([
     '/settings/boxes/find', '/settings/audience/fields', '/settings/audience/item', '/settings/domains/find',
     '/settings/sound/now', '/settings/runs-where/communities',
     '/drafts', '/drafts/list',
+    // W-0607: the state of the locked area. It says only that the area exists and whether it is open.
+    '/locked-area/state',
     '/household/places', '/posts/feed', '/posts/audiences', '/posts/reports', '/posts/circles',
     '/display/people', '/display/idle', '/display/shell', '/display/shell/alerts', '/display/shell/alerts/history', '/display/shell/devices',
     '/broadcasts', '/broadcasts/mine', '/broadcasts/scenes', '/broadcasts/scenes/picture',

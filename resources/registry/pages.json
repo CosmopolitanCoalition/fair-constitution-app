@@ -26,6 +26,7 @@
     {"id":"profile-settings","href":"/civic/record?tab=settings","label":"Profile","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["profile","profile settings"]},
     {"id":"household","href":"/household","label":"Household","area":"settings","kit":"household","operator":false,"sandbox":false,"spoken":["family","household members"]},
     {"id":"settings-audience","href":"/settings/audience","label":"Who sees what","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["privacy","audience","who sees what","settings audience","audience settings"]},
+    {"id":"settings-locked-area","href":"/settings/locked-area","label":"Locked area","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["locked area","settings locked area","locked area settings"]},
     {"id":"settings-tools","href":"/settings/tools","label":"Assistant tools","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["assistant tools","settings tools","tools","tools settings"]},
     {"id":"settings-memory","href":"/settings/memory","label":"Memory","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["memory","settings memory","memory settings"]},
     {"id":"workspace-security","href":"/connections/security","label":"Sign-in security","area":"settings","kit":"individual","operator":false,"sandbox":false,"spoken":["security","passkeys","sign-in security","workspace security"]},
