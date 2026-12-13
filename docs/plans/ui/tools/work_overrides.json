@@ -675,14 +675,14 @@
    "title": "Assistant memory store"
   },
   "W-0516": {
-   "note": "Desk 2026-12-12, fleet 3. Built: one check for every tool call, decided at call time from current derived roles, switches and the store class; refusals recorded. Proof: AssistantPermissionsTest (7 tests), AssistantAccessTest (9 tests). The real RoleService on Postgres is not tested in this check.",
-   "date": "2026-12-12",
-   "title": "Assistant permission check: toolkits follow the user's current roles"
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. Tools for an office are there only while the person holds the seat. AssistantRoleRailTest passes (5 tests). Stays open until checked with a real seat holder.",
+   "date": "2026-12-13",
+   "title": "Assistant permission check"
   },
   "W-0522": {
-   "note": "Desk 2026-12-12, fleet 3. Built in the same check as W-0516. Not built: relationship-end rules, owner policies set by heads and officers.",
-   "date": "2026-12-12",
-   "title": "Enforce datastore policy in the permission check"
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_170000 (store_policies) applied. AssistantRoleRailTest and AssistantPermissionsTest pass.",
+   "date": "2026-12-13",
+   "title": "Enforce datastore policy"
   },
   "W-0525": {
    "note": "Desk 2026-12-12, fleet 3. Built: ToolCatalog owns the tool list; switches by node, household and person; page /settings/tools. Proof: ToolCatalogTest (4 tests), page seen in Edge. Not built: dry run of a tool, the n8n read of the catalog.",
@@ -1009,6 +1009,46 @@
    "note": "Desk 2026-12-13, grand plan fleet 3. Built and on the demo box. The play position is saved per person and item and offered on another device; a dismissed alert is marked for the person. PlayerFollowTest (5 tests) passes. Not walked with a film on two devices.",
    "date": "2026-12-13",
    "title": "The player position and alert state follow the person"
+  },
+  "W-0595": {
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. 19 forms have a field list (FormFields.php). The command assistant:form-coverage reports 132 forms: 19 covered, 9 never by the assistant, 2 with no handler, 102 not covered. AssistantFormToolsTest passes (7 tests). Stays open: 102 forms have no field list.",
+   "date": "2026-12-13",
+   "title": "A field list per form"
+  },
+  "W-0596": {
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. frm_forms_here and frm_file_form file through the engine after an approval card. AssistantFormToolsTest passes. Stays open until one real filing is walked in the browser.",
+   "date": "2026-12-13",
+   "title": "Two general tools"
+  },
+  "W-0597": {
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. NavigatePagesTest passes (8 tests). Stays open until walked on a phone and the display.",
+   "date": "2026-12-13",
+   "title": "A navigate tool on every device"
+  },
+  "W-0598": {
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. ThisItemTest passes (8 tests). With no model connected only \"save this\" acts on the item. Stays open until walked in the browser.",
+   "date": "2026-12-13",
+   "title": "This works for an election"
+  },
+  "W-0599": {
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. Six read tools. CommunityReadToolsTest passes (9 tests). Stays open until walked in the browser.",
+   "date": "2026-12-13",
+   "title": "Community read tools"
+  },
+  "W-0600": {
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. Five tools, each asks first. PersonalActsTest passes (7 tests). Stays open until walked in the browser.",
+   "date": "2026-12-13",
+   "title": "Personal tools"
+  },
+  "W-0601": {
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_150000 applied. RoutineToolsTest passes (8 tests). An approval given by voice resumes the run within one minute, not at once. Stays open until a routine is run by a person.",
+   "date": "2026-12-13",
+   "title": "Routines can call any tool"
+  },
+  "W-0602": {
+   "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_160000 applied. AssistantBallotPathTest passes (8 tests). A merge fault that put the two ballot tools in the pre-approve list was repaired the same day. Stays open until one ballot is carried in the browser.",
+   "date": "2026-12-13",
+   "title": "Ballot path"
   }
  }
 }
