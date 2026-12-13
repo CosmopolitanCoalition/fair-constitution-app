@@ -6783,6 +6783,10 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
 .lm-split--readonly .lm-mapwrap { min-block-size: 0; }
 .lm-split--readonly .lm-mapside { flex: 1 1 auto; min-block-size: 0; }
 
+/* Tablet and television: the list stays beside the map. The older portrait rule for a
+   narrow window stacks the editor panel; it does not apply to this layout. */
+.lm-split.lm-split--readonly { flex-direction: row; }
+
 /* Phone and car: the map on top, the list below it. */
 [data-device="phone"] .lm-split--readonly,
 [data-device="car"] .lm-split--readonly { flex-direction: column-reverse; }
