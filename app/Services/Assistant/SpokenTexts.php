@@ -40,6 +40,10 @@ class SpokenTexts
         if ($to === '') {
             return 'Who is the text for? Say text, then the name, then saying, then your words.';
         }
+        // The name is looked up in the person's contacts, so the assistant permission check decides first.
+        if (($no = app(AssistantAccess::class)->refusal($uid, 'contacts')) !== null) {
+            return $no;
+        }
         $found = DB::table('crm_contacts')->where('user_id', $uid)->whereNull('deleted_at')->whereNotNull('phone')->where('contact_class', '!=', 'blocked')
             ->whereRaw('lower(name) like ?', ['%'.addcslashes($to, '%_\\').'%'])->orderBy('name')->limit(4)->get(['name', 'phone']);
         if ($found->isEmpty()) {

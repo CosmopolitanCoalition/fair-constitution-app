@@ -27,9 +27,6 @@ class AssistantService
     /** The household a guest on a shared display reads from. Null for a person's own assistant. */
     private ?string $guest = null;
 
-    /** The tools a guest may use, to read only. */
-    private const GUEST_TOOLS = ['agenda', 'tasks', 'journal'];
-
     /**
      * @param  list<array{role: string, text: string}>  $history
      * @param  array{role?: ?string, brain?: ?string, summary?: ?string, screen?: ?array}  $chat  what the conversation itself carries: its role, its model choice, the summary of its older messages, and the screen the person asks from
@@ -244,9 +241,10 @@ class AssistantService
         if ($toolId === 'briefing') {
             return $this->briefing($userId, $mode);
         }
-        $d = $this->access->decide($userId, $toolId);
+        // The one permission check. It decides now, records a refusal and gives the permit the handler needs.
+        $d = $this->access->call($userId, $toolId);
         if (! $d['allowed']) {
-            return ['text' => $this->deniedText($d['reason']), 'mode' => $mode, 'tool' => $toolId, 'denied' => $d['reason']];
+            return ['text' => $d['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => $d['reason']];
         }
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
             return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
@@ -256,7 +254,7 @@ class AssistantService
 
             return ['text' => $ask['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => 'approval-pending', 'approval' => $ask['approval']];
         }
-        $r = $this->tools->run($userId, $toolId, $args);
+        $r = $this->tools->run($d['permit'], $args);
         $this->audit($userId, $toolId);
         $this->screens->used($userId, $this->screen, $toolId);
 
@@ -264,32 +262,25 @@ class AssistantService
     }
 
     /**
-     * A tool run for a guest on a shared display. A tool that writes is refused. A tool that reads a
-     * member's own data is refused. The rest read only what the household shares. Nothing is stored:
-     * no approval request, no audit entry, no screen count.
+     * A tool run for a guest on a shared display. The same permission check decides it. A tool that
+     * writes is refused. A tool that reads a member's own data is refused. The rest read only what the
+     * household shares. Nothing the guest said is stored: no approval request, no audit entry, no
+     * screen count. A refusal is recorded with the tool and the reason only.
      *
      * @return array{text: string, mode: string, tool: ?string, denied: ?string}
      */
     private function runForGuest(string $toolId, array $args, string $mode): array
     {
-        $writes = match ($toolId) {
-            'agenda' => false,
-            'tasks' => ($args['action'] ?? 'list') !== 'list',
-            'journal' => ($args['action'] ?? 'add') !== 'list',
-            default => null,
-        };
-        if ($writes === null) {
-            $class = collect(NodeCatalog::assistantTools())->firstWhere('id', $toolId)['class'] ?? 'W';
-
-            return $class === 'R'
-                ? ['text' => 'Guest mode shows only what the household shares. That is not shared with guests.', 'mode' => $mode, 'tool' => $toolId, 'denied' => 'guest-not-shared']
-                : ['text' => 'Guest mode reads only. Nothing is changed or saved.', 'mode' => $mode, 'tool' => $toolId, 'denied' => 'guest-read-only'];
+        // A task request with no action lists. A note request with no action saves, as it does for a member.
+        if ($toolId === 'tasks') {
+            $args['action'] = $args['action'] ?? 'list';
         }
-        if ($writes) {
-            return ['text' => 'Guest mode reads only. Nothing is changed or saved.', 'mode' => $mode, 'tool' => $toolId, 'denied' => 'guest-read-only'];
+        $d = $this->access->callAsGuest((string) $this->guest, $toolId, $args);
+        if (! $d['allowed']) {
+            return ['text' => $d['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => $d['reason']];
         }
 
-        return ['text' => $this->tools->shared((string) $this->guest, $toolId)['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
+        return ['text' => $this->tools->shared($d['permit'])['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
     }
 
     /**
@@ -331,11 +322,11 @@ class AssistantService
             return null;
         }
         $a = DB::table('assistant_approvals')->find($approvalId);
-        $d = $this->access->decide($userId, (string) $a->tool);
+        $d = $this->access->call($userId, (string) $a->tool);
         if (! $d['allowed']) {
-            $text = $this->deniedText($d['reason']);
+            $text = $d['text'];
         } else {
-            $text = $this->tools->run($userId, (string) $a->tool, json_decode((string) $a->tool_args, true) ?: [])['text'];
+            $text = $this->tools->run($d['permit'], json_decode((string) $a->tool_args, true) ?: [])['text'];
             $this->audit($userId, (string) $a->tool);
         }
         DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000) ?: 'Done.', 'updated_at' => now()]);
@@ -348,8 +339,8 @@ class AssistantService
     {
         $parts = [];
         foreach ([['agenda', ['days' => 1]], ['inbox_summary', []], ['tasks', ['action' => 'list']]] as [$id, $args]) {
-            $d = $this->access->decide($userId, $id);
-            $parts[] = $d['allowed'] ? $this->tools->run($userId, $id, $args)['text'] : $this->deniedText($d['reason']);
+            $d = $this->access->call($userId, $id);
+            $parts[] = $d['allowed'] ? $this->tools->run($d['permit'], $args)['text'] : $d['text'];
         }
         $this->audit($userId, 'briefing');
 
@@ -360,13 +351,18 @@ class AssistantService
     private function rightNow(string $userId): string
     {
         $line = "\n\nRight now (UTC): ".now()->utc()->format('l j F Y H:i').'.';
-        if ($this->access->decide($userId, 'agenda')['allowed']) {
-            $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', app(\App\Services\Household\Households::class)->shared($userId, 'personal_calendars')))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+        // Each line is told only when the permission check allows its tool now. Shared rows come only from the households the check names.
+        $agenda = $this->access->decide($userId, 'agenda');
+        if ($agenda['allowed']) {
+            $calendars = $agenda['households'] === [] ? [] : DB::table('personal_calendars')->whereIn('household_id', $agenda['households'])->pluck('id')->all();
+            $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $calendars))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', now())->orderBy('starts_at')->first(['title', 'starts_at']);
             $line .= $e ? ' Next event: '.mb_substr((string) $e->title, 0, 80).' at '.$e->starts_at.'.' : ' No coming events.';
         }
-        if ($this->access->decide($userId, 'tasks')['allowed']) {
-            $line .= ' Open tasks: '.DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', app(\App\Services\Household\Households::class)->shared($userId, 'task_projects')))->whereNull('deleted_at')->where('status', 'open')->count().'.';
+        $tasks = $this->access->decide($userId, 'tasks');
+        if ($tasks['allowed']) {
+            $lists = $tasks['households'] === [] ? [] : DB::table('task_projects')->whereIn('household_id', $tasks['households'])->pluck('id')->all();
+            $line .= ' Open tasks: '.DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', $lists))->whereNull('deleted_at')->where('status', 'open')->count().'.';
         }
 
         return $line.$this->screens->line($userId, $this->screen);
@@ -375,21 +371,14 @@ class AssistantService
     /** The person's own standing rules for the assistant: active notes in the guide section. */
     private function guide(string $userId): string
     {
+        // The rules live in the person's notes. They are read only while the assistant may read that store.
+        if (! $this->access->reads($userId, 'assistant_memory')) {
+            return '';
+        }
         $rows = DB::table('personal_notes')->where('user_id', $userId)->where('section', 'guide')->where('status', 'active')->whereNull('deleted_at')
             ->orderBy('created_at')->limit(20)->pluck('body');
 
         return $rows->isEmpty() ? '' : "\n\nThe person's own rules for how you talk to them:\n".$rows->map(fn ($b) => '- '.mb_substr((string) $b, 0, 500))->implode("\n");
-    }
-
-    private function deniedText(string $reason): string
-    {
-        return match (true) {
-            $reason === 'switched-off' => 'You switched that tool off.',
-            $reason === 'kit-off' => 'That is switched off on this node.',
-            str_starts_with($reason, 'missing-right') => 'You have not given the assistant that right on this store. Change it under Datastores and permissions.',
-            $reason === 'owner-policy-not-set' => 'That store belongs to a shared owner, and its policy is not set yet.',
-            default => 'That is not available yet.',
-        };
     }
 
     /** @return list<array<string, mixed>> */
@@ -405,8 +394,8 @@ class AssistantService
         $out = [];
         foreach (NodeCatalog::assistantTools() as $t) {
             if ($this->guest !== null) {
-                // A guest sees the read tools only, with no "add" action offered.
-                if (in_array($t['id'], self::GUEST_TOOLS, true)) {
+                // A guest sees only the tools that read a shared household store, with no "add" action offered.
+                if (isset(AssistantAccess::SHARED_STORES[$t['id']]) && $this->access->decideGuest($t['id'], ['action' => 'list'])['allowed']) {
                     $out[] = ['type' => 'function', 'function' => ['name' => $t['id'], 'description' => 'Read what the household shares with guests: '.['agenda' => 'coming events on the shared calendars.', 'tasks' => 'open tasks on the shared lists.', 'journal' => 'the shared notes.'][$t['id']],
                         'parameters' => ['type' => 'object', 'properties' => (object) ($t['id'] === 'agenda' ? [] : ['action' => ['type' => 'string', 'enum' => ['list']]])]]];
                 }

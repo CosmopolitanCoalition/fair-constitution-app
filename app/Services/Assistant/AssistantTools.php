@@ -6,14 +6,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * W-0523 - the tools the assistant can run today. Each reads or writes only the signed-in
- * person's own rows. The permission check (AssistantAccess) runs before any handler.
+ * W-0523 - the tools the assistant can run today. Each reads or writes the person's own rows,
+ * and reads shared rows only from the households its permit names.
+ * A handler runs only with a Permit, and only the permission check (AssistantAccess) makes one.
+ * So no handler reads a store before the check. tests/Feature/AssistantPermissionsTest.php pins this.
  * The briefing is composed by AssistantService from the other tools, each checked on its own.
  * The catalog in NodeCatalog lists more tools. A tool with no handler here is "not built".
  */
 class AssistantTools
 {
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations'];
 
     /**
      * What is missing before a tool can run, as a sentence to say, or null when the arguments are complete.
@@ -68,12 +70,17 @@ class AssistantTools
 
     /**
      * A read for a guest on a shared display: only what the household shares. No member's own rows.
+     * The permit names the one household the guest reads from.
      *
      * @return array{text: string, data: array<string, mixed>}
      */
-    public function shared(string $householdId, string $toolId): array
+    public function shared(Permit $permit): array
     {
-        $all = app(\App\Services\Household\SharedDisplay::class)->shared($householdId);
+        $toolId = $permit->toolId;
+        if (! $permit->guest || $permit->households === []) {
+            return ['text' => AssistantAccess::sentence('guest-not-shared'), 'data' => []];
+        }
+        $all = app(\App\Services\Household\SharedDisplay::class)->shared((string) $permit->households[0]);
         $rows = collect(match ($toolId) {
             'agenda' => $all['events'], 'tasks' => $all['tasks'], 'journal' => $all['notes'], default => [],
         });
@@ -93,29 +100,74 @@ class AssistantTools
         return in_array($toolId, self::HANDLERS, true);
     }
 
+    /** @return list<string> the ids of the tools that have a handler */
+    public static function handlers(): array
+    {
+        return self::HANDLERS;
+    }
+
     /**
+     * Runs one tool for the person the permit names. This is the only way into a handler.
+     * A guest permit never runs here: a guest reads through shared().
+     *
      * @param  array<string, mixed>  $args
      * @return array{text: string, data: array<string, mixed>}
      */
-    public function run(string $userId, string $toolId, array $args = []): array
+    public function run(Permit $permit, array $args = []): array
     {
-        return match ($toolId) {
-            'agenda' => $this->agenda($userId, (int) ($args['days'] ?? 7)),
+        if ($permit->guest || $permit->userId === null) {
+            return ['text' => AssistantAccess::sentence('guest-not-shared'), 'data' => []];
+        }
+        $userId = $permit->userId;
+
+        return match ($permit->toolId) {
+            'agenda' => $this->agenda($userId, (int) ($args['days'] ?? 7), $permit->households),
             'inbox_summary' => $this->inbox($userId),
-            'tasks' => $this->tasks($userId, (string) ($args['action'] ?? 'list'), (string) ($args['title'] ?? '')),
+            'tasks' => $this->tasks($userId, (string) ($args['action'] ?? 'list'), (string) ($args['title'] ?? ''), $permit->households),
             'contacts' => $this->contacts($userId, (string) ($args['query'] ?? '')),
-            'journal' => $this->journal($userId, (string) ($args['action'] ?? 'add'), (string) ($args['section'] ?? 'note'), (string) ($args['body'] ?? '')),
+            'journal' => $this->journal($userId, (string) ($args['action'] ?? 'add'), (string) ($args['section'] ?? 'note'), (string) ($args['body'] ?? ''), $permit->households),
             'server_status' => ['text' => app(HostHealth::class)->sentence(), 'data' => app(HostHealth::class)->snapshot()],
             'schedule' => $this->schedule($userId, $args),
+            'my_organizations' => $this->organizations($userId),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }
 
+    /**
+     * The ids of the rows of $table (calendars or task lists) that belong to these households.
+     *
+     * @param  list<string>  $households
+     * @return list<string>
+     */
+    private function sharedRows(string $table, array $households): array
+    {
+        return $households === [] ? [] : DB::table($table)->whereIn('household_id', $households)->pluck('id')->map(fn ($v) => (string) $v)->all();
+    }
+
+    /**
+     * The organizations the person is an active member of now. The permission check has already
+     * confirmed that the person holds an organization role at this moment.
+     *
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function organizations(string $userId): array
+    {
+        $names = DB::table('org_memberships as m')->join('organizations as o', 'o.id', '=', 'm.organization_id')
+            ->where('m.user_id', $userId)->where('m.status', 'active')->whereNull('m.deleted_at')
+            ->where('o.status', '!=', 'dissolved')->whereNull('o.deleted_at')
+            ->orderBy('o.name')->limit(20)->pluck('o.name')->map(fn ($n) => (string) $n)->all();
+        if ($names === []) {
+            return ['text' => 'You are not an active member of an organization.', 'data' => ['organizations' => []]];
+        }
+
+        return ['text' => "You are a member of:\n".implode("\n", array_map(fn ($n) => '- '.$n, $names)), 'data' => ['organizations' => $names]];
+    }
+
     /** @return array{text: string, data: array<string, mixed>} */
-    private function agenda(string $userId, int $days): array
+    private function agenda(string $userId, int $days, array $households): array
     {
         $days = max(1, min(31, $days));
-        $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', app(\App\Services\Household\Households::class)->shared($userId, 'personal_calendars')))->whereNull('deleted_at')
+        $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $this->sharedRows('personal_calendars', $households)))->whereNull('deleted_at')
             ->where('status', '!=', 'cancelled')
             ->where('starts_at', '>=', now()->startOfDay())->where('starts_at', '<', now()->startOfDay()->addDays($days))
             ->orderBy('starts_at')->limit(25)->get(['title', 'starts_at', 'location']);
@@ -143,7 +195,7 @@ class AssistantTools
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
-    private function tasks(string $userId, string $action, string $title): array
+    private function tasks(string $userId, string $action, string $title, array $households): array
     {
         if ($action === 'add') {
             $title = trim($title);
@@ -158,7 +210,7 @@ class AssistantTools
 
             return ['text' => 'Added the task: '.Str::limit($title, 240, '').'.', 'data' => ['task_id' => $id]];
         }
-        $rows = DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', app(\App\Services\Household\Households::class)->shared($userId, 'task_projects')))->whereNull('deleted_at')->where('status', 'open')
+        $rows = DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', $this->sharedRows('task_projects', $households)))->whereNull('deleted_at')->where('status', 'open')
             ->orderByRaw('due_at is null')->orderBy('due_at')->orderBy('priority')->limit(15)->get(['title', 'due_at']);
         if ($rows->isEmpty()) {
             return ['text' => 'You have no open tasks.', 'data' => ['tasks' => []]];
@@ -168,7 +220,7 @@ class AssistantTools
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
-    private function journal(string $userId, string $action, string $section, string $body): array
+    private function journal(string $userId, string $action, string $section, string $body, array $households): array
     {
         $section = in_array($section, ['note', 'backlog', 'idea', 'scratch', 'decision'], true) ? $section : 'note';
         if ($action === 'add') {
@@ -181,7 +233,7 @@ class AssistantTools
 
             return ['text' => 'Saved to '.['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section].'.', 'data' => ['note_id' => $id]];
         }
-        $rows = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('household_id', app(\App\Services\Household\Households::class)->ids($userId)))->whereNull('deleted_at')->where('status', 'active')
+        $rows = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('household_id', $households))->whereNull('deleted_at')->where('status', 'active')
             ->when($section !== 'note', fn ($q) => $q->where('section', $section))
             ->orderByDesc('pinned')->orderByDesc('updated_at')->limit(8)->get(['section', 'title', 'body']);
         if ($rows->isEmpty()) {

@@ -2,7 +2,6 @@
 
 namespace App\Services\Assistant;
 
-use App\Services\Household\Households;
 use App\Services\Node\NodeChoices;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +26,12 @@ class ScreenContext
     private const ITEMS = [
         'task' => ['personal_tasks', 'title'], 'event' => ['personal_events', 'title'],
         'contact' => ['crm_contacts', 'name'], 'note' => ['personal_notes', 'title'],
+    ];
+
+    /** Kind of item => the person's own store it lives in, and the household store a shared one lives in. */
+    private const ITEM_STORES = [
+        'task' => ['tasks', 'household_calendar'], 'event' => ['calendar', 'household_calendar'],
+        'contact' => ['contacts', null], 'note' => ['assistant_memory', 'household_notes'],
     ];
 
     public function __construct(private readonly NodeChoices $choices) {}
@@ -67,17 +72,24 @@ class ScreenContext
             return null;
         }
         [$table, $name] = self::ITEMS[$sent['kind']];
+        // The name of the item is told to the model, so the assistant permission check decides first.
+        $access = app(AssistantAccess::class);
+        if (! $access->reads($userId, self::ITEM_STORES[$sent['kind']][0])) {
+            return null;
+        }
         $row = DB::table($table)->where('id', $sent['id'])->whereNull('deleted_at')->first();
         if (! $row) {
             return null;
         }
         $mine = (string) $row->user_id === $userId;
-        if (! $mine) {
-            $households = app(Households::class);
-            $mine = match ($sent['kind']) {
-                'task' => ! empty($row->project_id) && in_array((string) $row->project_id, $households->shared($userId, 'task_projects'), true),
-                'event' => in_array((string) $row->calendar_id, $households->shared($userId, 'personal_calendars'), true),
-                'note' => ! empty($row->household_id) && in_array((string) $row->household_id, $households->ids($userId), true),
+        $sharedStore = self::ITEM_STORES[$sent['kind']][1];
+        if (! $mine && $sharedStore !== null) {
+            // A shared row counts only from a household the check names for the person now.
+            $in = $access->households($userId, $sharedStore);
+            $mine = $in !== [] && match ($sent['kind']) {
+                'task' => ! empty($row->project_id) && DB::table('task_projects')->where('id', $row->project_id)->whereIn('household_id', $in)->exists(),
+                'event' => DB::table('personal_calendars')->where('id', $row->calendar_id)->whereIn('household_id', $in)->exists(),
+                'note' => ! empty($row->household_id) && in_array((string) $row->household_id, $in, true),
                 default => false,
             };
         }

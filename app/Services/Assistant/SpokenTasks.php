@@ -178,7 +178,9 @@ class SpokenTasks
     /** The speaker's own tasks and the tasks on lists shared with them. A guest of a household cannot change a shared list. */
     private function mine(string $uid, bool $writable): \Illuminate\Database\Query\Builder
     {
-        $shared = $this->households->shared($uid, 'task_projects', $writable);
+        // The shared lists come only from the households the permission check names for the person now.
+        $in = $this->access->households($uid, 'household_calendar', $writable);
+        $shared = $in === [] ? [] : DB::table('task_projects')->whereIn('household_id', $in)->pluck('id')->map(fn ($v) => (string) $v)->all();
 
         return DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('project_id', $shared))->whereNull('deleted_at');
     }
@@ -219,7 +221,8 @@ class SpokenTasks
 
     private function refused(string $uid): ?string
     {
-        return $this->access->decide($uid, 'tasks')['allowed'] ? null : 'The assistant may not use your tasks. You can change that under My node.';
+        // The one permission check decides and records a refusal. The sentence names the tasks, so it stays here.
+        return $this->access->call($uid, 'tasks', 'voice')['allowed'] ? null : 'The assistant may not use your tasks. You can change that under My node.';
     }
 
     /** Lower case words with no punctuation, the same shape the voice loop gives a command. */
