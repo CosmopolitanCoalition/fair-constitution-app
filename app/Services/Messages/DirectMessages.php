@@ -100,9 +100,12 @@ class DirectMessages
         $rows = $rows->take($limit)->values();
 
         $others = $this->otherLabels($rows->where('kind', 'direct')->pluck('id')->all(), $uid);
-        $data = $rows->map(function ($r) use ($uid, $others) {
+        // In a group the last message of a person I blocked is not shown to me, here as in the conversation.
+        $blocked = $rows->contains('kind', 'group') ? $this->blockedIds($uid) : [];
+        $data = $rows->map(function ($r) use ($uid, $others, $blocked) {
             $preview = null;
-            if ($r->mode !== MessagePrivacy::MATRIX && $r->last_kind !== null && $r->last_deleted === null) {
+            $hidden = $r->kind === 'group' && $r->last_sender !== null && in_array((string) $r->last_sender, $blocked, true);
+            if ($r->mode !== MessagePrivacy::MATRIX && $r->last_kind !== null && $r->last_deleted === null && ! $hidden) {
                 $text = $r->last_kind === 'text' ? $this->privacy->open((string) $r->id, $r->last_body) : '';
                 $preview = ['kind' => (string) $r->last_kind, 'mine' => (string) $r->last_sender === $uid, 'sender' => (string) $r->last_label, 'text' => mb_strimwidth($text, 0, 120, '...')];
             }
@@ -172,7 +175,8 @@ class DirectMessages
         $servers = [];
         foreach ($found['boxes'] as $box) {
             $server = strtolower((string) ($box['server_id'] ?? ''));
-            if ($server !== '' && ($box['tier'] ?? '') !== 'this_box') {
+            // The id of a node is a uuid. Anything else is not a node this box can name in a member row.
+            if (Str::isUuid($server) && ($box['tier'] ?? '') !== 'this_box') {
                 $servers[] = $server;
             }
         }
@@ -184,6 +188,9 @@ class DirectMessages
             return ['state' => 'no_link', 'problem' => 'That person is on another box. It is not reachable yet. Ask that person for a link on the Sharing page first.'];
         }
         $text = strtolower((string) ($found['text']['full'] ?? $found['text']['short'] ?? trim($address)));
+        if (strlen($text) > 320) {
+            return ['state' => 'invalid', 'problem' => 'This address is too long.'];
+        }
         if ($this->addressBlocked($uid, $text)) {
             return ['state' => 'blocked', 'problem' => 'You blocked this person. Unblock them to write to them.'];
         }
