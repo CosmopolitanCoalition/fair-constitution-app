@@ -173,12 +173,16 @@ class HouseholdEngineTest extends TestCase
         $orgId = DB::table('households')->where('id', $hid)->value('organization_id');
         DB::table('user_sessions')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'session_hash' => str_repeat('a', 64), 'created_at' => now(), 'last_seen_at' => now()]);
         $svc = app(Households::class);
+        // The requests above were tracked as sessions too. Every open one ends.
+        $open = DB::table('user_sessions')->where('user_id', $a->id)->whereNull('revoked_at')->count();
 
         $done = app(AccountClosure::class)->close($a->id);
 
         $this->assertTrue($done['changed']);
         $this->assertSame('closed', $done['status']);
-        $this->assertSame(1, $done['sessions_ended']);
+        $this->assertGreaterThanOrEqual(1, $open);
+        $this->assertSame($open, $done['sessions_ended']);
+        $this->assertSame(0, DB::table('user_sessions')->where('user_id', $a->id)->whereNull('revoked_at')->count());
         $this->assertSame([['household_id' => $hid, 'outcome' => 'passed_on', 'head_user_id' => $c->id, 'registration_problem' => null]], $done['households']);
         $this->assertSame('closed', DB::table('users')->where('id', $a->id)->value('status'));
         $this->assertNotNull(DB::table('user_sessions')->where('user_id', $a->id)->value('revoked_at'));
