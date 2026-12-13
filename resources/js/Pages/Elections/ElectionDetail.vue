@@ -19,6 +19,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import AmendableSetting from '@/Components/Ui/AmendableSetting.vue';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -472,6 +473,9 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
                 </p>
             </Card>
         </template>
+
+        <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
+        <ThisItemInFront v-if="election" item-kind="election" :item-id="election.id" :item-title="[election.kind_label, election.jurisdiction?.name].filter(Boolean).join(' · ')" />
     </PageScaffold>
 </template>
 

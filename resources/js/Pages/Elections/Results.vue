@@ -14,6 +14,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -394,5 +395,8 @@ const phaseBadge = computed(() => ({
                 {{ t('c_elections.results.about', 'Entity state machine: Election — Tabulating to Certified (to Recount). The countback engine (WF-ELE-03) re-runs these same ballots when a vacancy opens.') }}
             </p>
         </template>
+
+        <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
+        <ThisItemInFront item-kind="race" :item-id="race.id" :item-title="[race.label, election.jurisdiction_name].filter(Boolean).join(' · ')" />
     </PageScaffold>
 </template>

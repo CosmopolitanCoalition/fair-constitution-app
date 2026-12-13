@@ -50,6 +50,8 @@ class ToolCatalog
         'organizations' => ['name' => 'Organizations', 'note' => 'Lists the organizations you belong to.'],
         'node' => ['name' => 'This node', 'note' => 'Health of this node and outside accounts.'],
         'screens' => ['name' => 'Screens', 'note' => 'Opens a page on this screen or on one of your paired screens.'],
+        // Lane this-context (W-0598).
+        'this' => ['name' => 'The item in front of you', 'note' => 'Tells you about the election, bill, petition, court case, organization or place you have open.'],
     ];
 
     /**
@@ -77,6 +79,9 @@ class ToolCatalog
         ['id' => 'my_organizations', 'name' => 'My organizations', 'toolkit' => 'organizations', 'does' => 'List the organizations you belong to now.', 'reads' => 'The names of the organizations you are an active member of.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Which organizations am I in', 'My organizations'], 'store' => 'organization_records', 'state' => 'partial'],
         ['id' => 'show_page', 'name' => 'Show a page on a screen', 'toolkit' => 'screens', 'does' => 'Open a page on this screen, or on one of your paired screens when you name it. Give the page, for example calendar, tasks, notes, messages, home or media.', 'reads' => 'The names of your paired screens and of the screens of your household.', 'writes' => 'Which page a screen shows. Nothing you said is kept.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Show my', 'Show the', 'Open my', 'Open the', 'Go to my'], 'store' => null, 'state' => 'built'],
         ['id' => 'admin', 'name' => 'Provider admin (Twilio, cloud reads)', 'toolkit' => 'node', 'does' => 'Allow-listed actions on outside accounts.', 'reads' => 'Account details at an outside provider.', 'writes' => 'Changes at an outside provider, only after you approve them.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => [], 'store' => 'vault', 'state' => 'planned'],
+        // Lane this-context (W-0598). The words "what is this" and "save this" are answered by ThisItem, with the item the page stated.
+        ['id' => 'this_item', 'name' => 'What is this', 'toolkit' => 'this', 'does' => 'Tell about the one election, race, bill, petition, court case, organization or place the person has open: its name, its state, its dates and what the person can do there. Give the kind and the id of the item.', 'reads' => 'The public facts of the item you have open, and your own standing on it.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
+        ['id' => 'this_keep', 'name' => 'Save this to my notes', 'toolkit' => 'this', 'does' => 'Save the election, race, bill, petition, court case, organization or place the person has open as one note of their own. Asks the owner first. Give the kind and the id of the item.', 'reads' => 'The public facts of the item you have open.', 'writes' => 'One new note of your own, after you approve it.', 'class' => 'A', 'min_surface' => 'S2', 'phrases' => [], 'store' => 'assistant_memory', 'state' => 'built'],
     ];
 
     /** The tools a guest on a shared display may use, to read only. */

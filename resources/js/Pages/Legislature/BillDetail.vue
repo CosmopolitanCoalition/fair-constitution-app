@@ -19,6 +19,7 @@ import { computed, ref } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import ThisItemInFront from '@/Components/Assistant/ThisItemInFront.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -318,6 +319,9 @@ function chairReferToFloor() {
                 {{ t('c_bill.bill_detail.about_lead', 'Entity state machine: Bill —') }} {{ machine.join(' → ') }}{{ t('c_bill.bill_detail.about_rest', '. In a bicameral chamber the committee and floor cards each render the dual per-kind tally natively — a failure in either kind, at either stage, fails the act (Art. V §3 · ledger #q7).') }}
             </p>
         </template>
+
+        <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
+        <ThisItemInFront item-kind="bill" :item-id="bill.id" :item-title="bill.title" />
     </PageScaffold>
 </template>
 

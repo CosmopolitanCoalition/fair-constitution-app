@@ -643,6 +643,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],
             'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
             'show_page' => ['page' => ['type' => 'string', 'description' => 'The page to open: calendar, tasks, notes, messages, home, media, or the id of a page'], 'device' => ['type' => 'string', 'description' => 'The name of a paired screen. Leave out to open the page on the screen the person asks from']],
+            // Lane this-context (W-0598): the kind and the id come from the item in front, as the screen lines give them.
+            'this_item' => ['kind' => ['type' => 'string', 'enum' => ThisItem::KINDS], 'id' => ['type' => 'string', 'description' => 'The id of the item in front of the person']],
+            'this_keep' => ['kind' => ['type' => 'string', 'enum' => ThisItem::KINDS], 'id' => ['type' => 'string', 'description' => 'The id of the item in front of the person']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {
