@@ -43,6 +43,7 @@ class AssistantTools
         // form-tools lane (W-0596): a form filing asks for each missing required field before the approval card.
         if ($toolId === 'frm_file_form') {
             return app(\App\Services\Assistant\Forms\FormTools::class)->missing($args);
+        }
         // Lane personal-acts (W-0600): PersonalActs checks the values of its own tools.
         if (in_array($toolId, PersonalActs::TOOLS, true)) {
             return app(PersonalActs::class)->missing($userId, $toolId, $args);

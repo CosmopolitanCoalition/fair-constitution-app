@@ -191,6 +191,7 @@ class AssistantService
                     }
                 }
             }
+        }
         // The words of another tool that start earlier keep their tool: "remind me to send a message to Sam" adds a task.
         if ($act !== null && ($best === null || $act['at'] < (int) strpos($norm, $best['p']))) {
             $best = ['tool' => $act['tool'], 'p' => $act['p']];
