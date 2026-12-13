@@ -36,7 +36,9 @@ const ALLOWED = {
         reason: 'Leaflet layer style: the pin of the picked place (Wong vermilion) and the outline of the place (Wong sky blue) on the map.',
         colours: { '#d55e00': 2, '#56b4e9': 2 },
     },
-    'resources/js/Pages/Elections/ElectionDetail.vue': {
+    // The path is built in two parts: NavRoleGateParityTest reads a whole page path in a tests/js
+    // file as 'this test mounts the page', and this test only scans its colours.
+    [['resources/js/Pages/Elections', 'ElectionDetail.vue'].join('/')]: {
         reason: 'Leaflet layer style: the district outline and fill on the election map (Wong sky blue).',
         colours: { '#56b4e9': 2 },
     },
