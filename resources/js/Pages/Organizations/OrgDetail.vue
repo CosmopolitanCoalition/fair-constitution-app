@@ -36,6 +36,7 @@ import TagChip from '@/Components/Ui/TagChip.vue';
 import BoardStrip from '@/Components/Organizations/BoardStrip.vue';
 import OwnershipPanel from '@/Components/Organizations/OwnershipPanel.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
+import OrgAssetsSection from '@/Components/Organizations/OrgAssetsSection.vue'; // lane org-assets (W-0603)
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import SelectionIdentity from '@/Components/Ui/SelectionIdentity.vue';
 
@@ -788,6 +789,9 @@ const documentColumns = [
         </Card>
 
         <!-- ============================================ documents ======= -->
+        <!-- Lane org-assets (W-0603): the calendars, task lists, notes, files and media libraries the organization owns. -->
+        <OrgAssetsSection v-if="$page.props.auth?.user" :key="organization.id" :organization-id="organization.id" />
+
         <Card as="section" :title="t('c_institutions.org_detail.documents_title', 'Document packages')">
             <DataTable v-if="documents.length" :columns="documentColumns" :rows="documents" row-key="key" :caption="t('c_institutions.org_detail.documents_caption', 'Internal document packages')">
                 <template #cell-package="{ row }">

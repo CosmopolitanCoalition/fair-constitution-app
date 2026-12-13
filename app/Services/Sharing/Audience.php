@@ -130,6 +130,11 @@ class Audience
                 ->when(self::ITEMS[$kind]['soft'], fn ($q) => $q->whereNull('deleted_at'))
                 ->limit(self::LIST_LIMIT)->pluck('id')->map(fn ($v) => (string) $v)->all();
         }
+        // Lane org-assets (W-0603): what the person's organizations own. Membership is read now, so a
+        // person who left sees none of it. The assistant's narrowed read ($only) leaves these out.
+        if ($only === null) {
+            $ids = array_merge($ids, app(\App\Services\Organizations\OrgAssets::class)->readable($viewerId, $kind));
+        }
         if (! $this->ready()) {
             return $ids;
         }
@@ -383,6 +388,11 @@ class Audience
         if ($item === null) {
             return false;
         }
+        // Lane org-assets (W-0603): an organization owns this item. Belonging to it at this moment
+        // gives sight, and nothing else does.
+        if (($item['organization'] ?? null) !== null) {
+            return $viewerId !== null && app(\App\Services\Organizations\OrgAssets::class)->sees($viewerId, $item['organization']);
+        }
         if ($viewerId !== null) {
             if ($item['household'] !== null) {
                 if (in_array($item['household'], $this->memberOf($viewerId), true)) {
@@ -472,6 +482,8 @@ class Audience
         return $this->memo[$key] = [
             'owner' => (string) $row->user_id,
             'household' => $def['household'] && ($row->household_id ?? null) !== null ? (string) $row->household_id : null,
+            // Lane org-assets (W-0603): the organization that owns the row, when one does.
+            'organization' => ($row->organization_id ?? null) !== null ? (string) $row->organization_id : null,
             'parent' => $parentId !== null ? [$def['parent'][0], (string) $parentId] : null,
         ];
     }

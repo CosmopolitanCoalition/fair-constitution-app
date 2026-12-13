@@ -226,6 +226,16 @@ Route::middleware('auth')->prefix('household/{id}/files')->group(function () {
     Route::patch('/{file}', [$f, 'rename'])->whereUuid(['id', 'file'])->name('household.files.rename');
     Route::delete('/{file}', [$f, 'destroy'])->whereUuid(['id', 'file'])->name('household.files.destroy');
 });
+// Organization assets (W-0603): members read the calendars, task lists, notes, files and media libraries an organization owns; an officer adds and removes.
+Route::middleware('auth')->prefix('organizations')->group(function () {
+    $a = \App\Http\Controllers\Organizations\OrgAssetsController::class;
+    Route::get('/assets/mine', [$a, 'mine'])->name('organizations.assets.mine');
+    Route::get('/{organization}/assets', [$a, 'index'])->whereUuid('organization')->name('organizations.assets.index');
+    Route::post('/{organization}/assets', [$a, 'store'])->whereUuid('organization')->middleware('throttle:30,1,jv-oas-save')->name('organizations.assets.store');
+    Route::get('/{organization}/assets/files/{file}', [$a, 'file'])->whereUuid(['organization', 'file'])->name('organizations.assets.file');
+    Route::post('/{organization}/assets/{kind}/{id}/items', [$a, 'storeItem'])->whereUuid(['organization', 'id'])->whereIn('kind', ['calendar', 'task_list', 'media_library'])->middleware('throttle:60,1,jv-oas-item')->name('organizations.assets.items.store');
+    Route::delete('/{organization}/assets/{kind}/{id}', [$a, 'destroy'])->whereUuid(['organization', 'id'])->whereIn('kind', ['calendar', 'task_list', 'note', 'file', 'media_library', 'event', 'task'])->name('organizations.assets.destroy');
+});
 // Posts with a chosen audience (W-0541): the home feed, replies, reactions, circles, hide and report.
 Route::middleware('auth')->prefix('posts')->group(function () {
     $p = \App\Http\Controllers\Personal\PostsController::class;

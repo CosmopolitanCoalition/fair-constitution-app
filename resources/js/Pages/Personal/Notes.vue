@@ -10,10 +10,12 @@ import { parseTs, wapi } from '@/lib/workspaceApi';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
 const me = usePage().props.auth?.user?.id;
+const orgOwner = useOrgOwners();
 const SECTIONS = ['note', 'backlog', 'idea', 'scratch', 'decision', 'guide'];
 const busy = ref(false), error = ref('');
 const notes = ref([]);
@@ -113,9 +115,10 @@ useSpoken('list', cmd => {
                 <li v-for="n in notes" :key="n.id" :data-assistant-item="assistantItem('note', n.id)">
                     <strong v-if="n.title">{{ n.title }}</strong>
                     <span v-if="n.household_id" class="settings-pill">{{ t('c_personal.hh_shared') }}</span>
+                    <span v-if="n.organization_id" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(n.organization_id) || t('c_personal.oas_an_org') }) }}</span>
                     <span class="muted"> · {{ t(`c_personal.notes_s_${n.section}`) }} · {{ when(n) }}</span>
                     <p class="ws-body">{{ n.body }}</p>
-                    <div class="app-setting-actions">
+                    <div v-if="!n.organization_id" class="app-setting-actions">
                         <Btn variant="secondary" :disabled="busy" @click="patch(n, { pinned: !n.pinned })">{{ n.pinned ? t('c_personal.notes_unpin') : t('c_personal.notes_pin') }}</Btn>
                         <Btn variant="secondary" :disabled="busy" @click="patch(n, { status: n.status === 'done' ? 'active' : 'done' })">{{ n.status === 'done' ? t('c_personal.notes_reopen') : t('c_personal.notes_done') }}</Btn>
                         <Btn v-if="n.status !== 'archived'" variant="secondary" :disabled="busy" @click="patch(n, { status: 'archived' })">{{ t('c_personal.notes_archive') }}</Btn>
