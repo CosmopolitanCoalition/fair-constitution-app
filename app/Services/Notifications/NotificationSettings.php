@@ -175,14 +175,22 @@ class NotificationSettings
     }
 
     /**
-     * The badge number: notifications that became due for the person since they last opened the
-     * app. One event sent to three devices counts once. The count stops at 99.
+     * The badge number: notifications sent to the person since they last opened the app. One event
+     * sent to three devices counts once. A notification that still waits (quiet hours) does not
+     * count. `$sending` is the outbox row that is being sent now, so it counts itself. The count
+     * stops at 99.
      */
-    public function badge(string $userId): int
+    public function badge(string $userId, ?int $sending = null): int
     {
         $seen = $this->row($userId)?->badge_seen_at;
         $query = DB::table('web_push_deliveries as d')->join('web_push_subscriptions as s', 's.id', '=', 'd.subscription_id')
-            ->where('s.user_id', $userId)->where('d.category', '<>', 'test')->where('d.available_at', '<=', now());
+            ->where('s.user_id', $userId)->where('d.category', '<>', 'test')
+            ->where(function ($q) use ($sending) {
+                $q->where('d.outcome', 'accepted');
+                if ($sending !== null) {
+                    $q->orWhere('d.id', $sending);
+                }
+            });
         if ($seen) {
             $query->where('d.created_at', '>', $seen);
         }

@@ -91,7 +91,8 @@ class PhoneAppController extends Controller
      */
     public function share(Request $r)
     {
-        $clean = fn (string $key, int $max) => Str::limit(trim((string) $r->query($key, '')), $max, '');
+        // A value that is not plain text (a list in the address) is read as empty.
+        $clean = fn (string $key, int $max) => Str::limit(trim(is_string($r->query($key)) ? $r->query($key) : ''), $max, '');
 
         return Inertia::render('Personal/ShareIn', [
             'shared' => ['title' => $clean('title', 200), 'text' => $clean('text', 8000), 'url' => $clean('url', 2000)],

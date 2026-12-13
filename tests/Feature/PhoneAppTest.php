@@ -73,6 +73,7 @@ class PhoneAppTest extends TestCase
         }
         NotificationSettings::reset();
         WebPushService::reset();
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
 
         $this->sender = new class extends WebPushService

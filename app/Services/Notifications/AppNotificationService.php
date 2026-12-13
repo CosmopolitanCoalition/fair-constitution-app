@@ -341,7 +341,7 @@ class AppNotificationService
                 $payload = Carbon::parse($delivery->expires_at)->isFuture() ? $this->payload($delivery, $device) : null;
                 if ($payload) {
                     // The number shown on the app icon: what arrived since the person last opened the app.
-                    $payload['badge'] = $this->settings->badge((string) $device->user_id);
+                    $payload['badge'] = $this->settings->badge((string) $device->user_id, (int) $delivery->id);
                     $outcome = $transport->send(json_decode(Crypt::decryptString($device->subscription), true, flags: JSON_THROW_ON_ERROR), $payload);
                 }
             } catch (\Throwable $error) {
