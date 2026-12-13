@@ -460,6 +460,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/settings/sound/play', [$so, 'play'])->middleware('throttle:60,1,mdp-sound-play')->name('settings.sound.play');
     Route::get('/workspace/media/tracks', [\App\Http\Controllers\Personal\MediaController::class, 'tracks'])->middleware('throttle:120,1,mdp-media-tracks')->name('workspace.media.tracks');
 });
+// W-0594 the player position follows the person: the resume offer, the save, start again, and the continue list for the home page.
+Route::middleware('auth')->group(function () {
+    $pp = \App\Http\Controllers\Personal\PlayPositionController::class;
+    Route::get('/workspace/media/position', [$pp, 'offer'])->middleware('throttle:60,1,jv-plf-offer')->name('workspace.media.position');
+    Route::put('/workspace/media/position', [$pp, 'save'])->middleware('throttle:30,1,jv-plf-save')->name('workspace.media.position.save');
+    Route::delete('/workspace/media/position', [$pp, 'forget'])->middleware('throttle:30,1,jv-plf-forget')->name('workspace.media.position.forget');
+    Route::get('/workspace/media/continue', [$pp, 'continueList'])->middleware('throttle:30,1,jv-plf-continue')->name('workspace.media.continue');
+});
 Route::get('/sound/out/{token}', [\App\Http\Controllers\Personal\MediaController::class, 'out'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:600,1,mdp-sound-out')->name('sound.out');
 
 // Routines: a person's own named lists of steps. The page, the saves and the run button.

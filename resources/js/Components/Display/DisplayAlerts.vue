@@ -1,27 +1,51 @@
 <script setup>
 /* The alerts of a display (W-0555). The node keeps one queue for each person. This shows it:
    small alerts as banners at the top, and one alert at a time over the whole screen.
-   A dismissal is saved for the person. A guest display saves nothing: it hides the alert
-   on this screen only, until the guest leaves. */
+   A dismissal is saved for the person, so the person's other devices hide the alert at their
+   next read (W-0594). A guest display saves nothing: it hides the alert on this screen only,
+   until the guest leaves.
+   The read waits longer when nothing changes or the node is slow. A page that is out of view
+   asks nothing, and asks at once when the person looks at it again. */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { splitAlerts } from '@/lib/displayShell';
+import { nextPollDelay } from '@/lib/pollBackoff';
 
 const props = defineProps({ every: { type: Number, default: 20000 } });
 const { t } = useI18n();
 const alerts = ref([]), guest = ref(false), hidden = ref([]);
 const view = computed(() => splitAlerts(alerts.value, hidden.value));
-let timer = null;
+let timer = null, wait = props.every, busy = false, gone = false;
+const idsOf = list => list.map(a => a.id).join(',');
 
+/* One read of the queue. The answer says whether it came, whether the queue changed and how long it took. */
 async function load() {
+    const began = Date.now();
+    let ok = false, changed = false;
     try {
-        const r = await fetch('/display/shell/alerts', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-        if (!r.ok) return;
-        const j = await r.json();
-        alerts.value = j.alerts || []; guest.value = !!j.guest;
+        const r = await fetch('/display/shell/alerts', { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout?.(8000) });
+        if (r.ok) {
+            const j = await r.json();
+            const before = idsOf(alerts.value);
+            alerts.value = j.alerts || []; guest.value = !!j.guest;
+            ok = true; changed = before !== idsOf(alerts.value);
+        }
     } catch { /* With no answer the display keeps what it shows. */ }
+    return { ok, changed, tookMs: Date.now() - began };
 }
+/* One read, then the wait before the next one. */
+async function turn() {
+    clearTimeout(timer);
+    if (busy || gone || document.visibilityState === 'hidden') return;
+    busy = true;
+    const answer = await load();
+    busy = false;
+    if (gone) return;
+    wait = nextPollDelay(props.every, wait, answer);
+    timer = setTimeout(turn, wait);
+}
+const onSeen = () => { if (document.visibilityState === 'visible') { wait = props.every; turn(); } };
 async function dismiss(a) {
     hidden.value = [...hidden.value, a.id];
     if (guest.value) return;
@@ -30,8 +54,8 @@ async function dismiss(a) {
         if (r.ok) alerts.value = (await r.json()).alerts || [];
     } catch { /* It stays hidden on this screen. The next read asks the node again. */ }
 }
-onMounted(() => { load(); timer = setInterval(load, props.every); });
-onBeforeUnmount(() => clearInterval(timer));
+onMounted(() => { turn(); document.addEventListener('visibilitychange', onSeen); });
+onBeforeUnmount(() => { gone = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onSeen); });
 const levelName = a => t(`c_personal.scp_level_${['info', 'warning', 'urgent'].includes(a.level) ? a.level : 'info'}`);
 </script>
 

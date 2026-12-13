@@ -3027,5 +3027,15 @@
   "mro_stat_panels": "Panels",
   "mro_stat_chamber": "Whole chamber",
   "mro_map_name": "Map shown: {name}",
-  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer."
+  "mro_desk_note": "This screen shows the map to read. Tap a row to move the map. To draw or change a map, use a computer.",
+  "plf_offer_label": "Resume or start again",
+  "plf_offer_text": "You stopped at {time}.",
+  "plf_resume": "Resume from {time}",
+  "plf_start_again": "Start again",
+  "plf_continue_title": "Continue watching",
+  "plf_at_of": "At {time} of {length}",
+  "plf_at": "At {time}",
+  "plf_progress": "{n} percent played",
+  "plf_remove": "Remove",
+  "plf_remove_named": "Remove {name} from this list"
 }
