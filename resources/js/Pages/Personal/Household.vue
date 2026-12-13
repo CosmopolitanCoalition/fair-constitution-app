@@ -7,6 +7,7 @@ import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ home_id: String, households: Array, invitations: Array });
@@ -100,6 +101,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                 <label>{{ t('c_personal.hh_space_name') }} <input v-model="spaceOf(h.id).name" required maxlength="80"></label>
                 <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.hh_add') }}</button>
             </form>
+
+            <HouseholdFiles :household-id="h.id" />
         </section>
 
         <section class="app-setting-card">
