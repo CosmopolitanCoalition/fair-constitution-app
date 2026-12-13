@@ -157,3 +157,29 @@ test('the host listens in tv mode only and mounts the shared keyboard', async ()
         assert.doesNotMatch(text, /type="password"/);
     }
 });
+
+test('Enter on a text field takes the key only when an on-screen keyboard opened', () => {
+    const field = { tagName: 'INPUT', type: 'text', disabled: false, readOnly: false, dataset: {}, getAttribute: () => null, closest: () => null };
+    const page = heard => {
+        const sent = [];
+        const doc = {
+            body: {}, documentElement: {}, activeElement: field, sent,
+            querySelector: () => null, querySelectorAll: () => [],
+            // dispatchEvent answers false when a listener took the message, as the browser does.
+            dispatchEvent(ev) { sent.push(ev.detail); return !heard; },
+        };
+        const win = { CustomEvent: class { constructor(name, init) { this.type = name; this.detail = init.detail; this.cancelable = init.cancelable; } } };
+        return { doc, win };
+    };
+    let taken = 0;
+    const key = () => ({ key: 'Enter', preventDefault() { taken++; } });
+    const withKeyboard = page(true);
+    assert.equal(tvKeydown(key(), { mode: 'tv', ...withKeyboard }), 'keyboard');
+    assert.equal(taken, 1);
+    assert.deepEqual(withKeyboard.doc.sent, [{ kind: 'open', field }]);
+    const noKeyboard = page(false);
+    assert.equal(tvKeydown(key(), { mode: 'tv', ...noKeyboard }), null, 'the page keeps its own Enter');
+    assert.equal(taken, 1);
+    assert.equal(tvClick({ target: field }, { mode: 'tv', ...noKeyboard }), false);
+    assert.equal(tvClick({ target: field }, { mode: 'tv', ...withKeyboard }), true);
+});

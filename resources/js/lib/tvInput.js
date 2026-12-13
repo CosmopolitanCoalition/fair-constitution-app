@@ -115,8 +115,9 @@ function keyboardOpen(doc) {
     return !!doc.querySelector('.osk');
 }
 
+/* Returns true when a keyboard heard the message and took it. With no keyboard on the page it returns false. */
 function tellKeyboard(doc, win, detail) {
-    doc.dispatchEvent(new win.CustomEvent(TV_KEYBOARD_EVENT, { detail }));
+    return !doc.dispatchEvent(new win.CustomEvent(TV_KEYBOARD_EVENT, { detail, cancelable: true }));
 }
 
 /* Scroll the nearest part of the page that can still move in that direction. */
@@ -185,8 +186,9 @@ function activate(e, doc, win) {
     if (!el || el === doc.body) return null;
     const tag = tagOf(el), type = typeOf(el);
     if (keyboardWanted(true, el)) {
+        // A page with no on-screen keyboard keeps its own Enter: the key is taken only when a keyboard opened.
+        if (!tellKeyboard(doc, win, { kind: 'open', field: el })) return null;
         e.preventDefault();
-        tellKeyboard(doc, win, { kind: 'open', field: el });
         return 'keyboard';
     }
     if (tag === 'INPUT' && (type === 'checkbox' || type === 'radio')) {
@@ -259,6 +261,5 @@ export function tvClick(e, ctx = {}) {
     if (ctx.mode !== 'tv' || !e) return false;
     const doc = ctx.doc || document, win = ctx.win || window;
     if (!keyboardWanted(true, e.target) || e.target.closest?.(UNREACHABLE)) return false;
-    tellKeyboard(doc, win, { kind: 'open', field: e.target });
-    return true;
+    return tellKeyboard(doc, win, { kind: 'open', field: e.target });
 }

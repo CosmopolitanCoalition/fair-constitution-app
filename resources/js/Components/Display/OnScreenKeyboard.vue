@@ -87,12 +87,16 @@ function pressCursor() {
 function onRemote(e) {
     const d = e.detail || {};
     if (d.kind === 'open') {
-        if (!keyboardWanted(true, d.field) || field.value === d.field) return; // already open for this field
+        if (!keyboardWanted(true, d.field)) return;
+        e.preventDefault(); // tells the TV input layer that a keyboard took the field
+        if (field.value === d.field) return; // already open for this field
         field.value = d.field; shift.value = false; symbols.value = false; remote.value = true; cursor.value = 'r0c0';
         if (document.activeElement !== d.field) d.field.focus();
         nextTick(() => d.field.scrollIntoView?.({ block: 'center', behavior: 'smooth' }));
     } else if (!field.value) {
         return;
+    } else if (!field.value.isConnected) {
+        field.value = null; // the page changed under the keyboard: the field is gone, so the keyboard goes
     } else if (d.kind === 'close') {
         remote.value = true; hide();
     } else if (d.kind === 'move') {
