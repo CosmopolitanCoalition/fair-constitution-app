@@ -19,6 +19,7 @@ const items = computed(() => kitFilter([
     { id: 'profile', href: '/civic/record?tab=settings', label: t('c_personal.set_nav_profile'), hint: t('c_personal.set_nav_profile_hint') },
     { id: 'household', href: '/household', label: t('c_personal.set_nav_household'), hint: t('c_personal.set_nav_household_hint') },
     { id: 'audience', href: '/settings/audience', label: t('c_personal.aur_nav'), hint: t('c_personal.aur_nav_hint') },
+    { id: 'posts', href: '/posts', label: t('c_personal.cpo_nav'), hint: t('c_personal.cpo_nav_hint') },
     { id: 'tools', href: '/settings/tools', label: t('c_personal.set_nav_tools'), hint: t('c_personal.set_nav_tools_hint') },
     { id: 'memory', href: '/settings/memory', label: t('c_personal.set_nav_memory'), hint: t('c_personal.set_nav_memory_hint') },
     { id: 'security', href: '/connections/security', label: t('c_personal.set_nav_security'), hint: t('c_personal.set_nav_security_hint') },
