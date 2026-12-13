@@ -10,7 +10,7 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ ready: Boolean, notes: Array, turns: Array, kinds: Array, statuses: Array });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const notes = ref(props.notes || []);
 const turns = ref(props.turns || []);
 const blank = () => ({ kind: 'idea', body: '', turn_id: '' });
@@ -31,7 +31,14 @@ async function call(method, url, data, done) {
 const save = () => call('POST', '/node/lab', { kind: form.value.kind, body: form.value.body, turn_id: form.value.kind === 'fault' && form.value.turn_id ? form.value.turn_id : null }, t('c_personal.acl_lab_saved'))
     .then(ok => { if (ok) form.value = blank(); });
 const setStatus = (n, status) => call('PATCH', `/node/lab/${n.id}`, { status }, t('c_personal.acl_lab_status_saved'));
-const when = v => (v ? new Date(v.replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? '' : 'Z')).toLocaleString() : '');
+/* The node sends times as "2026-12-12 10:00:00" (UTC) or with a short offset such as "+00". */
+function when(v) {
+    if (!v) return '';
+    let s = String(v).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00');
+    if (!/([zZ]|[+-]\d\d:?\d\d)$/.test(s)) s += 'Z';
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString(locale.value);
+}
 </script>
 
 <template>

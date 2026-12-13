@@ -14,6 +14,10 @@ class OverlayController extends Controller
     {
         $uid = (string) $r->user()->id;
         $a = $approvals->pending($uid);
+        // A shared display cannot decide a maintenance request, so it does not show one.
+        if (\App\Support\DisplaySession::isKiosk($r)) {
+            $a = $a->reject(fn ($x) => $x->kind === 'admin')->values();
+        }
         $card = $a->first() ? ['type' => 'approval'] + (array) $a->first() : null;
         if (! $card) {
             $q = DB::table('assistant_questions')->where('user_id', $uid)->where('status', 'open')

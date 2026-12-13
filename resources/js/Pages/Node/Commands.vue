@@ -10,7 +10,7 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ can_use: Boolean, ready: Boolean, actions: Array, runs: Array });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const runs = ref(props.runs || []);
 const busy = ref(false), error = ref(''), result = ref(null), waiting = ref(null);
 const values = ref({});
@@ -45,9 +45,16 @@ async function decide(id, name, approve) {
         result.value = { name, text: approve ? (j.ran || t('c_personal.acl_no_result')) : t('c_personal.acl_rejected_note'), failed: false };
     } catch (e) { error.value = e.message; } finally { busy.value = false; await refresh(); }
 }
-const field = (id, key) => (values.value[id] ??= {})[key] ?? '';
+const field = (id, key) => values.value[id]?.[key] ?? '';
 const setField = (id, key, v) => { (values.value[id] ??= {})[key] = v; };
-const when = v => (v ? new Date(v.replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? '' : 'Z')).toLocaleString() : '');
+/* The node sends times as "2026-12-12 10:00:00" (UTC) or with a short offset such as "+00". */
+function when(v) {
+    if (!v) return '';
+    let s = String(v).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00');
+    if (!/([zZ]|[+-]\d\d:?\d\d)$/.test(s)) s += 'Z';
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString(locale.value);
+}
 </script>
 
 <template>

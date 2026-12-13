@@ -43,6 +43,9 @@ class AdminCommands
     /** The most rows the record list shows. */
     private const LIST_ROWS = 50;
 
+    /** The most words a chat message has when it asks for an action. */
+    private const CHAT_WORDS = 12;
+
     private ?bool $ready = null;
 
     public function __construct(private readonly Approvals $approvals) {}
@@ -129,6 +132,10 @@ class AdminCommands
      */
     public function chat(Request $request, string $message): ?array
     {
+        // A request for an action is a short sentence. A longer message is conversation and goes to the assistant.
+        if (count(preg_split('/\s+/', trim($message)) ?: []) > self::CHAT_WORDS) {
+            return null;
+        }
         $asked = $this->match($message);
         if ($asked === null || ! $this->ready()) {
             return null;
