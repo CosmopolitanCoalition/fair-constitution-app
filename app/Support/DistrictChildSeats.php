@@ -29,6 +29,9 @@ final class DistrictChildSeats
     /** Deepest level below a giant child that still counts. */
     public const MAX_DEPTH = 4;
 
+    /** Most ids in one query. Postgres accepts 65,535 bound values per statement. */
+    private const MAX_BINDINGS = 60000;
+
     /**
      * @param  string        $scopeId        the viewed scope; a giant child must have this parent
      * @param  list<string>  $giantChildIds  cascade giants that are direct children of the scope
@@ -41,7 +44,10 @@ final class DistrictChildSeats
         if ($giantChildIds === []) {
             return [];
         }
-        $chunk  = max(1, $chunk ?? HostCapacity::sweepChunk());
+        // One statement holds at most 65,535 bound values (the Postgres wire
+        // limit). The operator dial CGA_SWEEP_CHUNK can exceed that, so the id
+        // list per query stays inside the limit. The total work is unchanged.
+        $chunk  = max(1, min(self::MAX_BINDINGS, $chunk ?? HostCapacity::sweepChunk()));
         $giants = array_fill_keys(array_map('strval', $giantChildIds), true);
 
         // 1. The districts of this legislature and map. Live rows only.

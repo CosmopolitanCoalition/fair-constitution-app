@@ -40,6 +40,10 @@ class DistrictChildSeatsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // This fixture drops and rebuilds four tables. It runs on the phpunit
+        // sqlite connection only. On any other connection it stops here, so a
+        // real jurisdictions table is never dropped.
+        self::assertSame('sqlite', DB::connection()->getDriverName());
         foreach (['legislature_district_jurisdictions', 'district_subdivisions', 'legislature_districts', 'jurisdictions'] as $t) {
             Schema::dropIfExists($t);
         }
