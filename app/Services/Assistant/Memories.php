@@ -90,6 +90,10 @@ class Memories
         if (! $this->enabled($uid)) {
             return ['ok' => false, 'text' => 'Memory is switched off. Nothing was kept.'];
         }
+        // W-0602: the assistant never proposes to remember a ballot choice.
+        if (TurnRedactor::isBallot($said) || TurnRedactor::isBallot($text)) {
+            return ['ok' => false, 'text' => 'A ballot choice is never kept in memory.'];
+        }
         $text = $this->clean($text);
         $words = KeywordRecall::words($text);
         if ($text === '' || $words === []) {

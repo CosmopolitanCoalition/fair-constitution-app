@@ -15,7 +15,10 @@ use Illuminate\Support\Str;
  */
 class AssistantTools
 {
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page',
+        // Lane ballot-path (W-0602).
+        'blt_cast_ballot', 'blt_ballot_approve',
+    ];
 
     /**
      * What is missing before a tool can run, as a sentence to say, or null when the arguments are complete.
@@ -133,6 +136,8 @@ class AssistantTools
             'play', 'pause', 'next', 'volume' => app(\App\Services\Media\SoundTools::class)->run($userId, $permit->toolId, $args),
             // W-0591: open a page on the asking screen or on a named paired screen.
             'show_page' => app(\App\Services\Devices\ScreenActs::class)->show($userId, $args),
+            // Lane ballot-path (W-0602): the ballot tools make a sealed ballot card. They cast nothing themselves.
+            'blt_cast_ballot', 'blt_ballot_approve' => app(BallotTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

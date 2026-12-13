@@ -1,0 +1,552 @@
+<?php
+
+namespace App\Services\Assistant;
+
+use App\Domain\Ballots\BallotReceiptHolder;
+use App\Domain\Engine\ConstitutionalEngine;
+use App\Domain\Engine\ConstitutionalViolation;
+use App\Domain\Forms\Handlers\BallotSubmission;
+use App\Domain\Forms\Support\RaceFootprint;
+use App\Http\Controllers\Elections\ApprovalController;
+use App\Http\Controllers\Elections\ElectionController;
+use App\Models\BallotEnvelope;
+use App\Models\Candidacy;
+use App\Models\Election;
+use App\Models\ElectionRace;
+use App\Models\User;
+use App\Services\ApprovalService;
+use App\Support\CommunityMode;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+/**
+ * W-0602 - the ballot path of the assistant (operator ruling 2026-12-13).
+ *
+ * The assistant may carry the person's choices to the ballot. It is as if the person talks to
+ * themselves: nothing about the choices is kept outside the person's own space.
+ *
+ * Two tools:
+ *   blt_cast_ballot      the ranked ballot of a race that is open to the person (form F-IND-007)
+ *   blt_ballot_approve   approvals on the open ballot, the first phase of an election
+ *
+ * What a tool call does. It finds the race that is open to the person, reads the names the person
+ * said, and makes a ballot card. The card is one approval request (Approvals). The choices are
+ * kept on it only as a seal (BallotSeal). The title and the detail of the request name the race
+ * and never a candidate. Nothing is cast by the tool call.
+ *
+ * What the card does. The person's own signed-in screen opens the seal and shows the race and
+ * every choice in order. The person can change the order on the card. When the person approves,
+ * the seal is destroyed first, and then the ballot is cast once, as the person:
+ *   - a ranked ballot through ConstitutionalEngine::file('F-IND-007'), the call the ballot page makes;
+ *   - an approval through the gate and the service the open ballot page uses.
+ * Every gate of that path decides: the role, the window, the footprint, one ballot a race.
+ * This class writes no ballot table and no form table.
+ *
+ * Where the choices are: in memory for the request, and in the seal while the card waits.
+ * They are not written to the conversation, the memory store, the change feed, the drafts, the
+ * continue record, a log line, a job or an audit entry. The answer after casting says only that
+ * the ballot was cast.
+ */
+class BallotTools
+{
+    public const CAST = 'blt_cast_ballot';
+
+    public const APPROVE = 'blt_ballot_approve';
+
+    /** What is said after a ranked ballot is cast. It names no candidate. */
+    public const CAST_DONE = 'Your ballot was cast.';
+
+    /** What is said after approvals are recorded. It names no candidate. */
+    public const APPROVE_DONE = 'Your approvals were recorded. You can take one back on the open ballot page until the cutoff.';
+
+    /** What is said when a card was approved somewhere that does not show the choices. */
+    public const ELSEWHERE = 'A ballot is approved only on its own card, where every choice shows. Nothing was cast. Say your choices again.';
+
+    /** How long a ballot card waits, in minutes. After that its seal is destroyed. */
+    private const MINUTES = 10;
+
+    /** The most places read for one person, the most elections looked at and the most candidates read for one race. */
+    private const PLACE_CAP = 32;
+
+    private const ELECTION_CAP = 6;
+
+    private const CANDIDATE_CAP = 300;
+
+    /** Words of a request that are never read as a part of a name. */
+    private const NOT_A_NAME = ['cast', 'ballot', 'rank', 'ranking', 'first', 'second', 'third', 'fourth', 'fifth', 'then', 'and', 'the', 'for', 'vote',
+        'choice', 'open', 'approve', 'approval', 'number', 'place', 'race', 'mark', 'with', 'last', 'next'];
+
+    public function __construct(
+        private readonly Approvals $approvals,
+        private readonly ConstitutionalEngine $engine,
+        private readonly BallotReceiptHolder $receipts,
+        private readonly ApprovalService $openBallot,
+    ) {}
+
+    /**
+     * One tool call. It makes a ballot card and casts nothing.
+     *
+     * @param  array<string, mixed>  $args  text: the person's own words. race: the name of a race. ranking or candidates: names in order.
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    public function run(string $userId, string $toolId, array $args): array
+    {
+        if (! BallotSeal::ready()) {
+            return self::say('This node needs a database update before the assistant can carry a ballot.');
+        }
+        BallotSeal::sweep($userId);
+        if (array_key_exists('card', $args)) {
+            // A yes given on a card that shows no choices reaches here. Its seal is already destroyed.
+            return self::say(self::ELSEWHERE);
+        }
+        $cast = $toolId === self::CAST;
+        $text = is_string($args['text'] ?? null) ? $args['text'] : '';
+        $races = $this->openRaces($userId, $cast ? Election::STATUS_RANKED_OPEN : Election::STATUS_APPROVAL_OPEN);
+        if ($races === []) {
+            return self::say($cast ? 'No race is open for your ranked ballot right now.' : 'No open ballot takes approvals from you right now.');
+        }
+        $race = self::pickRace($races, is_string($args['race'] ?? null) ? $args['race'] : '', $text);
+        if ($race === null) {
+            return self::say("More than one race is open to you. Say which one:\n".implode("\n", array_map(fn ($r) => '- '.$r['label'], $races)));
+        }
+        if ($cast && BallotEnvelope::query()->where('race_id', (string) $race['race']->id)->where('user_id', $userId)->where('kind', BallotEnvelope::KIND_RANKED)->exists()) {
+            return self::say('You already cast your ballot in this race. A ballot is cast once.');
+        }
+        $candidates = $this->candidates($race['race'], $toolId);
+        [$ids, $missing] = $this->resolve($race['race'], $toolId, $candidates, $args, $text);
+        if ($missing !== []) {
+            return self::say('I did not find these names in this race: '.implode(', ', $missing).'. Say each name as it is on the ballot.');
+        }
+        if ($ids === []) {
+            $names = implode(', ', array_slice(array_column($candidates, 'name'), 0, 12));
+
+            return self::say(($cast ? 'Tell me your order. For example: cast my ballot, first one name, second another name.' : 'Tell me who you approve. For example: on the open ballot approve one name and another name.')
+                .($names !== '' ? ' In this race: '.$names.'.' : ''));
+        }
+        $this->file($userId, $toolId, $race, $ids);
+
+        return self::say($cast
+            ? 'Your ballot card is ready. It shows the race and your full ranking in order. Check it and approve it there. Nothing is cast until you approve.'
+            : 'Your card is ready. It shows the race and everyone you chose. Check it and approve it there. Nothing is recorded until you approve.');
+    }
+
+    /**
+     * The ballot cards that wait for one person, opened for their own screen. The answer is made
+     * for one response and is never stored.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function cards(string $userId): array
+    {
+        if (! BallotSeal::ready()) {
+            return [];
+        }
+        BallotSeal::sweep($userId);
+        $out = [];
+        $rows = DB::table('assistant_approvals')->where('user_id', $userId)->whereIn('tool', BallotSeal::TOOLS)->where('status', 'pending')
+            ->where('expires_at', '>', now())->whereNotNull('sealed')->orderBy('created_at')->limit(4)->get(['id', 'tool', 'sealed', 'expires_at']);
+        foreach ($rows as $row) {
+            $choices = BallotSeal::open((string) $row->id, $userId, $row->sealed);
+            $race = $choices === null ? null : ElectionRace::query()->find($choices['race_id'] ?? null);
+            if ($choices === null || $race === null) {
+                continue;
+            }
+            $all = $this->candidates($race, (string) $row->tool);
+            $names = array_column($all, 'name', 'id');
+            $chosen = array_values(array_map('strval', (array) ($choices['choices'] ?? [])));
+            // A chosen person outside the first rows of the race is read by id.
+            $names += $this->namesOf($race, array_values(array_diff($chosen, array_keys($names))));
+            $others = [];
+            foreach ($all as $c) {
+                if (! in_array($c['id'], $chosen, true) && count($others) < 40) {
+                    $others[] = ['id' => $c['id'], 'name' => $c['name']];
+                }
+            }
+            $out[] = [
+                'id' => (string) $row->id,
+                'kind' => $row->tool === self::CAST ? 'ranked' : 'approval',
+                'race' => ['label' => ElectionController::raceLabel($race), 'seats' => (int) $race->seats],
+                'expires_at' => Carbon::parse((string) $row->expires_at)->toIso8601String(),
+                'choices' => array_map(fn ($id) => ['id' => $id, 'name' => (string) ($names[$id] ?? '')], $chosen),
+                'others' => $others,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * The person approves a ballot card on their own screen. The seal is destroyed, then the ballot
+     * is cast once through the path the page uses. $picked is the order the person set on the card,
+     * when they changed it.
+     *
+     * @param  list<string>|null  $picked
+     * @return array{ok: bool, waiting: bool, text: string, receipt: ?array{hash: string, salt: string}}
+     */
+    public function approve(User $user, string $cardId, ?array $picked = null): array
+    {
+        $userId = (string) $user->getKey();
+        $none = ['ok' => false, 'waiting' => false, 'text' => 'That ballot card is no longer waiting. Say your choices again.', 'receipt' => null];
+        if (! BallotSeal::ready()) {
+            return $none;
+        }
+        // The card is taken and its seal destroyed in one step. A second yes finds nothing to take.
+        $card = DB::transaction(function () use ($userId, $cardId) {
+            $row = DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->whereIn('tool', BallotSeal::TOOLS)
+                ->where('status', 'pending')->where('expires_at', '>', now())->whereNotNull('sealed')->lockForUpdate()->first(['id', 'tool', 'sealed']);
+            if ($row === null) {
+                return null;
+            }
+            $taken = DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->where('status', 'pending')
+                ->update(['status' => 'approved', 'decided_via' => 'screen', 'decided_at' => now(), 'sealed' => null, 'result' => '', 'updated_at' => now()]);
+
+            return $taken === 1 ? $row : null;
+        });
+        if ($card === null) {
+            BallotSeal::sweep($userId);
+
+            return $none;
+        }
+        $choices = BallotSeal::open($cardId, $userId, $card->sealed);
+        $card->sealed = null;
+        $receipt = null;
+        $ok = false;
+        if ($choices === null) {
+            $text = 'Nothing was cast. The card could not be opened. Say your choices again.';
+        } else {
+            $ids = array_values(array_map('strval', $picked ?? (array) ($choices['choices'] ?? [])));
+            try {
+                if ($card->tool === self::CAST) {
+                    [$ok, $text, $receipt] = $this->castRanked($user, (string) ($choices['race_id'] ?? ''), $ids);
+                } else {
+                    [$ok, $text] = $this->castApprovals($user, (string) ($choices['election_id'] ?? ''), $ids);
+                }
+            } catch (ConstitutionalViolation $no) {
+                $text = 'Nothing was cast. '.self::safe($no->getMessage());
+            } catch (\Throwable $e) {
+                // Only the kind of failure is logged. The message of a failure can hold values of the request.
+                Log::warning('A ballot card could not be cast.', ['error' => $e::class]);
+                $text = 'Nothing was cast. Something went wrong on this node. Use the ballot page.';
+            }
+        }
+        DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->update(['result' => mb_substr($text, 0, 4000), 'updated_at' => now()]);
+        // The answer joins the person's one conversation. It names no candidate.
+        rescue(fn () => app(OneConversation::class)->noteRan($userId, $text, (string) $card->tool), null, false);
+
+        return ['ok' => $ok, 'waiting' => true, 'text' => $text, 'receipt' => $receipt];
+    }
+
+    /** The person refuses a ballot card. Its seal is destroyed. True when a waiting card was refused. */
+    public function refuse(string $userId, string $cardId): bool
+    {
+        if (! BallotSeal::ready()) {
+            return false;
+        }
+        $refused = DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->whereIn('tool', BallotSeal::TOOLS)->where('status', 'pending')
+            ->update(['status' => 'rejected', 'decided_via' => 'screen', 'decided_at' => now(), 'sealed' => null, 'updated_at' => now()]) === 1;
+        BallotSeal::sweep($userId);
+
+        return $refused;
+    }
+
+    /**
+     * The people of a list in the order their names appear in the words. A full name is matched
+     * first. A single word of a name counts when no other person on the list has that word.
+     *
+     * @param  list<array{id: string, name: string}>  $candidates
+     * @return list<string>  ids, in the order of the words
+     */
+    public static function inOrder(string $text, array $candidates): array
+    {
+        $hay = ' '.self::plain($text).' ';
+        usort($candidates, fn ($a, $b) => strlen(self::plain((string) $b['name'])) <=> strlen(self::plain((string) $a['name'])));
+        $shared = [];
+        foreach ($candidates as $c) {
+            foreach (array_unique(explode(' ', self::plain((string) $c['name']))) as $word) {
+                $shared[$word] = ($shared[$word] ?? 0) + 1;
+            }
+        }
+        $at = [];
+        // Full names, the longest first. A matched name is blanked, so a shorter name inside it does not match too.
+        foreach ($candidates as $c) {
+            $full = self::plain((string) $c['name']);
+            if ($full !== '' && ($pos = strpos($hay, ' '.$full.' ')) !== false) {
+                $at[(string) $c['id']] = $pos;
+                $hay = substr_replace($hay, str_repeat('#', strlen($full)), $pos + 1, strlen($full));
+            }
+        }
+        foreach ($candidates as $c) {
+            if (isset($at[(string) $c['id']])) {
+                continue;
+            }
+            $first = null;
+            foreach (explode(' ', self::plain((string) $c['name'])) as $word) {
+                if (strlen($word) < 3 || ($shared[$word] ?? 0) !== 1 || in_array($word, self::NOT_A_NAME, true)) {
+                    continue;
+                }
+                $pos = strpos($hay, ' '.$word.' ');
+                if ($pos !== false && ($first === null || $pos < $first)) {
+                    $first = $pos;
+                }
+            }
+            if ($first !== null) {
+                $at[(string) $c['id']] = $first;
+            }
+        }
+        asort($at, SORT_NUMERIC);
+
+        return array_map('strval', array_keys($at));
+    }
+
+    /** A failure message with every id taken out, so a result never holds a part of a ballot. */
+    public static function safe(string $message): string
+    {
+        $message = (string) preg_replace('/offending ids:.*$/is', '', $message);
+        $message = (string) preg_replace('/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i', '', $message);
+
+        return mb_substr(trim((string) preg_replace('/\s+/u', ' ', $message)), 0, 300);
+    }
+
+    /**
+     * The races open to the person in one phase: one race for each election, the race the ballot
+     * page shows them. The read starts from the person's own places.
+     *
+     * @return list<array{election: Election, race: ElectionRace, label: string, place: string}>
+     */
+    private function openRaces(string $userId, string $status): array
+    {
+        $places = DB::table('residency_confirmations')->where('user_id', $userId)->where('is_active', true)->limit(self::PLACE_CAP)
+            ->pluck('jurisdiction_id')->map(fn ($id) => (string) $id)->all();
+        if ($places === []) {
+            return [];
+        }
+        $out = [];
+        foreach (Election::query()->whereIn('jurisdiction_id', $places)->where('status', $status)->orderBy('id')->limit(self::ELECTION_CAP)->get() as $election) {
+            $best = RaceFootprint::bestRaceForUser($userId, (string) $election->id);
+            $race = $best === null ? null : ElectionRace::query()->find((string) $best->race_id);
+            // A board race of an organization has its own electorate. The page is the way to that ballot.
+            if ($race === null || ($race->electorate_type ?? ElectionRace::ELECTORATE_RESIDENTS) !== ElectionRace::ELECTORATE_RESIDENTS) {
+                continue;
+            }
+            $out[] = ['election' => $election, 'race' => $race, 'label' => ElectionController::raceLabel($race), 'place' => (string) ($race->jurisdiction?->name ?? '')];
+        }
+
+        return $out;
+    }
+
+    /**
+     * The race the person means. One open race needs no name. With more, the name of the race or
+     * of its place must be in the words.
+     *
+     * @param  list<array{election: Election, race: ElectionRace, label: string, place: string}>  $races
+     * @return array{election: Election, race: ElectionRace, label: string, place: string}|null
+     */
+    private static function pickRace(array $races, string $named, string $text): ?array
+    {
+        if (count($races) === 1) {
+            return $races[0];
+        }
+        $hay = ' '.self::plain($named.' '.$text).' ';
+        $hits = [];
+        foreach ($races as $r) {
+            foreach ([self::plain($r['label']), self::plain($r['place'])] as $needle) {
+                if ($needle !== '' && str_contains($hay, ' '.$needle.' ')) {
+                    $hits[] = $r;
+                    break;
+                }
+            }
+        }
+
+        return count($hits) === 1 ? $hits[0] : null;
+    }
+
+    /**
+     * The people of one race the person may choose: finalists first, then the others the ballot
+     * path accepts. The read is held to one race and a fixed number of rows.
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    private function candidates(ElectionRace $race, string $toolId): array
+    {
+        return $this->people($race, $toolId)
+            ->orderByRaw('case when c.status = ? then 0 else 1 end', [Candidacy::STATUS_FINALIST])->orderBy('c.validated_at')->orderBy('c.id')
+            ->limit(self::CANDIDATE_CAP)->get(['c.id', 'u.name', 'u.display_name'])
+            ->map(fn ($row) => ['id' => (string) $row->id, 'name' => (string) ($row->display_name ?: $row->name)])->all();
+    }
+
+    /**
+     * The names of chosen people of one race, by id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    private function namesOf(ElectionRace $race, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->people($race, null)->whereIn('c.id', array_slice($ids, 0, self::CANDIDATE_CAP))->get(['c.id', 'u.name', 'u.display_name']) as $row) {
+            $out[(string) $row->id] = (string) ($row->display_name ?: $row->name);
+        }
+
+        return $out;
+    }
+
+    /** The candidacies of one race with the person behind each. With a tool, only the statuses that tool may choose. */
+    private function people(ElectionRace $race, ?string $toolId): \Illuminate\Database\Query\Builder
+    {
+        return CommunityMode::joinedUsers(DB::table('candidacies as c')->join('users as u', 'u.id', '=', 'c.user_id'), 'u')
+            ->where('c.race_id', (string) $race->id)->whereNull('c.deleted_at')
+            ->when($toolId !== null, fn ($q) => $q->whereIn('c.status', self::statuses((string) $toolId)));
+    }
+
+    /** @return list<string> the candidacy statuses a tool may choose, the same as its page accepts */
+    private static function statuses(string $toolId): array
+    {
+        return $toolId === self::CAST
+            ? BallotSubmission::RANKABLE_STATUSES
+            : [Candidacy::STATUS_VALIDATED, Candidacy::STATUS_IN_POOL, Candidacy::STATUS_FINALIST];
+    }
+
+    /**
+     * The chosen ids in order, and the names that matched nobody. A model gives a list of names.
+     * The phrase router gives the person's words whole, and the names are found inside them.
+     *
+     * @param  list<array{id: string, name: string}>  $candidates
+     * @param  array<string, mixed>  $args
+     * @return array{0: list<string>, 1: list<string>}
+     */
+    private function resolve(ElectionRace $race, string $toolId, array $candidates, array $args, string $text): array
+    {
+        $entries = [];
+        foreach (['ranking', 'candidates'] as $key) {
+            $given = $args[$key] ?? null;
+            foreach (is_array($given) ? $given : (is_string($given) ? [$given] : []) as $entry) {
+                if (is_string($entry) && trim($entry) !== '') {
+                    $entries[] = trim($entry);
+                }
+            }
+        }
+        if ($entries === []) {
+            return [$text === '' ? [] : self::inOrder($text, $candidates), []];
+        }
+        $known = array_column($candidates, 'id');
+        $ids = [];
+        $missing = [];
+        foreach (array_slice($entries, 0, self::CANDIDATE_CAP) as $entry) {
+            $found = Str::isUuid($entry) && in_array(strtolower($entry), $known, true) ? [strtolower($entry)] : self::inOrder($entry, $candidates);
+            if ($found === []) {
+                // A person outside the first rows of the race is looked up by name. One match is taken. None, or more than one, is not.
+                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], mb_strtolower($entry)).'%';
+                $rows = $this->people($race, $toolId)->where(fn ($w) => $w->whereRaw('lower(u.name) like ?', [$like])->orWhereRaw('lower(u.display_name) like ?', [$like]))
+                    ->limit(2)->pluck('c.id');
+                $found = $rows->count() === 1 ? [(string) $rows[0]] : [];
+            }
+            if ($found === []) {
+                $missing[] = mb_substr($entry, 0, 80);
+            }
+            foreach ($found as $id) {
+                if (! in_array($id, $ids, true)) {
+                    $ids[] = $id;
+                }
+            }
+        }
+
+        return [$ids, $missing];
+    }
+
+    /**
+     * Makes the ballot card: one approval request with the choices under a seal. An earlier card
+     * of the same kind is closed first, so one card waits at a time.
+     *
+     * @param  array{election: Election, race: ElectionRace, label: string, place: string}  $race
+     * @param  list<string>  $ids
+     */
+    private function file(string $userId, string $toolId, array $race, array $ids): string
+    {
+        DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', $toolId)->where('status', 'pending')
+            ->update(['status' => 'rejected', 'decided_via' => 'replaced', 'decided_at' => now(), 'sealed' => null, 'updated_at' => now()]);
+        // High risk: the room voice does not approve it. The words of the request name the race and no candidate.
+        $card = $this->approvals->create($userId, [
+            'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES,
+            'title' => mb_substr(($toolId === self::CAST ? 'Cast your ballot: ' : 'Approve on the open ballot: ').$race['label'], 0, 200),
+            'detail' => 'Your choices are not shown here. Open the assistant on your own signed-in screen. The ballot card there shows every choice in order. Approve it there. A yes given here casts nothing.',
+        ]);
+        $id = (string) $card->id;
+        DB::table('assistant_approvals')->where('id', $id)->update([
+            'tool' => $toolId, 'tool_args' => json_encode(['card' => $id]),
+            'sealed' => BallotSeal::seal($id, $userId, ['election_id' => (string) $race['election']->id, 'race_id' => (string) $race['race']->id, 'choices' => array_values($ids)]),
+        ]);
+
+        return $id;
+    }
+
+    /**
+     * Casts the ranked ballot as the person, through the call the ballot page makes.
+     *
+     * @param  list<string>  $ids
+     * @return array{0: bool, 1: string, 2: ?array{hash: string, salt: string}}
+     */
+    private function castRanked(User $user, string $raceId, array $ids): array
+    {
+        $race = ElectionRace::query()->find($raceId);
+        if ($race === null) {
+            return [false, 'Nothing was cast. That race is not on this node any more.', null];
+        }
+        $this->receipts->take();
+        $this->engine->file('F-IND-007', $user, [
+            'race_id' => (string) $race->id,
+            'rankings' => $ids,
+            'jurisdiction_id' => (string) $race->jurisdiction_id,
+        ]);
+        // The receipt goes to the person's screen once, as the ballot page shows it. It is stored nowhere.
+        $receipt = $this->receipts->take();
+
+        return [true, self::CAST_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
+    }
+
+    /**
+     * Records the approvals as the person, through the gate and the service the open ballot page uses.
+     *
+     * @param  list<string>  $ids
+     * @return array{0: bool, 1: string}
+     */
+    private function castApprovals(User $user, string $electionId, array $ids): array
+    {
+        $done = 0;
+        $refused = null;
+        foreach ($ids as $id) {
+            try {
+                $candidacy = Candidacy::query()->where('election_id', $electionId)->find($id);
+                if ($candidacy === null) {
+                    throw new ConstitutionalViolation('One of the people chosen is not in this election.', 'Art. II §2');
+                }
+                ApprovalController::assertFootprint($user, $candidacy);
+                $this->openBallot->cast($user, $candidacy);
+                $done++;
+            } catch (ConstitutionalViolation $no) {
+                $refused ??= self::safe($no->getMessage());
+            }
+        }
+        if ($refused === null) {
+            return [true, self::APPROVE_DONE];
+        }
+
+        return [false, ($done > 0 ? 'Some of your approvals were recorded, and some were not. ' : 'Nothing was recorded. ').$refused];
+    }
+
+    /** Lower case words with one space between them. Marks and signs become spaces. */
+    private static function plain(string $s): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower($s))));
+    }
+
+    /** @return array{text: string, data: array<string, mixed>} */
+    private static function say(string $text): array
+    {
+        return ['text' => $text, 'data' => []];
+    }
+}

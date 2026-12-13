@@ -43,8 +43,13 @@ class Approvals
     /** True when this call decided it. A request that is expired or already decided stays as it is. */
     public function decide(string $uid, string $id, bool $approve, string $via): bool
     {
-        return DB::table('assistant_approvals')->where('id', $id)->where('user_id', $uid)->where('status', 'pending')->where('expires_at', '>', now())
+        $decided = DB::table('assistant_approvals')->where('id', $id)->where('user_id', $uid)->where('status', 'pending')->where('expires_at', '>', now())
             ->update(['status' => $approve ? 'approved' : 'rejected', 'decided_via' => $via, 'decided_at' => now(), 'updated_at' => now()]) === 1;
+        // W-0602: a ballot card that is decided here, or is past its time, loses its sealed choices at once.
+        // A yes given here casts nothing: a ballot is approved only on its own card, which shows every choice.
+        BallotSeal::destroyDecided($uid, $id);
+
+        return $decided;
     }
 
     /** What the room voice loop is doing. Held for two minutes in the cache, never stored. */

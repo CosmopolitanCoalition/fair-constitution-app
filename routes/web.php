@@ -392,6 +392,13 @@ Route::middleware('auth')->prefix('assistant-conversation')->group(function () {
     Route::post('/new', [$oc, 'fresh'])->middleware('throttle:20,1,jv-ocv-new')->name('assistant-conversation.new');
     Route::delete('/{id}', [$oc, 'destroy'])->whereUuid('id')->middleware('throttle:20,1,jv-ocv-delete')->name('assistant-conversation.destroy');
 });
+// W-0602 - the assistant's ballot cards: the person reads the waiting cards with every choice, then approves or refuses one. Read with POST, so no choice rides in an address.
+Route::middleware('auth')->prefix('assistant-ballot-cards')->group(function () {
+    $bc = \App\Http\Controllers\Personal\BallotCardController::class;
+    Route::post('/', [$bc, 'open'])->middleware('throttle:120,1,jv-blt-open')->name('assistant-ballot-cards.open');
+    Route::post('/{id}/approve', [$bc, 'approve'])->whereUuid('id')->middleware('throttle:20,1,jv-blt-approve')->name('assistant-ballot-cards.approve');
+    Route::post('/{id}/refuse', [$bc, 'refuse'])->whereUuid('id')->middleware('throttle:20,1,jv-blt-refuse')->name('assistant-ballot-cards.refuse');
+});
 
 // The floating messenger and call dock — JSON for the shell, signed-in session only.
 Route::middleware('auth')->prefix('messenger')->group(function () {

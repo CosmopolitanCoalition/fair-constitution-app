@@ -1,0 +1,130 @@
+<script setup>
+/**
+ * Assistant/BallotCards — the ballot cards of the assistant (W-0602).
+ *
+ * A card shows the race and every choice in order. The person can move a choice up or down,
+ * take one off, or add a name from the ballot. Nothing is cast before the person approves.
+ * The choices are read from the node for this screen only. They are kept in this component's
+ * memory and nowhere else: not in the stored thread and not in the browser's storage.
+ * After the person approves, the card says only that the ballot was cast. A ranked ballot also
+ * shows its receipt once, the same receipt the ballot page shows.
+ */
+import { onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import Btn from '@/Components/Ui/Btn.vue';
+
+/* `turn` is the id of the newest line of the thread. When it changes, the waiting cards are read again. */
+const props = defineProps({ turn: { type: String, default: '' } });
+const { t } = useI18n();
+const cards = ref([]);
+const busy = ref(false);
+const failed = ref('');
+const done = ref(null); // { ok, text, receipt } of the card decided last on this screen
+const adding = ref({}); // card id -> the id picked in the "add a name" list
+
+/* Each card gets its own lists to change. `others` holds the names not chosen yet. A card the person already changed keeps its changes. */
+const hold = list => {
+    cards.value = (list || []).map(c => cards.value.find(old => old.id === c.id && old.changed) || { ...c, choices: [...c.choices], others: [...c.others], changed: false });
+};
+
+async function post(path, body) {
+    const { data } = await window.axios.post(`/assistant-ballot-cards${path}`, body ?? {});
+    return data;
+}
+async function load() {
+    try {
+        const before = cards.value.map(c => c.id);
+        hold((await post('')).cards);
+        // A card that was not here before replaces the answer of the card decided last.
+        if (cards.value.some(c => !before.includes(c.id))) done.value = null;
+    } catch { /* No card shows. The assistant's words still tell the person what waits. */ }
+}
+function move(card, i, by) {
+    const j = i + by;
+    if (j < 0 || j >= card.choices.length) return;
+    const [one] = card.choices.splice(i, 1);
+    card.choices.splice(j, 0, one);
+    card.changed = true;
+}
+function takeOff(card, i) {
+    if (card.choices.length < 2) return;
+    card.others.push(...card.choices.splice(i, 1));
+    card.changed = true;
+}
+function add(card) {
+    const at = card.others.findIndex(o => o.id === adding.value[card.id]);
+    if (at < 0) return;
+    card.choices.push(...card.others.splice(at, 1));
+    adding.value[card.id] = '';
+    card.changed = true;
+}
+async function decide(card, approve) {
+    if (busy.value) return;
+    busy.value = true; failed.value = '';
+    try {
+        // The order goes with the yes only when the person changed it on the card.
+        const data = await post(`/${card.id}/${approve ? 'approve' : 'refuse'}`, approve && card.changed ? { rankings: card.choices.map(c => c.id) } : {});
+        done.value = approve ? { ok: data.ok, text: data.text, receipt: data.receipt || null } : { ok: true, text: t('c_personal.blt_refused'), receipt: null };
+        hold(data.cards);
+    } catch (e) {
+        failed.value = e?.response?.data?.message || t('c_personal.blt_gone');
+        hold(e?.response?.data?.cards);
+    } finally { busy.value = false; }
+}
+onMounted(load);
+watch(() => props.turn, load);
+</script>
+
+<template>
+    <div class="ballot-cards">
+        <section v-for="card in cards" :key="card.id" class="ballot-card" :aria-label="t('c_personal.blt_card')">
+            <p class="ballot-card-head">{{ card.kind === 'ranked' ? t('c_personal.blt_card') : t('c_personal.blt_card_approval') }}</p>
+            <strong>{{ card.race.label }}</strong>
+            <p class="muted">{{ card.kind === 'ranked' ? t('c_personal.blt_order_intro', { seats: card.race.seats }) : t('c_personal.blt_approval_intro') }}</p>
+            <component :is="card.kind === 'ranked' ? 'ol' : 'ul'" class="ballot-card-list">
+                <li v-for="(c, i) in card.choices" :key="c.id">
+                    <span class="ballot-card-name">{{ c.name || t('c_personal.blt_no_name') }}</span>
+                    <span class="ballot-card-acts">
+                        <Btn v-if="card.kind === 'ranked'" variant="ghost" size="sm" :disabled="busy || i === 0" :aria-label="t('c_personal.blt_up', { name: c.name })" @click="move(card, i, -1)">{{ t('c_personal.blt_up_short') }}</Btn>
+                        <Btn v-if="card.kind === 'ranked'" variant="ghost" size="sm" :disabled="busy || i === card.choices.length - 1" :aria-label="t('c_personal.blt_down', { name: c.name })" @click="move(card, i, 1)">{{ t('c_personal.blt_down_short') }}</Btn>
+                        <Btn variant="ghost" size="sm" :disabled="busy || card.choices.length < 2" :aria-label="t('c_personal.blt_off', { name: c.name })" @click="takeOff(card, i)">{{ t('c_personal.blt_off_short') }}</Btn>
+                    </span>
+                </li>
+            </component>
+            <div v-if="card.others.length" class="ballot-card-add">
+                <label :for="'blt-add-' + card.id">{{ t('c_personal.blt_add') }}</label>
+                <select :id="'blt-add-' + card.id" v-model="adding[card.id]" :disabled="busy">
+                    <option value="">{{ t('c_personal.blt_add_pick') }}</option>
+                    <option v-for="o in card.others" :key="o.id" :value="o.id">{{ o.name }}</option>
+                </select>
+                <Btn variant="secondary" size="sm" :disabled="busy || !adding[card.id]" @click="add(card)">{{ t('c_personal.blt_add_do') }}</Btn>
+            </div>
+            <p class="muted">{{ t('c_personal.blt_kept') }}</p>
+            <div class="ballot-card-row">
+                <Btn variant="primary" size="sm" :disabled="busy" @click="decide(card, true)">{{ card.kind === 'ranked' ? t('c_personal.blt_approve') : t('c_personal.blt_approve_approval') }}</Btn>
+                <Btn variant="secondary" size="sm" :disabled="busy" @click="decide(card, false)">{{ t('c_personal.blt_refuse') }}</Btn>
+            </div>
+        </section>
+        <p v-if="failed" class="field-error" role="alert">{{ failed }}</p>
+        <section v-if="done" class="ballot-card" role="status">
+            <p>{{ done.text }}</p>
+            <template v-if="done.receipt">
+                <p class="muted">{{ t('c_personal.blt_receipt_intro') }}</p>
+                <p class="ballot-card-receipt"><span>{{ t('c_personal.blt_receipt_hash') }}</span> <code>{{ done.receipt.hash }}</code></p>
+                <p class="ballot-card-receipt"><span>{{ t('c_personal.blt_receipt_salt') }}</span> <code>{{ done.receipt.salt }}</code></p>
+            </template>
+        </section>
+    </div>
+</template>
+
+<style scoped>
+.ballot-cards { display: flex; flex-direction: column; gap: .5rem; }
+.ballot-card { padding: .5rem .6rem; border: 1px solid var(--gov-border); border-radius: var(--radius-sm); background: var(--gov-surface); display: flex; flex-direction: column; gap: .35rem; }
+.ballot-card-head { font-size: var(--text-sm); font-weight: 600; }
+.ballot-card-list { margin: 0; padding-inline-start: 1.4rem; display: flex; flex-direction: column; gap: .2rem; }
+.ballot-card-list li { display: list-item; }
+.ballot-card-name { overflow-wrap: anywhere; }
+.ballot-card-acts { display: inline-flex; flex-wrap: wrap; gap: .2rem; margin-inline-start: .4rem; }
+.ballot-card-add, .ballot-card-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ballot-card-receipt code { overflow-wrap: anywhere; font-size: var(--text-sm); }
+</style>

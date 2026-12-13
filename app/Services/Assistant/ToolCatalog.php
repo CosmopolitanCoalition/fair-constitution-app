@@ -50,6 +50,8 @@ class ToolCatalog
         'organizations' => ['name' => 'Organizations', 'note' => 'Lists the organizations you belong to.'],
         'node' => ['name' => 'This node', 'note' => 'Health of this node and outside accounts.'],
         'screens' => ['name' => 'Screens', 'note' => 'Opens a page on this screen or on one of your paired screens.'],
+        // Lane ballot-path (W-0602).
+        'voting' => ['name' => 'Voting', 'note' => 'Carries your choices to a ballot. Nothing is cast before you approve the ballot card.'],
     ];
 
     /**
@@ -77,6 +79,9 @@ class ToolCatalog
         ['id' => 'my_organizations', 'name' => 'My organizations', 'toolkit' => 'organizations', 'does' => 'List the organizations you belong to now.', 'reads' => 'The names of the organizations you are an active member of.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Which organizations am I in', 'My organizations'], 'store' => 'organization_records', 'state' => 'partial'],
         ['id' => 'show_page', 'name' => 'Show a page on a screen', 'toolkit' => 'screens', 'does' => 'Open a page on this screen, or on one of your paired screens when you name it. Give the page, for example calendar, tasks, notes, messages, home or media.', 'reads' => 'The names of your paired screens and of the screens of your household.', 'writes' => 'Which page a screen shows. Nothing you said is kept.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Show my', 'Show the', 'Open my', 'Open the', 'Go to my'], 'store' => null, 'state' => 'built'],
         ['id' => 'admin', 'name' => 'Provider admin (Twilio, cloud reads)', 'toolkit' => 'node', 'does' => 'Allow-listed actions on outside accounts.', 'reads' => 'Account details at an outside provider.', 'writes' => 'Changes at an outside provider, only after you approve them.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => [], 'store' => 'vault', 'state' => 'planned'],
+        // Lane ballot-path (W-0602). These two make their own approval card, with the choices under a seal, so their class is W and not A.
+        ['id' => 'blt_cast_ballot', 'name' => 'Cast my ballot', 'toolkit' => 'voting', 'does' => 'Prepare your ranked ballot for a race that is open to you. Give the names in your order of choice. You see the race and the full ranking on a ballot card, and the ballot is cast only after you approve that card.', 'reads' => 'The races open to you and the names on the ballot.', 'writes' => 'One ballot, cast as you, after you approve the ballot card. Your ranking is kept only under a seal on that card and is destroyed when the card is approved, refused or ten minutes old.', 'class' => 'W', 'min_surface' => 'S1', 'phrases' => ['Cast my ballot', 'Rank my ballot', 'Mark my ballot', 'Fill in my ballot'], 'store' => null, 'state' => 'built'],
+        ['id' => 'blt_ballot_approve', 'name' => 'Approve on the open ballot', 'toolkit' => 'voting', 'does' => 'Prepare your approvals for the open ballot, the first phase of an election. Give the names you approve. You see the race and every name on a card, and the approvals are recorded only after you approve that card.', 'reads' => 'The races open to you and the names on the open ballot.', 'writes' => 'Your approvals, recorded as you, after you approve the card. Your choices are kept only under a seal on that card and are destroyed when the card is approved, refused or ten minutes old.', 'class' => 'W', 'min_surface' => 'S1', 'phrases' => ['On the open ballot approve', 'Open ballot approve', 'Approve on the open ballot'], 'store' => null, 'state' => 'built'],
     ];
 
     /** The tools a guest on a shared display may use, to read only. */

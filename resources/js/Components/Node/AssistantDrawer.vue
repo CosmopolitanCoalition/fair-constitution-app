@@ -7,6 +7,7 @@ import { useAssistant } from '@/composables/useAssistant.js';
 import { captureDisplay, capturePage, displayCaptureSupported, wantsPicture } from '@/lib/screenPicture.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import BallotCards from '@/Components/Assistant/BallotCards.vue';
 
 const { t } = useI18n();
 const page = usePage();
@@ -129,6 +130,8 @@ function onKey(e) { if (e.key === 'Escape') close(); }
                 <p v-else-if="m.picture" class="muted drawer-pictured">{{ t('c_personal.shr_dropped') }}</p>
             </div>
         </div>
+        <!-- W-0602: a ballot tool answered last. Its card shows the race and every choice, and the person approves it there. -->
+        <BallotCards v-if="thread.length && !thread[thread.length - 1].pending && /^blt_/.test(thread[thread.length - 1].tool || '')" :turn="String(thread[thread.length - 1].id)" />
         <!-- The person decides about a picture of the screen. Nothing is taken before a share button is pressed. -->
         <section v-if="ask" class="drawer-approval" :aria-label="t('c_personal.shr_card')">
             <p class="drawer-approval-head">{{ t('c_personal.shr_card') }}</p>

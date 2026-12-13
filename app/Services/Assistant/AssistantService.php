@@ -203,6 +203,8 @@ class AssistantService
             'journal' => $this->journalArgs($best['p'], $rest),
             // W-0591: the page and the screen are read from the words ("show my calendar on the tv").
             'show_page' => \App\Services\Devices\ScreenActs::words($norm),
+            // Lane ballot-path (W-0602): the ballot tools read the names from the person's own words.
+            'blt_cast_ballot', 'blt_ballot_approve' => ['text' => $message],
             default => [],
         };
 
@@ -643,6 +645,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],
             'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
             'show_page' => ['page' => ['type' => 'string', 'description' => 'The page to open: calendar, tasks, notes, messages, home, media, or the id of a page'], 'device' => ['type' => 'string', 'description' => 'The name of a paired screen. Leave out to open the page on the screen the person asks from']],
+            // Lane ballot-path (W-0602).
+            'blt_cast_ballot' => ['ranking' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the candidates in the person\'s order, first choice first, as the person said them'], 'race' => ['type' => 'string', 'description' => 'The name of the race or of its place. Needed only when more than one race is open to the person']],
+            'blt_ballot_approve' => ['candidates' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the candidates the person approves, as the person said them'], 'race' => ['type' => 'string', 'description' => 'The name of the race or of its place. Needed only when more than one race is open to the person']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

@@ -1,0 +1,1052 @@
+{
+    "about": "Every constitutional form and the assistant tool that can file it. Written by: php artisan assistant:tool-coverage --write --note=\"why the list changed\". The pin test compares with_no_tool with the code.",
+    "total_forms": 132,
+    "notes": {
+        "without_general_form_tool": "W-0602, first pin. The ballot card files F-IND-007. No other form has a tool on a node without the general form tool.",
+        "with_general_form_tool": "W-0602, first pin, written by hand from the field list of the general form tool at its first commit (W-0595, W-0596): 19 forms. Run the command with --write on a node that has that tool to confirm it."
+    },
+    "with_no_tool": {
+        "without_general_form_tool": [
+            "F-LEG-037",
+            "F-LEG-038",
+            "F-IND-001",
+            "F-IND-002",
+            "F-IND-003",
+            "F-IND-004",
+            "F-IND-005",
+            "F-IND-006",
+            "F-IND-008",
+            "F-IND-009",
+            "F-IND-010",
+            "F-IND-011",
+            "F-IND-012",
+            "F-IND-013",
+            "F-IND-014",
+            "F-IND-015",
+            "F-IND-016",
+            "F-IND-017",
+            "F-IND-019",
+            "F-IND-020",
+            "F-IND-021",
+            "F-IND-022",
+            "F-IND-023",
+            "F-IND-024",
+            "F-IND-025",
+            "F-IND-026",
+            "F-IND-027",
+            "F-CAN-001",
+            "F-CAN-002",
+            "F-CAN-003",
+            "F-ORG-001",
+            "F-ORG-002",
+            "F-ORG-003",
+            "F-ORG-004",
+            "F-ORG-005",
+            "F-ORG-006",
+            "F-ORG-007",
+            "F-ORG-008",
+            "F-ORG-009",
+            "F-ORG-010",
+            "F-ORG-011",
+            "F-ELB-001",
+            "F-ELB-002",
+            "F-ELB-003",
+            "F-ELB-004",
+            "F-ELB-005",
+            "F-ELB-006",
+            "F-ELB-008",
+            "F-LEG-001",
+            "F-LEG-002",
+            "F-LEG-003",
+            "F-LEG-004",
+            "F-LEG-005",
+            "F-LEG-006",
+            "F-LEG-007",
+            "F-LEG-008",
+            "F-LEG-009",
+            "F-LEG-010",
+            "F-LEG-011",
+            "F-LEG-012",
+            "F-LEG-013",
+            "F-LEG-014",
+            "F-LEG-015",
+            "F-LEG-016",
+            "F-LEG-017",
+            "F-LEG-018",
+            "F-LEG-019",
+            "F-LEG-020",
+            "F-LEG-021",
+            "F-LEG-022",
+            "F-LEG-023",
+            "F-LEG-024",
+            "F-LEG-025",
+            "F-LEG-026",
+            "F-LEG-027",
+            "F-LEG-028",
+            "F-LEG-029",
+            "F-LEG-030",
+            "F-LEG-031",
+            "F-LEG-032",
+            "F-LEG-033",
+            "F-LEG-034",
+            "F-LEG-035",
+            "F-LEG-036",
+            "F-LEG-039",
+            "F-SPK-001",
+            "F-SPK-002",
+            "F-SPK-003",
+            "F-SPK-004",
+            "F-SPK-005",
+            "F-SPK-006",
+            "F-SPK-007",
+            "F-SPK-008",
+            "F-SPK-009",
+            "F-CHR-001",
+            "F-CHR-002",
+            "F-CHR-003",
+            "F-CHR-004",
+            "F-CHR-005",
+            "F-CHR-006",
+            "F-EXE-001",
+            "F-EXE-002",
+            "F-EXE-003",
+            "F-EXE-004",
+            "F-EXE-005",
+            "F-BOG-001",
+            "F-BOG-002",
+            "F-JDG-001",
+            "F-JDG-002",
+            "F-JDG-003",
+            "F-JDG-004",
+            "F-JDG-005",
+            "F-JDG-006",
+            "F-JDG-007",
+            "F-JDG-008",
+            "F-JDG-009",
+            "F-JDG-010",
+            "F-JDG-011",
+            "F-JDG-012",
+            "F-JDG-013",
+            "F-JDG-014",
+            "F-ADV-001",
+            "F-ADV-002",
+            "F-ADV-003",
+            "F-ADV-004",
+            "F-SOC-001",
+            "F-SOC-002",
+            "F-SOC-003",
+            "F-SOC-004",
+            "F-EDU-001",
+            "F-EDU-002"
+        ],
+        "with_general_form_tool": [
+            "F-LEG-037",
+            "F-LEG-038",
+            "F-IND-001",
+            "F-IND-002",
+            "F-IND-005",
+            "F-IND-006",
+            "F-IND-008",
+            "F-IND-016",
+            "F-IND-017",
+            "F-IND-021",
+            "F-IND-022",
+            "F-IND-023",
+            "F-IND-024",
+            "F-ORG-001",
+            "F-ORG-002",
+            "F-ORG-003",
+            "F-ORG-004",
+            "F-ORG-005",
+            "F-ORG-006",
+            "F-ORG-007",
+            "F-ORG-008",
+            "F-ORG-010",
+            "F-ORG-011",
+            "F-ELB-001",
+            "F-ELB-002",
+            "F-ELB-003",
+            "F-ELB-004",
+            "F-ELB-005",
+            "F-ELB-006",
+            "F-ELB-008",
+            "F-LEG-001",
+            "F-LEG-002",
+            "F-LEG-003",
+            "F-LEG-004",
+            "F-LEG-005",
+            "F-LEG-006",
+            "F-LEG-007",
+            "F-LEG-008",
+            "F-LEG-009",
+            "F-LEG-010",
+            "F-LEG-011",
+            "F-LEG-012",
+            "F-LEG-013",
+            "F-LEG-014",
+            "F-LEG-015",
+            "F-LEG-016",
+            "F-LEG-017",
+            "F-LEG-018",
+            "F-LEG-019",
+            "F-LEG-020",
+            "F-LEG-021",
+            "F-LEG-022",
+            "F-LEG-023",
+            "F-LEG-024",
+            "F-LEG-025",
+            "F-LEG-026",
+            "F-LEG-027",
+            "F-LEG-028",
+            "F-LEG-029",
+            "F-LEG-030",
+            "F-LEG-031",
+            "F-LEG-032",
+            "F-LEG-033",
+            "F-LEG-034",
+            "F-LEG-035",
+            "F-LEG-036",
+            "F-LEG-039",
+            "F-SPK-001",
+            "F-SPK-002",
+            "F-SPK-003",
+            "F-SPK-004",
+            "F-SPK-005",
+            "F-SPK-006",
+            "F-SPK-007",
+            "F-SPK-008",
+            "F-SPK-009",
+            "F-CHR-001",
+            "F-CHR-002",
+            "F-CHR-003",
+            "F-CHR-004",
+            "F-CHR-005",
+            "F-CHR-006",
+            "F-EXE-001",
+            "F-EXE-002",
+            "F-EXE-003",
+            "F-EXE-004",
+            "F-EXE-005",
+            "F-BOG-001",
+            "F-BOG-002",
+            "F-JDG-001",
+            "F-JDG-002",
+            "F-JDG-003",
+            "F-JDG-004",
+            "F-JDG-005",
+            "F-JDG-006",
+            "F-JDG-007",
+            "F-JDG-008",
+            "F-JDG-009",
+            "F-JDG-010",
+            "F-JDG-011",
+            "F-JDG-012",
+            "F-JDG-013",
+            "F-JDG-014",
+            "F-ADV-001",
+            "F-ADV-002",
+            "F-ADV-003",
+            "F-ADV-004",
+            "F-SOC-002",
+            "F-SOC-003",
+            "F-SOC-004",
+            "F-EDU-001",
+            "F-EDU-002"
+        ]
+    },
+    "written_for": "without_general_form_tool",
+    "forms": [
+        {
+            "id": "F-LEG-037",
+            "name": "Judicial Nomination Proposal",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-038",
+            "name": "Judicial Committee Designation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-001",
+            "name": "Individual Registration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-002",
+            "name": "Profile Management",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-003",
+            "name": "Residency Declaration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-004",
+            "name": "Identity Verification Submission",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-005",
+            "name": "GPS Residency Ping",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-006",
+            "name": "Residency Verification Confirmation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-007",
+            "name": "Ballot Submission (Ranked Choice)",
+            "via": "own",
+            "tool": "blt_cast_ballot"
+        },
+        {
+            "id": "F-IND-008",
+            "name": "Referendum Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-009",
+            "name": "Petition Creation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-010",
+            "name": "Petition Signature",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-011",
+            "name": "Candidacy Registration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-012",
+            "name": "Organization Registration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-013",
+            "name": "Organization Membership Application",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-014",
+            "name": "Worker Registration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-015",
+            "name": "Advocate Registration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-016",
+            "name": "Constitutional Challenge Filing",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-017",
+            "name": "Civil/Criminal Case Filing",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-019",
+            "name": "Work Application",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-020",
+            "name": "Resident Agreement",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-021",
+            "name": "Share Trade",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-022",
+            "name": "Marketplace Listing / Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-023",
+            "name": "Funds Transfer",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-024",
+            "name": "Asset Registration / Transfer",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-025",
+            "name": "Individual Endorsement",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-026",
+            "name": "Individual Endorsement Withdrawal",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-IND-027",
+            "name": "Appeal Filing",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-CAN-001",
+            "name": "Campaign Profile Setup",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-CAN-002",
+            "name": "Endorsement Request",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-CAN-003",
+            "name": "Candidacy Withdrawal",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-001",
+            "name": "Organization Profile Management",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-002",
+            "name": "Candidate Endorsement Grant",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-003",
+            "name": "Board Election Administration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-004",
+            "name": "Worker Board Election Administration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-005",
+            "name": "Ownership Transfer Initiation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-006",
+            "name": "Public-Private Conversion Request",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-007",
+            "name": "Organization Dissolution",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-008",
+            "name": "Organization Market Participation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-009",
+            "name": "Internal Restructuring",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-010",
+            "name": "Board Chair Election",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ORG-011",
+            "name": "Staff Delegation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ELB-001",
+            "name": "Election Scheduling Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ELB-002",
+            "name": "Candidate Validation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ELB-003",
+            "name": "Subdivision Boundary Drawing",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ELB-004",
+            "name": "Election Results Certification",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ELB-005",
+            "name": "Petition Signature Audit",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ELB-006",
+            "name": "Recount/Audit Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ELB-008",
+            "name": "Manual District Draw",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-001",
+            "name": "Oath of Office / Seating Acceptance",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-002",
+            "name": "Attendance Registration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-003",
+            "name": "Bill Introduction",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-004",
+            "name": "Floor Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-005",
+            "name": "Committee Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-006",
+            "name": "Public Record Statement",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-007",
+            "name": "Motion Submission",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-008",
+            "name": "Speaker Nomination/Election Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-009",
+            "name": "Committee Creation Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-010",
+            "name": "Committee Preference Ranking",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-011",
+            "name": "Committee Chair/Alternate Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-012",
+            "name": "Election Board Creation Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-013",
+            "name": "Administrative Office Creation Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-014",
+            "name": "Executive Committee Delegation Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-015",
+            "name": "Executive Office Creation/Conversion Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-016",
+            "name": "Department Creation Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-017",
+            "name": "Judiciary Creation Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-018",
+            "name": "Judiciary Conversion Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-019",
+            "name": "Common Good Corporation Creation Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-020",
+            "name": "Board of Governors Consent Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-021",
+            "name": "Judicial Nomination Consent Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-022",
+            "name": "Removal/Impeachment/Censure/Expulsion Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-023",
+            "name": "Referendum Delegation Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-024",
+            "name": "Emergency Powers Declaration Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-025",
+            "name": "Emergency Powers Renewal Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-026",
+            "name": "Monopoly Acquisition Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-027",
+            "name": "CGC Reorganization/Sale Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-028",
+            "name": "Cultural Institution Recognition Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-029",
+            "name": "Union Formation/Join Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-030",
+            "name": "Disintermediation Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-031",
+            "name": "Amendable Setting Change (via Bill)",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-032",
+            "name": "Rules of Order Adoption",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-033",
+            "name": "Ethics Code Adoption",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-034",
+            "name": "Referendum Act Modification Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-035",
+            "name": "Judiciary Override Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-036",
+            "name": "Vacancy Declaration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-LEG-039",
+            "name": "Budget Act",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SPK-001",
+            "name": "Session Call / Opening",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SPK-002",
+            "name": "Agenda Setting",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SPK-003",
+            "name": "Quorum Count Publication",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SPK-004",
+            "name": "Tie-Breaking Vote",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SPK-005",
+            "name": "Committee Assignment Administration",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SPK-006",
+            "name": "Member Priority Communication Facilitation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SPK-007",
+            "name": "Impeachment/Censure/Expulsion Presiding",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SPK-008",
+            "name": "Attendance Compulsion Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SPK-009",
+            "name": "Session Minutes Publication",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-CHR-001",
+            "name": "Committee Meeting Call",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-CHR-002",
+            "name": "Committee Agenda Setting",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-CHR-003",
+            "name": "Bill Referral to Floor",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-CHR-004",
+            "name": "Committee Report Filing",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-CHR-005",
+            "name": "Committee Meeting Open",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-CHR-006",
+            "name": "Committee Meeting Adjournment",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-EXE-001",
+            "name": "Board of Governors Nomination",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-EXE-002",
+            "name": "Department Policy Proposal",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-EXE-003",
+            "name": "Board Member Removal Request",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-EXE-004",
+            "name": "Department Investigation Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-EXE-005",
+            "name": "Executive Order/Decision",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-BOG-001",
+            "name": "Department Rule Implementation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-BOG-002",
+            "name": "Department Report Filing",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-001",
+            "name": "Case Acceptance / Panel Assignment",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-002",
+            "name": "Jury Selection Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-003",
+            "name": "Opinion / Ruling Filing",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-004",
+            "name": "Constitutional Finding",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-005",
+            "name": "Remedy Recommendation",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-006",
+            "name": "Judicial Remedy Application",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-007",
+            "name": "Emergency Powers Review",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-008",
+            "name": "Petition Constitutional Review",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-009",
+            "name": "Sentencing Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-010",
+            "name": "Warrant Issuance",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-011",
+            "name": "Hearing Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-012",
+            "name": "Deliberation Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-013",
+            "name": "Dismissal Order",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-JDG-014",
+            "name": "Motion or Evidence Ruling",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ADV-001",
+            "name": "Case Filing (on behalf of client)",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ADV-002",
+            "name": "Motion Filing",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ADV-003",
+            "name": "Evidence Submission",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-ADV-004",
+            "name": "Brief / Argument Filing",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SOC-001",
+            "name": "Social Thread / Post",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SOC-002",
+            "name": "File Testimony in Hall",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SOC-003",
+            "name": "Public-Square Removal (carve-out)",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-SOC-004",
+            "name": "Legal-Compliance Removal (physical law)",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-EDU-001",
+            "name": "Training Completion",
+            "via": "none",
+            "tool": null
+        },
+        {
+            "id": "F-EDU-002",
+            "name": "Training Material Publication",
+            "via": "none",
+            "tool": null
+        }
+    ]
+}
