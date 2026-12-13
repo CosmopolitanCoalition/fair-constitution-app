@@ -210,18 +210,18 @@ const STATUS_LABEL = computed(() => ({
 .agr-kind {
     margin: 0;
     font-size: var(--text-sm, 0.875rem);
-    color: var(--gov-fg-muted, #667);
+    color: var(--gov-fg-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
 .agr-title {
     margin: 0;
-    color: var(--gov-fg, #223);
+    color: var(--gov-fg);
     font-size: var(--text-lg, 1.25rem);
 }
 .agr-status-line {
     margin-block: var(--space-1, 0.25rem) 0;
-    color: var(--gov-fg-muted, #667);
+    color: var(--gov-fg-muted);
 }
 .agr-dates {
     display: flex;
@@ -231,11 +231,11 @@ const STATUS_LABEL = computed(() => ({
 }
 .agr-dates dt {
     font-size: var(--text-sm, 0.875rem);
-    color: var(--gov-fg-muted, #667);
+    color: var(--gov-fg-muted);
 }
 .agr-dates dd {
     margin: 0;
-    color: var(--gov-fg, #223);
+    color: var(--gov-fg);
 }
 .agr-sig-list {
     list-style: none;
@@ -246,10 +246,10 @@ const STATUS_LABEL = computed(() => ({
     gap: var(--space-2, 0.5rem);
 }
 .agr-signed {
-    color: var(--gov-fg, #223);
+    color: var(--gov-fg);
 }
 .agr-unsigned {
-    color: var(--gov-fg-muted, #667);
+    color: var(--gov-fg-muted);
 }
 .agr-terms-full {
     white-space: pre-wrap;
@@ -257,12 +257,12 @@ const STATUS_LABEL = computed(() => ({
 }
 .econ-note {
     font-size: var(--text-sm, 0.875rem);
-    color: var(--gov-fg-muted, #778);
+    color: var(--gov-fg-muted);
 }
 .agr-clauses,
 .agr-redlines {
     margin-block-start: var(--space-3, 1rem);
-    border-block-start: 1px solid var(--gov-border, #dde);
+    border-block-start: 1px solid var(--gov-border);
     padding-block-start: var(--space-3, 0.75rem);
 }
 .agr-clause,
@@ -286,7 +286,7 @@ const STATUS_LABEL = computed(() => ({
     margin-block-start: var(--space-2, 0.5rem);
 }
 .agr-err {
-    color: var(--gov-danger, #b00);
+    color: var(--gov-danger);
     font-size: var(--text-sm, 0.875rem);
 }
 </style>

@@ -110,8 +110,8 @@ const people = computed(() => (Number(props.place.population ?? 0) > 0 ? localeF
     color: inherit;
     text-decoration: none;
 }
-.jur-rail__link:hover { background: var(--gov-surface-raised, rgba(255, 255, 255, 0.05)); }
-.jur-rail__link[aria-current='page'] { background: var(--gov-primary-soft, rgba(124, 58, 237, 0.18)); font-weight: 600; }
+.jur-rail__link:hover { background: var(--gov-surface-raised); }
+.jur-rail__link[aria-current='page'] { background: var(--gov-primary-soft); font-weight: 600; }
 .jur-rail__link--muted { color: var(--gov-fg-subtle); cursor: default; }
 .jur-rail__hint { grid-column: 2; font-size: var(--text-xs); color: var(--gov-fg-muted); }
 .jur-rail__label { min-inline-size: 0; }

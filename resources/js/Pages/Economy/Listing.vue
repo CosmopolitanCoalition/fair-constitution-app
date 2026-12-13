@@ -223,9 +223,9 @@ function settle(orderId) {
     display: inline-block;
     margin-inline-start: 0.5rem;
     padding: 0.1rem 0.5rem;
-    border: 1px solid var(--gov-border, #dde);
+    border: 1px solid var(--gov-border);
     border-radius: 999px;
     font-size: 0.75rem;
-    color: var(--gov-fg-muted, #667);
+    color: var(--gov-fg-muted);
 }
 </style>

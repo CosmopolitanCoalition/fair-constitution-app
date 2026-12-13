@@ -266,6 +266,6 @@ watch(() => props.jurisdictionId, (id) => requestLoad(id))
 
 <style scoped>
 :deep(.leaflet-container) {
-    background: #020617;
+    background: var(--gov-bg);
 }
 </style>

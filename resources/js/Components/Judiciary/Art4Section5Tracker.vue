@@ -474,7 +474,7 @@ function pathBadge(path) {
 
 <style scoped>
 /* IO-3 outcome controls — 44px targets, kit tokens, theme-agnostic. */
-.a4-controls { display: grid; gap: var(--space-4); margin-block-start: var(--space-4); border-block-start: 1px solid var(--border, #344054); padding-block-start: var(--space-4); }
+.a4-controls { display: grid; gap: var(--space-4); margin-block-start: var(--space-4); border-block-start: 1px solid var(--border); padding-block-start: var(--space-4); }
 .a4-control { display: grid; gap: 0.5rem; }
 .a4-control h4 { margin-block: 0; color: var(--gov-fg); }
 .a4-control label { font-size: var(--text-sm); color: var(--gov-fg); }

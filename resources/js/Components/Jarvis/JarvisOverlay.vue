@@ -177,7 +177,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 
 <style scoped>
 .talk, .ask { position: fixed; z-index: 90; background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText);
-    border: 1px solid var(--gov-border-strong, currentColor); border-radius: 1rem; box-shadow: 0 10px 36px rgb(0 0 0 / 0.5); }
+    border: 1px solid var(--gov-border-strong, currentColor); border-radius: 1rem; box-shadow: var(--shadow-lg); }
 .talk { inset-inline-end: 1.5rem; bottom: 6rem; width: min(38rem, 90vw); max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.9rem 1.1rem; text-align: start; font-size: 1.3rem; cursor: pointer; }
 .talk.at-left { inset-inline-end: auto; inset-inline-start: 1.5rem; }
 .talk.at-right { inset-inline-start: auto; inset-inline-end: 1.5rem; }
@@ -188,7 +188,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 .rep { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ask { z-index: 95; left: 50%; bottom: 7rem; transform: translateX(-50%); width: min(48rem, 92vw); max-height: 75vh; overflow-y: auto; padding: 1.1rem 1.4rem; }
 .ah { display: flex; gap: 0.6rem; align-items: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.8; margin: 0; }
-.risk { background: var(--gov-danger, #b42318); color: #fff; border-radius: 0.5rem; padding: 0.1rem 0.5rem; }
+.risk { background: var(--gov-danger); color: var(--gov-primary-fg); border-radius: 0.5rem; padding: 0.1rem 0.5rem; }
 .more { margin-inline-start: auto; }
 .at { font-size: 1.6rem; line-height: 1.3; margin: 0.5rem 0; overflow-wrap: anywhere; }
 .ad { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28vh; overflow-y: auto; opacity: 0.85; font-size: 0.95rem; margin: 0 0 0.75rem; }
@@ -200,6 +200,6 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 .ask button:focus-visible, .talk:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 2px; }
 .ask textarea { width: 100%; box-sizing: border-box; margin-top: 0.6rem; font: inherit; font-size: 1.1rem; padding: 0.6rem; border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor); background: transparent; color: inherit; }
 .ask .hide { margin-top: 0.8rem; font-size: 0.95rem; min-height: 2.4rem; }
-.err { color: var(--gov-danger, #b42318); }
+.err { color: var(--gov-danger); }
 .ran { white-space: pre-line; }
 </style>

@@ -559,7 +559,7 @@ onBeforeUnmount(() => {
                 @waiting="onWaiting"
                 @ended="onEnded"
                 @error="onVideoError"
-                style="inline-size: 100%; block-size: 100%; object-fit: contain; background: #000"
+                style="inline-size: 100%; block-size: 100%; object-fit: contain; background: var(--cc-black)"
             ></video>
             <audio ref="audioEl" aria-hidden="true" :src="audioUrl(selAudio)" preload="metadata"
                 @loadeddata="onAudioLoaded" @playing="audioState = 'playing'"

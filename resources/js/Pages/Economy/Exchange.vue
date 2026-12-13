@@ -115,19 +115,19 @@ const submitOffer = () => sell.post('/economy/shares/offer', {
 
 <style scoped>
 .econ-absent {
-    color: var(--gov-fg-muted, #667);
+    color: var(--gov-fg-muted);
     font-style: italic;
     padding: var(--space-3, 1rem);
-    background: var(--gov-surface-subtle, #eef);
+    background: var(--gov-surface-subtle);
     border-radius: 0.5rem;
 }
-.econ-desc { color: var(--gov-fg-muted, #667); }
-.econ-note { font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted, #778); }
+.econ-desc { color: var(--gov-fg-muted); }
+.econ-note { font-size: var(--text-sm, 0.875rem); color: var(--gov-fg-muted); }
 .ex-stats { display: flex; flex-wrap: wrap; gap: var(--space-4, 1.5rem); }
 .ex-acts { display: flex; gap: var(--space-2, 0.5rem); margin-block-start: var(--space-2, 0.5rem); justify-content: flex-end; }
 .ex-offer { display: flex; flex-direction: column; gap: var(--space-3, 0.75rem); max-inline-size: 32rem; }
 .ex-offer label { display: flex; flex-direction: column; gap: var(--space-1, 0.25rem); }
-.ex-err { color: var(--gov-danger, #b00); font-size: var(--text-sm, 0.875rem); }
+.ex-err { color: var(--gov-danger); font-size: var(--text-sm, 0.875rem); }
 .ex-list { list-style: none; margin: 0; padding: 0; }
 .ex-row {
     display: flex;
@@ -135,10 +135,10 @@ const submitOffer = () => sell.post('/economy/shares/offer', {
     align-items: baseline;
     gap: var(--space-3, 1rem);
     padding-block: var(--space-3, 0.75rem);
-    border-block-start: 1px solid var(--gov-border, #dde);
+    border-block-start: 1px solid var(--gov-border);
     flex-wrap: wrap;
 }
-.ex-title { font-weight: 600; color: var(--gov-fg, #223); }
+.ex-title { font-weight: 600; color: var(--gov-fg); }
 .ex-meta { display: flex; flex-wrap: wrap; gap: var(--space-2, 0.5rem); align-items: center; margin-inline-start: var(--space-2, 0.5rem); }
 .ex-price { text-align: end; }
 .econ-back { display: inline-block; margin-block-start: var(--space-3, 1rem); }

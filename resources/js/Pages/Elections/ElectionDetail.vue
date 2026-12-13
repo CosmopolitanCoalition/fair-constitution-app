@@ -480,7 +480,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
     inline-size: 100%;
     block-size: 16rem;
     border-radius: var(--radius-md, 8px);
-    background: var(--gov-surface-2, #eef0f3);
+    background: var(--gov-surface-2);
     overflow: hidden;
 }
 
@@ -495,7 +495,7 @@ const hasDistricts = computed(() => props.races.some((race) => !race.at_large));
     flex-direction: column;
     gap: var(--space-1);
     padding-block: var(--space-2);
-    border-block-end: 1px solid var(--gov-border, #d6d9de);
+    border-block-end: 1px solid var(--gov-border);
 }
 
 .others-list li:last-child {

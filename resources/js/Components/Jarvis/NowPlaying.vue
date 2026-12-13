@@ -55,7 +55,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
 <style scoped>
 .np { position: fixed; z-index: 79; inset: auto auto 6rem 1.5rem; max-width: min(34rem, 92vw); display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.9rem;
-    background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); box-shadow: 0 6px 22px rgb(0 0 0 / 0.45); }
+    background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); box-shadow: var(--shadow-md); }
 .np p { margin: 0 auto 0 0; min-width: 0; display: flex; flex-direction: column; }
 .np strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 16rem; }
 .np span { font-size: 0.85rem; opacity: 0.85; }

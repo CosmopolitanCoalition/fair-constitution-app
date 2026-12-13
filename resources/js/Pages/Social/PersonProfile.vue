@@ -617,7 +617,7 @@ function submitWithdrawEndorsement() {
                         <CandidacyEndorsements :organizations="endorsementOrganizations" :individuals="endorsementIndividuals" :web="endorsementWeb" />
 
                         <!-- EO-5 — your own endorsement (F-IND-025/026). Never shown to the candidate. -->
-                        <section v-if="!isOwner" class="endorse-control" style="border-block-start: 1px solid var(--border, #344054); margin-block-start: var(--space-3); padding-block-start: var(--space-3)">
+                        <section v-if="!isOwner" class="endorse-control" style="border-block-start: 1px solid var(--border); margin-block-start: var(--space-3); padding-block-start: var(--space-3)">
                             <h3>{{ t('c_gap_civic_social.person_profile.your_endorsement', 'Your endorsement') }}</h3>
                             <p class="citation">
                                 {{ t('c_gap_civic_social.person_profile.endorsement_explainer', 'An endorsement is your own public act — separate from the secret approval vote, which is anonymous, and from an organisation\'s endorsement, which its agent grants.') }}

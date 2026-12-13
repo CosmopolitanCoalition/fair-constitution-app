@@ -360,8 +360,8 @@ function submit(item, verdict) {
     inline-size: 100%;
     padding: var(--space-2, 0.5rem);
     border-radius: var(--radius-sm, 6px);
-    border: 1px solid var(--gov-border-strong, rgba(255, 255, 255, 0.24));
-    background: var(--gov-surface-2, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--gov-border-strong);
+    background: var(--gov-surface-2);
     color: inherit;
     font: inherit;
     resize: vertical;

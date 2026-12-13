@@ -897,7 +897,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
     min-width: 6rem;
     height: 0.5rem;
     border-radius: 999px;
-    background: var(--surface-sunken, rgba(255, 255, 255, 0.08));
+    background: var(--surface-sunken);
     overflow: hidden;
 }
 
@@ -906,12 +906,12 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
     inset-block: 0;
     inset-inline-start: 0;
     border-radius: 999px;
-    background: var(--accent, #c8a047);
+    background: var(--accent);
     transition: width 240ms ease-out;
 }
 
 .muted {
-    color: var(--text-muted, rgba(255, 255, 255, 0.62));
+    color: var(--text-muted);
 }
 
 .inflight { margin-block: var(--space-3, 0.75rem); }
@@ -919,7 +919,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
 .inflight-list { margin: 0; padding-inline-start: 1.1rem; }
 .inflight-item {
     font-size: 0.86rem;
-    color: var(--text-muted, rgba(255, 255, 255, 0.62));
+    color: var(--text-muted);
     overflow-wrap: anywhere;
 }
 
@@ -941,8 +941,8 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
     margin-top: 0.25rem;
     padding: 0.35rem 0.5rem;
     border-radius: var(--radius-2, 0.4rem);
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
-    background: var(--surface-sunken, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--border);
+    background: var(--surface-sunken);
     color: inherit;
 }
 .pkg-table { width: 100%; border-collapse: collapse; margin-block: var(--space-3, 0.75rem); }

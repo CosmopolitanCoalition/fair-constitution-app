@@ -84,7 +84,7 @@ const reportHref = computed(() => {
     .app-footer--collapsible > .footer-standard { display: none; }
     .footer-mobile-help { display: block; inline-size: 100%; }
     .footer-mobile-help summary { min-block-size: 44px; align-content: center; cursor: pointer; }
-    .footer-mobile-help-content { position: absolute; inset-inline: 0; inset-block-end: 100%; z-index: 1100; display: grid; gap: .75rem; padding: 1rem; max-block-size: 60dvh; overflow-y: auto; background: var(--gov-surface); border: 1px solid var(--gov-border); box-shadow: 0 -4px 16px #0004; }
+    .footer-mobile-help-content { position: absolute; inset-inline: 0; inset-block-end: 100%; z-index: 1100; display: grid; gap: .75rem; padding: 1rem; max-block-size: 60dvh; overflow-y: auto; background: var(--gov-surface); border: 1px solid var(--gov-border); box-shadow: 0 -4px 16px color-mix(in oklch, var(--cc-black) 27%, transparent); }
     .footer-mobile-help-content a { min-block-size: 44px; }
 }
 </style>

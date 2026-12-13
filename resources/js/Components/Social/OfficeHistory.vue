@@ -45,5 +45,5 @@ const statuses = computed(() => ({
 </template>
 
 <style scoped>
-.office-history-entry { padding-block: 1rem; border-bottom: 1px solid var(--gov-line, #334155); }
+.office-history-entry { padding-block: 1rem; border-bottom: 1px solid var(--gov-line); }
 </style>

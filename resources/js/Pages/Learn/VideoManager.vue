@@ -426,32 +426,32 @@ function toggleHidden(video) {
 
 <style scoped>
 .vm-form { display: grid; gap: .55rem; max-inline-size: 46rem; }
-.preview, .notice { border: 1px solid var(--gov-border, #344054); padding: .75rem; border-radius: .5rem; }
+.preview, .notice { border: 1px solid var(--gov-border); padding: .75rem; border-radius: .5rem; }
 button, input, select, textarea { min-block-size: 44px; font: inherit; }
 input, select, textarea { inline-size: 100%; max-inline-size: 46rem; box-sizing: border-box; }
 textarea { min-block-size: 3rem; }
 button { inline-size: fit-content; cursor: pointer; }
 .vm-check { display: flex; gap: .5rem; align-items: center; min-block-size: 44px; }
 .vm-check input { inline-size: auto; min-block-size: auto; }
-.vm-surfaces { border: 1px solid var(--gov-border, #344054); border-radius: .5rem; padding: .65rem; min-inline-size: 0; }
+.vm-surfaces { border: 1px solid var(--gov-border); border-radius: .5rem; padding: .65rem; min-inline-size: 0; }
 .vm-checklist { display: grid; gap: .15rem; max-block-size: 16rem; overflow: auto; margin-block-start: .35rem; }
 .vm-tracklist { list-style: none; padding: 0; display: grid; gap: .35rem; }
 .vm-trackrow { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
 .vm-fname { overflow-wrap: anywhere; min-inline-size: 0; }
 .vm-trackrow select { inline-size: auto; max-inline-size: 100%; }
 .vm-progress { display: grid; gap: .25rem; }
-.vm-bar { position: relative; block-size: .6rem; background: var(--gov-surface, #1f2937); border-radius: .3rem; overflow: hidden; }
-.vm-bar-fill { display: block; block-size: 100%; background: var(--cc-gold-300, #d4a72c); }
+.vm-bar { position: relative; block-size: .6rem; background: var(--gov-surface); border-radius: .3rem; overflow: hidden; }
+.vm-bar-fill { display: block; block-size: 100%; background: var(--cc-gold-300); }
 .vm-films { margin-block-start: 1rem; }
-.vm-film { border-block-start: 1px solid var(--gov-border, #344054); padding-block: .65rem; }
+.vm-film { border-block-start: 1px solid var(--gov-border); padding-block: .65rem; }
 .vm-film h3 { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; max-inline-size: 100%; }
 .vm-film-title { min-inline-size: 0; overflow-wrap: anywhere; }
-.vm-badge { font-size: .75rem; text-transform: uppercase; border: 1px solid var(--gov-border, #344054); border-radius: .25rem; padding-inline: .35rem; }
+.vm-badge { font-size: .75rem; text-transform: uppercase; border: 1px solid var(--gov-border); border-radius: .25rem; padding-inline: .35rem; }
 .meta { font-size: .9rem; display: flex; flex-wrap: wrap; gap: .35rem; align-items: baseline; }
-.vm-assigned { border: 1px solid var(--gov-border, #344054); border-radius: .25rem; padding-inline: .35rem; font-size: .8rem; }
-.vm-ok { color: var(--gov-success, #16a34a); }
-.vm-warn { color: var(--gov-fg-subtle, #94a3b8); }
-.vm-assign-editor { border: 1px solid var(--gov-border, #344054); border-radius: .5rem; padding: .65rem; margin-block-start: .5rem; }
+.vm-assigned { border: 1px solid var(--gov-border); border-radius: .25rem; padding-inline: .35rem; font-size: .8rem; }
+.vm-ok { color: var(--gov-success); }
+.vm-warn { color: var(--gov-fg-subtle); }
+.vm-assign-editor { border: 1px solid var(--gov-border); border-radius: .5rem; padding: .65rem; margin-block-start: .5rem; }
 .vm-assign-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: .5rem; }
 .gloss { opacity: .8; }
 </style>

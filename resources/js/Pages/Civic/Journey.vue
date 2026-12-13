@@ -214,13 +214,13 @@ function toggleStep(index) {
     gap: var(--space-3);
     align-items: start;
     padding: var(--space-3);
-    border: 1px solid var(--gov-border, #d6d9de);
+    border: 1px solid var(--gov-border);
     border-radius: var(--radius-md, 8px);
-    background: var(--gov-surface-2, #eef0f3);
+    background: var(--gov-surface-2);
 }
 
 .journey-step--next {
-    border-color: var(--gov-accent, #7c5cff);
+    border-color: var(--gov-accent);
 }
 
 .journey-step--done {
@@ -233,14 +233,14 @@ function toggleStep(index) {
     inline-size: 2.25rem;
     block-size: 2.25rem;
     border-radius: 999px;
-    border: 1px solid var(--gov-border, #d6d9de);
+    border: 1px solid var(--gov-border);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
 }
 
 .journey-step--done .journey-n {
-    background: var(--gov-good-s, #e6f4ea);
-    color: var(--gov-good, #1e7d3a);
+    background: var(--gov-good-s);
+    color: var(--gov-good);
 }
 
 .journey-title {

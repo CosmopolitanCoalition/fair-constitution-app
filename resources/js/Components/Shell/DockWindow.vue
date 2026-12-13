@@ -227,15 +227,15 @@ onMounted(() => { void store.start(); });
 
 <style scoped>
 .dock-win { display: flex; flex-direction: column; align-items: flex-end; max-inline-size: 100%; }
-.dock-win__window { background: var(--gov-surface, #101827); color: var(--gov-fg, #f3f4f6); border: 1px solid var(--gov-border, #334155); border-radius: 0.75rem;
-    box-shadow: 0 8px 28px rgb(0 0 0 / 0.4); inline-size: min(24rem, calc(100vw - 1.5rem)); max-block-size: min(40rem, 82vh); display: flex; flex-direction: column; overflow: hidden; }
+.dock-win__window { background: var(--gov-surface); color: var(--gov-fg); border: 1px solid var(--gov-border); border-radius: 0.75rem;
+    box-shadow: var(--shadow-lg); inline-size: min(24rem, calc(100vw - 1.5rem)); max-block-size: min(40rem, 82vh); display: flex; flex-direction: column; overflow: hidden; }
 .dock-win__window--wide { inline-size: min(30rem, calc(100vw - 1.5rem)); }
-.dock-win__head { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.6rem; border-block-end: 1px solid var(--gov-border, #334155); }
+.dock-win__head { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.6rem; border-block-end: 1px solid var(--gov-border); }
 .dock-win__title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dock-win__dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: #22c55e; flex: none; }
-.dock-win__dot--reconnecting, .dock-win__dot--connecting { background: #f59e0b; }
-.dock-win__dot--lost { background: #ef4444; }
-.dock-win__call { padding: 0.5rem 0.6rem; border-block-end: 1px solid var(--gov-border, #334155); overflow-y: auto; flex: none; max-block-size: 55%; }
+.dock-win__dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: var(--status-success); flex: none; }
+.dock-win__dot--reconnecting, .dock-win__dot--connecting { background: var(--status-warning); }
+.dock-win__dot--lost { background: var(--status-danger); }
+.dock-win__call { padding: 0.5rem 0.6rem; border-block-end: 1px solid var(--gov-border); overflow-y: auto; flex: none; max-block-size: 55%; }
 .dock-win__share-lost { margin: 0 0 0.5rem; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .dock-win__status { margin: 0 0 0.4rem; font-size: 0.85rem; opacity: 0.85; }
 .dock-win__video { margin-block-end: 0.5rem; }
@@ -245,26 +245,26 @@ onMounted(() => { void store.start(); });
 .dock-win__note { margin: 0; padding: 0.6rem 0.75rem; font-size: 0.85rem; opacity: 0.85; }
 .dock-win__note-inline { font-size: 0.8rem; opacity: 0.85; white-space: nowrap; }
 .dock-win__list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
-.dock-win__list li { display: flex; align-items: center; border-block-end: 1px solid var(--gov-border, #334155); }
+.dock-win__list li { display: flex; align-items: center; border-block-end: 1px solid var(--gov-border); }
 .dock-win__row { flex: 1; min-inline-size: 0; text-align: start; background: none; border: 0; color: inherit; padding: 0.6rem 0.75rem; cursor: pointer; display: grid; gap: 0.15rem; }
-.dock-win__row:hover, .dock-win__row:focus-visible { background: rgb(255 255 255 / 0.06); }
+.dock-win__row:hover, .dock-win__row:focus-visible { background: var(--gov-surface-raised); }
 .dock-win__row-top { display: flex; align-items: center; gap: 0.4rem; min-inline-size: 0; }
 .dock-win__row-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dock-win__preview { font-size: 0.85rem; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dock-win__tag { font-size: 0.7rem; border: 1px solid currentColor; border-radius: 999px; padding: 0 0.4rem; opacity: 0.8; }
-.dock-win__badge { background: #2563eb; color: #fff; border-radius: 999px; font-size: 0.72rem; padding: 0 0.4rem; min-inline-size: 1.2rem; text-align: center; }
+.dock-win__badge { background: var(--gov-primary); color: var(--gov-primary-fg); border-radius: 999px; font-size: 0.72rem; padding: 0 0.4rem; min-inline-size: 1.2rem; text-align: center; }
 .dock-win__when { margin-inline-start: auto; font-size: 0.72rem; opacity: 0.6; }
 .dock-win__foot { padding: 0.5rem 0.6rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .dock-win__options { list-style: none; margin: 0; padding: 0; inline-size: 100%; display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .dock-win__thread { flex: 1; overflow-y: auto; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; min-block-size: 8rem; }
-.dock-win__bubble { align-self: flex-start; max-inline-size: 85%; background: rgb(255 255 255 / 0.08); border-radius: 0.75rem; padding: 0.35rem 0.6rem; display: grid; gap: 0.1rem; overflow-wrap: anywhere; }
-.dock-win__bubble--mine { align-self: flex-end; background: #1d4ed8; color: #fff; }
+.dock-win__bubble { align-self: flex-start; max-inline-size: 85%; background: color-mix(in oklch, var(--gov-fg) 8%, transparent); border-radius: 0.75rem; padding: 0.35rem 0.6rem; display: grid; gap: 0.1rem; overflow-wrap: anywhere; }
+.dock-win__bubble--mine { align-self: flex-end; background: var(--gov-primary); color: var(--gov-primary-fg); }
 .dock-win__from { font-size: 0.72rem; opacity: 0.7; }
 .dock-win__text { white-space: pre-wrap; }
-.dock-win__compose { display: flex; gap: 0.4rem; padding: 0.5rem 0.6rem; border-block-start: 1px solid var(--gov-border, #334155); align-items: flex-end; }
-.dock-win__compose textarea { flex: 1; resize: none; background: rgb(255 255 255 / 0.06); color: inherit; border: 1px solid var(--gov-border, #334155); border-radius: 0.5rem; padding: 0.4rem; }
-.dock-win__pill { display: inline-flex; align-items: center; gap: 0.4rem; max-inline-size: 100%; background: var(--gov-surface, #101827); color: var(--gov-fg, #f3f4f6);
-    border: 1px solid var(--gov-border, #334155); border-radius: 999px; padding: 0.3rem 0.4rem 0.3rem 0.7rem; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
+.dock-win__compose { display: flex; gap: 0.4rem; padding: 0.5rem 0.6rem; border-block-start: 1px solid var(--gov-border); align-items: flex-end; }
+.dock-win__compose textarea { flex: 1; resize: none; background: var(--gov-surface-2); color: inherit; border: 1px solid var(--gov-border); border-radius: 0.5rem; padding: 0.4rem; }
+.dock-win__pill { display: inline-flex; align-items: center; gap: 0.4rem; max-inline-size: 100%; background: var(--gov-surface); color: var(--gov-fg);
+    border: 1px solid var(--gov-border); border-radius: 999px; padding: 0.3rem 0.4rem 0.3rem 0.7rem; box-shadow: var(--shadow-md); }
 .dock-win__pill-title { max-inline-size: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .dock-win__launch { display: inline-flex; align-items: center; gap: 0.4rem; }
 @media (max-width: 40rem) { .dock-win__window { inline-size: calc(100vw - 1rem); max-block-size: 75vh; } }
