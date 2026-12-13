@@ -244,7 +244,7 @@ return [
     'elections/vacancy-countback' => [
         'title'     => 'Vacancy countback',
         'module'    => 'electoral',
-        'nav'       => 'vacancy-countback',
+        'nav'       => 'election-board-console',
         'roles'     => ['R-08'],
         'workflows' => ['WF-ELE-03', 'WF-ELE-04'],
         'forms'     => [

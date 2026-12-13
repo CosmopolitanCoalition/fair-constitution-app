@@ -57,6 +57,7 @@ test('the menu and the settings list both use the filter', async () => {
     const settings = await readFile(new URL('../../resources/js/Components/Settings/SettingsNav.vue', import.meta.url), 'utf8');
     assert.match(menu, /kitAllows\(item\.href, page\.props\.nodeKits\?\.off_paths\)/);
     assert.match(menu, /v-for="item in playerNav"/);
-    assert.match(settings, /kitFilter\(\[/);
-    assert.match(settings, /page\.props\.nodeKits\?\.off_paths\)\)/);
+    // The settings list comes from the page registry and passes through the same filter.
+    assert.match(settings, /kitFilter\(SETTINGS_NAV/);
+    assert.match(settings, /page\.props\.nodeKits\?\.off_paths\)/);
 });

@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
-import { PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
+import { PLAYER_NAV, SITEMAP, pageById } from '@/registry/surfaces.js';
 import { useTour } from '@/composables/useTour.js';
 import { useAssistant } from '@/composables/useAssistant.js';
 import { kitAllows } from '@/lib/nodeKits.js';
@@ -33,11 +33,10 @@ const hostSections = computed(() => SITEMAP.filter(s => ['node', 'build-team'].i
     ...s, items: s.items.filter(i => i.href && (!i.sandbox || instance.value.localTools === true)
         && (s.key !== 'node' || ['setup-wizard', 'operator-home'].includes(i.id))),
 })));
-const shortcuts = [
-    { id: 'legislatures', label: 'Legislative maps', href: '/legislatures', icon: 'map' },
-    { id: 'role-explorer', label: 'Explore civic roles', href: '/explore', icon: 'users' },
-];
-const label = item => t('c_navigation.' + item.id, item.label);
+// Two pages of the full map that also show as shortcuts. Their addresses come from the registry.
+const shortcuts = ['legislatures', 'role-explorer'].map(pageById);
+// Every page names the key of its own label (registry/surfaces.js).
+const label = item => t(item.labelKey ?? 'c_navigation.' + item.id, item.label);
 function target(item) {
     const place = page.props.jurisdictionContext?.current?.id;
     const scoped = ['/rooms', '/explore', '/civic/square', '/civic/halls', '/civic/petitions', '/civic/commons/square', '/civic/commons/halls',
@@ -79,7 +78,7 @@ function allowed(item) {
         <details class="sidebar-more">
             <summary class="sidebar-title eyebrow">{{ t('c_navigation.browse', 'Browse activities') }}<Icon name="chevron-down" size="sm" /></summary>
             <details v-for="section in sections" :key="section.key" class="activity-section">
-                <summary class="sidebar-title">{{ t('c_navigation.section_' + section.key, section.title) }}<Icon name="chevron-down" size="sm" /></summary>
+                <summary class="sidebar-title">{{ t(section.titleKey, section.title) }}<Icon name="chevron-down" size="sm" /></summary>
                 <Link v-for="item in section.items.filter(allowed)" :key="item.id" class="sidebar-link" :href="target(item)">
                     <Icon :name="item.icon" size="sm" />{{ label(item) }}
                 </Link>
@@ -88,7 +87,7 @@ function allowed(item) {
         <details class="sidebar-more">
             <summary class="sidebar-title eyebrow">{{ t('c_navigation.host', 'Host & development') }}<Icon name="chevron-down" size="sm" /></summary>
             <div v-for="section in hostSections" :key="section.key" class="sidebar-section">
-                <span class="sidebar-title">{{ t('c_navigation.section_' + section.key, section.title) }}</span>
+                <span class="sidebar-title">{{ t(section.titleKey, section.title) }}</span>
                 <Link v-for="item in section.items" :key="item.id" class="sidebar-link" :href="item.href">
                     <Icon :name="item.icon" size="sm" />{{ label(item) }}
                 </Link>
