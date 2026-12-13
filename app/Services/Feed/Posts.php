@@ -638,7 +638,10 @@ class Posts
         }
         [$at, $id] = explode('|', $raw, 2);
 
-        return Str::isUuid($id) && $at !== '' && strlen($at) <= 40 && strtotime($at) !== false ? [$at, $id] : null;
+        // Only a plain timestamp, as the database writes it, goes into the query.
+        $plain = preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}(:?\d{2})?)?$/', $at) === 1;
+
+        return Str::isUuid($id) && $plain && strtotime($at) !== false ? [$at, $id] : null;
     }
 
     /**
