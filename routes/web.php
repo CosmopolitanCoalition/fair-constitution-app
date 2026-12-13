@@ -105,6 +105,18 @@ Route::middleware('auth')->prefix('settings/tools')->group(function () {
     Route::get('/list', [$tc, 'index'])->name('settings.tools.list');
     Route::post('/switch', [$tc, 'set'])->middleware('throttle:60,1,jv-tool-switch')->name('settings.tools.switch');
 });
+// Assistant memory: the person reads, edits, pins and deletes what the assistant remembers about them, and switches memory on or off.
+Route::middleware('auth')->prefix('settings/memory')->group(function () {
+    $m = \App\Http\Controllers\Personal\MemoryController::class;
+    Route::get('/', [$m, 'show'])->name('settings.memory');
+    Route::get('/list', [$m, 'list'])->name('settings.memory.list');
+    Route::post('/', [$m, 'store'])->middleware('throttle:60,1');
+    Route::post('/switch', [$m, 'toggle']);
+    Route::post('/clear', [$m, 'clear']);
+    Route::patch('/{id}', [$m, 'update'])->whereUuid('id');
+    Route::post('/{id}/confirm', [$m, 'confirm'])->whereUuid('id');
+    Route::delete('/{id}', [$m, 'destroy'])->whereUuid('id');
+});
 // Households: members, invitations and what is shared.
 Route::middleware('auth')->prefix('household')->group(function () {
     $h = \App\Http\Controllers\Personal\HouseholdController::class;
