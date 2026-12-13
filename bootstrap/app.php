@@ -94,6 +94,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 // surfaces). Runs after HandleInertiaRequests so an Inertia visit
                 // that gets redirected still carries shared props.
                 \App\Http\Middleware\RedirectIfSetupIncomplete::class,
+                // W-0533 - the pages of a kit the node operator switched off answer "switched off".
+                \App\Http\Middleware\EnforceNodeKits::class,
             ],
         );
 

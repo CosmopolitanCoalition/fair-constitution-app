@@ -107,6 +107,8 @@ class HandleInertiaRequests extends Middleware
             // 2026-09-10). The shell prefers a page's `jurisdictionContext`
             // (App\Support\JurisdictionContext::for) and falls back to this.
             'homeJurisdiction' => fn () => $this->jurisdictionProps($user),
+            // W-0533 - the kits that are on, and the paths the menu hides for a kit that is off.
+            'nodeKits' => fn () => app(\App\Services\Node\NodeKits::class)->shared(),
             'instance' => $shellInstance,
             // Atlas and federation have their own `instance` page payload.
             // Navigation must retain the box's mode on those pages too.

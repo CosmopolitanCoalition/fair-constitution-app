@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
+use App\Services\Node\NodeKits;
 use App\Support\NodeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,8 @@ class NodeController extends Controller
             'node' => $this->nodeFacts(),
             'kits' => $this->kits(),
             'counts' => $this->counts($request->user()->id),
+            // Only the node operator switches a kit. Everyone reads the state.
+            'can_switch' => (bool) $request->user()->is_operator,
         ]);
     }
 
@@ -30,8 +33,11 @@ class NodeController extends Controller
     {
         $counts = $this->counts($request->user()->id);
 
+        $kits = app(NodeKits::class);
+
         return Inertia::render('Node/Data', [
-            'stores' => collect(NodeCatalog::datastores())->map(fn ($s) => $s + ['count' => $s['table'] ? ($counts[$s['table']] ?? null) : null])->all(),
+            // A store that belongs to a kit that is off is left out.
+            'stores' => collect(NodeCatalog::datastores())->filter(fn ($s) => $kits->storeOn($s['id']))->values()->map(fn ($s) => $s + ['count' => $s['table'] ? ($counts[$s['table']] ?? null) : null])->all(),
             'audiences' => NodeCatalog::AUDIENCES,
             'rights' => NodeCatalog::ASSISTANT_RIGHTS,
             'after' => NodeCatalog::AFTER_RELATIONSHIP,
@@ -74,7 +80,8 @@ class NodeController extends Controller
     public function tools(Request $request)
     {
         return Inertia::render('Node/AssistantTools', [
-            'tools' => NodeCatalog::assistantTools(),
+            // A tool that belongs to a kit that is off is left out.
+            'tools' => collect(NodeCatalog::assistantTools())->filter(fn ($t) => app(NodeKits::class)->toolOn($t['id']))->values()->all(),
             'classes' => NodeCatalog::safetyClasses(),
             'levels' => NodeCatalog::surfaceLevels(),
             'inventory' => NodeCatalog::jarvisInventory(),
@@ -105,33 +112,10 @@ class NodeController extends Controller
         ];
     }
 
-    /** The four kits. Individual is always on. The rest follow the node profile the operator saved (W-0490). */
+    /** The four kits, read from the one class that answers which kits are on (W-0533). */
     private function kits(): array
     {
-        $done = (bool) (Schema::hasTable('instance_settings') ? DB::table('instance_settings')->whereNull('deleted_at')->value('setup_completed_at') : false);
-
-        $hosted = $this->hostedKits($done);
-
-        return [
-            ['id' => 'individual', 'label' => 'Individual', 'on' => true, 'locked' => true, 'note' => 'Always on. Every person starts in a household of one.'],
-            ['id' => 'household', 'label' => 'Household', 'on' => in_array('household', $hosted, true), 'locked' => false, 'note' => 'An organization type with presets and succession triggers.'],
-            ['id' => 'organization', 'label' => 'Organization', 'on' => in_array('organization', $hosted, true), 'locked' => false, 'note' => 'Members, boards, departments, ledgers.'],
-            ['id' => 'community', 'label' => 'Community', 'on' => in_array('community', $hosted, true), 'locked' => false, 'note' => 'The simulation or a real community, with the civic engine.'],
-        ];
-    }
-
-    /** @return list<string> */
-    private function hostedKits(bool $setupDone): array
-    {
-        if (Schema::hasTable('instance_settings') && Schema::hasColumn('instance_settings', 'hosted_node_types')) {
-            $raw = DB::table('instance_settings')->whereNull('deleted_at')->value('hosted_node_types');
-            $list = is_string($raw) ? json_decode($raw, true) : null;
-            if (is_array($list)) {
-                return $list;
-            }
-        }
-
-        return $setupDone ? ['individual', 'organization', 'community'] : ['individual', 'organization'];
+        return app(NodeKits::class)->rows();
     }
 
     private function peers(): array

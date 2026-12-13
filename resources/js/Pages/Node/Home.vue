@@ -1,15 +1,36 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import NodeNav from '@/Components/Node/NodeNav.vue';
 import PreviewBanner from '@/Components/Node/PreviewBanner.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useNodeChoices } from '@/lib/nodeChoices.js';
+import { csrfFetch } from '@/lib/csrf';
 
-const props = defineProps({ node: Object, kits: Array, counts: Object });
+const props = defineProps({ node: Object, kits: Array, counts: Object, can_switch: Boolean });
 const { t } = useI18n();
-const choices = useNodeChoices('kits', { on: Object.fromEntries(props.kits.map(k => [k.id, k.on])) });
+const kitBusy = ref(false), kitError = ref(''), kitNotice = ref('');
+
+/* The node operator switches a kit for the whole node. The node saves it, then the page and
+   the menu are read again so both show the new state. */
+async function setKit(kit, event) {
+    const on = event.target.checked;
+    kitBusy.value = true; kitError.value = ''; kitNotice.value = '';
+    try {
+        const r = await csrfFetch('/node/kits', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ kit: kit.id, on }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || '');
+        kitNotice.value = t('c_personal.kit_saved');
+        router.reload();
+    } catch (e) {
+        event.target.checked = kit.on;
+        kitError.value = e.message || t('c_personal.kit_failed');
+    } finally {
+        kitBusy.value = false;
+    }
+}
 const reach = useNodeChoices('reach', { value: 'tunnel' });
 const REACH = [
     ['own', 'Own router and equipment'],
@@ -45,13 +66,28 @@ const cards = [
         <section class="app-setting-card" aria-labelledby="node-kits">
             <h2 id="node-kits">{{ t('c_node.home.kits', 'Kits on this box') }}</h2>
             <p>{{ t('c_node.home.kits_body', 'One box can run any mix. The individual kit is always on.') }}</p>
+            <p>{{ t('c_personal.kit_effect') }}</p>
+            <p v-if="!can_switch" class="muted">{{ t('c_personal.kit_only_operator') }}</p>
+            <p v-if="kitError" role="alert">{{ kitError }}</p>
+            <p v-if="kitNotice" role="status">{{ kitNotice }}</p>
             <ul>
                 <li v-for="k in kits" :key="k.id">
                     <label>
-                        <input type="checkbox" v-model="choices.on[k.id]" :disabled="k.locked">
+                        <input type="checkbox" :checked="k.on" :disabled="k.locked || !can_switch || kitBusy" @change="setKit(k, $event)">
                         <strong>{{ k.label }}</strong>
                     </label>
                     <span class="muted"> {{ k.note }}</span>
+                    <!-- A kit that needs its own container: the state the node can see, and the step for the operator. -->
+                    <div v-if="k.on && k.services && k.services.length">
+                        <p class="muted">{{ t('c_personal.kit_services_title') }}</p>
+                        <ul>
+                            <li v-for="s in k.services" :key="s.id">
+                                <strong>{{ t('c_personal.kit_service_' + s.id) }}</strong>.
+                                {{ s.ready ? t('c_personal.kit_service_ready') : t('c_personal.kit_service_missing') }}
+                                <code>{{ s.step }}</code>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
             </ul>
         </section>

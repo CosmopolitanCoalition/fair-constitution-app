@@ -6,6 +6,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import { PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
 import { useTour } from '@/composables/useTour.js';
 import { useAssistant } from '@/composables/useAssistant.js';
+import { kitAllows } from '@/lib/nodeKits.js';
 
 const props = defineProps({
     roles: { type: Array, default: () => [] },
@@ -18,12 +19,15 @@ const instance = computed(() => page.props.shellInstance ?? page.props.instance 
 const { t } = useI18n();
 const { active: tourActive, toggle: toggleTour } = useTour();
 const { isOpen: assistantOpen, toggle: toggleAssistant } = useAssistant();
+// A kit that is switched off on this node has no menu entries (W-0533).
+const kitOn = item => kitAllows(item.href, page.props.nodeKits?.off_paths);
+const playerNav = computed(() => PLAYER_NAV.filter(kitOn));
 const sections = computed(() => SITEMAP.filter(s => !['node', 'build-team'].includes(s.key)).map(s => ({
     ...s,
     // Primary destinations and shortcuts already have a home above. Unbuilt
     // routes remain in the development inventory, outside player navigation.
     items: s.items.filter(i => i.href && i.href !== 'tour:start' && !PLAYER_NAV.some(p => p.id === i.id)
-        && !['legislatures', 'role-explorer'].includes(i.id)),
+        && !['legislatures', 'role-explorer'].includes(i.id) && kitOn(i)),
 })).filter(s => s.items.length));
 const hostSections = computed(() => SITEMAP.filter(s => ['node', 'build-team'].includes(s.key)).map(s => ({
     ...s, items: s.items.filter(i => i.href && (!i.sandbox || instance.value.localTools === true)
@@ -41,15 +45,15 @@ function target(item) {
     return place && scoped.includes(item.href) ? item.href + '?jurisdiction=' + encodeURIComponent(place) : item.href;
 }
 function allowed(item) {
-    return !props.setupIncomplete || ['/setup', '/jurisdictions', '/learn', '/operator', '/support', '/explore']
-        .some(p => item.href === p || item.href.startsWith(p + '/') || item.href.startsWith(p + '?'));
+    return kitOn(item) && (!props.setupIncomplete || ['/setup', '/jurisdictions', '/learn', '/operator', '/support', '/explore']
+        .some(p => item.href === p || item.href.startsWith(p + '/') || item.href.startsWith(p + '?')));
 }
 </script>
 
 <template>
     <nav class="sidebar-nav" :aria-label="t('c_navigation.primary', 'Primary')">
         <div class="sidebar-section player-destinations">
-            <template v-for="item in PLAYER_NAV" :key="item.id">
+            <template v-for="item in playerNav" :key="item.id">
                 <Link v-if="allowed(item)" class="sidebar-link" :href="target(item)"
                       :aria-current="currentNavId === item.id ? 'page' : undefined">
                     <Icon :name="item.icon" size="sm" />{{ label(item) }}

@@ -287,6 +287,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     // W-0521 - the choices on these screens are saved on the node, per person.
     Route::get('/choices', [\App\Http\Controllers\Node\NodeChoicesController::class, 'index'])->name('node.choices');
     Route::put('/choices/{key}', [\App\Http\Controllers\Node\NodeChoicesController::class, 'update'])->name('node.choices.save');
+    // W-0533 - the node operator switches a kit on or off for the whole node.
+    Route::post('/kits', [\App\Http\Controllers\Node\NodeKitsController::class, 'set'])->middleware('throttle:30,1,jv-node-kits')->name('node.kits.set');
 });
 
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
