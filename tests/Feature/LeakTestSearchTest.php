@@ -36,7 +36,8 @@ class LeakTestSearchTest extends LeakTestWorld
         // Bo lives with Ann. Cy is a stranger. Neither reads what Ann kept for herself.
         $this->sameHousehold($ann, $bo);
         $items = $this->plant($ann);
-        $this->assertSame(['note', 'task', 'contact', 'event', 'draft', 'post'], array_keys($items));
+        // Every base kind is planted here. A kind added to PLANTS later does not break this line.
+        $this->assertSame([], array_diff(['note', 'task', 'contact', 'event', 'draft', 'post'], array_keys($items)));
         [$note, $task, $contact, $event] = [$items['note'], $items['task'], $items['contact'], $items['event']];
 
         // The owner finds each item, so the searches below do search.

@@ -35,8 +35,10 @@ abstract class LeakTestWorld extends TestCase
      * A kind whose table is not in the fixture of a test class is skipped there.
      *
      * A locked item is one more line, for example:
-     *   'locked_note' => ['plantNote', 'personal_notes', ['locked' => true]],
-     * with the column the locked area uses to mark a row.
+     *   'locked_note' => ['plantNote', 'personal_notes', ['locked' => true], '2026_12_24_170000_the_locked_migration'],
+     * with the column the locked area uses to mark a row. The fourth value is optional: the migration
+     * file that adds the column. plant() runs it in a fixture that has the table and not the column.
+     * A kind whose column is still absent is skipped there, so the line breaks no test class.
      */
     protected const PLANTS = [
         'note' => ['plantNote', 'personal_notes', []],
@@ -127,8 +129,16 @@ abstract class LeakTestWorld extends TestCase
     protected function plant(User $owner, ?array $only = null, array $more = []): array
     {
         $out = [];
-        foreach (static::PLANTS as $kind => [$method, $table, $extra]) {
+        foreach (static::PLANTS as $kind => $plan) {
+            [$method, $table, $extra] = $plan;
             if (($only !== null && ! in_array($kind, $only, true)) || ! Schema::hasTable($table)) {
+                continue;
+            }
+            // The extra columns of a kind (the mark of a locked row) come from the migration the line names.
+            if ($extra !== [] && ! Schema::hasColumns($table, array_keys($extra)) && isset($plan[3])) {
+                $this->loadMigrations([(string) $plan[3]]);
+            }
+            if ($extra !== [] && ! Schema::hasColumns($table, array_keys($extra))) {
                 continue;
             }
             $item = $this->marks($kind);
