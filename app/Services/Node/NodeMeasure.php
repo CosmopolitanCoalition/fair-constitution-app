@@ -296,7 +296,8 @@ class NodeMeasure
         if ($text === null) {
             return 'No file. Run scripts/node-measure-host.sh on the host to add the other containers.';
         }
-        $at = Carbon::createFromTimestamp($written);
+        // The application's own time zone is named, so the stored time is the same on every Carbon version.
+        $at = Carbon::createFromTimestamp($written, (string) config('app.timezone', 'UTC'));
         $newest = DB::table(self::TABLE)->where('source', 'host')->max('sampled_at');
         if ($newest !== null && Carbon::parse($newest)->greaterThanOrEqualTo($at)) {
             return 'The file was stored before. Nothing new.';

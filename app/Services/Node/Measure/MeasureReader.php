@@ -101,7 +101,7 @@ class MeasureReader
     public function databaseBytes(string $name): ?int
     {
         try {
-            $row = DB::selectOne('SELECT pg_database_size(?) AS bytes', [$name]);
+            $row = DB::selectOne('SELECT pg_database_size(?::name) AS bytes', [$name]);
         } catch (\Throwable) {
             return null;
         }

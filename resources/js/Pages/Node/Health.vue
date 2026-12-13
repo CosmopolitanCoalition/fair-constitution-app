@@ -29,7 +29,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
 const gb = n => (n / 1073741824).toFixed(1);
 // A size in the unit a person reads most easily.
-const size = n => (n == null ? t('c_personal.nms_unknown') : n >= 1073741824 ? `${gb(n)} GB` : `${Math.max(1, Math.round(n / 1048576))} MB`);
+const size = n => (n == null ? t('c_personal.nms_unknown') : n >= 1073741824 ? `${gb(n)} GB` : `${n > 0 ? Math.max(1, Math.round(n / 1048576)) : 0} MB`);
 const when = iso => new Date(iso).toLocaleString();
 const uptime = computed(() => {
     const s = snap.value?.uptime_seconds || 0;
