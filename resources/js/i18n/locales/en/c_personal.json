@@ -1005,5 +1005,17 @@
   "vrt_days_hint": "Tick no day and it runs every day.",
   "vrt_enabled": "This routine is switched on",
   "vrt_save": "Save the routine",
-  "vrt_cancel": "Stop changing"
+  "vrt_cancel": "Stop changing",
+  "dsp_remote_hint": "Use touch, or the arrows and OK on the remote.",
+  "dsp_pin_count": "{n} digits entered",
+  "dsp_pin_delete": "Remove the last digit",
+  "dsp_limited_tile": "Using it now, with a PIN",
+  "dsp_limited_hint": "You opened this display with your PIN. Use your passkey to sign in fully. Until then, operator pages and sign-in settings stay closed here.",
+  "dsp_idle_title": "Shared display idle time",
+  "dsp_idle_body": "A shared display, such as the TV, goes back to the person picker when nobody uses it. A film or a call that is playing does not count as idle.",
+  "dsp_idle_label": "Minutes with no use",
+  "dsp_idle_hint": "Enter 0 to turn the idle timer off. A display picks up a new value the next time it is unlocked.",
+  "dsp_idle_save": "Save",
+  "dsp_idle_saved": "Saved. A shared display goes back to the picker after {n} minutes.",
+  "dsp_idle_saved_off": "Saved. The idle timer is off."
 }

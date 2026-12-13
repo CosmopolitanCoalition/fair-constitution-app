@@ -147,6 +147,10 @@ Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/guest/leave', [$d, 'leaveGuest'])->name('display.guest.leave');
     Route::put('/pin', [$d, 'setPin'])->middleware('throttle:10,1,jv-display-pin')->name('display.pin.set');
     Route::delete('/pin', [$d, 'clearPin'])->name('display.pin.clear');
+    // The idle timer: the wait, the lock when nobody used the display, and the operator's setting.
+    Route::get('/idle', [$d, 'idle'])->middleware('throttle:60,1,jv-display-idle')->name('display.idle');
+    Route::post('/idle/lock', [$d, 'idleLock'])->middleware('throttle:20,1,jv-display-idle-lock')->name('display.idle.lock');
+    Route::put('/idle', [$d, 'setIdle'])->middleware('throttle:10,1,jv-display-idle-set')->name('display.idle.set');
 });
 
 // Room broadcasts: a person in a live room sends it out through this node's stream server.

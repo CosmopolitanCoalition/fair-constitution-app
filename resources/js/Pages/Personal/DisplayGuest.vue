@@ -8,6 +8,7 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
+import { useDisplayIdle } from '@/composables/useDisplayIdle';
 
 defineOptions({ layout: null });
 defineProps({ household: String, events: Array, tasks: Array, notes: Array });
@@ -15,6 +16,8 @@ const { t, locale } = useI18n();
 const talk = ref([]); // { role, text } kept in this page only
 const message = ref('');
 const busy = ref(false), error = ref('');
+/* A guest page nobody uses ends by itself: the display locks and shows the picker. */
+useDisplayIdle();
 const when = v => new Date(String(v).replace(' ', 'T')).toLocaleString(locale.value, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 async function send(path, data) {
