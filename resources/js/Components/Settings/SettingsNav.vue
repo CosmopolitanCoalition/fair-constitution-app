@@ -25,6 +25,7 @@ const items = computed(() => kitFilter([
     { id: 'access', href: '/system/accessibility', label: t('c_personal.set_nav_access'), hint: t('c_personal.set_nav_access_hint') },
     ...(page.props.auth?.user?.is_operator ? [{ id: 'people', href: '/node/people', label: t('c_personal.set_nav_people'), hint: t('c_personal.set_nav_people_hint') }] : []),
     ...(page.props.auth?.user?.is_operator ? [{ id: 'backups', href: '/node/backups', label: t('c_personal.set_nav_backups'), hint: t('c_personal.set_nav_backups_hint') }] : []),
+    ...(page.props.auth?.user?.is_operator ? [{ id: 'assistant_shared', href: '/node/assistant/shared', label: t('c_personal.afl_nav'), hint: t('c_personal.afl_nav_hint') }] : []),
 ], page.props.nodeKits?.off_paths));
 </script>
 

@@ -27,6 +27,9 @@ class AssistantService
     /** The household a guest on a shared display reads from. Null for a person's own assistant. */
     private ?string $guest = null;
 
+    /** Why the node's model is not used for this request: quota or off. Null when it is used or the node has none. */
+    private ?string $held = null;
+
     /** The tools a guest may use, to read only. */
     private const GUEST_TOOLS = ['agenda', 'tasks', 'journal'];
 
@@ -45,6 +48,17 @@ class AssistantService
         // A guest has no screen context: the display's last pages belong to the person before.
         $this->screen = $this->guest === null ? $this->screens->current($userId, $chat['screen'] ?? null) : null;
         $llm = $this->llm($userId, $chat['brain'] ?? null);
+        $this->held = null;
+        // The node's own model has a daily number of requests a person. A guest turn is not counted.
+        if ($llm && ($llm['node'] ?? false) && $this->guest === null) {
+            $gate = app(NodeAssistant::class)->admit($userId);
+            if ($gate === 'ok') {
+                app(NodeAssistant::class)->count($userId);
+            } else {
+                $this->held = $gate;
+                $llm = null;
+            }
+        }
         if ($llm) {
             return $this->viaModel($userId, $message, $history, $llm, $chat);
         }
@@ -75,7 +89,13 @@ class AssistantService
             return $this->runTool($userId, $short['tool'], $short['args'], 'router');
         }
         if ($best === null) {
-            return $this->out('No model is connected to this node, so I can only run tools by phrase. Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".', 'router');
+            $try = 'Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".';
+
+            return $this->out(match ($this->held) {
+                'quota' => 'You have used today\'s requests on the model this node shares. I can still run tools by phrase. '.$try.' To keep asking free questions today, add your own model key under Settings, Services.',
+                'off' => 'The operator of this node does not share a model, and you have not added your own model key. I can still run tools by phrase. '.$try.' You can add your own model key under Settings, Services.',
+                default => 'No model is connected to this node, so I can only run tools by phrase. '.$try,
+            }, 'router');
         }
         $after = $best['p'] === '' ? '' : trim(substr($norm, strpos($norm, $best['p']) + strlen($best['p'])));
         $rest = trim(preg_replace('/^(to|that)\s+/', '', $after));
@@ -115,14 +135,17 @@ class AssistantService
         return $this->nodeModel();
     }
 
-    /** The node-wide model from the node's own settings, or null when none is set. @return array{endpoint: string, model: string, key: string}|null */
+    /**
+     * The node-wide model, or null when none is set. NodeModelKey is the one owner of that answer.
+     * The `node` mark tells reply() that the node's daily number applies.
+     *
+     * @return array{endpoint: string, model: string, key: string, node: bool}|null
+     */
     private function nodeModel(): ?array
     {
-        if (config('assistant.endpoint') && config('assistant.model')) {
-            return ['endpoint' => (string) config('assistant.endpoint'), 'model' => (string) config('assistant.model'), 'key' => (string) config('assistant.api_key')];
-        }
+        $m = app(NodeModelKey::class)->model();
 
-        return null;
+        return $m === null ? null : $m + ['node' => true];
     }
 
     /** @return array<string, string> */
@@ -212,6 +235,10 @@ class AssistantService
     {
         $llm = $this->llm($userId, $brain);
         if (! $llm || $messages === []) {
+            return null;
+        }
+        // A person who may not use the node's model right now gets no summary from it either.
+        if (($llm['node'] ?? false) && app(NodeAssistant::class)->admit($userId) !== 'ok') {
             return null;
         }
         $lines = array_map(fn ($m) => (($m['role'] ?? '') === 'assistant' ? 'Assistant: ' : 'Person: ').mb_substr((string) ($m['text'] ?? ''), 0, 1500), $messages);

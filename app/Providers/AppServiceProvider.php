@@ -23,6 +23,10 @@ class AppServiceProvider extends ServiceProvider
         // fresh instance translates with NO third party and NO rail exception. An operator may bind a
         // cloud provider — the TranslationGate's privacy rail still forbids it on private rooms.
         $this->app->bind(TranslationProvider::class, LocalStubTranslationProvider::class);
+
+        // W-0519 - the node-level model key. The assistant asks this interface; a keyset can take it over.
+        $this->app->singleton(\App\Services\Assistant\NodeAssistant::class);
+        $this->app->bind(\App\Services\Assistant\NodeModelKey::class, fn ($app) => $app->make(\App\Services\Assistant\NodeAssistant::class));
     }
 
     /**
