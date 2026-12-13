@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 /**
  * Tier 1 backup of real people's rows. `backup:people` writes one backup and checks it.
  * `--manifest` only lists what a backup would hold. `--verify=<folder>` checks an old one.
- * A second box receives the folder by its own pull (rsync or a mounted share) of BACKUP_PEOPLE_DIR.
+ * `backup:deliver` sends the newest checked backup to the backup target the operator set.
  */
 class BackupPeopleCommand extends Command
 {

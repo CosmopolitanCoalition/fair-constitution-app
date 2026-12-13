@@ -137,6 +137,7 @@
   "workspace-jarvis": "Jarvis",
   "workspace-questions": "Questions",
   "node-health": "Box health",
+  "node-backups": "Backups",
   "workspace-services": "Connected services",
   "workspace-pipelines": "Workflows",
   "workspace-devices": "Home and TV",

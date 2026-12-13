@@ -1,0 +1,44 @@
+<?php
+
+// Backups of this node: where they are written, what they hold, and how many are kept.
+// Every size left empty here is worked out from the box at run time (see App\Services\Backup\BackupStore).
+
+return [
+    // The folder that holds every kind of backup, one sub-folder per kind. The people backup keeps
+    // its own setting (BACKUP_PEOPLE_DIR); the default puts all kinds side by side.
+    'root' => env('BACKUP_DIR') ?: dirname((string) (env('BACKUP_PEOPLE_DIR') ?: storage_path('app/backups/people'))),
+    'people_dir' => env('BACKUP_PEOPLE_DIR') ?: storage_path('app/backups/people'),
+
+    // Backups kept per kind. Older ones are removed after a good new one.
+    'keep' => [
+        'matrix' => (int) env('BACKUP_MATRIX_KEEP', 7),
+        'files' => (int) env('BACKUP_FILES_KEEP', 7),
+    ],
+
+    'matrix' => [
+        // The chat server's databases on the shared Postgres server (docker/postgres/init.sql).
+        'databases' => array_values(array_filter(array_map('trim', explode(',', (string) env('BACKUP_MATRIX_DATABASES', 'matrix,matrix_auth'))))),
+        // The app connection whose host, port, user and password reach those databases.
+        'connection' => env('BACKUP_MATRIX_CONNECTION', 'pgsql'),
+        // auto: pg_dump when the program is present, else rows streamed through PHP. Or: pg_dump | php.
+        'method' => env('BACKUP_MATRIX_METHOD', 'auto'),
+        // Parallel pg_dump jobs. Empty: a quarter of the cores, between 1 and 4.
+        'jobs' => env('BACKUP_MATRIX_JOBS'),
+    ],
+
+    'files' => [
+        // Folders that hold files of real people, as name=path pairs. Empty: the private disk and the
+        // public disk. Folders that the app can make again from the database are left out below.
+        'stores' => env('BACKUP_FILE_STORES'),
+        'skip' => ['jurisdiction-previews', '.gitignore'],
+        // Bytes per archive part. Empty: worked out from the free disk space.
+        'part_bytes' => env('BACKUP_FILES_PART_BYTES'),
+    ],
+
+    // Rows read per batch by the PHP database stream. Empty: worked out from the memory limit.
+    'batch_rows' => env('BACKUP_BATCH_ROWS'),
+
+    // Seconds one transfer command (rsync, or one upload) may run before it is stopped. The next
+    // delivery run continues from the files already sent.
+    'transfer_timeout' => (int) env('BACKUP_TRANSFER_TIMEOUT', 3000),
+];
