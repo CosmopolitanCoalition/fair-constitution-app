@@ -1,0 +1,711 @@
+<?php
+
+namespace App\Services\Credentials;
+
+use App\Models\User;
+use App\Services\Credentials\Domains\CertificateIssuer;
+use App\Services\Credentials\Domains\DnsTxtLookup;
+use App\Services\Credentials\Domains\NoAcmeIssuer;
+use App\Services\Credentials\Domains\SystemDnsTxtLookup;
+use App\Services\Node\ReachDocument;
+use App\Support\AddressText;
+use App\Support\CredentialVault;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * W-0498 - own domains and their certificates, kept as owned credentials (operator ruling 2026-12-12).
+ *
+ * A domain is a credential of type "domain". Its owner is a person, a household, an organization
+ * or the community of this node. The owner proves the domain by publishing one TXT record. A
+ * grant in credential_grants lets a chosen box host the domain. The grantee is the box, and the
+ * one use is "host". A certificate is a credential of type "certificate" for one domain. Its
+ * private key is the sealed secret. No method of this class returns that key.
+ *
+ * A certificate request goes to the CertificateIssuer bound in the container. With none bound the
+ * node has no ACME service: the request is recorded with the state "needs_acme" and no outside
+ * call is made. The DNS check goes to the DnsTxtLookup bound in the container, or to the resolver
+ * of this machine.
+ */
+class DomainAssets
+{
+    /** The one use a box is granted on a domain. */
+    public const HOST_USE = 'host';
+
+    /** The grantee type of a box in credential_grants. The id is the box id of a trusted peer. */
+    public const BOX_GRANTEE = 'node';
+
+    /** The TXT record that proves a domain: this label before the domain, and this text before the code. */
+    public const VERIFY_LABEL = '_cga-verify';
+
+    public const VERIFY_PREFIX = 'cga-domain-verify=';
+
+    /** A date this many days ahead, or nearer, is flagged "soon". */
+    public const SOON_DAYS = 30;
+
+    /** The most boxes one domain is granted to. */
+    private const MAX_BOXES = 20;
+
+    /** The most certificates kept for one domain. */
+    private const MAX_CERTIFICATES = 10;
+
+    /** The most stored items one account holds. The credentials page uses the same limit. */
+    private const MAX_ROWS = 100;
+
+    private const CHUNK = 200;
+
+    private ?bool $ready = null;
+
+    public function __construct(
+        private readonly AssetOwners $owners,
+        private readonly CredentialAccess $access,
+        private readonly ReachDocument $reach,
+    ) {}
+
+    public function ready(): bool
+    {
+        return $this->ready ??= Schema::hasTable('credential_assets') && Schema::hasTable('user_secrets') && Schema::hasTable('credential_grants');
+    }
+
+    /** A domain name in its stored form, or null when the text is not a domain a holder can own. */
+    public function cleanDomain(?string $text): ?string
+    {
+        $domain = AddressText::chain($text);
+        if ($domain === null || ! str_contains($domain, '.')) {
+            return null;
+        }
+        $labels = explode('.', $domain);
+        $last = end($labels);
+        if (ctype_digit($last)) {
+            return null;
+        }
+        // A name inside the mesh tree is a place, not an own domain.
+        foreach ((array) config('cga.reach.mesh_roots', []) as $root) {
+            $root = strtolower(trim((string) $root, '.'));
+            if ($root !== '' && ($domain === $root || str_ends_with($domain, '.'.$root))) {
+                return null;
+            }
+        }
+        $tree = $this->reach->treeName();
+        if ($tree !== null) {
+            $places = explode('.', $tree);
+            if ($last === end($places)) {
+                return null;
+            }
+        }
+
+        return $domain;
+    }
+
+    /** The holders this person can add a domain for. */
+    public function owners(User $by): array
+    {
+        return $this->owners->managed($by);
+    }
+
+    /**
+     * The trusted boxes a domain can be granted to.
+     *
+     * @return list<array{server_id: string, name: string}>
+     */
+    public function boxes(): array
+    {
+        $out = [];
+        foreach ($this->reach->pinnedPeers() as $id => $peer) {
+            if ($peer['trusted']) {
+                $out[] = ['server_id' => (string) $id, 'name' => $peer['name'] ?? ((string) parse_url($peer['url'], PHP_URL_HOST) ?: 'Box')];
+            }
+        }
+
+        return $out;
+    }
+
+    /** Adds a domain for a holder. The domain is not verified yet. Returns a message when refused. */
+    public function add(User $by, string $ownerType, string $ownerId, string $name, ?string $renewsAt = null): ?string
+    {
+        if (! $this->ready()) {
+            return 'This node is not ready for domains yet.';
+        }
+        if (! $this->owners->manages($by, $ownerType, $ownerId)) {
+            return 'You cannot add a domain for that owner.';
+        }
+        $domain = $this->cleanDomain($name);
+        if ($domain === null) {
+            return 'Enter a domain name you own, for example example.org.';
+        }
+        $renews = $this->date($renewsAt);
+        if ($renews === null && trim((string) $renewsAt) !== '') {
+            return 'Enter the renewal date as a date.';
+        }
+        if (DB::table('credential_assets')->where('domain_key', $domain)->exists()) {
+            return 'That domain is already listed on this node.';
+        }
+        $uid = (string) $by->id;
+        if (DB::table('user_secrets')->where('user_id', $uid)->count() >= self::MAX_ROWS) {
+            return 'You hold too many stored items. Remove one first.';
+        }
+
+        $id = (string) Str::uuid();
+        $token = bin2hex(random_bytes(20));
+        try {
+            DB::transaction(function () use ($id, $uid, $ownerType, $ownerId, $domain, $token, $renews) {
+                DB::table('user_secrets')->insert(CredentialVault::seal($ownerType, $ownerId, $id, $token) + [
+                    'id' => $id, 'user_id' => $uid, 'name' => $this->rowName('Domain', $domain, $id), 'provider' => 'domain',
+                    'owner_type' => $ownerType, 'owner_id' => $ownerId, 'kind' => CredentialAccess::ASSET_KIND,
+                    'credential_type' => 'domain', 'details' => json_encode(['domain' => $domain]),
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+                DB::table('credential_assets')->insert([
+                    'credential_id' => $id, 'asset_type' => 'domain', 'domain' => $domain, 'domain_key' => $domain,
+                    'state' => 'unverified', 'verify_token' => $token, 'renews_at' => $renews,
+                    'flag' => $this->flagFor($renews), 'flagged_at' => $this->flagFor($renews) === null ? null : now(),
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+            });
+        } catch (QueryException) {
+            return 'That domain is already listed on this node.';
+        }
+        $this->access->log((object) ['id' => $id], $uid, 'add', 'ok', null, 'domain');
+
+        return null;
+    }
+
+    /** Changes the renewal date the holder keeps for a domain. An empty text clears it. */
+    public function setRenewal(User $by, string $id, ?string $renewsAt): ?string
+    {
+        $row = $this->managedRow($by, $id, 'domain');
+        if ($row === null) {
+            return 'This domain is not yours.';
+        }
+        $renews = $this->date($renewsAt);
+        if ($renews === null && trim((string) $renewsAt) !== '') {
+            return 'Enter the renewal date as a date.';
+        }
+        $flag = $this->flagFor($renews);
+        DB::table('credential_assets')->where('credential_id', $row->credential_id)->update([
+            'renews_at' => $renews, 'flag' => $flag, 'flagged_at' => $flag === null ? null : now(), 'updated_at' => now(),
+        ]);
+
+        return null;
+    }
+
+    /**
+     * The TXT record the holder publishes to prove the domain.
+     *
+     * @return array{type: string, host: string, value: string}
+     */
+    public function record(object $row): array
+    {
+        return ['type' => 'TXT', 'host' => self::VERIFY_LABEL.'.'.$row->domain, 'value' => self::VERIFY_PREFIX.$row->verify_token];
+    }
+
+    /**
+     * Looks the TXT record up once and saves the result.
+     *
+     * @return array{ok: bool, result: string, message: string} result is verified, missing, no_answer or refused
+     */
+    public function verify(User $by, string $id): array
+    {
+        $row = $this->managedRow($by, $id, 'domain');
+        if ($row === null) {
+            return ['ok' => false, 'result' => 'refused', 'message' => 'This domain is not yours.'];
+        }
+        $found = $this->check($row);
+        $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'verify', 'ok', null, $found === true ? 'verified' : ($found === null ? 'no answer' : 'record missing'));
+        if ($found === true) {
+            return ['ok' => true, 'result' => 'verified', 'message' => 'The domain is verified.'];
+        }
+
+        return $found === null
+            ? ['ok' => false, 'result' => 'no_answer', 'message' => 'The lookup got no answer. Try again in a few minutes.']
+            : ['ok' => false, 'result' => 'missing', 'message' => 'The record was not found. A new record can take some time to appear. Try again later.'];
+    }
+
+    /** Lets a trusted box host a verified domain. An earlier grant to the same box is replaced. */
+    public function grantBox(User $by, string $id, string $serverId, ?int $days = null): ?string
+    {
+        $row = $this->managedRow($by, $id, 'domain');
+        if ($row === null) {
+            return 'This domain is not yours.';
+        }
+        if ($row->state !== 'verified') {
+            return 'Check the domain first. Only a verified domain can be hosted.';
+        }
+        $serverId = strtolower(trim($serverId));
+        if (! in_array($serverId, array_column($this->boxes(), 'server_id'), true)) {
+            return 'That box is not a trusted box of this node.';
+        }
+        $where = ['credential_id' => $row->credential_id, 'grantee_type' => self::BOX_GRANTEE, 'grantee_id' => $serverId];
+        $active = DB::table('credential_grants')->where('credential_id', $row->credential_id)->where('grantee_type', self::BOX_GRANTEE)->whereNull('revoked_at');
+        if ((clone $active)->count() >= self::MAX_BOXES && ! (clone $active)->where('grantee_id', $serverId)->exists()) {
+            return 'This domain is granted to too many boxes. Remove one first.';
+        }
+
+        $grantId = (string) Str::uuid();
+        DB::transaction(function () use ($where, $grantId, $days, $by) {
+            DB::table('credential_grants')->where($where)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+            DB::table('credential_grants')->insert($where + [
+                'id' => $grantId, 'uses' => json_encode([self::HOST_USE]),
+                'expires_at' => $days === null ? null : now()->addDays(max(1, min(3650, $days))),
+                'granted_by' => (string) $by->id, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+        $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'grant', 'ok', $grantId, self::BOX_GRANTEE);
+
+        return null;
+    }
+
+    /** Ends the grant of a domain to one box. */
+    public function revokeBox(User $by, string $id, string $grantId): ?string
+    {
+        $row = $this->managedRow($by, $id, 'domain');
+        if ($row === null) {
+            return 'This domain is not yours.';
+        }
+        $changed = Str::isUuid($grantId) ? DB::table('credential_grants')->where('id', $grantId)->where('credential_id', $row->credential_id)
+            ->where('grantee_type', self::BOX_GRANTEE)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]) : 0;
+        if ($changed !== 1) {
+            return 'That box no longer hosts this domain.';
+        }
+        $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'revoke', 'ok', $grantId, self::BOX_GRANTEE);
+
+        return null;
+    }
+
+    /** Removes a domain, its certificates, its grants and the addresses under it. */
+    public function remove(User $by, string $id): ?string
+    {
+        $row = $this->managedRow($by, $id, 'domain');
+        if ($row === null) {
+            return 'This domain is not yours.';
+        }
+        $certificates = DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $row->credential_id)
+            ->limit(self::CHUNK)->pluck('credential_id')->all();
+        DB::transaction(function () use ($row, $certificates) {
+            $ids = array_merge($certificates, [$row->credential_id]);
+            DB::table('credential_grants')->whereIn('credential_id', $ids)->delete();
+            DB::table('credential_assets')->whereIn('credential_id', $ids)->delete();
+            DB::table('user_secrets')->whereIn('id', $ids)->where('kind', CredentialAccess::ASSET_KIND)->delete();
+            if (Schema::hasTable('addresses')) {
+                DB::table('addresses')->where('zone_kind', 'domain')->where('zone', $row->domain)->delete();
+            }
+        });
+        $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'delete', 'ok', null, 'domain');
+
+        return null;
+    }
+
+    /**
+     * Asks the issuer for a certificate for a verified domain and records the answer. With no
+     * ACME service the request is saved with the state "needs_acme". One waiting request is kept
+     * for a domain.
+     */
+    public function requestCertificate(User $by, string $domainId): ?string
+    {
+        $row = $this->managedRow($by, $domainId, 'domain');
+        if ($row === null) {
+            return 'This domain is not yours.';
+        }
+        if ($row->state !== 'verified') {
+            return 'Check the domain first. A certificate is issued for a verified domain only.';
+        }
+        $waiting = DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $row->credential_id)
+            ->where('state', CertificateIssuer::NEEDS_ACME)->exists();
+        if ($waiting) {
+            return null;
+        }
+
+        try {
+            $answer = $this->issuer()->request((string) $row->domain);
+        } catch (\Throwable) {
+            $answer = ['state' => CertificateIssuer::NEEDS_ACME, 'note' => 'The certificate service did not answer. The request is saved.'];
+        }
+        $expires = $this->date($answer['expires_at'] ?? null);
+        $issued = ($answer['state'] ?? null) === CertificateIssuer::ISSUED && $expires !== null
+            && is_string($answer['certificate'] ?? null) && $answer['certificate'] !== ''
+            && is_string($answer['private_key'] ?? null) && $answer['private_key'] !== '';
+
+        return $this->storeCertificate($by, $row, $issued ? CertificateIssuer::ISSUED : CertificateIssuer::NEEDS_ACME,
+            $issued ? $answer['certificate'] : null, $issued ? $answer['private_key'] : null, $issued ? $expires : null,
+            is_string($answer['issuer'] ?? null) ? $answer['issuer'] : null, is_string($answer['note'] ?? null) ? $answer['note'] : null);
+    }
+
+    /**
+     * Keeps a certificate the holder already has. The certificate must name the domain and the
+     * private key must match it. The key is sealed and is not shown again.
+     */
+    public function importCertificate(User $by, string $domainId, string $certificate, string $privateKey): ?string
+    {
+        $row = $this->managedRow($by, $domainId, 'domain');
+        if ($row === null) {
+            return 'This domain is not yours.';
+        }
+        if (! function_exists('openssl_x509_read')) {
+            return 'This node cannot read certificates.';
+        }
+        $certificate = trim(str_replace(["\r\n", "\r"], "\n", $certificate))."\n";
+        $privateKey = trim(str_replace(["\r\n", "\r"], "\n", $privateKey))."\n";
+        $x509 = @openssl_x509_read($certificate);
+        $info = $x509 === false ? false : @openssl_x509_parse($x509);
+        if ($x509 === false || ! is_array($info) || empty($info['validTo_time_t'])) {
+            return 'That text is not a certificate.';
+        }
+        if (! $this->covers($info, (string) $row->domain)) {
+            return 'That certificate is for another domain.';
+        }
+        if (@openssl_x509_check_private_key($x509, $privateKey) !== true) {
+            return 'The private key does not match the certificate.';
+        }
+        $issuer = $info['issuer']['O'] ?? $info['issuer']['CN'] ?? null;
+
+        return $this->storeCertificate($by, $row, CertificateIssuer::ISSUED, $certificate, $privateKey,
+            Carbon::createFromTimestamp((int) $info['validTo_time_t']), is_string($issuer) ? $issuer : null, null);
+    }
+
+    /** Removes one certificate or one waiting request. */
+    public function removeCertificate(User $by, string $id): ?string
+    {
+        $row = $this->managedRow($by, $id, 'certificate');
+        if ($row === null) {
+            return 'This certificate is not yours.';
+        }
+        DB::transaction(function () use ($row) {
+            DB::table('credential_grants')->where('credential_id', $row->credential_id)->delete();
+            DB::table('credential_assets')->where('credential_id', $row->credential_id)->delete();
+            DB::table('user_secrets')->where('id', $row->credential_id)->where('kind', CredentialAccess::ASSET_KIND)->delete();
+        });
+        $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'delete', 'ok', null, 'certificate');
+
+        return null;
+    }
+
+    /**
+     * The domains this person can see, with their boxes and certificates. A member of a household
+     * or an organization reads its domains. Only the person who acts for the holder changes them,
+     * and only that person sees the verification record. No private key is in this list.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function list(User $by): array
+    {
+        if (! $this->ready()) {
+            return [];
+        }
+        $rows = $this->visible($by);
+        $ids = $rows->pluck('credential_id')->all();
+        $certificates = $ids === [] ? collect() : DB::table('credential_assets')->where('asset_type', 'certificate')
+            ->whereIn('domain_credential_id', $ids)->orderByDesc('created_at')->limit(self::CHUNK * 5)
+            ->get(['credential_id', 'domain_credential_id', 'state', 'expires_at', 'flag', 'issuer', 'note', 'created_at'])->groupBy('domain_credential_id');
+        $grants = $ids === [] ? collect() : DB::table('credential_grants')->whereIn('credential_id', $ids)->where('grantee_type', self::BOX_GRANTEE)
+            ->whereNull('revoked_at')->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->orderBy('created_at')->get(['id', 'credential_id', 'grantee_id', 'expires_at'])->groupBy('credential_id');
+        $boxNames = array_column($this->boxes(), 'name', 'server_id');
+
+        return $rows->map(function ($r) use ($by, $certificates, $grants, $boxNames) {
+            $manages = $this->owners->manages($by, (string) $r->owner_type, (string) $r->owner_id);
+
+            return [
+                'id' => (string) $r->credential_id,
+                'name' => (string) $r->domain,
+                'owner' => ['type' => (string) $r->owner_type, 'label' => $this->owners->label((string) $r->owner_type, (string) $r->owner_id)],
+                'can_manage' => $manages,
+                'state' => (string) $r->state,
+                'record' => $manages ? $this->record($r) : null,
+                'checked_at' => $this->iso($r->checked_at),
+                'verified_at' => $this->iso($r->verified_at),
+                'renews_at' => $this->iso($r->renews_at),
+                'flag' => $r->flag,
+                'note' => $r->note,
+                'boxes' => collect($grants->get($r->credential_id, []))->map(fn ($g) => [
+                    'id' => (string) $g->id, 'server_id' => (string) $g->grantee_id,
+                    'name' => $boxNames[(string) $g->grantee_id] ?? null, 'expires_at' => $this->iso($g->expires_at),
+                ])->values()->all(),
+                'certificates' => collect($certificates->get($r->credential_id, []))->map(fn ($c) => [
+                    'id' => (string) $c->credential_id, 'state' => (string) $c->state, 'expires_at' => $this->iso($c->expires_at),
+                    'flag' => $c->flag, 'issuer' => $c->issuer, 'note' => $c->note,
+                ])->values()->all(),
+            ];
+        })->values()->all();
+    }
+
+    /**
+     * The verified domains this person can hold an address under.
+     *
+     * @return list<array{domain: string, owner_type: string, owner_id: string, can_manage: bool}>
+     */
+    public function zonesFor(User $by): array
+    {
+        if (! $this->ready()) {
+            return [];
+        }
+
+        return $this->visible($by)->where('state', 'verified')->map(fn ($r) => [
+            'domain' => (string) $r->domain, 'owner_type' => (string) $r->owner_type, 'owner_id' => (string) $r->owner_id,
+            'can_manage' => $this->owners->manages($by, (string) $r->owner_type, (string) $r->owner_id),
+        ])->values()->all();
+    }
+
+    /** The verified domain of this name on this node, with its owner, or null. */
+    public function verified(string $domain): ?object
+    {
+        if (! $this->ready()) {
+            return null;
+        }
+
+        return DB::table('credential_assets as a')->join('user_secrets as s', 's.id', '=', 'a.credential_id')
+            ->where('a.domain_key', $domain)->where('a.asset_type', 'domain')->where('a.state', 'verified')
+            ->first(['a.credential_id', 'a.domain', 'a.state', 's.owner_type', 's.owner_id']);
+    }
+
+    /**
+     * The trusted boxes a verified domain is granted to. This box holds the domain, so the caller
+     * lists it first.
+     *
+     * @return list<array{server_id: string, name: string|null, url: string, addresses: list<array{transport: string, url: string}>, datastores: list<string>}>
+     */
+    public function hostBoxes(string $credentialId): array
+    {
+        $granted = DB::table('credential_grants')->where('credential_id', $credentialId)->where('grantee_type', self::BOX_GRANTEE)
+            ->whereNull('revoked_at')->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->orderBy('created_at')->limit(self::MAX_BOXES)->pluck('grantee_id')->map(fn ($v) => (string) $v)->all();
+        if ($granted === []) {
+            return [];
+        }
+        $peers = $this->reach->pinnedPeers();
+        $out = [];
+        foreach ($granted as $id) {
+            $peer = $peers[$id] ?? null;
+            if ($peer !== null && $peer['trusted']) {
+                $out[] = ['server_id' => $id, 'name' => $peer['name'], 'url' => $peer['url'], 'addresses' => $peer['addresses'], 'datastores' => $peer['datastores']];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The scheduled check. It reads every domain and certificate in small batches and marks the
+     * ones that end soon or have ended. Then it looks up the record of the verified domains that
+     * were checked longest ago, at most $recheck of them. A domain whose record is gone is no
+     * longer verified. A lookup with no answer changes nothing.
+     *
+     * @return array{read: int, soon: int, expired: int, rechecked: int, lapsed: int}
+     */
+    public function sweep(int $recheck = 25): array
+    {
+        $out = ['read' => 0, 'soon' => 0, 'expired' => 0, 'rechecked' => 0, 'lapsed' => 0];
+        if (! $this->ready()) {
+            return $out;
+        }
+
+        $after = null;
+        do {
+            $rows = DB::table('credential_assets')->when($after !== null, fn ($q) => $q->where('credential_id', '>', $after))
+                ->orderBy('credential_id')->limit(self::CHUNK)->get(['credential_id', 'asset_type', 'renews_at', 'expires_at', 'flag']);
+            foreach ($rows as $row) {
+                $flag = $this->flagFor($row->asset_type === 'certificate' ? $row->expires_at : $row->renews_at);
+                if ($flag !== null) {
+                    $out[$flag]++;
+                }
+                if ($flag !== $row->flag) {
+                    DB::table('credential_assets')->where('credential_id', $row->credential_id)
+                        ->update(['flag' => $flag, 'flagged_at' => $flag === null ? null : now(), 'updated_at' => now()]);
+                }
+                $after = (string) $row->credential_id;
+            }
+            $out['read'] += $rows->count();
+        } while ($rows->count() === self::CHUNK);
+
+        if ($recheck > 0) {
+            $due = DB::table('credential_assets')->where('asset_type', 'domain')->where('state', 'verified')
+                ->where(fn ($q) => $q->whereNull('checked_at')->orWhere('checked_at', '<', now()->subDay()))
+                ->orderBy('checked_at')->limit(min($recheck, self::CHUNK))->get();
+            foreach ($due as $row) {
+                $found = $this->check($row);
+                $out['rechecked']++;
+                if ($found === false) {
+                    $out['lapsed']++;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * One lookup of a domain's record, saved on the row. True: the record is there. False: the
+     * resolver answered and the record is not there. Null: the resolver gave no answer.
+     */
+    private function check(object $row): ?bool
+    {
+        $record = $this->record($row);
+        try {
+            $values = $this->dns()->txt($record['host']);
+        } catch (\Throwable) {
+            $values = null;
+        }
+        if ($values === null) {
+            return null;
+        }
+
+        $found = false;
+        foreach ($values as $value) {
+            if (is_string($value) && hash_equals($record['value'], trim($value, " \t\n\r\""))) {
+                $found = true;
+            }
+        }
+        DB::table('credential_assets')->where('credential_id', $row->credential_id)->update($found
+            ? ['state' => 'verified', 'verified_at' => $row->state === 'verified' && $row->verified_at ? $row->verified_at : now(), 'checked_at' => now(), 'note' => null, 'updated_at' => now()]
+            : ['state' => 'unverified', 'checked_at' => now(), 'note' => 'The verification record was not found at the last check.', 'updated_at' => now()]);
+
+        return $found;
+    }
+
+    private function storeCertificate(User $by, object $domain, string $state, ?string $certificate, ?string $privateKey, ?Carbon $expires, ?string $issuer, ?string $note): ?string
+    {
+        $uid = (string) $by->id;
+        if (DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $domain->credential_id)->count() >= self::MAX_CERTIFICATES) {
+            return 'This domain has too many certificates. Remove an old one first.';
+        }
+        if (DB::table('user_secrets')->where('user_id', $uid)->count() >= self::MAX_ROWS) {
+            return 'You hold too many stored items. Remove one first.';
+        }
+
+        $id = (string) Str::uuid();
+        $flag = $this->flagFor($expires);
+        DB::transaction(function () use ($id, $uid, $domain, $state, $certificate, $privateKey, $expires, $issuer, $note, $flag) {
+            // A waiting request has no key yet. A short filler is sealed in its place.
+            DB::table('user_secrets')->insert(CredentialVault::seal((string) $domain->owner_type, (string) $domain->owner_id, $id, $privateKey ?? 'no key yet') + [
+                'id' => $id, 'user_id' => $uid, 'name' => $this->rowName('Certificate', (string) $domain->domain, $id), 'provider' => 'certificate',
+                'owner_type' => $domain->owner_type, 'owner_id' => $domain->owner_id, 'kind' => CredentialAccess::ASSET_KIND,
+                'credential_type' => 'certificate', 'details' => json_encode(['domain' => $domain->domain]), 'expires_at' => $expires,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+            DB::table('credential_assets')->insert([
+                'credential_id' => $id, 'asset_type' => 'certificate', 'domain' => $domain->domain, 'domain_credential_id' => $domain->credential_id,
+                'state' => $state, 'expires_at' => $expires, 'flag' => $flag, 'flagged_at' => $flag === null ? null : now(),
+                'certificate_pem' => $certificate, 'issuer' => $issuer === null ? null : mb_substr($issuer, 0, 160),
+                'note' => $note === null ? null : mb_substr($note, 0, 200), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+        $this->access->log((object) ['id' => $id], $uid, 'add', 'ok', null, 'certificate '.$state);
+
+        return null;
+    }
+
+    /** Does the certificate name this domain, or a wildcard one label above it? */
+    private function covers(array $info, string $domain): bool
+    {
+        $names = [];
+        if (is_string($info['subject']['CN'] ?? null)) {
+            $names[] = $info['subject']['CN'];
+        }
+        foreach (explode(',', (string) ($info['extensions']['subjectAltName'] ?? '')) as $entry) {
+            $entry = trim($entry);
+            if (str_starts_with($entry, 'DNS:')) {
+                $names[] = substr($entry, 4);
+            }
+        }
+        $parent = str_contains($domain, '.') ? substr($domain, strpos($domain, '.') + 1) : '';
+        foreach ($names as $name) {
+            $name = strtolower(trim($name));
+            if ($name === $domain || $name === '*.'.$domain || ($parent !== '' && $name === '*.'.$parent)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** The domain or certificate row with its owner, when this person acts for the owner. */
+    private function managedRow(User $by, string $id, string $type): ?object
+    {
+        if (! $this->ready() || ! Str::isUuid($id)) {
+            return null;
+        }
+        $row = DB::table('credential_assets as a')->join('user_secrets as s', 's.id', '=', 'a.credential_id')
+            ->where('a.credential_id', $id)->where('a.asset_type', $type)
+            ->first(['a.credential_id', 'a.asset_type', 'a.domain', 'a.domain_credential_id', 'a.state', 'a.verify_token', 'a.verified_at', 's.owner_type', 's.owner_id']);
+
+        return $row !== null && $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id) ? $row : null;
+    }
+
+    /** The domain rows of the person, of the households and organizations they belong to, and of this community. */
+    private function visible(User $by): Collection
+    {
+        $member = $this->owners->memberships($by);
+        $sets = [
+            'user' => [(string) $by->id],
+            'household' => $member['household'],
+            'organization' => $member['organization'],
+            'community' => $this->owners->communityId() === '' ? [] : [$this->owners->communityId()],
+        ];
+
+        return DB::table('credential_assets as a')->join('user_secrets as s', 's.id', '=', 'a.credential_id')
+            ->where('a.asset_type', 'domain')
+            ->where(function ($q) use ($sets) {
+                foreach ($sets as $type => $ids) {
+                    if ($ids !== []) {
+                        $q->orWhere(fn ($w) => $w->where('s.owner_type', $type)->whereIn('s.owner_id', array_values($ids)));
+                    }
+                }
+            })
+            ->orderBy('a.domain')->limit(self::CHUNK)
+            ->get(['a.credential_id', 'a.domain', 'a.state', 'a.verify_token', 'a.verified_at', 'a.checked_at', 'a.renews_at', 'a.flag', 'a.note', 's.owner_type', 's.owner_id']);
+    }
+
+    /** "soon" within SOON_DAYS, "expired" after the date, null with no date or a date far ahead. */
+    private function flagFor(mixed $date): ?string
+    {
+        $date = $this->date($date);
+        if ($date === null) {
+            return null;
+        }
+        if ($date->lessThanOrEqualTo(now())) {
+            return 'expired';
+        }
+
+        return $date->lessThanOrEqualTo(now()->addDays(self::SOON_DAYS)) ? 'soon' : null;
+    }
+
+    private function date(mixed $value): ?Carbon
+    {
+        if ($value instanceof \DateTimeInterface) {
+            return Carbon::instance($value);
+        }
+        if (! is_string($value) || trim($value) === '' || strlen($value) > 40) {
+            return null;
+        }
+        try {
+            return Carbon::parse(trim($value));
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /** A stored date as an ISO text for the page, or null. */
+    private function iso(mixed $value): ?string
+    {
+        return $this->date($value)?->toIso8601String();
+    }
+
+    /** The name of the credential row. It is unique for the account because it ends with part of the id. */
+    private function rowName(string $kind, string $domain, string $id): string
+    {
+        return mb_substr($kind.' '.$domain, 0, 70).' '.substr($id, 0, 8);
+    }
+
+    private function dns(): DnsTxtLookup
+    {
+        return app()->bound(DnsTxtLookup::class) ? app(DnsTxtLookup::class) : new SystemDnsTxtLookup;
+    }
+
+    private function issuer(): CertificateIssuer
+    {
+        return app()->bound(CertificateIssuer::class) ? app(CertificateIssuer::class) : new NoAcmeIssuer;
+    }
+}

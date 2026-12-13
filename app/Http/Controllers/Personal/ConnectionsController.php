@@ -247,6 +247,8 @@ class ConnectionsController extends Controller
     {
         $row = DB::table('user_secrets')->where('id', $id)->first();
         abort_unless($row && $access->manages((string) $request->user()->id, $row), 404);
+        // A domain or a certificate is managed on its own page. Its secret part is never shown here.
+        abort_if(($row->kind ?? null) === CredentialAccess::ASSET_KIND, 404);
 
         return $row;
     }
@@ -269,7 +271,7 @@ class ConnectionsController extends Controller
     private function managed(CredentialAccess $access, string $uid): \Illuminate\Support\Collection
     {
         $orgs = $access->organizationsManagedBy($uid);
-        $rows = DB::table('user_secrets')->where(fn ($q) => $q
+        $rows = DB::table('user_secrets')->where('kind', '!=', CredentialAccess::ASSET_KIND)->where(fn ($q) => $q
             ->where(fn ($w) => $w->where('owner_type', 'user')->where('owner_id', $uid))
             ->orWhere(fn ($w) => $w->where('owner_type', 'organization')->whereIn('owner_id', $orgs ?: ['00000000-0000-0000-0000-000000000000'])))
             ->orderBy('name')->get();
