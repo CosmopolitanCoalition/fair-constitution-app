@@ -2449,6 +2449,7 @@
   "vmg_err_no_film": "Upload the film first. Then add sound and captions.",
   "vmg_err_no_language": "Choose the language of each sound and caption file.",
   "vmg_err_bad_name": "Give the film a title with letters or digits.",
+  "vmg_err_long_name": "This title is too long. Use a shorter title.",
   "vmg_err_empty": "This file is empty.",
   "vmg_err_disk": "The box could not write the file. Check the film folder and its free space.",
   "vmg_err_not_ready": "This box needs its database update before it can take uploads."

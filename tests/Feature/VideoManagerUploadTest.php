@@ -188,6 +188,9 @@ class VideoManagerUploadTest extends TestCase
         // A closed upload takes no more pieces.
         $this->piece($op, $id, 40, 'more')->assertStatus(409)->assertJsonPath('reason', 'closed');
 
+        // A title too long for the id column is refused with a plain reason.
+        $this->open($op, ['title' => str_repeat('Long ', 30), 'kind' => 'master'], $film)->assertStatus(422)->assertJsonPath('reason', 'long_name');
+
         // The same film again is refused, unless the person chooses to replace it.
         $this->open($op, ['title' => 'Test Film', 'kind' => 'master'], $film)->assertStatus(422)->assertJsonPath('reason', 'master_exists');
         $this->open($op, ['title' => 'Test Film', 'kind' => 'master', 'replace' => true], $film)->assertOk();
@@ -266,16 +269,9 @@ class VideoManagerUploadTest extends TestCase
 
     public function test_the_size_limit_comes_from_config_and_from_the_free_space(): void
     {
-        $op = $this->person('op@example.test', true);
-        $this->send($op, ['title' => 'Test Film', 'kind' => 'master'], $this->film(), 'film.mp4');
-
-        // A fixed limit from config.
-        config(['cga.media_local.upload.max_bytes.captions' => 10]);
-        $this->open($op, ['video_id' => 'v-test-film', 'kind' => 'captions', 'lang' => 'fr'], $this->captions(), 'c.vtt')
-            ->assertStatus(422)->assertJsonPath('reason', 'too_big')->assertJsonPath('limit_bytes', 10);
-        config(['cga.media_local.upload.max_bytes.captions' => 0]);
-
-        // A box with almost no free space.
+        // A box with almost no free space: 1000 free, 500 kept free, so 500 left.
+        // This is set before the first request, because a route keeps the
+        // controller it built, with the VideoUploads it got then.
         $this->app->bind(VideoUploads::class, fn ($app) => new class($app->make(MediaLibraryService::class)) extends VideoUploads
         {
             public function freeBytes(): ?int
@@ -289,6 +285,15 @@ class VideoManagerUploadTest extends TestCase
             }
         });
         config(['cga.media_local.upload.reserve_fraction' => 0.05]);
+
+        $op = $this->person('op@example.test', true);
+        $this->send($op, ['title' => 'Test Film', 'kind' => 'master'], $this->film(), 'film.mp4');
+
+        // A fixed limit from config.
+        config(['cga.media_local.upload.max_bytes.captions' => 10]);
+        $this->open($op, ['video_id' => 'v-test-film', 'kind' => 'captions', 'lang' => 'fr'], $this->captions(), 'c.vtt')
+            ->assertStatus(422)->assertJsonPath('reason', 'too_big')->assertJsonPath('limit_bytes', 10);
+        config(['cga.media_local.upload.max_bytes.captions' => 0]);
 
         // 1000 free, 500 kept free: 500 left. An upload on its way holds its place.
         $this->assertSame(500, app(VideoUploads::class)->roomLeft());

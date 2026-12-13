@@ -42,6 +42,12 @@ class VideoUploads
     /** How many first bytes the type check reads. */
     private const HEAD_BYTES = 64;
 
+    /** The length of media_videos.id and media_uploads.video_id. */
+    private const ID_MAX = 96;
+
+    /** The length of media_videos.subject and media_uploads.subject. */
+    private const SUBJECT_MAX = 160;
+
     public function __construct(protected readonly MediaLibraryService $library) {}
 
     // ------------------------------------------------------------------
@@ -368,6 +374,12 @@ class VideoUploads
             throw new VideoUploadRefused('piece_too_big', 'This piece is larger than the box accepts.', 413, ['chunk_bytes' => $this->chunkBytes()]);
         }
 
+        // A closed upload gets no waiting file. The check under the lock below
+        // is the one that decides between two requests at the same time.
+        if (($row->status ?? 'open') !== 'open') {
+            throw new VideoUploadRefused('closed', 'This upload is closed. Start it again.', 409);
+        }
+
         $part = $this->partPath((string) $row->id);
         $this->library->ensureDir(dirname($part));
 
@@ -601,6 +613,11 @@ class VideoUploads
         }
 
         $id = 'v-'.$slug;
+        // The id and the folder name are database columns with a fixed length.
+        if (strlen($id) > self::ID_MAX || mb_strlen($subject) > self::SUBJECT_MAX) {
+            throw new VideoUploadRefused('long_name', 'This title is too long. Use a shorter title.');
+        }
+
         $record = $this->catalogRecord($id);
         if ($record !== null && $this->safeFolder((string) ($record['subject'] ?? ''))) {
             // The film has a folder already. New files go to that folder.

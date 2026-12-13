@@ -122,6 +122,7 @@ function errorText(err) {
         no_film: t('c_personal.vmg_err_no_film', 'Upload the film first. Then add sound and captions.'),
         no_language: t('c_personal.vmg_err_no_language', 'Choose the language of each sound and caption file.'),
         bad_name: t('c_personal.vmg_err_bad_name', 'Give the film a title with letters or digits.'),
+        long_name: t('c_personal.vmg_err_long_name', 'This title is too long. Use a shorter title.'),
         empty: t('c_personal.vmg_err_empty', 'This file is empty.'),
         disk: t('c_personal.vmg_err_disk', 'The box could not write the file. Check the film folder and its free space.'),
         not_ready: t('c_personal.vmg_err_not_ready', 'This box needs its database update before it can take uploads.'),
