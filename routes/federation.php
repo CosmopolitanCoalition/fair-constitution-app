@@ -10,6 +10,7 @@ use App\Http\Controllers\Federation\JoinLinkController;
 use App\Http\Controllers\Federation\MeshOperatorController;
 use App\Http\Controllers\Federation\PeerController;
 use App\Http\Controllers\Federation\ReadWriteController;
+use App\Http\Controllers\Federation\ReplicationController;
 use App\Http\Controllers\Federation\RoleGrantController;
 use App\Http\Controllers\Federation\SyncController;
 use App\Http\Controllers\Federation\UpgradeConsentController;
@@ -140,4 +141,8 @@ Route::get('/geodata/seed/page', [GeodataController::class, 'seedPage'])
 // Join requests and peer links (W-0528) - a pinned peer delivers a join request, the decision on
 // one, a withdrawal, or the end of a link. A message that arrives twice changes nothing.
 Route::post('/join-link', [JoinLinkController::class, 'receive'])
+    ->middleware('federation.signed');
+
+// Copies held for other boxes (W-0505) - a pinned peer sends a sealed part, a proof question, a read-back, a drop or a revoke.
+Route::post('/replication', [ReplicationController::class, 'receive'])
     ->middleware('federation.signed');

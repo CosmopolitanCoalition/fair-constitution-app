@@ -54,6 +54,8 @@ Schedule::command('node:measure')->hourlyAt(20)->withoutOverlapping(30)->onOneSe
 Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Join requests, decisions and link endings that another node has not received yet are sent again. Nothing owed means two small queries.
 Schedule::command('links:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Copies on other boxes (W-0505): send what is missing, ask holders for proofs, repair bad parts, finish revokes. No copy and nothing held means a few small queries.
+Schedule::command('replication:run')->hourlyAt(45)->withoutOverlapping(240)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────
 // THE run's only liveness root. The old self-rescheduling orchestrator tick
