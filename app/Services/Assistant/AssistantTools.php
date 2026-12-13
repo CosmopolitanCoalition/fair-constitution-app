@@ -15,7 +15,10 @@ use Illuminate\Support\Str;
  */
 class AssistantTools
 {
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page',
+        // form-tools lane (W-0596)
+        'frm_forms_here', 'frm_file_form',
+    ];
 
     /**
      * What is missing before a tool can run, as a sentence to say, or null when the arguments are complete.
@@ -25,6 +28,10 @@ class AssistantTools
      */
     public function missing(string $userId, string $toolId, array $args): ?string
     {
+        // form-tools lane (W-0596): a form filing asks for each missing required field before the approval card.
+        if ($toolId === 'frm_file_form') {
+            return app(\App\Services\Assistant\Forms\FormTools::class)->missing($args);
+        }
         if ($toolId !== 'schedule') {
             return null;
         }
@@ -133,6 +140,9 @@ class AssistantTools
             'play', 'pause', 'next', 'volume' => app(\App\Services\Media\SoundTools::class)->run($userId, $permit->toolId, $args),
             // W-0591: open a page on the asking screen or on a named paired screen.
             'show_page' => app(\App\Services\Devices\ScreenActs::class)->show($userId, $args),
+            // form-tools lane (W-0596): the forms the person may file, and one filing. The filing arm is reached only from an approved request.
+            'frm_forms_here' => app(\App\Services\Assistant\Forms\FormTools::class)->mayFile($userId, $args),
+            'frm_file_form' => app(\App\Services\Assistant\Forms\FormTools::class)->file($userId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

@@ -50,6 +50,8 @@ class ToolCatalog
         'organizations' => ['name' => 'Organizations', 'note' => 'Lists the organizations you belong to.'],
         'node' => ['name' => 'This node', 'note' => 'Health of this node and outside accounts.'],
         'screens' => ['name' => 'Screens', 'note' => 'Opens a page on this screen or on one of your paired screens.'],
+        // form-tools lane (W-0596)
+        'forms' => ['name' => 'Forms', 'note' => 'Lists the forms your roles allow and files one after you approve it.'],
     ];
 
     /**
@@ -77,6 +79,9 @@ class ToolCatalog
         ['id' => 'my_organizations', 'name' => 'My organizations', 'toolkit' => 'organizations', 'does' => 'List the organizations you belong to now.', 'reads' => 'The names of the organizations you are an active member of.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Which organizations am I in', 'My organizations'], 'store' => 'organization_records', 'state' => 'partial'],
         ['id' => 'show_page', 'name' => 'Show a page on a screen', 'toolkit' => 'screens', 'does' => 'Open a page on this screen, or on one of your paired screens when you name it. Give the page, for example calendar, tasks, notes, messages, home or media.', 'reads' => 'The names of your paired screens and of the screens of your household.', 'writes' => 'Which page a screen shows. Nothing you said is kept.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Show my', 'Show the', 'Open my', 'Open the', 'Go to my'], 'store' => null, 'state' => 'built'],
         ['id' => 'admin', 'name' => 'Provider admin (Twilio, cloud reads)', 'toolkit' => 'node', 'does' => 'Allow-listed actions on outside accounts.', 'reads' => 'Account details at an outside provider.', 'writes' => 'Changes at an outside provider, only after you approve them.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => [], 'store' => 'vault', 'state' => 'planned'],
+        // form-tools lane (W-0596): the two general form tools. Their logic is in App\Services\Assistant\Forms\FormTools.
+        ['id' => 'frm_forms_here', 'name' => 'Forms I may file', 'toolkit' => 'forms', 'does' => 'List the forms your current roles allow. Give place (community, organization, court or personal) to keep the list to what is in front of you.', 'reads' => 'The roles you hold now and the list of forms.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['What can I file', 'Which forms can I file', 'Forms I may file'], 'store' => null, 'state' => 'built'],
+        ['id' => 'frm_file_form', 'name' => 'File a form', 'toolkit' => 'forms', 'does' => 'File one form in your own name. Give the form id and the field values. It asks for each missing value, shows a card with every value, and files only after you approve. A secret ballot or a key is never filed this way.', 'reads' => 'The field list of the form.', 'writes' => 'One filing in the record, in your name, after you approve it. The form makes the same checks as on its page.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['File the form', 'File form'], 'store' => null, 'state' => 'built'],
     ];
 
     /** The tools a guest on a shared display may use, to read only. */
