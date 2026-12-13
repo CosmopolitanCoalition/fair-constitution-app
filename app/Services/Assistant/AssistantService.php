@@ -162,6 +162,22 @@ class AssistantService
                 }
             }
         }
+        // community-read lane (W-0599): words that begin with the phrase of a tool that saves keep that tool
+        // ("Remind me of the next meeting" adds a task, "Note that my balance is low" saves a note).
+        if ($best !== null && in_array($best['tool'], \App\Services\Assistant\Community\CommunityReadTools::IDS, true)) {
+            foreach (ToolCatalog::all() as $tool) {
+                if ($tool['status'] === 'not_built' || $tool['class'] === 'R' || $tool['id'] === 'show_page') {
+                    continue;
+                }
+                foreach ($tool['phrases'] as $phrase) {
+                    $p = $this->normalize($phrase);
+                    if ($p !== '' && str_starts_with($norm, $p)) {
+                        $best = ['tool' => $tool['id'], 'p' => $p];
+                        break 2;
+                    }
+                }
+            }
+        }
         // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
         $pageTool = null;
         if ($best !== null && $best['tool'] === 'show_page' && (\App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null
@@ -206,6 +222,8 @@ class AssistantService
             'show_page' => \App\Services\Devices\ScreenActs::words($norm),
             // form-tools lane (W-0596): a form id and a place are read from the words.
             'frm_forms_here', 'frm_file_form' => \App\Services\Assistant\Forms\FormTools::words($norm),
+            // community-read lane (W-0599): the words after the phrase name the bill or the body.
+            'community_bills', 'community_meeting' => \App\Services\Assistant\Community\CommunityReadTools::words($best['tool'], $rest),
             default => [],
         };
 
@@ -657,6 +675,9 @@ When the person tells you a lasting fact about themselves that will help later, 
             // Lane this-context (W-0598): the kind and the id come from the item in front, as the screen lines give them.
             'this_item' => ['kind' => ['type' => 'string', 'enum' => ThisItem::KINDS], 'id' => ['type' => 'string', 'description' => 'The id of the item in front of the person']],
             'this_keep' => ['kind' => ['type' => 'string', 'enum' => ThisItem::KINDS], 'id' => ['type' => 'string', 'description' => 'The id of the item in front of the person']],
+            // community-read lane (W-0599)
+            'community_bills' => ['query' => ['type' => 'string', 'description' => 'Words from the title of the bill. Leave out to list the newest bills']],
+            'community_meeting' => ['body' => ['type' => 'string', 'description' => 'The name of a place or of a committee. Leave out for the person\'s own legislature']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

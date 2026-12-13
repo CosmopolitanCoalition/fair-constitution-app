@@ -22,6 +22,8 @@ class AssistantTools
         'frm_forms_here', 'frm_file_form',
         // Lane this-context (W-0598).
         'this_item', 'this_keep',
+        // community-read lane (W-0599)
+        'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance',
     ];
 
     /**
@@ -152,6 +154,8 @@ class AssistantTools
             // Lane this-context (W-0598): tell about the item in front, or save it to the person's notes after approval.
             'this_item' => app(ThisItem::class)->tool($userId, $args),
             'this_keep' => app(ThisItem::class)->keep($userId, $args),
+            // community-read lane (W-0599): six reads of community state, each as the person the permit names.
+            'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance' => app(\App\Services\Assistant\Community\CommunityReadTools::class)->answer($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

@@ -37,6 +37,8 @@ class AssistantPermissionsTest extends TestCase
         'frm_forms_here', 'frm_file_form',
         // Lane this-context (W-0598).
         'this_item', 'this_keep',
+        // community-read lane (W-0599)
+        'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance',
     ];
 
     protected function setUp(): void
