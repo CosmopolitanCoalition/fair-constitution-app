@@ -98,6 +98,18 @@ Route::middleware('auth')->group(function () {
 // Personal workspace connections — API keys for outside automation, the per-user secret vault and
 // the mail-send approval queue. Session auth only; nothing here is reachable with an API key.
 Route::get('/settings', [\App\Http\Controllers\Personal\SettingsController::class, 'show'])->middleware('auth')->name('settings.home');
+// Assistant memory: the person reads, edits, pins and deletes what the assistant remembers about them, and switches memory on or off.
+Route::middleware('auth')->prefix('settings/memory')->group(function () {
+    $m = \App\Http\Controllers\Personal\MemoryController::class;
+    Route::get('/', [$m, 'show'])->name('settings.memory');
+    Route::get('/list', [$m, 'list'])->name('settings.memory.list');
+    Route::post('/', [$m, 'store'])->middleware('throttle:60,1');
+    Route::post('/switch', [$m, 'toggle']);
+    Route::post('/clear', [$m, 'clear']);
+    Route::patch('/{id}', [$m, 'update'])->whereUuid('id');
+    Route::post('/{id}/confirm', [$m, 'confirm'])->whereUuid('id');
+    Route::delete('/{id}', [$m, 'destroy'])->whereUuid('id');
+});
 // Households: members, invitations and what is shared.
 Route::middleware('auth')->prefix('household')->group(function () {
     $h = \App\Http\Controllers\Personal\HouseholdController::class;
