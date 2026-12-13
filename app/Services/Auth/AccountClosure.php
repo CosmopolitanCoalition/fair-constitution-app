@@ -5,6 +5,7 @@ namespace App\Services\Auth;
 use App\Services\Household\Households;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * Closes a person's account, or marks the person as deceased. This is the one place that sets
@@ -42,7 +43,8 @@ class AccountClosure
 
         $passed = DB::transaction(function () use ($userId, $status) {
             $passed = Schema::hasTable('households') ? $this->households->accountClosing($userId) : [];
-            DB::table('users')->where('id', $userId)->update(['status' => $status, 'updated_at' => now()]);
+            // The remember-me token changes too, so a saved cookie on a device with no listed session stops working.
+            DB::table('users')->where('id', $userId)->update(['status' => $status, 'remember_token' => Str::random(60), 'updated_at' => now()]);
 
             return $passed;
         });

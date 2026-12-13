@@ -24,7 +24,7 @@ class KioskEntryController extends Controller
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->first();
         abort_unless($key && in_array('kiosk:login', json_decode($key->scopes, true) ?: [], true), 403, 'This key cannot sign in a display.');
         $user = User::query()->find($key->user_id);
-        abort_unless($user && $user->status !== 'closed', 403, 'Account unavailable.');
+        abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 403, 'Account unavailable.');
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
