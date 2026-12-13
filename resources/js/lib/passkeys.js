@@ -36,3 +36,16 @@ export async function signInWithPasskey() {
     });
     return out.redirect;
 }
+
+/** Take over a shared display with the passkey of one household member. Returns the address to go to. */
+export async function unlockDisplayWithPasskey(userId) {
+    const o = await post('/display/passkey/options', { user_id: userId });
+    const credential = await navigator.credentials.get({ publicKey: {
+        ...o, challenge: toBytes(o.challenge), allowCredentials: (o.allowCredentials || []).map(c => ({ ...c, id: toBytes(c.id) })),
+    } });
+    const out = await post('/display/passkey', {
+        id: toText(credential.rawId), clientDataJSON: toText(credential.response.clientDataJSON),
+        authenticatorData: toText(credential.response.authenticatorData), signature: toText(credential.response.signature),
+    });
+    return out.redirect;
+}

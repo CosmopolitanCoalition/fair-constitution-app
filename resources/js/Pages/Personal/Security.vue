@@ -8,7 +8,7 @@ import { addPasskey, passkeysSupported } from '@/lib/passkeys';
 
 const props = defineProps({
     twoFactor: Object, passkeys: Array, sessions: Array, identities: Array, available: Array, operator: Boolean, providers: Array, secrets: Array,
-    callbackBase: String, registration: String,
+    callbackBase: String, registration: String, displayPin: Object,
 });
 const { t } = useI18n();
 const status = computed(() => usePage().props.flash?.status ?? null);
@@ -49,6 +49,18 @@ const turnOff = () => run(async () => {
     await call('/two-factor/stop', 'POST', { password: password.value, code: code.value });
     password.value = ''; code.value = ''; recovery.value = []; refresh();
 });
+/* The display PIN: digits only, kept in a plain numeric field with masked digits. */
+const pin = ref(''), pinPassword = ref('');
+const pinSet = ref(!!props.displayPin?.set);
+const onPin = e => { pin.value = e.target.value.replace(/\D/g, '').slice(0, 8); e.target.value = pin.value; };
+async function pinCall(method, data) {
+    const response = await csrfFetch('/display/pin', { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+    const j = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(j.message || t('c_personal.failed'));
+    pinSet.value = !!j.set;
+}
+const savePin = () => run(async () => { await pinCall('PUT', { pin: pin.value, password: pinPassword.value }); pin.value = ''; pinPassword.value = ''; notice.value = t('c_personal.gst_pin_saved'); });
+const removePin = () => run(async () => { await pinCall('DELETE'); notice.value = t('c_personal.gst_pin_removed'); });
 const unlink = id => run(async () => { await call(`/identities/${id}`, 'DELETE'); refresh(); });
 /* Sign-in services that publish OpenID Connect settings at a fixed address. A button fills the form.
    The client ID and secret come from the app the operator registers at that service. */
@@ -126,6 +138,20 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.sec_pk_add') }}</button>
             </form>
             <p v-else class="muted">{{ t('c_personal.sec_pk_unsupported') }}</p>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="sec-pin">
+            <h2 id="sec-pin">{{ t('c_personal.gst_pin_title') }}</h2>
+            <p>{{ t('c_personal.gst_pin_body') }}</p>
+            <p class="muted">{{ pinSet ? t('c_personal.gst_pin_on') : t('c_personal.gst_pin_off') }}</p>
+            <form @submit.prevent="savePin">
+                <label>{{ t('c_personal.gst_pin_new') }}
+                    <input :value="pin" class="sec-pin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" minlength="4" maxlength="8" required @input="onPin">
+                </label>
+                <label>{{ t('c_personal.sec_password') }} <input v-model="pinPassword" type="password" autocomplete="current-password" required></label>
+                <button class="btn btn--primary" :disabled="busy || pin.length < 4">{{ pinSet ? t('c_personal.gst_pin_change') : t('c_personal.gst_pin_set') }}</button>
+                <button v-if="pinSet" type="button" class="btn btn--secondary" :disabled="busy" @click="removePin">{{ t('c_personal.gst_pin_remove') }}</button>
+            </form>
         </section>
 
         <section class="app-setting-card" aria-labelledby="sec-sess">
@@ -211,3 +237,8 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
     </SettingsShell>
 </template>
+
+<style scoped>
+/* The PIN digits show as dots. The field stays a text field. */
+.sec-pin { letter-spacing: 0.3em; -webkit-text-security: disc; }
+</style>

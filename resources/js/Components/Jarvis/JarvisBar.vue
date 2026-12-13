@@ -47,6 +47,7 @@ const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: '
         </div>
         <div class="jright">
             <DeviceControls v-if="page.props.kiosk" />
+            <a v-if="page.props.kiosk" class="jtab" href="/display">{{ t('c_personal.gst_switch') }}</a>
             <a class="jtab" href="/jarvis/bar/off?to=/civic">{{ t('c_personal.jbar_off') }}</a>
             <span class="jclock">{{ clock }}</span>
         </div>

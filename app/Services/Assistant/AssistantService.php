@@ -24,6 +24,12 @@ class AssistantService
     /** The screen in front of the person for the request being answered. Never stored. */
     private ?array $screen = null;
 
+    /** The household a guest on a shared display reads from. Null for a person's own assistant. */
+    private ?string $guest = null;
+
+    /** The tools a guest may use, to read only. */
+    private const GUEST_TOOLS = ['agenda', 'tasks', 'journal'];
+
     /**
      * @param  list<array{role: string, text: string}>  $history
      * @param  array{role?: ?string, brain?: ?string, summary?: ?string, screen?: ?array}  $chat  what the conversation itself carries: its role, its model choice, the summary of its older messages, and the screen the person asks from
@@ -35,7 +41,9 @@ class AssistantService
         if ($message === '') {
             return $this->out('Say or type something and I will try to help.', 'router');
         }
-        $this->screen = $this->screens->current($userId, $chat['screen'] ?? null);
+        $this->guest = is_string($chat['guest_household'] ?? null) && $chat['guest_household'] !== '' ? $chat['guest_household'] : null;
+        // A guest has no screen context: the display's last pages belong to the person before.
+        $this->screen = $this->guest === null ? $this->screens->current($userId, $chat['screen'] ?? null) : null;
         $llm = $this->llm($userId, $chat['brain'] ?? null);
         if ($llm) {
             return $this->viaModel($userId, $message, $history, $llm, $chat);
@@ -63,7 +71,7 @@ class AssistantService
         if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
         }
-        if ($best === null && ($short = $this->screens->shortRequest($userId, $this->screen, $norm))) {
+        if ($best === null && $this->guest === null && ($short = $this->screens->shortRequest($userId, $this->screen, $norm))) {
             return $this->runTool($userId, $short['tool'], $short['args'], 'router');
         }
         if ($best === null) {
@@ -123,7 +131,10 @@ class AssistantService
      */
     private function viaModel(string $userId, string $message, array $history, array $llm, array $chat = []): array
     {
-        $messages = [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId)
+        $system = $this->guest !== null
+            ? 'You are the household assistant on a shared display. A guest is using it. You can read what the household shares with guests: the shared calendar, the shared task lists and the shared notes. You cannot change or save anything, and you know nothing private about any member. If a tool is missing, say you cannot do it. Keep answers short and plain.'
+            : null;
+        $messages = $system !== null ? [['role' => 'system', 'content' => $system]] : [['role' => 'system', 'content' => 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId)
             .(trim((string) ($chat['role'] ?? '')) !== '' ? "\n\nYour role in this conversation, set by the person:\n".mb_substr(trim((string) $chat['role']), 0, 2000) : '')
             .(trim((string) ($chat['summary'] ?? '')) !== '' ? "\n\nSummary of the earlier part of this conversation:\n".mb_substr(trim((string) $chat['summary']), 0, 6000) : '')]];
         foreach (array_slice($history, -((int) config('assistant.history_turns', 12))) as $h) {
@@ -211,6 +222,9 @@ class AssistantService
     /** @return array{text: string, mode: string, tool: ?string, denied: ?string, approval?: array<string, mixed>} */
     private function runTool(string $userId, string $toolId, array $args, string $mode): array
     {
+        if ($this->guest !== null) {
+            return $this->runForGuest($toolId, $args, $mode);
+        }
         if ($toolId === 'briefing') {
             return $this->briefing($userId, $mode);
         }
@@ -231,6 +245,35 @@ class AssistantService
         $this->screens->used($userId, $this->screen, $toolId);
 
         return ['text' => $r['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
+    }
+
+    /**
+     * A tool run for a guest on a shared display. A tool that writes is refused. A tool that reads a
+     * member's own data is refused. The rest read only what the household shares. Nothing is stored:
+     * no approval request, no audit entry, no screen count.
+     *
+     * @return array{text: string, mode: string, tool: ?string, denied: ?string}
+     */
+    private function runForGuest(string $toolId, array $args, string $mode): array
+    {
+        $writes = match ($toolId) {
+            'agenda' => false,
+            'tasks' => ($args['action'] ?? 'list') !== 'list',
+            'journal' => ($args['action'] ?? 'add') !== 'list',
+            default => null,
+        };
+        if ($writes === null) {
+            $class = collect(NodeCatalog::assistantTools())->firstWhere('id', $toolId)['class'] ?? 'W';
+
+            return $class === 'R'
+                ? ['text' => 'Guest mode shows only what the household shares. That is not shared with guests.', 'mode' => $mode, 'tool' => $toolId, 'denied' => 'guest-not-shared']
+                : ['text' => 'Guest mode reads only. Nothing is changed or saved.', 'mode' => $mode, 'tool' => $toolId, 'denied' => 'guest-read-only'];
+        }
+        if ($writes) {
+            return ['text' => 'Guest mode reads only. Nothing is changed or saved.', 'mode' => $mode, 'tool' => $toolId, 'denied' => 'guest-read-only'];
+        }
+
+        return ['text' => $this->tools->shared((string) $this->guest, $toolId)['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
     }
 
     /**
@@ -344,6 +387,15 @@ class AssistantService
         ];
         $out = [];
         foreach (NodeCatalog::assistantTools() as $t) {
+            if ($this->guest !== null) {
+                // A guest sees the read tools only, with no "add" action offered.
+                if (in_array($t['id'], self::GUEST_TOOLS, true)) {
+                    $out[] = ['type' => 'function', 'function' => ['name' => $t['id'], 'description' => 'Read what the household shares with guests: '.['agenda' => 'coming events on the shared calendars.', 'tasks' => 'open tasks on the shared lists.', 'journal' => 'the shared notes.'][$t['id']],
+                        'parameters' => ['type' => 'object', 'properties' => (object) ($t['id'] === 'agenda' ? [] : ['action' => ['type' => 'string', 'enum' => ['list']]])]]];
+                }
+
+                continue;
+            }
             if (! AssistantTools::has($t['id']) || ! $this->access->decide($userId, $t['id'])['allowed']) {
                 continue;
             }

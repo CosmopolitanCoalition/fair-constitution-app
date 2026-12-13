@@ -29,6 +29,8 @@ class MessengerController extends Controller
 
     public function saveState(Request $request): JsonResponse
     {
+        // A guest on a shared display saves no dock state.
+        \App\Support\DisplaySession::refuseGuestWrite($request);
         $d = $request->validate([
             'open' => 'array|max:8', 'open.*' => ['string', 'regex:'.self::KEY],
             'active' => ['nullable', 'string', 'regex:'.self::KEY],

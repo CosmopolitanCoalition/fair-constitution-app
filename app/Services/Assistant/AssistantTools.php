@@ -66,6 +66,28 @@ class AssistantTools
         return ['text' => 'Booked: '.$title.' on '.$start->format('D j M').' at '.$start->format('H:i').'.', 'data' => []];
     }
 
+    /**
+     * A read for a guest on a shared display: only what the household shares. No member's own rows.
+     *
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    public function shared(string $householdId, string $toolId): array
+    {
+        $all = app(\App\Services\Household\SharedDisplay::class)->shared($householdId);
+        $rows = collect(match ($toolId) {
+            'agenda' => $all['events'], 'tasks' => $all['tasks'], 'journal' => $all['notes'], default => [],
+        });
+        if ($rows->isEmpty()) {
+            return ['text' => ['agenda' => 'Nothing is coming up on the shared calendar.', 'tasks' => 'The shared lists have no open tasks.', 'journal' => 'The household shares no notes.'][$toolId] ?? 'That is not shared with guests.', 'data' => []];
+        }
+
+        return ['text' => match ($toolId) {
+            'agenda' => "The shared calendar:\n".$rows->map(fn ($e) => '- '.date('D j M H:i', strtotime((string) $e->starts_at)).'  '.$e->title.($e->location ? " ({$e->location})" : ''))->implode("\n"),
+            'tasks' => "Open shared tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n"),
+            default => "Shared notes:\n".$rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n"),
+        }, 'data' => []];
+    }
+
     public static function has(string $toolId): bool
     {
         return in_array($toolId, self::HANDLERS, true);

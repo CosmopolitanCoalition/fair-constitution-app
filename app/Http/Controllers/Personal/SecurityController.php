@@ -28,6 +28,8 @@ class SecurityController extends Controller
         return Inertia::render('Personal/Security', [
             'twoFactor' => ['on' => $twoFactor->enabled($uid), 'recovery_left' => $twoFactor->recoveryCodesLeft($uid)],
             'sessions' => rescue(fn () => app(SessionRegistry::class)->list($uid, SessionRegistry::hash($request)), [], false),
+            // Whether the person has a display PIN. The PIN itself is never sent.
+            'displayPin' => ['set' => rescue(fn () => app(\App\Services\Household\SharedDisplay::class)->hasPin($uid), false, false)],
             'passkeys' => DB::table('user_passkeys')->where('user_id', $uid)->orderBy('created_at')->get(['id', 'name', 'last_used_at', 'created_at']),
             'identities' => DB::table('user_identities as i')->join('signin_providers as p', 'p.id', '=', 'i.provider_id')
                 ->where('i.user_id', $uid)->orderBy('p.name')->get(['i.id', 'p.name as provider', 'i.email', 'i.display', 'i.last_used_at']),
