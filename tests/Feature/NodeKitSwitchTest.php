@@ -185,8 +185,10 @@ class NodeKitSwitchTest extends TestCase
     {
         $this->assertSame('household', NodeKits::kitForPath('/household/abc/files'));
         $this->assertSame('organization', NodeKits::kitForPath('organizations'));
-        $this->assertSame('community', NodeKits::kitForPath('/legislature/bills'));
-        $this->assertSame('community', NodeKits::kitForPath('/legislatures'));
+        // The Community kit is about hosting. The community pages are open on every node.
+        $this->assertNull(NodeKits::kitForPath('/legislature/bills'));
+        $this->assertNull(NodeKits::kitForPath('/legislatures'));
+        $this->assertNull(NodeKits::kitForPath('/civic/square'));
         $this->assertNull(NodeKits::kitForPath('/workspace/calendar'));
         $this->assertNull(NodeKits::kitForPath('/civic/record'));
         $this->assertNull(NodeKits::kitForPath('/node'));
@@ -195,10 +197,11 @@ class NodeKitSwitchTest extends TestCase
         $this->profile(['individual', 'organization'], false);
         $kits = app(NodeKits::class);
         $this->assertNull($kits->blocks('/legislatures/abc'));
-        $this->assertSame('community', $kits->blocks('/elections'));
+        $this->assertNull($kits->blocks('/elections'));
 
         $this->profile(['individual', 'organization'], true);
-        $this->assertSame('community', app(NodeKits::class)->blocks('/legislatures/abc'));
+        $this->assertNull(app(NodeKits::class)->blocks('/legislatures/abc'));
+        $this->assertSame('household', app(NodeKits::class)->blocks('/household'));
     }
 
     public function test_the_stores_and_tools_of_a_kit_follow_the_kit(): void

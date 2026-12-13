@@ -326,6 +326,10 @@ class Households
                 if ($heir !== null) {
                     // A refusal to hand the organization on does not hold up the closing account.
                     $entry['registration_problem'] = $this->passAgency($userId, $householdId, $userId, (string) $heir);
+                    if ($entry['registration_problem'] !== null) {
+                        // The person's own filing was refused. The node passes the record on itself.
+                        $entry['registration_problem'] = $this->passAgencyBySystem($householdId, (string) $heir, 'The account of the registered contact closed. The household passed to its next head.');
+                    }
                     DB::table('household_members')->where('household_id', $householdId)->where('user_id', $heir)->update(['role' => 'head', 'updated_at' => now()]);
                     $entry['outcome'] = $other !== null ? 'left' : 'passed_on';
                     $entry['head_user_id'] = (string) $heir;
@@ -400,6 +404,53 @@ class Households
         } catch (ConstitutionalViolation $e) {
             return $e->getMessage();
         }
+
+        return null;
+    }
+
+    /** The node passes the registration to the new head. Returns a sentence when that is refused too. */
+    private function passAgencyBySystem(string $householdId, string $toUserId, string $why): ?string
+    {
+        $organizationId = $this->registeredOrg($householdId);
+        if ($organizationId === null) {
+            return null;
+        }
+        try {
+            app(HouseholdRegistrar::class)->handOverBySystem($toUserId, $organizationId, $why);
+        } catch (ConstitutionalViolation $e) {
+            return $e->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * For a household whose head is gone and whose registration still names a closed account, or
+     * that has no head at all. The node operator names an adult member. That person becomes head and
+     * the registration passes to them. Returns a sentence when it cannot be done.
+     */
+    public function appointHead(string $householdId, string $userId): ?string
+    {
+        $member = $this->membership($userId, $householdId);
+        if ($member === null || ! in_array($member->role, ['adult', 'head'], true) || ! empty($member->is_minor)) {
+            return 'This person is not an adult member of the household.';
+        }
+        $head = DB::table('household_members as m')->join('users as u', 'u.id', '=', 'm.user_id')->where('m.household_id', $householdId)
+            ->where('m.role', 'head')->where('m.status', 'active')->where('m.user_id', '!=', $userId)->whereNotIn('u.status', ['closed', 'deceased'])->exists();
+        if ($head) {
+            return 'This household has a head. The head passes the role on from the Household page.';
+        }
+        $problem = $this->passAgencyBySystem($householdId, $userId, 'The node operator named a new head for a household that had none.');
+        if ($problem !== null) {
+            return $problem;
+        }
+        // A head whose account is closed leaves the household. Their membership row is kept as history.
+        $gone = DB::table('household_members as m')->join('users as u', 'u.id', '=', 'm.user_id')->where('m.household_id', $householdId)
+            ->where('m.status', 'active')->whereIn('u.status', ['closed', 'deceased'])->pluck('m.id');
+        if ($gone->isNotEmpty()) {
+            DB::table('household_members')->whereIn('id', $gone)->update(['status' => 'left', 'updated_at' => now()]);
+        }
+        DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->update(['role' => 'head', 'updated_at' => now()]);
 
         return null;
     }

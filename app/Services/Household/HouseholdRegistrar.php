@@ -102,6 +102,21 @@ class HouseholdRegistrar
     }
 
     /**
+     * The succession step for an agent who cannot file: the account is closed, the person has died,
+     * or their own hand-over was refused. The node files the change with no person as the actor, so
+     * the record shows the system made it, and the note says why. Operator ruling 2026-12-12.
+     */
+    public function handOverBySystem(string $toUserId, string $organizationId, string $why): void
+    {
+        app(ConstitutionalEngine::class)->file('F-ORG-001', null, [
+            'organization_id' => $organizationId,
+            'action' => 'reassign_agent',
+            'agent_user_id' => $toUserId,
+            'note' => $why,
+        ]);
+    }
+
+    /**
      * What the page shows about each registration: the community, who the agent is, and the status.
      *
      * @param  list<string>  $organizationIds

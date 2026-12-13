@@ -239,9 +239,30 @@ class HouseholdEngineTest extends TestCase
 
         $this->assertSame('deceased', DB::table('users')->where('id', $a->id)->value('status'));
         $this->assertSame('head', app(Households::class)->membership($b->id, $hid)->role);
-        $this->assertSame('The organization is not active.', $done['households'][0]['registration_problem']);
-        // The organization still names the old agent. The report says so; nothing hides it.
-        $this->assertSame($a->id, DB::table('organizations')->where('id', $orgId)->value('agent_user_id'));
+        // The person's own filing was refused. The node passed the record on itself.
+        $this->assertNull($done['households'][0]['registration_problem']);
+        $this->assertSame(1, $this->registrar->bySystem);
+        $this->assertSame($b->id, DB::table('organizations')->where('id', $orgId)->value('agent_user_id'));
+    }
+
+    public function test_the_operator_names_a_head_for_a_household_that_has_none(): void
+    {
+        $a = $this->user('ann@example.test');
+        $b = $this->user('bo@example.test');
+        $c = $this->user('cy@example.test');
+        $hid = $this->pair($a, $b);
+        $this->actingAs($a)->postJson("/household/$hid/register", ['jurisdiction_id' => $this->town])->assertOk();
+        $orgId = DB::table('households')->where('id', $hid)->value('organization_id');
+        $svc = app(Households::class);
+
+        $this->assertSame('This household has a head. The head passes the role on from the Household page.', $svc->appointHead($hid, $b->id));
+        $this->assertSame('This person is not an adult member of the household.', $svc->appointHead($hid, $c->id));
+
+        // The head's account is closed outside the closing path, so the household still names it.
+        DB::table('users')->where('id', $a->id)->update(['status' => 'closed']);
+        $this->assertNull($svc->appointHead($hid, $b->id));
+        $this->assertSame('head', $svc->membership($b->id, $hid)->role);
+        $this->assertSame($b->id, DB::table('organizations')->where('id', $orgId)->value('agent_user_id'));
     }
 
     public function test_an_account_closes_only_as_closed_or_deceased(): void
@@ -299,6 +320,14 @@ class FailingHouseholdRegistrar extends HouseholdRegistrar
     public function handOver(string $fromUserId, string $toUserId, string $organizationId): void
     {
         $this->refusal();
+        DB::table('organizations')->where('id', $organizationId)->update(['agent_user_id' => $toUserId]);
+    }
+
+    public int $bySystem = 0;
+
+    public function handOverBySystem(string $toUserId, string $organizationId, string $why): void
+    {
+        $this->bySystem++;
         DB::table('organizations')->where('id', $organizationId)->update(['agent_user_id' => $toUserId]);
     }
 

@@ -56,6 +56,7 @@ class AccountCloseCommand extends Command
             $this->line($line);
             if ($h['registration_problem'] !== null) {
                 $this->warn("  The registration of this household was not changed: {$h['registration_problem']}");
+                $this->line("  To repair it: php artisan household:appoint-head {$h['household_id']} <email of an adult member>");
             }
         }
 

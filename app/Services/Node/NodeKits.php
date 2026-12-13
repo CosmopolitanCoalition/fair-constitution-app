@@ -27,10 +27,10 @@ class NodeKits
     public const PATHS = [
         'household' => ['/household'],
         'organization' => ['/organizations'],
-        'community' => [
-            '/elections', '/legislature', '/legislatures', '/executive', '/judiciary',
-            '/civic/square', '/civic/halls', '/civic/commons', '/civic/petitions',
-        ],
+        // Operator ruling 2026-12-12: the Community kit is about HOSTING a community on this box.
+        // The pages that show communities stay open on every node, because a person reads
+        // communities that other nodes host. So this kit owns no page path.
+        'community' => [],
     ];
 
     /** Paths the setup wizard uses. They stay open until setup is complete. */
