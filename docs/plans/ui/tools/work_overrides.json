@@ -540,7 +540,7 @@
    "title": "Mail from a real mailbox"
   },
   "W-0543": {
-   "note": "Desk 2026-12-12. Built: stream-key connectors for YouTube, Twitch and Facebook Live (one paste, no app registration) beside the sign-in connectors. Fan-out to an RTMP address is proven against the node's own stream server. No outside provider proven: needs the operator's stream keys.",
+   "note": "Desk 2026-12-12. Built: Facebook sign-in connector with a Page id and a live-video start. Unproven against Facebook.",
    "date": "2026-12-12",
    "title": "Streaming provider connections"
   },
@@ -581,7 +581,7 @@
    "title": "Broadcast a live room from your own node"
   },
   "W-0544": {
-   "note": "Desk 2026-12-12. Built and run on Defiant: a push broadcast takes RTMP in with a token and sends it on. Proof: test picture sent node to node path, re-encoded, served over HLS. No screen starts a push broadcast yet; the API does.",
+   "note": "Desk 2026-12-12. Built: page /broadcasts/send starts a stream sent from OBS or another node, shows the address and key once, lists running and recent broadcasts. Proof: PushBroadcastTest (3 tests), page seen in Edge. Not run with OBS.",
    "date": "2026-12-12",
    "title": "Repeater node: one stream in, many out"
   },
@@ -591,22 +591,22 @@
    "title": "Co-hosts each broadcast the common room to their own feeds"
   },
   "W-0491": {
-   "note": "Desk 2026-12-12. Built: tables households and household_members; a person gets a household on first use; households:backfill gives one to each real person in chunks (run on Defiant, 9 people). A household is its own private record, not an organization row. Registering it with a community is not built.",
+   "note": "Desk 2026-12-12. Built: the head registers the household with a community (organization type household, existing forms F-IND-012, F-ORG-007, F-ORG-001) and can withdraw. Proof: HouseholdRegisterTest (7 tests) with a stand-in registrar; page seen in Edge. Not proven: the real engine path on Postgres; the training gate may refuse withdrawal. Account closure has no caller.",
    "date": "2026-12-12",
    "title": "Household of one for every person"
   },
   "W-0493": {
-   "note": "Desk 2026-12-12. Built: page /household (members, invitations, roles head, adult, child, guest), shared calendars, shared task lists and shared notes; the assistant reads them. Proof: HouseholdTest (3 tests) and the page seen in Edge. Not built: shared files, delegation presets, succession triggers.",
+   "note": "Desk 2026-12-12. Built: decision rule (record only, three choices), named successor as head, shared files (25 MB a file, members read, guests read only). Proof: HouseholdFilesTest (6), HouseholdRegisterTest (7), page seen in Edge. Not built: enforcement of the decision rule.",
    "date": "2026-12-12",
    "title": "Household kit: presets, succession triggers, shared spaces"
   },
   "W-0511": {
-   "note": "Desk 2026-12-12. Built: backup:people writes the rows of real people per table (gzip JSON lines, hashed manifest), checks them, and with --restore loads them into a scratch schema and counts. Scheduled hourly, keeps 48. Proof on Defiant: 9 people, 57 tables, check passed, 32 s. Not built: Matrix databases, nightly files, delivery to a second box.",
+   "note": "Desk 2026-12-12. Built: backup:matrix and backup:files nightly, backup:deliver hourly to a target (folder, rsync or bucket, stored in the vault), page /node/backups. Proof: BackupDeliveryTest (5 tests), page seen in Edge with the people backup listed. Not run: a Matrix dump, a file archive, a real delivery. Needs the operator: a second box as target.",
    "date": "2026-12-12",
    "title": "Backup, tier 1: small and frequent"
   },
   "W-0524": {
-   "note": "Desk 2026-12-12. Built: the drawer sends the page in front (path, title, text, pages before) with each message; an action tool files an approval, and approving it on the screen card or by voice runs it once. First action tool: book an event. Proof: AssistantApprovalToolTest, AssistantScreenContextTest. Not built: the approval card inside the drawer itself; the item-level context (one task, one event).",
+   "note": "Desk 2026-12-12. Built: the approval card inside the drawer, and the one item in front (task, event, contact, note) sent with the request after an ownership check. Proof: AssistantDrawerApprovalTest (6 tests), drawer pin (11 tests). Not seen in a browser with a model connected.",
    "date": "2026-12-12",
    "title": "Drawer context, approvals and speech"
   },
@@ -620,6 +620,22 @@
    "date": "2026-12-12",
    "title": "Context priors",
    "status": "done"
+  },
+  "W-0534": {
+   "status": "done",
+   "note": "Desk 2026-12-12. NodeSurfacePagesTest (10 tests, 901 assertions) loads the node, settings, connections, household and workspace pages for a signed-in person and a guest, and pins the write routes of the node group. tests/js/useAssistant.test.mjs pins the drawer (11 tests). Both pass.",
+   "date": "2026-12-12",
+   "title": "Tests for the node surfaces"
+  },
+  "W-0538": {
+   "note": "Desk 2026-12-12. Built: person picker on a shared display (/display), take-over by passkey or a display PIN, guest mode that reads household-shared items and saves nothing. Proof: SharedDisplayTest (4 tests). Not seen on the kiosk. Open decisions: a PIN gives the member's full session and skips the second factor. Speaker identification is not built.",
+   "date": "2026-12-12",
+   "title": "Per-person tabs, guest mode and speaker identification"
+  },
+  "W-0556": {
+   "note": "Desk 2026-12-12. Built: spoken read my mail, next, again, mark read, flag, dictated reply into the send-approval queue, contact number and email, what is next. Proof: MailAloudTest (5 tests). Not run by voice. Texts are not built.",
+   "date": "2026-12-12",
+   "title": "Mail, texts, contacts and calendar commands (J-0056 to J-0059)"
   }
  }
 }
