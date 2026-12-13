@@ -142,13 +142,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
             <p v-if="isMe" class="page-intro">{{ t('c_personal.dsp_limited_hint') }}</p>
             <div v-if="showPad" class="dsp-pad" role="group" :aria-label="t('c_personal.gst_pin')">
                 <!-- The digits show as dots. There is no typing field, so a remote is never caught in one. -->
+                <!-- The remove key stays enabled with no digits: a key that turns off while it has the focus would drop the remote's focus. -->
                 <p class="dsp-dots">
                     <span aria-hidden="true">{{ '●'.repeat(pin.length) || '\u00a0' }}</span>
                     <span class="visually-hidden" aria-live="polite">{{ t('c_personal.dsp_pin_count', { n: pin.length }) }}</span>
                 </p>
                 <div class="dsp-keys">
                     <template v-for="k in PAD" :key="k">
-                        <button v-if="k === 'del'" type="button" class="dsp-key" :disabled="busy || !pin.length" :aria-label="t('c_personal.dsp_pin_delete')" @click="press(k)">⌫</button>
+                        <button v-if="k === 'del'" type="button" class="dsp-key" :disabled="busy" :aria-label="t('c_personal.dsp_pin_delete')" @click="press(k)">⌫</button>
                         <button v-else-if="k === 'ok'" type="button" class="dsp-key dsp-key--ok" :disabled="busy || pin.length < 4" @click="press(k)">{{ t('c_personal.gst_unlock') }}</button>
                         <button v-else type="button" class="dsp-key" :disabled="busy" @click="press(k)">{{ k }}</button>
                     </template>

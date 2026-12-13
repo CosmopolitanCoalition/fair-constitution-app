@@ -24,6 +24,8 @@ export function useDisplayIdle(enabled = () => true) {
             const r = await csrfFetch('/display/idle/lock', { method: 'POST', headers: { Accept: 'application/json' } });
             const j = await r.json().catch(() => ({}));
             if (r.ok && j.locked) window.location.assign(j.redirect || '/display');
+            // A refused call (an expired page token, too many calls) is tried again, like a failed one.
+            else if (!r.ok && !gone) retry = setTimeout(lock, 60000);
         } catch {
             if (!gone) retry = setTimeout(lock, 60000);
         }
