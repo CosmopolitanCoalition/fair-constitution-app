@@ -30,7 +30,8 @@ class DevicePairController extends Controller
 
     public function page(Request $request)
     {
-        $held = (string) $request->cookie(DeviceDisplay::COOKIE, '');
+        $held = $request->cookies->all()[DeviceDisplay::COOKIE] ?? '';
+        $held = is_string($held) ? $held : '';
         if ($held !== '') {
             $key = $this->display->liveKey($held);
             $to = $key ? $this->display->enter($request, $key) : null;
@@ -39,12 +40,14 @@ class DevicePairController extends Controller
             }
         }
 
-        $kind = (string) $request->query('kind', 'tv');
+        // A value given as a list (?kind[]=x) is not text. It counts as absent.
+        $text = fn (string $name, string $default = ''): string => is_string($v = $request->query($name)) ? $v : $default;
+        $kind = $text('kind', 'tv');
         $response = Inertia::render('Device/Pair', [
             // The install script passes the name and the layout of the box in the address.
-            'name' => Str::limit(trim((string) $request->query('name', '')), 80, ''),
+            'name' => Str::limit(trim($text('name')), 80, ''),
             'kind' => in_array($kind, DevicePairing::KINDS, true) ? $kind : 'tv',
-            'layout' => DevicePairing::layout((string) $request->query('layout', '')),
+            'layout' => DevicePairing::layout($text('layout')),
             'code_minutes' => DevicePairing::CODE_MINUTES,
             'renewals' => self::RENEWALS,
         ])->toResponse($request);

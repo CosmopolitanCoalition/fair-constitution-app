@@ -240,6 +240,22 @@ class DeviceSideTest extends TestCase
         $this->getJson('/settings/interfaces/list')->assertOk()->assertJsonCount(1, 'devices');
     }
 
+    public function test_a_car_device_that_signs_in_by_a_ticket_gets_the_car_layout_too(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $d = $this->screen('car');
+        $this->approveFor($ann, $d['code']);
+        // The device collects its key by the API, as kiosk/kiosk.sh and the voice satellite do.
+        $key = $this->postJson('/api/v1/devices/pair/poll', ['poll_token' => $d['poll_token']])->assertOk()->json('key');
+        $url = $this->postJson('/api/v1/kiosk/ticket', [], ['Authorization' => 'Bearer '.$key, 'Accept' => 'application/json'])->assertOk()->json('url');
+
+        $this->get($url)->assertRedirect('/civic')->assertSessionHas(DeviceDisplay::SESSION_LAYOUT, 'car');
+        $this->assertAuthenticatedAs($ann);
+        $this->get('/civic')->assertRedirect('/car');
+        // A page address given as a list is read as absent, not as an error.
+        $this->get('/pair?kind[]=tv&name[]=x&layout[]=car')->assertOk();
+    }
+
     public function test_a_standard_screen_is_not_held_to_the_car_pages(): void
     {
         $ann = $this->person('ann@example.test');
