@@ -117,7 +117,13 @@ class BroadcastController extends Controller
         $b = DB::table('room_broadcasts')->where('id', $id)->where('on_node', true)->first();
         abort_unless($b, 404);
 
-        return Inertia::render('Live/Watch', ['broadcast' => $this->broadcasts->view($b, $r->user() ? (string) $r->user()->id : null)]);
+        $view = $this->broadcasts->view($b, $r->user() ? (string) $r->user()->id : null);
+        // Anyone with the link reads this page. The services a person sends to are for the room, not for the public.
+        if (! $view['mine']) {
+            unset($view['places']);
+        }
+
+        return Inertia::render('Live/Watch', ['broadcast' => $view]);
     }
 
     public function watchState(string $id)

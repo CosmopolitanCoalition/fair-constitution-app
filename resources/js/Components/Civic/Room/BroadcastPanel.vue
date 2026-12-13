@@ -35,7 +35,7 @@ let poll = null;
 const mineHere = computed(() => broadcast.info && broadcast.info.room === props.room);
 const others = computed(() => live.value.filter((b) => !b.mine && b.room === props.room));
 // Everyone in the room is told when it goes out, whoever started it.
-const roomIsOut = computed(() => others.value.length > 0 || Boolean(mineHere.value));
+const roomIsOut = computed(() => live.value.some((b) => b.room === props.room) || Boolean(mineHere.value));
 // Other people's broadcasts show the kind of place only: the service names and this node.
 const placesOf = (b) => [...(b.places ?? []), ...(b.on_node ? [t('c_personal.coh_this_node')] : [])].join(', ');
 const clock = computed(() => {
