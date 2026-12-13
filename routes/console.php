@@ -52,6 +52,8 @@ Schedule::command('accounts:sync')->everyThirtyMinutes()->withoutOverlapping(20)
 Schedule::command('node:measure')->hourlyAt(20)->withoutOverlapping(30)->onOneServer();
 // Routines with a time of day start within the minute. Each is claimed for the day first, so it runs once. No routine with a time means one small query.
 Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Join requests, decisions and link endings that another node has not received yet are sent again. Nothing owed means two small queries.
+Schedule::command('links:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────
 // THE run's only liveness root. The old self-rescheduling orchestrator tick

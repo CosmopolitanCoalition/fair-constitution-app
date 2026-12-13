@@ -1,26 +1,18 @@
 <script setup>
-import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import NodeNav from '@/Components/Node/NodeNav.vue';
 import PreviewBanner from '@/Components/Node/PreviewBanner.vue';
+import JoinLinks from '@/Components/Node/JoinLinks.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useNodeChoices } from '@/lib/nodeChoices.js';
 
 const props = defineProps({ sharing: Object, peers: Array, audiences: Array, stores: Array });
 const { t } = useI18n();
+// Links and join requests are kept by the node (JoinLinks). Only the resource offers are choices.
 const state = useNodeChoices('sharing', {
     resources: Object.fromEntries(props.sharing.resources.map(r => [r.id, { on: false, amount: 0, audience: 'community' }])),
-    links: [],
-    draft: { name: '', kind: props.sharing.link_kinds[0], scopes: [], days: '' },
 });
-const canAdd = computed(() => state.value.draft.name.trim() !== '' && state.value.draft.scopes.length > 0);
-function addLink() {
-    const d = state.value.draft;
-    state.value.links.push({ id: Date.now().toString(36), name: d.name.trim(), kind: d.kind, scopes: [...d.scopes], days: d.days || null, state: 'proposed' });
-    state.value.draft = { name: '', kind: props.sharing.link_kinds[0], scopes: [], days: '' };
-}
-const removeLink = id => { state.value.links = state.value.links.filter(l => l.id !== id); };
 </script>
 
 <template>
@@ -43,31 +35,9 @@ const removeLink = id => { state.value.links = state.value.links.filter(l => l.i
             <ul v-if="peers.length">
                 <li v-for="p in peers" :key="p.id">{{ p.name }} <StatusBadge tone="info">{{ p.status }}</StatusBadge></li>
             </ul>
-            <form @submit.prevent="addLink">
-                <h3>{{ t('c_node.sharing.new_link', 'Propose a link') }}</h3>
-                <label>{{ t('c_node.sharing.who', 'Household or organization address') }}
-                    <input v-model="state.draft.name" maxlength="120" :placeholder="t('c_node.sharing.who_hint', 'name@place.chain')">
-                </label>
-                <label>{{ t('c_node.sharing.kind', 'Kind of link') }}
-                    <select v-model="state.draft.kind"><option v-for="k in sharing.link_kinds" :key="k">{{ k }}</option></select>
-                </label>
-                <fieldset>
-                    <legend>{{ t('c_node.sharing.scopes', 'What the grant allows') }}</legend>
-                    <label v-for="s in sharing.grant_scopes" :key="s"><input type="checkbox" :value="s" v-model="state.draft.scopes"> {{ s }}</label>
-                </fieldset>
-                <label>{{ t('c_node.sharing.days', 'Ends after (days, optional)') }}
-                    <input v-model="state.draft.days" type="number" min="1" max="3650">
-                </label>
-                <button class="btn btn--primary" :disabled="!canAdd">{{ t('c_node.sharing.add', 'Add to the list') }}</button>
-            </form>
-            <ul>
-                <li v-for="l in state.links" :key="l.id">
-                    <strong>{{ l.name }}</strong> · {{ l.kind }} · {{ l.scopes.join(', ') }}
-                    <StatusBadge tone="warning">{{ t('c_node.sharing.proposed', 'Proposed, not sent') }}</StatusBadge>
-                    <button type="button" class="btn btn--secondary btn--sm" @click="removeLink(l.id)">{{ t('c_node.remove', 'Remove') }}</button>
-                </li>
-            </ul>
         </section>
+
+        <JoinLinks />
 
         <section class="app-setting-card" aria-labelledby="sh-res">
             <h2 id="sh-res">{{ t('c_node.sharing.resources', 'Resources you lend') }}</h2>

@@ -409,6 +409,16 @@ Route::middleware('auth')->prefix('node/reach')->group(function () {
 });
 Route::get('/reach-check', [\App\Http\Controllers\Node\PublicAccessController::class, 'answer'])->middleware('throttle:30,1,jv-reach-check')->name('reach.check');
 
+// Join requests and peer links (W-0528): my links, my requests, the requests that wait for me, and the send, decide, withdraw and end actions.
+Route::middleware('auth')->prefix('node/links')->group(function () {
+    $jl = \App\Http\Controllers\Node\JoinLinksController::class;
+    Route::get('/', [$jl, 'index'])->middleware('throttle:60,1,jv-node-links-data')->name('node.links');
+    Route::post('/requests', [$jl, 'store'])->middleware('throttle:20,1,jv-node-links-send')->name('node.links.request');
+    Route::post('/requests/{id}/decide', [$jl, 'decide'])->whereUuid('id')->middleware('throttle:30,1,jv-node-links-decide')->name('node.links.decide');
+    Route::post('/requests/{id}/withdraw', [$jl, 'withdraw'])->whereUuid('id')->middleware('throttle:30,1,jv-node-links-decide')->name('node.links.withdraw');
+    Route::post('/{id}/end', [$jl, 'end'])->whereUuid('id')->middleware('throttle:30,1,jv-node-links-end')->name('node.links.end');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

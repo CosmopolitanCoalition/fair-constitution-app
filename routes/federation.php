@@ -6,6 +6,7 @@ use App\Http\Controllers\Federation\CertGrantController;
 use App\Http\Controllers\Federation\CertRequestController;
 use App\Http\Controllers\Federation\FlipController;
 use App\Http\Controllers\Federation\GeodataController;
+use App\Http\Controllers\Federation\JoinLinkController;
 use App\Http\Controllers\Federation\MeshOperatorController;
 use App\Http\Controllers\Federation\PeerController;
 use App\Http\Controllers\Federation\ReadWriteController;
@@ -134,4 +135,9 @@ Route::get('/geodata/manifest', [GeodataController::class, 'manifest'])
 // jurisdiction rows must exist for the audit-replay to rebuild institutions on them).
 // Opaque byte pages; integrity is the origin-signed manifest sha256, request-auth is pinned.
 Route::get('/geodata/seed/page', [GeodataController::class, 'seedPage'])
+    ->middleware('federation.signed');
+
+// Join requests and peer links (W-0528) - a pinned peer delivers a join request, the decision on
+// one, a withdrawal, or the end of a link. A message that arrives twice changes nothing.
+Route::post('/join-link', [JoinLinkController::class, 'receive'])
     ->middleware('federation.signed');
