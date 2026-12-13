@@ -1,0 +1,25 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Personal pages that use the shared Field, CheckboxField and RadioGroup
+   components inside a card or the Settings frame.
+
+   A card and a settings form already space their rows with a grid gap, and
+   they already set the size of label text. These rules stop the shared field
+   classes from adding a second gap or a second text size there. :where() adds
+   no weight, so any page rule still wins.
+
+   The .psa-* classes are for lists, tables and long text on the personal
+   pages. On a phone they wrap instead of making the page scroll sideways.
+   ────────────────────────────────────────────────────────────────────────── */
+:where(.settings, .app-setting-card, .settings-card) .field { margin-block-end: 0; gap: var(--space-2); }
+:where(.settings, .app-setting-card, .settings-card) .field-label,
+:where(.settings, .app-setting-card, .settings-card) .checkbox,
+:where(.settings, .app-setting-card, .settings-card) .radio { font-size: inherit; }
+/* A field in a one-row form takes the free width and wraps under 12rem. */
+:where(.settings, .app-setting-card, .settings-card) form.cluster > .field { flex: 1 1 12rem; }
+
+/* Long text with its own line breaks: it wraps at the edge of the card. */
+.psa-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A table on a phone: the columns share the width and long words break. */
+[data-device='phone'] .psa-table { table-layout: fixed; }
+[data-device='phone'] .psa-table :is(th, td) { padding: var(--space-2) var(--space-1); overflow-wrap: anywhere; }

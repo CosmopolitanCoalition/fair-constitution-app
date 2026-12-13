@@ -11,6 +11,9 @@ import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import DevicePanel from '@/Components/Display/DevicePanel.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useDisplayShell } from '@/composables/useDisplayShell';
+import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({
     kiosk: Boolean, guest: Boolean, display_key: String,
@@ -115,33 +118,33 @@ async function sendAlert() {
             <p class="muted">{{ kiosk ? t('c_personal.scp_groups_note_display') : t('c_personal.scp_groups_note_own') }}</p>
             <p v-if="shell.error.value" role="alert" class="field-error">{{ shell.error.value }}</p>
             <form class="scp-line" @submit.prevent="create">
-                <label>{{ t('c_personal.scp_group_new') }} <input v-model="newName" type="text" maxlength="60" autocomplete="off"></label>
-                <button type="submit" class="btn btn--primary" :disabled="!newName.trim()">{{ t('c_personal.scp_group_add') }}</button>
+                <Field :label="t('c_personal.scp_group_new')"><template #control="{ id }"><input :id="id" v-model="newName" type="text" maxlength="60" autocomplete="off" class="field-input"></template></Field>
+                <Btn variant="primary" type="submit" :disabled="!newName.trim()">{{ t('c_personal.scp_group_add') }}</Btn>
             </form>
             <p v-if="!shell.groups.value.length" class="muted">{{ t('c_personal.scp_groups_none') }}</p>
             <ul class="scp-groups">
                 <li v-for="(g, i) in shell.groups.value" :key="g.id" class="scp-groupcard">
                     <div class="scp-line">
-                        <label>{{ t('c_personal.scp_group_name') }} <input type="text" maxlength="60" autocomplete="off" :value="names[g.id] ?? g.name" @input="names[g.id] = $event.target.value" @keydown.enter.prevent="rename(g)"></label>
-                        <button type="button" class="btn btn--secondary" @click="rename(g)">{{ t('c_personal.scp_group_rename') }}</button>
-                        <button type="button" class="btn btn--secondary" :disabled="i === 0" :aria-label="t('c_personal.scp_group_up', { name: g.name })" @click="shell.move(g.id, -1)">↑</button>
-                        <button type="button" class="btn btn--secondary" :disabled="i === shell.groups.value.length - 1" :aria-label="t('c_personal.scp_group_down', { name: g.name })" @click="shell.move(g.id, 1)">↓</button>
-                        <button type="button" class="btn btn--secondary" @click="shell.close(g.id)">{{ t('c_personal.scp_group_close') }}</button>
+                        <Field :label="t('c_personal.scp_group_name')"><template #control="{ id }"><input :id="id" type="text" maxlength="60" autocomplete="off" :value="names[g.id] ?? g.name" @input="names[g.id] = $event.target.value" @keydown.enter.prevent="rename(g)" class="field-input"></template></Field>
+                        <Btn variant="secondary" @click="rename(g)">{{ t('c_personal.scp_group_rename') }}</Btn>
+                        <Btn variant="secondary" :disabled="i === 0" :aria-label="t('c_personal.scp_group_up', { name: g.name })" @click="shell.move(g.id, -1)">↑</Btn>
+                        <Btn variant="secondary" :disabled="i === shell.groups.value.length - 1" :aria-label="t('c_personal.scp_group_down', { name: g.name })" @click="shell.move(g.id, 1)">↓</Btn>
+                        <Btn variant="secondary" @click="shell.close(g.id)">{{ t('c_personal.scp_group_close') }}</Btn>
                     </div>
                     <ul class="scp-tabs">
                         <li v-for="tab in g.tabs" :key="tab.href">
                             <Link :href="tab.href">{{ tab.label }}</Link>
-                            <button type="button" class="btn btn--secondary" :aria-label="t('c_personal.scp_tab_remove', { name: tab.label })" @click="shell.removeTab(g, tab.href)">×</button>
+                            <Btn variant="secondary" :aria-label="t('c_personal.scp_tab_remove', { name: tab.label })" @click="shell.removeTab(g, tab.href)">×</Btn>
                         </li>
                     </ul>
                     <div class="scp-line">
-                        <label>{{ t('c_personal.scp_tab_add') }}
-                            <select v-model="adding[g.id]">
+                        <Field :label="t('c_personal.scp_tab_add')"><template #control="{ id }">
+                            <select :id="id" v-model="adding[g.id]" class="select">
                                 <option value="">{{ t('c_personal.scp_tab_pick') }}</option>
                                 <option v-for="p in shell.launcher.value.pages" :key="p.id" :value="p.href" :disabled="g.tabs.some(x => x.href === p.href)">{{ pageLabel(p) }}</option>
                             </select>
-                        </label>
-                        <button type="button" class="btn btn--secondary" :disabled="!adding[g.id]" @click="addPage(g)">{{ t('c_personal.scp_group_add') }}</button>
+                        </template></Field>
+                        <Btn variant="secondary" :disabled="!adding[g.id]" @click="addPage(g)">{{ t('c_personal.scp_group_add') }}</Btn>
                     </div>
                 </li>
             </ul>
@@ -155,8 +158,8 @@ async function sendAlert() {
         <section v-if="!guest" class="app-setting-card" aria-labelledby="scp-alerts">
             <h2 id="scp-alerts">{{ t('c_personal.scp_alert_title') }}</h2>
             <form class="scp-form" @submit.prevent="sendAlert">
-                <label>{{ t('c_personal.scp_alert_to') }}
-                    <select v-model="form.to">
+                <Field :label="t('c_personal.scp_alert_to')"><template #control="{ id }">
+                    <select :id="id" v-model="form.to" class="select">
                         <option value="person">{{ t('c_personal.scp_alert_to_me') }}</option>
                         <template v-for="h in households" :key="h.id">
                             <option :value="`household:${h.id}`">{{ t('c_personal.scp_alert_to_household', { name: h.name }) }}</option>
@@ -164,14 +167,14 @@ async function sendAlert() {
                         </template>
                         <option v-if="can_alert_node" value="node">{{ t('c_personal.scp_alert_to_node') }}</option>
                     </select>
-                </label>
-                <label>{{ t('c_personal.scp_alert_level') }}
-                    <select v-model="form.level"><option v-for="l in levels" :key="l" :value="l">{{ t(`c_personal.scp_level_${l}`) }}</option></select>
-                </label>
-                <label>{{ t('c_personal.scp_alert_text') }} <input v-model="form.title" type="text" maxlength="120" required autocomplete="off"></label>
-                <label>{{ t('c_personal.scp_alert_more_text') }} <textarea v-model="form.body" rows="2" maxlength="2000"></textarea></label>
-                <label class="scp-check"><input v-model="form.full" type="checkbox"> {{ t('c_personal.scp_alert_full') }}</label>
-                <button type="submit" class="btn btn--primary" :disabled="sending || !form.title.trim()">{{ t('c_personal.scp_alert_send') }}</button>
+                </template></Field>
+                <Field :label="t('c_personal.scp_alert_level')"><template #control="{ id }">
+                    <select :id="id" v-model="form.level" class="select"><option v-for="l in levels" :key="l" :value="l">{{ t(`c_personal.scp_level_${l}`) }}</option></select>
+                </template></Field>
+                <Field :label="t('c_personal.scp_alert_text')"><template #control="{ id }"><input :id="id" v-model="form.title" type="text" maxlength="120" required autocomplete="off" class="field-input"></template></Field>
+                <Field :label="t('c_personal.scp_alert_more_text')"><template #control="{ id }"><textarea :id="id" v-model="form.body" rows="2" maxlength="2000" class="field-input"></textarea></template></Field>
+                <CheckboxField v-model="form.full">{{ t('c_personal.scp_alert_full') }}</CheckboxField>
+                <Btn variant="primary" type="submit" :disabled="sending || !form.title.trim()">{{ t('c_personal.scp_alert_send') }}</Btn>
                 <p v-if="alertError" role="alert" class="field-error">{{ alertError }}</p>
                 <p v-if="alertSent" role="status">{{ t('c_personal.scp_alert_sent') }}</p>
             </form>
@@ -202,7 +205,6 @@ async function sendAlert() {
 .scp-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .scp-tabs li { display: inline-flex; align-items: center; gap: 0.35rem; }
 .scp-form { display: grid; gap: 0.6rem; max-width: 36rem; }
-.scp-form label:not(.scp-check) { display: grid; gap: 0.2rem; }
 .scp-history li { margin-block: 0.6rem; overflow-wrap: anywhere; }
 .scp-hbody { display: block; white-space: pre-line; }
 </style>

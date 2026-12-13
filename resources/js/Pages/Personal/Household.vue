@@ -12,6 +12,9 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array });
 const { t } = useI18n();
@@ -86,8 +89,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             <h3>{{ t('c_personal.hh_invitation', { name: i.name }) }}</h3>
             <p>{{ t('c_personal.hh_invitation_body', { by: i.by, role: t(`c_personal.hh_role_${i.role}`) }) }}</p>
             <div class="cluster">
-                <button type="button" class="btn btn--primary" :disabled="busy" @click="respond(i, true)">{{ t('c_personal.hh_join') }}</button>
-                <button type="button" class="btn btn--secondary" :disabled="busy" @click="respond(i, false)">{{ t('c_personal.hh_decline') }}</button>
+                <Btn variant="primary" :disabled="busy" @click="respond(i, true)">{{ t('c_personal.hh_join') }}</Btn>
+                <Btn variant="secondary" :disabled="busy" @click="respond(i, false)">{{ t('c_personal.hh_decline') }}</Btn>
             </div>
         </section>
 
@@ -105,18 +108,18 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                     </span>
                     <span class="cluster">
                         <template v-if="h.my_role === 'head' && m.status === 'active' && m.role !== 'head'">
-                            <select :value="m.relationship || ''" :disabled="busy" :aria-label="t('c_personal.hro_rel_of', { name: m.name })" @change="setRelationship(h, m, $event.target.value)">
+                            <select class="select" :value="m.relationship || ''" :disabled="busy" :aria-label="t('c_personal.hro_rel_of', { name: m.name })" @change="setRelationship(h, m, $event.target.value)">
                                 <option value="">{{ t('c_personal.hro_rel_none') }}</option>
                                 <option v-if="m.relationship && !RELATIONSHIPS.includes(m.relationship)" :value="m.relationship">{{ m.relationship }}</option>
                                 <option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option>
                             </select>
-                            <label><input type="checkbox" :checked="m.is_minor" :disabled="busy" @change="setMinor(h, m, $event.target.checked)"> {{ t('c_personal.hro_minor') }}</label>
+                            <CheckboxField :model-value="m.is_minor" :disabled="busy" @change="setMinor(h, m, $event.target.checked)">{{ t('c_personal.hro_minor') }}</CheckboxField>
                         </template>
-                        <select v-if="h.my_role === 'head' && m.status === 'active'" :value="m.role" :disabled="busy" :aria-label="t('c_personal.hh_role_of', { name: m.name })" @change="setRole(h, m, $event.target.value)">
+                        <select v-if="h.my_role === 'head' && m.status === 'active'" class="select" :value="m.role" :disabled="busy" :aria-label="t('c_personal.hh_role_of', { name: m.name })" @change="setRole(h, m, $event.target.value)">
                             <option v-for="role in ['head', ...ROLES]" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }}</option>
                         </select>
                         <span v-else class="muted">{{ t(`c_personal.hh_role_${m.role}`) }}</span>
-                        <button v-if="(h.my_role === 'head' && !m.me) || (m.me && h.members.length > 1)" type="button" class="btn btn--ghost" :disabled="busy" @click="remove(h, m)">{{ m.me ? t('c_personal.hh_leave') : t('c_personal.hh_remove') }}</button>
+                        <Btn v-if="(h.my_role === 'head' && !m.me) || (m.me && h.members.length > 1)" variant="ghost" :disabled="busy" @click="remove(h, m)">{{ m.me ? t('c_personal.hh_leave') : t('c_personal.hh_remove') }}</Btn>
                     </span>
                 </li>
             </ul>
@@ -124,41 +127,41 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             <form v-if="h.my_role === 'head'" @submit.prevent="sendInvite(h)">
                 <h4>{{ t('c_personal.hh_invite') }}</h4>
                 <p class="muted">{{ t('c_personal.hh_invite_note') }}</p>
-                <label>{{ t('c_personal.hh_email') }} <input v-model="inviteOf(h.id).email" type="email" required maxlength="255" autocomplete="off"></label>
-                <label>{{ t('c_personal.hh_role') }}
-                    <select v-model="inviteOf(h.id).role"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
-                </label>
-                <label>{{ t('c_personal.hh_relationship') }}
-                    <select v-model="inviteOf(h.id).relationship"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option></select>
-                </label>
-                <label><input v-model="inviteOf(h.id).minor" type="checkbox"> {{ t('c_personal.hro_minor') }}</label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.hh_send_invite') }}</button>
+                <Field :label="t('c_personal.hh_email')"><template #control="{ id }"><input :id="id" v-model="inviteOf(h.id).email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                <Field :label="t('c_personal.hh_role')"><template #control="{ id }">
+                    <select :id="id" v-model="inviteOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
+                </template></Field>
+                <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
+                    <select :id="id" v-model="inviteOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option></select>
+                </template></Field>
+                <CheckboxField v-model="inviteOf(h.id).minor">{{ t('c_personal.hro_minor') }}</CheckboxField>
+                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.hh_send_invite') }}</Btn>
             </form>
 
             <template v-if="h.my_role === 'head'">
                 <form @submit.prevent="makeLink(h)">
                     <h4>{{ t('c_personal.hro_link_title') }}</h4>
                     <p class="muted">{{ t('c_personal.hro_link_note') }}</p>
-                    <label>{{ t('c_personal.hro_link_name') }} <input v-model="linkOf(h.id).name" required maxlength="120" autocomplete="off"></label>
-                    <label>{{ t('c_personal.hh_email') }} <input v-model="linkOf(h.id).email" type="email" required maxlength="255" autocomplete="off"></label>
-                    <label>{{ t('c_personal.hh_role') }}
-                        <select v-model="linkOf(h.id).role"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
-                    </label>
-                    <label>{{ t('c_personal.hh_relationship') }}
-                        <select v-model="linkOf(h.id).relationship"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option></select>
-                    </label>
-                    <label><input v-model="linkOf(h.id).minor" type="checkbox"> {{ t('c_personal.hro_minor') }}</label>
+                    <Field :label="t('c_personal.hro_link_name')"><template #control="{ id }"><input :id="id" v-model="linkOf(h.id).name" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.hh_email')"><template #control="{ id }"><input :id="id" v-model="linkOf(h.id).email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.hh_role')"><template #control="{ id }">
+                        <select :id="id" v-model="linkOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
+                    </template></Field>
+                    <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
+                        <select :id="id" v-model="linkOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option></select>
+                    </template></Field>
+                    <CheckboxField v-model="linkOf(h.id).minor">{{ t('c_personal.hro_minor') }}</CheckboxField>
                     <p class="muted">{{ t('c_personal.hro_minor_note') }}</p>
-                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.hro_link_make') }}</button>
+                    <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.hro_link_make') }}</Btn>
                 </form>
                 <ul v-if="h.link_invites && h.link_invites.length" class="settings-list">
                     <li v-for="l in h.link_invites" :key="l.id">
                         <p><strong>{{ l.name }}</strong> <span class="muted">· {{ l.email }} · {{ t(`c_personal.hh_role_${l.role}`) }}<template v-if="l.relationship"> · {{ relName(l.relationship) }}</template><template v-if="l.is_minor"> · {{ t('c_personal.hro_minor') }}</template></span></p>
-                        <label>{{ t('c_personal.hro_link_label') }} <input type="text" readonly :value="l.url" @focus="$event.target.select()"></label>
+                        <Field :label="t('c_personal.hro_link_label')"><template #control="{ id }"><input :id="id" type="text" readonly :value="l.url" @focus="$event.target.select()" class="field-input"></template></Field>
                         <p class="muted">{{ t('c_personal.hro_link_until', { date: day(l.expires_at) }) }}</p>
                         <div class="cluster">
-                            <button type="button" class="btn btn--secondary" @click="copyLink(l)">{{ copied === l.id ? t('c_personal.hro_link_copied') : t('c_personal.hro_link_copy') }}</button>
-                            <button type="button" class="btn btn--ghost" :disabled="busy" @click="cancelLink(h, l)">{{ t('c_personal.hro_link_cancel') }}</button>
+                            <Btn variant="secondary" @click="copyLink(l)">{{ copied === l.id ? t('c_personal.hro_link_copied') : t('c_personal.hro_link_copy') }}</Btn>
+                            <Btn variant="ghost" :disabled="busy" @click="cancelLink(h, l)">{{ t('c_personal.hro_link_cancel') }}</Btn>
                         </div>
                     </li>
                 </ul>
@@ -166,22 +169,22 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
 
             <h4>{{ t('c_personal.hhr_rule_title') }}</h4>
             <p class="muted">{{ t('c_personal.hhr_rule_note') }}</p>
-            <label v-if="h.my_role === 'head'">{{ t('c_personal.hhr_rule_label') }}
-                <select :value="h.decision_rule" :disabled="busy" @change="setRule(h, $event.target.value)">
+            <Field v-if="h.my_role === 'head'" :label="t('c_personal.hhr_rule_label')"><template #control="{ id }">
+                <select :id="id" :value="h.decision_rule" :disabled="busy" @change="setRule(h, $event.target.value)" class="select">
                     <option v-for="rule in state.rules" :key="rule" :value="rule">{{ t(`c_personal.hhr_rule_${rule}`) }}</option>
                 </select>
-            </label>
+            </template></Field>
             <p><strong v-if="h.my_role !== 'head'">{{ t(`c_personal.hhr_rule_${h.decision_rule}`) }}. </strong>{{ t(`c_personal.hhr_rule_${h.decision_rule}_does`) }}</p>
 
             <h4>{{ t('c_personal.hhr_next_title') }}</h4>
             <p class="muted">{{ t('c_personal.hhr_next_note') }}</p>
             <template v-if="h.my_role === 'head'">
-                <label v-if="adults(h).length">{{ t('c_personal.hhr_next_label') }}
-                    <select :value="h.successor_user_id || ''" :disabled="busy" @change="setNext(h, $event.target.value)">
+                <Field v-if="adults(h).length" :label="t('c_personal.hhr_next_label')"><template #control="{ id }">
+                    <select :id="id" :value="h.successor_user_id || ''" :disabled="busy" @change="setNext(h, $event.target.value)" class="select">
                         <option value="">{{ t('c_personal.hhr_next_none') }}</option>
                         <option v-for="m in adults(h)" :key="m.user_id" :value="m.user_id">{{ m.name }}</option>
                     </select>
-                </label>
+                </template></Field>
                 <p v-else class="muted">{{ t('c_personal.hhr_next_no_adults') }}</p>
             </template>
             <p v-else>{{ nextHead(h) ? t('c_personal.hhr_next_is', { name: nextHead(h).name }) : t('c_personal.hhr_next_none') }}</p>
@@ -192,7 +195,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                     <Link :href="`/organizations/${h.registration.organization_id}`">{{ t('c_personal.hhr_reg_open') }}</Link></p>
                 <template v-if="h.my_role === 'head'">
                     <p class="muted">{{ t('c_personal.hhr_reg_withdraw_note') }}</p>
-                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="withdraw(h)">{{ t('c_personal.hhr_reg_withdraw') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="withdraw(h)">{{ t('c_personal.hhr_reg_withdraw') }}</Btn>
                 </template>
             </template>
             <template v-else>
@@ -202,13 +205,13 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                     <p class="muted">{{ t('c_personal.hhr_reg_note') }}</p>
                     <p v-if="places && !places.length" class="muted">{{ t('c_personal.hhr_reg_no_places') }}</p>
                     <form v-else-if="places" class="cluster" @submit.prevent="register(h)">
-                        <label>{{ t('c_personal.hhr_reg_place') }}
-                            <select v-model="place[h.id]" required>
+                        <Field :label="t('c_personal.hhr_reg_place')"><template #control="{ id }">
+                            <select :id="id" v-model="place[h.id]" required class="select">
                                 <option value="" disabled>{{ t('c_personal.hhr_reg_choose') }}</option>
                                 <option v-for="p in places" :key="p.id" :value="p.id">{{ p.name }}</option>
                             </select>
-                        </label>
-                        <button class="btn btn--primary" :disabled="busy || !place[h.id]">{{ t('c_personal.hhr_reg_button') }}</button>
+                        </template></Field>
+                        <Btn variant="primary" type="submit" :disabled="busy || !place[h.id]">{{ t('c_personal.hhr_reg_button') }}</Btn>
                     </form>
                 </details>
             </template>
@@ -222,11 +225,11 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                 <li v-if="!h.calendars.length && !h.task_lists.length && !h.notes" class="muted">{{ t('c_personal.hh_nothing_shared') }}</li>
             </ul>
             <form v-if="h.my_role !== 'guest'" class="cluster" @submit.prevent="addSpace(h)">
-                <label>{{ t('c_personal.hh_add_space') }}
-                    <select v-model="spaceOf(h.id).kind"><option value="calendar">{{ t('c_personal.hh_kind_calendar') }}</option><option value="tasks">{{ t('c_personal.hh_kind_tasks') }}</option></select>
-                </label>
-                <label>{{ t('c_personal.hh_space_name') }} <input v-model="spaceOf(h.id).name" required maxlength="80"></label>
-                <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.hh_add') }}</button>
+                <Field :label="t('c_personal.hh_add_space')"><template #control="{ id }">
+                    <select :id="id" v-model="spaceOf(h.id).kind" class="select"><option value="calendar">{{ t('c_personal.hh_kind_calendar') }}</option><option value="tasks">{{ t('c_personal.hh_kind_tasks') }}</option></select>
+                </template></Field>
+                <Field :label="t('c_personal.hh_space_name')"><template #control="{ id }"><input :id="id" v-model="spaceOf(h.id).name" required maxlength="80" class="field-input"></template></Field>
+                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.hh_add') }}</Btn>
             </form>
 
             <HouseholdFiles :household-id="h.id" />
@@ -236,8 +239,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             <h3>{{ t('c_personal.hh_another') }}</h3>
             <p class="muted">{{ t('c_personal.hh_another_note') }}</p>
             <form class="cluster" @submit.prevent="create">
-                <label>{{ t('c_personal.hh_name') }} <input v-model="newName" required maxlength="120"></label>
-                <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.hh_create') }}</button>
+                <Field :label="t('c_personal.hh_name')"><template #control="{ id }"><input :id="id" v-model="newName" required maxlength="120" class="field-input"></template></Field>
+                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.hh_create') }}</Btn>
             </form>
         </section>
     </SettingsShell>

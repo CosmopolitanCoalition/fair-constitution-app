@@ -2982,5 +2982,9 @@
   "pmg_links_paths": "The path a message takes",
   "pmg_links_paths_note": "The app tries each step in order and shows which one it used.",
   "pmg_links_peers": "Other nodes this node knows",
-  "pmg_links_no_peers": "This node knows no other node yet."
+  "pmg_links_no_peers": "This node knows no other node yet.",
+  "psa_play": "Play",
+  "psa_pause": "Pause",
+  "psa_temp_down": "One degree cooler",
+  "psa_temp_up": "One degree warmer"
 }

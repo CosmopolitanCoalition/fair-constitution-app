@@ -32,6 +32,7 @@
 @import './cga/components-v2.css' layer(components);
 @import './cga/surface.css' layer(components);
 @import './cga/settings.css' layer(components);
+@import './cga/personal-pages.css' layer(components);
 @import './cga/dev-bar.css' layer(components);
 
 /* Semantic governance tokens → Tailwind utilities (bg-gov-surface,

@@ -10,6 +10,9 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({
     kinds: Array, order: Array, saved: Boolean, sources: Object, received: Array, issued: Array, can_issue: Object, two_factor_on: Boolean,
@@ -107,21 +110,21 @@ function usage(s) {
             <ol class="settings-list">
                 <li v-for="(r, i) in rows" :key="r.kind" class="cluster" style="justify-content: space-between">
                     <span>
-                        <label><input v-model="r.on" type="checkbox"> <strong>{{ t(`c_personal.aks_kind_${r.kind}`) }}</strong></label>
+                        <CheckboxField v-model="r.on"><strong>{{ t(`c_personal.aks_kind_${r.kind}`) }}</strong></CheckboxField>
                         <span class="muted"> · {{ t(`c_personal.aks_kind_${r.kind}_does`) }}</span>
                         <span class="settings-pill">{{ ready(r.kind) ? t('c_personal.aks_ready') : t('c_personal.aks_not_ready') }}</span>
                         <span v-if="r.kind !== 'subkey' && state.sources[r.kind]?.model" class="muted"> · {{ state.sources[r.kind].model }}</span>
                     </span>
                     <span class="cluster">
                         <a v-if="r.kind !== 'subkey'" href="/connections/services">{{ t('c_personal.aks_set_up') }}</a>
-                        <button type="button" class="btn btn--ghost" :disabled="busy || i === 0" :aria-label="t('c_personal.aks_up_of', { name: t(`c_personal.aks_kind_${r.kind}`) })" @click="move(i, -1)">{{ t('c_personal.aks_up') }}</button>
-                        <button type="button" class="btn btn--ghost" :disabled="busy || i === rows.length - 1" :aria-label="t('c_personal.aks_down_of', { name: t(`c_personal.aks_kind_${r.kind}`) })" @click="move(i, 1)">{{ t('c_personal.aks_down') }}</button>
+                        <Btn variant="ghost" :disabled="busy || i === 0" :aria-label="t('c_personal.aks_up_of', { name: t(`c_personal.aks_kind_${r.kind}`) })" @click="move(i, -1)">{{ t('c_personal.aks_up') }}</Btn>
+                        <Btn variant="ghost" :disabled="busy || i === rows.length - 1" :aria-label="t('c_personal.aks_down_of', { name: t(`c_personal.aks_kind_${r.kind}`) })" @click="move(i, 1)">{{ t('c_personal.aks_down') }}</Btn>
                     </span>
                 </li>
             </ol>
             <p class="muted">{{ state.sources.node ? t('c_personal.aks_node_yes') : t('c_personal.aks_node_no') }}</p>
             <p class="muted">{{ t('c_personal.aks_local_note') }}</p>
-            <button type="button" class="btn btn--primary" :disabled="busy" @click="saveOrder">{{ t('c_personal.aks_save_order') }}</button>
+            <Btn variant="primary" :disabled="busy" @click="saveOrder">{{ t('c_personal.aks_save_order') }}</Btn>
         </section>
 
         <section class="app-setting-card" aria-labelledby="aks-received">
@@ -135,7 +138,7 @@ function usage(s) {
                             <strong>{{ s.label }}</strong> <span class="muted">· {{ t('c_personal.aks_from', { name: s.issuer }) }} · {{ s.model }}</span>
                             <span class="settings-pill">{{ t(`c_personal.aks_state_${s.state}`) }}</span>
                         </span>
-                        <button v-if="s.state === 'live'" type="button" class="btn btn--ghost" :disabled="busy" @click="end(s)">{{ t('c_personal.aks_stop_using') }}</button>
+                        <Btn v-if="s.state === 'live'" variant="ghost" :disabled="busy" @click="end(s)">{{ t('c_personal.aks_stop_using') }}</Btn>
                     </div>
                     <p v-for="line in usage(s)" :key="line" class="muted">{{ line }}</p>
                     <p v-if="s.expires_at" class="muted">{{ t('c_personal.aks_ends_on', { day: day(s.expires_at) }) }}</p>
@@ -147,33 +150,33 @@ function usage(s) {
             <h2 id="aks-share">{{ t('c_personal.aks_share_title') }}</h2>
             <p>{{ t('c_personal.aks_share_body') }}</p>
             <form @submit.prevent="share">
-                <label>{{ t('c_personal.aks_share_as') }}
-                    <select v-model.number="form.as" @change="form.credential_id = ''">
+                <Field :label="t('c_personal.aks_share_as')"><template #control="{ id }">
+                    <select :id="id" v-model.number="form.as" @change="form.credential_id = ''" class="select">
                         <option v-for="(r, i) in roles" :key="`${r.type}-${r.id}`" :value="i">{{ t(`c_personal.aks_as_${r.type}`, { name: r.label }) }}</option>
                     </select>
-                </label>
-                <label>{{ t('c_personal.aks_key') }}
-                    <select v-model="form.credential_id" required>
+                </template></Field>
+                <Field :label="t('c_personal.aks_key')"><template #control="{ id }">
+                    <select :id="id" v-model="form.credential_id" required class="select">
                         <option value="" disabled>{{ t('c_personal.aks_key_choose') }}</option>
                         <option v-for="c in keysFor" :key="c.id" :value="c.id">{{ c.name }}</option>
                     </select>
-                </label>
+                </template></Field>
                 <p v-if="!keysFor.length" class="muted">{{ t('c_personal.aks_key_none') }} <a href="/connections">{{ t('c_personal.set_nav_keys') }}</a></p>
-                <label>{{ t('c_personal.aks_email') }} <input v-model="form.email" type="email" required maxlength="255" autocomplete="off"></label>
-                <label>{{ t('c_personal.aks_label') }} <input v-model="form.label" required maxlength="80" :placeholder="t('c_personal.aks_label_hint')"></label>
-                <label>{{ t('c_personal.aks_endpoint') }} <input v-model="form.endpoint" type="text" required maxlength="255" placeholder="https://api.example.com/v1" autocomplete="off"></label>
-                <label>{{ t('c_personal.aks_model') }} <input v-model="form.model" type="text" required maxlength="120" autocomplete="off"></label>
+                <Field :label="t('c_personal.aks_email')"><template #control="{ id }"><input :id="id" v-model="form.email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                <Field :label="t('c_personal.aks_label')"><template #control="{ id }"><input :id="id" v-model="form.label" required maxlength="80" :placeholder="t('c_personal.aks_label_hint')" class="field-input"></template></Field>
+                <Field :label="t('c_personal.aks_endpoint')"><template #control="{ id }"><input :id="id" v-model="form.endpoint" type="text" required maxlength="255" placeholder="https://api.example.com/v1" autocomplete="off" class="field-input"></template></Field>
+                <Field :label="t('c_personal.aks_model')"><template #control="{ id }"><input :id="id" v-model="form.model" type="text" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
                 <fieldset>
                     <legend>{{ t('c_personal.aks_limits') }}</legend>
                     <p class="muted">{{ t('c_personal.aks_limits_note') }}</p>
-                    <label>{{ t('c_personal.aks_requests_per_day') }} <input v-model="form.requests_per_day" type="number" min="1" inputmode="numeric"></label>
-                    <label>{{ t('c_personal.aks_requests_per_month') }} <input v-model="form.requests_per_month" type="number" min="1" inputmode="numeric"></label>
-                    <label>{{ t('c_personal.aks_tokens_per_day') }} <input v-model="form.tokens_per_day" type="number" min="1" inputmode="numeric"></label>
-                    <label>{{ t('c_personal.aks_tokens_per_month') }} <input v-model="form.tokens_per_month" type="number" min="1" inputmode="numeric"></label>
+                    <Field :label="t('c_personal.aks_requests_per_day')"><template #control="{ id }"><input :id="id" v-model="form.requests_per_day" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.aks_requests_per_month')"><template #control="{ id }"><input :id="id" v-model="form.requests_per_month" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.aks_tokens_per_day')"><template #control="{ id }"><input :id="id" v-model="form.tokens_per_day" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.aks_tokens_per_month')"><template #control="{ id }"><input :id="id" v-model="form.tokens_per_month" type="number" min="1" inputmode="numeric" class="field-input"></template></Field>
                 </fieldset>
-                <label>{{ t('c_personal.aks_days') }} <input v-model="form.days" type="number" min="1" max="3650" inputmode="numeric"></label>
-                <label v-if="state.two_factor_on">{{ t('c_personal.cred_code') }} <input v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></label>
-                <button class="btn btn--primary" :disabled="busy || !form.credential_id">{{ t('c_personal.aks_share_button') }}</button>
+                <Field :label="t('c_personal.aks_days')"><template #control="{ id }"><input :id="id" v-model="form.days" type="number" min="1" max="3650" inputmode="numeric" class="field-input"></template></Field>
+                <Field v-if="state.two_factor_on" :label="t('c_personal.cred_code')"><template #control="{ id }"><input :id="id" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" class="field-input"></template></Field>
+                <Btn variant="primary" type="submit" :disabled="busy || !form.credential_id">{{ t('c_personal.aks_share_button') }}</Btn>
             </form>
 
             <h3>{{ t('c_personal.aks_issued_title') }}</h3>
@@ -186,8 +189,8 @@ function usage(s) {
                             <span class="settings-pill">{{ t(`c_personal.aks_state_${s.state}`) }}</span>
                         </span>
                         <span class="cluster">
-                            <button type="button" class="btn btn--secondary" :aria-expanded="!!logs[s.id]" @click="toggleLog(s)">{{ logs[s.id] ? t('c_personal.aks_log_hide') : t('c_personal.aks_log_show') }}</button>
-                            <button v-if="s.state === 'live'" type="button" class="btn btn--ghost" :disabled="busy" @click="end(s)">{{ t('c_personal.aks_end') }}</button>
+                            <Btn variant="secondary" :aria-expanded="!!logs[s.id]" @click="toggleLog(s)">{{ logs[s.id] ? t('c_personal.aks_log_hide') : t('c_personal.aks_log_show') }}</Btn>
+                            <Btn v-if="s.state === 'live'" variant="ghost" :disabled="busy" @click="end(s)">{{ t('c_personal.aks_end') }}</Btn>
                         </span>
                     </div>
                     <p v-for="line in usage(s)" :key="line" class="muted">{{ line }}</p>
@@ -195,7 +198,7 @@ function usage(s) {
                     <div v-if="logs[s.id]">
                         <p class="muted">{{ t('c_personal.aks_log_note') }}</p>
                         <p v-if="!logs[s.id].days.length" class="muted">{{ t('c_personal.aks_log_none') }}</p>
-                        <table v-else>
+                        <table v-else class="psa-table">
                             <thead><tr><th scope="col">{{ t('c_personal.aks_log_day') }}</th><th scope="col">{{ t('c_personal.aks_log_requests') }}</th><th scope="col">{{ t('c_personal.aks_log_tokens') }}</th><th scope="col">{{ t('c_personal.aks_log_stopped') }}</th></tr></thead>
                             <tbody>
                                 <tr v-for="d in logs[s.id].days" :key="d.day"><td>{{ d.day }}</td><td>{{ d.requests }}</td><td>{{ d.tokens }}</td><td>{{ d.stopped }}</td></tr>

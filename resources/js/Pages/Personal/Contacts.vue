@@ -7,6 +7,8 @@ import { usePage } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { parseTs, wapi } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own cards only.
@@ -59,13 +61,13 @@ useSpoken('list', cmd => {
         <section class="app-setting-card" aria-labelledby="find-contact">
             <h2 id="find-contact">{{ t('c_personal.crm_find') }}</h2>
             <form @submit.prevent="search">
-                <label>{{ t('c_personal.crm_search') }} <input v-model="query" type="search" maxlength="120"></label>
-                <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.crm_search_go') }}</button>
+                <Field :label="t('c_personal.crm_search')"><template #control="{ id }"><input :id="id" v-model="query" type="search" maxlength="120" class="field-input"></template></Field>
+                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.crm_search_go') }}</Btn>
             </form>
             <p v-if="!contacts.length" class="muted">{{ t('c_personal.crm_none') }}</p>
             <ul class="ws-list">
                 <li v-for="c in contacts" :key="c.id">
-                    <button class="btn btn--secondary" :disabled="busy" @click="show(c.id)">{{ c.name }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="show(c.id)">{{ c.name }}</Btn>
                     <span class="muted"> {{ [c.organization, c.phone, c.email].filter(Boolean).join(' · ') }}</span>
                     <span v-if="c.contact_class !== 'standard'"> · {{ t('c_personal.crm_class_' + c.contact_class) }}</span>
                 </li>
@@ -82,13 +84,13 @@ useSpoken('list', cmd => {
             <ul class="ws-list">
                 <li v-for="f in open.followups" :key="f.id">
                     {{ f.what }}<span v-if="f.due_at" class="muted"> · {{ stamp(f.due_at) }}</span>
-                    <button class="btn btn--secondary" :disabled="busy" @click="done(f.id)">{{ t('c_personal.crm_done') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="done(f.id)">{{ t('c_personal.crm_done') }}</Btn>
                 </li>
             </ul>
             <form @submit.prevent="addFollowup">
-                <label>{{ t('c_personal.crm_followup_what') }} <input v-model="followup.what" required maxlength="240"></label>
-                <label>{{ t('c_personal.tasks_due') }} <input v-model="followup.due" type="date"></label>
-                <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.crm_followup_add') }}</button>
+                <Field :label="t('c_personal.crm_followup_what')"><template #control="{ id }"><input :id="id" v-model="followup.what" required maxlength="240" class="field-input"></template></Field>
+                <Field :label="t('c_personal.tasks_due')"><template #control="{ id }"><input :id="id" v-model="followup.due" type="date" class="field-input"></template></Field>
+                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.crm_followup_add') }}</Btn>
             </form>
             <h3>{{ t('c_personal.crm_notes') }}</h3>
             <p v-if="!open.notes.length" class="muted">{{ t('c_personal.crm_notes_none') }}</p>
@@ -96,22 +98,22 @@ useSpoken('list', cmd => {
                 <li v-for="n in open.notes" :key="n.id"><span class="muted">{{ stamp(n.created_at) }} · {{ t('c_personal.crm_channel_' + n.channel) }}</span><br>{{ n.body }}</li>
             </ul>
             <form @submit.prevent="addNote">
-                <label>{{ t('c_personal.crm_note') }} <textarea v-model="note.body" required rows="3" maxlength="10000"></textarea></label>
-                <label>{{ t('c_personal.crm_channel') }}
-                    <select v-model="note.channel"><option v-for="c in ['note', 'call', 'text', 'email', 'meeting']" :key="c" :value="c">{{ t('c_personal.crm_channel_' + c) }}</option></select>
-                </label>
-                <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.crm_note_add') }}</button>
+                <Field :label="t('c_personal.crm_note')"><template #control="{ id }"><textarea :id="id" v-model="note.body" required rows="3" maxlength="10000" class="field-input"></textarea></template></Field>
+                <Field :label="t('c_personal.crm_channel')"><template #control="{ id }">
+                    <select :id="id" v-model="note.channel" class="select"><option v-for="c in ['note', 'call', 'text', 'email', 'meeting']" :key="c" :value="c">{{ t('c_personal.crm_channel_' + c) }}</option></select>
+                </template></Field>
+                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.crm_note_add') }}</Btn>
             </form>
         </section>
 
         <section class="app-setting-card" aria-labelledby="new-contact">
             <h2 id="new-contact">{{ t('c_personal.crm_add') }}</h2>
             <form @submit.prevent="add">
-                <label>{{ t('c_personal.crm_name') }} <input v-model="form.name" required maxlength="160"></label>
-                <label>{{ t('c_personal.crm_phone') }} <input v-model="form.phone" type="tel" maxlength="40"></label>
-                <label>{{ t('c_personal.crm_email') }} <input v-model="form.email" type="email" maxlength="255"></label>
-                <label>{{ t('c_personal.crm_org') }} <input v-model="form.organization" maxlength="160"></label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.crm_save') }}</button>
+                <Field :label="t('c_personal.crm_name')"><template #control="{ id }"><input :id="id" v-model="form.name" required maxlength="160" class="field-input"></template></Field>
+                <Field :label="t('c_personal.crm_phone')"><template #control="{ id }"><input :id="id" v-model="form.phone" type="tel" maxlength="40" class="field-input"></template></Field>
+                <Field :label="t('c_personal.crm_email')"><template #control="{ id }"><input :id="id" v-model="form.email" type="email" maxlength="255" class="field-input"></template></Field>
+                <Field :label="t('c_personal.crm_org')"><template #control="{ id }"><input :id="id" v-model="form.organization" maxlength="160" class="field-input"></template></Field>
+                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.crm_save') }}</Btn>
             </form>
         </section>
 

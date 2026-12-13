@@ -10,6 +10,10 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { appInstalled, installAvailable, installApp } from '@/lib/installedApp';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, layouts: Array, code_minutes: Number, notify_devices: Array });
 const { t } = useI18n();
@@ -111,7 +115,7 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
             <p>{{ t('c_personal.ifc_install_body') }}</p>
             <p v-if="appInstalled" role="status"><span class="settings-pill settings-pill--ok">{{ t('c_personal.ifc_install_done') }}</span></p>
             <template v-else>
-                <p v-if="installAvailable"><button type="button" class="btn btn--primary" :disabled="busy" @click="installApp">{{ t('c_personal.ifc_install_button') }}</button></p>
+                <p v-if="installAvailable"><Btn variant="primary" :disabled="busy" @click="installApp">{{ t('c_personal.ifc_install_button') }}</Btn></p>
                 <details v-for="(p, i) in platforms" :key="p" :open="i === 0 && !installAvailable">
                     <summary>{{ t(`c_personal.ifc_install_${p}`) }}</summary>
                     <ol>
@@ -125,26 +129,26 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
             <h2 id="ifc-pair">{{ t('c_personal.ifc_pair_title') }}</h2>
             <p>{{ t('c_personal.ifc_pair_body', { n: code_minutes }) }}</p>
             <form v-if="!found" @submit.prevent="checkCode">
-                <label>{{ t('c_personal.ifc_pair_code') }}
-                    <input v-model="pair.code" type="text" required minlength="6" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ABCD-EFGH">
-                </label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.ifc_pair_next') }}</button>
+                <Field :label="t('c_personal.ifc_pair_code')"><template #control="{ id }">
+                    <input :id="id" v-model="pair.code" type="text" required minlength="6" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ABCD-EFGH" class="field-input">
+                </template></Field>
+                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.ifc_pair_next') }}</Btn>
             </form>
             <form v-else @submit.prevent="approve">
                 <p><strong>{{ t('c_personal.ifc_pair_found', { name: found.name }) }}</strong> <span class="settings-pill">{{ t(`c_personal.ifc_kind_${found.kind}`) }}</span></p>
                 <p class="muted">{{ t('c_personal.ifc_pair_found_note') }}</p>
-                <label>{{ t('c_personal.ifc_pair_name') }} <input v-model="pair.name" type="text" maxlength="80" autocomplete="off"></label>
+                <Field :label="t('c_personal.ifc_pair_name')"><template #control="{ id }"><input :id="id" v-model="pair.name" type="text" maxlength="80" autocomplete="off" class="field-input"></template></Field>
                 <fieldset>
                     <legend>{{ t('c_personal.ifc_pair_allow') }}</legend>
-                    <label v-for="a in allow" :key="a"><input v-model="pair.allowed" type="radio" :value="a"> <strong>{{ t(`c_personal.ifc_allow_${a}`) }}</strong> · {{ t(`c_personal.ifc_allow_${a}_does`) }}</label>
+                    <RadioGroup v-model="pair.allowed" :label="t('c_personal.ifc_pair_allow')" :options="(allow || []).map(a => ({ value: a, label: t(`c_personal.ifc_allow_${a}`) + ' · ' + t(`c_personal.ifc_allow_${a}_does`) }))" />
                 </fieldset>
                 <fieldset v-if="pair.allowed !== 'voice' && (layouts || []).length > 1">
                     <legend>{{ t('c_personal.dvs_layout_legend') }}</legend>
-                    <label v-for="l in layouts" :key="l"><input v-model="pair.layout" type="radio" :value="l"> <strong>{{ t(`c_personal.dvs_layout_${l}`) }}</strong> · {{ t(`c_personal.dvs_layout_${l}_does`) }}</label>
+                    <RadioGroup v-model="pair.layout" :label="t('c_personal.dvs_layout_legend')" :options="(layouts || []).map(l => ({ value: l, label: t(`c_personal.dvs_layout_${l}`) + ' · ' + t(`c_personal.dvs_layout_${l}_does`) }))" />
                 </fieldset>
                 <div class="cluster">
-                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.ifc_pair_approve') }}</button>
-                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="cancelPair">{{ t('c_personal.ifc_pair_cancel') }}</button>
+                    <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.ifc_pair_approve') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="cancelPair">{{ t('c_personal.ifc_pair_cancel') }}</Btn>
                 </div>
             </form>
         </section>
@@ -162,7 +166,7 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
                         <span v-if="!d.collected" class="settings-pill">{{ t('c_personal.ifc_device_waiting') }}</span>
                         <span v-else class="muted">{{ d.last_seen_at ? t('c_personal.ifc_device_seen', { when: when(d.last_seen_at) }) : t('c_personal.ifc_device_never') }}</span>
                     </span>
-                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="removeDevice(d)">{{ t('c_personal.ifc_device_remove') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="removeDevice(d)">{{ t('c_personal.ifc_device_remove') }}</Btn>
                 </li>
             </ul>
         </section>
@@ -178,7 +182,7 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
                         <span v-if="d.paired" class="settings-pill">{{ t('c_personal.phn_device_paired') }}</span>
                         <br><span class="muted">{{ t('c_personal.phn_device_added', { when: when(d.added_at) }) }}</span>
                     </span>
-                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="removeNotify(d)">{{ t('c_personal.phn_device_remove') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="removeNotify(d)">{{ t('c_personal.phn_device_remove') }}</Btn>
                 </li>
             </ul>
         </section>
@@ -191,19 +195,19 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
                 <p>{{ t('c_personal.ifc_key_new_body') }}</p>
                 <p><code style="word-break: break-all">{{ newKey }}</code></p>
                 <div class="cluster">
-                    <button type="button" class="btn btn--secondary" @click="copyKey">{{ copied ? t('c_personal.ifc_key_copied') : t('c_personal.ifc_key_copy') }}</button>
-                    <button type="button" class="btn btn--ghost" @click="newKey = ''">{{ t('c_personal.ifc_key_hide') }}</button>
+                    <Btn variant="secondary" @click="copyKey">{{ copied ? t('c_personal.ifc_key_copied') : t('c_personal.ifc_key_copy') }}</Btn>
+                    <Btn variant="ghost" @click="newKey = ''">{{ t('c_personal.ifc_key_hide') }}</Btn>
                 </div>
             </div>
             <form @submit.prevent="createKey">
                 <h3>{{ t('c_personal.ifc_key_make') }}</h3>
-                <label>{{ t('c_personal.ifc_key_name') }} <input v-model="keyForm.name" type="text" required maxlength="80" autocomplete="off" :placeholder="t('c_personal.ifc_key_name_hint')"></label>
-                <label>{{ t('c_personal.ifc_key_days') }} <input v-model="keyForm.days" type="number" min="1" max="730" inputmode="numeric"></label>
+                <Field :label="t('c_personal.ifc_key_name')"><template #control="{ id }"><input :id="id" v-model="keyForm.name" type="text" required maxlength="80" autocomplete="off" :placeholder="t('c_personal.ifc_key_name_hint')" class="field-input"></template></Field>
+                <Field :label="t('c_personal.ifc_key_days')"><template #control="{ id }"><input :id="id" v-model="keyForm.days" type="number" min="1" max="730" inputmode="numeric" class="field-input"></template></Field>
                 <fieldset>
                     <legend>{{ t('c_personal.ifc_key_may') }}</legend>
-                    <label v-for="s in scopes" :key="s"><input v-model="keyForm.scopes" type="checkbox" :value="s"> {{ scopeName(s) }}</label>
+                    <CheckboxField v-for="s in scopes" :key="s" :model-value="keyForm.scopes.includes(s)" @update:model-value="on => keyForm.scopes = on ? [...keyForm.scopes, s] : keyForm.scopes.filter(x => x !== s)">{{ scopeName(s) }}</CheckboxField>
                 </fieldset>
-                <button class="btn btn--primary" :disabled="busy || !keyForm.scopes.length">{{ t('c_personal.ifc_key_create') }}</button>
+                <Btn variant="primary" type="submit" :disabled="busy || !keyForm.scopes.length">{{ t('c_personal.ifc_key_create') }}</Btn>
             </form>
             <h3>{{ t('c_personal.ifc_keys_list') }}</h3>
             <p v-if="!state.keys.length" class="muted">{{ t('c_personal.ifc_keys_none') }}</p>
@@ -213,9 +217,9 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
                     <br><span class="muted">{{ t('c_personal.ifc_key_may') }} {{ k.scopes.map(scopeName).join(', ') }}</span>
                     <br><span class="muted">{{ k.last_used_at ? t('c_personal.ifc_key_used', { when: when(k.last_used_at) }) : t('c_personal.ifc_key_never') }} · {{ k.expires_at ? t('c_personal.ifc_key_ends', { when: when(k.expires_at) }) : t('c_personal.ifc_key_no_end') }}</span>
                     <form class="cluster" @submit.prevent="setExpiry(k)">
-                        <label>{{ t('c_personal.ifc_key_days_change') }} <input v-model="expiry[k.id]" type="number" min="1" max="730" inputmode="numeric" style="width: 6em"></label>
-                        <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.ifc_key_days_save') }}</button>
-                        <button type="button" class="btn btn--secondary" :disabled="busy" @click="revokeKey(k)">{{ t('c_personal.ifc_key_revoke') }}</button>
+                        <Field :label="t('c_personal.ifc_key_days_change')"><template #control="{ id }"><input :id="id" v-model="expiry[k.id]" type="number" min="1" max="730" inputmode="numeric" style="width: 6em" class="field-input"></template></Field>
+                        <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.ifc_key_days_save') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="revokeKey(k)">{{ t('c_personal.ifc_key_revoke') }}</Btn>
                     </form>
                 </li>
             </ul>

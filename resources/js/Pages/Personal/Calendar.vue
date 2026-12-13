@@ -7,6 +7,8 @@ import { usePage } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { isoDate, parseTs, wapi, weekStart } from '@/lib/workspaceApi';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
@@ -85,10 +87,10 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
         <section class="app-setting-card" aria-labelledby="week-title">
             <h2 id="week-title">{{ title }}</h2>
             <div class="app-setting-actions">
-                <button class="btn btn--secondary" :disabled="busy" @click="shift(-1)">{{ t('c_personal.ws_prev') }}</button>
-                <button class="btn btn--secondary" :disabled="busy" @click="today">{{ t('c_personal.ws_today') }}</button>
-                <button class="btn btn--secondary" :disabled="busy" @click="shift(1)">{{ t('c_personal.ws_next') }}</button>
-                <button v-for="v in ['day', 'week', 'month']" :key="v" class="btn" :class="view === v ? 'btn--primary' : 'btn--secondary'" :aria-pressed="view === v" :disabled="busy" @click="setView(v)">{{ t(`c_personal.cal_v_${v}`) }}</button>
+                <Btn variant="secondary" :disabled="busy" @click="shift(-1)">{{ t('c_personal.ws_prev') }}</Btn>
+                <Btn variant="secondary" :disabled="busy" @click="today">{{ t('c_personal.ws_today') }}</Btn>
+                <Btn variant="secondary" :disabled="busy" @click="shift(1)">{{ t('c_personal.ws_next') }}</Btn>
+                <Btn v-for="v in ['day', 'week', 'month']" :key="v" :variant="view === v ? 'primary' : 'secondary'" :pressed="view === v" :disabled="busy" @click="setView(v)">{{ t(`c_personal.cal_v_${v}`) }}</Btn>
             </div>
             <div class="ws-week" :class="`ws-${view}`">
                 <div v-for="d in days" :key="isoDate(d)" class="ws-day" :class="{ off: view === 'month' && !inMonth(d) }">
@@ -98,7 +100,7 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                         <li v-for="e in dayEvents(d)" :key="e.id" :data-assistant-item="assistantItem('event', e.id)">
                             <strong>{{ when(e) }}</strong> {{ e.title }}
                             <span v-if="e.location" class="muted"> · {{ e.location }}</span>
-                            <button class="btn btn--secondary" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</button>
+                            <Btn variant="secondary" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</Btn>
                             <WhoCanSee v-if="e.user_id === me" kind="event" :id="e.id" />
                         </li>
                     </ul>
@@ -109,18 +111,18 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
         <section class="app-setting-card" aria-labelledby="add-title">
             <h2 id="add-title">{{ t('c_personal.cal_add') }}</h2>
             <form @submit.prevent="add">
-                <label>{{ t('c_personal.cal_title') }} <input v-model="form.title" required maxlength="200"></label>
-                <label>{{ t('c_personal.cal_date') }} <input v-model="form.date" type="date" required></label>
-                <label>{{ t('c_personal.cal_start') }} <input v-model="form.start" type="time" required></label>
-                <label>{{ t('c_personal.cal_end') }} <input v-model="form.end" type="time" required></label>
-                <label>{{ t('c_personal.cal_location') }} <input v-model="form.location" maxlength="200"></label>
-                <label v-if="calendars.some(c => c.household_id)">{{ t('c_personal.cal_which') }}
-                    <select v-model="form.calendar_id">
+                <Field :label="t('c_personal.cal_title')"><template #control="{ id }"><input :id="id" v-model="form.title" required maxlength="200" class="field-input"></template></Field>
+                <Field :label="t('c_personal.cal_date')"><template #control="{ id }"><input :id="id" v-model="form.date" type="date" required class="field-input"></template></Field>
+                <Field :label="t('c_personal.cal_start')"><template #control="{ id }"><input :id="id" v-model="form.start" type="time" required class="field-input"></template></Field>
+                <Field :label="t('c_personal.cal_end')"><template #control="{ id }"><input :id="id" v-model="form.end" type="time" required class="field-input"></template></Field>
+                <Field :label="t('c_personal.cal_location')"><template #control="{ id }"><input :id="id" v-model="form.location" maxlength="200" class="field-input"></template></Field>
+                <Field v-if="calendars.some(c => c.household_id)" :label="t('c_personal.cal_which')"><template #control="{ id }">
+                    <select :id="id" v-model="form.calendar_id" class="select">
                         <option value="">{{ t('c_personal.cal_mine') }}</option>
                         <option v-for="c in calendars.filter(c => c.household_id)" :key="c.id" :value="c.id">{{ c.name }} · {{ t('c_personal.hh_shared') }}</option>
                     </select>
-                </label>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.cal_book') }}</button>
+                </template></Field>
+                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.cal_book') }}</Btn>
             </form>
         </section>
 
@@ -131,16 +133,16 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
             <ul>
                 <li v-for="r in rules" :key="r.id">
                     {{ weekdayName(r.weekday) }} {{ r.starts_at.slice(0, 5) }}–{{ r.ends_at.slice(0, 5) }}
-                    <button class="btn btn--secondary" :disabled="busy" @click="dropRule(r.id)">{{ t('c_personal.ws_remove') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="dropRule(r.id)">{{ t('c_personal.ws_remove') }}</Btn>
                 </li>
             </ul>
             <form @submit.prevent="addRule">
-                <label>{{ t('c_personal.cal_day') }}
-                    <select v-model="rule.weekday"><option v-for="n in 7" :key="n" :value="n % 7">{{ weekdayName(n % 7) }}</option></select>
-                </label>
-                <label>{{ t('c_personal.cal_start') }} <input v-model="rule.starts_at" type="time" required></label>
-                <label>{{ t('c_personal.cal_end') }} <input v-model="rule.ends_at" type="time" required></label>
-                <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.cal_avail_add') }}</button>
+                <Field :label="t('c_personal.cal_day')"><template #control="{ id }">
+                    <select :id="id" v-model="rule.weekday" class="select"><option v-for="n in 7" :key="n" :value="n % 7">{{ weekdayName(n % 7) }}</option></select>
+                </template></Field>
+                <Field :label="t('c_personal.cal_start')"><template #control="{ id }"><input :id="id" v-model="rule.starts_at" type="time" required class="field-input"></template></Field>
+                <Field :label="t('c_personal.cal_end')"><template #control="{ id }"><input :id="id" v-model="rule.ends_at" type="time" required class="field-input"></template></Field>
+                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.cal_avail_add') }}</Btn>
             </form>
         </section>
 
@@ -154,6 +156,8 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
 .ws-day { border: 1px solid var(--line, currentColor); border-radius: 0.5rem; padding: 0.5rem 0.75rem; min-width: 0; }
 .ws-month { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .ws-day.off { opacity: 0.5; }
+/* On a phone the month is one day per row, so no day is too narrow to read. */
+[data-device='phone'] .ws-month { grid-template-columns: minmax(0, 1fr); }
 .ws-day ul { list-style: none; padding: 0; margin: 0; }
 .ws-day li { margin-block: 0.4rem; overflow-wrap: anywhere; }
 </style>

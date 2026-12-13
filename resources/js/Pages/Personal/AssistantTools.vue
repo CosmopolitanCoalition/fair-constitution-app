@@ -13,6 +13,8 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({
     toolkits: Array, tools: Array, households: Array, can_node: Boolean,
@@ -90,13 +92,13 @@ async function flip(kind, id, on, box = null) {
 
         <section class="app-setting-card" aria-labelledby="tcs-who">
             <h3 id="tcs-who">{{ t('c_personal.tcs_who') }}</h3>
-            <label>{{ t('c_personal.tcs_who_label') }}
-                <select v-model="scope" :disabled="busy">
+            <Field :label="t('c_personal.tcs_who_label')"><template #control="{ id }">
+                <select :id="id" v-model="scope" :disabled="busy" class="select">
                     <option value="me">{{ t('c_personal.tcs_who_me') }}</option>
                     <option v-for="h in state.households" :key="h.id" :value="h.id">{{ t('c_personal.tcs_who_household', { name: h.name }) }}</option>
                     <option v-if="can_node" value="node">{{ t('c_personal.tcs_who_node') }}</option>
                 </select>
-            </label>
+            </template></Field>
             <p class="muted">{{ scope === 'node' ? t('c_personal.tcs_who_node_note') : home ? t('c_personal.tcs_who_household_note') : t('c_personal.tcs_who_me_note') }}</p>
             <p class="muted">{{ t('c_personal.tcs_order') }}</p>
         </section>
@@ -104,10 +106,7 @@ async function flip(kind, id, on, box = null) {
         <section v-for="kit in state.toolkits" :key="kit.id" class="app-setting-card" :aria-labelledby="`tcs-kit-${kit.id}`">
             <h3 :id="`tcs-kit-${kit.id}`">{{ kit.name }}</h3>
             <p class="muted">{{ kit.note }}</p>
-            <label>
-                <input type="checkbox" :checked="kitOn(kit) && !kitLocked(kit)" :disabled="busy || kitLocked(kit)" @change="flip('toolkit', kit.id, $event.target.checked, $event.target)">
-                {{ t('c_personal.tcs_kit_switch', { name: kit.name }) }}
-            </label>
+            <CheckboxField :model-value="kitOn(kit) && !kitLocked(kit)" :disabled="busy || kitLocked(kit)" @change="flip('toolkit', kit.id, $event.target.checked, $event.target)">{{ t('c_personal.tcs_kit_switch', { name: kit.name }) }}</CheckboxField>
             <p v-if="kitLocked(kit)" class="muted">{{ t('c_personal.tcs_kit_locked') }}</p>
 
             <ul class="tcs-tools">
@@ -126,10 +125,7 @@ async function flip(kind, id, on, box = null) {
                             </dd>
                         </template>
                     </dl>
-                    <label>
-                        <input type="checkbox" :checked="toolOn(x) && !toolLocked(x)" :disabled="busy || toolLocked(x)" @change="flip('tool', x.id, $event.target.checked, $event.target)">
-                        {{ t('c_personal.tcs_tool_switch', { name: x.name }) }}
-                    </label>
+                    <CheckboxField :model-value="toolOn(x) && !toolLocked(x)" :disabled="busy || toolLocked(x)" @change="flip('tool', x.id, $event.target.checked, $event.target)">{{ t('c_personal.tcs_tool_switch', { name: x.name }) }}</CheckboxField>
                     <p v-if="!now(x) && why(x)" class="muted" role="note">{{ why(x) }}</p>
                 </li>
             </ul>
@@ -144,7 +140,7 @@ async function flip(kind, id, on, box = null) {
             <h4>{{ t('c_personal.apm_refusals') }}</h4>
             <p v-if="!state.refusals.length" class="muted">{{ t('c_personal.apm_refusals_none') }}</p>
             <div v-else class="tcs-scroll">
-                <table>
+                <table class="psa-table">
                     <thead><tr><th>{{ t('c_personal.apm_col_when') }}</th><th>{{ t('c_personal.apm_col_what') }}</th><th>{{ t('c_personal.apm_col_why') }}</th></tr></thead>
                     <tbody>
                         <tr v-for="(r, i) in state.refusals" :key="i">

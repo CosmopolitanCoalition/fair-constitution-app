@@ -11,6 +11,8 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { parse as parseAddress } from '@/lib/addressText';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ view: Object });
 const { t } = useI18n();
@@ -114,28 +116,24 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
                         <small v-if="a.full" class="muted">{{ t('c_personal.adr_form_full', { text: a.full }) }}<br></small>
                         <small class="muted">{{ t('c_personal.adr_form_web', { text: a.web }) }}</small>
                     </span>
-                    <button type="button" class="btn btn--secondary" :disabled="busy" @click="removeAddress(a)">{{ t('c_personal.adr_remove') }}</button>
+                    <Btn variant="secondary" :disabled="busy" @click="removeAddress(a)">{{ t('c_personal.adr_remove') }}</Btn>
                 </li>
             </ul>
 
             <p v-if="zones.length === 0" class="muted">{{ t('c_personal.adr_no_place') }}</p>
             <form v-else @submit.prevent="addAddress">
-                <label for="adr-zone">{{ t('c_personal.adr_zone_label') }}</label>
-                <select id="adr-zone" v-model="address.zone" required>
+                <Field id="adr-zone" :label="t('c_personal.adr_zone_label')"><template #control="{ id }"><select :id="id" v-model="address.zone" required class="select">
                     <option v-for="z in zones" :key="z.zone" :value="z.zone">{{ z.zone }}</option>
-                </select>
+                </select></template></Field>
                 <template v-if="zoneOwners.length > 1">
-                    <label for="adr-owner">{{ t('c_personal.adr_owner_label') }}</label>
-                    <select id="adr-owner" v-model="address.owner">
+                    <Field id="adr-owner" :label="t('c_personal.adr_owner_label')"><template #control="{ id }"><select :id="id" v-model="address.owner" class="select">
                         <option v-for="o in zoneOwners" :key="ownerKey(o)" :value="ownerKey(o)">{{ o.label }}</option>
-                    </select>
+                    </select></template></Field>
                 </template>
-                <label for="adr-name">{{ t('c_personal.adr_name_label') }}</label>
-                <input id="adr-name" v-model="address.name" type="text" maxlength="63" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_name_sample')">
-                <label for="adr-sub">{{ t('c_personal.adr_sub_label') }}</label>
-                <input id="adr-sub" v-model="address.sub" type="text" maxlength="63" autocomplete="off" spellcheck="false">
+                <Field id="adr-name" :label="t('c_personal.adr_name_label')"><template #control="{ id }"><input :id="id" v-model="address.name" type="text" maxlength="63" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_name_sample')" class="field-input"></template></Field>
+                <Field id="adr-sub" :label="t('c_personal.adr_sub_label')"><template #control="{ id }"><input :id="id" v-model="address.sub" type="text" maxlength="63" autocomplete="off" spellcheck="false" class="field-input"></template></Field>
                 <p class="muted">{{ t('c_personal.adr_name_note') }}</p>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.adr_address_add') }}</button>
+                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.adr_address_add') }}</Btn>
             </form>
         </section>
 
@@ -146,9 +144,8 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
                 <li v-for="i in state.identities" :key="ownerKey(i.owner)">
                     <strong>{{ i.text }}</strong><span class="muted"> · {{ i.owner.label }}</span>
                     <form class="cluster" @submit.prevent="saveAlias(i)">
-                        <label :for="`adr-alias-${i.unique}`">{{ t('c_personal.adr_alias_label') }}</label>
-                        <input :id="`adr-alias-${i.unique}`" :value="aliasOf(i)" type="text" maxlength="63" autocomplete="off" spellcheck="false" @input="aliases[ownerKey(i.owner)] = $event.target.value">
-                        <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.adr_alias_save') }}</button>
+                        <Field :id="`adr-alias-${i.unique}`" :label="t('c_personal.adr_alias_label')"><template #control="{ id }"><input :id="id" :value="aliasOf(i)" type="text" maxlength="63" autocomplete="off" spellcheck="false" @input="aliases[ownerKey(i.owner)] = $event.target.value" class="field-input"></template></Field>
+                        <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.adr_alias_save') }}</Btn>
                     </form>
                 </li>
             </ul>
@@ -157,9 +154,8 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
         <section class="app-setting-card" aria-labelledby="adr-find">
             <h3 id="adr-find">{{ t('c_personal.adr_find_title') }}</h3>
             <form @submit.prevent="find">
-                <label for="adr-lookup">{{ t('c_personal.adr_find_label') }}</label>
-                <input id="adr-lookup" v-model="lookup" type="text" maxlength="320" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_find_sample')">
-                <button class="btn btn--secondary" :disabled="finding || !lookupValid">{{ t('c_personal.adr_find_go') }}</button>
+                <Field id="adr-lookup" :label="t('c_personal.adr_find_label')"><template #control="{ id }"><input :id="id" v-model="lookup" type="text" maxlength="320" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_find_sample')" class="field-input"></template></Field>
+                <Btn variant="secondary" type="submit" :disabled="finding || !lookupValid">{{ t('c_personal.adr_find_go') }}</Btn>
             </form>
             <div v-if="found" role="status">
                 <p v-if="found.owner">{{ t(`c_personal.adr_found_${found.owner.type}`, { name: found.owner.label }) }}</p>
@@ -191,14 +187,12 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
                 <template v-if="d.can_manage">
                     <div v-if="d.state !== 'verified' && d.record">
                         <p>{{ t('c_personal.adr_record_note') }}</p>
-                        <label :for="`adr-host-${d.id}`">{{ t('c_personal.adr_record_host') }}</label>
-                        <input :id="`adr-host-${d.id}`" type="text" readonly :value="d.record.host">
-                        <label :for="`adr-value-${d.id}`">{{ t('c_personal.adr_record_value') }}</label>
-                        <input :id="`adr-value-${d.id}`" type="text" readonly :value="d.record.value">
+                        <Field :id="`adr-host-${d.id}`" :label="t('c_personal.adr_record_host')"><template #control="{ id }"><input :id="id" type="text" readonly :value="d.record.host" class="field-input"></template></Field>
+                        <Field :id="`adr-value-${d.id}`" :label="t('c_personal.adr_record_value')"><template #control="{ id }"><input :id="id" type="text" readonly :value="d.record.value" class="field-input"></template></Field>
                     </div>
                     <div class="cluster">
-                        <button type="button" class="btn btn--primary" :disabled="busy" @click="check(d)">{{ t(d.state === 'verified' ? 'c_personal.adr_check_again' : 'c_personal.adr_check') }}</button>
-                        <button type="button" class="btn btn--secondary" :disabled="busy" @click="removeDomain(d)">{{ t('c_personal.adr_domain_remove') }}</button>
+                        <Btn variant="primary" :disabled="busy" @click="check(d)">{{ t(d.state === 'verified' ? 'c_personal.adr_check_again' : 'c_personal.adr_check') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="removeDomain(d)">{{ t('c_personal.adr_domain_remove') }}</Btn>
                     </div>
                 </template>
 
@@ -207,15 +201,14 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
                 <ul class="settings-list">
                     <li v-for="b in d.boxes" :key="b.id" class="cluster" style="justify-content: space-between">
                         <span>{{ b.name || t('c_personal.adr_box_unnamed') }}<small v-if="b.expires_at" class="muted"> · {{ t('c_personal.adr_until', { date: day(b.expires_at) }) }}</small></span>
-                        <button v-if="d.can_manage" type="button" class="btn btn--secondary" :disabled="busy" @click="revokeBox(d, b)">{{ t('c_personal.adr_remove') }}</button>
+                        <Btn v-if="d.can_manage" variant="secondary" :disabled="busy" @click="revokeBox(d, b)">{{ t('c_personal.adr_remove') }}</Btn>
                     </li>
                 </ul>
                 <form v-if="d.can_manage && d.state === 'verified' && freeBoxes(d).length" class="cluster" @submit.prevent="grantBox(d)">
-                    <label :for="`adr-box-${d.id}`">{{ t('c_personal.adr_box_label') }}</label>
-                    <select :id="`adr-box-${d.id}`" v-model="grants[d.id]" required>
+                    <Field :id="`adr-box-${d.id}`" :label="t('c_personal.adr_box_label')"><template #control="{ id }"><select :id="id" v-model="grants[d.id]" required class="select">
                         <option v-for="b in freeBoxes(d)" :key="b.server_id" :value="b.server_id">{{ b.name }}</option>
-                    </select>
-                    <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.adr_box_add') }}</button>
+                    </select></template></Field>
+                    <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.adr_box_add') }}</Btn>
                 </form>
                 <p v-else-if="d.can_manage && d.state === 'verified' && d.boxes.length === 0" class="muted">{{ t('c_personal.adr_no_trusted_boxes') }}</p>
 
@@ -230,20 +223,18 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
                             <template v-else>{{ t('c_personal.adr_cert_good', { date: day(c.expires_at) }) }}</template>
                             <small v-if="c.issuer" class="muted"> · {{ c.issuer }}</small>
                         </span>
-                        <button v-if="d.can_manage" type="button" class="btn btn--secondary" :disabled="busy" @click="removeCertificate(c)">{{ t('c_personal.adr_remove') }}</button>
+                        <Btn v-if="d.can_manage" variant="secondary" :disabled="busy" @click="removeCertificate(c)">{{ t('c_personal.adr_remove') }}</Btn>
                     </li>
                 </ul>
                 <template v-if="d.can_manage">
-                    <button v-if="d.state === 'verified'" type="button" class="btn btn--secondary" :disabled="busy" @click="askCertificate(d)">{{ t('c_personal.adr_cert_ask') }}</button>
+                    <Btn v-if="d.state === 'verified'" variant="secondary" :disabled="busy" @click="askCertificate(d)">{{ t('c_personal.adr_cert_ask') }}</Btn>
                     <details>
                         <summary>{{ t('c_personal.adr_cert_have') }}</summary>
                         <form @submit.prevent="keepCertificate(d)">
-                            <label :for="`adr-cert-${d.id}`">{{ t('c_personal.adr_cert_text') }}</label>
-                            <textarea :id="`adr-cert-${d.id}`" v-model="pastedOf(d.id).certificate" rows="4" spellcheck="false" autocomplete="off" required />
-                            <label :for="`adr-key-${d.id}`">{{ t('c_personal.adr_cert_key') }}</label>
-                            <textarea :id="`adr-key-${d.id}`" v-model="pastedOf(d.id).private_key" rows="4" spellcheck="false" autocomplete="off" required />
+                            <Field :id="`adr-cert-${d.id}`" :label="t('c_personal.adr_cert_text')"><template #control="{ id }"><textarea :id="id" v-model="pastedOf(d.id).certificate" rows="4" spellcheck="false" autocomplete="off" required class="field-input" /></template></Field>
+                            <Field :id="`adr-key-${d.id}`" :label="t('c_personal.adr_cert_key')"><template #control="{ id }"><textarea :id="id" v-model="pastedOf(d.id).private_key" rows="4" spellcheck="false" autocomplete="off" required class="field-input" /></template></Field>
                             <p class="muted">{{ t('c_personal.adr_cert_key_note') }}</p>
-                            <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.adr_cert_keep') }}</button>
+                            <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.adr_cert_keep') }}</Btn>
                         </form>
                     </details>
                 </template>
@@ -252,17 +243,14 @@ const freeBoxes = d => (state.value.boxes || []).filter(b => !d.boxes.some(g => 
             <form v-if="owners.length" @submit.prevent="addDomain">
                 <h4>{{ t('c_personal.adr_domain_add_title') }}</h4>
                 <template v-if="owners.length > 1">
-                    <label for="adr-domain-owner">{{ t('c_personal.adr_owner_label') }}</label>
-                    <select id="adr-domain-owner" v-model="domain.owner">
+                    <Field id="adr-domain-owner" :label="t('c_personal.adr_owner_label')"><template #control="{ id }"><select :id="id" v-model="domain.owner" class="select">
                         <option v-for="o in owners" :key="ownerKey(o)" :value="ownerKey(o)">{{ o.label }}</option>
-                    </select>
+                    </select></template></Field>
                 </template>
-                <label for="adr-domain-name">{{ t('c_personal.adr_domain_label') }}</label>
-                <input id="adr-domain-name" v-model="domain.name" type="text" maxlength="253" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_domain_sample')">
-                <label for="adr-domain-renews">{{ t('c_personal.adr_domain_renews') }}</label>
-                <input id="adr-domain-renews" v-model="domain.renews_at" type="date">
+                <Field id="adr-domain-name" :label="t('c_personal.adr_domain_label')"><template #control="{ id }"><input :id="id" v-model="domain.name" type="text" maxlength="253" autocomplete="off" spellcheck="false" required :placeholder="t('c_personal.adr_domain_sample')" class="field-input"></template></Field>
+                <Field id="adr-domain-renews" :label="t('c_personal.adr_domain_renews')"><template #control="{ id }"><input :id="id" v-model="domain.renews_at" type="date" class="field-input"></template></Field>
                 <p class="muted">{{ t('c_personal.adr_domain_note', { days: state.soon_days }) }}</p>
-                <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.adr_domain_add') }}</button>
+                <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.adr_domain_add') }}</Btn>
             </form>
         </section>
     </SettingsShell>

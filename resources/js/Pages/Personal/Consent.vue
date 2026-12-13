@@ -12,6 +12,9 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ consent: Object });
 const { t } = useI18n();
@@ -100,26 +103,26 @@ async function history(g) {
                         <form v-if="edit[g.id]" @submit.prevent="save(g)">
                             <fieldset>
                                 <legend>{{ t('c_personal.cns_verbs_legend') }}</legend>
-                                <label v-for="v in state.verbs" :key="v"><input v-model="edit[g.id].verbs" type="checkbox" :value="v"> {{ t(`c_personal.cns_verb_${v}`) }}</label>
+                                <CheckboxField v-for="v in state.verbs" :key="v" :model-value="edit[g.id].verbs.includes(v)" @update:model-value="on => edit[g.id].verbs = on ? [...edit[g.id].verbs, v] : edit[g.id].verbs.filter(x => x !== v)">{{ t(`c_personal.cns_verb_${v}`) }}</CheckboxField>
                             </fieldset>
-                            <label>{{ t('c_personal.cns_how_long') }}
-                                <select v-model="edit[g.id].days">
+                            <Field :label="t('c_personal.cns_how_long')"><template #control="{ id }">
+                                <select :id="id" v-model="edit[g.id].days" class="select">
                                     <option value="">{{ t('c_personal.cns_days_none') }}</option>
                                     <option v-for="d in DAYS" :key="d" :value="d">{{ t(`c_personal.cns_days_${d}`) }}</option>
                                 </select>
-                            </label>
+                            </template></Field>
                             <div class="cluster">
-                                <button type="submit" class="btn btn--primary btn--sm" :disabled="busy || !edit[g.id].verbs.length">{{ t('c_personal.cns_save') }}</button>
-                                <button type="button" class="btn btn--ghost btn--sm" :disabled="busy" @click="stopEdit(g)">{{ t('c_personal.cns_cancel') }}</button>
+                                <Btn variant="primary" size="sm" type="submit" :disabled="busy || !edit[g.id].verbs.length">{{ t('c_personal.cns_save') }}</Btn>
+                                <Btn variant="ghost" size="sm" :disabled="busy" @click="stopEdit(g)">{{ t('c_personal.cns_cancel') }}</Btn>
                             </div>
                         </form>
 
                         <div class="cluster">
-                            <button v-if="g.can_end" type="button" class="btn btn--secondary btn--sm" :disabled="busy" @click="end(g, list.given)">
+                            <Btn v-if="g.can_end" variant="secondary" size="sm" :disabled="busy" @click="end(g, list.given)">
                                 {{ sure === g.id ? t('c_personal.cns_sure') : (list.given ? t('c_personal.cns_withdraw') : t('c_personal.cns_release')) }}
-                            </button>
-                            <button v-if="g.can_change && !edit[g.id]" type="button" class="btn btn--ghost btn--sm" :disabled="busy" @click="startEdit(g)">{{ t('c_personal.cns_change') }}</button>
-                            <button type="button" class="btn btn--ghost btn--sm" :aria-expanded="!!steps[g.id]" @click="history(g)">{{ steps[g.id] ? t('c_personal.cns_history_hide') : t('c_personal.cns_history') }}</button>
+                            </Btn>
+                            <Btn v-if="g.can_change && !edit[g.id]" variant="ghost" size="sm" :disabled="busy" @click="startEdit(g)">{{ t('c_personal.cns_change') }}</Btn>
+                            <Btn variant="ghost" size="sm" :aria-expanded="!!steps[g.id]" @click="history(g)">{{ steps[g.id] ? t('c_personal.cns_history_hide') : t('c_personal.cns_history') }}</Btn>
                         </div>
 
                         <ol v-if="steps[g.id]" class="settings-list">
@@ -142,29 +145,29 @@ async function history(g) {
                 </p>
                 <form v-else @submit.prevent="share">
                     <p class="muted">{{ t('c_personal.cns_new_note') }}</p>
-                    <label>{{ t('c_personal.cns_who') }}
-                        <select v-model="draft.link_id" @change="draft.what = ''">
+                    <Field :label="t('c_personal.cns_who')"><template #control="{ id }">
+                        <select :id="id" v-model="draft.link_id" @change="draft.what = ''" class="select">
                             <option value="" disabled>{{ t('c_personal.cns_choose') }}</option>
                             <option v-for="l in state.links" :key="l.id" :value="l.id">{{ l.with }}{{ l.node ? ` (${l.node})` : '' }}</option>
                         </select>
-                    </label>
-                    <label>{{ t('c_personal.cns_what') }}
-                        <select v-model="draft.what" :disabled="!whats.length">
+                    </template></Field>
+                    <Field :label="t('c_personal.cns_what')"><template #control="{ id }">
+                        <select :id="id" v-model="draft.what" :disabled="!whats.length" class="select">
                             <option value="" disabled>{{ t('c_personal.cns_choose') }}</option>
                             <option v-for="w in whats" :key="`${w.type}:${w.id}`" :value="`${w.type}:${w.id}`">{{ whatName(w) }}</option>
                         </select>
-                    </label>
+                    </template></Field>
                     <fieldset>
                         <legend>{{ t('c_personal.cns_verbs_legend') }}</legend>
-                        <label v-for="v in state.verbs" :key="v"><input v-model="draft.verbs" type="checkbox" :value="v"> {{ t(`c_personal.cns_verb_${v}`) }}</label>
+                        <CheckboxField v-for="v in state.verbs" :key="v" :model-value="draft.verbs.includes(v)" @update:model-value="on => draft.verbs = on ? [...draft.verbs, v] : draft.verbs.filter(x => x !== v)">{{ t(`c_personal.cns_verb_${v}`) }}</CheckboxField>
                     </fieldset>
-                    <label>{{ t('c_personal.cns_how_long') }}
-                        <select v-model="draft.days">
+                    <Field :label="t('c_personal.cns_how_long')"><template #control="{ id }">
+                        <select :id="id" v-model="draft.days" class="select">
                             <option value="">{{ t('c_personal.cns_days_none') }}</option>
                             <option v-for="d in DAYS" :key="d" :value="d">{{ t(`c_personal.cns_days_${d}`) }}</option>
                         </select>
-                    </label>
-                    <button type="submit" class="btn btn--primary" :disabled="busy || !canShare">{{ t('c_personal.cns_share') }}</button>
+                    </template></Field>
+                    <Btn variant="primary" type="submit" :disabled="busy || !canShare">{{ t('c_personal.cns_share') }}</Btn>
                 </form>
             </section>
         </template>
