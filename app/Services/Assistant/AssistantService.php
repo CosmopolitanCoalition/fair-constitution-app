@@ -90,9 +90,18 @@ class AssistantService
         return $this->runTool($userId, $best['tool'], $args, 'router');
     }
 
-    /** The model to use: the person's own connection first, else the node-wide setting. @return array{endpoint: string, model: string, key: string}|null */
+    /**
+     * The model to use: the person's own connection first, else the node-wide setting.
+     * A guest turn on a shared display never uses a member's own model or key: it uses the node-wide
+     * model when one is set, else the phrase router.
+     *
+     * @return array{endpoint: string, model: string, key: string}|null
+     */
     private function llm(string $userId, ?string $choice = null): ?array
     {
+        if ($this->guest !== null) {
+            return $this->nodeModel();
+        }
         $brain = in_array($choice, ['main', 'local'], true) ? $choice : (app(\App\Services\Node\NodeChoices::class)->get($userId, 'voice')['brain'] ?? 'main');
         $local = $brain === 'local' ? app(\App\Services\Integrations\Integrations::class)->load($userId, 'local_model') : null;
         if ($local && ! empty($local['config']['endpoint']) && ! empty($local['config']['model'])) {
@@ -102,6 +111,13 @@ class AssistantService
         if ($own && ! empty($own['config']['endpoint']) && ! empty($own['config']['model']) && $own['secret']) {
             return ['endpoint' => (string) $own['config']['endpoint'], 'model' => (string) $own['config']['model'], 'key' => (string) $own['secret']];
         }
+
+        return $this->nodeModel();
+    }
+
+    /** The node-wide model from the node's own settings, or null when none is set. @return array{endpoint: string, model: string, key: string}|null */
+    private function nodeModel(): ?array
+    {
         if (config('assistant.endpoint') && config('assistant.model')) {
             return ['endpoint' => (string) config('assistant.endpoint'), 'model' => (string) config('assistant.model'), 'key' => (string) config('assistant.api_key')];
         }

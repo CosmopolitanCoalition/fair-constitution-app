@@ -6,6 +6,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 import { remoteKeys } from '@/lib/remoteKeys';
+import { useDisplayIdle } from '@/composables/useDisplayIdle';
 
 const { t, locale } = useI18n();
 const page = usePage();
@@ -30,6 +31,8 @@ const now = ref(new Date());
 let timer = null;
 onMounted(() => { timer = setInterval(() => { now.value = new Date(); }, 15000); });
 onMounted(() => { if (page.props.kiosk) window.addEventListener('keydown', remoteKeys); });
+/* A shared display goes back to the person picker when nobody uses it. */
+useDisplayIdle(() => !!page.props.kiosk);
 onBeforeUnmount(() => { clearInterval(timer); window.removeEventListener('keydown', remoteKeys); });
 const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: 'short', hour: 'numeric', minute: '2-digit' }));
 </script>

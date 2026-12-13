@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
  *   display.household  the household whose members may take over the display
  *   display.mode       "guest" while a guest uses it, "locked" after a guest left, absent otherwise
  *   display.opened_by  "pin" or "passkey" when a member took the display over
+ * A display opened with a PIN is a limited session: it never has operator rights. The person gets
+ * them back when they sign in fully, with their passkey on the display or on their own device.
  * A request with no session (an API key call) is never a display.
  */
 class DisplaySession
@@ -37,6 +39,37 @@ class DisplaySession
     public static function openedByPin(Request $request): bool
     {
         return $request->hasSession() && $request->session()->get('display.opened_by') === 'pin';
+    }
+
+    /**
+     * The operator check for a request. True for an operator who signed in fully. A display that a
+     * short PIN opened, a guest uses or a lock holds is never an operator session, whoever the person is.
+     */
+    public static function operator(Request $request): bool
+    {
+        if (self::openedByPin($request) || self::mode($request) !== null) {
+            return false;
+        }
+        $user = $request->user();
+
+        return $user !== null && (bool) $user->is_operator;
+    }
+
+    /**
+     * Takes the operator right off the signed-in person for this request when a PIN opened the
+     * display. Every operator check in the application reads the same person, so all of them refuse.
+     * The change is in memory only: the value is marked as unchanged, so a save does not write it.
+     */
+    public static function holdOperator(Request $request): void
+    {
+        if (! self::openedByPin($request)) {
+            return;
+        }
+        $user = $request->user();
+        if ($user instanceof \Illuminate\Database\Eloquent\Model && (bool) $user->getAttribute('is_operator')) {
+            $user->setAttribute('is_operator', false);
+            $user->syncOriginalAttribute('is_operator');
+        }
     }
 
     /** Called in the places that write. A guest changes and saves nothing. */

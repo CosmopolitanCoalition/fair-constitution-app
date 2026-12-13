@@ -138,8 +138,50 @@ class SharedDisplay
     /** The guest leaves. The display locks: it shows the picker and nothing else until a member unlocks it. */
     public function leaveGuest(Request $request): void
     {
+        $this->lock($request);
+    }
+
+    /** Lock the display: it shows the picker and nothing else until a member unlocks it. It gets a new session id. */
+    public function lock(Request $request): void
+    {
+        $request->session()->forget(['jarvis_shell', 'passkey.assert', 'passkey.register']);
         $request->session()->put('display.mode', 'locked');
         $request->session()->regenerate();
+    }
+
+    /** True when one member of the household can unlock the display, with a display PIN or a passkey. */
+    public function canUnlock(string $householdId): bool
+    {
+        foreach ($this->people($householdId) as $p) {
+            if ($p['has_pin'] || $p['has_passkey']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Minutes a shared display waits with no use before it goes back to the picker. Zero means never.
+     * The operator's value is read first. With none, the config default applies.
+     */
+    public function idleMinutes(): int
+    {
+        $max = (int) config('display.idle_max_minutes', 720);
+        // The settings table is absent on a box that has not migrated yet. The config default still applies.
+        $stored = rescue(fn () => DB::table('display_settings')->where('key', 'idle_minutes')->value('value'), null, false);
+        $minutes = is_numeric($stored) ? (int) $stored : (int) config('display.idle_minutes', 15);
+
+        return max(0, min($max, $minutes));
+    }
+
+    /** The operator sets the idle wait for every shared display of this node. */
+    public function setIdleMinutes(int $minutes, string $byUserId): void
+    {
+        $row = ['value' => (string) $minutes, 'updated_by' => $byUserId, 'updated_at' => now()];
+        DB::table('display_settings')->where('key', 'idle_minutes')->exists()
+            ? DB::table('display_settings')->where('key', 'idle_minutes')->update($row)
+            : DB::table('display_settings')->insert($row + ['key' => 'idle_minutes', 'created_at' => now()]);
     }
 
     /**

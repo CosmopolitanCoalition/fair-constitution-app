@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import DisplayIdleSetting from '@/Components/Settings/DisplayIdleSetting.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { addPasskey, passkeysSupported } from '@/lib/passkeys';
 
@@ -153,6 +154,8 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 <button v-if="pinSet" type="button" class="btn btn--secondary" :disabled="busy" @click="removePin">{{ t('c_personal.gst_pin_remove') }}</button>
             </form>
         </section>
+
+        <DisplayIdleSetting />
 
         <section class="app-setting-card" aria-labelledby="sec-sess">
             <h2 id="sec-sess">{{ t('c_personal.sec_sess_title') }}</h2>

@@ -14,12 +14,13 @@ use Symfony\Component\HttpFoundation\Response;
  * else. Every other address is refused, so a guest reads only what the household shares and writes
  * nothing. After a guest leaves, the display is locked: it reaches the picker only, until a member
  * unlocks it. A display a member opened with a PIN cannot change keys, stored secrets or sign-in
- * settings: a short PIN must not be the way to a new passkey.
+ * settings: a short PIN must not be the way to a new passkey. Such a display also has no operator
+ * rights: the operator signs in fully to use operator pages.
  */
 class ScopeSharedDisplay
 {
     /** Reachable while the display is locked or in guest mode. The device's own sign-in link is the way back in. */
-    private const PICKER = ['kiosk/enter', 'display', 'display/people', 'display/unlock', 'display/passkey', 'display/passkey/options', 'display/guest', 'display/guest/leave'];
+    private const PICKER = ['kiosk/enter', 'display', 'display/people', 'display/unlock', 'display/passkey', 'display/passkey/options', 'display/guest', 'display/guest/leave', 'display/idle', 'display/idle/lock'];
 
     /** Reachable in guest mode only. */
     private const GUEST = ['display/guest/data', 'node/assistant/chat'];
@@ -31,6 +32,8 @@ class ScopeSharedDisplay
         }
         $mode = DisplaySession::mode($request);
         if ($mode === null) {
+            // A display opened with a PIN never carries operator rights, on any page or action.
+            DisplaySession::holdOperator($request);
             // Linking an outside sign-in account starts with a GET, so it is refused for every method.
             if (DisplaySession::openedByPin($request) && ($request->is('auth/*') || (! $request->isMethodSafe() && $request->is('connections', 'connections/*', 'display/pin')))) {
                 return $this->refuse($request, 'A display opened with a PIN cannot change sign-in settings. Use your own device.', '/display');

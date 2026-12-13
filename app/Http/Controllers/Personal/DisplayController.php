@@ -99,8 +99,7 @@ class DisplayController extends Controller
     {
         $this->kiosk($r);
         $household = $this->display->household($r);
-        $canUnlock = collect($this->display->people($household))->contains(fn ($p) => $p['has_pin'] || $p['has_passkey']);
-        abort_unless($canUnlock, 422, 'Nobody in the household has a display PIN or a passkey yet. Set one first, so the display can be unlocked after the guest.');
+        abort_unless($this->display->canUnlock($household), 422, 'Nobody in the household has a display PIN or a passkey yet. Set one first, so the display can be unlocked after the guest.');
         $this->display->enterGuest($r);
 
         return response()->json(['redirect' => '/display/guest']);
@@ -132,6 +131,49 @@ class DisplayController extends Controller
         }
 
         return response()->json(['redirect' => '/display']);
+    }
+
+    /**
+     * The idle wait of shared displays. "active" says whether this session is a display that goes
+     * back to the picker when nobody uses it: it is a shared display and one member can unlock it.
+     */
+    public function idle(Request $r)
+    {
+        $kiosk = DisplaySession::isKiosk($r);
+
+        return [
+            'minutes' => $this->display->idleMinutes(),
+            'active' => $kiosk && DisplaySession::mode($r) !== 'locked' && $this->display->canUnlock($this->display->household($r)),
+            'can_set' => DisplaySession::operator($r),
+            'max' => (int) config('display.idle_max_minutes', 720),
+        ];
+    }
+
+    /**
+     * Nobody used the display for the idle wait. It locks and shows the picker. A guest's page ends the
+     * same way. With no member who can unlock it, the display stays as it is.
+     */
+    public function idleLock(Request $r)
+    {
+        $this->kiosk($r);
+        $locked = DisplaySession::mode($r) === 'locked';
+        if (! $locked && $this->display->canUnlock($this->display->household($r))) {
+            $this->display->lock($r);
+            $locked = true;
+        }
+
+        return response()->json(['locked' => $locked, 'redirect' => '/display']);
+    }
+
+    /** The operator sets the idle wait, in minutes. Zero turns the idle timer off. */
+    public function setIdle(Request $r)
+    {
+        abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this node sets the idle time, from a full sign-in.');
+        $max = (int) config('display.idle_max_minutes', 720);
+        $d = $r->validate(['minutes' => "required|integer|min:0|max:$max"]);
+        $this->display->setIdleMinutes((int) $d['minutes'], (string) $r->user()->id);
+
+        return response()->json(['minutes' => $this->display->idleMinutes()]);
     }
 
     /** A person sets their own display PIN. It asks for the account password, as the other sign-in settings do. */
@@ -167,7 +209,7 @@ class DisplayController extends Controller
         return response()->json(['redirect' => '/workspace']);
     }
 
-    /** @return array{kiosk: bool, mode: ?string, me: string, people: list<array<string, mixed>>} */
+    /** @return array{kiosk: bool, mode: ?string, limited: bool, me: string, people: list<array<string, mixed>>} */
     private function state(Request $r): array
     {
         $kiosk = DisplaySession::isKiosk($r);
@@ -175,6 +217,8 @@ class DisplayController extends Controller
 
         return [
             'kiosk' => $kiosk, 'mode' => $mode,
+            // A display a PIN opened is limited. The person can sign in fully with their passkey.
+            'limited' => $mode === null && DisplaySession::openedByPin($r),
             // While the display is locked or with a guest, nobody is "the current person".
             'me' => $mode === null ? (string) $r->user()->id : '',
             'people' => $kiosk ? $this->display->people($this->display->household($r)) : [],
