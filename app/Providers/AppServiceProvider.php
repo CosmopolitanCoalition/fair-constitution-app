@@ -44,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
 
         // W-0546 - the way a message reaches a person on another node: the signed node channel, under a peer link. Tests bind a fake here.
         $this->app->bind(\App\Services\Messages\MessageTransport::class, \App\Services\Messages\PeerLinkTransport::class);
+        // W-0547 - a spoken text is held on the person's telephone channel. A person with no channel hears that texts are not set up.
+        $this->app->bind(\App\Services\Texts\TextProvider::class, \App\Services\Outside\OutsideTextProvider::class);
     }
 
     /**
