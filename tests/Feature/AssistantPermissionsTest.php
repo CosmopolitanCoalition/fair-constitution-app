@@ -30,7 +30,10 @@ use Tests\TestCase;
 class AssistantPermissionsTest extends TestCase
 {
     /** The tools that have a handler. A new handler must be added here, and it must pass the check. */
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page',
+        // Lane personal-acts (W-0600).
+        'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device',
+    ];
 
     protected function setUp(): void
     {

@@ -203,6 +203,8 @@ class AssistantService
             'journal' => $this->journalArgs($best['p'], $rest),
             // W-0591: the page and the screen are read from the words ("show my calendar on the tv").
             'show_page' => \App\Services\Devices\ScreenActs::words($norm),
+            // Lane personal-acts (W-0600): the values are read from the person's own words, with capital letters and punctuation kept.
+            'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device' => app(PersonalActs::class)->words($userId, $best['tool'], $message),
             default => [],
         };
 
@@ -643,6 +645,12 @@ When the person tells you a lasting fact about themselves that will help later, 
             'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],
             'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
             'show_page' => ['page' => ['type' => 'string', 'description' => 'The page to open: calendar, tasks, notes, messages, home, media, or the id of a page'], 'device' => ['type' => 'string', 'description' => 'The name of a paired screen. Leave out to open the page on the screen the person asks from']],
+            // Lane personal-acts (W-0600).
+            'pac_invite' => ['email' => ['type' => 'string', 'description' => 'The email address of the person to invite'], 'role' => ['type' => 'string', 'enum' => ['adult', 'child', 'guest']], 'household' => ['type' => 'string', 'description' => 'The full name of the household. The person must be its head']],
+            'pac_message' => ['to' => ['type' => 'string', 'description' => 'The full name of one of the person\'s own conversations or contacts'], 'text' => ['type' => 'string', 'description' => 'The full text of the message, at most 300 characters']],
+            'pac_post' => ['audience' => ['type' => 'string', 'description' => 'Who reads the post: Only me, Public, or a kind and a name, for example Household: Lake house'], 'text' => ['type' => 'string', 'description' => 'The full text of the post, at most 300 characters']],
+            'pac_setting' => ['setting' => ['type' => 'string', 'enum' => array_keys(PersonalActs::SETTINGS)], 'value' => ['type' => 'string', 'description' => 'The new value: light, dark or device for the theme, on or off for a switch, a time as HH:MM, the English name of a language, or a time zone such as Europe/Paris']],
+            'pac_device' => ['device' => ['type' => 'string', 'description' => 'The full name of one of the person\'s own connected devices'], 'action' => ['type' => 'string', 'enum' => ['on', 'off', 'level']], 'level' => ['type' => 'integer', 'description' => 'The level to set, when the action is level']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

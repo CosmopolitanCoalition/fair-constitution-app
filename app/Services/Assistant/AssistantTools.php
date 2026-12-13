@@ -15,7 +15,10 @@ use Illuminate\Support\Str;
  */
 class AssistantTools
 {
-    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page'];
+    private const HANDLERS = ['agenda', 'inbox_summary', 'tasks', 'contacts', 'journal', 'server_status', 'briefing', 'schedule', 'my_organizations', 'play', 'pause', 'next', 'volume', 'show_page',
+        // Lane personal-acts (W-0600).
+        'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device',
+    ];
 
     /**
      * What is missing before a tool can run, as a sentence to say, or null when the arguments are complete.
@@ -25,6 +28,10 @@ class AssistantTools
      */
     public function missing(string $userId, string $toolId, array $args): ?string
     {
+        // Lane personal-acts (W-0600): PersonalActs checks the values of its own tools.
+        if (in_array($toolId, PersonalActs::TOOLS, true)) {
+            return app(PersonalActs::class)->missing($userId, $toolId, $args);
+        }
         if ($toolId !== 'schedule') {
             return null;
         }
@@ -133,6 +140,8 @@ class AssistantTools
             'play', 'pause', 'next', 'volume' => app(\App\Services\Media\SoundTools::class)->run($userId, $permit->toolId, $args),
             // W-0591: open a page on the asking screen or on a named paired screen.
             'show_page' => app(\App\Services\Devices\ScreenActs::class)->show($userId, $args),
+            // Lane personal-acts (W-0600): household invite, message, post, setting and home device. Each ran through an approval first.
+            'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device' => app(PersonalActs::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }
