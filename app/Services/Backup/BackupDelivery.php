@@ -73,9 +73,15 @@ class BackupDelivery
             if ($destination === $root || str_starts_with($destination.'/', $root.'/')) {
                 $fail('destination', 'Choose a folder outside the place where this box keeps its own backups.');
             }
+            foreach ([public_path(), storage_path('app/public')] as $served) {
+                $served = rtrim(str_replace('\\', '/', $served), '/');
+                if ($destination === $served || str_starts_with($destination.'/', $served.'/')) {
+                    $fail('destination', 'Choose a folder that this box does not give out on the web.');
+                }
+            }
             $secret = '';
         } elseif ($kind === 'rsync') {
-            if (! preg_match('#^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:/[A-Za-z0-9._/-]*$#', $destination) || str_contains($destination, '..')) {
+            if (! preg_match('#^[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*:/[A-Za-z0-9._/-]*$#', $destination) || str_contains($destination, '..')) {
                 $fail('destination', 'Write it as user@host:/folder.');
             }
             $options['port'] = max(1, min(65535, (int) ($d['port'] ?? 22) ?: 22));

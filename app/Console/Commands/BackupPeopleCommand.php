@@ -22,7 +22,8 @@ class BackupPeopleCommand extends Command
 
     public function handle(PeopleBackup $backup): int
     {
-        $root = rtrim((string) (env('BACKUP_PEOPLE_DIR') ?: storage_path('app/backups/people')), '/');
+        // Read from config, so a cached config and `backup:deliver` name the same folder.
+        $root = rtrim((string) (config('backup.people_dir') ?: storage_path('app/backups/people')), '/');
         if ($this->option('manifest') || $this->getName() === 'backup:manifest' || $this->input->getFirstArgument() === 'backup:manifest') {
             $t = $backup->tables();
             $this->line(json_encode(['rule' => RealPeople::PREDICATE, 'real_people' => RealPeople::query()->count(), 'tables' => $t['included'], 'left_out_no_user_index' => $t['left_out'], 'folder' => $root], JSON_PRETTY_PRINT));

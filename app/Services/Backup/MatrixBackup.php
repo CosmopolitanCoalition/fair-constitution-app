@@ -123,6 +123,8 @@ class MatrixBackup
         $out = "$dir/$db";
         $this->store->remove("$out.part");
         $this->store->remove($out);
+        // Files of an earlier, unfinished try at this database are gone now. The manifest must not name them.
+        $state['files'] = array_filter($state['files'], fn ($k) => ! str_starts_with((string) $k, "$db/"), ARRAY_FILTER_USE_KEY);
         $tables = (int) DB::connection($connection)->table('information_schema.tables')->where('table_schema', 'public')->where('table_type', 'BASE TABLE')->count();
         $process = new Process([
             $bin, '--format=directory', '--jobs='.$this->store->jobs(), '--compress=6', '--file='.$out.'.part',

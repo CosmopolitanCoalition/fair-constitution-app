@@ -45,7 +45,7 @@ Schedule::command('backup:people')->hourly()->withoutOverlapping(50)->runInBackg
 // backup target, each hour at half past. With no target set, the delivery ends in one small query.
 Schedule::command('backup:matrix')->dailyAt('02:10')->withoutOverlapping(600)->runInBackground()->onOneServer();
 Schedule::command('backup:files')->dailyAt('02:40')->withoutOverlapping(600)->runInBackground()->onOneServer();
-Schedule::command('backup:deliver')->hourlyAt(30)->withoutOverlapping(55)->runInBackground()->onOneServer();
+Schedule::command('backup:deliver')->hourlyAt(30)->withoutOverlapping(600)->runInBackground()->onOneServer();
 
 Schedule::command('accounts:sync')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground()->onOneServer();
 
