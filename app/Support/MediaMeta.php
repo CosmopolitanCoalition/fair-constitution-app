@@ -6,6 +6,7 @@ use App\Models\MediaSurfaceVideo;
 use App\Models\MediaVideo;
 use App\Services\Media\MediaLibraryService;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 
@@ -76,11 +77,43 @@ final class MediaMeta
     public static function all(): array
     {
         $base = self::baseUrl();
+        $hidden = array_flip(self::hiddenIds());
 
         return array_map(
-            static fn (array $v): array => self::withAvailability($v, $base),
+            static fn (array $v): array => self::withAvailability($v, $base)
+                + ['hidden' => isset($hidden[$v['id']])],
             self::catalog()
         );
+    }
+
+    /**
+     * The films the library page and the player list show: every film that is
+     * not hidden in the video manager. A hidden film stays on the box and
+     * still opens by its id.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function visible(): array
+    {
+        return array_values(array_filter(
+            self::all(),
+            static fn (array $v): bool => ! ($v['hidden'] ?? false)
+        ));
+    }
+
+    /**
+     * The ids of the films hidden in the video manager (media_hidden_videos).
+     * Empty before that table exists.
+     *
+     * @return list<string>
+     */
+    public static function hiddenIds(): array
+    {
+        if (! self::hasTable('media_hidden_videos')) {
+            return [];
+        }
+
+        return DB::table('media_hidden_videos')->pluck('video_id')->map(static fn ($id): string => (string) $id)->all();
     }
 
     /**

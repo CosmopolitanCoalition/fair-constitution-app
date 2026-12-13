@@ -6,8 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\MediaSurfaceVideo;
 use App\Models\MediaVideo;
 use App\Models\MediaVideoTrack;
-use App\Services\AuditService;
 use App\Services\Media\MediaLibraryService;
+use App\Services\Media\VideoManagerAccess;
+use App\Services\Media\VideoUploads;
 use App\Support\MediaMeta;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\RedirectResponse;
@@ -23,31 +24,38 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
- * VideoManagerController (W-0449) — the video manager surface: upload a master,
- * audio and caption tracks, and assign films to surfaces for the Learning
- * Drawer.
+ * VideoManagerController (W-0449) - the video manager page: the list of every
+ * film, the assignment of films to surfaces for the Learning Drawer, and the
+ * removal or hiding of a film.
  *
- * Reading is OPEN to everyone (read-everywhere): index renders the film list
- * for any viewer. Publication is an OPERATOR tool, temporary during
- * development (operator ruling 2026-09-16): store and assign gate on
- * is_operator ONLY (no role, no demo waiver). A non-operator sees a read-only
- * preview and is refused 403 on a write.
+ * Reading is open to everyone: index shows the film list to any viewer. Every
+ * change is checked in its handler with VideoManagerAccess: an operator, or
+ * the agent of an active organization (role R-23). A person without that
+ * sees a read-only page and gets 403 on a change. The demo waiver does not
+ * apply, because uploads write real files.
  *
- * A film lives on disk under the library root (the Subjects folder) exactly
- * like the website and E:\Subjects: <root>/<Subject>/<Subject>-Silent.mp4, an
- * audio track <root>/<Subject>/audio/<Subject>-<Name>.m4a, a caption
- * <root>/<Subject>/captions/<Subject>-<Name>.vtt, where <Name> is the language
- * English name (the media filename token). An upload writes those canonical
- * names and upserts media_videos / media_video_tracks so MediaMeta::all()
- * carries the film beside the generated registry (a DB row with the same id
- * wins). Assignment writes media_surface_videos (one film per surface).
+ * A film lives on disk under the library root (the Subjects folder):
+ * <root>/<Subject>/<Subject>-Silent.mp4, a sound track
+ * <root>/<Subject>/audio/<Subject>-<Name>.m4a, a caption file
+ * <root>/<Subject>/captions/<Subject>-<Name>.vtt, where <Name> is the English
+ * name of the language. Large files arrive in pieces through
+ * VideoUploadController. store() takes a whole small upload in one request.
+ * Both write the same names and the same media_videos / media_video_tracks
+ * rows, so MediaMeta::all() carries the film beside the generated library
+ * list (a DB row with the same id wins). Assignment writes
+ * media_surface_videos (one film per surface).
  */
 class VideoManagerController extends Controller
 {
+    public function __construct(
+        private readonly VideoManagerAccess $access,
+        private readonly VideoUploads $uploads,
+    ) {}
+
     public function index(Request $request): Response
     {
         $library = app(MediaLibraryService::class);
-        $canManage = (bool) $request->user()?->is_operator;
+        $canManage = $this->access->allows($request->user());
 
         // The per-surface assignments, video_id -> [surface ids]. Schema-guarded
         // so a fresh box (no media table) renders an empty map, never an error.
@@ -69,6 +77,9 @@ class VideoManagerController extends Controller
                 'audio'     => count($v['audio'] ?? []),
                 'captions'  => count($v['captions'] ?? []),
                 'assigned'  => $assignments[$v['id']] ?? [],
+                'hidden'    => (bool) ($v['hidden'] ?? false),
+                // Only an uploaded film can be removed. A library film can be hidden.
+                'removable' => ($v['source'] ?? 'registry') === 'upload',
             ];
         }, MediaMeta::all());
 
@@ -99,17 +110,19 @@ class VideoManagerController extends Controller
             'surfaces'    => $surfaces,
             'baseUrl'     => MediaMeta::baseUrl(),
             'libraryRoot' => $library->root(),
+            // The piece size and the largest file of each kind, for the upload form.
+            'limits'      => $canManage ? $this->uploads->limits() : null,
         ]);
     }
 
     /**
      * Upload a master and/or tracks for a film and, optionally, assign it to
-     * surfaces. Operator-only. Files land under the library root with the
+     * surfaces. Checked by authorizeManager. Files land under the library root with the
      * canonical names; the catalog rows are upserted.
      */
     public function store(Request $request): RedirectResponse
     {
-        $this->authorizeOperator($request);
+        $this->authorizeManager($request);
 
         $validated = $request->validate([
             'title'           => ['required', 'string', 'max:160'],
@@ -256,11 +269,11 @@ class VideoManagerController extends Controller
 
     /**
      * Assign a film (registry or uploaded) to a set of surfaces, or clear its
-     * assignments. Operator-only. Replaces the film's full surface set.
+     * assignments. Checked by authorizeManager. Replaces the film's full surface set.
      */
     public function assign(Request $request): RedirectResponse
     {
-        $this->authorizeOperator($request);
+        $this->authorizeManager($request);
 
         $validated = $request->validate([
             'video_id'   => ['required', 'string', Rule::in(MediaMeta::ids())],
@@ -288,34 +301,89 @@ class VideoManagerController extends Controller
         return back()->with('status', 'video-assigned');
     }
 
-    // ----------------------------------------------------------------------
-
-    /** Refuse a non-operator with 403 (the operator-only write gate). */
-    private function authorizeOperator(Request $request): void
+    /**
+     * Remove an uploaded film: its rows, its surface assignments and its
+     * files. A film that came with the library is refused. It can be hidden.
+     */
+    public function remove(Request $request): RedirectResponse
     {
-        abort_unless((bool) $request->user()?->is_operator, 403);
+        $this->authorizeManager($request);
+
+        $validated = $request->validate([
+            'video_id' => ['required', 'string', 'max:96'],
+        ]);
+        $videoId = $validated['video_id'];
+
+        $video = Schema::hasTable('media_videos')
+            ? MediaVideo::query()->with('tracks')->find($videoId)
+            : null;
+
+        if ($video === null) {
+            throw ValidationException::withMessages([
+                'video_id' => $this->uploads->inRegistry($videoId)
+                    ? 'This film came with the library. It cannot be removed. You can hide it.'
+                    : 'This film is not in the library.',
+            ]);
+        }
+
+        $result = $this->uploads->removeFilm($video);
+
+        $this->audit($request, 'video.removed', ['video_id' => $videoId] + $result, $videoId);
+
+        return back()->with('status', 'video-removed');
     }
 
     /**
-     * The subject folder name. The operator's own value wins; otherwise it is
-     * derived from the title. Path separators are stripped and only letters,
-     * digits, spaces and hyphens are kept, so the value can never escape the
-     * library root.
+     * Hide a film from the library page and the player list, or show it
+     * again. The film and its files stay on the box.
+     */
+    public function hide(Request $request): RedirectResponse
+    {
+        $this->authorizeManager($request);
+
+        $validated = $request->validate([
+            'video_id' => ['required', 'string', Rule::in(MediaMeta::ids())],
+            'hidden'   => ['required', 'boolean'],
+        ]);
+        $videoId = $validated['video_id'];
+        $hidden = (bool) $validated['hidden'];
+
+        if (! Schema::hasTable('media_hidden_videos')) {
+            throw ValidationException::withMessages([
+                'video_id' => 'This box needs its database update before a film can be hidden.',
+            ]);
+        }
+
+        if ($hidden) {
+            $now = now();
+            DB::table('media_hidden_videos')->updateOrInsert(
+                ['video_id' => $videoId],
+                ['hidden_by' => (string) $request->user()?->id, 'created_at' => $now, 'updated_at' => $now],
+            );
+        } else {
+            DB::table('media_hidden_videos')->where('video_id', $videoId)->delete();
+        }
+
+        $this->audit($request, $hidden ? 'video.hidden' : 'video.shown', ['video_id' => $videoId], $videoId);
+
+        return back()->with('status', $hidden ? 'video-hidden' : 'video-shown');
+    }
+
+    // ----------------------------------------------------------------------
+
+    /** Refuse with 403 a person who is not an operator and holds no R-23 role. */
+    private function authorizeManager(Request $request): void
+    {
+        abort_unless($this->access->allows($request->user()), 403);
+    }
+
+    /**
+     * The subject folder name. The given value wins, else the title. The one
+     * rule for the name is in VideoUploads::subject().
      */
     private function deriveSubject(string $subject, string $title): string
     {
-        $raw = trim($subject) !== '' ? $subject : $title;
-
-        return $this->sanitizeSubject($raw);
-    }
-
-    private function sanitizeSubject(string $raw): string
-    {
-        $s = str_replace(['/', '\\'], ' ', $raw);
-        $s = preg_replace('/[^\p{L}\p{N} \-]+/u', '', $s) ?? '';
-        $s = preg_replace('/\s+/u', ' ', $s) ?? '';
-
-        return trim($s);
+        return $this->uploads->subject($subject, $title);
     }
 
     /**
@@ -387,39 +455,15 @@ class VideoManagerController extends Controller
     }
 
     /**
-     * Resolve one file's language.
+     * Resolve one file's language. The one rule is in VideoUploads::language().
+     * The languages table is passed by the caller and read there.
      *
      * @param  array<string, array<string, mixed>>  $langs
      * @return array{code: string, name: string}|null
      */
     private function resolveLang(UploadedFile $file, string $explicit, array $langs): ?array
     {
-        if ($explicit !== '') {
-            if (isset($langs[$explicit])) {
-                return ['code' => $explicit, 'name' => (string) ($langs[$explicit]['name'] ?? $explicit)];
-            }
-
-            return null; // an unknown code is a clear rejection, never a guess
-        }
-
-        $base = mb_strtolower(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
-
-        $best = null;
-        $bestLen = -1;
-        foreach ($langs as $code => $meta) {
-            $name = (string) ($meta['name'] ?? '');
-            if ($name === '') {
-                continue;
-            }
-            $lower = mb_strtolower($name);
-            $matches = $base === $lower || str_ends_with($base, '-'.$lower);
-            if ($matches && mb_strlen($name) > $bestLen) {
-                $best = ['code' => (string) $code, 'name' => $name];
-                $bestLen = mb_strlen($name);
-            }
-        }
-
-        return $best;
+        return $this->uploads->language($file->getClientOriginalName(), $explicit);
     }
 
     /**
@@ -447,28 +491,17 @@ class VideoManagerController extends Controller
     }
 
     /**
-     * Record an audit entry when the hash-chained log exists (Postgres). It is
-     * best-effort: the sqlite fixture has no audit_log, and the append needs a
-     * Postgres advisory lock, so both the table check and a try/catch guard it.
+     * Record an audit entry where the box has an audit log.
      *
      * @param  array<string, mixed>  $payload
      */
     private function audit(Request $request, string $event, array $payload, ?string $ref): void
     {
-        if (! Schema::hasTable('audit_log')) {
-            return;
-        }
-
-        try {
-            app(AuditService::class)->append(
-                'education',
-                $event,
-                $payload,
-                $ref,
-                $request->user()?->id !== null ? (string) $request->user()->id : null,
-            );
-        } catch (\Throwable) {
-            // The upload succeeded; a non-Postgres audit sink is not a failure.
-        }
+        $this->uploads->audit(
+            $request->user()?->id !== null ? (string) $request->user()->id : null,
+            $event,
+            $payload,
+            $ref,
+        );
     }
 }

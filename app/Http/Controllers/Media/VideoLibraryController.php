@@ -28,12 +28,14 @@ class VideoLibraryController extends Controller
         // LE-3: ?v=<id> preselects a film (the Learn flyout deep-links the
         // lesson's assigned video here). An unknown id is ignored — the page
         // opens on the first film, never errors.
+        // W-0449: a film hidden in the video manager is left out of this list.
+        $videos = MediaMeta::visible();
         $requested = (string) $request->query('v', '');
-        $preselect = in_array($requested, MediaMeta::ids(), true) ? $requested : null;
+        $preselect = in_array($requested, array_column($videos, 'id'), true) ? $requested : null;
 
         return Inertia::render('Learn/VideoLibrary', [
             'surface'   => SurfaceMeta::for('learn/video-library'),
-            'videos'    => MediaMeta::all(),
+            'videos'    => $videos,
             'baseUrl'   => MediaMeta::baseUrl(),
             'preselect' => $preselect,
             // W-0432 — the signed-in viewer's saved player prefs + the PUT

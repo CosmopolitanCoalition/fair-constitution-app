@@ -881,15 +881,24 @@ Route::get('/learn/manage/{module}', [\App\Http\Controllers\Education\MaterialCo
 Route::post('/learn/manage', [\App\Http\Controllers\Education\MaterialController::class, 'store'])
     ->middleware(['auth', 'throttle:30,1'])
     ->name('learn.manage.store');
-// The video manager (W-0449). Reading is open (read-everywhere); uploading and
-// assigning films to surfaces is operator-only (is_operator), enforced by the
-// controller gate (operator ruling 2026-09-16; no R-23). These sit BEFORE the
-// /learn/{track}/{module?} catch-all. Lane B fills the bodies.
+// The video manager (W-0449). Reading is open to everyone. Every change is checked in its handler (operator or R-23 holder).
 Route::get('/videos/manage', [\App\Http\Controllers\Media\VideoManagerController::class, 'index'])->name('videos.manage');
 Route::post('/videos/manage', [\App\Http\Controllers\Media\VideoManagerController::class, 'store'])
-    ->middleware(['auth', 'throttle:30,1'])->name('videos.manage.store');
+    ->middleware(['auth', 'throttle:30,1,jv-vmg-store'])->name('videos.manage.store');
 Route::post('/videos/manage/assign', [\App\Http\Controllers\Media\VideoManagerController::class, 'assign'])
-    ->middleware(['auth', 'throttle:30,1'])->name('videos.manage.assign');
+    ->middleware(['auth', 'throttle:30,1,jv-vmg-assign'])->name('videos.manage.assign');
+Route::post('/videos/manage/remove', [\App\Http\Controllers\Media\VideoManagerController::class, 'remove'])
+    ->middleware(['auth', 'throttle:30,1,jv-vmg-remove'])->name('videos.manage.remove');
+Route::post('/videos/manage/hide', [\App\Http\Controllers\Media\VideoManagerController::class, 'hide'])
+    ->middleware(['auth', 'throttle:60,1,jv-vmg-hide'])->name('videos.manage.hide');
+Route::post('/videos/manage/uploads', [\App\Http\Controllers\Media\VideoUploadController::class, 'start'])
+    ->middleware(['auth', 'throttle:120,1,jv-vmg-upload-start'])->name('videos.manage.uploads.start');
+Route::get('/videos/manage/uploads/{upload}', [\App\Http\Controllers\Media\VideoUploadController::class, 'show'])
+    ->whereUuid('upload')->middleware(['auth', 'throttle:240,1,jv-vmg-upload-show'])->name('videos.manage.uploads.show');
+Route::post('/videos/manage/uploads/{upload}/chunk', [\App\Http\Controllers\Media\VideoUploadController::class, 'chunk'])
+    ->whereUuid('upload')->middleware(['auth', 'throttle:600,1,jv-vmg-upload-chunk'])->name('videos.manage.uploads.chunk');
+Route::delete('/videos/manage/uploads/{upload}', [\App\Http\Controllers\Media\VideoUploadController::class, 'destroy'])
+    ->whereUuid('upload')->middleware(['auth', 'throttle:60,1,jv-vmg-upload-stop'])->name('videos.manage.uploads.stop');
 Route::get('/learn/{track}/{module?}', [\App\Http\Controllers\Education\LearnController::class, 'lesson'])
     ->where(['track' => '[a-z0-9_-]+', 'module' => '[a-z0-9_-]+'])
     ->name('learn.lesson');

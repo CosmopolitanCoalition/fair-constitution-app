@@ -470,8 +470,12 @@ class RoleService implements ResolvesRoles
             ->exists();
     }
 
-    /** R-23: agent of an active organization (minimal Phase B substrate). */
-    private function hasOrgAgency(string $userId): bool
+    /**
+     * R-23: agent of an active organization (minimal Phase B substrate).
+     * Public so a gate that needs this one fact (the video manager) asks for
+     * it with one query, without deriving every role.
+     */
+    public function hasOrgAgency(string $userId): bool
     {
         return DB::table('organizations')
             ->where('agent_user_id', $userId)
