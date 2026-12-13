@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 /**
  * Spoken commands that need no model: move around the screen, the calendar, the player, the room
- * devices, the call and the answer style. A command that is not known here returns null and goes on
+ * devices, the call, the answer style, and mail read aloud with a dictated reply. A command that is not known here returns null and goes on
  * to the assistant. Every command acts as the key's owner on their own rows.
  */
 class VoiceCommands
@@ -65,8 +65,8 @@ class VoiceCommands
             return null;
         }
 
-        return $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
-            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->things($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
+        return $this->mail($uid, $t, $text) ?? $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
+            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->things($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->people($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t);
     }
 
     private function navigate(string $uid, string $t): ?string
@@ -401,6 +401,19 @@ class VoiceCommands
 
             return $e ? 'Next is '.$e->title.', '.$this->when((string) $e->starts_at).($e->location ? ', at '.$e->location : '').'.' : 'Nothing else is on your calendar.';
         }
+        if (preg_match('/^(what is|whats|what s) (on|happening) (my calendar |the calendar )?tomorrow$|^what do i have (on )?tomorrow$/', $t)) {
+            // Tomorrow runs from midnight to midnight in the person's own time zone. The rows are stored in UTC.
+            $from = now($this->tz)->addDay()->startOfDay();
+            $to = $from->copy()->addDay();
+            $rows = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $uid)->orWhereIn('calendar_id', app(\App\Services\Household\Households::class)->shared($uid, 'personal_calendars')))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+                ->where('starts_at', '>=', $from->copy()->utc())->where('starts_at', '<', $to->copy()->utc())->orderBy('starts_at')->limit(8)->get(['title', 'starts_at']);
+            if ($rows->isEmpty()) {
+                return 'Nothing is on your calendar tomorrow.';
+            }
+            $said = $rows->map(fn ($e) => $e->title.' at '.\Illuminate\Support\Carbon::parse((string) $e->starts_at)->setTimezone($this->tz)->format('g:i A'))->implode(', ');
+
+            return 'Tomorrow you have '.$rows->count().' '.Str::plural('thing', $rows->count()).': '.$said.'.';
+        }
 
         return null;
     }
@@ -567,6 +580,184 @@ class VoiceCommands
         return 'Done.';
     }
 
+    /**
+     * Mail read aloud, one unread message at a time, newest first. The place in the list is kept in the cache.
+     * A reply is dictated, read back, and on "send it" filed in the mail approval list. Nothing here sends mail.
+     */
+    private function mail(string $uid, string $t, string $raw): ?string
+    {
+        $key = 'jarvis:reply:'.$uid;
+        $draft = Cache::get($key);
+        if ($draft) {
+            if (preg_match('/^(cancel|cancel it|cancel that|cancel the reply|never mind|nevermind|discard it|drop it|forget it)$/', $t)) {
+                Cache::forget($key);
+
+                return 'Reply dropped. Nothing was sent.';
+            }
+            // The reply was asked for with no words yet. Whatever is said next is the reply.
+            if ($draft['body'] === null) {
+                return $this->heardReply($uid, $draft, $raw);
+            }
+            if (preg_match('/^\W*(?:change it to|make it say|instead say)\W+(.+)$/isu', trim($raw), $m)) {
+                return $this->heardReply($uid, $draft, $m[1]);
+            }
+            if (preg_match('/^(read it back|read that back|read the reply|read the reply back|read back the reply|read my reply)$/', $t)) {
+                return $this->heardReply($uid, $draft, (string) $draft['body']);
+            }
+            if (preg_match('/^(send|send it|send that|send the reply|yes send it|ok send it|okay send it)$/', $t)) {
+                return $this->fileReply($uid, $draft);
+            }
+        }
+        if (preg_match('/^(read|check)( me)?( my| the)?( unread| new)? (mail|email|emails|inbox)$/', $t)) {
+            $n = DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->where('is_read', false)->count();
+            $m = $this->unreadMail($uid, null);
+            if (! $m) {
+                Cache::forget('jarvis:mail:'.$uid);
+
+                return 'You have no unread mail.';
+            }
+            $this->mailAt($uid, $m);
+
+            return 'You have '.$n.' unread '.Str::plural('message', $n).'. '.$this->mailWords($m);
+        }
+        if (preg_match('/^read( me)?( the)? next( one| mail| email| message)?$/', $t)) {
+            $m = $this->unreadMail($uid, Cache::get('jarvis:mail:'.$uid));
+            if (! $m) {
+                return 'That was the last unread message.';
+            }
+            $this->mailAt($uid, $m);
+
+            return $this->mailWords($m);
+        }
+        $again = (bool) preg_match('/^(read (it|that)( one)? again|repeat (it|that)|say (it|that) again)$/', $t);
+        $mark = preg_match('/^(?:mark (?:(?:it|that|this)(?: one)? )?(?:as )?(read|unread)|(flag|unflag) (?:it|that|this)(?: one)?)$/', $t, $k) ? $k : null;
+        $reply = preg_match('/^reply\b/', $t) && preg_match('/^\W*(?:(?:please|can you|could you|would you)\W+)?reply\b(?:\s+to\s+(?:it|that|this|him|her|them))?[\s,.:]*(?:(?:saying|with)\b[\s,.:]*)?(.*)$/isu', trim($raw), $r) ? trim($r[1]) : null;
+        if (! $again && $mark === null && $reply === null) {
+            return null;
+        }
+        $at = Cache::get('jarvis:mail:'.$uid);
+        // The message is looked up again with its owner, so a place in the list never reaches another person's mail.
+        $m = $at ? DB::table('mail_messages')->where('id', $at['id'])->where('user_id', $uid)->whereNull('deleted_at')->first() : null;
+        if (! $m) {
+            return 'Say read my mail first.';
+        }
+        if ($again) {
+            return $this->mailWords($m);
+        }
+        if ($mark !== null) {
+            $set = ($mark[1] ?? '') !== '' ? ['is_read' => $mark[1] === 'read'] : ['is_flagged' => $mark[2] === 'flag'];
+            DB::table('mail_messages')->where('id', $m->id)->where('user_id', $uid)->update($set + ['updated_at' => now()]);
+
+            return isset($set['is_read']) ? ($set['is_read'] ? 'Marked as read.' : 'Marked as unread.') : ($set['is_flagged'] ? 'Flagged.' : 'Flag removed.');
+        }
+        if (! filter_var((string) $m->from_email, FILTER_VALIDATE_EMAIL)) {
+            return 'I have no address for that sender.';
+        }
+        $draft = ['mail' => (string) $m->id, 'body' => null];
+        if ($reply === '') {
+            Cache::put($key, $draft, 600);
+
+            return 'What should the reply say?';
+        }
+
+        return $this->heardReply($uid, $draft, $reply);
+    }
+
+    /** Keeps the dictated words with the message they answer, and reads them back. */
+    private function heardReply(string $uid, array $draft, string $words): string
+    {
+        $words = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $words)), 0, 5000);
+        if ($words === '') {
+            return 'I did not hear the reply. Say it again, or say cancel.';
+        }
+        Cache::put('jarvis:reply:'.$uid, ['mail' => $draft['mail'], 'body' => $words], 600);
+        $m = DB::table('mail_messages')->where('id', $draft['mail'])->where('user_id', $uid)->first(['from_name', 'from_email']);
+
+        return 'Your reply to '.($m ? ($m->from_name ?: $m->from_email) : 'the sender').' says: '.$words.(preg_match('/[.!?]$/', $words) ? '' : '.').' Should I put it in your approval list? Say send it, or say cancel.';
+    }
+
+    /** Files the dictated reply as a draft waiting for the owner's yes on the screen. It is not sent here. */
+    private function fileReply(string $uid, array $draft): string
+    {
+        Cache::forget('jarvis:reply:'.$uid);
+        $m = DB::table('mail_messages')->where('id', $draft['mail'])->where('user_id', $uid)->whereNull('deleted_at')->first();
+        if (! $m || ! filter_var((string) $m->from_email, FILTER_VALIDATE_EMAIL)) {
+            return 'That message is gone. Nothing was sent.';
+        }
+        $subject = trim((string) $m->subject);
+        $subject = $subject === '' ? 'Re: your message' : (preg_match('/^re:/i', $subject) ? $subject : 'Re: '.$subject);
+        DB::table('mail_drafts')->insert([
+            'id' => (string) Str::uuid(), 'user_id' => $uid, 'account' => $m->account, 'to_addresses' => json_encode([(string) $m->from_email]),
+            'subject' => mb_substr($subject, 0, 400), 'body' => (string) $draft['body'], 'in_reply_to' => $m->external_id,
+            'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return 'Your reply to '.($m->from_name ?: $m->from_email).' is in your approval list. It is sent only after you approve it on the screen.';
+    }
+
+    /** The newest unread message of this person, or the next one after the place given. */
+    private function unreadMail(string $uid, ?array $after): ?object
+    {
+        return DB::table('mail_messages')->where('user_id', $uid)->whereNull('deleted_at')->where('is_read', false)
+            ->when($after, fn ($q) => $q->where(fn ($w) => $w->where('received_at', '<', $after['at'])
+                ->orWhere(fn ($x) => $x->where('received_at', $after['at'])->where('id', '<', $after['id']))))
+            ->orderByDesc('received_at')->orderByDesc('id')->first();
+    }
+
+    /** Remembers which message was read last, for half an hour. */
+    private function mailAt(string $uid, object $m): void
+    {
+        Cache::put('jarvis:mail:'.$uid, ['id' => (string) $m->id, 'at' => (string) $m->received_at], 1800);
+    }
+
+    /** The sender, the subject and the start of the text, as words to say. */
+    private function mailWords(object $m): string
+    {
+        $body = trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($m->body ?: $m->preview ?: '')), ENT_QUOTES | ENT_HTML5)));
+
+        return trim('From '.($m->from_name ?: $m->from_email ?: 'an unknown sender').'. '.(trim((string) $m->subject) !== '' ? trim((string) $m->subject).(preg_match('/[.!?]$/', trim((string) $m->subject)) ? ' ' : '. ') : 'No subject. ').Str::limit($body, 300, ''));
+    }
+
+    /** "What is Ann's number" and "what is Ann's email", from the person's own contacts. */
+    private function people(string $uid, string $t): ?string
+    {
+        if (! preg_match('/^(?:what is|whats|what s) (.{2,60}?) (phone number|cell number|mobile number|number|phone|email address|email|mail address)$/', $t, $m)
+            || in_array($m[1], ['my', 'your', 'the', 'that', 'this', 'his', 'her', 'their'], true)) {
+            return null;
+        }
+        $mail = str_contains($m[2], 'mail');
+        // The apostrophe is gone by now, so "anns" is tried as said and then as "ann".
+        $names = array_unique([$m[1], preg_replace('/ ?s$/', '', $m[1])]);
+        $found = collect();
+        foreach ($names as $name) {
+            if (strlen($name) < 2) {
+                continue;
+            }
+            $found = DB::table('crm_contacts')->where('user_id', $uid)->whereNull('deleted_at')
+                ->whereRaw('lower(name) like ?', ['%'.addcslashes($name, '%_\\').'%'])->orderBy('name')->limit(5)->get(['name', 'phone', 'email']);
+            if ($found->isNotEmpty()) {
+                break;
+            }
+        }
+        if ($found->isEmpty()) {
+            return 'I have no contact called '.end($names).'.';
+        }
+        $exact = $found->filter(fn ($c) => strtolower((string) $c->name) === $name)->values();
+        if ($found->count() > 1 && $exact->count() !== 1) {
+            return 'I found more than one: '.$found->pluck('name')->implode(', ').'. Say the full name.';
+        }
+        $c = $exact->count() === 1 ? $exact[0] : $found[0];
+        if ($mail) {
+            return $c->email ? $c->name.'\'s email is '.$c->email.'.' : $c->name.' has no email address saved.';
+        }
+        if (! $c->phone) {
+            return $c->name.' has no phone number saved.';
+        }
+        $digits = implode(' ', str_split((string) preg_replace('/[^0-9]/', '', (string) $c->phone)));
+
+        return $c->name.'\'s number is '.(str_starts_with(trim((string) $c->phone), '+') ? 'plus ' : '').$digits.'.';
+    }
+
     private function readOut(string $uid, string $t): ?string
     {
         if (preg_match('/^read( me)?( my| the)? (newest|latest|last)( unread)? (mail|email|message)$/', $t)) {
@@ -574,6 +765,8 @@ class VoiceCommands
             if (! $m) {
                 return 'You have no mail.';
             }
+            // The message just read is the one that "reply", "flag it" and "mark it read" act on.
+            $this->mailAt($uid, $m);
             $body = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) ($m->body ?: $m->preview ?: ''))));
 
             return 'From '.($m->from_name ?: 'an unknown sender').'. '.($m->subject ?: 'No subject').'. '.Str::limit($body, 600, '');

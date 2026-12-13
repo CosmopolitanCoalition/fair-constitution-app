@@ -639,5 +639,8 @@
   "hh_note_who": "Who sees this note",
   "hh_only_me": "Only me",
   "cal_which": "Calendar",
-  "cal_mine": "My calendar"
+  "cal_mine": "My calendar",
+  "mal_say_mail": "Read my mail. Read the next one. Read it again. Mark it read. Flag it.",
+  "mal_say_reply": "Reply, then say your reply. Read it back. Send it, which puts it in your approval list. Cancel.",
+  "mal_say_people": "What is Ann's number. What is Ann's email. What is on tomorrow."
 }
