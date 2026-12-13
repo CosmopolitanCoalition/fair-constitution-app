@@ -6,7 +6,7 @@ driven almost entirely from the **setup wizard UI** — the only terminal steps 
 one-time `.env` values and (on a fresh donor) arming federation.
 
 > This is the **mirror** path, distinct from the sovereign **`/operator/federation` Discover→Handshake**
-> console and the `deploy.sh --join` CLI in [FRESH-NODE-START.md](../FRESH-NODE-START.md). Use the
+> console and the `deploy.sh --join` CLI in [FRESH-NODE-START.md](../archive/2026-07/FRESH-NODE-START.md). Use the
 > steps below for a mirror that replicates a host's game.
 
 ---

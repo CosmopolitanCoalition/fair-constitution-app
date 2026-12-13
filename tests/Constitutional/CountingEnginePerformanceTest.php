@@ -11,7 +11,7 @@ use Tests\TestCase;
 /**
  * CONSTITUTIONAL PIN — the counting engine's performance budget.
  *
- * `docs/plans/institutions/PHASE_B_DESIGN_counting_engine.md` §C.8 budgeted
+ * `docs/archive/2026-06/plans/institutions/PHASE_B_DESIGN_counting_engine.md` §C.8 budgeted
  * **500,000 ballots / 24 candidates / 9 seats in under 60 s and under 256 MB**
  * and noted "Earth scale is N *parallel* races of district-sized electorates,
  * so this single-race budget dominates everything real."

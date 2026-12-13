@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
  * D5 — scenario presets: the mockups' named situations mapped to the REAL
  * demo seeders. (Ruling 2026-07-28 §10 item 10: BUILD; desk green-lit the
  * full-async shape 2026-07-28. Design note:
- * docs/plans/playtest/DEMO_MODE_D4_D5_NOTES.md.)
+ * docs/archive/2026-07/plans/playtest/DEMO_MODE_D4_D5_NOTES.md.)
  *
  * A preset is (command, args, precondition) and NOTHING more. No new
  * capability, no bypass: the buttons queue the exact artisan commands the

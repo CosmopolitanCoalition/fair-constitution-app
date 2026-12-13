@@ -25,7 +25,7 @@
 |   clocks    CLK-xx ids cited on the surface
 |   citation  the constitutional footer line (mono)
 |
-| Contract data sourced from docs/plans/institutions/EXPLORE_civic_electoral.md
+| Contract data sourced from docs/archive/2026-06/plans/institutions/EXPLORE_civic_electoral.md
 | and the corresponding mockup CGA_PAGE blocks (mockups/civic/*, system/*).
 */
 

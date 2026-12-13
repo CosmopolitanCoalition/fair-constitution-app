@@ -10,7 +10,7 @@ use Tests\TestCase;
 /**
  * The prop contract, enforced.
  *
- * @lane-06 builds pages against docs/plans/economy/ECONOMY_PROP_CONTRACT.md.
+ * @lane-06 builds pages against docs/archive/2026-09/plans/economy/ECONOMY_PROP_CONTRACT.md.
  * This asserts the LIVE controllers ship exactly the keys published there, so
  * the contract cannot drift out from under their pages.
  *

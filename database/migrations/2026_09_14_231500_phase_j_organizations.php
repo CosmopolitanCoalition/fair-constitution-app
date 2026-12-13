@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Phase J (W-0300) — the three columns of docs/plans/coalition/PHASE_J_PLAN.md §5.
+ * Phase J (W-0300) — the three columns of docs/archive/2026-07/plans/coalition/PHASE_J_PLAN.md §5.
  *
  *   organizations.public_domain_charter   the VOLUNTARY public-domain charter an
  *                                          organisation may adopt; one-way false

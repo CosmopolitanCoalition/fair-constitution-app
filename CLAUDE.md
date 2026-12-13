@@ -36,6 +36,36 @@ The operator relays between the two sessions. Do not message the other session d
 
 ---
 
+## Current plan and node model
+
+This section points to the current documents. It adds no rule.
+
+- **Entry point for every document:** `docs/README.md`. It lists the current documents with their
+  last-changed dates, then the archive in date order.
+- **The node model:** `docs/architecture/NODE_PARADIGM.md`. The community tools (the constitutional
+  engine below) are one part of a node. The same node also holds personal, household and
+  organization tools, and nodes link in a mesh by request and approval.
+- **Packages and credentials:** `docs/architecture/PACKAGES_AND_CREDENTIALS.md`.
+- **The list of work and the open questions:** the rubric, `docs/plans/ui/tools/work.json` and
+  `docs/plans/ui/tools/gen_app_rubric.py` (see THE OPEN-QUESTION RUBRIC below). The current order
+  of work is rubric phases N1 to N6.
+- **Where the node rulings are recorded:**
+  - 2026-11-02 (node model: Individual is the default, Community is optional, no fresh-node front
+    door): `docs/architecture/NODE_PARADIGM.md` section 9.
+  - 2026-12-12 (anybody creates a node and a node asks to join; no second factor at this stage;
+    credentials, domains and certificates are owned assets; household rules; the DNS tree is the
+    mesh diagram): the `_ANS` dict in `gen_app_rubric.py`, and
+    `docs/architecture/PACKAGES_AND_CREDENTIALS.md` sections "Ruling 2026-12-12" and
+    "Rulings 2026-12-12 (second set)".
+  - 2026-12-13 (the grand plan, keys `gp-*`: one interface first, the map data is real and stays,
+    every node starts with every part, pages that do one job are merged, documents are archived
+    in date order and every document points to the latest): the `_ANS` dict in `gen_app_rubric.py`.
+- **Planning documents are archived.** The former `docs/plans/**` files (except the rubric tools
+  and the lesson source files in `docs/plans/education/`) and the FRESH-NODE-START guides are in
+  `docs/archive/<year-month>/`, by the month of their last change. Each one names what replaced it.
+
+---
+
 ## SESSION START — READ THESE DOCS FIRST
 
 At the start of every session, run the document extraction script and read the outputs:
@@ -663,7 +693,7 @@ database/schema/pgsql-schema.sql   (baseline DDL for jurisdictions / constitutio
 **Phases 0–5 COMPLETE** (Foundation → Judiciary & Law). All live, constitutionally
 tested (suite green, zero skips), each with standing browsable demo data
 (`elections:demo`, `institutions:demo-d`, `institutions:demo-e`). Detailed phase
-plans + designs in `docs/plans/institutions/PHASE_{A..E}_*.md`. The 123-form
+plans + designs in `docs/archive/2026-06/plans/institutions/PHASE_{A..E}_*.md` (history). The 132-form
 ConstitutionalEngine (103 through Phase 5 + F-ELB-008 Manual District Draw from
 Phase H + F-SOC-001..004 from the G/K social-mesh work + F-IND-022/023/024, the
 Phase M economy write path + F-IND-019 Work Application and F-ORG-009 Internal
@@ -676,7 +706,10 @@ Economy Design Round 2 build + F-IND-021 Share Trade (holder-to-holder
 secondary share resale on the exchange), the Wave 4 economy build + F-CHR-005/006
 (committee meeting lifecycle) and F-ORG-010 (joint board-chair ballot), the 2026-09-12
 demo build + F-LEG-037/038 (judicial nomination proposal / judicial committee
-designation, operator ruling 2026-09-13); FormRegistry also
+designation, operator ruling 2026-09-13) + F-IND-025/026 (individual endorsement and its
+withdrawal) + F-JDG-011..014 (hearing order, deliberation order, dismissal order,
+motion/evidence ruling) + F-IND-027 Appeal Filing + F-ORG-011 Staff Delegation +
+F-LEG-039 Budget Act; FormRegistry also
 resolves 6 legacy alias IDs —
 F-COM-*→F-CHR-*, F-GOV-*→F-BOG-*), the PROTECTED hardened layer, and the
 hash-chained audit log span every phase. The count is pinned exactly in
@@ -703,10 +736,13 @@ hash-chained audit log span every phase. The count is pinned exactly in
   three-path challenge ending in DIRECT judicial law-editing (`judicial_remedy`
   law version, full history preserved)
 
-**Phase 6 — Federation & mobile** (Weeks 61-76) ← NEXT
-- Peer mesh + Full Faith & Credit sync + authority flip (export bundle = seed) ·
-  union formation / disintermediation / border settlement / restoration · Sanctum
-  + Capacitor geofenced GPS pinging · full i18n
+**Phase 6 — Federation & mobile**: partly built. The peer mesh, signed requests, sync and
+authority flip are in `app/Services/Federation/`. Union formation, disintermediation and border
+settlement have forms and models (`app/Models/UnionProcess.php`, `DisintermediationProcess.php`,
+`BorderSettlement.php`). The interface runs in 76 languages. No Capacitor phone wrapper is in the
+repository; the phone uses the installed web app. This phase is not the
+next step. The order of work since the 2026-11-02 node rulings is rubric phases N1 to N6
+(see "Current plan and node model" above).
 
 ---
 

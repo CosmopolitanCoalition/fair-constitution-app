@@ -8,7 +8,7 @@
 # Run it standalone on a lab box (the Ubuntu desktops are ideal — spread the two
 # Patroni nodes across machines for a genuine failover test):
 #   docker compose -f docker-compose.ha.yml up --build
-# then run the failover sim from docs/plans/institutions/PHASE_G_PATRONI_HA_RUNBOOK.md
+# then run the failover sim from docs/archive/2026-06/plans/institutions/PHASE_G_PATRONI_HA_RUNBOOK.md
 #
 # Lab note: ONE etcd node (no quorum) is fine for a failover demo. Production
 # needs THREE etcd nodes so the DCS itself survives a node loss — see the runbook.

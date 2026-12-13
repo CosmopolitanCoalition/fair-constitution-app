@@ -12,7 +12,7 @@ services:
     # G8b: reach host-resident daemons (a Tor SOCKS proxy, or a host-bound overlay relay)
     # from inside the container — federation egress originates here. Docker Desktop provides
     # this automatically; on Linux it makes host.docker.internal resolve to the host gateway.
-    # Harmless when unused. See docs/plans/phase-g-continuation/G8b-OVERLAY-EGRESS.md.
+    # Harmless when unused. See docs/archive/2026-06/plans/phase-g-continuation/G8b-OVERLAY-EGRESS.md.
     extra_hosts:
       - "host.docker.internal:host-gateway"
       # A PRIVATE MEDIA ORIGIN (WoS 2026-09-17): the website download can read

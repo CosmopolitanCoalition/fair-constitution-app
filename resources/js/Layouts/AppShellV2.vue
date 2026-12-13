@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Layouts/AppShellV2 — the v3 player chrome (Phase 1 of
- * docs/plans/mockups-v3-wiring/MASTER_PLAN.md), ported from mockups/v3
+ * docs/archive/2026-07/plans/mockups-v3-wiring/MASTER_PLAN.md), ported from mockups/v3
  * shell-v2.js. It is the only shell and the default frame of every page
  * (app.js sets it through DeviceShell). The v1 AppShell is removed.
  *

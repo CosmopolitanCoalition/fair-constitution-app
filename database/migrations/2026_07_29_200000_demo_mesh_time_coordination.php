@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Demo-mesh time coordination (Wave 3, lane 2 — the build half of
- * docs/plans/launch/DEMO_MESH_TIME_COORDINATION.md). Additive schema applied on
+ * docs/archive/2026-07/plans/launch/DEMO_MESH_TIME_COORDINATION.md). Additive schema applied on
  * top of the flattened baseline (instance_settings lives in
  * database/schema/pgsql-schema.sql). Real-dated LAST in the wave-3 slot (the
  * desk's order 1 → 15 → me) — after lane 1's Type B district grouping

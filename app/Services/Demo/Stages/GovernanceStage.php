@@ -44,7 +44,7 @@ use Illuminate\Support\Facades\DB;
  * it; a chamber already at or past it is left exactly as it voted itself.
  *
  * ⚑ EVERY GATE DEFERS-WITH-REASON, IT NEVER FORCES AN ACT. The doctrine is the
- * one `docs/plans/simworld/R_A_OBSERVANCE.md` records for the election stage: the
+ * one `docs/archive/2026-07/plans/simworld/R_A_OBSERVANCE.md` records for the election stage: the
  * sim defers to the guard, it never fights it. Concretely:
  *   - A committee act must satisfy the Art. V §3 kind split, so a bicameral
  *     chamber whose Type B half is unseated (the exact state lane 1's Type B

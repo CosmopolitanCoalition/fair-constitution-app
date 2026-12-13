@@ -1,5 +1,7 @@
 # Fan-out plan (2026-12-09)
 
+Index of all documents: `docs/README.md`.
+
 Status: plan only. No agents are launched until the operator says so.
 The list of work is the rubric (phase N4 for the Jarvis port, phase N6 for broadcast and communications).
 

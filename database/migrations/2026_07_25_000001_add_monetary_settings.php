@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Phase L slice L-1 — the monetary levers (docs/plans/economy/ECONOMY_ENGINE_PLAN.md §4.1).
+ * Phase L slice L-1 — the monetary levers (docs/archive/2026-07/plans/economy/ECONOMY_ENGINE_PLAN.md §4.1).
  *
  * Five new amendable keys joining the nine economy columns setup-wizard-v2
  * already ships. Together they become the first monetary levers on the

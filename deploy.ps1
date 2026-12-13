@@ -76,7 +76,7 @@ if ($PublicUrl) {
   # The dev time + role controls can advance constitutional deadlines and file ballots AS a
   # seated member. A PUBLIC box deployed with either still on is the one path by which a
   # fabricated vote could enter a hash-chained record other nodes take on trust. Refuse at
-  # the door, like -Seed. (docs/plans/playtest/DEV_TIME_AND_ROLE_CONTROLS.md section 4.)
+  # the door, like -Seed. (docs/archive/2026-07/plans/playtest/DEV_TIME_AND_ROLE_CONTROLS.md section 4.)
   if (Test-Path .env) {
     $envText = @(Get-Content .env)
     if ($envText | Where-Object { $_ -match '^CGA_DEV_TIME=\s*(1|true|on|yes)\s*$' }) {
@@ -188,7 +188,7 @@ function Get-EnvValue([string]$Path, [string]$Name) {
 }
 
 Set-EnvVar "CONTAINER_PREFIX"    $Prefix
-# Pin the compose project so the plain `docker compose exec/down` commands in docs/FRESH-NODE-START.md
+# Pin the compose project so the plain `docker compose exec/down` commands in docs/archive/2026-07/FRESH-NODE-START.md
 # resolve to the SAME project this script brought up with `-p $Project`. Without it compose derives the
 # project from the directory name and the doc's bare commands miss the just-deployed containers.
 # (.env.example deliberately omits this so each git worktree still auto-derives its own per-dir project.)

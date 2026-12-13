@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * migration deliberately fixes only the SIX self-referencing ones, and only on
  * tables that carry roughly one row per jurisdiction or more — indexing all
  * 212 would cost write throughput and disk for no measured benefit. The
- * remaining 206 are recorded in docs/plans/scaling/INSTITUTION_SCALING_PLAN.md
+ * remaining 206 are recorded in docs/archive/2026-07/plans/scaling/INSTITUTION_SCALING_PLAN.md
  * for a lane that can measure them.
  *
  * `organizations.parent_organization_id` is included because lane 14's

@@ -1469,7 +1469,7 @@ Route::middleware('auth')->group(function () {
 
     // ── Phase L+M — the economy ─────────────────────────────────────────────
     // Prop shapes are published BEFORE these controllers in
-    // docs/plans/economy/ECONOMY_PROP_CONTRACT.md and pinned by
+    // docs/archive/2026-09/plans/economy/ECONOMY_PROP_CONTRACT.md and pinned by
     // EconomyPropContractTest, so @lane-06's pages can be built against a
     // contract that cannot silently drift.
     Route::get('/economy', [\App\Http\Controllers\Economy\EconomyController::class, 'home'])->name('economy.home')->withoutMiddleware('auth'); // public read (Art. II §2)

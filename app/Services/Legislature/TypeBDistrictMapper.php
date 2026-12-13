@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
  * Zero population seats nobody; territory remains in the grouping. References
  * below to rep_floor assume sufficient population and never override this cap.
  *
- * OPERATOR RULINGS B1–B7 (brief docs/plans/scaling/TYPE_B_DISTRICT_MAPPER_DESIGN.md):
+ * OPERATOR RULINGS B1–B7 (brief docs/archive/2026-07/plans/scaling/TYPE_B_DISTRICT_MAPPER_DESIGN.md):
  *  B1 — one at-large race PER PANEL (clump). Every panel seats rep_floor — there
  *       is NO bonus seat. The chamber total is p × rep_floor ≤ bound; the odd
  *       leftover seat under an odd bound goes UNUSED, exactly as the at-large

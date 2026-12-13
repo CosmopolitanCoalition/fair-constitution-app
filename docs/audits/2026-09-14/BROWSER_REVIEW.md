@@ -36,7 +36,7 @@ Re-check of the sign-in pages after the Learn bar landed (LE-5, merge 688627ad):
 
 ## D1 · rehearsal runner (commit 50014c3e). Blocked; runner prepared.
 
-`docs/demo/D1_REHEARSAL_PLAN.md` (the presenter journey step by step: actors, pages, form IDs, expected refusals and navigation state) and `scripts/demo/d1_rehearsal.mjs` with the steps as data (`scripts/demo/d1_steps.mjs`): `--plan` prints the steps without a browser; `--dry-run` opens each read step as a guest and asserts it renders; every action step is an explicit not-implemented stub that refuses without a demo session. A reviewer caught one wrong form id in the plan (residency declaration is F-IND-003, not F-IND-001); fixed. The rehearsal itself stays BLOCKED on Setup · worlds, Mesh/rooms · TLS and Host · rollout/internet, all deferred by the 2026-09-14 rulings.
+`docs/archive/2026-09/demo/D1_REHEARSAL_PLAN.md` (the presenter journey step by step: actors, pages, form IDs, expected refusals and navigation state) and `scripts/demo/d1_rehearsal.mjs` with the steps as data (`scripts/demo/d1_steps.mjs`): `--plan` prints the steps without a browser; `--dry-run` opens each read step as a guest and asserts it renders; every action step is an explicit not-implemented stub that refuses without a demo session. A reviewer caught one wrong form id in the plan (residency declaration is F-IND-003, not F-IND-001); fixed. The rehearsal itself stays BLOCKED on Setup · worlds, Mesh/rooms · TLS and Host · rollout/internet, all deferred by the 2026-09-14 rulings.
 
 ## R2 · rooms over real transport, media half (commit dd893861). Blocked from inside the container; harness prepared.
 

@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 /**
  * CONTRACT PIN — the live-room freshness store (Slice 6; contract at
- * docs/plans/scaling/LIVE_ROOM_STORE_CONTRACT.md, desk-ruled 2026-07-29:
+ * docs/archive/2026-07/plans/scaling/LIVE_ROOM_STORE_CONTRACT.md, desk-ruled 2026-07-29:
  * Q1 = A uniform-5s + per-group-map affordance; Q2 = B status-gated with the
  * final-snapshot-before-stop pin).
  *
