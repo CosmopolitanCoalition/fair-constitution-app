@@ -30,6 +30,7 @@ class SettingsController extends Controller
                 'services' => $count('user_integrations'),
                 'secrets' => $count('user_secrets', fn ($q) => $q->where('kind', '!=', 'oauth')),
                 'keys' => $count('api_keys', fn ($q) => $q->whereNull('revoked_at')),
+                'devices' => $count('device_pairings', fn ($q) => $q->where('status', 'paired')),
             ],
         ]);
     }

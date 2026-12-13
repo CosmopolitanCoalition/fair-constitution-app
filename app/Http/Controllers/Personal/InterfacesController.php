@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Controllers\Personal;
+
+use App\Http\Controllers\Controller;
+use App\Services\Devices\DevicePairing;
+use App\Support\ApiKeys;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+
+/**
+ * The Interfaces page of Settings (W-0510, W-0532): install the web app, the person's keys, pair a
+ * device by a short code, and the list of paired devices. Everything is the signed-in person's own.
+ * Keys are issued and revoked by the Connections routes. This controller adds the expiry change,
+ * the pairing approval and the device list.
+ */
+class InterfacesController extends Controller
+{
+    /** Wrong codes a person may type in ten minutes before the form refuses for a while. */
+    private const WRONG_TRIES = 5;
+
+    private const WRONG_WINDOW_SECONDS = 600;
+
+    public function __construct(private readonly DevicePairing $pairing) {}
+
+    public function show(Request $r)
+    {
+        return Inertia::render('Personal/Interfaces', $this->state($r));
+    }
+
+    public function list(Request $r)
+    {
+        return response()->json($this->state($r));
+    }
+
+    /** Names the device a code belongs to, so the person can see it is their own device before they approve. */
+    public function check(Request $r)
+    {
+        $d = $r->validate(['code' => 'required|string|max:20']);
+        $this->refuseWhenThrottled($r);
+        $device = $this->pairing->waiting($d['code']);
+        if (! $device) {
+            $this->wrong($r);
+        }
+
+        return response()->json(['name' => $device->name, 'kind' => $device->kind]);
+    }
+
+    /** Approves a code and sets what the device may do. The device then collects its own key. */
+    public function approve(Request $r)
+    {
+        $d = $r->validate([
+            'code' => 'required|string|max:20',
+            'allowed' => ['required', Rule::in(array_keys(DevicePairing::ALLOW))],
+            'name' => 'nullable|string|max:80',
+        ]);
+        $uid = (string) $r->user()->id;
+        $this->refuseWhenThrottled($r);
+        abort_if($this->pairing->count($uid) >= DevicePairing::MAX_DEVICES, 422, 'Remove an old device first.');
+        if (! $this->pairing->approve($uid, $d['code'], $d['allowed'], $d['name'] ?? null)) {
+            $this->wrong($r);
+        }
+
+        return response()->json($this->state($r), 201);
+    }
+
+    /** Removes a paired device. Its key stops working at once. */
+    public function removeDevice(Request $r, string $id)
+    {
+        abort_unless($this->pairing->remove((string) $r->user()->id, $id), 404);
+
+        return response()->json($this->state($r));
+    }
+
+    /** Sets when one of the person's keys stops working. No number of days means it does not expire. */
+    public function keyExpiry(Request $r, string $id)
+    {
+        $d = $r->validate(['days' => 'nullable|integer|min:1|max:730']);
+        $done = DB::table('api_keys')->where('id', $id)->where('user_id', $r->user()->id)->whereNull('revoked_at')
+            ->update(['expires_at' => isset($d['days']) ? now()->addDays((int) $d['days']) : null, 'updated_at' => now()]);
+        abort_unless($done, 404);
+
+        return response()->json($this->state($r));
+    }
+
+    private function limiterKey(Request $r): string
+    {
+        return 'ifc-pair:'.$r->user()->id;
+    }
+
+    private function refuseWhenThrottled(Request $r): void
+    {
+        abort_if(RateLimiter::tooManyAttempts($this->limiterKey($r), self::WRONG_TRIES), 429, 'Too many wrong codes. Wait ten minutes and try again.');
+    }
+
+    /** Counts a wrong code and refuses. The same answer covers a wrong, a used and an expired code. */
+    private function wrong(Request $r): never
+    {
+        RateLimiter::hit($this->limiterKey($r), self::WRONG_WINDOW_SECONDS);
+        abort(422, 'This code is not right, or it ran out. Ask the device for a new code.');
+    }
+
+    /** @return array<string, mixed> */
+    private function state(Request $r): array
+    {
+        $uid = (string) $r->user()->id;
+        // A key that belongs to a paired device shows in the device list, not in the key list.
+        $deviceKeys = DB::table('device_pairings')->where('user_id', $uid)->whereNotNull('api_key_id')->pluck('api_key_id')->all();
+        $keys = DB::table('api_keys')->where('user_id', $uid)->whereNull('revoked_at')->whereNotIn('id', $deviceKeys)
+            ->orderByDesc('created_at')->limit(100)
+            ->get(['id', 'name', 'key_prefix', 'scopes', 'last_used_at', 'expires_at', 'created_at'])
+            ->map(fn ($k) => ['scopes' => json_decode($k->scopes, true) ?: []] + (array) $k)->values();
+
+        return [
+            'keys' => $keys,
+            'devices' => $this->pairing->devices($uid),
+            'scopes' => ApiKeys::SCOPES,
+            'allow' => array_keys(DevicePairing::ALLOW),
+            'code_minutes' => DevicePairing::CODE_MINUTES,
+        ];
+    }
+}

@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers\Personal\Api;
+
+use App\Http\Controllers\Controller;
+use App\Services\Devices\DevicePairing;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * The device side of pairing by a short code. A new device has no key yet, so these two calls need
+ * none. The device asks for a code and shows it. It then polls with the secret it was given until a
+ * signed-in person approves the code. The key is handed out once.
+ */
+class DevicePairingApiController extends Controller
+{
+    public function __construct(private readonly DevicePairing $pairing) {}
+
+    public function start(Request $request): JsonResponse
+    {
+        $d = $request->validate([
+            'name' => 'required|string|max:80',
+            'kind' => ['nullable', Rule::in(DevicePairing::KINDS)],
+        ]);
+
+        return response()->json($this->pairing->start($d['name'], $d['kind'] ?? 'other') + ['approve_at' => url('/settings/interfaces')], 201);
+    }
+
+    public function poll(Request $request): JsonResponse
+    {
+        $d = $request->validate(['poll_token' => 'required|string|size:48']);
+        $answer = $this->pairing->collect($d['poll_token']);
+
+        // 410 tells the device to stop: the code ran out, was refused, or the key was already collected.
+        return response()->json($answer, $answer['status'] === 'gone' ? 410 : 200);
+    }
+}

@@ -10,8 +10,10 @@ Statecraft answers as the owner of the voice key and checks that person's rights
 ## Install on a node with a microphone and speakers (Linux, PipeWire)
 1. `docker compose up -d whisper piper` after adding `docker-compose.voice-assistant.yml` to `COMPOSE_FILE`.
 2. `python3 -m venv ~/statecraft-voice/venv && ~/statecraft-voice/venv/bin/pip install -r requirements.txt`
-3. Create a key for the person Jarvis acts as, scope `assistant:voice` (Personal, Connections, or `ApiKeys::issue`).
-   Save it as `~/.config/statecraft-voice/api_key` with mode 600. Never commit it.
+3. Pair the satellite with the person Jarvis acts as: `~/statecraft-voice/venv/bin/python -m statecraft_voice.pair "Living room"`.
+   It shows a short code. The person types the code on the node under Settings, Apps and devices, and allows Voice.
+   The satellite then saves its own key (scope `assistant:voice`) as `~/.config/statecraft-voice/api_key` with mode 600.
+   Removing the device on that page revokes the key at once. A key made by hand on the same page also works. Never commit it.
 4. Copy `statecraft-voice.service` to `~/.config/systemd/user/`, then enable it.
 5. Settings go in `~/.config/statecraft-voice/settings.json` or `STATECRAFT_VOICE_<NAME>` variables (see `config.py`).
 

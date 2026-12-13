@@ -105,6 +105,16 @@ Route::middleware('auth')->prefix('settings/tools')->group(function () {
     Route::get('/list', [$tc, 'index'])->name('settings.tools.list');
     Route::post('/switch', [$tc, 'set'])->middleware('throttle:60,1,jv-tool-switch')->name('settings.tools.switch');
 });
+// Interfaces (W-0510, W-0532): install the web app, the person's keys, pair a device by a short code, and the paired devices.
+Route::middleware('auth')->prefix('settings/interfaces')->group(function () {
+    $ifc = \App\Http\Controllers\Personal\InterfacesController::class;
+    Route::get('/', [$ifc, 'show'])->name('settings.interfaces');
+    Route::get('/list', [$ifc, 'list'])->name('settings.interfaces.list');
+    Route::post('/pair/check', [$ifc, 'check'])->middleware('throttle:20,1,ifc-pair-check')->name('settings.interfaces.pair.check');
+    Route::post('/pair', [$ifc, 'approve'])->middleware('throttle:20,1,ifc-pair')->name('settings.interfaces.pair');
+    Route::delete('/devices/{id}', [$ifc, 'removeDevice'])->whereUuid('id')->name('settings.interfaces.devices.remove');
+    Route::put('/keys/{id}/expiry', [$ifc, 'keyExpiry'])->whereUuid('id')->middleware('throttle:30,1,ifc-key-expiry')->name('settings.interfaces.keys.expiry');
+});
 // Assistant memory: the person reads, edits, pins and deletes what the assistant remembers about them, and switches memory on or off.
 Route::middleware('auth')->prefix('settings/memory')->group(function () {
     $m = \App\Http\Controllers\Personal\MemoryController::class;

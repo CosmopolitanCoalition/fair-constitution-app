@@ -24,6 +24,7 @@ const items = computed(() => kitFilter([
     { id: 'services', href: '/connections/services', label: t('c_personal.set_nav_services'), hint: t('c_personal.set_nav_services_hint') },
     { id: 'keys', href: '/connections', label: t('c_personal.set_nav_keys'), hint: t('c_personal.set_nav_keys_hint') },
     { id: 'assistant-keys', href: '/assistant-keys', label: t('c_personal.aks_nav'), hint: t('c_personal.aks_nav_hint') },
+    { id: 'interfaces', href: '/settings/interfaces', label: t('c_personal.ifc_nav'), hint: t('c_personal.ifc_nav_hint') },
     { id: 'app', href: '/system/app', label: t('c_personal.set_nav_app'), hint: t('c_personal.set_nav_app_hint') },
     { id: 'access', href: '/system/accessibility', label: t('c_personal.set_nav_access'), hint: t('c_personal.set_nav_access_hint') },
     ...(page.props.auth?.user?.is_operator ? [{ id: 'people', href: '/node/people', label: t('c_personal.set_nav_people'), hint: t('c_personal.set_nav_people_hint') }] : []),

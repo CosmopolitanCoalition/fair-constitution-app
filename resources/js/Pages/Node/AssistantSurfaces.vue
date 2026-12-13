@@ -1,5 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import { Link } from '@inertiajs/vue3';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import NodeNav from '@/Components/Node/NodeNav.vue';
 import PreviewBanner from '@/Components/Node/PreviewBanner.vue';
@@ -10,15 +11,8 @@ import { useAssistant } from '@/composables/useAssistant.js';
 const props = defineProps({ surfaces: Array, levels: Array, external: Array });
 const { t } = useI18n();
 const { open, speechSupported } = useAssistant();
-const choices = useNodeChoices('surfaces', { on: Object.fromEntries(props.surfaces.map(s => [s.id, s.status !== 'planned'])), satellites: [], draft: { name: '', room: '' } });
+const choices = useNodeChoices('surfaces', { on: Object.fromEntries(props.surfaces.map(s => [s.id, s.status !== 'planned'])) });
 const tone = s => ({ built: 'success', partial: 'warning', planned: 'neutral' })[s] || 'neutral';
-function pair() {
-    const d = choices.value.draft;
-    if (!d.name.trim()) return;
-    choices.value.satellites.push({ id: Date.now().toString(36), name: d.name.trim(), room: d.room.trim(), state: 'waiting to pair' });
-    choices.value.draft = { name: '', room: '' };
-}
-const drop = id => { choices.value.satellites = choices.value.satellites.filter(s => s.id !== id); };
 </script>
 
 <template>
@@ -42,15 +36,8 @@ const drop = id => { choices.value.satellites = choices.value.satellites.filter(
 
         <section class="app-setting-card" aria-labelledby="sf-sat">
             <h2 id="sf-sat">{{ t('c_node.surfaces.satellites', 'Voice satellites and screens') }}</h2>
-            <form @submit.prevent="pair">
-                <label>{{ t('c_node.surfaces.sat_name', 'Name') }} <input v-model="choices.draft.name" maxlength="60" placeholder="Jarvis"></label>
-                <label>{{ t('c_node.surfaces.sat_room', 'Room') }} <input v-model="choices.draft.room" maxlength="60"></label>
-                <button class="btn btn--secondary">{{ t('c_node.surfaces.pair', 'Add a device to pair') }}</button>
-            </form>
-            <ul>
-                <li v-for="s in choices.satellites" :key="s.id">{{ s.name }} <span class="muted">{{ s.room }} · {{ s.state }}</span>
-                    <button type="button" class="btn btn--secondary btn--sm" @click="drop(s.id)">{{ t('c_node.remove', 'Remove') }}</button></li>
-            </ul>
+            <p>{{ t('c_node.surfaces.pair_note', 'A speaker, a TV or a phone is paired with a short code. Paired devices are listed there and can be removed.') }}</p>
+            <p><Link href="/settings/interfaces" class="btn btn--secondary">{{ t('c_node.surfaces.pair', 'Add a device to pair') }}</Link></p>
         </section>
 
         <section class="app-setting-card" aria-labelledby="sf-lv">
