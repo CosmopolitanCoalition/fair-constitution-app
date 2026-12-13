@@ -517,4 +517,14 @@ return [
         'hop_timeout_seconds' => (float) env('CGA_REACH_HOP_TIMEOUT_SECONDS', 2),
     ],
 
+    /*
+    | W-0499 - the relay a node offers to a linked box that cannot be reached from outside.
+    | network: the private range of the tunnels when the operator has saved none.
+    | port: the UDP port relayed boxes connect to when the operator has saved none.
+    */
+    'relay' => [
+        'network' => (string) env('CGA_RELAY_NETWORK', '10.88.0.0/24'),
+        'port' => (int) env('CGA_RELAY_PORT', 51820),
+    ],
+
 ];

@@ -434,6 +434,30 @@ services:
     networks:
       - fc_network
 
+  # --- Relay (opt-in: `--profile relay`) ---------------------------------
+  # A tunnel between a box behind a router and a box that relays for it (W-0499).
+  # Off by default:
+  #   docker compose exec app php artisan node:relay-config   # writes the settings files
+  #   docker compose --profile relay up -d relay
+  # The two boxes exchange public keys on the page "Names of this box". The private
+  # key of this box is only in the settings file the operator writes. It is never in .env.
+  # The relaying box listens on RELAY_PORT (UDP). A box behind a router needs no open port.
+  relay:
+    image: ${WIREGUARD_IMAGE:-lscr.io/linuxserver/wireguard:latest}
+    container_name: ${CONTAINER_PREFIX:-fc}_relay
+    restart: unless-stopped
+    profiles: ["relay"]
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    ports:
+      - "${RELAY_PORT:-51820}:${RELAY_PORT:-51820}/udp"
+    volumes:
+      - ./storage/app/relay:/config/wg_confs
+    networks:
+      - fc_network
+
   # ─── Redis 7 ─────────────────────────────────────────────────
   # ─── Redis queue instance (operator order 2026-08-30, the split) ──
   # Queues and worker leases must NEVER be evicted: the shared instance

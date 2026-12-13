@@ -419,6 +419,17 @@ Route::middleware('auth')->prefix('node/links')->group(function () {
     Route::post('/{id}/end', [$jl, 'end'])->whereUuid('id')->middleware('throttle:30,1,jv-node-links-end')->name('node.links.end');
 });
 
+// Names of this box (W-0497, W-0499): anyone signed in reads the DNS zone and the relays, the node operator saves addresses and offers, asks for or ends a relay.
+Route::middleware('auth')->prefix('node/zone')->group(function () {
+    $zr = \App\Http\Controllers\Node\ZoneRelayController::class;
+    Route::get('/', [$zr, 'page'])->name('node.zone');
+    Route::get('/data', [$zr, 'data'])->middleware('throttle:60,1,jv-node-zone-data')->name('node.zone.data');
+    Route::post('/', [$zr, 'save'])->middleware('throttle:20,1,jv-node-zone-save')->name('node.zone.save');
+    Route::post('/relay/offer', [$zr, 'offer'])->middleware('throttle:20,1,jv-node-zone-relay')->name('node.zone.relay.offer');
+    Route::post('/relay/ask', [$zr, 'ask'])->middleware('throttle:10,1,jv-node-zone-relay')->name('node.zone.relay.ask');
+    Route::post('/relay/{id}/end', [$zr, 'end'])->whereUuid('id')->middleware('throttle:20,1,jv-node-zone-relay')->name('node.zone.relay.end');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

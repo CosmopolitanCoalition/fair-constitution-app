@@ -141,3 +141,7 @@ Route::get('/geodata/seed/page', [GeodataController::class, 'seedPage'])
 // one, a withdrawal, or the end of a link. A message that arrives twice changes nothing.
 Route::post('/join-link', [JoinLinkController::class, 'receive'])
     ->middleware('federation.signed');
+
+// Relay for a box behind a router (W-0499) - a pinned peer asks for a relay over an approved link, or says that a relay ended.
+Route::post('/relay', [\App\Http\Controllers\Federation\RelayController::class, 'receive'])
+    ->middleware('federation.signed');
