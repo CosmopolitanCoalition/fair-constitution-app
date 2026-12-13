@@ -18995,6 +18995,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Registration is one transaction. AccountClosure service and the account:close command pass a household to the named successor and end the person's sessions. The real engine, handlers and registry run in HouseholdRealRegistryTest on sqlite (7 tests); HouseholdEngineTest 8 tests. Finding: no training gate applies to F-IND-012, F-ORG-007 or F-ORG-001. Not proven: the Postgres audit path. No page closes an account. Open ruling: a closing head whose hand-over is refused leaves the closed account as agent."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Registration is one transaction. AccountClosure service and the account:close command pass a household to the named successor and end the person's sessions. The real engine, handlers and registry run in HouseholdRealRegistryTest on sqlite (7 tests); HouseholdEngineTest 8 tests. Finding: no training gate applies to F-IND-012, F-ORG-007 or F-ORG-001. Not proven: the Postgres audit path. No page closes an account. Open ruling: a closing head whose hand-over is refused leaves the closed account as agent."
         }
       ]
     },
@@ -19026,6 +19030,10 @@
         {
           "date": "2026-11-03",
           "note": "Added from the operator node rulings of 2026-11-02 and 2026-11-03. Roadmap draft for operator review and refinement."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: relationship word and under-18 flag on a membership, a one-time 7-day invite link for a person with no account. Proof: HouseholdRolesTest (4 tests), page seen in Edge. The link is not bound to the email. Relationship words are read by no permission rule yet."
         },
         {
           "date": "2026-12-12",
@@ -19074,6 +19082,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: page /household (members, invitations, roles head, adult, child, guest), shared calendars, shared task lists and shared notes; the assistant reads them. Proof: HouseholdTest (3 tests) and the page seen in Edge. Not built: shared files, delegation presets, succession triggers."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: decision rule (record only, three choices), named successor as head, shared files (25 MB a file, members read, guests read only). Proof: HouseholdFilesTest (6), HouseholdRegisterTest (7), page seen in Edge. Not built: enforcement of the decision rule."
         },
         {
           "date": "2026-12-12",
@@ -19689,6 +19701,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: backup:restore-people and backup:restore-files (scratch target, hash check first, refusal over live rows without a flag). The size fault on the page is fixed. Proof: BackupRestoreTest (6 tests). backup:matrix ran on the demo box: 2 databases, 212 files, check passed. backup:files ran with 0 files. Fault found: the scheduler container on the demo box cannot start subprocesses since 2026-12-12 19:50 UTC, so no scheduled backup runs until it is restarted."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: backup:restore-people and backup:restore-files (scratch target, hash check first, refusal over live rows without a flag). The size fault on the page is fixed. Proof: BackupRestoreTest (6 tests). backup:matrix ran on the demo box: 2 databases, 212 files, check passed. backup:files ran with 0 files. Fault found: the scheduler container on the demo box cannot start subprocesses since 2026-12-12 19:50 UTC, so no scheduled backup runs until it is restarted."
         }
       ]
     },
@@ -19775,6 +19791,10 @@
         {
           "date": "2026-11-03",
           "note": "Added from the operator node rulings of 2026-11-02 and 2026-11-03. Roadmap draft for operator review and refinement."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: backup:database, table by table, leaves out the simulated mass by a size rule, resumable. Not run. No restore command for it."
         },
         {
           "date": "2026-12-12",
@@ -19874,6 +19894,10 @@
         {
           "date": "2026-11-03",
           "note": "Added from the operator ruling on the personal assistant (page 15 of the node mesh diagram). Roadmap draft for operator review and refinement."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: one check for every tool call, decided at call time from current derived roles, switches and the store class; refusals recorded. Proof: AssistantPermissionsTest (7 tests), AssistantAccessTest (9 tests). The real RoleService on Postgres is not tested in this check."
         }
       ]
     },
@@ -19909,6 +19933,10 @@
         {
           "date": "2026-11-03",
           "note": "Operator ruled the two assistant questions (permissions by civic role and post-relationship policy; subkey relationships with per-subkey quota). Row updated."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: memories sealed per person, propose then confirm, page /settings/memory, spoken remember, forget and what do you know, recall of at most 6, guest refused. Proof: AssistantMemoryTest (8 tests); keep, recall and forget ran live on the demo box. Not built: per-role datastore permissions, memory following the person across nodes."
         }
       ]
     },
@@ -19944,6 +19972,10 @@
         {
           "date": "2026-11-03",
           "note": "Operator ruled the two assistant questions (permissions by civic role and post-relationship policy; subkey relationships with per-subkey quota). Row updated."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: order of self-hosted model, own key and shared key. Proof: AssistantKeysetTest (5 tests) with a faked client. No real provider was called."
         }
       ]
     },
@@ -19976,6 +20008,10 @@
         {
           "date": "2026-11-03",
           "note": "Added from the operator ruling on the personal assistant (page 15 of the node mesh diagram). Roadmap draft for operator review and refinement."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: node model the operator shares, daily number per person, first-login step. Proof: AssistantFirstLoginTest (7 tests). No real model was called."
         }
       ]
     },
@@ -20084,6 +20120,10 @@
         {
           "date": "2026-11-04",
           "note": "First part built (67c60ed3): AssistantAccess decides every tool run at run time from the owner store rights, tool switches and store ownership; shared-owner stores are refused until owner policies exist. 5 unit tests. Open: owner policies for household, organization and community stores, role-term toolkits, relationship-end rules."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built in the same check as W-0516. Not built: relationship-end rules, owner policies set by heads and officers."
         }
       ]
     },
@@ -20176,6 +20216,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: the approval card inside the drawer, and the one item in front (task, event, contact, note) sent with the request after an ownership check. Proof: AssistantDrawerApprovalTest (6 tests), drawer pin (11 tests). Not seen in a browser with a model connected."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: the approval card inside the drawer, and the one item in front (task, event, contact, note) sent with the request after an ownership check. Proof: AssistantDrawerApprovalTest (6 tests), drawer pin (11 tests). Not seen in a browser with a model connected."
         }
       ]
     },
@@ -20210,6 +20254,10 @@
         {
           "date": "2026-11-03",
           "note": "Added when the node surfaces and assistant drawer shipped as pages (commit c99866a3). The pages hold choices in the browser. This row wires them to the server."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: ToolCatalog owns the tool list; switches by node, household and person; page /settings/tools. Proof: ToolCatalogTest (4 tests), page seen in Edge. Not built: dry run of a tool, the n8n read of the catalog."
         }
       ]
     },
@@ -20278,6 +20326,10 @@
         {
           "date": "2026-11-03",
           "note": "Added when the node surfaces and assistant drawer shipped as pages (commit c99866a3). The pages hold choices in the browser. This row wires them to the server."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: /connections/services shows each service as numbered steps; the key is pasted on the card and stored in the vault; 33 connector templates. Open until one service is connected by the operator."
         },
         {
           "date": "2026-12-12",
@@ -20405,6 +20457,10 @@
         {
           "date": "2026-11-03",
           "note": "Added when the node surfaces and assistant drawer shipped as pages (commit c99866a3). The pages hold choices in the browser. This row wires them to the server."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: issue, quota by requests and tokens, expiry, revoke, use log. Proof: AssistantKeysetTest. Not built: sharing between node operators across nodes."
         }
       ]
     },
@@ -20439,6 +20495,10 @@
         {
           "date": "2026-11-03",
           "note": "Added when the node surfaces and assistant drawer shipped as pages (commit c99866a3). The pages hold choices in the browser. This row wires them to the server."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. See W-0517. Not built: owner policy for sealed notes, sync across nodes."
         }
       ]
     },
@@ -20510,6 +20570,10 @@
         {
           "date": "2026-11-03",
           "note": "Added when the node surfaces and assistant drawer shipped as pages (commit c99866a3). The pages hold choices in the browser. This row wires them to the server."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: NodeKits is the one owner of \"is this kit on\". A kit that is off hides its menu entries, refuses its pages with a plain page and removes its assistant tools. Migration turned Household on for existing boxes. Proof: NodeKitSwitchTest (12 tests). Not seen in a browser: the switch page needs the operator sign-in. API-key routes are not gated."
         },
         {
           "date": "2026-12-12",
@@ -20704,6 +20768,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: a PIN take-over holds operator rights off, guest turns do not use a member's model key, idle return to the picker (default 15 minutes), remote and touch focus order, passkey take-over test. Proof: DisplayProofTest (4 tests), SharedDisplayTest (4 tests). Not seen on the kiosk."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: a PIN take-over holds operator rights off, guest turns do not use a member's model key, idle return to the picker (default 15 minutes), remote and touch focus order, passkey take-over test. Proof: DisplayProofTest (4 tests), SharedDisplayTest (4 tests). Not seen on the kiosk."
         }
       ]
     },
@@ -20852,6 +20920,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: scenes (speaker, grid, screen with inset), title strip, name strip, picture overlay, switch while live. Proof: BroadcastScenesTest (6 tests), broadcastScenes JS pin (9 tests). The canvas was not seen in a browser."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: scenes (speaker, grid, screen with inset), title strip, name strip, picture overlay, switch while live. Proof: BroadcastScenesTest (6 tests), broadcastScenes JS pin (9 tests). The canvas was not seen in a browser."
         }
       ]
     },
@@ -20899,6 +20971,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: stream-key connectors for YouTube, Twitch and Facebook Live (one paste, no app registration) beside the sign-in connectors. Fan-out to an RTMP address is proven against the node's own stream server. No outside provider proven: needs the operator's stream keys."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: Facebook sign-in connector with a Page id and a live-video start. Unproven against Facebook."
         },
         {
           "date": "2026-12-12",
@@ -20966,6 +21042,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: page /broadcasts/send starts a stream sent from OBS or another node, shows the address and key once, lists running and recent broadcasts. Proof: PushBroadcastTest (3 tests), page seen in Edge. Not run with OBS."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: page /broadcasts/send starts a stream sent from OBS or another node, shows the address and key once, lists running and recent broadcasts. Proof: PushBroadcastTest (3 tests), page seen in Edge. Not run with OBS."
         }
       ]
     },
@@ -21010,6 +21090,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: each person broadcasts from their own accounts, the room lists who is live, the room owner and the operator can end one. Proof: RoomBroadcastTest. Not yet run with two real people."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: everyone in a room sees who broadcasts it and to which kind of place; several people broadcast one room; ending one leaves the others. Proof: RoomBroadcastTest (5 tests). Not run with two live people."
         },
         {
           "date": "2026-12-12",
@@ -21223,6 +21307,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node."
         }
       ]
     },
@@ -21259,6 +21347,10 @@
         {
           "date": "2026-12-09",
           "note": "Built as host-admin/box_admin.py, no web route. Refusals and tests seen on the box. The approval click and a deployment are not yet seen: owner to test."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: fixed catalogue of named actions, approval before a change action, run record, refused on a display. Proof: AdminCommandLabTest (8 tests); \"show disk use\" answered live on the demo box."
         }
       ]
     },
@@ -21295,6 +21387,10 @@
         {
           "date": "2026-12-09",
           "note": "Built as host-admin/box_admin.py, no web route. Refusals and tests seen on the box. The approval click and a deployment are not yet seen: owner to test."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: the owner records an idea or a fault, lists them, exports a file. Not built: stage, check and deploy a change."
         }
       ]
     },
@@ -21327,6 +21423,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Sonos control (play, pause, skip, volume) is built as a direct connector with spoken commands. Playing chosen music to a speaker is not built."
         },
         {
           "date": "2026-12-12",
@@ -21427,6 +21527,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Texts by voice answer \"not set up on this node\" through one provider interface. No provider adapter."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Texts by voice answer \"not set up on this node\" through one provider interface. No provider adapter."
         }
       ]
     },
@@ -21467,6 +21571,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: routines (fixed safe steps) run by voice, time of day or button, page /workspace/routines, spoken task commands. Proof: RoutinesTest (6 tests), page seen in Edge. Not built: menu entry, room voice loop reading a scheduled run aloud, dashboards."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: routines (fixed safe steps) run by voice, time of day or button, page /workspace/routines, spoken task commands. Proof: RoutinesTest (6 tests), page seen in Edge. Not built: menu entry, room voice loop reading a scheduled run aloud, dashboards."
         }
       ]
     },
@@ -21499,6 +21607,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator order."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: the model reads the screen title, path, page text (marked as content) and recent pages, for the drawer and for a room display. Memory the user edits exists as guide notes. Not checked against each J row."
         },
         {
           "date": "2026-12-12",
@@ -21634,6 +21746,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Every connector template now has the numbered steps on its card. The longer recipe format exists for Home Assistant only."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Every connector template now has the numbered steps on its card. The longer recipe format exists for Home Assistant only."
         }
       ]
     },
@@ -21665,6 +21781,10 @@
         {
           "date": "2026-12-09",
           "note": "Added on operator ruling."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Operator correction 2026-12-12: direct device control is allowed and Home Assistant is one route. Built: direct connectors for Sonos, UPnP, Roku, WLED, Shelly, Tasmota, Hue, Kodi, MusicCast, Denon and LG webOS with spoken control. No real device proven."
         },
         {
           "date": "2026-12-12",
@@ -21751,6 +21871,10 @@
         {
           "date": "2026-12-09",
           "note": "Operator: port these."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: brain adapter, agent run by a queued job, owner only, off by default, folder list, time limit, run record. Proof: CodingAgentBrainTest (10 tests) with a faked process. No real agent was installed or run. The process is not sandboxed."
         }
       ]
     },
@@ -21833,6 +21957,10 @@
         {
           "date": "2026-12-09",
           "note": "Operator: port these."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: capture with consent each time, size cap, vision flag on the model, kept only on request. Proof: ScreenPictureRequestTest (7 tests). Fault found and fixed at deploy: the consent rule refused every chat request without a picture. Not seen with a vision model."
         }
       ]
     },
@@ -21915,6 +22043,10 @@
         {
           "date": "2026-12-09",
           "note": "Operator: port these."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: a connected Microsoft or Google account copies the 50 newest inbox messages (AccountSync, scopes Mail.Read and gmail.readonly), every 30 minutes and on request. Proof: AccountSyncTest with faked providers. Open until the operator connects a real account. IMAP mailboxes are not built."
         },
         {
           "date": "2026-12-12",

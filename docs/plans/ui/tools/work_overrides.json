@@ -662,6 +662,66 @@
    "note": "Desk 2026-12-12. The operator answered all three. Name shape: as drawn in NODE_MESH_AND_DATA_SHARING.drawio pages 5 and 6 (the community tree is the DNS tree, each box serves its own zone, parent delegates to child). Domains and certificates: managed as owned credentials with renewal, same asset structure. Home reach: every node can be a community node and relay; a home may run internal DNS. Answers are in the rubric questions.",
    "date": "2026-12-12",
    "title": "Rule the three DNS questions"
+  },
+  "W-0517": {
+   "note": "Desk 2026-12-12, fleet 3. Built: memories sealed per person, propose then confirm, page /settings/memory, spoken remember, forget and what do you know, recall of at most 6, guest refused. Proof: AssistantMemoryTest (8 tests); keep, recall and forget ran live on the demo box. Not built: per-role datastore permissions, memory following the person across nodes.",
+   "date": "2026-12-12",
+   "title": "Personal assistant memory store"
+  },
+  "W-0531": {
+   "note": "Desk 2026-12-12, fleet 3. See W-0517. Not built: owner policy for sealed notes, sync across nodes.",
+   "date": "2026-12-12",
+   "title": "Assistant memory store"
+  },
+  "W-0516": {
+   "note": "Desk 2026-12-12, fleet 3. Built: one check for every tool call, decided at call time from current derived roles, switches and the store class; refusals recorded. Proof: AssistantPermissionsTest (7 tests), AssistantAccessTest (9 tests). The real RoleService on Postgres is not tested in this check.",
+   "date": "2026-12-12",
+   "title": "Assistant permission check: toolkits follow the user's current roles"
+  },
+  "W-0522": {
+   "note": "Desk 2026-12-12, fleet 3. Built in the same check as W-0516. Not built: relationship-end rules, owner policies set by heads and officers.",
+   "date": "2026-12-12",
+   "title": "Enforce datastore policy in the permission check"
+  },
+  "W-0525": {
+   "note": "Desk 2026-12-12, fleet 3. Built: ToolCatalog owns the tool list; switches by node, household and person; page /settings/tools. Proof: ToolCatalogTest (4 tests), page seen in Edge. Not built: dry run of a tool, the n8n read of the catalog.",
+   "date": "2026-12-12",
+   "title": "Tool catalog service and per-owner switches"
+  },
+  "W-0518": {
+   "note": "Desk 2026-12-12, fleet 3. Built: order of self-hosted model, own key and shared key. Proof: AssistantKeysetTest (5 tests) with a faked client. No real provider was called.",
+   "date": "2026-12-12",
+   "title": "Assistant keyset: self-hosted, personal cloud and community-issued keys"
+  },
+  "W-0530": {
+   "note": "Desk 2026-12-12, fleet 3. Built: issue, quota by requests and tokens, expiry, revoke, use log. Proof: AssistantKeysetTest. Not built: sharing between node operators across nodes.",
+   "date": "2026-12-12",
+   "title": "Subkey issue and quota"
+  },
+  "W-0519": {
+   "note": "Desk 2026-12-12, fleet 3. Built: node model the operator shares, daily number per person, first-login step. Proof: AssistantFirstLoginTest (7 tests). No real model was called.",
+   "date": "2026-12-12",
+   "title": "Assistant from the first login: operator key in onboarding"
+  },
+  "W-0566": {
+   "note": "Desk 2026-12-12, fleet 3. Built: capture with consent each time, size cap, vision flag on the model, kept only on request. Proof: ScreenPictureRequestTest (7 tests). Fault found and fixed at deploy: the consent rule refused every chat request without a picture. Not seen with a vision model.",
+   "date": "2026-12-12",
+   "title": "Screenshot on request"
+  },
+  "W-0564": {
+   "note": "Desk 2026-12-12, fleet 3. Built: brain adapter, agent run by a queued job, owner only, off by default, folder list, time limit, run record. Proof: CodingAgentBrainTest (10 tests) with a faked process. No real agent was installed or run. The process is not sandboxed.",
+   "date": "2026-12-12",
+   "title": "Coding agent as the assistant brain"
+  },
+  "W-0552": {
+   "note": "Desk 2026-12-12, fleet 3. Built: fixed catalogue of named actions, approval before a change action, run record, refused on a display. Proof: AdminCommandLabTest (8 tests); \"show disk use\" answered live on the demo box.",
+   "date": "2026-12-12",
+   "title": "Admin command mode, owner only"
+  },
+  "W-0553": {
+   "note": "Desk 2026-12-12, fleet 3. Built: the owner records an idea or a fault, lists them, exports a file. Not built: stage, check and deploy a change.",
+   "date": "2026-12-12",
+   "title": "Self-improvement lab, owner only"
   }
  }
 }
