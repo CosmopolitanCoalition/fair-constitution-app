@@ -1,0 +1,191 @@
+<?php
+
+namespace App\Http\Controllers\Personal;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\Auth\Passkeys;
+use App\Services\Household\SharedDisplay;
+use App\Support\DisplaySession;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Inertia;
+
+/**
+ * The person picker of a shared display, the display PIN, and guest mode.
+ *
+ * A shared display is a TV kiosk session. A member of its household takes it over with their own
+ * passkey or their display PIN. A guest reads what the household shares and saves nothing.
+ */
+class DisplayController extends Controller
+{
+    /** Wrong PIN tries allowed for one person in fifteen minutes, and in one day. */
+    private const TRIES_SHORT = 5;
+
+    private const TRIES_DAY = 20;
+
+    public function __construct(private readonly SharedDisplay $display) {}
+
+    /** The picker page. Any signed-in person may open it. Only a shared display can act on it. */
+    public function show(Request $r)
+    {
+        return Inertia::render('Personal/DisplayPicker', $this->state($r));
+    }
+
+    public function people(Request $r)
+    {
+        return $this->state($r);
+    }
+
+    /** A member takes the display over with their display PIN. Wrong tries are counted per person. */
+    public function unlock(Request $r)
+    {
+        $this->kiosk($r);
+        $d = $r->validate(['user_id' => 'required|uuid', 'pin' => ['required', 'string', 'regex:/^\d{4,8}$/']]);
+        $household = $this->display->household($r);
+        abort_unless($this->display->isMember($household, $d['user_id']), 404);
+        if (! $this->display->hasPin($d['user_id'])) {
+            return response()->json(['message' => 'This person has no display PIN yet. They set one on their own Security page.'], 422);
+        }
+        [$short, $day] = ['display-pin:'.$d['user_id'], 'display-pin-day:'.$d['user_id']];
+        if (RateLimiter::tooManyAttempts($short, self::TRIES_SHORT) || RateLimiter::tooManyAttempts($day, self::TRIES_DAY)) {
+            $wait = max(RateLimiter::availableIn($short), RateLimiter::tooManyAttempts($day, self::TRIES_DAY) ? RateLimiter::availableIn($day) : 0);
+
+            return response()->json(['message' => 'Too many wrong tries. Wait, then try again.', 'retry_after' => $wait], 429);
+        }
+        if (! $this->display->checkPin($d['user_id'], $d['pin'])) {
+            RateLimiter::hit($short, 900);
+            RateLimiter::hit($day, 86400);
+
+            return response()->json(['message' => 'That PIN is not right.'], 422);
+        }
+        RateLimiter::clear($short);
+        RateLimiter::clear($day);
+
+        return $this->switchTo($r, $d['user_id'], $household, 'pin');
+    }
+
+    /** The passkey request for one member. The challenge is kept in the display session. */
+    public function passkeyOptions(Request $r, Passkeys $passkeys)
+    {
+        $this->kiosk($r);
+        $d = $r->validate(['user_id' => 'required|uuid']);
+        abort_unless($this->display->isMember($this->display->household($r), $d['user_id']), 404);
+
+        return response()->json($passkeys->assertionOptions($r, $d['user_id']));
+    }
+
+    /** A member takes the display over with their passkey. The passkey must belong to a member of the household. */
+    public function passkey(Request $r, Passkeys $passkeys)
+    {
+        $this->kiosk($r);
+        $d = $r->validate([
+            'id' => 'required|string|max:1400', 'clientDataJSON' => 'required|string|max:4000',
+            'authenticatorData' => 'required|string|max:4000', 'signature' => 'required|string|max:4000',
+        ]);
+        $household = $this->display->household($r);
+        $userId = $passkeys->assert($r, $d['id'], $d['clientDataJSON'], $d['authenticatorData'], $d['signature']);
+        abort_unless($userId !== null && $this->display->isMember($household, $userId), 422, 'That passkey was not accepted.');
+
+        return $this->switchTo($r, $userId, $household, 'passkey');
+    }
+
+    /** Start guest mode. It needs one member who can unlock the display afterwards. */
+    public function guest(Request $r)
+    {
+        $this->kiosk($r);
+        $household = $this->display->household($r);
+        $canUnlock = collect($this->display->people($household))->contains(fn ($p) => $p['has_pin'] || $p['has_passkey']);
+        abort_unless($canUnlock, 422, 'Nobody in the household has a display PIN or a passkey yet. Set one first, so the display can be unlocked after the guest.');
+        $this->display->enterGuest($r);
+
+        return response()->json(['redirect' => '/display/guest']);
+    }
+
+    /** The guest page. Outside guest mode it is the picker. */
+    public function guestPage(Request $r)
+    {
+        if (! DisplaySession::isGuest($r)) {
+            return redirect('/display');
+        }
+
+        return Inertia::render('Personal/DisplayGuest', $this->display->shared($this->display->household($r)));
+    }
+
+    /** What the household shares with guests, as data. */
+    public function guestData(Request $r)
+    {
+        abort_unless(DisplaySession::isGuest($r), 403, 'This is for guest mode only.');
+
+        return $this->display->shared($this->display->household($r));
+    }
+
+    /** The guest leaves. The display locks and shows the picker. */
+    public function leaveGuest(Request $r)
+    {
+        if (DisplaySession::isGuest($r)) {
+            $this->display->leaveGuest($r);
+        }
+
+        return response()->json(['redirect' => '/display']);
+    }
+
+    /** A person sets their own display PIN. It asks for the account password, as the other sign-in settings do. */
+    public function setPin(Request $r)
+    {
+        $this->ownDevice($r);
+        $d = $r->validate(['pin' => 'required|string|max:8', 'password' => 'required|string']);
+        abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, 'Password is not correct.');
+        $problem = $this->display->pinProblem($d['pin']);
+        abort_if($problem !== null, 422, (string) $problem);
+        $uid = (string) $r->user()->id;
+        $this->display->setPin($uid, $d['pin']);
+        RateLimiter::clear('display-pin:'.$uid);
+        RateLimiter::clear('display-pin-day:'.$uid);
+
+        return response()->json(['set' => true]);
+    }
+
+    public function clearPin(Request $r)
+    {
+        $this->ownDevice($r);
+        $this->display->clearPin((string) $r->user()->id);
+
+        return response()->json(['set' => false]);
+    }
+
+    private function switchTo(Request $r, string $userId, string $household, string $by)
+    {
+        $user = User::query()->find($userId);
+        abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 422, 'That account is not available.');
+        $this->display->become($r, $user, $household, $by);
+
+        return response()->json(['redirect' => '/workspace']);
+    }
+
+    /** @return array{kiosk: bool, mode: ?string, me: string, people: list<array<string, mixed>>} */
+    private function state(Request $r): array
+    {
+        $kiosk = DisplaySession::isKiosk($r);
+        $mode = DisplaySession::mode($r);
+
+        return [
+            'kiosk' => $kiosk, 'mode' => $mode,
+            // While the display is locked or with a guest, nobody is "the current person".
+            'me' => $mode === null ? (string) $r->user()->id : '',
+            'people' => $kiosk ? $this->display->people($this->display->household($r)) : [],
+        ];
+    }
+
+    private function kiosk(Request $r): void
+    {
+        abort_unless(DisplaySession::isKiosk($r), 403, 'Only a shared display can do this.');
+    }
+
+    /** The PIN is changed from the person's own sign-in, never from a display that a PIN, a guest or a lock holds. */
+    private function ownDevice(Request $r): void
+    {
+        abort_if(DisplaySession::mode($r) !== null || DisplaySession::openedByPin($r), 403, 'Change your display PIN from your own device.');
+    }
+}

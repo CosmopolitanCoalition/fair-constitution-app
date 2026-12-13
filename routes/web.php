@@ -112,6 +112,22 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::post('/{id}/spaces', [$h, 'space'])->whereUuid('id');
 });
 
+// Shared display: the person picker, unlock by display PIN or passkey, guest mode, and the person's own display PIN.
+Route::middleware('auth')->prefix('display')->group(function () {
+    $d = \App\Http\Controllers\Personal\DisplayController::class;
+    Route::get('/', [$d, 'show'])->name('display.picker');
+    Route::get('/people', [$d, 'people'])->middleware('throttle:60,1,jv-display-people')->name('display.people');
+    Route::post('/unlock', [$d, 'unlock'])->middleware('throttle:30,1,jv-display-unlock')->name('display.unlock');
+    Route::post('/passkey/options', [$d, 'passkeyOptions'])->middleware('throttle:20,1,jv-display-passkey-options')->name('display.passkey.options');
+    Route::post('/passkey', [$d, 'passkey'])->middleware('throttle:20,1,jv-display-passkey')->name('display.passkey');
+    Route::post('/guest', [$d, 'guest'])->middleware('throttle:20,1,jv-display-guest')->name('display.guest.start');
+    Route::get('/guest', [$d, 'guestPage'])->name('display.guest');
+    Route::get('/guest/data', [$d, 'guestData'])->middleware('throttle:60,1,jv-display-guest-data')->name('display.guest.data');
+    Route::post('/guest/leave', [$d, 'leaveGuest'])->name('display.guest.leave');
+    Route::put('/pin', [$d, 'setPin'])->middleware('throttle:10,1,jv-display-pin')->name('display.pin.set');
+    Route::delete('/pin', [$d, 'clearPin'])->name('display.pin.clear');
+});
+
 // Room broadcasts: a person in a live room sends it out through this node's stream server.
 Route::middleware('auth')->prefix('broadcasts')->group(function () {
     $b = \App\Http\Controllers\Broadcast\BroadcastController::class;

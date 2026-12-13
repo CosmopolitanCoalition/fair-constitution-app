@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Support\DisplaySession;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Keeps a shared display inside its scope.
+ *
+ * In guest mode the display reaches the person picker, the guest page and the assistant, and nothing
+ * else. Every other address is refused, so a guest reads only what the household shares and writes
+ * nothing. After a guest leaves, the display is locked: it reaches the picker only, until a member
+ * unlocks it. A display a member opened with a PIN cannot change keys, stored secrets or sign-in
+ * settings: a short PIN must not be the way to a new passkey.
+ */
+class ScopeSharedDisplay
+{
+    /** Reachable while the display is locked or in guest mode. The device's own sign-in link is the way back in. */
+    private const PICKER = ['kiosk/enter', 'display', 'display/people', 'display/unlock', 'display/passkey', 'display/passkey/options', 'display/guest', 'display/guest/leave'];
+
+    /** Reachable in guest mode only. */
+    private const GUEST = ['display/guest/data', 'node/assistant/chat'];
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (! $request->hasSession()) {
+            return $next($request);
+        }
+        $mode = DisplaySession::mode($request);
+        if ($mode === null) {
+            if (DisplaySession::openedByPin($request) && ! $request->isMethodSafe() && $request->is('connections', 'connections/*', 'display/pin')) {
+                return $this->refuse($request, 'A display opened with a PIN cannot change sign-in settings. Use your own device.', '/display');
+            }
+
+            return $next($request);
+        }
+        if ($request->is(...self::PICKER) || ($mode === 'guest' && $request->is(...self::GUEST))) {
+            return $next($request);
+        }
+
+        return $mode === 'guest'
+            ? $this->refuse($request, 'Guest mode shows only what the household shares. It does not change or save anything.', '/display/guest')
+            : $this->refuse($request, 'This display is locked. Pick a person to go on.', '/display');
+    }
+
+    /** A page request goes back to the display page. Anything else gets a plain refusal. */
+    private function refuse(Request $request, string $message, string $to): Response
+    {
+        if ($request->isMethodSafe() && ! $request->expectsJson()) {
+            return redirect($to);
+        }
+
+        return response()->json(['message' => $message], 403);
+    }
+}

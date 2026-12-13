@@ -26,6 +26,8 @@ class ConversationsApiController extends Controller
 
     public function store(Request $r)
     {
+        // A guest on a shared display saves no conversation.
+        \App\Support\DisplaySession::refuseGuestWrite($r);
         $d = $r->validate(['title' => 'nullable|string|max:120']);
         $id = self::create((string) $r->user()->id, $d['title'] ?? 'New conversation', 'chat');
 
@@ -63,6 +65,7 @@ class ConversationsApiController extends Controller
 
     public function send(Request $r, string $id, \App\Services\Assistant\Conversations $conversations)
     {
+        \App\Support\DisplaySession::refuseGuestWrite($r);
         $c = $this->own($r, $id);
         $d = $r->validate(['message' => 'required|string|max:2000']);
         $reply = $conversations->turn($c, (string) $r->user()->id, $d['message']);

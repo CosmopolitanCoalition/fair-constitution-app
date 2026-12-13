@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
 use App\Services\Assistant\AssistantService;
+use App\Services\Household\SharedDisplay;
+use App\Support\DisplaySession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,6 +27,11 @@ class AssistantChatController extends Controller
             'screen.trail' => ['nullable', 'array', 'max:8'],
             'screen.trail.*' => ['string', 'max:200'],
         ]);
+
+        // A guest on a shared display gets the read-only assistant: shared household items only, no screen, nothing saved.
+        if (DisplaySession::isGuest($request)) {
+            return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['guest_household' => app(SharedDisplay::class)->household($request)]));
+        }
 
         return response()->json($assistant->reply((string) $request->user()->id, $data['message'], $data['history'] ?? [], ['screen' => $data['screen'] ?? null]));
     }
