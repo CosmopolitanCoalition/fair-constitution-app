@@ -10,12 +10,29 @@
   box_admin.py lab propose "<summary>"            check, show the changes on screen, deploy only after a click
   box_admin.py lab undo                           put back what the last deployment replaced
 
+The change lab of the website (W-0553, W-0564). The node owner reads and approves each change on the
+lab page. These verbs print one JSON document. They only work in a separate git working copy of this
+repository; the live tree is changed only by tree-apply and tree-rollback.
+
+  box_admin.py lab tree-status                    is there a working copy, a coding agent and php
+  box_admin.py lab tree-open                      a fresh working copy at the live commit
+  box_admin.py lab tree-diff                      the change in the working copy, its files and its hash
+  box_admin.py lab tree-check [tests/...Test.php ...]   syntax checks of the changed files, then the named tests
+  box_admin.py lab tree-agent --seconds N --bytes M     the coding agent works in the working copy (request on stdin)
+  box_admin.py lab tree-apply <id> --hash <sha256>      deploy the approved change (the diff on stdin), backup first
+  box_admin.py lab tree-rollback <id>             undo the last applied change
+  box_admin.py lab agent-set <program> [args...]  the owner names the coding agent program, at the box
+  box_admin.py lab agent-clear                    the owner removes it
+
 There is no network listener and no web route. Approval is a click on the box's own display (swaynag).
+For the tree verbs the approval is the owner's click on the lab page, for that exact diff: tree-apply
+checks the hash of the diff it is given and of the working copy against the approved hash.
 Limit, stated plainly: a program already running as this user can get around any check made by this user.
 The checks stop mistakes, and stop an assistant that is only given this command. They are not a sandbox.
 Based on the admin mode and the lab of the Voyager assistant.
 """
 import difflib
+import hashlib
 import json
 import os
 import re
@@ -234,6 +251,477 @@ def undo():
     return 0
 
 
+# ---------------------------------------------------------------- the change lab of the website
+# Paths a change of the lab may never touch. The same list is in app/Services/Admin/Lab/ChangeLabGuard.php,
+# and a test checks that the two lists agree. A path is refused when it is one of these files or lies
+# under one of these folders (an entry that ends in "/"). Any part of a path that starts with ".env" is refused too.
+TREE_NEVER = (
+    # the lab's own code
+    "app/Services/Admin/", "app/Http/Controllers/Node/ChangeLabController.php", "app/Jobs/Admin/",
+    "config/change_lab.php", "resources/js/Pages/Node/ChangeLab.vue",
+    "database/migrations/2027_01_03_190000_create_change_lab_tables.php", "tests/Feature/ChangeLabTest.php",
+    # the approval and the audit code
+    "app/Services/Assistant/Approvals.php", "app/Services/Assistant/AssistantAccess.php", "app/Services/Assistant/Permit.php",
+    "app/Services/Assistant/Brain/", "app/Http/Controllers/Personal/OverlayController.php",
+    "app/Services/AuditService.php", "app/Models/AuditEntry.php", "app/Services/ChainReconciliationService.php",
+    # the credential vault, the sign-in and the wiring of the app
+    "app/Services/Credentials/", "app/Services/Auth/", "app/Http/Controllers/Auth/", "app/Http/Middleware/",
+    "app/Support/DisplaySession.php", "app/Models/User.php", "app/Providers/", "config/auth.php", "config/session.php", "bootstrap/",
+    # the protected files named in CLAUDE.md
+    "app/Services/VoteCountingService.php", "app/Domain/Counting/", "app/Services/DistrictingService.php",
+    "app/Services/ElectionLifecycleService.php", "app/Services/ConstitutionalValidator.php",
+    "app/Services/Organizations/CoDeterminationService.php", "app/Models/ConstitutionalSettings.php",
+    "app/Models/Jurisdiction.php", "database/schema/pgsql-schema.sql",
+    # this program, the repository itself and its hooks
+    "host-admin/", ".git/", ".github/", ".githooks/",
+)
+TREE_TEST = re.compile(r"^tests/[A-Za-z0-9_/]+Test\.php$")
+CHANGE_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+LINK_MODE = re.compile(r"^(?:(?:new file|deleted file|old|new) mode 1[26]0000|index [0-9a-f]+\.\.[0-9a-f]+ 1[26]0000)$")
+CHECK_S, DEPLOY_S, AGENT_MIN_S, AGENT_MAX_S, AGENT_MIN_B, AGENT_MAX_B, REQUEST_MAX = 600, 1800, 10, 1800, 4096, 524288, 65536
+
+
+def tree_dir():
+    return os.path.join(STATE, "tree")
+
+
+def applied_dir():
+    return os.path.join(STATE, "applied")
+
+
+def lab_settings():
+    """Optional settings of this box in STATE/lab.json: "app_exec" (how to run a command in the app) and "php"."""
+    try:
+        with open(os.path.join(STATE, "lab.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def argv_setting(name, default):
+    v = lab_settings().get(name)
+    return list(v) if isinstance(v, list) and v and all(isinstance(x, str) and x for x in v) else default
+
+
+def app_exec():
+    return argv_setting("app_exec", ["docker", "compose", "exec", "-T", "app"])
+
+
+def php():
+    return argv_setting("php", ["php"])
+
+
+def never_path(path):
+    """True when a change of the lab may never touch this repository path."""
+    p = path.replace("\\", "/")
+    if not p or "\0" in p or p.startswith("/") or re.match(r"^[A-Za-z]:", p) or ".." in p.split("/"):
+        return True
+    low = p.lower()
+    if any(part.startswith(".env") for part in low.split("/")):
+        return True
+    return any(low == n.lower().rstrip("/") or (n.endswith("/") and low.startswith(n.lower())) for n in TREE_NEVER)
+
+
+def sha(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def emit(**d):
+    """The one JSON document a tree verb prints. The exit code is 0 when ok is true."""
+    print(json.dumps(d))
+    return 0 if d.get("ok") else 1
+
+
+def git(args, cwd, inp=None, timeout=120, strict=False):
+    kw = {"input": inp} if inp is not None else {"stdin": subprocess.DEVNULL}
+    return subprocess.run(["git", "-C", cwd] + args, capture_output=True, text=True, encoding="utf-8",
+                          errors="strict" if strict else "replace", timeout=timeout, **kw)
+
+
+def patch_files(patch):
+    """The repository paths a git diff touches, on both sides. None for a binary change, a symbolic link, a submodule or a name that is not plain."""
+    files, in_hunk = [], False
+    for line in patch.splitlines():
+        if line.startswith("diff --git "):
+            in_hunk = False
+            m = re.match(r"^diff --git a/(\S+) b/(\S+)$", line)
+            if not m:
+                return None
+            files += [m.group(1), m.group(2)]
+        elif in_hunk and line[:1] in (" ", "+", "-", "\\", ""):
+            continue
+        elif line.startswith("@@ "):
+            in_hunk = True
+        elif line.startswith(("Binary files ", "GIT binary patch")):
+            return None
+        elif LINK_MODE.match(line):
+            # A symbolic link or a submodule can point outside the files read here (a link to .env in public/).
+            return None
+        elif line.startswith(("--- ", "+++ ")):
+            name = line[4:]
+            if name != "/dev/null":
+                m = re.match(r"^[ab]/(\S+)$", name)
+                if not m:
+                    return None
+                files.append(m.group(1))
+        elif line.startswith(("rename from ", "rename to ", "copy from ", "copy to ")):
+            files.append(line.split(" ", 2)[2])
+    return sorted(set(files))
+
+
+def tree_diff():
+    """(diff text, files, error): the whole change in the working copy against its base commit, new files included."""
+    tree = tree_dir()
+    if not os.path.exists(os.path.join(tree, ".git")):
+        return None, [], "There is no working copy. Open one first."
+    try:
+        a = git(["add", "-A", "--", ".", ":(exclude)vendor", ":(exclude)node_modules"], tree)
+        if a.returncode:
+            return None, [], "git add failed: " + a.stderr.strip()[:300]
+        d = git(["diff", "--cached", "--no-color", "--no-ext-diff", "--no-renames"], tree, strict=True)
+    except UnicodeDecodeError:
+        return None, [], "The change is not plain UTF-8 text."
+    except subprocess.TimeoutExpired:
+        return None, [], "git took too long."
+    if d.returncode:
+        return None, [], "git diff failed: " + d.stderr.strip()[:300]
+    files = patch_files(d.stdout)
+    if files is None:
+        return None, [], "The change holds a binary file or a file name that is not plain text."
+    return d.stdout, files, None
+
+
+def tree_status():
+    tree = tree_dir()
+    has_tree = os.path.exists(os.path.join(tree, ".git"))
+    argv = agent_argv()
+    base = git(["rev-parse", "HEAD"], tree).stdout.strip() if has_tree else None
+    return emit(ok=True, tree=has_tree, base=base, agent=argv is not None,
+                agent_program=os.path.basename(argv[0]) if argv else None, php=shutil.which(php()[0]) is not None)
+
+
+def tree_open():
+    """A fresh working copy at the live commit. Edits left in an older working copy are thrown away."""
+    tree = tree_dir()
+    head = git(["rev-parse", "HEAD"], REPO)
+    base = head.stdout.strip()
+    if head.returncode or not re.match(r"^[0-9a-f]{40,64}$", base):
+        return emit(ok=False, error="The live commit could not be read.")
+    os.makedirs(STATE, mode=0o700, exist_ok=True)
+    if os.path.exists(os.path.join(tree, ".git")):
+        steps = (["reset", "--hard", "-q"], ["clean", "-fdq", "-e", "vendor", "-e", "node_modules"], ["checkout", "-q", "--detach", base])
+        for args in steps:
+            r = git(args, tree)
+            if r.returncode:
+                return emit(ok=False, error="git %s failed: %s" % (args[0], r.stderr.strip()[:300]))
+    else:
+        shutil.rmtree(tree, ignore_errors=True)
+        git(["worktree", "prune"], REPO)
+        r = git(["worktree", "add", "-q", "--detach", tree, base], REPO)
+        if r.returncode:
+            return emit(ok=False, error="git worktree add failed: " + r.stderr.strip()[:300])
+    # The live tree holds the lab changes applied since the live commit. The working copy starts from the same code.
+    err = tree_catch_up(tree)
+    if err:
+        return emit(ok=False, error=err)
+    # The checks need the installed packages. They are linked, never copied, and never part of a change.
+    if os.path.isdir(os.path.join(REPO, "vendor")) and not os.path.exists(os.path.join(tree, "vendor")):
+        try:
+            os.symlink(os.path.join(REPO, "vendor"), os.path.join(tree, "vendor"))
+        except OSError:
+            pass
+    record(kind="lab-tree", result="opened at " + base)
+    return emit(ok=True, path=tree, base=base)
+
+
+def tree_catch_up(tree):
+    """Puts the applied lab changes into a fresh working copy as one local commit, so its diff holds only the new change.
+    A change that is already in the live commit is left out. Returns an error text, or None."""
+    moved = False
+    for pid in load_stack():
+        try:
+            patch = read(os.path.join(applied_dir(), pid + ".patch"))
+        except (OSError, ValueError):
+            return "The record of an applied change is missing: " + pid
+        if git(["apply", "--check", "--whitespace=nowarn", "-"], tree, inp=patch).returncode == 0:
+            if git(["apply", "--whitespace=nowarn", "-"], tree, inp=patch).returncode:
+                return "An applied change could not be put into the working copy: " + pid
+            moved = True
+        elif git(["apply", "-R", "--check", "--whitespace=nowarn", "-"], tree, inp=patch).returncode:
+            return "An applied change does not fit the live commit: " + pid
+    if not moved:
+        return None
+    # Plumbing only: no hook runs and no setting of the live repository changes.
+    who = ["-c", "user.name=change lab", "-c", "user.email=lab@localhost"]
+    steps = (["add", "-A", "--", ".", ":(exclude)vendor", ":(exclude)node_modules"], ["write-tree"])
+    out = None
+    for args in steps:
+        r = git(args, tree)
+        if r.returncode:
+            return "git %s failed: %s" % (args[0], r.stderr.strip()[:300])
+        out = r.stdout.strip()
+    c = git(who + ["commit-tree", out, "-p", "HEAD", "-m", "change lab: the applied changes"], tree)
+    if c.returncode:
+        return "git commit-tree failed: " + c.stderr.strip()[:300]
+    r = git(["reset", "-q", "--soft", c.stdout.strip()], tree)
+    return None if r.returncode == 0 else "git reset failed: " + r.stderr.strip()[:300]
+
+
+def check_one(name, argv, cwd, timeout):
+    try:
+        r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, stdin=subprocess.DEVNULL)
+        return {"name": name, "ok": r.returncode == 0, "output": scrub((r.stdout + r.stderr).strip())[-4000:]}
+    except subprocess.TimeoutExpired:
+        return {"name": name, "ok": False, "output": "Stopped after %d seconds." % timeout}
+    except OSError as e:
+        return {"name": name, "ok": None, "output": "Not run: " + str(e)[:300]}
+
+
+def tree_check(tests):
+    """Syntax checks of every changed file, then the named test files, in the working copy. The real output is kept."""
+    for t in tests:
+        if not TREE_TEST.match(t) or ".." in t.split("/"):
+            return emit(ok=False, error="A test must be a file under tests/ whose name ends in Test.php: " + t[:200])
+    text, files, err = tree_diff()
+    if err:
+        return emit(ok=False, error=err)
+    tree, checks = tree_dir(), []
+    has_php = shutil.which(php()[0]) is not None
+    for f in files:
+        full = os.path.join(tree, f)
+        if not os.path.isfile(full):
+            continue
+        name = "syntax " + f
+        if f.endswith(".py"):
+            try:
+                compile(read(full), f, "exec")
+                checks.append({"name": name, "ok": True, "output": ""})
+            except (SyntaxError, ValueError) as e:
+                checks.append({"name": name, "ok": False, "output": str(e)[:2000]})
+        elif f.endswith(".json"):
+            try:
+                json.loads(read(full))
+                checks.append({"name": name, "ok": True, "output": ""})
+            except ValueError as e:
+                checks.append({"name": name, "ok": False, "output": str(e)[:2000]})
+        elif f.endswith(".php"):
+            checks.append(check_one(name, php() + ["-l", f], tree, 60) if has_php
+                          else {"name": name, "ok": None, "output": "Not run: there is no php program on this box."})
+    for t in tests:
+        name = "test " + t
+        if not os.path.isfile(os.path.join(tree, t)):
+            checks.append({"name": name, "ok": False, "output": "This test file is not in the working copy."})
+        elif not has_php:
+            checks.append({"name": name, "ok": None, "output": "Not run: there is no php program on this box."})
+        else:
+            checks.append(check_one(name, php() + ["vendor/bin/phpunit", t], tree, CHECK_S))
+    ok = all(c["ok"] is not False for c in checks)
+    record(kind="lab-tree", result="checked: " + ("passed" if ok else "failed"), hash=sha(text))
+    return emit(ok=ok, checks=checks, hash=sha(text))
+
+
+def agent_argv():
+    """The coding agent program the owner set at the box, or None when none is set or it is not installed."""
+    try:
+        with open(os.path.join(STATE, "agent.json"), encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return None
+    argv = d.get("argv") if isinstance(d, dict) else None
+    if not (isinstance(argv, list) and argv and all(isinstance(x, str) and x for x in argv)):
+        return None
+    return argv if shutil.which(argv[0]) else None
+
+
+def agent_set(argv):
+    if not shutil.which(argv[0]):
+        print("That program is not installed on this box: " + argv[0][:200])
+        return 1
+    if any(len(a) > 200 or not all(32 <= ord(c) < 127 for c in a) for a in argv):
+        print("Each part of the command must be plain text, at most 200 characters.")
+        return 1
+    os.makedirs(STATE, mode=0o700, exist_ok=True)
+    with open(os.path.join(STATE, "agent.json"), "w", encoding="utf-8") as f:
+        json.dump({"argv": argv}, f)
+    record(kind="lab-agent", result="set: " + os.path.basename(argv[0]))
+    print("The coding agent of the lab is set. It runs only in the lab's working copy.")
+    return 0
+
+
+def tree_agent(seconds, nbytes):
+    """The coding agent works in the working copy, with the request on its standard input. It changes nothing live."""
+    argv = agent_argv()
+    if not argv:
+        return emit(ok=False, reason="no-agent", error="No coding agent program is set on this box.")
+    tree = tree_dir()
+    if not os.path.exists(os.path.join(tree, ".git")):
+        return emit(ok=False, reason="no-tree", error="There is no working copy. Open one first.")
+    seconds = max(AGENT_MIN_S, min(int(seconds), AGENT_MAX_S))
+    nbytes = max(AGENT_MIN_B, min(int(nbytes), AGENT_MAX_B))
+    request = sys.stdin.read(REQUEST_MAX)
+    # The program gets a short list of plain values. It keeps its own sign-in in the home folder.
+    env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TERM", "TZ", "TMPDIR",
+                                       "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME") if k in os.environ}
+    os.makedirs(STATE, mode=0o700, exist_ok=True)
+    out_path = os.path.join(STATE, "agent-out-%d" % os.getpid())
+    start, timed_out, cut = time.time(), False, False
+    with open(out_path, "wb") as out:
+        try:
+            p = subprocess.Popen(argv, cwd=tree, stdin=subprocess.PIPE, stdout=out, stderr=subprocess.DEVNULL, env=env)
+        except OSError as e:
+            return emit(ok=False, reason="did-not-start", error=str(e)[:300])
+        try:
+            p.stdin.write(request.encode("utf-8"))
+            p.stdin.close()
+        except OSError:
+            pass
+        while p.poll() is None:
+            if time.time() - start > seconds:
+                timed_out = True
+                p.kill()
+                break
+            if os.path.getsize(out_path) > nbytes:
+                cut = True
+                p.kill()
+                break
+            time.sleep(0.2)
+        p.wait()
+    size = os.path.getsize(out_path)
+    with open(out_path, "rb") as f:
+        data = f.read(nbytes)
+    os.unlink(out_path)
+    cut = cut or size > nbytes
+    record(kind="lab-agent", result="exit %s" % p.returncode, timed_out=timed_out, cut=cut)
+    return emit(ok=True, output=scrub(data.decode("utf-8", errors="replace")), timed_out=timed_out, cut=cut,
+                exit=p.returncode, seconds=int(time.time() - start))
+
+
+def run_app(args, timeout=DEPLOY_S):
+    """One fixed artisan step inside the app. Returns (exit code, the last part of the output)."""
+    try:
+        r = subprocess.run(app_exec() + ["php", "artisan"] + args, cwd=REPO, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=timeout, stdin=subprocess.DEVNULL)
+        return r.returncode, scrub((r.stdout + r.stderr).strip())[-1500:]
+    except subprocess.TimeoutExpired:
+        return 124, "Stopped after %d seconds." % timeout
+    except OSError as e:
+        return 127, str(e)[:300]
+
+
+def load_stack():
+    try:
+        with open(os.path.join(applied_dir(), "stack.json"), encoding="utf-8") as f:
+            s = json.load(f)
+        return [x for x in s if isinstance(x, str)] if isinstance(s, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def save_stack(stack):
+    os.makedirs(applied_dir(), mode=0o700, exist_ok=True)
+    with open(os.path.join(applied_dir(), "stack.json"), "w", encoding="utf-8") as f:
+        json.dump(stack, f)
+
+
+def reload_app():
+    notes = []
+    for step in (["optimize:clear"], ["queue:restart"]):
+        code, _ = run_app(step, 300)
+        notes.append("php artisan %s: exit %d" % (step[0], code))
+    return notes
+
+
+def tree_apply(pid, want):
+    """The fixed deploy step. Backup first, then the approved diff goes into the live tree, then the app reloads."""
+    if not CHANGE_ID.match(pid) or not HEX64.match(want):
+        return emit(ok=False, error="A change id and a hash are needed.")
+    patch = sys.stdin.read()
+    if sha(patch) != want:
+        record(kind="lab-tree", id=pid, result="refused: not the approved diff")
+        return emit(ok=False, error="This is not the approved change. Nothing was changed.")
+    current, _, err = tree_diff()
+    if err or sha(current) != want:
+        record(kind="lab-tree", id=pid, result="refused: the working copy changed")
+        return emit(ok=False, error=err or "The working copy changed after the approval. Nothing was changed.")
+    files = patch_files(patch)
+    bad = [f for f in (files or ["(unreadable)"]) if files is None or never_path(f)]
+    if bad:
+        record(kind="lab-tree", id=pid, result="refused: protected path")
+        return emit(ok=False, error="This change touches files the lab may never change: " + ", ".join(bad)[:500])
+    head = git(["rev-parse", "HEAD"], REPO).stdout.strip()
+    fits = git(["apply", "--check", "--whitespace=nowarn", "-"], REPO, inp=patch)
+    if fits.returncode:
+        return emit(ok=False, error="The change does not fit the live code. Nothing was changed. " + fits.stderr.strip()[:500])
+    new_migrations = [f for f in files if f.startswith("database/migrations/") and not os.path.exists(os.path.join(REPO, f))]
+    marker = None
+    if any(f.startswith("database/migrations/") for f in files):
+        code, out = run_app(["backup:database"])
+        marker = {"step": "php artisan backup:database", "exit": code, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "output": out[-500:]}
+        if code:
+            record(kind="lab-tree", id=pid, result="refused: the database backup failed")
+            return emit(ok=False, error="The database backup failed, so nothing was changed.", db_marker=marker)
+    os.makedirs(applied_dir(), mode=0o700, exist_ok=True)
+    with open(os.path.join(applied_dir(), pid + ".patch"), "w", encoding="utf-8") as f:
+        f.write(patch)
+    with open(os.path.join(applied_dir(), pid + ".json"), "w", encoding="utf-8") as f:
+        json.dump({"id": pid, "base": head, "hash": want, "files": files, "migrations": len(new_migrations), "db_marker": marker,
+                   "at": time.strftime("%Y-%m-%d %H:%M:%S")}, f)
+    done = git(["apply", "--whitespace=nowarn", "-"], REPO, inp=patch)
+    if done.returncode:
+        record(kind="lab-tree", id=pid, result="failed: git apply")
+        return emit(ok=False, error="git apply failed. " + done.stderr.strip()[:500])
+    notes = []
+    if new_migrations:
+        code, out = run_app(["migrate", "--force"])
+        notes.append("php artisan migrate: exit %d" % code)
+        if code:
+            git(["apply", "-R", "--whitespace=nowarn", "-"], REPO, inp=patch)
+            record(kind="lab-tree", id=pid, result="failed: migrate, taken back out")
+            return emit(ok=False, error="The database update failed, so the change was taken back out.", output=out)
+    notes += reload_app()
+    stack = load_stack()
+    stack.append(pid)
+    save_stack(stack)
+    record(kind="lab-tree", id=pid, result="applied", files=files, base=head)
+    return emit(ok=True, base=head, files=files, db_marker=marker, rollback=["box_admin.py", "lab", "tree-rollback", pid],
+                output="\n".join(notes))
+
+
+def tree_rollback(pid):
+    """Undo the last applied change: the database steps it added first, then its code, then the app reloads."""
+    if not CHANGE_ID.match(pid):
+        return emit(ok=False, error="A change id is needed.")
+    stack = load_stack()
+    if not stack or stack[-1] != pid:
+        return emit(ok=False, error="Only the last applied change can be rolled back.")
+    try:
+        with open(os.path.join(applied_dir(), pid + ".json"), encoding="utf-8") as f:
+            rec = json.load(f)
+        patch = read(os.path.join(applied_dir(), pid + ".patch"))
+    except (OSError, ValueError):
+        return emit(ok=False, error="The record of that change is missing.")
+    fits = git(["apply", "-R", "--check", "--whitespace=nowarn", "-"], REPO, inp=patch)
+    if fits.returncode:
+        return emit(ok=False, error="The live code changed after this change, so it cannot be taken out cleanly. Nothing was changed.")
+    notes = []
+    steps = int(rec.get("migrations") or 0)
+    if steps > 0:
+        code, out = run_app(["migrate:rollback", "--step=%d" % steps, "--force"])
+        notes.append("php artisan migrate:rollback: exit %d" % code)
+        if code:
+            return emit(ok=False, error="The database could not be taken back. Nothing else was changed.", output=out)
+    done = git(["apply", "-R", "--whitespace=nowarn", "-"], REPO, inp=patch)
+    if done.returncode:
+        return emit(ok=False, error="git apply -R failed. " + done.stderr.strip()[:500], output="\n".join(notes))
+    notes += reload_app()
+    stack.pop()
+    save_stack(stack)
+    record(kind="lab-tree", id=pid, result="rolled back", base=rec.get("base"))
+    return emit(ok=True, base=rec.get("base"), output="\n".join(notes))
+
+
 def main(argv):
     if len(argv) >= 2 and argv[0] == "run":
         return run(argv[1], argv[3] if len(argv) > 3 and argv[2] == "--why" else "")
@@ -278,6 +766,31 @@ def main(argv):
             return propose(argv[2])
         if verb == "undo":
             return undo()
+        # The change lab of the website. Each verb takes a fixed list of arguments.
+        if verb == "tree-status" and len(argv) == 2:
+            return tree_status()
+        if verb == "tree-open" and len(argv) == 2:
+            return tree_open()
+        if verb == "tree-diff" and len(argv) == 2:
+            text, files, err = tree_diff()
+            return emit(ok=err is None, error=err, diff=text or "", files=files, hash=sha(text or ""))
+        if verb == "tree-check":
+            return tree_check(argv[2:])
+        if verb == "tree-agent" and len(argv) == 6 and argv[2] == "--seconds" and argv[3].isdigit() and argv[4] == "--bytes" and argv[5].isdigit():
+            return tree_agent(int(argv[3]), int(argv[5]))
+        if verb == "tree-apply" and len(argv) == 5 and argv[3] == "--hash":
+            return tree_apply(argv[2], argv[4])
+        if verb == "tree-rollback" and len(argv) == 3:
+            return tree_rollback(argv[2])
+        if verb == "agent-set" and len(argv) >= 3:
+            return agent_set(argv[2:])
+        if verb == "agent-clear" and len(argv) == 2:
+            try:
+                os.unlink(os.path.join(STATE, "agent.json"))
+            except OSError:
+                pass
+            print("The coding agent of the lab is removed.")
+            return 0
     print(__doc__)
     return 2
 

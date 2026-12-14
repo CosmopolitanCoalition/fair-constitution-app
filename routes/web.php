@@ -1139,6 +1139,19 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::post('/lab', [\App\Http\Controllers\Node\AssistantLabController::class, 'store'])->middleware('throttle:30,1,jv-node-lab-save')->name('node.lab.store');
     Route::patch('/lab/{id}', [\App\Http\Controllers\Node\AssistantLabController::class, 'update'])->whereUuid('id')->middleware('throttle:60,1,jv-node-lab-save')->name('node.lab.update');
 });
+// Lane improve-lab (W-0553, W-0564) - the owner's change lab: stage a change in a separate working copy, read it, approve that exact diff, roll back the last one. Node owner only.
+Route::middleware('auth')->prefix('node/lab/changes')->group(function () {
+    $cl = \App\Http\Controllers\Node\ChangeLabController::class;
+    Route::get('/', [$cl, 'page'])->name('node.changelab');
+    Route::get('/data', [$cl, 'data'])->middleware('throttle:60,1,iml-data')->name('node.changelab.data');
+    Route::post('/settings', [$cl, 'settings'])->middleware('throttle:10,1,iml-settings')->name('node.changelab.settings');
+    Route::post('/open', [$cl, 'open'])->middleware('throttle:10,1,iml-open')->name('node.changelab.open');
+    Route::post('/stage', [$cl, 'stage'])->middleware('throttle:10,1,iml-stage')->name('node.changelab.stage');
+    Route::post('/agent', [$cl, 'agent'])->middleware('throttle:6,1,iml-agent')->name('node.changelab.agent');
+    Route::post('/rollback', [$cl, 'rollback'])->middleware('throttle:6,1,iml-rollback')->name('node.changelab.rollback');
+    Route::post('/{id}/approve', [$cl, 'approve'])->whereUuid('id')->middleware('throttle:10,1,iml-approve')->name('node.changelab.approve');
+    Route::post('/{id}/reject', [$cl, 'reject'])->whereUuid('id')->middleware('throttle:20,1,iml-reject')->name('node.changelab.reject');
+});
 // Lane voice-loop (W-0551) - the newest speech accuracy measurement of the room voice loop, for the system page. Read only.
 Route::middleware('auth')->get('/node/health/voice-accuracy', [\App\Http\Controllers\Node\VoiceAccuracyController::class, 'latest'])->middleware('throttle:60,1,vlp-accuracy')->name('node.health.voice-accuracy');
 // W-0539 - reach this node from outside: anyone signed in reads the page, the node operator saves the address and the tunnel token and starts the check. The last line is the open path the check asks for.
