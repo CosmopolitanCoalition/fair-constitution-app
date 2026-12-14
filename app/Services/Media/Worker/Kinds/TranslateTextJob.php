@@ -383,7 +383,7 @@ class TranslateTextJob implements MediaJobKind
 
     private static function envInt(string $name): ?int
     {
-        $v = env($name);
+        $v = \App\Services\Media\Worker\MediaWorkerEnv::get($name);
 
         return is_numeric($v) && (int) $v > 0 ? (int) $v : null;
     }

@@ -1060,6 +1060,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/content/{id}/items/{item}/captions.vtt', [$cc, 'captions'])->whereUuid('id')->whereUuid('item')->middleware('throttle:240,1,cut-captions')->name('workspace.content.items.captions');
 });
 
+// Lane project-files: a large recording sent into a content project in pieces (start, read the count, one piece, stop). Only a person who changes the project sends.
+Route::middleware('auth')->group(function () {
+    $pu = \App\Http\Controllers\Personal\ProjectUploadsController::class;
+    Route::post('/workspace/content/{id}/uploads', [$pu, 'start'])->whereUuid('id')->middleware('throttle:60,1,pjf-upload-start')->name('workspace.content.uploads.start');
+    Route::get('/workspace/content/{id}/uploads/{upload}', [$pu, 'show'])->whereUuid('id')->whereUuid('upload')->middleware('throttle:240,1,pjf-upload-show')->name('workspace.content.uploads.show');
+    Route::post('/workspace/content/{id}/uploads/{upload}/chunk', [$pu, 'chunk'])->whereUuid('id')->whereUuid('upload')->middleware('throttle:600,1,pjf-upload-chunk')->name('workspace.content.uploads.chunk');
+    Route::delete('/workspace/content/{id}/uploads/{upload}', [$pu, 'destroy'])->whereUuid('id')->whereUuid('upload')->middleware('throttle:60,1,pjf-upload-stop')->name('workspace.content.uploads.stop');
+});
+
 // Lane text-translation (W-0637): translation of caption files and transcripts of a content project, the page beside the source, and the glossary of an owner.
 Route::middleware('auth')->group(function () {
     $tr = \App\Http\Controllers\Personal\ContentTranslationController::class;

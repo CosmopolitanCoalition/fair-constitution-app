@@ -114,6 +114,8 @@ class ContentCutsTest extends TestCase
 
     private function setEnv(string $name, ?string $value): void
     {
+        // Lane project-files: the worker reads its env values through config (config/media_worker.php).
+        config([\App\Services\Media\Worker\MediaWorkerEnv::configKey($name) => $value]);
         if ($value === null) {
             putenv($name);
             unset($_ENV[$name], $_SERVER[$name]);

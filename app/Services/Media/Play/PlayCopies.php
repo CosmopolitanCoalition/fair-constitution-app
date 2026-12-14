@@ -254,7 +254,7 @@ class PlayCopies
     /** The time limit of one probe: env CGA_MEDIA_PROBE_SECONDS, else a share of the step limit. */
     private function probeSeconds(): int
     {
-        $set = env('CGA_MEDIA_PROBE_SECONDS');
+        $set = \App\Services\Media\Worker\MediaWorkerEnv::get('CGA_MEDIA_PROBE_SECONDS');
         if (is_numeric($set) && (int) $set > 0) {
             return (int) $set;
         }

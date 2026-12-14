@@ -8,7 +8,10 @@ LABEL description="Fair Constitution App — PHP 8.4 service"
 # MapDataExportService / MapDataImportService for portable backup/restore
 # of the full map-data state (jurisdictions + worldpop_rasters + meta).
 # rsync + openssh-client let `backup:deliver` send backups to a second box over ssh.
+# ffmpeg provides ffmpeg and ffprobe for the media worker (masters, cuts, audio, thumbnails).
+# The app, horizon and scheduler services share this image; rebuild it once after this line changes.
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
     git \
     curl \
     wget \

@@ -20,6 +20,9 @@ import { MWK_OPEN, mwkDuration } from '@/lib/mediaWorker';
 import RawRecordingPanel from '@/Components/Media/RawRecordingPanel.vue';
 // Lane text-translation (W-0637): translation of caption files and transcripts of the project.
 import TranslatePanel from '@/Components/Media/TranslatePanel.vue';
+// Lane project-files: a large recording in pieces with progress, and the files of the items in the page.
+import ProjectChunkUpload from '@/Components/Media/ProjectChunkUpload.vue';
+import ProjectItemPlayer from '@/Components/Media/ProjectItemPlayer.vue';
 
 const props = defineProps({ project: Object, kinds: Array });
 const { t } = useI18n();
@@ -27,7 +30,6 @@ const p = ref({ ...props.project });
 const busy = ref(false), error = ref(''), notice = ref('');
 const newName = ref(props.project?.name || '');
 const lib = ref(null); // { entries, dir, has_folder } while the library chooser is open
-const fileInput = ref(null);
 let timer = null;
 
 const base = computed(() => `/workspace/content/${p.value.id}`);
@@ -71,15 +73,6 @@ const archive = archived => send(`${base.value}/archive`, 'POST', { archived }, 
 const removeItem = i => send(`${base.value}/items/${i.id}`, 'DELETE', null, t('c_personal.mwk_item_removed'));
 const makeMaster = i => send(`${base.value}/jobs`, 'POST', { kind: 'master', input: { item_id: i.id } }, t('c_personal.mwk_job_queued'));
 const jobAction = (j, action) => send(`/workspace/content/jobs/${j.id}/${action}`, 'POST', null, t(`c_personal.mwk_job_${action}_done`));
-
-async function upload() {
-    const file = fileInput.value?.files?.[0];
-    if (!file) { error.value = t('c_personal.mwk_choose_file'); return; }
-    const form = new FormData();
-    form.append('file', file);
-    const j = await send(`${base.value}/items/upload`, 'POST', form, t('c_personal.mwk_item_added'));
-    if (j && fileInput.value) fileInput.value.value = '';
-}
 
 async function browse(dir = '') {
     error.value = '';
@@ -134,13 +127,9 @@ onBeforeUnmount(() => clearInterval(timer));
         <section v-if="p.can_manage && p.has_folder" class="app-setting-card" aria-labelledby="mwk-add">
             <h3 id="mwk-add">{{ t('c_personal.mwk_add_title') }}</h3>
             <div class="stack">
-                <Field :label="t('c_personal.mwk_upload')" :hint="t('c_personal.mwk_upload_hint')">
-                    <template #control="{ id, describedBy }">
-                        <input :id="id" ref="fileInput" class="field-input" type="file" accept="audio/*,video/*" :aria-describedby="describedBy">
-                    </template>
-                </Field>
+                <!-- Lane project-files: the recording goes in pieces, so a large file works too. -->
+                <ProjectChunkUpload :project-id="p.id" @changed="j => { p = j }" />
                 <div class="cluster">
-                    <Btn variant="primary" :disabled="busy" @click="upload">{{ t('c_personal.mwk_upload_go') }}</Btn>
                     <Btn variant="secondary" :disabled="busy" @click="browse('')">{{ t('c_personal.mwk_from_library') }}</Btn>
                 </div>
                 <div v-if="lib" class="stack">
@@ -171,6 +160,8 @@ onBeforeUnmount(() => clearInterval(timer));
                         <span v-if="i.lang" class="settings-pill">{{ i.lang }}</span>
                         <span class="muted"> {{ size(i.bytes) }}</span>
                         <span class="muted"> {{ i.path }}</span>
+                        <!-- Lane project-files: the picture, or the player with the caption tracks. -->
+                        <ProjectItemPlayer :project-id="p.id" :item="i" :items="p.items || []" />
                         <div v-if="p.can_manage" class="cluster">
                             <Btn v-if="hasMaster && i.kind === 'recording' && p.status === 'active'" variant="secondary" size="sm" :disabled="busy" @click="makeMaster(i)">{{ t('c_personal.mwk_make_master') }}</Btn>
                             <Btn variant="ghost" size="sm" :disabled="busy" @click="removeItem(i)">{{ t('c_personal.mwk_remove_item') }}</Btn>

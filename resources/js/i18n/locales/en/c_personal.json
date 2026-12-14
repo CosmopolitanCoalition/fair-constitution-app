@@ -5591,5 +5591,22 @@
   "mdt_stopped": "The lookup stops after this step.",
   "mdt_poster_alt": "Poster of {name}",
   "mdt_minutes": "{m} min {s} s",
-  "mdt_seconds": "{s} s"
+  "mdt_seconds": "{s} s",
+  "pjf_file": "Sound or video file",
+  "pjf_file_hint": "The file goes in small pieces, so a large recording works too. It is kept in the project folder of the media folder.",
+  "pjf_choose_file": "Choose a file first.",
+  "pjf_send": "Upload",
+  "pjf_stop": "Stop",
+  "pjf_stopped": "The upload stopped. The pieces that arrived were deleted.",
+  "pjf_done": "The recording is in the project.",
+  "pjf_failed": "The upload did not finish. Pick the same file again to go on from where it stopped.",
+  "pjf_progress_label": "Upload progress",
+  "pjf_progress": "{sent} MB of {total} MB ({percent}%)",
+  "pjf_elapsed": "{time} so far",
+  "pjf_left": "about {time} left",
+  "pjf_left_unknown": "time left is not known yet",
+  "pjf_picture_alt": "Picture from {name}",
+  "pjf_play_label": "Play {name}",
+  "pjf_captions": "Captions",
+  "pjf_rebuild_note": "ffmpeg and ffprobe are part of the app image. The node owner builds the image again once (docker compose build app horizon scheduler), then starts the services again."
 }

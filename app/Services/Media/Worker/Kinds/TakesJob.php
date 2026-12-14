@@ -40,7 +40,7 @@ class TakesJob extends RecordingKind
 
     public static function defaultWindow(): float
     {
-        $set = env('CGA_MEDIA_TAKE_WINDOW_SECONDS');
+        $set = \App\Services\Media\Worker\MediaWorkerEnv::get('CGA_MEDIA_TAKE_WINDOW_SECONDS');
 
         return is_numeric($set) && (float) $set > 0 ? (float) $set : 60.0;
     }

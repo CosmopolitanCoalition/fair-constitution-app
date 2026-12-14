@@ -60,11 +60,11 @@ class PlayCopyCache
     /** The size limit of the cache in bytes, for the disk that holds this folder. */
     public function limitBytes(string $root): int
     {
-        $mb = env('CGA_MEDIA_PLAY_CACHE_MB');
+        $mb = \App\Services\Media\Worker\MediaWorkerEnv::get('CGA_MEDIA_PLAY_CACHE_MB');
         if (is_numeric($mb) && (int) $mb > 0) {
             return (int) $mb * 1048576;
         }
-        $share = (float) (env('CGA_MEDIA_PLAY_CACHE_SHARE') ?: 0.1);
+        $share = (float) (\App\Services\Media\Worker\MediaWorkerEnv::get('CGA_MEDIA_PLAY_CACHE_SHARE') ?: 0.1);
         $share = $share >= 0.01 && $share <= 0.9 ? $share : 0.1;
         $disk = @disk_total_space($root);
 

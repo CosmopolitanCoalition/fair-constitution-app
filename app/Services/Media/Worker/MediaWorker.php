@@ -418,11 +418,14 @@ class MediaWorker
     public function view(object $row): array
     {
         $kind = MediaJobKinds::make((string) $row->kind);
+        // Lane project-files: a reader who is not the node operator gets the texts without server paths.
+        $operator = (bool) (auth()->user()?->is_operator ?? false);
 
         return [
             'id' => (string) $row->id, 'kind' => (string) $row->kind, 'label' => $kind?->label() ?? (string) $row->kind,
             'owner_kind' => (string) $row->owner_kind, 'project_id' => $row->project_id !== null ? (string) $row->project_id : null,
-            'state' => (string) $row->state, 'error' => $row->error, 'output_tail' => $row->output_tail,
+            'state' => (string) $row->state, 'error' => MediaJobText::forReader($row->error, $operator),
+            'output_tail' => MediaJobText::forReader($row->output_tail, $operator),
             'progress' => self::progress($row),
             'created_at' => (string) $row->created_at, 'started_at' => $row->started_at !== null ? (string) $row->started_at : null,
             'updated_at' => (string) $row->updated_at, 'finished_at' => $row->finished_at !== null ? (string) $row->finished_at : null,
