@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import { splitAlerts } from '@/lib/displayShell';
 import { nextPollDelay } from '@/lib/pollBackoff';
+import TimerStrip from '@/Components/Timers/TimerStrip.vue'; // Lane timers (W-0623): the count down and the ring of timers, on every page.
 
 const props = defineProps({ every: { type: Number, default: 20000 } });
 const { t } = useI18n();
@@ -60,6 +61,8 @@ const levelName = a => t(`c_personal.scp_level_${['info', 'warning', 'urgent'].i
 </script>
 
 <template>
+    <!-- Lane timers (W-0623) -->
+    <TimerStrip />
     <div v-if="view.banners.length" class="dal-banners">
         <div v-for="a in view.banners" :key="a.id" class="dal-banner" :class="`dal-${a.level}`" :role="a.level === 'info' ? 'status' : 'alert'">
             <p class="dal-text"><strong>{{ levelName(a) }}.</strong> {{ a.title }}<template v-if="a.body"> <span class="dal-body">{{ a.body }}</span></template></p>

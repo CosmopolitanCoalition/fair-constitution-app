@@ -246,6 +246,8 @@ class AssistantService
             'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device' => app(PersonalActs::class)->words($userId, $best['tool'], $message),
             // Lane ballot-path (W-0602): the ballot tools read the names from the person's own words.
             'blt_cast_ballot', 'blt_ballot_approve' => ['text' => $message],
+            // Lane timers (W-0623): the timer commands read the person's whole words.
+            'tmr_timers' => ['text' => $message],
             default => [],
         };
 
@@ -719,6 +721,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             // Lane ballot-path (W-0602).
             'blt_cast_ballot' => ['ranking' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the candidates in the person\'s order, first choice first, as the person said them'], 'race' => ['type' => 'string', 'description' => 'The name of the race or of its place. Needed only when more than one race is open to the person']],
             'blt_ballot_approve' => ['candidates' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the candidates the person approves, as the person said them'], 'race' => ['type' => 'string', 'description' => 'The name of the race or of its place. Needed only when more than one race is open to the person']],
+            // Lane timers (W-0623).
+            'tmr_timers' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the timer or alarm, for example: set a ten minute timer called eggs, how long is left, pause the timer, add two minutes to the timer, set an alarm for 7 am, cancel all timers']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

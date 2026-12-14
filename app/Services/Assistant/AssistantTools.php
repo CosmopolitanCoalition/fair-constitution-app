@@ -30,6 +30,8 @@ class AssistantTools
         'rtn_new_laws',
         // Lane ballot-path (W-0602).
         'blt_cast_ballot', 'blt_ballot_approve',
+        // Lane timers (W-0623).
+        'tmr_timers',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -216,6 +218,8 @@ class AssistantTools
             'rtn_new_laws' => app(\App\Services\Routines\CommunityReads::class)->newLaws($userId),
             // Lane ballot-path (W-0602): the ballot tools make a sealed ballot card. They cast nothing themselves.
             'blt_cast_ballot', 'blt_ballot_approve' => app(BallotTools::class)->run($userId, $permit->toolId, $args),
+            // Lane timers (W-0623): the person's own timers and alarms, from the person's words.
+            'tmr_timers' => app(\App\Services\Timers\SpokenTimers::class)->tool($userId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }

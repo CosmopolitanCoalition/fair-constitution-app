@@ -97,6 +97,8 @@ const NOT_PAGES = new Set([
     '/drafts', '/drafts/list',
     // W-0607: the state of the locked area. It says only that the area exists and whether it is open.
     '/locked-area/state',
+    // Lane timers (W-0623): the timers of the person, read by the strip on every page and by the timers page.
+    '/workspace/timers/data',
     '/household/places', '/posts/feed', '/posts/audiences', '/posts/reports', '/posts/circles',
     '/display/people', '/display/idle', '/display/shell', '/display/shell/alerts', '/display/shell/alerts/history', '/display/shell/devices',
     '/broadcasts', '/broadcasts/mine', '/broadcasts/scenes', '/broadcasts/scenes/picture',
