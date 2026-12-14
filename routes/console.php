@@ -299,3 +299,5 @@ Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Servic
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane milestones (W-0706): nightly repair of place milestones and personal economy achievements from the small institutional tables and the economy records. Bounded batches, a saved cursor, idempotent awards.
 Schedule::command('milestones:sweep')->dailyAt('01:40')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
+// Lane home-shares (W-0729): writes the home file share settings from the people and households of the node and scans the shared folders. No share sign-in means two small reads.
+Schedule::command('folders:generate')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();

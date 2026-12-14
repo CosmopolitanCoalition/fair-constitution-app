@@ -659,6 +659,10 @@ QUESTIONS = [
  {"id":"gp-merge-pages","q":"Grand plan: merge the pages that do the same job?","status":"open","lane":"plan",
   "detail":"Some pairs appear to overlap: two assistant-tools pages, two sharing pages, three message and room lists, five start pages. Each pair is compared side by side first.",
   "options":[{"k":"A","t":"Merge each pair into one page after the comparison. [desk rec]"},{"k":"B","t":"Keep them separate and only fix the menus."}]},
+ # Lane home-shares (W-0723): the shape of the box in the car.
+ {"id":"travel-box-shape","q":"Is the box in the car a screen of your home node, or a node of its own?","status":"open","lane":"plan",
+  "detail":"A car is often far from home, with a weak signal or none. If the car box is only a screen of the home node, it shows nothing new and saves nothing while home is out of reach. If it is a node of its own, it keeps working alone and catches up with the home node when it can reach it again. The catch-up part is built either way: the same event or task changed in both places comes back once, and a change made in both places shows you a card to choose.",
+  "options":[{"k":"A","t":"A screen of the home node. It needs the home node to be reachable. With no signal it shows the last thing it loaded and cannot save new things."},{"k":"B","t":"A node of its own. It works alone in the car, keeps what you add, and catches up with the home node when it is back in reach. It needs its own setup and its own care. [desk rec]"}]},
 ]
 # Operator answers (2026-07-29) — flip the 9 open to RESOLVED with the ruling folded in.
 _ANS = {

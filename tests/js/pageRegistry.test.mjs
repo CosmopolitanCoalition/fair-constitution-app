@@ -152,6 +152,8 @@ const NOT_PAGES = new Set([
     '/display/box/touch', '/display/box/drives', '/display/box/drives/files', '/display/box/bluetooth',
     // Lane box-files (W-0741): a page of a drive's folder, the byte stream of one file, the copies and a PIN pairing. Data reads of the display box page.
     '/display/box/drives/page', '/display/box/drives/stream', '/display/box/copies', '/display/box/bluetooth/pin',
+    // Lane home-shares (W-0729, W-0723): data reads of the home folders page and of the own-sync page, and one file of the own folder.
+    '/settings/folders/data', '/settings/folders/file', '/settings/own-sync/data',
 ]);
 
 /* Two kinds of address are data by their place, so they need no line above:

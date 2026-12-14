@@ -104,6 +104,8 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/reach-notice', 'pinned', 'Signed reach document; the address moves only where SelfAddress::mayMove allows.'],
         ['POST', '/api/federation/household-vote', 'pinned', 'Household proposals for members of this node. Throttled.'],
         ['POST', '/api/federation/resource-offer', 'pinned', 'Offers under a link. Twice changes nothing. Throttled.'],
+        // Lane home-shares (W-0723): calendar and task sync between two nodes of one person.
+        ['POST', '/api/federation/own-sync', 'pinned', 'Person link and sync grant for the exact store. Bounded items. Twice changes nothing. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 

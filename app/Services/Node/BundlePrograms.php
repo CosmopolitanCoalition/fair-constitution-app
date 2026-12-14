@@ -82,6 +82,17 @@ class BundlePrograms
             'bundles' => [],
             'estimate_mb' => 40,
         ],
+        // Lane home-shares (W-0729): the home file share. The server runs beside the app; this app cannot reach its port.
+        'file_share' => [
+            'name' => 'Home file share',
+            'note' => 'Lets the computers and phones of your home open your own folder and your household folder.',
+            'profile' => 'folders',
+            'services' => ['folders'],
+            'folders' => ['storage/app/folders-config'],
+            'probe' => null,
+            'bundles' => ['folders'],
+            'estimate_mb' => 60,
+        ],
     ];
 
     /** How many past requests of one program the page shows. */

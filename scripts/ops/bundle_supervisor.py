@@ -44,7 +44,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 POLL_SECONDS = 5
 # The only compose profiles this step starts or stops. The app's own list must stay inside this set.
-ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay"}
+# Lane home-shares (W-0729): "folders" is the home file share.
+ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "folders"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 FOLDER = re.compile(r"^storage/app/[a-z0-9_-]{1,40}$")
 

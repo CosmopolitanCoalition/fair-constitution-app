@@ -192,3 +192,6 @@ Route::post('/household-vote', [\App\Http\Controllers\Federation\HouseholdVoteCo
 // resource-offers lane (W-0506) - a pinned peer delivers a resource offer, the answer to one, a withdrawal or an end. A message that arrives twice changes nothing.
 Route::post('/resource-offer', [\App\Http\Controllers\Federation\ResourceOfferController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:60,1,jv-rof-wire']);
+// Lane home-shares (W-0723) - another node of the same person sends its changed calendar or task items under a person link and a sync grant, and gets this node's changed items back. A message that arrives twice changes nothing.
+Route::post('/own-sync', [\App\Http\Controllers\Federation\OwnSyncController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,jv-hsh-own-sync']);
