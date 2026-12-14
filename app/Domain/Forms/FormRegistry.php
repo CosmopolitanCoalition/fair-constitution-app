@@ -157,6 +157,12 @@ class FormRegistry
         // audited acts and never themselves delegable. R-31 (org delegate)
         // derives from the resulting active grant and confers NO office.
         'F-ORG-011' => ['name' => 'Staff Delegation',                           'roles' => ['R-23']],
+        // Lane org-proceedings (W-0699): the own proceedings of an organization or a household.
+        // A member's motion and vote, a recorded meeting, and an internal dispute heard by members.
+        // The body's own business: no office, no clock, no court. The gate lives in BodyProceedings.
+        'F-ORG-012' => ['name' => 'Internal Motion',                            'roles' => ['R-01']],
+        'F-ORG-013' => ['name' => 'Internal Meeting',                           'roles' => ['R-01']],
+        'F-ORG-014' => ['name' => 'Internal Dispute',                           'roles' => ['R-01']],
 
         // ── F-ELB — Election Board Forms (6) ────────────────────────────────
         'F-ELB-001' => ['name' => 'Election Scheduling Order',                  'roles' => ['R-08']],
@@ -762,6 +768,10 @@ class FormRegistry
         'F-ORG-008' => Handlers\OrganizationMarketParticipation::class,
         'F-ORG-009' => Handlers\InternalRestructuring::class,
         'F-ORG-011' => Handlers\OrganizationStaffDelegation::class,
+        // Lane org-proceedings (W-0699).
+        'F-ORG-012' => Handlers\InternalMotion::class,
+        'F-ORG-013' => Handlers\InternalMeeting::class,
+        'F-ORG-014' => Handlers\InternalDispute::class,
         'F-LEG-019' => Handlers\CgcCreationAct::class,
         'F-LEG-026' => Handlers\MonopolyAcquisitionVote::class,
         'F-LEG-027' => Handlers\CgcReorganizationSaleVote::class,

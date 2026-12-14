@@ -792,6 +792,8 @@ const documentColumns = [
             <p style="margin-block-start: var(--space-3)">
                 <Link :href="`/organizations/co-determination?org=${organization.id}`">{{ t('c_institutions.org_detail.worker_rep_link', 'How worker representation is determined →') }}</Link>
             </p>
+            <!-- Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of the organization, and its public or private choice. -->
+            <p><Link :href="`/organizations/${organization.id}/proceedings`">{{ t('c_personal.opr_link') }}</Link></p>
         </Card>
 
         <!-- ============================================ documents ======= -->

@@ -205,6 +205,11 @@ class AuditChainSmokeTest extends TestCase
         $laneMinutesRooms = 1;
         $this->assertCount(132 + $laneMinutesRooms, FormRegistry::FORMS);
         $this->assertCount(132 + $laneMinutesRooms, FormRegistry::ids());
+        // Lane org-proceedings (W-0699): + F-ORG-012/013/014, an organization's or a household's own
+        // motion, recorded meeting and internal dispute (no office, no clock, no court). Three forms.
+        $orgProceedings = 3;
+        $this->assertCount(132 + $orgProceedings, FormRegistry::FORMS);
+        $this->assertCount(132 + $orgProceedings, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

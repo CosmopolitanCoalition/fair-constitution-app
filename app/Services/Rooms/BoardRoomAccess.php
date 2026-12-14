@@ -24,6 +24,12 @@ class BoardRoomAccess
      * board does not. Public = a department Board of Governors, or an
      * organization board whose organization is a common good corporation
      * (Art. III §5 public enterprise). Everything else is private.
+     *
+     * Lane org-proceedings (W-0697): a private organization may choose public
+     * meetings through its settings act. Its board room then reads for anyone,
+     * a signed-out visitor too. Private is the default, and the choice is read
+     * fresh on each request, so setting it back to private closes the room.
+     * Government boards and common good corporations stay public whatever.
      */
     public function isPublic(Board $board): bool
     {
@@ -33,7 +39,8 @@ class BoardRoomAccess
         if ($board->boardable_type === Board::BOARDABLE_ORGANIZATIONS) {
             $organization = $board->organization();
 
-            return $organization instanceof Organization && (bool) $organization->is_cgc;
+            return $organization instanceof Organization
+                && ((bool) $organization->is_cgc || \App\Services\Proceedings\BodyProceedings::organizationIsPublic($organization));
         }
 
         return false;
