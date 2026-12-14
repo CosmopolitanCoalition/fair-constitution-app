@@ -12,6 +12,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
+// Lane voice-join: the default mode of each room.
+import RoomDefaultModes from '@/Components/Modes/RoomDefaultModes.vue';
 
 const props = defineProps({
     modes: Array, households: Array, toolkits: Array, display: Object,
@@ -137,6 +139,8 @@ const sourceLabel = m => t(`c_personal.amd_source_${m.source === 'household' ? '
             </template>
             <p>{{ t('c_personal.amd_keys') }}</p>
         </section>
+        <!-- Lane voice-join: the default mode of each room. -->
+        <RoomDefaultModes />
     </SettingsShell>
 </template>
 

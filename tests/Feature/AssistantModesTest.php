@@ -149,15 +149,15 @@ class AssistantModesTest extends TestCase
         $this->assertSame('turn off the light', ModeVoice::snap('turn off the light', ['lights off', 'lights on']));
     }
 
-    public function test_an_unknown_mode_is_refused_in_plain_words(): void
+    public function test_an_unknown_mode_falls_through_and_changes_nothing(): void
     {
         $ann = $this->person('ann@example.test');
         [$h, $keyId] = $this->voiceKey($ann);
 
+        // Lane voice-join: a name no mode has is not a mode request. The words go on to the assistant; no mode list is said.
         $said = $this->say($h, 'airplane mode');
-        $this->assertStringStartsWith('There is no mode called airplane.', $said['speech']);
-        $this->assertStringContainsString('network', $said['speech']);
-        $this->assertSame('home', $said['assistant_mode']['key']);
+        $this->assertStringNotContainsString('There is no mode called', (string) ($said['speech'] ?? ''));
+        $this->assertArrayNotHasKey('assistant_mode', $said);
         $this->assertSame(0, DB::table('display_modes')->count());
         $this->assertSame('home', $this->screen($ann, $keyId)->getJson('/workspace/overlay')->json('display_mode.key'));
         // By touch the same refusal is a plain sentence too.

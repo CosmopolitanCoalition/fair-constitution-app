@@ -42,6 +42,8 @@ class AssistantTools
         'wch_watches',
         // Lane network-voice (W-0738).
         'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap',
+        // Lane voice-join: screen layouts, tiles, back, undo and the mode.
+        'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -250,6 +252,8 @@ class AssistantTools
             'wch_watches' => app(\App\Services\Watches\SpokenWatches::class)->tool($userId, $args),
             // Lane network-voice (W-0738): the open Zabbix problems, an acknowledgement from an approved card, a graph, and the access point of a device.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => app(Network\NetworkTools::class)->run($userId, $permit->toolId, $args),
+            // Lane voice-join: the screen acts of the spoken commands, run by the same code (DisplayActs).
+            'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode' => app(\App\Services\Display\DisplayActs::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         });
     }

@@ -59,27 +59,16 @@ class ModeVoice
 
             return ['reply' => self::reply('command', $now['name'].' mode.', $now), 'message' => $message, 'mode' => $now];
         }
-        $name = null;
         // A mode name is one to three words. A longer sentence that ends in "mode" is a question for the assistant.
-        if (preg_match('/^(?:(?:switch|go|change|turn) (?:on |over )?(?:to |into )?|enter |start |use |open )?(?:the )?([a-z0-9]+(?: [a-z0-9]+){0,2}?) mode$/', $t, $m)) {
-            $name = $m[1];
-        } elseif (preg_match('/^mode ([a-z0-9]+(?: [a-z0-9]+){0,2})$/', $t, $m)) {
-            $name = $m[1];
-        }
-        if ($name !== null) {
-            $book = app(ModeBook::class);
-            $found = $book->named($userId, $name);
-            if ($found === null) {
-                return ['reply' => self::reply('command', DisplayModes::unknown($name, $book->forPerson($userId)), $mode), 'message' => $message, 'mode' => $mode];
-            }
-            $refused = $this->modes->change($display, $userId, $found['key'], 'voice');
-            if ($refused !== null) {
-                return ['reply' => self::reply('command', $refused, $mode), 'message' => $message, 'mode' => $mode];
-            }
-            $now = $this->modes->current($display, $userId);
-            $say = $now['dictation'] ? 'Dictation mode. Say '.($now['end_words'][0] ?? 'end dictation').' when you are done.' : $now['name'].' mode.';
+        // Lane voice-join: the words are read and the mode is changed by DisplayActs, the same code the mode tool of the
+        // typed and the model path runs. A name no mode has ("turn on dark mode", "airplane mode") is not a mode
+        // request: the words go on to the other commands and to the assistant.
+        $name = \App\Services\Display\DisplayActs::modeName($t);
+        $found = $name !== null ? app(ModeBook::class)->named($userId, $name) : null;
+        if ($found !== null) {
+            $done = app(\App\Services\Display\DisplayActs::class)->changeMode($userId, $display, $found, 'voice', $mode);
 
-            return ['reply' => self::reply('command', $say, $now, $now['dictation']), 'message' => $message, 'mode' => $now];
+            return ['reply' => self::reply('command', $done['said'], $done['mode'], $done['refused'] === null && $done['mode']['dictation']), 'message' => $message, 'mode' => $done['mode']];
         }
 
         return ['reply' => null, 'message' => self::snap($message, $mode['primed']), 'mode' => $mode];

@@ -61,6 +61,11 @@ class SpokenWatches
         if ($spec === null) {
             return null;
         }
+        // Lane voice-join: "tell me when the next election is" is not a watch. Words that make no watch go on to the
+        // model with no watch made. The one question is asked only when the words clearly ask for a watch.
+        if (isset($spec['ask']) && ! \App\Services\Assistant\Voice\PhraseOrder::clearlyAsksForWatch($t)) {
+            return null;
+        }
         if (($no = $this->refused($uid)) !== null) {
             return $no;
         }

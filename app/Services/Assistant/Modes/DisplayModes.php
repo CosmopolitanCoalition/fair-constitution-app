@@ -97,7 +97,7 @@ class DisplayModes
     public function current(string $displayKey, string $userId): array
     {
         $row = $this->row($displayKey);
-        $default = $this->defaultOf($row, $userId);
+        $default = $this->defaultOf($row, $userId, $displayKey);
         if ($row === null) {
             $mode = $this->book->find($userId, $default['key']) ?? $default;
 
@@ -163,7 +163,7 @@ class DisplayModes
     {
         $row = $this->row($displayKey);
         $back = $row !== null && $row->before_mode ? $this->book->find($userId, (string) $row->before_mode) : null;
-        $back = ($back === null || $back['dictation']) ? $this->defaultOf($row, $userId) : $back;
+        $back = ($back === null || $back['dictation']) ? $this->defaultOf($row, $userId, $displayKey) : $back;
         $this->write($displayKey, $userId, $back, 'voice');
 
         return $back;
@@ -292,9 +292,11 @@ class DisplayModes
     }
 
     /** @return array<string, mixed> the default mode of the display */
-    private function defaultOf(?object $row, string $userId): array
+    private function defaultOf(?object $row, string $userId, ?string $displayKey = null): array
     {
-        $key = $row !== null && $row->default_mode ? (string) $row->default_mode : self::START;
+        // Lane voice-join: a screen with no default of its own follows the default mode of its room (RoomModes).
+        $key = $row !== null && $row->default_mode ? (string) $row->default_mode
+            : (($displayKey !== null ? rescue(fn () => app(RoomModes::class)->defaultFor($displayKey), null, false) : null) ?? self::START);
 
         return $this->book->find($userId, $key) ?? $this->book->find($userId, self::START) ?? ModeBook::defaults()[0];
     }

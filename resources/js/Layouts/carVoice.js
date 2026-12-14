@@ -10,6 +10,8 @@
 import { computed, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useAssistant } from '@/composables/useAssistant';
+// Lane voice-join: the reply is confirmed the way the node says (a sound, a sentence or both).
+import { confirmCarReply } from '@/lib/carReply.js';
 
 /**
  * @param {import('vue').ComputedRef<string>} path  the address of the page, with no query
@@ -43,13 +45,14 @@ export function useCarVoice(path, thinking) {
         startListening((text) => { heard.value = text; });
     }
 
-    /* When the listening ends, what was heard goes to the assistant, and the reply is read aloud. */
+    /* When the listening ends, what was heard goes to the assistant. Lane voice-join: the reply plays its
+       sound and is read aloud only when the node says so (lib/carReply.js). */
     watch(listening, async (now) => {
         const said = heard.value.trim();
         if (now || !said) return;
         heard.value = '';
         await send(said, { path: path.value });
-        readAloud(lastReply.value);
+        await confirmCarReply(thread.value, readAloud);
     });
 
     return { listening, speechSupported, heard, lastReply, showReply, talk };

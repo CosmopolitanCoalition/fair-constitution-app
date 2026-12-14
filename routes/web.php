@@ -541,6 +541,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/display/mode/touch', [$amd, 'touch'])->middleware('throttle:30,1,amd-touch')->name('display.mode.touch');
 });
 
+// Lane voice-join: the default mode of a room, which each of its screens follows unless the screen set its own.
+Route::middleware('auth')->group(function () {
+    $vcj = \App\Http\Controllers\Personal\RoomModesController::class;
+    Route::get('/settings/assistant-modes/rooms', [$vcj, 'data'])->middleware('throttle:60,1,vcj-rooms')->name('settings.assistant-modes.rooms');
+    Route::put('/settings/assistant-modes/rooms/{room}', [$vcj, 'setRoom'])->whereUuid('room')->middleware('throttle:30,1,vcj-room-save')->name('settings.assistant-modes.room');
+    Route::delete('/display/mode/default', [$vcj, 'followRoom'])->middleware('throttle:20,1,vcj-follow')->name('display.mode.follow-room');
+});
+
 // Send to screen (W-0591): a screen takes its next act, once. The same call marks a paired screen as online.
 Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/acts/take', [\App\Http\Controllers\Device\ScreenActController::class, 'take'])->middleware('throttle:120,1,jv-sts-take')->name('display.acts.take');
