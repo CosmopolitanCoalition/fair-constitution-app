@@ -107,7 +107,7 @@ const fmt = (n) => localeFmt.number(Number(n ?? 0));
             <JurisdictionRail :place="railPlace" :tools="tools" />
 
             <div class="stack place-body">
-                <BootFrontNotice v-if="boot && boot.state !== 'none'" :boot="boot" :place-id="String(j.id)" />
+                <BootFrontNotice v-if="boot && ['waiting', 'starting', 'review'].includes(boot.state)" :boot="boot" :place-id="String(j.id)" />
                 <Card as="section" :title="t('places.legislative_maps')" class="place-maps">
                     <p class="gloss">{{ legislature_id ? t('places.map_intro') : t('places.parent_map_hint') }}</p>
                     <div class="cluster">

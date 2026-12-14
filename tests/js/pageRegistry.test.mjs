@@ -96,6 +96,8 @@ const NOT_PAGES = new Set([
     '/settings/sound/now', '/settings/runs-where/communities',
     // map-sources lane (W-0610): the map data section of the "What runs where" page reads these.
     '/settings/map-sources/data', '/settings/map-sources/linked',
+    // Lane atlas-boot (W-0693): the state of the Map settings page as JSON.
+    '/settings/map/data',
     // Lane two-node-check (W-0620): /data is the state of the page as JSON, and /export is the export block as plain text.
     '/settings/two-node-check/data', '/settings/two-node-check/export',
     // Data reads of fleet 8.
@@ -293,7 +295,8 @@ test('each menu is made from the rows', () => {
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17); // lane media-worker (W-0633) added /node/media-worker
     // Lane media-worker (W-0633): the media worker page is the seventeenth.
     // Lane notifier (W-0736): the Notifier page is the thirty-seventh item.
-    assert.equal(SETTINGS_NAV.length, 43);
+    // Lane atlas-boot (W-0693): the Map page is the forty-fourth item.
+    assert.equal(SETTINGS_NAV.length, 44);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
 

@@ -30,13 +30,20 @@ class BootFront
     /** The deepest chain of parents this class walks. Deeper than any map level. */
     private const MAX_DEPTH = 24;
 
+    /** The schema check, read once per instance: a place page calls this class on every open. */
+    private ?bool $ready = null;
+
     public function ready(): bool
     {
-        try {
-            return Schema::hasTable('subtree_boot_items') && Schema::hasColumn('subtree_boot_items', 'boost_at');
-        } catch (\Throwable) {
-            return false;
+        if ($this->ready === null) {
+            try {
+                $this->ready = Schema::hasTable('subtree_boot_items') && Schema::hasColumn('subtree_boot_items', 'boost_at');
+            } catch (\Throwable) {
+                $this->ready = false;
+            }
         }
+
+        return $this->ready;
     }
 
     /**

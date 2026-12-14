@@ -49,7 +49,7 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer); });
 </script>
 
 <template>
-    <p v-if="text" role="status" class="banner" :class="state === 'ready' ? 'banner--success' : state === 'review' ? 'banner--warning' : 'banner--info'">
+    <p v-if="text" role="status" class="banner" :class="state === 'review' ? 'banner--warning' : 'banner--info'">
         {{ text }}
     </p>
 </template>

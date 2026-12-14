@@ -121,6 +121,8 @@ const PAGE_ROWS = [
     { id: 'settings-interfaces', label: 'Apps and devices', icon: 'sliders', href: '/settings/interfaces', area: 'settings', labelKey: 'c_personal.ifc_nav' },
     { id: 'settings-notifications', label: 'Notifications', icon: 'flag', href: '/settings/notifications', area: 'settings', labelKey: 'c_personal.phn_nav' },
     // Lane notifier (W-0736): quiet hours, digest times, channels per priority and the record of the one notifier.
+    // Lane atlas-boot (W-0693, W-0718): your point on the Atlas, organization and node points, the map background.
+    { id: 'settings-map', label: 'Map', icon: 'map', href: '/settings/map', area: 'settings', labelKey: 'c_personal.atb_title' },
     { id: 'settings-notifier', label: 'Notifier', icon: 'flag', href: '/settings/notifier', area: 'settings', labelKey: 'c_personal.ntf_nav' },
     // Fleet 12: voice sounds (W-0731), a voice per brain (W-0732), assistant modes (W-0733) and watches (W-0737).
     { id: 'settings-voice-sounds', label: 'Voice sounds', icon: 'sliders', href: '/settings/voice-sounds', area: 'settings', labelKey: 'c_personal.vsn_title' },
@@ -389,6 +391,7 @@ const SETTINGS_MENU = [
     ['interfaces', 'settings-interfaces', 'ifc_nav'],
     ['notifications', 'settings-notifications', 'phn_nav'],
     ['notifier', 'settings-notifier', 'ntf_nav'],
+    ['map', 'settings-map', 'atb_title'],
     ['watches', 'settings-watches', 'wch_title'],
     ['voice-sounds', 'settings-voice-sounds', 'vsn_title'],
     ['assistant-voices', 'settings-assistant-voices', 'bvc_title'],

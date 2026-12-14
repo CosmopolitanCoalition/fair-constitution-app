@@ -170,7 +170,7 @@ class AtlasPoints
         }
         try {
             $peers = Schema::hasTable('federation_peers')
-                ? FederationPeer::query()->orderBy('created_at')->limit(self::MAX_NODES)->get()
+                ? FederationPeer::query()->where('status', '!=', 'departed')->orderBy('created_at')->limit(self::MAX_NODES)->get()
                 : collect();
         } catch (\Throwable) {
             $peers = collect();
