@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Http\Controllers\NodeMail;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\Credentials\DomainAssets;
+use App\Services\Node\BundlePrograms;
+use App\Services\NodeMail\AddressConfirmation;
+use App\Services\NodeMail\MailRecords;
+use App\Services\NodeMail\NodeMailDomains;
+use App\Services\NodeMail\NodeMailKeys;
+use App\Services\NodeMail\NodeMailOut;
+use App\Services\NodeMail\NodeMailSettings;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Lane node-mail (W-0501, W-0683): the page "Mail on this node".
+ *
+ * Every signed-in person reads it: their own mail address on this node, whether their sign-in
+ * address is confirmed, and the mail they sent that failed. The person who acts for a mail domain
+ * also sees the DNS records of the domain, with a copy control and a check that reads public DNS
+ * only when they press Check, and makes its signing key. The node operator switches the mail
+ * server on or off, sets the limits and asks the host to start or stop the mail container.
+ */
+class NodeMailSettingsController extends Controller
+{
+    public function __construct(
+        private readonly NodeMailSettings $settings,
+        private readonly NodeMailDomains $domains,
+        private readonly NodeMailKeys $keys,
+        private readonly MailRecords $records,
+        private readonly NodeMailOut $out,
+        private readonly AddressConfirmation $confirmations,
+    ) {}
+
+    public function show(Request $request): Response
+    {
+        return Inertia::render('Personal/NodeMail', ['view' => $this->view($request->user())]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        return response()->json($this->view($request->user()));
+    }
+
+    /** The operator saves the switch and the limits. */
+    public function save(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless((bool) $user->is_operator, 403);
+        $rules = ['enabled' => 'sometimes|boolean'];
+        foreach (array_keys(NodeMailSettings::LIMITS) as $key) {
+            $rules[$key] = 'sometimes|nullable|integer|min:0|max:1048576';
+        }
+        $this->settings->save((string) $user->id, $request->validate($rules));
+
+        return response()->json($this->view($user));
+    }
+
+    /** The operator asks the host to start or stop the mail container. */
+    public function server(Request $request, BundlePrograms $programs): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless((bool) $user->is_operator, 403);
+        $d = $request->validate(['action' => 'required|in:start,stop,check']);
+        $problem = $programs->request('mail_server', $d['action'], (string) $user->id);
+        abort_if($problem !== null, 422, (string) $problem);
+
+        return response()->json($this->view($user));
+    }
+
+    /** The person who acts for a domain makes its signing key. */
+    public function makeKey(Request $request): JsonResponse
+    {
+        $d = $request->validate(['domain' => 'required|string|max:253']);
+        $problem = $this->keys->make($request->user(), $d['domain']);
+        abort_if($problem !== null, 422, (string) $problem);
+
+        return response()->json($this->view($request->user()));
+    }
+
+    /** Reads public DNS for the records of one domain. Only on this press. */
+    public function check(Request $request): JsonResponse
+    {
+        $d = $request->validate(['domain' => 'required|string|max:253']);
+        $domain = strtolower(trim($d['domain'], '. '));
+        abort_unless(in_array($domain, array_column($this->domainsFor($request->user()), 'domain'), true), 403);
+
+        return response()->json(['domain' => $domain, 'records' => $this->records->check($domain)]);
+    }
+
+    /** Sends a confirmation link for the person's address, or for a new address. */
+    public function confirmAddress(Request $request): JsonResponse
+    {
+        $d = $request->validate(['email' => 'nullable|string|max:255']);
+        $problem = $this->confirmations->send($request->user(), $d['email'] ?? null);
+        abort_if($problem !== null, 422, (string) $problem);
+
+        return response()->json($this->view($request->user()));
+    }
+
+    /**
+     * The domains this person sees the records of: every mail domain for the operator; the own
+     * domains they act for otherwise.
+     *
+     * @return list<array{domain: string, can_key: bool}>
+     */
+    private function domainsFor(User $user): array
+    {
+        $out = [];
+        $origin = $this->domains->origin();
+        if ($origin !== null && (bool) $user->is_operator) {
+            $out[] = ['domain' => $origin, 'can_key' => $this->keys->mayManage($user, $origin)];
+        }
+        foreach (app(DomainAssets::class)->list($user) as $domain) {
+            if ($domain['state'] === 'verified' && ($domain['can_manage'] || (bool) $user->is_operator)) {
+                $out[] = ['domain' => (string) $domain['name'], 'can_key' => $this->keys->mayManage($user, (string) $domain['name'])];
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return array<string, mixed> */
+    private function view(User $user): array
+    {
+        $operator = (bool) $user->is_operator;
+        $domains = array_map(fn ($d) => $d + [
+            'has_key' => $this->keys->row($d['domain']) !== null,
+            'records' => $this->records->records($d['domain']),
+        ], $this->domainsFor($user));
+        $failed = Schema::hasTable('node_mail_log')
+            ? DB::table('node_mail_log')->where('user_id', $user->id)->where('direction', 'out')->where('outcome', 'failed')
+                ->orderByDesc('created_at')->limit(10)->get(['note', 'created_at'])->map(fn ($r) => ['note' => $r->note, 'at' => (string) $r->created_at])->all()
+            : [];
+
+        return [
+            'ready' => $this->settings->ready(),
+            'is_operator' => $operator,
+            'can_send' => $this->out->canSend(),
+            'own_server' => $this->out->ownServer(),
+            'my_address' => $this->domains->addressOf((string) $user->id),
+            'account' => $this->confirmations->state($user),
+            'failed' => $failed,
+            'domains' => $domains,
+            'mail_host' => $this->domains->mailHost(),
+            'settings' => $operator ? $this->settings->all() : null,
+            'server' => $operator ? rescue(fn () => app(BundlePrograms::class)->health('mail_server'), null, false) : null,
+            'commands' => $operator ? [
+                'config' => 'docker compose exec app php artisan node:mail-config',
+                'start' => 'docker compose --profile mail up -d mail',
+            ] : null,
+        ];
+    }
+}

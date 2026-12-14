@@ -299,3 +299,7 @@ Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Servic
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane milestones (W-0706): nightly repair of place milestones and personal economy achievements from the small institutional tables and the economy records. Bounded batches, a saved cursor, idempotent awards.
 Schedule::command('milestones:sweep')->dailyAt('01:40')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
+// Lane node-mail (W-0501): sends the approved mail of the node's mail account, and keeps the mail server's domain list current. With the server off and nothing approved, each is one small read.
+Schedule::command('node:mail-send')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+Schedule::command('node:mail-config')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer()
+    ->when(fn () => \Illuminate\Support\Facades\Schema::hasTable('node_mail_settings') && app(\App\Services\NodeMail\NodeMailSettings::class)->enabled());

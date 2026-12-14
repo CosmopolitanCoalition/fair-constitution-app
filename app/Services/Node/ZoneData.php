@@ -321,6 +321,11 @@ class ZoneData
                     $here('mail', 'service', $service);
                     $add('@', 'TXT', '"v=spf1 mx -all"', 'service', $service);
                     $add('_dmarc', 'TXT', '"v=DMARC1; p=quarantine"', 'service', $service);
+                    // Lane node-mail (W-0501): the public half of the mail signing key of this zone, once one is made.
+                    $dkim = rescue(fn () => app(\App\Services\NodeMail\NodeMailKeys::class)->record((string) $this->origin()), null, false);
+                    if (is_array($dkim)) {
+                        $add($dkim['host'], 'TXT', implode(' ', array_map(fn ($p) => '"'.$p.'"', $dkim['pieces'])), 'service', $service);
+                    }
                     break;
                 case 'mail_apps':
                     $add('_imaps._tcp', 'SRV', '0 1 993 mail', 'service', $service);

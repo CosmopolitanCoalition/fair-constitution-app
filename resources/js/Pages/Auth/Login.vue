@@ -132,6 +132,8 @@ function submit() {
                             {{ t('c_front.login.new_here', 'New here?') }}
                             <Link href="/register">{{ t('c_front.login.create_account', 'Create an account') }}</Link>
                         </span>
+                        <!-- Lane node-mail (W-0683): the page that sends a link to set a new password. -->
+                        <span class="cc-small"><Link href="/forgot">{{ t('c_personal.nml_forgot_link') }}</Link></span>
                     </div>
                 </form>
 

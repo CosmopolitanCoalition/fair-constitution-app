@@ -468,6 +468,31 @@ services:
     networks:
       - fc_network
 
+  # --- Mail server (opt-in: `--profile mail`) -----------------------------
+  # Lane node-mail (W-0501). Postfix on the node domain. Off by default:
+  #   docker compose exec app php artisan node:mail-config   # writes the settings files
+  #   docker compose --profile mail up -d mail
+  # It takes mail only for the domains in storage/app/mail/domains, asks the app about
+  # each recipient before it takes a message, and hands each message to the app.
+  # Only clients inside the box network may send through it. Port 25 must be open at
+  # the provider of the internet line, and the reverse name of the public address
+  # should be the mail host name. The app signs outgoing mail with the domain key.
+  mail:
+    build: ./docker/mail
+    image: ${CONTAINER_PREFIX:-fc}_mail
+    container_name: ${CONTAINER_PREFIX:-fc}_mail
+    restart: unless-stopped
+    profiles: ["mail"]
+    depends_on:
+      - nginx
+    ports:
+      - "${MAIL_SMTP_PORT:-25}:25"
+    volumes:
+      - ./storage/app/mail:/etc/cga:ro
+      - mail_spool:/var/spool/postfix
+    networks:
+      - fc_network
+
   # ─── Redis 7 ─────────────────────────────────────────────────
   # ─── Redis queue instance (operator order 2026-08-30, the split) ──
   # Queues and worker leases must NEVER be evicted: the shared instance
@@ -768,6 +793,8 @@ volumes:
   node_modules:
     driver: local
   vendor:
+    driver: local
+  mail_spool:                  # Lane node-mail: the queue of the mail server
     driver: local
 
 # ─── Network ─────────────────────────────────────────────────

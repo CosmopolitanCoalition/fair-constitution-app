@@ -49,6 +49,15 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        // Lane node-mail (W-0501): the node's own mail server in the "mail" container. Only clients inside the box network may send through it.
+        'node' => [
+            'transport' => 'smtp',
+            'host' => env('NODE_MAIL_HOST', 'mail'),
+            'port' => env('NODE_MAIL_PORT', 25),
+            'timeout' => 20,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],
