@@ -74,6 +74,10 @@ class AssistantKeysController extends Controller
     /** @return array<string, mixed> */
     private function state(Request $r): array
     {
-        return $this->keyset->view($r->user()) + ['two_factor_on' => app(TwoFactor::class)->enabled((string) $r->user()->id)];
+        return $this->keyset->view($r->user()) + [
+            'two_factor_on' => app(TwoFactor::class)->enabled((string) $r->user()->id),
+            // Lane subkeys (W-0530): shares with linked nodes and shares from them.
+            'node_keys' => app(\App\Services\Assistant\SubkeyRelay::class)->view($r->user()),
+        ];
     }
 }
