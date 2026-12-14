@@ -433,9 +433,14 @@ class LanguagePackageService
      * name escapes the run (`..`, an absolute path, a drive letter) is refused
      * and counted, never written. A bare .json upload is left where it is.
      *
+     * $maxEntryBytes (lane language-pack) bounds the bytes read for one
+     * entry. A zip can state a smaller size than it holds, so the read itself
+     * is bounded: an entry that holds more is refused and never written.
+     * Zero reads without a bound.
+     *
      * @return array{zips:int, files:int, refused:int}
      */
-    public function unpackUpload(string $importDir): array
+    public function unpackUpload(string $importDir, int $maxEntryBytes = 0): array
     {
         $result = ['zips' => 0, 'files' => 0, 'refused' => 0];
         $zips = glob(rtrim(str_replace('\\', '/', $importDir), '/') . '/*.zip') ?: [];
@@ -473,8 +478,8 @@ class LanguagePackageService
 
                     continue;
                 }
-                $bytes = $zip->getFromIndex($i);
-                if ($bytes === false) {
+                $bytes = $maxEntryBytes > 0 ? $zip->getFromIndex($i, $maxEntryBytes + 1) : $zip->getFromIndex($i);
+                if ($bytes === false || ($maxEntryBytes > 0 && strlen($bytes) > $maxEntryBytes)) {
                     $result['refused']++;
 
                     continue;

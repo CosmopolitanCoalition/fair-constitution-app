@@ -102,7 +102,8 @@ class ImportLanguagePackageJob implements ShouldQueue
             }
 
             // A zip upload is unpacked inside the run first; the importer walks the tree.
-            $unpacked = $packages->unpackUpload($target);
+            // The read of each entry is bounded too: a zip can state a smaller size than it holds.
+            $unpacked = $packages->unpackUpload($target, (int) $guard->bounds()['entry_bytes']);
             if ($unpacked['zips'] > 0) {
                 $packages->writeRun($this->run, ['unpacked' => $unpacked]);
             }
