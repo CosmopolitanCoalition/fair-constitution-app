@@ -28,6 +28,19 @@ return [
         // The private disk kept pictures live on, under people/<person id>/screens/.
         'disk' => env('ASSISTANT_PICTURES_DISK', 'local'),
     ],
+    // Lane convo-upkeep (W-0631): how a long drawer conversation is kept usable.
+    'upkeep' => [
+        // The context size of the node's model, in tokens. A person's own model may carry its own size as "context".
+        'context_tokens' => (int) env('ASSISTANT_CONTEXT_TOKENS', 8192),
+        // The share of the context size the conversation may fill before older turns are folded. A person may set their own.
+        'fold_fraction' => (float) env('ASSISTANT_FOLD_FRACTION', 0.5),
+        // After a fold, the newest turns kept whole fill at most this share of the limit.
+        'keep_fraction' => (float) env('ASSISTANT_FOLD_KEEP_FRACTION', 0.5),
+        // After a failed fold, the next fold starts on its own only after this many minutes. The fold button does not wait.
+        'retry_minutes' => (int) env('ASSISTANT_FOLD_RETRY_MINUTES', 10),
+        // The longest guide note marked always-first that is sent, in characters.
+        'first_note_chars' => (int) env('ASSISTANT_FIRST_NOTE_CHARS', 1200),
+    ],
     // Lane voice-loop (W-0551): the room voice loop as the node sees it.
     'voice' => [
         // Seconds a person has to say yes or no, without the wake word, after an approval question ends.

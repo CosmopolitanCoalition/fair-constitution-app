@@ -339,7 +339,11 @@ class AssistantService
      */
     private function instructions(string $userId, array $chat, string $message): string
     {
-        return 'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId).$this->remembered($userId, $message)
+        // Lane convo-upkeep (W-0631): the guide note marked always-first comes first on every turn, before the summary.
+        // It is a rule of the person's notes, so it is read only while the assistant may read that store.
+        $first = $this->access->reads($userId, 'assistant_memory') ? app(\App\Services\Assistant\Upkeep\ConversationUpkeep::class)->firstBlock($userId) : '';
+
+        return $first.'You are the personal assistant of the signed-in person. You act only as them. Use the tools you are given for their calendar, mail, tasks and contacts. If a tool is missing, say you cannot do it. Never say you did something you did not do. Keep answers short and plain.'.$this->rightNow($userId).$this->guide($userId).$this->remembered($userId, $message)
             .(trim((string) ($chat['role'] ?? '')) !== '' ? "\n\nYour role in this conversation, set by the person:\n".mb_substr(trim((string) $chat['role']), 0, 2000) : '')
             .(trim((string) ($chat['summary'] ?? '')) !== '' ? "\n\nSummary of the earlier part of this conversation:\n".mb_substr(trim((string) $chat['summary']), 0, 6000) : '');
     }
@@ -449,6 +453,8 @@ class AssistantService
         $used = [
             'in' => (int) ($res->json('usage.prompt_tokens') ?? intdiv(strlen((string) json_encode($ask)), 4)),
             'out' => (int) ($res->json('usage.completion_tokens') ?? intdiv(strlen($text), 4)),
+            // Lane convo-upkeep (W-0631): true when the model gave no count and the numbers are estimates.
+            'estimated' => $res->json('usage.prompt_tokens') === null || $res->json('usage.completion_tokens') === null,
         ];
         $keys->record($llm, $used['in'], $used['out']);
 
@@ -690,6 +696,8 @@ When the person tells you a lasting fact about themselves that will help later, 
         $rows = DB::table('personal_notes')->where('user_id', $userId)->where('section', 'guide')->where('status', 'active')->whereNull('deleted_at')
             // Lane locked-assistant (W-0608): a locked note is never given to the model as a rule, on any surface.
             ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'note', 'id', true))
+            // Lane convo-upkeep (W-0631): the note marked always-first is sent first, so it is not repeated here.
+            ->when(app(\App\Services\Assistant\Upkeep\ConversationUpkeep::class)->firstId($userId), fn ($q, $first) => $q->where('id', '!=', $first))
             ->orderBy('created_at')->limit(20)->pluck('body');
 
         return $rows->isEmpty() ? '' : "\n\nThe person's own rules for how you talk to them:\n".$rows->map(fn ($b) => '- '.mb_substr((string) $b, 0, 500))->implode("\n");

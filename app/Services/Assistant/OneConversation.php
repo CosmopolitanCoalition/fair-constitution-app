@@ -214,6 +214,12 @@ class OneConversation
             ]);
             $this->fold($conversation, $userId);
         }, null, false);
+        // Lane convo-upkeep (W-0631): the size of this request is kept for the meter, and a fold starts when one is due.
+        rescue(function () use ($conversation, $userId, $reply) {
+            $upkeep = app(\App\Services\Assistant\Upkeep\ConversationUpkeep::class);
+            $upkeep->recordUsage((string) $conversation->id, $userId, is_array($reply['usage'] ?? null) ? $reply['usage'] : []);
+            $upkeep->afterTurn((string) $conversation->id, $userId);
+        }, null, false);
 
         // The ids of the two stored turns go back, so the screen that sent the turn matches its lines to them.
         return $reply + ['conversation' => ['id' => (string) $conversation->id, 'said' => $turn['said_id'] ?? null, 'answer' => $answerId]];
@@ -266,6 +272,8 @@ class OneConversation
         }
         $id = $this->insert($conversation, $userId, $role === 'assistant' ? 'assistant' : 'user', $ballot ? TurnRedactor::BALLOT : $text, $channel, $device, $facts, null, $tool);
         $this->fold($conversation, $userId);
+        // Lane convo-upkeep (W-0631): a fold starts when one is due.
+        rescue(fn () => app(\App\Services\Assistant\Upkeep\ConversationUpkeep::class)->afterTurn((string) $conversation->id, $userId), null, false);
 
         return $id;
     }
@@ -346,9 +354,8 @@ class OneConversation
     public function history(object $conversation): array
     {
         $q = DB::table('assistant_messages')->where('conversation_id', $conversation->id);
-        if (! empty($conversation->summary_through)) {
-            $q->where('created_at', '>', $conversation->summary_through);
-        }
+        // Lane convo-upkeep (W-0631): the turns a model summary covers are left out by their place in the conversation.
+        \App\Services\Assistant\Upkeep\ConversationUpkeep::outsideSummary($q, $conversation);
 
         return $q->orderByDesc('created_at')->orderByDesc('seq')->limit(self::HISTORY)->get(['role', 'body'])
             ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body])->values()->all();
