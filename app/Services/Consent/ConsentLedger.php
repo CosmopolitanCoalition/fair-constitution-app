@@ -815,6 +815,10 @@ class ConsentLedger
      */
     private function ownerOf(string $type, string $id): ?string
     {
+        // Lane linked-shares (W-0617): one calendar, note or file. Its row names its owner.
+        if (\App\Services\Mesh\LinkedItems::isType($type)) {
+            return \App\Services\Mesh\LinkedItems::ownerOf($type, $id);
+        }
         if ($type === 'kind') {
             return in_array($id, self::KINDS, true) ? ($id === 'members' ? 'target' : 'node') : null;
         }
@@ -838,6 +842,8 @@ class ConsentLedger
             'household', 'organization' => $partyType === $owner,
             'node' => $partyType === 'node',
             'target' => $partyType !== 'person',
+            // Lane linked-shares (W-0617): an item of another node is given by a person or a household.
+            'item' => in_array($partyType, ['person', 'household'], true),
             default => false,
         };
     }
@@ -964,9 +970,12 @@ class ConsentLedger
             $status = 'expired';
         }
 
+        // Lane linked-shares (W-0617): one item of another node is never named from a row of this node.
+        $named = ! \App\Services\Mesh\LinkedItems::isType((string) $g->what_type) || (string) $g->grantor_server_id === $this->ownServer();
+
         return [
             'id' => (string) $g->id,
-            'what' => ['type' => (string) $g->what_type, 'id' => (string) $g->what_id, 'label' => $this->storeName((string) $g->what_type, (string) $g->what_id)],
+            'what' => ['type' => (string) $g->what_type, 'id' => (string) $g->what_id, 'label' => $named ? $this->storeName((string) $g->what_type, (string) $g->what_id) : null],
             'verbs' => $this->listOf($g->verbs), 'expires_at' => $g->expires_at, 'status' => $status,
             'from' => (string) $g->grantor_name, 'to' => (string) $g->grantee_name, 'node' => $link->peer_name, 'link_kind' => (string) $link->kind,
             'since' => $g->created_at, 'ended_at' => $g->ended_at, 'not_told' => $owed,
@@ -982,6 +991,10 @@ class ConsentLedger
     {
         if ($type === 'kind') {
             return $id;
+        }
+        // Lane linked-shares (W-0617): one item needs the scope of its kind.
+        if (\App\Services\Mesh\LinkedItems::isType($type)) {
+            return \App\Services\Mesh\LinkedItems::scopeFor($type);
         }
 
         return match ($id) {
@@ -1097,6 +1110,10 @@ class ConsentLedger
 
     private function storeName(string $type, string $id): ?string
     {
+        // Lane linked-shares (W-0617): one item is named by its own name.
+        if (\App\Services\Mesh\LinkedItems::isType($type)) {
+            return \App\Services\Mesh\LinkedItems::label($type, $id);
+        }
         if ($type !== 'store') {
             return null;
         }
