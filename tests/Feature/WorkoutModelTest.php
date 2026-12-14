@@ -204,6 +204,8 @@ class WorkoutModelTest extends TestCase
 
     public function test_a_bad_import_file_is_refused(): void
     {
+        // More than ten files are sent in this test. The limit of ten a minute is not what it checks.
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         $b = $this->person('bo@example.test');
         $post = fn (string $text) => $this->actingAs($b)->post('/workspace/workouts/programs/import',
             ['file' => UploadedFile::fake()->createWithContent('p.json', $text)], ['Accept' => 'application/json']);
