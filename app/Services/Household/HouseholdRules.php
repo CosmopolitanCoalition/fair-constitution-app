@@ -219,6 +219,10 @@ class HouseholdRules
     public function joinBlocker(string $householdId): ?string
     {
         $rule = $this->ruleOf($householdId, 'joining');
+        // household-of-one lane (W-0491): the one adult of a household decides a join request with no rule chosen.
+        if (($rule === null || $rule === 'two') && app(HomeHousehold::class)->oneAdult($householdId)) {
+            return null;
+        }
         if ($rule === null) {
             return $this->chooseSentence('joining');
         }
@@ -232,6 +236,11 @@ class HouseholdRules
     /** How many different adults must say yes to a join request under the joining rule. Zero means every adult. */
     public function joinYesNeeded(string $householdId): int
     {
+        // household-of-one lane (W-0491): with one adult one yes is enough.
+        if (app(HomeHousehold::class)->oneAdult($householdId)) {
+            return 1;
+        }
+
         return match ($this->ruleOf($householdId, 'joining')) {
             'two' => 2,
             'all' => 0,
@@ -247,6 +256,10 @@ class HouseholdRules
     public function gate(string $byId, string $householdId, string $act, array $payload, string $refusal, bool &$all): ?string
     {
         self::$asked = null;
+        // household-of-one lane (W-0491): a household with one adult cannot choose two people, even for an act that asks nothing.
+        if ($this->choiceFromRequest() === 'two' && ! in_array($act, self::RULE_ACTS, true) && count($this->kit()->adults($householdId)) < 2) {
+            return self::ONE_ADULT;
+        }
         $d = $this->decide($byId, $householdId, $act, $payload);
         // The person may answer the question as part of the act: the page sends the choice with the act again.
         if ($d['outcome'] === 'choose' && ($choice = $this->choiceFromRequest()) !== null) {
@@ -457,6 +470,10 @@ class HouseholdRules
         $adults = $this->kit()->adults($householdId);
         if (! in_array($byId, $adults, true)) {
             return $answer('no', self::ADULTS_ONLY);
+        }
+        // household-of-one lane (W-0491): with one adult the household acts as one adult. No rule is asked and nobody confirms.
+        if (($rule === null || $rule === 'two') && app(HomeHousehold::class)->alone($adults, $householdId)) {
+            return $answer('now');
         }
 
         return match ($rule) {

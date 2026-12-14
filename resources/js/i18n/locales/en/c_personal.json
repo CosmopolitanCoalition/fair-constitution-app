@@ -8809,5 +8809,15 @@
   "pll_contact_list": "Contact list",
   "pll_add_to_own": "You can read the list of {name} but not change it. A new contact goes to your own list.",
   "pll_added_to_own": "{name} was saved to your own contacts, not to this list.",
-  "pll_group_no_notes": "Notes and follow-ups are kept on your own contacts only. Copy this contact to your own list to add them."
+  "pll_group_no_notes": "Notes and follow-ups are kept on your own contacts only. Copy this contact to your own list to add them.",
+  "hoo_just_you": "Just you",
+  "hoo_decides_title": "Who decides",
+  "hoo_decides_note": "You are the only adult here, so you decide everything yourself. When a second adult joins, the household chooses who decides each thing.",
+  "hoo_choice_title": "Keep your own household?",
+  "hoo_choice_body": "You joined {names}. You also have your own household, {home}, with just you in it.",
+  "hoo_choice_note": "If you leave your own household, {name} becomes your home and your own household closes. Your personal calendars, lists and notes stay yours. A household that still shares calendars, lists, notes or files does not close.",
+  "hoo_keep": "Keep my own household",
+  "hoo_leave": "Leave my own household",
+  "hoo_kept": "You kept your own household.",
+  "hoo_left": "You left your own household."
 }

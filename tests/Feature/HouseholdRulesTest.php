@@ -101,21 +101,28 @@ class HouseholdRulesTest extends TestCase
     public function test_a_new_household_has_no_rule_and_is_asked_to_choose_on_its_first_act(): void
     {
         $this->rulesOn();
-        [$a, $b] = [$this->user('ann@example.test'), $this->user('bo@example.test')];
+        [$a, $b, $c] = [$this->user('ann@example.test'), $this->user('bo@example.test'), $this->user('cy@example.test')];
         $hid = (string) app(Households::class)->home($a->id)->id;
         $this->assertSame(0, DB::table('household_setting_rules')->where('household_id', $hid)->count(), 'no preset rule');
 
-        $res = $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $b->email, 'role' => 'adult'])->assertStatus(422);
+        // household-of-one lane (W-0491): a household of one adult is asked nothing. The act goes ahead and no rule is stored.
+        $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $b->email, 'role' => 'adult'])->assertOk();
+        $this->assertTrue($this->invited($hid, $b));
+        $this->assertNull($this->rule($hid, 'membership'));
+        $this->actingAs($b)->postJson("/household/$hid/respond", ['accept' => true])->assertOk();
+
+        // With a second adult, the first act that needs a rule asks the household to choose.
+        $res = $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $c->email, 'role' => 'adult'])->assertStatus(422);
         $this->assertStringContainsString('has not chosen', (string) $res->json('message'));
         $this->assertSame('membership', $res->json('choose.setting'));
-        $this->assertFalse($this->invited($hid, $b), 'nothing happens before the choice');
+        $this->assertFalse($this->invited($hid, $c), 'nothing happens before the choice');
         $this->assertContains('membership', $res->json('state.households.0.rules.unset'));
 
         // The answer goes with the same act. The rule is recorded and the act goes ahead.
-        $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $b->email, 'role' => 'adult', 'hrl_choice' => 'one'])->assertOk();
+        $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $c->email, 'role' => 'adult', 'hrl_choice' => 'one'])->assertOk();
         $this->assertSame('one', $this->rule($hid, 'membership'));
         $this->assertSame((string) $a->id, (string) DB::table('household_setting_rules')->where('household_id', $hid)->where('setting', 'membership')->value('chosen_by'));
-        $this->assertTrue($this->invited($hid, $b));
+        $this->assertTrue($this->invited($hid, $c));
         $this->assertNull($this->rule($hid, 'shared_spaces'), 'other settings stay unchosen');
     }
 
