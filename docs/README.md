@@ -58,6 +58,7 @@ The rubric in `docs/plans/ui/tools/` is the only list of work and the only place
 | [`operator/host-apply.md`](operator/host-apply.md) | How a host setting is applied. | 2026-06-30 |
 | [`operator/multibox-ui-run.md`](operator/multibox-ui-run.md) | Joining nodes across machines from the interface. | 2026-12-13 |
 | [`operations/PERSONAL_WORKSPACE_API.md`](operations/PERSONAL_WORKSPACE_API.md) | The personal workspace API for automation tools. | 2026-11-02 |
+| [`operations/SECURITY_RUN.md`](operations/SECURITY_RUN.md) | The security run sheets: sign-in, permission rails, hidden instructions, hostile node, ports and containers, kiosk account, installer and packages, data at rest and restore. | 2026-12-14 |
 | [`operations/INSTALLABLE_APP.md`](operations/INSTALLABLE_APP.md) | The installable web app, location permission and notifications. | 2026-09-21 |
 | [`guides/assistant/app.md`](guides/assistant/app.md), [`tv.md`](guides/assistant/tv.md), [`speaker.md`](guides/assistant/speaker.md), [`phone.md`](guides/assistant/phone.md) | Set-up guides for each way to reach the assistant (W-0520). Written by `scripts/learn/write_setup_docs.mjs` from the text the app shows at `/learn?guide=assistant-app` and the others. | 2026-12-14 |
 | [`operations/BACKUP_DEFIANT_TO_VOYAGER.md`](operations/BACKUP_DEFIANT_TO_VOYAGER.md) | Outline of the backup of the demo box to a second box. | 2026-11-03 |
