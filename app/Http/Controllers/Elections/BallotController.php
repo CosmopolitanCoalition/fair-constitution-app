@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Elections;
 
 use App\Domain\Ballots\BallotReceiptHolder;
+use App\Domain\Ballots\ReceiptFlash;
 use App\Domain\Engine\ConstitutionalEngine;
 use App\Domain\Forms\Handlers\BallotSubmission;
 use App\Domain\Forms\Support\RaceFootprint;
@@ -19,9 +20,12 @@ use App\Support\ElectionPhase;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -36,7 +40,8 @@ use Inertia\Response;
  * Receipt flow (§D.3/§D.4): the engine files F-IND-007; BallotBox stashes
  * the {ballot_hash, salt} receipt in the request-scoped
  * BallotReceiptHolder; this controller reads it AFTER file() returns and
- * flashes it — session flash is single-pull by construction: the
+ * flashes the hash only, closed under the app key (ReceiptFlash, lane
+ * ballot-review W-0689) — session flash is single-pull by construction: the
  * redirect-back response is the only place the hash ever crosses the wire
  * tied to this session. Nothing voter-linked persists it.
  *
@@ -165,7 +170,7 @@ class BallotController extends Controller
     {
         abort_unless((string) $race->election_id === (string) $election->id, 404);
 
-        $validated = $request->validate([
+        $validated = $this->validateWithoutOldInput($request, [
             'rankings'   => ['required', 'array', 'min:1'],
             'rankings.*' => ['required', 'uuid'],
         ]);
@@ -185,9 +190,9 @@ class BallotController extends Controller
         $redirect = redirect("/elections/{$election->id}/ranked-ballot")
             ->with('status', __('Ballot committed — your participation is recorded; your choices are sealed.'));
 
+        // Lane ballot-review (W-0689): the hash is flashed closed, the salt not at all.
         if ($receipt !== null) {
-            $redirect->with('receipt_hash', $receipt->ballotHash)
-                ->with('receipt_salt', $receipt->salt);
+            ReceiptFlash::put($redirect, $receipt);
         }
 
         return $redirect;
@@ -203,7 +208,7 @@ class BallotController extends Controller
      */
     public function storeReferendum(Request $request, Election $election): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = $this->validateWithoutOldInput($request, [
             'question_id' => ['required', 'uuid'],
             'choice'      => ['required', 'in:yes,no'],
         ]);
@@ -223,9 +228,9 @@ class BallotController extends Controller
         $redirect = redirect("/elections/{$election->id}/ranked-ballot")
             ->with('status', __('Referendum ballot committed — your participation is recorded; your choice is sealed.'));
 
+        // Lane ballot-review (W-0689): the hash is flashed closed, the salt not at all.
         if ($receipt !== null) {
-            $redirect->with('receipt_hash', $receipt->ballotHash)
-                ->with('receipt_salt', $receipt->salt);
+            ReceiptFlash::put($redirect, $receipt);
         }
 
         return $redirect;
@@ -265,6 +270,32 @@ class BallotController extends Controller
             'cast_bucket' => $ballot->cast_bucket?->toIso8601String(),
             'counted'     => (bool) $ballot->counted,
         ]);
+    }
+
+    /**
+     * Lane ballot-review (W-0689): validate a ballot request without keeping its input.
+     *
+     * The usual validation failure sends the request back with its input in the session as
+     * old input. For a ballot that input is a ranking or a choice, and the session row names
+     * the voter. Here a browser request goes back with the errors only. A JSON request gets
+     * the usual 422 answer, which keeps nothing in the session.
+     *
+     * @param  array<string, mixed>  $rules
+     * @return array<string, mixed>
+     */
+    private function validateWithoutOldInput(Request $request, array $rules): array
+    {
+        $validator = Validator::make($request->all(), $rules);
+
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                throw new ValidationException($validator);
+            }
+
+            throw new HttpResponseException(back()->withErrors($validator));
+        }
+
+        return $validator->validated();
     }
 
     // -------------------------------------------------------------------------
