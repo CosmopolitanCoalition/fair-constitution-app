@@ -480,6 +480,8 @@ class PostReach
             // A post that is not in the list any more was deleted, narrowed or withdrawn. Its copy goes.
             DB::table('feed_remote_posts')->where('link_id', $linkId)->when($ids !== [], fn ($q) => $q->whereNotIn('source_post_id', $ids))->delete();
         });
+        // Lane media-copies (W-0754): the kept media of a post that left the list goes with it.
+        app(\App\Services\Feed\Copies\PostMediaCopies::class)->dropMissing($linkId);
     }
 
     /** Removes every copy kept under one link. */
@@ -488,6 +490,8 @@ class PostReach
         if (Schema::hasTable('feed_remote_posts')) {
             DB::table('feed_remote_posts')->where('link_id', $linkId)->delete();
         }
+        // Lane media-copies (W-0754): every kept media copy and reader permit under the link goes too.
+        app(\App\Services\Feed\Copies\PostMediaCopies::class)->dropLink($linkId);
     }
 
     // ── What the reader sees ─────────────────────────────────────────────────────────────────

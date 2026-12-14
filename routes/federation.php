@@ -192,3 +192,12 @@ Route::post('/household-vote', [\App\Http\Controllers\Federation\HouseholdVoteCo
 // resource-offers lane (W-0506) - a pinned peer delivers a resource offer, the answer to one, a withdrawal or an end. A message that arrives twice changes nothing.
 Route::post('/resource-offer', [\App\Http\Controllers\Federation\ResourceOfferController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:60,1,jv-rof-wire']);
+// Lane media-copies (W-0754) - post media stays on the owner's node. A linked node asks for a permit for one reader, reads one file in ranges, checks which kept files are still offered, or receives a notice to remove its copies. A notice that arrives twice changes nothing.
+Route::get('/post-media/permit', [\App\Http\Controllers\Federation\PostMediaController::class, 'permit'])
+    ->middleware(['federation.signed', 'throttle:240,1,jv-mdc-permit']);
+Route::get('/post-media/range', [\App\Http\Controllers\Federation\PostMediaController::class, 'range'])
+    ->middleware(['federation.signed', 'throttle:600,1,jv-mdc-range']);
+Route::get('/post-media/check', [\App\Http\Controllers\Federation\PostMediaController::class, 'check'])
+    ->middleware(['federation.signed', 'throttle:60,1,jv-mdc-check']);
+Route::post('/post-media/notice', [\App\Http\Controllers\Federation\PostMediaController::class, 'notice'])
+    ->middleware(['federation.signed', 'throttle:120,1,jv-mdc-notice']);

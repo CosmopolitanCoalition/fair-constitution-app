@@ -104,6 +104,11 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/reach-notice', 'pinned', 'Signed reach document; the address moves only where SelfAddress::mayMove allows.'],
         ['POST', '/api/federation/household-vote', 'pinned', 'Household proposals for members of this node. Throttled.'],
         ['POST', '/api/federation/resource-offer', 'pinned', 'Offers under a link. Twice changes nothing. Throttled.'],
+        // Lane media-copies (W-0754): post media copies. Each checks the link and the reader now. Throttled.
+        ['GET', '/api/federation/post-media/permit', 'pinned', 'A sealed yes for one reader of one file, checked now under the link. Throttled.'],
+        ['GET', '/api/federation/post-media/range', 'pinned', 'Bytes of one file for one reader, checked now under the link. Throttled.'],
+        ['GET', '/api/federation/post-media/check', 'pinned', 'Which kept files are still offered under the link. Throttled.'],
+        ['POST', '/api/federation/post-media/notice', 'pinned', 'Remove copies; only from the source node of the copies under an active link. Twice changes nothing. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 

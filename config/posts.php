@@ -56,4 +56,24 @@ return [
         // How many days back a post counts as new, for the words "nothing new from this source".
         'new_days' => (int) env('CGA_FEED_NEW_DAYS', 7),
     ],
+    // Lane media-copies (W-0754): copies of post media from linked nodes, kept on this node for a time.
+    // The operator's values on the settings page win over these. An empty value is derived.
+    'copies' => [
+        // The disk the copies live on, under post-copies/. Empty means the disk of post files.
+        'disk' => env('CGA_POST_COPY_DISK'),
+        // The size of the copy store in megabytes. Empty derives it from the free disk space.
+        'max_mb' => env('CGA_POST_COPY_MB'),
+        // The share of the free disk space the store may use, from 0.01 to 0.5.
+        'share' => (float) env('CGA_POST_COPY_SHARE', 0.05),
+        // How long one copy is kept, in hours.
+        'ttl_hours' => (int) env('CGA_POST_COPY_TTL_HOURS', 168),
+        // How long the yes of the owner's node for one reader lasts, in minutes.
+        'permit_minutes' => (int) env('CGA_POST_COPY_PERMIT_MINUTES', 720),
+        // A copy not checked for this long is checked with the owner's node before it is served, in minutes.
+        'recheck_minutes' => (int) env('CGA_POST_COPY_RECHECK_MINUTES', 60),
+        // The slow schedule: copies not checked for this long are checked by the next run, in hours.
+        'check_hours' => (int) env('CGA_POST_COPY_CHECK_HOURS', 6),
+        // The size of one range read from the owner's node, in bytes. Empty derives it from the memory limit.
+        'chunk_bytes' => env('CGA_POST_COPY_CHUNK_BYTES'),
+    ],
 ];
