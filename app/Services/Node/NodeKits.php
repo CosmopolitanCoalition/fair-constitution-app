@@ -243,6 +243,18 @@ class NodeKits
             ];
         }
 
+        // Lane light-install (W-0722): on a light install the community part is dormant. Its row
+        // says so and links the page that tells how to wake it on a bigger computer.
+        foreach ($rows as $i => $row) {
+            $rows[$i]['dormant'] = $row['id'] === 'community' && \App\Support\LightInstall::active();
+            if ($rows[$i]['dormant']) {
+                $rows[$i]['note'] = \App\Support\LightInstall::SENTENCE;
+                $rows[$i]['wake_href'] = '/node/community-dormant';
+                // The light stack has no chat or voice container, so their start steps do not apply here.
+                $rows[$i]['services'] = [];
+            }
+        }
+
         return $rows;
     }
 

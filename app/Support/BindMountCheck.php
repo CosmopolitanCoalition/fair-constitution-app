@@ -33,6 +33,17 @@ namespace App\Support;
  * /@ reads /@/srv/archive, and the mount options name the subvolume
  * (subvol=/@). The subvolume is removed from field 4 first, then the same
  * suffix rule decides. Without this step a btrfs host read "not applied".
+ *
+ * THE RECORDED IDENTITY (W-0453, light-install lane). The installer measures the
+ * archive folder on the host (findmnt: the device of the disk that holds it and
+ * the folder's path inside that disk) and writes it to .env as ARCHIVE_MOUNT_ID,
+ * "major:minor|root inside the disk|host path". When the recorded path is the
+ * path .env asks for, the check compares the device and the root the container
+ * sees with the recorded ones, exactly. The suffix rule is then not used, so an
+ * old bind whose root happens to end the new path (an old /archive on the root
+ * disk, a new /mnt/data/archive) still answers false. The presence of data never
+ * decides: pending() reads the identity first and data only when the identity
+ * cannot be read (Docker Desktop, a host that is not Linux).
  */
 class BindMountCheck
 {
@@ -41,9 +52,10 @@ class BindMountCheck
      * @param  string  $mountPoint        the container path (e.g. /archive)
      * @param  string  $envPath           the absolute host path from .env
      * @param  string  $appMountPoint     a container path bound from the application folder
+     * @param  array{device: string, root: string}|null  $expect  the identity the installer recorded for $envPath (see identity())
      * @return bool|null true = applied, false = a different folder is bound, null = cannot tell
      */
-    public static function applied(array $mountinfo, string $mountPoint, string $envPath, string $appMountPoint = '/var/www/html'): ?bool
+    public static function applied(array $mountinfo, string $mountPoint, string $envPath, string $appMountPoint = '/var/www/html', ?array $expect = null): ?bool
     {
         $mount = self::find($mountinfo, $mountPoint);
         if ($mount === null) {
@@ -53,6 +65,11 @@ class BindMountCheck
         $root = $mount['root'];
         if (str_starts_with($root, '/run/desktop/') || str_starts_with($root, '/host_mnt/')) {
             return null;                         // Docker Desktop: a VM path, not comparable
+        }
+
+        // The installer recorded the device and the root of this folder: compare them exactly.
+        if ($expect !== null) {
+            return $mount['device'] === $expect['device'] && self::cleanRoot($root) === self::cleanRoot($expect['root']);
         }
 
         $env = rtrim($envPath, '/');
@@ -76,6 +93,56 @@ class BindMountCheck
 
         // $root starts with "/", so a suffix match always lands on a path boundary.
         return $env === $root || str_ends_with($env, $root);
+    }
+
+    /**
+     * The identity the installer recorded in ARCHIVE_MOUNT_ID, for the path .env asks for now.
+     * The value reads "major:minor|root inside the disk|host path". It is null when the value is
+     * missing or malformed, or when it was recorded for another path (the path was changed later
+     * from the setup page, which cannot measure the host): the suffix rule then decides.
+     *
+     * @return array{device: string, root: string}|null
+     */
+    public static function identity(?string $recorded, string $envPath): ?array
+    {
+        $parts = explode('|', trim((string) $recorded), 3);
+        if (count($parts) !== 3) {
+            return null;
+        }
+        [$device, $root, $path] = $parts;
+        if (preg_match('/^\d+:\d+$/', $device) !== 1 || ! str_starts_with($root, '/')) {
+            return null;
+        }
+        if (self::cleanRoot($path) !== self::cleanRoot($envPath)) {
+            return null;
+        }
+
+        return ['device' => $device, 'root' => $root];
+    }
+
+    /**
+     * Does the change of the archive folder still wait for the containers to be recreated?
+     * The bind identity decides whenever it is known. Only when the check cannot tell
+     * ($bindOk null) does the presence of the datasets stand in, as before.
+     */
+    public static function pending(?bool $bindOk, bool $isDefaultPath, bool $datasetsPresent): bool
+    {
+        if ($isDefaultPath) {
+            return false;
+        }
+        if ($bindOk !== null) {
+            return ! $bindOk;
+        }
+
+        return ! $datasetsPresent;
+    }
+
+    /** A root path without repeated or trailing slashes ("/" stays "/"). */
+    private static function cleanRoot(string $path): string
+    {
+        $path = (string) preg_replace('#/+#', '/', $path);
+
+        return $path === '/' ? '/' : rtrim($path, '/');
     }
 
     /**

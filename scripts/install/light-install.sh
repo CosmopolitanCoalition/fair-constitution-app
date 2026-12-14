@@ -1,0 +1,252 @@
+#!/usr/bin/env bash
+# Light install for a small board (light-install lane, W-0722).
+#
+# For a computer with little memory, such as a Raspberry Pi with 1 GB. It
+# downloads a prebuilt app image and the prebuilt interface files of one
+# release, checks each download against the release's checksum list, and
+# starts only the parts a person and a household need: the web server, the
+# app, the database, the cache, one small worker and the scheduler. The
+# community part is in the app but dormant. The map-data pipeline, the large
+# queue and the model servers are not started. Nothing is built on the box.
+#
+# get-started.sh runs this by itself when the host is small. To run it by hand,
+# from the code folder:
+#   bash scripts/install/light-install.sh             install or update the light node
+#   bash scripts/install/light-install.sh --dry-run   print every step and download; change nothing
+#
+# Settings (environment):
+#   CGA_VERSION        the release to install (default: the latest release)
+#   CGA_RELEASE_BASE   where the release files are (default: the project's releases page)
+#   CGA_HOST_MB        the host memory in MB (default: measured)
+#   CGA_DOCKER_ROOT    the folder Docker keeps its data in (default: measured)
+#   CGA_DISK_SOURCE    the disk that holds that folder, such as /dev/mmcblk0p2 (default: measured)
+#   CGA_NO_ZRAM=1      do not install compressed memory swap on an SD card
+
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APP_DIR="${CGA_APP_DIR:-$(cd "$HERE/../.." && pwd)}"
+# shellcheck source=light_lib.sh
+. "$HERE/light_lib.sh"
+
+REPO="CosmopolitanCoalition/fair-constitution-app"
+DRY=0
+for a in "$@"; do
+  case "$a" in
+    --dry-run) DRY=1 ;;
+  esac
+done
+
+say()  { printf '%s\n' "$*"; }
+fail() { printf '\n%s\n' "$*" >&2; exit 1; }
+STEP=0
+step() { STEP=$((STEP + 1)); say ""; say "Step $STEP. $*"; }
+
+# act <plain words> <command...>: runs the command, or in a dry run prints it and runs nothing.
+act() {
+  local words="$1"; shift
+  if [ "$DRY" = "1" ]; then
+    say "  [dry run] would $words"
+    say "    \$ $*"
+    return 0
+  fi
+  say "  $words"
+  "$@"
+}
+
+ENV_FILE="$APP_DIR/.env"
+get_env() { [ -f "$ENV_FILE" ] && grep -E "^[[:space:]]*$1=" "$ENV_FILE" | tail -1 | cut -d= -f2- | tr -d '"' || true; }
+# set_env KEY VALUE: one line per key in .env. In a dry run it prints the line.
+set_env() {
+  if [ "$DRY" = "1" ]; then say "  [dry run] would set $1=$2 in .env"; return 0; fi
+  if grep -qE "^[[:space:]]*$1=" "$ENV_FILE" 2>/dev/null; then
+    awk -v k="$1" -v v="$2" 'BEGIN{d=0} $0 ~ "^[[:space:]]*"k"=" && !d {print k"="v; d=1; next} {print}' "$ENV_FILE" > "$ENV_FILE.tmp" && mv "$ENV_FILE.tmp" "$ENV_FILE"
+  else
+    printf '%s=%s\n' "$1" "$2" >> "$ENV_FILE"
+  fi
+}
+
+# download <url> <target>: one file, no build. In a dry run it prints the address only.
+download() {
+  if [ "$DRY" = "1" ]; then
+    say "  [dry run] would download $1"
+    say "    to $2"
+    return 0
+  fi
+  say "  Downloading $1"
+  curl -fsSL --retry 3 -o "$2.part" "$1" || { rm -f "$2.part"; fail "The download failed: $1. Check the network and run this again."; }
+  mv "$2.part" "$2"
+}
+
+# verify <file> <sums file> <name>: refuses a file whose checksum is not the listed one.
+verify() {
+  if [ "$DRY" = "1" ]; then say "  [dry run] would check $3 against the checksum list"; return 0; fi
+  if cga_verify_file "$1" "$2" "$3"; then
+    say "  Checked: $3 matches the checksum list."
+    return 0
+  fi
+  rm -f "$1"
+  fail "REFUSED: $3 does not match the checksum list of release $VERSION. The file was deleted and nothing was installed. Run this again; if it fails again, the download is damaged or changed."
+}
+
+cd "$APP_DIR"
+
+# ---------------------------------------------------------------------------
+step "Measure this computer."
+HOST_MB="$(cga_host_mb)"
+[ "${HOST_MB:-0}" -gt 0 ] || fail "Could not read the memory of this computer. Set CGA_HOST_MB and run this again."
+ARCH="$(cga_arch)"
+case "$ARCH" in arm64|amd64) ;; *) fail "This computer is $ARCH. The prebuilt images are for arm64 and amd64 only." ;; esac
+BUDGET_PCT="$(get_env HOST_BUDGET_PCT)"; [ -n "$BUDGET_PCT" ] || BUDGET_PCT=80
+BOUND_MB="$(cga_light_bound_mb "$HOST_MB" "$BUDGET_PCT" "$(cga_count_supervisors)" "$(cga_count_background)")"
+say "  Memory: $HOST_MB MB. Processor type: $ARCH."
+say "  The full install needs about $BOUND_MB MB. This computer gets the light install:"
+say "  your own tools and your household work here. Hosting a community is dormant on this computer."
+
+# ---------------------------------------------------------------------------
+step "Check the disk."
+DOCKER_ROOT="${CGA_DOCKER_ROOT:-$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || echo /var/lib/docker)}"
+DISK_SOURCE="${CGA_DISK_SOURCE:-$(findmnt -n -o SOURCE --target "$DOCKER_ROOT" 2>/dev/null || true)}"
+ON_SD=0
+if cga_disk_is_sd "$DISK_SOURCE"; then
+  ON_SD=1
+  say "  The data is on an SD card ($DISK_SOURCE). An SD card wears out from many writes."
+  say "  The database and the logs are set to write less. A power cut can lose the last second of changes."
+  say "  A USB disk or an SSD lasts longer. You can move the data there later."
+else
+  say "  The data is on ${DISK_SOURCE:-a disk that is not an SD card}. The normal write settings stay."
+fi
+
+# ---------------------------------------------------------------------------
+step "Write the light settings to .env."
+if [ ! -f "$ENV_FILE" ]; then
+  act "create .env from the defaults" cp "$APP_DIR/.env.example" "$ENV_FILE"
+fi
+set_env COMPOSE_FILE docker-compose.light.yml
+set_env COMPOSE_PROFILES light
+set_env CGA_INSTALL_PROFILE light
+set_env CGA_MEM_PROFILE light
+set_env CGA_LIGHT_BOUND_MB "$BOUND_MB"
+# The community engines and the world's clocks have nothing to do on this box.
+set_env CGA_ENGINE_PUMPS false
+set_env CGA_CLOCKS_FROZEN true
+set_env REDIS_QUEUE_HOST redis
+set_env HOST_BUDGET_PCT "$BUDGET_PCT"
+# The database password. .env.example leaves it empty, and the compose file refuses to
+# start the database without one. A first install chooses a random one; an existing
+# password is never changed (the database volume was made with it).
+if [ -z "$(get_env DB_PASSWORD | sed 's/#.*//' | tr -d '[:space:]')" ]; then
+  if [ "$DRY" = "1" ]; then
+    say "  [dry run] would choose a random database password and set DB_PASSWORD in .env"
+  else
+    set_env DB_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+    say "  Chose a random database password (DB_PASSWORD in .env)."
+  fi
+fi
+SWAP_FACTOR=1
+while IFS='=' read -r k v; do
+  [ -n "$k" ] || continue
+  case "$k" in
+    LIGHT_BUDGET_MB) say "  Memory budget for the app: $v MB." ;;
+    LIGHT_NEEDS_MB) : ;;
+    LIGHT_BELOW_MINIMUM) say "  This computer is below the smallest size the light install is planned for ($v MB). It runs, slowly." ;;
+    *) set_env "$k" "$v" ;;
+  esac
+done < <(cga_light_caps "$HOST_MB" "$BUDGET_PCT")
+while IFS='=' read -r k v; do
+  [ -n "$k" ] && set_env "$k" "$v"
+done < <(cga_sd_write_options "$ON_SD")
+
+# ---------------------------------------------------------------------------
+step "Find the release."
+BASE="${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}"
+VERSION="${CGA_VERSION:-}"
+if [ -z "$VERSION" ]; then
+  if [ "$DRY" = "1" ]; then
+    say "  [dry run] would read the latest version from $BASE/latest/download/VERSION"
+    VERSION="(latest)"
+  else
+    VERSION="$(curl -fsSL --retry 3 "$BASE/latest/download/VERSION" | tr -d '[:space:]')" || fail "Could not read the latest version from $BASE. Set CGA_VERSION and run this again."
+  fi
+fi
+case "$VERSION" in (*/*|*..*) fail "The version '$VERSION' is not a version name." ;; esac
+say "  Release: $VERSION"
+if [ "$VERSION" = "(latest)" ]; then REL_URL="$BASE/latest/download"; else REL_URL="$BASE/download/v$VERSION"; fi
+REL_DIR="$APP_DIR/release/$VERSION"
+act "make the release folder $REL_DIR" mkdir -p "$REL_DIR"
+
+# ---------------------------------------------------------------------------
+step "Download the release files and check each one."
+download "$REL_URL/SHA256SUMS" "$REL_DIR/SHA256SUMS"
+for f in "images-$VERSION.txt" "cga-assets-$VERSION.tar.gz"; do
+  download "$REL_URL/$f" "$REL_DIR/$f"
+  verify "$REL_DIR/$f" "$REL_DIR/SHA256SUMS" "$f"
+done
+
+# ---------------------------------------------------------------------------
+step "Unpack the interface files (they were built once for every computer)."
+act "unpack the interface files into $REL_DIR/public" tar -xzf "$REL_DIR/cga-assets-$VERSION.tar.gz" -C "$REL_DIR"
+if [ "$DRY" != "1" ] && [ ! -f "$REL_DIR/public/build/manifest.json" ]; then
+  fail "The interface files of $VERSION have no manifest. Nothing was started."
+fi
+set_env CGA_VERSION "$VERSION"
+set_env CGA_RELEASE_DIR "./release/$VERSION"
+
+# ---------------------------------------------------------------------------
+step "Choose the app image by its checksum."
+if [ "$DRY" = "1" ]; then
+  say "  [dry run] would read the app image name and checksum from images-$VERSION.txt"
+else
+  APP_IMAGE="$(awk -F= '$1=="app"{print $2; exit}' "$REL_DIR/images-$VERSION.txt")"
+  case "$APP_IMAGE" in *@sha256:*) ;; *) fail "images-$VERSION.txt does not name the app image by its checksum. Nothing was started." ;; esac
+  set_env CGA_APP_IMAGE "$APP_IMAGE"
+  say "  App image: $APP_IMAGE"
+  say "  Docker checks the image against this checksum when it downloads it."
+fi
+
+# ---------------------------------------------------------------------------
+step "Swap memory."
+if [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
+  if command -v zramctl >/dev/null 2>&1 && zramctl 2>/dev/null | grep -q zram; then
+    say "  Compressed memory swap is already on. It does not write to the SD card."
+    SWAP_FACTOR=2
+  else
+    say "  Swap on an SD card wears it out. Compressed memory swap (zram) keeps it in memory instead."
+    # A failed install (no network, no sudo) does not stop the node: it runs without swap.
+    if act "install compressed memory swap" sudo apt-get install -y zram-tools; then
+      SWAP_FACTOR=2
+    else
+      say "  Compressed memory swap could not be installed. The install goes on without swap."
+    fi
+  fi
+else
+  say "  No change to swap."
+fi
+# With compressed swap each service may use as much again in swap; without it, none.
+for k in POSTGRES_MEM_LIMIT MEM_APP MEM_WORKER MEM_SCHEDULER MEM_REDIS_CACHE MEM_NGINX; do
+  v="$(cga_light_caps "$HOST_MB" "$BUDGET_PCT" | awk -F= -v k="$k" '$1==k{print $2}')"
+  set_env "${k}_SWAP" "$(( ${v%m} * SWAP_FACTOR ))m"
+done
+
+# ---------------------------------------------------------------------------
+step "Start the light node."
+act "download the images (no build)" docker compose --env-file "$ENV_FILE" pull
+# --remove-orphans stops the services of a full install (etl, horizon, matrix and
+# the others) when a box changes to the light install.
+act "start the six light services (no build)" docker compose --env-file "$ENV_FILE" up -d --no-build --remove-orphans
+if [ "$DRY" != "1" ] && [ -z "$(get_env APP_KEY | tr -d '[:space:]' | sed 's/#.*//')" ]; then
+  act "make this node's own app key" docker compose exec -T app php artisan key:generate --force
+fi
+act "load or update the database" docker compose exec -T app php artisan migrate --force
+act "store the settings for fast start" docker compose exec -T app php artisan config:cache
+act "restart the worker and the scheduler with the new settings" docker compose restart worker scheduler
+
+# ---------------------------------------------------------------------------
+step "Done."
+PORT="$(get_env NGINX_HOST_PORT)"; [ -n "$PORT" ] || PORT=8080
+if [ "$DRY" = "1" ]; then
+  say "  [dry run] nothing was changed. The node would answer at http://localhost:$PORT"
+else
+  say "  The node answers at http://localhost:$PORT"
+  say "  To host a community, install on a computer with at least $BOUND_MB MB of memory."
+fi

@@ -94,6 +94,8 @@ const cards = [
                 <li v-for="k in kits" :key="k.id">
                     <CheckboxField :model-value="k.on" :disabled="k.locked || !can_switch || kitBusy" @change="setKit(k, $event)"><strong>{{ k.label }}</strong></CheckboxField>
                     <span class="muted"> {{ k.note }}</span>
+                    <!-- Lane light-install (W-0722): on a light install the community part is dormant; this opens how to wake it. -->
+                    <Link v-if="k.dormant && k.wake_href" :href="k.wake_href"> {{ t('c_personal.lin_wake_link') }}</Link>
                     <!-- A kit that needs its own container: the state the node can see, and the step for the operator. -->
                     <div v-if="k.on && k.services && k.services.length">
                         <p class="muted">{{ t('c_personal.kit_services_title') }}</p>

@@ -1,0 +1,32 @@
+# What the prebuilt app image leaves out (light-install lane, W-0722).
+# BuildKit reads this file for docker/php/Dockerfile.release only.
+.git
+.github
+.claude
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+data
+release
+dist
+docs
+!docs/plans/ui/tools/app_progress_rubric.html
+tests
+mockups
+storage/app/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+bootstrap/cache/*.php
+public/build
+public/i18n
+public/hot
+public/storage
+public/media
+public/maps/protomaps
+scripts/etl/control
+**/__pycache__
+*.log

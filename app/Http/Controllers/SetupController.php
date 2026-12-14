@@ -4764,13 +4764,17 @@ class SetupController extends Controller
         // (WoS demo 2026-09-17); BindMountCheck owns the identity rule. Docker
         // Desktop shows a VM path there, so the check answers null and the old
         // advice stands.
+        // W-0453 (light-install lane): the installer records the device and the root of the
+        // folder (ARCHIVE_MOUNT_ID); when it is there the check compares identities, and the
+        // pending answer comes from the identity, never from the presence of data.
         $bindOk = null;
         $mountTable = \App\Support\BindMountCheck::table();
         if (is_string($archiveEnv) && str_starts_with($archiveEnv, '/') && $mountTable !== []) {
-            $bindOk = \App\Support\BindMountCheck::applied($mountTable, '/archive', $archiveEnv);
+            $expect = \App\Support\BindMountCheck::identity($this->readEnvValue('ARCHIVE_MOUNT_ID'), $archiveEnv);
+            $bindOk = \App\Support\BindMountCheck::applied($mountTable, '/archive', $archiveEnv, '/var/www/html', $expect);
         }
         $archiveEmpty = ($bindOk === true && ! $anyPresent);
-        $applyPending = (! $isDefaultPath && $gbCount === 0 && $wpCount === 0 && $bindOk !== true);
+        $applyPending = \App\Support\BindMountCheck::pending($bindOk, $isDefaultPath, $gbCount > 0 || $wpCount > 0);
 
         return response()->json([
             // The container-visible mount points (constant); the HOST folder is
