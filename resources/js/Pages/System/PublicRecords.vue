@@ -29,7 +29,6 @@ import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 // Lane which-box (W-0550): the notice and the box indicator for a box that does not keep the community record.
 import NodeSourceNotice from '@/Components/Node/NodeSourceNotice.vue';
-import WhichBox from '@/Components/Node/WhichBox.vue';
 
 /* Phase-1 pilot (MASTER_PLAN): this page rides the v3 player chrome —
    floating header, tour-as-a-mode, bottom command bar (Menu + Learn). */
@@ -191,7 +190,6 @@ function dateOf(iso) {
 
         <!-- Lane which-box (W-0550): the records below come from a linked node, or the notice names what is missing. -->
         <template v-if="node_source">
-            <div class="cluster"><WhichBox /></div>
             <NodeSourceNotice :source="node_source" />
         </template>
 

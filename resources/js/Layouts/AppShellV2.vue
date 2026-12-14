@@ -38,6 +38,7 @@ import DockHost from '@/Components/Shell/DockHost.vue';
 import DemoSessionBanner from '@/Components/ShellV2/DemoSessionBanner.vue';
 import EmergencyBanner from '@/Components/Shell/EmergencyBanner.vue';
 import JurisdictionSwitcher from '@/Components/Shell/JurisdictionSwitcher.vue';
+import WhichBox from '@/Components/Node/WhichBox.vue';
 import SchemaUpdateBanner from '@/Components/SchemaUpdateBanner.vue';
 import SimulationBanner from '@/Components/Shell/SimulationBanner.vue';
 // BackgroundJobsWidget: hidden (operator ruling 2026-09-02). The background-jobs
@@ -326,6 +327,9 @@ onBeforeUnmount(() => {
                 </Link>
 
                 <span class="header-spacer"></span>
+
+                <!-- Fleet 7 (W-0500): which box serves this page. It asks the node only when opened. -->
+                <WhichBox />
 
                 <label style="display: inline-flex; align-items: center; gap: var(--space-1)">
                     <span class="visually-hidden">{{ t('header.language') }}</span>

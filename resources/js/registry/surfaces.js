@@ -91,6 +91,8 @@ const PAGE_ROWS = [
     /* W-0607: the locked area. The notes page links to it. It has no line in the Settings list yet. */
     { id: 'settings-locked-area', label: 'Locked area', icon: 'lock', href: '/settings/locked-area', area: 'settings', labelKey: 'c_personal.lck_title' },
     { id: 'settings-join-approval', label: 'Who may join', icon: 'users', href: '/settings/join-approval', area: 'settings', labelKey: 'c_personal.jap_title' },
+    { id: 'settings-mesh-health', label: 'Mesh health', icon: 'globe', href: '/settings/mesh-health', area: 'settings', labelKey: 'c_personal.mhl_nav' },
+    { id: 'settings-two-node-check', label: 'Two-node check', icon: 'list-checks', href: '/settings/two-node-check', area: 'settings', labelKey: 'c_personal.tnc_title' },
     { id: 'settings-tools', label: 'Assistant tools', icon: 'list-checks', href: '/settings/tools', area: 'settings', labelKey: 'c_personal.set_nav_tools' },
     { id: 'settings-memory', label: 'Memory', icon: 'file-text', href: '/settings/memory', area: 'settings', labelKey: 'c_personal.set_nav_memory' },
     { id: 'workspace-security', label: 'Sign-in security', icon: 'lock', href: '/connections/security', area: 'settings' },
@@ -334,6 +336,8 @@ const SETTINGS_MENU = [
     ['audience', 'settings-audience', 'aur_nav'],
     ['locked-area', 'settings-locked-area', 'lck_title'],
     ['join-approval', 'settings-join-approval', 'jap_title'],
+    ['mesh-health', 'settings-mesh-health', 'mhl_nav'],
+    ['two-node-check', 'settings-two-node-check', 'tnc_title'],
     ['posts', 'posts', 'cpo_nav'],
     ['tools', 'settings-tools', 'set_nav_tools'],
     ['memory', 'settings-memory', 'set_nav_memory'],

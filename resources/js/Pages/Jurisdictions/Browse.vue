@@ -8,7 +8,6 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 // Lane which-box (W-0550): the notice and the box indicator for a box that does not keep the community record.
 import NodeSourceNotice from '@/Components/Node/NodeSourceNotice.vue';
-import WhichBox from '@/Components/Node/WhichBox.vue';
 
 defineOptions({ layout: AppShellV2 });
 const props = defineProps({
@@ -73,7 +72,6 @@ function findPlaces() {
 
         <!-- Lane which-box (W-0550): this box does not keep the community record. -->
         <template v-if="node_source">
-            <div class="cluster"><WhichBox /></div>
             <NodeSourceNotice :source="node_source" />
             <section v-if="node_source.state === 'linked'" :aria-label="title" class="places-browser__results">
                 <ul v-if="node_source.communities.length" class="places-browser__grid">
