@@ -982,6 +982,25 @@ Route::middleware('auth')->prefix('workspace/routines')->group(function () {
     Route::post('/check', [$rt, 'check'])->middleware('throttle:30,1,jv-routines-check')->name('workspace.routines.check');
 });
 
+// Lane workflow-editor (W-0755): the workflow editor (chart, dry run, run, file in and out, hook address, answers) and the incoming hook address.
+Route::middleware('auth')->prefix('workspace/routines')->group(function () {
+    $we = \App\Http\Controllers\Personal\WorkflowEditorController::class;
+    Route::get('/editor', [$we, 'page'])->name('workspace.routines.editor');
+    Route::get('/flow/{id}', [$we, 'show'])->whereUuid('id')->name('workspace.routines.flow.show');
+    Route::post('/flow', [$we, 'store'])->middleware('throttle:30,1,wfe-save')->name('workspace.routines.flow.store');
+    Route::put('/flow/{id}', [$we, 'update'])->whereUuid('id')->middleware('throttle:30,1,wfe-save')->name('workspace.routines.flow.update');
+    Route::delete('/flow/{id}', [$we, 'destroy'])->whereUuid('id')->middleware('throttle:30,1,wfe-save')->name('workspace.routines.flow.destroy');
+    Route::post('/flow/{id}/run', [$we, 'run'])->whereUuid('id')->middleware('throttle:20,1,wfe-run')->name('workspace.routines.flow.run');
+    Route::post('/flow/{id}/dry', [$we, 'dry'])->whereUuid('id')->middleware('throttle:30,1,wfe-dry')->name('workspace.routines.flow.dry');
+    Route::get('/flow/{id}/export', [$we, 'export'])->whereUuid('id')->middleware('throttle:30,1,wfe-export')->name('workspace.routines.flow.export');
+    Route::post('/flow/import', [$we, 'import'])->middleware('throttle:10,1,wfe-import')->name('workspace.routines.flow.import');
+    Route::post('/flow/{id}/hook', [$we, 'hook'])->whereUuid('id')->middleware('throttle:10,1,wfe-hook')->name('workspace.routines.flow.hook');
+    Route::delete('/flow/{id}/hook', [$we, 'unhook'])->whereUuid('id')->middleware('throttle:10,1,wfe-hook')->name('workspace.routines.flow.unhook');
+    Route::post('/runs/{run}/answer', [$we, 'answer'])->whereUuid('run')->middleware('throttle:30,1,wfe-answer')->name('workspace.routines.answer');
+});
+Route::post('/hooks/routines/{secret}', [\App\Http\Controllers\Personal\WorkflowEditorController::class, 'incoming'])->where('secret', '[A-Za-z0-9]{48}')
+    ->middleware('throttle:60,1,wfe-hook-in')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->name('routines.hook');
+
 // Kept screen pictures: the pictures of the screen a person told the assistant to keep. Their own list, one picture, delete.
 Route::middleware('auth')->prefix('workspace/screen-pictures')->group(function () {
     $sp = \App\Http\Controllers\Personal\ScreenPicturesController::class;

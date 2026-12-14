@@ -220,6 +220,18 @@ class RoutineTools
     }
 
     /**
+     * W-0755: the values of a step, checked against the list of the tool at the moment of the run.
+     * A step that reads values of earlier steps is checked again here. Returns a sentence when a value is wrong.
+     *
+     * @param  array<string, mixed>  $given
+     * @return array<string, mixed>|string
+     */
+    public function checkArgs(string $toolId, array $given): array|string
+    {
+        return $this->cleanArgs($toolId, $given);
+    }
+
+    /**
      * The values of a step, checked against the list of the tool. Returns a sentence when a value is
      * missing or wrong.
      *
@@ -288,10 +300,12 @@ class RoutineTools
     /**
      * Runs one tool step for the owner of the routine, or files its approval request.
      *
+     * $householdId is set for a routine of a household. That household's tool switches then apply too (W-0755).
+     *
      * @param  array<string, mixed>  $step
-     * @return array{outcome: string, reason: ?string, said: string, approval: ?string}
+     * @return array{outcome: string, reason: ?string, said: string, approval: ?string, data: array<string, mixed>}
      */
-    public function step(string $userId, object $routine, array $step, int $position): array
+    public function step(string $userId, object $routine, array $step, int $position, ?string $householdId = null): array
     {
         $id = (string) ($step['tool'] ?? '');
         $args = is_array($step['args'] ?? null) ? $step['args'] : [];
@@ -300,7 +314,7 @@ class RoutineTools
             return self::result('skipped', 'needs-update', 'The step '.$name.' was skipped. This node needs a database update before a routine can use a tool.');
         }
         // The one permission check, at this moment: the kit, the switches, the owner's roles now and the owner's rights.
-        $d = $this->access->call($userId, $id, 'routine');
+        $d = $this->access->call($userId, $id, 'routine', $householdId);
         if (! $d['allowed']) {
             return self::result('skipped', (string) $d['reason'], 'The step '.$name.' was skipped. '.$d['text']);
         }
@@ -324,7 +338,7 @@ class RoutineTools
         $r = $this->tools->run($d['permit'], $args);
         $this->audit($userId, $id);
 
-        return self::result($outcome, null, trim((string) ($r['text'] ?? '')));
+        return self::result($outcome, null, trim((string) ($r['text'] ?? '')), null, is_array($r['data'] ?? null) ? $r['data'] : []);
     }
 
     /**
@@ -351,6 +365,7 @@ class RoutineTools
             return;
         }
         $rows = [];
+        $flow = RoutineFlow::ready();
         foreach ($records as $r) {
             $rows[] = [
                 'id' => (string) Str::uuid(), 'routine_run_id' => $runId, 'user_id' => $userId, 'position' => (int) $r['position'],
@@ -358,16 +373,31 @@ class RoutineTools
                 'outcome' => mb_substr((string) $r['outcome'], 0, 16), 'reason' => isset($r['reason']) ? mb_substr((string) $r['reason'], 0, 64) : null,
                 'said' => isset($r['said']) && $r['said'] !== '' ? mb_substr((string) $r['said'], 0, 4000) : null, 'ms' => max(0, (int) ($r['ms'] ?? 0)),
                 'approval_id' => $r['approval'] ?? null, 'created_at' => now(), 'updated_at' => now(),
-            ];
+            ] + ($flow ? ['step_id' => isset($r['step_id']) ? mb_substr((string) $r['step_id'], 0, 40) : null,
+                // W-0755: what the step used and what it gave, as JSON.
+                'input' => isset($r['input']) ? self::json($r['input']) : null, 'output' => isset($r['output']) && $r['output'] !== [] ? self::json($r['output']) : null] : []);
         }
         DB::table('routine_step_runs')->insert($rows);
     }
 
-    /** Sets the outcome of the step a run waited at, after the owner decided or the request ran out. */
-    public function settle(string $runId, int $position, string $outcome, ?string $reason, string $said): void
+    /**
+     * Sets the outcome of the step a run waited at, after the owner decided, the answer came, the time came or the request ran out.
+     *
+     * @param  array<string, mixed>  $output  what the step gave, kept on a node with the flow columns (W-0755)
+     */
+    public function settle(string $runId, int $position, string $outcome, ?string $reason, string $said, array $output = []): void
     {
         DB::table('routine_step_runs')->where('routine_run_id', $runId)->where('position', $position)->where('outcome', 'waiting')
-            ->update(['outcome' => $outcome, 'reason' => $reason, 'said' => $said !== '' ? mb_substr($said, 0, 4000) : null, 'updated_at' => now()]);
+            ->update(['outcome' => $outcome, 'reason' => $reason, 'said' => $said !== '' ? mb_substr($said, 0, 4000) : null, 'updated_at' => now()]
+                + ($output !== [] && RoutineFlow::ready() ? ['output' => self::json($output)] : []));
+    }
+
+    /** A value as JSON for a record, cut when it is too large. */
+    private static function json(mixed $value): string
+    {
+        $json = (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+
+        return strlen($json) > 8000 ? '{"cut":true}' : $json;
     }
 
     /**
@@ -381,10 +411,14 @@ class RoutineTools
         if (! $this->ready()) {
             return null;
         }
-        $steps = DB::table('routine_step_runs')->where('routine_run_id', $run->id)->where('user_id', $userId)->orderBy('position')->limit(Routines::MAX_STEPS)
-            ->get(['position', 'kind', 'tool', 'outcome', 'reason', 'said', 'ms'])
+        // W-0755: a run of a graph may take a step more than once. Each record is shown in the order it was made.
+        $flow = RoutineFlow::ready();
+        $steps = DB::table('routine_step_runs')->where('routine_run_id', $run->id)->where('user_id', $userId)->orderBy('created_at')->orderBy('position')
+            ->limit(RoutineFlow::maxSteps() + 1)
+            ->get($flow ? ['position', 'kind', 'tool', 'outcome', 'reason', 'said', 'ms', 'step_id', 'input', 'output'] : ['position', 'kind', 'tool', 'outcome', 'reason', 'said', 'ms'])
             ->map(fn ($s) => ['position' => (int) $s->position, 'kind' => (string) $s->kind, 'tool' => $s->tool, 'tool_name' => $s->tool ? self::name((string) $s->tool) : null,
-                'outcome' => (string) $s->outcome, 'reason' => $s->reason, 'said' => $s->said, 'ms' => (int) $s->ms])->all();
+                'outcome' => (string) $s->outcome, 'reason' => $s->reason, 'said' => $s->said, 'ms' => (int) $s->ms]
+                + ($flow ? ['step_id' => $s->step_id, 'input' => json_decode((string) $s->input, true), 'output' => json_decode((string) $s->output, true)] : []))->all();
         $approval = null;
         if ((string) ($run->status ?? '') === 'waiting' && ! empty($run->waiting_approval_id)) {
             $a = $this->approvals->find($userId, (string) $run->waiting_approval_id);
@@ -394,8 +428,18 @@ class RoutineTools
             }
         }
 
+        // W-0755: a run that waits for a choice shows the question and its choices; a run that waits for a time shows the time.
+        $question = null;
+        if ($flow && (string) ($run->status ?? '') === 'waiting' && ! empty($run->question_id)) {
+            $q = DB::table('assistant_questions')->where('id', $run->question_id)->where('user_id', $userId)->first(['question', 'options', 'status']);
+            if ($q) {
+                $question = ['text' => (string) $q->question, 'choices' => json_decode((string) $q->options, true) ?: [], 'state' => (string) $q->status];
+            }
+        }
+
         return ['id' => (string) $run->id, 'status' => (string) ($run->status ?? 'done'), 'via' => (string) $run->via,
-            'at' => Carbon::parse((string) $run->created_at)->toIso8601String(), 'steps' => $steps, 'approval' => $approval];
+            'at' => Carbon::parse((string) $run->created_at)->toIso8601String(), 'steps' => $steps, 'approval' => $approval, 'question' => $question,
+            'wake_at' => $flow && ! empty($run->wake_at) ? Carbon::parse((string) $run->wake_at, 'UTC')->toIso8601String() : null];
     }
 
     /** The briefing: each part passes the permission check on its own, as it does for the assistant. */
@@ -445,9 +489,9 @@ class RoutineTools
         }
     }
 
-    /** @return array{outcome: string, reason: ?string, said: string, approval: ?string} */
-    private static function result(string $outcome, ?string $reason, string $said, ?string $approval = null): array
+    /** @return array{outcome: string, reason: ?string, said: string, approval: ?string, data: array<string, mixed>} */
+    private static function result(string $outcome, ?string $reason, string $said, ?string $approval = null, array $data = []): array
     {
-        return ['outcome' => $outcome, 'reason' => $reason, 'said' => $said, 'approval' => $approval];
+        return ['outcome' => $outcome, 'reason' => $reason, 'said' => $said, 'approval' => $approval, 'data' => $data];
     }
 }
