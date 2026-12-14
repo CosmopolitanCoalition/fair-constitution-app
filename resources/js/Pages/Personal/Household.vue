@@ -219,8 +219,10 @@ const joinedNames = c => (c.joined || []).map(j => j.name).join(', ');
             <!-- household-rules lane (W-0719): with per-setting rules the household chooses one or two people for each setting. Without them the preset shows as before. -->
             <!-- household-of-one lane (W-0491): with one adult nothing is asked. The choice comes when a second adult joins. -->
             <template v-if="h.one_adult">
-                <h4>{{ t('c_personal.hoo_decides_title') }}</h4>
-                <p class="muted">{{ t('c_personal.hoo_decides_note') }}</p>
+                <template v-if="h.my_role === 'head' || h.my_role === 'adult'">
+                    <h4>{{ t('c_personal.hoo_decides_title') }}</h4>
+                    <p class="muted">{{ t('c_personal.hoo_decides_note') }}</p>
+                </template>
             </template>
             <HouseholdRules v-else-if="h.rules && h.rules.on" :household="h" :choice="choice && choice.household_id === h.id ? choice : null" @changed="v => (state = v)" @chosen="choice = null" />
             <template v-else>

@@ -228,6 +228,23 @@ class HouseholdOfOneTest extends TestCase
         $this->assertSame($hid, $this->homeOf($ann));
     }
 
+    public function test_a_household_of_one_that_still_shares_something_does_not_close(): void
+    {
+        [$ann, $bo] = [$this->person('ann@example.test'), $this->person('bo@example.test')];
+        $this->signIn($ann);
+        $this->signIn($bo);
+        $hid = $this->homeOf($ann);
+        $boOwn = $this->homeOf($bo);
+        $this->actingAs($bo)->postJson("/household/$boOwn/spaces", ['kind' => 'tasks', 'name' => 'Mine'])->assertOk();
+        $this->actingAs($ann)->postJson("/household/$hid/invite", ['email' => $bo->email, 'role' => 'adult'])->assertOk();
+        $this->actingAs($bo)->postJson("/household/$hid/respond", ['accept' => true])->assertOk();
+
+        // The list would no longer show once its household closed, so the household stays open.
+        $this->actingAs($bo)->postJson('/household/home/leave')->assertStatus(422)->assertJsonPath('state.home_choice.home_id', $boOwn);
+        $this->assertSame($boOwn, $this->homeOf($bo));
+        $this->assertNull(DB::table('households')->where('id', $boOwn)->value('deleted_at'));
+    }
+
     public function test_a_simulated_person_gets_none_and_no_query_reads_people_without_a_key(): void
     {
         $sim = $this->person('sim-000001@world.invalid');

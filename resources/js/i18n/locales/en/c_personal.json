@@ -8763,7 +8763,7 @@
   "hoo_decides_note": "You are the only adult here, so you decide everything yourself. When a second adult joins, the household chooses who decides each thing.",
   "hoo_choice_title": "Keep your own household?",
   "hoo_choice_body": "You joined {names}. You also have your own household, {home}, with just you in it.",
-  "hoo_choice_note": "If you leave your own household, {name} becomes your home. Your calendars, lists and notes stay yours.",
+  "hoo_choice_note": "If you leave your own household, {name} becomes your home and your own household closes. Your personal calendars, lists and notes stay yours. A household that still shares calendars, lists, notes or files does not close.",
   "hoo_keep": "Keep my own household",
   "hoo_leave": "Leave my own household",
   "hoo_kept": "You kept your own household.",

@@ -75,7 +75,9 @@ class HomeHousehold
     /** Called when a person signs in. Makes their home household when they have none. Never stops a sign-in. */
     public function atSignIn(string $userId): void
     {
-        if (! Schema::hasTable('households') || ! Schema::hasTable('household_members')) {
+        // Only a node that keeps home rows makes a household at sign-in. A node before its database
+        // update makes it at the first household read, as it did before.
+        if (! $this->ready()) {
             return;
         }
         $this->ensure($userId);
@@ -171,6 +173,11 @@ class HomeHousehold
         if (DB::table('households')->where('id', $homeId)->value('organization_id') !== null) {
             return 'Your household is registered with a community. Withdraw the registration first.';
         }
+        // The readers of calendars, lists, notes and files show a household's rows only while the
+        // household stands. A household that still shares something does not close, so nothing is hidden.
+        if ($this->holdsShared($homeId)) {
+            return 'Your household still shares calendars, lists, notes, files, contacts or rooms. Move or delete them first.';
+        }
         $to = $choice['joined'][0]['id'];
         $done = DB::transaction(function () use ($userId, $homeId, $to): bool {
             // The home row changes only while it still names the household of one, so two requests make one change.
@@ -229,6 +236,28 @@ class HomeHousehold
         $name = trim((string) (($person->display_name ?? null) ?: ($person->name ?? '')));
 
         return mb_substr($name !== '' ? $name.' household' : 'My household', 0, 120);
+    }
+
+    /** The stores whose rows a household owns by household_id. */
+    private const SHARED_STORES = ['personal_calendars', 'task_projects', 'personal_notes', 'household_files', 'crm_contacts', 'music_playlists', 'music_rooms', 'home_rooms'];
+
+    /** True when the household still owns a row in one of the shared stores. One indexed check per store. */
+    private function holdsShared(string $householdId): bool
+    {
+        foreach (self::SHARED_STORES as $table) {
+            if (! Schema::hasTable($table) || ! Schema::hasColumn($table, 'household_id')) {
+                continue;
+            }
+            $q = DB::table($table)->where('household_id', $householdId);
+            if (Schema::hasColumn($table, 'deleted_at')) {
+                $q->whereNull('deleted_at');
+            }
+            if ($q->exists()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function hasRemoteMembers(string $householdId): bool
