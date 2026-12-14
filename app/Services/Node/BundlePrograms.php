@@ -82,6 +82,17 @@ class BundlePrograms
             'bundles' => [],
             'estimate_mb' => 40,
         ],
+        // Lane node-mail (W-0501): Postfix in its own container. It takes mail for the node's domains only and hands it to the app.
+        'mail_server' => [
+            'name' => 'Mail server',
+            'note' => 'Takes mail for the domains of this node and sends the mail people approved.',
+            'profile' => 'mail',
+            'services' => ['mail'],
+            'folders' => ['storage/app/mail'],
+            'probe' => ['host' => 'mail', 'port' => 25],
+            'bundles' => ['node_mail'],
+            'estimate_mb' => 60,
+        ],
     ];
 
     /** How many past requests of one program the page shows. */

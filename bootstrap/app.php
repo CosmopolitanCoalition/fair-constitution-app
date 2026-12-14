@@ -58,6 +58,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 Route::post('auth', [\App\Http\Controllers\Broadcast\StreamServerController::class, 'auth']);
             });
 
+            // Lane node-mail (W-0501): the node's mail container asks about each recipient and hands each
+            // received message to the app. No session, no CSRF: the guard is the shared secret.
+            Route::middleware('throttle:6000,1,nml-internal')->prefix('internal/mail')->group(function (): void {
+                Route::post('check', [\App\Http\Controllers\NodeMail\NodeMailInboundController::class, 'check']);
+                Route::post('inbound', [\App\Http\Controllers\NodeMail\NodeMailInboundController::class, 'inbound']);
+            });
+
             // ETL inline pump kick (2026-09-08) — the geodata pull worker POSTs
             // here the instant its phase drains so geodata:pump advances NOW,
             // not on the next scheduled minute (the Step 3/4/5 "last actor

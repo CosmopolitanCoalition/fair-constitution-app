@@ -98,6 +98,9 @@ class RegisteredUserController extends Controller
         // arrived via /i/{token} both gets credited to their inviter AND lands where they were headed.
         $this->redeemPendingInvite($request, $user);
 
+        // Lane node-mail (W-0683): a new address gets a confirmation mail when the node can send mail. Sign-up never waits for it.
+        rescue(fn () => app(\App\Services\NodeMail\AddressConfirmation::class)->send($user), null, false);
+
         // W-0593: the one home page is the default landing, but a carried destination (invite or auth-bounce) wins.
         // W-0519: when the operator shares the assistant with new people, the first page introduces it.
         $landing = \App\Support\HomePage::PATH;

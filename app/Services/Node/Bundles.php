@@ -164,6 +164,19 @@ class Bundles
             'connections' => [],
             'keeps' => 'Your memberships and the records of each organization stay.',
         ],
+        // Lane node-mail (W-0501): the node's own mail server on its domain. Its program is "mail_server" in BundlePrograms.
+        'node_mail' => [
+            'name' => 'Mail server',
+            'note' => 'Mail on the domain of this node: people here get mail at their own address, and send it after they approve it.',
+            'kit' => 'individual',
+            'toolkits' => [],
+            'pages' => [
+                ['href' => '/settings/mail', 'name' => 'Mail on this node'],
+                ['href' => '/workspace/inbox', 'name' => 'Inbox'],
+            ],
+            'connections' => [],
+            'keeps' => 'The mail people received stays in their inbox. The signing keys stay with the domains.',
+        ],
     ];
 
     /** Whether the bundle table exists. Read once for each instance. */

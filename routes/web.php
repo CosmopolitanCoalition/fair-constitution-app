@@ -249,6 +249,23 @@ Route::middleware('auth')->prefix('settings/domains')->group(function () {
     Route::post('/{id}/certificates', [$dc, 'certificate'])->whereUuid('id')->middleware('throttle:10,1,jv-domains-cert');
     Route::delete('/{id}', [$dc, 'removeDomain'])->whereUuid('id');
 });
+// Lane node-mail (W-0501, W-0683): forgot password by mail, the address confirmation link, and the page "Mail on this node".
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'create'])->name('password.forgot');
+    Route::post('/forgot', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'store'])->middleware('throttle:10,1,nml-forgot')->name('password.forgot.store');
+});
+Route::get('/mail-confirm/{token}', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'confirm'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:20,1,nml-confirm-open')->name('mail.confirm');
+Route::middleware('auth')->prefix('settings/mail')->group(function () {
+    $nm = \App\Http\Controllers\NodeMail\NodeMailSettingsController::class;
+    Route::get('/', [$nm, 'show'])->name('settings.mail');
+    Route::get('/data', [$nm, 'data'])->middleware('throttle:60,1,nml-data')->name('settings.mail.data');
+    Route::post('/', [$nm, 'save'])->middleware('throttle:20,1,nml-save')->name('settings.mail.save');
+    Route::post('/server', [$nm, 'server'])->middleware('throttle:10,1,nml-server')->name('settings.mail.server');
+    Route::post('/keys', [$nm, 'makeKey'])->middleware('throttle:10,1,nml-keys')->name('settings.mail.keys');
+    Route::post('/check', [$nm, 'check'])->middleware('throttle:10,1,nml-check')->name('settings.mail.check');
+    Route::post('/address', [$nm, 'confirmAddress'])->middleware('throttle:10,1,nml-address')->name('settings.mail.address');
+    Route::get('/files/{id}', [$nm, 'file'])->whereUuid('id')->middleware('throttle:60,1,nml-file')->name('settings.mail.file');
+});
 // Lane dav-sync (W-0680): calendar and contact sync with phone apps. The setup card and the person's app passwords.
 Route::middleware('auth')->prefix('settings/calendar-sync')->group(function () {
     $dav = \App\Http\Controllers\Personal\DavSyncController::class;

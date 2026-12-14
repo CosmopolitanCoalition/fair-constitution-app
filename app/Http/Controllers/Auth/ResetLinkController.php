@@ -45,6 +45,14 @@ class ResetLinkController extends Controller
         if ($link->clears_second_factor) {
             $twoFactor->disable((string) $link->user_id);
         }
+        // Lane node-mail (W-0683): the change is recorded, with the way the link came (by mail the person asked for, or from the operator).
+        try {
+            app(\App\Services\AuditService::class)->append('identity', 'account.password_reset', [
+                'user_id' => (string) $link->user_id, 'via' => (string) $link->issued_by === (string) $link->user_id ? 'mail' : 'operator',
+            ], 'users', (string) $link->user_id);
+        } catch (\Throwable) {
+            // The password is changed and the link is marked used. A missing audit sink is not fatal on a fixture connection.
+        }
 
         return redirect('/login')->with('status', 'Your password is changed. Sign in.');
     }
