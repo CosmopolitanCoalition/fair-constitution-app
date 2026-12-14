@@ -427,6 +427,13 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::get('/services/list', [$ma, 'names'])->middleware('throttle:120,1,jv-mac-names')->name('connections.accounts.names');
     Route::post('/accounts', [$ma, 'store'])->middleware('throttle:20,1,jv-mac-add')->name('connections.accounts.store');
 });
+// Lane setup-recipes (W-0561): the check step of a guided setup, and the guided setups of the services of the node itself.
+Route::middleware('auth')->prefix('connections')->group(function () {
+    $srp = \App\Http\Controllers\Personal\SetupRecipesController::class;
+    Route::post('/services/{provider}/setup/check', [$srp, 'serviceCheck'])->middleware('throttle:12,1,jv-srp-service-check')->name('connections.services.setup.check');
+    Route::get('/setup/{recipe}', [$srp, 'nodePage'])->where('recipe', '[a-z_]+')->name('connections.setup.node');
+    Route::post('/setup/{recipe}/check', [$srp, 'nodeCheck'])->where('recipe', '[a-z_]+')->middleware('throttle:6,1,jv-srp-node-check')->name('connections.setup.node.check');
+});
 // Assistant keys: the order of a person's model sources, and shared model keys with limits (issue, see, end, use log).
 Route::middleware('auth')->prefix('assistant-keys')->group(function () {
     $k = \App\Http\Controllers\Personal\AssistantKeysController::class;

@@ -548,8 +548,10 @@ class Bundles
                 // A connector file that is not on this node is left out.
                 continue;
             }
+            // Lane setup-recipes (W-0561): a service with a guided setup links to it.
+            $guided = in_array($id, self::GUIDED, true) || \App\Services\Integrations\SetupRecipes::service((string) $id) !== null;
             $out[] = ['id' => (string) $id, 'name' => (string) $provider['name'],
-                'href' => in_array($id, self::GUIDED, true) ? '/connections/services/'.$id.'/setup' : '/connections/services'];
+                'href' => $guided ? '/connections/services/'.$id.'/setup' : '/connections/services'];
         }
 
         return $out;

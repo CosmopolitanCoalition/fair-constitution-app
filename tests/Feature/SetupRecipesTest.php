@@ -1,0 +1,323 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\User;
+use App\Services\Integrations\ConnectorTemplates;
+use App\Services\Integrations\Integrations;
+use App\Services\Integrations\MailLine;
+use App\Services\Integrations\MailServerCheck;
+use App\Services\Integrations\SetupCheck;
+use App\Services\Integrations\SetupRecipes;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+/**
+ * Lane setup-recipes (W-0561). Every connected service has a guided setup, every step names a field
+ * the form has, every word exists, and the check step says in plain words what failed.
+ * Runs on the sqlite fixture connection with a minimal users table. Services and mail servers are faked.
+ */
+class SetupRecipesTest extends TestCase
+{
+    private User $u;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Schema::dropIfExists('users');
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials',
+            '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_12_230000_credential_types'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        // The shared page chrome reads civic tables this fixture does not make.
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        Cache::flush();
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => 'a', 'email' => 'a@example.test', 'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
+        $this->u = User::query()->findOrFail($id);
+        $this->actingAs($this->u);
+    }
+
+    /** @return array<string, string> the English words of c_personal */
+    private function words(): array
+    {
+        return json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_personal.json')), true);
+    }
+
+    public function test_every_listed_service_has_a_complete_recipe(): void
+    {
+        $listed = array_merge(Integrations::catalog(), ConnectorTemplates::all());
+        $this->assertGreaterThanOrEqual(45, count($listed));
+        $ids = [];
+        foreach ($listed as $p) {
+            $id = $p['id'];
+            $ids[] = $id;
+            $recipe = SetupRecipes::service($id);
+            $this->assertNotNull($recipe, "$id has no guided setup.");
+            $steps = $recipe['steps'] ?? [];
+            $kinds = array_column($steps, 'kind');
+            $this->assertSame('need', $kinds[0] ?? null, "$id must start with what the person needs.");
+            $this->assertSame('finish', end($kinds), "$id must end with what works now.");
+            $this->assertSame(1, count(array_keys($kinds, 'check', true)), "$id needs exactly one check step.");
+            $this->assertNotContains('open', $kinds, "$id is saved on its own page, not on another one.");
+            $named = [];
+            foreach ($steps as $i => $s) {
+                $this->assertContains($s['kind'], SetupRecipes::KINDS, "$id step $i has an unknown kind.");
+                if (! in_array($s['kind'], SetupRecipes::COMMON, true)) {
+                    $this->assertMatchesRegularExpression('/^[a-z_]+$/', (string) ($s['key'] ?? ''), "$id step $i needs a key for its words.");
+                }
+                if (isset($s['link'])) {
+                    $this->assertStringStartsWith('https://', $s['link'], "$id step $i");
+                }
+                if (! empty($s['docs'])) {
+                    $this->assertStringStartsWith('https://', (string) ($p['docs'] ?? ''), "$id step $i links the guide, but the service has none.");
+                }
+                if (($s['show'] ?? null) === 'redirect') {
+                    $this->assertArrayHasKey('oauth', $p, "$id shows a return address, but it has no sign-in.");
+                }
+                foreach ($s['fields'] ?? [] as $f) {
+                    if ($f === 'secret') {
+                        $this->assertNotNull($p['secret'], "$id step $i names a key box, but the service takes no key.");
+                    } else {
+                        $this->assertContains($f, array_column($p['fields'], 'key'), "$id step $i names the field $f, which the form does not have.");
+                    }
+                    $named[] = $f;
+                }
+            }
+            // Every value of the form has a note that says where to find it.
+            foreach ($p['fields'] as $f) {
+                $this->assertContains($f['key'], $named, "$id has no step for the field {$f['key']}.");
+            }
+            if ($p['secret'] !== null) {
+                $this->assertContains('secret', $named, "$id has no step for its key.");
+            }
+            if (isset($p['oauth'])) {
+                $this->assertContains('sign_in', $kinds, "$id signs in at the provider, so it needs a sign-in step.");
+                $this->assertContains('redirect', array_column($steps, 'show'), "$id needs a step that shows the return address.");
+            }
+        }
+        foreach (array_keys(SetupRecipes::data()['services']) as $id) {
+            $this->assertContains($id, $ids, "The recipe $id has no service.");
+        }
+    }
+
+    public function test_every_node_recipe_has_a_check_and_names_real_form_fields(): void
+    {
+        $node = SetupRecipes::data()['node'];
+        $this->assertEqualsCanonicalizing(SetupCheck::NODE, array_keys($node));
+        foreach ($node as $id => $recipe) {
+            $kinds = array_column($recipe['steps'], 'kind');
+            $this->assertSame('need', $kinds[0], $id);
+            $this->assertSame('finish', end($kinds), $id);
+            $this->assertSame(1, count(array_keys($kinds, 'check', true)), $id);
+            $this->assertNotContains('fields', $kinds, "$id is entered on the page that owns it.");
+            foreach ($recipe['steps'] as $i => $s) {
+                $this->assertContains($s['kind'], SetupRecipes::KINDS, "$id step $i");
+                if ($s['kind'] === 'open') {
+                    $this->assertStringStartsWith('/', (string) $s['href'], "$id step $i");
+                }
+                if (! empty($s['fields'])) {
+                    $form = SetupRecipes::nodeFormFields((string) ($s['form'] ?? ''));
+                    $this->assertNotNull($form, "$id step $i names an unknown form.");
+                    foreach ($s['fields'] as $f) {
+                        $this->assertContains($f, $form, "$id step $i names the field $f, which the form does not have.");
+                    }
+                }
+            }
+        }
+        foreach (['imap', 'smtp'] as $type) {
+            $this->assertNotNull(\App\Support\CredentialTypes::find($type), "The credential type $type is gone.");
+        }
+    }
+
+    public function test_every_word_of_every_recipe_exists(): void
+    {
+        $words = $this->words();
+        $missing = [];
+        foreach (SetupRecipes::data()['services'] as $id => $recipe) {
+            foreach (SetupRecipes::wordKeys($id, $recipe, false) as $k) {
+                if (! isset($words[$k]) || trim($words[$k]) === '') {
+                    $missing[] = $k;
+                }
+            }
+        }
+        foreach (SetupRecipes::data()['node'] as $id => $recipe) {
+            foreach (SetupRecipes::wordKeys($id, $recipe, true) as $k) {
+                if (! isset($words[$k]) || trim($words[$k]) === '') {
+                    $missing[] = $k;
+                }
+            }
+        }
+        foreach (SetupCheck::REASONS as $reason) {
+            if (! isset($words['srp_reason_'.$reason])) {
+                $missing[] = 'srp_reason_'.$reason;
+            }
+        }
+        // The fixed words the page asks for by name.
+        preg_match_all("/\\bw\\('([a-z_]+)'/", (string) file_get_contents(resource_path('js/Pages/Personal/ServiceSetup.vue')), $m);
+        $this->assertNotEmpty($m[1]);
+        foreach (array_unique($m[1]) as $k) {
+            if (! isset($words['srp_'.$k])) {
+                $missing[] = 'srp_'.$k;
+            }
+        }
+        $this->assertSame([], $missing, 'Missing words in c_personal.json.');
+        foreach ($words as $k => $v) {
+            if (str_starts_with($k, 'srp_')) {
+                $this->assertStringNotContainsString("\u{2014}", $v, $k);
+            }
+        }
+    }
+
+    public function test_the_check_step_says_what_failed_and_then_that_it_works(): void
+    {
+        Http::fake(['http://ha.example.test:8123/*' => Http::sequence()->push(['message' => 'no'], 401)->push(['message' => 'API running.'], 200)]);
+        // Nothing saved yet.
+        $this->postJson('/connections/services/home_assistant/setup/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'not_saved']);
+
+        $this->putJson('/connections/services/home_assistant', ['config' => ['base_url' => 'http://ha.example.test:8123'], 'secret_value' => 'ha-token-one'])->assertNoContent();
+        $this->postJson('/connections/services/home_assistant/setup/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'refused']);
+        $this->assertSame('failed', DB::table('user_integrations')->where('provider', 'home_assistant')->value('last_status'));
+
+        $out = $this->postJson('/connections/services/home_assistant/setup/check')->assertOk()->assertJson(['ok' => true, 'reason' => 'ok']);
+        $this->assertStringNotContainsString('ha-token-one', $out->getContent());
+        $this->assertSame('ok', DB::table('user_integrations')->where('provider', 'home_assistant')->value('last_status'));
+
+        // A service that does not answer.
+        Http::fake(['http://n8n.example.test:5678/*' => fn () => throw new ConnectionException('down')]);
+        $this->putJson('/connections/services/n8n', ['config' => ['base_url' => 'http://n8n.example.test:5678'], 'secret_value' => 'n8n-key'])->assertNoContent();
+        $this->postJson('/connections/services/n8n/setup/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'unreachable']);
+    }
+
+    public function test_the_reasons_are_read_from_the_test_sentence(): void
+    {
+        $this->assertSame('not_found', SetupCheck::classify(false, 'The service answered with 404.'));
+        $this->assertSame('server', SetupCheck::classify(false, 'The endpoint answered with 503.'));
+        $this->assertSame('refused', SetupCheck::classify(false, 'Zabbix refused the token or the address.'));
+        $this->assertSame('sign_in', SetupCheck::classify(false, 'No account is connected, or the provider ended the connection. Use Connect account.'));
+        $this->assertSame('address', SetupCheck::classify(false, 'The endpoint address is not allowed.'));
+        $this->assertSame('folder', SetupCheck::classify(false, 'That folder is not readable by the app.'));
+        $this->assertSame('ok', SetupCheck::classify(true, 'Connected.'));
+    }
+
+    public function test_every_service_opens_its_guided_setup_page(): void
+    {
+        $this->get('/connections/services/telegram/setup')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/ServiceSetup')
+            ->where('family', 'service')->where('recipe', 'telegram')->where('provider.key', 'telegram'));
+        $this->get('/connections/services/google/setup')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/ServiceSetup')
+            ->where('provider.redirect_uri', \App\Services\Integrations\OAuthAccounts::redirectUri('google')));
+        $this->get('/connections/services/no_such/setup')->assertNotFound();
+        $this->get('/connections/setup/web_push')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/ServiceSetup')
+            ->where('family', 'node')->where('recipe', 'web_push')->where('operator', false));
+        $this->get('/connections/setup/no_such')->assertNotFound();
+        $this->postJson('/connections/setup/no_such/check')->assertNotFound();
+    }
+
+    public function test_node_checks_answer_in_plain_reasons(): void
+    {
+        // The tunnel check is the operator's.
+        $this->postJson('/connections/setup/public_access/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'operator_only']);
+        // No device gets notifications in this fixture.
+        $this->postJson('/connections/setup/web_push/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'no_device']);
+        // The chat server answers its versions.
+        config(['matrix.synapse_url' => 'http://matrix.example.test:8008']);
+        Http::fake(['http://matrix.example.test:8008/*' => Http::response(['versions' => ['v1.11']])]);
+        $this->postJson('/connections/setup/chat_server/check')->assertOk()->assertJson(['ok' => true, 'reason' => 'ok']);
+        // A mailbox check needs a stored mailbox credential.
+        $this->postJson('/connections/setup/mail_imap/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'no_credential']);
+    }
+
+    /** A scripted mail server line: it answers in order and records what the node sent. */
+    private function line(array $replies): MailLine
+    {
+        return new class($replies) implements MailLine
+        {
+            public array $sent = [];
+
+            public bool $tls = false;
+
+            public function __construct(private array $replies) {}
+
+            public function send(string $line): void
+            {
+                $this->sent[] = $line;
+            }
+
+            public function read(): ?string
+            {
+                return array_shift($this->replies);
+            }
+
+            public function startTls(): bool
+            {
+                return $this->tls = true;
+            }
+
+            public function close(): void {}
+        };
+    }
+
+    private function mailbox(string $type, string $port): string
+    {
+        $this->postJson('/connections/secrets', ['name' => 'Mailbox '.$type.$port, 'type' => $type, 'value' => 'mail-pass-1',
+            'details' => ['host' => 'mail.example.test', 'port' => $port, 'username' => 'a@example.test']])->assertCreated();
+
+        return (string) DB::table('user_secrets')->where('name', 'Mailbox '.$type.$port)->value('id');
+    }
+
+    public function test_a_mailbox_check_signs_in_once_and_never_sends_a_password_on_an_open_line(): void
+    {
+        $imap = $this->mailbox('imap', '993');
+        $this->get('/connections/setup/mail_imap')->assertOk()->assertInertia(fn (Assert $p) => $p->where('mailboxes.0.id', $imap));
+
+        $good = $this->line(['* OK ready', '* CAPABILITY IMAP4rev1', 'a1 OK signed in']);
+        $this->app->instance(MailServerCheck::class, new MailServerCheck(fn (string $h, int $p, bool $tls) => $h === 'mail.example.test' && $p === 993 && $tls ? $good : null));
+        $out = $this->postJson('/connections/setup/mail_imap/check', ['secret_id' => $imap])->assertOk()->assertJson(['ok' => true, 'reason' => 'ok']);
+        $this->assertStringNotContainsString('mail-pass-1', $out->getContent());
+        $this->assertSame('a1 LOGIN "a@example.test" "mail-pass-1"', $good->sent[0]);
+        $this->assertSame('a2 LOGOUT', $good->sent[1]);
+
+        $bad = $this->line(['* OK ready', 'a1 NO wrong password']);
+        $this->app->instance(MailServerCheck::class, new MailServerCheck(fn () => $bad));
+        $this->postJson('/connections/setup/mail_imap/check', ['secret_id' => $imap])->assertOk()->assertJson(['ok' => false, 'reason' => 'refused']);
+
+        // A sending mailbox on a plain port whose server offers no STARTTLS: the password is never sent.
+        $smtp = $this->mailbox('smtp', '587');
+        $plain = $this->line(['220 mail ready', '250-mail.example.test', '250 AUTH PLAIN']);
+        $this->app->instance(MailServerCheck::class, new MailServerCheck(fn () => $plain));
+        $this->postJson('/connections/setup/mail_smtp/check', ['secret_id' => $smtp])->assertOk()->assertJson(['ok' => false, 'reason' => 'no_tls']);
+        $this->assertSame([], preg_grep('/^AUTH/', $plain->sent));
+
+        // The same server with STARTTLS: the line is protected first, then the sign-in passes.
+        $starttls = $this->line(['220 mail ready', '250-mail.example.test', '250 STARTTLS', '220 go ahead', '250-mail.example.test', '250 AUTH PLAIN', '235 accepted']);
+        $this->app->instance(MailServerCheck::class, new MailServerCheck(fn () => $starttls));
+        $this->postJson('/connections/setup/mail_smtp/check', ['secret_id' => $smtp])->assertOk()->assertJson(['ok' => true, 'reason' => 'ok']);
+        $this->assertTrue($starttls->tls);
+        $this->assertSame('AUTH PLAIN '.base64_encode("\0a@example.test\0mail-pass-1"), $starttls->sent[3]);
+
+        // A reading credential is not a sending one.
+        $this->postJson('/connections/setup/mail_smtp/check', ['secret_id' => $imap])->assertOk()->assertJson(['ok' => false, 'reason' => 'no_credential']);
+    }
+}

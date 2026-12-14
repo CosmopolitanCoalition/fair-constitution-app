@@ -1,0 +1,1411 @@
+{
+  "services": {
+    "home_assistant": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "devices",
+          "kind": "read",
+          "link": "https://www.home-assistant.io/integrations/webostv/"
+        },
+        {
+          "key": "token",
+          "kind": "read"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "base_url",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "pick",
+          "fields": [
+            "tv_entity"
+          ]
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "zabbix": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "token",
+          "kind": "read",
+          "link": "https://www.zabbix.com/documentation/current/en/manual/web_interface/frontend_sections/users/api_tokens"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "base_url",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "cloudflare": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "token",
+          "kind": "read",
+          "link": "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "zone",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "key": "tunnel",
+          "kind": "read",
+          "link": "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "microsoft": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "link": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "tenant",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "sync"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "google": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "link": "https://developers.google.com/identity/protocols/oauth2/web-server",
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "sync"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "geocoder": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "service",
+          "kind": "read",
+          "link": "https://nominatim.org/release-docs/latest/api/Search/"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "base_url",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "n8n": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "key",
+          "kind": "read",
+          "link": "https://docs.n8n.io/api/authentication/"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "base_url",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "texts": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "account",
+          "kind": "read",
+          "link": "https://console.twilio.com/"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "account_sid",
+            "from_number",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "phone": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "bridge",
+          "kind": "read"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "base_url",
+            "sip_domain",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "local_model": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "model",
+          "kind": "read"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "endpoint",
+            "model",
+            "vision"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "media": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "folder",
+          "kind": "read"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "root_path"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "model": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "key",
+          "kind": "read"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "endpoint",
+            "model",
+            "vision",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "bluesky": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "password",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "handle",
+            "base_url",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "denon": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host",
+            "port"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "discord": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "discord_bot": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "bot",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "facebook": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret",
+            "page_id"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "facebook_key": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "key",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "http_basic": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "base_url",
+            "username",
+            "check_path",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "http_header": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "base_url",
+            "header",
+            "check_path",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "hue": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "key",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host",
+            "group_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "instagram": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "kodi": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "remote",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host",
+            "port",
+            "username",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "lg_webos": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "linkedin": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "mastodon": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "base_url",
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "microsoft_app": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "tenant",
+            "client_id",
+            "scope",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "musiccast": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "obs": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "websocket",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host",
+            "port",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "pinterest": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "reddit": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "restream": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "roku": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "rtmp": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "server",
+          "kind": "read"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "server",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "shelly": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host",
+            "channel"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "sonos": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "tasmota": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "telegram": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "bot",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "threads": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "tiktok": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "twitch": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "twitch_key": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "key",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "upnp_renderer": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "paths",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host",
+            "port",
+            "description",
+            "av_path",
+            "rc_path"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "whatsapp": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "number",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "phone_number_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "wled": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "host"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "x": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "youtube": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "app",
+          "kind": "read",
+          "docs": true,
+          "show": "redirect"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "client_id",
+            "secret"
+          ]
+        },
+        {
+          "kind": "sign_in"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "youtube_key": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "key",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    }
+  },
+  "node": {
+    "public_access": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "domain",
+          "kind": "read",
+          "link": "https://developers.cloudflare.com/fundamentals/manage-domains/add-site/"
+        },
+        {
+          "key": "tunnel",
+          "kind": "read",
+          "link": "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/"
+        },
+        {
+          "key": "enter",
+          "kind": "open",
+          "href": "/node/reach",
+          "form": "public_access",
+          "fields": [
+            "method",
+            "host",
+            "token"
+          ],
+          "operator": true
+        },
+        {
+          "key": "start",
+          "kind": "read"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "call_server": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "start",
+          "kind": "read"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "stream_server": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "start",
+          "kind": "read"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "chat_server": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "setup",
+          "kind": "read"
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "web_push": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "allow",
+          "kind": "open",
+          "href": "/settings/notifications",
+          "form": "notifications",
+          "fields": []
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "mail_imap": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "values",
+          "kind": "read"
+        },
+        {
+          "key": "store",
+          "kind": "open",
+          "href": "/connections",
+          "form": "imap",
+          "fields": [
+            "host",
+            "port",
+            "username",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
+    "mail_smtp": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "values",
+          "kind": "read"
+        },
+        {
+          "key": "store",
+          "kind": "open",
+          "href": "/connections",
+          "form": "smtp",
+          "fields": [
+            "host",
+            "port",
+            "username",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    }
+  }
+}
