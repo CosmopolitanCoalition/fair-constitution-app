@@ -1,0 +1,8 @@
+{
+  "bind": "172.21.0.1",
+  "port": 8765,
+  "display_key": "the id of this display's device key, from the paired devices page",
+  "scan_seconds": 10,
+  "list_entries": 500,
+  "bt_devices": 40
+}

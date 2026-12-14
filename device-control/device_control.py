@@ -2,7 +2,9 @@
 """Statecraft room device control. A small HTTP service on the box that owns the speakers, microphone and camera.
 Only the Statecraft app server calls it, with a shared token. It binds to one address (the Docker gateway by default),
 never to the open network. Actions are fixed: volume, speaker mute, microphone mute, camera on or off. Nothing else runs.
-Settings: ~/.config/statecraft-device/settings.json {"bind": "172.21.0.1", "port": 8765}; token in ~/.config/statecraft-device/token."""
+Settings: ~/.config/statecraft-device/settings.json {"bind": "172.21.0.1", "port": 8765}; token in ~/.config/statecraft-device/token.
+Lane display-box (W-0741): POST /drives and POST /bluetooth reach USB drives and Bluetooth (removable.py). They need
+"display_key" in settings.json, the id of the display's device key, and refuse every call that names another display."""
 import hmac
 import json
 import os
@@ -11,8 +13,10 @@ import subprocess
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import removable   # lane display-box (W-0741): USB drives and Bluetooth
+
 CONF = os.path.expanduser("~/.config/statecraft-device")
-ENV = dict(os.environ, XDG_RUNTIME_DIR="/run/user/%d" % os.getuid())
+ENV = dict(os.environ, XDG_RUNTIME_DIR="/run/user/%d" % getattr(os, "getuid", lambda: 0)())   # getuid is absent where tests run off the box
 
 
 def settings():
@@ -22,6 +26,16 @@ def settings():
     except Exception:
         s = {}
     return {"bind": s.get("bind", "172.21.0.1"), "port": int(s.get("port", 8765))}
+
+
+def conf():
+    """The whole settings file, for the drive and Bluetooth settings (display_key, scan_seconds, list_entries, bt_devices)."""
+    try:
+        with open(os.path.join(CONF, "settings.json")) as f:
+            s = json.load(f)
+        return s if isinstance(s, dict) else {}
+    except Exception:
+        return {}
 
 
 def token():
@@ -142,6 +156,10 @@ class H(BaseHTTPRequestHandler):
             d = json.loads(self.rfile.read(min(n, 2000)) or b"{}")
         except Exception:
             return self._send(400, {"error": "body"})
+        # Lane display-box (W-0741): drives and Bluetooth. The settings file is read on each call, so a change needs no restart.
+        part = self.path.split("?")[0].strip("/")
+        if part in ("drives", "bluetooth"):
+            return self._send(*removable.handle(part, d, conf()))
         act = d.get("action")
         if act == "volume" and isinstance(d.get("value"), (int, float)):
             v = max(0, min(100, int(d["value"])))

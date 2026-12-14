@@ -13,4 +13,10 @@ return [
     'speaker_strong' => (float) env('DISPLAY_SPEAKER_STRONG', 0.80),
     'speaker_weak' => (float) env('DISPLAY_SPEAKER_WEAK', 0.55),
     'speaker_margin' => (float) env('DISPLAY_SPEAKER_MARGIN', 0.08),
+    // Lane display-box (W-0741): seconds the node waits for the box's drive and Bluetooth service. A scan or a
+    // pairing waits longer: the service's own scan time (scan_seconds in its settings file) plus room to answer.
+    'box_seconds' => (int) env('DISPLAY_BOX_SECONDS', 20),
+    'box_long_seconds' => (int) env('DISPLAY_BOX_LONG_SECONDS', 75),
+    // How often a kiosk display asks for newly plugged-in drives, to show its notice.
+    'drive_poll_seconds' => (int) env('DISPLAY_DRIVE_POLL_SECONDS', 10),
 ];

@@ -1,0 +1,246 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\User;
+use App\Services\Household\Households;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+/**
+ * W-0740, W-0741 (lane display-box): the touch settings of displays, and the USB drives and
+ * Bluetooth of the display box. The box's device service is faked with Http::fake.
+ * Pins: only the display's own session reaches the box; the owner and a household officer manage;
+ * a guest ejects and connects but does not open a drive or pair unless the household allowed it;
+ * a malformed drive id or device address never reaches the box; the call names the display.
+ * Runs on the sqlite fixture connection with a minimal users table and a minimal settings table.
+ */
+class DisplayBoxTest extends TestCase
+{
+    private const BOX = 'http://device.test';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Schema::dropIfExists('users');
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::dropIfExists('instance_settings');
+        Schema::create('instance_settings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('instance_name')->nullable();
+            $t->text('hosted_node_types')->nullable();
+            $t->text('node_scopes')->nullable();
+            $t->timestampTz('setup_completed_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_02_130000_create_dock_states_table', '2026_11_04_200000_create_node_choices_table',
+            '2026_12_03_120000_create_personal_notes_table', '2026_12_03_130000_create_assistant_conversations_and_questions', '2026_12_03_140000_create_user_integrations_table',
+            '2026_12_09_120000_create_assistant_approvals_table', '2026_12_12_140000_owned_credentials', '2026_12_13_120000_create_households',
+            '2026_12_13_130000_assistant_approvals_carry_a_tool', '2026_12_14_140000_create_display_pins_table', '2026_12_15_170000_create_display_settings_table',
+            '2026_12_16_120000_create_assistant_tool_switches', '2026_12_19_140000_create_display_shell_tables'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        config(['assistant.endpoint' => null, 'assistant.model' => null, 'services.device.url' => self::BOX, 'services.device.token' => 'test-device-token']);
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+    }
+
+    private function person(string $email, bool $operator = false): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => ucfirst(strtok($email, '@')), 'email' => $email, 'password' => Hash::make('pw'), 'is_operator' => $operator, 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    /** The device key of a display, owned by $owner. Returns the key id. */
+    private function displayKey(User $owner): string
+    {
+        $id = (string) Str::uuid();
+        DB::table('api_keys')->insert(['id' => $id, 'user_id' => $owner->id, 'name' => 'Display', 'key_hash' => hash('sha256', $id), 'key_prefix' => 'cga_test',
+            'scopes' => json_encode(['kiosk:login']), 'created_at' => now(), 'updated_at' => now()]);
+
+        return $id;
+    }
+
+    private function join(string $household, User $u, string $role): void
+    {
+        DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $household, 'user_id' => $u->id, 'role' => $role, 'status' => 'active',
+            'joined_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    private function onDisplay(User $u, string $key, string $household, array $more = []): static
+    {
+        return $this->actingAs($u)->withSession(['kiosk' => true, 'display' => ['device' => $key, 'household' => $household] + $more]);
+    }
+
+    /** The fake box: answers each part and records nothing beyond what Http keeps. */
+    private function fakeBox(): void
+    {
+        Http::fake(function (HttpRequest $req) {
+            $body = $req->data();
+            if (str_ends_with($req->url(), '/drives')) {
+                return match ($body['action'] ?? '') {
+                    'list' => Http::response(['drives' => [['id' => 'sdb1', 'disk' => 'sdb', 'label' => 'STICK', 'size' => 8000000000, 'fstype' => 'vfat', 'mounted' => false, 'mountpoint' => null, 'read_only' => false]]]),
+                    'mount' => Http::response(['id' => 'sdb1', 'mounted' => true, 'read_only' => ! ($body['write'] ?? false)]),
+                    'eject' => Http::response(['id' => 'sdb1', 'ejected' => true]),
+                    'files' => Http::response(['id' => 'sdb1', 'path' => '', 'entries' => [['name' => 'Photos', 'folder' => true, 'size' => 0]], 'more' => false]),
+                    default => Http::response(['error' => 'Unknown action.'], 400),
+                };
+            }
+            if (str_ends_with($req->url(), '/bluetooth')) {
+                return Http::response(($body['action'] ?? '') === 'list' || ($body['action'] ?? '') === 'scan'
+                    ? ['devices' => [['address' => 'AA:BB:CC:DD:EE:01', 'name' => 'Speaker', 'kind' => 'speaker', 'paired' => true, 'trusted' => true, 'connected' => false]]]
+                    : ['address' => $body['address'] ?? '', 'name' => 'Speaker', 'kind' => 'speaker', 'paired' => true, 'trusted' => false, 'connected' => ($body['action'] ?? '') === 'connect']);
+            }
+
+            return Http::response([], 404);
+        });
+    }
+
+    public function test_touch_settings_have_defaults_and_only_the_operator_changes_them(): void
+    {
+        $op = $this->person('op@example.test', true);
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->getJson('/display/box/touch')->assertOk()->assertJsonPath('edge_pct', 4)->assertJsonPath('long_press_ms', 600);
+        $this->actingAs($ann)->putJson('/display/box/touch', ['edge_pct' => 6])->assertForbidden();
+        $this->actingAs($op)->putJson('/display/box/touch', ['edge_pct' => 99])->assertUnprocessable();
+        $this->actingAs($op)->putJson('/display/box/touch', ['edge_pct' => 6, 'long_press_ms' => 900])->assertOk()->assertJsonPath('edge_pct', 6)->assertJsonPath('long_press_ms', 900);
+        $this->actingAs($ann)->getJson('/display/box/touch')->assertOk()->assertJsonPath('edge_pct', 6)->assertJsonPath('long_press_ms', 900);
+    }
+
+    public function test_the_owner_lists_opens_read_only_and_ejects_a_drive_on_the_display(): void
+    {
+        $this->fakeBox();
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $key = $this->displayKey($ann);
+
+        $this->onDisplay($ann, $key, $h)->getJson('/display/box/drives')->assertOk()->assertJsonPath('drives.0.id', 'sdb1');
+        $this->onDisplay($ann, $key, $h)->postJson('/display/box/drives/mount', ['id' => 'sdb1'])->assertOk()->assertJsonPath('read_only', true);
+        $this->onDisplay($ann, $key, $h)->getJson('/display/box/drives/files?id=sdb1&path=')->assertOk()->assertJsonPath('entries.0.name', 'Photos');
+        $this->onDisplay($ann, $key, $h)->postJson('/display/box/drives/eject', ['id' => 'sdb1'])->assertOk()->assertJsonPath('ejected', true);
+
+        // Every call names this display and the caller's level, and carries the box's token.
+        Http::assertSent(fn (HttpRequest $r) => $r->url() === self::BOX.'/drives' && $r['action'] === 'mount' && $r['write'] === false
+            && $r['display'] === $key && $r['caller']['level'] === 'manager' && $r->hasHeader('X-Device-Token', 'test-device-token'));
+    }
+
+    public function test_only_the_displays_own_session_reaches_the_box(): void
+    {
+        $this->fakeBox();
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $key = $this->displayKey($ann);
+
+        // On her own phone or laptop: no kiosk session.
+        $this->actingAs($ann)->withSession(['kiosk' => false])->getJson('/display/box/drives')->assertForbidden();
+        // A kiosk session with no device key, and one whose key was revoked.
+        $this->actingAs($ann)->withSession(['kiosk' => true, 'display' => []])->getJson('/display/box/drives')->assertForbidden();
+        DB::table('api_keys')->where('id', $key)->update(['revoked_at' => now()]);
+        $this->onDisplay($ann, $key, $h)->getJson('/display/box/drives')->assertForbidden();
+        // A stranger on someone else's display.
+        $other = $this->person('cy@example.test');
+        $live = $this->displayKey($ann);
+        $this->onDisplay($other, $live, $h)->getJson('/display/box/drives')->assertForbidden();
+        Http::assertNothingSent();
+        // The page itself is readable by anyone signed in; it says why the controls are off.
+        $this->actingAs($other)->withSession(['kiosk' => false])->get('/display/box')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->component('Personal/DisplayBox')->where('level', null)->where('display_key', null));
+    }
+
+    public function test_a_malformed_drive_id_or_device_address_never_reaches_the_box(): void
+    {
+        $this->fakeBox();
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $key = $this->displayKey($ann);
+        foreach (['sdb1; reboot', '../sda', 'dm-0', ''] as $bad) {
+            $this->onDisplay($ann, $key, $h)->postJson('/display/box/drives/mount', ['id' => $bad])->assertUnprocessable();
+        }
+        foreach (['AA:BB:CC:DD:EE', 'AA:BB:CC:DD:EE:0G', 'AA:BB:CC:DD:EE:01 x', 'aa-bb-cc-dd-ee-01'] as $bad) {
+            $this->onDisplay($ann, $key, $h)->postJson('/display/box/bluetooth/act', ['action' => 'pair', 'address' => $bad])->assertUnprocessable();
+        }
+        $this->onDisplay($ann, $key, $h)->postJson('/display/box/bluetooth/act', ['action' => 'reboot', 'address' => 'AA:BB:CC:DD:EE:01'])->assertUnprocessable();
+        Http::assertNothingSent();
+    }
+
+    public function test_a_guest_ejects_and_connects_but_pairs_only_when_the_household_allows_it(): void
+    {
+        $this->fakeBox();
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $key = $this->displayKey($ann);
+        $guest = ['mode' => 'guest'];
+
+        $this->onDisplay($ann, $key, $h, $guest)->getJson('/display/box/drives')->assertOk();
+        $this->onDisplay($ann, $key, $h, $guest)->postJson('/display/box/drives/eject', ['id' => 'sdb1'])->assertOk();
+        $this->onDisplay($ann, $key, $h, $guest)->postJson('/display/box/drives/mount', ['id' => 'sdb1'])->assertForbidden();
+        $this->onDisplay($ann, $key, $h, $guest)->getJson('/display/box/drives/files?id=sdb1')->assertForbidden();
+        $this->onDisplay($ann, $key, $h, $guest)->postJson('/display/box/bluetooth/act', ['action' => 'connect', 'address' => 'AA:BB:CC:DD:EE:01'])->assertOk();
+        $this->onDisplay($ann, $key, $h, $guest)->postJson('/display/box/bluetooth/scan')->assertForbidden();
+        $this->onDisplay($ann, $key, $h, $guest)->postJson('/display/box/bluetooth/act', ['action' => 'pair', 'address' => 'AA:BB:CC:DD:EE:02'])->assertForbidden();
+        $this->onDisplay($ann, $key, $h, $guest)->postJson('/display/box/bluetooth/act', ['action' => 'forget', 'address' => 'AA:BB:CC:DD:EE:01'])->assertForbidden();
+        // A guest cannot change the household's choice either.
+        $this->onDisplay($ann, $key, $h, $guest)->putJson('/display/box/guest-pairing', ['allowed' => true])->assertForbidden();
+        Http::assertNotSent(fn (HttpRequest $r) => in_array($r['action'] ?? '', ['mount', 'files', 'scan', 'pair', 'forget'], true));
+        Http::assertSent(fn (HttpRequest $r) => ($r['action'] ?? '') === 'connect' && $r['caller']['level'] === 'limited' && $r['caller']['guest_pair'] === false);
+
+        // The owner allows guests to pair. A guest now pairs, and the box is told so.
+        $this->onDisplay($ann, $key, $h)->putJson('/display/box/guest-pairing', ['allowed' => true])->assertOk()->assertJsonPath('guest_pair', true);
+        $this->onDisplay($ann, $key, $h, $guest)->postJson('/display/box/bluetooth/act', ['action' => 'pair', 'address' => 'aa:bb:cc:dd:ee:02'])->assertOk();
+        Http::assertSent(fn (HttpRequest $r) => ($r['action'] ?? '') === 'pair' && $r['address'] === 'AA:BB:CC:DD:EE:02' && $r['caller']['guest_pair'] === true);
+    }
+
+    public function test_a_household_officer_manages_and_another_member_is_limited(): void
+    {
+        $this->fakeBox();
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $cy = $this->person('cy@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $this->join($h, $bo, 'head');
+        $this->join($h, $cy, 'adult');
+        $key = $this->displayKey($ann);
+
+        $this->onDisplay($bo, $key, $h)->postJson('/display/box/drives/mount', ['id' => 'sdb1', 'write' => true])->assertOk()->assertJsonPath('read_only', false);
+        $this->onDisplay($bo, $key, $h)->postJson('/display/box/bluetooth/scan')->assertOk();
+        $this->onDisplay($cy, $key, $h)->postJson('/display/box/drives/mount', ['id' => 'sdb1'])->assertForbidden();
+        $this->onDisplay($cy, $key, $h)->postJson('/display/box/drives/eject', ['id' => 'sdb1'])->assertOk();
+        $this->onDisplay($cy, $key, $h)->getJson('/display/box')->assertOk();
+        $this->onDisplay($bo, $key, $h)->get('/display/box')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->component('Personal/DisplayBox')->where('level', 'manager')->where('display_key', $key));
+    }
+
+    public function test_a_box_with_no_device_service_says_so(): void
+    {
+        Http::fake();
+        config(['services.device.url' => null]);
+        $ann = $this->person('ann@example.test');
+        $h = (string) app(Households::class)->home($ann->id)->id;
+        $key = $this->displayKey($ann);
+        $this->onDisplay($ann, $key, $h)->getJson('/display/box/drives')->assertStatus(503);
+        Http::assertNothingSent();
+    }
+}

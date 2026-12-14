@@ -27,7 +27,10 @@ class ScopeSharedDisplay
         'display/speaker', 'display/speaker/answer'];
 
     /** Reachable in guest mode only. */
-    private const GUEST = ['display/guest/data', 'node/assistant/chat'];
+    private const GUEST = ['display/guest/data', 'node/assistant/chat',
+        // Lane display-box (W-0741): a guest reads the touch settings and the drive and Bluetooth lists, ejects a drive and
+        // connects a paired speaker. DisplayBoxController refuses every other drive or Bluetooth action to a guest.
+        'display/box', 'display/box/touch', 'display/box/drives', 'display/box/drives/eject', 'display/box/bluetooth', 'display/box/bluetooth/scan', 'display/box/bluetooth/act'];
 
     public function handle(Request $request, Closure $next): Response
     {
