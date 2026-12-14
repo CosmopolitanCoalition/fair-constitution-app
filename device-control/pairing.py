@@ -122,19 +122,25 @@ class Session:
         with self.lock:
             state = self.state
         if state in ("confirm", "authorize") and value in ("yes", "no"):
-            self._send(value)
             if value == "no":
+                self._send(value)
                 with self.lock:
-                    self.state = "refused"
+                    if self.state in OPEN:
+                        self.state = "refused"
                 self._finish()
             else:
+                # The state moves to waiting BEFORE the answer is sent, so a "Pairing successful" that the
+                # reader sees at once is not written over by a late "waiting".
                 with self.lock:
-                    self.state = "waiting"
+                    if self.state == state:
+                        self.state = "waiting"
+                self._send(value)
             return self.view()
         if state == "enter" and isinstance(value, str) and PIN.match(value):
-            self._send(value)
             with self.lock:
-                self.state = "waiting"
+                if self.state == state:
+                    self.state = "waiting"
+            self._send(value)
             return self.view()
         if state == "enter" and value == "no":
             self.stop("refused")
@@ -191,6 +197,7 @@ def start(address, seconds):
 
 def find(session_id):
     s = _CURRENT["session"]
-    if s is None or not isinstance(session_id, str) or not secrets.compare_digest(s.id, session_id):
+    # Compared as bytes: compare_digest refuses a str with non-ASCII signs by raising TypeError.
+    if s is None or not isinstance(session_id, str) or not secrets.compare_digest(s.id.encode(), session_id.encode("utf-8", "ignore")):
         return None
     return s

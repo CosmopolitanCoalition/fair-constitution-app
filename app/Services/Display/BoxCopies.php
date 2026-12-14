@@ -69,7 +69,15 @@ class BoxCopies
         }
         $total = array_sum(array_column($files, 'size'));
         $label = self::segment((string) ($tree['label'] ?? '')) ?: self::segment($drive);
+        $single = ! ($tree['folder'] ?? true);
         $name = self::segment((string) ($tree['name'] ?? ''));
+        if ($single && $name === '') {
+            // For one file the target must end in a name: destination() replaces that last part with the file's own name.
+            $name = self::segment(basename($path));
+        }
+        if ($single && $name === '') {
+            return [422, ['message' => 'That file name cannot be used in the media folder.']];
+        }
         $target = self::FOLDER.'/'.$label.($name !== '' ? '/'.$name : '');
         $short = $this->shortOfSpace($root, $total);
         if ($short !== null) {
