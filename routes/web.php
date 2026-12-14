@@ -3449,6 +3449,24 @@ Route::post('/api/jurisdictions/reopen-maps', [JurisdictionController::class, 'r
 
 // Lane light-install (W-0722): the page of the dormant community part on a light install. Anyone signed in reads it.
 Route::get('/node/community-dormant', [\App\Http\Controllers\Node\LightInstallController::class, 'community'])->middleware('auth')->name('node.community-dormant');
+});
+
+// Lane home-shares (W-0729, W-0723): the home folders page (share password, addresses, household share rules, own folder files) and the sync of calendar and tasks with another node of the same person (allow, run, choose on a card).
+Route::middleware('auth')->group(function () {
+    $hsf = \App\Http\Controllers\Personal\FolderSharesController::class;
+    Route::get('/settings/folders', [$hsf, 'page'])->name('settings.folders');
+    Route::get('/settings/folders/data', [$hsf, 'data'])->middleware('throttle:60,1,jv-hsh-folders-data')->name('settings.folders.data');
+    Route::post('/settings/folders/password', [$hsf, 'make'])->middleware('throttle:10,1,jv-hsh-folders-make')->name('settings.folders.password');
+    Route::delete('/settings/folders/password', [$hsf, 'revoke'])->middleware('throttle:20,1,jv-hsh-folders-revoke')->name('settings.folders.revoke');
+    Route::post('/settings/folders/households/{id}', [$hsf, 'household'])->whereUuid('id')->middleware('throttle:20,1,jv-hsh-folders-rules')->name('settings.folders.household');
+    Route::get('/settings/folders/file', [$hsf, 'file'])->middleware('throttle:120,1,jv-hsh-folders-file')->name('settings.folders.file');
+    $hss = \App\Http\Controllers\Personal\OwnSyncController::class;
+    Route::get('/settings/own-sync', [$hss, 'page'])->name('settings.own-sync');
+    Route::get('/settings/own-sync/data', [$hss, 'data'])->middleware('throttle:60,1,jv-hsh-sync-data')->name('settings.own-sync.data');
+    Route::post('/settings/own-sync/{link}/allow', [$hss, 'allow'])->whereUuid('link')->middleware('throttle:20,1,jv-hsh-sync-allow')->name('settings.own-sync.allow');
+    Route::post('/settings/own-sync/{link}/run', [$hss, 'run'])->whereUuid('link')->middleware('throttle:10,1,jv-hsh-sync-run')->name('settings.own-sync.run');
+    Route::post('/settings/own-sync/cards/{card}', [$hss, 'choose'])->whereUuid('card')->middleware('throttle:60,1,jv-hsh-sync-choose')->name('settings.own-sync.choose');
+});
 
 // Session auth — register / login / logout (WI-3).
 // TV kiosk mode: a node's own display signs in through a one-time signed link (see KioskTicketApiController).

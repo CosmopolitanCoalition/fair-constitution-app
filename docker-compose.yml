@@ -506,6 +506,31 @@ services:
     networks:
       - fc_network
 
+  # --- Home file share (opt-in: `--profile folders`) ----------------------
+  # Lane home-shares (W-0729). A Samba file server for the computers and phones of the home.
+  # The node writes its settings into ./storage/app/folders-config (php artisan folders:generate,
+  # every minute): one sign-in per household member, the person's own folder and the household
+  # shared folder. The server reloads by itself when the settings change.
+  # Port 445 is published on FOLDERS_BIND_ADDRESS only: the address of this box on the home
+  # network. The default 127.0.0.1 reaches nothing outside the box. Never forward 445 on a router.
+  folders:
+    security_opt:
+      - no-new-privileges:true
+    build: ./docker/folders
+    image: ${FOLDERS_IMAGE:-statecraft-folders:local}
+    container_name: ${CONTAINER_PREFIX:-fc}_folders
+    restart: unless-stopped
+    profiles: ["folders"]
+    environment:
+      FOLDERS_GROUP_ID: ${FOLDERS_GROUP_ID:-33}
+    ports:
+      - "${FOLDERS_BIND_ADDRESS:-127.0.0.1}:445:445"   # the home network address of this box only
+    volumes:
+      - ./storage/app/private/folders:/shares
+      - ./storage/app/folders-config:/config:ro
+    networks:
+      - fc_network
+
   # ─── Redis 7 ─────────────────────────────────────────────────
   # ─── Redis queue instance (operator order 2026-08-30, the split) ──
   # Queues and worker leases must NEVER be evicted: the shared instance

@@ -42,6 +42,8 @@ export const ENTRY_PORTS = [
     ['docker-compose.yml', 'tlsproxy', '7443', 'network', 'secure voice signalling of a LAN rig (profile tls)'],
     ['docker-compose.yml', 'relay', '${RELAY_PORT:-51820}/udp', 'network', 'the relay tunnel (profile relay)'],
     ['docker-compose.yml', 'vite', '5173', 'dev', 'the developer server (profile dev)'],
+    // Lane home-shares (W-0729): bound to the home network address of the box; 127.0.0.1 until the operator sets it.
+    ['docker-compose.yml', 'folders', '445', 'network', 'the home file share (profile folders)'],
     ['docker-compose.public.yml', 'edge', '80', 'network', 'certificate challenge and redirect to https'],
     ['docker-compose.public.yml', 'edge', '443', 'network', 'the public front of the node'],
     ['docker-compose.public.yml', 'edge', '443/udp', 'network', 'the public front over HTTP/3'],

@@ -115,6 +115,8 @@ export const PAGE_LEARN = {
     'node-community-dormant': { controls: ['c_personal.lin_open_backups'], go: ['node-backups', 'node-update'] },
     'settings-mail': { controls: ['c_personal.nml_confirm_send', 'c_personal.nml_key_make', 'c_personal.nml_check'], go: ['workspace-inbox', 'node-bundles'] },
     'settings-import': { controls: ['c_personal.imp_copy'], go: ['workspace-notes', 'workspace-media'] },
+    'settings-folders': { controls: ['c_personal.hsh_make', 'c_personal.hsh_save', 'c_personal.hsh_revoke'], go: ['household', 'settings-calendar-sync'] },
+    'settings-own-sync': { controls: ['c_personal.hsh_allow', 'c_personal.hsh_sync_now', 'c_personal.hsh_keep_here'], go: ['settings-sharing', 'workspace-calendar'] },
     'node-change-lab': { controls: ['c_personal.lab_switch_on', 'c_personal.lab_copy_open', 'c_personal.lab_rollback'], go: ['node-lab', 'node-backups'] },
     'settings-voice-sounds': { controls: ['c_personal.vsn_save', 'c_personal.vsn_save_room', 'c_personal.vsn_refresh'], go: ['household', 'settings-sound'] },
     'settings-assistant-voices': { controls: ['c_personal.bvc_voice_label', 'c_personal.bvc_name_label'], go: ['assistant-keys', 'settings-sound'] },

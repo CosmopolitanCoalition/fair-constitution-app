@@ -157,6 +157,8 @@ const NOT_PAGES = new Set([
     '/display/box/drives/page', '/display/box/drives/stream', '/display/box/copies', '/display/box/bluetooth/pin',
     // Lane node-block-receipts (W-0695): the person's filings carried to another node, a data read of the Record tab of /civic/record.
     '/civic/carried-filings',
+    // Lane home-shares (W-0729, W-0723): data reads of the home folders page and of the own-sync page, and one file of the own folder.
+    '/settings/folders/data', '/settings/folders/file', '/settings/own-sync/data',
 ]);
 
 /* Two kinds of address are data by their place, so they need no line above:
@@ -303,6 +305,8 @@ test('each menu is made from the rows', () => {
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     assert.equal(SETTINGS_NAV.length, 49); // fleet 16 added Mail on this node
+    // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
+    assert.equal(SETTINGS_NAV.length, 49);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 9);
 });
 

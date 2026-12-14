@@ -224,3 +224,6 @@ Route::get('/node-watch/check', [\App\Http\Controllers\Federation\NodeWatchContr
     ->middleware(['federation.signed', 'throttle:120,1,jv-nwc-check']);
 Route::post('/node-copy', [\App\Http\Controllers\Federation\NodeCopyController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:600,1,jv-nwc-copy']);
+// Lane home-shares (W-0723) - another node of the same person sends its changed calendar or task items under a person link and a sync grant, and gets this node's changed items back. A message that arrives twice changes nothing.
+Route::post('/own-sync', [\App\Http\Controllers\Federation\OwnSyncController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,jv-hsh-own-sync']);

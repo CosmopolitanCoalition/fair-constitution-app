@@ -320,3 +320,5 @@ Schedule::call(fn () => \App\Services\Mesh\FilingAnswers::ready() ? app(\App\Ser
     ->name('filing-answers-resend')->everyFiveMinutes()->withoutOverlapping(5)->onOneServer();
 // Lane shared-economy (W-0704): payments to a linked node that wait for its answer are sent again. Nothing held means one small indexed read.
 Schedule::command('economy:linked-resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Lane home-shares (W-0729): writes the home file share settings from the people and households of the node and scans the shared folders. No share sign-in means two small reads.
+Schedule::command('folders:generate')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();

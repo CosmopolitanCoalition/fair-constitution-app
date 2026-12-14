@@ -177,6 +177,18 @@ class Bundles
             'connections' => [],
             'keeps' => 'The mail people received stays in their inbox. The signing keys stay with the domains.',
         ],
+        // Lane home-shares (W-0729): the home file share. Each person makes a share password on the folders page.
+        'folders' => [
+            'name' => 'Home folders',
+            'note' => 'Your own folder and your household folder, opened from the computers and phones of your home.',
+            'kit' => 'individual',
+            'toolkits' => [],
+            'pages' => [
+                ['href' => '/settings/folders', 'name' => 'Home folders'],
+            ],
+            'connections' => [],
+            'keeps' => 'Your files stay on this node. Share passwords stay until you revoke them.',
+        ],
     ];
 
     /** Whether the bundle table exists. Read once for each instance. */
