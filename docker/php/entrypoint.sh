@@ -342,6 +342,13 @@ case "$*" in
             if [ "$request_mb" -gt 6144 ]; then request_mb=6144; fi
             request_mb="$(fpm_whole "${CGA_FPM_MEMORY_MB:-}" "$request_mb")"
             max_requests="$(fpm_whole "${CGA_FPM_MAX_REQUESTS:-}" 500)"
+            # Lane page-abort (W-0672): seconds before php-fpm ends one request. One minute above
+            # nginx's fastcgi_read_timeout (3600 s), so no request outlives the time nginx waits.
+            # CGA_FPM_TERMINATE_SECONDS=0 turns it off.
+            case "${CGA_FPM_TERMINATE_SECONDS:-}" in
+                0) terminate_s=0 ;;
+                *) terminate_s="$(fpm_whole "${CGA_FPM_TERMINATE_SECONDS:-}" 3660)" ;;
+            esac
 
             pool_file=/usr/local/etc/php-fpm.d/zzz-derived-pool.conf
             ini_file=/usr/local/etc/php/conf.d/zzz-derived.ini
@@ -354,12 +361,13 @@ case "$*" in
                 printf 'pm.min_spare_servers = %s\n' "$spare_min"
                 printf 'pm.max_spare_servers = %s\n' "$spare_max"
                 printf 'pm.max_requests = %s\n' "$max_requests"
+                printf 'request_terminate_timeout = %ss\n' "$terminate_s"
                 printf 'php_value[memory_limit] = %sM\n' "$request_mb"
             } > "$pool_file" 2>/dev/null && {
                 printf '; Written by docker/php/entrypoint.sh at container start. Do not edit: set CGA_FPM_OPCACHE_MB in .env.\n'
                 printf 'opcache.memory_consumption = %s\n' "$opcache_mb"
             } > "$ini_file" 2>/dev/null; then
-                echo "[entrypoint] php-fpm derived: limit ${limit_mb} MB, ${cores} core(s) -> ${children} workers x ${worker_mb} MB, code cache ${opcache_mb} MB, request cap ${request_mb} MB, recycle after ${max_requests} requests" >&2
+                echo "[entrypoint] php-fpm derived: limit ${limit_mb} MB, ${cores} core(s) -> ${children} workers x ${worker_mb} MB, code cache ${opcache_mb} MB, request cap ${request_mb} MB, recycle after ${max_requests} requests, end a request after ${terminate_s} s (0 = never)" >&2
             else
                 echo "[entrypoint] php-fpm derive: could not write the pool files; the image defaults apply" >&2
             fi

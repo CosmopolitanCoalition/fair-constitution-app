@@ -102,8 +102,11 @@ class HomeNow
     private function bounded(callable $read): mixed
     {
         $limited = false;
+        $previous = '0';
         try {
             if (DB::connection()->getDriverName() === 'pgsql') {
+                // Keep the limit in force before (the web request's own limit, lane page-abort W-0672) to put it back.
+                $previous = (string) (DB::selectOne("SELECT current_setting('statement_timeout') AS v")?->v ?? '0');
                 DB::statement('SET statement_timeout = '.max(100, (int) config('cga.home_read_timeout_ms', 1500)));
                 $limited = true;
             }
@@ -115,7 +118,7 @@ class HomeNow
         } finally {
             if ($limited) {
                 try {
-                    DB::statement('RESET statement_timeout');
+                    DB::select("SELECT set_config('statement_timeout', ?, false)", [$previous]);
                 } catch (\Throwable) {
                     // The connection closes with the request.
                 }

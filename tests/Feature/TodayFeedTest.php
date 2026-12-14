@@ -264,14 +264,25 @@ class TodayFeedTest extends TestCase
         ]);
     }
 
-    /** A jurisdiction with NO legislature (the live DB carries demo chambers). */
+    /**
+     * A jurisdiction with NO legislature (the live DB carries demo chambers).
+     *
+     * One row, two columns. The database does the "has no legislature" test (an anti-join on the
+     * legislatures.jurisdiction_id index). The former helper loaded the jurisdiction id of EVERY
+     * legislature into PHP and sent them back as a NOT IN list, and loaded the whole jurisdiction
+     * row with its boundary geometry. That memory grew with the number of legislatures; this read
+     * does not (W-0676).
+     */
     private function aFreshJurisdiction(): Jurisdiction
     {
-        $used = Legislature::query()->pluck('jurisdiction_id')->all();
         $jurisdiction = Jurisdiction::query()
-            ->whereNotIn('id', $used)
+            ->select(['jurisdictions.id', 'jurisdictions.name'])
             ->where('adm_level', 2)
-            ->orderBy('id')
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')
+                ->from('legislatures')
+                ->whereColumn('legislatures.jurisdiction_id', 'jurisdictions.id')
+                ->whereNull('legislatures.deleted_at'))
+            ->orderBy('jurisdictions.id')
             ->first();
 
         $this->assertNotNull($jurisdiction, 'live DB has an adm2 jurisdiction without a legislature');

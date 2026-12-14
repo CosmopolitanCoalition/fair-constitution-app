@@ -433,11 +433,12 @@ class LegislatureController extends Controller
             if ($runId === '') {
                 return;
             }
-            DB::table('apportionment_ledger')
+            // One self-contained stamp: the page may still stop after it (lane page-abort, W-0672).
+            \App\Support\PageAbort::incidental(fn () => DB::table('apportionment_ledger')
                 ->where('legislature_id', $legislatureId)
                 ->whereIn('map_status', ['pending', 'running'])
                 ->whereNull('priority_at')
-                ->update(['priority_at' => now(), 'updated_at' => now()]);
+                ->update(['priority_at' => now(), 'updated_at' => now()]));
         } catch (\Throwable) {
             // A page view must never fail on the priority stamp.
         }
@@ -710,6 +711,8 @@ class LegislatureController extends Controller
         // climbs each member's parent chain UP to the giant child. The old
         // statement walked every giant child's whole subtree DOWN first (India
         // has about 650,000 descendants) and held one query for minutes.
+        // Stops here when the browser has left or the page's time is up (lane page-abort, W-0672).
+        \App\Support\PageAbort::check();
         $children = DB::select("
             SELECT DISTINCT ON (j.id)
                 j.id,
@@ -770,6 +773,7 @@ class LegislatureController extends Controller
         // the parent chain up to the legislature's root — the only place the
         // recursion actually fires.
         foreach ($children as $c) {
+            \App\Support\PageAbort::check();
             $c->type_a_apportioned = $this->computeSeatBudget($c->id, $legislature_id);
         }
 
@@ -848,6 +852,7 @@ class LegislatureController extends Controller
         // Grouped in PHP so each district gets a `members` array with IDs for map highlighting.
         // color_index is NOT pulled here — it's computed below from the
         // adjacency graph of the result set (colorIndicesForDistricts()).
+        \App\Support\PageAbort::check();
         $dmRows = DB::select("
             SELECT
                 ld.id               AS district_id,
@@ -1039,6 +1044,7 @@ class LegislatureController extends Controller
         // share. Empty everywhere except a leaf-giant scope by construction.
         $drawnMapFilter = $mapId !== null ? 'AND ld.map_id = :map_id_dr' : '';
         $drawnBindings  = $mapId !== null ? ['map_id_dr' => $mapId] : [];
+        \App\Support\PageAbort::check();
         $drawnRows = DB::select("
             SELECT
                 ld.id                AS district_id,
@@ -1155,6 +1161,7 @@ class LegislatureController extends Controller
         // giant's piece against the viewed scope's quota would be meaningless.
         $ancDrawnFilter   = $mapId !== null ? 'AND ld.map_id = :map_id_anc' : '';
         $ancDrawnBindings = $mapId !== null ? ['map_id_anc' => $mapId] : [];
+        \App\Support\PageAbort::check();
         $ancDrawnRows = DB::select("
             SELECT
                 ld.id                AS district_id,

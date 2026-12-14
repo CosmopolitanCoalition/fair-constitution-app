@@ -30,7 +30,9 @@ class TrackSignedInSession
             return $this->end($request);
         }
         try {
-            $live = $this->registry->touch($request, (string) Auth::guard('web')->id());
+            // A self-contained "last seen" stamp. It must not make a reading page unstoppable
+            // (lane page-abort, W-0672: PageAbort::check() skips a request that has written).
+            $live = \App\Support\PageAbort::incidental(fn () => $this->registry->touch($request, (string) Auth::guard('web')->id()));
         } catch (\Throwable) {
             // The table is absent on a box that has not migrated yet. The request goes on.
             $live = true;
