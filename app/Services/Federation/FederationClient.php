@@ -68,6 +68,11 @@ class FederationClient
 
     private function send(string $method, string $baseUrl, string $requestTarget, string $body, ?int $timeoutSeconds = null): Response
     {
+        // Lane node-block-receipts (W-0691): nothing is signed or sent to a node this node blocked.
+        // The caller's queue keeps the message owed, as for a node that cannot be reached.
+        if (\App\Services\Mesh\PeerBlocks::blocksAddress($baseUrl)) {
+            throw new \App\Services\Mesh\PeerBlocked($this->audienceFor($baseUrl));
+        }
         $timestamp = now()->timestamp;
         // W-0658 (lane sec-hostile-node): with cga.federation_sign_v2 on, the request is signed in the
         // second form, which names the node it is for and carries a nonce taken once only.

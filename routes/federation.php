@@ -198,3 +198,7 @@ Route::post('/contact-exchange', [\App\Http\Controllers\Federation\ContactExchan
 // Lane credential-homes (W-0681) - a pinned peer sends the sealed owner key and credentials for a home, a removal, a pull, a renewed token or use lines. A message id is taken once only.
 Route::post('/credential-home', [\App\Http\Controllers\Federation\CredentialHomeController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:120,1,crh-wire']);
+
+// Lane node-block-receipts (W-0695) - a pinned peer answers a filing this node carried to it: accepted or refused. Only the node the filing went to answers it; the same answer twice changes nothing.
+Route::post('/filing-answer', [\App\Http\Controllers\Federation\FilingAnswerController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,jv-nbr-answer']);

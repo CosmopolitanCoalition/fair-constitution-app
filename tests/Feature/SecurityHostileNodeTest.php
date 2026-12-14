@@ -107,10 +107,11 @@ class SecurityHostileNodeTest extends TestCase
         // Lane profile-card (W-0679).
         ['POST', '/api/federation/contact-exchange', 'pinned', 'Contact exchange under an approved person link. Handles sealed to this node, numbered, taken once. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
-    ];
-
         // Lane credential-homes (W-0681).
         ['POST', '/api/federation/credential-home', 'pinned', 'Sealed owner key and credentials under a person link to the same account. Message id taken once. Throttled.'],
+        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
+        // Lane node-block-receipts (W-0695).
+        ['POST', '/api/federation/filing-answer', 'pinned', 'Answer to a filing this node carried: only from the node it went to, for a reference this node gave. Twice changes nothing. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 

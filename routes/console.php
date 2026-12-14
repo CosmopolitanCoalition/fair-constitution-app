@@ -311,3 +311,6 @@ Schedule::command('node:mail-config')->everyFiveMinutes()->withoutOverlapping(5)
 Schedule::command('profile-card:upkeep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 // Lane credential-homes (W-0681): changed credentials go to the homes the owner chose, removals are sent again, homes whose link ended are removed, and uses of held copies are reported to the origin.
 Schedule::command('credential-homes:sync')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Lane node-block-receipts (W-0695): answers to filings carried here from another node that the other node has not taken yet are sent again. Nothing owed means one small indexed read.
+Schedule::call(fn () => \App\Services\Mesh\FilingAnswers::ready() ? app(\App\Services\Mesh\FilingAnswers::class)->deliverOwed() : 0)
+    ->name('filing-answers-resend')->everyFiveMinutes()->withoutOverlapping(5)->onOneServer();

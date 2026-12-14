@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import NodeBlockPanel from '@/Components/Mesh/NodeBlockPanel.vue'; // lane node-block-receipts
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
@@ -92,6 +93,8 @@ onBeforeUnmount(() => clearInterval(timer));
                 </li>
             </ul>
             <Btn v-if="n.can_retry" variant="secondary" :disabled="busy" @click="retry(n)">{{ t('c_personal.mhl_retry_one') }}</Btn>
+            <!-- Lane node-block-receipts (W-0691): the block of this node, and Block or Unblock for the operator. -->
+            <NodeBlockPanel :node="n" @changed="j => (state = j)" />
         </section>
 
         <!-- Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused. -->
