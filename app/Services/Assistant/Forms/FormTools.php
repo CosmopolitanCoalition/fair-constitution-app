@@ -10,6 +10,8 @@ use App\Domain\Forms\FormRegistry;
 use App\Models\User;
 use App\Services\RoleService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -58,6 +60,11 @@ class FormTools
         $forms = [];
         foreach (FormRegistry::ids() as $id) {
             if (! self::rolesAllow($id, $roles)) {
+                continue;
+            }
+            // Lane place-links: a form with no role at the engine whose handler checks a record instead.
+            // It is listed only for a person that record names.
+            if ($id === self::VENUE_FORM && ! self::heldClosedCourtSeat($userId)) {
                 continue;
             }
             $entry = FormFields::for($id);
@@ -226,6 +233,32 @@ class FormTools
         }
 
         return $args;
+    }
+
+    /**
+     * Lane place-links: F-JDG-021 (Case Venue Order) has no role at the engine. The seat of its filer
+     * ended when the court closed, so no role names that person. The handler (CaseVenue::mayOrder)
+     * checks the closing's record of the ended seat, and the list below reads the same record.
+     */
+    public const VENUE_FORM = 'F-JDG-021';
+
+    /**
+     * True when the closing of a middle layer recorded that this person sat on the closed court
+     * (seated, or seated with a removal pending). The same record CaseVenue::mayOrder reads.
+     * One indexed read of the closing marks; false when the closing tables are absent.
+     */
+    public static function heldClosedCourtSeat(string $userId): bool
+    {
+        try {
+            if (! Schema::hasTable('layer_closure_marks')) {
+                return false;
+            }
+
+            return DB::table('layer_closure_marks')->where('subject_type', 'judicial_seat')->where('user_id', $userId)
+                ->whereIn('previous_status', ['seated', 'removal_requested'])->exists();
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /** Does the role rule of the form engine let a holder of these roles file this form? */

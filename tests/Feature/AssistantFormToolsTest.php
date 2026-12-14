@@ -140,6 +140,10 @@ class AssistantFormToolsTest extends TestCase
                 continue;
             }
             $handler = (new \ReflectionClass($class))->newInstanceWithoutConstructor();
+            // Lane place-links: the case venue order has no role; it is listed only for a justice of a closed court.
+            if ($id === FormTools::VENUE_FORM) {
+                continue;
+            }
             if (! $handler->systemOnly() && ($handler->requiredRoles() === [] || array_intersect($handler->requiredRoles(), $roles) !== [])) {
                 $out[] = $id;
             }

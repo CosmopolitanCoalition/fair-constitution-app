@@ -7,6 +7,8 @@ const { t } = useI18n();
 const text = key => t('c_legislature_workspace.' + key, key === 'sessions' ? 'Session archive' : key);
 const tabs = ['overview', 'chamber', 'session', 'speaker'];
 const more = ['sessions', 'committees', 'oversight', 'referendums', 'settings', 'rooms'];
+// Lane place-links: the additional articles of the place and the chamber's standing rooms, both open to read.
+const placeLinks = [['articles', 'c_personal.pll_articles'], ['standing_rooms', 'c_personal.pll_standing_rooms']];
 </script>
 
 <template>
@@ -26,6 +28,7 @@ const more = ['sessions', 'committees', 'oversight', 'referendums', 'settings', 
                 <summary>{{ text('more') }}</summary>
                 <div class="leg-more">
                     <template v-for="key in more" :key="key"><Link v-if="workspace[key]" :href="workspace[key]">{{ text(key) }}</Link></template>
+                    <template v-for="[key, label] in placeLinks" :key="key"><Link v-if="workspace[key]" :href="workspace[key]">{{ t(label) }}</Link></template>
                 </div>
             </details>
         </nav>

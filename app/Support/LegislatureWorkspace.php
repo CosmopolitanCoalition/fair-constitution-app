@@ -32,6 +32,9 @@ final class LegislatureWorkspace
             'referendums' => $base.'/referendums',
             'settings' => $base.'/settings',
             'rooms' => '/rooms/chamber/'.$id,
+            // Lane place-links: the additional articles of the place and the chamber's standing rooms. Both pages are open to read.
+            'articles' => $place && ($place->slug ?? '') !== '' ? '/jurisdictions/'.rawurlencode($place->slug).'/articles' : null,
+            'standing_rooms' => '/rooms/institution/legislature/'.$id,
         ];
     }
 }

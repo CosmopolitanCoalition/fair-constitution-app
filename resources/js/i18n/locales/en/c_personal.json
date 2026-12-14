@@ -8757,5 +8757,12 @@
   "lrn_settings_record_translation_s2_detail": "Select Save. The node then translates the records part by part.",
   "lrn_settings_record_translation_s3_do": "Repeat the parts that failed.",
   "lrn_settings_record_translation_s3_detail": "Select Try the failed parts again.",
-  "lrn_settings_record_translation_not": "This page does not change the language of the menus. To do that, open Interfaces."
+  "lrn_settings_record_translation_not": "This page does not change the language of the menus. To do that, open Interfaces.",
+  "pll_articles": "Additional articles",
+  "pll_standing_rooms": "Standing rooms",
+  "pll_public_finance": "Acts, returns, borrowing and grants of {name}",
+  "pll_contact_list": "Contact list",
+  "pll_add_to_own": "You can read the list of {name} but not change it. A new contact goes to your own list.",
+  "pll_added_to_own": "{name} was saved to your own contacts, not to this list.",
+  "pll_group_no_notes": "Notes and follow-ups are kept on your own contacts only. Copy this contact to your own list to add them."
 }

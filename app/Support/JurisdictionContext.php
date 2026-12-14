@@ -128,6 +128,11 @@ final class JurisdictionContext
         ), null, 'clock');
         // powers-age lane (W-0715): the joint and reserved powers this place may use.
         $tools[] = $link('powers', 'Its government', 'Powers', "/jurisdictions/{$slug}/powers", null, 'shield');
+        // Lane place-links: the additional articles, the public finance and the milestone wall of
+        // this place. Each page is open to every reader, so the link is shown to everyone.
+        $tools[] = $link('articles', 'Its government', 'Articles', "/jurisdictions/{$slug}/articles", 'additional articles', 'file-text');
+        $tools[] = $link('public_finance', 'Its government', 'Public finance', '/public-finance/'.rawurlencode($slug), 'acts, returns, borrowing and grants', 'bar-chart');
+        $tools[] = $link('milestones', 'This place', 'Milestones', "/jurisdictions/{$slug}/milestones", null, 'award');
         if (! $isLeaf) {
             $tools[] = $legId !== null
                 ? $link('panels', 'Its government', 'Panels', "/legislatures/{$legId}/panels", 'equal seats per constituent', 'building')
