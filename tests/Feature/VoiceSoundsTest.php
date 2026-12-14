@@ -153,6 +153,18 @@ class VoiceSoundsTest extends TestCase
             ->assertJson(['fault' => 'model_down', 'confirm' => ['sound' => 'error', 'say' => true, 'text' => VoiceFailures::sentence('model_down')]]);
     }
 
+    public function test_a_failure_with_reading_aloud_off_still_says_its_one_sentence(): void
+    {
+        $ann = $this->person('ann@example.test');
+        [$h] = $this->voiceKey($ann);
+        app(\App\Services\Node\NodeChoices::class)->put((string) $ann->id, 'voice', ['read_aloud' => false]);
+        $this->mock(AssistantService::class, fn ($m) => $m->shouldReceive('reply')->andReturn(
+            ['text' => 'I cannot add that task, because you switched the tool off.', 'mode' => 'model', 'tool' => 'tasks', 'denied' => 'switched-off']));
+
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'add a task'], $h)->assertOk()
+            ->assertJson(['speech' => '', 'fault' => 'tool_refused', 'confirm' => ['sound' => 'error', 'say' => true, 'text' => VoiceFailures::sentence('tool_refused')]]);
+    }
+
     public function test_a_media_tool_that_worked_gives_the_done_sound_and_an_approval_question_is_said_after_the_notice(): void
     {
         $ann = $this->person('ann@example.test');

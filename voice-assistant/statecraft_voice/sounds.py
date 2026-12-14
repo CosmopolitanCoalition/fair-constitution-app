@@ -85,8 +85,11 @@ def play(name, wait=True):
     try:
         from . import audio   # loaded here: audio.py needs the PipeWire session of a Linux account
         pr = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", p], env=audio.play_env())
-        if wait:
-            pr.wait(timeout=2)   # a speaker that sleeps can stall a sound; never hold the loop for long
-        return True
     except Exception:
         return False
+    if wait:
+        try:
+            pr.wait(timeout=2)   # a speaker that sleeps can stall a sound; never hold the loop for long
+        except Exception:
+            pass                 # the sound started; a slow end is no reason to play the older chime as well
+    return True

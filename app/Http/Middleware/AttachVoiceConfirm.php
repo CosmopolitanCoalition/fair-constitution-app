@@ -47,6 +47,10 @@ class AttachVoiceConfirm
             };
             $text = (string) ($data['speech'] ?? $data['text'] ?? '');
             $fault = is_string($data['fault'] ?? null) ? $data['fault'] : null;
+            // A failure with reading aloud off has no speech. Its one plain sentence is said instead.
+            if (trim($text) === '' && $fault !== null && is_string($data['fault_text'] ?? null)) {
+                $text = $data['fault_text'];
+            }
             $data['confirm'] = $confirm->decide($kind, $text, $data, $fault, $confirm->prefs($uid, $room));
             $response->setData($data);
         } catch (\Throwable $e) {

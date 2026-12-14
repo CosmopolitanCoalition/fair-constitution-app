@@ -69,7 +69,13 @@ class VoiceConfirm
             default => [null, $text !== ''],
         };
         if ($say && $text === '') {
-            $text = $class === 'acknowledge' ? 'Okay.' : 'Done.';
+            // A sentence is owed but the reply has no words (reading aloud off, or a command that said nothing).
+            $text = match ($class) {
+                'acknowledge' => 'Okay.',
+                'error' => 'That did not work.',
+                'notice' => 'This needs your approval.',
+                default => 'Done.',
+            };
         }
 
         return ['sound' => $sound, 'say' => $say, 'text' => $text, 'sounds' => $sounds, 'speak_confirmations' => $speak];
