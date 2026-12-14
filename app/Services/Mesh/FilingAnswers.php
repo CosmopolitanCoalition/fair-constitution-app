@@ -133,7 +133,12 @@ class FilingAnswers
             return false;
         }
         $status = $response->status();
-        if ($status === 200 || in_array($status, [404, 409, 422], true)) {
+        // A 404, 409 or 422 ends the answer only when it is the answer of the filing-answer route
+        // (its "state" word). A plain 404 from a node without this route, or with federation off,
+        // keeps the answer owed, so it goes out once that node is updated.
+        $state = $response->json('state');
+        $final = [404 => 'unknown', 409 => 'conflict', 422 => 'invalid'];
+        if ($status === 200 || (isset($final[$status]) && $state === $final[$status])) {
             DB::table('filing_answers')->where('id', $id)->update(['owed' => false, 'sent_at' => now(), 'updated_at' => now()]);
 
             return true;

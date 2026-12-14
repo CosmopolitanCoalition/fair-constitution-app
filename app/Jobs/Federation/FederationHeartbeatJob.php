@@ -45,6 +45,10 @@ class FederationHeartbeatJob implements ShouldQueue
         $pagesPerTick = max(1, (int) config('cga.federation_cold_pages_per_tick', 5));
 
         foreach ($trusted as $peer) {
+            // Lane node-block-receipts (W-0691): nothing goes to a blocked node. What it is owed stays owed.
+            if (\App\Services\Mesh\PeerBlocks::blocks((string) $peer->server_id)) {
+                continue;
+            }
             try {
                 $peers->recordHeartbeat($peer);
                 $sync->pushTo($peer);

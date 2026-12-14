@@ -113,6 +113,11 @@ class CarriedFilings
         if (! is_array($actor) || ! is_array($actor['attestation'] ?? null)) {
             return ['error' => 'Your device must sign this filing before it can be carried.'];
         }
+        // The signed block must name the person who sends it. Another person's block is never
+        // carried under this person's receipt.
+        if (strtolower((string) ($actor['attestation']['subject_user_id'] ?? '')) !== strtolower((string) $by->id)) {
+            return ['error' => 'This filing is signed for another person. It was not carried.'];
+        }
         $reference = (string) Str::uuid();
         $envelope = [
             'form_id' => FormRegistry::canonical($formId),

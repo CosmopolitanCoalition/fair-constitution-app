@@ -40,6 +40,11 @@ class MultiplexClient
      */
     public function reach(string $serverId, string $method, string $path, array $payload = []): Response
     {
+        // Lane node-block-receipts (W-0691): a node this node blocked is treated as unreachable.
+        // Every caller already keeps its message owed for an unreachable node, so nothing is dropped.
+        if (\App\Services\Mesh\PeerBlocks::blocks($serverId)) {
+            throw new NoSurvivingTransport($serverId);
+        }
         $ladder = $this->endpoints->forPeer($serverId);
 
         // Only channels we can actually dial from here (e.g. onion needs a local Tor
@@ -129,6 +134,10 @@ class MultiplexClient
         } catch (ConnectionException) {
             $this->markDown($serverId, $cand['transport'], $cand['url']);
 
+            return null;
+        } catch (\App\Services\Mesh\PeerBlocked) {
+            // Lane node-block-receipts (W-0691): this address belongs to a blocked node. Nothing was
+            // sent, so the transport is not marked down.
             return null;
         }
     }

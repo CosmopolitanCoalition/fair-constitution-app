@@ -61,6 +61,9 @@ class NodeBlockReceiptsTest extends TestCase
     /** The statuses the simulated node gives to the next forwarded writes, in order. 200 when empty. */
     private array $writeStatuses = [];
 
+    /** True while the simulated origin node has no filing-answer route: a plain 404 without a state word. */
+    private bool $answerRouteMissing = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -79,6 +82,26 @@ class NodeBlockReceiptsTest extends TestCase
             $t->uuid('home_server_id')->nullable();
             $t->string('timezone')->default('UTC');
             $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        // Stand-ins for the organizations module, in the shape JoinLinks reads.
+        Schema::dropIfExists('organizations');
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->uuid('agent_user_id')->nullable();
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::dropIfExists('org_staff_grants');
+        Schema::create('org_staff_grants', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('grantee_user_id');
+            $t->string('task');
+            $t->string('status')->default('active');
             $t->timestampsTz();
             $t->softDeletesTz();
         });
@@ -192,6 +215,9 @@ class NodeBlockReceiptsTest extends TestCase
                 $status = array_shift($this->writeStatuses) ?? 200;
 
                 return Http::response($status === 200 ? ['status' => 'executed'] : ['error' => 'down'], $status);
+            }
+            if ($this->answerRouteMissing && str_ends_with((string) parse_url($req->url(), PHP_URL_PATH), self::ANSWER)) {
+                return Http::response(['message' => 'Not Found'], 404);
             }
 
             return Http::response(['state' => 'recorded'], 200);
@@ -610,6 +636,43 @@ class NodeBlockReceiptsTest extends TestCase
         $this->assertNotNull($refusal);
         $this->assertSame('refused', $refusal['state']);
         $this->assertSame('misdirected', $refusal['reason_code']);
+    }
+
+    public function test_an_answer_stays_owed_when_the_origin_has_no_answer_route(): void
+    {
+        $oak = $this->node('Oak node');
+        $here = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $here, 'name' => 'Ash Ward', 'authoritative_server_id' => null, 'created_at' => now(), 'updated_at' => now()]);
+        $reference = (string) Str::uuid();
+        DB::table('forwarded_writes')->insert(['id' => (string) Str::uuid(), 'origin_server_id' => $oak['server_id'], 'idempotency_key' => $reference,
+            'form_id' => 'F-IND-002', 'jurisdiction_id' => $here, 'status' => 'executed', 'audit_seq' => 7, 'result_hash' => 'h', 'created_at' => now(), 'updated_at' => now()]);
+        $envelope = ['form_id' => 'F-IND-002', 'payload' => ['jurisdiction_id' => $here], 'actor' => null, 'origin_server_id' => $oak['server_id'], 'idempotency_key' => $reference];
+
+        // An origin node without the answer route answers a plain 404. The answer stays owed.
+        $this->answerRouteMissing = true;
+        $this->deliver($oak, '/api/federation/write', $envelope)->assertOk();
+        app(FilingAnswers::class)->deliverOwed();
+        $this->assertTrue((bool) DB::table('filing_answers')->value('owed'));
+
+        // Once that node has the route, the next resend delivers it.
+        $this->answerRouteMissing = false;
+        $this->assertSame(1, app(FilingAnswers::class)->deliverOwed());
+        $this->assertFalse((bool) DB::table('filing_answers')->value('owed'));
+    }
+
+    public function test_a_filing_signed_for_another_person_is_not_carried(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $cy = $this->person('cy@example.test');
+        $oak = $this->node('Oak node');
+        $r = $this->actingAs($cy)->postJson('/civic/carried-filings', [
+            'form_id' => 'F-IND-002',
+            'payload' => ['jurisdiction_id' => $this->remotePlace($oak), 'display_name' => 'Ann'],
+            'actor' => ['attestation' => ['id' => (string) Str::uuid(), 'subject_user_id' => (string) $ann->id], 'timestamp' => now()->timestamp, 'action_signature' => 'device-signature'],
+        ]);
+        $r->assertStatus(422);
+        $this->assertSame(0, DB::table('carried_filings')->count());
+        $this->assertSame([], $this->sentWrites());
     }
 }
 
