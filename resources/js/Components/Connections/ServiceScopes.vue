@@ -27,7 +27,8 @@ async function load() {
 }
 async function act(work, done) {
     busy.value = true; error.value = ''; notice.value = '';
-    try { await work(); notice.value = done; await load(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
+    // A refused change reloads the list too, so a switch never shows a state that was not saved.
+    try { await work(); notice.value = done; } catch (e) { error.value = e.message; } finally { await load(); busy.value = false; }
 }
 const path = key => `/services/${encodeURIComponent(key)}`;
 // Stop is never disabled by a copy that is running: it is the way out of one.

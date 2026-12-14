@@ -87,7 +87,12 @@ class Integrations
     public function load(string $userId, string $provider, ?string $use = null): ?array
     {
         $use ??= \App\Services\Credentials\ServiceUses::current();
-        $row = DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->first();
+        // The assistant's own model and the media folder have one fixed use. Their credential opens as before, for
+        // "connect", whoever calls: a model key shared for "connect" keeps answering inside a tool, a voice command or a routine.
+        if (in_array(self::base($provider), \App\Services\Credentials\ServiceUses::FIXED, true)) {
+            $use = \App\Services\Credentials\ServiceUses::CONNECT;
+        }
+        $row =DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->first();
         if (! $row || ! $row->enabled) {
             return null;
         }
@@ -136,7 +141,7 @@ class Integrations
         $cfg = $c['config'];
         $req = Http::timeout(10)->acceptJson();
         if ($oauth = OAuthAccounts::spec($provider, $cfg)) {
-            $token = app(OAuthAccounts::class)->accessToken($userId, $provider, $cfg, $c['secret']);
+            $token = app(OAuthAccounts::class)->accessToken($userId, $provider, $cfg, $c['secret'], $use);
 
             if ($token === null) {
                 return null;

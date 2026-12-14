@@ -12,7 +12,8 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('user_integrations') || ! Schema::hasColumn('user_integrations', 'secret_id')) {
+        if (! Schema::hasTable('user_integrations') || ! Schema::hasColumn('user_integrations', 'secret_id')
+            || Schema::hasIndex('user_integrations', 'user_integrations_secret_idx')) {
             return;
         }
         Schema::table('user_integrations', function (Blueprint $t) {
@@ -22,7 +23,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('user_integrations')) {
+        if (Schema::hasTable('user_integrations') && Schema::hasIndex('user_integrations', 'user_integrations_secret_idx')) {
             Schema::table('user_integrations', function (Blueprint $t) {
                 $t->dropIndex('user_integrations_secret_idx');
             });

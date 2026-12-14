@@ -101,7 +101,8 @@ class ServiceScopes
                 $attached[(string) $cred->id] = true;
             }
             $manages = $cred ? $this->access->manages($userId, $cred) : true;
-            $grant = $cred && ! $manages ? $this->grant($userId, $orgs, (string) $cred->id) : null;
+            // A credential the person neither manages nor holds a live grant for gives no use: the share ended or was withdrawn.
+            $grant = $cred && ! $manages ? ($this->grant($userId, $orgs, (string) $cred->id) ?? ['uses' => [], 'expires_at' => null]) : null;
             $rows[] = [
                 'key' => (string) $c->provider, 'kind' => 'connection',
                 'name' => (string) $p['name'], 'label' => $config['_label'] ?? null, 'does' => (string) ($p['does'] ?? ''),

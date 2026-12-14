@@ -104,6 +104,10 @@ class AccountSync
         }
         try {
             $mail = $kind === 'microsoft' ? $this->microsoftMail($client) : $this->googleMail($client);
+            // A stop pressed while the mail was read saves no mail.
+            if ($this->stopped($userId, $provider)) {
+                return ['ok' => false, 'message' => self::STOPPED, 'events' => count($events), 'contacts' => count($contacts)];
+            }
             $this->storeMail($userId, $provider, $mail);
         } catch (\Throwable) {
             // $mail stays null

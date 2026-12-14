@@ -109,11 +109,12 @@ class OAuthAccounts
     }
 
     /** A valid access token for this person's connected account, renewed when it is close to running out. */
-    public function accessToken(string $userId, string $provider, array $config, ?string $clientSecret): ?string
+    public function accessToken(string $userId, string $provider, array $config, ?string $clientSecret, ?string $use = null): ?string
     {
         $row = empty($config['_token_id']) ? null : DB::table('user_secrets')->where('id', $config['_token_id'])->first();
-        // Lane connections-scopes (W-0509): the token row opens for the named use in force (a page, the assistant or a routine).
-        $tokens = $row ? json_decode((string) $this->access->open($userId, $row, \App\Services\Credentials\ServiceUses::current()), true) : null;
+        // Lane connections-scopes (W-0509): the token row opens for the named use the connection was loaded for,
+        // or else the use in force (a page, the assistant or a routine).
+        $tokens = $row ? json_decode((string) $this->access->open($userId, $row, $use ?? \App\Services\Credentials\ServiceUses::current()), true) : null;
         if (! is_array($tokens) || empty($tokens['access_token'])) {
             return null;
         }
