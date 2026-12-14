@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Services\Backup\BackupSeal;
 use App\Services\Backup\PeopleBackup;
 use App\Services\Household\Households;
 use App\Support\RealPeople;
@@ -54,6 +55,14 @@ class PeopleBackupTest extends TestCase
         return $id;
     }
 
+    /** The lines of one sealed table file of the backup in folder a. */
+    private function opened(array $manifest, string $table): string
+    {
+        $lines = BackupSeal::lines($this->dir."/a/$table.jsonl.gz", (string) BackupSeal::configuredKey(), BackupSeal::label($manifest['seal']['backup_id'], $table));
+
+        return implode("\n", iterator_to_array($lines, false));
+    }
+
     public function test_the_backup_holds_real_people_only_and_a_damaged_file_fails_the_check(): void
     {
         $ann = $this->person('Ann@Example.test', 3);
@@ -69,8 +78,10 @@ class PeopleBackupTest extends TestCase
         $m = $backup->dump($this->dir.'/a');
         $this->assertSame(2, $m['people']);
         $this->assertSame(5, $m['tables']['personal_tasks']['rows']);
-        $this->assertStringNotContainsString($sim, (string) gzdecode((string) file_get_contents($this->dir.'/a/personal_tasks.jsonl.gz')));
-        $this->assertStringNotContainsString('world.invalid', (string) gzdecode((string) file_get_contents($this->dir.'/a/users.jsonl.gz')));
+        // The files are sealed (lane sec-rest, W-0660). They are read back with the backup key of this box.
+        $this->assertStringNotContainsString($sim, $this->opened($m, 'personal_tasks'));
+        $this->assertStringNotContainsString('world.invalid', $this->opened($m, 'users'));
+        $this->assertStringContainsString('t0', $this->opened($m, 'personal_tasks'));
         $this->assertSame([], $backup->verify($this->dir.'/a'));
 
         file_put_contents($this->dir.'/a/personal_tasks.jsonl.gz', gzencode("{}\n"));

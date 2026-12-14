@@ -13,6 +13,8 @@ use RuntimeException;
  * security:rotate-app-key — replace APP_KEY and re-encrypt everything the old key protects (W-0489).
  *
  * Stores covered: instance_settings.private_key_encrypted, oidc_signing_keys.private_pem_encrypted,
+ * room_broadcasts.sealed_addresses, article_mail_readers.email, personal_drafts.sealed,
+ * dm_messages.body_sealed, dm_reports.copy_sealed, message_translations.translated_sealed,
  * web_push_keys.private_key (empty once the key is in the vault, where its owner key row covers it),
  * web_push_subscriptions.subscription, user_secrets.ciphertext (per-user vault),
  * and the broker credential file. A row that cannot be opened with the old key is counted and left alone.
@@ -55,6 +57,16 @@ class RotateAppKeyCommand extends Command
                 $report['web_push_keys.private_key'] = $this->crypt('web_push_keys', 'id', 'private_key', $old, $new, $dry);
                 $report['web_push_subscriptions.subscription'] = $this->crypt('web_push_subscriptions', 'id', 'subscription', $old, $new, $dry);
                 $report['user_two_factor.secret_encrypted'] = $this->crypt('user_two_factor', 'user_id', 'secret_encrypted', $old, $new, $dry);
+                // Lane sec-rest (W-0660): stores the rotation did not cover. Without these lines a rotation
+                // left stream addresses, reader addresses, drafts, direct messages, report copies and
+                // translations unreadable.
+                $report['room_broadcasts.sealed_addresses'] = $this->crypt('room_broadcasts', 'id', 'sealed_addresses', $old, $new, $dry);
+                $report['article_mail_readers.email'] = $this->crypt('article_mail_readers', 'id', 'email', $old, $new, $dry);
+                $report['personal_drafts.sealed'] = $this->vaultColumn('personal_drafts', 'sealed', ['user_id'], fn ($r) => 'draft:'.$r->user_id, $oldKey, $newKey, $dry);
+                $report['dm_messages.body_sealed'] = $this->vaultColumn('dm_messages', 'body_sealed', ['conversation_id'], fn ($r) => 'dm:'.$r->conversation_id, $oldKey, $newKey, $dry);
+                $report['dm_reports.copy_sealed'] = $this->vaultColumn('dm_reports', 'copy_sealed', [], fn ($r) => 'dm:report:'.$r->id, $oldKey, $newKey, $dry);
+                $report['message_translations.translated_sealed'] = $this->vaultColumn('message_translations', 'translated_sealed', ['source_kind', 'message_key'],
+                    fn ($r) => 'trb:'.$r->source_kind.':'.$r->message_key, $oldKey, $newKey, $dry);
                 $report['user_secrets.ciphertext'] = $this->vault($oldKey, $newKey, $dry);
                 if ($dry) {
                     return;
@@ -174,6 +186,44 @@ class RotateAppKeyCommand extends Command
             }
         }
         config(['app.key' => $oldKey]);
+
+        return [$moved, $skipped];
+    }
+
+    /**
+     * Lane sec-rest (W-0660): re-seals one SecretVault column. $sealId names the id each row was
+     * sealed with. A row that does not open under the old key is counted and left alone.
+     *
+     * @param  list<string>  $extra  columns $sealId reads
+     * @return array{0:int,1:int}
+     */
+    private function vaultColumn(string $table, string $col, array $extra, \Closure $sealId, string $oldKey, string $newKey, bool $dry): array
+    {
+        if (! Schema::hasTable($table) || ! Schema::hasColumn($table, $col) || ! Schema::hasColumn($table, 'id')) {
+            return [0, 0];
+        }
+        $moved = $skipped = 0;
+        try {
+            DB::table($table)->whereNotNull($col)->where($col, 'like', 'v1.%')->orderBy('id')->select(array_merge(['id', $col], $extra))
+                ->chunk(200, function ($rows) use ($table, $col, $sealId, $oldKey, $newKey, $dry, &$moved, &$skipped) {
+                    foreach ($rows as $r) {
+                        config(['app.key' => $oldKey]);
+                        $plain = SecretVault::open((string) $sealId($r), (string) $r->$col);
+                        if ($plain === null) {
+                            $skipped++;
+
+                            continue;
+                        }
+                        if (! $dry) {
+                            config(['app.key' => $newKey]);
+                            DB::table($table)->where('id', $r->id)->update([$col => SecretVault::seal((string) $sealId($r), $plain)]);
+                        }
+                        $moved++;
+                    }
+                });
+        } finally {
+            config(['app.key' => $oldKey]);
+        }
 
         return [$moved, $skipped];
     }

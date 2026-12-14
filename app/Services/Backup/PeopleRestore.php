@@ -43,7 +43,25 @@ class PeopleRestore
 
     private int $rowsTotal = 1;
 
+    /** The backup key given for this restore. Null: the backup key of this box (BackupSeal::configuredKey). */
+    private ?string $key = null;
+
+    /** True when an old backup without a seal may be restored. */
+    private bool $allowUnsealed = false;
+
     public function __construct(private readonly BackupStore $store) {}
+
+    /**
+     * Sets the backup key for this restore, and whether an old unsealed backup is accepted. The key
+     * comes from the operator or from the box's settings, never from the backup folder.
+     */
+    public function useKey(?string $key, bool $allowUnsealed = false): static
+    {
+        $this->key = $key;
+        $this->allowUnsealed = $allowUnsealed;
+
+        return $this;
+    }
 
     /**
      * Checks that the folder holds a people backup and that every file matches its hash.
@@ -57,8 +75,50 @@ class PeopleRestore
         if ($m === null || ! is_array($m['tables'] ?? null) || $m['tables'] === []) {
             return ['No people backup in this folder.'];
         }
+        $problems = $this->store->check($dir, $progress);
+        if ($problems) {
+            return $problems;
+        }
+        if (! BackupSeal::isSealed($m)) {
+            return $this->allowUnsealed ? [] : ['This backup has no seal, so a change to it cannot be found. Restore it only when you know where it came from, with --unsealed.'];
+        }
+        $key = $this->key();
+        if ($key === null) {
+            return ['No backup key. Give the key of the box that made the backup.'];
+        }
+        $problem = BackupSeal::checkManifest($m, $key);
+        if ($problem !== null) {
+            return [$problem];
+        }
+        // Every frame of every file is opened once before any row is written.
+        foreach ($m['tables'] as $table => $info) {
+            $table = (string) $table;
+            if (! preg_match('/^[a-z0-9_]+$/', $table)) {
+                $problems[] = "$table: the table name is not allowed.";
 
-        return $this->store->check($dir, $progress);
+                continue;
+            }
+            $lines = 0;
+            try {
+                foreach (BackupSeal::tableLines($dir, $table, $m, $key) as $line) {
+                    $lines++;
+                }
+            } catch (\RuntimeException $e) {
+                $problems[] = $e->getMessage();
+
+                continue;
+            }
+            if ($lines !== (int) ($info['rows'] ?? -1)) {
+                $problems[] = "$table: the backup names {$info['rows']} rows, the sealed file holds $lines.";
+            }
+        }
+
+        return $problems;
+    }
+
+    private function key(): ?string
+    {
+        return $this->key ?? BackupSeal::configuredKey();
     }
 
     /**
@@ -92,7 +152,7 @@ class PeopleRestore
             $this->rowsDone += $lines;
             if (! (int) ($state?->done ?? 0)) {
                 $columns = array_flip(Schema::getColumnListing($table));
-                foreach ($this->batches("$dir/$table.jsonl.gz", $lines, $this->batchSize(count($columns)), $columns) as [$rows, $line]) {
+                foreach ($this->batches($dir, $table, $lines, $this->batchSize(count($columns)), $columns) as [$rows, $line]) {
                     // The rows and the progress line are saved together.
                     DB::transaction(function () use ($name, $tracker, $table, $rows, $line) {
                         $rows && DB::table($name)->insert($rows);
@@ -143,7 +203,7 @@ class PeopleRestore
             $keys[$table] = $this->primaryKey($table);
             $shapes[$table] = array_flip(Schema::getColumnListing($table));
             $present = 0;
-            foreach ($this->batches("$dir/$table.jsonl.gz", (int) ($state[$table]['lines'] ?? 0), $this->batchSize(count($shapes[$table])), $shapes[$table]) as [$rows]) {
+            foreach ($this->batches($dir, $table, (int) ($state[$table]['lines'] ?? 0), $this->batchSize(count($shapes[$table])), $shapes[$table]) as [$rows]) {
                 $present += $rows ? $this->present($table, $keys[$table], $rows) : 0;
             }
             if ($present > 0) {
@@ -270,7 +330,7 @@ class PeopleRestore
         if ($at['done']) {
             return;
         }
-        foreach ($this->batches("$dir/$table.jsonl.gz", (int) $at['lines'], $this->batchSize(count($columns)), $columns) as [$rows, $line, $bad]) {
+        foreach ($this->batches($dir, $table, (int) $at['lines'], $this->batchSize(count($columns)), $columns) as [$rows, $line, $bad]) {
             $kept = 0;
             if ($rows) {
                 DB::transaction(function () use ($table, $key, $mode, $rows, &$kept) {
@@ -328,42 +388,37 @@ class PeopleRestore
     /**
      * Reads a table file from line $skip on. Each step gives one batch: the rows, the line number
      * after the batch, and how many lines of the batch could not be read. Only columns the live
-     * table has are kept.
+     * table has are kept. A sealed file is opened with the restore's key (BackupSeal).
      *
      * @param  array<string, int>  $columns  the live table's columns as keys
      * @return \Generator<int, array{0: list<array<string, mixed>>, 1: int, 2: int}>
      */
-    private function batches(string $file, int $skip, int $size, array $columns): \Generator
+    private function batches(string $dir, string $table, int $skip, int $size, array $columns): \Generator
     {
-        $gz = gzopen($file, 'rb');
-        if ($gz === false) {
-            throw new \RuntimeException("Cannot read the backup file: $file");
-        }
-        try {
-            for ($i = 0; $i < $skip && gzgets($gz) !== false; $i++);
-            $line = $skip;
-            $rows = [];
-            $bad = 0;
-            while (($text = gzgets($gz)) !== false) {
-                $line++;
-                $row = json_decode($text, true);
-                $row = is_array($row) ? array_intersect_key($row, $columns) : [];
-                if ($row === []) {
-                    $bad++;
-                } else {
-                    $rows[] = array_map(fn ($v) => is_array($v) ? (isset($v['$bytea']) ? base64_decode((string) $v['$bytea']) : json_encode($v)) : $v, $row);
-                }
-                if (count($rows) >= $size) {
-                    yield [$rows, $line, $bad];
-                    $rows = [];
-                    $bad = 0;
-                }
+        $line = 0;
+        $rows = [];
+        $bad = 0;
+        foreach (BackupSeal::tableLines($dir, $table, $this->store->manifest($dir), $this->key()) as $text) {
+            $line++;
+            if ($line <= $skip) {
+                continue;
             }
-            if ($rows !== [] || $bad > 0) {
+            $row = json_decode($text, true);
+            $row = is_array($row) ? array_intersect_key($row, $columns) : [];
+            if ($row === []) {
+                $bad++;
+            } else {
+                $rows[] = array_map(fn ($v) => is_array($v) ? (isset($v['$bytea']) ? base64_decode((string) $v['$bytea']) : json_encode($v)) : $v, $row);
+            }
+            if (count($rows) >= $size) {
                 yield [$rows, $line, $bad];
+                $rows = [];
+                $bad = 0;
             }
-        } finally {
-            gzclose($gz);
+        }
+        $line = max($line, $skip);
+        if ($rows !== [] || $bad > 0) {
+            yield [$rows, $line, $bad];
         }
     }
 
