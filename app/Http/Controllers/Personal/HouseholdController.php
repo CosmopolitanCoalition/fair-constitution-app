@@ -42,10 +42,10 @@ class HouseholdController extends Controller
     public function rename(Request $r, string $id)
     {
         $d = $r->validate(['name' => 'required|string|max:120']);
-        abort_unless($this->households->membership((string) $r->user()->id, $id)?->role === 'head', 403);
-        DB::table('households')->where('id', $id)->update(['name' => trim($d['name']), 'updated_at' => now()]);
+        // household-kit lane: renaming is a household act under the delegation preset.
+        abort_unless($this->households->membership((string) $r->user()->id, $id) !== null, 403);
 
-        return $this->state($r);
+        return $this->done($r, app(\App\Services\Household\HouseholdKit::class)->rename((string) $r->user()->id, $id, $d['name']));
     }
 
     public function invite(Request $r, string $id)

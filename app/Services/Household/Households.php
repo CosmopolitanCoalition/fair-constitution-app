@@ -80,8 +80,9 @@ class Households
     /** Invite a person who has an account on this node. Returns a sentence when it cannot be done. */
     public function invite(string $byId, string $householdId, string $email, string $role, ?string $relationship, bool $minor = false): ?string
     {
-        if ($this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household invites people.';
+        // household-kit lane: the household preset decides who invites (HouseholdKit::gate).
+        if ($problem = $this->kit()->gate($byId, $householdId, 'invite', ['email' => $email, 'role' => $role, 'relationship' => $relationship, 'minor' => $minor], 'Only the head of the household invites people.')) {
+            return $problem;
         }
         $user = \App\Support\RealPeople::byEmail($email);
         if (! $user) {
@@ -118,8 +119,17 @@ class Households
     {
         $by = $this->membership($byId, $householdId);
         $target = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->whereIn('status', ['active', 'invited'])->first();
-        if (! $by || ! $target || ($byId !== $userId && $by->role !== 'head')) {
+        if (! $by || ! $target) {
             return 'You cannot remove this member.';
+        }
+        // household-kit lane: removing a head stays with a head; removing another member follows the household preset.
+        if ($byId !== $userId) {
+            if ($target->role === 'head' && $by->role !== 'head') {
+                return 'You cannot remove this member.';
+            }
+            if ($target->role !== 'head' && ($problem = $this->kit()->gate($byId, $householdId, 'remove_member', ['user_id' => $userId], 'You cannot remove this member.'))) {
+                return $problem;
+            }
         }
         $heir = null;
         if ($target->role === 'head' && $target->status === 'active') {
@@ -144,10 +154,18 @@ class Households
 
     public function setRole(string $byId, string $householdId, string $userId, string $role, ?string $relationship, ?bool $minor = null): ?string
     {
-        if ($this->membership($byId, $householdId)?->role !== 'head' || ! in_array($role, self::ROLES, true)) {
+        if (! in_array($role, self::ROLES, true)) {
             return 'Only the head of the household changes roles.';
         }
         $target = $this->membership($userId, $householdId);
+        // household-kit lane: making or changing a head stays with a head; other role changes follow the household preset.
+        if ($role === 'head' || $target?->role === 'head' || ! $target) {
+            if ($this->membership($byId, $householdId)?->role !== 'head') {
+                return 'Only the head of the household changes roles.';
+            }
+        } elseif ($problem = $this->kit()->gate($byId, $householdId, 'set_role', ['user_id' => $userId, 'role' => $role, 'relationship' => $relationship, 'minor' => $minor], 'Only the head of the household changes roles.')) {
+            return $problem;
+        }
         if (! $target) {
             return 'That person is not an active member.';
         }
@@ -186,13 +204,18 @@ class Households
     /** The head picks how the household decides. The rule is recorded and shown to every member. */
     public function setRule(string $byId, string $householdId, string $rule): ?string
     {
-        if ($this->membership($byId, $householdId)?->role !== 'head') {
+        if ($this->membership($byId, $householdId)?->role !== 'head' && $this->membership($byId, $householdId)?->role !== 'adult') {
             return 'Only the head of the household changes how it decides.';
         }
         if (! in_array($rule, self::RULES, true)) {
             return 'Choose one of the listed rules.';
         }
+        // household-kit lane: the rule is the delegation preset. Changing it is a household act, and the rail follows it.
+        if ($problem = $this->kit()->gate($byId, $householdId, 'set_preset', ['preset' => $rule], 'Only the head of the household changes how it decides.')) {
+            return $problem;
+        }
         DB::table('households')->where('id', $householdId)->update(['decision_rule' => $rule, 'updated_at' => now()]);
+        $this->kit()->syncGrants($householdId, true);
 
         return null;
     }
@@ -515,6 +538,8 @@ class Households
                 'calendars' => DB::table('personal_calendars')->where('household_id', $h->id)->orderBy('name')->get(['id', 'name']),
                 'task_lists' => DB::table('task_projects')->where('household_id', $h->id)->orderBy('name')->get(['id', 'name']),
                 'notes' => DB::table('personal_notes')->where('household_id', $h->id)->whereNull('deleted_at')->where('status', 'active')->count(),
+                // household-kit lane: the preset, open proposals, succession triggers and the organization toolkit.
+                'kit' => $this->kit()->view((string) $h->id, $userId),
             ];
         }
 
@@ -540,8 +565,9 @@ class Households
      */
     public function linkInvite(string $byId, string $householdId, string $name, string $email, string $role, ?string $relationship, bool $minor = false, int $days = self::LINK_DAYS): ?string
     {
-        if ($this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household invites people.';
+        // household-kit lane: the household preset decides who makes an invite link.
+        if ($problem = $this->kit()->gate($byId, $householdId, 'link', ['name' => $name, 'email' => $email, 'role' => $role, 'relationship' => $relationship, 'minor' => $minor, 'days' => $days], 'Only the head of the household invites people.')) {
+            return $problem;
         }
         if (! $this->hasLinkTable()) {
             return 'Invite links are not set up on this node yet.';
@@ -586,8 +612,9 @@ class Households
     /** The head cancels a link that nobody has used. The link stops working at once. */
     public function cancelLink(string $byId, string $householdId, string $linkId): ?string
     {
-        if ($this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household cancels an invite link.';
+        // household-kit lane: the household preset decides who cancels an invite link.
+        if ($problem = $this->kit()->gate($byId, $householdId, 'cancel_link', ['link_id' => $linkId], 'Only the head of the household cancels an invite link.')) {
+            return $problem;
         }
         $row = $this->hasLinkTable() ? DB::table('household_link_invites')->where('id', $linkId)->where('household_id', $householdId)->where('status', 'pending')->first() : null;
         if (! $row) {
@@ -681,6 +708,12 @@ class Households
         $relationship = $relationship !== null ? mb_substr(trim($relationship), 0, 60) : '';
 
         return $relationship !== '' ? $relationship : null;
+    }
+
+    /** household-kit lane: the one check for household acts under the delegation preset. */
+    private function kit(): HouseholdKit
+    {
+        return app(HouseholdKit::class);
     }
 
     /** True when the membership table has the minor flag. Older test fixtures do not. */

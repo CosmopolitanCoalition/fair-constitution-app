@@ -228,6 +228,18 @@ Route::middleware('auth')->prefix('household/{id}/files')->group(function () {
     Route::patch('/{file}', [$f, 'rename'])->whereUuid(['id', 'file'])->name('household.files.rename');
     Route::delete('/{file}', [$f, 'destroy'])->whereUuid(['id', 'file'])->name('household.files.destroy');
 });
+// Household kit (household-kit lane, W-0493): answers to proposals, the organization toolkit switch, and succession triggers.
+Route::middleware('auth')->prefix('household/{id}/kit')->group(function () {
+    $k = \App\Http\Controllers\Personal\HouseholdKitController::class;
+    Route::post('/proposals/{proposal}/agree', [$k, 'agree'])->whereUuid(['id', 'proposal'])->middleware('throttle:30,1,jv-hkt-answer')->name('household.kit.agree');
+    Route::post('/proposals/{proposal}/refuse', [$k, 'refuse'])->whereUuid(['id', 'proposal'])->middleware('throttle:30,1,jv-hkt-answer')->name('household.kit.refuse');
+    Route::post('/toolkit', [$k, 'toolkit'])->whereUuid('id')->middleware('throttle:20,1,jv-hkt-toolkit')->name('household.kit.toolkit');
+    Route::post('/succession', [$k, 'name'])->whereUuid('id')->middleware('throttle:20,1,jv-hkt-succession')->name('household.kit.succession.store');
+    Route::delete('/succession/{trigger}', [$k, 'drop'])->whereUuid(['id', 'trigger'])->name('household.kit.succession.destroy');
+    Route::post('/succession/{trigger}/record', [$k, 'record'])->whereUuid(['id', 'trigger'])->middleware('throttle:20,1,jv-hkt-succession')->name('household.kit.succession.record');
+    Route::post('/succession/{trigger}/cancel', [$k, 'cancel'])->whereUuid(['id', 'trigger'])->name('household.kit.succession.cancel');
+    Route::post('/succession/{trigger}/hand-over', [$k, 'handOver'])->whereUuid(['id', 'trigger'])->middleware('throttle:20,1,jv-hkt-succession')->name('household.kit.succession.hand-over');
+});
 // Organization assets (W-0603): members read the calendars, task lists, notes, files and media libraries an organization owns; an officer adds and removes.
 Route::middleware('auth')->prefix('organizations')->group(function () {
     $a = \App\Http\Controllers\Organizations\OrgAssetsController::class;

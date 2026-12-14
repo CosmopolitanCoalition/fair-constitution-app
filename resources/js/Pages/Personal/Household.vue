@@ -10,6 +10,7 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
+import HouseholdKit from '@/Components/Household/HouseholdKit.vue'; // household-kit lane
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -233,6 +234,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             </form>
 
             <HouseholdFiles :household-id="h.id" />
+            <!-- household-kit lane: proposals, succession triggers and the organization toolkit. -->
+            <HouseholdKit :household="h" @changed="v => (state = v)" />
         </section>
 
         <section class="app-setting-card">
