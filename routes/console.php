@@ -56,6 +56,8 @@ Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->run
 Schedule::command('links:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Consent ledger entries that another node has not received yet are sent again. Nothing owed means one small query.
 Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// resource-offers lane (W-0506): offers, answers and endings that a linked node has not received yet are sent again. Nothing owed means one small query.
+Schedule::command('offers:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Copies on other boxes (W-0505): send what is missing, ask holders for proofs, repair bad parts, finish revokes. No copy and nothing held means a few small queries.
 Schedule::command('replication:run')->hourlyAt(45)->withoutOverlapping(240)->runInBackground()->onOneServer();
 // Domains and certificates: once a day, mark what ends soon and look up the record of verified domains again. No domains means one empty read.

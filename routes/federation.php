@@ -170,3 +170,7 @@ Route::post('/relay', [\App\Http\Controllers\Federation\RelayController::class, 
 // first-run-links (W-0613) - a pinned peer posts its signed reach document after its outside address changed. This node keeps it and sends the next delivery to the new address.
 Route::post('/reach-notice', [\App\Http\Controllers\Federation\ReachNoticeController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,jv-frl-reach-notice']);
+
+// resource-offers lane (W-0506) - a pinned peer delivers a resource offer, the answer to one, a withdrawal or an end. A message that arrives twice changes nothing.
+Route::post('/resource-offer', [\App\Http\Controllers\Federation\ResourceOfferController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:60,1,jv-rof-wire']);

@@ -279,7 +279,14 @@ class ReplicationOwner
 
         return match ($answer['state'] ?? '') {
             'refused' => 'The other box refused. It has no approved link that allows storage.',
-            'full' => 'The other box has no room left for this copy.',
+            // resource-offers lane (W-0506): a known reason code adds this box's own sentence. Text from the other box is never shown.
+            'full' => 'The other box has no room left for this copy.'.match ($answer['reason'] ?? null) {
+                'no_offer' => ' It has no accepted offer of storage for this link.',
+                'no_grant' => ' Its grant of storage for this link has ended.',
+                'offer_used' => ' The accepted offer of storage is used up.',
+                'host_full' => ' Its disk has no spare room.',
+                default => '',
+            },
             'not_ready' => 'The other box is not ready to hold copies yet.',
             default => 'The other box could not store the part.',
         };

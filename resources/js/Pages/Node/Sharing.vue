@@ -7,6 +7,8 @@ import JoinLinks from '@/Components/Node/JoinLinks.vue';
 import ConnectNode from '@/Components/Node/ConnectNode.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ResourceOffers from '@/Components/Node/ResourceOffers.vue';
+// resource-offers lane (W-0506): offers between linked nodes, the community targets, the own limits and the roles of member nodes.
+import ResourceOfferWire from '@/Components/Node/ResourceOfferWire.vue';
 import { ref } from 'vue';
 
 defineProps({ sharing: Object, peers: Array, audiences: Array, stores: Array });
@@ -48,5 +50,8 @@ const linksVersion = ref(0);
 
         <!-- What this node offers, what it uses from others, the community shares and the relationship chart. -->
         <ResourceOffers @links-changed="linksVersion++" />
+
+        <!-- resource-offers lane (W-0506): offers sent to and taken from linked nodes, and the resource settings. -->
+        <ResourceOfferWire />
     </NodeFrame>
 </template>
