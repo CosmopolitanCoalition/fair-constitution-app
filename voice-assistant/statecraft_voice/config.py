@@ -33,6 +33,7 @@ DEFAULTS = {
     "miss_say": True,
     "speaker_wait_s": 8.0,       # wait for a tap on the screen when the speaker match is weak (W-0538); 0 does not wait
     "rooms": True,               # room-behaviour lane: ask the node which microphone answers and lower the room's sound
+    "voices_report_s": 3600,     # brain-voices lane: how often the installed voices are sent to the node; 0 = only at start
 }
 
 

@@ -273,3 +273,5 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('home_room_
 // Lane media-worker (W-0633): sends a step message a media job is owed, for example after a queue worker was killed. With the worker switched off this is one short read.
 Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('media_jobs') ? app(\App\Services\Media\Worker\MediaWorker::class)->kick() : 0)
     ->name('media-worker-kick')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Lane brain-voices (W-0744): a person's local model is kept loaded while a voice display of their household runs. Each person's interval decides; only a server on their own network is called.
+Schedule::command('assistant:keep-local-loaded')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();

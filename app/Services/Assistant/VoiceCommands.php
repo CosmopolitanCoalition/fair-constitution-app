@@ -91,6 +91,10 @@ class VoiceCommands
         if ($t === '') {
             return null;
         }
+        // Lane brain-voices (W-0732): a switch of the brain goes on to the assistant turn, which keeps it with the conversation.
+        if (app(Brain\BrainSwitch::class)->claims($uid, $text)) {
+            return null;
+        }
 
         // Lane connections-scopes (W-0509): a spoken command reaches an outside service with the named use "assistant_tools".
         // A use the person did not give answers with the refusal, which names the permission and the page.

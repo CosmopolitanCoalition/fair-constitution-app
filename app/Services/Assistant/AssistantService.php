@@ -59,6 +59,22 @@ class AssistantService
      */
     public function reply(string $userId, string $message, array $history = [], array $chat = []): array
     {
+        // Lane brain-voices (W-0732): a spoken or typed switch of the brain of the conversation, the brief a
+        // carry switch passes on, and the offer of another connection when the brain in use cannot answer.
+        // BrainSwitch decides those. The turn itself is answered by answerTurn below.
+        return app(Brain\BrainSwitch::class)->around($userId, trim($message), $history, $chat,
+            fn (array $h, array $c): array => $this->answerTurn($userId, $message, $h, $c));
+    }
+
+    /**
+     * One turn, as reply() describes it.
+     *
+     * @param  list<array{role: string, text: string}>  $history
+     * @param  array<string, mixed>  $chat
+     * @return array<string, mixed>
+     */
+    private function answerTurn(string $userId, string $message, array $history = [], array $chat = []): array
+    {
         $message = trim($message);
         if ($message === '') {
             return $this->out('Say or type something and I will try to help.', 'router');
@@ -123,6 +139,17 @@ class AssistantService
     private function model(string $userId, ?string $choice): array
     {
         $this->held = null;
+        // Lane brain-voices (W-0732): the rules brain answers with no model. A conversation switched to one named
+        // connection asks that connection alone: never another source and never the node's model in its place.
+        if ($this->guest === null && $choice === Brain\BrainRoster::RULES) {
+            return [null, false];
+        }
+        if ($this->guest === null && Brain\BrainRoster::named($choice)) {
+            $picked = app(AssistantKeyset::class)->resolve($userId, $choice);
+            $this->stopped = $picked['llm'] === null ? $picked['stopped'] : null;
+
+            return [$picked['llm'], false];
+        }
         $llm = $this->llm($userId, in_array($choice, ['main', 'local'], true) ? $choice : null);
         $node = $llm !== null && ($llm['node'] ?? false);
         if ($node && $this->guest !== null) {
@@ -574,6 +601,10 @@ class AssistantService
         if ((string) $a->tool === CodingAgent::WRITE_TOOL) {
             // W-0564 - a write the coding agent proposed. A queued job writes the file and records the result.
             return app(CodingAgent::class)->approvedWrite($approvalId);
+        }
+        // Lane brain-voices (W-0732): the person said yes to asking another of their connections. It answers the request now.
+        if ((string) $a->tool === Brain\BrainOffer::TOOL) {
+            return app(Brain\BrainOffer::class)->approved($approvalId);
         }
         $d = $this->access->call($userId, (string) $a->tool);
         if (! $d['allowed']) {

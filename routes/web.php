@@ -374,6 +374,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('/settings/voice-print', [$pas, 'delete'])->middleware('throttle:20,1,pas-print-delete')->name('settings.voice-print.delete');
 });
 
+// Lane brain-voices (W-0732, W-0744): the voice, the spoken name, the paid mark and the keep-loaded time of each brain of the person's assistant.
+Route::middleware('auth')->group(function () {
+    $bvc = \App\Http\Controllers\Personal\BrainVoicesController::class;
+    Route::get('/settings/assistant-voices', [$bvc, 'page'])->name('settings.assistant-voices');
+    Route::get('/settings/assistant-voices/data', [$bvc, 'data'])->middleware('throttle:60,1,bvc-data')->name('settings.assistant-voices.data');
+    Route::put('/settings/assistant-voices', [$bvc, 'save'])->middleware('throttle:30,1,bvc-save')->name('settings.assistant-voices.save');
+});
+
 // Send to screen (W-0591): a screen takes its next act, once. The same call marks a paired screen as online.
 Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/acts/take', [\App\Http\Controllers\Device\ScreenActController::class, 'take'])->middleware('throttle:120,1,jv-sts-take')->name('display.acts.take');

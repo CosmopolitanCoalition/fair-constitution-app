@@ -51,12 +51,15 @@ def transcribe(pcm, language="en", port=None):
         sock.close()
 
 
-def synthesize(text):
-    """text -> (pcm bytes, format dict)."""
+def synthesize(text, voice=None):
+    """text -> (pcm bytes, format dict). voice is the name of an installed voice, or None for the service's own voice."""
     s = settings()
     sock = socket.create_connection((s["piper_host"], int(s["piper_port"])), timeout=30)
     f = sock.makefile("rwb")
-    f.write((json.dumps({"type": "synthesize", "data": {"text": text}}) + "\n").encode())
+    data = {"text": text}
+    if voice:   # brain-voices lane (W-0732): the voice of the brain that answered
+        data["voice"] = {"name": voice}
+    f.write((json.dumps({"type": "synthesize", "data": data}) + "\n").encode())
     f.flush()
     pcm, fmt = b"", None
     try:
@@ -74,3 +77,33 @@ def synthesize(text):
     finally:
         sock.close()
     return pcm, fmt or {"rate": 22050, "width": 2, "channels": 1}
+
+
+def voices():
+    """brain-voices lane (W-0732): the names of the voices installed in the text to speech service, sorted.
+    Asked with the Wyoming "describe" event. Raises if the service is down."""
+    s = settings()
+    sock = socket.create_connection((s["piper_host"], int(s["piper_port"])), timeout=10)
+    sock.settimeout(10)
+    f = sock.makefile("rwb")
+    try:
+        f.write((json.dumps({"type": "describe"}) + "\n").encode())
+        f.flush()
+        while True:
+            typ, data, _ = _read(f)
+            if typ is None:
+                return []
+            if typ == "info":
+                return voice_names(data)
+    finally:
+        sock.close()
+
+
+def voice_names(info):
+    """The installed voice names in a Wyoming "info" answer."""
+    names = set()
+    for program in info.get("tts") or []:
+        for v in program.get("voices") or []:
+            if v.get("name") and v.get("installed", True):
+                names.add(str(v["name"]))
+    return sorted(names)

@@ -29,7 +29,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import apps, audio, failures, listening, rooms, screen, speaker, wyoming
+from . import apps, audio, failures, listening, rooms, screen, speaker, voices, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
@@ -97,9 +97,10 @@ def quiet_zone():
     return time.time() - SPOKE["end"] < 1.5
 
 
-def say(text):
+def say(text, voice=None):
+    """Says the text. voice is the voice of the brain that answered (brain-voices lane), or None."""
     SPOKE["text"], SPOKE["t"] = text, time.time()
-    audio.speak(text)
+    audio.speak(text, voice)
 
 
 def echo_of(text, spoken):
@@ -386,7 +387,8 @@ def route(text, wakeless=False):
     HISTORY.append({"role": "assistant", "text": speech})
     log("route: %s, %d words" % (j.get("mode", "?"), len(speech.split())))
     code = j.get("fault") if j.get("fault") in failures.SENTENCES else None
-    return {"speech": speech, "follow": bool(j.get("follow")), "window": int(j.get("approval_window") or 0), "fault": code, "ignored": False}
+    return {"speech": speech, "follow": bool(j.get("follow")), "window": int(j.get("approval_window") or 0), "fault": code, "ignored": False,
+            "voice": voices.pick(j)}
 
 
 def turn(mic, first, window=0):
@@ -463,12 +465,12 @@ def turn(mic, first, window=0):
         publish("error", text, failures.sentence(ans["fault"]), fault=ans["fault"])
         if ans["speech"]:
             rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
-            say(ans["speech"])
+            say(ans["speech"], ans.get("voice"))
         return dict(done, fault=ans["fault"])
     if ans["speech"]:
         publish("speaking", text, ans["speech"])
         rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
-        say(ans["speech"])
+        say(ans["speech"], ans.get("voice"))   # brain-voices lane: the voice of the brain that answered
     return {"follow": ans["follow"], "window": ans["window"], "fault": None}
 
 
@@ -539,6 +541,7 @@ def main():
     api_key()   # fails early and clearly if the key file is missing
     mic, det = Mic(), Detectors()
     audio.ON_FAIL["fn"] = lambda code: fault(code, speak=False)
+    voices.start()   # brain-voices lane: tell the node which voices this box has
     publish("idle")
     last_end = 0.0
     mic_lost = False
