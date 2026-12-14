@@ -5,15 +5,16 @@
  * channels: the mail account that is already connected, and a telephone service named by a stored
  * credential. A credential is chosen by its name. Its secret is never on this page.
  */
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import PhoneNumbers from '@/Components/Outside/PhoneNumbers.vue';
 
-const props = defineProps({ threads: Array, channels: Array, credentials: Array, accounts: Array, choices: Object });
+const props = defineProps({ threads: Array, channels: Array, credentials: Array, accounts: Array, choices: Object, phone: Object });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const state = ref({ threads: props.threads || [], channels: props.channels || [], credentials: props.credentials || [], accounts: props.accounts || [] });
@@ -44,7 +45,22 @@ const show = th => call(`/threads/${th.id}`, 'GET');
 const hold = () => call(`/threads/${open.value.thread.id}/reply`, 'POST', { body: reply.value }, t('c_personal.olc_held')).then(j => { if (j) reply.value = ''; });
 const send = m => call(`/messages/${m.id}/send`, 'POST', null, t('c_personal.olc_sent_note'));
 const discard = m => call(`/messages/${m.id}/discard`, 'POST', null, t('c_personal.olc_discarded'));
-const ring = () => call(`/threads/${open.value.thread.id}/call`, 'POST', null).then(j => { if (j) notice.value = t('c_personal.olc_call_needs'); });
+// Lane twilio-calls: a Twilio number places the call. The notice follows the state the server gave.
+const ring = () => call(`/threads/${open.value.thread.id}/call`, 'POST', null).then(j => { if (j) notice.value = callText({ kind: 'call', direction: 'out', status: j.call }); });
+const callText = m => {
+    const known = ['calling', 'needs_device', 'needs_service', 'failed', 'completed', 'busy', 'no_answer', 'canceled', 'ringing', 'answered', 'missed', 'recording', 'voicemail'];
+    if (m.status === 'needs_service') return t('c_personal.olc_call_needs');
+    return known.includes(m.status) ? t(`c_personal.twl_call_${m.status}`) : t('c_personal.twl_call_other');
+};
+const isTwilio = c => c.adapter === 'twilio';
+// A Twilio number changed: the channel list above is read again.
+const reload = () => call('/list', 'GET', null);
+// A link from the one list of conversations names the thread to open.
+onMounted(() => {
+    const id = new URLSearchParams(window.location.search).get('open');
+    const th = id && state.value.threads.find(x => x.id === id);
+    if (th) show(th);
+});
 const addMail = () => call('/channels', 'POST', { kind: 'email', account: mail.value.account }, t('c_personal.olc_channel_saved'));
 const savePhone = () => call('/channels', 'POST', { kind: 'telephone', ...phone.value, signing_secret_id: phone.value.signing_secret_id || null }, t('c_personal.olc_channel_saved')).then(j => { if (j) phone.value = blankPhone(); });
 const editPhone = c => { phone.value = { id: c.id, label: c.label, secret_id: c.secret_id || '', signing_secret_id: c.signing_secret_id || '', config: { ...c.settings } }; };
@@ -86,7 +102,8 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
                 <li v-for="m in open.messages" :key="m.id" :class="m.direction === 'out' ? 'olc-out' : ''">
                     <span class="muted">{{ m.direction === 'out' ? t('c_personal.olc_you') : who(open.thread) }} · {{ when(m.created_at) }}</span>
                     <template v-if="m.kind === 'call'">
-                        <p>{{ t('c_personal.olc_call_needs') }}</p>
+                        <p>{{ callText(m) }}</p>
+                        <p v-if="m.status === 'voicemail'"><audio controls preload="none" :src="`/outside/phone/voicemail/${m.id}`" :aria-label="t('c_personal.twl_voicemail_play')"></audio></p>
                     </template>
                     <template v-else>
                         <p v-if="m.subject"><strong>{{ m.subject }}</strong></p>
@@ -123,7 +140,8 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
                     <div class="cluster" style="justify-content: space-between">
                         <span><strong>{{ c.label }}</strong> <span class="settings-pill">{{ t(`c_personal.olc_kind_${c.kind}`) }}</span> <span class="muted">{{ t(`c_personal.olc_state_${c.state}`) }}</span></span>
                         <span class="cluster">
-                            <Btn v-if="c.kind === 'telephone'" variant="secondary" :disabled="busy" @click="editPhone(c)">{{ t('c_personal.olc_change') }}</Btn>
+                            <a v-if="isTwilio(c)" class="btn btn--secondary" href="#twl-phone">{{ t('c_personal.olc_change') }}</a>
+                            <Btn v-else-if="c.kind === 'telephone'" variant="secondary" :disabled="busy" @click="editPhone(c)">{{ t('c_personal.olc_change') }}</Btn>
                             <Btn variant="ghost" :disabled="busy" @click="remove(c)">{{ t('c_personal.olc_remove') }}</Btn>
                         </span>
                     </div>
@@ -150,6 +168,7 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
             <form @submit.prevent="savePhone">
                 <h4>{{ phone.id ? t('c_personal.olc_change_phone') : t('c_personal.olc_add_phone') }}</h4>
                 <p class="muted">{{ t('c_personal.olc_phone_note') }} <a href="/connections">{{ t('c_personal.olc_goto_credentials') }}</a></p>
+                <p class="muted">{{ t('c_personal.twl_use_twilio') }} <a href="#twl-phone">{{ t('c_personal.twl_title') }}</a></p>
                 <Field :label="t('c_personal.olc_f_provider')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="phone.config.provider" type="text" maxlength="60" autocomplete="off"></template>
                 </Field>
@@ -219,6 +238,12 @@ const openIsPhone = computed(() => open.value?.thread?.kind === 'telephone');
                     <Btn v-if="phone.id" variant="ghost" @click="phone = blankPhone()">{{ t('c_personal.olc_cancel') }}</Btn>
                 </div>
             </form>
+        </section>
+
+        <!-- Lane twilio-calls (W-0622): Twilio numbers, call rules, recent calls and voicemail. -->
+        <section class="app-setting-card" aria-labelledby="twl-title">
+            <h3 id="twl-title">{{ t('c_personal.twl_title') }}</h3>
+            <PhoneNumbers :phone="props.phone || {}" @changed="reload" />
         </section>
     </SettingsShell>
 </template>

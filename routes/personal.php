@@ -151,3 +151,8 @@ Route::middleware('api.key:kiosk:login')->post('/kiosk/ticket', [KioskTicketApiC
 
 // W-0547 - a telephone provider posts an inbound text here. No key: the token names the channel and the provider's signature is the guard.
 Route::post('/outside/hook/{token}', [\App\Http\Controllers\Personal\OutsideController::class, 'hook'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:120,1,olc-hook');
+
+// Lane twilio-calls (W-0622) - Twilio posts texts, calls and their reports here. No key: the token names the number and the X-Twilio-Signature is the guard.
+Route::post('/outside/twilio/{token}/{event}/{call?}', [\App\Http\Controllers\Personal\TwilioHookController::class, 'handle'])
+    ->where(['token' => '[A-Za-z0-9]{40}', 'event' => 'sms|sms-status|voice|dial|record|recording|call-status', 'call' => '[0-9a-fA-F-]{36}'])
+    ->middleware('throttle:240,1,twl-hook');

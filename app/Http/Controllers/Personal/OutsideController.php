@@ -75,7 +75,7 @@ class OutsideController extends Controller
         return response()->json($this->threadView($uid, (string) $own->thread_id));
     }
 
-    /** Asks for a voice call. No call is placed: the answer says a telephone service is needed. */
+    /** Asks for a voice call. A Twilio number places it. Otherwise the answer says a telephone service is needed. */
     public function call(Request $request, string $id)
     {
         $uid = (string) $request->user()->id;
@@ -115,7 +115,7 @@ class OutsideController extends Controller
     {
         $channel = $this->threads->channelByToken($token);
         abort_unless($channel, 404);
-        $adapter = $this->threads->adapter((string) $channel->kind);
+        $adapter = $this->threads->adapter((string) $channel->kind, $channel);
         abort_unless($adapter->verify($request, $channel), 403, 'The signature is not valid.');
 
         return response()->json(['ok' => true, 'stored' => $this->threads->take($channel, $adapter->receive($channel, $request))]);
@@ -144,6 +144,8 @@ class OutsideController extends Controller
             'credentials' => $credentials,
             'accounts' => $this->mailAccounts($uid),
             'choices' => ['auth' => TelephoneChannel::AUTH, 'formats' => TelephoneChannel::FORMATS, 'schemes' => TelephoneChannel::SCHEMES, 'defaults' => TelephoneChannel::DEFAULTS],
+            // Lane twilio-calls (W-0622): the person's Twilio numbers, their call rules and recent calls.
+            'phone' => app(\App\Services\Outside\TwilioNumbers::class)->view($uid),
         ];
     }
 

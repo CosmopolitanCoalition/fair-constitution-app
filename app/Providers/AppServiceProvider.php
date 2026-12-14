@@ -56,6 +56,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(\App\Services\Messages\MessageTransport::class, \App\Services\Messages\PeerLinkTransport::class);
         // W-0547 - a spoken text is held on the person's telephone channel. A person with no channel hears that texts are not set up.
         $this->app->bind(\App\Services\Texts\TextProvider::class, \App\Services\Outside\OutsideTextProvider::class);
+        // Lane twilio-calls (W-0547) - phone and email threads with people who have no node appear in the one list of conversations.
+        $this->app->tag([\App\Services\Outside\OutsideThreadSource::class], 'messages.thread_sources');
     }
 
     /**
