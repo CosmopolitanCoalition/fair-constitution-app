@@ -93,6 +93,19 @@ class Bill extends Model
         'enacted_at' => 'datetime',
     ];
 
+    /**
+     * Lane place-links: a withdrawn or tabled bill ends the pending finance schedule that rides it
+     * (FinanceActSchedules::onBillEnded). Enactment and a failed floor vote go through BillService.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (Bill $bill): void {
+            if ($bill->wasChanged('status') && in_array($bill->status, [self::STATUS_WITHDRAWN, self::STATUS_TABLED], true)) {
+                \App\Services\PublicFinance\FinanceActSchedules::onBillEnded($bill);
+            }
+        });
+    }
+
     public function legislature(): BelongsTo
     {
         return $this->belongsTo(Legislature::class, 'legislature_id');

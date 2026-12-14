@@ -732,6 +732,10 @@ return [
             ['id' => 'F-IND-013', 'availableTo' => ['R-01'], 'citation' => 'Art. I (Freedom of Assembly) — creates the membership record (R-24)'],
             ['id' => 'F-IND-014', 'availableTo' => ['R-01'], 'citation' => 'Art. III §6 (Work Councils) — THE co-determination headcount feed · CLK-13 / CLK-14'],
             ['id' => 'F-ORG-011', 'availableTo' => ['R-23'], 'citation' => 'Art. I (Economic Freedom) — the agent delegates a scoped task; it confers no office (R-31)'],
+            // Lane place-links: the proceedings of an organization (and of a household), filed on its proceedings page. Roles as in FormRegistry.
+            ['id' => 'F-ORG-012', 'availableTo' => ['R-01'], 'citation' => 'Art. I (Freedom of Assembly) · a member moves an internal motion'],
+            ['id' => 'F-ORG-013', 'availableTo' => ['R-01'], 'citation' => 'Art. I (Freedom of Assembly) · a member calls or records an internal meeting'],
+            ['id' => 'F-ORG-014', 'availableTo' => ['R-01'], 'citation' => 'Art. I (Freedom of Assembly) · a member raises an internal dispute'],
         ],
         'clocks'    => ['CLK-13', 'CLK-14'],
         'citation'  => 'Endorsements are polymorphic — granting confers R-07 · Art. I · Art. II §2',
@@ -1307,7 +1311,13 @@ return [
         'nav'       => 'jurisdiction-browser',
         'roles'     => [],
         'workflows' => ['WF-JUR-01'],
-        'forms'     => [],
+        // Lane place-links: the acts a serving member files on the articles and powers pages of a place. Roles as in FormRegistry.
+        'forms'     => [
+            ['id' => 'F-LEG-040', 'availableTo' => ['R-09'], 'citation' => 'Art. VII · add, amend or repeal an additional article'],
+            ['id' => 'F-LEG-045', 'availableTo' => ['R-09'], 'citation' => 'Art. V §5 · a declaration of war, a reserved power of the encompassing place'],
+            ['id' => 'F-LEG-046', 'availableTo' => ['R-09'], 'citation' => 'Art. V §5 · an allocation of military resources'],
+            ['id' => 'F-LEG-047', 'availableTo' => ['R-09'], 'citation' => 'Art. V §5 · the age of consent and of majority'],
+        ],
     ],
     'jurisdictions/viewer' => [
         'title'     => 'A jurisdiction',
@@ -1360,6 +1370,10 @@ return [
         'workflows' => ['WF-JUR-04'],
         'forms'     => [
             ['id' => 'F-LEG-030', 'availableTo' => ['R-09'], 'citation' => 'Art. V §8'],
+            // Lane place-links: the closing of a dissolved layer. F-LEG-048 is filed by the closing job only.
+            // F-JDG-021 has no role at the engine: the handler checks the closing's record of the ended court seat.
+            ['id' => 'F-LEG-048', 'availableTo' => [], 'citation' => 'Art. V §8 · one bounded closing step, filed by the closing job'],
+            ['id' => 'F-JDG-021', 'availableTo' => [], 'citation' => 'Art. IV §1 · a justice of the closed court moves a waiting case to the court of a former child place'],
         ],
         'clocks'    => [],
         'citation'  => 'All constituents and the encompassing jurisdiction agree, then the acts are incorporated into the constituents · Art. V §8',
@@ -1581,7 +1595,14 @@ return [
         'nav'       => 'treasury',
         'roles'     => ['R-01'],
         'workflows' => [],
-        'forms'     => [],
+        // Lane place-links: the public finance forms of fleet 14, filed on /public-finance/{place}. Roles as in FormRegistry.
+        'forms'     => [
+            ['id' => 'F-TRE-005', 'availableTo' => ['R-09'], 'citation' => 'Art. II §9 · a member files the schedule of a revenue or borrowing act; it takes effect only when its bill is enacted'],
+            ['id' => 'F-IND-018', 'availableTo' => ['R-01'], 'citation' => 'Art. II §9 · a tax return; the amount comes from the enacted rate and never conditions a civic right'],
+            ['id' => 'F-TRE-006', 'availableTo' => ['R-01'], 'citation' => 'Art. II §9 · a lender commits, the treasury draws and repays, never beyond the enacting act'],
+            ['id' => 'F-TRE-007', 'availableTo' => ['R-01'], 'citation' => 'Art. II §9 · a person applies to an open grant programme'],
+            ['id' => 'F-TRE-008', 'availableTo' => ['R-14', 'R-15', 'R-16'], 'citation' => 'Art. III · the executive opens a grant programme inside a budget line and decides each application'],
+        ],
         'clocks'    => [],
         'citation'  => 'Public money in public view — every movement on the record · Art. V §4',
     ],
@@ -1679,7 +1700,11 @@ return [
 
     'rooms/directory' => [
         'title' => 'Live rooms', 'module' => 'rooms', 'nav' => 'live-rooms',
-        'roles' => [], 'workflows' => [], 'forms' => [], 'clocks' => [], 'citation' => null,
+        'roles' => [], 'workflows' => [], 'clocks' => [], 'citation' => null,
+        // Lane place-links: an institution arranges its own standing rooms (filed on its standing rooms page). Roles as in FormRegistry.
+        'forms' => [
+            ['id' => 'F-SPK-010', 'availableTo' => ['R-10', 'R-29', 'R-19', 'R-20'], 'citation' => 'Art. II §2 · the Speaker or office staff of a chamber, or a judge of a court, arranges its standing rooms'],
+        ],
     ],
 
     'learn/video-library' => [

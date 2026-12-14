@@ -70,6 +70,8 @@ const issuanceRows = () => props.issuance.map(i => ({ id: i.id, when: formatWhen
                 <Link v-for="place in jurisdictionContext.chain" :key="place.id" :href="placeUrl(place.id)"
                     :aria-current="place.id === finance_scope.place?.id ? 'page' : undefined">{{ place.name }}</Link>
             </nav>
+            <!-- Lane place-links: the acts, returns, borrowing and grants of the chosen place, open to read. -->
+            <p v-if="finance_scope.place"><Link :href="`/public-finance/${encodeURIComponent(finance_scope.place.id)}`">{{ t('c_personal.pll_public_finance', { name: finance_scope.place.name }) }}</Link></p>
             <p class="econ-note">{{ t('c_economy.treasury.choose_inside', 'Choose a place inside this jurisdiction to inspect its own public finances.') }}</p>
             <ul v-if="places.length" class="finance-places">
                 <li v-for="place in places" :key="place.id"><Link :href="placeUrl(place.id)">{{ place.name }}</Link></li>

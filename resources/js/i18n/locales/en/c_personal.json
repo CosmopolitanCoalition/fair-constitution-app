@@ -8802,5 +8802,12 @@
   "shn_reason_bad_shape": "The message had the wrong shape.",
   "shn_reason_refused_entry": "This node refused what the message asked for.",
   "shn_reason_sync_rejected": "A record from the node failed its checks.",
-  "shn_reason_false_proof": "The node gave a wrong answer to a proof question about a copy it keeps."
+  "shn_reason_false_proof": "The node gave a wrong answer to a proof question about a copy it keeps.",
+  "pll_articles": "Additional articles",
+  "pll_standing_rooms": "Standing rooms",
+  "pll_public_finance": "Acts, returns, borrowing and grants of {name}",
+  "pll_contact_list": "Contact list",
+  "pll_add_to_own": "You can read the list of {name} but not change it. A new contact goes to your own list.",
+  "pll_added_to_own": "{name} was saved to your own contacts, not to this list.",
+  "pll_group_no_notes": "Notes and follow-ups are kept on your own contacts only. Copy this contact to your own list to add them."
 }

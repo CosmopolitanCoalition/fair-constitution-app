@@ -41,6 +41,7 @@ import OrgAccountsSection from '@/Components/Organizations/OrgAccountsSection.vu
 import OrgCredentialGrantsSection from '@/Components/Organizations/OrgCredentialGrantsSection.vue'; // household-rules lane (W-0720)
 import OrgMembers from '@/Components/Bodies/OrgMembers.vue'; // lane body-homes (W-0624)
 import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
+import GroupContactLink from '@/Components/Personal/GroupContactLink.vue'; // lane place-links: the organization's contact list
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import SelectionIdentity from '@/Components/Ui/SelectionIdentity.vue';
 
@@ -794,6 +795,8 @@ const documentColumns = [
             </p>
             <!-- Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of the organization, and its public or private choice. -->
             <p><Link :href="`/organizations/${organization.id}/proceedings`">{{ t('c_personal.opr_link') }}</Link></p>
+            <!-- Lane place-links: the organization's contact list, for its members. -->
+            <GroupContactLink v-if="$page.props.auth?.user" type="organization" :id="organization.id" />
         </Card>
 
         <!-- ============================================ documents ======= -->

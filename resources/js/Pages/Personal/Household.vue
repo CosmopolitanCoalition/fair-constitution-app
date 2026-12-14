@@ -16,6 +16,7 @@ import HouseholdAcross from '@/Components/Household/HouseholdAcross.vue'; // hou
 import HouseholdRooms from '@/Components/HomeRooms/HouseholdRooms.vue'; // room-behaviour lane
 import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
 import HouseholdRules from '@/Components/Household/HouseholdRules.vue'; // household-rules lane (W-0719)
+import GroupContactLink from '@/Components/Personal/GroupContactLink.vue'; // lane place-links: the household's contact list
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -130,6 +131,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             <BodyAgenda v-if="focusId" :src="`/household/${h.id}/home`" />
             <!-- Lane org-proceedings (W-0699): the household's motions, meetings and internal disputes. -->
             <p><Link :href="`/household/${h.id}/proceedings`">{{ t('c_personal.opr_link') }}</Link></p>
+            <!-- Lane place-links: the household's contact list, for its members. -->
+            <GroupContactLink type="household" :id="h.id" />
 
             <h4>{{ t('c_personal.hh_people') }}</h4>
             <ul class="settings-list">

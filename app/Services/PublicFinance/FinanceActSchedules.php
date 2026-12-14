@@ -119,6 +119,22 @@ class FinanceActSchedules
         ]);
     }
 
+    /**
+     * Lane place-links: a bill that is withdrawn or tabled never reaches a floor vote, so
+     * onBillResolved is never called for it. Its pending schedule lapses here and writes nothing.
+     * Called by the Bill model when a bill's status changes to withdrawn or tabled.
+     * A bill with no pending schedule is left alone.
+     */
+    public static function onBillEnded(Bill $bill): void
+    {
+        if (! self::ready() || ! in_array($bill->status, [Bill::STATUS_WITHDRAWN, Bill::STATUS_TABLED], true)) {
+            return;
+        }
+
+        DB::table('finance_act_schedules')->where('bill_id', (string) $bill->getKey())->where('status', 'pending')
+            ->update(['status' => 'lapsed', 'updated_at' => now()]);
+    }
+
     /** True when the schedule table exists. Test fixtures that never load it skip the hook. */
     public static function ready(): bool
     {

@@ -138,6 +138,8 @@ const panelColumns = [
             </Link>
             <Link href="/judiciary/docket">{{ t('c_institutions.judiciary_home.case_docket', 'Case docket →') }}</Link>
             <Link href="/judiciary/challenges">{{ t('c_institutions.judiciary_home.const_challenges', 'Constitutional challenges →') }}</Link>
+            <!-- Lane place-links: the court's standing rooms, open to read. -->
+            <Link :href="`/rooms/institution/judiciary/${judiciary.id}`">{{ t('c_personal.pll_standing_rooms') }}</Link>
         </div>
 
         <p class="cluster" style="gap: var(--space-2)">

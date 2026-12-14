@@ -23,9 +23,16 @@ const book = ref('all'), books = ref([]);
 // Lane group-contacts (W-0682): the list the page shows (all, mine, a household or an organization) and the card part about lists.
 import ContactSources from '@/Components/Personal/ContactSources.vue';
 import GroupContactCard from '@/Components/Personal/GroupContactCard.vue';
-const source = ref('all'), sources = ref([]);
+// Lane place-links: a household or organization page opens this page with ?source=<type>:<id>.
+const source = ref(new URLSearchParams(String(usePage().url || '').split('?')[1] || '').get('source') || 'all'), sources = ref([]);
 const sourceOf = c => c.source_type === 'household' || c.source_type === 'organization' ? c.source_name : '';
 const addTarget = () => sources.value.find(s => s.key === source.value && s.type !== 'mine' && s.can_edit) || null;
+// Lane place-links: a group list the person reads but does not change. A new contact made while it is
+// shown goes to the person's own list, and the page says so before and after the save.
+const readOnlyGroup = () => sources.value.find(s => s.key === source.value && s.type !== 'mine' && !s.can_edit) || null;
+const placed = ref('');
+// Lane place-links: notes and follow-ups belong to the person's own contacts. A group contact has none.
+const isGroupContact = c => Boolean(c && (c.household_id || c.organization_id));
 
 const { t, locale } = useI18n();
 const { accountName } = useAccountNames(); // lane many-accounts
@@ -81,6 +88,7 @@ watch(busy, on => { if (!on && stale) refresh(stale); });
 useChangeFeed(['contact'], refresh);
 const add = () => run(async () => {
     const f = form.value;
+    placed.value = '';
     // Lane group-contacts (W-0682): with a group list chosen that the person may change, the new contact goes to that list.
     const group = addTarget();
     if (group) {
@@ -92,6 +100,8 @@ const add = () => run(async () => {
     const made = await wapi('/contacts', 'POST', { name: f.name, phone: f.phone || null, email: f.email || null, organization: f.organization || null });
     // folders-books lane: a new contact goes into the book the list shows.
     if (isOneGrouping(book.value)) await moveToGrouping('contact_book', made.data.id, book.value);
+    // Lane place-links: the shown group list is read-only, so the contact went to the person's own list.
+    if (readOnlyGroup()) placed.value = t('c_personal.pll_added_to_own', { name: f.name });
     form.value = { name: '', phone: '', email: '', organization: '' };
     await load();
 });
@@ -154,6 +164,9 @@ useSpoken('list', cmd => {
             <!-- lane group-contacts (W-0682) -->
             <GroupContactCard v-if="contacts.find(c => c.id === open.contact.id)" :row="contacts.find(c => c.id === open.contact.id)" :sources="sources"
                 @changed="refresh({ ids: [open.contact.id], all: false })" @removed="open = null; run(() => list(shown))" />
+            <!-- Lane place-links: notes and follow-ups are kept on the person's own contacts only. -->
+            <p v-if="isGroupContact(open.contact)" class="muted">{{ t('c_personal.pll_group_no_notes') }}</p>
+            <template v-else>
             <h3>{{ t('c_personal.crm_followups') }}</h3>
             <p v-if="!open.followups.length" class="muted">{{ t('c_personal.crm_followups_none') }}</p>
             <ul class="ws-list">
@@ -179,11 +192,14 @@ useSpoken('list', cmd => {
                 </template></Field>
                 <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.crm_note_add') }}</Btn>
             </form>
+            </template>
         </section>
 
         <section class="app-setting-card" aria-labelledby="new-contact">
             <h2 id="new-contact">{{ t('c_personal.crm_add') }}</h2>
             <p v-if="addTarget()" class="muted">{{ t('c_personal.gct_add_to', { name: addTarget().name || t('c_personal.gct_unnamed') }) }}</p>
+            <p v-else-if="readOnlyGroup()" class="muted">{{ t('c_personal.pll_add_to_own', { name: readOnlyGroup().name || t('c_personal.gct_unnamed') }) }}</p>
+            <p v-if="placed" role="status">{{ placed }}</p>
             <form @submit.prevent="add">
                 <Field :label="t('c_personal.crm_name')"><template #control="{ id }"><input :id="id" v-model="form.name" required maxlength="160" class="field-input"></template></Field>
                 <Field :label="t('c_personal.crm_phone')"><template #control="{ id }"><input :id="id" v-model="form.phone" type="tel" maxlength="40" class="field-input"></template></Field>
