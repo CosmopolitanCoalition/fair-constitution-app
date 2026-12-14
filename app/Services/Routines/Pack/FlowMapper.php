@@ -368,8 +368,10 @@ final class FlowMapper
 
                 continue;
             }
+            // The value "device" of the tool "Show a page on a screen" names a screen, so its placeholder is a screen.
+            $field = $toolId === 'show_page' && $name === 'device' ? 'screen' : $name;
             $kept[$name] = is_string($value) ? (in_array($name, ['text', 'body', 'title', 'what', 'query'], true)
-                ? $this->scrub->sentence($value, $where.', the value '.$name) : $this->scrub->value($name, $value, $where.', the value '.$name)) : $value;
+                ? $this->scrub->sentence($value, $where.', the value '.$name) : $this->scrub->value($field, $value, $where.', the value '.$name)) : $value;
         }
 
         return ['kind' => RoutineTools::KIND, 'tool' => $toolId, 'args' => array_filter($kept, fn ($v) => $v !== ''), 'label' => (string) $tool['name']];

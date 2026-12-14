@@ -809,6 +809,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],
             'nvc_ap' => ['device' => ['type' => 'string', 'description' => 'The name of the device as the network knows it, for example phone']],
+            // Lane routine-pack (W-0677).
+            'rpk_routines' => ['action' => ['type' => 'string', 'enum' => ['list', 'start']], 'name' => ['type' => 'string', 'description' => 'The name of one of the person\'s routines, needed when the action is start']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

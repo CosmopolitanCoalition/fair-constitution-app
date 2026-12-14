@@ -176,6 +176,16 @@ class PackImporter
             if (isset($s['next']) && $s['next'] !== 'end' && ! in_array($s['next'], $ids, true)) {
                 unset($steps[$i]['next']);
             }
+            // A test that goes on to a step that is not in the routine (for example a step cut at the
+            // end of a long flow) becomes a marked step, so the rest of the flow is still brought in.
+            foreach (['then', 'else'] as $way) {
+                if (isset($s[$way]) && $s[$way] !== 'end' && ! in_array($s[$way], $ids, true)) {
+                    $reason = 'It was a test that went on to a step that is not in the routine.';
+                    $steps[$i] = ['id' => $s['id'], 'kind' => 'say', 'label' => 'To fill in', 'text' => 'This step is not filled in yet. '.$reason];
+                    $lines[$i] = ['n' => $i + 1, 'label' => 'To fill in', 'state' => 'marked', 'reason' => $reason];
+                    break;
+                }
+            }
         }
         $clean = $flow->clean($userId, array_values($steps));
 

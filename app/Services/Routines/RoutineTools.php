@@ -211,6 +211,12 @@ class RoutineTools
         if (($need = $this->tools->missing($userId, $id, $args)) !== null) {
             return 'The step '.$tool['name'].' is not complete. '.$need;
         }
+        // Lane routine-pack (W-0677): a routine never starts a routine. An approved card of such a step
+        // would run outside the routine, so the step is refused when it is saved.
+        // A value read from an earlier step is checked here as a stand-in, so only the plain "list" passes.
+        if ($id === 'rpk_routines' && (string) ($args['action'] ?? 'list') !== 'list') {
+            return 'A routine cannot start another routine. A step of the tool Routines only lists them.';
+        }
         $pre = ! empty($step['pre_approved']) && self::changes($tool, $args);
         if ($pre && ! ToolCatalog::preApprovable($tool)) {
             return 'The tool '.$tool['name'].' always asks you first. A step with it cannot be approved in advance.';
