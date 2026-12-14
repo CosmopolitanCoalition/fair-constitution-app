@@ -357,9 +357,13 @@ class BroadcastSchedules
         }
         $targets = json_decode((string) $s->targets, true) ?: [];
         // Broadcasts::start ends the person's other broadcast of the same room. A broadcast started by hand is left alone.
-        $byHand = DB::table('room_broadcasts')->where('user_id', $s->user_id)->where('room', $s->room)->where('status', '!=', 'ended')->exists();
-        $out = $byHand
-            ? ['error' => 'You were already live in this room, so the schedule did not replace that broadcast.']
+        // A broadcast another schedule runs is left alone as well.
+        $liveIds = DB::table('room_broadcasts')->where('user_id', $s->user_id)->where('room', $s->room)->where('status', '!=', 'ended')->pluck('id')->all();
+        $byOther = $liveIds !== [] && DB::table('broadcast_schedules')->whereIn('broadcast_id', $liveIds)->where('status', 'running')->exists();
+        $out = $liveIds !== []
+            ? ['error' => $byOther
+                ? 'Another scheduled broadcast of this room was still on, so this schedule did not replace it.'
+                : 'You were already live in this room, so the schedule did not replace that broadcast.']
             : $this->broadcasts->start($user, [
                 'source' => 'browser', 'room' => $s->room, 'jurisdiction_id' => $s->jurisdiction_id,
                 'title' => $s->title, 'framing' => $s->framing, 'on_node' => (bool) $s->on_node,

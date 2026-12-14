@@ -124,7 +124,8 @@ async function cancel(s) {
     }
 }
 
-// Stopping by hand uses the broadcast's own stop route, the same as the stop button.
+// Stopping by hand uses the broadcast's own stop route, the same as the stop button. That route lets
+// the maker stop it; a person acting for the organization stops it with Cancel.
 async function stopNow(s) {
     error.value = '';
     try {
@@ -217,7 +218,7 @@ onBeforeUnmount(() => clearInterval(poll));
                 <p class="text-xs text-gray-300">{{ [...(s.targets ?? []).map((x) => x.name), ...(s.on_node ? [tx('this_node')] : [])].join(', ') }}</p>
                 <p v-if="s.last_error && s.status !== 'done' && s.status !== 'cancelled'" class="text-xs text-amber-300" role="alert">{{ s.last_error }}</p>
                 <div class="mt-1 flex flex-wrap gap-3 text-xs">
-                    <button v-if="s.status === 'running' && s.broadcast_live" type="button" class="underline" @click="stopNow(s)">{{ tx('stop') }}</button>
+                    <button v-if="s.mine && s.status === 'running' && s.broadcast_live" type="button" class="underline" @click="stopNow(s)">{{ tx('stop') }}</button>
                     <button v-if="s.can_cancel" type="button" class="underline" @click="cancel(s)">{{ tx('cancel') }}</button>
                 </div>
             </li>
