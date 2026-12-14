@@ -66,6 +66,12 @@ class HouseholdKit
         return $rows->filter(fn ($m) => empty($m->is_minor))->map(fn ($m) => (string) $m->user_id)->values()->all();
     }
 
+    /** relationship-roles lane (W-0492): true while an act that every adult agreed to runs for this household. */
+    public function running(string $householdId, string $act): bool
+    {
+        return isset(self::$approved[$householdId.'|'.$act]);
+    }
+
     /**
      * May this person start this household act now? Returns null when yes. Returns the sentence
      * $refusal when the person is not a member, or when only a head may do it. Pure: no write.
@@ -78,6 +84,10 @@ class HouseholdKit
         $member = app(Households::class)->membership($byId, $householdId);
         if (! $member) {
             return $refusal;
+        }
+        // relationship-roles lane (W-0492): a household rule can refuse an act to members named with a word. A head is never refused by it.
+        if ($member->role !== 'head' && ($why = app(\App\Services\Relationships\Ties::class)->refuses($householdId, $byId, $act)) !== null) {
+            return $why;
         }
         $preset = $this->preset($householdId);
         if ($preset === 'head_decides' || ($preset === 'any_adult' && in_array($act, self::KEEPER_UNDER_ANY, true))) {

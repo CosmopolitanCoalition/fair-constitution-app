@@ -83,6 +83,10 @@ class JoinLinks
         if (! in_array($kind, self::KINDS, true)) {
             return 'Choose what you want to join.';
         }
+        // relationship-roles lane (W-0492): a household rule can refuse person ties to members named with a word. Ties is the one reader.
+        if ($kind === 'person' && ($why = app(\App\Services\Relationships\Ties::class)->refusesAnywhere((string) $by->id, \App\Services\Relationships\Ties::PERSON_INVITE)) !== null) {
+            return $why;
+        }
         $scopes = $this->cleanScopes($scopes);
         if ($scopes === []) {
             return 'Choose at least one thing to ask for.';

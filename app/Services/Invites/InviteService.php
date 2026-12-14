@@ -178,6 +178,12 @@ class InviteService
             ) {
                 return false;
             }
+            // relationship-roles lane (W-0492): a person link is spent only by the person it was made for.
+            if ($locked->kind === Invite::KIND_PERSON
+                && ! app(\App\Services\Relationships\RelationshipBook::class)->linkOpenFor((string) $locked->getKey(), (string) $user->getKey())
+            ) {
+                return false;
+            }
 
             $locked->uses = (int) $locked->uses + 1;
             $locked->save();
@@ -234,6 +240,12 @@ class InviteService
 
             return;
         }
+        // relationship-roles lane (W-0492): a person link makes the tie with the word the inviter chose.
+        if ($invite->kind === Invite::KIND_PERSON) {
+            app(\App\Services\Relationships\RelationshipBook::class)->joinByLink((string) $invite->getKey(), $user);
+
+            return;
+        }
 
         if ($invite->kind !== Invite::KIND_SPACE) {
             return;
@@ -261,6 +273,8 @@ class InviteService
             Invite::KIND_PROCEEDING => $this->proceedingDestination($spec),
             Invite::KIND_SPACE => $this->spaceDestination($inviter, $spec),
             Invite::KIND_HOUSEHOLD => $this->householdDestination($inviter, $spec),
+            // relationship-roles lane (W-0492): the new person lands on their Relationships page.
+            Invite::KIND_PERSON => ['/settings/relationships', (string) ($inviter->display_name ?: $inviter->name)],
             default => throw new InvalidArgumentException("Unsupported invite kind [{$kind}]."),
         };
     }
