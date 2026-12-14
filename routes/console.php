@@ -273,3 +273,6 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('home_room_
 // Lane media-worker (W-0633): sends a step message a media job is owed, for example after a queue worker was killed. With the worker switched off this is one short read.
 Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('media_jobs') ? app(\App\Services\Media\Worker\MediaWorker::class)->kick() : 0)
     ->name('media-worker-kick')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Lane scheduled-stream (W-0645): starts each scheduled room broadcast at its start time and stops it at its end time, through the same methods the room page uses. Nothing due means two short reads.
+Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('broadcast_schedules') ? app(\App\Services\Broadcast\BroadcastSchedules::class)->tick() : 0)
+    ->name('broadcast-schedules')->everyMinute()->withoutOverlapping(5)->onOneServer();

@@ -403,6 +403,13 @@ Route::middleware('auth')->prefix('broadcasts/scenes')->group(function () {
     Route::post('/picture', [$s, 'upload'])->middleware('throttle:20,1')->name('broadcasts.scenes.picture.upload');
     Route::delete('/picture', [$s, 'removePicture'])->name('broadcasts.scenes.picture.remove');
 });
+// Lane scheduled-stream (W-0645): scheduled broadcasts of a room. The scheduler starts and stops them.
+Route::middleware('auth')->prefix('broadcasts/schedules')->group(function () {
+    $sc = \App\Http\Controllers\Broadcast\BroadcastSchedulesController::class;
+    Route::get('/', [$sc, 'index'])->middleware('throttle:60,1,sst-read')->name('broadcasts.schedules.index');
+    Route::post('/', [$sc, 'store'])->middleware('throttle:20,1,sst-save')->name('broadcasts.schedules.store');
+    Route::post('/{id}/cancel', [$sc, 'cancel'])->whereUuid('id')->middleware('throttle:30,1,sst-cancel')->name('broadcasts.schedules.cancel');
+});
 // Anyone with the link watches a broadcast that its owner put on this node.
 Route::get('/live/{id}', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watch'])->whereUuid('id')->name('live.watch');
 Route::get('/live/{id}/state', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watchState'])->whereUuid('id')->middleware('throttle:60,1');

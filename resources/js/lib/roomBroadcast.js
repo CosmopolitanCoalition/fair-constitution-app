@@ -121,7 +121,7 @@ export const endBroadcast = (id) => post(`/broadcasts/${id}/stop`);
  * @param {() => Array} o.participants  the call's people (useVoiceRoom view models, LiveKit tracks)
  * @param {(identity: string, p: object) => string} o.nameOf
  */
-export async function startBroadcast({ room, jurisdictionId = null, title, accounts, onNode, framing, participants, nameOf }) {
+export async function startBroadcast({ room, jurisdictionId = null, title, accounts, onNode, framing, participants, nameOf, existingId = null, sceneId = null }) {
     if (broadcast.phase !== 'idle') return;
     broadcast.phase = 'starting';
     broadcast.error = null;
@@ -130,8 +130,17 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
     try {
         const mime = MIME.find((m) => window.MediaRecorder?.isTypeSupported(m));
         if (!mime) throw new Error('This browser cannot record a broadcast.');
-        const { broadcast: info } = await post('/broadcasts', { room, jurisdiction_id: jurisdictionId, title, accounts, on_node: onNode, framing });
+        // Lane scheduled-stream (W-0645): a broadcast a schedule started already exists. This browser sends its picture.
+        const { broadcast: info } = existingId
+            ? await fetch(`/broadcasts/${existingId}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('The scheduled broadcast was not found.'); return r.json(); })
+            : await post('/broadcasts', { room, jurisdiction_id: jurisdictionId, title, accounts, on_node: onNode, framing });
         broadcast.info = info;
+        if (sceneId) {
+            // The scene of the schedule goes on air. Without it the scene that is on stays.
+            const d = await fetch('/broadcasts/scenes', { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+            const scene = d?.scenes?.find((x) => x.id === sceneId);
+            if (scene) applyScene(scene, d.picture?.url ?? null);
+        }
 
         // The stream server makes the pipe within a few seconds. The first piece carries the header, so wait for it.
         for (let i = 0; i < 20; i++) {
@@ -282,7 +291,8 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
         broadcast.phase = 'live';
     } catch (e) {
         release.forEach((f) => f());
-        if (broadcast.info?.id) endBroadcast(broadcast.info.id).catch(() => {});
+        // A scheduled broadcast is not ended here: the schedule notes the missing picture and tries again.
+        if (broadcast.info?.id && !existingId) endBroadcast(broadcast.info.id).catch(() => {});
         broadcast.error = e.message || 'The broadcast could not start.';
         broadcast.info = null;
         broadcast.phase = 'idle';
