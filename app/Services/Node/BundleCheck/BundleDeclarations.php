@@ -57,6 +57,16 @@ class BundleDeclarations
             'needs' => [],
             'data' => ['./storage/app/relay'],
         ],
+        // The node's own mail server (lane node-mail, W-0501). The image is built on the box from docker/mail.
+        'mail_server' => [
+            'kind' => 'container',
+            'image' => '${CONTAINER_PREFIX:-fc}_mail',
+            'ports' => ['${MAIL_SMTP_PORT:-25}:25'],
+            'volumes' => ['./storage/app/mail:/etc/cga:ro'],
+            'environment' => [],
+            'needs' => ['nginx'],
+            'data' => ['./storage/app/mail'],
+        ],
     ];
 
     /**

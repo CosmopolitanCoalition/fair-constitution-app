@@ -109,7 +109,7 @@ class ImportToolsTest extends TestCase
     }
 
     /** Writes one fixture file under a folder, making the folders on the way. */
-    private function put(string $dir, string $rel, string $content): string
+    private function putFile(string $dir, string $rel, string $content): string
     {
         $path = $dir.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel);
         if (! is_dir(dirname($path))) {
@@ -195,12 +195,12 @@ class ImportToolsTest extends TestCase
         $bo = $this->person('bo@example.test');
         $media = $this->mediaFolder($ann);
         $outside = $this->folder('outside');
-        $this->put($outside, 'secret.txt', 'outside the folder');
+        $this->putFile($outside, 'secret.txt', 'outside the folder');
         $src = $this->folder('notes');
-        $this->put($src, 'Top.md', "---\ntitle: \"Shopping ideas\"\ntags: [home, ideas]\npinned: true\n---\nBuy a lamp.\n\n![pic](img/pic.png)\n[out](../".basename($outside)."/secret.txt)\n[web](https://example.test/x)\n");
-        $this->put($src, 'Work/Plan.md', "# The plan\n\nStep one.\n");
-        $this->put($src, 'img/pic.png', 'PNGDATA');
-        $this->put($src, 'tool.bin', 'not a note');
+        $this->putFile($src, 'Top.md', "---\ntitle: \"Shopping ideas\"\ntags: [home, ideas]\npinned: true\n---\nBuy a lamp.\n\n![pic](img/pic.png)\n[out](../".basename($outside)."/secret.txt)\n[web](https://example.test/x)\n");
+        $this->putFile($src, 'Work/Plan.md', "# The plan\n\nStep one.\n");
+        $this->putFile($src, 'img/pic.png', 'PNGDATA');
+        $this->putFile($src, 'tool.bin', 'not a note');
 
         [$code, $out] = $this->importLine('import:notes', ['email' => 'ann@example.test', 'source' => $src]);
         $this->assertSame(0, $code, $out);
@@ -239,9 +239,9 @@ class ImportToolsTest extends TestCase
     {
         $ann = $this->person('ann@example.test');
         $outside = $this->folder('outside');
-        $this->put($outside, 'Elsewhere.md', 'A note outside the folder.');
+        $this->putFile($outside, 'Elsewhere.md', 'A note outside the folder.');
         $src = $this->folder('notes');
-        $this->put($src, 'Inside.md', 'A note inside the folder.');
+        $this->putFile($src, 'Inside.md', 'A note inside the folder.');
         if (! @symlink($outside, $src.DIRECTORY_SEPARATOR.'linked-folder') || ! @symlink($outside.DIRECTORY_SEPARATOR.'Elsewhere.md', $src.DIRECTORY_SEPARATOR.'linked.md')) {
             $this->markTestSkipped('This box cannot make links.');
         }
@@ -271,8 +271,8 @@ class ImportToolsTest extends TestCase
     {
         $ann = $this->person('ann@example.test');
         $src = $this->folder('contacts');
-        $this->put($src, 'people.vcf', "BEGIN:VCARD\nVERSION:3.0\nUID:c-1\nFN:Cara Example\nEMAIL:cara@example.test\nEND:VCARD\n");
-        $this->put($src, 'Note.md', 'Not read by the contacts import.');
+        $this->putFile($src, 'people.vcf', "BEGIN:VCARD\nVERSION:3.0\nUID:c-1\nFN:Cara Example\nEMAIL:cara@example.test\nEND:VCARD\n");
+        $this->putFile($src, 'Note.md', 'Not read by the contacts import.');
 
         [$code, $out] = $this->importLine('import:contacts', ['email' => 'ann@example.test', 'source' => $src, '--dry-run' => true]);
         $this->assertSame(0, $code, $out);
@@ -299,7 +299,7 @@ class ImportToolsTest extends TestCase
         $ann = $this->person('ann@example.test');
         $bo = $this->person('bo@example.test');
         $src = $this->folder('contacts');
-        $this->put($src, 'all.vcf', implode('', [
+        $this->putFile($src, 'all.vcf', implode('', [
             "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:card-1\r\nFN:Cara Example\r\nORG:Example Works\r\nEMAIL;TYPE=work:cara@example.test\r\nTEL:+1 555 0100\r\nCATEGORIES:friends,work\r\nEND:VCARD\r\n",
             // A card with no UID gets one.
             "BEGIN:VCARD\r\nVERSION:4.0\r\nN:Example;Dan;;;\r\nEND:VCARD\r\n",
@@ -326,7 +326,7 @@ class ImportToolsTest extends TestCase
         $ann = $this->person('ann@example.test');
         $bo = $this->person('bo@example.test');
         $src = $this->folder('calendar');
-        $this->put($src, 'cal.ics', implode("\r\n", [
+        $this->putFile($src, 'cal.ics', implode("\r\n", [
             'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Example//Fixture//EN',
             'BEGIN:VTIMEZONE', 'TZID:Europe/Berlin', 'BEGIN:STANDARD', 'DTSTART:19701025T030000', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'END:STANDARD', 'END:VTIMEZONE',
             'BEGIN:VEVENT', 'UID:ev-1', 'DTSTAMP:20270101T000000Z', 'DTSTART;TZID=Europe/Berlin:20270115T100000', 'DTEND;TZID=Europe/Berlin:20270115T110000',
@@ -355,8 +355,8 @@ class ImportToolsTest extends TestCase
         $ann = $this->person('ann@example.test');
         $bo = $this->person('bo@example.test');
         $src = $this->folder('tasks');
-        $this->put($src, 'Groceries.txt', "# Things to buy\n- [ ] Buy bread due:2027-02-01 !2\n- [x] Buy milk\n  The oat one.\n* Buy apples\n\n");
-        $this->put($src, 'more.ics', "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VTODO\nUID:t-1\nSUMMARY:File the papers\nSTATUS:COMPLETED\nPRIORITY:1\nDUE;VALUE=DATE:20270301\nEND:VTODO\nEND:VCALENDAR\n");
+        $this->putFile($src, 'Groceries.txt', "# Things to buy\n- [ ] Buy bread due:2027-02-01 !2\n- [x] Buy milk\n  The oat one.\n* Buy apples\n\n");
+        $this->putFile($src, 'more.ics', "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VTODO\nUID:t-1\nSUMMARY:File the papers\nSTATUS:COMPLETED\nPRIORITY:1\nDUE;VALUE=DATE:20270301\nEND:VTODO\nEND:VCALENDAR\n");
 
         [$code, $out] = $this->importLine('import:tasks', ['email' => 'ann@example.test', 'source' => $src]);
         $this->assertSame(0, $code, $out);
@@ -385,7 +385,7 @@ class ImportToolsTest extends TestCase
         $ann = $this->person('ann@example.test');
         $bo = $this->person('bo@example.test');
         $src = $this->folder('chat');
-        $this->put($src, 'history.jsonl', implode("\n", [
+        $this->putFile($src, 'history.jsonl', implode("\n", [
             json_encode(['conversation' => 'Trip', 'role' => 'user', 'text' => 'Where should we stay?', 'at' => '2025-03-01T10:00:00Z']),
             json_encode(['conversation' => 'Trip', 'role' => 'assistant', 'text' => 'Near the old town.', 'at' => '2025-03-01T10:00:05Z']),
             json_encode(['conversation' => 'Garden', 'role' => 'human', 'text' => 'When do I plant beans?']),
@@ -416,12 +416,12 @@ class ImportToolsTest extends TestCase
         $ann = $this->person('ann@example.test');
         $bo = $this->person('bo@example.test');
         $src = $this->folder('routines');
-        $this->put($src, 'morning.json', (string) json_encode(['format' => 'cga-feature-package', 'version' => 1, 'features' => [], 'flows' => [[
+        $this->putFile($src, 'morning.json', (string) json_encode(['format' => 'cga-feature-package', 'version' => 1, 'features' => [], 'flows' => [[
             'key' => 'morning-hello', 'name' => 'Morning hello', 'group' => 'tools',
             'trigger' => ['kind' => 'time', 'at' => '07:00', 'days' => [1, 2, 3]],
             'steps' => [['key' => 'hello', 'kind' => 'say', 'text' => 'Good morning.']],
         ]]]));
-        $this->put($src, 'other.json', '{"not": "a package"}');
+        $this->putFile($src, 'other.json', '{"not": "a package"}');
 
         [$code, $out] = $this->importLine('import:routines', ['email' => 'ann@example.test', 'source' => $src]);
         $this->assertSame(0, $code, $out);
@@ -446,11 +446,11 @@ class ImportToolsTest extends TestCase
         $this->mediaFolder($bo);
         app(MediaWorkerSwitch::class)->set(true, null);
         $src = $this->folder('photos');
-        $this->put($src, 'beach.jpg', 'JPEGDATA');
-        $this->put($src, 'docs/letter.pdf', 'PDFDATA');
-        $this->put($src, '.hidden', 'never copied');
+        $this->putFile($src, 'beach.jpg', 'JPEGDATA');
+        $this->putFile($src, 'docs/letter.pdf', 'PDFDATA');
+        $this->putFile($src, '.hidden', 'never copied');
         $outside = $this->folder('outside');
-        $this->put($outside, 'far.jpg', 'FAR');
+        $this->putFile($outside, 'far.jpg', 'FAR');
         @symlink($outside, $src.DIRECTORY_SEPARATOR.'linked');
 
         [$code, $out] = $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $src]);
@@ -482,7 +482,7 @@ class ImportToolsTest extends TestCase
     {
         $this->person('ann@example.test');
         $src = $this->folder('photos');
-        $this->put($src, 'beach.jpg', 'JPEGDATA');
+        $this->putFile($src, 'beach.jpg', 'JPEGDATA');
         [$code, $out] = $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $src]);
         $this->assertSame(1, $code);
         $this->assertStringContainsString('no media folder', $out);
@@ -497,7 +497,7 @@ class ImportToolsTest extends TestCase
         config(['import_tools.chunk' => 1]);
         $src = $this->folder('notes');
         foreach (['a', 'b', 'c', 'd', 'e'] as $n) {
-            $this->put($src, "$n.md", "Note $n.");
+            $this->putFile($src, "$n.md", "Note $n.");
         }
 
         [$code, $out] = $this->importLine('import:notes', ['email' => 'ann@example.test', 'source' => $src, '--limit' => 2]);
@@ -524,7 +524,7 @@ class ImportToolsTest extends TestCase
         $ann = $this->person('ann@example.test');
         $owner = $this->person('owner@example.test', true);
         $src = $this->folder('notes');
-        $this->put($src, 'a.md', 'Note a.');
+        $this->putFile($src, 'a.md', 'Note a.');
         $this->importLine('import:notes', ['email' => 'ann@example.test', 'source' => $src]);
         $this->importLine('import:notes', ['email' => 'owner@example.test', 'source' => $src]);
 
