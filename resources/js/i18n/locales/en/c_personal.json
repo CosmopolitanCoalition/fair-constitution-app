@@ -6584,5 +6584,14 @@
   "mon_push_replace": "Make a new secret",
   "mon_push_drop": "Turn the push address off",
   "mon_push_made": "A new secret is made. The old one no longer works.",
-  "mon_push_off": "The push address is off."
+  "mon_push_off": "The push address is off.",
+  "nvc_title": "Graph",
+  "nvc_intro": "The assistant drew this graph from the numbers your Zabbix keeps. Ask for another one by voice, for example: graph WAN for the last day.",
+  "nvc_none_title": "No graph yet",
+  "nvc_none_body": "Ask the assistant for a graph. For example: graph WAN for the last day. The graph shows here for a few minutes.",
+  "nvc_range": "Range: {range}.",
+  "nvc_unit": "Unit: {unit}.",
+  "nvc_no_unit": "Zabbix gives no unit for this measure.",
+  "nvc_summary": "Low {low}. High {high}. Latest {latest}.",
+  "nvc_made": "Drawn at {time}."
 }

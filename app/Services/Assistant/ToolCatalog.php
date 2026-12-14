@@ -79,6 +79,10 @@ class ToolCatalog
         'watches' => ['name' => 'Watches', 'note' => 'Tells you when something happens: a measure crosses a value, a device changes, a timer ends or an event starts.'],
     ];
 
+        // Lane network-voice (W-0738).
+        'network' => ['name' => 'Machines and network', 'note' => 'Reads the open Zabbix problems, acknowledges one after you approve it, graphs a measure and finds the access point of a device.'],
+    ];
+
     /**
      * Every tool. "class" is the safety class: R reads, W makes a change the owner can undo,
      * A asks the owner before it acts. "store" is the datastore the tool uses, if any.
@@ -152,6 +156,13 @@ class ToolCatalog
 
         // Lane watches (W-0737). The logic is in App\Services\Watches. The node reads the source. Nothing is written into the outside service.
         ['id' => 'wch_watches', 'name' => 'Watches', 'toolkit' => 'watches', 'does' => 'Make, list and cancel your own watches. A watch tells you once when something happens, or every time if you say so. Give the person\'s words in text, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch.', 'reads' => 'The measures of your monitoring service, the states of your devices in Home Assistant, your timers and your calendar, as far as you let the assistant read them.', 'writes' => 'Your own watches. Nothing in the outside service.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
+    ];
+
+        // Lane network-voice (W-0738). The logic is in App\Services\Assistant\Network\NetworkTools. The acknowledge tool makes its own approval card, so its class is W and not A.
+        ['id' => 'nvc_problems', 'name' => 'Open machine problems', 'toolkit' => 'network', 'does' => 'Read the open Zabbix problems aloud, one sentence each, with the machine and the time each one started.', 'reads' => 'The open problems of the Zabbix connections you may use: your own, and those of your household or organization.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['What problems are open', 'Which problems are open', 'Any open problems', 'Read the open problems'], 'store' => null, 'state' => 'built'],
+        ['id' => 'nvc_ack', 'name' => 'Acknowledge a machine problem', 'toolkit' => 'network', 'does' => 'Acknowledge one open Zabbix problem. Give words from its name in problem, for example disk. With one match a card shows the problem, and Zabbix is told only after you approve it. With more than one match it asks which.', 'reads' => 'The open problems of the Zabbix connections you may use.', 'writes' => 'One acknowledgement in Zabbix with a note that names you, after you approve the card.', 'class' => 'W', 'min_surface' => 'S1', 'phrases' => ['Acknowledge the', 'Acknowledge'], 'store' => null, 'state' => 'built'],
+        ['id' => 'nvc_graph', 'name' => 'Graph a measure', 'toolkit' => 'network', 'does' => 'Draw a line chart of one Zabbix measure for the last hour, day or week on your screen, and say the low, the high and the latest value. Give the measure and the range.', 'reads' => 'The history of one measure of the Zabbix connections you may use, in a bounded number of points.', 'writes' => 'Nothing. The chart shows on your screen for a short time.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Show a graph of', 'Make a graph of', 'Show me a graph of'], 'store' => null, 'state' => 'built'],
+        ['id' => 'nvc_ap', 'name' => 'Which access point', 'toolkit' => 'network', 'does' => 'Name the access point a device is on and its signal. Give the name of the device.', 'reads' => 'The clients of the UniFi connections you may use, and the device table of the node.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Which access point is', 'What access point is', 'Which ap is'], 'store' => null, 'state' => 'built'],
     ];
 
     /**

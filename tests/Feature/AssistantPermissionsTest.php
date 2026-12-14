@@ -59,6 +59,10 @@ class AssistantPermissionsTest extends TestCase
         'wch_watches',
     ];
 
+        // Lane network-voice (W-0738).
+        'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap',
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();

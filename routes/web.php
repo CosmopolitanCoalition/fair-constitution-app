@@ -92,6 +92,12 @@ Route::middleware('auth')->prefix('machines')->group(function () {
     Route::delete('/{source}/push-secret', [$mon, 'dropPush'])->whereUuid('source')->middleware('throttle:10,1,mon-push-drop')->name('machines.push-drop');
     Route::post('/{source}/poll', [$mon, 'poll'])->whereUuid('source')->middleware('throttle:6,1,mon-poll')->name('machines.poll');
 });
+// Lane network-voice (W-0738): the line chart the assistant drew from the numbers of one Zabbix measure, on the asking person's screen.
+Route::middleware('auth')->prefix('machines/graph')->group(function () {
+    $nvc = \App\Http\Controllers\Personal\NetworkGraphController::class;
+    Route::get('/', [$nvc, 'page'])->name('machines.graph');
+    Route::get('/data', [$nvc, 'data'])->middleware('throttle:60,1,nvc-graph-data')->name('machines.graph.data');
+});
 
 // ── Game-as-OIDC-provider (K3-C.2) — the AUTHORIZE endpoint is the one OIDC route that needs the citizen's
 // session: behind `auth`, an unauthenticated player is sent to the game login (intended preserved) and

@@ -89,6 +89,8 @@ const NOT_PAGES = new Set([
     '/settings/interfaces/devices', '/display/place', '/display/speaker', '/settings/voice-print/data', '/settings/relationships/data',
     // A file sent as it is, not a page of the app.
     '/workspace/rubric', '/node/lab/export',
+    // Lane network-voice (W-0738): the last graph of the person as JSON. The page itself is /machines/graph.
+    '/machines/graph/data',
     // Data reads a page makes in the background. Each answers with data, not with a page.
     '/settings/boxes/find', '/settings/audience/fields', '/settings/audience/item', '/settings/domains/find',
     '/settings/sound/now', '/settings/runs-where/communities',

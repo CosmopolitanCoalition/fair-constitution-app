@@ -235,6 +235,11 @@ class AssistantService
             $pageTool = $best;
             $best = null;
         }
+        // Lane network-voice (W-0738): network words that no catalog phrase holds ("graph wan for the last day") are read from
+        // the start of the words, the same way the spoken commands read them.
+        if ($best === null && ($network = Network\NetworkTools::words(Network\NetworkTools::normal($message))) !== null) {
+            $best = ['tool' => $network[0], 'p' => ''];
+        }
         if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
         }
@@ -290,6 +295,11 @@ class AssistantService
 
             // Lane watches (W-0737): the watch commands read the person's whole words.
             'wch_watches' => ['text' => $message],
+            default => [],
+        };
+
+            // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
+            'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             default => [],
         };
 
@@ -803,6 +813,12 @@ When the person tells you a lasting fact about themselves that will help later, 
 
             // Lane watches (W-0737).
             'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
+        ];
+
+            // Lane network-voice (W-0738).
+            'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
+            'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],
+            'nvc_ap' => ['device' => ['type' => 'string', 'description' => 'The name of the device as the network knows it, for example phone']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {
