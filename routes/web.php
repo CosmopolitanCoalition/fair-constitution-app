@@ -1007,6 +1007,28 @@ Route::middleware('auth')->prefix('node/parity')->group(function () {
     Route::post('/mark', [$pp, 'mark'])->middleware('throttle:60,1,pty-mark')->name('node.parity.mark');
 });
 
+// Lane media-worker (W-0633, W-0634): the media worker page of the node (anyone signed in reads it, only the node operator switches it), and content projects of a person or an organization.
+Route::middleware('auth')->group(function () {
+    $mw = \App\Http\Controllers\Node\MediaWorkerController::class;
+    Route::get('/node/media-worker', [$mw, 'page'])->name('node.media-worker');
+    Route::get('/node/media-worker/data', [$mw, 'data'])->middleware('throttle:60,1,mwk-data')->name('node.media-worker.data');
+    Route::post('/node/media-worker/switch', [$mw, 'toggle'])->middleware('throttle:20,1,mwk-switch')->name('node.media-worker.switch');
+    $cp = \App\Http\Controllers\Personal\ContentProjectsController::class;
+    Route::get('/workspace/content', [$cp, 'index'])->name('workspace.content');
+    Route::get('/workspace/content/list', [$cp, 'listing'])->middleware('throttle:60,1,mwk-list')->name('workspace.content.list');
+    Route::post('/workspace/content', [$cp, 'store'])->middleware('throttle:20,1,mwk-create')->name('workspace.content.store');
+    Route::post('/workspace/content/jobs/{job}/{action}', [$cp, 'job'])->whereUuid('job')->where('action', 'pause|resume|cancel')->middleware('throttle:60,1,mwk-job')->name('workspace.content.job');
+    Route::get('/workspace/content/{id}', [$cp, 'show'])->whereUuid('id')->name('workspace.content.show');
+    Route::get('/workspace/content/{id}/data', [$cp, 'data'])->whereUuid('id')->middleware('throttle:120,1,mwk-read')->name('workspace.content.data');
+    Route::patch('/workspace/content/{id}', [$cp, 'update'])->whereUuid('id')->middleware('throttle:30,1,mwk-change')->name('workspace.content.update');
+    Route::post('/workspace/content/{id}/archive', [$cp, 'archive'])->whereUuid('id')->middleware('throttle:30,1,mwk-change')->name('workspace.content.archive');
+    Route::get('/workspace/content/{id}/library', [$cp, 'library'])->whereUuid('id')->middleware('throttle:120,1,mwk-library')->name('workspace.content.library');
+    Route::post('/workspace/content/{id}/items/library', [$cp, 'addFromLibrary'])->whereUuid('id')->middleware('throttle:60,1,mwk-add')->name('workspace.content.items.library');
+    Route::post('/workspace/content/{id}/items/upload', [$cp, 'upload'])->whereUuid('id')->middleware('throttle:20,1,mwk-upload')->name('workspace.content.items.upload');
+    Route::delete('/workspace/content/{id}/items/{item}', [$cp, 'removeItem'])->whereUuid('id')->whereUuid('item')->middleware('throttle:60,1,mwk-add')->name('workspace.content.items.remove');
+    Route::post('/workspace/content/{id}/jobs', [$cp, 'queue'])->whereUuid('id')->middleware('throttle:30,1,mwk-queue')->name('workspace.content.jobs');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against
