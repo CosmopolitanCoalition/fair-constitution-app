@@ -125,6 +125,8 @@ const PAGE_ROWS = [
     // Lane atlas-boot (W-0693, W-0718): your point on the Atlas, organization and node points, the map background.
     { id: 'settings-map', label: 'Map', icon: 'map', href: '/settings/map', area: 'settings', labelKey: 'c_personal.atb_title' },
     { id: 'settings-record-translation', label: 'Record translation', icon: 'globe', href: '/settings/record-translation', area: 'settings', labelKey: 'c_personal.rtr_settings_title' },
+    // Lane import-tools (W-0665): the import commands that run on the box, with the line to run and the last runs. The page starts nothing.
+    { id: 'settings-import', label: 'Bring your data in', icon: 'file-text', href: '/settings/import', area: 'settings', labelKey: 'c_personal.imp_title' },
     { id: 'settings-notifier', label: 'Notifier', icon: 'flag', href: '/settings/notifier', area: 'settings', labelKey: 'c_personal.ntf_nav' },
     // Fleet 12: voice sounds (W-0731), a voice per brain (W-0732), assistant modes (W-0733) and watches (W-0737).
     { id: 'settings-voice-sounds', label: 'Voice sounds', icon: 'sliders', href: '/settings/voice-sounds', area: 'settings', labelKey: 'c_personal.vsn_title' },

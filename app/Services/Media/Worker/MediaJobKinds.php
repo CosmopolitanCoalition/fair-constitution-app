@@ -31,6 +31,8 @@ class MediaJobKinds
         'translate_text' => Kinds\TranslateTextJob::class,
         // Lane player-gaps (W-0745): a browser-playable copy of a library file the browser cannot decode.
         'play_copy' => Kinds\PlayCopyJob::class,
+        // Lane import-tools (W-0665): files of a folder on this box copied into the person's media folder (php artisan import:media).
+        'import_copy' => Kinds\ImportCopyJob::class,
     ];
 
     /** @var array<string, class-string<MediaJobKind>> */
