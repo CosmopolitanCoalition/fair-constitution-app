@@ -364,6 +364,7 @@ class TwoNodeCheck
         if ($links->isEmpty()) {
             return $this->fault('No link to that node is active, so no grant can be made.');
         }
+        $own = app(InstanceIdentityService::class)->serverId();
         $last = null;
         $grant = null;
         foreach ($links as $link) {
@@ -374,8 +375,9 @@ class TwoNodeCheck
 
                     continue;
                 }
+                // Only a grant this node gave is taken. A grant of the same thing that the other node gave under this link is never touched.
                 $grant = DB::table('consent_grants')->where('link_id', $link->id)->where('what_type', $type)->where('what_id', $what)
-                    ->where('status', 'active')->orderByDesc('created_at')->first();
+                    ->where('status', 'active')->where('grantor_server_id', $own)->orderByDesc('created_at')->first();
                 if ($grant !== null) {
                     break 2;
                 }
