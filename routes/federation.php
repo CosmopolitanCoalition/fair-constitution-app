@@ -144,6 +144,10 @@ Route::get('/geodata/seed/page', [GeodataController::class, 'seedPage'])
 Route::post('/join-link', [JoinLinkController::class, 'receive'])
     ->middleware('federation.signed');
 
+// Lane connect-node (W-0614) - a node that is not known yet sends a connect request, a confirmation or a refusal. Signed with the key in the body; the service checks it against the stored key.
+Route::post('/node-connect', [\App\Http\Controllers\Federation\NodeConnectController::class, 'receive'])
+    ->middleware(['federation.signed:tofu', 'throttle:30,1,cnn-wire']);
+
 // Person-to-person messages (W-0546) - a pinned peer delivers one message for a person of this node. A message that arrives twice changes nothing.
 Route::post('/direct-message', [DirectMessageController::class, 'receive'])
     ->middleware('federation.signed');

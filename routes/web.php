@@ -681,6 +681,17 @@ Route::middleware('auth')->prefix('node/links')->group(function () {
     Route::post('/{id}/end', [$jl, 'end'])->whereUuid('id')->middleware('throttle:30,1,jv-node-links-end')->name('node.links.end');
 });
 
+// Lane connect-node (W-0614): connect to another node. Anyone signed in reads the list. The owner switches links on, enters an address, confirms or refuses after comparing the numbers, and sends again.
+Route::middleware('auth')->prefix('node/connect')->group(function () {
+    $cn = \App\Http\Controllers\Node\ConnectNodeController::class;
+    Route::get('/', [$cn, 'index'])->middleware('throttle:60,1,jv-node-connect-data')->name('node.connect');
+    Route::post('/', [$cn, 'start'])->middleware('throttle:10,1,jv-node-connect-start')->name('node.connect.start');
+    Route::post('/allow', [$cn, 'allow'])->middleware('throttle:10,1,jv-node-connect-allow')->name('node.connect.allow');
+    Route::post('/{id}/confirm', [$cn, 'confirm'])->whereUuid('id')->middleware('throttle:30,1,jv-node-connect-decide')->name('node.connect.confirm');
+    Route::post('/{id}/refuse', [$cn, 'refuse'])->whereUuid('id')->middleware('throttle:30,1,jv-node-connect-decide')->name('node.connect.refuse');
+    Route::post('/{id}/resend', [$cn, 'resend'])->whereUuid('id')->middleware('throttle:20,1,jv-node-connect-resend')->name('node.connect.resend');
+});
+
 // Consent ledger (W-0503): the page "What I share and what is shared with me", and the share, change, withdraw, give back and history actions.
 Route::middleware('auth')->prefix('settings/sharing')->group(function () {
     $cn = \App\Http\Controllers\Personal\ConsentController::class;
