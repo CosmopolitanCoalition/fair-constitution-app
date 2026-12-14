@@ -317,7 +317,9 @@ class VoiceCommands
     /** Play, pause, skip and volume on a speaker by its name, and "play a title on a speaker" (W-0554). The media tools run them after the permission check. */
     private function sound(string $uid, string $t): ?string
     {
-        return rescue(fn () => app(\App\Services\Media\SoundTools::class)->phrase($uid, $t), null, false);
+        // Lane music-library (W-0621): rooms, playlists and the music library first. Words they do not know go on to the speaker tools.
+        return rescue(fn () => app(\App\Services\Music\MusicTools::class)->phrase($uid, $t), null, false)
+            ?? rescue(fn () => app(\App\Services\Media\SoundTools::class)->phrase($uid, $t), null, false);
     }
 
     private function home(string $uid, string $t): ?string

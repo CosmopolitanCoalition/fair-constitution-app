@@ -47,6 +47,8 @@ class AssistantPermissionsTest extends TestCase
         'blt_cast_ballot', 'blt_ballot_approve',
         // Lane timers (W-0623).
         'tmr_timers',
+        // Lane music-library (W-0621).
+        'mus_find', 'mus_play', 'mus_control',
     ];
 
     protected function setUp(): void

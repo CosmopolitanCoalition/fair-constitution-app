@@ -638,6 +638,28 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/media/continue', [$pp, 'continueList'])->middleware('throttle:30,1,jv-plf-continue')->name('workspace.media.continue');
 });
 Route::get('/sound/out/{token}', [\App\Http\Controllers\Personal\MediaController::class, 'out'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:600,1,mdp-sound-out')->name('sound.out');
+// Lane music-library (W-0621, W-0554): the music page, the scan, search, playlists, rooms, the queue of each room and the stream of one track.
+Route::middleware('auth')->prefix('workspace/music')->group(function () {
+    $mus = \App\Http\Controllers\Personal\MusicController::class;
+    Route::get('/', [$mus, 'page'])->name('workspace.music');
+    Route::get('/state', [$mus, 'state'])->middleware('throttle:60,1,mus-state')->name('workspace.music.state');
+    Route::post('/scan', [$mus, 'scan'])->middleware('throttle:10,1,mus-scan')->name('workspace.music.scan');
+    Route::get('/search', [$mus, 'search'])->middleware('throttle:120,1,mus-search')->name('workspace.music.search');
+    Route::get('/stream/{track}', [$mus, 'stream'])->whereUuid('track')->middleware('throttle:600,1,mus-stream')->name('workspace.music.stream');
+    Route::put('/share', [$mus, 'share'])->middleware('throttle:30,1,mus-share')->name('workspace.music.share');
+    Route::post('/playlists', [$mus, 'createPlaylist'])->middleware('throttle:30,1,mus-list-make')->name('workspace.music.playlists.store');
+    Route::get('/playlists/{id}', [$mus, 'playlist'])->whereUuid('id')->middleware('throttle:120,1,mus-list-read')->name('workspace.music.playlists.show');
+    Route::patch('/playlists/{id}', [$mus, 'updatePlaylist'])->whereUuid('id')->middleware('throttle:30,1,mus-list-change')->name('workspace.music.playlists.update');
+    Route::delete('/playlists/{id}', [$mus, 'deletePlaylist'])->whereUuid('id')->middleware('throttle:30,1,mus-list-delete')->name('workspace.music.playlists.destroy');
+    Route::post('/playlists/{id}/tracks', [$mus, 'addTracks'])->whereUuid('id')->middleware('throttle:120,1,mus-list-add')->name('workspace.music.playlists.add');
+    Route::delete('/playlists/{id}/tracks/{item}', [$mus, 'removeTrack'])->whereUuid('id')->whereUuid('item')->middleware('throttle:120,1,mus-list-remove')->name('workspace.music.playlists.remove');
+    Route::post('/rooms', [$mus, 'saveRoom'])->middleware('throttle:30,1,mus-room-save')->name('workspace.music.rooms.save');
+    Route::delete('/rooms/{id}', [$mus, 'deleteRoom'])->whereUuid('id')->middleware('throttle:30,1,mus-room-delete')->name('workspace.music.rooms.destroy');
+    Route::post('/play', [$mus, 'play'])->middleware('throttle:60,1,mus-play')->name('workspace.music.play');
+    Route::post('/control', [$mus, 'control'])->middleware('throttle:120,1,mus-control')->name('workspace.music.control');
+    Route::get('/queue', [$mus, 'queue'])->middleware('throttle:120,1,mus-queue')->name('workspace.music.queue');
+    Route::post('/queue/report', [$mus, 'report'])->middleware('throttle:120,1,mus-report')->name('workspace.music.report');
+});
 
 // Routines: a person's own named lists of steps. The page, the saves and the run button.
 Route::middleware('auth')->prefix('workspace/routines')->group(function () {

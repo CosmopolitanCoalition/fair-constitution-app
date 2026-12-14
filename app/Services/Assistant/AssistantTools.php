@@ -32,6 +32,8 @@ class AssistantTools
         'blt_cast_ballot', 'blt_ballot_approve',
         // Lane timers (W-0623).
         'tmr_timers',
+        // Lane music-library (W-0621).
+        'mus_find', 'mus_play', 'mus_control',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -220,6 +222,8 @@ class AssistantTools
             'blt_cast_ballot', 'blt_ballot_approve' => app(BallotTools::class)->run($userId, $permit->toolId, $args),
             // Lane timers (W-0623): the person's own timers and alarms, from the person's words.
             'tmr_timers' => app(\App\Services\Timers\SpokenTimers::class)->tool($userId, $args),
+            // Lane music-library (W-0621): find music, play it in a room, and control what plays there.
+            'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }
