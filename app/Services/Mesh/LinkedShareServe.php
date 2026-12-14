@@ -115,7 +115,9 @@ class LinkedShareServe
                 ->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name, 'household' => null])->all();
         }
         if (Schema::hasTable('personal_notes')) {
-            $out['items']['note'] = DB::table('personal_notes')->tap($mine)->whereNull('deleted_at')->where('status', 'active')->orderByDesc('updated_at')->limit(self::PICK_LIMIT)->get(['id', 'title', 'body'])
+            $out['items']['note'] = DB::table('personal_notes')->tap($mine)->whereNull('deleted_at')->where('status', 'active')
+                // A locked note is never offered: its title stays inside the locked area.
+                ->tap(fn ($q) => LockedArea::exclude($q, null, $me, 'note', 'personal_notes.id', 'personal_notes.user_id'))->orderByDesc('updated_at')->limit(self::PICK_LIMIT)->get(['id', 'title', 'body'])
                 ->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) (($r->title ?? null) ?: mb_substr((string) $r->body, 0, 60)), 'household' => null])->all();
         }
         // The calendars, notes and files of the households whose link this person decides.
@@ -126,6 +128,7 @@ class LinkedShareServe
                     continue;
                 }
                 $rows = DB::table($table)->whereIn('household_id', $households)->when($soft, fn ($q) => $q->whereNull('deleted_at'))
+                    ->when($kind === 'note', fn ($q) => LockedArea::exclude($q, null, $me, 'note', 'personal_notes.id', 'personal_notes.user_id'))
                     ->orderByDesc('updated_at')->limit(self::PICK_LIMIT)->get();
                 foreach ($rows as $r) {
                     $label = (string) (($r->{$name} ?? null) ?: mb_substr((string) ($r->body ?? ''), 0, 60));

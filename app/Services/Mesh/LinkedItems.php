@@ -102,6 +102,10 @@ class LinkedItems
         if ($row === null) {
             return null;
         }
+        // The title of a locked note stays inside the locked area.
+        if ($type === 'note' && LockedArea::isLocked((string) ($row->user_id ?? ''), 'note', (string) $row->id)) {
+            return null;
+        }
         $text = match ($type) {
             'cal' => (string) ($row->name ?? ''),
             'note' => (string) (($row->title ?? null) ?: mb_substr((string) ($row->body ?? ''), 0, 60)),

@@ -970,9 +970,12 @@ class ConsentLedger
             $status = 'expired';
         }
 
+        // Lane linked-shares (W-0617): one item of another node is never named from a row of this node.
+        $named = ! \App\Services\Mesh\LinkedItems::isType((string) $g->what_type) || (string) $g->grantor_server_id === $this->ownServer();
+
         return [
             'id' => (string) $g->id,
-            'what' => ['type' => (string) $g->what_type, 'id' => (string) $g->what_id, 'label' => $this->storeName((string) $g->what_type, (string) $g->what_id)],
+            'what' => ['type' => (string) $g->what_type, 'id' => (string) $g->what_id, 'label' => $named ? $this->storeName((string) $g->what_type, (string) $g->what_id) : null],
             'verbs' => $this->listOf($g->verbs), 'expires_at' => $g->expires_at, 'status' => $status,
             'from' => (string) $g->grantor_name, 'to' => (string) $g->grantee_name, 'node' => $link->peer_name, 'link_kind' => (string) $link->kind,
             'since' => $g->created_at, 'ended_at' => $g->ended_at, 'not_told' => $owed,

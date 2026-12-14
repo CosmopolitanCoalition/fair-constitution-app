@@ -33,7 +33,9 @@ const link = computed(() => state.value.links.find(l => l.id === draft.value.lin
 const whats = computed(() => link.value?.whats || []);
 const canShare = computed(() => draft.value.link_id && draft.value.what && draft.value.verbs.length > 0);
 const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : localeFmt.date(d); };
-const whatName = w => (w.type === 'kind' ? t(`c_personal.cns_kind_${w.id}`) : (w.label || w.id));
+// lane linked-shares (W-0617): one item with no name here shows its kind, never its id
+const ITEM_KINDS = { cal: 'calendar', note: 'note', file: 'file' };
+const whatName = w => (w.type === 'kind' ? t(`c_personal.cns_kind_${w.id}`) : (w.label || (ITEM_KINDS[w.type] ? t(`c_personal.lsh_kind_${ITEM_KINDS[w.type]}`) : w.id)));
 const verbNames = list => (list || []).map(v => t(`c_personal.cns_verb_${v}`)).join(', ');
 const until = g => (g.expires_at ? t('c_personal.cns_until', { day: day(g.expires_at) }) : t('c_personal.cns_until_withdrawn'));
 const tone = s => ({ active: 'success', expired: 'warning', link_ended: 'warning' }[s] || 'neutral');

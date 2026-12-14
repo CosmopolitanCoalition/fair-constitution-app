@@ -255,7 +255,7 @@ class LinkedShareCopies
 
     /**
      * Drops the copies of this person whose link ended here, and the copies whose grant this node
-     * holds as ended.
+     * holds as ended or as past its end date.
      */
     private function dropEnded(User $by): void
     {
@@ -266,8 +266,12 @@ class LinkedShareCopies
         $linkIds = $rows->pluck('link_id')->map(fn ($v) => (string) $v)->unique()->values()->all();
         $active = DB::table('peer_links')->whereIn('id', $linkIds)->where('status', 'active')->pluck('id')->map(fn ($v) => (string) $v)->all();
         $grantIds = $rows->pluck('grant_id')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all();
+        $now = now()->utc()->format('Y-m-d\TH:i:s\Z');
         $ended = $grantIds !== [] && Schema::hasTable('consent_grants')
-            ? DB::table('consent_grants')->whereIn('id', $grantIds)->where('status', '!=', 'active')->pluck('id')->map(fn ($v) => (string) $v)->all()
+            ? DB::table('consent_grants')->whereIn('id', $grantIds)
+                // A grant ended when it was withdrawn or released, or when its end date has passed.
+                ->where(fn ($q) => $q->where('status', '!=', 'active')->orWhere(fn ($w) => $w->whereNotNull('expires_at')->where('expires_at', '<=', $now)))
+                ->pluck('id')->map(fn ($v) => (string) $v)->all()
             : [];
         $drop = [];
         foreach ($rows as $row) {

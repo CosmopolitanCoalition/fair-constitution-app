@@ -425,6 +425,16 @@ class LinkedSharesTest extends TestCase
             'verbs' => json_encode(['read']), 'status' => 'withdrawn', 'grantor_seq' => 1, 'head_entry_id' => (string) Str::uuid(), 'ended_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $this->actingAs($bo)->getJson('/workspace/linked-shares')->assertOk()->assertJsonCount(0, 'items');
 
+        // A grant this node holds as past its end date drops its copies too.
+        DB::table('consent_grants')->where('id', $grant)->delete();
+        $this->actingAs($bo)->postJson('/workspace/linked-shares/refresh')->assertOk()->assertJsonCount(2, 'items');
+        DB::table('consent_grants')->insert(['id' => $grant, 'link_id' => $link->id, 'link_wire_id' => $wire, 'grantor_side' => 'target', 'grantor_type' => 'person',
+            'grantor_id' => null, 'grantor_server_id' => $oak['server_id'], 'grantor_name' => 'Kim', 'grantee_type' => 'person', 'grantee_id' => $bo->id,
+            'grantee_server_id' => app(InstanceIdentityService::class)->serverId(), 'grantee_name' => 'Bo', 'what_type' => 'cal', 'what_id' => $cal,
+            'verbs' => json_encode(['read']), 'expires_at' => now()->subDay()->utc()->format('Y-m-d\TH:i:s\Z'), 'status' => 'active', 'grantor_seq' => 1,
+            'head_entry_id' => (string) Str::uuid(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($bo)->getJson('/workspace/linked-shares')->assertOk()->assertJsonCount(0, 'items');
+
         // The link ends here. Every copy under it is dropped.
         DB::table('consent_grants')->where('id', $grant)->delete();
         $this->actingAs($bo)->postJson('/workspace/linked-shares/refresh')->assertOk()->assertJsonCount(2, 'items');
