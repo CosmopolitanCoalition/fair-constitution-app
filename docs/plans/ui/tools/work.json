@@ -30412,8 +30412,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F14 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. The owner names a linked node as a copy home. A sealed backup goes there in bounded pieces on a schedule, resumes after a stop, and is checked by checksum. The copy home cannot open it and keeps a set number under a space limit. A restore drill fetches one chosen item from a copy, opens it with the key the owner enters, compares it with the original in a scratch space and reports a match or the difference. Nothing live changes. Remains: Copies carry the people backup only (tables). Files and chat server backups are not sent, so a drill restores a table or one person's rows, not a file."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The owner names a linked node as a copy home. A sealed backup goes there in bounded pieces on a schedule, resumes after a stop, and is checked by checksum. The copy home cannot open it and keeps a set number under a space limit. A restore drill fetches one chosen item from a copy, opens it with the key the owner enters, compares it with the original in a scratch space and reports a match or the difference. Nothing live changes.",
+      "remains": "Copies carry the people backup only (tables). Files and chat server backups are not sent, so a drill restores a table or one person's rows, not a file.",
+      "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill."
     },
     {
       "id": "W-0669",
@@ -30786,8 +30794,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. A person who chose to be findable is found by name through the standard lookup address; others get the same \"not found\". The profile card holds outside links, each with its audience; a signed-out reader sees only public ones. A link is proven by a back-link or a code, checked only when the owner presses Check, with a fetch that refuses private addresses and other hosts. Two people on two linked nodes swap contact details: nothing is shared until both approve, then only the chosen kinds, and ending the swap removes them. Page /settings/profile-card. Remains: Cards exist for a person only, not for a household or organization. The public person page does not show the links yet. Chat and link handles from a swap show on the profile card page, not in the contact row. The proof fetch was not run against a real site."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A person who chose to be findable is found by name through the standard lookup address; others get the same \"not found\". The profile card holds outside links, each with its audience; a signed-out reader sees only public ones. A link is proven by a back-link or a code, checked only when the owner presses Check, with a fetch that refuses private addresses and other hosts. Two people on two linked nodes swap contact details: nothing is shared until both approve, then only the chosen kinds, and ending the swap removes them. Page /settings/profile-card.",
+      "remains": "Cards exist for a person only, not for a household or organization. The public person page does not show the links yet. Chat and link handles from a swap show on the profile card page, not in the contact row. The proof fetch was not run against a real site.",
+      "operator_step": "With two linked boxes: both people open Profile card, one asks to swap, the other approves; check Contacts on both."
     },
     {
       "id": "W-0680",
@@ -30848,8 +30864,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. The owner names linked nodes as homes for their credentials, after the password again. The owner key goes to a chosen node wrapped for that node only, with the sealed credentials. A node that was not chosen holds no row. The connection works on the home with no secret entered again. A renewed token reaches the other homes. Remove deletes the copy on the home and reports it; an unreachable home gives a plain warning. Page /connections/homes. Remains: A home is accepted only when the account has the same id on both nodes. Credentials of an organization are not sent. A review flag stays open: the receiving node trusts the owner id the sender names when a person link matches. Each box needs two free workers for a renewal that crosses nodes."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The owner names linked nodes as homes for their credentials, after the password again. The owner key goes to a chosen node wrapped for that node only, with the sealed credentials. A node that was not chosen holds no row. The connection works on the home with no secret entered again. A renewed token reaches the other homes. Remove deletes the copy on the home and reports it; an unreachable home gives a plain warning. Page /connections/homes.",
+      "remains": "A home is accepted only when the account has the same id on both nodes. Credentials of an organization are not sent. A review flag stays open: the receiving node trusts the owner id the sender names when a person link matches. Each box needs two free workers for a renewal that crosses nodes.",
+      "operator_step": "With two linked boxes and your account on both: add the second box as a home and use a connection there."
     },
     {
       "id": "W-0682",
@@ -31155,8 +31179,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. A node asks for write authority over one place by a signed request. The seated legislature of the place votes through the existing chamber vote, or the operator board decides when none is seated. On a pass, authority moves only after the asking node re-wrapped the election keys and confirmed. On a fail or a refused re-wrap nothing moves and both nodes show the reason. A place with an open election is refused. Two new forms: F-LEG-049 and F-LEG-050. The form count is 150. Remains: No timer resends a waiting handover message; it goes at once, on Retry or on \"Send again\". Either side of a community link can ask. After the move the old holder still accepts clock filings for the place. The database constraint change is new on Defiant."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A node asks for write authority over one place by a signed request. The seated legislature of the place votes through the existing chamber vote, or the operator board decides when none is seated. On a pass, authority moves only after the asking node re-wrapped the election keys and confirmed. On a fail or a refused re-wrap nothing moves and both nodes show the reason. A place with an open election is refused. Two new forms: F-LEG-049 and F-LEG-050. The form count is 150.",
+      "remains": "No timer resends a waiting handover message; it goes at once, on Retry or on \"Send again\". Either side of a community link can ask. After the move the old holder still accepts clock filings for the place. The database constraint change is new on Defiant.",
+      "operator_step": "With two linked boxes: ask for a place from box B, vote on box A, check the holder on both."
     },
     {
       "id": "W-0691",
@@ -31182,8 +31214,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. An operator blocks a linked node with a reason, after the password again. From then every signed request of that node is refused, also requests signed before the block. Deliveries to it stop. The mesh health page shows who blocked it, when, why and the count of refusals. Unblock needs the same approval as a new key. People whose shared things lived on that node are told. Remains: Each unblock also makes a community link row for the node, as the new-key path does. The panel was not seen in a browser."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "An operator blocks a linked node with a reason, after the password again. From then every signed request of that node is refused, also requests signed before the block. Deliveries to it stop. The mesh health page shows who blocked it, when, why and the count of refusals. Unblock needs the same approval as a new key. People whose shared things lived on that node are told.",
+      "remains": "Each unblock also makes a community link row for the node, as the new-key path does. The panel was not seen in a browser.",
+      "operator_step": "With two linked boxes: block box B on box A, then try a sync from box B."
     },
     {
       "id": "W-0692",
@@ -31314,8 +31354,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. A filing for a place another node holds shows \"Filed, carried to\" with a reference, then accepted or refused when the signed answer arrives. With no answer it shows waiting, then \"no answer yet\" with a retry that cannot file twice. A refusal puts a notice with the reason in the inbox. The receipts list on the person's page. Remains: No page builds the signed block a person's device must add, so a person cannot yet file a carried filing from the interface. The existing form pages do not go through this door. An older node sends no answer, so its receipts stay at waiting."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A filing for a place another node holds shows \"Filed, carried to\" with a reference, then accepted or refused when the signed answer arrives. With no answer it shows waiting, then \"no answer yet\" with a retry that cannot file twice. A refusal puts a notice with the reason in the inbox. The receipts list on the person's page.",
+      "remains": "No page builds the signed block a person's device must add, so a person cannot yet file a carried filing from the interface. The existing form pages do not go through this door. An older node sends no answer, so its receipts stay at waiting.",
+      "operator_step": "Needs the device signing step first. Then: file a form on box A for a place box B holds."
     },
     {
       "id": "W-0696",
@@ -31605,8 +31653,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. An account has an address that does not name its owner. A payment from a wallet on one node to an account on another is one entry with the same id on both nodes. A repeated delivery posts once. A refusal reverses the payer side and tells the payer. A held amount cannot be spent twice. A test scans every row the receiving node wrote and finds no id, name or address of the owner. A bounded command lists differences between two nodes. Page /economy/linked. Remains: Each node makes its own currency ids, so two nodes pay each other only when the currency exists on both with the same id: this needs a decision. A linked node can credit an account here with no limit beyond an optional per-payment maximum. A treasury can receive but not pay another node. An address does not move when a place changes its holder."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "An account has an address that does not name its owner. A payment from a wallet on one node to an account on another is one entry with the same id on both nodes. A repeated delivery posts once. A refusal reverses the payer side and tells the payer. A held amount cannot be spent twice. A test scans every row the receiving node wrote and finds no id, name or address of the owner. A bounded command lists differences between two nodes. Page /economy/linked.",
+      "remains": "Each node makes its own currency ids, so two nodes pay each other only when the currency exists on both with the same id: this needs a decision. A linked node can credit an account here with no limit beyond an optional per-payment maximum. A treasury can receive but not pay another node. An address does not move when a place changes its holder.",
+      "operator_step": "With two linked boxes: pay from a wallet on box A to an account address on box B and compare both ledgers."
     },
     {
       "id": "W-0705",
@@ -32234,8 +32290,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. The rubric question \"travel-box-shape\" is open. The part both answers need is built: the same calendar event or task changed on two nodes of one person merges with no duplicate; different fields merge; the same field changed on both keeps both values and shows the owner a card to choose. Page /settings/own-sync. Remains: Sync runs only when the person presses Sync now. Calendar app copies on a phone are not updated by it. It accepts any person link with a sync grant, not only a link to the same person."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The rubric question \"travel-box-shape\" is open. The part both answers need is built: the same calendar event or task changed on two nodes of one person merges with no duplicate; different fields merge; the same field changed on both keeps both values and shows the owner a card to choose. Page /settings/own-sync.",
+      "remains": "Sync runs only when the person presses Sync now. Calendar app copies on a phone are not updated by it. It accepts any person link with a sync grant, not only a link to the same person.",
+      "operator_step": "Answer the rubric question on the shape of the travel box."
     },
     {
       "id": "W-0724",
@@ -32428,8 +32492,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. A bundle \"folders\" runs a file server in a container bound to the home network address only. The node generates its settings: one sign-in per household member with a share password made on a settings page and shown once, the person's own folder and the household folder by the household rules, no guest access, and no share of the locked folder. A revoked password removes the user. Page /settings/folders shows the address to type on Windows, Mac and a phone. Remains: The file server image was never built or started. The folder for its settings can be created by Docker with the wrong owner. The \"locked folder\" is a reserved folder name; the real locked area has no folder in the share. No PC opened a share."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A bundle \"folders\" runs a file server in a container bound to the home network address only. The node generates its settings: one sign-in per household member with a share password made on a settings page and shown once, the person's own folder and the household folder by the household rules, no guest access, and no share of the locked folder. A revoked password removes the user. Page /settings/folders shows the address to type on Windows, Mac and a phone.",
+      "remains": "The file server image was never built or started. The folder for its settings can be created by Docker with the wrong owner. The \"locked folder\" is a reserved folder name; the real locked area has no folder in the share. No PC opened a share.",
+      "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC."
     },
     {
       "id": "W-0730",
@@ -32895,8 +32967,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. The owner asks a linked node to watch this node; that node's operator approves. The watcher checks on a set interval and, after a set number of misses, sends one top-priority notice to the owner, and one more when the node is back with the time it was down. An announced shutdown or update raises none. Each side lists the watch. Page /settings/node-care. Remains: The watcher can notify only a person who has an account on the watching node. A router or an outside monitor as the watcher is named on the page and not built."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The owner asks a linked node to watch this node; that node's operator approves. The watcher checks on a set interval and, after a set number of misses, sends one top-priority notice to the owner, and one more when the node is back with the time it was down. An announced shutdown or update raises none. Each side lists the watch. Page /settings/node-care.",
+      "remains": "The watcher can notify only a person who has an account on the watching node. A router or an outside monitor as the watcher is named on the page and not built.",
+      "operator_step": "With two linked boxes: ask box B to watch box A, stop box A, wait for the notice on the phone."
     },
     {
       "id": "W-0743",
@@ -33306,8 +33386,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added on the operator's word of 2026-12-13 (websites on a node, kinds of post, the AT Protocol, the final plan for his boxes)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. A post that reaches another node carries a reference to its media, not the bytes. The reader's node fetches the media over the signed channel after the owner's node checked that reader, keeps a copy, and plays it again with the owner's node off. The copy store never exceeds its size and removes the least recently played. A delete or a smaller audience removes the copy at the next contact. The owner sees which nodes hold a copy and can ask them to remove it. Page /settings/post-copies. Remains: The first play reads the whole file before it answers, so a large video can time out once. The removal notice goes at the next 15-minute run, not at the moment of the delete. Only the newest 50 posts are covered. The page shows the node names of the copy store to every signed-in person."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A post that reaches another node carries a reference to its media, not the bytes. The reader's node fetches the media over the signed channel after the owner's node checked that reader, keeps a copy, and plays it again with the owner's node off. The copy store never exceeds its size and removes the least recently played. A delete or a smaller audience removes the copy at the next contact. The owner sees which nodes hold a copy and can ask them to remove it. Page /settings/post-copies.",
+      "remains": "The first play reads the whole file before it answers, so a large video can time out once. The removal notice goes at the next 15-minute run, not at the moment of the delete. Only the newest 50 posts are covered. The page shows the node names of the copy store to every signed-in person.",
+      "operator_step": "With two linked boxes: post a video on box A, play it on box B, switch box A off and play it again."
     },
     {
       "id": "W-0755",
