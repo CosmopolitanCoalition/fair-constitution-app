@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Assistant\Memories;
+use App\Services\Assistant\Memory\MemoryRules;
 use App\Support\DisplaySession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -89,6 +90,15 @@ class MemoryController extends Controller
         return response()->json($this->state($r));
     }
 
+    /** Lane context-memory (W-0558): the kinds the assistant keeps without asking. An empty list means it always asks. */
+    public function auto(Request $r): JsonResponse
+    {
+        $this->ownerOnly($r);
+        $d = $r->validate(['kinds' => ['present', 'array', 'max:'.count(Memories::KINDS)], 'kinds.*' => ['string', Rule::in(Memories::KINDS)]]);
+
+        return $this->done($r, fn () => app(MemoryRules::class)->setAutoKinds($this->uid($r), $d['kinds']));
+    }
+
     private function uid(Request $r): string
     {
         return (string) $r->user()->id;
@@ -112,7 +122,7 @@ class MemoryController extends Controller
         return response()->json($this->state($r));
     }
 
-    /** @return array{enabled: bool, memories: list<array<string, mixed>>, limit: int, recall: int} */
+    /** @return array{enabled: bool, memories: list<array<string, mixed>>, limit: int, recall: int, auto: list<string>} */
     private function state(Request $r): array
     {
         return [
@@ -120,6 +130,8 @@ class MemoryController extends Controller
             'memories' => $this->memories->all($this->uid($r)),
             'limit' => Memories::MAX,
             'recall' => Memories::RECALL,
+            // Lane context-memory (W-0558): the kinds kept without asking.
+            'auto' => app(MemoryRules::class)->autoKinds($this->uid($r)),
         ];
     }
 }

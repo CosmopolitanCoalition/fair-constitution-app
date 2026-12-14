@@ -4926,5 +4926,11 @@
   "rmb_screen_another_room": "Another room",
   "rmb_screen_listening": "Listening in {room}.",
   "rmb_screen_answering": "Answering in {room}.",
-    "pas_print_title_hint": "Let the display know your voice, or remove it"
+    "pas_print_title_hint": "Let the display know your voice, or remove it",
+  "cxm_auto_title": "Keep without asking",
+  "cxm_auto_note": "Pick the kinds of memory the assistant may keep at once. For every other kind it asks you first. You can still edit or delete each memory here.",
+  "cxm_auto_saved": "Saved.",
+  "cxm_never_kept": "Nothing is kept from a guest, from a shared display, from the text of a page, or from your locked items.",
+  "cxm_from_turn": "From what you said on {day}: \"{said}\"",
+  "cxm_added_on": "Added on {day}."
 }

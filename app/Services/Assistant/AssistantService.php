@@ -597,7 +597,8 @@ class AssistantService
                 : ['text' => 'Guest mode does not read or keep memory.', 'mode' => 'memory', 'tool' => 'memory', 'denied' => 'guest-no-memory'];
         }
         try {
-            $text = app(Memories::class)->spoken($userId, $message, $modelConnected);
+            // Lane context-memory (W-0558): a turn on a shared display reads memory and never changes it.
+            $text = app(Memories::class)->spoken($userId, $message, $modelConnected, $this->display !== null);
         } catch (\Throwable) {
             // A box before its database update has no memory table. The message goes on as usual.
             return null;
@@ -633,7 +634,7 @@ When the person tells you a lasting fact about themselves that will help later, 
     {
         try {
             $r = app(Memories::class)->propose($userId, (string) ($args['text'] ?? ''), is_string($args['kind'] ?? null) ? $args['kind'] : null,
-                is_numeric($args['confidence'] ?? null) ? (int) $args['confidence'] : 70, $this->said, $this->screen['text'] ?? null);
+                is_numeric($args['confidence'] ?? null) ? (int) $args['confidence'] : 70, $this->said, $this->screen['text'] ?? null, $this->display !== null);
         } catch (\Throwable) {
             return ['text' => 'Memory is not available on this node yet.', 'mode' => $mode, 'tool' => self::PROPOSE_MEMORY, 'denied' => 'memory-unavailable'];
         }
@@ -755,7 +756,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             ]];
         }
         // The memory proposal tool is offered to the person's own assistant only, and only while memory is on.
-        if ($this->guest === null && rescue(fn () => app(Memories::class)->enabled($userId), false, false)) {
+        // Lane context-memory (W-0558): a turn on a shared display is not offered the tool either.
+        if ($this->guest === null && $this->display === null && rescue(fn () => app(Memories::class)->enabled($userId), false, false)) {
             $out[] = ['type' => 'function', 'function' => [
                 'name' => self::PROPOSE_MEMORY, 'description' => 'Propose one lasting fact about the person to remember. The person confirms it before it is kept.',
                 'parameters' => ['type' => 'object', 'required' => ['text'], 'properties' => (object) [
