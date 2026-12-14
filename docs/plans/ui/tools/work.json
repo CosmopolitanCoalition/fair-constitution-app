@@ -30672,7 +30672,7 @@
       "phase": "F15",
       "order": 224,
       "kind": "debt",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "The test is stopped for memory at about 490 MB in the 587 MB container on Defiant.",
       "done_when": "The test passes on Defiant.",
@@ -30698,11 +30698,13 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The Today feed helper no longer builds one query with every legislature id. The test file runs inside the memory of the app container. Remains: The cause on the live box was not proven; the helper fix is correct in any case."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: TodayFeedTest passed on Defiant inside the app container (6 tests, 61 assertions, 24 MB). The done-when is met. Row closed."
         }
       ],
-      "build": "built",
-      "built_text": "The Today feed helper no longer builds one query with every legislature id. The test file runs inside the memory of the app container.",
-      "remains": "The cause on the live box was not proven; the helper fix is correct in any case."
+      "built_text": "The Today feed helper no longer builds one query with every legislature id. The test file runs inside the memory of the app container."
     },
     {
       "id": "W-0677",
