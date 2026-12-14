@@ -209,6 +209,11 @@ class JoinApproval
     /** True when this person decides join requests for the household under its rule. */
     public function householdMayDecide(string $userId, string $householdId): bool
     {
+        // household-rules lane (W-0719): with per-setting rules the household's joining rule says who decides.
+        $rules = app(\App\Services\Household\HouseholdRules::class);
+        if ($rules->on()) {
+            return $rules->decidesJoins($userId, $householdId);
+        }
         $role = $this->roleIn($userId, $householdId);
 
         return $role === 'head' || ($role === 'adult' && in_array($this->householdRule($householdId), self::ADULT_RULES, true));
@@ -224,6 +229,15 @@ class JoinApproval
             ->limit(200)->pluck('household_id')->map(fn ($v) => (string) $v)->all();
         if (! Schema::hasTable('households') || ! Schema::hasColumn('households', 'decision_rule')) {
             return $heads;
+        }
+        // household-rules lane (W-0719): with per-setting rules each household's joining rule says who decides.
+        $rules = app(\App\Services\Household\HouseholdRules::class);
+        if ($rules->on()) {
+            $mine = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
+                ->where('m.user_id', $userId)->where('m.status', 'active')->whereIn('m.role', ['head', 'adult'])
+                ->limit(200)->pluck('m.household_id')->map(fn ($v) => (string) $v)->unique()->values()->all();
+
+            return array_values(array_filter($mine, fn ($id) => $rules->decidesJoins($userId, $id)));
         }
         $adults = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')
             ->where('m.user_id', $userId)->where('m.role', 'adult')->where('m.status', 'active')->whereNull('h.deleted_at')
@@ -245,7 +259,10 @@ class JoinApproval
             return false;
         }
         $household = (string) $request->target_id;
-        if ($this->householdRule($household) !== 'adults_together') {
+        // household-rules lane (W-0719): with per-setting rules "two people" waits for two different yeses and "all" for every adult.
+        $rules = app(\App\Services\Household\HouseholdRules::class);
+        $needed = $rules->on() ? $rules->joinYesNeeded($household) : ($this->householdRule($household) === 'adults_together' ? 0 : 1);
+        if ($needed === 1) {
             return false;
         }
         $me = (string) $by->id;
@@ -254,11 +271,30 @@ class JoinApproval
             ->limit(200)->pluck('actor_user_id')->map(fn ($v) => (string) $v)->unique()->values()->all();
         $deciders = $this->decidersOf($household);
         if (! in_array($me, $said(), true)) {
-            $this->links->writeEvent($wire, 'assented', $by, null, ['rule' => 'adults_together']);
+            $this->links->writeEvent($wire, 'assented', $by, null, ['rule' => $needed === 2 ? 'two_people' : 'adults_together']);
+        }
+        // household-rules lane (W-0719): two people means two different adults of the household said yes.
+        if ($needed === 2) {
+            return count(array_intersect($deciders, $said())) < 2;
         }
         $missing = array_diff($deciders, $said());
 
         return $missing !== [];
+    }
+
+    /**
+     * household-rules lane (W-0719): null, or the sentence that stops a yes to a request to join a
+     * household right now. The household has not chosen who decides joins, or it needs two people
+     * and has one adult.
+     */
+    public function householdAsk(object $request): ?string
+    {
+        $rules = app(\App\Services\Household\HouseholdRules::class);
+        if ((string) $request->kind !== 'household' || $request->target_id === null || ! $rules->on()) {
+            return null;
+        }
+
+        return $rules->joinBlocker((string) $request->target_id);
     }
 
     // ── Node join ────────────────────────────────────────────────────────────────────────────

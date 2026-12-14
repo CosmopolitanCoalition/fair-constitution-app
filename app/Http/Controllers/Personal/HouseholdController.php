@@ -133,7 +133,10 @@ class HouseholdController extends Controller
     private function done(Request $r, ?string $problem)
     {
         // The page state goes with a refusal, so an act that was saved as a proposal shows on the page at once.
-        return $problem === null ? $this->state($r) : response()->json(['message' => $problem, 'state' => $this->households->view((string) $r->user()->id)], 422);
+        // household-rules lane (W-0719): when the act asked the household to choose a rule first, the page gets the setting to ask about.
+        $choose = \App\Services\Household\HouseholdRules::takeAsked((string) $r->route('id'));
+
+        return $problem === null ? $this->state($r) : response()->json(['message' => $problem, 'state' => $this->households->view((string) $r->user()->id)] + ($choose ? ['choose' => $choose] : []), 422);
     }
 
     private function state(Request $r)

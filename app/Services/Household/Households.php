@@ -228,6 +228,10 @@ class Households
             return $problem;
         }
         DB::table('households')->where('id', $householdId)->update(['decision_rule' => $rule, 'updated_at' => now()]);
+        // household-rules lane (W-0719): with per-setting rules the preset is written into them, so the household acts as it chose.
+        if (app(HouseholdRules::class)->on()) {
+            app(HouseholdRules::class)->writePreset($byId, $householdId, $rule);
+        }
         $this->kit()->syncGrants($householdId, true);
 
         return null;
@@ -236,12 +240,17 @@ class Households
     /** The head names the adult who becomes head when the head leaves or closes their account. Null clears the name. */
     public function setSuccessor(string $byId, string $householdId, ?string $userId): ?string
     {
-        if ($this->membership($byId, $householdId)?->role !== 'head') {
+        // household-rules lane (W-0719): with per-setting rules the succession rule decides, after the choice is checked.
+        $rules = app(HouseholdRules::class);
+        if (! $rules->on() && $this->membership($byId, $householdId)?->role !== 'head') {
             return 'Only the head of the household names who takes over.';
         }
         $next = $userId !== null ? $this->membership($userId, $householdId) : null;
         if ($userId !== null && ($next?->role !== 'adult' || ! empty($next->is_minor))) {
             return 'Choose an adult who has joined the household.';
+        }
+        if ($rules->on() && ($problem = $this->kit()->gate($byId, $householdId, 'set_successor', ['user_id' => $userId], 'Only the head of the household names who takes over.'))) {
+            return $problem;
         }
         DB::table('households')->where('id', $householdId)->update(['successor_user_id' => $userId, 'updated_at' => now()]);
 
@@ -259,7 +268,9 @@ class Households
      */
     public function register(string $byId, string $householdId, string $jurisdictionId): ?string
     {
-        if ($this->membership($byId, $householdId)?->role !== 'head') {
+        // household-rules lane (W-0719): with per-setting rules the registration rule decides, after the choice is checked.
+        $rules = app(HouseholdRules::class);
+        if (! $rules->on() && $this->membership($byId, $householdId)?->role !== 'head') {
             return 'Only the head of the household registers it.';
         }
         if ($this->registeredOrg($householdId) !== null) {
@@ -268,6 +279,9 @@ class Households
         $registrar = app(HouseholdRegistrar::class);
         if (! in_array($jurisdictionId, array_column($registrar->places($byId), 'id'), true)) {
             return 'Choose a community you belong to.';
+        }
+        if ($rules->on() && ($problem = $this->kit()->gate($byId, $householdId, 'register', ['jurisdiction_id' => $jurisdictionId], 'Only the head of the household registers it.'))) {
+            return $problem;
         }
         try {
             return DB::transaction(function () use ($registrar, $byId, $householdId, $jurisdictionId) {
@@ -300,12 +314,18 @@ class Households
     /** The head withdraws the registration. The household is private again. */
     public function withdraw(string $byId, string $householdId): ?string
     {
-        if ($this->membership($byId, $householdId)?->role !== 'head') {
+        // household-rules lane (W-0719): with per-setting rules the registration rule decides, after the state is checked.
+        $rules = app(HouseholdRules::class);
+        if (! $rules->on() && $this->membership($byId, $householdId)?->role !== 'head') {
             return 'Only the head of the household withdraws the registration.';
         }
         $organizationId = DB::table('households')->where('id', $householdId)->value('organization_id');
         if ($organizationId === null) {
             return 'This household is not registered.';
+        }
+        // A closing account of the last member withdraws without a rule: nobody is left to agree.
+        if ($rules->on() && ! $this->closingLast && ($problem = $this->kit()->gate($byId, $householdId, 'withdraw', [], 'Only the head of the household withdraws the registration.'))) {
+            return $problem;
         }
         if ($this->registeredOrg($householdId) === null) {
             // The organization was dissolved from its own page. Only the link is left to clear.
@@ -371,7 +391,13 @@ class Households
                     $entry['head_user_id'] = (string) $heir;
                 } elseif (! $others) {
                     if ($row->organization_id !== null) {
-                        $entry['registration_problem'] = $this->withdraw($userId, $householdId);
+                        // household-rules lane (W-0719): the last member closing an account withdraws with no rule to pass.
+                        $this->closingLast = true;
+                        try {
+                            $entry['registration_problem'] = $this->withdraw($userId, $householdId);
+                        } finally {
+                            $this->closingLast = false;
+                        }
                     }
                     DB::table('households')->where('id', $householdId)->update(['deleted_at' => now(), 'updated_at' => now()]);
                     $entry['outcome'] = 'closed';
@@ -513,6 +539,13 @@ class Households
         if (! $m || $m->role === 'guest') {
             return 'Guests read what is shared. They do not add to it.';
         }
+        // household-rules lane (W-0719): with per-setting rules the shared spaces rule decides who adds one.
+        if (app(HouseholdRules::class)->on() && trim($name) === '') {
+            return 'Enter a name.';
+        }
+        if (app(HouseholdRules::class)->on() && ($problem = $this->kit()->gate($userId, $householdId, 'add_space', ['kind' => $kind === 'calendar' ? 'calendar' : 'tasks', 'name' => mb_substr(trim($name), 0, 80)], 'Guests read what is shared. They do not add to it.'))) {
+            return $problem;
+        }
         $row = ['id' => (string) Str::uuid(), 'user_id' => $userId, 'household_id' => $householdId, 'name' => mb_substr(trim($name), 0, 80), 'created_at' => now(), 'updated_at' => now()];
         $kind === 'calendar' ? DB::table('personal_calendars')->insert($row + ['source' => 'native']) : DB::table('task_projects')->insert($row);
 
@@ -554,6 +587,8 @@ class Households
                 'task_lists' => DB::table('task_projects')->where('household_id', $h->id)->orderBy('name')->get(['id', 'name']),
                 'notes' => DB::table('personal_notes')->where('household_id', $h->id)->whereNull('deleted_at')->where('status', 'active')->count(),
                 'kit' => $kit,
+                // household-rules lane (W-0719): who decides each setting, open requests for a second person, and confirmed go-aheads.
+                'rules' => app(HouseholdRules::class)->view((string) $h->id, $userId),
             ];
         }
 
@@ -569,6 +604,9 @@ class Households
     public const LINK_DAYS = 7;
 
     private ?bool $minorFlag = null;
+
+    /** household-rules lane (W-0719): true while the last member's closing account withdraws the registration. */
+    private bool $closingLast = false;
 
     private ?bool $linkTable = null;
 

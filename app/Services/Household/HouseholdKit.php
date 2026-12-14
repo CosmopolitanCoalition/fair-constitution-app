@@ -48,6 +48,10 @@ class HouseholdKit
     /** The preset of the household. A household before the decision rule existed uses the first one. */
     public function preset(string $householdId): string
     {
+        // household-rules lane (W-0719): with per-setting rules the membership rule stands for the preset.
+        if (($fromRules = app(HouseholdRules::class)->presetFor($householdId)) !== null) {
+            return $fromRules;
+        }
         if (! Schema::hasColumn('households', 'decision_rule')) {
             return Households::RULES[0];
         }
@@ -89,15 +93,25 @@ class HouseholdKit
         if ($member->role !== 'head' && ($why = app(\App\Services\Relationships\Ties::class)->refuses($householdId, $byId, $act)) !== null) {
             return $why;
         }
-        $preset = $this->preset($householdId);
-        if ($preset === 'head_decides' || ($preset === 'any_adult' && in_array($act, self::KEEPER_UNDER_ANY, true))) {
-            if ($member->role !== 'head') {
-                return $refusal;
+        // household-rules lane (W-0719): with per-setting rules the household's rule for the act's setting decides (HouseholdRules::decide).
+        $rules = app(HouseholdRules::class);
+        if ($rules->on()) {
+            $d = $rules->decide($byId, $householdId, $act);
+            if ($d['outcome'] === 'no') {
+                return $d['message'] ?? $refusal;
             }
-        } elseif (! in_array($byId, $this->adults($householdId), true)) {
-            return 'Only an adult of the household does this.';
+        } else {
+            $preset = $this->preset($householdId);
+            if ($preset === 'head_decides' || ($preset === 'any_adult' && in_array($act, self::KEEPER_UNDER_ANY, true))) {
+                if ($member->role !== 'head') {
+                    return $refusal;
+                }
+            } elseif (! in_array($byId, $this->adults($householdId), true)) {
+                return 'Only an adult of the household does this.';
+            }
         }
-        if (! $this->railAllows($byId, $householdId)) {
+        // household-rules lane (W-0719): the organizations rail covers the acts of this kit. The acts added with the per-setting rules keep their own rule.
+        if (in_array($act, self::ACTS, true) && ! $this->railAllows($byId, $householdId)) {
             return 'Your permission to act for this household was taken back on its organization page.';
         }
 
@@ -116,9 +130,15 @@ class HouseholdKit
         if ($problem = $this->refusal($byId, $householdId, $act, $refusal)) {
             return $problem;
         }
+        // household-rules lane (W-0719): per-setting rules run now, wait for a second adult, ask the household to choose, or wait for every adult.
+        $rules = app(HouseholdRules::class);
+        $together = ! $rules->on() && $this->preset($householdId) === 'adults_together';
+        if ($rules->on() && ($problem = $rules->gate($byId, $householdId, $act, $payload, $refusal, $together)) !== null) {
+            return $problem;
+        }
         // household-two-box lane (W-0618): an adult on another node also counts, so a lone local adult still makes a proposal.
         $across = app(HouseholdAcross::class);
-        if ($this->preset($householdId) !== 'adults_together'
+        if (! $together
             || (array_values(array_diff($this->adults($householdId), [$byId])) === [] && ! $across->hasRemoteAdults($householdId))) {
             return null;
         }
@@ -146,6 +166,10 @@ class HouseholdKit
         if (! in_array($byId, $adults, true)) {
             return 'Only an adult of the household agrees to a proposal.';
         }
+        // household-rules lane (W-0719): a request for two people is confirmed by a second adult, never by the person who asked.
+        if ((string) ($p->needs ?? '') === 'two' && (string) $p->proposed_by === $byId) {
+            return 'You asked for this. A second adult confirms it.';
+        }
         $agreed = array_values(array_unique(array_merge((array) json_decode((string) $p->agreed, true), [$byId])));
         DB::table('household_proposals')->where('id', $p->id)->update(['agreed' => json_encode($agreed), 'updated_at' => now()]);
 
@@ -166,12 +190,19 @@ class HouseholdKit
         }
         $adults = $this->adults($householdId);
         $agreed = array_map('strval', (array) json_decode((string) $p->agreed, true));
-        if (array_diff($adults, $agreed) !== []) {
-            return null;
-        }
         $across = app(HouseholdAcross::class);
-        if (! $across->everyRemoteAdultAgreed($householdId, (string) $p->id)) {
-            return null;
+        // household-rules lane (W-0719): a request for two people runs when two different adults agreed: the one who asked and a second one.
+        if ((string) ($p->needs ?? '') === 'two') {
+            if (count(array_intersect($agreed, $adults)) < 2) {
+                return null;
+            }
+        } else {
+            if (array_diff($adults, $agreed) !== []) {
+                return null;
+            }
+            if (! $across->everyRemoteAdultAgreed($householdId, (string) $p->id)) {
+                return null;
+            }
         }
         // When the last yes came from another node, the act runs in the name of the local adult who agreed last.
         $local = array_values(array_intersect($agreed, $adults));
@@ -306,7 +337,10 @@ class HouseholdKit
         $toolkit = Schema::hasColumn('households', 'org_toolkit') && (bool) DB::table('households')->where('id', $householdId)->value('org_toolkit');
         $proposals = [];
         if (Schema::hasTable('household_proposals')) {
-            $rows = DB::table('household_proposals')->where('household_id', $householdId)->where('status', 'open')->orderBy('created_at')->limit(50)->get();
+            $rows = DB::table('household_proposals')->where('household_id', $householdId)->where('status', 'open')
+                // household-rules lane (W-0719): requests for two people and the acts of the rules show in the rules part of the page.
+                ->when(Schema::hasColumn('household_proposals', 'needs'), fn ($q) => $q->whereNull('needs')->whereIn('act', self::ACTS))
+                ->orderBy('created_at')->limit(50)->get();
             $adults = $this->adults($householdId);
             $ids = $rows->pluck('proposed_by')->all();
             foreach ($rows as $row) {
@@ -387,7 +421,8 @@ class HouseholdKit
                 'set_role' => $households->setRole($by, $householdId, (string) ($d['user_id'] ?? ''), (string) ($d['role'] ?? ''), $d['relationship'] ?? null, isset($d['minor']) ? (bool) $d['minor'] : null),
                 'toolkit' => $this->setToolkit($by, $householdId, (bool) ($d['on'] ?? false)),
                 'set_preset' => $households->setRule($by, $householdId, (string) ($d['preset'] ?? '')),
-                default => 'This act is not known.',
+                // household-rules lane (W-0719): the acts of the per-setting rules run in HouseholdRules.
+                default => app(HouseholdRules::class)->run($act, $by, $householdId, $d, (string) $p->id),
             };
         } finally {
             unset(self::$approved[$key]);
@@ -400,7 +435,10 @@ class HouseholdKit
             return null;
         }
 
-        return DB::table('household_proposals')->where('id', $proposalId)->where('household_id', $householdId)->where('status', 'open')->first();
+        return DB::table('household_proposals')->where('id', $proposalId)->where('household_id', $householdId)->where('status', 'open')
+            // household-rules lane (W-0719): a request whose time ran out is no longer open.
+            ->when(Schema::hasColumn('household_proposals', 'expires_at'), fn ($q) => $q->where(fn ($w) => $w->whereNull('expires_at')->orWhere('expires_at', '>', now())))
+            ->first();
     }
 
     /** The words the page shows for a proposal. Only fields a member already sees are shown. */

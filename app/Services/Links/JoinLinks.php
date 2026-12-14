@@ -223,6 +223,10 @@ class JoinLinks
         }
         $note = $note !== null && trim($note) !== '' ? mb_substr(trim($note), 0, 300) : null;
         $remote = $row->direction === 'incoming';
+        // household-rules lane (W-0719): a household that has not chosen who decides joins is asked to choose first.
+        if ($approve && ($why = app(JoinApproval::class)->householdAsk($row)) !== null) {
+            return $why;
+        }
         // join-approval lane (W-0615): under the household rule "adults together" a yes is recorded and the request waits for the other adults.
         if ($approve && app(JoinApproval::class)->holdForOthers($by, $row)) {
             return null;
