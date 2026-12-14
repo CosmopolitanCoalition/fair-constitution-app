@@ -2367,6 +2367,15 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('meeting')->name('rooms.committee.recognize');
     Route::post('/rooms/committee/{meeting}/advance', [\App\Http\Controllers\Rooms\LiveRoomController::class, 'advance'])
         ->whereUuid('meeting')->name('rooms.committee.advance');
+    // Lane minutes-rooms (W-0692, W-0696): draft minutes and the record check of a session (open to read), and an institution's own standing rooms (open to read; changes file F-SPK-010).
+    Route::get('/sessions/{session}/minutes-draft', [\App\Http\Controllers\Legislature\SessionMinutesController::class, 'draft'])
+        ->whereUuid('session')->middleware('throttle:30,1,mnr-draft')->name('sessions.minutes-draft')->withoutMiddleware('auth');
+    Route::get('/sessions/{session}/record-check', [\App\Http\Controllers\Legislature\SessionMinutesController::class, 'check'])
+        ->whereUuid('session')->middleware('throttle:30,1,mnr-check')->name('sessions.record-check')->withoutMiddleware('auth');
+    Route::get('/rooms/institution/{type}/{institution}', [\App\Http\Controllers\Rooms\StandingRoomController::class, 'show'])
+        ->where('type', 'legislature|judiciary')->whereUuid('institution')->name('rooms.institution')->withoutMiddleware('auth');
+    Route::post('/rooms/institution/{type}/{institution}', [\App\Http\Controllers\Rooms\StandingRoomController::class, 'store'])
+        ->where('type', 'legislature|judiciary')->whereUuid('institution')->middleware('throttle:30,1,mnr-rooms-save')->name('rooms.institution.store'); // F-SPK-010
     Route::post('/committees/{committee}/meetings', [\App\Http\Controllers\Legislature\CommitteeController::class, 'storeMeeting'])
         ->whereUuid('committee')->name('committees.meetings');                // F-CHR-001
     Route::post('/meetings/{meeting}/agenda', [\App\Http\Controllers\Legislature\CommitteeController::class, 'meetingAgenda'])

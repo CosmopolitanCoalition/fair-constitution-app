@@ -5,8 +5,10 @@ namespace App\Domain\Forms\Handlers;
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Domain\Forms\Contracts\FormHandler;
 use App\Domain\Forms\Handlers\Concerns\ResolvesLegislativeActor;
+use App\Jobs\Legislature\BuildSessionMinutesDraft;
 use App\Models\LegislatureSession;
 use App\Models\User;
+use App\Services\Legislature\MinutesDraftBuilder;
 use App\Services\SessionService;
 
 /**
@@ -59,9 +61,13 @@ class SessionMinutesPublication implements FormHandler
             throw new ConstitutionalViolation(__('Unknown session.'), 'Art. II §2 · as implemented');
         }
 
+        // Lane minutes-rooms (W-0692): with from_record, the minutes are built again from the
+        // record now and the Speaker's addendum follows. A draft text sent with the form is
+        // ignored, so no recorded count can be changed by editing the draft.
+        $fromRecord = filter_var($payload['from_record'] ?? false, FILTER_VALIDATE_BOOL);
         $minutes = trim((string) ($payload['minutes_body'] ?? ''));
 
-        if ($minutes === '') {
+        if (! $fromRecord && $minutes === '') {
             throw new ConstitutionalViolation(__('Minutes carry text (WF-SYS-03).'), 'Art. II §2');
         }
 
@@ -75,11 +81,23 @@ class SessionMinutesPublication implements FormHandler
             }
         }
 
+        if ($fromRecord) {
+            $minutes = app(MinutesDraftBuilder::class)->publishedBody(
+                (string) $session->id,
+                isset($payload['addendum']) ? (string) $payload['addendum'] : null,
+            );
+        }
+
         $session = $this->sessions->adjourn(
             session: $session,
             minutesBody: $minutes,
             minutesTitle: isset($payload['minutes_title']) ? (string) $payload['minutes_title'] : null,
         );
+
+        // Lane minutes-rooms (W-0692): keep the draft that matches the published minutes.
+        if ($fromRecord) {
+            BuildSessionMinutesDraft::dispatchSync((string) $session->id, (string) $session->minutes_record_id);
+        }
 
         $legislature = $session->legislature->refresh();
 
@@ -93,6 +111,7 @@ class SessionMinutesPublication implements FormHandler
             'status'              => $session->status,
             'quorum_met'          => $session->quorum_met,
             'minutes_record_id'   => (string) $session->minutes_record_id,
+            'from_record'         => $fromRecord,
             'last_met_on'         => $legislature->last_met_on?->toDateString(),
             'next_meeting_due_by' => $legislature->next_meeting_due_by?->toDateString(),
             'jurisdiction_id'     => (string) $legislature->jurisdiction_id,

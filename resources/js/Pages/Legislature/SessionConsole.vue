@@ -216,7 +216,28 @@ function submitStatement() {
 }
 
 /* ----------------------------------------------------------- adjourn --- */
-const adjournForm = useForm({ minutes_body: '' });
+/* Lane minutes-rooms (W-0692): the adjourn form opens with a draft built from the record.
+   The Speaker adds an addendum. The counts are read again from the record when the
+   minutes are published, so the draft shown here cannot change them. */
+const adjournForm = useForm({ minutes_body: '', from_record: true, addendum: '' });
+const minutesDraft = ref(null);
+const draftLoading = ref(false);
+const draftError = ref(null);
+async function loadMinutesDraft() {
+    if (!props.session) return;
+    draftLoading.value = true;
+    draftError.value = null;
+    try {
+        const r = await fetch(`/sessions/${props.session.id}/minutes-draft`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!r.ok) throw new Error(String(r.status));
+        minutesDraft.value = (await r.json()).draft ?? null;
+    } catch {
+        draftError.value = t('c_personal.mnr_draft_failed');
+    } finally {
+        draftLoading.value = false;
+    }
+}
+if (props.can.adjourn) loadMinutesDraft();
 function adjourn() {
     adjournForm.post(`/sessions/${props.session.id}/adjourn`, { preserveScroll: true });
 }
@@ -584,15 +605,23 @@ function adjourn() {
                         :processing-label="t('c_legislature_workspace.session_console.adjourning', 'Adjourning…')"
                         @submit="adjourn"
                     >
+                        <!-- Lane minutes-rooms (W-0692): the draft from the record, then the Speaker's addendum. -->
+                        <div class="mnr-draft" role="region" :aria-label="t('c_personal.mnr_draft_title')">
+                            <p class="gloss">{{ t('c_personal.mnr_draft_hint') }}</p>
+                            <p v-if="draftLoading" role="status">{{ t('c_personal.mnr_draft_loading') }}</p>
+                            <p v-else-if="draftError" role="alert">{{ draftError }}</p>
+                            <pre v-else-if="minutesDraft" class="mnr-draft-text">{{ minutesDraft.text }}</pre>
+                            <Btn type="button" variant="secondary" :disabled="draftLoading" @click="loadMinutesDraft">{{ t('c_personal.mnr_draft_refresh') }}</Btn>
+                        </div>
                         <Field
-                            :label="t('c_legislature_workspace.session_console.minutes_label', 'Minutes')"
-                            :hint="t('c_legislature_workspace.session_console.minutes_hint', 'Sealed to the public record; adjourning a quorum-met session re-arms CLK-02 from the meeting — the confirmation shows the re-armed deadline.')"
-                            :error="adjournForm.errors.minutes_body ?? adjournForm.errors.constitution"
+                            :label="t('c_personal.mnr_addendum_label')"
+                            :hint="t('c_personal.mnr_addendum_hint')"
+                            :error="adjournForm.errors.addendum ?? adjournForm.errors.minutes_body ?? adjournForm.errors.constitution"
                         >
                             <template #control="{ id, invalid, describedBy }">
                                 <textarea
                                     :id="id"
-                                    v-model="adjournForm.minutes_body"
+                                    v-model="adjournForm.addendum"
                                     class="field-input"
                                     rows="4"
                                     :aria-invalid="invalid ? 'true' : undefined"
@@ -670,6 +699,9 @@ function adjourn() {
 
 <style scoped>
 [id^="session-"] { scroll-margin-block-start: 8rem; }
+/* Lane minutes-rooms (W-0692): the draft minutes in the adjourn form. */
+.mnr-draft { display: grid; gap: var(--space-2); margin-block-end: var(--space-3); }
+.mnr-draft-text { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 24rem; overflow: auto; padding: var(--space-2); border: 1px solid var(--gov-border); border-radius: .4rem; }
 .session-record-motion { margin-block: var(--space-3); }
 .session-record-motion summary { cursor: pointer; padding-block: .6rem; }
 </style>
