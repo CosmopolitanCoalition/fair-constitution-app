@@ -9,6 +9,7 @@ use App\Services\Credentials\ServiceUses;
 use App\Services\Integrations\Integrations;
 use App\Services\Organizations\OrgDelegationService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -100,10 +101,8 @@ class BroadcastSchedules
             return ['error' => 'A scheduled broadcast can be at most '.self::MAX_HOURS.' hours long.', 'status' => 422];
         }
         // Lane post-org-join: one room holds one scheduled broadcast at a time. A schedule that ends when the next one starts does not overlap.
-        $overlaps = DB::table('broadcast_schedules')->where('room', $room)->whereIn('status', ['scheduled', 'running'])
-            ->where('starts_at', '<', $ends)->where('ends_at', '>', $starts)->exists();
-        if ($overlaps) {
-            return ['error' => 'Another broadcast is already scheduled in this room at that time. Choose a time that does not overlap it.', 'status' => 422];
+        if ($this->overlaps($room, $starts, $ends)) {
+            return ['error' => self::OVERLAP, 'status' => 422];
         }
 
         $accounts = collect($this->targets->accounts($uid))->keyBy('key');
@@ -130,7 +129,7 @@ class BroadcastSchedules
         }
 
         $id = (string) Str::uuid();
-        DB::table('broadcast_schedules')->insert([
+        $row = [
             'id' => $id, 'user_id' => $uid, 'owner_type' => $ownerType, 'owner_id' => $ownerId,
             'room' => $room, 'jurisdiction_id' => $jurisdiction,
             'title' => mb_substr(trim((string) ($d['title'] ?? '')) ?: 'Live room', 0, 160),
@@ -138,9 +137,32 @@ class BroadcastSchedules
             'scene_id' => $scene, 'on_node' => $onNode, 'targets' => json_encode($chosen),
             'starts_at' => $starts, 'ends_at' => $ends, 'status' => 'scheduled', 'attempts' => 0,
             'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ];
+        // Lane post-org-join: two requests for the same room at the same moment cannot both pass the overlap check.
+        // The check runs again under one lock per room, right before the row is written.
+        $written = Cache::lock('bcs-room:'.sha1($room), 10)->block(5, function () use ($room, $starts, $ends, $row) {
+            if ($this->overlaps($room, $starts, $ends)) {
+                return false;
+            }
+            DB::table('broadcast_schedules')->insert($row);
+
+            return true;
+        });
+        if (! $written) {
+            return ['error' => self::OVERLAP, 'status' => 422];
+        }
 
         return ['schedule' => DB::table('broadcast_schedules')->find($id)];
+    }
+
+    /** Lane post-org-join: the plain sentence for a schedule that overlaps another in the same room. */
+    private const OVERLAP = 'Another broadcast is already scheduled in this room at that time. Choose a time that does not overlap it.';
+
+    /** Lane post-org-join: does a scheduled or running schedule of this room overlap this time? Touching ends do not overlap. */
+    private function overlaps(string $room, Carbon $starts, Carbon $ends): bool
+    {
+        return DB::table('broadcast_schedules')->where('room', $room)->whereIn('status', ['scheduled', 'running'])
+            ->where('starts_at', '<', $ends)->where('ends_at', '>', $starts)->exists();
     }
 
     /** Cancel a schedule. A broadcast it already started is stopped with the same method the stop button uses. */

@@ -190,7 +190,7 @@ class OrgAccounts
             ->filter(fn ($r) => in_array($use, self::decodeUses($r->uses), true))
             ->map(fn ($r) => [
                 'id' => (string) $r->id, 'name' => (string) $r->name, 'service' => (string) $r->provider,
-                'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? $r->provider),
+                'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? OrgKeyServices::nameOf((string) $r->provider) ?? $r->provider),
             ])->values()->all();
     }
 
@@ -497,7 +497,11 @@ class OrgAccounts
         if ($row === null) {
             return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
         }
-        if (self::isKeyAccount($row)) { // lane post-org-join
+        if (self::isKeyAccount($row)) { // lane post-org-join: a person who may not use the accounts learns nothing about the account
+            if (! $this->mayUseAccounts($by, $organizationId)) {
+                return ['ok' => false, 'code' => 403, 'message' => 'Only an officer or a staff member of the organization uses its accounts.'];
+            }
+
             return ['ok' => false, 'code' => 422, 'message' => 'This account uses a key. It is tested when a post or a broadcast uses it.'];
         }
         $client = $this->client((string) $row->id, $by, 'read', $no);
@@ -875,7 +879,7 @@ class OrgAccounts
     {
         return [
             'id' => (string) $r->id, 'name' => (string) $r->name, 'service' => (string) $r->provider,
-            'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? $r->provider),
+            'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? OrgKeyServices::nameOf((string) $r->provider) ?? $r->provider),
             'uses' => self::decodeUses($r->uses), 'connected' => $r->connected_at !== null, 'connected_at' => $r->connected_at,
             'connected_by' => $r->connected_by ? ($names[(string) $r->connected_by] ?? 'Person') : null,
             'kind' => self::isKeyAccount($r) ? 'key' : 'oauth', // lane post-org-join
