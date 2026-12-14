@@ -103,6 +103,8 @@ class GeojsonDurableCache
     {
         Cache::tags(["revealed.{$legislatureId}"])->flush();
         self::deleteWhere('legislature_id', $legislatureId);
+        // Lane districts-read (W-0670): the stored districts page data goes with it.
+        \App\Support\DistrictsPageStore::clearLegislature($legislatureId);
     }
 
     /** Clear one scope's district results in both tiers (the per-ancestor flush). */
@@ -111,6 +113,9 @@ class GeojsonDurableCache
         $tag = "revealed.{$legislatureId}.{$mapKey}.{$scopeId}";
         Cache::tags([$tag])->flush();
         self::deleteWhere('scope_tag', $tag);
+        // Lane districts-read (W-0670): a change at one scope changes the page data of other
+        // scopes of the same legislature (seat sums, flags), so the whole legislature clears.
+        \App\Support\DistrictsPageStore::clearLegislature($legislatureId);
     }
 
     /** Clear the whole durable tier. Call beside Cache::flush() on import and restore. */
@@ -121,6 +126,9 @@ class GeojsonDurableCache
         } catch (Throwable) {
             // The table does not exist yet (migration pending): nothing to clear.
         }
+        // Lane districts-read (W-0670): an import or restore changes populations and shapes.
+        \App\Support\DistrictsPageStore::clearAll();
+        \App\Support\DistrictShapes::clear();
     }
 
     private static function fill(string $key, Closure $build, ?string $legislatureId = null, ?string $scopeTag = null): array

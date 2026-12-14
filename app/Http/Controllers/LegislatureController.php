@@ -489,10 +489,12 @@ class LegislatureController extends Controller
         // Resolve the district map to display (URL ?map= param → active → newest draft).
         $mapId = $this->getMapId($legislature_id, $request->query('map'));
 
+        // Column list, never the geometry: a large country's shape is megabytes on disk
+        // and this page reads only these fields of the scope row (W-0670).
         $scope = DB::table('jurisdictions')
             ->where('id', $scopeId)
             ->whereNull('deleted_at')
-            ->first();
+            ->first(['id', 'name', 'slug', 'parent_id', 'population', 'adm_level', 'iso_code']);
 
         abort_if(!$scope, 404, __('Scope jurisdiction not found.'));
 
@@ -600,7 +602,7 @@ class LegislatureController extends Controller
                     $parentRow = DB::table('jurisdictions')
                         ->where('id', $parentId)
                         ->whereNull('deleted_at')
-                        ->first();
+                        ->first(['id', 'parent_id']);
                     if (!$parentRow) break;
                     if ($isGiantScope((string) $parentId, $parentRow->parent_id !== null ? (string) $parentRow->parent_id : null)) {
                         $redirectScopeId = $parentId;
@@ -1292,6 +1294,37 @@ class LegislatureController extends Controller
             return $heavyCache;
         };
 
+        // Stored page data (lane districts-read, W-0670). The heavy block above runs once per
+        // map, scope and stamp; later reads take the stored result. The stamp is taken before
+        // the block runs, so data computed while a district changes is never used. Colors
+        // are not part of the stored truth: a stored result gets the current coloring, the
+        // same lookup the block itself makes.
+        $computeHeavy = $loadHeavy;
+        $storedHeavy  = null;
+        $pageStamp    = \App\Support\DistrictsPageStore::stamp($leg, $mapId);
+        $loadHeavy = function () use (&$storedHeavy, $computeHeavy, $legislature_id, $mapId, $scopeId, $pageStamp) {
+            if ($storedHeavy !== null) {
+                return $storedHeavy;
+            }
+            $computed = false;
+            $data = \App\Support\DistrictsPageStore::remember(
+                (string) $legislature_id, $mapId, (string) $scopeId, 'page', $pageStamp,
+                function () use ($computeHeavy, &$computed) {
+                    $computed = true;
+
+                    return $computeHeavy();
+                }
+            );
+            if (! $computed) {
+                $colorMap = $this->legislatureColorMap($legislature_id, $mapId);
+                foreach ($data['districts'] as $i => $d) {
+                    $data['districts'][$i]['color_index'] = $colorMap[$d['id']] ?? 0;
+                }
+            }
+
+            return $storedHeavy = $data;
+        };
+
         $massToolRunning = (bool) Cache::get("legislature.{$legislature_id}.mass_running", false);
 
         // All maps for this legislature — provides data for the map selector + comparison panel.
@@ -1361,7 +1394,9 @@ class LegislatureController extends Controller
         }
 
         return Inertia::render('Legislature/Districts', [
-            'jurisdictionContext' => ($ctxJ = \App\Models\Jurisdiction::find($leg->jurisdiction_id)) ? \App\Support\JurisdictionContext::for($ctxJ) : null,
+            // Column lists only: the model's parent chain loaded every ancestor's full row,
+            // geometry included (W-0670). Same shape as JurisdictionContext::for().
+            'jurisdictionContext' => \App\Support\DistrictsPageContext::forId((string) $leg->jurisdiction_id),
             'surface' => \App\Support\SurfaceMeta::for('legislature/districts'),
             'legislature' => [
                 'id'                   => $leg->id,
@@ -1378,12 +1413,23 @@ class LegislatureController extends Controller
                     ->whereNull('deleted_at')
                     ->exists(),
             ],
-            'scope' => (function () use ($scope) {
-                $bboxRow = DB::selectOne("
-                    SELECT ST_YMin(geom) AS south, ST_XMin(geom) AS west,
-                           ST_YMax(geom) AS north, ST_XMax(geom) AS east
-                    FROM jurisdictions WHERE id = ?
-                ", [$scope->id]);
+            'scope' => (function () use ($scope, $legislature_id) {
+                // The box reads the whole scope geometry. It changes only on a map import,
+                // which raises the node-wide counter, so it is stored once (W-0670).
+                $bboxRow = \App\Support\DistrictsPageStore::remember(
+                    (string) $legislature_id, null, (string) $scope->id, 'bbox',
+                    'bbox:'.\App\Support\DistrictsPageStore::generation(\App\Support\DistrictsPageStore::ALL),
+                    function () use ($scope): array {
+                        $row = DB::selectOne("
+                            SELECT ST_YMin(geom) AS south, ST_XMin(geom) AS west,
+                                   ST_YMax(geom) AS north, ST_XMax(geom) AS east
+                            FROM jurisdictions WHERE id = ?
+                        ", [$scope->id]);
+
+                        return ['row' => $row ? (array) $row : null];
+                    }
+                )['row'] ?? null;
+                $bboxRow = $bboxRow !== null ? (object) $bboxRow : null;
                 return [
                     'id'         => $scope->id,
                     'name'       => $scope->name,
@@ -2174,8 +2220,10 @@ class LegislatureController extends Controller
         ) {
 
         // The cascade giant set for this scope, inlined into every branch's
-        // gianthood gate (see giantDescendantIdList).
-        $giantIn = $this->giantDescendantIdList($scopeId, $legislature_id);
+        // gianthood gate. Every branch reaches a giant one or two levels below the
+        // scope, so the two-level set selects the same rows as the whole giant tree
+        // (W-0670: the whole tree cost one cascade call per giant at every depth).
+        $giantIn = $this->giantTwoLevelIdList($scopeId, $legislature_id);
 
         // Revealed layer returns one GeoJSON feature per constituent jurisdiction per district,
         // using each jurisdiction's own geometry (jurisdictions.geom) rather than a pre-computed
@@ -4108,6 +4156,44 @@ class LegislatureController extends Controller
         return "'" . implode("','", $valid) . "'";
     }
 
+    /**
+     * The giant children of a scope and the giant children of those giants, as the same
+     * inlinable id list giantDescendantIdList() returns (lane districts-read, W-0670).
+     * A query that only reaches giants one or two levels below the scope gets the same
+     * rows from this set as from the whole giant tree, at two levels of cascade calls.
+     */
+    private function giantTwoLevelIdList(string $scopeId, string $legislatureId): string
+    {
+        $seen  = [$scopeId => true];
+        $level = [];
+        foreach ($this->districting->giantChildrenForScope($scopeId, $legislatureId) as $childId => $_) {
+            $childId = (string) $childId;
+            if (! isset($seen[$childId])) {
+                $seen[$childId] = true;
+                $level[] = $childId;
+            }
+        }
+        $ids = $level;
+        foreach ($level as $giantId) {
+            foreach ($this->districting->giantChildrenForScope($giantId, $legislatureId) as $childId => $_) {
+                $childId = (string) $childId;
+                if (! isset($seen[$childId])) {
+                    $seen[$childId] = true;
+                    $ids[] = $childId;
+                }
+            }
+        }
+        $valid = array_values(array_filter(
+            $ids,
+            fn ($id) => preg_match('/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/', $id)
+        ));
+        if ($valid === []) {
+            return "'00000000-0000-0000-0000-000000000000'";
+        }
+
+        return "'" . implode("','", $valid) . "'";
+    }
+
     // Public since 2026-08-29: the paradigm-compliant map sweep (map:sweep +
     // MapScopeLaneJob) enumerates its work pile through this exact closure.
     public function resolveMassScopeIds(
@@ -4361,7 +4447,7 @@ class LegislatureController extends Controller
     public function districtsAt(Request $request, string $legislature_id): JsonResponse
     {
         $scopeId = $request->query('scope');
-        if (!$scopeId) {
+        if (!$scopeId || !is_string($scopeId)) {
             return response()->json(['error' => __('scope parameter required')], 422);
         }
 
@@ -4377,10 +4463,22 @@ class LegislatureController extends Controller
         // Constitutional thresholds (substituted for legacy 9.5 literal).
         $giantThreshold = ConstitutionalDefaults::giantThreshold($leg->jurisdiction_id);
 
-        $scope = DB::table('jurisdictions')->where('id', $scopeId)->first();
+        // Column list, never the geometry (W-0670).
+        $scope = DB::table('jurisdictions')->where('id', $scopeId)->first(['id', 'name', 'iso_code', 'adm_level']);
         if (!$scope) {
             return response()->json(['error' => __('Scope not found')], 404);
         }
+
+        $atMapId = $this->getMapId($legislature_id, $request->query('map'));
+
+        // Stored page data (lane districts-read, W-0670): computed once per map, scope and
+        // stamp. A stored result gets the current coloring, the same lookup the block makes.
+        $atComputed = false;
+        $atPayload = \App\Support\DistrictsPageStore::remember(
+            (string) $legislature_id, $atMapId, (string) $scopeId, 'at',
+            \App\Support\DistrictsPageStore::stamp($leg, $atMapId),
+            function () use (&$atComputed, $legislature_id, $leg, $scopeId, $scope, $atMapId, $rootPop, $totalSeats, $rootQuota, $giantThreshold): array {
+        $atComputed = true;
         // Replicate show()'s ancestor-chain logic so "USA CAL 01" appears consistently
         // in the lazy-loaded sidebar at all scope levels, not just "CAL 01".
         $atAncestors = DB::select("
@@ -4407,44 +4505,14 @@ class LegislatureController extends Controller
             }
         }
 
-        $atMapId = $this->getMapId($legislature_id, $request->query('map'));
-
         // Fetch all member rows for districts belonging to this scope.
         // Phase 4 sub-districts do NOT store jurisdiction_id = scopeId; instead they
         // are identified by their member jurisdictions' parentage:
         //   Branch 1 (ADM2 members): j.parent_id = scopeId
         //   Branch 2 (ADM3 members): j.parent_id.parent_id = scopeId
-        $dmRows = DB::table('legislature_districts AS ld')
-            ->join('legislature_district_jurisdictions AS ldj', 'ldj.district_id', '=', 'ld.id')
-            ->join('jurisdictions AS j', function ($join) {
-                $join->on('j.id', '=', 'ldj.jurisdiction_id')
-                     ->whereNull('j.deleted_at');
-            })
-            ->where('ld.legislature_id', $legislature_id)
-            ->whereNull('ld.deleted_at')
-            ->when($atMapId, fn($q) => $q->where('ld.map_id', $atMapId))
-            ->where(function ($q) use ($scopeId) {
-                // ADM2: member is a direct child of scope
-                $q->where('j.parent_id', $scopeId)
-                  // ADM3: member's parent is a direct child of scope
-                  ->orWhereExists(function ($sub) use ($scopeId) {
-                      $sub->from('jurisdictions AS parent')
-                          ->whereColumn('parent.id', 'j.parent_id')
-                          ->where('parent.parent_id', $scopeId)
-                          ->whereNull('parent.deleted_at');
-                  });
-            })
-            ->select(
-                'ld.id', 'ld.seats', 'ld.district_number', 'ld.actual_population',
-                'ld.fractional_seats', 'ld.floor_override',
-                'ld.convex_hull_ratio', 'ld.is_contiguous',
-                'j.id AS jid', 'j.name AS jname', 'j.iso_code AS jiso', 'j.adm_level AS jadm',
-                'j.population AS jpop',
-                DB::raw('(SELECT COUNT(*) FROM jurisdictions c WHERE c.parent_id = j.id AND c.deleted_at IS NULL) AS jchild_count'),
-                DB::raw('(SELECT jsc.population FROM jurisdictions jsc WHERE jsc.id = ld.jurisdiction_id AND jsc.deleted_at IS NULL) AS scope_pop'),
-                DB::raw('(SELECT COUNT(*) FROM jurisdictions jcc WHERE jcc.parent_id = ld.jurisdiction_id AND jcc.deleted_at IS NULL) AS scope_child_count')
-            )
-            ->get();
+        // One pass (W-0670): the child counts and district-scope figures come from two
+        // grouped reads over the whole row set instead of three subqueries per row.
+        $dmRows = \App\Support\DistrictsAtReader::memberRows((string) $legislature_id, $atMapId, (string) $scopeId);
 
         $dmap = [];
         foreach ($dmRows as $row) {
@@ -4530,64 +4598,17 @@ class LegislatureController extends Controller
         // re-derived flat share. has_districts uses member-based lookup (same
         // ADM2/ADM3 logic as $dmRows above) so it correctly detects Phase 4
         // sub-districts rather than relying on jurisdiction_id FK.
-        $giantIn4 = $this->giantDescendantIdList($scopeId, $legislature_id);
-        $childRows = DB::select("
-            SELECT
-                j.id, j.name, j.iso_code, j.adm_level, j.population,
-                -- type_a_apportioned populated via computeSeatBudget() in PHP
-                -- after this select returns. See the show() handler for
-                -- rationale — the gated cascade handles giants correctly.
-                NULL                                              AS type_a_apportioned,
-                (CAST(j.population AS numeric) * :total_seats / :root_pop) AS fractional_seats,
-                (SELECT COUNT(*) FROM jurisdictions c
-                 WHERE c.parent_id = j.id AND c.deleted_at IS NULL) AS child_count,
-                EXISTS (
-                    SELECT 1
-                    FROM legislature_districts ld2
-                    JOIN legislature_district_jurisdictions ldj2 ON ldj2.district_id = ld2.id
-                    JOIN jurisdictions jm ON jm.id = ldj2.jurisdiction_id AND jm.deleted_at IS NULL
-                    WHERE ld2.legislature_id = :leg_id
-                      AND ld2.deleted_at IS NULL
-                      AND (
-                          jm.parent_id = j.id
-                          OR EXISTS (
-                              SELECT 1 FROM jurisdictions jp
-                              WHERE jp.id = jm.parent_id
-                                AND jp.parent_id = j.id
-                                AND jp.deleted_at IS NULL
-                          )
-                      )
-                ) AS has_districts,
-                COALESCE((
-                    SELECT SUM(ld3.seats)
-                    FROM legislature_districts ld3
-                    JOIN legislature_district_jurisdictions ldj3 ON ldj3.district_id = ld3.id
-                    JOIN jurisdictions jm3 ON jm3.id = ldj3.jurisdiction_id AND jm3.deleted_at IS NULL
-                    WHERE ld3.legislature_id = :leg_id2
-                      AND ld3.deleted_at IS NULL
-                      AND (
-                          jm3.parent_id = j.id
-                          OR EXISTS (
-                              SELECT 1 FROM jurisdictions jp3
-                              WHERE jp3.id = jm3.parent_id
-                                AND jp3.parent_id = j.id
-                                AND jp3.deleted_at IS NULL
-                          )
-                      )
-                ), 0) AS child_assigned_seats
-            FROM jurisdictions j
-            WHERE j.parent_id = :scope_id
-              AND j.deleted_at IS NULL
-              AND j.id IN ({$giantIn4})
-        ", [
-            'total_seats'     => $totalSeats,
-            'root_pop'        => $rootPop,
-            'leg_id'          => $legislature_id,
-            'leg_id2'         => $legislature_id,
-            'scope_id'        => $scopeId,
-            // total_seats2/root_pop2/giant_threshold removed 2026-08-10: the
-            // gate is {$giantIn4} (cascade) now, not a flat share.
-        ]);
+        // One pass (W-0670). The giants are the cascade's giant CHILDREN of the scope: the rows
+        // below are direct children only, so the old walk of the whole giant tree under the
+        // scope (one cascade call per giant at every depth) selected exactly this set.
+        $uuidShapeAt = '/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/';
+        $giantChildIdsAt = array_values(array_filter(
+            array_map('strval', array_keys($this->districting->giantChildrenForScope((string) $scopeId, $legislature_id))),
+            fn ($id) => $id !== (string) $scopeId && preg_match($uuidShapeAt, $id)
+        ));
+        $childRows = \App\Support\DistrictsAtReader::giantRows(
+            (string) $legislature_id, (string) $scopeId, $giantChildIdsAt, $totalSeats, (int) $rootPop
+        );
 
         $giants = [];
         foreach ($childRows as $c) {
@@ -4660,7 +4681,17 @@ class LegislatureController extends Controller
             ];
         }
 
-        return response()->json(compact('districts', 'giants'));
+        return compact('districts', 'giants');
+            }
+        );
+        if (! $atComputed) {
+            $colorMap = $this->legislatureColorMap($legislature_id, $atMapId);
+            foreach ($atPayload['districts'] as $i => $d) {
+                $atPayload['districts'][$i]['color_index'] = $colorMap[$d['id']] ?? 0;
+            }
+        }
+
+        return response()->json($atPayload);
     }
 
     /**
