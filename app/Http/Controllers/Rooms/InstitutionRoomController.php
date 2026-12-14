@@ -115,6 +115,10 @@ class InstitutionRoomController extends Controller
         $room = $this->room($request, MatrixRoom::ENTITY_BOARD, $board->id, false);
         $record = $board->boardable_type === Board::BOARDABLE_ORGANIZATIONS
             ? '/organizations/'.$board->boardable_id.'/board-elections' : '/departments/'.$board->boardable_id;
+        // Lane org-proceedings (W-0697): a signed-out visitor of a public organization board reads its proceedings record.
+        if ($request->user() === null && $board->boardable_type === Board::BOARDABLE_ORGANIZATIONS) {
+            $record = '/organizations/'.$board->boardable_id.'/proceedings';
+        }
 
         return $this->page($request, 'board', __('Board meeting'), $board->jurisdictionId(), $board->id, $room,
             $rows, $seats->count() > self::ROSTER_LIMIT, $record, '/rooms/board/'.$board->id.'/call-token', $canJoin);

@@ -395,6 +395,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/organizations/mine', [$bh, 'organizations'])->name('bodies.organizations');
     Route::get('/organizations/{organization}/members', [$bh, 'members'])->whereUuid('organization')->name('bodies.organization.members');
 });
+// Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
+Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])
+    ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.organization');
+Route::post('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actOrganization'])
+    ->whereUuid('organization')->middleware(['auth', 'throttle:30,1,opr-act'])->name('proceedings.organization.act');
+Route::get('/household/{household}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'household'])
+    ->whereUuid('household')->middleware('throttle:60,1,opr-read')->name('proceedings.household');
+Route::post('/household/{household}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actHousehold'])
+    ->whereUuid('household')->middleware(['auth', 'throttle:30,1,opr-act'])->name('proceedings.household.act');
 // Posts with a chosen audience (W-0541): the home feed, replies, reactions, circles, hide and report.
 Route::middleware('auth')->prefix('posts')->group(function () {
     $p = \App\Http\Controllers\Personal\PostsController::class;
@@ -2335,7 +2344,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/rooms/court/{case}', [\App\Http\Controllers\Rooms\InstitutionRoomController::class, 'court'])
         ->whereUuid('case')->name('rooms.court')->withoutMiddleware('auth');
     Route::get('/rooms/board/{board}', [\App\Http\Controllers\Rooms\InstitutionRoomController::class, 'board'])
-        ->whereUuid('board')->name('rooms.board');
+        ->whereUuid('board')->name('rooms.board')->withoutMiddleware('auth'); // lane org-proceedings (W-0697): the controller refuses a guest on a private board
     Route::post('/rooms/chamber/{legislature}/floor', [\App\Http\Controllers\Rooms\RoomFloorController::class, 'chamber'])
         ->whereUuid('legislature')->name('rooms.chamber.floor');
     Route::post('/rooms/court/{case}/floor', [\App\Http\Controllers\Rooms\RoomFloorController::class, 'court'])

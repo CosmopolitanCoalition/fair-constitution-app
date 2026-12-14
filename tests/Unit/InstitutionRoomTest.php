@@ -164,13 +164,34 @@ final class InstitutionRoomTest extends TestCase
         } catch (HttpException $error) { self::assertSame(403, $error->getStatusCode()); }
     }
 
-    public function test_board_route_keeps_auth_middleware_so_a_guest_is_redirected_not_rendered(): void
+    public function test_board_route_lets_a_guest_reach_the_controller_which_decides(): void
     {
-        // The controller renders a public body's board for a signed-in non-member;
-        // a guest never reaches it because the route keeps auth middleware.
+        // Lane org-proceedings (W-0697): an organization may choose public meetings, and then a
+        // signed-out visitor opens its board room. The route lets a guest through; the controller
+        // refuses a guest on a private board (test_private_board_page_rejects_guests_... above).
         $route = app('router')->getRoutes()->getByName('rooms.board');
         self::assertNotNull($route);
-        self::assertContains('auth', $route->gatherMiddleware());
+        self::assertNotContains('auth', $route->gatherMiddleware());
+    }
+
+    public function test_organization_that_chose_public_meetings_opens_its_board_room_to_a_visitor_until_it_turns_private(): void
+    {
+        // Lane org-proceedings (W-0697): public is the organization's own choice; private closes it again at the next read.
+        $this->boardableTables();
+        DB::table('organizations')->insert(['id' => 'org', 'jurisdiction_id' => null, 'is_cgc' => false, 'settings' => json_encode(['meetings_public' => true])]);
+        $this->room('board', 'board', false);
+        $this->stubEmptyRoster();
+        $this->provisioner->expects($this->never())->method('ensureFor');
+        $response = $this->controller->board($this->request(null), $this->orgBoard(false));
+        $props = (new \ReflectionProperty($response, 'props'))->getValue($response);
+        self::assertFalse($props['canJoin']);
+        self::assertSame('/organizations/org/proceedings', $props['recordHref']);
+
+        DB::table('organizations')->where('id', 'org')->update(['settings' => json_encode(['meetings_public' => false])]);
+        try {
+            $this->controller->board($this->request(null), $this->orgBoard(false));
+            self::fail('A private organization board refuses a visitor again.');
+        } catch (HttpException $error) { self::assertSame(403, $error->getStatusCode()); }
     }
 
     public function test_board_token_uses_derived_room_and_current_member_identity(): void
@@ -408,6 +429,7 @@ final class InstitutionRoomTest extends TestCase
                 $t->string('id')->primary();
                 $t->string('jurisdiction_id')->nullable();
                 $t->boolean('is_cgc')->default(false);
+                $t->text('settings')->nullable(); // lane org-proceedings: the organization's own dials
                 $t->softDeletes();
             });
         }

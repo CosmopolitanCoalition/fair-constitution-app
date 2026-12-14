@@ -120,6 +120,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
         <section v-for="h in shownHouseholds()" :key="h.id" class="app-setting-card" :aria-labelledby="`hh-${h.id}`">
             <h3 :id="`hh-${h.id}`">{{ h.name }} <span class="settings-pill">{{ t(`c_personal.hh_role_${h.my_role}`) }}</span></h3>
             <BodyAgenda v-if="focusId" :src="`/household/${h.id}/home`" />
+            <!-- Lane org-proceedings (W-0699): the household's motions, meetings and internal disputes. -->
+            <p><Link :href="`/household/${h.id}/proceedings`">{{ t('c_personal.opr_link') }}</Link></p>
 
             <h4>{{ t('c_personal.hh_people') }}</h4>
             <ul class="settings-list">

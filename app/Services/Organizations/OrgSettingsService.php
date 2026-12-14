@@ -39,11 +39,15 @@ use RuntimeException;
  */
 class OrgSettingsService
 {
-    /** @var array<string, array{type: string, min: float|int, max: float|int}> */
+    /** @var array<string, array{type: string, min: float|int, max: float|int, options?: list<string>}> */
     public const KEYS = [
         'board_nomination_window_days' => ['type' => 'int',     'min' => 1, 'max' => 90],
         'dues_amount'                  => ['type' => 'decimal', 'min' => 0, 'max' => 1_000_000],
         'dues_period_days'             => ['type' => 'int',     'min' => 1, 'max' => 3650],
+        // Lane org-proceedings (W-0697, W-0699): board and group meetings public or private
+        // (private when absent), and the rule the members' motions pass under (majority when absent).
+        'meetings_public'              => ['type' => 'bool',    'min' => 0, 'max' => 1],
+        'motion_rule'                  => ['type' => 'choice',  'min' => 0, 'max' => 0, 'options' => ['majority', 'supermajority', 'unanimity']],
     ];
 
     public function __construct(private AuditService $audit) {}
@@ -99,6 +103,18 @@ class OrgSettingsService
             // Store as a canonical money string (numeric(24,6)) so a formatter
             // never has to arithmetic it — the prop contract's money rule.
             $value = sprintf('%.6f', (float) $value);
+        } elseif ($rule['type'] === 'bool') {
+            // Lane org-proceedings: a yes or no setting is stored as true or false.
+            $parsed = is_bool($value) ? $value : filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+            if ($parsed === null) {
+                throw new InvalidArgumentException("[{$key}] takes yes or no.");
+            }
+            $value = $parsed;
+        } elseif ($rule['type'] === 'choice') {
+            // Lane org-proceedings: a choice setting takes one of its listed words.
+            if (! is_string($value) || ! in_array($value, $rule['options'] ?? [], true)) {
+                throw new InvalidArgumentException("[{$key}] takes one of: ".implode(', ', $rule['options'] ?? []).'.');
+            }
         }
 
         // Merge onto the PERSISTED settings, not the in-memory model: a stale
