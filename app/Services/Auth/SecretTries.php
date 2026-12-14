@@ -191,9 +191,12 @@ class SecretTries
         return 'secret-tries:'.$kind.':'.$count.':'.$rest;
     }
 
-    /** Subjects are compared lower case and without outer spaces, so "Ann@x" and "ann@x " are one account. */
+    /**
+     * Subjects are compared lower case and without outer spaces, so "Ann@x" and "ann@x " are one account.
+     * The hash is keyed with the node's app key, so a stored hash cannot be matched against a list of emails.
+     */
     private function hashOf(?string $value): string
     {
-        return hash('sha256', mb_strtolower(trim((string) $value)));
+        return hash_hmac('sha256', mb_strtolower(trim((string) $value)), (string) config('app.key'));
     }
 }

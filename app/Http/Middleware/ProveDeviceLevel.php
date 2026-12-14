@@ -21,16 +21,24 @@ class ProveDeviceLevel
 {
     public function handle(Request $request, Closure $next, string $level = 'S1')
     {
+        // Lane sec-signin (W-0655): wrong keys are counted per address with the other API key doors, and a key
+        // of a closed or deceased account gets the same answer as a key that is not live.
+        $tries = app(\App\Services\Auth\SecretTries::class);
+        abort_if($tries->held('api_key', null, $request), 429, 'Too many wrong keys from this address. Wait, then try again.');
         $key = ApiKeys::find((string) $request->bearerToken());
-        abort_unless($key, 401, 'This device has no live key. Pair it again.');
+        $user = $key ? User::query()->find($key->user_id) : null;
+        if (! $key || ! $user || in_array((string) $user->status, ['closed', 'deceased'], true)) {
+            if ((string) $request->bearerToken() !== '') {
+                $tries->fail('api_key', null, $request, $user ? (string) $user->getKey() : null);
+            }
+            abort(401, 'This device has no live key. Pair it again.');
+        }
         $identity = app(DeviceIdentity::class);
         $device = $identity->ofKey((string) $key->id);
         abort_unless($device, 403, 'This key does not belong to a paired device.');
         $refusal = $identity->prove((string) $key->id, DeviceIdentity::level($level) ?? 'S3');
         abort_if($refusal === 'revoked', 401, 'This device was removed. Pair it again.');
         abort_if($refusal !== null, 403, 'This device may not do this. Its level is too low.');
-        $user = User::query()->find($key->user_id);
-        abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 401, 'Account unavailable.');
         $request->setUserResolver(fn () => $user);
         $request->attributes->set('api_key_id', $key->id);
         $request->attributes->set('device', $device);
