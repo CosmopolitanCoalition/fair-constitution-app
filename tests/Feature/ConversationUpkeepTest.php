@@ -247,6 +247,31 @@ class ConversationUpkeepTest extends TestCase
         $this->assertContains($secondSeq, $outside);
     }
 
+    public function test_turns_past_the_window_a_request_sends_fold_even_under_the_size_limit(): void
+    {
+        // A large model: short turns never pass the size limit. A request still sends only the newest 12 turns.
+        config(['assistant.upkeep.context_tokens' => 100000, 'assistant.history_turns' => 12]);
+        $ann = $this->person('ann@example.test');
+        $uid = (string) $ann->id;
+        $one = app(OneConversation::class);
+        $device = $one->device(null);
+        // The first turn is a tool answer. Once it is outside the window it is sent in no form, so it may fold.
+        $one->append($uid, 'assistant', 'Your next meeting is at nine.', 'typed', $device, [], 'agenda');
+        for ($i = 2; $i <= 12; $i++) {
+            $one->append($uid, $i % 2 ? 'assistant' : 'user', "Short turn $i", 'typed', $device);
+        }
+        $this->assertSame(0, DB::table('assistant_conversation_summaries')->count(), 'twelve turns fit the window');
+
+        // The thirteenth turn passes the window. The older turns fold down to half the window.
+        $one->append($uid, 'assistant', 'Short turn 13', 'typed', $device);
+        $s = DB::table('assistant_conversation_summaries')->first();
+        $this->assertNotNull($s);
+        $this->assertSame(7, (int) $s->turns_covered);
+        $c = $this->conversationOf($ann);
+        $this->assertSame(6, app(ConversationUpkeep::class)->pending($c, $uid)->count());
+        $this->assertSame(13, DB::table('assistant_messages')->where('conversation_id', $c->id)->count(), 'a fold removes no turn');
+    }
+
     public function test_the_meter_shows_real_counts_and_marks_estimates(): void
     {
         $ann = $this->person('ann@example.test');

@@ -4965,5 +4965,7 @@
   "cvu_no_guide": "You have no guide notes yet. Write one in the Guide section of your notes.",
   "cvu_notes_link": "Open notes",
   "cvu_first_cut": "This note has {chars} characters. Only the first {cap} are sent.",
-  "cvu_first_fits": "This note has {chars} characters. All of it is sent. The cap is {cap}."
+  "cvu_first_fits": "This note has {chars} characters. All of it is sent. The cap is {cap}.",
+  "cvu_you": "You",
+  "cvu_assistant": "Assistant"
 }

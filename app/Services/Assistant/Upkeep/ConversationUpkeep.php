@@ -78,6 +78,12 @@ class ConversationUpkeep
         return max(1, (int) floor($this->contextTokens() * $this->fraction($userId)));
     }
 
+    /** The number of stored turns one request sends with it: the smaller of the two caps on history. */
+    public function window(): int
+    {
+        return max(4, min(OneConversation::HISTORY, (int) config('assistant.history_turns', OneConversation::HISTORY)));
+    }
+
     /**
      * The turns outside the summary, oldest first. The read is bounded: OneConversation keeps at
      * most MAX_TURNS turns in a conversation.
@@ -123,14 +129,19 @@ class ConversationUpkeep
 
     /**
      * The turns to fold now, oldest first, or null when no fold is due. A fold is due when the
-     * size passes the limit. The newest turns that fit in the keep share stay whole, at least two.
+     * size passes the limit, or when more turns are outside the summary than one request sends.
+     * The newest turns that fit in the keep share stay whole, at least two.
      * The fold stops before the first turn that must stay: a waiting approval or the newest tool answer.
      */
     public function plan(object $conversation, string $userId, bool $evenUnderLimit = false): ?Collection
     {
         $pending = $this->pending($conversation, $userId)->values();
         $limit = $this->limit($userId);
-        if ($pending->count() < 3 || (! $evenUnderLimit && $this->size($conversation, $pending) <= $limit)) {
+        // A request sends only the newest turns of the window. A turn outside the summary and outside the
+        // window would reach the model in no form, so passing the window makes a fold due too.
+        $window = $this->window();
+        $overWindow = $pending->count() > $window;
+        if ($pending->count() < 3 || (! $evenUnderLimit && ! $overWindow && $this->size($conversation, $pending) <= $limit)) {
             return null;
         }
         $keepBudget = (int) floor($limit * min(0.9, max(0.1, (float) config('assistant.upkeep.keep_fraction', 0.5))));
@@ -145,7 +156,11 @@ class ConversationUpkeep
             $kept += $t;
             $cut--;
         }
-        $cut = min($cut, $this->firstKept($pending, $userId));
+        if ($overWindow) {
+            // Fold down to half the window at once, so a fold is not asked of the model on every turn.
+            $cut = max($cut, $pending->count() - intdiv($window, 2));
+        }
+        $cut = min($cut, $this->firstKept($pending, $userId, $window));
         if ($cut < 2) {
             return null;
         }
@@ -154,11 +169,12 @@ class ConversationUpkeep
     }
 
     /** The index of the first turn that must stay whole, or the count when none must. */
-    private function firstKept(Collection $pending, string $userId): int
+    private function firstKept(Collection $pending, string $userId, int $window): int
     {
         $first = $pending->count();
-        // The newest answer that came from a tool stays: the model may still need its result.
-        for ($i = $pending->count() - 1; $i >= 0; $i--) {
+        // The newest answer that came from a tool stays while it is inside the window a request sends: the
+        // model may still need its result. An older one is sent in no form, so the summary is its only place.
+        for ($i = $pending->count() - 1; $i >= max(0, $pending->count() - $window); $i--) {
             if (! empty($pending[$i]->tool) && $pending[$i]->role === 'assistant') {
                 $first = $i;
                 break;

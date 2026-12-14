@@ -110,7 +110,7 @@ async function foldNow() {
                     <p v-if="opened.carries_earlier" class="muted">{{ t('c_personal.cvu_carries_earlier') }}</p>
                     <p class="muted">{{ t('c_personal.cvu_covers', { turns: opened.turns_covered, shown: opened.turns_shown }) }}</p>
                     <ol class="cvu-turns">
-                        <li v-for="m in opened.turns" :key="m.id"><strong>{{ m.role === 'user' ? t('c_node.drawer.you', 'You') : t('c_node.drawer.assistant', 'Assistant') }}:</strong> {{ m.text }}</li>
+                        <li v-for="m in opened.turns" :key="m.id"><strong>{{ m.role === 'user' ? t('c_personal.cvu_you') : t('c_personal.cvu_assistant') }}:</strong> {{ m.text }}</li>
                     </ol>
                 </div>
             </div>
