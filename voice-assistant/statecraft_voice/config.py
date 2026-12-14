@@ -22,6 +22,9 @@ DEFAULTS = {
     "wake_cutoff": 0.8,          # probability needed to wake
     "wake_cutoff_speaking": 0.8,  # same while the assistant speaks: its own voice is echo cancelled
     "silence_ms": 1400,          # quiet that ends a request
+    "mid_sentence_ms": 2600,     # quiet that ends a request when the words so far stop mid sentence ("and", "the", a comma)
+    "listen_max_s": 60,          # longest single request
+    "no_mic_s": 6,               # seconds with no sound data before the loop says the microphone is not working
     "followup_s": 6,             # listen without the wake word after a question
     "max_followups": 3,
     "wait_s": 6.0,               # wait for the first word after the wake word

@@ -7,7 +7,11 @@ Route: a few exact commands run here with no model (stop, time, date). Everythin
 the person's rights before every tool run.
 
 The wake word during speech stops the speech and starts a new turn. After an answer that asks a question,
-the microphone stays open for a few seconds without the wake word. No audio is stored. Logs hold counts only.
+the microphone stays open for a few seconds without the wake word. After an answer that asks for approval,
+the next yes or no is taken without the wake word for a few seconds, and only in the same listening session.
+After any other answer the microphone closes. A request ends on a real pause (listening.py), within the
+limits of the settings. Every failure is said and shown in one plain sentence (failures.py).
+No audio is stored. Logs hold counts only.
 The recording, echo and silence rules come from the Voyager loop that ran on the living room TV box.
 """
 import collections
@@ -20,11 +24,12 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import apps, audio, screen, wyoming
+from . import apps, audio, failures, listening, screen, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
@@ -32,6 +37,8 @@ STATE = os.path.join(STATE_DIR, "loop.json")
 FLOOR = {"v": 15.0}         # running estimate of the room noise
 SPOKE = {"text": "", "t": 0.0, "end": 0.0}
 INTR = {"t": 0.0}
+SESSION = {"id": ""}          # one listening session: from the wake word until the microphone closes
+LAST = {"stt_failed": False}  # speech to text failed in the last request
 HISTORY = collections.deque(maxlen=8)
 MISS = "I did not catch that. Please say it again."
 
@@ -45,8 +52,9 @@ def log(*a):
     print(*a, flush=True)
 
 
-def publish(state, heard="", reply=None):
-    screen.show(state, heard or None, reply)
+def publish(state, heard="", reply=None, mic=None, fault=None, window=None):
+    """Tells the screen the state. The node shows the microphone open only while it records a request."""
+    screen.show(state, heard or None, reply, mic=mic, fault=fault, window=window)
     try:
         os.makedirs(STATE_DIR, exist_ok=True)
         tmp = STATE + ".tmp"
@@ -55,6 +63,15 @@ def publish(state, heard="", reply=None):
         os.replace(tmp, STATE)
     except OSError:
         pass
+
+
+def fault(code, speak=True, mic=None):
+    """One failure: shown on the screen and said in one plain sentence that says what to do."""
+    text = failures.sentence(code)
+    log("failure:", code)
+    publish("error", reply=text, mic=mic, fault=code)
+    if speak and code != "tts_down":
+        say(text)
 
 
 def thresholds():
@@ -104,6 +121,7 @@ class Mic:
     """ffmpeg reads the source through PipeWire. A thread keeps the pipe empty and queues 64 ms chunks."""
     def __init__(self):
         self.q = queue.Queue(maxsize=400)
+        self.last = time.time()   # when the last sound data came; no data for a while means no microphone
         threading.Thread(target=self._run, daemon=True).start()
 
     def _run(self):
@@ -115,6 +133,7 @@ class Mic:
                     b = p.stdout.read(CHUNK)
                     if len(b) < CHUNK:
                         break
+                    self.last = time.time()
                     try:
                         self.q.put_nowait(b)
                     except queue.Full:
@@ -169,17 +188,22 @@ class Detectors:
         return hit
 
 
-def record(mic, wait_s, silence_ms, max_s=40, before=""):
-    """Listen to one request. Returns (text, heard_speech, seconds)."""
+def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", window=None):
+    """Listen to one request. Returns (text, heard_speech, seconds).
+    The request ends on a real pause: silence_ms, or mid_sentence_ms when the words so far stop mid sentence.
+    It never runs past max_s, or listen_max_s from the settings."""
+    cfg = dict(settings(), silence_ms=silence_ms)
+    limit = float(max_s or cfg["listen_max_s"])
+    LAST["stt_failed"] = False
     buf = bytearray()
     t0 = time.time()
     started, loud_run, last_loud = False, 0, 0.0
     SPEECH, QUIET = thresholds()
     if not before:
-        publish("listening")
+        publish(state, window=window)
     phrases, seg = Phrases(before), None
     log("record: speech above %d, quiet below %d (noise floor %d)" % (SPEECH, QUIET, FLOOR["v"]))
-    while time.time() - t0 < max_s:
+    while time.time() - t0 < limit:
         c = mic.get(0.5)
         if c is None:
             continue
@@ -197,20 +221,26 @@ def record(mic, wait_s, silence_ms, max_s=40, before=""):
             loud_run = 0
         if not started:
             if now - t0 > wait_s:
+                phrases.finish()   # nothing to write down: the writer thread ends
                 return "", False, 0.0
             continue
         if seg is not None and now - last_loud > 0.45 and r < QUIET:   # a pause: write this phrase down now
             phrases.add(bytes(buf[seg:]))
             seg = None
-        if now - last_loud > silence_ms / 1000.0 and r < QUIET:
-            break
+        if r < QUIET:
+            end = listening.ended(now - last_loud, now - t0, phrases.text(), cfg, max_s=limit)
+            if end:
+                log("request ended:", end)
+                break
     secs = len(buf) / float(RATE * 2)
     if not started:
+        phrases.finish()
         return "", False, secs
     t_stop = time.time()
     if seg is not None:
         phrases.add(bytes(buf[seg:]))
     text = clean(phrases.finish())
+    LAST["stt_failed"] = phrases.failed > 0 and not text
     log("speech to text finished %.1f s after you stopped" % (time.time() - t_stop))
     return text, True, secs
 
@@ -221,6 +251,7 @@ class Phrases:
     work. The larger engine is used only when the streaming one fails."""
     def __init__(self, before=""):
         self.before, self.words, self.q = before, [], queue.Queue()
+        self.failed = 0
         self.th = threading.Thread(target=self._run, daemon=True)
         self.th.start()
 
@@ -242,6 +273,7 @@ class Phrases:
                 self.words.append(self._one(pcm).strip())
             except Exception as e:
                 log("speech to text failed:", type(e).__name__, str(e)[:80])
+                self.failed += 1
                 continue
             shown = (self.before.strip() + " " + HEYJ.sub("", self.text())).strip()
             if shown:
@@ -274,7 +306,10 @@ def dictate(mic):
     while time.time() - t0 < int(settings()["dictate_max_s"]):
         done = " ".join(words)
         screen.show("dictating", done)
-        text, heard, _ = record(mic, 15.0, 1200, max_s=45, before=done or " ")
+        text, heard, _ = record(mic, 15.0, 1200, max_s=45, before=done or " ", state="dictating")
+        if not text and LAST["stt_failed"]:
+            fault("stt_down")
+            return
         if not text:
             silent += 1
             if silent >= 2:
@@ -308,20 +343,29 @@ def local_intent(norm):
     return None
 
 
-def route(text):
-    """Returns (spoken reply, asked_question)."""
+def route(text, wakeless=False):
+    """Sends the words to Statecraft. Returns a dict: speech (the words to say), follow (the answer asked
+    a question), window (seconds to wait for a spoken yes or no after an approval question, 0 for none),
+    fault (a failure code or None) and ignored (the node did not take words said without the wake word)."""
     zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
-    body = json.dumps({"message": text, "history": list(HISTORY), "tz": zone}).encode()
-    req = urllib.request.Request(settings()["api_url"], body, {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json", "Accept": "application/json"})
+    body = {"message": text, "history": list(HISTORY), "tz": zone, "session": SESSION["id"]}
+    if wakeless:
+        body["wakeless"] = True
+    req = urllib.request.Request(settings()["api_url"], json.dumps(body).encode(), {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json", "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             j = json.loads(r.read())
     except urllib.error.HTTPError as e:
         log("route: statecraft answered HTTP", e.code)
-        return ("My key was refused." if e.code in (401, 403) else "Statecraft could not answer."), False
+        code = failures.for_http(e.code)
+        return {"speech": failures.sentence(code), "follow": False, "window": 0, "fault": code, "ignored": False}
     except Exception as e:
         log("route: statecraft not reachable:", type(e).__name__)
-        return "I could not reach Statecraft.", False
+        code = failures.for_exception(e)
+        return {"speech": failures.sentence(code), "follow": False, "window": 0, "fault": code, "ignored": False}
+    if j.get("mode") == "ignored":
+        log("route: words without the wake word were not an answer")
+        return {"speech": "", "follow": False, "window": 0, "fault": None, "ignored": True}
     speech = (j.get("speech") or "").strip()
     target = j.get("open")
     if target:
@@ -332,11 +376,15 @@ def route(text):
     HISTORY.append({"role": "user", "text": text})
     HISTORY.append({"role": "assistant", "text": speech})
     log("route: %s, %d words" % (j.get("mode", "?"), len(speech.split())))
-    return speech, bool(j.get("follow"))
+    code = j.get("fault") if j.get("fault") in failures.SENTENCES else None
+    return {"speech": speech, "follow": bool(j.get("follow")), "window": int(j.get("approval_window") or 0), "fault": code, "ignored": False}
 
 
-def turn(mic, first):
-    """One request. Returns True if the answer asked a question, so a follow-up can open."""
+def turn(mic, first, window=0):
+    """One request. Returns a dict: follow (the answer asked a question, so a follow-up can open),
+    window (seconds to wait for a yes or no without the wake word) and fault (a failure code or None).
+    With window set, this turn is that wait: only a yes or no is sent, and nothing else runs here."""
+    done = {"follow": False, "window": 0, "fault": None}
     cfg = settings()
     if audio.speaking():
         audio.stop_speech()
@@ -347,57 +395,73 @@ def turn(mic, first):
     else:
         while quiet_zone():
             time.sleep(0.2)
-        time.sleep(0.8)
+        time.sleep(0.8 if not window else 0.2)
     mic.drain()
-    wait = cfg["wait_s"] if first else float(cfg["followup_s"])
+    if window:
+        wait = float(window)
+    else:
+        wait = cfg["wait_s"] if first else float(cfg["followup_s"])
     silence = int(cfg["silence_ms"])
     t_rec = time.time()
-    text, heard, secs = record(mic, wait, silence)
+    text, heard, secs = record(mic, wait, silence, state="waiting" if window else "listening", window=window or None)
     log("listened %.1f s (%.1f s of audio)" % (time.time() - t_rec, secs))
-    if not text and heard and first and secs < 4:   # only the wake word was said: listen once more
+    if not text and heard and first and secs < 4 and not LAST["stt_failed"]:   # only the wake word was said: listen once more
         mic.drain()
         text, heard, secs = record(mic, 6.0, silence)
     if not text:
+        if LAST["stt_failed"]:
+            fault("stt_down")
+            return dict(done, fault="stt_down")
         if heard and first and cfg["miss_say"]:
             say(MISS)
         publish("idle")
         log("turn: nothing heard")
-        return False
+        return done
     norm = re.sub(r"\s+", " ", re.sub(r"[^a-z ]", "", text.lower())).strip()
-    if CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5)):
+    if not window and (CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))):
         log("cancel word: nothing sent")
         audio.stop_speech()
         publish("idle")
-        return False
+        return done
     spoke = SPOKE["text"] if time.time() - SPOKE["t"] < 45 else ""
     quiet_wake = first and not audio.speaking()
     if echo_of(text, spoke) and not quiet_wake and time.time() - INTR["t"] > 30:
         log("dropped: %d words sounded like my own voice" % len(text.split()))
         publish("idle")
-        return False
+        return done
     log("heard: %d words" % len(text.split()))
     publish("thinking", text)
-    if DICTATE.match(norm):
+    if not window and DICTATE.match(norm):
         dictate(mic)
-        return False
-    reply = local_intent(norm)
-    asked = False
+        return done
+    reply = None if window else local_intent(norm)
+    ans = {"speech": reply, "follow": False, "window": 0, "fault": None, "ignored": False}
     if reply is None:
         t_rt = time.time()
-        reply, asked = route(text)
+        ans = route(text, wakeless=bool(window))
         log("route took %.1f s" % (time.time() - t_rt))
-    if reply:
-        publish("speaking", text, reply)
-        say(reply)
-    return asked
+    if ans["ignored"]:
+        publish("idle")
+        return done
+    if ans["fault"]:
+        publish("error", text, failures.sentence(ans["fault"]), fault=ans["fault"])
+        if ans["speech"]:
+            say(ans["speech"])
+        return dict(done, fault=ans["fault"])
+    if ans["speech"]:
+        publish("speaking", text, ans["speech"])
+        say(ans["speech"])
+    return {"follow": ans["follow"], "window": ans["window"], "fault": None}
 
 
-def wait_speech_end(mic, det):
-    """While the answer is read: only the wake word is heard. Returns 'wake' if it interrupts, else 'done'."""
+def wait_speech_end(mic, det, show=True):
+    """While the answer is read: only the wake word is heard. Returns 'wake' if it interrupts, else 'done'.
+    The screen shows speaking with the microphone closed, unless a failure is on it."""
     mic.drain()
     det.reset()
     t0 = time.time()
-    publish("speaking")
+    if show and audio.speaking():   # nothing is said after a request that was not heard: the screen never shows speaking then
+        publish("speaking")
     while time.time() - t0 < 120:
         c = mic.get(0.3)
         if c is not None and det.feed(c, settings()["wake_cutoff_speaking"]):
@@ -412,12 +476,22 @@ def main():
     log("statecraft voice loop starting (wake words %s, cutoff %.2f, microphone %s)" % (",".join(cfg["wake_words"]), cfg["wake_cutoff"], audio.mic_source()))
     api_key()   # fails early and clearly if the key file is missing
     mic, det = Mic(), Detectors()
+    audio.ON_FAIL["fn"] = lambda code: fault(code, speak=False)
     publish("idle")
     last_end = 0.0
+    mic_lost = False
     while True:
         c = mic.get(1.0)
         if c is None:
+            # No sound data: the microphone is gone. Said once, shown until sound comes back.
+            if not mic_lost and time.time() - mic.last > float(settings()["no_mic_s"]):
+                mic_lost = True
+                fault("no_mic", mic="none")
             continue
+        if mic_lost:
+            mic_lost = False
+            log("microphone is back")
+            publish("idle")
         sp = quiet_zone()
         woke = det.feed(c, cfg["wake_cutoff_speaking"] if sp else cfg["wake_cutoff"])
         if not sp:   # the floor follows steady quiet quickly and loud sound very slowly
@@ -431,26 +505,32 @@ def main():
             log("wake word interrupted the speech")
         else:
             log("wake word (%s)" % det.last)
-        first, follow = True, 0
+        SESSION["id"] = uuid.uuid4().hex
+        first, follow, window = True, 0, 0
         while True:
             try:
-                asked = turn(mic, first)
+                res = turn(mic, first, window)
             except Exception as e:
                 log("turn error", type(e).__name__, str(e)[:100])
-                asked = False
-            first = False
+                res = {"follow": False, "window": 0, "fault": None}
+            first, window = False, res["window"]
             follow += 1
-            if not asked:   # the answer asked nothing: the microphone closes
-                break
-            if wait_speech_end(mic, det) == "wake":
+            # The answer is read with the microphone closed. Only the wake word can cut in.
+            if wait_speech_end(mic, det, show=not res["fault"]) == "wake":
                 audio.stop_speech()
                 INTR["t"] = time.time()
                 log("wake word interrupted the answer")
-                first, follow = True, 0
+                SESSION["id"] = uuid.uuid4().hex
+                first, follow, window = True, 0, 0
                 continue
+            if window:   # the answer asked for approval: one short wait for a yes or no
+                continue
+            if not res["follow"]:   # the answer asked nothing: the microphone closes
+                break
             if float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"]):
                 break
         publish("idle")
+        SESSION["id"] = ""
         det.reset()
         mic.drain()
         last_end = time.time()

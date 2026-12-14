@@ -26,6 +26,8 @@ class OverlayController extends Controller
         }
 
         return ['presence' => $approvals->presence($uid), 'card' => $card, 'pending' => $a->count(),
+            // Lane voice-loop (W-0551): the true state of the room voice loop and its microphone.
+            'voice' => rescue(fn () => app(\App\Services\Assistant\Voice\VoiceLoopState::class)->view($uid), null, false),
             'act' => \App\Services\Assistant\VoiceCommands::screenAct($uid),
             // W-0591: the next act sent to this screen by name, or asked from this screen. It is given once.
             'screen_act' => rescue(fn () => app(\App\Services\Devices\ScreenActs::class)->next($r), null, false),

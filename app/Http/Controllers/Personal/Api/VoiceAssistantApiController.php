@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Personal\Api;
 use App\Http\Controllers\Controller;
 use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantService;
+use App\Services\Assistant\Voice\ApprovalWindow;
+use App\Services\Assistant\Voice\VoiceFailures;
+use App\Services\Assistant\Voice\VoiceLoopState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,8 +20,16 @@ class VoiceAssistantApiController extends Controller
 {
     public function presence(Request $request, Approvals $approvals): JsonResponse
     {
-        $d = $request->validate(['state' => 'required|in:idle,listening,thinking,speaking,dictating', 'heard' => 'nullable|string|max:4000', 'reply' => 'nullable|string|max:2000']);
-        $approvals->setPresence((string) $request->user()->id, $d['state'], $d['heard'] ?? null, $d['reply'] ?? null);
+        // Lane voice-loop (W-0551): the loop also reports its microphone, a failure code and the seconds it waits for a yes or no.
+        $d = $request->validate(['state' => 'required|in:'.implode(',', VoiceLoopState::STATES), 'heard' => 'nullable|string|max:4000', 'reply' => 'nullable|string|max:2000',
+            'mic' => 'nullable|in:open,closed,none', 'fault' => 'nullable|in:'.implode(',', array_keys(VoiceFailures::SENTENCES)), 'window' => 'nullable|integer|min:0|max:60', 'beat' => 'nullable|boolean']);
+        $uid = (string) $request->user()->id;
+        app(VoiceLoopState::class)->put($uid, $d['state'], $d['mic'] ?? null, $d['fault'] ?? null, isset($d['window']) ? (int) $d['window'] : null);
+        // The words panel knows the older states: waiting for a yes or no is listening, and a failure shows its sentence as the reply.
+        // The loop repeats its state every 30 seconds. A repeat is not news: the words panel keeps its age and stays hidden.
+        if (empty($d['beat'])) {
+            $approvals->setPresence($uid, ['waiting' => 'listening', 'error' => 'idle'][$d['state']] ?? $d['state'], $d['heard'] ?? null, $d['reply'] ?? null);
+        }
 
         return response()->json(['ok' => true]);
     }
@@ -48,6 +59,9 @@ class VoiceAssistantApiController extends Controller
             'history' => ['nullable', 'array', 'max:20'],
             'history.*.role' => ['nullable', 'string', 'max:12'],
             'history.*.text' => ['nullable', 'string', 'max:2000'],
+            // Lane voice-loop (W-0551): the listening session of the loop, and whether the words came without the wake word.
+            'session' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9\-]+$/'],
+            'wakeless' => ['nullable', 'boolean'],
         ]);
         $uid = (string) $request->user()->id;
         // W-0588 - a spoken turn joins the one conversation of the person who owns the voice key, the same one the drawer shows.
@@ -59,6 +73,23 @@ class VoiceAssistantApiController extends Controller
                 $one->finish($one->begin($uid, $data['message'], 'spoken', $device), $uid, ['text' => $text, 'mode' => 'router', 'tool' => $tool], 'spoken', $device);
             }
         };
+        // Lane locked-assistant (W-0608): the last check for a spoken answer that no model made. A room answer never names a locked item.
+        $sealed = fn (string $text): string => (string) rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->seal($uid, ['text' => $text])['text'], \App\Services\Assistant\Locked\LockedAnswers::CLOSED, false);
+        // Lane voice-loop (W-0551): a yes or no inside the approval window of this session and key decides that request.
+        // Words without the wake word that are not such an answer are ignored: nothing runs and nothing is kept.
+        $session = (string) ($data['session'] ?? '');
+        $keyId = (string) $request->attributes->get('api_key_id', '');
+        $window = app(ApprovalWindow::class);
+        $answered = $window->answer($uid, $session, $keyId, $data['message']);
+        if ($answered === null && ! empty($data['wakeless'])) {
+            return response()->json(['mode' => 'ignored', 'text' => '', 'speech' => '', 'follow' => false, 'approval_window' => 0]);
+        }
+        if ($answered !== null) {
+            $said = $sealed($answered['said']);
+            $keep($said, $answered['tool']);
+
+            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'approval_window' => 0]);
+        }
         $said = $approvals->spoken($uid, $data['message']);
         if ($said === 'Approved.') {
             // The request just approved by voice may stand for an assistant tool. It runs now, and its answer is spoken.
@@ -68,8 +99,6 @@ class VoiceAssistantApiController extends Controller
             $said = $ran !== null ? 'Approved. '.$ran : $said;
             $ranTool = $ran !== null ? (string) $row->tool : null;
         }
-        // Lane locked-assistant (W-0608): the last check for a spoken answer that no model made. A room answer never names a locked item.
-        $sealed = fn (string $text): string => (string) rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->seal($uid, ['text' => $text])['text'], \App\Services\Assistant\Locked\LockedAnswers::CLOSED, false);
         if ($said !== null) {
             $said = $sealed($said);
             $keep($said, $ranTool ?? null);
@@ -102,7 +131,18 @@ class VoiceAssistantApiController extends Controller
         if (array_key_exists('read_aloud', $prefs) && ! $prefs['read_aloud']) {
             $speech = '';
         }
+        // Lane voice-loop (W-0551): a failure is said in one plain sentence that says what to do, even with reading aloud off.
+        // A model answer keeps its own words; the display still shows the sentence.
+        $fault = VoiceFailures::fromReply($reply);
+        if ($fault !== null && in_array($reply['mode'] ?? '', ['error', 'router'], true)) {
+            $speech = VoiceFailures::sentence($fault);
+        }
+        $speech = mb_substr($speech, 0, 1200);
+        // A request filed for approval opens a short window: the next yes or no needs no wake word.
+        $approvalId = ($reply['denied'] ?? null) === 'approval-pending' && is_string($reply['approval']['id'] ?? null) ? $reply['approval']['id'] : '';
+        $open = $approvalId !== '' ? $window->open($uid, $session, $keyId, $approvalId, $speech) : 0;
 
-        return response()->json($reply + ['speech' => mb_substr($speech, 0, 1200), 'follow' => $speech !== '' && str_contains($tail, '?')]);
+        return response()->json($reply + ['speech' => $speech, 'follow' => $open === 0 && $speech !== '' && str_contains($tail, '?'),
+            'fault' => $fault, 'fault_text' => $fault !== null ? VoiceFailures::sentence($fault) : null, 'approval_window' => $open]);
     }
 }

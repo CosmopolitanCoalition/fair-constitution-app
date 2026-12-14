@@ -21,6 +21,8 @@ _PLAY = threading.Lock()
 _PLOCK = threading.Lock()
 _PENDING = {"n": 0, "stop": 0.0}
 _AEC = {"t": 0.0, "v": False}
+# Called with a failure code when speech cannot be made or played. The loop shows the failure on the screen.
+ON_FAIL = {"fn": None}
 
 
 def rms(chunk):
@@ -134,6 +136,11 @@ def speak(text):
                         pass
         except Exception as e:
             print("speak failed", e, flush=True)
+            if ON_FAIL["fn"]:
+                try:
+                    ON_FAIL["fn"]("tts_down")
+                except Exception:
+                    pass
         finally:
             with _PLOCK:
                 _PENDING["n"] = max(0, _PENDING["n"] - 1)

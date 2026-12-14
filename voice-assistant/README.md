@@ -48,3 +48,22 @@ where `kiosk/kiosk.sh` reads it in TV mode.
 - Stop words: stop, cancel, never mind, thanks.
 - Exact commands with no model: time and date.
 - Follow-up: if the reply asks a question, the microphone stays open for six seconds.
+- Long requests: a request ends on a real pause (`silence_ms`). When the words so far stop mid sentence
+  ("and", "the", a comma) the loop waits `mid_sentence_ms`. No request runs past `listen_max_s`.
+- Approval by voice: when the answer asks for approval, the next yes or no counts without the wake word.
+  It counts only for a few seconds after the question ends (`VOICE_APPROVAL_WINDOW_S` on the node, default 8),
+  only from the same listening session and the same voice key. Other words in that time run nothing.
+  A high risk request is approved on the screen only.
+- The microphone closes after each answer. The screen shows the true state at every moment: listening,
+  waiting for yes or no with the seconds left, thinking, speaking, closed, no microphone, or not running.
+- Failures: no microphone, speech to text down, speech output down, node not reachable, model down,
+  tool refused, no permission and a refused key are each said and shown in one plain sentence that says
+  what to do. The sentences are in `statecraft_voice/failures.py` and on the node in `VoiceFailures.php`.
+
+## Speech accuracy
+`voice-assistant/testphrases/phrases.json` holds short test sentences. On the node,
+`php artisan voice:measure-accuracy --make` first makes the missing test audio with the local speech output
+(Piper), then sends each file to speech to text (Whisper) and counts the words it got wrong.
+The share of words heard right is stored and shown on the system page (`/node/health`) with the date.
+The test audio is synthetic. Never add a recording of a real person. Both services run on the CPU.
+Run the tests of the loop with `python -m unittest discover -s voice-assistant/tests`.

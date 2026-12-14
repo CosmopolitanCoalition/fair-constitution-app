@@ -1,0 +1,16 @@
+[
+  {"id": "time_now", "text": "What time is it"},
+  {"id": "calendar_tomorrow", "text": "What is on my calendar tomorrow"},
+  {"id": "lights_on", "text": "Turn on the kitchen lights"},
+  {"id": "timer_ten", "text": "Set a timer for ten minutes"},
+  {"id": "music_room", "text": "Play some music in the living room"},
+  {"id": "read_mail", "text": "Read my newest mail"},
+  {"id": "shopping_list", "text": "Add milk and bread to the shopping list"},
+  {"id": "remind_plants", "text": "Remind me to water the plants at six this evening"},
+  {"id": "volume_down", "text": "Turn the volume down"},
+  {"id": "pause_video", "text": "Pause the video"},
+  {"id": "answer_yes", "text": "Yes"},
+  {"id": "answer_no", "text": "No"},
+  {"id": "approve", "text": "Approve it"},
+  {"id": "long_request", "text": "When I get home tonight I would like the hallway lights on and the heating turned up a little because it will be cold"}
+]

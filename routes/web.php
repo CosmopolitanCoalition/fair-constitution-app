@@ -743,6 +743,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::post('/lab', [\App\Http\Controllers\Node\AssistantLabController::class, 'store'])->middleware('throttle:30,1,jv-node-lab-save')->name('node.lab.store');
     Route::patch('/lab/{id}', [\App\Http\Controllers\Node\AssistantLabController::class, 'update'])->whereUuid('id')->middleware('throttle:60,1,jv-node-lab-save')->name('node.lab.update');
 });
+// Lane voice-loop (W-0551) - the newest speech accuracy measurement of the room voice loop, for the system page. Read only.
+Route::middleware('auth')->get('/node/health/voice-accuracy', [\App\Http\Controllers\Node\VoiceAccuracyController::class, 'latest'])->middleware('throttle:60,1,vlp-accuracy')->name('node.health.voice-accuracy');
 // W-0539 - reach this node from outside: anyone signed in reads the page, the node operator saves the address and the tunnel token and starts the check. The last line is the open path the check asks for.
 Route::middleware('auth')->prefix('node/reach')->group(function () {
     $p = \App\Http\Controllers\Node\PublicAccessController::class;

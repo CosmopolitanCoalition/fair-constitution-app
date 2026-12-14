@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
+import VoiceAccuracyCard from '@/Components/Node/VoiceAccuracyCard.vue'; // Lane voice-loop (W-0551)
 
 const { t } = useI18n();
 const snap = ref(null), error = ref('');
@@ -120,6 +121,7 @@ const bars = computed(() => {
                 <p class="muted">{{ t('c_personal.nms_how') }}</p>
             </template>
         </section>
+        <VoiceAccuracyCard />
         <template v-if="snap?.system">
             <section class="app-setting-card" aria-labelledby="hp">
                 <h2 id="hp">{{ t('c_personal.health_programs') }}</h2>
