@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FederationPeer;
 use App\Services\Federation\ForwardedWriteRefused;
 use App\Services\Federation\WriteRouterService;
+use App\Services\Mesh\FilingAnswers;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -42,12 +43,18 @@ class WriteController extends Controller
         try {
             $outcome = $this->router->executeForwarded($envelope, $peer);
         } catch (ForwardedWriteRefused $e) {
+            // Lane node-block-receipts (W-0695): the origin also gets the refusal as a signed answer message.
+            app(FilingAnswers::class)->oweRefusal($peer, $envelope, $e);
+
             return response()->json(['error' => $e->reason], $e->status);
         } catch (QueryException) {
             // The (origin_server_id, idempotency_key) unique index — a duplicate
             // forward already claimed the key and is executing.
             return response()->json(['error' => 'forward_in_flight'], 409);
         }
+
+        // Lane node-block-receipts (W-0695): the origin also gets the settled outcome as a signed answer message.
+        app(FilingAnswers::class)->oweOutcome($peer, $envelope, $outcome);
 
         $status = ($outcome['status'] ?? '') === 'rejected' ? 422 : 200;
 

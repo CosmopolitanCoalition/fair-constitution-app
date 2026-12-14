@@ -63,6 +63,8 @@ class MeshHealth
             ];
         }
         $out['nodes'] = array_values($nodes);
+        // Lane node-block-receipts (W-0691): a blocked node shows who blocked it, when, why and the requests refused since.
+        $out['nodes'] = app(PeerBlocks::class)->decorate($out['nodes'], $operator);
         $out['waiting_total'] = array_sum(array_column($out['nodes'], 'waiting_count'));
         // Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused, newest first.
         $out['refusals'] = PeerRefusals::recent();
@@ -89,6 +91,10 @@ class MeshHealth
         }
         if ($this->owes('replication_copies', 'holder_server_id', 'revoke', $serverId)) {
             $delivered += $this->attempt(fn () => (int) (app(ReplicationOwner::class)->upkeep()['told'] ?? 0));
+        }
+        // Lane node-block-receipts (W-0695): answers owed to nodes whose filings were carried here.
+        if (FilingAnswers::ready()) {
+            $delivered += $this->attempt(fn () => app(FilingAnswers::class)->deliverOwed($serverId));
         }
 
         return $delivered;

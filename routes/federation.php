@@ -192,3 +192,7 @@ Route::post('/household-vote', [\App\Http\Controllers\Federation\HouseholdVoteCo
 // resource-offers lane (W-0506) - a pinned peer delivers a resource offer, the answer to one, a withdrawal or an end. A message that arrives twice changes nothing.
 Route::post('/resource-offer', [\App\Http\Controllers\Federation\ResourceOfferController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:60,1,jv-rof-wire']);
+
+// Lane node-block-receipts (W-0695) - a pinned peer answers a filing this node carried to it: accepted or refused. Only the node the filing went to answers it; the same answer twice changes nothing.
+Route::post('/filing-answer', [\App\Http\Controllers\Federation\FilingAnswerController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,jv-nbr-answer']);

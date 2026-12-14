@@ -26,6 +26,8 @@ class PeerRefusals
         'missing_headers', 'stale_time', 'unknown_node', 'not_linked', 'bad_signature', 'replayed',
         'wrong_audience', 'old_signature', 'too_large', 'flood', 'bad_shape', 'refused_entry',
         'sync_rejected', 'false_proof',
+        // Lane node-block-receipts (W-0691): a request of a node that this node blocked.
+        'blocked',
     ];
 
     /** The most rows the page reads. */

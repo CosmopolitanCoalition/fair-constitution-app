@@ -8,6 +8,7 @@ use App\Services\AuditService;
 use App\Services\Federation\FederationClient;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\PeerSignatureV2;
+use App\Services\Mesh\PeerBlocks;
 use App\Services\Mesh\PeerContact;
 use App\Services\Mesh\PeerRefusals;
 use Closure;
@@ -106,6 +107,10 @@ class VerifyPeerSignature
             if ($publicKey === '' || ! InstanceIdentityService::verify($publicKey, $signingString, $signature)) {
                 $this->refuse($request, $serverId, 'bad_signature', 401, 'Federation handshake signature invalid.');
             }
+            // Lane node-block-receipts (W-0691): a blocked node cannot come back under a new key either.
+            if (PeerBlocks::blocks($serverId)) {
+                $this->refuse($request, $serverId, 'blocked', 403, PeerBlocks::ANSWER);
+            }
             if ($nonce !== '' && ! PeerSignatureV2::claimNonce($serverId, $nonce)) {
                 $this->refuse($request, $serverId, 'replayed', 401, 'Federation request already received.');
             }
@@ -135,6 +140,12 @@ class VerifyPeerSignature
             }
 
             abort(401, 'Federation peer signature invalid.');
+        }
+
+        // Lane node-block-receipts (W-0691): a blocked node gets one answer to every signed request.
+        // The check is made at arrival, so a request signed before the block is refused too.
+        if (PeerBlocks::blocks($serverId)) {
+            $this->refuse($request, $serverId, 'blocked', 403, PeerBlocks::ANSWER);
         }
 
         if ($nonce !== '' && ! PeerSignatureV2::claimNonce($serverId, $nonce)) {

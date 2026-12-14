@@ -1315,6 +1315,17 @@ Route::middleware('auth')->prefix('settings/mesh-health')->group(function () {
     Route::post('/{id}/retry', [$mh, 'retry'])->whereUuid('id')->middleware('throttle:30,1,jv-mesh-health-retry-one')->name('settings.mesh-health.retry-one');
 });
 
+// Lane node-block-receipts (W-0691, W-0695): the operator blocks or asks to unblock a linked node after the password again; a person reads, files and retries filings carried to another node.
+Route::middleware('auth')->group(function () {
+    $nb = \App\Http\Controllers\Node\PeerBlockController::class;
+    Route::post('/settings/mesh-health/{id}/block', [$nb, 'block'])->whereUuid('id')->middleware('throttle:10,1,jv-nbr-block')->name('settings.mesh-health.block');
+    Route::post('/settings/mesh-health/{id}/unblock', [$nb, 'unblock'])->whereUuid('id')->middleware('throttle:10,1,jv-nbr-unblock')->name('settings.mesh-health.unblock');
+    $cf = \App\Http\Controllers\Civic\CarriedFilingsController::class;
+    Route::get('/civic/carried-filings', [$cf, 'index'])->middleware('throttle:60,1,jv-nbr-list')->name('civic.carried-filings');
+    Route::post('/civic/carried-filings', [$cf, 'store'])->middleware('throttle:20,1,jv-nbr-file')->name('civic.carried-filings.store');
+    Route::post('/civic/carried-filings/{id}/retry', [$cf, 'retry'])->whereUuid('id')->middleware('throttle:10,1,jv-nbr-retry')->name('civic.carried-filings.retry');
+});
+
 // Lane two-node-check (W-0620): the two-node check page. Anyone signed in reads the results and the export block; only the node owner runs the check or removes left test rows.
 Route::middleware('auth')->prefix('settings/two-node-check')->group(function () {
     $tn = \App\Http\Controllers\Node\TwoNodeCheckController::class;

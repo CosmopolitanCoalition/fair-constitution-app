@@ -299,3 +299,6 @@ Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Servic
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane milestones (W-0706): nightly repair of place milestones and personal economy achievements from the small institutional tables and the economy records. Bounded batches, a saved cursor, idempotent awards.
 Schedule::command('milestones:sweep')->dailyAt('01:40')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
+// Lane node-block-receipts (W-0695): answers to filings carried here from another node that the other node has not taken yet are sent again. Nothing owed means one small indexed read.
+Schedule::call(fn () => \App\Services\Mesh\FilingAnswers::ready() ? app(\App\Services\Mesh\FilingAnswers::class)->deliverOwed() : 0)
+    ->name('filing-answers-resend')->everyFiveMinutes()->withoutOverlapping(5)->onOneServer();

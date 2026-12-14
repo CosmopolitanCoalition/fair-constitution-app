@@ -38,6 +38,7 @@ import { useI18n } from 'vue-i18n';
 import LogRow from '@/Components/Ui/LogRow.vue';
 import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+import CarriedFilings from '@/Components/Civic/CarriedFilings.vue'; // lane node-block-receipts
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -478,6 +479,9 @@ const associationRows = computed(() =>
                     {{ t('c_civic.my_record.never_contains', 'Never contains ballot content or raw locations — they are never written · Art. II · WF-SYS-04') }}
                 </p>
             </Card>
+
+            <!-- Lane node-block-receipts (W-0695): filings carried to the node that holds their place. -->
+            <CarriedFilings />
 
             <Card as="section" :title="t('c_civic.my_record.associations_title', 'Jurisdictional associations')">
                 <p v-if="associations.length === 0" class="gloss">
