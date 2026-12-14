@@ -189,7 +189,13 @@ class TwilioVoice
         DB::table('telephone_calls')->where('id', $call->id)->update([
             'recording_path' => $path, 'recording_seconds' => $seconds, 'status' => 'voicemail', 'updated_at' => now(),
         ]);
-        $this->mark(DB::table('telephone_calls')->where('id', $call->id)->first(), 'voicemail', 'Voicemail'.($seconds ? ', '.$seconds.' seconds' : '').'.', true);
+        // The end-of-call report may have counted this call as missed already. It is counted as unread once.
+        $counted = $call->status === 'missed';
+        $body = 'Voicemail'.($seconds ? ', '.$seconds.' seconds' : '').'.';
+        $this->mark(DB::table('telephone_calls')->where('id', $call->id)->first(), 'voicemail', $body, ! $counted);
+        if ($counted && $call->thread_id) {
+            DB::table('outside_threads')->where('id', $call->thread_id)->update(['last_at' => now(), 'last_preview' => $body, 'updated_at' => now()]);
+        }
         try {
             // The copy at Twilio is removed, so the recording is kept for the owner only.
             Http::timeout(15)->withBasicAuth($sid, $token)->delete($url.'.json');

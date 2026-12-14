@@ -206,7 +206,7 @@ class TwilioChannel implements ChannelAdapter
         $fields = self::fields($request);
         $sid = self::config($channel)['account_sid'];
         // A request for another account is refused even when it is signed.
-        if (isset($fields['AccountSid']) && $sid !== '' && ! hash_equals($sid, (string) $fields['AccountSid'])) {
+        if (isset($fields['AccountSid']) && $sid !== '' && (! is_scalar($fields['AccountSid']) || ! hash_equals($sid, (string) $fields['AccountSid']))) {
             return false;
         }
 
@@ -267,8 +267,13 @@ class TwilioChannel implements ChannelAdapter
         }
         $sid = is_scalar($res->json('sid')) ? (string) $res->json('sid') : '';
         if ($sid !== '') {
-            // The delivery report names the text by this id.
-            DB::table('outside_messages')->where('id', $message->id)->update(['external_id' => mb_substr($sid, 0, 200)]);
+            // The delivery report names the text by this id. The text already left: a failure to keep
+            // the id must not mark the text failed, or the owner would send it a second time.
+            try {
+                DB::table('outside_messages')->where('id', $message->id)->update(['external_id' => mb_substr($sid, 0, 200)]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return ['state' => 'sent'];
