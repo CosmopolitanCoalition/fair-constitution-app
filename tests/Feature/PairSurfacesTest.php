@@ -282,6 +282,33 @@ class PairSurfacesTest extends TestCase
         $this->assertSame($a, (string) DB::table('device_pairings')->where('id', $tvA['id'])->value('owner_id'));
     }
 
+    public function test_the_sign_in_link_follows_the_level_and_only_the_pairer_moves_a_device(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $cy = $this->person('cy@example.test');
+        $hid = $this->household($ann, $cy);
+        $tv = $this->pairDevice($cy, 'Family TV', 'tv', 'display', ['owner_type' => 'household', 'owner_id' => $hid]);
+        $ticket = fn () => $this->postJson('/api/v1/kiosk/ticket', [], $this->bearer($tv['key']))->assertOk()->json('url');
+
+        // A link made before the level was lowered does not open the screen.
+        $old = $ticket();
+        $this->actingAs($cy)->patchJson("/settings/interfaces/devices/{$tv['id']}", ['level' => 'S1'])->assertOk();
+        $this->get($old)->assertStatus(403);
+        $this->actingAs($cy)->patchJson("/settings/interfaces/devices/{$tv['id']}", ['level' => 'S2'])->assertOk();
+
+        // The head manages the household's device. The head does not make it one person's own device.
+        $this->actingAs($ann)->patchJson("/settings/interfaces/devices/{$tv['id']}", ['owner_type' => 'person'])->assertStatus(422);
+        $this->assertSame('household', DB::table('device_pairings')->where('id', $tv['id'])->value('owner_type'));
+
+        // A device that only shows pages cannot be speak-only. The code is not used up.
+        $d = $this->deviceAsks('Hall screen', 'tv');
+        $this->actingAs($ann)->postJson('/settings/interfaces/pair', ['code' => $d['code'], 'allowed' => 'display', 'level' => 'S1'])->assertStatus(422);
+        $this->assertSame('waiting', DB::table('device_pairings')->where('name', 'Hall screen')->value('status'));
+
+        // The sign-in link of an S2 screen opens it in guest mode for its household.
+        $this->get($ticket())->assertRedirect()->assertSessionHas('display.mode', 'guest')->assertSessionHas('display.household', $hid);
+    }
+
     public function test_the_channels_list_shows_which_ways_reach_the_assistant(): void
     {
         $ann = $this->person('ann@example.test');

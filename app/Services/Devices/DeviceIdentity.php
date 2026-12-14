@@ -192,6 +192,11 @@ class DeviceIdentity
         if ($row === null) {
             return 'not-found';
         }
+        // The key of a device acts for the person who paired it. Only that person decides who owns it.
+        $pairer = (string) $row->user_id === (string) $user->getKey();
+        if (! $pairer && array_key_exists('owner_type', $d)) {
+            return 'Only the person who paired this device changes its owner.';
+        }
         $set = [];
         if (array_key_exists('name', $d) && is_string($d['name']) && trim($d['name']) !== '') {
             $set['name'] = Str::limit(trim($d['name']), 80, '');
@@ -204,6 +209,10 @@ class DeviceIdentity
                 $level = self::level(is_string($d['level']) ? $d['level'] : null);
                 if ($level === null) {
                     return 'Pick a level: S1, S2 or S3.';
+                }
+                // A household's S3 screen opens locked. Any other S3 screen opens as the person who paired it, so only that person sets S3.
+                if ($level === 'S3' && ! $pairer && ($row->owner_type ?? 'person') !== 'household') {
+                    return 'Only the person who paired this device sets level S3.';
                 }
                 $set['level'] = $level;
             }
@@ -287,7 +296,7 @@ class DeviceIdentity
         // The devices of the person's households and organizations, paired by another member.
         $groups = [];
         if (Schema::hasTable('household_members')) {
-            foreach ($this->households->ids($uid) as $hid) {
+            foreach ($this->households->ids($uid, true) as $hid) {
                 $groups[] = ['household', $hid];
             }
         }
@@ -409,6 +418,25 @@ class DeviceIdentity
         } elseif ($level === 'S3' && $row->owner_type === 'household' && $row->owner_id !== null) {
             $request->session()->put('display.mode', 'locked');
         }
+    }
+
+    /**
+     * True when a person may sign in on the screen behind this request. A paired screen below
+     * level S3, or one that was removed, takes no sign-in. A session that is not a paired screen
+     * is not checked here.
+     */
+    public function maySignIn(Request $request): bool
+    {
+        if (! $this->ready() || ! $request->hasSession()) {
+            return true;
+        }
+        $keyId = (string) ($request->session()->get('display.device') ?: $request->session()->get('kiosk_key', ''));
+        if (! Str::isUuid($keyId)) {
+            return true;
+        }
+        $row = $this->ofKey($keyId);
+
+        return $row === null || ((string) $row->status === 'paired' && (self::level($row->level ?? null) ?? 'S3') === 'S3');
     }
 
     /** A room name as typed: trimmed and short. An empty name is no room. */

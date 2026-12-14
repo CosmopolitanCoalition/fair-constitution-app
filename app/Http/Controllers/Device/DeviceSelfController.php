@@ -46,6 +46,6 @@ class DeviceSelfController extends Controller
         $out = $acts->showOnDevice((string) $r->user()->id, $d['screen'], $d['page'], $r);
         $refused = $out['data']['refused'] ?? null;
 
-        return response()->json(['text' => $out['text'], 'refused' => $refused], $refused === null ? 200 : 422);
+        return response()->json(['text' => $out['text'], 'refused' => $refused] + ($refused === null ? [] : ['message' => $out['text']]), $refused === null ? 200 : 422);
     }
 }

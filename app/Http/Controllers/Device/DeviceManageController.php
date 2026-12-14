@@ -60,7 +60,7 @@ class DeviceManageController extends Controller
         $out = $acts->showOnDevice((string) $r->user()->id, $id, $d['page'], $r);
         $refused = $out['data']['refused'] ?? null;
 
-        return response()->json(['text' => $out['text'], 'refused' => $refused, 'device' => $id], $refused === null ? 200 : 422);
+        return response()->json(['text' => $out['text'], 'refused' => $refused, 'device' => $id] + ($refused === null ? [] : ['message' => $out['text']]), $refused === null ? 200 : 422);
     }
 
     /** @return array<string, mixed> */

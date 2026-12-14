@@ -68,10 +68,20 @@ class InterfacesController extends Controller
         abort_if($this->pairing->count($uid) >= DevicePairing::MAX_DEVICES, 422, 'Remove an old device first.');
         // Lane pair-surfaces: an owner the person does not belong to is refused before the code is used.
         abort_if(isset($d['owner_type']) && app(\App\Services\Devices\DeviceIdentity::class)->mayOwn($uid, (string) $d['owner_type'], $d['owner_id'] ?? null) === null, 422, 'The device cannot belong to that owner.');
-        if (! $this->pairing->approve($uid, $d['code'], $d['allowed'], $d['name'] ?? null, $d['layout'] ?? null)) {
+        // A device that only shows pages cannot be speak-only: its key could never open the screen.
+        abort_if($d['allowed'] === 'display' && ($d['level'] ?? null) === 'S1', 422, 'A screen needs level S2 or S3.');
+        // The approval and the owner, room and level are saved together. A device that polls at the same moment never collects its key before its level is set.
+        $approved = DB::transaction(function () use ($uid, $d) {
+            if (! $this->pairing->approve($uid, $d['code'], $d['allowed'], $d['name'] ?? null, $d['layout'] ?? null)) {
+                return false;
+            }
+            app(\App\Services\Devices\DeviceIdentity::class)->place($uid, $d['code'], $d);
+
+            return true;
+        });
+        if (! $approved) {
             $this->wrong($r);
         }
-        app(\App\Services\Devices\DeviceIdentity::class)->place($uid, $d['code'], $d);
 
         return response()->json($this->state($r), 201);
     }
