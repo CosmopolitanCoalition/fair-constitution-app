@@ -7,6 +7,7 @@ use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\TransportService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -147,7 +148,14 @@ class ReachDocument
         } catch (\Throwable) {
             // A node with no transport table yet falls back to its one public URL.
         }
-        $selfUrl = trim((string) config('cga.federation_self_url'));
+        // W-0613 (first-run-links): the outside address saved on the reach page is given first.
+        // A transport row with the same address is not repeated.
+        $saved = SelfAddress::saved();
+        if ($saved !== null) {
+            $out = array_values(array_filter($out, fn ($a) => ! is_array($a) || rtrim((string) ($a['url'] ?? ''), '/') !== $saved));
+            array_unshift($out, ['transport' => 'https', 'url' => $saved]);
+        }
+        $selfUrl = (string) SelfAddress::url();
         if ($out === [] && $selfUrl !== '') {
             $out = [['transport' => 'https', 'url' => $selfUrl]];
         }
@@ -245,7 +253,8 @@ class ReachDocument
     private function inputStamp(): string
     {
         $parts = [
-            (string) config('cga.federation_self_url'),
+            // W-0613 (first-run-links): the stated address, so a new saved address makes a new document.
+            (string) SelfAddress::url(),
             (string) config('cga.reach.document_ttl_seconds', 86400),
         ];
         try {
@@ -383,12 +392,50 @@ class ReachDocument
                 'addresses' => $document['addresses'] ?? [],
                 'read_at' => now()->toIso8601String(),
             ];
+            // W-0613 (first-run-links): the checked document names the address the peer answers
+            // at now. The next delivery to the peer goes there.
+            $moved = $this->followAddress($peer, (array) ($document['addresses'] ?? []));
+            if ($moved !== null) {
+                $metadata['reach']['moved_from'] = $moved;
+                $metadata['reach']['moved_at'] = now()->toIso8601String();
+            }
             $peer->metadata = $metadata;
             $peer->save();
             $this->forgetEnvelope();
         } catch (\Throwable) {
             // The lookup still answers when the note cannot be saved.
         }
+    }
+
+    /**
+     * W-0613 (first-run-links). Sets the stored address of a peer to the first web address its
+     * checked document gave, when that differs and SelfAddress::mayMove allows it. The https
+     * transport row this node learned for the peer follows too. The caller saves the peer row.
+     * Returns the old address when the address moved, else null.
+     *
+     * @param  list<array{transport: string, url: string}>  $addresses
+     */
+    private function followAddress(FederationPeer $peer, array $addresses): ?string
+    {
+        $next = SelfAddress::firstWebAddress($this->cleanAddresses($addresses));
+        $current = rtrim(trim((string) $peer->url), '/');
+        if ($next === null || $next === $current || ! SelfAddress::mayMove($current, $next)) {
+            return null;
+        }
+        $peer->url = $next;
+        try {
+            if (Schema::hasTable('federation_transports')) {
+                DB::table('federation_transports')
+                    ->where('server_id', (string) $peer->server_id)
+                    ->where('transport', 'https')
+                    ->where('is_self', false)
+                    ->update(['address' => $next, 'updated_at' => now()]);
+            }
+        } catch (\Throwable) {
+            // The peer row carries the new address. The ladder also reads it from there.
+        }
+
+        return $current;
     }
 
     /** Is the first name the same place as the second, or a place above it in the tree? */

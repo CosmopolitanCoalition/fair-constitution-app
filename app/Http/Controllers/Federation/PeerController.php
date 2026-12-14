@@ -32,7 +32,7 @@ class PeerController extends Controller
     {
         return response()->json(
             $this->identity->handshakePayload() + [
-                'url' => config('cga.federation_self_url'),
+                'url' => \App\Services\Node\SelfAddress::url(), // first-run-links (W-0613): the saved outside address first
                 // G8b — every channel we are reachable over, so a discoverer populates
                 // its failover ladder up front (not just our single legacy url).
                 'transports' => $this->transports->selfEndpoints(),

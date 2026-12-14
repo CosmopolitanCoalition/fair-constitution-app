@@ -29,6 +29,8 @@ const props = defineProps({
     check: { type: Object, default: null },
     locales: { type: Array, default: () => [] },
     kits_on: { type: Array, default: () => [] },
+    // first-run-links (W-0612): the name other nodes see, and whether links are on.
+    links: { type: Object, default: () => ({ available: false, name: null, saved: false, on: false }) },
 })
 
 const busy = ref(false)
@@ -91,6 +93,8 @@ const profile = ref({
     node_name: props.node_name || '',
     timezone: startZone,
     locale: props.owner?.locale || 'en',
+    // first-run-links (W-0612): starts with the saved name or the default the server made from the host name.
+    link_name: props.links?.name || '',
 })
 const saveProfile = () => send('profile', profile.value, { reload: true })
 
@@ -251,6 +255,13 @@ const nextSteps = [
                         class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100" />
                     <span class="block text-xs text-gray-500 mt-1">{{ t('c_personal.fno_profile_name_note') }}</span>
                 </label>
+                <!-- first-run-links (W-0612): the name other nodes see. -->
+                <label v-if="links.available" class="block">
+                    <span class="block text-sm text-gray-300 mb-1">{{ t('c_personal.frl_link_name') }}</span>
+                    <input v-model="profile.link_name" type="text" maxlength="255" autocomplete="off" spellcheck="false"
+                        class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100" />
+                    <span class="block text-xs text-gray-500 mt-1">{{ t('c_personal.frl_link_name_note') }}</span>
+                </label>
                 <label class="block">
                     <span class="block text-sm text-gray-300 mb-1">{{ t('c_personal.fno_profile_zone') }}</span>
                     <select v-if="zoneList.length > 1" v-model="profile.timezone"
@@ -285,6 +296,13 @@ const nextSteps = [
                     <li v-for="kit in kits_on" :key="kit">{{ t(`c_personal.fno_kit_${kit}`) }}</li>
                 </ul>
                 <p class="text-gray-500 text-sm mt-3">{{ t('c_personal.fno_finish_on_note') }}</p>
+            </div>
+
+            <!-- first-run-links (W-0612): links turn on when setup ends. -->
+            <div v-if="links.available" class="bg-gray-900 border border-gray-800 rounded-xl p-5 mb-4">
+                <h2 class="text-white font-semibold mb-3">{{ t('c_personal.frl_finish_links') }}</h2>
+                <p class="text-sm text-gray-200">{{ t('c_personal.frl_finish_name', { name: links.name || '' }) }}</p>
+                <p class="text-gray-500 text-sm mt-3">{{ t('c_personal.frl_finish_links_note') }}</p>
             </div>
 
             <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">

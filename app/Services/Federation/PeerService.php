@@ -130,7 +130,7 @@ class PeerService
         }
 
         $payload = $this->identity->handshakePayload();
-        $payload['url'] = config('cga.federation_self_url');
+        $payload['url'] = \App\Services\Node\SelfAddress::url(); // first-run-links (W-0613): the saved outside address first
         $payload['transports'] = $this->transports->selfEndpoints();
         $payload['capabilities'] = $this->capabilities->selfCapabilities(); // ★4 — advertise our role set, signed with the payload
         $payload['broker_authorizations'] = $this->brokerAuth->wire(); // ★8/A1 — advertise our broker-routing facts
@@ -245,7 +245,7 @@ class PeerService
         }
 
         return $this->identity->handshakePayload() + [
-            'url' => config('cga.federation_self_url'),
+            'url' => \App\Services\Node\SelfAddress::url(), // first-run-links (W-0613): the saved outside address first
             'transports' => $this->transports->selfEndpoints(),
             'capabilities' => $this->capabilities->selfCapabilities(), // ★4 — advertise our role set back, symmetrically
             'broker_authorizations' => $this->brokerAuth->wire(), // ★8/A1 — advertise our broker-routing facts back

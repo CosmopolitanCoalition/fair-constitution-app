@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\Node\TellPeersNewAddressJob;
 use App\Services\Node\PublicAccess;
+use App\Services\Node\SelfAddress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,7 +38,9 @@ class PublicAccessController extends Controller
             'host' => 'required|string|max:300',
             'token' => 'nullable|string|max:6000',
         ]);
+        $before = SelfAddress::url();
         $this->access->save((string) $r->user()->id, $d);
+        $this->tellPeersIfMoved($before);
 
         return response()->json($this->state($r));
     }
@@ -45,7 +49,9 @@ class PublicAccessController extends Controller
     {
         abort_unless((bool) $r->user()->is_operator, 403);
         abort_unless($this->access->ready(), 422, 'This node has no saved address.');
+        $before = SelfAddress::url();
         $this->access->clear();
+        $this->tellPeersIfMoved($before);
 
         return response()->json($this->state($r));
     }
@@ -66,8 +72,24 @@ class PublicAccessController extends Controller
         return response()->json(['reach' => $this->access->answer()])->header('Cache-Control', 'no-store');
     }
 
+    /**
+     * first-run-links (W-0613). When the address this node states changed, the linked nodes are
+     * told on the queue. A failure here never undoes the saved address.
+     */
+    private function tellPeersIfMoved(?string $before): void
+    {
+        try {
+            if (SelfAddress::url() !== $before) {
+                TellPeersNewAddressJob::dispatch();
+            }
+        } catch (\Throwable) {
+            // The peers read the new address the next time they read this node's document.
+        }
+    }
+
     private function state(Request $r): array
     {
-        return $this->access->state((bool) $r->user()->is_operator);
+        // first-run-links (W-0613): the address this node gives other nodes, the saved one first.
+        return $this->access->state((bool) $r->user()->is_operator) + ['stated_address' => SelfAddress::url()];
     }
 }

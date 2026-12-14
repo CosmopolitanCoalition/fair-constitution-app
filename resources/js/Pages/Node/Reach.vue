@@ -14,6 +14,8 @@ import Field from '@/Components/Ui/Field.vue';
 const props = defineProps({
     ready: Boolean, can_manage: Boolean, method: String, host: String, token_stored: Boolean, last_check: Object,
     service_url: String, check_path: String, token_file: String, commands: Object,
+    // first-run-links (W-0613): the address this node gives other nodes.
+    stated_address: String,
 });
 const { t } = useI18n();
 const state = ref({ ...props });
@@ -68,6 +70,9 @@ const statusKey = s => (statuses.includes(s) ? s : 'not_reachable');
                     <template v-else>{{ t('c_personal.tun_never_checked') }}</template>
                 </dd>
             </dl>
+            <!-- first-run-links (W-0613): the saved address is the one other nodes are told. -->
+            <p v-if="state.stated_address" class="muted">{{ t('c_personal.frl_stated_address', { address: state.stated_address }) }}</p>
+            <p v-else class="muted">{{ t('c_personal.frl_stated_none') }}</p>
             <p v-if="!state.can_manage" class="muted">{{ t('c_personal.tun_operator_only') }}</p>
         </section>
 

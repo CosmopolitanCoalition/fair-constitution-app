@@ -3382,5 +3382,12 @@
   "aud_busy_show": "Show busy times",
   "aud_busy_title": "{name} is busy at these times in the next 7 days:",
   "aud_busy_none": "Not busy in the next 7 days.",
-  "aud_busy_failed": "The busy times could not be read. This person may have stopped sharing them."
+  "aud_busy_failed": "The busy times could not be read. This person may have stopped sharing them.",
+  "frl_link_name": "Name other nodes see",
+  "frl_link_name_note": "Use letters, numbers and hyphens. Other nodes find this box by this name. We made a name from the name of this machine. You can change it.",
+  "frl_finish_links": "Links to other nodes",
+  "frl_finish_name": "Other nodes see this box as {name}.",
+  "frl_finish_links_note": "Links turn on when you finish. This box can then ask to join other nodes, and other nodes can ask to join it. Nothing is shared until a request is approved.",
+  "frl_stated_address": "Other nodes are told to reach this node at {address}.",
+  "frl_stated_none": "Other nodes are not given an address for this node yet. Save an address above."
 }
