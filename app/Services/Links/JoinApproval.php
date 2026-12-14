@@ -185,6 +185,9 @@ class JoinApproval
         if ($setting === null || $setting->mode !== 'open') {
             return false;
         }
+        if ($this->refusesApproval($row) !== null) {
+            return false;
+        }
         $owner = $setting->changed_by_user_id !== null ? User::query()->find($setting->changed_by_user_id) : null;
 
         return $this->links->acceptBySetting($requestId, $owner, 'Accepted at once. The owners set this place to accept new members with no approval.', $tell);
@@ -271,6 +274,12 @@ class JoinApproval
     {
         $kind = in_array($join['kind'] ?? null, JoinLinks::KINDS, true) ? (string) $join['kind'] : 'community';
         $ref = mb_substr(trim((string) ($join['target_ref'] ?? '')), 0, 190);
+        if ($keyChange) {
+            // A new key for a known node replaces a key that this node pinned. The operators of
+            // this node decide that, whatever body the handshake names.
+            $kind = 'community';
+            $ref = '';
+        }
         $target = $this->links->targetFor($kind, $ref);
         if ($target === null) {
             return ['state' => 'not_found'];
@@ -333,6 +342,24 @@ class JoinApproval
             return;
         }
         $this->trustNode((string) $request->peer_server_id, (string) ($request->node_public_key ?? ''));
+    }
+
+    /**
+     * Null, or why this request cannot be approved. A node join that would replace the key this
+     * node has pinned for a known node is approved only as a community request, by an operator.
+     * A request to a household, an organization or a person never replaces a pinned key.
+     */
+    public function refusesApproval(object $request): ?string
+    {
+        if (empty($request->node_join) || $request->direction !== 'incoming' || $request->peer_server_id === null || (string) $request->kind === 'community') {
+            return null;
+        }
+        $peer = FederationPeer::query()->where('server_id', (string) $request->peer_server_id)->first();
+        if ($peer === null || ! $peer->isTrusted() || (string) $peer->public_key === (string) ($request->node_public_key ?? '')) {
+            return null;
+        }
+
+        return 'This node is already known with another key. Only the operators of this node can accept a new key for it.';
     }
 
     /** Makes the node a known node with the key it presented. The peer row keeps what it learned. */

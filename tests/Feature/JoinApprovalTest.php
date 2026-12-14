@@ -470,6 +470,25 @@ class JoinApprovalTest extends TestCase
         $this->assertSame($swapped['public'], DB::table('federation_peers')->where('server_id', $oak['server_id'])->value('public_key'));
         $this->heartbeat($swapped)->assertOk();
         $this->assertSame('active', DB::table('peer_links')->where('wire_id', $wire)->value('status'));
+
+        // A new key that names one person still goes to the operators. That person cannot accept it.
+        $kim = $this->person('kim@example.test');
+        $third = $this->newKey($oak);
+        $this->handshake($third, ['kind' => 'person', 'target_ref' => 'kim@example.test'])->assertOk()->assertJsonPath('join.state', 'pending');
+        $r = DB::table('join_requests')->where('peer_server_id', $oak['server_id'])->where('status', 'pending')->first();
+        $this->assertSame('community', $r->kind);
+        $this->answer($kim, $r->id, true)->assertStatus(422);
+        $this->assertSame($swapped['public'], DB::table('federation_peers')->where('server_id', $oak['server_id'])->value('public_key'));
+
+        // A request that waits for one person cannot replace a key that this node pinned in the meantime.
+        $ash = $this->newNode('Ash node');
+        app('auth')->forgetGuards();
+        $this->handshake($ash, ['kind' => 'person', 'target_ref' => 'kim@example.test'])->assertOk()->assertJsonPath('join.state', 'pending');
+        $r = $this->requestOf($ash);
+        DB::table('federation_peers')->where('server_id', $ash['server_id'])->update(['status' => 'trust_established', 'public_key' => 'pinned-by-this-node']);
+        $this->answer($kim, $r->id, true)->assertStatus(422);
+        $this->assertSame('pending', DB::table('join_requests')->where('id', $r->id)->value('status'));
+        $this->assertSame('pinned-by-this-node', DB::table('federation_peers')->where('server_id', $ash['server_id'])->value('public_key'));
     }
 
     public function test_this_node_asks_another_node_and_lands_its_answer(): void

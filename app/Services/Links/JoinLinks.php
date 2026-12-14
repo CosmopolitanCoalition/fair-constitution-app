@@ -208,6 +208,10 @@ class JoinLinks
         if ($row->status !== 'pending') {
             return 'This request is already decided.';
         }
+        // join-approval lane (W-0615): only a community request, decided by an operator, replaces the pinned key of a known node.
+        if ($approve && ($why = app(JoinApproval::class)->refusesApproval($row)) !== null) {
+            return $why;
+        }
         $asked = $this->listOf($row->scopes);
         $granted = $approve ? ($scopes === null ? $asked : array_values(array_intersect($asked, $this->cleanScopes($scopes)))) : [];
         if ($approve && $granted === []) {
