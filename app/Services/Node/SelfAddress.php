@@ -75,6 +75,7 @@ class SelfAddress
      * fits the peer table. A peer stored at a public address may only move to another public
      * address, so a signed document cannot point this node at its own machine or its own network.
      * A peer that already sits on this network (a test mesh at home) may move inside it.
+     * No peer moves to this machine itself or to this node's own stated address.
      */
     public static function mayMove(string $current, string $next): bool
     {
@@ -87,8 +88,31 @@ class SelfAddress
         if (self::isPublic($current) && ! self::isPublic($next)) {
             return false;
         }
+        // No peer is ever moved to this machine itself, or to the address this node states as its
+        // own. A document that names such an address would point the link back at this node.
+        if (self::isThisMachine($next)) {
+            return false;
+        }
+        $own = self::url();
+        if ($own !== null && strtolower(rtrim($own, '/')) === strtolower($next)) {
+            return false;
+        }
 
         return true;
+    }
+
+    /** Is this an address of the machine that asks: "localhost" or a loopback number? */
+    public static function isThisMachine(string $url): bool
+    {
+        $host = strtolower(trim((string) parse_url($url, PHP_URL_HOST), '[]'));
+        if ($host === '' || $host === 'localhost' || str_ends_with($host, '.localhost')) {
+            return true;
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP) === false) {
+            return false;
+        }
+
+        return str_starts_with($host, '127.') || in_array($host, ['0.0.0.0', '::1', '::'], true);
     }
 
     /**

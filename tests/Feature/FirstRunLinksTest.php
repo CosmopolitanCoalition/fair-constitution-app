@@ -312,6 +312,12 @@ class FirstRunLinksTest extends TestCase
             ->assertOk()->assertJsonPath('state', 'kept');
         $this->assertSame('https://lake.example.test', $this->peerUrl($lake['server_id']));
 
+        // A peer on this network may move inside it. No peer moves to this machine or to this node's own address.
+        $this->assertTrue(SelfAddress::mayMove('http://box-b', 'http://box-c'));
+        $this->assertFalse(SelfAddress::mayMove('http://box-b', 'http://localhost:8080'));
+        $this->assertFalse(SelfAddress::mayMove('http://box-b', 'http://127.0.0.1'));
+        $this->assertFalse(SelfAddress::mayMove('http://box-b', 'https://old-home.example.test'));
+
         // The signed document of the new address moves the stored address.
         $this->fromNode($lake, $this->reachEnvelope($lake, [['transport' => 'https', 'url' => 'https://lake-new.example.test/']]))
             ->assertOk()->assertJsonPath('state', 'kept');

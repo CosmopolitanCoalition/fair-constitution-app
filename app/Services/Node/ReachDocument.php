@@ -391,10 +391,17 @@ class ReachDocument
                 'datastores' => $document['datastores'] ?? [],
                 'addresses' => $document['addresses'] ?? [],
                 'read_at' => now()->toIso8601String(),
+                'issued_at' => (int) ($document['issued_at'] ?? 0),
             ];
             // W-0613 (first-run-links): the checked document names the address the peer answers
-            // at now. The next delivery to the peer goes there.
-            $moved = $this->followAddress($peer, (array) ($document['addresses'] ?? []));
+            // at now. The next delivery to the peer goes there. A document made before the one
+            // this node already kept does not move the address back.
+            $keptIssuedAt = (int) (((array) (((array) ($peer->metadata ?? []))['reach'] ?? []))['issued_at'] ?? 0);
+            $older = (int) ($document['issued_at'] ?? 0) < $keptIssuedAt;
+            if ($older) {
+                $metadata['reach']['issued_at'] = $keptIssuedAt;
+            }
+            $moved = $older ? null : $this->followAddress($peer, (array) ($document['addresses'] ?? []));
             if ($moved !== null) {
                 $metadata['reach']['moved_from'] = $moved;
                 $metadata['reach']['moved_at'] = now()->toIso8601String();
