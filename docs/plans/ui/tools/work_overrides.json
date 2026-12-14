@@ -550,17 +550,17 @@
    "title": "Outside connections wizard"
   },
   "W-0561": {
-   "note": "Desk 2026-12-12. Every connector template now has the numbered steps on its card. The longer recipe format exists for Home Assistant only.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 8 merged and on Defiant. 48 services have a recipe with a check step. One test fails when a service has none. SetupRecipesTest passes (8 tests). Provider screens are described in general words; none was checked against a real account.",
+   "date": "2026-12-13",
    "title": "Guided setup recipes for connected tools"
   },
   "W-0562": {
-   "note": "Desk 2026-12-12. Operator correction 2026-12-12: direct device control is allowed and Home Assistant is one route. Built: direct connectors for Sonos, UPnP, Roku, WLED, Shelly, Tasmota, Hue, Kodi, MusicCast, Denon and LG webOS with spoken control. No real device proven.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 8 merged and on Defiant. Rooms hold screens, microphones and speakers. The room's sound is lowered while the assistant listens and always returned. Rules per room: quiet hours, no camera, no listening. RoomBehaviourTest passes (9 tests, fake connector). Open point: the spoken \"camera on\" is not covered by the no-camera rule. Fix pile: the room banner for the display is not mounted because it asks the node every two seconds. No real device proven.",
+   "date": "2026-12-13",
    "title": "Room behaviour through Home Assistant"
   },
   "W-0554": {
-   "note": "Desk 2026-12-13, fleet 6. Built: audio and caption choice kept per person, a full-screen player, sound output to this screen or a speaker through the device connectors, assistant tools for play, pause, next and volume. Proof: MediaSoundParityTest (6 tests). No speaker is connected. Flag: older voice phrases (mute, power, number words) do not pass the new tool switch.",
+   "note": "Desk 2026-12-13, fleet 8. A full-screen player with a choice of audio track and music by voice are built (see W-0621). No speaker is connected.",
    "date": "2026-12-13",
    "title": "Media and sound parity (J-0013, J-0064 to J-0068)"
   },
@@ -571,8 +571,8 @@
    "status": "done"
   },
   "W-0551": {
-   "note": "Desk 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 8 merged; the node side is on Defiant. Built: long listening that ends on a real pause, yes or no without the wake word in a short window, the microphone closes after an answer, each failure has one plain sentence, an accuracy measure with a number on the system page. VoiceLoopTest passes (20 tests); the Python tests pass (12). The voice loop program on Defiant still runs the older code: it needs a copy to its own folder and a restart, which is the operator's step. The merged loop file was joined from three lanes and has not run.",
+   "date": "2026-12-13",
    "title": "Voice loop quality (Voyager rows J-0001 to J-0023)"
   },
   "W-0542": {
@@ -628,18 +628,18 @@
    "title": "Tests for the node surfaces"
   },
   "W-0538": {
-   "note": "Desk 2026-12-12, fleet 2. Built: a PIN take-over holds operator rights off, guest turns do not use a member's model key, idle return to the picker (default 15 minutes), remote and touch focus order, passkey take-over test. Proof: DisplayProofTest (4 tests), SharedDisplayTest (4 tests). Not seen on the kiosk.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 8 merged and on Defiant. Each person keeps their own place at a display. Guest mode keeps nothing. A person may enrol a voice print, sealed in their own space; a weak match asks who it is; a voice match alone opens nothing private. Page /settings/voice-print. PeopleAtScreenTest passes (5 tests). The voice print step was faked in tests. Not seen on the display.",
+   "date": "2026-12-13",
    "title": "Per-person tabs, guest mode and speaker identification"
   },
   "W-0556": {
-   "note": "Desk 2026-12-12, fleet 2. Texts by voice answer \"not set up on this node\" through one provider interface. No provider adapter.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 8. A provider adapter for texts now exists (Twilio, see W-0622). Needs a provider account and a live mailbox.",
+   "date": "2026-12-13",
    "title": "Mail, texts, contacts and calendar commands (J-0056 to J-0059)"
   },
   "W-0492": {
-   "note": "Desk 2026-12-12, fleet 2. Built: relationship word and under-18 flag on a membership, a one-time 7-day invite link for a person with no account. Proof: HouseholdRolesTest (4 tests), page seen in Edge. The link is not bound to the email. Relationship words are read by no permission rule yet.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 8 merged and on Defiant. A person invites a person and names the relationship, with own words allowed. One helper answers what one person is to another. The audience settings and the household rules read it. Page /settings/relationships. RelationshipRolesTest passes (6 tests). Open points: a word set by one head counts for every head of that household; the invite form shows whether an email has an account. Not built: words on a tie to a person on another node. Not walked in the browser.",
+   "date": "2026-12-13",
    "title": "Relationship roles and onboarding by invite"
   },
   "W-0533": {
@@ -735,12 +735,12 @@
    "title": "Install, remove and check bundles"
   },
   "W-0510": {
-   "note": "Desk 2026-12-12, fleet 5. Built: page /settings/interfaces with install steps, keys, pairing by a short code and a device list with remove. Proof: DevicePairingTest (11 tests), page seen in Edge. No device has paired: the satellite and the kiosk do not ask for a code yet.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 8 merged and on Defiant. Devices pair by a short code with an expiry and a wrong-try limit. Each has an owner, a room, a kind and a level it proves on every call. The list is on the node with rename, move and revoke. PairSurfacesTest passes (8 tests, simulated device). Open points: an open screen session is not ended when the device is revoked; a household speaker at the lowest level still reaches the assistant tools of the person who paired it. No real device has paired.",
+   "date": "2026-12-13",
    "title": "Interfaces area: install the web app, issue keys, pair a voice satellite"
   },
   "W-0532": {
-   "note": "Desk 2026-12-13, fleet 6. The device side of pairing is built: /pair for a screen and a pairing client for the voice satellite (voice-assistant/statecraft_voice/pair.py). No real device has paired.",
+   "note": "Desk 2026-12-13, fleet 8. See W-0510: pairing, levels, routing to one screen and the channel list are built and tested with a simulated device. No real device has paired.",
    "date": "2026-12-13",
    "title": "Pair voice satellites, the TV and phone channels"
   },
@@ -842,7 +842,7 @@
    "title": "Messaging that replaces WhatsApp, Signal and Telegram"
   },
   "W-0547": {
-   "note": "Desk 2026-12-13, fleet 6. Built: a channel adapter interface, an email adapter over the connected mail account, a generic telephone and text adapter set by an owned credential, an outside-threads store matched to contact cards, replies through the existing approval rules, page People outside the mesh. Proof: OutsideChannelsTest (7 tests). No call is placed: that state records that it needs a telephone service. No provider is connected. Flag: the outbound address check refuses few private addresses.",
+   "note": "Desk 2026-12-13, fleet 8. Texts and calls now have a provider adapter (Twilio, see W-0622). Needs a provider account.",
    "date": "2026-12-13",
    "title": "Compatibility with older channels: email, SIP and bridges"
   },
@@ -1139,6 +1139,36 @@
    "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. The tool is built: command mesh:two-node-check and page /settings/two-node-check. It runs a scripted check against a named linked node for every row that waits for a second node, removes its test rows, and exports a block for this work list. Four more steps cover shared items, household approval, messages and subkey relay. TwoNodeCheckTest and the four step tests pass (23 tests, simulated second node). The run itself waits for a second real box. Open point: a run from the page is one web request and can take minutes when the other node does not answer.",
    "date": "2026-12-13",
    "title": "Two-node results recorded against each open work row"
+  },
+  "W-0623": {
+   "note": "Desk 2026-12-13, fleet 8 merged and on Defiant. Timers and alarms per person, stored on the node, by voice phrases or the page /workspace/timers, with a ring on the display and a push to the phone. PersonTimersTest passes (5 tests). Open point: in typed chat some sentences with the word \"timer\" go to another tool. No push has reached a real phone.",
+   "date": "2026-12-13",
+   "title": "Timers for people, on TV and phone"
+  },
+  "W-0624": {
+   "note": "Desk 2026-12-13, fleet 8 merged and on Defiant. The menu shows one entry per household and per organization of the person, cached per person. Each opens one home with the calendar, tasks, files, notes and members. BodyHomesTest passes (5 tests). Open point: on a cache miss the menu read makes about ten small queries; not measured on the demo box. Not walked in the browser.",
+   "date": "2026-12-13",
+   "title": "A household area and an organization home in the menu"
+  },
+  "W-0622": {
+   "note": "Desk 2026-12-13, fleet 8 merged and on Defiant. A Twilio adapter: the account is an owned credential; send and receive texts in the conversation list; place and receive calls; every incoming request is checked by signature; routing rules per number. TwilioCallsTest passes (7 tests, faked provider). Not verified against Twilio: the request shapes, the signature check behind the tunnel, the call instructions. Needs a Twilio account.",
+   "date": "2026-12-13",
+   "title": "Voice calls and texts through Twilio, with routing to a person's numbers or a PBX"
+  },
+  "W-0621": {
+   "note": "Desk 2026-12-13, fleet 8 merged and on Defiant. Music libraries with tags read from files, search, playlists, a queue per room, play in a named room through the device connector with a fallback to the display. Page /workspace/music. MusicLibraryTest passes (6 tests, fake speaker). Behaviour change: \"play music in the kitchen\" with no list open now answers \"Tell me what to play\". No real speaker has played.",
+   "date": "2026-12-13",
+   "title": "Music library: search, playlists, play by room"
+  },
+  "W-0563": {
+   "note": "Desk 2026-12-13, fleet 8. When two microphones hear the wake word, one takes the turn by fixed tie rules (see W-0562). Tested with simulated wake reports. Open point: a late report can open a second window, so two rooms can answer. Needs two microphones.",
+   "date": "2026-12-13",
+   "title": "One wake word, several microphones"
+  },
+  "W-0560": {
+   "note": "Desk 2026-12-13, fleet 8. Rooms, device pairing and answer routing to the right room are built (see W-0510 and W-0562). Needs more than one screen and microphone.",
+   "date": "2026-12-13",
+   "title": "Screens, satellites and room hardware (J-0134 to J-0160)"
   }
  }
 }
