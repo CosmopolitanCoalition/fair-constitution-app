@@ -30,6 +30,8 @@ const newName = ref('');
 const ROLES = ['adult', 'child', 'guest'];
 // household-kit lane: the household preset decides who invites, removes and changes roles. The head always sees the controls.
 const mayAct = h => h.my_role === 'head' || !!(h.kit && h.kit.may_act);
+// relationship-roles lane (W-0492): a head sets the relationship word. Under "adults together" an adult proposes it.
+const mayName = h => h.my_role === 'head' || h.decision_rule === 'adults_together';
 const inviteOf = id => (invite.value[id] ??= { email: '', role: 'adult', relationship: '', minor: false });
 const spaceOf = id => (space.value[id] ??= { kind: 'calendar', name: '' });
 
@@ -113,7 +115,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                     </span>
                     <span class="cluster">
                         <template v-if="mayAct(h) && m.status === 'active' && m.role !== 'head'">
-                            <select class="select" :value="m.relationship || ''" :disabled="busy" :aria-label="t('c_personal.hro_rel_of', { name: m.name })" @change="setRelationship(h, m, $event.target.value)">
+                            <select class="select" :value="m.relationship || ''" :disabled="busy || !mayName(h)" :aria-label="t('c_personal.hro_rel_of', { name: m.name })" @change="setRelationship(h, m, $event.target.value)">
                                 <option value="">{{ t('c_personal.hro_rel_none') }}</option>
                                 <option v-if="m.relationship && !RELATIONSHIPS.includes(m.relationship)" :value="m.relationship">{{ m.relationship }}</option>
                                 <option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option>
@@ -137,7 +139,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                     <select :id="id" v-model="inviteOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
                 </template></Field>
                 <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
-                    <select :id="id" v-model="inviteOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
+                    <select :id="id" v-model="inviteOf(h.id).relationship" class="select" :disabled="!mayName(h)"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
                 </template></Field>
                 <CheckboxField v-model="inviteOf(h.id).minor">{{ t('c_personal.hro_minor') }}</CheckboxField>
                 <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.hh_send_invite') }}</Btn>
@@ -153,7 +155,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                         <select :id="id" v-model="linkOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
                     </template></Field>
                     <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
-                        <select :id="id" v-model="linkOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
+                        <select :id="id" v-model="linkOf(h.id).relationship" class="select" :disabled="!mayName(h)"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
                     </template></Field>
                     <CheckboxField v-model="linkOf(h.id).minor">{{ t('c_personal.hro_minor') }}</CheckboxField>
                     <p class="muted">{{ t('c_personal.hro_minor_note') }}</p>

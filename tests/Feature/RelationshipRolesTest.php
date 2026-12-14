@@ -240,6 +240,12 @@ class RelationshipRolesTest extends TestCase
         $this->assertSame('child', app(Ties::class)->memberWord($hid, $k->id));
         $this->assertSame(['child'], app(Ties::class)->wordsFor($a->id, $k->id), 'The head names the member.');
 
+        // Only a head writes the word of a member, because the word counts as the word of each head.
+        $this->actingAs($k)->postJson("/household/$hid/invite", ['email' => $n->email, 'role' => 'adult', 'relationship' => 'partner'])->assertStatus(422);
+        $this->actingAs($k)->postJson("/household/$hid/members/{$k->id}", ['role' => 'adult', 'relationship' => 'partner'])->assertStatus(422);
+        $this->assertSame('child', app(Ties::class)->memberWord($hid, $k->id));
+        $this->assertNull(DB::table('household_members')->where('household_id', $hid)->where('user_id', $n->id)->first());
+
         // A member who is not a head does not set the rules.
         $this->actingAs($k)->postJson("/settings/relationships/households/$hid/rules", ['act' => 'invite', 'word' => 'child', 'refuse' => true])->assertStatus(422);
         // "A child may not invite."
@@ -248,6 +254,8 @@ class RelationshipRolesTest extends TestCase
         $this->assertNotNull(app(Ties::class)->refuses($hid, $k->id, 'invite'));
         $this->actingAs($k)->postJson("/household/$hid/invite", ['email' => $n->email, 'role' => 'adult'])->assertStatus(422);
         $this->actingAs($k)->postJson('/settings/relationships/invite', ['email' => $n->email, 'word' => 'friend'])->assertStatus(422);
+        // The join-request service asks the same helper, so the Sharing page is no way round the rule.
+        $this->assertNotNull(app(\App\Services\Links\JoinLinks::class)->send($k, 'person', null, $n->email, ['members'], null));
         $this->assertNull(DB::table('household_members')->where('household_id', $hid)->where('user_id', $n->id)->first());
         $this->assertSame(0, DB::table('join_requests')->where('requester_user_id', $k->id)->count());
         // The head is never stopped by a rule.

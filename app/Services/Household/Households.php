@@ -93,6 +93,10 @@ class Households
             return $row->status === 'active' ? 'That person is already a member.' : 'That person is already invited.';
         }
         $relationship = $this->relationshipOrNull($relationship);
+        // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head writes it.
+        if ($relationship !== null && ! $this->namesMembers($byId, $householdId, 'invite')) {
+            return self::HEAD_NAMES;
+        }
         // relationship-roles lane (W-0492): the list is the starting words plus the inviter's own words (Ties).
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {
             return 'Choose one of the listed relationships.';
@@ -182,6 +186,10 @@ class Households
         }
         [$role, $minor] = $this->shape($role, $minor);
         $relationship = $this->relationshipOrNull($relationship);
+        // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head changes it. An unchanged word passes.
+        if ($relationship !== $target->relationship && ! $this->namesMembers($byId, $householdId, 'set_role')) {
+            return self::HEAD_NAMES;
+        }
         // A relationship written in free words before the list existed stays until the head changes it.
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship) && $relationship !== $target->relationship) { // relationship-roles lane (W-0492)
             return 'Choose one of the listed relationships.';
@@ -590,6 +598,10 @@ class Households
             return 'That person already has an account on this node. Invite them with their email address instead.';
         }
         $relationship = $this->relationshipOrNull($relationship);
+        // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head writes it.
+        if ($relationship !== null && ! $this->namesMembers($byId, $householdId, 'link')) {
+            return self::HEAD_NAMES;
+        }
         // relationship-roles lane (W-0492): the list is the starting words plus the inviter's own words (Ties).
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {
             return 'Choose one of the listed relationships.';
@@ -721,6 +733,18 @@ class Households
     private function kit(): HouseholdKit
     {
         return app(HouseholdKit::class);
+    }
+
+    private const HEAD_NAMES = 'Only a head of the household sets the relationship word of a member.';
+
+    /**
+     * relationship-roles lane (W-0492): may this person write the relationship word of a member? A head
+     * may. So may an act that every adult agreed to, while it runs. The word of a member counts as the
+     * word of each head (Ties), and rules read it, so another member does not write it.
+     */
+    private function namesMembers(string $byId, string $householdId, string $act): bool
+    {
+        return $this->membership($byId, $householdId)?->role === 'head' || $this->kit()->running($householdId, $act);
     }
 
     /** True when the membership table has the minor flag. Older test fixtures do not. */

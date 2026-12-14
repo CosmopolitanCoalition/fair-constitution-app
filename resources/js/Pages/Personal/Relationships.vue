@@ -29,7 +29,7 @@ const newWord = ref('');
 const answerWord = ref({});
 const renameWord = ref({});
 const rule = ref({});
-const ruleOf = (h) => (rule.value[h.id] ??= { act: 'invite', word: '' });
+const ruleOf = (h) => (rule.value[h.id] ??= { act: 'invite', word: words.value[0] || '' });
 
 async function call(url, method, body, done) {
     error.value = ''; notice.value = ''; busy.value = true;
