@@ -33,7 +33,9 @@ def _post(path, body, timeout=6):
 
 def level_db(peak_rms, floor_rms):
     """Decibels of the wake word above the room's own noise."""
-    return round(20.0 * math.log10(max(float(peak_rms), 1.0) / max(float(floor_rms), 1.0)), 2)
+    db = 20.0 * math.log10(max(float(peak_rms), 1.0) / max(float(floor_rms), 1.0))
+    # The node takes a level from -60 to 120. A level outside that range would be refused.
+    return round(max(-60.0, min(120.0, db)), 2)
 
 
 def claim(level):

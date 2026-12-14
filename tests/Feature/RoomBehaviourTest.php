@@ -453,9 +453,10 @@ class RoomBehaviourTest extends TestCase
         app('auth')->forgetGuards();
         $guest = $this->actingAs($h['ann'])->withSession(self::screenSession($kitchenTv, ['mode' => 'guest']))->getJson('/household/rooms/screen');
         $this->assertStringNotContainsString('It is sunny today.', (string) $guest->getContent());
-        // A browser that is not a paired screen has no room.
+        // A browser that is not a paired screen has no room. The test session keeps its values from
+        // one request to the next, so the kiosk and guest values of the requests above are taken off.
         app('auth')->forgetGuards();
-        $this->actingAs($h['ann'])->getJson('/household/rooms/screen')->assertOk()->assertJsonPath('room', null);
+        $this->actingAs($h['ann'])->withSession(['kiosk' => false, 'kiosk_key' => '', 'display' => []])->getJson('/household/rooms/screen')->assertOk()->assertJsonPath('room', null);
 
         app('auth')->forgetGuards();
         $this->postJson("/api/v1/rooms/turns/{$won['turn']}/end", ['status' => 'done'], self::auth($h['annMic']['key']))->assertOk()->assertJsonPath('closed', true);
