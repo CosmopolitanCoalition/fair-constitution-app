@@ -273,6 +273,19 @@ Route::middleware('auth')->prefix('settings/calendar-sync')->group(function () {
     Route::post('/passwords', [$dav, 'store'])->middleware('throttle:10,1,dav-pw-make')->name('settings.dav.store');
     Route::delete('/passwords/{id}', [$dav, 'revoke'])->whereUuid('id')->middleware('throttle:30,1,dav-pw-revoke')->name('settings.dav.revoke');
 });
+// Lane account-close-export (W-0651): My data. A person exports their data and closes their account. The operator reopens a closed account inside the waiting period.
+Route::middleware('auth')->prefix('settings/my-data')->group(function () {
+    $acx = \App\Http\Controllers\Personal\MyDataController::class;
+    Route::get('/', [$acx, 'page'])->name('settings.my-data');
+    Route::get('/data', [$acx, 'data'])->middleware('throttle:60,1,ace-data')->name('settings.my-data.data');
+    Route::post('/estimate', [$acx, 'estimate'])->middleware('throttle:20,1,ace-estimate')->name('settings.my-data.estimate');
+    Route::post('/exports', [$acx, 'start'])->middleware('throttle:5,1,ace-start')->name('settings.my-data.start');
+    Route::post('/exports/{id}/link', [$acx, 'link'])->whereUuid('id')->middleware('throttle:10,1,ace-auth')->name('settings.my-data.link');
+    Route::get('/exports/{id}/download', [$acx, 'download'])->whereUuid('id')->middleware('throttle:30,1,ace-download')->name('settings.my-data.download');
+    Route::delete('/exports/{id}', [$acx, 'remove'])->whereUuid('id')->middleware('throttle:30,1,ace-remove')->name('settings.my-data.remove');
+    Route::post('/close', [$acx, 'closeAccount'])->middleware('throttle:5,1,ace-close')->name('settings.my-data.close');
+    Route::post('/reopen', [$acx, 'reopen'])->middleware('throttle:20,1,ace-reopen')->name('settings.my-data.reopen');
+});
 // Lane sites (W-0748): websites on a node. /site/<name> is the public front door, open signed out; /settings/sites is the editor.
 Route::middleware('throttle:120,1,sit-public')->prefix('site')->group(function () {
     $sp = \App\Http\Controllers\Sites\SitePublicController::class;

@@ -296,7 +296,8 @@ test('each menu is made from the rows', () => {
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 18); // lane media-worker (W-0633) added /node/media-worker
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
-    assert.equal(SETTINGS_NAV.length, 47);
+    // Lane account-close-export (W-0651): My data makes forty-eight.
+    assert.equal(SETTINGS_NAV.length, 48);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 9);
 });
 

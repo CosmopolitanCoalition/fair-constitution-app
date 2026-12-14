@@ -81,6 +81,8 @@ Schedule::command('node:relay-config --refresh')->everyFiveMinutes()->withoutOve
 Schedule::command('records:translate')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane node-update (W-0650): the daily release check reads the newest version only when the owner switched it on. It never installs.
 Schedule::command('node:update-check')->dailyAt('04:10')->withoutOverlapping(30)->runInBackground()->onOneServer();
+// Lane account-close-export (W-0651): old export archives are deleted, stopped exports start again, and closed accounts past their waiting period lose their private rows in batches. Nothing due means three small queries.
+Schedule::command('account:upkeep --seconds=60')->everyFifteenMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────
 // THE run's only liveness root. The old self-rescheduling orchestrator tick

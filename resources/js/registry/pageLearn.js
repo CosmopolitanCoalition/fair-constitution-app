@@ -110,6 +110,7 @@ export const PAGE_LEARN = {
     'settings-economy-achievements': { controls: ['c_personal.mls_eco_all', 'c_personal.mls_eco_show'], go: ['profile-settings'] },
     'settings-record-translation': { controls: ['c_personal.rtr_find_language', 'c_personal.rtr_save', 'c_personal.rtr_retry'], go: ['settings-interfaces'] },
     'settings-calendar-sync': { controls: ['c_personal.dav_make', 'c_personal.dav_copy', 'c_personal.dav_revoke'], go: ['workspace-calendar', 'workspace-contacts'] },
+    'settings-my-data': { controls: ['c_personal.ace_start', 'c_personal.ace_get_link', 'c_personal.ace_close_button'], go: ['household', 'workspace-connections'] },
     'node-change-lab': { controls: ['c_personal.lab_switch_on', 'c_personal.lab_copy_open', 'c_personal.lab_rollback'], go: ['node-lab', 'node-backups'] },
     'settings-voice-sounds': { controls: ['c_personal.vsn_save', 'c_personal.vsn_save_room', 'c_personal.vsn_refresh'], go: ['household', 'settings-sound'] },
     'settings-assistant-voices': { controls: ['c_personal.bvc_voice_label', 'c_personal.bvc_name_label'], go: ['assistant-keys', 'settings-sound'] },

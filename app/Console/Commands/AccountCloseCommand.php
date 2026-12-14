@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Auth\AccountClosure;
+use App\Services\Account\AccountClose;
 use App\Support\RealPeople;
 use Illuminate\Console\Command;
 
@@ -12,8 +12,9 @@ use Illuminate\Console\Command;
  *   php artisan account:close person@example.test
  *   php artisan account:close person@example.test --deceased
  *
- * The person's households pass to the successor they named. The account no longer signs in.
- * The account and its records are kept.
+ * The close is the same as the close on the person's My data page (AccountClose): the person's
+ * households pass to the successor they named, roles are vacated, keys and shared credentials end,
+ * and the account no longer signs in. The private rows are kept for the waiting period.
  */
 class AccountCloseCommand extends Command
 {
@@ -24,7 +25,7 @@ class AccountCloseCommand extends Command
 
     protected $description = 'Close an account, or mark the person as deceased. Their households pass to the named successor.';
 
-    public function handle(AccountClosure $closure): int
+    public function handle(AccountClose $close): int
     {
         $person = RealPeople::byEmail((string) $this->argument('email'));
         if (! $person) {
@@ -39,14 +40,29 @@ class AccountCloseCommand extends Command
             return self::SUCCESS;
         }
 
-        $done = $closure->close((string) $person->id, $status);
+        $done = $close->close((string) $person->id, $status);
+        if ($done['held'] !== []) {
+            $this->error('The account was not closed. The person is the agent of these organizations. Name a new agent or close each one first:');
+            foreach ($done['held'] as $org) {
+                $this->line("  {$org['name']} ({$org['id']})");
+            }
+
+            return self::FAILURE;
+        }
         if (! $done['changed']) {
             $this->line("The account is already {$done['status']}. Nothing was changed.");
 
             return self::SUCCESS;
         }
-        $this->info("The account is now {$status}. Sessions ended: {$done['sessions_ended']}.");
-        foreach ($done['households'] as $h) {
+        $report = $done['report'];
+        $this->info("The account is now {$status}. Sessions ended: {$report['sessions_ended']}. Keys ended: {$report['access']['keys']}. Devices removed: {$report['access']['devices']}.");
+        $this->line("Shared keys ended: {$report['credentials']['ended']}. Copies on other boxes stopped: {$report['copies']['stopped']}.");
+        $roles = $report['roles'];
+        $this->line("Roles vacated: board seats {$roles['board_seats']}, staff tasks {$roles['staff_tasks']}, memberships {$roles['memberships']}, worker rows {$roles['workers']}, legislature seats {$roles['legislature_seats']}.");
+        foreach ($roles['problems'] as $problem) {
+            $this->warn("  Not vacated: {$problem}");
+        }
+        foreach ($report['households'] as $h) {
             $line = match ($h['outcome']) {
                 'passed_on' => "Household {$h['household_id']}: the head role passed to {$h['head_user_id']}.",
                 'closed' => "Household {$h['household_id']}: closed. It had no other member.",
@@ -59,6 +75,7 @@ class AccountCloseCommand extends Command
                 $this->line("  To repair it: php artisan household:appoint-head {$h['household_id']} <email of an adult member>");
             }
         }
+        $this->line('The private data is kept for '.AccountClose::waitDays().' days. Within that time: php artisan account:reopen '.$person->email.' --reason="..."');
 
         return self::SUCCESS;
     }
