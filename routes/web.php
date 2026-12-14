@@ -1753,6 +1753,18 @@ Route::middleware('auth')->group(function () {
 Route::get('/jurisdictions/{jurisdiction:slug}', [JurisdictionController::class, 'home'])->name('jurisdictions.show');
 Route::get('/jurisdictions/{jurisdiction:slug}/map', [JurisdictionController::class, 'show'])->name('jurisdictions.map');
 
+// Lane exec-articles (W-0686, W-0714): additional articles of a place (public read), member
+// proposals, constituent decisions, and the alteration of an elected executive office.
+Route::get('/jurisdictions/{jurisdiction:slug}/articles', [\App\Http\Controllers\Jurisdictions\ArticleController::class, 'show'])->name('jurisdictions.articles');
+Route::middleware('auth')->group(function () {
+    Route::post('/jurisdictions/{jurisdiction}/articles', [\App\Http\Controllers\Jurisdictions\ArticleController::class, 'store'])
+        ->whereUuid('jurisdiction')->middleware('throttle:20,1,exa-article')->name('jurisdictions.articles.store');
+    Route::post('/constituent-votes/{process}/open', [\App\Http\Controllers\Jurisdictions\ArticleController::class, 'openConsent'])
+        ->whereUuid('process')->middleware('throttle:20,1,exa-consent')->name('constituent-votes.open');
+    Route::post('/executives/{executive}/alterations', [\App\Http\Controllers\Executive\ExecutiveAlterationController::class, 'store'])
+        ->whereUuid('executive')->middleware('throttle:20,1,exa-alter')->name('executives.alterations.store');
+});
+
 // ── The build screen — how much of this world exists yet ────────────────────────────────
 // Watched while a fresh box builds itself, the way Step-3 is watched while the district
 // mapper works. Public-read like /federation and /simworld (Art. II §2 — a citizen may watch

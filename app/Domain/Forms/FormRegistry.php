@@ -5,7 +5,7 @@ namespace App\Domain\Forms;
 use InvalidArgumentException;
 
 /**
- * Canonical registry of the constitutional forms — 132 total (pinned in tests/Feature/AuditChainSmokeTest.php): the 103 Template forms +
+ * Canonical registry of the constitutional forms — 133 total (pinned in tests/Feature/AuditChainSmokeTest.php): the 103 Template forms +
  * F-ELB-008 (Manual District Draw, Phase H) + the Phase K-1 civic-commons trio
  * F-SOC-001/002/003 (public square / halls testimony / carve-out removal) + the Phase K-3
  * F-SOC-004 (M-5 physical-law legal-compliance removal, operator-plane) + the Phase M
@@ -52,7 +52,7 @@ use InvalidArgumentException;
 class FormRegistry
 {
     /**
-     * All 132 canonical forms: id => [name, roles allowed to file].
+     * All 133 canonical forms: id => [name, roles allowed to file].
      * Roles per the catalog's "Filed by" column; 'roles' lists the role
      * codes whose holders may file (any one suffices). F-IND-006 is
      * additionally system-filed (see its handler's systemOnly()).
@@ -208,6 +208,109 @@ class FormRegistry
         // Lane middle-layer (W-0710): the closing of a dissolved middle layer, one bounded batch per
         // filing. System-filed only (the closing job), so no role.
         'F-LEG-048' => ['name' => 'Middle Layer Closing Step',                  'roles' => []],
+
+        // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
+        'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
+        'F-SPK-002' => ['name' => 'Agenda Setting',                             'roles' => ['R-10']],
+        'F-SPK-003' => ['name' => 'Quorum Count Publication',                   'roles' => ['R-10']],
+        'F-SPK-004' => ['name' => 'Tie-Breaking Vote',                          'roles' => ['R-10']],
+        'F-SPK-005' => ['name' => 'Committee Assignment Administration',        'roles' => ['R-10']],
+        'F-SPK-006' => ['name' => 'Member Priority Communication Facilitation', 'roles' => ['R-10']],
+        'F-SPK-007' => ['name' => 'Impeachment/Censure/Expulsion Presiding',    'roles' => ['R-10']],
+        'F-SPK-008' => ['name' => 'Attendance Compulsion Order',                'roles' => ['R-10']],
+        'F-SPK-009' => ['name' => 'Session Minutes Publication',                'roles' => ['R-10', 'R-29']],
+
+        // ── F-CHR — Committee Chair Forms (4) ───────────────────────────────
+        'F-CHR-001' => ['name' => 'Committee Meeting Call',                     'roles' => ['R-12']],
+        'F-CHR-002' => ['name' => 'Committee Agenda Setting',                   'roles' => ['R-12']],
+        'F-CHR-003' => ['name' => 'Bill Referral to Floor',                     'roles' => ['R-12']],
+        'F-CHR-004' => ['name' => 'Committee Report Filing',                    'roles' => ['R-12']],
+        'F-CHR-005' => ['name' => 'Committee Meeting Open',                     'roles' => ['R-12']],
+        'F-CHR-006' => ['name' => 'Committee Meeting Adjournment',              'roles' => ['R-12']],
+
+        // ── F-EXE — Executive Forms (5) ─────────────────────────────────────
+        'F-EXE-001' => ['name' => 'Board of Governors Nomination',              'roles' => ['R-14', 'R-15', 'R-16']],
+        'F-EXE-002' => ['name' => 'Department Policy Proposal',                 'roles' => ['R-14', 'R-15', 'R-16']],
+        'F-EXE-003' => ['name' => 'Board Member Removal Request',               'roles' => ['R-14', 'R-15', 'R-16']],
+        'F-EXE-004' => ['name' => 'Department Investigation Order',             'roles' => ['R-14', 'R-15', 'R-16']],
+        'F-EXE-005' => ['name' => 'Executive Order/Decision',                   'roles' => ['R-14', 'R-15', 'R-16']],
+
+        // ── F-BOG — Board of Governors Forms (2) ────────────────────────────
+        'F-BOG-001' => ['name' => 'Department Rule Implementation',             'roles' => ['R-18']],
+        'F-BOG-002' => ['name' => 'Department Report Filing',                   'roles' => ['R-18']],
+
+        // ── F-JDG — Judicial Forms (14) ─────────────────────────────────────
+        'F-JDG-001' => ['name' => 'Case Acceptance / Panel Assignment',         'roles' => ['R-19', 'R-20']],
+        'F-JDG-002' => ['name' => 'Jury Selection Order',                       'roles' => ['R-19', 'R-20']],
+        'F-JDG-003' => ['name' => 'Opinion / Ruling Filing',                    'roles' => ['R-19', 'R-20']],
+        'F-JDG-004' => ['name' => 'Constitutional Finding',                     'roles' => ['R-19', 'R-20']],
+        'F-JDG-005' => ['name' => 'Remedy Recommendation',                      'roles' => ['R-19', 'R-20']],
+        'F-JDG-006' => ['name' => 'Judicial Remedy Application',                'roles' => ['R-19', 'R-20']],
+        'F-JDG-007' => ['name' => 'Emergency Powers Review',                    'roles' => ['R-19', 'R-20']],
+        'F-JDG-008' => ['name' => 'Petition Constitutional Review',             'roles' => ['R-19', 'R-20']],
+        'F-JDG-009' => ['name' => 'Sentencing Order',                           'roles' => ['R-19', 'R-20']],
+        'F-JDG-010' => ['name' => 'Warrant Issuance',                           'roles' => ['R-19', 'R-20']],
+        // IO-1 case-lifecycle controls (operator ruling 2026-09-13, shape A).
+        // The verdict is NOT here — it is a CaseService transition (see below).
+        'F-JDG-011' => ['name' => 'Hearing Order',                              'roles' => ['R-19', 'R-20']],
+        'F-JDG-012' => ['name' => 'Deliberation Order',                         'roles' => ['R-19', 'R-20']],
+        'F-JDG-013' => ['name' => 'Dismissal Order',                            'roles' => ['R-19', 'R-20']],
+        'F-JDG-014' => ['name' => 'Motion or Evidence Ruling',                  'roles' => ['R-19', 'R-20']],
+        // Lane middle-layer (W-0710): a justice of a closed court moves a waiting case to a former
+        // child's court. The seat ended with the closing, so the handler checks the closing's record of it.
+        'F-JDG-021' => ['name' => 'Case Venue Order',                           'roles' => []],
+
+        // ── F-ADV — Advocate Forms (4) ──────────────────────────────────────
+        'F-ADV-001' => ['name' => 'Case Filing (on behalf of client)',          'roles' => ['R-21']],
+        'F-ADV-002' => ['name' => 'Motion Filing',                              'roles' => ['R-21']],
+        'F-ADV-003' => ['name' => 'Evidence Submission',                        'roles' => ['R-21']],
+        'F-ADV-004' => ['name' => 'Brief / Argument Filing',                    'roles' => ['R-21']],
+
+        // ── F-SOC — Social / Civic-Commons Forms (Phase K-1) ────────────────
+        // F-SOC-001 — the public commons is OPEN (Art. I; operator correction 2026-06-27): NO role gate.
+        // Residency gates the testimony SEAL (F-SOC-002) and other POWERS, not square/halls ACCESS. (The
+        // xlsx chart's "Filed by R-03" predates the correction; the handler + this metadata are the truth.)
+        'F-SOC-001' => ['name' => 'Social Thread / Post',                       'roles' => []],
+        'F-SOC-002' => ['name' => 'File Testimony in Hall',                     'roles' => ['R-03']],
+        'F-SOC-003' => ['name' => 'Public-Square Removal (carve-out)',          'roles' => ['R-19', 'R-20']],
+        // F-SOC-004 — the M-5 PHYSICAL-LAW legal-compliance removal. ZERO role codes: it is exercised on
+        // the OPERATOR plane (key-possession), not a constitutional office (the handler is systemOnly).
+        'F-SOC-004' => ['name' => 'Legal-Compliance Removal (physical law)',    'roles' => []],
+
+        // ── F-EDU — Education Forms (Phase K-2) ─────────────────────────────
+        // F-EDU-001 — the learner's act (operator ruling 6, 2026-07-28:
+        // completion IS a constitutional form — it ties to achievements and
+        // the one-time civic stipend, so it files through the engine). R-01
+        // because EVERY training is open to EVERY user (K2_ENGINE_PLAN
+        // §5.0.2). The act-gate (ruling A5: acquiring is free, acting asks)
+        // reads THESE records and nothing else — never the achievement
+        // ledger, never education_progress. The payload records track +
+        // module + pass + time, NEVER answers (the §2 rail).
+        'F-EDU-001' => ['name' => 'Training Completion',                        'roles' => ['R-01']],
+        // F-EDU-002 — the content plane's act (Δ4 bridge): publication or
+        // revision of a training module under the Art. III §5 public-domain
+        // dedication, filed by the authoring body's agent. The question
+        // bank's correct_keys never ride it — the answer catalog is
+        // server-side only.
+        'F-EDU-002' => ['name' => 'Training Material Publication',              'roles' => ['R-23']],
+
+        // ── Lane public-finance (W-0703): public finance actions (5 forms) ──
+        // F-TRE-005 files the schedule of a revenue act or a borrowing act; the stream, levy or
+        // borrowing exists only after its bill is enacted. F-IND-018 is the tax return (the free
+        // catalog slot the economy plan reserved for it). F-TRE-006 lends, draws and repays a
+        // borrowing. F-TRE-007 applies for a grant. F-TRE-008 opens programmes and awards,
+        // declines and pays grants. Every money movement posts to the one ledger.
+        // F-TRE-001..004 stay reserved for the catalog's treasury forms (disbursement, account
+        // open, financial report, stipend run), so this lane starts at F-TRE-005.
+        'F-TRE-005' => ['name' => 'Public Finance Act Schedule',                'roles' => ['R-09']],
+        'F-IND-018' => ['name' => 'Tax Return',                                 'roles' => ['R-01']],
+        'F-TRE-006' => ['name' => 'Borrowing Draw and Repayment',               'roles' => ['R-01']],
+        'F-TRE-007' => ['name' => 'Grant Application',                          'roles' => ['R-01']],
+        'F-TRE-008' => ['name' => 'Grant Programme and Decision',               'roles' => ['R-14', 'R-15', 'R-16']],
+    ];
+
+        // Lane exec-articles (W-0714): add, amend or repeal an additional article (Art. VII).
+        'F-LEG-040' => ['name' => 'Additional Article Act',                     'roles' => ['R-09']],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -582,6 +685,8 @@ class FormRegistry
         'F-LEG-037' => Handlers\JudicialNominationProposal::class,
         'F-LEG-038' => Handlers\JudicialCommitteeDesignation::class,
         'F-LEG-039' => Handlers\BudgetAct::class,
+        // Lane exec-articles (W-0714).
+        'F-LEG-040' => Handlers\AdditionalArticleAct::class,
         'F-LEG-018' => Handlers\JudiciaryConversionAct::class,
         // Lane court-paths (W-0687): dissolution rides the reserved judiciary_dissolution kind.
         'F-LEG-044' => Handlers\JudiciaryDissolutionAct::class,
@@ -749,7 +854,7 @@ class FormRegistry
         return self::HANDLERS[$canonicalId] ?? null;
     }
 
-    /** @return list<string> all 132 canonical form IDs. */
+    /** @return list<string> all 133 canonical form IDs. */
     public static function ids(): array
     {
         return array_keys(self::FORMS);

@@ -191,6 +191,9 @@ class AuditChainSmokeTest extends TestCase
         //   legislature that created the court proposes its dissolution on the reserved
         //   judiciary_dissolution kind, under the creation act's vote type. One form: +1.
         $this->assertCount(133, FormRegistry::FORMS);
+
+        // + lane exec-articles (W-0714): F-LEG-040 Additional Article Act. One form.
+        $this->assertCount(133, FormRegistry::FORMS);
         $this->assertCount(133, FormRegistry::ids());
     }
 

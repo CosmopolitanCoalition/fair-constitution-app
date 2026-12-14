@@ -59,6 +59,9 @@ class ExecutiveController extends Controller
             'members' => $this->memberRows($executive),
             'departmentsSummary' => $this->departmentsSummary($executive),
             'can' => $this->can($request->user(), $executive, $sourceLegislature),
+            // Lane exec-articles (W-0686): alterations of this office, their
+            // constituent votes, and the election that applies a passed one.
+            'alterations' => \App\Support\ExecutiveAlterationProps::for($request->user(), $executive),
         ]);
     }
 

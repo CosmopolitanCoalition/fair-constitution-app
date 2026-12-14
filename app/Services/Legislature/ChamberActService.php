@@ -356,6 +356,11 @@ class ChamberActService
                 app(\App\Services\Judiciary\JudiciaryOverrideService::class)->noteOverrideFailed($proposal);
             }
 
+            // Lane exec-articles (W-0714): a failed article vote closes its proposal.
+            if ($proposal->proposal_kind === ChamberVoteProposal::KIND_ADDITIONAL_ARTICLE) {
+                app(\App\Services\Jurisdictions\AdditionalArticleService::class)->rejectFromChamber($proposal);
+            }
+
             return;
         }
 
@@ -600,6 +605,10 @@ class ChamberActService
                 (string) ($payload['budget_id'] ?? ''),
                 $vote,
             ),
+
+            // Lane exec-articles (W-0714): an additional article adopted by the
+            // legislature's supermajority (no constituents).
+            ChamberVoteProposal::KIND_ADDITIONAL_ARTICLE => app(\App\Services\Jurisdictions\AdditionalArticleService::class)->adoptFromChamber($proposal, $vote),
 
             default => throw new ConstitutionalViolation(
                 __('Unknown proposal kind [:proposal_kind].', ['proposal_kind' => $proposal->proposal_kind]),
