@@ -19,6 +19,9 @@ import CallChatLayout from '@/Components/Civic/Room/CallChatLayout.vue';
 import InviteButton from '@/Components/Invite/InviteButton.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+// Lane translate-button (W-0694): the translate control under a message, and the privacy line.
+import TranslateControl from '@/Components/Messages/TranslateControl.vue';
+import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 import Card from '@/Components/Ui/Card.vue';
 import Field from '@/Components/Ui/Field.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
@@ -184,6 +187,7 @@ useLiveRoom({
                 <h3 class="text-base font-semibold">{{ text('timeline') }}</h3>
             </div>
 
+            <TranslateNote v-if="myUserId" :key="`trb-${roomId}`" kind="room" :source="roomId" />
             <p v-if="messages.length === 0" class="text-sm text-gray-300 py-6 text-center">
                 {{ reachable ? text('no_messages') : text('no_messages_offline') }}
             </p>
@@ -196,6 +200,7 @@ useLiveRoom({
                         <span v-if="mine(m)" class="text-xs text-gray-300">{{ text('you') }}</span>
                     </div>
                     <p class="mt-1 whitespace-pre-wrap">{{ m.body }}</p>
+                    <TranslateControl v-if="myUserId && m.body && !mine(m)" kind="room" :source="roomId" :message="m.event_id" :text="m.body" />
                     <div v-if="isHalls && mine(m)" class="mt-1">
                         <Btn size="sm" variant="ghost" @click="fileTestimony(m)">{{ text('file_testimony') }}</Btn>
                     </div>

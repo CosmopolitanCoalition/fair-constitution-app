@@ -9,6 +9,9 @@ import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useLiveRoom } from '@/composables/useLiveRoom';
 import Btn from '@/Components/Ui/Btn.vue';
+// Lane translate-button (W-0694): the translate control under a message, and the privacy line.
+import TranslateControl from '@/Components/Messages/TranslateControl.vue';
+import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 import Field from '@/Components/Ui/Field.vue';
 
 defineOptions({ layout: AppShellV2 });
@@ -102,10 +105,12 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
         <section class="room-timeline" aria-labelledby="room-timeline-heading">
             <h2 id="room-timeline-heading">{{ text('room_discussion', 'Room discussion') }}</h2>
             <p class="room-note">{{ text('timeline_recent', 'The latest text messages from this room. Formal actions and filings belong in the official workspace.') }}</p>
+            <TranslateNote v-if="voice.myUserId && voice.roomId" kind="room" :source="voice.roomId" />
             <p v-if="!timelineAvailable" role="status">{{ text('timeline_unavailable', 'The room conversation is not available right now.') }}</p>
             <p v-else-if="!messages.length">{{ text('timeline_empty', 'No text messages in this room yet.') }}</p>
             <ol v-else class="room-messages">
-                <li v-for="message in messages" :key="message.id"><strong>{{ senderName(message.sender) }}</strong><p>{{ message.body }}</p></li>
+                <li v-for="message in messages" :key="message.id"><strong>{{ senderName(message.sender) }}</strong><p>{{ message.body }}</p>
+                    <TranslateControl v-if="voice.myUserId && voice.roomId && message.body && message.sender !== voice.myMxid" kind="room" :source="voice.roomId" :message="message.id" :text="message.body" /></li>
             </ol>
             <form v-if="mayJoin" class="room-compose" @submit.prevent="send">
                 <Field id="room-message" :label="text('discussion_message', 'Message to this room')" :error="compose.errors.body" required>

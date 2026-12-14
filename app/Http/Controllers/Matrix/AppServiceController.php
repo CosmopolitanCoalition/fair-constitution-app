@@ -24,6 +24,8 @@ class AppServiceController extends Controller
         if (! Cache::has($key)) {
             foreach ((array) $request->input('events', []) as $event) {
                 if (is_array($event)) app(\App\Services\Notifications\AppNotificationService::class)->matrixEvent($event);
+                // Lane translate-button (W-0694): an edited or removed message keeps no translation.
+                if (is_array($event)) app(\App\Services\Messages\Translation\MessageTranslations::class)->matrixEvent($event);
             }
             Cache::put($key, true, now()->addDay());
         }

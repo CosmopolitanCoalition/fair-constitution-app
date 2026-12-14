@@ -469,6 +469,8 @@ class DirectMessages
             Storage::disk(self::disk())->delete((string) $file->path);
         }
         DB::table('dm_attachments')->where('message_id', $messageId)->delete();
+        // Lane translate-button (W-0694): a removed message keeps no translation.
+        app(Translation\MessageTranslations::class)->forget('dm', $messageId);
 
         return ['deleted' => true];
     }
@@ -1107,5 +1109,35 @@ class DirectMessages
     private static function nowMs(): int
     {
         return (int) floor(microtime(true) * 1000);
+    }
+
+    // Lane translate-button (W-0694): what the translate control may read. Only a member gets an answer.
+
+    /**
+     * For a member: whether the conversation is end-to-end encrypted, and the text of one message
+     * when $messageId is given. The body is null for an encrypted conversation, because this node
+     * cannot read it. Null when the person is not in the conversation or the message is gone.
+     *
+     * @return array{e2ee: bool, body: ?string}|null
+     */
+    public function translationSource(User $me, string $id, ?string $messageId): ?array
+    {
+        $found = $this->mine((string) $me->id, $id);
+        if ($found === null) {
+            return null;
+        }
+        [$c] = $found;
+        if ($c->mode === MessagePrivacy::MATRIX) {
+            return ['e2ee' => true, 'body' => null];
+        }
+        if ($messageId === null) {
+            return ['e2ee' => false, 'body' => null];
+        }
+        if (! Str::isUuid($messageId)) {
+            return null;
+        }
+        $row = DB::table('dm_messages')->where('id', $messageId)->where('conversation_id', $c->id)->whereNull('deleted_at')->first(['body_sealed']);
+
+        return $row === null ? null : ['e2ee' => false, 'body' => $this->privacy->open((string) $c->id, $row->body_sealed)];
     }
 }

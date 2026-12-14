@@ -26,6 +26,9 @@ import Card from '@/Components/Ui/Card.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+// Lane translate-button (W-0694): the translate control under a message, and the privacy line.
+import TranslateControl from '@/Components/Messages/TranslateControl.vue';
+import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -157,6 +160,7 @@ useLiveRoom({
             </template>
             <template #chat>
 
+            <TranslateNote v-if="roomId" kind="room" :source="roomId" />
             <div v-if="roomId" ref="threadEl" class="msg-thread" :aria-label="t('c_civic.private_room.conversation', 'Conversation')" aria-live="polite">
                 <p v-if="messages.length === 0" class="gloss" style="text-align: center; padding: var(--space-4)">
                     {{ t('c_civic.private_room.no_messages', { offline: reachable ? '' : t('c_civic.private_room.offline_suffix', ' — this room is offline right now') }) }}
@@ -169,6 +173,7 @@ useLiveRoom({
                 >
                     <span v-if="isGroup && !mine(m)" class="msg-from">{{ senderLabel(m.sender) }}</span>
                     <span class="msg-text">{{ m.body }}</span>
+                    <TranslateControl v-if="m.body && !mine(m)" kind="room" :source="roomId" :message="m.event_id" :text="m.body" />
                     <span class="msg-when">{{ msgWhen(m) }}</span>
                 </div>
             </div>

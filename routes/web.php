@@ -832,6 +832,14 @@ Route::middleware('auth')->prefix('messages')->group(function () {
     Route::post('/{id}/call/token', [$d, 'callToken'])->whereUuid('id')->middleware('throttle:60,1,dmx-call-token')->name('messages.call.token');
 });
 
+// Lane translate-button (W-0694): the translate control on messages in rooms and direct conversations. Signed-in session only.
+Route::middleware('auth')->prefix('message-translation')->group(function () {
+    $mt = \App\Http\Controllers\Personal\MessageTranslationController::class;
+    Route::get('/status', [$mt, 'status'])->middleware('throttle:120,1,trb-status')->name('message-translation.status');
+    Route::post('/', [$mt, 'translate'])->middleware('throttle:30,1,trb-translate')->name('message-translation.translate');
+    Route::post('/always', [$mt, 'always'])->middleware('throttle:30,1,trb-always')->name('message-translation.always');
+});
+
 // Drafts that follow the person (W-0592): the unsent text of a message, a post or a mail. Signed-in session only.
 Route::middleware('auth')->prefix('drafts')->group(function () {
     $df = \App\Http\Controllers\Personal\DraftsController::class;
