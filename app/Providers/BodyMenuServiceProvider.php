@@ -4,8 +4,8 @@ namespace App\Providers;
 
 use App\Services\Bodies\BodyMenu;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Events\TransactionRolledBack;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,11 +24,18 @@ class BodyMenuServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        DB::listen(function (QueryExecuted $event) {
+        // Listeners on the event dispatcher: no database connection is made when the app starts.
+        Event::listen(QueryExecuted::class, function (QueryExecuted $event) {
             app(BodyMenu::class)->onQuery($event);
         });
-        Event::listen(TransactionRolledBack::class, function () {
-            app(BodyMenu::class)->rolledBack();
+        Event::listen(TransactionRolledBack::class, function (TransactionRolledBack $event) {
+            app(BodyMenu::class)->rolledBack((string) $event->connectionName);
+        });
+        // A new outermost transaction: a drop that an earlier one left waiting can no longer run.
+        Event::listen(TransactionBeginning::class, function (TransactionBeginning $event) {
+            if ($event->connection->transactionLevel() <= 1) {
+                app(BodyMenu::class)->rolledBack((string) $event->connectionName);
+            }
         });
     }
 }

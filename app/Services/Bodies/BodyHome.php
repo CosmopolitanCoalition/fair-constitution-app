@@ -93,9 +93,12 @@ class BodyHome
             $kind = Schema::hasColumn('org_memberships', 'kind');
             $rows = DB::table('org_memberships')->where('organization_id', $organizationId)->where('status', 'active')
                 ->when(Schema::hasColumn('org_memberships', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
-                ->orderBy('created_at')->orderBy('id')->limit(self::ROWS + 1)->get($kind ? ['user_id', 'kind'] : ['user_id']);
+                // Ordered by kind only: the index on (organization_id, kind) of active rows gives the first rows of a
+                // large organization with no sort of every member.
+                ->when($kind, fn ($q) => $q->orderBy('kind'))->limit(self::ROWS + 1)->get($kind ? ['user_id', 'kind'] : ['user_id']);
         }
-        $ids = $rows->take(self::ROWS)->pluck('user_id')->map(fn ($v) => (string) $v)->all();
+        // A person who is a member in two ways (member and shareholder) shows once.
+        $ids = $rows->take(self::ROWS)->pluck('user_id')->map(fn ($v) => (string) $v)->unique()->values()->all();
         if ($agent !== null && ! in_array((string) $agent, $ids, true)) {
             $ids[] = (string) $agent;
         }

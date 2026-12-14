@@ -34,8 +34,12 @@ class BodyMenu
     /** The tables whose writes change who belongs to what, or the name of a body. */
     public const WATCHED = ['household_members', 'households', 'org_memberships', 'org_staff_grants', 'organizations'];
 
-    /** True while a drop after the commit is waiting for the open transaction. */
-    private bool $queued = false;
+    /**
+     * The connections that have a drop waiting for the commit of their open transaction, by name.
+     *
+     * @var array<string, bool>
+     */
+    private array $queued = [];
 
     /**
      * The entries for one person, from the cache when they are there.
@@ -67,8 +71,9 @@ class BodyMenu
 
     /**
      * Called for every query the app runs. A write to a membership table drops the kept entries.
-     * Inside a transaction the drop happens again after the commit, so an answer read before the
-     * commit is never the one that stays.
+     * Outside a transaction each such write drops them once. Inside a transaction the first such
+     * write drops them once, and they are dropped again after the commit, so an answer read before
+     * the commit is never the one that stays. A long transaction costs two drops, however many rows it writes.
      */
     public function onQuery(QueryExecuted $event): void
     {
@@ -87,35 +92,51 @@ class BodyMenu
         if (! $hit) {
             return;
         }
+        $name = (string) $event->connectionName;
         // A cache that cannot be reached never stops the write that was made.
         try {
+            if ($event->connection->transactionLevel() < 1) {
+                unset($this->queued[$name]);
+                $this->changed();
+
+                return;
+            }
+            if (isset($this->queued[$name])) {
+                return;
+            }
             $this->changed();
-            // One drop after the commit is enough for a transaction, however many rows it writes.
-            if (! $this->queued && $event->connection->transactionLevel() > 0) {
-                $this->queued = true;
-                try {
-                    $event->connection->afterCommit(function () {
-                        $this->queued = false;
-                        try {
-                            $this->changed();
-                        } catch (\Throwable) {
-                            // The entries were dropped once already, before the commit.
-                        }
-                    });
-                } catch (\Throwable) {
-                    // No transaction manager on this connection. The drop before the commit stands alone.
-                    $this->queued = false;
-                }
+            // Set before the callback is given: with no transaction the manager counts, the callback runs at once and clears it.
+            $this->queued[$name] = true;
+            try {
+                $event->connection->afterCommit(function () use ($name) {
+                    unset($this->queued[$name]);
+                    try {
+                        $this->changed();
+                    } catch (\Throwable) {
+                        // The entries were dropped once already, before the commit.
+                    }
+                });
+            } catch (\Throwable) {
+                unset($this->queued[$name]);
+                // No transaction manager on this connection. Every write of the transaction drops the entries.
             }
         } catch (\Throwable) {
             // The kept entries end on their own after KEEP_SECONDS.
         }
     }
 
-    /** A transaction was rolled back. Its drop after the commit will not run, so the next write queues a new one. */
-    public function rolledBack(): void
+    /**
+     * A transaction on this connection was rolled back, or a new outermost one began. A drop that
+     * waited for a commit is gone, so the next write queues a new one.
+     */
+    public function rolledBack(?string $connectionName = null): void
     {
-        $this->queued = false;
+        if ($connectionName === null) {
+            $this->queued = [];
+
+            return;
+        }
+        unset($this->queued[$connectionName]);
     }
 
     /** The cache key of one person under the current generation. */
