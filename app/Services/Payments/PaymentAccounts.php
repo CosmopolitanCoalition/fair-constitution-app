@@ -51,7 +51,7 @@ class PaymentAccounts
         if (! $this->ready()) {
             return 'Payment connections are not set up on this node yet.';
         }
-        if (! $this->owners->manages($by, $ownerType, $ownerId)) {
+        if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
             return 'You do not manage that holder.';
         }
         $provider = PaymentProviders::get($providerId);
@@ -97,7 +97,7 @@ class PaymentAccounts
     public function remove(User $by, string $id): ?string
     {
         $row = $this->ready() && Str::isUuid($id) ? DB::table('payment_accounts')->where('id', $id)->first() : null;
-        if ($row === null || ! $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id)) {
+        if ($row === null || ! $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id, 'spending')) {
             return 'That payment connection was not found.';
         }
         DB::transaction(function () use ($row) {
@@ -194,7 +194,7 @@ class PaymentAccounts
      */
     public function reports(User $by, string $ownerType, string $ownerId): ?array
     {
-        if (! $this->owners->manages($by, $ownerType, $ownerId)) {
+        if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
             return null;
         }
         if (! Schema::hasTable('payment_reports')) {

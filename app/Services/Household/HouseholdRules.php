@@ -178,6 +178,25 @@ class HouseholdRules
         return $this->decideSetting($byId, $householdId, $setting, $this->ruleOf($householdId, $setting))['outcome'] === 'now';
     }
 
+    /**
+     * For a page outside the household kit that checks a household act with a yes or no (the
+     * invite links of the Invites page). Null, or why the act cannot be done there now: the
+     * household has not chosen a rule for the setting, or the act needs a second adult.
+     */
+    public function directBlocker(string $byId, string $householdId, string $act): ?string
+    {
+        if (! $this->on()) {
+            return null;
+        }
+        $d = $this->decide($byId, $householdId, $act);
+
+        return match ($d['outcome']) {
+            'choose' => (string) $d['message'],
+            'wait' => 'This needs two people. Make it on the household page, where a second adult confirms it.',
+            default => null,
+        };
+    }
+
     /** True when the person is an adult who decides join requests for the household under its joining rule. */
     public function decidesJoins(string $byId, string $householdId): bool
     {

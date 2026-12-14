@@ -98,7 +98,7 @@ class PaymentHandles
         if (! $this->ready()) {
             return 'Payment handles are not set up on this node yet.';
         }
-        if (! $this->owners->manages($by, $ownerType, $ownerId)) {
+        if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
             return 'You do not manage that holder.';
         }
         if (! in_array($kind, self::KINDS, true)) {
@@ -219,8 +219,8 @@ class PaymentHandles
 
         return match ((string) $h->audience) {
             'public' => true,
-            'members' => $viewer !== null && ($this->owners->manages($viewer, $type, $owner) || $this->owners->belongs($viewer, $type, $owner)),
-            'managers' => $viewer !== null && $this->owners->manages($viewer, $type, $owner),
+            'members' => $viewer !== null && ($this->owners->manages($viewer, $type, $owner, 'spending') || $this->owners->belongs($viewer, $type, $owner)),
+            'managers' => $viewer !== null && $this->owners->manages($viewer, $type, $owner, 'spending'),
             default => false,
         };
     }
@@ -243,6 +243,6 @@ class PaymentHandles
         }
         $row = DB::table('payment_handles')->where('id', $id)->whereNull('deleted_at')->first();
 
-        return $row !== null && $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id) ? $row : null;
+        return $row !== null && $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id, 'spending') ? $row : null;
     }
 }

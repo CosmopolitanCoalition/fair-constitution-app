@@ -324,6 +324,11 @@ class InviteService
         if ($householdId === '' || app(\App\Services\Household\HouseholdKit::class)->refusal((string) $inviter->getKey(), $householdId, 'link', $refusal) !== null) {
             throw new InvalidArgumentException($refusal);
         }
+        // household-rules lane (W-0719): the membership rule of the household also decides here. A link is not made
+        // while the household has not chosen a rule, or while the act needs a second adult.
+        if (($why = app(\App\Services\Household\HouseholdRules::class)->directBlocker((string) $inviter->getKey(), $householdId, 'link')) !== null) {
+            throw new InvalidArgumentException($why);
+        }
 
         return ['/household', (string) DB::table('households')->where('id', $householdId)->value('name')];
     }
