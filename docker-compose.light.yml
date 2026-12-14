@@ -58,7 +58,10 @@ services:
     command: ["php-fpm"]
     volumes:
       - ./.env:/var/www/html/.env
-      - storage:/var/www/html/storage
+      # The same storage folder as the full install (docker-compose.yml binds the code folder),
+      # so a box that changes between light and full keeps its files. The entrypoint gives it
+      # to www-data when the host owner differs.
+      - ./storage:/var/www/html/storage
       # The interface files of the release, unpacked by the installer.
       - ${CGA_RELEASE_DIR:-./release/current}/public/build:/var/www/html/public/build:ro
       - ${CGA_RELEASE_DIR:-./release/current}/public/i18n:/var/www/html/public/i18n:ro
@@ -91,7 +94,7 @@ services:
     volumes:
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ${CGA_RELEASE_DIR:-./release/current}/public:/var/www/html/public:ro
-      - storage:/var/www/html/storage:ro
+      - ./storage:/var/www/html/storage:ro
       - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects:ro
     depends_on:
       app:
@@ -202,7 +205,7 @@ services:
     command: ["php", "artisan", "queue:work", "redis-long", "--queue=default,long-running", "--sleep=3", "--tries=3", "--max-jobs=200", "--max-time=3600", "--memory=96"]
     volumes:
       - ./.env:/var/www/html/.env
-      - storage:/var/www/html/storage
+      - ./storage:/var/www/html/storage
       - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects
     environment:
       <<: *app-env
@@ -222,7 +225,7 @@ services:
     command: ["php", "artisan", "schedule:work"]
     volumes:
       - ./.env:/var/www/html/.env
-      - storage:/var/www/html/storage
+      - ./storage:/var/www/html/storage
       - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects
     environment:
       <<: *app-env
@@ -236,8 +239,6 @@ volumes:
   postgres_data:
     driver: local
   redis_data:
-    driver: local
-  storage:
     driver: local
 
 networks:

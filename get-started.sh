@@ -773,6 +773,23 @@ if [ "$(choose_install_kind)" = "light" ]; then
   exec bash scripts/install/light-install.sh
 fi
 
+# Light install (light-install lane, W-0722): a light box changes to the full
+# install only on --full. The light settings would otherwise keep the full stack
+# on the light compose file with the engines and clocks off. They are removed,
+# the light worker container is stopped (the full stack has no such service),
+# and every host-sized value is derived again for the full set.
+if [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
+  say "      This box was a light install. It changes to the full install now."
+  docker compose rm -sf worker >/dev/null 2>&1 || true
+  for k in COMPOSE_FILE COMPOSE_PROFILES CGA_MEM_PROFILE CGA_ENGINE_PUMPS CGA_CLOCKS_FROZEN REDIS_QUEUE_HOST CGA_RELEASE_DIR CGA_APP_IMAGE; do
+    if grep -qE "^[[:space:]]*$k=" .env 2>/dev/null; then
+      grep -vE "^[[:space:]]*$k=" .env > .env.tmp && mv .env.tmp .env
+    fi
+  done
+  set_env CGA_INSTALL_PROFILE full
+  REDERIVE=1
+fi
+
 say "[4/5] Configuring..."
 configure_map_data "$FIRST_RUN"
 record_archive_identity

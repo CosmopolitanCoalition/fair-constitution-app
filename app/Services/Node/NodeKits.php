@@ -250,6 +250,8 @@ class NodeKits
             if ($rows[$i]['dormant']) {
                 $rows[$i]['note'] = \App\Support\LightInstall::SENTENCE;
                 $rows[$i]['wake_href'] = '/node/community-dormant';
+                // The light stack has no chat or voice container, so their start steps do not apply here.
+                $rows[$i]['services'] = [];
             }
         }
 

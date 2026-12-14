@@ -141,6 +141,16 @@ assert_contains "the start builds nothing" "$WS/docker.log" "up -d --no-build"
 assert_absent "no build command" "$WS/docker.log" " build"
 assert_absent "no interface build" "$WS/docker.log" "npm"
 assert_contains "the plain words say why" "$WS/out.log" "This computer gets the light install"
+assert_contains "an existing database password is kept" "$WS/.env" "DB_PASSWORD=test"
+rm -rf "$WS" "$REL"
+
+echo "(5b) a first install from the real .env.example chooses a database password"
+WS="$(make_ws)"; REL="$(mktemp -d)"; make_release "$REL" 9.9.9
+cp "$REPO/.env.example" "$WS/.env.example"
+( cd "$WS" && PATH="$WS/bin:$PATH" DOCKER_LOG="$WS/docker.log" CGA_HOST_MB=1024 CGA_VERSION=9.9.9 \
+  CGA_RELEASE_BASE="$(file_url "$REL")" CGA_DISK_SOURCE=/dev/sda1 bash scripts/install/light-install.sh > "$WS/out.log" 2>&1 )
+assert_eq "the installer ends well" "$?" 0
+grep -qE '^DB_PASSWORD=[0-9a-f]{48}$' "$WS/.env" && pass "DB_PASSWORD is set to a random value" || fail "DB_PASSWORD is set to a random value"
 rm -rf "$WS" "$REL"
 
 echo "(6) the dry run changes nothing"

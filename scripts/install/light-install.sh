@@ -132,6 +132,17 @@ set_env CGA_ENGINE_PUMPS false
 set_env CGA_CLOCKS_FROZEN true
 set_env REDIS_QUEUE_HOST redis
 set_env HOST_BUDGET_PCT "$BUDGET_PCT"
+# The database password. .env.example leaves it empty, and the compose file refuses to
+# start the database without one. A first install chooses a random one; an existing
+# password is never changed (the database volume was made with it).
+if [ -z "$(get_env DB_PASSWORD | sed 's/#.*//' | tr -d '[:space:]')" ]; then
+  if [ "$DRY" = "1" ]; then
+    say "  [dry run] would choose a random database password and set DB_PASSWORD in .env"
+  else
+    set_env DB_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+    say "  Chose a random database password (DB_PASSWORD in .env)."
+  fi
+fi
 SWAP_FACTOR=1
 while IFS='=' read -r k v; do
   [ -n "$k" ] || continue
@@ -198,11 +209,16 @@ step "Swap memory."
 if [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
   if command -v zramctl >/dev/null 2>&1 && zramctl 2>/dev/null | grep -q zram; then
     say "  Compressed memory swap is already on. It does not write to the SD card."
+    SWAP_FACTOR=2
   else
     say "  Swap on an SD card wears it out. Compressed memory swap (zram) keeps it in memory instead."
-    act "install compressed memory swap" sudo apt-get install -y zram-tools
+    # A failed install (no network, no sudo) does not stop the node: it runs without swap.
+    if act "install compressed memory swap" sudo apt-get install -y zram-tools; then
+      SWAP_FACTOR=2
+    else
+      say "  Compressed memory swap could not be installed. The install goes on without swap."
+    fi
   fi
-  SWAP_FACTOR=2
 else
   say "  No change to swap."
 fi

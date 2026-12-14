@@ -2,8 +2,9 @@
 # Build and publish one release for the light install (light-install lane, W-0722).
 #
 # Makes, in dist/<version>/:
-#   cga-assets-<version>.tar.gz  the interface files (public/build and public/i18n),
-#                                built ONCE; the same files serve arm64 and amd64
+#   cga-assets-<version>.tar.gz  the interface files (public/build, public/i18n and the
+#                                tracked public files), built ONCE; the same files serve
+#                                arm64 and amd64
 #   images-<version>.txt         app=<registry>/<name>@sha256:<digest>, the multi-arch app image
 #   VERSION                      the version name, for the "latest" lookup
 #   SHA256SUMS                   the checksum of every file above
@@ -58,7 +59,12 @@ run mkdir -p "$OUT"
 run npm ci --no-audit --no-fund
 run npm run build
 [ "$DRY" = "1" ] || [ -f public/build/manifest.json ] || { echo "The build made no public/build/manifest.json." >&2; exit 1; }
-run tar -czf "$OUT/$ASSETS" public/build public/i18n
+# The whole public folder of the release: the built files plus the tracked ones
+# (manifest.webmanifest, sw.js, icons, favicon). nginx on the light box serves this
+# folder, so a file left out answers 404 there. Media, map tiles and the storage link
+# are not tracked and stay out.
+mapfile -t PUBLIC_TRACKED < <(git ls-files public)
+run tar -czf "$OUT/$ASSETS" public/build public/i18n "${PUBLIC_TRACKED[@]}"
 
 # 2. The app image for every platform, from docker/php/Dockerfile.release.
 if [ "$PUSH" = "1" ]; then

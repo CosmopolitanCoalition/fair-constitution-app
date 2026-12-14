@@ -43,7 +43,9 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           test -f public/build/manifest.json
-          tar -czf "cga-assets-${{ steps.v.outputs.version }}.tar.gz" public/build public/i18n
+          # The whole public folder of the release: the built files plus the tracked ones
+          # (manifest.webmanifest, sw.js, icons, favicon). nginx on the light box serves this folder.
+          git ls-files -z public | xargs -0 tar -czf "cga-assets-${{ steps.v.outputs.version }}.tar.gz" public/build public/i18n
       - uses: actions/upload-artifact@v4
         with:
           name: assets

@@ -107,6 +107,7 @@ class LightInstallDormantTest extends TestCase
         $this->assertTrue($rows['community']['dormant']);
         $this->assertSame(LightInstall::SENTENCE, $rows['community']['note']);
         $this->assertSame('/node/community-dormant', $rows['community']['wake_href']);
+        $this->assertSame([], $rows['community']['services'], 'no chat or voice container step on a light box');
         $this->assertFalse($rows['household']['dormant']);
 
         config(['light_install.profile' => 'full']);
