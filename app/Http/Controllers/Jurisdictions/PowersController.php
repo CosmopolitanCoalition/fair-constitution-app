@@ -80,7 +80,7 @@ class PowersController extends Controller
         abort_unless(isset(self::ACTS[$act]), 404);
         $data = $request->validate(match ($act) {
             'war' => ['title' => 'required|string|max:200', 'statement' => 'required|string|max:10000'],
-            'allocation' => ['purpose' => 'required|string|max:255', 'amount' => 'required|numeric|gt:0', 'ends_on' => 'required|date_format:Y-m-d', 'currency_id' => 'nullable|uuid'],
+            'allocation' => ['purpose' => 'required|string|max:'.\App\Services\Powers\MilitaryAllocations::PURPOSE_MAX, 'amount' => ['required', 'regex:/^\d{1,16}(\.\d{1,2})?$/'], 'ends_on' => 'required|date_format:Y-m-d', 'currency_id' => 'nullable|uuid'],
             'age' => ['value' => 'required|integer'],
         });
         if ($act === 'age') {

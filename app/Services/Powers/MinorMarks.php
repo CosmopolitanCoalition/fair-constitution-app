@@ -44,7 +44,7 @@ class MinorMarks
 
     /**
      * Set or clear a member's birth date, then apply the mark. Returns a problem in plain words,
-     * or null. The head sets any member's date. A member sets their own.
+     * or null. The head sets any member's date. A member who is not marked a minor sets their own.
      */
     public function setBirthDate(string $byId, string $householdId, string $userId, ?string $birthDate): ?string
     {
@@ -59,6 +59,10 @@ class MinorMarks
         }
         if ($byId !== $userId && $by?->role !== 'head') {
             return 'Only the head of the household sets the birth date of another member.';
+        }
+        // A member marked a minor cannot end the mark by entering an earlier date. The head sets it.
+        if ($byId === $userId && $target->role !== 'head' && (! empty($target->is_minor) || $target->role === 'child')) {
+            return 'The head of the household sets the birth date of a minor.';
         }
         if ($birthDate !== null) {
             $valid = preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $birthDate, $parts) === 1

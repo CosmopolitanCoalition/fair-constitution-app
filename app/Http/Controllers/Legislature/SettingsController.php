@@ -198,7 +198,8 @@ class SettingsController extends Controller
             try {
                 $this->engine->file('F-LEG-047', $request->user(), [
                     'legislature_id' => (string) $legislature->id,
-                    'value'          => is_int($value) ? $value : (string) $value,
+                    // Passed as given: the act refuses anything that is not a whole number in the bound.
+                    'value'          => $value,
                 ]);
             } catch (ConstitutionalViolation $violation) {
                 return back()->withErrors(['constitution' => $violation->getMessage().' ('.$violation->citation.')']);

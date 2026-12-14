@@ -36,6 +36,9 @@ class MilitaryAllocations
     /** Rows handled per pass of the sweep. Each row commits on its own. */
     private const CHUNK = 200;
 
+    /** The purpose becomes the budget line, and budget_lines.line holds 160 characters. */
+    public const PURPOSE_MAX = 160;
+
     public function __construct(
         private readonly PowerRegistry $powers,
         private readonly BudgetService $budgets,
@@ -53,12 +56,14 @@ class MilitaryAllocations
         $this->powers->assertMayUse('military_allocation', $jurisdictionId, 'F-LEG-046');
 
         $purpose = trim((string) ($payload['purpose'] ?? ''));
-        if ($purpose === '' || mb_strlen($purpose) > 255) {
-            throw new ConstitutionalViolation(__('An allocation names what the money is for, in at most 255 characters.'), 'CGA Forms Catalog (F-LEG-046)');
+        // budget_lines.line is varchar(160): the purpose becomes the budget line.
+        if ($purpose === '' || mb_strlen($purpose) > self::PURPOSE_MAX) {
+            throw new ConstitutionalViolation(__('An allocation names what the money is for, in at most :max characters.', ['max' => self::PURPOSE_MAX]), 'CGA Forms Catalog (F-LEG-046)');
         }
-        $amount = (string) ($payload['amount'] ?? '');
-        if (! is_numeric($amount) || (float) $amount <= 0) {
-            throw new ConstitutionalViolation(__('An allocation carries a positive amount.'), 'CGA Forms Catalog (F-LEG-046)');
+        // military_allocations.amount and appropriations.amount are numeric(18,2).
+        $amount = trim((string) ($payload['amount'] ?? ''));
+        if (preg_match('/^\d{1,16}(\.\d{1,2})?$/', $amount) !== 1 || (float) $amount <= 0) {
+            throw new ConstitutionalViolation(__('An allocation carries a positive amount, with at most two decimal places.'), 'CGA Forms Catalog (F-LEG-046)');
         }
 
         $endsOn = $this->date($payload['ends_on'] ?? null);
@@ -88,7 +93,8 @@ class MilitaryAllocations
         $budgetId = $this->budgets->draft(
             $jurisdictionId,
             $currencyId,
-            __('Military resources: :purpose', ['purpose' => mb_substr($purpose, 0, 200)]),
+            // budgets.fiscal_label is varchar(64).
+            mb_substr(__('Military resources: :purpose', ['purpose' => $purpose]), 0, 64),
             [['line' => $purpose, 'amount' => $amount]],
             (string) $legislature->id,
         );

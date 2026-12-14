@@ -252,7 +252,7 @@ class BillController extends Controller
         // powers-age lane (W-0716): the age of majority has its own bound and its own act (F-LEG-047).
         if ((string) $request->input('setting_key', '') === \App\Services\Powers\AgeOfMajority::KEY) {
             try {
-                \App\Services\Powers\AgeOfMajority::assertInBounds(is_int($value) ? $value : (string) $value);
+                \App\Services\Powers\AgeOfMajority::assertInBounds($value);
                 app(\App\Services\Powers\PowerRegistry::class)->assertMayUse('age_of_majority', (string) $legislature->jurisdiction_id, 'F-LEG-047');
             } catch (ConstitutionalViolation $violation) {
                 return response()->json(['ok' => false, 'message' => $violation->getMessage(), 'citation' => $violation->citation]);

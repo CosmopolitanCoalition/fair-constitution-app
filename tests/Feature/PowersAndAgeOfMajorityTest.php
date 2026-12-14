@@ -652,6 +652,9 @@ class PowersAndAgeOfMajorityTest extends TestCase
         $this->assertSame('Only the head of the household sets the birth date of another member.', $marks->setBirthDate($young->id, $household, $head->id, '1990-01-01'));
         $this->assertNull($marks->setBirthDate($head->id, $household, $young->id, $born));
         $this->assertSame(['child', 1], [$row()->role, (int) $row()->is_minor]);
+        // A minor cannot end the mark by entering an earlier date of their own.
+        $this->assertSame('The head of the household sets the birth date of a minor.', $marks->setBirthDate($young->id, $household, $young->id, '1990-01-01'));
+        $this->assertSame(['child', 1], [$row()->role, (int) $row()->is_minor]);
 
         // The region lowers the age to 17 by an act. The mark follows.
         [$legislature, $member] = $this->chamber($this->region);

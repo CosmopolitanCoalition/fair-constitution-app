@@ -129,7 +129,7 @@ const fileAct = (act, form) => form.post(`/legislatures/${props.legislature.id}/
             <div v-if="open === 'allocation'" class="stack" style="gap: var(--space-2)">
                 <p class="muted">{{ legislature.term_ends_on ? t('c_personal.pwa_alloc_note', { date: legislature.term_ends_on }) : t('c_personal.pwa_alloc_no_term') }}</p>
                 <label class="field-label" for="pwa-alloc-purpose">{{ t('c_personal.pwa_alloc_purpose') }}</label>
-                <input id="pwa-alloc-purpose" v-model="allocation.purpose" class="field-input" maxlength="255" />
+                <input id="pwa-alloc-purpose" v-model="allocation.purpose" class="field-input" maxlength="160" />
                 <label class="field-label" for="pwa-alloc-amount">{{ t('c_personal.pwa_alloc_amount') }}</label>
                 <input id="pwa-alloc-amount" v-model="allocation.amount" class="field-input" inputmode="decimal" />
                 <label class="field-label" for="pwa-alloc-ends">{{ t('c_personal.pwa_alloc_ends') }}</label>

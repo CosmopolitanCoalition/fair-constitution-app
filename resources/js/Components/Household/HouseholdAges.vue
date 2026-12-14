@@ -2,7 +2,7 @@
 /**
  * powers-age lane (W-0716): birth dates in one household. A member with a birth date is marked a
  * minor until they reach the age of majority of the place they live in. The head sets any
- * member's birth date. A member sets their own. Only the head and the member see a birth date.
+ * member's birth date. A member who is not a minor sets their own. Only the head and the member see a birth date.
  */
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -38,7 +38,8 @@ async function save(m) {
         notice.value = t('c_personal.pwa_hh_saved');
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-const mayEdit = m => data.value.may_edit_all || m.me;
+// A member marked a minor does not set their own birth date. The head sets it.
+const mayEdit = m => data.value.may_edit_all || (m.me && !m.is_minor);
 onMounted(load);
 </script>
 
