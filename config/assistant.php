@@ -45,6 +45,8 @@ return [
     'voice' => [
         // Seconds a person has to say yes or no, without the wake word, after an approval question ends.
         'approval_window_s' => (int) env('VOICE_APPROVAL_WINDOW_S', 8),
+        // Lane sec-injection (W-0657): seconds after an answer is said in which a yes that repeats its words is the assistant's own voice.
+        'own_speech_margin_s' => (int) env('VOICE_OWN_SPEECH_MARGIN_S', 4),
         // The local speech services the accuracy measure uses. In the voice compose file they are "whisper" and "piper".
         'whisper_host' => env('VOICE_WHISPER_HOST', 'whisper'),
         'whisper_port' => (int) env('VOICE_WHISPER_CONTAINER_PORT', 10300),
@@ -67,4 +69,7 @@ return [
         // A voice display that reported within this many minutes is active.
         'active_minutes' => (int) env('ASSISTANT_VOICE_ACTIVE_MINUTES', 10),
     ],
+    // Lane sec-injection (W-0657): text on the screen (a page, a post, a message) counts as outside text. A model call that changes
+    // something in such a turn waits for the person's card. False lets the model act on the screen's words with no card.
+    'screen_text_is_outside' => (bool) env('ASSISTANT_SCREEN_TEXT_IS_OUTSIDE', true),
 ];

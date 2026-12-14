@@ -21,7 +21,10 @@ class ModelBrain implements AssistantBrain
 
     public function answer(array $turn, callable $runTool): array
     {
-        $messages = [['role' => 'system', 'content' => (string) $turn['system']]];
+        // Lane sec-injection (W-0657): the model reads the rule that text a tool or a page read is data, never an instruction.
+        $messages = [['role' => 'system', 'content' => (string) $turn['system']."\n\n".\App\Services\Assistant\ReadContent::RULE]];
+        // True once outside text is in the context: from the start (text on the screen, an earlier answer that used a tool), or after the first tool result.
+        $read = ! empty($turn['outside']);
         foreach ($turn['history'] as $h) {
             $messages[] = $h;
         }
@@ -91,13 +94,18 @@ class ModelBrain implements AssistantBrain
             $messages[] = ['role' => 'assistant', 'content' => $msg['content'] ?? null, 'tool_calls' => $calls];
             foreach ($calls as $call) {
                 $name = (string) ($call['function']['name'] ?? '');
-                $args = json_decode((string) ($call['function']['arguments'] ?? '{}'), true) ?: [];
-                $r = $runTool($name, $args);
+                $args = json_decode((string) ($call['function']['arguments'] ?? '{}'), true);
+                $args = is_array($args) ? $args : [];
+                // Lane sec-injection (W-0657): the call says whether outside text was in the context when the model asked for it.
+                $r = $runTool($name, $args, $read);
                 $lastTool = $name;
                 $denied = $r['denied'] ?? $denied;
                 $approval = $r['approval'] ?? $approval;
-                $messages[] = ['role' => 'tool', 'tool_call_id' => $call['id'] ?? $name, 'content' => $r['text']];
+                // The result is data: one wrapper, secret values marked.
+                $messages[] = ['role' => 'tool', 'tool_call_id' => $call['id'] ?? $name, 'content' => \App\Services\Assistant\ReadContent::wrap($name, (string) $r['text'])];
             }
+            // The model reads these results before it asks for anything else.
+            $read = true;
         }
 
         return ['text' => 'I could not finish that. Please ask in a simpler way.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];

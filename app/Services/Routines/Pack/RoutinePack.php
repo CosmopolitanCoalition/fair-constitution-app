@@ -132,7 +132,8 @@ class RoutinePack
                 if ($tool === null || $tool['status'] === 'not_built') {
                     return 'Step '.$n.' names a tool this node does not have.';
                 }
-                if (! empty($s['pre_approved'])) {
+                // Lane sec-injection (W-0657): the read of a file drops the mark, so the template's own step is checked here.
+                if (! empty($s['pre_approved']) || (is_array($file['steps'][$i] ?? null) && ! empty($file['steps'][$i]['pre_approved']))) {
                     return 'Step '.$n.' is approved in advance. A template never is.';
                 }
                 $args = app(RoutineTools::class)->checkArgs((string) $s['tool'], is_array($s['args'] ?? null) ? $s['args'] : []);

@@ -384,8 +384,17 @@ final class RoutineFlow
         if (! is_array($d['steps'] ?? null) || ! array_is_list($d['steps'])) {
             return 'The routine in the file has no list of steps.';
         }
+        // Lane sec-injection (W-0657): a step from a file is never approved in advance. Only the person marks a step
+        // as approved, in the editor, after the routine is theirs. The file's mark is dropped, so the step asks each time.
+        $steps = array_map(function ($s) {
+            if (is_array($s)) {
+                unset($s['pre_approved']);
+            }
+
+            return $s;
+        }, $d['steps']);
 
         return ['name' => trim($d['name']), 'phrase' => $d['phrase'] ?? null, 'run_at' => ($d['run_at'] ?? null) ?: null, 'days' => $d['days'] ?? [],
-            'repeat_minutes' => $d['repeat_minutes'] ?? null, 'enabled' => false, 'steps' => $d['steps']];
+            'repeat_minutes' => $d['repeat_minutes'] ?? null, 'enabled' => false, 'steps' => $steps];
     }
 }

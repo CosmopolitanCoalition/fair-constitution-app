@@ -350,15 +350,16 @@ class OneConversation
         return substr($conversationId, 0, 8).'.'.$revision.'.'.$count;
     }
 
-    /** @return list<array{role: string, text: string}> the newest turns outside the summary, oldest first */
+    /** @return list<array{role: string, text: string, tool: ?string}> the newest turns outside the summary, oldest first. tool is the tool an answer used, or null */
     public function history(object $conversation): array
     {
         $q = DB::table('assistant_messages')->where('conversation_id', $conversation->id);
         // Lane convo-upkeep (W-0631): the turns a model summary covers are left out by their place in the conversation.
         \App\Services\Assistant\Upkeep\ConversationUpkeep::outsideSummary($q, $conversation);
 
-        return $q->orderByDesc('created_at')->orderByDesc('seq')->limit(self::HISTORY)->get(['role', 'body'])
-            ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body])->values()->all();
+        // Lane sec-injection (W-0657): the tool an answer used is kept with it, so the next turn knows that answer may repeat outside text.
+        return $q->orderByDesc('created_at')->orderByDesc('seq')->limit(self::HISTORY)->get(['role', 'body', 'tool'])
+            ->reverse()->map(fn ($m) => ['role' => (string) $m->role, 'text' => (string) $m->body, 'tool' => $m->tool !== null ? (string) $m->tool : null])->values()->all();
     }
 
     private function fresh(string $userId): object

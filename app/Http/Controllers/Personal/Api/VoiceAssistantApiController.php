@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantService;
 use App\Services\Assistant\Voice\ApprovalWindow;
+use App\Services\Assistant\Voice\OwnSpeech;
 use App\Services\Assistant\Voice\VoiceFailures;
 use App\Services\Assistant\Voice\VoiceLoopState;
 use Illuminate\Http\JsonResponse;
@@ -71,6 +72,8 @@ class VoiceAssistantApiController extends Controller
         $device = $one->device(null, 'voice', 'key:'.(string) $request->attributes->get('api_key_id', ''));
         // A turn answered with no model (a decision or a command) is stored as the spoken words and the spoken answer.
         $keep = function (string $text, ?string $tool = null) use ($one, $uid, $data, $device): void {
+            // Lane sec-injection (W-0657): the words about to be said are noted, so the assistant's own voice cannot approve a card.
+            OwnSpeech::remember($uid, $text);
             if ($one->ready()) {
                 $one->finish($one->begin($uid, $data['message'], 'spoken', $device), $uid, ['text' => $text, 'mode' => 'router', 'tool' => $tool], 'spoken', $device);
             }
@@ -168,6 +171,8 @@ class VoiceAssistantApiController extends Controller
         }
         $speech = mb_substr($speech, 0, 1200);
         // A request filed for approval opens a short window: the next yes or no needs no wake word.
+        // Lane sec-injection (W-0657): the words about to be said are noted, so the assistant's own voice cannot approve a card.
+        OwnSpeech::remember($uid, $speech);
         $approvalId = ($reply['denied'] ?? null) === 'approval-pending' && is_string($reply['approval']['id'] ?? null) ? $reply['approval']['id'] : '';
         $open = $approvalId !== '' ? $window->open($uid, $session, $keyId, $approvalId, $speech) : 0;
 

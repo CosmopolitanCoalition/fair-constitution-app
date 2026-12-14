@@ -73,6 +73,11 @@ class ApprovalWindow
         if (! $yes && ! preg_match(self::NO, $t)) {
             return null;
         }
+        // Lane sec-injection (W-0657): a yes that repeats words the assistant is still saying is its own voice. It is not an answer.
+        // The window stays open, so the person's own yes after the answer still counts.
+        if ($yes && OwnSpeech::echoes($userId, $t)) {
+            return null;
+        }
         Cache::forget(self::key($userId));
         $a = DB::table('assistant_approvals')->where('id', $w['approval'])->where('user_id', $userId)->first(['id', 'status', 'risk', 'tool', 'expires_at']);
         if (! $a || $a->status !== 'pending' || now()->greaterThan($a->expires_at)) {
