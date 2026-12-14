@@ -79,7 +79,16 @@ trait OpensCases
             'filed_by_user_id' => $filedByUserId,
             'filed_on_behalf_of_user_id' => $onBehalfOf,
             'advocate_id' => $advocate !== null ? (string) $advocate->id : null,
-            'parties' => array_merge($this->buildParties($payload, $advocate), $pathParties),
+            // A caller-supplied party never names a court-path subject: the checked subject
+            // row above is the only one, so the case cannot point at an unchecked order.
+            'parties' => array_merge(
+                array_values(array_filter(
+                    $this->buildParties($payload, $advocate),
+                    fn (array $party) => $pathParties === []
+                        || ! in_array($party['party_ref_type'] ?? null, [CourtPathService::REF_ORDER, CourtPathService::REF_ORGANIZATION], true),
+                )),
+                $pathParties,
+            ),
         ]);
 
         // The opening docket entry (the case_filing kind on the immutable docket).

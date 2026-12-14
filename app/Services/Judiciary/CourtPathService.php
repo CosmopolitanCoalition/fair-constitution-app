@@ -211,6 +211,13 @@ class CourtPathService
             return null;
         }
 
+        // An appeal of a court-path case carries the original's kind and parties, but the
+        // finding was applied by the original's opinion. The appeal opinion records the
+        // appellate outcome through the existing appeal path and leaves the subject as it is.
+        if ($case->isAppeal()) {
+            return null;
+        }
+
         if ($opinionKind !== Opinion::KIND_MAJORITY) {
             throw new ConstitutionalViolation(__('Only the panel\'s majority opinion decides this case.'), 'Art. IV §4');
         }

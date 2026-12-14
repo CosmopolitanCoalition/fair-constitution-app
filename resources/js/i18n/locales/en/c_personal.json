@@ -6705,5 +6705,9 @@
   "cpa_subject_org_dissolved": "The organization is dissolved.",
   "cpa_subject_org_active": "The organization is still active. Only the panel can order its dissolution.",
   "cpa_dissolve_reason": "Why the court is dissolved",
-  "cpa_dissolve_hint": "This needs the same vote that created the court. Its open cases will be listed as needing a new court."
+  "cpa_dissolve_hint": "This needs the same vote that created the court. Its open cases will be listed as needing a new court.",
+  "cpa_order_effect": "Effect on the order",
+  "cpa_effect_none": "No change",
+  "cpa_effect_suspend": "Suspend the order while the case is open",
+  "cpa_effect_restore": "Restore the order"
 }
