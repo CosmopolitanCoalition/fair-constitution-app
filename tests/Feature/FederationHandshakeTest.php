@@ -49,6 +49,14 @@ class FederationHandshakeTest extends TestCase
 
             $ourServerId = $identity->serverId();
 
+            // join-approval lane (W-0615): a new node waits for approval by the body it joins.
+            // This test pins the TOFU + signature mechanism, so the community of this box is set
+            // to accept at once (inside the rolled-back transaction). JoinApprovalTest pins the wait.
+            if (\Illuminate\Support\Facades\Schema::connection(self::LIVE_CONNECTION)->hasTable('join_approval_settings')) {
+                $conn->table('join_approval_settings')->insert(['id' => (string) Str::uuid(), 'kind' => 'community', 'target_id' => null,
+                    'mode' => 'open', 'seq' => 1000000, 'changed_by_user_id' => null, 'changed_by_name' => 'Handshake test', 'created_at' => now()]);
+            }
+
             // ── GET /identity (public) returns our advertised identity ───────
             $identityResponse = $this->getJson('/api/federation/identity');
             $identityResponse->assertStatus(200)

@@ -16,7 +16,10 @@ use Illuminate\Console\Command;
  */
 class FederationPeerHandshakeCommand extends Command
 {
-    protected $signature = 'federation:peer:handshake {peer : Peer server_id or URL}';
+    // join-approval lane (W-0615): the body this node asks to join on the other node. With none named it asks for the community there.
+    protected $signature = 'federation:peer:handshake {peer : Peer server_id or URL}
+        {--join-kind= : community, household, organization or person}
+        {--join-target= : the household head email, the organization id or the person email on the other node}';
 
     protected $description = 'Initiate the trust handshake with a discovered federation peer';
 
@@ -35,14 +38,17 @@ class FederationPeerHandshakeCommand extends Command
         }
 
         try {
-            $peer = $peers->initiateHandshake($peer);
+            $peer = $peers->initiateHandshake($peer, [
+                'kind' => (string) ($this->option('join-kind') ?: 'community'),
+                'target_ref' => (string) ($this->option('join-target') ?? ''),
+            ]);
         } catch (\Throwable $e) {
             $this->error('Handshake failed: '.$e->getMessage());
 
             return self::FAILURE;
         }
 
-        $this->info('Trust established.');
+        $this->info('Handshake complete. The other node decides on the join request by its own rule.');
         $this->line('  server_id : '.$peer->server_id);
         $this->line('  status    : '.$peer->status);
 

@@ -85,6 +85,14 @@ class PeerController extends Controller
             'broker_authorizations.*.authority_pubkey' => ['nullable', 'string'],
             'broker_authorizations.*.signature' => ['nullable', 'string'],
             'broker_authorizations.*.issued_at' => ['nullable', 'integer'],
+            // join-approval lane (W-0615): the body the node asks to join. Kept here, or validate() strips it.
+            'join' => ['nullable', 'array'],
+            'join.wire_id' => ['nullable', 'string', 'max:64'],
+            'join.kind' => ['nullable', 'string', 'max:20'],
+            'join.target_ref' => ['nullable', 'string', 'max:190'],
+            'join.scopes' => ['nullable', 'array', 'max:10'],
+            'join.scopes.*' => ['nullable', 'string', 'max:20'],
+            'join.message' => ['nullable', 'string', 'max:500'],
         ]);
 
         try {
