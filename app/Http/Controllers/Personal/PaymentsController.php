@@ -34,7 +34,7 @@ class PaymentsController extends Controller
         $user = $r->user();
 
         return Inertia::render('Personal/Payments', [
-            'holders' => $this->owners->managed($user),
+            'holders' => $this->owners->managed($user, \App\Services\Credentials\AssetOwners::TYPES, 'spending'), // household-rules lane (W-0719)
             'view' => $this->view($r, 'user', (string) $user->id),
         ]);
     }
@@ -127,7 +127,8 @@ class PaymentsController extends Controller
     private function holder(Request $r): array
     {
         $d = $r->validate(['owner_type' => 'required|in:'.implode(',', AssetOwners::TYPES), 'owner_id' => 'required|string|max:64']);
-        abort_unless($this->owners->manages($r->user(), $d['owner_type'], $d['owner_id']), 403, 'You do not manage that holder.');
+        // household-rules lane (W-0719): the household's rule for its payment handles decides.
+        abort_unless($this->owners->manages($r->user(), $d['owner_type'], $d['owner_id'], 'spending'), 403, 'You do not manage that holder.');
 
         return [$d['owner_type'], $d['owner_id']];
     }

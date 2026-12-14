@@ -44,7 +44,7 @@ class PaymentButtons
         if (! $this->ready()) {
             return 'Pay buttons are not set up on this node yet.';
         }
-        if (! $this->owners->manages($by, $ownerType, $ownerId)) {
+        if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
             return 'You do not manage that holder.';
         }
         $account = $this->accounts->account($ownerType, $ownerId, $provider);
@@ -226,6 +226,6 @@ class PaymentButtons
         }
         $row = DB::table('payment_buttons')->where('id', $id)->whereNull('deleted_at')->first();
 
-        return $row !== null && $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id) ? $row : null;
+        return $row !== null && $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id, 'spending') ? $row : null;
     }
 }

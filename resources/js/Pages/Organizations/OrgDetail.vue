@@ -38,6 +38,7 @@ import OwnershipPanel from '@/Components/Organizations/OwnershipPanel.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import OrgAssetsSection from '@/Components/Organizations/OrgAssetsSection.vue'; // lane org-assets (W-0603)
 import OrgAccountsSection from '@/Components/Organizations/OrgAccountsSection.vue'; // lane org-accounts (W-0641)
+import OrgCredentialGrantsSection from '@/Components/Organizations/OrgCredentialGrantsSection.vue'; // household-rules lane (W-0720)
 import OrgMembers from '@/Components/Bodies/OrgMembers.vue'; // lane body-homes (W-0624)
 import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
@@ -798,6 +799,8 @@ const documentColumns = [
         <OrgAssetsSection v-if="$page.props.auth?.user" :key="organization.id" :organization-id="organization.id" />
         <!-- Lane org-accounts (W-0641): outside accounts connected in the name of the organization. -->
         <OrgAccountsSection v-if="$page.props.auth?.user" :key="'accounts-' + organization.id" :organization-id="organization.id" />
+        <!-- household-rules lane (W-0720): the agent and holders of the credentials task grant use of the organization's credentials. -->
+        <OrgCredentialGrantsSection v-if="$page.props.auth?.user" :key="'cred-grants-' + organization.id" :organization-id="organization.id" />
         <!-- Lane pay-connections (W-0750): the organization's payment handles and pay buttons this viewer may see. Signed-out visitors see the public ones. -->
         <SupportHandles :key="'pay-' + organization.id" owner-type="organization" :owner-id="organization.id" />
         <!-- Lane body-homes (W-0624): the members, for a person who belongs to the organization. -->

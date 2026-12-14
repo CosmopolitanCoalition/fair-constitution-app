@@ -70,6 +70,9 @@ class HouseholdKitController extends Controller
         abort_unless($this->households->membership($me, $id) !== null, 403);
         $problem = $act($me);
 
-        return $problem === null ? response()->json($this->households->view($me)) : response()->json(['message' => $problem, 'state' => $this->households->view($me)], 422);
+        // household-rules lane (W-0719): when the act asked the household to choose a rule first, the page gets the setting to ask about.
+        $choose = \App\Services\Household\HouseholdRules::takeAsked($id);
+
+        return $problem === null ? response()->json($this->households->view($me)) : response()->json(['message' => $problem, 'state' => $this->households->view($me)] + ($choose ? ['choose' => $choose] : []), 422);
     }
 }

@@ -14,6 +14,7 @@ import HouseholdKit from '@/Components/Household/HouseholdKit.vue'; // household
 import HouseholdAcross from '@/Components/Household/HouseholdAcross.vue'; // household-two-box lane
 import HouseholdRooms from '@/Components/HomeRooms/HouseholdRooms.vue'; // room-behaviour lane
 import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
+import HouseholdRules from '@/Components/Household/HouseholdRules.vue'; // household-rules lane (W-0719)
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -35,6 +36,7 @@ const { t, te } = useI18n(); // relationship-roles lane (W-0492): te reads wheth
 const localeFmt = useLocaleFormat();
 const state = ref({ households: props.households, invitations: props.invitations, rules: props.rules });
 const busy = ref(false), error = ref(''), notice = ref('');
+const choice = ref(null); // household-rules lane (W-0719): the rule an act asked the household to choose first
 const invite = ref({}); // household id -> { email, role, relationship }
 const space = ref({}); // household id -> { kind, name }
 const newName = ref('');
@@ -51,7 +53,12 @@ async function call(path, method, data, done) {
     try {
         const r = await csrfFetch(`/household${path}`, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) { if (j.state) state.value = j.state; throw new Error(j.message || t('c_personal.failed')); }
+        if (!r.ok) {
+            if (j.state) state.value = j.state;
+            // household-rules lane (W-0719): the act asked the household to choose a rule first. The answer goes with the same act again.
+            if (j.choose) choice.value = { ...j.choose, retry: c => call(path, method, { ...(data || {}), hrl_choice: c }, done) };
+            throw new Error(j.message || t('c_personal.failed'));
+        }
         state.value = j;
         if (done) notice.value = done;
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
@@ -191,6 +198,9 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                 </ul>
             </template>
 
+            <!-- household-rules lane (W-0719): with per-setting rules the household chooses one or two people for each setting. Without them the preset shows as before. -->
+            <HouseholdRules v-if="h.rules && h.rules.on" :household="h" :choice="choice && choice.household_id === h.id ? choice : null" @changed="v => (state = v)" @chosen="choice = null" />
+            <template v-else>
             <h4>{{ t('c_personal.hhr_rule_title') }}</h4>
             <p class="muted">{{ t('c_personal.hhr_rule_note') }}</p>
             <Field v-if="h.my_role === 'head'" :label="t('c_personal.hhr_rule_label')"><template #control="{ id }">
@@ -199,6 +209,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                 </select>
             </template></Field>
             <p><strong v-if="h.my_role !== 'head'">{{ t(`c_personal.hhr_rule_${h.decision_rule}`) }}. </strong>{{ t(`c_personal.hhr_rule_${h.decision_rule}_does`) }}</p>
+            </template>
 
             <h4>{{ t('c_personal.hhr_next_title') }}</h4>
             <p class="muted">{{ t('c_personal.hhr_next_note') }}</p>

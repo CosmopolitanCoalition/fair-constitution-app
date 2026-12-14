@@ -42,7 +42,8 @@ class SiteOwners
             return false;
         }
         if ($type !== 'organization') {
-            return $this->assets->manages($by, $type, $id);
+            // household-rules lane (W-0719): the household's rule for its site decides.
+            return $this->assets->manages($by, $type, $id, 'site');
         }
         if (! Str::isUuid($id) || ! Schema::hasTable('organizations')) {
             return false;
@@ -69,7 +70,7 @@ class SiteOwners
     public function editable(User $by): array
     {
         $uid = (string) $by->getKey();
-        $out = $this->assets->managed($by, ['user', 'household']);
+        $out = $this->assets->managed($by, ['user', 'household'], 'site'); // household-rules lane (W-0719)
         $orgs = $this->access->organizationsManagedBy($uid);
         if (Schema::hasTable('org_staff_grants')) {
             $granted = DB::table('org_staff_grants')->where('grantee_user_id', $uid)->where('task', StaffTask::PROFILE)

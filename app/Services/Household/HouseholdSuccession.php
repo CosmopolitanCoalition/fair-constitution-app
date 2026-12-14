@@ -32,7 +32,9 @@ class HouseholdSuccession
         if (! $this->ready()) {
             return 'This node is not set up for succession triggers yet.';
         }
-        if (app(Households::class)->membership($byId, $householdId)?->role !== 'head') {
+        // household-rules lane (W-0719): with per-setting rules the succession rule decides, after the choice is checked.
+        $rules = app(HouseholdRules::class);
+        if (! $rules->on() && app(Households::class)->membership($byId, $householdId)?->role !== 'head') {
             return 'Only the head of the household names who takes over.';
         }
         if (! in_array($event, self::EVENTS, true)) {
@@ -40,6 +42,9 @@ class HouseholdSuccession
         }
         if ($successorId === $byId || ! $this->isAdultMember($successorId, $householdId)) {
             return 'Choose an adult who has joined the household.';
+        }
+        if ($rules->on() && ($problem = app(HouseholdKit::class)->gate($byId, $householdId, 'succession_name', ['event' => $event, 'user_id' => $successorId], 'Only the head of the household names who takes over.'))) {
+            return $problem;
         }
         DB::transaction(function () use ($byId, $householdId, $event, $successorId) {
             DB::table('household_succession_triggers')->where('household_id', $householdId)->where('event', $event)->whereIn('status', ['armed', 'recorded'])
@@ -54,12 +59,17 @@ class HouseholdSuccession
     /** A head removes a trigger that has not been used. */
     public function drop(string $byId, string $householdId, string $triggerId): ?string
     {
-        if (app(Households::class)->membership($byId, $householdId)?->role !== 'head') {
+        // household-rules lane (W-0719): with per-setting rules the succession rule decides, after the trigger is checked.
+        $rules = app(HouseholdRules::class);
+        if (! $rules->on() && app(Households::class)->membership($byId, $householdId)?->role !== 'head') {
             return 'Only the head of the household removes a trigger.';
         }
         $row = $this->trigger($householdId, $triggerId, ['armed', 'recorded']);
         if (! $row) {
             return 'That trigger is not open.';
+        }
+        if ($rules->on() && ($problem = app(HouseholdKit::class)->gate($byId, $householdId, 'succession_drop', ['trigger_id' => $triggerId], 'Only the head of the household removes a trigger.'))) {
+            return $problem;
         }
         DB::table('household_succession_triggers')->where('id', $row->id)->update(['status' => 'cancelled', 'updated_at' => now()]);
 

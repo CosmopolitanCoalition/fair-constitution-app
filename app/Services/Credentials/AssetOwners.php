@@ -29,14 +29,18 @@ class AssetOwners
         private readonly ReachDocument $reach,
     ) {}
 
-    /** May this person act for the holder? */
-    public function manages(User $by, string $type, string $id): bool
+    /**
+     * May this person act for the holder? household-rules lane (W-0719): for a household, $setting
+     * names the household setting the act belongs to (credentials, site or spending), and the
+     * household's rule for it decides (HouseholdRules).
+     */
+    public function manages(User $by, string $type, string $id, string $setting = 'credentials'): bool
     {
         $uid = (string) $by->id;
 
         return match ($type) {
             'user' => $id === $uid,
-            'household' => in_array($id, $this->households($uid, true), true),
+            'household' => in_array($id, $this->households($uid, true, $setting), true),
             'organization' => in_array($id, $this->access->organizationsManagedBy($uid), true),
             'community' => (bool) $by->is_operator && $id !== '' && $id === $this->communityId(),
             default => false,
@@ -63,7 +67,7 @@ class AssetOwners
      * @param  list<string>  $types  the kinds of holder to list
      * @return list<array{type: string, id: string, label: string}>
      */
-    public function managed(User $by, array $types = self::TYPES): array
+    public function managed(User $by, array $types = self::TYPES, string $setting = 'credentials'): array
     {
         $uid = (string) $by->id;
         $out = [];
@@ -71,7 +75,7 @@ class AssetOwners
             $out[] = ['type' => 'user', 'id' => $uid, 'label' => $this->label('user', $uid)];
         }
         if (in_array('household', $types, true)) {
-            foreach ($this->households($uid, true) as $id) {
+            foreach ($this->households($uid, true, $setting) as $id) {
                 $out[] = ['type' => 'household', 'id' => $id, 'label' => $this->label('household', $id)];
             }
         }
@@ -121,10 +125,19 @@ class AssetOwners
     }
 
     /** @return list<string> ids of the households the person is an active member of, or is the head of */
-    private function households(string $uid, bool $headOnly): array
+    private function households(string $uid, bool $headOnly, string $setting = 'credentials'): array
     {
         if (! $this->hasHouseholds()) {
             return [];
+        }
+        // household-rules lane (W-0719): with per-setting rules the household's rule for the setting says who acts for it.
+        $rules = app(\App\Services\Household\HouseholdRules::class);
+        if ($headOnly && $rules->on()) {
+            $ids = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
+                ->where('m.user_id', $uid)->where('m.status', 'active')->whereIn('m.role', ['head', 'adult'])
+                ->orderBy('h.name')->limit(200)->pluck('m.household_id')->map(fn ($v) => (string) $v)->all();
+
+            return array_values(array_filter($ids, fn ($id) => $rules->mayActNow($uid, $id, $setting)));
         }
 
         return DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')

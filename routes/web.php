@@ -361,6 +361,20 @@ Route::middleware('auth')->prefix('household/{id}/kit')->group(function () {
     Route::post('/succession/{trigger}/cancel', [$k, 'cancel'])->whereUuid(['id', 'trigger'])->name('household.kit.succession.cancel');
     Route::post('/succession/{trigger}/hand-over', [$k, 'handOver'])->whereUuid(['id', 'trigger'])->middleware('throttle:20,1,jv-hkt-succession')->name('household.kit.succession.hand-over');
 });
+// household-rules lane (W-0719): one person or two people per household setting, the request time, and asking a second adult to go ahead.
+Route::middleware('auth')->prefix('household/{id}/rules')->group(function () {
+    $hr = \App\Http\Controllers\Personal\HouseholdRulesController::class;
+    Route::post('/', [$hr, 'save'])->whereUuid('id')->middleware('throttle:30,1,jv-hrl-save')->name('household.rules.save');
+    Route::post('/days', [$hr, 'days'])->whereUuid('id')->middleware('throttle:30,1,jv-hrl-save')->name('household.rules.days');
+    Route::post('/ask', [$hr, 'ask'])->whereUuid('id')->middleware('throttle:20,1,jv-hrl-ask')->name('household.rules.ask');
+});
+// household-rules lane (W-0720): the agent and holders of the credentials task grant and withdraw use of the organization's credentials.
+Route::middleware('auth')->prefix('organizations/{organization}/credential-grants')->group(function () {
+    $ocg = \App\Http\Controllers\Organizations\OrgCredentialGrantsController::class;
+    Route::get('/', [$ocg, 'index'])->whereUuid('organization')->middleware('throttle:60,1,jv-hrl-ocg-read')->name('organizations.credential-grants.index');
+    Route::post('/', [$ocg, 'store'])->whereUuid('organization')->middleware('throttle:30,1,jv-hrl-ocg-save')->name('organizations.credential-grants.store');
+    Route::delete('/{grant}', [$ocg, 'destroy'])->whereUuid(['organization', 'grant'])->middleware('throttle:30,1,jv-hrl-ocg-save')->name('organizations.credential-grants.destroy');
+});
 // household-two-box lane (W-0618): proposals of households on other nodes for this person, and members who live on other nodes.
 Route::middleware('auth')->prefix('household')->group(function () {
     $x = \App\Http\Controllers\Personal\HouseholdAcrossController::class;
