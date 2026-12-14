@@ -18661,8 +18661,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from P1 to F10 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 10 follow-up merged and on Defiant. Every part of the done-when text is in the code: the download card in setup, the local folder pull, serving and playing. VideoRowsPinsTest passes (3 tests). Remains: The download of the 61 films has not run on a box. The library check reports 0 of 61 films on Defiant."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Every part of the done-when text is in the code: the download card in setup, the local folder pull, serving and playing. VideoRowsPinsTest passes (3 tests).",
+      "remains": "The download of the 61 films has not run on a box. The library check reports 0 of 61 films on Defiant.",
+      "operator_step": "Start the film download in Setup Step 2 on the box, then play one film."
     },
     {
       "id": "W-0449",
@@ -18738,8 +18746,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from P1 to F10 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 10 follow-up merged and on Defiant. Every part of the done-when text is in the code: the list, the upload of a master with audio and caption files, and assigning a film to a page. VideoManagerControllerTest (6) and VideoManagerUploadTest (9) pass. Remains: No real film has been uploaded and checked in your browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Every part of the done-when text is in the code: the list, the upload of a master with audio and caption files, and assigning a film to a page. VideoManagerControllerTest (6) and VideoManagerUploadTest (9) pass.",
+      "remains": "No real film has been uploaded and checked in your browser.",
+      "operator_step": "Open /videos/manage as operator, upload one film and assign it to a page."
     },
     {
       "id": "W-0450",
@@ -29013,6 +29029,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 10 merged and on Defiant. A media worker with a switch on a node page, off at the start. Jobs run one step at a time, resume after a stop, show steps, elapsed time and time left, and size themselves from the host. MediaWorkerTest passes (9 tests). Remains: No real job has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 10 follow-up merged and on Defiant. The media programs are added to the image definition of the app containers. The image on Defiant has not been rebuilt; that restarts the app and is left to the operator."
         }
       ],
       "build": "built_outside",
@@ -29048,11 +29068,15 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 10 merged and on Defiant. Content projects owned by a person or an organization at /workspace/content. Members see an organization project and officers manage it. Files stay in the owner folder. MediaWorkerTest passes. Remains: You have not seen it on a screen. A large recording is limited by the upload size of one request."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 10 follow-up merged and on Defiant. A large recording now uploads in pieces with progress and can resume. ProjectFilesTest passes (6 tests)."
         }
       ],
       "build": "built_operator",
       "built_text": "Content projects owned by a person or an organization at /workspace/content. Members see an organization project and officers manage it. Files stay in the owner folder. MediaWorkerTest passes.",
-      "remains": "You have not seen it on a screen. A large recording is limited by the upload size of one request.",
+      "remains": "You have not seen it on a screen.",
       "operator_step": "Open /workspace/content, make a project as yourself and one for an organization."
     },
     {
@@ -29086,11 +29110,15 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 10 merged and on Defiant. From one recording: a transcript, the last take of repeated lines for you to accept, a trimmed master, an audio file, captions and thumbnails, each a job. RawRecordingTest passes (7 tests). Remains: No real recording has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. A speech-to-text program and its model must be installed by the node owner. Thumbnails and audio are listed by name and do not show or play on the page yet."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 10 follow-up merged and on Defiant. Thumbnails now show as pictures and a master, an audio file and a cut play on the project page. ProjectFilesTest passes (6 tests)."
         }
       ],
       "build": "built_outside",
       "built_text": "From one recording: a transcript, the last take of repeated lines for you to accept, a trimmed master, an audio file, captions and thumbnails, each a job. RawRecordingTest passes (7 tests).",
-      "remains": "No real recording has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. A speech-to-text program and its model must be installed by the node owner. Thumbnails and audio are listed by name and do not show or play on the page yet."
+      "remains": "No real recording has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. A speech-to-text program and its model must be installed by the node owner."
     },
     {
       "id": "W-0636",
@@ -29258,8 +29286,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F10, lane 8."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 10 follow-up merged and on Defiant. Four assistant tools: start a cut, start a caption translation, prepare a recording, and say where each project stands. The first three show an approval card first. ContentToolsTest passes (9 tests). Remains: You have not asked the assistant on a screen. A short asked for by voice always uses the upright frame."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Four assistant tools: start a cut, start a caption translation, prepare a recording, and say where each project stands. The first three show an approval card first. ContentToolsTest passes (9 tests).",
+      "remains": "You have not asked the assistant on a screen. A short asked for by voice always uses the upright frame.",
+      "operator_step": "On a project page ask: make a vertical clip of the first minute. Then ask: where is my video."
     },
     {
       "id": "W-0641",
