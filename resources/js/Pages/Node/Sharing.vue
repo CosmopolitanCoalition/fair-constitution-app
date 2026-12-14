@@ -3,6 +3,8 @@ import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import JoinLinks from '@/Components/Node/JoinLinks.vue';
+// Lane connect-node (W-0614): connect to another node, with the numbers both owners compare.
+import ConnectNode from '@/Components/Node/ConnectNode.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ResourceOffers from '@/Components/Node/ResourceOffers.vue';
 import { ref } from 'vue';
@@ -38,6 +40,9 @@ const linksVersion = ref(0);
                 <li v-for="p in peers" :key="p.id">{{ p.name }} <StatusBadge tone="info">{{ p.status }}</StatusBadge></li>
             </ul>
         </section>
+
+        <!-- Lane connect-node (W-0614): a new node link also reloads the join requests, which list the known nodes. -->
+        <ConnectNode @connected="linksVersion++" />
 
         <JoinLinks :key="linksVersion" />
 
