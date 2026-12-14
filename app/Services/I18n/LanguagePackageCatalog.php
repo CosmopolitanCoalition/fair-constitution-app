@@ -46,6 +46,9 @@ class LanguagePackageCatalog
     private const CITATION = '/Art\.\s*[IVXLC]+(?:\s*§+\s*\d+(?:\s*[\x{2013}\x{2014}-]\s*\d+)?(?:\s*,\s*\d+)*)?/u';
     private const ESCAPED = '/\{\'[|{}@]\'\}/u';
 
+    /** Lane language-pack: an HTML tag, opening or closing. Group 1 is the tag name. */
+    private const MARKUP = '/<\/?([A-Za-z][A-Za-z0-9-]*)(?:\s[^<>]*)?\/?>/u';
+
     /** Zero-width and direction marks. They are not content. */
     private const INVISIBLE = '/[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}\x{FEFF}\x{00AD}]/u';
 
@@ -208,15 +211,22 @@ class LanguagePackageCatalog
      * Write the complete package tree for one language under $outRoot/<code>.
      * $progress is called after each namespace with (done, total, namespace).
      *
+     * $name replaces the registry name in the README, for a requested language.
+     *
      * @param  callable(int, int, string): void|null  $progress
      * @return array{locale:string, language:string, namespaces:int, files:int, strings:int,
      *               translated:int, to_translate:int, verbatim:int}
      */
-    public function export(string $locale, string $outRoot, ?callable $progress = null): array
+    public function export(string $locale, string $outRoot, ?callable $progress = null, ?string $name = null): array
     {
         $this->assertLocaleCode($locale);
 
         $row = $this->registryRow($locale);
+        // Lane language-pack: a requested language is not in the registry yet. Its package carries the requested name.
+        if ($name !== null && $name !== '') {
+            $row['name'] = $name;
+            $row['endonym'] = $name;
+        }
         $source = $locale === self::SOURCE_LOCALE;
         $outDir = rtrim(str_replace('\\', '/', $outRoot), '/') . '/' . $locale;
 
@@ -331,6 +341,7 @@ class LanguagePackageCatalog
             'unchanged' => 0, 'rejected' => 0, 'missing' => 0, 'unknown_count' => 0,
             'placeholder_count' => 0, 'written' => 0,
             'rejections' => [], 'placeholders' => [], 'unknown' => [], 'missing_keys' => [], 'skipped' => [],
+            'per_file' => [],
         ];
 
         $script = (string) ($this->registryRow($locale)['script'] ?: 'Latn');
@@ -350,7 +361,15 @@ class LanguagePackageCatalog
                     $this->note($report['skipped'], ['file' => $name, 'reason' => 'no English namespace [' . $ns . ']']);
                 } else {
                     $report['files']++;
+                    // Lane language-pack: the counts of this one file, for the per-file lines of the report.
+                    $counted = ['added', 'changed', 'same', 'unchanged', 'rejected'];
+                    $before = array_intersect_key($report, array_flip($counted));
                     $this->importNamespace($report, $ns, $locale, $script, $name, $strings, $en, $dryRun);
+                    $row = ['file' => $name, 'namespace' => $ns];
+                    foreach ($counted as $k) {
+                        $row[$k] = $report[$k] - $before[$k];
+                    }
+                    $this->note($report['per_file'], $row);
                 }
             }
             if ($progress !== null) {
@@ -576,6 +595,10 @@ class LanguagePackageCatalog
         if (count($this->sortedMatches(self::ESCAPED, $source)) !== count($this->sortedMatches(self::ESCAPED, $out))) {
             return 'escaped reserved character altered';
         }
+        // Lane language-pack: a translation may keep the markup of the English text, never add to it.
+        if ($this->addsMarkup($source, $out)) {
+            return 'markup added';
+        }
 
         $lenOut = mb_strlen($mOut, 'UTF-8');
         $lenSrc = mb_strlen($mSrc, 'UTF-8');
@@ -614,6 +637,35 @@ class LanguagePackageCatalog
         }
 
         return preg_match('/@[.:]\s*(?![\p{L}\p{N}_(])/u', $text) !== 1;
+    }
+
+    /**
+     * Lane language-pack. True when the translation holds an HTML tag that the
+     * English text does not hold, or more tags of one kind, or a script link
+     * that the English text does not hold. Translated text is data: it must
+     * never bring markup of its own into a page.
+     */
+    public function addsMarkup(string $source, string $out): bool
+    {
+        $count = static function (string $text): array {
+            preg_match_all(self::MARKUP, $text, $m);
+            $tally = [];
+            foreach ($m[1] ?? [] as $tag) {
+                $tag = strtolower((string) $tag);
+                $tally[$tag] = ($tally[$tag] ?? 0) + 1;
+            }
+
+            return $tally;
+        };
+        $src = $count($source);
+        foreach ($count($out) as $tag => $n) {
+            if ($n > ($src[$tag] ?? 0)) {
+                return true;
+            }
+        }
+        $script = '/javascript\s*:|data\s*:\s*text\/html/i';
+
+        return preg_match($script, $out) === 1 && preg_match($script, $source) !== 1;
     }
 
     /** True when the string has words to translate, not only tokens, citations and numbers. */

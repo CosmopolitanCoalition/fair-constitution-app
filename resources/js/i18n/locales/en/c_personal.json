@@ -7112,5 +7112,17 @@
   "trb_public_none": "To translate, add your own model under Connections.",
   "trb_rule_private": "Private messages are translated only on this node or by your own local model. They are never sent to an outside service.",
   "trb_rule_public": "Messages in this public room can be translated with your own model connection.",
-  "trb_rule_e2ee": "This conversation is end-to-end encrypted. It is translated only in your browser, and only if your browser can translate. The node never sees the text."
+  "trb_rule_e2ee": "This conversation is end-to-end encrypted. It is translated only in your browser, and only if your browser can translate. The node never sees the text.",
+  "lpk_python_yes": "Python is on this box. The desk tools in scripts/i18n can also read and write these packages.",
+  "lpk_python_no": "Python is not on this box. The app makes and checks the packages itself, so nothing is missing here. The desk tools in scripts/i18n need Python and run on another computer.",
+  "lpk_bounds": "A zip may hold up to {files} files. It may be {upload} MB at most and unpack to {unpacked} MB at most. Only README.txt, ui/<name>.json and php/<code>.json are read.",
+  "lpk_per_file_title": "Each file",
+  "lpk_col_file": "File",
+  "lpk_col_added": "New",
+  "lpk_col_changed": "Changed",
+  "lpk_col_left": "Left as they are",
+  "lpk_col_refused": "Refused",
+  "lpk_request_code_hint": "Give the language code too, for example cy or pt-BR. Then the app also makes an empty package: every English line, ready to translate. To import a translation later, the language must first be added to the app language list.",
+  "lpk_request_name": "Name of the language",
+  "lpk_request_code": "Language code (optional)"
 }

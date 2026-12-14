@@ -205,6 +205,8 @@ const importLocale = ref('');
 const importFile = ref(null);
 const requestLocale = ref('');
 const requestNote = ref('');
+// Lane language-pack: a new language is asked for with its code and its name.
+const requestCode = ref('');
 let pkgTimer = null;
 
 const pkgRuns = computed(() => pkg.value?.runs ?? []);
@@ -227,6 +229,7 @@ function pkgOptionLabel(l) {
 function pkgRunLocale(r) {
     if (r.kind === 'export' && r.locale === pkgSourceCode.value) return t('c_system.translations.pkg_source_master', 'English master');
     const row = pkgLanguages.value.find((l) => l.code === r.locale);
+    if (!row && r.language) return `${r.language} (${r.locale})`;
     return row ? `${row.name} (${row.code})` : (r.locale || '—');
 }
 
@@ -313,15 +316,21 @@ function lpkOtherRejections(r) {
 
 async function requestLanguageSubmit() {
     if (!requestLocale.value) return;
-    const done = await pkgPost('/system/translations/languages/request', {
-        locale: requestLocale.value,
-        note: requestNote.value,
-    });
-    if (done) { requestLocale.value = ''; requestNote.value = ''; }
+    // With a code the server records the request and makes the empty package. Without one it records a note.
+    const body = { note: requestNote.value };
+    if (requestCode.value.trim()) {
+        body.code = requestCode.value.trim();
+        body.name = requestLocale.value;
+    } else {
+        body.locale = requestLocale.value;
+    }
+    const done = await pkgPost('/system/translations/languages/request', body);
+    if (done) { requestLocale.value = ''; requestNote.value = ''; requestCode.value = ''; }
 }
 
-function downloadHref(run, locale) {
-    return `/system/translations/packages/${encodeURIComponent(run)}/${encodeURIComponent(locale)}/download`;
+// Lane language-pack: the upload bounds in whole megabytes, for the hint under the import.
+function lpkMegabytes(bytes) {
+    return localeFmt.number(Math.round((bytes ?? 0) / (1024 * 1024)));
 }
 
 onMounted(() => {
@@ -680,6 +689,12 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                 } }) }}
             </p>
 
+            <!-- Lane language-pack: whether the desk's Python tools can run on this box. -->
+            <p v-if="pkg.host" class="muted">
+                {{ pkg.host.python
+                    ? t('c_personal.lpk_python_yes', 'Python is on this box. The desk tools in scripts/i18n can also read and write these packages.')
+                    : t('c_personal.lpk_python_no', 'Python is not on this box. The app makes and checks the packages itself, so nothing is missing here. The desk tools in scripts/i18n need Python and run on another computer.') }}
+            </p>
             <p v-if="pkgError" class="muted">
                 <StatusBadge tone="danger">{{ pkgError }}</StatusBadge>
             </p>
@@ -727,6 +742,13 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                         {{ t('c_system.translations.pkg_import_file', 'Package file') }}
                         <input type="file" accept=".zip,.json" class="pkg-input" @change="onImportFile" />
                     </label>
+                    <p v-if="pkg.bounds" class="gloss">
+                        {{ t('c_personal.lpk_bounds', 'A zip may hold up to {files} files. It may be {upload} MB at most and unpack to {unpacked} MB at most. Only README.txt, ui/<name>.json and php/<code>.json are read.', { named: {
+                            files: localeFmt.number(pkg.bounds.files ?? 0),
+                            upload: lpkMegabytes(pkg.bounds.upload_bytes),
+                            unpacked: lpkMegabytes(pkg.bounds.unpacked_bytes),
+                        } }) }}
+                    </p>
                     <button class="btn btn--primary" :disabled="pkgBusy || !importFile || !importLocale" @click="startImport">
                         {{ pkgBusy ? t('c_system.translations.pkg_busy', 'Working') : t('c_system.translations.pkg_import_submit', 'Check') }}
                     </button>
@@ -778,6 +800,30 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                     <li>{{ t('c_personal.lpk_rejected', 'Refused in total: {n}', { named: { n: r.report.rejected } }) }}</li>
                                 </ul>
                                 <p v-if="r.report.rejected" class="gloss">{{ t('c_personal.lpk_rejected_hint', 'A refused line is left out. The other lines are not affected.') }}</p>
+                                <!-- Lane language-pack: the counts of each file. -->
+                                <template v-if="r.report.per_file?.length">
+                                    <h4>{{ t('c_personal.lpk_per_file_title', 'Each file') }}</h4>
+                                    <table class="pkg-table">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">{{ t('c_personal.lpk_col_file', 'File') }}</th>
+                                                <th scope="col">{{ t('c_personal.lpk_col_added', 'New') }}</th>
+                                                <th scope="col">{{ t('c_personal.lpk_col_changed', 'Changed') }}</th>
+                                                <th scope="col">{{ t('c_personal.lpk_col_left', 'Left as they are') }}</th>
+                                                <th scope="col">{{ t('c_personal.lpk_col_refused', 'Refused') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody data-no-i18n>
+                                            <tr v-for="(f, i) in r.report.per_file" :key="'f' + i">
+                                                <td><code>{{ f.file }}</code></td>
+                                                <td>{{ f.added }}</td>
+                                                <td>{{ f.changed }}</td>
+                                                <td>{{ (f.same ?? 0) + (f.unchanged ?? 0) }}</td>
+                                                <td>{{ f.rejected }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </template>
                                 <template v-if="r.report.placeholders?.length">
                                     <h4>{{ t('c_personal.lpk_placeholders_title', 'Placeholders that do not match') }}</h4>
                                     <ul class="lpk-list" data-no-i18n>
@@ -817,7 +863,8 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                             </details>
                         </td>
                         <td class="pkg-actions">
-                            <a v-if="r.kind === 'export' && r.status === 'ready'" class="btn btn--sm" :href="downloadHref(r.run, r.locale)">
+                            <!-- Lane language-pack: a signed link that ends after a time. Each poll brings a fresh one. -->
+                            <a v-if="r.kind === 'export' && r.status === 'ready' && r.download_url" class="btn btn--sm" :href="r.download_url">
                                 {{ t('c_system.translations.pkg_download', 'Download package') }}
                             </a>
                             <button v-if="r.kind === 'import' && r.status === 'dry_run_ready'" class="btn btn--sm btn--primary"
@@ -839,10 +886,15 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             <!-- REQUEST A LANGUAGE -->
             <h3 id="lpk-request">{{ t('c_system.translations.pkg_request_title', 'Request a language') }}</h3>
             <p class="gloss">{{ t('c_system.translations.pkg_request_hint', 'Record a language nobody has opened yet. It appears in the list below.') }}</p>
+            <p class="gloss">{{ t('c_personal.lpk_request_code_hint', 'Give the language code too, for example cy or pt-BR. Then the app also makes an empty package: every English line, ready to translate. To import a translation later, the language must first be added to the app language list.') }}</p>
             <div class="pkg-request">
                 <label class="pkg-label">
-                    {{ t('c_system.translations.pkg_request_locale', 'Language or code') }}
+                    {{ t('c_personal.lpk_request_name', 'Name of the language') }}
                     <input v-model="requestLocale" type="text" class="pkg-input" maxlength="64" />
+                </label>
+                <label class="pkg-label">
+                    {{ t('c_personal.lpk_request_code', 'Language code (optional)') }}
+                    <input v-model="requestCode" type="text" class="pkg-input" maxlength="16" autocomplete="off" spellcheck="false" />
                 </label>
                 <label class="pkg-label">
                     {{ t('c_system.translations.pkg_request_note', 'Note (optional)') }}
@@ -855,7 +907,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             <p v-if="!pkgRequests.length" class="muted">{{ t('c_system.translations.pkg_no_requests', 'No language requests yet.') }}</p>
             <ul v-else class="pkg-requests">
                 <li v-for="req in pkgRequests" :key="req.id">
-                    <span data-no-i18n>{{ req.locale }}</span>
+                    <span data-no-i18n>{{ req.name ? `${req.name} (${req.code})` : req.locale }}</span>
                     <span v-if="req.note" class="gloss">{{ req.note }}</span>
                 </li>
             </ul>
