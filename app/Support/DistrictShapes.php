@@ -64,12 +64,19 @@ final class DistrictShapes
     /**
      * One page of a parent's children as GeoJSON text, never decoded.
      *
+     * 'failed' is true when the side table is missing or the simplification statement failed:
+     * the answer would then leave places out, so the caller answers an error and the browser
+     * falls back to the one-answer children layer.
+     *
      * @param  array{0:float,1:float,2:float,3:float}|null  $bbox  west, south, east, north: keep only shapes that overlap it
-     * @return array{json: string, count: int, next_page: ?int, band: int}
+     * @return array{json: string, count: int, next_page: ?int, band: int, failed: bool}
      */
     public static function page(string $parentId, int $zoom, int $page, int $size, ?array $bbox = null): array
     {
         $band = self::bandForZoom($zoom);
+        if (! self::ready()) {
+            return ['json' => self::collection([], max(0, $page), null, $band), 'count' => 0, 'next_page' => null, 'band' => $band, 'failed' => true];
+        }
         $page = max(0, $page);
         $size = max(1, $size);
 
@@ -88,14 +95,15 @@ final class DistrictShapes
         $nextPage = count($children) === $size ? $page + 1 : null;
 
         if ($ids === []) {
-            return ['json' => self::collection([], $page, null, $band), 'count' => 0, 'next_page' => null, 'band' => $band];
+            return ['json' => self::collection([], $page, null, $band), 'count' => 0, 'next_page' => null, 'band' => $band, 'failed' => false];
         }
 
         // 2. Stored shapes; simplify the missing ones once, then read them back.
         $shapes = self::stored($ids, $band);
         $missing = array_values(array_filter($ids, fn ($id) => ! isset($shapes[$id])));
+        $failed = false;
         if ($missing !== []) {
-            self::fill($missing, $band);
+            $failed = self::fill($missing, $band) < 0;
             $shapes += self::stored($missing, $band);
         }
 
@@ -132,6 +140,7 @@ final class DistrictShapes
             'count'     => count($features),
             'next_page' => $nextPage,
             'band'      => $band,
+            'failed'    => $failed,
         ];
     }
 
@@ -141,7 +150,7 @@ final class DistrictShapes
      * gets an empty row, so it is not simplified again on every request.
      *
      * @param  list<string>  $ids
-     * @return int  rows stored
+     * @return int  rows stored, or -1 when the simplification statement failed
      */
     public static function fill(array $ids, int $band): int
     {
@@ -172,7 +181,7 @@ final class DistrictShapes
                    AND j.deleted_at IS NULL
             ", array_merge([$floor, $cap, $floor], $ids));
         } catch (Throwable) {
-            return 0;   // the page then shows what is stored, and the next request tries again
+            return -1;   // the caller answers an error; the next request tries again
         }
 
         $insert = [];

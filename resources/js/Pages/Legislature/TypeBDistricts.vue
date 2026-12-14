@@ -1706,7 +1706,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import ReadOnlyMapList from '@/Components/Legislature/ReadOnlyMapList.vue'
 import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
-import { shapeCanvasRenderer } from '@/lib/districtShapes'
+import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw'
@@ -5665,11 +5665,17 @@ async function reinitMapLayers({ preserveView = false } = {}) {
         // boundary so there is a canvas to hand-draw within (else the map is blank
         // and never fits bounds).
         const needSelf = isLeafGiantScope.value
+        // Child shapes arrive in bounded pages (W-0670); the old one-answer layer is the fallback.
+        let childDone = 0
+        const childLayerUrl = `/api/jurisdictions/${props.scope.id}/children.geojson?zoom=${z}`
         const [gj, revGj, selfGj] = await Promise.all([
-            fetchJsonXhr(
-                `/api/jurisdictions/${props.scope.id}/children.geojson?zoom=${z}`,
+            fetchShapePages(props.scope.id, z, {
+                fetchPage: url => fetchJsonXhr(url, b => { childBytes = childDone + b; childTotal = 0; updateProgress() })
+                    .then(d => { childDone = childBytes; return d }),
+            }).catch(() => fetchJsonXhr(
+                childLayerUrl,
                 (b, t) => { childBytes = b; childTotal = t; updateProgress() }
-            ).catch(() => ({ features: [] })),
+            )).catch(() => ({ features: [] })),
             fetchJsonXhr(
                 `/api/legislatures/${props.legislature.id}/type-b-map/revealed.geojson?scope=${props.scope.id}&map=${props.active_map?.id ?? ''}&zoom=${z}`,
                 (b, t) => { revBytes = b; revTotal = t; updateProgress() },

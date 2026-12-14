@@ -17,7 +17,9 @@ use Throwable;
  *   - the legislature row (its updated stamp and both seat totals),
  *   - the map row's updated stamp,
  *   - the root's constitutional settings row's updated stamp,
- *   - the legislature's generation counter and the node-wide counter.
+ *   - the legislature's generation counter and the node-wide counter,
+ *   - a print of the legislature's live districts (count, seat and population sums, newest
+ *     created and updated stamps), for writers that change districts without a flush.
  * Every path that draws, edits, sweeps or imports districts already flushes the map caches
  * through GeojsonDurableCache. Those flushes call clearLegislature() or clearAll() here, which
  * delete the rows and raise the counter. The stamp is taken BEFORE the page data is computed,
@@ -62,6 +64,15 @@ final class DistrictsPageStore
                 ->whereIn('gen_key', [self::ALL, $legId])
                 ->pluck('generation', 'gen_key')
                 ->all();
+            // The live districts of the legislature, every map (the districts-at giant sums
+            // read every map). Some writers (seed commands, reverts, batch processors) do not
+            // flush the caches; this print changes when any of them inserts, deletes or
+            // re-seats a district. The rows are narrow (no geometry).
+            $print = DB::table('legislature_districts')
+                ->where('legislature_id', $legId)
+                ->whereNull('deleted_at')
+                ->selectRaw('COUNT(*) AS n, COALESCE(SUM(seats), 0) AS s, COALESCE(SUM(actual_population), 0) AS p, MAX(updated_at) AS u, MAX(created_at) AS c')
+                ->first();
         } catch (Throwable) {
             return null;
         }
@@ -71,6 +82,9 @@ final class DistrictsPageStore
             'map'      => [(string) self::mapKey($mapId), (string) ($mapStamp ?? '')],
             'settings' => (string) ($settingsStamp ?? ''),
             'gen'      => [(int) ($generations[self::ALL] ?? 0), (int) ($generations[$legId] ?? 0)],
+            'districts' => $print !== null
+                ? [(string) $print->n, (string) $print->s, (string) $print->p, (string) ($print->u ?? ''), (string) ($print->c ?? '')]
+                : null,
         ]));
     }
 

@@ -456,6 +456,18 @@ class DistrictsPageReadCostTest extends TestCase
         DB::table('constitutional_settings')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->j['root'], 'created_at' => now(), 'updated_at' => now()]);
         $this->assertNotSame($s, $stampNow());
 
+        // A writer that changes districts without a flush (a seed command, a revert) still
+        // moves the stamp: insert, re-seat and delete each change it.
+        $s = $stampNow();
+        $did = $this->district('A', 5, ['a1']);
+        $this->assertNotSame($s, $stampNow(), 'a new district moves the stamp');
+        $s = $stampNow();
+        DB::table('legislature_districts')->where('id', $did)->update(['seats' => 6]);
+        $this->assertNotSame($s, $stampNow(), 'a re-seated district moves the stamp');
+        $s = $stampNow();
+        DB::table('legislature_districts')->where('id', $did)->update(['deleted_at' => now()]);
+        $this->assertNotSame($s, $stampNow(), 'a deleted district moves the stamp');
+
         // Past the age bound a matching row is computed again.
         $s = $stampNow();
         $store($s);
@@ -479,8 +491,8 @@ class DistrictsPageReadCostTest extends TestCase
         $n = count(DB::getQueryLog());
         DB::disableQueryLog();
 
-        // map stamp, settings stamp, counters, the stored row.
-        $this->assertLessThanOrEqual(4, $n);
+        // map stamp, settings stamp, counters, district print, the stored row.
+        $this->assertLessThanOrEqual(5, $n);
     }
 
     public function test_the_page_context_matches_the_model_context_without_reading_full_rows(): void
