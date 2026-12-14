@@ -79,6 +79,8 @@ const NOT_PAGES = new Set([
     '/assistant-conversation', '/workspace/changes',
     // Data read of fleet 5: the organization assets a person may see. No page of its own.
     '/organizations/assets/mine',
+    // Data read of fleet 6: the join approval settings. No page of its own.
+    '/settings/join-approval/data',
     // A file sent as it is, not a page of the app.
     '/workspace/rubric', '/node/lab/export',
     // Data reads a page makes in the background. Each answers with data, not with a page.
@@ -246,7 +248,7 @@ test('each menu is made from the rows', () => {
     }
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 15);
-    assert.equal(SETTINGS_NAV.length, 30);
+    assert.equal(SETTINGS_NAV.length, 32);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
 

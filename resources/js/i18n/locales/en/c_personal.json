@@ -3727,5 +3727,7 @@
   "ogd_help_1": "Box health shows how your node is doing.",
   "ogd_help_2": "People in your home can use Report an issue. Their reports go to the operators of this node. On your own node, that is you.",
   "ogd_help_3": "Learn & help has more lessons, guided journeys and short videos.",
-  "ogd_help_4": "To ask the people who make the app, open an issue on the project page: github.com/CosmopolitanCoalition/fair-constitution-app/issues"
+  "ogd_help_4": "To ask the people who make the app, open an issue on the project page: github.com/CosmopolitanCoalition/fair-constitution-app/issues",
+    "lck_title_hint": "Lock notes behind a second unlock",
+    "jap_title_hint": "Choose who approves a node that asks to join"
 }
