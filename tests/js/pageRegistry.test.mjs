@@ -116,6 +116,8 @@ const NOT_PAGES = new Set([
     '/workspace/media/position', '/workspace/media/continue',
     // Lane music-library (W-0621): the state, the search and the room queue are data reads of the music page.
     '/workspace/music/state', '/workspace/music/search', '/workspace/music/queue',
+    // Lane workout-model (W-0627): the state is a data read of the workouts page.
+    '/workspace/workouts/state',
     '/node/health/measure', '/node/choices', '/node/links', '/node/connect', '/node/offers', '/reach-check',
     '/federation/cluster/sync-progress', '/civic/jurisdictions/search',
     '/system/translations/progress', '/system/translations/packages',

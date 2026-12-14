@@ -71,6 +71,8 @@ const PAGE_ROWS = [
     { id: 'workspace-phone', label: 'Phone', icon: 'users', href: '/workspace/phone', area: 'workspace' },
     { id: 'workspace-media', label: 'Media', icon: 'globe', href: '/workspace/media', area: 'workspace' },
     { id: 'workspace-music', label: 'Music', icon: 'globe', href: '/workspace/music', area: 'workspace', labelKey: 'c_personal.mus_title' },
+    // Lane workout-model (W-0627): programs, the exercise list and the person's own sessions.
+    { id: 'workspace-workouts', label: 'Workouts', icon: 'globe', href: '/workspace/workouts', area: 'workspace', labelKey: 'c_personal.wkm_title' },
     { id: 'workspace-timers', label: 'Timers and alarms', icon: 'clock', href: '/workspace/timers', area: 'workspace', labelKey: 'c_personal.tmr_title' },
     { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
     { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },

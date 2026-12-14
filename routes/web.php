@@ -692,6 +692,28 @@ Route::middleware('auth')->prefix('workspace/music')->group(function () {
     Route::get('/queue', [$mus, 'queue'])->middleware('throttle:120,1,mus-queue')->name('workspace.music.queue');
     Route::post('/queue/report', [$mus, 'report'])->middleware('throttle:120,1,mus-report')->name('workspace.music.report');
 });
+// Lane workout-model (W-0625, W-0626, W-0627): the workouts page, the exercise library, programs (write, copy, export, import) and sessions with their sets.
+Route::middleware('auth')->prefix('workspace/workouts')->group(function () {
+    $wk = \App\Http\Controllers\Personal\WorkoutsController::class;
+    Route::get('/', [$wk, 'page'])->name('workspace.workouts');
+    Route::get('/state', [$wk, 'state'])->middleware('throttle:60,1,wkm-state')->name('workspace.workouts.state');
+    Route::post('/exercises', [$wk, 'storeExercise'])->middleware('throttle:30,1,wkm-ex-save')->name('workspace.workouts.exercises.store');
+    Route::patch('/exercises/{id}', [$wk, 'updateExercise'])->whereUuid('id')->middleware('throttle:30,1,wkm-ex-save')->name('workspace.workouts.exercises.update');
+    Route::delete('/exercises/{id}', [$wk, 'destroyExercise'])->whereUuid('id')->middleware('throttle:30,1,wkm-ex-delete')->name('workspace.workouts.exercises.destroy');
+    Route::put('/exercises/{id}/link', [$wk, 'saveLink'])->whereUuid('id')->middleware('throttle:60,1,wkm-ex-link')->name('workspace.workouts.exercises.link');
+    Route::post('/programs', [$wk, 'storeProgram'])->middleware('throttle:30,1,wkm-prog-save')->name('workspace.workouts.programs.store');
+    Route::post('/programs/import', [$wk, 'importProgram'])->middleware('throttle:10,1,wkm-prog-import')->name('workspace.workouts.programs.import');
+    Route::get('/programs/{id}', [$wk, 'program'])->whereUuid('id')->middleware('throttle:120,1,wkm-prog-read')->name('workspace.workouts.programs.show');
+    Route::put('/programs/{id}', [$wk, 'updateProgram'])->whereUuid('id')->middleware('throttle:30,1,wkm-prog-save')->name('workspace.workouts.programs.update');
+    Route::delete('/programs/{id}', [$wk, 'destroyProgram'])->whereUuid('id')->middleware('throttle:30,1,wkm-prog-delete')->name('workspace.workouts.programs.destroy');
+    Route::post('/programs/{id}/copy', [$wk, 'copyProgram'])->whereUuid('id')->middleware('throttle:20,1,wkm-prog-copy')->name('workspace.workouts.programs.copy');
+    Route::get('/programs/{id}/export', [$wk, 'exportProgram'])->whereUuid('id')->middleware('throttle:30,1,wkm-prog-export')->name('workspace.workouts.programs.export');
+    Route::post('/sessions', [$wk, 'startSession'])->middleware('throttle:30,1,wkm-sess-start')->name('workspace.workouts.sessions.start');
+    Route::get('/sessions/{id}', [$wk, 'session'])->whereUuid('id')->middleware('throttle:120,1,wkm-sess-read')->name('workspace.workouts.sessions.show');
+    Route::post('/sessions/{id}/sets', [$wk, 'recordSet'])->whereUuid('id')->middleware('throttle:240,1,wkm-sess-set')->name('workspace.workouts.sessions.sets');
+    Route::post('/sessions/{id}/finish', [$wk, 'finishSession'])->whereUuid('id')->middleware('throttle:30,1,wkm-sess-finish')->name('workspace.workouts.sessions.finish');
+    Route::delete('/sessions/{id}', [$wk, 'destroySession'])->whereUuid('id')->middleware('throttle:30,1,wkm-sess-delete')->name('workspace.workouts.sessions.destroy');
+});
 
 // Routines: a person's own named lists of steps. The page, the saves and the run button.
 Route::middleware('auth')->prefix('workspace/routines')->group(function () {
