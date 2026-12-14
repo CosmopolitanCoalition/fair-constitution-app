@@ -271,7 +271,8 @@ class DisplayActs
         if (DisplaySession::mode(request()) !== null) {
             return self::say('Guest mode does not change or save anything.');
         }
-        $args = self::filled($toolId, $args);
+        // A model may send any JSON value. Only plain values are read; a list or an object counts as missing.
+        $args = array_map(fn ($v) => is_scalar($v) ? $v : null, self::filled($toolId, $args));
         $tile = isset($args['tile']) ? self::tileNumber((string) $args['tile']) : null;
 
         switch ($toolId) {
