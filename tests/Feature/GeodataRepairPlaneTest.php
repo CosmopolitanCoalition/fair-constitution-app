@@ -198,8 +198,9 @@ class GeodataRepairPlaneTest extends TestCase
             Queue::fake(); // acceptMaps queues apportionment:seed — not under test here
 
             // accept-maps / reopen-maps are operator-gated (they flip the
-            // repair-window gate) — an unauthenticated POST 403s.
-            $this->postJson('/api/jurisdictions/accept-maps', [])->assertStatus(403);
+            // repair-window gate). An unauthenticated POST stops at the auth
+            // middleware with 401 (lane sec-rails, W-0656).
+            $this->postJson('/api/jurisdictions/accept-maps', [])->assertStatus(401);
 
             $operator = \App\Models\User::forceCreate([
                 'id'                => (string) \Illuminate\Support\Str::uuid(),

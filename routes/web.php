@@ -1809,7 +1809,7 @@ Route::middleware('auth')->group(function () {
 // sees the request.
 Route::get('/building', [\App\Http\Controllers\BuildProgressController::class, 'show'])->name('build.progress');
 Route::get('/api/build/progress', [\App\Http\Controllers\BuildProgressController::class, 'progress'])->name('api.build.progress');
-Route::post('/building/provision', [\App\Http\Controllers\BuildProgressController::class, 'provision'])->name('build.provision'); // UI twin of institutions:provision (own operator gate)
+Route::post('/building/provision', [\App\Http\Controllers\BuildProgressController::class, 'provision'])->middleware('auth')->name('build.provision'); // UI twin of institutions:provision (own operator gate; sec-rails: auth added, W-0656)
 
 // ── Phase I: Reach — the enrolment gauge ────────────────────────────────────────────────
 // READ-ONLY by design. Reach is a gauge and never a lever (CI-1), so this surface offers no
@@ -1959,14 +1959,15 @@ Route::get('/api/maps/latest-pmtiles', [MapsController::class, 'latestPmtiles'])
 
 // P.6: operator-facing acceptance gate. Posted from the planet-scope
 // jurisdiction viewer's "Accept Map Data & Continue" button.
-Route::post('/api/jurisdictions/accept-maps', [JurisdictionController::class, 'acceptMaps'])->name('jurisdictions.accept-maps');
-Route::post('/api/jurisdictions/{jurisdiction}/activate-legislature', [JurisdictionController::class, 'activateLegislature'])->name('jurisdictions.activate-legislature');
-Route::post('/api/jurisdictions/{jurisdiction}/simulate', [JurisdictionController::class, 'simulateJurisdiction'])->name('jurisdictions.simulate');
-Route::post('/api/jurisdictions/finish-activations', [JurisdictionController::class, 'finishActivations'])->name('jurisdictions.finish-activations');
+// Lane sec-rails (W-0656): these operator writes also need a session, as the route sweep in SecurityRailsTest requires.
+Route::post('/api/jurisdictions/accept-maps', [JurisdictionController::class, 'acceptMaps'])->middleware('auth')->name('jurisdictions.accept-maps');
+Route::post('/api/jurisdictions/{jurisdiction}/activate-legislature', [JurisdictionController::class, 'activateLegislature'])->middleware('auth')->name('jurisdictions.activate-legislature');
+Route::post('/api/jurisdictions/{jurisdiction}/simulate', [JurisdictionController::class, 'simulateJurisdiction'])->middleware('auth')->name('jurisdictions.simulate');
+Route::post('/api/jurisdictions/finish-activations', [JurisdictionController::class, 'finishActivations'])->middleware('auth')->name('jurisdictions.finish-activations');
 Route::get('/api/jurisdictions/activation-status', [JurisdictionController::class, 'activationStatus'])->name('jurisdictions.activation-status');
 Route::get('/api/jurisdictions/{jurisdiction}/subtree-progress', [JurisdictionController::class, 'subtreeProgress'])->name('jurisdictions.subtree-progress');
 // W-0253: the boot escape hatch. Seizes and clears a wedged subtree boot.
-Route::post('/api/jurisdictions/{jurisdiction}/reset-subtree-boot', [JurisdictionController::class, 'resetSubtreeBoot'])->name('jurisdictions.reset-subtree-boot');
+Route::post('/api/jurisdictions/{jurisdiction}/reset-subtree-boot', [JurisdictionController::class, 'resetSubtreeBoot'])->middleware('auth')->name('jurisdictions.reset-subtree-boot'); // sec-rails: auth added
 
 // P.9: export/import endpoints for the portable-archive paradigm. Export
 // streams a tar.gz of jurisdictions + worldpop + meta tables; import
@@ -1987,13 +1988,14 @@ Route::post('/api/jurisdictions/{jurisdiction}/reset-subtree-boot', [Jurisdictio
 // GET for the legacy sync-download path (browser navigates → file streams back).
 // POST for the new dispatch path so the form-encoded `tables[]` array travels
 // in the body rather than as bracketed query params.
+// Lane sec-rails (W-0656): an export, its list and its download are the operator's (auth here, is_operator in the handler).
 Route::match(['get', 'post'], '/api/export/jurisdictions', [JurisdictionController::class, 'exportMaps'])
-    ->name('jurisdictions.export');
-Route::get('/api/export/jurisdictions/list', [JurisdictionController::class, 'exportMapsList'])->name('jurisdictions.export.list');
+    ->middleware('auth')->name('jurisdictions.export');
+Route::get('/api/export/jurisdictions/list', [JurisdictionController::class, 'exportMapsList'])->middleware('auth')->name('jurisdictions.export.list');
 Route::get('/api/export/jurisdictions/tables', [JurisdictionController::class, 'exportMapsTables'])->name('jurisdictions.export.tables');
 Route::get('/api/export/jurisdictions/download/{filename}', [JurisdictionController::class, 'exportMapsDownload'])
     ->where('filename', '[A-Za-z0-9._-]+\.tar\.gz')
-    ->name('jurisdictions.export.download');
+    ->middleware('auth')->name('jurisdictions.export.download');
 Route::post('/api/export/jurisdictions/{exportId}/halt', [JurisdictionController::class, 'exportMapsHalt'])
     ->where('exportId', '[A-Za-z0-9._-]+')
     ->name('jurisdictions.export.halt')->middleware('auth');
@@ -3306,7 +3308,7 @@ Route::middleware('auth')->group(function () {
 // the repair-window gate); additionally 403s once setup is complete (after that the
 // gate is locked for good).
 Route::post('/api/jurisdictions/reopen-maps', [JurisdictionController::class, 'reopenMaps'])
-    ->name('jurisdictions.reopen-maps');
+    ->middleware('auth')->name('jurisdictions.reopen-maps'); // sec-rails: auth added
 // ── End geodata repair plane ─────────────────────────────────────────────────────────────
 
 // Session auth — register / login / logout (WI-3).
