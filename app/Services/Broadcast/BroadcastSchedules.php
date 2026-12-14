@@ -39,8 +39,8 @@ class BroadcastSchedules
     /** How far ahead a broadcast can be scheduled, in days. */
     public const MAX_DAYS_AHEAD = 366;
 
-    /** The organization task that lets a person broadcast for an organization. */
-    public const ORG_TASK = StaffTask::PROFILE;
+    /** The organization task that lets a person broadcast for an organization. Lane post-org-join: the one publishing task. */
+    public const ORG_TASK = StaffTask::PUBLISHING;
 
     private const NOBODY = '00000000-0000-0000-0000-000000000000';
 
@@ -98,6 +98,12 @@ class BroadcastSchedules
         }
         if ($starts->diffInMinutes($ends, true) > self::MAX_HOURS * 60) {
             return ['error' => 'A scheduled broadcast can be at most '.self::MAX_HOURS.' hours long.', 'status' => 422];
+        }
+        // Lane post-org-join: one room holds one scheduled broadcast at a time. A schedule that ends when the next one starts does not overlap.
+        $overlaps = DB::table('broadcast_schedules')->where('room', $room)->whereIn('status', ['scheduled', 'running'])
+            ->where('starts_at', '<', $ends)->where('ends_at', '>', $starts)->exists();
+        if ($overlaps) {
+            return ['error' => 'Another broadcast is already scheduled in this room at that time. Choose a time that does not overlap it.', 'status' => 422];
         }
 
         $accounts = collect($this->targets->accounts($uid))->keyBy('key');

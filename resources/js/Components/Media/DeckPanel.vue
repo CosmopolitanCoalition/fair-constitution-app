@@ -47,10 +47,16 @@ async function build() {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 
+// Lane post-org-join: removing a deck asks first. The deck and its slides go in one act.
+const confirming = ref(null); // the id of the deck whose removal waits for a yes
 async function remove(d) {
+    if (confirming.value !== d.id) { confirming.value = d.id; return; }
+    confirming.value = null;
     busy.value = true; error.value = ''; notice.value = '';
     try {
-        const r = await csrfFetch(`${base()}/items/${d.id}`, { method: 'DELETE', headers: { Accept: 'application/json' } });
+        const r = await csrfFetch(`${base()}/decks/${d.id}`, {
+            method: 'DELETE', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: true }),
+        });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
         notice.value = t('c_personal.dck_removed');
@@ -80,7 +86,15 @@ onMounted(load);
                         <Link :href="`${base()}/decks/${d.id}`">{{ st.can_manage ? t('c_personal.dck_edit') : t('c_personal.dck_open') }}</Link>
                         <Link :href="`${base()}/decks/${d.id}/present`">{{ t('c_personal.dck_present') }}</Link>
                         <Link :href="`${base()}/decks/${d.id}/print`">{{ t('c_personal.dck_export_pdf') }}</Link>
-                        <Btn v-if="st.can_manage && active" variant="ghost" size="sm" :disabled="busy" @click="remove(d)">{{ t('c_personal.dck_remove') }}</Btn>
+                        <Btn v-if="st.can_manage && active && confirming !== d.id" variant="ghost" size="sm" :disabled="busy" @click="remove(d)">{{ t('c_personal.dck_remove') }}</Btn>
+                    </div>
+                    <!-- Lane post-org-join: the confirmation before a deck and its slides are removed. -->
+                    <div v-if="confirming === d.id" role="alertdialog" :aria-label="t('c_personal.poj_deck_remove_title')" class="stack">
+                        <p>{{ t('c_personal.poj_deck_remove_sure', { name: d.name, n: d.slides }) }}</p>
+                        <div class="cluster">
+                            <Btn variant="danger" size="sm" :disabled="busy" @click="remove(d)">{{ t('c_personal.poj_deck_remove_yes') }}</Btn>
+                            <Btn variant="ghost" size="sm" :disabled="busy" @click="confirming = null">{{ t('c_personal.poj_deck_remove_no') }}</Btn>
+                        </div>
                     </div>
                 </li>
             </ul>

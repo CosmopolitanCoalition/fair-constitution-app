@@ -5849,5 +5849,14 @@
   "dck_show_notes": "Speaker notes",
   "dck_full_screen": "Full screen",
   "dck_print_intro": "Each slide is on its own landscape page below.",
-  "dck_print_how": "Export PDF opens the print dialog of your browser. Choose Save as PDF as the printer. The PDF is made on your own device from this page. No outside service is used."
+  "dck_print_how": "Export PDF opens the print dialog of your browser. Choose Save as PDF as the printer. The PDF is made on your own device from this page. No outside service is used.",
+  "poj_bucket_publishing": "Publishing: approve outside posts, schedule broadcasts and manage decks",
+  "poj_key_added": "The account is added. Its key is kept for the organization and is not shown again.",
+  "poj_key_kept": "Uses a key. The key is kept for the organization and is not shown again.",
+  "poj_key_help": "This service uses a key or a bot token, not a sign-in. Paste it below. After you save, nobody can read it again on this page.",
+  "poj_add_key_account": "Add the account",
+  "poj_deck_remove_title": "Remove this deck",
+  "poj_deck_remove_sure": "Remove the deck \"{name}\" and its {n} slides? This cannot be undone.",
+  "poj_deck_remove_yes": "Yes, remove the deck",
+  "poj_deck_remove_no": "Keep the deck"
 }

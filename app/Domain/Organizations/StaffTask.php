@@ -28,6 +28,9 @@ final class StaffTask
     /** Lane org-accounts (W-0641): connect, set the uses of, remove and read the use log of the organization's outside accounts. */
     public const CREDENTIALS = 'credentials';
 
+    /** Lane post-org-join (W-0641, W-0642, W-0645): approve the organization's outside posts, schedule its broadcasts and manage its decks. */
+    public const PUBLISHING = 'publishing';
+
     /** @var list<string> the fixed, allowlisted buckets a grant may name. */
     public const BUCKETS = [
         self::PROFILE,
@@ -37,6 +40,7 @@ final class StaffTask
         self::HIRING,
         self::SHARES,
         self::CREDENTIALS, // lane org-accounts (W-0641)
+        self::PUBLISHING, // lane post-org-join
     ];
 
     /**

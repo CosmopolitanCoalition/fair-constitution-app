@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Media\Projects\ContentProjects;
 use App\Services\Media\Translation\TranslationModel;
 use App\Services\Media\Worker\MediaOwnerFolder;
+use App\Services\Publishing\OrgPublishing;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -25,8 +26,8 @@ use Illuminate\Support\Str;
  * text and invents nothing.
  *
  * Who sees a deck: whoever sees its project (ContentProjects::sees, through Audience).
- * Who changes a deck: whoever changes its project (the owner person, or an officer of the owning
- * organization).
+ * Who changes a deck: the owner person of the project, or for an organization's project its agent or a
+ * member with the publishing task (OrgPublishing, lane post-org-join).
  *
  * Methods that change something return null when they succeed, or one plain sentence.
  */
@@ -95,7 +96,7 @@ class Decks
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
             return null;
         }
-        $canManage = $this->projects->manages($user, $p);
+        $canManage = $this->mayChange($user, $p);
         if (! $this->ready()) {
             return ['decks' => [], 'can_manage' => $canManage, 'has_model' => false, 'ready' => false];
         }
@@ -141,7 +142,7 @@ class Decks
             'id' => (string) $deck->id, 'name' => (string) $deck->name, 'concept' => (string) ($facts['concept'] ?? ''),
             'made_by' => (string) ($facts['made_by'] ?? 'template'),
             'project' => ['id' => (string) $p->id, 'name' => (string) $p->name, 'status' => (string) $p->status],
-            'can_manage' => $this->projects->manages($user, $p),
+            'can_manage' => $this->mayChange($user, $p),
             'layouts' => self::LAYOUTS,
             'slides' => $slides,
         ];
@@ -165,7 +166,7 @@ class Decks
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
             return ['error' => 'That project was not found.'];
         }
-        if (! $this->projects->manages($user, $p)) {
+        if (! $this->mayChange($user, $p)) {
             return ['error' => self::MANAGERS_ONLY];
         }
         if ($p->status !== 'active') {
@@ -374,6 +375,29 @@ class Decks
     }
 
     /**
+     * Lane post-org-join (W-0646 follow-up). Removes a whole deck. The person confirms first: without
+     * $confirmed nothing changes and the answer says what would go. The deck item and all its slides go
+     * in one act, so no slide is left behind.
+     */
+    public function remove(User $user, string $projectId, string $deckId, bool $confirmed): ?string
+    {
+        [$p, $deck, $problem] = $this->managed($user, $projectId, $deckId);
+        if ($problem !== null) {
+            return $problem;
+        }
+        if (! $confirmed) {
+            return 'Confirm first. Removing the deck also removes its slides, and it cannot be undone.';
+        }
+        DB::transaction(function () use ($deck) {
+            DB::table(self::SLIDES)->where('deck_id', $deck->id)->delete();
+            DB::table(ContentProjects::ITEMS)->where('id', $deck->id)->update(['deleted_at' => now(), 'updated_at' => now()]);
+        });
+        DB::table(ContentProjects::TABLE)->where('id', $p->id)->update(['updated_at' => now()]);
+
+        return null;
+    }
+
+    /**
      * Puts the slides in a new order. $order holds every slide id of the deck once.
      *
      * @param  list<string>  $order
@@ -498,7 +522,7 @@ class Decks
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
             return [null, null, self::NOT_FOUND];
         }
-        if (! $this->projects->manages($user, $p)) {
+        if (! $this->mayChange($user, $p)) {
             return [null, null, self::MANAGERS_ONLY];
         }
         if ($p->status !== 'active') {
@@ -506,6 +530,19 @@ class Decks
         }
 
         return [$p, $deck, null];
+    }
+
+    /**
+     * Lane post-org-join. May this person change the decks of this project? For an organization's project
+     * that is the agent or a member with the publishing task. For a person's project, its owner.
+     */
+    private function mayChange(User $user, object $p): bool
+    {
+        if (($p->organization_id ?? null) !== null) {
+            return app(OrgPublishing::class)->may($user, (string) $p->organization_id);
+        }
+
+        return $this->projects->manages($user, $p);
     }
 
     /** @return list<object> the slides of a deck in their order */

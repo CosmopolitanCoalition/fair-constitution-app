@@ -3,6 +3,7 @@
 namespace App\Services\Publishing;
 
 use App\Models\User;
+use App\Services\Organizations\OrgAccounts;
 use App\Services\Organizations\OrgAssets;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -25,8 +26,10 @@ use Illuminate\Support\Str;
  *
  * NOTHING LEAVES THE NODE WITHOUT AN APPROVAL, given for this one post. Who approves:
  *   a person's post        the person
- *   an organization's post an officer: its agent, or a person the agent gave the documents task
- *                          (OrgAssets::mayManage, which asks OrgDelegationService::mayPerform)
+ *   an organization's post an officer: its agent, or an active member the agent gave the publishing
+ *                          task (OrgPublishing::may, which asks OrgDelegationService::mayPerform)
+ * An organization's post goes out through one of the organization's accounts (OrgAccounts). A use the
+ * organization switched off for that account stops the post at the check, at approval and in the sender.
  * The approval keeps who and when, and a hash of what was approved. Any change after the approval
  * removes it. PostSender checks the approval, the hash and the rules again before it sends.
  *
@@ -89,7 +92,8 @@ class OutsidePosts
             return $ownerId === (string) $user->getKey();
         }
 
-        return $ownerType === 'organization' && Str::isUuid($ownerId) && $this->orgs->mayManage($user, $ownerId);
+        // Lane post-org-join: the agent, or an active member with the publishing task.
+        return $ownerType === 'organization' && Str::isUuid($ownerId) && app(OrgPublishing::class)->may($user, $ownerId);
     }
 
     /**
@@ -105,7 +109,7 @@ class OutsidePosts
         if ($ids !== [] && Schema::hasTable('organizations')) {
             foreach (DB::table('organizations')->whereIn('id', $ids)->orderBy('name')->limit(self::ORG_LIMIT)->get(['id', 'name']) as $o) {
                 $out[] = ['owner' => (string) $o->id, 'type' => 'organization', 'id' => (string) $o->id, 'name' => (string) $o->name,
-                    'can_approve' => $this->orgs->mayManage($user, (string) $o->id)];
+                    'can_approve' => $this->mayApprove($user, 'organization', (string) $o->id)]; // lane post-org-join
             }
         }
 
@@ -245,6 +249,12 @@ class OutsidePosts
             $out[] = $d->accountRef === null ? 'Choose the account to post to.' : 'The account of this post is no longer connected.';
         } elseif ($account['platform'] !== $d->platform) {
             $out[] = 'The account is not a '.$this->rules->name($d->platform).' account.';
+        } elseif ($d->accountKind === PostAccounts::ORG_ACCOUNT) {
+            // Lane post-org-join: a use the organization switched off for this account stops the post here already.
+            $why = app(OrgAccounts::class)->useProblem($d->ownerId, (string) $d->accountRef, PostAccounts::usesFor($d));
+            if ($why !== null) {
+                $out[] = $why;
+            }
         }
         if ($d->publishAt === null) {
             $out[] = 'Choose a time to publish.';
@@ -482,7 +492,7 @@ class OutsidePosts
         $old = $row !== null ? PostDraft::fromRow($row) : null;
         $kind = array_key_exists('account_kind', $input) ? ($input['account_kind'] !== null ? (string) $input['account_kind'] : null) : $old?->accountKind;
         $ref = array_key_exists('account_ref', $input) ? ($input['account_ref'] !== null ? (string) $input['account_ref'] : null) : $old?->accountRef;
-        if ($kind !== null && ! in_array($kind, ['connection', 'credential'], true)) {
+        if ($kind !== null && ! in_array($kind, ['connection', 'credential', PostAccounts::ORG_ACCOUNT], true)) { // lane post-org-join: organization accounts
             return ['error' => 'That account was not understood.'];
         }
         if ($ref !== null && mb_strlen($ref) > 64) {

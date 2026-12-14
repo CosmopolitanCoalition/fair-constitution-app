@@ -2,9 +2,11 @@
 
 namespace App\Services\Publishing;
 
+use App\Models\User;
 use App\Services\Credentials\CredentialAccess;
 use App\Services\Credentials\ServiceUses;
 use App\Services\Integrations\Integrations;
+use App\Services\Organizations\OrgAccounts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -25,6 +27,14 @@ class PostAccounts
 {
     /** The most accounts read for one owner. */
     private const LIMIT = 80;
+
+    /** Lane post-org-join: the kind of an account of OrgAccounts. The ref is the account id. */
+    public const ORG_ACCOUNT = 'org_account';
+
+    /** The sentences of a send whose approver may no longer use the organization's account. The post needs a new approval. */
+    public const APPROVER_GONE = 'The person who approved this post no longer has an account here, so nothing was sent. It needs a new approval.';
+
+    public const APPROVER_LEFT = 'The person who approved this post may no longer use the accounts of the organization, so nothing was sent. It needs a new approval.';
 
     public function __construct(private readonly PlatformRules $rules, private readonly CredentialAccess $access) {}
 
@@ -50,9 +60,18 @@ class PostAccounts
                     'label' => $label !== null ? $label.' · '.$this->rules->name($platform) : $this->rules->name($platform)];
             }
         }
+        // Lane post-org-join: the organization accounts of OrgAccounts, listed by their own id. Their sealed rows are not listed again below.
+        if ($ownerType === 'organization' && Str::isUuid($ownerId)) {
+            foreach (app(OrgAccounts::class)->listed($ownerId) as $acc) {
+                $platform = \App\Services\Publishing\Platforms\PlatformServices::platformOf(Integrations::base($acc['provider']));
+                if (in_array($platform, $platforms, true)) {
+                    $out[] = ['kind' => self::ORG_ACCOUNT, 'ref' => $acc['id'], 'platform' => $platform, 'label' => $acc['name'].' · '.$this->rules->name($platform)];
+                }
+            }
+        }
         if ($ownerType === 'organization' && Str::isUuid($ownerId) && Schema::hasTable('user_secrets')) {
             $rows = DB::table('user_secrets')->where('owner_type', 'organization')->where('owner_id', $ownerId)
-                ->where('kind', '!=', CredentialAccess::ASSET_KIND)->orderBy('name')->limit(self::LIMIT)->get(['id', 'name', 'provider']);
+                ->whereNotIn('kind', [CredentialAccess::ASSET_KIND, CredentialAccess::ORG_ACCOUNT_KIND])->orderBy('name')->limit(self::LIMIT)->get(['id', 'name', 'provider']);
             foreach ($rows as $row) {
                 // Lane platform-posts (W-0643): a Discord bot or webhook posts to Discord.
                 $platform = \App\Services\Publishing\Platforms\PlatformServices::platformOf(Integrations::base((string) ($row->provider ?? '')));
@@ -95,6 +114,9 @@ class PostAccounts
         if ($this->find($ownerType, $ownerId, $kind, $ref) === null) {
             return 'The account of this post is no longer connected.';
         }
+        if ($kind === self::ORG_ACCOUNT) { // lane post-org-join
+            return $this->openOrgAccount($post, $actorId);
+        }
         if ($kind === 'connection') {
             $loaded = app(Integrations::class)->load($ownerId, (string) $ref, ServiceUses::CONNECT);
             if ($loaded === null) {
@@ -113,5 +135,41 @@ class PostAccounts
         }
 
         return new PostCredential((string) $post->platform, $ownerType, $ownerId, $actorId, 'credential', (string) $ref, $secret, [], isset($row->kind) ? (string) $row->kind : null);
+    }
+
+    // ── Lane post-org-join: organization accounts ────────────────────────────────────────────
+
+    /**
+     * The uses a post needs of an organization account: "post", and "upload" as well when it carries files.
+     *
+     * @return list<string>
+     */
+    public static function usesFor(PostDraft $draft): array
+    {
+        return $draft->attachments === [] ? ['post'] : ['post', 'upload'];
+    }
+
+    /**
+     * Opens an organization account for one send, in the name of the officer whose approval is in force.
+     * OrgAccounts decides now whether that person may still use the account and whether the organization
+     * still allows each use, and writes each use to the account's use log. No secret is in the credential:
+     * the sender reaches the token only through its key.
+     */
+    private function openOrgAccount(object $post, string $actorId): PostCredential|string
+    {
+        $actor = Str::isUuid($actorId) ? User::query()->find($actorId) : null;
+        if ($actor === null) {
+            return self::APPROVER_GONE;
+        }
+        $uses = self::usesFor(PostDraft::fromRow($post));
+        $key = app(OrgAccounts::class)->key((string) $post->account_ref, $actor, $uses, $no, 'Outside post '.(string) $post->id.'.');
+        if ($key === null) {
+            return ($no['reason'] ?? null) === 'Not an officer or staff member.'
+                ? self::APPROVER_LEFT
+                : (string) ($no['message'] ?? 'The account could not be opened.');
+        }
+
+        return new PostCredential((string) $post->platform, (string) $post->owner_type, (string) $post->owner_id, $actorId, self::ORG_ACCOUNT,
+            (string) $post->account_ref, null, [], null, $key);
     }
 }

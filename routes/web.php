@@ -1127,6 +1127,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/content/{id}/decks/{deck}/slides/{slide}/picture', [$dk, 'picture'])->whereUuid('id')->whereUuid('deck')->whereUuid('slide')->middleware('throttle:600,1,dck-picture')->name('workspace.content.decks.slides.picture');
 });
 
+// Lane post-org-join: removing a whole deck asks for a confirmation and removes its slides in the same act.
+Route::middleware('auth')->delete('/workspace/content/{id}/decks/{deck}', \App\Http\Controllers\Personal\DeckRemoveController::class)
+    ->whereUuid('id')->whereUuid('deck')->middleware('throttle:30,1,poj-deck-remove')->name('workspace.content.decks.remove');
+
 // Lane player-gaps (W-0745): how a library file plays (directly, or from a browser-playable copy the media worker makes), and the copy of the person's own file.
 Route::middleware('auth')->group(function () {
     $plg = \App\Http\Controllers\Personal\PlayCopyController::class;

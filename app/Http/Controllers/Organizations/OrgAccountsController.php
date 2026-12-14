@@ -44,7 +44,8 @@ class OrgAccountsController extends Controller
 
         return response()->json([
             'id' => $out['id'],
-            'start' => '/organizations/'.$organization.'/accounts/'.$out['id'].'/connect',
+            // Lane post-org-join: an account added with a key is ready at once and has no sign-in to start.
+            'start' => ! empty($out['key']) ? null : '/organizations/'.$organization.'/accounts/'.$out['id'].'/connect',
         ] + ($this->accounts->view($r->user(), $organization) ?? []), 201);
     }
 
