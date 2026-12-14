@@ -34,7 +34,8 @@ function addHere() {
         <button v-for="g in shell.groups.value" :key="g.id" type="button" class="tgb-btn" :class="{ on: g.id === group?.id }" :aria-pressed="g.id === group?.id" @click="picked = g.id">{{ g.name }}</button>
         <template v-if="group">
             <span class="tgb-sep" aria-hidden="true">›</span>
-            <Link v-for="tab in group.tabs" :key="tab.href" :href="tab.href" class="tgb-btn tgb-tab" :class="{ on: here(tab.href) }" :aria-current="here(tab.href) ? 'page' : undefined">{{ tab.label }}</Link>
+            <!-- Lane display-box (W-0740): each tab is an open app; a long press or the menu key gives Close. -->
+            <Link v-for="tab in group.tabs" :key="tab.href" :href="tab.href" :data-open-app="tab.href" :data-open-app-group="group.id" class="tgb-btn tgb-tab" :class="{ on: here(tab.href) }" :aria-current="here(tab.href) ? 'page' : undefined">{{ tab.label }}</Link>
             <button v-if="!inGroup" type="button" class="tgb-btn" @click="addHere">{{ t('c_personal.scp_tab_add_here') }}</button>
             <button v-else type="button" class="tgb-btn" @click="shell.removeTab(group, path)">{{ t('c_personal.scp_tab_remove_here') }}</button>
         </template>

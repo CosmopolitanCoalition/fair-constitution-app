@@ -481,6 +481,22 @@ Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/shell/devices/act', [$s, 'deviceAct'])->middleware('throttle:60,1,jv-scp-device-act')->name('display.shell.devices.act');
 });
 
+// Lane display-box (W-0740, W-0741): the touch settings of displays, and the USB drives and Bluetooth of the display box.
+Route::middleware('auth')->prefix('display/box')->group(function () {
+    $dbx = \App\Http\Controllers\Personal\DisplayBoxController::class;
+    Route::get('/', [$dbx, 'page'])->name('display.box');
+    Route::get('/touch', [$dbx, 'touch'])->middleware('throttle:60,1,dbx-touch')->name('display.box.touch');
+    Route::put('/touch', [$dbx, 'saveTouch'])->middleware('throttle:20,1,dbx-touch-save')->name('display.box.touch.save');
+    Route::get('/drives', [$dbx, 'drives'])->middleware('throttle:60,1,dbx-drives')->name('display.box.drives');
+    Route::post('/drives/mount', [$dbx, 'mount'])->middleware('throttle:20,1,dbx-drive-mount')->name('display.box.drives.mount');
+    Route::post('/drives/eject', [$dbx, 'eject'])->middleware('throttle:20,1,dbx-drive-eject')->name('display.box.drives.eject');
+    Route::get('/drives/files', [$dbx, 'files'])->middleware('throttle:120,1,dbx-drive-files')->name('display.box.drives.files');
+    Route::get('/bluetooth', [$dbx, 'bluetooth'])->middleware('throttle:60,1,dbx-bt')->name('display.box.bluetooth');
+    Route::post('/bluetooth/scan', [$dbx, 'scan'])->middleware('throttle:10,1,dbx-bt-scan')->name('display.box.bluetooth.scan');
+    Route::post('/bluetooth/act', [$dbx, 'btAct'])->middleware('throttle:30,1,dbx-bt-act')->name('display.box.bluetooth.act');
+    Route::put('/guest-pairing', [$dbx, 'guestPairing'])->middleware('throttle:20,1,dbx-guest-pair')->name('display.box.guest_pairing');
+});
+
 // Lane people-at-screen (W-0538): each person's place on a display, who is speaking at it, and the person's own voice print.
 Route::middleware('auth')->group(function () {
     $pas = \App\Http\Controllers\Personal\PeopleAtScreenController::class;
