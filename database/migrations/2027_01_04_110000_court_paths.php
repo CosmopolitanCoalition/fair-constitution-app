@@ -27,6 +27,14 @@ return new class extends Migration
             DB::statement("ALTER TABLE cases ADD CONSTRAINT cases_kind_check CHECK (kind IN ('civil', 'criminal', 'administrative', 'constitutional', 'order_review', 'org_dissolution')) NOT VALID");
         }
 
+        // The court paths docket F-JDG-013 (dismissal) and F-JDG-014 (motion ruling). The
+        // baseline check lists the docket forms up to F-JDG-010 only, so the F-JDG-011..014
+        // entries were refused on PostgreSQL. The list is widened; no existing row is scanned.
+        if (Schema::hasTable('case_filings') && DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE case_filings DROP CONSTRAINT IF EXISTS case_filings_filing_form_check');
+            DB::statement("ALTER TABLE case_filings ADD CONSTRAINT case_filings_filing_form_check CHECK (filing_form IN ('F-IND-017', 'F-ADV-001', 'F-ADV-002', 'F-ADV-003', 'F-ADV-004', 'F-JDG-001', 'F-JDG-002', 'F-JDG-003', 'F-JDG-009', 'F-JDG-010', 'F-JDG-011', 'F-JDG-012', 'F-JDG-013', 'F-JDG-014')) NOT VALID");
+        }
+
         if (Schema::hasTable('executive_orders')) {
             Schema::table('executive_orders', function (Blueprint $t) {
                 if (! Schema::hasColumn('executive_orders', 'struck_at')) {
