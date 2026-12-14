@@ -30,6 +30,10 @@ import { LEARN_BY_MODULE } from '@/registry/surfaces.js';
 import { EDUCATION_BY_SURFACE } from '@/registry/education.js';
 import { FLOWS_BY_SURFACE } from '@/registry/flows.js';
 import { referenceLabel } from '@/lib/referenceLabels.js';
+// Lane learn-text (W-0708, W-0520): Learn text by page row for pages with no authored K-2 entry.
+import { PAGES, pageById } from '@/registry/surfaces.js';
+import { pageForUrl, pageLearnKeys } from '@/registry/pageLearn.js';
+import { setupGuideBySlug, setupGuideHref } from '@/lib/assistantSetup.js';
 
 const { t } = useI18n();
 const page = usePage();
@@ -94,6 +98,19 @@ const about = computed(() => {
         : t('c_learn.ui.about_fallback', 'A quick guide to this screen.');
 });
 
+/* Lane learn-text (W-0708, W-0520): when the surface has no authored entry, the page row found by
+   the address gives the Learn text: what the page is for, the steps, what a person cannot do there
+   and where to go instead, and the assistant set-up guide when the page names one. */
+const pageLearn = computed(() => {
+    if (education.value) return null;
+    const row = pageForUrl(page.url, PAGES);
+    const keys = row ? pageLearnKeys(row.id) : null;
+    if (!keys) return null;
+    const go = keys.go.map((id) => pageById(id)).filter((p) => p.href);
+    const guide = keys.guide ? setupGuideBySlug(keys.guide) : null;
+    return { ...keys, go, guide: guide ? { href: setupGuideHref(guide), title: 'c_personal.lrn_g_' + guide.id + '_title' } : null };
+});
+
 const forms = computed(() => surface.value?.forms ?? []);
 const citation = computed(() => surface.value?.citation ?? null);
 
@@ -127,7 +144,31 @@ const videoIsDefault = computed(() =>
         <p v-if="videoIsDefault" class="gloss ld-video-note">{{ text('lesson_video_demo_note', 'This lesson uses the demo recording; a lesson-specific video is planned.') }}</p>
         <!-- The learn sentence (authored) — or the module fallback line. -->
         <p v-if="education" class="ld-learn">{{ t(education.learn) }}</p>
-        <p v-else class="gloss">{{ about }}</p>
+        <p v-else-if="!pageLearn" class="gloss">{{ about }}</p>
+        <!-- Lane learn-text (W-0708, W-0520): the Learn text of the page row. -->
+        <template v-if="pageLearn">
+            <p class="ld-learn">{{ t(pageLearn.learn) }}</p>
+            <section v-if="pageLearn.steps.length" class="sop">
+                <span class="eyebrow"><Icon name="list-checks" size="sm" /> {{ text('how_to_use', 'How to use this page') }}</span>
+                <ol class="sop-steps">
+                    <li v-for="(step, i) in pageLearn.steps" :key="i">
+                        <span class="sop-do">{{ t(step.do) }}</span>
+                        <span class="sop-detail">{{ t(step.detail) }}</span>
+                    </li>
+                </ol>
+            </section>
+            <aside class="ld-why">
+                <Icon name="flag" size="sm" />
+                <p><strong>{{ t('c_personal.lrn_not_title') }}</strong> {{ t(pageLearn.not) }}</p>
+            </aside>
+            <p v-if="pageLearn.go.length" class="cluster" style="gap: var(--space-1)">
+                <span>{{ t('c_personal.lrn_go_title') }}</span>
+                <Link v-for="p in pageLearn.go" :key="p.id" class="form-chip" :href="p.href">{{ t(p.labelKey, p.label) }}</Link>
+            </p>
+            <p v-if="pageLearn.guide" class="cluster" style="gap: var(--space-1)">
+                <Link class="form-chip" :href="pageLearn.guide.href"><Icon name="graduation-cap" size="sm" /> {{ t('c_personal.lrn_g_open') }}: {{ t(pageLearn.guide.title) }}</Link>
+            </p>
+        </template>
 
         <div v-if="contentTarget" :id="contentTarget.slice(1)" class="ld-page-content"></div>
 

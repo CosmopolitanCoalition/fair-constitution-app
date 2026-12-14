@@ -20,6 +20,9 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { usePage } from '@inertiajs/vue3';
 import OwnerGuide from '@/Components/Learn/OwnerGuide.vue';
 import { OWNER_GUIDE_HREF, isOwnerGuideUrl } from '@/lib/ownerGuide.js';
+// Lane learn-text (W-0520): the set-up guides of the assistant open on this page at ?guide=<slug>.
+import AssistantSetupGuide from '@/Components/Learn/AssistantSetupGuide.vue';
+import { SETUP_GUIDES, setupGuideForUrl, setupGuideHref } from '@/lib/assistantSetup.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -39,6 +42,8 @@ const otherTracks = computed(() =>
 // Lane owner-guide (W-0616): true when the address asks for the guide for a new node owner.
 const inertiaPage = usePage();
 const ownerGuideOpen = computed(() => isOwnerGuideUrl(inertiaPage.url));
+// Lane learn-text (W-0520): the set-up guide the address asks for, or null.
+const setupGuide = computed(() => setupGuideForUrl(inertiaPage.url));
 </script>
 
 <template>
@@ -50,12 +55,21 @@ const ownerGuideOpen = computed(() => isOwnerGuideUrl(inertiaPage.url));
             <Link href="/learn" class="btn"><Icon name="graduation-cap" size="sm" />{{ t('c_personal.ogd_back') }}</Link>
             <OwnerGuide />
         </template>
+        <!-- Lane learn-text (W-0520): a set-up guide of the assistant replaces the track list. -->
+        <template v-else-if="setupGuide">
+            <Link href="/learn" class="btn"><Icon name="graduation-cap" size="sm" />{{ t('c_personal.lrn_g_back') }}</Link>
+            <AssistantSetupGuide :guide="setupGuide" />
+        </template>
         <template v-else>
         <nav class="learning-paths" :aria-label="t('c_learn.ui.learning_paths', 'Ways to learn')">
             <Link href="/explore" class="btn"><Icon name="users" size="sm" />{{ t('c_navigation.role-explorer', 'Explore civic roles') }}</Link>
             <Link href="/journeys" class="btn"><Icon name="list-checks" size="sm" />{{ t('c_learn.ui.guided_journeys', 'Guided journeys') }}</Link>
             <Link href="/videos" class="btn"><Icon name="play" size="sm" />{{ t('c_learn.ui.watch_videos', 'Watch videos') }}</Link>
             <Link :href="OWNER_GUIDE_HREF" class="btn" :title="t('c_personal.ogd_open_hint')"><Icon name="sliders" size="sm" />{{ t('c_personal.ogd_open') }}</Link>
+        </nav>
+        <!-- Lane learn-text (W-0520): the set-up guides of the assistant. -->
+        <nav class="learning-paths" :aria-label="t('c_personal.lrn_g_list')">
+            <Link v-for="g in SETUP_GUIDES" :key="g.id" :href="setupGuideHref(g)" class="btn"><Icon name="message-square" size="sm" />{{ t(`c_personal.lrn_g_${g.id}_title`) }}</Link>
         </nav>
 
         <section v-if="recommendedTracks.length" aria-labelledby="rec-h" class="stack">

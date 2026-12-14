@@ -59,6 +59,7 @@ The rubric in `docs/plans/ui/tools/` is the only list of work and the only place
 | [`operator/multibox-ui-run.md`](operator/multibox-ui-run.md) | Joining nodes across machines from the interface. | 2026-12-13 |
 | [`operations/PERSONAL_WORKSPACE_API.md`](operations/PERSONAL_WORKSPACE_API.md) | The personal workspace API for automation tools. | 2026-11-02 |
 | [`operations/INSTALLABLE_APP.md`](operations/INSTALLABLE_APP.md) | The installable web app, location permission and notifications. | 2026-09-21 |
+| [`guides/assistant/app.md`](guides/assistant/app.md), [`tv.md`](guides/assistant/tv.md), [`speaker.md`](guides/assistant/speaker.md), [`phone.md`](guides/assistant/phone.md) | Set-up guides for each way to reach the assistant (W-0520). Written by `scripts/learn/write_setup_docs.mjs` from the text the app shows at `/learn?guide=assistant-app` and the others. | 2026-12-14 |
 | [`operations/BACKUP_DEFIANT_TO_VOYAGER.md`](operations/BACKUP_DEFIANT_TO_VOYAGER.md) | Outline of the backup of the demo box to a second box. | 2026-11-03 |
 | [`operations/SIMULATION_PHASE3_PERFORMANCE.md`](operations/SIMULATION_PHASE3_PERFORMANCE.md) | Step 5 simulation performance, with the operator communication protocol that `CLAUDE.md` names. | 2026-09-20 |
 | [`DATA_ACQUISITION.md`](DATA_ACQUISITION.md) | How to get the map and population source data. | 2026-06-18 |
