@@ -851,13 +851,6 @@
             "W-0751",
             "W-0752"
           ]
-        },
-        {
-          "n": 10,
-          "text": "The AT Protocol network.",
-          "rows": [
-            "W-0753"
-          ]
         }
       ]
     },
@@ -31846,8 +31839,8 @@
       "kind": "build",
       "status": "open",
       "blocker": "none",
-      "detail": "A person, an organization or a community builds a simple public site on the node: pages made from blocks, a front page, a menu, the owner's own domain. It uses the posts and media that the node already holds. It is a small site tool, not a full outside site program.",
-      "done_when": "A person makes a site with two pages and a menu from blocks, with no code. A signed-out visitor opens it at the site address. An organization does the same for its own site. The owner's own domain opens the same site.",
+      "detail": "A person, an organization or a community builds a simple public site on the node: pages made from blocks, a front page, a menu, the owner's own domain. It uses the posts and media that the node already holds. It is a small site tool, not a full outside site program. Ruled 2026-12-13: a site extends the owner's standard profile. It lives only on a node the owner controls (person, household, organization or community). The owner uses a CNAME or their own DNS, may keep the domain private or give it to the community tree, and may connect their own analytics.",
+      "done_when": "A person makes a site with two pages and a menu from blocks, with no code. A signed-out visitor opens it at the site address. An organization does the same for its own site. The owner's own domain opens the same site. The owner connects an analytics account in the connections area and the site then loads that owner's analytics tag and no other.",
       "depends_on": [],
       "sources": [
         {
@@ -31862,6 +31855,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added on the operator's word of 2026-12-13 (websites on a node, kinds of post, the AT Protocol, the final plan for his boxes)."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: operator ruling added: own node only, own domain and DNS, own analytics."
         }
       ]
     },
@@ -31894,14 +31891,14 @@
     },
     {
       "id": "W-0750",
-      "title": "Paid hosting and paid subscriptions",
+      "title": "Payment connections: a person or a body connects its own payment provider and shows its payment handles",
       "phase": "F11",
       "order": 146,
       "kind": "build",
       "status": "open",
       "blocker": "provider_account",
-      "detail": "The node owner may charge for hosting a site. A writer may charge for a subscription. The way money is taken is an open question in the rubric (site-paid-how).",
-      "done_when": "After the ruling: a site owner pays for hosting and the node records it. A reader pays for a subscription and then reads the paid articles. A lapsed payment closes the paid part only.",
+      "detail": "Ruled 2026-12-13 (site-paid-how): Statecraft takes no money. In the connections area, beside the social, streaming and tool connections, a person, household, organization or community connects its own payment provider (Stripe, PayPal and the like) and may list payment handles (Zelle, Cash App and the like). A site or a profile can then show a pay or donate button and a writer can offer a paid subscription. The money goes from the payer to the owner's provider. The node records only that a payment was reported.",
+      "done_when": "A person connects a test payment provider account in the connections area by an approval on the provider's page. A pay button on that person's site opens the provider's payment page, and a test payment shows as received. A payment handle added in the same area shows on the profile for the audience the person chose. No money passes through the node.",
       "depends_on": [],
       "sources": [
         {
@@ -31916,6 +31913,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added on the operator's word of 2026-12-13 (websites on a node, kinds of post, the AT Protocol, the final plan for his boxes)."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: rewritten after the operator's ruling: the app takes no money; owners connect their own providers."
         }
       ]
     },
@@ -31977,9 +31978,9 @@
       "id": "W-0753",
       "title": "Connect to the AT Protocol network (Bluesky)",
       "phase": "F11",
-      "order": 149,
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "moot",
       "blocker": "provider_account",
       "detail": "Posting out to Bluesky is already in the platform row (W-0643). This row is the deeper link: read a person's followed accounts into the feed, and possibly let the node hold the person's account data. The depth is an open question in the rubric (atproto-depth).",
       "done_when": "After the ruling: a person links an account by an approval on the outside service. A post made on the node shows on that network, and posts from followed accounts show in the feed with their source marked.",
@@ -31997,6 +31998,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added on the operator's word of 2026-12-13 (websites on a node, kinds of post, the AT Protocol, the final plan for his boxes)."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: closed as not needed. Operator ruling atproto-depth: no connection to the Bluesky network as an application."
         }
       ]
     },
