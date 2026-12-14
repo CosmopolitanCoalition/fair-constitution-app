@@ -4,7 +4,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
-import { RECIPES } from '@/lib/setupRecipes';
+import { RECIPES, NODE_RECIPES } from '@/lib/setupRecipes';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -122,7 +122,7 @@ function addAnother(p) {
             <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
             <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
             <p v-if="p.saved?.last_status && p.saved.last_status !== 'ok'" class="settings-notice settings-notice--error">{{ p.saved.last_message }}</p>
-            <p v-if="RECIPES[p.id]"><a class="btn btn--secondary" :href="`/connections/services/${p.id}/setup`">{{ t('c_personal.rc_start') }}</a></p>
+            <p v-if="RECIPES[p.id]"><a class="btn btn--secondary" :href="`/connections/services/${p.key}/setup`">{{ t('c_personal.srp_start') }}</a></p>
 
             <ol class="settings-steps">
                 <li v-if="p.oauth">
@@ -241,6 +241,12 @@ function addAnother(p) {
             </div>
         </template>
         <p v-if="!sections.length" class="muted">{{ t('c_personal.svc_find_none') }}</p>
+        <!-- Lane setup-recipes (W-0561): the guided setups of the services of the node itself. -->
+        <h2 class="settings-group-title">{{ t('c_personal.srp_node_list_t') }}</h2>
+        <p class="muted">{{ t('c_personal.srp_node_list_b') }}</p>
+        <ul class="srp-node-list">
+            <li v-for="rid in Object.keys(NODE_RECIPES)" :key="rid"><a :href="`/connections/setup/${rid}`">{{ t(`c_personal.srp_${rid}_name`) }}</a></li>
+        </ul>
     </SettingsShell>
 </template>
 

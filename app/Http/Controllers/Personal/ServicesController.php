@@ -52,14 +52,19 @@ class ServicesController extends Controller
     /** The guided setup for one service. The steps and words live in the page. */
     public function setup(Request $request, string $provider)
     {
+        // Lane setup-recipes (W-0561): every service with a recipe in setupRecipes.json has a guided setup.
+        abort_unless(Integrations::validKey($provider) && \App\Services\Integrations\SetupRecipes::service($provider) !== null, 404);
         $p = Integrations::provider($provider);
-        abort_unless($p && in_array($provider, ['home_assistant', 'zabbix', 'cloudflare'], true), 404);
         $uid = $request->user()->id;
         $r = DB::table('user_integrations')->where('user_id', $uid)->where('provider', $provider)->first();
+        $config = $r ? (json_decode((string) $r->config, true) ?: []) : [];
 
         return Inertia::render('Personal/ServiceSetup', [
-            'provider' => $p + ['saved' => $r ? [
-                'config' => json_decode((string) $r->config, true) ?: [], 'secret_id' => $r->secret_id, 'last_status' => $r->last_status,
+            'family' => 'service',
+            'recipe' => $p['id'],
+            'provider' => $p + ['key' => $provider, 'redirect_uri' => isset($p['oauth']) ? \App\Services\Integrations\OAuthAccounts::redirectUri($p['id']) : null, 'saved' => $r ? [
+                'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'last_status' => $r->last_status,
+                'last_message' => $r->last_message, 'account_connected' => isset($p['oauth']) && app(\App\Services\Integrations\OAuthAccounts::class)->connected($config),
             ] : null],
             'secrets' => app(\App\Services\Credentials\CredentialAccess::class)->usableBy((string) $uid),
         ]);

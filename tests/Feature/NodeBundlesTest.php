@@ -189,7 +189,8 @@ class NodeBundlesTest extends TestCase
         $missing = collect($check['missing'])->firstWhere('kind', 'connection');
         $this->assertNotNull($missing);
         $this->assertStringContainsString('A media folder is not connected.', $missing['text']);
-        $this->assertSame('/connections/services', $missing['links'][0]['href']);
+        // Lane setup-recipes (W-0561): every service has a guided setup, so the link opens it.
+        $this->assertSame('/connections/services/media/setup', $missing['links'][0]['href']);
         // An optional connection is a note, not a fault.
         $this->assertStringContainsString('A screen or speaker is not connected.', implode(' ', $this->texts($check, 'notes')));
         $this->assertSame([], self::$pinged);
