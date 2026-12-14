@@ -13,4 +13,7 @@ return [
     'speaker_strong' => (float) env('DISPLAY_SPEAKER_STRONG', 0.80),
     'speaker_weak' => (float) env('DISPLAY_SPEAKER_WEAK', 0.55),
     'speaker_margin' => (float) env('DISPLAY_SPEAKER_MARGIN', 0.08),
+    // Lane assistant-modes (W-0733): minutes a display stays in a mode with no use before it goes back to its
+    // default mode. The operator can change it on the modes settings page. Zero keeps the mode.
+    'mode_idle_minutes' => (int) env('DISPLAY_MODE_IDLE_MINUTES', 30),
 ];

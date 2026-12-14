@@ -334,7 +334,8 @@ class ToolCatalog
             }
         }
 
-        return $out;
+        // Lane assistant-modes (W-0733): the toolkits of the person's current mode are tried first. Nothing is switched on or off.
+        return \App\Services\Assistant\Modes\ModeTools::first($userId, $out);
     }
 
     /**

@@ -27,15 +27,16 @@ def _read(f):
     return h.get("type"), data, payload
 
 
-def transcribe(pcm, language="en", port=None):
-    """pcm: 16 kHz mono 16-bit little-endian bytes -> text. Raises if the service is down."""
+def transcribe(pcm, language="en", port=None, prompt=""):
+    """pcm: 16 kHz mono 16-bit little-endian bytes -> text. Raises if the service is down.
+    prompt: the primed words of the assistant mode, as a hint. A service that does not read it ignores it."""
     s = settings()
     sock = socket.create_connection((s["whisper_host"], int(port or s["whisper_port"])), timeout=10)
     sock.settimeout(60)
     f = sock.makefile("rb")
     try:
         fmt = {"rate": RATE, "width": 2, "channels": 1}
-        _send(sock, "transcribe", {"language": language})
+        _send(sock, "transcribe", dict({"language": language}, **({"initial_prompt": prompt} if prompt else {})))
         _send(sock, "audio-start", fmt)
         step = RATE * 2
         for i in range(0, len(pcm), step):

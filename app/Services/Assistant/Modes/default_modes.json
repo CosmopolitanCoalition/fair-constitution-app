@@ -1,0 +1,83 @@
+[
+  {
+    "key": "home",
+    "name": "Home",
+    "layout": {"open": "/workspace", "tabs": [
+      {"label": "Calendar", "href": "/workspace/calendar"},
+      {"label": "Tasks", "href": "/workspace/tasks"},
+      {"label": "Timers", "href": "/workspace/timers"}
+    ]},
+    "primed": ["lights on", "lights off", "what is next", "set a timer", "add a task", "take a note", "brief me", "weather"],
+    "toolkits": ["calendar", "tasks", "timers", "home_devices", "daily"],
+    "dictation": false
+  },
+  {
+    "key": "network",
+    "name": "Network",
+    "layout": {"open": "/node/health", "tabs": [
+      {"label": "System", "href": "/node/health"},
+      {"label": "Devices", "href": "/workspace/devices"},
+      {"label": "Services", "href": "/connections/services"}
+    ]},
+    "primed": ["network", "router", "switch", "access point", "bandwidth", "latency", "packet loss", "ping", "firewall", "uptime", "server status", "Zabbix", "UniFi", "VLAN", "DNS", "DHCP"],
+    "toolkits": ["node", "screens"],
+    "dictation": false
+  },
+  {
+    "key": "dictation",
+    "name": "Dictation",
+    "layout": {"open": null, "tabs": []},
+    "primed": ["end dictation", "new line", "new paragraph", "comma", "period", "question mark"],
+    "toolkits": ["notes"],
+    "dictation": true,
+    "end_words": ["end dictation", "stop dictating", "stop dictation", "exit dictation", "leave dictation mode", "exit dictation mode"]
+  },
+  {
+    "key": "developer",
+    "name": "Developer",
+    "layout": {"open": "/workspace/pipelines", "tabs": [
+      {"label": "Workflows", "href": "/workspace/pipelines"},
+      {"label": "Questions", "href": "/workspace/questions"},
+      {"label": "System", "href": "/node/health"}
+    ]},
+    "primed": ["commit", "branch", "merge", "pull request", "build", "deploy", "run the tests", "logs", "approve", "reject", "pipeline"],
+    "toolkits": ["node", "notes", "tasks"],
+    "dictation": false
+  },
+  {
+    "key": "comms",
+    "name": "Comms",
+    "layout": {"open": "/workspace/inbox", "tabs": [
+      {"label": "Mail", "href": "/workspace/inbox"},
+      {"label": "Texts", "href": "/workspace/texts"},
+      {"label": "Phone", "href": "/workspace/phone"},
+      {"label": "Contacts", "href": "/workspace/contacts"}
+    ]},
+    "primed": ["read my mail", "reply", "send it", "call", "hang up", "answer", "text", "send a message to", "voicemail"],
+    "toolkits": ["mail", "phone", "people", "messages_posts"],
+    "dictation": false
+  },
+  {
+    "key": "media",
+    "name": "Media",
+    "layout": {"open": "/workspace/media", "tabs": [
+      {"label": "Media", "href": "/workspace/media"},
+      {"label": "Music", "href": "/workspace/music"}
+    ]},
+    "primed": ["play", "pause", "next", "previous", "volume up", "volume down", "subtitles", "full screen", "playlist", "shuffle"],
+    "toolkits": ["media"],
+    "dictation": false
+  },
+  {
+    "key": "studio",
+    "name": "Studio",
+    "layout": {"open": "/workspace/content", "tabs": [
+      {"label": "Projects", "href": "/workspace/content"},
+      {"label": "Board", "href": "/workspace/content/board"},
+      {"label": "Media", "href": "/workspace/media"}
+    ]},
+    "primed": ["make a clip", "make a short", "vertical clip", "captions", "subtitles", "transcript", "thumbnail", "prepare the recording", "where is my video"],
+    "toolkits": ["content", "media"],
+    "dictation": false
+  }
+]
