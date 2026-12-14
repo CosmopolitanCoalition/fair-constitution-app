@@ -596,8 +596,8 @@
    "title": "Household of one for every person"
   },
   "W-0493": {
-   "note": "Desk 2026-12-12. Built: decision rule (record only, three choices), named successor as head, shared files (25 MB a file, members read, guests read only). Proof: HouseholdFilesTest (6), HouseholdRegisterTest (7), page seen in Edge. Not built: enforcement of the decision rule.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. The decision rule is now enforced (one head decides, adults together, any adult). Succession triggers with an explicit hand-over. One setting turns on the business toolkit. HouseholdKitTest passes (4 tests). Not built: assistant tools for the kit, a notice to the named person. Open point: in a household of two adults the named person can record \"cannot act\" and take over alone. Stays open until walked in the browser.",
+   "date": "2026-12-13",
    "title": "Household kit: presets, succession triggers, shared spaces"
   },
   "W-0511": {
@@ -730,8 +730,8 @@
    "title": "Onboarding and setup for a fresh node (J-0126 to J-0133, J-0237)"
   },
   "W-0526": {
-   "note": "Desk 2026-12-12, fleet 5. Built: a bundle switches its tools on through the tool catalog, lists the connections it needs and reports what is missing. Proof: NodeBundlesTest (6 tests). Page not seen in a browser.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. The page records a start or stop request. A host-side program (bundle_supervisor.py) carries it out and reports health and measured memory and disk. NodeBundleProgramsTest passes (7 tests). The host program is not installed or run on Defiant yet. Open point: two host programs at once can close each other's request.",
+   "date": "2026-12-13",
    "title": "Install, remove and check bundles"
   },
   "W-0510": {
@@ -1084,6 +1084,41 @@
    "note": "Desk 2026-12-13, fleet 5 merged and on Defiant. Five leak test files pass (11 tests): shared display, search, notifications, copies, assistant answers. Locked items are not yet in the set. The hand walk is not done. Stays open.",
    "date": "2026-12-13",
    "title": "Leak tests"
+  },
+  "W-0610": {
+   "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. The first run does not ask for a map-data folder. A Map data section on the What runs where page shows the three sources in order and records a copy request from a linked node. MapSourcesTest and MapSourcesFirstRunTest pass (10 tests). Flag for the operator: a map copied from a linked node is stamped as a mirror of that node, not as this node's own. The copy from a real second node waits for a second machine.",
+   "date": "2026-12-13",
+   "title": "Installer starts every part; map data local first, then the mesh, then official sources"
+  },
+  "W-0611": {
+   "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. Page /setup/flow orders the existing steps and adds the lock record and an operator lift. The geodata and districting engines were not changed. SetupFlowTest passes (5 tests). Open point: after a lift and a new lock, an older finished generation still counts as done. Not walked: no generation was started.",
+   "date": "2026-12-13",
+   "title": "Setup as one flow: agree and lock the geography, then generate the district maps"
+  },
+  "W-0612": {
+   "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. The first run asks for a node name with a default from the host name and turns links on. FirstRunLinksTest passes (4 tests). Not walked on a fresh node.",
+   "date": "2026-12-13",
+   "title": "First run turns links on and names the node"
+  },
+  "W-0613": {
+   "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. The reach document and the address stated to peers follow the saved address; a peer refreshes its stored address from the signed document. Covered by FirstRunLinksTest with a simulated second node. Open point: the address is stated before the reach check passes. A real second node is needed for the done-when.",
+   "date": "2026-12-13",
+   "title": "The saved outside address becomes the address other nodes answer to"
+  },
+  "W-0614": {
+   "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. One page; both sides show the same short fingerprint made from both node keys; the link is approved after both confirm. NodeConnectTest passes (5 tests, simulated second node). A run between two real machines waits for a second machine.",
+   "date": "2026-12-13",
+   "title": "One \"Connect to another node\" page with a fingerprint check"
+  },
+  "W-0615": {
+   "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. A node is not known before approval. The body's own rule decides (household, organization, community, one person). A recorded setting accepts at once. Page /settings/join-approval. JoinApprovalTest passes (7 tests). Flag for the operator: approval by a household or one person gives the node trust at node level, not only for that body. Open points: no limit on repeat requests from a refused node; the handshake answer shows whether a named person exists.",
+   "date": "2026-12-13",
+   "title": "A new node is approved by the body it joins; the owners can change the setting"
+  },
+  "W-0616": {
+   "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. The guide is in the Learn area with links to each page by its registry name. OwnerGuideTest passes (5 tests). Open point: the outside-access step says the node starts the tunnel by itself; the Reach page still shows a terminal step. The done-when needs a new person, a fresh computer and a second node.",
+   "date": "2026-12-13",
+   "title": "A plain guide for a new node owner"
   }
  }
 }
