@@ -66,6 +66,8 @@ class Audience
         'mail' => ['kinds' => [], 'rings' => []],
         'files' => ['kinds' => [], 'rings' => []],
         'room_messages' => ['kinds' => [], 'rings' => []],
+        // Lane music-library (W-0621): the music in a person's media folder. A ring opens all of it to hear and to search.
+        'music' => ['kinds' => [], 'rings' => ['household', 'people']],
     ];
 
     /** The fields of a person's profile that have an audience. The public name of a person is not one of them. */

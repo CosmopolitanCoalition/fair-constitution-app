@@ -30,6 +30,8 @@ class AssistantTools
         'rtn_new_laws',
         // Lane ballot-path (W-0602).
         'blt_cast_ballot', 'blt_ballot_approve',
+        // Lane music-library (W-0621).
+        'mus_find', 'mus_play', 'mus_control',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -216,6 +218,8 @@ class AssistantTools
             'rtn_new_laws' => app(\App\Services\Routines\CommunityReads::class)->newLaws($userId),
             // Lane ballot-path (W-0602): the ballot tools make a sealed ballot card. They cast nothing themselves.
             'blt_cast_ballot', 'blt_ballot_approve' => app(BallotTools::class)->run($userId, $permit->toolId, $args),
+            // Lane music-library (W-0621): find music, play it in a room, and control what plays there.
+            'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         };
     }
