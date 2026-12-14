@@ -18,6 +18,7 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { wordLabel } from '@/lib/relationshipWords'; // relationship-roles lane (W-0492)
 // Lane body-homes (W-0624): the menu opens this page with ?id= of one household. The page is then the home of
 // that household: only that household, with its coming events, open tasks and notes added.
 import { usePage } from '@inertiajs/vue3';
@@ -27,7 +28,6 @@ const bodyPage = usePage();
 const focusId = new URLSearchParams(String(bodyPage.url || '').split('?')[1] || '').get('id');
 const allHouseholdsHref = pageHref('household');
 const shownHouseholds = () => (focusId ? (state.value.households || []).filter(h => h.id === focusId) : state.value.households);
-import { wordLabel } from '@/lib/relationshipWords'; // relationship-roles lane (W-0492)
 
 const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array });
 const { t, te } = useI18n(); // relationship-roles lane (W-0492): te reads whether a word has a label

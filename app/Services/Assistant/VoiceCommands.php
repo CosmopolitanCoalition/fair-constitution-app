@@ -22,7 +22,7 @@ class VoiceCommands
         'mail' => '/workspace/inbox', 'email' => '/workspace/inbox', 'inbox' => '/workspace/inbox',
         'jarvis' => '/workspace/jarvis', 'chats' => '/workspace/jarvis', 'voice' => '/workspace/voice',
         'workflows' => '/workspace/pipelines', 'pipelines' => '/workspace/pipelines',
-        'media' => '/workspace/media', 'videos' => '/workspace/media', 'music' => '/workspace/media',
+        'media' => '/workspace/media', 'videos' => '/workspace/media', 'music' => '/workspace/music',
         'notes' => '/workspace/notes', 'tasks' => '/workspace/tasks', 'system' => '/node/health', 'health' => '/node/health',
         'devices' => '/workspace/devices', 'questions' => '/workspace/questions', 'routines' => '/workspace/routines',
         'settings' => '/connections/services', 'services' => '/connections/services',

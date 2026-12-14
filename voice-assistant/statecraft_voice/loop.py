@@ -29,9 +29,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import apps, audio, failures, listening, screen, wyoming
-from . import apps, audio, screen, speaker, wyoming
-from . import apps, audio, rooms, screen, wyoming
+from . import apps, audio, failures, listening, rooms, screen, speaker, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
@@ -40,7 +38,9 @@ FLOOR = {"v": 15.0}         # running estimate of the room noise
 SPOKE = {"text": "", "t": 0.0, "end": 0.0}
 INTR = {"t": 0.0}
 SESSION = {"id": ""}          # one listening session: from the wake word until the microphone closes
-LAST = {"stt_failed": False}  # speech to text failed in the last request
+# stt_failed: speech to text failed in the last request.
+# pcm: the audio of the newest request, in memory only, for the speaker print (W-0538).
+LAST = {"stt_failed": False, "pcm": b""}
 HISTORY = collections.deque(maxlen=8)
 # room-behaviour lane (W-0562, W-0563): the room turn this microphone holds, the turn whose sound
 # still has to come back after the answer is read, and the sound levels of the last half second.
@@ -48,7 +48,6 @@ ROOM = {"turn": None}
 PENDING = {"turn": None, "status": "done"}
 RECENT = collections.deque(maxlen=8)
 MISS = "I did not catch that. Please say it again."
-LAST = {"pcm": b""}       # the audio of the newest request, in memory only, for the speaker print (W-0538)
 LEARN = re.compile(r"^(learn my voice|learn who i am|teach you my voice|enrol my voice|enroll my voice)$")
 
 JUNK = re.compile(r"^(thank you|thanks|bye|you|okay|ok|um|uh|hmm|yeah)[.! ]*$", re.I)
@@ -444,15 +443,15 @@ def turn(mic, first, window=0):
     if not window and DICTATE.match(norm):
         dictate(mic)
         return done
+    if not window and LEARN.match(norm):
+        learn_voice(mic)
+        return done
+    if window:   # the wait for a yes or no: nobody is asked who speaks, the session is the same
+        LAST["pcm"] = b""
+    else:
+        ask_who()
     reply = None if window else local_intent(norm)
     ans = {"speech": reply, "follow": False, "window": 0, "fault": None, "ignored": False}
-        return False
-    if LEARN.match(norm):
-        learn_voice(mic)
-        return False
-    ask_who()
-    reply = local_intent(norm)
-    asked = False
     if reply is None:
         t_rt = time.time()
         ans = route(text, wakeless=bool(window))
@@ -463,17 +462,16 @@ def turn(mic, first, window=0):
     if ans["fault"]:
         publish("error", text, failures.sentence(ans["fault"]), fault=ans["fault"])
         if ans["speech"]:
+            rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
             say(ans["speech"])
         return dict(done, fault=ans["fault"])
     if ans["speech"]:
         publish("speaking", text, ans["speech"])
+        rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
         say(ans["speech"])
     return {"follow": ans["follow"], "window": ans["window"], "fault": None}
 
 
-def wait_speech_end(mic, det, show=True):
-    """While the answer is read: only the wake word is heard. Returns 'wake' if it interrupts, else 'done'.
-    The screen shows speaking with the microphone closed, unless a failure is on it."""
 def learn_voice(mic):
     """The enrolment the person started on their settings page. Each phrase is recorded and turned into a print here."""
     def speak(text):
@@ -509,11 +507,6 @@ def ask_who():
         if speaker.answered():
             return
         time.sleep(1.0)
-    if reply:
-        publish("speaking", text, reply)
-        rooms.answer(ROOM["turn"], reply)   # room-behaviour lane: the answer shows on this room's screen
-        say(reply)
-    return asked
 
 
 def finish_room(force=False):
@@ -523,8 +516,9 @@ def finish_room(force=False):
         PENDING["turn"] = None
 
 
-def wait_speech_end(mic, det):
-    """While the answer is read: only the wake word is heard. Returns 'wake' if it interrupts, else 'done'."""
+def wait_speech_end(mic, det, show=True):
+    """While the answer is read: only the wake word is heard. Returns 'wake' if it interrupts, else 'done'.
+    The screen shows speaking with the microphone closed, unless a failure is on it."""
     mic.drain()
     det.reset()
     t0 = time.time()
@@ -595,47 +589,28 @@ def main():
             log("wake word (%s)" % det.last)
         SESSION["id"] = uuid.uuid4().hex
         first, follow, window = True, 0, 0
-        while True:
-            try:
-                res = turn(mic, first, window)
-            except Exception as e:
-                log("turn error", type(e).__name__, str(e)[:100])
-                res = {"follow": False, "window": 0, "fault": None}
-            first, window = False, res["window"]
-            follow += 1
-            # The answer is read with the microphone closed. Only the wake word can cut in.
-            if wait_speech_end(mic, det, show=not res["fault"]) == "wake":
-                audio.stop_speech()
-                INTR["t"] = time.time()
-                log("wake word interrupted the answer")
-                SESSION["id"] = uuid.uuid4().hex
-                first, follow, window = True, 0, 0
-                continue
-            if window:   # the answer asked for approval: one short wait for a yes or no
-                continue
-            if not res["follow"]:   # the answer asked nothing: the microphone closes
-                break
-            if float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"]):
-                break
-        first, follow = True, 0
         try:
             while True:
                 try:
-                    asked = turn(mic, first)
+                    res = turn(mic, first, window)
                 except Exception as e:
                     log("turn error", type(e).__name__, str(e)[:100])
-                    asked = False
+                    res = {"follow": False, "window": 0, "fault": None}
                     status = "failed"
-                first = False
+                first, window = False, res["window"]
                 follow += 1
-                if not asked:   # the answer asked nothing: the microphone closes
-                    break
-                if wait_speech_end(mic, det) == "wake":
+                # The answer is read with the microphone closed. Only the wake word can cut in.
+                if wait_speech_end(mic, det, show=not res["fault"]) == "wake":
                     audio.stop_speech()
                     INTR["t"] = time.time()
                     log("wake word interrupted the answer")
-                    first, follow = True, 0
+                    SESSION["id"] = uuid.uuid4().hex
+                    first, follow, window = True, 0, 0
                     continue
+                if window:   # the answer asked for approval: one short wait for a yes or no
+                    continue
+                if not res["follow"]:   # the answer asked nothing: the microphone closes
+                    break
                 if float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"]):
                     break
         finally:

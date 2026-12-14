@@ -85,6 +85,8 @@ const NOT_PAGES = new Set([
     '/household/across', '/posts/linked', '/settings/linked-shares', '/workspace/linked-shares',
     '/node/offers/wire', '/settings/copies/restores', '/settings/mesh-health/data',
     '/settings/two-node-check/data', '/settings/two-node-check/export',
+    // Data reads of fleet 8.
+    '/settings/interfaces/devices', '/display/place', '/display/speaker', '/settings/voice-print/data', '/settings/relationships/data',
     // A file sent as it is, not a page of the app.
     '/workspace/rubric', '/node/lab/export',
     // Data reads a page makes in the background. Each answers with data, not with a page.
@@ -94,6 +96,8 @@ const NOT_PAGES = new Set([
     '/settings/map-sources/data', '/settings/map-sources/linked',
     // Lane two-node-check (W-0620): /data is the state of the page as JSON, and /export is the export block as plain text.
     '/settings/two-node-check/data', '/settings/two-node-check/export',
+    // Data reads of fleet 8.
+    '/settings/interfaces/devices', '/display/place', '/display/speaker', '/settings/voice-print/data', '/settings/relationships/data',
     '/drafts', '/drafts/list',
     // room-behaviour lane (W-0560): the rooms section of the household page, and the room state a screen reads.
     '/household/rooms', '/household/rooms/screen',
@@ -262,7 +266,7 @@ test('each menu is made from the rows', () => {
     }
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 15);
-    assert.equal(SETTINGS_NAV.length, 34);
+    assert.equal(SETTINGS_NAV.length, 36);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
 

@@ -4925,5 +4925,6 @@
   "rmb_screen_elsewhere": "{room} answers.",
   "rmb_screen_another_room": "Another room",
   "rmb_screen_listening": "Listening in {room}.",
-  "rmb_screen_answering": "Answering in {room}."
+  "rmb_screen_answering": "Answering in {room}.",
+    "pas_print_title_hint": "Let the display know your voice, or remove it"
 }

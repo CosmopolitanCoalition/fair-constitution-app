@@ -44,7 +44,7 @@ class ScreenPages
         'movies' => ['workspace-media', '/workspace/media'],
         'video' => ['workspace-media', '/workspace/media'],
         'videos' => ['workspace-media', '/workspace/media'],
-        'music' => ['workspace-media', '/workspace/media'],
+        'music' => ['workspace-music', '/workspace/music'],
         'questions' => ['workspace-questions', '/workspace/questions'],
         'routines' => ['workspace-routines', '/workspace/routines'],
         'posts' => ['posts', '/posts'],
