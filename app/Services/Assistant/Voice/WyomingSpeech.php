@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Services\Assistant\Voice;
+
+use RuntimeException;
+
+/**
+ * W-0551 - a client of the two local voice services in the Wyoming protocol: speech to text
+ * (Whisper) and text to speech (Piper). The same protocol the room loop uses in
+ * voice-assistant/statecraft_voice/wyoming.py. Each message is one JSON line, then its data and
+ * its audio bytes. Nothing is written to disk here. Both services run on the CPU.
+ */
+class WyomingSpeech implements Synthesizer, Transcriber
+{
+    public function name(): string
+    {
+        return 'whisper at '.config('assistant.voice.whisper_host').':'.config('assistant.voice.whisper_port');
+    }
+
+    public function transcribe(string $pcm, int $rate, int $width, int $channels): string
+    {
+        $s = $this->open((string) config('assistant.voice.whisper_host'), (int) config('assistant.voice.whisper_port'));
+        try {
+            $format = ['rate' => $rate, 'width' => $width, 'channels' => $channels];
+            $this->send($s, 'transcribe', ['language' => (string) config('assistant.voice.language', 'en')]);
+            $this->send($s, 'audio-start', $format);
+            // One second of audio in each chunk.
+            $step = max(1, $rate * $width * $channels);
+            for ($i = 0; $i < strlen($pcm); $i += $step) {
+                $this->send($s, 'audio-chunk', $format, substr($pcm, $i, $step));
+            }
+            $this->send($s, 'audio-stop');
+            while (true) {
+                [$type, $data] = $this->read($s);
+                if ($type === null) {
+                    throw new RuntimeException('The speech to text service closed the connection.');
+                }
+                if ($type === 'transcript') {
+                    return trim((string) ($data['text'] ?? ''));
+                }
+            }
+        } finally {
+            fclose($s);
+        }
+    }
+
+    public function synthesize(string $text): array
+    {
+        $s = $this->open((string) config('assistant.voice.piper_host'), (int) config('assistant.voice.piper_port'));
+        $pcm = '';
+        $format = null;
+        try {
+            $this->send($s, 'synthesize', ['text' => $text]);
+            while (true) {
+                [$type, $data, $payload] = $this->read($s);
+                if ($type === null || $type === 'audio-stop') {
+                    break;
+                }
+                if ($type === 'audio-start') {
+                    $format = $data;
+                } elseif ($type === 'audio-chunk') {
+                    $pcm .= $payload;
+                    $format = $format ?? $data;
+                }
+            }
+        } finally {
+            fclose($s);
+        }
+        if ($pcm === '') {
+            throw new RuntimeException('The speech output service returned no audio.');
+        }
+
+        return ['pcm' => $pcm, 'rate' => (int) ($format['rate'] ?? 22050), 'width' => (int) ($format['width'] ?? 2), 'channels' => (int) ($format['channels'] ?? 1)];
+    }
+
+    /** @return resource */
+    private function open(string $host, int $port)
+    {
+        $s = @stream_socket_client('tcp://'.$host.':'.$port, $errno, $error, 10);
+        if ($s === false) {
+            throw new RuntimeException('The speech service at '.$host.':'.$port.' did not answer.');
+        }
+        stream_set_timeout($s, 120);
+
+        return $s;
+    }
+
+    /** @param  resource  $s */
+    private function send($s, string $type, array $data = [], string $payload = ''): void
+    {
+        $head = ['type' => $type, 'data' => (object) $data];
+        if ($payload !== '') {
+            $head['payload_length'] = strlen($payload);
+        }
+        $bytes = json_encode($head)."\n".$payload;
+        while ($bytes !== '') {
+            $n = fwrite($s, $bytes);
+            if ($n === false || $n === 0) {
+                throw new RuntimeException('The speech service stopped reading.');
+            }
+            $bytes = substr($bytes, $n);
+        }
+    }
+
+    /**
+     * @param  resource  $s
+     * @return array{0: ?string, 1: array<string, mixed>, 2: string}
+     */
+    private function read($s): array
+    {
+        $line = fgets($s);
+        if ($line === false) {
+            return [null, [], ''];
+        }
+        $head = json_decode($line, true);
+        if (! is_array($head)) {
+            throw new RuntimeException('The speech service sent a line that is not JSON.');
+        }
+        $data = is_array($head['data'] ?? null) ? $head['data'] : [];
+        if (! empty($head['data_length'])) {
+            $data = array_merge($data, json_decode($this->exact($s, (int) $head['data_length']), true) ?: []);
+        }
+        $payload = ! empty($head['payload_length']) ? $this->exact($s, (int) $head['payload_length']) : '';
+
+        return [isset($head['type']) ? (string) $head['type'] : null, $data, $payload];
+    }
+
+    /** @param  resource  $s */
+    private function exact($s, int $n): string
+    {
+        $buf = '';
+        while (strlen($buf) < $n) {
+            $chunk = fread($s, $n - strlen($buf));
+            if ($chunk === false || $chunk === '') {
+                throw new RuntimeException('The speech service stopped in the middle of a message.');
+            }
+            $buf .= $chunk;
+        }
+
+        return $buf;
+    }
+}

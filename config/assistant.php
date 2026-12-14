@@ -28,4 +28,17 @@ return [
         // The private disk kept pictures live on, under people/<person id>/screens/.
         'disk' => env('ASSISTANT_PICTURES_DISK', 'local'),
     ],
+    // Lane voice-loop (W-0551): the room voice loop as the node sees it.
+    'voice' => [
+        // Seconds a person has to say yes or no, without the wake word, after an approval question ends.
+        'approval_window_s' => (int) env('VOICE_APPROVAL_WINDOW_S', 8),
+        // The local speech services the accuracy measure uses. In the voice compose file they are "whisper" and "piper".
+        'whisper_host' => env('VOICE_WHISPER_HOST', 'whisper'),
+        'whisper_port' => (int) env('VOICE_WHISPER_CONTAINER_PORT', 10300),
+        'piper_host' => env('VOICE_PIPER_HOST', 'piper'),
+        'piper_port' => (int) env('VOICE_PIPER_CONTAINER_PORT', 10200),
+        'language' => env('VOICE_LANGUAGE', 'en'),
+        // The folder of the test phrases. Empty means voice-assistant/testphrases in the repository.
+        'phrases_dir' => env('VOICE_PHRASES_DIR'),
+    ],
 ];
