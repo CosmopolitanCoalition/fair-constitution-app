@@ -316,6 +316,23 @@ return [
     'federation_replay_window' => env('CGA_FEDERATION_REPLAY_WINDOW', 300),
 
     /*
+    | W-0658 (lane sec-hostile-node) - limits on messages from other nodes.
+    | peer_requests_per_minute: signed requests one linked node may send in a minute. Past it the
+    |   node is told to wait; the count ends by itself after the minute. 0 turns the count off.
+    | max_body_bytes: the largest body of one signed request (32 MB; a sealed copy part is below 25 MB).
+    | refusal_merge_seconds / refusal_keep_days: the same refusal within this span adds to one row
+    |   of the record; rows older than the kept days are removed.
+    | sign_v2 / require_v2: send, then demand, the second signed form (a nonce taken once and the
+    |   node the request is for). Turn sign_v2 on when every linked node runs this code, then require_v2.
+    */
+    'federation_peer_requests_per_minute' => (int) env('CGA_FEDERATION_PEER_REQUESTS_PER_MINUTE', 600),
+    'federation_max_body_bytes' => (int) env('CGA_FEDERATION_MAX_BODY_BYTES', 33554432),
+    'federation_refusal_merge_seconds' => (int) env('CGA_FEDERATION_REFUSAL_MERGE_SECONDS', 60),
+    'federation_refusal_keep_days' => (int) env('CGA_FEDERATION_REFUSAL_KEEP_DAYS', 30),
+    'federation_sign_v2' => filter_var(env('CGA_FEDERATION_SIGN_V2', false), FILTER_VALIDATE_BOOL),
+    'federation_require_v2' => filter_var(env('CGA_FEDERATION_REQUIRE_V2', false), FILTER_VALIDATE_BOOL),
+
+    /*
     | CLK-20 federation heartbeat interval in minutes (Phase F). Each fire pings
     | trusted peers, opportunistically pushes our FF&C tail, and re-arms for the
     | next interval. Operational cadence, not constitutional.

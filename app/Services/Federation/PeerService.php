@@ -247,6 +247,13 @@ class PeerService
         $keyChange = false;
         $gate = app(\App\Services\Links\JoinApproval::class);
         $known = FederationPeer::query()->where('server_id', $serverId)->first();
+        // Lane sec-hostile-node (W-0658): a known node moves only to an address SelfAddress::mayMove
+        // allows, the rule of the signed reach document. Its transports follow the same rule. A
+        // linked node can then not point this node's messages at this machine or its own network.
+        if ($known !== null && trim((string) $known->url) !== '') {
+            $attrs['url'] = \App\Services\Mesh\PeerAddressGuard::url((string) $known->url, $attrs['url'] ?? null);
+            $payload['transports'] = \App\Services\Mesh\PeerAddressGuard::transports((string) $known->url, $payload['transports'] ?? []);
+        }
         if ($gate->nodeGateOn() && ! ($known !== null && $known->isTrusted() && (string) $known->public_key === $publicKey)) {
             $keyChange = $known !== null && $known->isTrusted();
             $join = $gate->openNodeJoin($serverId, $publicKey, (string) ($attrs['name'] ?? $attrs['url'] ?? ''), $keyChange, (array) ($payload['join'] ?? []));

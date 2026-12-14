@@ -125,7 +125,14 @@ class WriteRouterService
      */
     public function executeForwarded(array $envelope, FederationPeer $from): array
     {
-        $origin = (string) ($envelope['origin_server_id'] ?? $from->server_id);
+        // Lane sec-hostile-node (W-0658): the origin is the node whose signature the request carries.
+        // forward() always names the sending node. Another name would let a linked node read or
+        // block the recorded outcome of a third node's write under the third node's key.
+        $claimed = $envelope['origin_server_id'] ?? null;
+        if ($claimed !== null && strtolower((string) (is_scalar($claimed) ? $claimed : '')) !== strtolower((string) $from->server_id)) {
+            throw new ForwardedWriteRefused('origin_is_not_the_sender', 403);
+        }
+        $origin = (string) $from->server_id;
         $key = (string) ($envelope['idempotency_key'] ?? '');
         $formId = (string) ($envelope['form_id'] ?? '');
         $payload = (array) ($envelope['payload'] ?? []);

@@ -93,6 +93,21 @@ onBeforeUnmount(() => clearInterval(timer));
             </ul>
             <Btn v-if="n.can_retry" variant="secondary" :disabled="busy" @click="retry(n)">{{ t('c_personal.mhl_retry_one') }}</Btn>
         </section>
+
+        <!-- Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused. -->
+        <section v-if="state.ready" class="app-setting-card" aria-labelledby="shn-refused">
+            <h3 id="shn-refused">{{ t('c_personal.shn_title') }}</h3>
+            <p class="muted">{{ t('c_personal.shn_intro') }}</p>
+            <p v-if="!(state.refusals || []).length" class="muted">{{ t('c_personal.shn_none') }}</p>
+            <ul v-else class="mhl-list">
+                <li v-for="(r, i) in state.refusals" :key="`${r.server_id}-${r.reason}-${r.last_at}-${i}`">
+                    <strong>{{ r.name || t('c_personal.shn_unknown_node') }}</strong>:
+                    {{ t(`c_personal.shn_reason_${r.reason}`) }}
+                    <span class="muted"> · {{ when(r.last_at) }}</span>
+                    <span v-if="r.count > 1" class="muted"> · {{ t('c_personal.shn_times', { n: r.count }) }}</span>
+                </li>
+            </ul>
+        </section>
     </SettingsShell>
 </template>
 

@@ -131,8 +131,12 @@ class TravelingVoiceTokenService
             return $this->identity->publicKey();
         }
         $peer = FederationPeer::query()->where('server_id', $issuerServerId)->first();
+        // Lane sec-hostile-node (W-0658): a node that is not linked now vouches for nobody.
+        if ($peer === null || ! $peer->isTrusted()) {
+            return null;
+        }
 
-        return $peer?->public_key !== null ? (string) $peer->public_key : null;
+        return $peer->public_key !== null ? (string) $peer->public_key : null;
     }
 
     /**

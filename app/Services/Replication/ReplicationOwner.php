@@ -363,6 +363,10 @@ class ReplicationOwner
             } else {
                 $out['bad']++;
                 DB::table('replication_parts')->where('id', $part->id)->update(['state' => 'bad', 'failures' => (int) $part->failures + 1, 'proved_at' => now(), 'updated_at' => now()]);
+                // Lane sec-hostile-node (W-0658): an answer that is wrong (not a part reported missing) shows on the mesh health page.
+                if (($answer['state'] ?? null) !== 'missing') {
+                    \App\Services\Mesh\PeerRefusals::record((string) $copy->holder_server_id, 'false_proof', null, 'A copy part failed its proof.');
+                }
             }
             if ($progress !== null) {
                 $progress(['asked' => $out['asked'], 'of' => $parts->count(), 'good' => $out['good'], 'bad' => $out['bad'], 'seconds' => microtime(true) - $started]);
