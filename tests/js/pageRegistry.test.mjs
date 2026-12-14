@@ -96,7 +96,7 @@ const NOT_PAGES = new Set([
     '/workspace/media/browse', '/workspace/media/stream', '/workspace/media/subtitles', '/workspace/media/tracks',
     // W-0594: the kept position of one item and the continue list are data reads of the player.
     '/workspace/media/position', '/workspace/media/continue',
-    '/node/health/measure', '/node/choices', '/node/links', '/node/offers', '/reach-check',
+    '/node/health/measure', '/node/choices', '/node/links', '/node/connect', '/node/offers', '/reach-check',
     '/federation/cluster/sync-progress', '/civic/jurisdictions/search',
     '/system/translations/progress', '/system/translations/packages',
     '/operator/operations/apply-status',

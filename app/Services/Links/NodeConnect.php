@@ -51,6 +51,12 @@ class NodeConnect
 
     private const LIST_LIMIT = 50;
 
+    /**
+     * The most requests from other nodes this node keeps when its owner has not confirmed them.
+     * A node that is not known yet can send a request, so the older ones beyond this count go.
+     */
+    private const KEPT_INCOMING = 100;
+
     public function __construct(
         private readonly InstanceIdentityService $identity,
         private readonly FederationClient $client,
@@ -138,7 +144,7 @@ class NodeConnect
             'confirmed_here' => $r->confirmed_here_at !== null, 'confirmed_by' => $r->confirmed_by_name,
             'confirmed_there' => $r->confirmed_there_at !== null,
             'refused_side' => $r->refused_side, 'reason' => $r->reason,
-            'at' => $r->created_at, 'decided_at' => $r->decided_at, 'not_told' => $r->owed !== null,
+            'at' => self::iso($r->created_at), 'decided_at' => self::iso($r->decided_at), 'not_told' => $r->owed !== null,
             'can_confirm' => $operator && $pending && $r->confirmed_here_at === null && $r->owed !== 'request',
             'can_refuse' => $operator && $pending,
             'can_resend' => $operator && ($r->owed !== null || ($pending && $r->confirmed_here_at !== null)),
@@ -206,7 +212,9 @@ class NodeConnect
         if ($serverId === strtolower($this->identity->serverId()) || $key === $mine) {
             return 'That address is this node.';
         }
-        if (DB::table('node_connections')->where('peer_server_id', $serverId)->where('status', 'pending')->exists()) {
+        // A waiting request under another key (a node that only claims this id) does not block the owner.
+        if (DB::table('node_connections')->where('peer_server_id', $serverId)->where('status', 'pending')
+            ->where(fn ($q) => $q->where('direction', 'outgoing')->orWhere('peer_public_key', $key))->exists()) {
             return 'A request to that node is already waiting. Compare the numbers below.';
         }
         $known = FederationPeer::query()->where('server_id', $serverId)->first();
@@ -232,6 +240,9 @@ class NodeConnect
             return $row->reason === 'other_class'
                 ? 'That node is a different kind of node (a demo and a real node do not link). Nothing was saved there.'
                 : 'The other node did not take the request.';
+        }
+        if ($row !== null && $row->owed === 'request') {
+            return 'The other node did not take the request yet. The request is saved. Press Send again later.';
         }
 
         return null;
@@ -354,8 +365,11 @@ class NodeConnect
         if ($fingerprint === null) {
             return [503, ['state' => 'not_ready']];
         }
-        // An older waiting request from the same node ends. The newest one is the one the owners compare.
-        foreach (DB::table('node_connections')->where('peer_server_id', $sender)->where('status', 'pending')->limit(20)->get() as $old) {
+        // An older waiting request from the same node under the same key ends. The newest one is the
+        // one the owners compare. A request this node sent, or one under another key, stays: the
+        // sender id alone is not proof, so it must not end a request of the real node.
+        foreach (DB::table('node_connections')->where('peer_server_id', $sender)->where('direction', 'incoming')
+            ->where('peer_public_key', $key)->where('status', 'pending')->limit(20)->get() as $old) {
             $this->close($old, 'there', 'replaced', null);
         }
         $url = is_string($body['url'] ?? null) ? self::baseUrl($body['url']) : null;
@@ -373,6 +387,7 @@ class NodeConnect
                 throw $e;
             }
         }
+        $this->pruneIncoming();
 
         return [200, ['state' => 'pending']];
     }
@@ -420,6 +435,20 @@ class NodeConnect
         $this->close($row, 'there', $reason, null);
 
         return [200, ['state' => (string) DB::table('node_connections')->where('id', $row->id)->value('status')]];
+    }
+
+    /**
+     * Keeps the table small. Any node can send a request before it is known, so the requests that
+     * the owner of this node never confirmed are kept only up to a fixed count, newest first.
+     */
+    private function pruneIncoming(): void
+    {
+        $old = DB::table('node_connections')->where('direction', 'incoming')->whereNull('confirmed_here_at')
+            ->where('status', '!=', 'approved')->orderByDesc('created_at')->orderByDesc('id')
+            ->offset(self::KEPT_INCOMING)->limit(200)->pluck('id')->all();
+        if ($old !== []) {
+            DB::table('node_connections')->whereIn('id', $old)->whereNull('confirmed_here_at')->where('status', '!=', 'approved')->delete();
+        }
     }
 
     /** The answer to a confirmation: the state, and a signed proof when the owner of this node has confirmed. */
@@ -526,11 +555,18 @@ class NodeConnect
         try {
             $body = (string) json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             $at = now()->timestamp;
-            $response = Http::withHeaders([
+            $url = rtrim($baseUrl, '/').self::WIRE_PATH;
+            $request = Http::withHeaders([
                 'X-Federation-Server-Id' => $this->identity->serverId(),
                 'X-Federation-Timestamp' => (string) $at,
                 'X-Federation-Signature' => $this->identity->sign(FederationClient::signingString('POST', self::WIRE_PATH, $at, $body)),
-            ])->timeout($this->waitSeconds())->acceptJson()->withBody($body, 'application/json')->post(rtrim($baseUrl, '/').self::WIRE_PATH);
+            ])->timeout($this->waitSeconds())->acceptJson();
+            // The same proxy rule as every other message between nodes (an .onion address, or a set proxy).
+            $proxy = $this->client->proxyFor($url);
+            if ($proxy !== null) {
+                $request = $request->withOptions(['proxy' => $proxy]);
+            }
+            $response = $request->withBody($body, 'application/json')->post($url);
             $json = $response->json();
 
             return [$response->status(), is_array($json) ? $json : []];
@@ -601,6 +637,19 @@ class NodeConnect
         $path = rtrim((string) ($p['path'] ?? ''), '/');
 
         return $scheme.'://'.strtolower((string) $p['host']).$port.$path;
+    }
+
+    /** A stored time as ISO 8601 text, so every browser reads it. Null stays null. */
+    private static function iso(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        try {
+            return \Illuminate\Support\Carbon::parse((string) $value)->toIso8601String();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** How long this node waits for the other node, in seconds. */
