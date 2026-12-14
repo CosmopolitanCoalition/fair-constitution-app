@@ -273,3 +273,5 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('home_room_
 // Lane media-worker (W-0633): sends a step message a media job is owed, for example after a queue worker was killed. With the worker switched off this is one short read.
 Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('media_jobs') ? app(\App\Services\Media\Worker\MediaWorker::class)->kick() : 0)
     ->name('media-worker-kick')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Lane notifier (W-0736): held signals, flood summaries and digests that are due are sent. Nothing held means one small indexed read.
+Schedule::command('notifier:release')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();

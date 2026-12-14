@@ -31,6 +31,7 @@ from datetime import datetime
 
 from . import apps, audio, failures, listening, rooms, screen, speaker, wyoming
 from .config import STATE_DIR, api_key, asset, settings
+from . import notices  # lane notifier (W-0736)
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
 STATE = os.path.join(STATE_DIR, "loop.json")
@@ -541,6 +542,7 @@ def main():
     audio.ON_FAIL["fn"] = lambda code: fault(code, speak=False)
     publish("idle")
     last_end = 0.0
+    notices.start()   # lane notifier (W-0736): ask the node for lines to say
     mic_lost = False
     while True:
         c = mic.get(1.0)
@@ -562,6 +564,10 @@ def main():
             f = FLOOR["v"]
             FLOOR["v"] = (0.9 * f + 0.1 * r) if r < f else (0.97 * f + 0.03 * r) if r < f * 1.5 else (0.9995 * f + 0.0005 * r)
         finish_room()
+        # Lane notifier (W-0736): a notifier line is said when no request runs. The node already held it through quiet hours.
+        if not woke and not sp:
+            for line in notices.due():
+                say(line)
         if not woke or time.time() - last_end < 1.5:
             continue
         # room-behaviour lane (W-0563): an interruption keeps this room's turn. A new wake word asks
