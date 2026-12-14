@@ -138,7 +138,8 @@ class OidcClient
         }
         $row = DB::table('user_secrets')->where('id', $provider->credential_id)->first();
         // A domain or a certificate is never a client secret. Its sealed part stays on the node.
-        if (! $row || ($row->kind ?? null) === CredentialAccess::ASSET_KIND) {
+        // Lane org-accounts (W-0641): neither is an organization's outside account. Its tokens open only through OrgAccounts.
+        if (! $row || in_array($row->kind ?? null, [CredentialAccess::ASSET_KIND, CredentialAccess::ORG_ACCOUNT_KIND], true)) {
             return null;
         }
         $this->access->log($row, null, 'signin', 'ok', null, (string) $provider->slug);
