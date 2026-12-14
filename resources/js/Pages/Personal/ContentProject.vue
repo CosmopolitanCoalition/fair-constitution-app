@@ -16,6 +16,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { MWK_OPEN, mwkDuration } from '@/lib/mediaWorker';
+// Lane text-translation (W-0637): translation of caption files and transcripts of the project.
+import TranslatePanel from '@/Components/Media/TranslatePanel.vue';
 
 const props = defineProps({ project: Object, kinds: Array });
 const { t } = useI18n();
@@ -173,6 +175,9 @@ onBeforeUnmount(() => clearInterval(timer));
             </div>
             <p class="muted">{{ t('c_personal.mwk_remove_note') }}</p>
         </section>
+
+        <!-- Lane text-translation (W-0637): caption files, transcripts and their translations. -->
+        <TranslatePanel :project-id="p.id" :active="p.status === 'active'" :refresh="(p.jobs || []).filter(j => j.state === 'done').length" @queued="reload" />
 
         <section class="app-setting-card" aria-labelledby="mwk-pjobs">
             <h3 id="mwk-pjobs">{{ t('c_personal.mwk_jobs_title') }}</h3>

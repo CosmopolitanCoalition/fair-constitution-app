@@ -15,6 +15,8 @@ class MediaJobKinds
     public const KINDS = [
         // Lane media-worker (W-0633): a master from a recording, made piece by piece.
         'master' => Kinds\MasterJob::class,
+        // Lane text-translation (W-0637): a caption file or a transcript translated into one language, a batch of lines per step.
+        'translate_text' => Kinds\TranslateTextJob::class,
     ];
 
     /** @var array<string, class-string<MediaJobKind>> */
