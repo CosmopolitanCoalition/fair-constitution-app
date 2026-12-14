@@ -70,6 +70,6 @@ class HouseholdKitController extends Controller
         abort_unless($this->households->membership($me, $id) !== null, 403);
         $problem = $act($me);
 
-        return $problem === null ? response()->json($this->households->view($me)) : response()->json(['message' => $problem], 422);
+        return $problem === null ? response()->json($this->households->view($me)) : response()->json(['message' => $problem, 'state' => $this->households->view($me)], 422);
     }
 }

@@ -135,9 +135,14 @@ class HouseholdKit
         if (array_diff($adults, $agreed) !== []) {
             return null;
         }
+        // Only one request closes the proposal. A second request that arrives at the same time finds it closed, so the act runs once.
+        if (DB::table('household_proposals')->where('id', $p->id)->where('status', 'open')->update(['status' => 'done', 'decided_by' => $byId, 'decided_at' => now(), 'updated_at' => now()]) !== 1) {
+            return 'That proposal is not open.';
+        }
         $problem = $this->execute($p, $byId);
-        DB::table('household_proposals')->where('id', $p->id)->update(['status' => $problem === null ? 'done' : 'failed', 'decided_by' => $byId,
-            'note' => $problem !== null ? mb_substr($problem, 0, 255) : null, 'decided_at' => now(), 'updated_at' => now()]);
+        if ($problem !== null) {
+            DB::table('household_proposals')->where('id', $p->id)->update(['status' => 'failed', 'note' => mb_substr($problem, 0, 255), 'updated_at' => now()]);
+        }
 
         return $problem;
     }
@@ -306,7 +311,8 @@ class HouseholdKit
     private function railAllows(string $byId, string $householdId): bool
     {
         $org = $this->organization($householdId);
-        if ($org === null || ! Schema::hasTable('org_staff_grants')) {
+        // A node that cannot write the preset onto the rail yet keeps the membership roles as the whole rule.
+        if ($org === null || ! Schema::hasTable('org_staff_grants') || ! Schema::hasTable('household_preset_grants')) {
             return true;
         }
         $this->syncGrants($householdId, false);

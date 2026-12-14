@@ -148,6 +148,8 @@ class Households
             DB::table('household_members')->where('id', $target->id)->update(['status' => 'left', 'updated_at' => now()]);
             $this->forgetSuccessor($householdId, array_values(array_filter([$userId, $heir])));
         });
+        // household-kit lane: a person who left holds no grant from the preset on the organization rail.
+        $this->kit()->syncGrants($householdId, false);
 
         return null;
     }
@@ -197,6 +199,8 @@ class Households
         if ($role !== 'adult') {
             $this->forgetSuccessor($householdId, [$userId]);
         }
+        // household-kit lane: the grants from the preset follow the new role.
+        $this->kit()->syncGrants($householdId, false);
 
         return null;
     }
@@ -527,6 +531,8 @@ class Households
             }
             $members = DB::table('household_members')->where('household_id', $h->id)->whereIn('status', ['active', 'invited'])->orderBy('created_at')->get();
             $people = $names($members->pluck('user_id'));
+            // household-kit lane: the preset, open proposals, succession triggers and the organization toolkit.
+            $kit = $this->kit()->view((string) $h->id, $userId);
             $out['households'][] = [
                 'id' => $h->id, 'name' => $h->name, 'my_role' => $h->role, 'registered' => $stands($h->organization_id),
                 'registration' => $stands($h->organization_id) ? ['organization_id' => (string) $h->organization_id, 'community' => $registrations[(string) $h->organization_id]['community'] ?? ''] : null,
@@ -534,12 +540,11 @@ class Households
                 'successor_user_id' => $rows[$h->id]->successor_user_id ?? null,
                 'members' => $members->map(fn ($m) => ['user_id' => $m->user_id, 'name' => ($people[$m->user_id]->display_name ?? null) ?: ($people[$m->user_id]->name ?? ''),
                     'email' => $h->role === 'head' ? ($people[$m->user_id]->email ?? null) : null, 'role' => $m->role, 'relationship' => $m->relationship, 'is_minor' => ! empty($m->is_minor), 'status' => $m->status, 'me' => (string) $m->user_id === $userId])->values(),
-                'link_invites' => $h->role === 'head' ? $this->linkInvites((string) $h->id) : [],
+                'link_invites' => ($h->role === 'head' || $kit['may_act']) ? $this->linkInvites((string) $h->id) : [],
                 'calendars' => DB::table('personal_calendars')->where('household_id', $h->id)->orderBy('name')->get(['id', 'name']),
                 'task_lists' => DB::table('task_projects')->where('household_id', $h->id)->orderBy('name')->get(['id', 'name']),
                 'notes' => DB::table('personal_notes')->where('household_id', $h->id)->whereNull('deleted_at')->where('status', 'active')->count(),
-                // household-kit lane: the preset, open proposals, succession triggers and the organization toolkit.
-                'kit' => $this->kit()->view((string) $h->id, $userId),
+                'kit' => $kit,
             ];
         }
 

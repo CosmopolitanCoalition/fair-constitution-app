@@ -28,7 +28,7 @@ async function call(path, method, data, done) {
     try {
         const r = await csrfFetch(base + path, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        if (!r.ok) { if (j.state) emit('changed', j.state); throw new Error(j.message || t('c_personal.failed')); }
         emit('changed', j);
         if (done) notice.value = done;
         return true;

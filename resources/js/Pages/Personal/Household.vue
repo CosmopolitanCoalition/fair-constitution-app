@@ -26,6 +26,8 @@ const invite = ref({}); // household id -> { email, role, relationship }
 const space = ref({}); // household id -> { kind, name }
 const newName = ref('');
 const ROLES = ['adult', 'child', 'guest'];
+// household-kit lane: the household preset decides who invites, removes and changes roles. The head always sees the controls.
+const mayAct = h => h.my_role === 'head' || !!(h.kit && h.kit.may_act);
 const inviteOf = id => (invite.value[id] ??= { email: '', role: 'adult', relationship: '', minor: false });
 const spaceOf = id => (space.value[id] ??= { kind: 'calendar', name: '' });
 
@@ -34,7 +36,7 @@ async function call(path, method, data, done) {
     try {
         const r = await csrfFetch(`/household${path}`, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        if (!r.ok) { if (j.state) state.value = j.state; throw new Error(j.message || t('c_personal.failed')); }
         state.value = j;
         if (done) notice.value = done;
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
@@ -108,7 +110,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                         <span v-if="m.status === 'invited'" class="settings-pill">{{ t('c_personal.hh_waiting') }}</span>
                     </span>
                     <span class="cluster">
-                        <template v-if="h.my_role === 'head' && m.status === 'active' && m.role !== 'head'">
+                        <template v-if="mayAct(h) && m.status === 'active' && m.role !== 'head'">
                             <select class="select" :value="m.relationship || ''" :disabled="busy" :aria-label="t('c_personal.hro_rel_of', { name: m.name })" @change="setRelationship(h, m, $event.target.value)">
                                 <option value="">{{ t('c_personal.hro_rel_none') }}</option>
                                 <option v-if="m.relationship && !RELATIONSHIPS.includes(m.relationship)" :value="m.relationship">{{ m.relationship }}</option>
@@ -116,16 +118,16 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                             </select>
                             <CheckboxField :model-value="m.is_minor" :disabled="busy" @change="setMinor(h, m, $event.target.checked)">{{ t('c_personal.hro_minor') }}</CheckboxField>
                         </template>
-                        <select v-if="h.my_role === 'head' && m.status === 'active'" class="select" :value="m.role" :disabled="busy" :aria-label="t('c_personal.hh_role_of', { name: m.name })" @change="setRole(h, m, $event.target.value)">
-                            <option v-for="role in ['head', ...ROLES]" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }}</option>
+                        <select v-if="(h.my_role === 'head' || (mayAct(h) && m.role !== 'head')) && m.status === 'active'" class="select" :value="m.role" :disabled="busy" :aria-label="t('c_personal.hh_role_of', { name: m.name })" @change="setRole(h, m, $event.target.value)">
+                            <option v-for="role in (h.my_role === 'head' ? ['head', ...ROLES] : ROLES)" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }}</option>
                         </select>
                         <span v-else class="muted">{{ t(`c_personal.hh_role_${m.role}`) }}</span>
-                        <Btn v-if="(h.my_role === 'head' && !m.me) || (m.me && h.members.length > 1)" variant="ghost" :disabled="busy" @click="remove(h, m)">{{ m.me ? t('c_personal.hh_leave') : t('c_personal.hh_remove') }}</Btn>
+                        <Btn v-if="(h.my_role === 'head' && !m.me) || (mayAct(h) && !m.me && m.role !== 'head') || (m.me && h.members.length > 1)" variant="ghost" :disabled="busy" @click="remove(h, m)">{{ m.me ? t('c_personal.hh_leave') : t('c_personal.hh_remove') }}</Btn>
                     </span>
                 </li>
             </ul>
 
-            <form v-if="h.my_role === 'head'" @submit.prevent="sendInvite(h)">
+            <form v-if="mayAct(h)" @submit.prevent="sendInvite(h)">
                 <h4>{{ t('c_personal.hh_invite') }}</h4>
                 <p class="muted">{{ t('c_personal.hh_invite_note') }}</p>
                 <Field :label="t('c_personal.hh_email')"><template #control="{ id }"><input :id="id" v-model="inviteOf(h.id).email" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
@@ -139,7 +141,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                 <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.hh_send_invite') }}</Btn>
             </form>
 
-            <template v-if="h.my_role === 'head'">
+            <template v-if="mayAct(h)">
                 <form @submit.prevent="makeLink(h)">
                     <h4>{{ t('c_personal.hro_link_title') }}</h4>
                     <p class="muted">{{ t('c_personal.hro_link_note') }}</p>

@@ -132,7 +132,8 @@ class HouseholdController extends Controller
 
     private function done(Request $r, ?string $problem)
     {
-        return $problem === null ? $this->state($r) : response()->json(['message' => $problem], 422);
+        // The page state goes with a refusal, so an act that was saved as a proposal shows on the page at once.
+        return $problem === null ? $this->state($r) : response()->json(['message' => $problem, 'state' => $this->households->view((string) $r->user()->id)], 422);
     }
 
     private function state(Request $r)
