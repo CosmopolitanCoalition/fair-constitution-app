@@ -72,6 +72,13 @@ class PeopleAtScreenController extends Controller
         $household = $this->display->household($r);
         abort_unless($this->display->isMember($household, $d['user_id']), 404);
         $ask = SpeakerGate::ask('strong', $d['act']);
+        // The act the room loop heard decides too: the display cannot name a private or refused act as an open one.
+        $heard = $this->gate->current($household);
+        if ($heard !== null) {
+            $rank = ['none' => 0, 'unlock' => 1, 'refuse' => 2];
+            $heardAsk = SpeakerGate::ask('strong', (string) $heard['act']);
+            $ask = $rank[$heardAsk] > $rank[$ask] ? $heardAsk : $ask;
+        }
         if ($ask === 'refuse') {
             return response()->json(['ask' => 'refuse', 'message' => SpeakerGate::say('refuse', null)], 403);
         }

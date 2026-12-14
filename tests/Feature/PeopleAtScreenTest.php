@@ -91,6 +91,7 @@ class PeopleAtScreenTest extends LeakTestWorld
         $this->putJson('/display/place', ['path' => 'https://other.example/'])->assertStatus(422);
         $this->putJson('/display/place', ['path' => '//other.example/x'])->assertStatus(422);
         $this->putJson('/display/place', ['path' => '/display/guest'])->assertStatus(422);
+        $this->putJson('/display/place', ['path' => '/workspace/../display/guest'])->assertStatus(422);
 
         // Bo takes the display. He has no place yet: the display opens on the start page, with none of Ann's groups.
         $this->postJson('/display/unlock', ['user_id' => $bo->id, 'pin' => '4071'])->assertOk()->assertJsonPath('redirect', '/workspace');
@@ -175,6 +176,9 @@ class PeopleAtScreenTest extends LeakTestWorld
             $refused = $this->postJson('/api/v1/assistant/speaker', ['vector' => self::axis(0), 'act' => $act, 'model' => 'test-model'], $loop)->assertOk();
             $refused->assertJsonPath('ask', 'refuse');
         }
+        // While the loop heard a refused act, a tap cannot name it an open act.
+        $this->postJson('/display/speaker/answer', ['user_id' => $ann->id, 'act' => 'open'])->assertStatus(403)->assertJsonPath('ask', 'refuse');
+        $this->postJson('/api/v1/assistant/speaker', ['vector' => self::axis(0), 'act' => 'open', 'model' => 'test-model'], $loop)->assertOk()->assertJsonPath('ask', 'none');
         // An open act goes on. It is still Bo who is signed in.
         $this->postJson('/display/speaker/answer', ['user_id' => $ann->id, 'act' => 'open'])->assertOk()->assertJsonPath('ask', 'none');
         $this->assertAuthenticatedAs($bo);

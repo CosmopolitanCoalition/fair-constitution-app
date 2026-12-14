@@ -84,6 +84,10 @@ class DisplayPlaces
             return null;
         }
         $bare = '/'.trim((string) strtok($path, '?'), '/');
+        // A browser reads "/a/../display/guest" as "/display/guest" and "/a//b" in its own way. Neither is a place.
+        if (str_contains($bare, '//') || in_array('..', explode('/', $bare), true) || in_array('.', explode('/', $bare), true)) {
+            return null;
+        }
         foreach (['/display', '/display/guest', '/kiosk', '/login', '/logout', '/auth', '/setup'] as $no) {
             if ($bare === $no || str_starts_with($bare, $no.'/')) {
                 // The display home page is the one display page a person keeps.
