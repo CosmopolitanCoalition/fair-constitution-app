@@ -695,8 +695,8 @@
    "title": "Assistant keyset: self-hosted, personal cloud and community-issued keys"
   },
   "W-0530": {
-   "note": "Desk 2026-12-12, fleet 3. Built: issue, quota by requests and tokens, expiry, revoke, use log. Proof: AssistantKeysetTest. Not built: sharing between node operators across nodes.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. A body that owns a model key issues a subkey. The call is relayed with the issuer's key, which never leaves the issuer's node. The quota is enforced at call time. Counts only are shown. A call from a linked node travels the signed channel. SubkeyRelayTest passes (5 tests, faked model). Open points: calls in flight at the same moment can pass the request limit by their number; the summary step does not know the relay source. No real model call has been relayed.",
+   "date": "2026-12-13",
    "title": "Subkey issue and quota"
   },
   "W-0519": {
@@ -755,8 +755,8 @@
    "title": "Public access by Cloudflare Tunnel"
   },
   "W-0500": {
-   "note": "Desk 2026-12-12, fleet 5. Built: a signed reach document at /.well-known/cga-reach (answers on the demo box), a resolver with hop limit and cache, a browser module that orders and falls back between boxes. Proof: NearestBoxTest (9 tests). No second box has been asked.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. The shell shows which box serves the page and lets the person pick another. The pick is kept per device. Seen on Defiant's own display (\"Box: This box\"). whichBox pin passes (6 tests). Fix pile: on the display the indicator pushes the language list to a second header line. Waits for two real boxes.",
+   "date": "2026-12-13",
    "title": "Client finds its nearest box"
   },
   "W-0514": {
@@ -770,8 +770,8 @@
    "title": "Setup archive bind check: an archive on its own data disk is reported as a"
   },
   "W-0528": {
-   "note": "Desk 2026-12-12, fleet 5. Built to the operator ruling of 2026-12-12: request and approve to join a community, a household, an organization or one person; the right approver for each kind; a link both sides hold and either side ends. Proof: JoinLinksTest (8 tests), section seen in Edge on /node/sharing. No request has crossed two real nodes. No data moves over a link yet.",
-   "date": "2026-12-12",
+   "note": "Desk 2026-12-13, fleet 7. Data now moves over a link under a grant (see W-0617). Waits for two real boxes.",
+   "date": "2026-12-13",
    "title": "Peer links from the Sharing page"
   },
   "W-0504": {
@@ -780,14 +780,14 @@
    "title": "Per-item audience permissions"
   },
   "W-0503": {
-   "note": "Desk 2026-12-13, fleet 4. Built: an append-only, signed and chained record of each grant, change and withdrawal. A grant needs an approved link. Withdrawal refuses the next call and is sent to the other node. Page /settings/sharing. Proof: ConsentLedgerTest (6 tests); consent:resend runs on the demo box schedule. No data path asks the ledger yet. No entry has crossed two real nodes.",
+   "note": "Desk 2026-12-13, fleet 7. Data paths now ask the ledger: shared items, posts, messages, resource offers, subkeys. ConsentLedgerTest still passes. No entry has crossed two real nodes.",
    "date": "2026-12-13",
    "title": "Consent ledger and signed grants between boxes"
   },
   "W-0506": {
-   "note": "Desk 2026-12-13, fleet 4. Built: an owner offers storage, relay, a shared model or backup space. The amount cannot exceed what node:measure reports as spare. Only an approved link can take an offer. Proof: ResourceOffersTest (5 tests). An accepted offer is a record only: no data moves. Offers across two nodes are not built.",
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. An accepted offer is now a real limit for sealed copies held for another node. An offer travels to a linked node as a signed record. Community settings: replication target, quota per member, minimum offer, roles for larger nodes. ResourceOfferWireTest passes (3 tests). Behaviour change to confirm: once a node has any storage offer row, it holds sealed parts only for community links with an accepted use. Waits for two real boxes for the cross-node part.",
    "date": "2026-12-13",
-   "title": "Resource offers"
+   "title": "Volunteered resources and community allotments"
   },
   "W-0507": {
    "status": "moot",
@@ -802,12 +802,12 @@
    "title": "Resource offers and the relationship chart"
   },
   "W-0505": {
-   "note": "Desk 2026-12-13, fleet 4. Built: an owner chooses stores and linked boxes. Copies are sealed with a key the holder never has. The holder answers proof questions. A bad part is repaired alone. Revoke rotates the key. Page /settings/copies. Proof: ReplicationTest (7 tests); replication:run runs on the demo box with 0 copies. Not built: import of a read-back copy into the tables, key escrow. No copy has moved between two real boxes.",
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. A copy can be read back: each part is checked, a preview shows what would change, the owner confirms, and existing rows are never overwritten without a choice. A key file lets the same person restore on a new node. CopyRestoreTest passes (5 tests). Not built: key escrow with other people. Open points: a large restore runs inside one web request; the old box keeps its copy active after a new box takes over. Waits for two real boxes.",
    "date": "2026-12-13",
-   "title": "Self-selecting replication"
+   "title": "Self-selecting replication: encrypted copies, proofs, repair, revoke"
   },
   "W-0541": {
-   "note": "Desk 2026-12-13, fleet 4. Built: posts with a scope chosen by the author (me, household, organization, a named circle, community, public), circles, replies and reactions that inherit the scope, a home feed with keyset paging, report and hide. Page /posts. Proof: CommunityPostsTest (7 tests). Not built: media in posts, posts across nodes. Flag: a person is added to a circle by email with no consent step.",
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. A post carries pictures and one video or sound file. The scope decides every read, file addresses included. A post for people on a linked node is offered there and removed after a withdrawal. PostReachTest passes (3 tests). Open points: community posts from a linked node are shown to the node operators only on the reading node; household, organization and community posts across nodes have no test; a copy stays when the source node goes away for good.",
    "date": "2026-12-13",
    "title": "Community social platform with privacy scopes"
   },
@@ -822,7 +822,7 @@
    "title": "Own-domain aliases"
   },
   "W-0550": {
-   "note": "Desk 2026-12-13, fleet 4. Built: a map of what this node serves, what a linked node serves, and what is not available. A personal box reads the community list and one public summary from a linked node, read-only, bounded and cached. Page /settings/runs-where. Proof: NodeCapabilityTest (8 tests). The civic pages do not use the map yet. No read has crossed two real nodes.",
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. A shared helper asks the capability map. Two pages use it (the places list and public records) and show data from a linked node, marked, or a plain message. WhichBoxPagesTest passes (6 tests). Behaviour change to confirm: on a box with the Community part off, those two pages no longer read local tables. Waits for two real boxes.",
    "date": "2026-12-13",
    "title": "Node capability: what runs here and what comes from another node"
   },
@@ -837,7 +837,7 @@
    "title": "Home box reach: relay for boxes behind a router"
   },
   "W-0546": {
-   "note": "Desk 2026-12-13, fleet 6. Built: one conversation list at /messages. Start by address. Text, replies, read state, one file per message, groups from a household or a circle, a call from a conversation, mute, block and report. Proof: DirectMessagesTest (9 tests) on the demo box. Encryption is stated truthfully: on a node with Matrix a conversation is an encrypted Matrix room and the page cannot show it (no Matrix crypto client in the browser); otherwise messages are sealed on the box and the page says they are not end-to-end encrypted. Not built: files and calls across nodes, people of other nodes in groups. No message has crossed two real nodes. Page not seen in a browser.",
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. A conversation with a person on a linked node is delivered over the signed channel, queued and retried. The page states which protection the conversation has. Block and report work across the link. MessagesAcrossNodesTest passes (3 tests, simulated second node). Behaviour change: a route to another node now also needs a ledger grant for messages. Waits for two real boxes.",
    "date": "2026-12-13",
    "title": "Messaging that replaces WhatsApp, Signal and Telegram"
   },
@@ -847,7 +847,7 @@
    "title": "Compatibility with older channels: email, SIP and bridges"
   },
   "W-0548": {
-   "note": "Desk 2026-12-13, fleet 6. Built: a full app manifest, a service worker with an offline page and a safe cache rule, web push with keys made on the box and sealed, notification settings with quiet hours, an incoming-call notification, a badge count. Proof: PhoneAppTest (11 tests) and the service worker pin (8 tests). The manifest answers on the demo box. No push has reached a real phone. A new message does not send a push yet.",
+   "note": "Desk 2026-12-13, fleet 7. A new message now sends a web push under the person's settings and quiet hours, with no message text unless previews are on. Covered by MessagesAcrossNodesTest with a faked sender. No push has reached a real phone.",
    "date": "2026-12-13",
    "title": "Phone app: Statecraft feels like the phone"
   },
@@ -1119,6 +1119,21 @@
    "note": "Desk 2026-12-13, fleet 6 merged and on Defiant. The guide is in the Learn area with links to each page by its registry name. OwnerGuideTest passes (5 tests). Open point: the outside-access step says the node starts the tunnel by itself; the Reach page still shows a terminal step. The done-when needs a new person, a fresh computer and a second node.",
    "date": "2026-12-13",
    "title": "A plain guide for a new node owner"
+  },
+  "W-0617": {
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. Both sides are built. A person shares one calendar, note or household file under a ledger grant. The other node reads it over the signed channel and shows it marked and read-only. The check runs at each read. LinkedSharesTest passes (3 tests, simulated second node). Not built: a person's own file store, write back. Open points: a whole-store grant on household notes also sends archived notes; copies stay when the source node stops trusting this node. Waits for two real boxes.",
+   "date": "2026-12-13",
+   "title": "Shared calendars, notes and files seen from a linked node"
+  },
+  "W-0618": {
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. Both sides are built. A household holds an adult whose home is a linked node. A proposal goes to that node, the signed answer returns, and the act passes only when every adult on both boxes agreed. HouseholdAcrossNodesTest passes (2 tests, simulated second node). Flags for the operator: one person who decides join requests can add a remote adult alone, and can end that member's link alone; a new join request is decided by the local adults only. Waits for two real boxes.",
+   "date": "2026-12-13",
+   "title": "Household rules enforced across two boxes"
+  },
+  "W-0619": {
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. Page /settings/mesh-health lists linked nodes, last contact each way, the last error and the deliveries that wait, with Retry for one node or all. MeshHealthTest passes (3 tests). Open points: the last error text is English only; the list shows at most 100 nodes. Not walked in the browser.",
+   "date": "2026-12-13",
+   "title": "Mesh health page: peers, pending deliveries, retry"
   }
  }
 }
