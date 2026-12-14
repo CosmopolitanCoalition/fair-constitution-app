@@ -22,7 +22,9 @@ class ScopeSharedDisplay
     /** Reachable while the display is locked or in guest mode. The device's own sign-in link is the way back in. */
     private const PICKER = ['kiosk/enter', 'display', 'display/people', 'display/unlock', 'display/passkey', 'display/passkey/options', 'display/guest', 'display/guest/leave', 'display/idle', 'display/idle/lock',
         // The display shell: a guest or a locked display reads its launcher and the alerts raised for guests. The controller gives it nothing else.
-        'display/shell', 'display/shell/alerts'];
+        'display/shell', 'display/shell/alerts',
+        // Lane people-at-screen (W-0538): who the room loop thinks is speaking, by name only, and the tap that answers it. Neither signs anybody in.
+        'display/speaker', 'display/speaker/answer'];
 
     /** Reachable in guest mode only. */
     private const GUEST = ['display/guest/data', 'node/assistant/chat'];

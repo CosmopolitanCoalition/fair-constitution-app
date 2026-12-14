@@ -6,6 +6,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 import TabGroupBar from '@/Components/Display/TabGroupBar.vue';
+import SpeakerPrompt from '@/Components/Display/SpeakerPrompt.vue'; // Lane people-at-screen (W-0538)
 import { remoteKeys } from '@/lib/remoteKeys';
 import { useDisplayIdle } from '@/composables/useDisplayIdle';
 import { JARVIS_GROUPS } from '@/registry/surfaces.js';
@@ -51,6 +52,8 @@ const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: '
         </div>
         <!-- The person's own tab groups on this display, and the way to the app launcher. -->
         <TabGroupBar />
+        <!-- Lane people-at-screen (W-0538): who is speaking at this shared display, and what it asks first. -->
+        <SpeakerPrompt v-if="page.props.kiosk" />
     </nav>
 </template>
 

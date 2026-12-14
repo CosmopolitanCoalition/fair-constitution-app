@@ -7,6 +7,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useDisplayShell } from '@/composables/useDisplayShell';
 import { groupOfPath } from '@/lib/displayShell';
+import DisplayPlaceKeeper from '@/Components/Display/DisplayPlaceKeeper.vue'; // Lane people-at-screen (W-0538)
 
 const { t } = useI18n();
 const page = usePage();
@@ -38,6 +39,8 @@ function addHere() {
             <button v-else type="button" class="tgb-btn" @click="shell.removeTab(group, path)">{{ t('c_personal.scp_tab_remove_here') }}</button>
         </template>
         <span v-if="shell.error.value" role="alert" class="tgb-err">{{ shell.error.value }}</span>
+        <!-- Lane people-at-screen (W-0538): keeps this person's page and open group on this display, and opens the group again. -->
+        <DisplayPlaceKeeper :path="path" :group-id="group?.id ?? null" @restore="id => { picked = id; }" />
     </div>
 </template>
 
