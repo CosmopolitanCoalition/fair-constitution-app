@@ -1315,6 +1315,23 @@ Route::middleware('auth')->prefix('settings/mesh-health')->group(function () {
     Route::post('/{id}/retry', [$mh, 'retry'])->whereUuid('id')->middleware('throttle:30,1,jv-mesh-health-retry-one')->name('settings.mesh-health.retry-one');
 });
 
+// Lane node-watch-copies (W-0742, W-0668): the watch and copies page. Anyone signed in reads it; only the node operator asks for a watch, decides one, names a copy home, removes a copy or runs a drill.
+Route::middleware('auth')->prefix('settings/node-care')->group(function () {
+    $nc = \App\Http\Controllers\Node\NodeCareController::class;
+    Route::get('/', [$nc, 'page'])->name('settings.node-care');
+    Route::get('/data', [$nc, 'data'])->middleware('throttle:60,1,jv-nwc-data')->name('settings.node-care.data');
+    Route::post('/watches', [$nc, 'ask'])->middleware('throttle:12,1,jv-nwc-ask')->name('settings.node-care.watches.ask');
+    Route::post('/watches/{id}/decide', [$nc, 'decide'])->whereUuid('id')->middleware('throttle:30,1,jv-nwc-decide')->name('settings.node-care.watches.decide');
+    Route::post('/watches/{id}/end', [$nc, 'endWatch'])->whereUuid('id')->middleware('throttle:30,1,jv-nwc-end')->name('settings.node-care.watches.end');
+    Route::post('/quiet', [$nc, 'quiet'])->middleware('throttle:12,1,jv-nwc-quiet')->name('settings.node-care.quiet');
+    Route::post('/homes', [$nc, 'chooseHome'])->middleware('throttle:12,1,jv-nwc-home')->name('settings.node-care.homes');
+    Route::post('/homes/{id}/stop', [$nc, 'stopHome'])->whereUuid('id')->middleware('throttle:20,1,jv-nwc-home-stop')->name('settings.node-care.homes.stop');
+    Route::post('/send', [$nc, 'sendNow'])->middleware('throttle:6,1,jv-nwc-send')->name('settings.node-care.send');
+    Route::post('/copies/{id}/remove', [$nc, 'removeCopy'])->whereUuid('id')->middleware('throttle:20,1,jv-nwc-remove')->name('settings.node-care.copies.remove');
+    Route::post('/copies/{id}/drill', [$nc, 'drill'])->whereUuid('id')->middleware('throttle:6,1,jv-nwc-drill')->name('settings.node-care.copies.drill');
+    Route::post('/hold', [$nc, 'holdSettings'])->middleware('throttle:20,1,jv-nwc-hold')->name('settings.node-care.hold');
+});
+
 // Lane two-node-check (W-0620): the two-node check page. Anyone signed in reads the results and the export block; only the node owner runs the check or removes left test rows.
 Route::middleware('auth')->prefix('settings/two-node-check')->group(function () {
     $tn = \App\Http\Controllers\Node\TwoNodeCheckController::class;

@@ -104,6 +104,10 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/reach-notice', 'pinned', 'Signed reach document; the address moves only where SelfAddress::mayMove allows.'],
         ['POST', '/api/federation/household-vote', 'pinned', 'Household proposals for members of this node. Throttled.'],
         ['POST', '/api/federation/resource-offer', 'pinned', 'Offers under a link. Twice changes nothing. Throttled.'],
+        // Lane node-watch-copies (W-0742, W-0668).
+        ['POST', '/api/federation/node-watch', 'pinned', 'A watch ask under an approved link; decisions and ends only from the other side. Twice changes nothing. Throttled.'],
+        ['GET', '/api/federation/node-watch/check', 'pinned', 'Answers only the node that watches under this wire id. Throttled.'],
+        ['POST', '/api/federation/node-copy', 'pinned', 'Sealed chunks this node cannot open, under a link that allows storage, in the space the operator set. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 
