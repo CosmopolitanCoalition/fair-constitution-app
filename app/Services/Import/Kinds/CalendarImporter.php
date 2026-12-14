@@ -62,7 +62,7 @@ class CalendarImporter implements FileImporter
             }
             $groups[$uid][] = $event;
         }
-        $zone = (string) ($user->timezone ?? 'UTC');
+        $zone = (string) ($user->timezone ?: 'UTC');
         foreach ($groups as $uid => $parts) {
             $body = implode('', $parts);
             $named = '';

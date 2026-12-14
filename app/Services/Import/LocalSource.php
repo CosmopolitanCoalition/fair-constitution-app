@@ -95,7 +95,8 @@ final class LocalSource
     public static function attachment(string $root, string $noteRel, string $target): ?string
     {
         $target = trim(rawurldecode(trim($target)));
-        if ($target === '' || preg_match('#^[A-Za-z][A-Za-z0-9+.\-]*:#', $target) || str_starts_with($target, '/') || str_starts_with($target, '\\') || str_starts_with($target, '#')) {
+        // A NUL byte ("%00" in a link) would make realpath() throw; such a link is never a file.
+        if ($target === '' || str_contains($target, "\0") || preg_match('#^[A-Za-z][A-Za-z0-9+.\-]*:#', $target) || str_starts_with($target, '/') || str_starts_with($target, '\\') || str_starts_with($target, '#')) {
             return null;
         }
         $target = preg_replace('/[?#].*$/', '', $target) ?? '';

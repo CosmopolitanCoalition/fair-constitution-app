@@ -57,6 +57,8 @@ class ChatImporter implements FileImporter
         if (! Schema::hasTable('assistant_conversations') || ! Schema::hasTable('assistant_messages')) {
             return 'this node has no assistant conversations yet. Run: php artisan migrate';
         }
+        // One schema read for the file, not one for each message.
+        $hasChannel = Schema::hasColumn('assistant_messages', 'channel');
         $lines = explode("\n", str_replace(["\r\n", "\r"], "\n", str_starts_with($text, "\xEF\xBB\xBF") ? substr($text, 3) : $text));
         $read = 0;
         $seen = [];
@@ -84,12 +86,12 @@ class ChatImporter implements FileImporter
             $title = mb_substr(trim(is_string($row['conversation'] ?? null) ? $row['conversation'] : ''), 0, 100) ?: 'Imported conversation';
             $at = self::when($row['at'] ?? null);
             $n = $seen[$line] = ($seen[$line] ?? 0) + 1;
-            $ctx->item(LocalSource::key($rel, $n.':'.$line), $label, function () use ($user, $rel, $title, $role, $body, $at, $ctx) {
+            $ctx->item(LocalSource::key($rel, $n.':'.$line), $label, function () use ($user, $rel, $title, $role, $body, $at, $ctx, $hasChannel) {
                 $conversation = $this->conversation($user, $rel, $title, $ctx);
                 $id = (string) Str::uuid();
                 $row = ['id' => $id, 'conversation_id' => $conversation, 'user_id' => $user->getKey(), 'role' => $role,
                     'body' => mb_substr($body, 0, self::TEXT_MAX), 'mode' => null, 'tool' => null, 'created_at' => $at ?? now()];
-                if (Schema::hasColumn('assistant_messages', 'channel')) {
+                if ($hasChannel) {
                     $row['channel'] = 'imported';
                 }
                 DB::table('assistant_messages')->insert($row);

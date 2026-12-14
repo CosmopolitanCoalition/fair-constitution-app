@@ -140,7 +140,7 @@ class TasksImporter implements FileImporter
         if ($todos === []) {
             return 'the file holds no task.';
         }
-        $zone = (string) ($user->timezone ?? 'UTC');
+        $zone = (string) ($user->timezone ?: 'UTC');
         foreach ($todos as $n => $block) {
             $label = $rel.' task '.($n + 1);
             $parsed = DavText::parse($block);
@@ -223,7 +223,8 @@ class TasksImporter implements FileImporter
             return null;
         }
         $memo = 'project:'.$name;
-        if (isset($ctx->memo[$memo])) {
+        // The memo is checked against the table: a list made inside an item that was rolled back is gone.
+        if (isset($ctx->memo[$memo]) && DB::table('task_projects')->where('id', $ctx->memo[$memo])->exists()) {
             return $ctx->memo[$memo];
         }
         $id = DB::table('task_projects')->where('user_id', $user->getKey())->whereNull('household_id')->where('name', $name)->value('id');

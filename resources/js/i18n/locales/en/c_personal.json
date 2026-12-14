@@ -8759,6 +8759,7 @@
   "lrn_settings_record_translation_s3_detail": "Select Try the failed parts again.",
   "lrn_settings_record_translation_not": "This page does not change the language of the menus. To do that, open Interfaces.",
   "imp_title": "Bring your data in",
+  "imp_title_hint": "The lines that bring older notes, contacts, calendar, tasks, files, chats and routines in from a folder on the box.",
   "imp_intro": "Bring your older notes, contacts, calendar, tasks, files, chats and routines into your own space on this node. The import runs on the box itself and reads a folder on that box. It never goes to the internet.",
   "imp_not_ready": "This node needs a database update before it can import. The owner of the node runs: php artisan migrate",
   "imp_how_title": "How it works",
