@@ -334,6 +334,12 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::post('/{id}/rule', [$h, 'rule'])->whereUuid('id');
     Route::post('/{id}/successor', [$h, 'successor'])->whereUuid('id');
 });
+// household-of-one lane (W-0491): after joining another household a person keeps or leaves their household of one.
+Route::middleware('auth')->prefix('household/home')->group(function () {
+    $hm = \App\Http\Controllers\Personal\HouseholdHomeController::class;
+    Route::post('/keep', [$hm, 'keep'])->middleware('throttle:20,1,jv-hoo-home')->name('household.home.keep');
+    Route::post('/leave', [$hm, 'leave'])->middleware('throttle:20,1,jv-hoo-home')->name('household.home.leave');
+});
 // powers-age lane (W-0715, W-0716): the powers page of a place (public), the reserved-power acts a serving member files, and household birth dates.
 Route::get('/jurisdictions/{slug}/powers', [\App\Http\Controllers\Jurisdictions\PowersController::class, 'show'])->name('jurisdictions.powers');
 Route::middleware('auth')->group(function () {

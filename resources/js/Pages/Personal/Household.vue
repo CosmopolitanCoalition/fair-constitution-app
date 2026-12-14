@@ -32,10 +32,10 @@ const focusId = new URLSearchParams(String(bodyPage.url || '').split('?')[1] || 
 const allHouseholdsHref = pageHref('household');
 const shownHouseholds = () => (focusId ? (state.value.households || []).filter(h => h.id === focusId) : state.value.households);
 
-const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array });
+const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array, home_choice: { type: Object, default: null } });
 const { t, te } = useI18n(); // relationship-roles lane (W-0492): te reads whether a word has a label
 const localeFmt = useLocaleFormat();
-const state = ref({ households: props.households, invitations: props.invitations, rules: props.rules });
+const state = ref({ households: props.households, invitations: props.invitations, rules: props.rules, home_choice: props.home_choice });
 const busy = ref(false), error = ref(''), notice = ref('');
 const choice = ref(null); // household-rules lane (W-0719): the rule an act asked the household to choose first
 const invite = ref({}); // household id -> { email, role, relationship }
@@ -103,6 +103,10 @@ const setNext = (h, user_id) => call(`/${h.id}/successor`, 'POST', { user_id: us
 const register = h => call(`/${h.id}/register`, 'POST', { jurisdiction_id: place.value[h.id] }, t('c_personal.hhr_reg_done'));
 const withdraw = h => call(`/${h.id}/register`, 'DELETE', null, t('c_personal.hhr_reg_withdrawn'));
 const create = () => call('', 'POST', { name: newName.value }).then(() => { if (!error.value) newName.value = ''; });
+// household-of-one lane (W-0491): after joining another household the person keeps or leaves their household of one.
+const keepHome = () => call('/home/keep', 'POST', null, t('c_personal.hoo_kept'));
+const leaveHome = () => call('/home/leave', 'POST', null, t('c_personal.hoo_left'));
+const joinedNames = c => (c.joined || []).map(j => j.name).join(', ');
 </script>
 
 <template>
@@ -120,13 +124,24 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             </div>
         </section>
 
+        <!-- household-of-one lane (W-0491): keep or leave the household of one after joining another household. -->
+        <section v-if="state.home_choice && !focusId" class="app-setting-card settings-tile--open">
+            <h3>{{ t('c_personal.hoo_choice_title') }}</h3>
+            <p>{{ t('c_personal.hoo_choice_body', { names: joinedNames(state.home_choice), home: state.home_choice.home_name }) }}</p>
+            <p class="muted">{{ t('c_personal.hoo_choice_note', { name: state.home_choice.joined[0].name }) }}</p>
+            <div class="cluster">
+                <Btn variant="primary" :disabled="busy" @click="keepHome">{{ t('c_personal.hoo_keep') }}</Btn>
+                <Btn variant="secondary" :disabled="busy" @click="leaveHome">{{ t('c_personal.hoo_leave') }}</Btn>
+            </div>
+        </section>
+
         <!-- Lane body-homes (W-0624): the home of one household, opened from the menu. -->
         <p v-if="focusId" class="cluster">
             <span v-if="!shownHouseholds().length" class="muted">{{ t('c_personal.bhm_not_yours') }}</span>
             <Link :href="allHouseholdsHref">{{ t('c_personal.bhm_all_households') }}</Link>
         </p>
         <section v-for="h in shownHouseholds()" :key="h.id" class="app-setting-card" :aria-labelledby="`hh-${h.id}`">
-            <h3 :id="`hh-${h.id}`">{{ h.name }} <span class="settings-pill">{{ t(`c_personal.hh_role_${h.my_role}`) }}</span></h3>
+            <h3 :id="`hh-${h.id}`">{{ h.name }} <span class="settings-pill">{{ h.just_you ? t('c_personal.hoo_just_you') : t(`c_personal.hh_role_${h.my_role}`) }}</span></h3>
             <BodyAgenda v-if="focusId" :src="`/household/${h.id}/home`" />
             <!-- Lane org-proceedings (W-0699): the household's motions, meetings and internal disputes. -->
             <p><Link :href="`/household/${h.id}/proceedings`">{{ t('c_personal.opr_link') }}</Link></p>
@@ -202,7 +217,12 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             </template>
 
             <!-- household-rules lane (W-0719): with per-setting rules the household chooses one or two people for each setting. Without them the preset shows as before. -->
-            <HouseholdRules v-if="h.rules && h.rules.on" :household="h" :choice="choice && choice.household_id === h.id ? choice : null" @changed="v => (state = v)" @chosen="choice = null" />
+            <!-- household-of-one lane (W-0491): with one adult nothing is asked. The choice comes when a second adult joins. -->
+            <template v-if="h.one_adult">
+                <h4>{{ t('c_personal.hoo_decides_title') }}</h4>
+                <p class="muted">{{ t('c_personal.hoo_decides_note') }}</p>
+            </template>
+            <HouseholdRules v-else-if="h.rules && h.rules.on" :household="h" :choice="choice && choice.household_id === h.id ? choice : null" @changed="v => (state = v)" @chosen="choice = null" />
             <template v-else>
             <h4>{{ t('c_personal.hhr_rule_title') }}</h4>
             <p class="muted">{{ t('c_personal.hhr_rule_note') }}</p>
@@ -214,6 +234,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             <p><strong v-if="h.my_role !== 'head'">{{ t(`c_personal.hhr_rule_${h.decision_rule}`) }}. </strong>{{ t(`c_personal.hhr_rule_${h.decision_rule}_does`) }}</p>
             </template>
 
+            <!-- household-of-one lane (W-0491): no successor is asked for while the household has one adult. -->
+            <template v-if="!h.one_adult">
             <h4>{{ t('c_personal.hhr_next_title') }}</h4>
             <p class="muted">{{ t('c_personal.hhr_next_note') }}</p>
             <template v-if="h.my_role === 'head'">
@@ -226,6 +248,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                 <p v-else class="muted">{{ t('c_personal.hhr_next_no_adults') }}</p>
             </template>
             <p v-else>{{ nextHead(h) ? t('c_personal.hhr_next_is', { name: nextHead(h).name }) : t('c_personal.hhr_next_none') }}</p>
+            </template>
 
             <h4>{{ t('c_personal.hhr_reg_title') }}</h4>
             <template v-if="h.registration">

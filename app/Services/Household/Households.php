@@ -28,23 +28,16 @@ class Households
     /** How a household decides. The first is the default. */
     public const RULES = ['head_decides', 'adults_together', 'any_adult'];
 
-    /** The person's own household, made on first use. */
+    /** The person's own household, made on first use. household-of-one lane (W-0491): HomeHousehold is the one find or make. */
     public function home(string $userId): object
     {
-        $h = DB::table('households as h')->join('household_members as m', 'm.household_id', '=', 'h.id')
-            ->where('m.user_id', $userId)->where('m.status', 'active')->whereNull('h.deleted_at')
-            ->orderByRaw("case when h.created_by = ? then 0 else 1 end", [$userId])->orderBy('h.created_at')->select('h.*')->first();
-        if ($h) {
-            return $h;
-        }
-        $name = (string) (DB::table('users')->where('id', $userId)->value('display_name') ?: DB::table('users')->where('id', $userId)->value('name'));
-
-        return $this->create($userId, mb_substr(trim($name) !== '' ? trim($name).' household' : 'My household', 0, 120));
+        return app(HomeHousehold::class)->ensure($userId);
     }
 
-    public function create(string $userId, string $name): object
+    /** household-of-one lane (W-0491): the home household passes the id it already wrote down. */
+    public function create(string $userId, string $name, ?string $id = null): object
     {
-        $id = (string) Str::uuid();
+        $id ??= (string) Str::uuid();
         DB::transaction(function () use ($id, $userId, $name) {
             DB::table('households')->insert(['id' => $id, 'name' => $name, 'created_by' => $userId, 'created_at' => now(), 'updated_at' => now()]);
             DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $id, 'user_id' => $userId, 'role' => 'head',
@@ -139,6 +132,10 @@ class Households
         $heir = null;
         if ($target->role === 'head' && $target->status === 'active') {
             $heir = $this->otherHead($householdId, $userId) ?? $this->successor($householdId, $userId);
+            // household-of-one lane (W-0491): with one adult nobody is asked to name a successor.
+            if ($heir === null && app(HomeHousehold::class)->oneAdult($householdId)) {
+                return 'You are the only adult in this household, so you stay its head.';
+            }
             if ($heir === null) {
                 return 'A household keeps one head. Name who takes over, or make another member the head first.';
             }
@@ -155,6 +152,8 @@ class Households
         });
         // household-kit lane: a person who left holds no grant from the preset on the organization rail.
         $this->kit()->syncGrants($householdId, false);
+        // household-of-one lane (W-0491): a person who left the household that was their home gets a new household of one.
+        app(HomeHousehold::class)->afterLeaving($userId, $householdId);
 
         return null;
     }
@@ -589,8 +588,13 @@ class Households
                 'kit' => $kit,
                 // household-rules lane (W-0719): who decides each setting, open requests for a second person, and confirmed go-aheads.
                 'rules' => app(HouseholdRules::class)->view((string) $h->id, $userId),
+                // household-of-one lane (W-0491): "Just you" while one person is in it. With one adult no rule, successor or confirmation is asked.
+                'just_you' => app(HomeHousehold::class)->justYou((string) $h->id),
+                'one_adult' => app(HomeHousehold::class)->oneAdult((string) $h->id),
             ];
         }
+        // household-of-one lane (W-0491): after joining another household the person keeps or leaves their household of one.
+        $out['home_choice'] = app(HomeHousehold::class)->choice($userId);
 
         return $out;
     }
