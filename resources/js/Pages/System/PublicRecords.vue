@@ -27,6 +27,9 @@ import HardenedChip from '@/Components/Ui/HardenedChip.vue';
 import LogRow from '@/Components/Ui/LogRow.vue';
 import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+// Lane which-box (W-0550): the notice and the box indicator for a box that does not keep the community record.
+import NodeSourceNotice from '@/Components/Node/NodeSourceNotice.vue';
+import WhichBox from '@/Components/Node/WhichBox.vue';
 
 /* Phase-1 pilot (MASTER_PLAN): this page rides the v3 player chrome —
    floating header, tour-as-a-mode, bottom command bar (Menu + Learn). */
@@ -42,6 +45,8 @@ const props = defineProps({
     composer: { type: Object, default: () => ({ legislatures: [], subjects: [] }) },
     can: { type: Object, default: () => ({}) },
     urls: { type: Object, required: true },
+    // Lane which-box (W-0550): set when this box does not keep the community record. Null otherwise.
+    node_source: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -184,7 +189,13 @@ function dateOf(iso) {
             {{ t('c_system.public_records.append_only_b', 'at commit time.') }} <span class="citation" data-no-i18n>Art. II §2 · WF-SYS-03 · WF-SYS-04</span>
         </Banner>
 
-        <div class="cluster" style="gap: var(--space-6)">
+        <!-- Lane which-box (W-0550): the records below come from a linked node, or the notice names what is missing. -->
+        <template v-if="node_source">
+            <div class="cluster"><WhichBox /></div>
+            <NodeSourceNotice :source="node_source" />
+        </template>
+
+        <div v-if="!node_source" class="cluster" style="gap: var(--space-6)">
             <Stat :value="localeFmt.number(stats.total)" :label="t('c_system.public_records.stat_entries', 'entries on the record')" accent />
             <Stat :value="localeFmt.number(stats.acts)" :label="t('c_system.public_records.stat_acts', 'acts')" />
             <Stat :value="localeFmt.number(stats.votes)" :label="t('c_system.public_records.stat_votes', 'votes (with explanations)')" />
@@ -245,7 +256,7 @@ function dateOf(iso) {
             <p class="citation" style="margin-block-end: var(--space-2)">{{ t('c_system.public_records.stored_utc', 'stored as UTC · shown in your timezone') }}</p>
 
             <div v-if="records.data.length" class="stack" style="gap: var(--space-1)" aria-live="polite">
-                <LogRow v-for="record in records.data" :key="record.seq" :seq="localeFmt.number(record.seq)">
+                <LogRow v-for="(record, i) in records.data" :key="record.seq ?? `linked-${i}`" :seq="record.seq !== null ? localeFmt.number(record.seq) : ''">
                     <StatusBadge tone="neutral" icon="file-text">{{ KIND_LABELS[record.kind] ?? record.kind }}</StatusBadge>
                     <div style="flex: 1 1 18rem; min-inline-size: 0">
                         <strong style="color: var(--gov-fg)">{{ record.title }}</strong>
@@ -254,6 +265,7 @@ function dateOf(iso) {
                             <template v-if="record.jurisdiction?.name"> · {{ record.jurisdiction.name }}</template>
                             <template v-if="viaChip(record.via)"> {{ t('c_system.public_records.via_label', '· via {chip}', { named: { chip: viaChip(record.via) } }) }}</template>
                             · {{ dateOf(record.published_at) }}
+                            <template v-if="record.source"> · {{ t('c_personal.wbx_from_node', { node: record.source.name }) }}</template>
                             <template v-if="record.subject?.href"> · <Link :href="record.subject.href">{{ record.subject.label }} →</Link></template>
                             <template v-else-if="record.subject"> · {{ record.subject.label }}</template>
                         </span>

@@ -6,6 +6,9 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import AdmChip from '@/Components/Ui/AdmChip.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+// Lane which-box (W-0550): the notice and the box indicator for a box that does not keep the community record.
+import NodeSourceNotice from '@/Components/Node/NodeSourceNotice.vue';
+import WhichBox from '@/Components/Node/WhichBox.vue';
 
 defineOptions({ layout: AppShellV2 });
 const props = defineProps({
@@ -14,6 +17,8 @@ const props = defineProps({
     jurisdictionContext: { type: Object, default: null },
     filters: { type: Object, default: () => ({}) },
     scope: { type: String, default: null },
+    // Lane which-box (W-0550): set when this box does not keep the community record. Null otherwise.
+    node_source: { type: Object, default: null },
 });
 const { t, n } = useI18n({ useScope: 'global' });
 const page = usePage();
@@ -29,6 +34,19 @@ const parentBrowse = computed(() => {
 });
 const browseHref = place => `/jurisdictions?parent=${encodeURIComponent(place.slug)}`;
 const overviewHref = place => `/jurisdictions/${encodeURIComponent(place.slug)}`;
+// Lane which-box (W-0550): the public summary of one community from a linked node, opened on request.
+const summaries = ref({});
+const sumOf = c => summaries.value[`${c.node?.server_id}:${c.id}`] || null;
+async function showSummary(c) {
+    const key = `${c.node?.server_id}:${c.id}`;
+    if (summaries.value[key]?.summary) { summaries.value = { ...summaries.value, [key]: null }; return; }
+    summaries.value = { ...summaries.value, [key]: { busy: true } };
+    try {
+        const r = await fetch(`/settings/runs-where/communities/${c.id}?node=${encodeURIComponent(c.node?.server_id || '')}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        const j = r.ok ? await r.json() : null;
+        summaries.value = { ...summaries.value, [key]: j?.ok ? { summary: j.summary } : { failed: true } };
+    } catch { summaries.value = { ...summaries.value, [key]: { failed: true } }; }
+}
 function findPlaces() {
     router.get('/jurisdictions', {
         parent: props.parent?.slug,
@@ -52,6 +70,32 @@ function findPlaces() {
                 <Btn v-if="home?.slug" :as="Link" :href="overviewHref(home)" variant="ghost" icon="map-pin">{{ t('places.my_place') }}</Btn>
             </div>
         </header>
+
+        <!-- Lane which-box (W-0550): this box does not keep the community record. -->
+        <template v-if="node_source">
+            <div class="cluster"><WhichBox /></div>
+            <NodeSourceNotice :source="node_source" />
+            <section v-if="node_source.state === 'linked'" :aria-label="title" class="places-browser__results">
+                <ul v-if="node_source.communities.length" class="places-browser__grid">
+                    <li v-for="c in node_source.communities" :key="`${c.node?.server_id}:${c.id}`" class="place-card">
+                        <h2>{{ c.name }}</h2>
+                        <p class="gloss">{{ t('c_personal.wbx_from_node', { node: c.node?.name || '' }) }}</p>
+                        <div class="place-card__actions">
+                            <button type="button" class="btn btn--secondary btn--sm" @click="showSummary(c)">{{ t('c_personal.wbx_summary') }}</button>
+                        </div>
+                        <p v-if="sumOf(c)?.busy" class="gloss">{{ t('c_personal.wbx_summary_loading') }}</p>
+                        <p v-else-if="sumOf(c)?.failed" class="gloss">{{ t('c_personal.wbx_summary_failed') }}</p>
+                        <div v-else-if="sumOf(c)?.summary" class="stack">
+                            <p v-if="sumOf(c).summary.parent" class="gloss">{{ t('c_personal.wbx_summary_parent', { name: sumOf(c).summary.parent }) }}</p>
+                            <p v-if="sumOf(c).summary.population" class="gloss">{{ t('places.population', { count: n(Number(sumOf(c).summary.population)) }) }}</p>
+                            <ul class="gloss"><li v-for="(r, i) in sumOf(c).summary.records" :key="i">{{ r.title }}</li></ul>
+                        </div>
+                    </li>
+                </ul>
+                <div v-else class="places-browser__empty"><p class="gloss">{{ t('c_personal.wbx_linked_empty') }}</p></div>
+            </section>
+        </template>
+        <template v-else>
 
         <nav v-if="chain.length" class="places-browser__trail" :aria-label="t('places.trail')">
             <Link href="/jurisdictions?scope=roots">{{ t('places.worlds') }}</Link>
@@ -106,6 +150,7 @@ function findPlaces() {
             <span class="gloss">{{ t('places.page', { number: places.current_page }) }}</span>
             <Btn v-if="places.next_page_url" :as="Link" :href="places.next_page_url" variant="secondary">{{ t('places.next') }}</Btn>
         </nav>
+        </template>
         <p v-if="page.props.auth?.user?.is_operator" class="gloss"><Link href="/jurisdictions?view=operations">{{ t('places.host_registry') }}</Link></p>
     </div>
 </template>
