@@ -39,7 +39,8 @@ class PostAccounts
         $out = [];
         if ($ownerType === 'user' && Str::isUuid($ownerId) && Schema::hasTable('user_integrations')) {
             foreach (DB::table('user_integrations')->where('user_id', $ownerId)->where('enabled', true)->orderBy('provider')->limit(self::LIMIT)->get(['provider', 'config']) as $row) {
-                $platform = Integrations::base((string) $row->provider);
+                // Lane platform-posts (W-0643): a Discord bot or webhook posts to Discord.
+                $platform = \App\Services\Publishing\Platforms\PlatformServices::platformOf(Integrations::base((string) $row->provider));
                 if (! in_array($platform, $platforms, true)) {
                     continue;
                 }
@@ -53,7 +54,8 @@ class PostAccounts
             $rows = DB::table('user_secrets')->where('owner_type', 'organization')->where('owner_id', $ownerId)
                 ->where('kind', '!=', CredentialAccess::ASSET_KIND)->orderBy('name')->limit(self::LIMIT)->get(['id', 'name', 'provider']);
             foreach ($rows as $row) {
-                $platform = Integrations::base((string) ($row->provider ?? ''));
+                // Lane platform-posts (W-0643): a Discord bot or webhook posts to Discord.
+                $platform = \App\Services\Publishing\Platforms\PlatformServices::platformOf(Integrations::base((string) ($row->provider ?? '')));
                 if (! in_array($platform, $platforms, true)) {
                     continue;
                 }

@@ -429,6 +429,30 @@
         }
       ]
     },
+    "discord_hook": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "hook",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
+    },
     "facebook": {
       "steps": [
         {
@@ -568,7 +592,8 @@
           "kind": "fields",
           "fields": [
             "client_id",
-            "secret"
+            "secret",
+            "ig_user_id"
           ]
         },
         {

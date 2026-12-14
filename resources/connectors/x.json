@@ -18,7 +18,7 @@
   "oauth": {
     "authorize": "https://x.com/i/oauth2/authorize",
     "token": "https://api.x.com/2/oauth2/token",
-    "scopes": "tweet.read tweet.write users.read offline.access",
+    "scopes": "tweet.read tweet.write users.read media.write offline.access",
     "token_auth": "basic"
   },
   "actions": [

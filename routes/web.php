@@ -1105,6 +1105,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/workspace/posts/rules/{platform}', [$opq, 'resetRules'])->where('platform', '[a-z][a-z0-9_]{0,23}')->middleware('throttle:30,1,opq-rules')->name('workspace.posts.rules.reset');
 });
 
+// Lane platform-posts (W-0643): one file of an outside post, fetched by Instagram or Threads through a short-lived signed link while the post is being sent. No session: the platform has none.
+Route::get('/outside-posts/file/{id}/{n}', [\App\Http\Controllers\Personal\OutsidePostFileController::class, 'show'])->whereUuid('id')->whereNumber('n')->middleware(['signed:relative', 'throttle:120,1,opp-file'])->name('outside-posts.file');
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

@@ -100,7 +100,9 @@ class OAuthAccounts
         if (! $r->successful() || ! is_string($r->json('access_token'))) {
             return 'The provider refused the request.';
         }
-        $tokenId = $this->store($userId, $provider, $this->payload($r->json(), null));
+        // Lane platform-posts (W-0643): a provider with a short first token (Meta) swaps it for a long one here.
+        $answer = \App\Services\Publishing\Platforms\LongLivedTokens::exchange($spec, $c['config'], $c['secret'], (array) $r->json());
+        $tokenId = $this->store($userId, $provider, $this->payload($answer, null));
         $config = $c['config'];
         $config['_token_id'] = $tokenId;
         DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->update(['config' => json_encode($config), 'last_status' => null, 'last_message' => null, 'updated_at' => now()]);
@@ -108,8 +110,12 @@ class OAuthAccounts
         return null;
     }
 
-    /** A valid access token for this person's connected account, renewed when it is close to running out. */
-    public function accessToken(string $userId, string $provider, array $config, ?string $clientSecret, ?string $use = null): ?string
+    /**
+     * A valid access token for this person's connected account, renewed when it is close to running out.
+     * Lane platform-posts (W-0643): $refused is a token the provider just refused. When the stored token
+     * is still that one, it is renewed now even when its end time has not come.
+     */
+    public function accessToken(string $userId, string $provider, array $config, ?string $clientSecret, ?string $use = null, ?string $refused = null): ?string
     {
         $row = empty($config['_token_id']) ? null : DB::table('user_secrets')->where('id', $config['_token_id'])->first();
         // Lane connections-scopes (W-0509): the token row opens for the named use the connection was loaded for,
@@ -118,7 +124,8 @@ class OAuthAccounts
         if (! is_array($tokens) || empty($tokens['access_token'])) {
             return null;
         }
-        if ((int) ($tokens['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time()) {
+        $stale = fn (array $t) => $refused !== null && hash_equals($refused, (string) ($t['access_token'] ?? ''));
+        if ((int) ($tokens['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time() && ! $stale($tokens)) {
             return (string) $tokens['access_token'];
         }
         $spec = self::spec($provider, $config);
@@ -126,10 +133,10 @@ class OAuthAccounts
             return null;
         }
         // One renewal at a time for a credential. A second caller waits and reads the renewed token.
-        return Cache::lock('oauth-renew:'.$row->id, 20)->block(15, function () use ($row, $tokens, $spec, $config, $clientSecret, $userId) {
+        return Cache::lock('oauth-renew:'.$row->id, 20)->block(15, function () use ($row, $tokens, $spec, $config, $clientSecret, $userId, $stale) {
             $fresh = DB::table('user_secrets')->where('id', $row->id)->first();
             $now = $fresh ? json_decode((string) CredentialVault::open($fresh), true) : null;
-            if (is_array($now) && (int) ($now['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time()) {
+            if (is_array($now) && (int) ($now['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time() && ! $stale($now)) {
                 return (string) $now['access_token'];
             }
             $r = $this->tokenCall($spec, $config, $clientSecret, ['grant_type' => 'refresh_token', 'refresh_token' => $tokens['refresh_token']]);
