@@ -213,6 +213,12 @@ class WatchWords
     public static function number(string $words): ?array
     {
         $w = array_values(array_filter(explode(' ', trim($words)), fn ($x) => $x !== ''));
+        // "minus 5 degrees": the voice loop drops a "-" sign, so the sign is a word.
+        $sign = 1.0;
+        if (in_array($w[0] ?? '', ['minus', 'negative'], true)) {
+            [$sign, $w] = [-1.0, array_slice($w, 1)];
+        }
+        $digits = preg_match('/^\d{1,5}$/', $w[0] ?? '') === 1;
         $got = TimerWords::number($w, 0);
         if ($got === null) {
             return null;
@@ -221,7 +227,22 @@ class WatchWords
         if (in_array($w[$i] ?? '', ['point', 'dot'], true) && preg_match('/^\d{1,6}$/', $w[$i + 1] ?? '')) {
             $value = (float) ($value.'.'.$w[$i + 1]);
             $i += 2;
+        } elseif ($digits && (float) $value === 0.0 && preg_match('/^\d{1,6}$/', $w[$i] ?? '')) {
+            // "0.125" arrives as "0 125". After a zero the digits can only be decimals.
+            $value = (float) ('0.'.$w[$i]);
+            $i++;
+        } elseif ($digits && preg_match('/^\d{3}$/', $w[$i] ?? '')) {
+            // The words come with punctuation removed: "1,500" arrives as "1 500". Groups of three digits are thousands.
+            while (preg_match('/^\d{3}$/', $w[$i] ?? '')) {
+                $value = $value * 1000 + (int) $w[$i];
+                $i++;
+            }
+        } elseif ($digits && preg_match('/^\d{1,2}$/', $w[$i] ?? '')) {
+            // "0.5" and "2.25" arrive as "0 5" and "2 25". One or two digits after a number are its decimals.
+            $value = (float) ($value.'.'.$w[$i]);
+            $i++;
         }
+        $value *= $sign;
         $unit = null;
         $word = $w[$i] ?? '';
         if (isset(self::UNITS[$word])) {

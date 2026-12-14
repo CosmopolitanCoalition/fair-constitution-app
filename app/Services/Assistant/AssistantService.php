@@ -252,6 +252,8 @@ class AssistantService
             'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->words($userId, $best['tool'], $norm, $rest),
             // Lane content-tools (W-0640): the content tools read the project, the part, the shape and the language from the person's own words.
             'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => ['text' => $message],
+            // Lane watches (W-0737): the watch commands read the person's whole words.
+            'wch_watches' => ['text' => $message],
             default => [],
         };
 
@@ -749,6 +751,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'ctl_translate' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'language' => ['type' => 'string', 'description' => 'The language to translate into, by its English name or its code, for example Spanish or es'], 'file' => ['type' => 'string', 'description' => 'The name of the caption file or transcript. Leave out for the newest caption file']],
             'ctl_status' => ['project' => ['type' => 'string', 'description' => 'The full name of one video project, or "this". Leave out for every project']],
             'ctl_prepare' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'recording' => ['type' => 'string', 'description' => 'The name of the recording. Leave out for the newest recording']],
+            // Lane watches (W-0737).
+            'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

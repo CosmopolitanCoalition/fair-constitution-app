@@ -53,8 +53,9 @@ class WatchSources
     /**
      * The current reading of a watch's source.
      * "value" is the reading. "gone" says why the source went away. "error" means no reading this time.
+     * "down", when present and true, means the service itself did not answer.
      *
-     * @return array{value: ?string, gone: ?string, error: bool}
+     * @return array{value: ?string, gone: ?string, error: bool, down?: bool}
      */
     public function read(object $w): array
     {
@@ -67,7 +68,7 @@ class WatchSources
                 default => self::gone('The watch has a source this node does not know.'),
             };
         } catch (\Throwable) {
-            return ['value' => null, 'gone' => null, 'error' => true];
+            return ['value' => null, 'gone' => null, 'error' => true, 'down' => true];
         }
     }
 
@@ -233,7 +234,7 @@ class WatchSources
         ]]);
         $result = $r->successful() ? $r->json('result') : null;
         if (! is_array($result)) {
-            return ['value' => null, 'gone' => null, 'error' => true];
+            return ['value' => null, 'gone' => null, 'error' => true, 'down' => true];
         }
         if ($result === []) {
             return self::gone('The measure is no longer in the monitoring service.');
@@ -256,7 +257,10 @@ class WatchSources
         if ($r->status() === 404) {
             return self::gone('The device is no longer in Home Assistant.');
         }
-        $state = $r->successful() ? $r->json('state') : null;
+        if (! $r->successful()) {
+            return ['value' => null, 'gone' => null, 'error' => true, 'down' => true];
+        }
+        $state = $r->json('state');
         if (! is_scalar($state) || in_array((string) $state, ['unavailable', 'unknown', ''], true)) {
             return ['value' => null, 'gone' => null, 'error' => true];
         }

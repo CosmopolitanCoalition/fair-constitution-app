@@ -154,8 +154,20 @@ class Watches
         }
         $due = DB::table(self::TABLE)->where('status', self::ACTIVE)->where('next_check_at', '<=', now())
             ->orderBy('next_check_at')->limit(max(1, (int) config('watches.batch', 100)))->get();
+        // A connection that did not answer in this pass is not called again in this pass. Its other
+        // watches wait for the retry, so one unreachable service does not hold the scheduler for a
+        // full timeout per watch.
+        $down = [];
         foreach ($due as $w) {
-            $this->check($w);
+            $key = $w->source_provider !== null ? $w->user_id.'|'.$w->source_provider : null;
+            if ($key !== null && isset($down[$key])) {
+                $this->later($w, ['next_check_at' => now()->addSeconds(max(5, (int) config('watches.retry_seconds', 120)))]);
+
+                continue;
+            }
+            if ($this->check($w) === false && $key !== null) {
+                $down[$key] = true;
+            }
         }
         $this->prune();
 
@@ -163,15 +175,18 @@ class Watches
     }
 
     /**
-     * A state event for one source, from code that receives such events. Every active watch on that
-     * source is checked with the new value at once. Returns how many watches were checked.
+     * A state event for one source of one person, from code that receives such events. Every active
+     * watch of that person on that source is checked with the new value at once. The person is
+     * required: an entity id such as binary_sensor.front_door is the same in every person's Home
+     * Assistant, so one person's event must never check another person's watch.
+     * Returns how many watches were checked.
      */
-    public function observe(string $kind, string $ref, string $value): int
+    public function observe(string $userId, string $kind, string $ref, string $value): int
     {
-        if (! self::ready()) {
+        if (! self::ready() || ! Str::isUuid($userId)) {
             return 0;
         }
-        $rows = DB::table(self::TABLE)->where('source_kind', $kind)->where('source_ref', $ref)->where('status', self::ACTIVE)
+        $rows = DB::table(self::TABLE)->where('user_id', $userId)->where('source_kind', $kind)->where('source_ref', $ref)->where('status', self::ACTIVE)
             ->limit(max(1, (int) config('watches.batch', 100)))->get();
         foreach ($rows as $w) {
             $this->check($w, ['value' => $value, 'gone' => null, 'error' => false]);
@@ -180,13 +195,16 @@ class Watches
         return $rows->count();
     }
 
-    /** Checks one watch. The reading is taken from the source unless one is given. */
-    public function check(object $w, ?array $read = null): void
+    /**
+     * Checks one watch. The reading is taken from the source unless one is given.
+     * Returns false when the service behind the source did not answer, true otherwise.
+     */
+    public function check(object $w, ?array $read = null): bool
     {
         if ($w->ends_at !== null && now()->greaterThanOrEqualTo(Carbon::parse((string) $w->ends_at))) {
             $this->end($w, 'expired', 'Its end time passed.');
 
-            return;
+            return true;
         }
         $read ??= ServiceUses::within(ServiceUses::ASSISTANT_TOOLS, fn () => $this->sources->read($w));
         if ($read['gone'] !== null) {
@@ -194,12 +212,13 @@ class Watches
             $this->signal($w, 'The '.$w->name.' watch ended', (string) $read['gone']);
             $this->end($w, 'gone', (string) $read['gone']);
 
-            return;
+            return true;
         }
         if ($read['error'] || $read['value'] === null) {
             $this->later($w, ['next_check_at' => now()->addSeconds(max(5, (int) config('watches.retry_seconds', 120)))]);
 
-            return;
+            // "down" means the service itself did not answer. A device that reads "unavailable" is not that.
+            return empty($read['down']);
         }
         $value = (string) $read['value'];
         $set = ['last_value' => mb_substr($value, 0, 120), 'last_checked_at' => now()];
@@ -208,24 +227,24 @@ class Watches
             $w->states = json_encode([strtolower($value)]);
             $this->later($w, $set + ['states' => $w->states, 'next_check_at' => $this->nextCheck($w, $value)]);
 
-            return;
+            return true;
         }
         $met = $this->met($w, $value);
         if ($met === null) {
             $this->later($w, $set + ['next_check_at' => now()->addSeconds(max(5, (int) config('watches.retry_seconds', 120)))]);
 
-            return;
+            return true;
         }
         if (! $met) {
             // The condition stopped: the watch arms again for the next time.
             $this->later($w, $set + ['armed' => true, 'met_since' => null, 'next_check_at' => $this->nextCheck($w, $value)]);
 
-            return;
+            return true;
         }
         if (! $w->armed) {
             $this->later($w, $set + ['next_check_at' => $this->nextCheck($w, $value)]);
 
-            return;
+            return true;
         }
         if ((int) $w->hold_seconds > 0) {
             $since = $w->met_since !== null ? Carbon::parse((string) $w->met_since) : now();
@@ -234,10 +253,12 @@ class Watches
                 $next = $this->nextCheck($w, $value);
                 $this->later($w, $set + ['met_since' => $since, 'next_check_at' => $next->lessThan($due) ? $next : $due]);
 
-                return;
+                return true;
             }
         }
         $this->fire($w, $value, $set);
+
+        return true;
     }
 
     /** The condition met, so one signal goes, and the watch ends or waits for the next time. */

@@ -323,8 +323,13 @@ class VoiceWatchesTest extends TestCase
         $this->assertSame('device', $w->source_kind);
         $this->assertSame('binary_sensor.front_door', $w->source_ref);
 
+        // Another person's event on an entity with the same id checks nothing of Ann's.
+        $bea = $this->person('bea@example.test');
+        $this->assertSame(0, app(Watches::class)->observe((string) $bea->id, 'device', 'binary_sensor.front_door', 'on'));
+        $this->assertSame([], $this->signals($ann));
+
         // A state event handed in by code that receives one is checked at once, with no poll.
-        app(Watches::class)->observe('device', 'binary_sensor.front_door', 'on');
+        app(Watches::class)->observe((string) $ann->id, 'device', 'binary_sensor.front_door', 'on');
         $signals = $this->signals($ann);
         $this->assertCount(1, $signals);
         $this->assertSame('Front door is open', $signals[0]->title);
@@ -370,5 +375,10 @@ class VoiceWatchesTest extends TestCase
         $this->assertSame([1, 'package', 'becomes'], [$urgent['priority'], $urgent['subject'], $urgent['condition']]);
 
         $this->assertNull(WatchWords::parse('set a ten minute timer', 'UTC'));
+
+        // The voice loop drops punctuation: "0.5" arrives as "0 5", "1,500" as "1 500", and a minus sign is a word.
+        $this->assertSame(['value' => 0.5, 'unit' => 's'], WatchWords::number('0 5 seconds'));
+        $this->assertSame(['value' => 1500.0, 'unit' => 'ms'], WatchWords::number('1 500 ms'));
+        $this->assertSame(['value' => -5.0, 'unit' => 'degrees'], WatchWords::number('minus 5 degrees'));
     }
 }
