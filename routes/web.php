@@ -2066,6 +2066,8 @@ Route::post('/api/legislatures/{legislature_id}/mass-disband', [LegislatureContr
 Route::get('/api/legislatures/{legislature_id}/mass-status', [LegislatureController::class, 'massStatus'])->name('legislatures.mass-status');
 Route::post('/api/legislatures/{legislature_id}/mass-halt', [LegislatureController::class, 'massHalt'])->name('legislatures.mass-halt')->middleware('map.editor');
 Route::get('/api/legislatures/{legislature_id}/districts-at', [LegislatureController::class, 'districtsAt'])->name('legislatures.districts-at');
+// Lane districts-read (W-0670): the districts map page's child shapes, one bounded page per answer.
+Route::get('/api/district-shapes', [\App\Http\Controllers\Legislature\DistrictShapesController::class, 'page'])->name('district-shapes.page')->middleware('throttle:300,1,dsr-shapes');
 
 // Phase H — manual district drawing for a childless leaf giant. probe is the
 // read-only live readout behind the draw tool; draw files F-ELB-008 (audited).

@@ -1764,6 +1764,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import ReadOnlyMapList from '@/Components/Legislature/ReadOnlyMapList.vue'
 import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
+import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw'
@@ -2702,6 +2703,9 @@ function refreshJursLabels() {
 
 // Reference to the Leaflet map instance (set in onMounted)
 let _map = null
+// One canvas for every place and district shape (W-0670): one element for all shapes instead
+// of one SVG element per shape. Hover, click and style calls per shape work as before.
+let _shapeCanvas = null
 // district_id → the drawn shapes of that district on the map. The read-only list
 // uses it to move the map to a district that has no member places.
 let _readOnlyDistrictLayers = new Map()
@@ -2756,6 +2760,7 @@ function addAntimeridianWraps(geojson, styleFn, onEachFeature = null) {
                 interactive:  onEachFeature !== null,
                 keyboard:     false,
                 onEachFeature: onEachFeature ?? undefined,
+                renderer:     _shapeCanvas ?? undefined,
             }).addTo(_map)
         }
     }
@@ -5625,11 +5630,17 @@ async function reinitMapLayers() {
         // boundary so there is a canvas to hand-draw within (else the map is blank
         // and never fits bounds).
         const needSelf = isLeafGiantScope.value
+        // Child shapes arrive in bounded pages (W-0670); the old one-answer layer is the fallback.
+        let childDone = 0
+        const childLayerUrl = `/api/jurisdictions/${props.scope.id}/children.geojson?zoom=${z}`
         const [gj, revGj, selfGj] = await Promise.all([
-            fetchJsonXhr(
-                `/api/jurisdictions/${props.scope.id}/children.geojson?zoom=${z}`,
+            fetchShapePages(props.scope.id, z, {
+                fetchPage: url => fetchJsonXhr(url, b => { childBytes = childDone + b; childTotal = 0; updateProgress() })
+                    .then(d => { childDone = childBytes; return d }),
+            }).catch(() => fetchJsonXhr(
+                childLayerUrl,
                 (b, t) => { childBytes = b; childTotal = t; updateProgress() }
-            ).catch(() => ({ features: [] })),
+            )).catch(() => ({ features: [] })),
             fetchJsonXhr(
                 `/api/legislatures/${props.legislature.id}/revealed.geojson?scope=${props.scope.id}&map=${props.active_map?.id ?? ''}&zoom=${z}`,
                 (b, t) => { revBytes = b; revTotal = t; updateProgress() },
@@ -5808,6 +5819,7 @@ async function reinitMapLayers() {
         const childLayer = L.geoJSON(gj, {
             style: feat => getLayerStyle(feat.id ?? feat.properties?.id),
             onEachFeature: bindChildFeature,
+            renderer: _shapeCanvas ?? undefined,
         }).addTo(_map)
 
         // ±360° wrap clones so the at-scope polygons appear continuously when
@@ -5825,6 +5837,7 @@ async function reinitMapLayers() {
             const giantOutline = L.geoJSON(selfGj, {
                 interactive: false,
                 style: { color: '#fbbf24', weight: 2, fill: false, dashArray: '4 3' },
+                renderer: _shapeCanvas ?? undefined,
             }).addTo(_map)
             const gb = giantOutline.getBounds()
             if (gb.isValid()) _map.fitBounds(gb, { padding: [40, 40] })
@@ -6012,6 +6025,7 @@ async function reinitMapLayers() {
             const revealedLayer = L.geoJSON({ type: 'FeatureCollection', features: revColoredFeats }, {
                 style:         revStyleFn,
                 onEachFeature: bindRevealedFeature,
+                renderer:      _shapeCanvas ?? undefined,
             }).addTo(_map)
 
             // ±360° wrap clones for the revealed sub-district fills so drilled-in
@@ -6116,6 +6130,7 @@ async function reinitMapLayers() {
             L.geoJSON({ type: 'FeatureCollection', features: revOutlineFeats }, {
                 style: outlineStyle,
                 interactive: false,
+                renderer: _shapeCanvas ?? undefined,
             }).addTo(_map)
 
             // ±360° wrap clones for the outline strokes.
@@ -6176,6 +6191,7 @@ onMounted(async () => {
         maxBounds:          [[-85.05, -540], [85.05, 540]],
         maxBoundsViscosity: 1.0,
     })
+    _shapeCanvas = shapeCanvasRenderer(L)
 
     // Re-measure the map on any container size change: device rotation, the
     // portrait re-stack, or the short-viewport reflow. Debounced via
@@ -6613,6 +6629,13 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
 /* Ocean background — no tile layer needed */
 #legislature-map .leaflet-container {
     background: var(--cc-black) !important;
+}
+
+/* W-0670: the place shapes draw on a canvas under the drawing tools' SVG layer. The SVG box
+   lets pointer events through, so the canvas shapes below still take hover and click; the
+   drawing tools' own shapes keep their events. */
+#legislature-map .leaflet-overlay-pane > svg {
+    pointer-events: none;
 }
 
 
