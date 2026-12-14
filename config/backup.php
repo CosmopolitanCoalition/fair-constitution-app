@@ -50,6 +50,10 @@ return [
         'method' => env('BACKUP_DATABASE_METHOD', 'auto'),
     ],
 
+    // Lane sec-rest (W-0660): the key that seals each people backup. Empty: the APP_KEY of this box.
+    // Keep a copy of this key (or of APP_KEY) apart from the backups: a restore needs it.
+    'seal_key' => env('BACKUP_SEAL_KEY'),
+
     // Rows read per batch by the PHP database stream. Empty: worked out from the memory limit.
     'batch_rows' => env('BACKUP_BATCH_ROWS'),
 

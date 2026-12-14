@@ -299,20 +299,13 @@ class ConstitutionalEngine
         return is_string($id) && Str::isUuid($id) ? $id : null;
     }
 
+    /**
+     * The payload a refusal row keeps. Lane sec-rest (W-0660): the sensitive names above are
+     * dropped, other secret-named keys are dropped too, and private text is held as a digest and a
+     * length (RefusedPayload), so a refused motion or dispute statement is not sealed into the chain.
+     */
     private function sanitize(array $payload): array
     {
-        foreach ($payload as $key => $value) {
-            if (in_array(strtolower((string) $key), self::SENSITIVE_KEYS, true)) {
-                unset($payload[$key]);
-
-                continue;
-            }
-
-            if (is_array($value)) {
-                $payload[$key] = $this->sanitize($value);
-            }
-        }
-
-        return $payload;
+        return RefusedPayload::clean($payload, self::SENSITIVE_KEYS);
     }
 }
