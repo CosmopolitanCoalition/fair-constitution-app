@@ -6,7 +6,9 @@ Settings: ~/.config/statecraft-device/settings.json {"bind": "172.21.0.1", "port
 Lane display-box (W-0741): POST /drives and POST /bluetooth reach USB drives and Bluetooth (removable.py). They need
 "display_key" in settings.json, the id of the display's device key, and refuse every call that names another display.
 Lane box-files (W-0741): POST /drives/read gives the bytes of one file of a mounted drive, in one range, to the node
-on this machine only (a loopback address, or the node's own network beside the bind address)."""
+on this machine only (a loopback address, or the node's own network beside the bind address).
+Lane node-update (W-0650): POST /update starts an update or a rollback of the node and reads its state (node_update.py),
+for the node on this machine only."""
 import hmac
 import ipaddress
 import json
@@ -17,6 +19,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import removable   # lane display-box (W-0741): USB drives and Bluetooth
+import node_update   # lane node-update (W-0650): update and roll back the node
 
 CONF = os.path.expanduser("~/.config/statecraft-device")
 ENV = dict(os.environ, XDG_RUNTIME_DIR="/run/user/%d" % getattr(os, "getuid", lambda: 0)())   # getuid is absent where tests run off the box
@@ -171,6 +174,14 @@ class H(BaseHTTPRequestHandler):
         part = self.path.split("?")[0].strip("/")
         if part == "drives/read":
             return self._read_file(d)
+        # Lane node-update (W-0650): update and roll back the node. Only the node on this machine asks.
+        if part == "update":
+            if not local_peer(self.client_address[0], conf()):
+                return self._send(403, {"error": "Only the node on this machine updates it."})
+            try:
+                return self._send(*node_update.handle(d))
+            except Exception as e:   # a full disk or an unreadable state folder: the page gets a plain answer, not a cut connection
+                return self._send(500, {"error": "The update service failed: %s" % str(e)[:200]})
         if part in ("drives", "bluetooth"):
             return self._send(*removable.handle(part, d, conf()))
         act = d.get("action")

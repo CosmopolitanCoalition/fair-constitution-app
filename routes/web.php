@@ -1194,6 +1194,16 @@ Route::middleware('auth')->prefix('node/lab/changes')->group(function () {
     Route::post('/{id}/approve', [$cl, 'approve'])->whereUuid('id')->middleware('throttle:10,1,iml-approve')->name('node.changelab.approve');
     Route::post('/{id}/reject', [$cl, 'reject'])->whereUuid('id')->middleware('throttle:20,1,iml-reject')->name('node.changelab.reject');
 });
+// Lane node-update (W-0650) - update and roll back this node from a page. Node owner only; Update and Roll back ask for the password or the second factor again.
+Route::middleware('auth')->prefix('node/update')->group(function () {
+    $nu = \App\Http\Controllers\Node\NodeUpdateController::class;
+    Route::get('/', [$nu, 'page'])->name('node.update');
+    Route::get('/data', [$nu, 'data'])->middleware('throttle:120,1,nup-data')->name('node.update.data');
+    Route::post('/check', [$nu, 'check'])->middleware('throttle:10,1,nup-check')->name('node.update.check');
+    Route::post('/settings', [$nu, 'settings'])->middleware('throttle:20,1,nup-settings')->name('node.update.settings');
+    Route::post('/start', [$nu, 'start'])->middleware('throttle:6,1,nup-start')->name('node.update.start');
+    Route::post('/rollback', [$nu, 'rollback'])->middleware('throttle:6,1,nup-rollback')->name('node.update.rollback');
+});
 // Lane voice-loop (W-0551) - the newest speech accuracy measurement of the room voice loop, for the system page. Read only.
 Route::middleware('auth')->get('/node/health/voice-accuracy', [\App\Http\Controllers\Node\VoiceAccuracyController::class, 'latest'])->middleware('throttle:60,1,vlp-accuracy')->name('node.health.voice-accuracy');
 // W-0539 - reach this node from outside: anyone signed in reads the page, the node operator saves the address and the tunnel token and starts the check. The last line is the open path the check asks for.

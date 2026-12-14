@@ -79,6 +79,8 @@ Schedule::command('domains:check')->dailyAt('03:40')->withoutOverlapping(30)->ru
 Schedule::command('node:relay-config --refresh')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane record-translation (W-0705): pending segments of public records are translated in bounded batches. Nothing waiting means two small queries.
 Schedule::command('records:translate')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground()->onOneServer();
+// Lane node-update (W-0650): the daily release check reads the newest version only when the owner switched it on. It never installs.
+Schedule::command('node:update-check')->dailyAt('04:10')->withoutOverlapping(30)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────
 // THE run's only liveness root. The old self-rescheduling orchestrator tick
