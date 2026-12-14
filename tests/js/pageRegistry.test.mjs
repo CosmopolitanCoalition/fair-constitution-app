@@ -95,6 +95,8 @@ const NOT_PAGES = new Set([
     // Lane two-node-check (W-0620): /data is the state of the page as JSON, and /export is the export block as plain text.
     '/settings/two-node-check/data', '/settings/two-node-check/export',
     '/drafts', '/drafts/list',
+    // room-behaviour lane (W-0560): the rooms section of the household page, and the room state a screen reads.
+    '/household/rooms', '/household/rooms/screen',
     // W-0607: the state of the locked area. It says only that the area exists and whether it is open.
     '/locked-area/state',
     // Lane timers (W-0623): the timers of the person, read by the strip on every page and by the timers page.

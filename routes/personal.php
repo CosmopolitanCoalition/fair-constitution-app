@@ -168,3 +168,11 @@ Route::post('/outside/hook/{token}', [\App\Http\Controllers\Personal\OutsideCont
 Route::post('/outside/twilio/{token}/{event}/{call?}', [\App\Http\Controllers\Personal\TwilioHookController::class, 'handle'])
     ->where(['token' => '[A-Za-z0-9]{40}', 'event' => 'sms|sms-status|voice|dial|record|recording|call-status', 'call' => '[0-9a-fA-F-]{36}'])
     ->middleware('throttle:240,1,twl-hook');
+// room-behaviour lane (W-0562, W-0563): a microphone reports a wake word and its sound level, one room takes the turn, the answer goes to that room's screens, and the room's sound returns after.
+Route::middleware('api.key:assistant:voice')->prefix('rooms')->group(function () {
+    $rv = \App\Http\Controllers\Personal\Api\RoomVoiceApiController::class;
+    Route::post('/wake', [$rv, 'wake'])->middleware('throttle:120,1,jv-rmb-wake');
+    Route::post('/wake/{report}/decide', [$rv, 'decide'])->whereUuid('report')->middleware('throttle:240,1,jv-rmb-decide');
+    Route::post('/turns/{turn}/answer', [$rv, 'answer'])->whereUuid('turn')->middleware('throttle:120,1,jv-rmb-answer');
+    Route::post('/turns/{turn}/end', [$rv, 'end'])->whereUuid('turn')->middleware('throttle:120,1,jv-rmb-end');
+});

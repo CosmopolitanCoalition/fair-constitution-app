@@ -32,6 +32,7 @@ DEFAULTS = {
     "sink": "",                  # PipeWire sink name; empty = echo_cancel.sink if present, else default
     "miss_say": True,
     "speaker_wait_s": 8.0,       # wait for a tap on the screen when the speaker match is weak (W-0538); 0 does not wait
+    "rooms": True,               # room-behaviour lane: ask the node which microphone answers and lower the room's sound
 }
 
 

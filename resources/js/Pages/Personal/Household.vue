@@ -12,6 +12,7 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import HouseholdKit from '@/Components/Household/HouseholdKit.vue'; // household-kit lane
 import HouseholdAcross from '@/Components/Household/HouseholdAcross.vue'; // household-two-box lane
+import HouseholdRooms from '@/Components/HomeRooms/HouseholdRooms.vue'; // room-behaviour lane
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -261,6 +262,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
 
         <!-- household-two-box lane (W-0618): proposals from households on other nodes, and members who live on other nodes. -->
         <HouseholdAcross :households="state.households" />
+        <!-- room-behaviour lane (W-0560, W-0562, W-0563): rooms with their screens, microphones, speakers and rules. -->
+        <HouseholdRooms />
 
         <section class="app-setting-card">
             <h3>{{ t('c_personal.hh_another') }}</h3>
