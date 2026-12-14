@@ -47,13 +47,17 @@ class UserResetPasswordCommand extends Command
             return self::FAILURE;
         }
 
-        $user->forceFill(['password' => Hash::make($password)])->save();
+        $user->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60)])->save();
+        // Lane sec-signin (W-0655): a new password signs the person out everywhere, so a copied session
+        // cookie stops working. The hold on wrong passwords for this account ends now too.
+        rescue(fn () => app(\App\Services\Auth\SessionRegistry::class)->revoke((string) $user->getKey()), null, false);
+        app(\App\Services\Auth\SecretTries::class)->release('password', (string) $user->email);
 
         $this->info("Password reset for {$user->email}.");
         if (! $this->option('password')) {
             $this->line("Generated password (shown once): {$password}");
         }
-        $this->line('If the login page shows a throttle message, it clears itself within a minute.');
+        $this->line('Every place this person was signed in is signed out. A hold on wrong tries from one address ends within a minute.');
 
         return self::SUCCESS;
     }

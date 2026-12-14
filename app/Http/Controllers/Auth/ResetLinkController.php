@@ -19,13 +19,18 @@ class ResetLinkController extends Controller
 {
     public function create(Request $request, string $token)
     {
-        return $this->live($token) ? Inertia::render('Auth/ResetPassword', ['token' => $token]) : redirect('/login')->with('status', 'That link is used or out of date.');
+        // Lane sec-signin (W-0655): wrong links are counted per link and address and per address. A hold reads like a dead link.
+        if (! $this->tried($request, $token)) {
+            return redirect('/login')->with('status', 'That link is used or out of date.');
+        }
+
+        return Inertia::render('Auth/ResetPassword', ['token' => $token]);
     }
 
     public function store(Request $request, string $token, TwoFactor $twoFactor)
     {
         $d = $request->validate(['password' => ['required', 'confirmed', Rules\Password::defaults()]]);
-        $link = $this->live($token);
+        $link = $this->tried($request, $token) ? $this->live($token) : null;
         if (! $link) {
             return redirect('/login')->with('status', 'That link is used or out of date.');
         }
@@ -42,6 +47,23 @@ class ResetLinkController extends Controller
         }
 
         return redirect('/login')->with('status', 'Your password is changed. Sign in.');
+    }
+
+    /** True when the link is live and no hold is on. A wrong or dead link is counted and recorded. */
+    private function tried(Request $request, string $token): bool
+    {
+        $tries = app(\App\Services\Auth\SecretTries::class);
+        if ($tries->held('reset_link', $token, $request)) {
+            return false;
+        }
+        $link = $this->live($token);
+        if (! $link) {
+            $tries->fail('reset_link', $token, $request);
+
+            return false;
+        }
+
+        return true;
     }
 
     private function live(string $token): ?object

@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Auth\TwoFactor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -28,16 +27,19 @@ class TwoFactorChallengeController extends Controller
             return redirect('/login');
         }
         $data = $request->validate(['code' => ['required', 'string', 'max:20']]);
-        $key = 'two-factor|'.$pending['id'].'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            throw ValidationException::withMessages(['code' => trans('auth.throttle', ['seconds' => RateLimiter::availableIn($key), 'minutes' => 1])]);
+        // Lane sec-signin (W-0655): wrong codes are counted per account and address, per account, and per address.
+        $tries = app(\App\Services\Auth\SecretTries::class);
+        $uid = (string) $pending['id'];
+        if ($tries->held('second_factor', $uid, $request, $uid)) {
+            $seconds = $tries->wait('second_factor', $uid, $request);
+            throw ValidationException::withMessages(['code' => trans('auth.throttle', ['seconds' => $seconds, 'minutes' => ceil($seconds / 60)])]);
         }
-        $user = User::query()->find($pending['id']);
-        if (! $user || in_array((string) $user->status, ['closed', 'deceased'], true) || ! $twoFactor->verify($pending['id'], $data['code'])) {
-            RateLimiter::hit($key);
+        $user = User::query()->find($uid);
+        if (! $user || in_array((string) $user->status, ['closed', 'deceased'], true) || ! $twoFactor->verify($uid, $data['code'])) {
+            $tries->fail('second_factor', $uid, $request, $uid);
             throw ValidationException::withMessages(['code' => 'That code is not right.']);
         }
-        RateLimiter::clear($key);
+        $tries->pass('second_factor', $uid, $request);
 
         return $this->openSession($request, $user, (bool) $pending['remember']);
     }

@@ -113,12 +113,16 @@ class InterfacesController extends Controller
     private function refuseWhenThrottled(Request $r): void
     {
         abort_if(RateLimiter::tooManyAttempts($this->limiterKey($r), self::WRONG_TRIES), 429, 'Too many wrong codes. Wait ten minutes and try again.');
+        // Lane sec-signin (W-0655): many accounts from one address cannot try codes without limit either.
+        abort_if(app(\App\Services\Auth\SecretTries::class)->held('pairing_code', null, $r, (string) $r->user()->id), 429, 'Too many wrong codes. Wait ten minutes and try again.');
     }
 
     /** Counts a wrong code and refuses. The same answer covers a wrong, a used and an expired code. */
     private function wrong(Request $r): never
     {
         RateLimiter::hit($this->limiterKey($r), self::WRONG_WINDOW_SECONDS);
+        // Lane sec-signin (W-0655): the wrong code is counted for the address and recorded for the person.
+        app(\App\Services\Auth\SecretTries::class)->fail('pairing_code', null, $r, (string) $r->user()->id);
         abort(422, 'This code is not right, or it ran out. Ask the device for a new code.');
     }
 

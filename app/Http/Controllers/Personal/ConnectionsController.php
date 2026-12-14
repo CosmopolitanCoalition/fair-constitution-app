@@ -118,7 +118,8 @@ class ConnectionsController extends Controller
     public function revealSecret(Request $request, string $id, CredentialAccess $access)
     {
         $request->validate(['password' => 'required|string']);
-        abort_unless(Hash::check($request->input('password'), $request->user()->password), 422, 'Password is not correct.');
+        // Lane sec-signin (W-0655): wrong passwords before a secret is shown are counted per person and address.
+        app(\App\Services\Auth\SecretTries::class)->checkPassword($request, (string) $request->input('password'));
         $row = $this->owned($request, $id, $access);
         app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
         $plain = CredentialVault::open($row);

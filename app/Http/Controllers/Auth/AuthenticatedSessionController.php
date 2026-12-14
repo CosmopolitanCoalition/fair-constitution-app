@@ -8,8 +8,6 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,9 +15,9 @@ use Inertia\Response;
 /**
  * WI-3 — hand-rolled session login/logout (stock `web` guard).
  *
- * Login attempts are throttled at 5/minute keyed by email + IP (the
- * Breeze convention); session id regenerates on login and the CSRF token
- * on logout. Authentication is an account action, not a civic filing —
+ * Wrong passwords are counted by App\Services\Auth\SecretTries (per account
+ * and address, per account, per address); session id regenerates on login and
+ * the CSRF token on logout. Authentication is an account action, not a civic filing —
  * no engine/audit involvement (F-IND-001 covers the record's creation).
  */
 class AuthenticatedSessionController extends Controller
@@ -60,12 +58,17 @@ class AuthenticatedSessionController extends Controller
             $credentials['email'] = $stored;
         }
 
-        $throttleKey = $this->throttleKey($request);
+        // Lane sec-signin (W-0655): wrong tries are counted per account and address, per account from every
+        // address, and per address (App\Services\Auth\SecretTries). The typed email is the account, so an
+        // unknown email is counted and answered exactly like a known one.
+        $tries = app(\App\Services\Auth\SecretTries::class);
+        $subject = mb_strtolower(trim($credentials['email']));
+        $knownId = $stored !== null ? (string) \App\Models\User::query()->where('email', $stored)->value('id') : null;
 
-        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
+        if ($tries->held('password', $subject, $request, $knownId)) {
             event(new Lockout($request));
 
-            $seconds = RateLimiter::availableIn($throttleKey);
+            $seconds = $tries->wait('password', $subject, $request);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.throttle', [
@@ -76,7 +79,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            RateLimiter::hit($throttleKey);
+            $tries->fail('password', $subject, $request, $knownId);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -87,14 +90,14 @@ class AuthenticatedSessionController extends Controller
         // so the page does not reveal that the account exists. The API key and display paths refuse too.
         if (in_array((string) $request->user()?->status, ['closed', 'deceased'], true)) {
             Auth::guard('web')->logout();
-            RateLimiter::hit($throttleKey);
+            $tries->fail('password', $subject, $request, $knownId);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
         }
 
-        RateLimiter::clear($throttleKey);
+        $tries->pass('password', $subject, $request);
 
         // The session opens here, or after the code page when the person's second factor is on.
         // The one home page is the default landing; a carried destination (invite or auth-bounce) wins.
@@ -118,10 +121,5 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
-    }
-
-    private function throttleKey(Request $request): string
-    {
-        return Str::transliterate(Str::lower($request->string('email')) . '|' . $request->ip());
     }
 }

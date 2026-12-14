@@ -21,7 +21,12 @@ class KioskEntryController extends Controller
 {
     public function enter(Request $request): RedirectResponse
     {
-        abort_unless(Cache::add('kiosk-ticket:'.hash('sha256', (string) $request->query('signature')), 1, 150), 403, 'This link was already used.');
+        // Lane sec-signin (W-0655): a used ticket is recorded with the key it names, so the owner sees a copied link.
+        if (! Cache::add('kiosk-ticket:'.hash('sha256', (string) $request->query('signature')), 1, 150)) {
+            $owner = \Illuminate\Support\Str::isUuid((string) $request->query('key')) ? DB::table('api_keys')->where('id', (string) $request->query('key'))->value('user_id') : null;
+            app(\App\Services\Auth\SecretTries::class)->record('kiosk_ticket', 'wrong', (string) $request->query('key'), $request, $owner !== null ? (string) $owner : null);
+            abort(403, 'This link was already used.');
+        }
         $key = DB::table('api_keys')->where('id', (string) $request->query('key'))->whereNull('revoked_at')
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->first();
         abort_unless($key && in_array('kiosk:login', json_decode($key->scopes, true) ?: [], true), 403, 'This key cannot sign in a display.');
