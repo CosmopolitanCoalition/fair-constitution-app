@@ -9,6 +9,8 @@ import GeodataPullPanel from '@/Components/Geodata/GeodataPullPanel.vue'
 import StackedProgressBars from '@/Components/Setup/StackedProgressBars.vue'
 import ScanDetectorBars from '@/Components/Geodata/ScanDetectorBars.vue'
 import { csrfFetch } from '@/lib/csrf'
+// Lane atlas-boot (W-0718): the map background choice, the same form as the Map settings page.
+import BasemapChoiceForm from '@/Components/Map/BasemapChoiceForm.vue'
 
 // Setup wizard: minimal chrome (header + footer, no sidebar), wide canvas.
 defineOptions({
@@ -1249,6 +1251,11 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
                 </template>
+
+                <!-- Lane atlas-boot (W-0718): the map background. The local file, a web tile service, or both. -->
+                <div class="mt-5 pt-5 border-t border-gray-800">
+                    <BasemapChoiceForm :can-edit="true" />
+                </div>
 
                 <!-- LOCAL FOLDER override -->
                 <div class="mt-5 pt-5 border-t border-gray-800">

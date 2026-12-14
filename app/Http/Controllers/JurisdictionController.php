@@ -433,6 +433,12 @@ class JurisdictionController extends Controller
             // snapshot read above). Feeds the sidebar block that links out to
             // the full /reach panel.
             'reach' => $reach,
+            // Lane atlas-boot (W-0721): opening a place that waits in a subtree boot
+            // moves its boot to the front (bounded per person), and the page shows the state.
+            'boot' => app(\App\Services\Activation\BootFront::class)->onOpen(
+                (string) $jurisdiction->id,
+                \App\Http\Controllers\System\BootFrontController::actorKey(request()),
+            ),
             // The place page's bands (operator 2026-09-10): the chamber's seats,
             // a BOUNDED preview of the largest places inside (never enumerate
             // the 951k), and the rail's tool list from the gates above.

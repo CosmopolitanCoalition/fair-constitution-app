@@ -178,6 +178,8 @@ const LAYERS = computed(() => [
 const layerOn = reactive({ nodes: true, people: true, orgs: true, places: true });
 
 function layerCount(key) {
+    // Lane atlas-boot (W-0693): the people layer counts people, not points. Each point is a merged cell.
+    if (key === 'people' && props.map.peopleCount != null) return props.map.peopleCount;
     return (props.map[key] ?? []).length;
 }
 
@@ -456,22 +458,28 @@ function deltaText(d) {
 
 /* ── the map opt-in: the page's ONE mutating control ────────────────────────
    A personal privacy preference on the viewer's own record — a single
-   approximate, nameless, grid-snapped pixel. Opt-out is the default, and being
-   on the map confers no vote, no seat, no advantage. Until the write path
-   lands the control renders honestly unavailable rather than pretending. */
+   approximate, nameless, grid-snapped point. Opt-out is the default, and being
+   on the map confers no vote, no seat, no advantage. Lane atlas-boot (W-0693):
+   the same call puts the viewer on the map and takes them off again. */
 const optInBusy = ref(false);
 const optInSaid = ref(null);
 
 function putMeOnTheMap() {
     if (!props.optIn.available || optInBusy.value) return;
     optInBusy.value = true;
+    const turningOn = !props.optIn.on;
     router.post(
         props.optIn.url,
-        {},
+        { on: turningOn },
         {
             preserveScroll: true,
             onSuccess: () => {
-                optInSaid.value = t('c_system.atlas.optin_said', 'You now appear as a single approximate pixel — grid-snapped, no name attached.');
+                optInSaid.value = turningOn
+                    ? t('c_personal.atb_atlas_on_said')
+                    : t('c_personal.atb_atlas_off_said');
+            },
+            onError: (errors) => {
+                optInSaid.value = errors?.map || t('c_personal.atb_save_failed');
             },
             onFinish: () => {
                 optInBusy.value = false;
@@ -660,11 +668,11 @@ const heroStats = computed(() => {
                 <button
                     type="button"
                     class="btn btn--primary btn--sm"
-                    :disabled="!optIn.available || optIn.on || optInBusy"
+                    :disabled="!optIn.available || optInBusy"
                     @click="putMeOnTheMap"
                 >
                     <Icon name="map-pin" size="sm" />
-                    {{ optIn.on ? t('c_system.atlas.optin_on', 'You are on the map') : t('c_system.atlas.optin_off', 'Put yourself on the map') }}
+                    {{ optIn.on ? t('c_personal.atb_atlas_take_off') : t('c_system.atlas.optin_off', 'Put yourself on the map') }}
                 </button>
             </div>
             <p role="status" class="gloss" style="margin: var(--space-1) 0 0">
