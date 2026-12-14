@@ -75,6 +75,7 @@ class EconomyReconcileCommand extends Command
         $this->info(sprintf('Status: %s. Differences: %d.', $run->status, (int) $run->difference_count));
         if ($run->status === 'failed') {
             $this->error((string) $run->failure);
+            $this->line('Start the same command again, or with --run='.$runId.', to go on from the last page.');
         } elseif ($run->status === 'running') {
             $this->line('Start the same command again, or with --run='.$runId.', to go on.');
         }

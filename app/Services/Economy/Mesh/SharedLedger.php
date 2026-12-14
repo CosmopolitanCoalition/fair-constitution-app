@@ -151,6 +151,12 @@ class SharedLedger
             // taken handle never aborts the posting.
             $from = $this->addresses->ensureAddress('economic_accounts', (string) $wallet->id, (string) $wallet->currency_id);
             $problem = DB::transaction(function () use ($id, $wallet, $amount, $link, $peer, $own, $to, $from) {
+                // The ledger append lock comes first, then the wallet row. Every other writer of a
+                // wallet balance takes the two in this order (LedgerService::post, then the
+                // balance), so a payment and a local transfer of the same wallet never deadlock.
+                if (DB::getDriverName() === 'pgsql') {
+                    DB::statement('SELECT pg_advisory_xact_lock(?)', [LedgerService::APPEND_LOCK_KEY]);
+                }
                 // The wallet row is read under a lock, so two payments at once cannot both spend it.
                 $locked = DB::table('economic_accounts')->where('id', $wallet->id)->lockForUpdate()->first();
                 if ($locked === null || bccomp(self::dec($locked->balance), $amount, 6) === -1) {
@@ -220,16 +226,22 @@ class SharedLedger
         }
         [$status, $body] = $answer;
         $state = is_string($body['state'] ?? null) ? $body['state'] : '';
-        if ($status >= 200 && $status < 300 && $state === 'settled' && ($body['entry'] ?? null) === $id) {
-            $this->settle($id);
+        // A fault while settling or reversing keeps the amount held. The next resend asks again,
+        // and the other node gives the same answer. The page and the resend run never stop on it.
+        try {
+            if ($status >= 200 && $status < 300 && $state === 'settled' && ($body['entry'] ?? null) === $id) {
+                $this->settle($id);
 
-            return true;
-        }
-        if ($status >= 400 && $status < 500 && in_array($state, self::FINAL_STATES, true)) {
-            $reason = is_string($body['reason'] ?? null) && preg_match('/^[a-z_]{2,32}$/', $body['reason']) ? $body['reason'] : $state;
-            $this->reverse($id, $reason);
+                return true;
+            }
+            if ($status >= 400 && $status < 500 && in_array($state, self::FINAL_STATES, true)) {
+                $reason = is_string($body['reason'] ?? null) && preg_match('/^[a-z_]{2,32}$/', $body['reason']) ? $body['reason'] : $state;
+                $this->reverse($id, $reason);
 
-            return true;
+                return true;
+            }
+        } catch (\Throwable $e) {
+            report($e);
         }
 
         return false;
@@ -531,7 +543,10 @@ class SharedLedger
         $afterAt = (string) ($query['after_at'] ?? '');
         $afterId = strtolower((string) ($query['after_id'] ?? ''));
         if (! preg_match(self::TIME_PATTERN, $from) || ! preg_match(self::TIME_PATTERN, $to)
-            || ($afterAt !== '' && ! preg_match(self::TIME_PATTERN, $afterAt)) || ($afterId !== '' && ! Str::isUuid($afterId))) {
+            || ($afterAt !== '' && ! preg_match(self::TIME_PATTERN, $afterAt)) || ($afterId !== '' && ! Str::isUuid($afterId))
+            || (($afterAt === '') !== ($afterId === ''))) {
+            // A cursor is a time and an id together. One without the other is refused: an empty
+            // id would reach the uuid column and fail on Postgres.
             return [422, ['state' => 'invalid']];
         }
         $limit = max(1, min(self::READ_LIMIT, (int) ($query['limit'] ?? self::READ_LIMIT)));
@@ -550,9 +565,11 @@ class SharedLedger
     public function entryPage(string $peer, string $from, string $to, ?string $afterAt, ?string $afterId, int $limit): array
     {
         $q = DB::table(self::TABLE)->where('peer_server_id', strtolower($peer))->where('sent_at', '>=', $from)->where('sent_at', '<=', $to);
-        if ($afterAt !== null) {
+        if ($afterAt !== null && $afterId !== null) {
             $q->where(fn ($w) => $w->where('sent_at', '>', $afterAt)
-                ->orWhere(fn ($e) => $e->where('sent_at', $afterAt)->where('id', '>', (string) $afterId)));
+                ->orWhere(fn ($e) => $e->where('sent_at', $afterAt)->where('id', '>', $afterId)));
+        } elseif ($afterAt !== null) {
+            $q->where('sent_at', '>', $afterAt);
         }
 
         return $q->orderBy('sent_at')->orderBy('id')->limit(max(1, min($limit, self::READ_LIMIT + 1)))->get()

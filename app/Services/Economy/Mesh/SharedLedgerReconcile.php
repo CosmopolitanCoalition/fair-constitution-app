@@ -47,7 +47,10 @@ class SharedLedgerReconcile
         }
     }
 
-    /** Starts a run, or returns the unfinished run for the same node and range. */
+    /**
+     * Starts a run, or returns the unfinished run for the same node and range. A run that stopped
+     * because the other node did not answer is unfinished too: it goes on from its saved cursor.
+     */
     public function start(string $peerServerId, string $from, string $to): ?object
     {
         if (! $this->ready() || ! Str::isUuid($peerServerId)) {
@@ -55,7 +58,7 @@ class SharedLedgerReconcile
         }
         $peer = strtolower($peerServerId);
         $open = DB::table(self::TABLE)->where('peer_server_id', $peer)->where('from_at', $from)->where('to_at', $to)
-            ->where('status', 'running')->orderByDesc('created_at')->first();
+            ->whereIn('status', ['running', 'failed'])->orderByDesc('created_at')->first();
         if ($open !== null) {
             return $open;
         }
@@ -78,6 +81,12 @@ class SharedLedgerReconcile
         $run = Str::isUuid($runId) ? DB::table(self::TABLE)->where('id', $runId)->first() : null;
         if ($run === null) {
             return null;
+        }
+        if ($run->status === 'failed') {
+            // A run that stopped on a page the other node did not answer goes on from its cursor.
+            DB::table(self::TABLE)->where('id', $run->id)->where('status', 'failed')
+                ->update(['status' => 'running', 'failure' => null, 'updated_at' => now()]);
+            $run = DB::table(self::TABLE)->where('id', $runId)->first();
         }
         $pageSize = max(1, min(SharedLedger::READ_LIMIT, $pageSize));
         for ($page = 0; $page < $maxPages && $run->status === 'running'; $page++) {
