@@ -94,9 +94,13 @@ class VoiceCommands
 
         // Lane connections-scopes (W-0509): a spoken command reaches an outside service with the named use "assistant_tools".
         // A use the person did not give answers with the refusal, which names the permission and the page.
-        return \App\Services\Credentials\ServiceUses::forWords(fn () => $this->mail($uid, $t, $text) ?? $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->more($uid, $t) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
+        // Lane layouts-undo (W-0734, W-0735): screen layouts, "back" to the earlier layout and "undo that" come first.
+        // Every other command runs inside around(), which records the state a device, media or mode command replaces.
+        $layouts = app(\App\Services\Display\SpokenLayouts::class);
+
+        return \App\Services\Credentials\ServiceUses::forWords(fn () => $layouts->handle($uid, $t) ?? $layouts->around($uid, $t, fn () => $this->mail($uid, $t, $text) ?? $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->more($uid, $t) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
             ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->sound($uid, $t) ?? $this->things($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->people($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t)
-            ?? app(SpokenRoutines::class)->phrase($uid, $t, $this->tz));
+            ?? app(SpokenRoutines::class)->phrase($uid, $t, $this->tz)));
     }
 
     /** Spoken tasks, routines by name, and text messages. Each lives in its own class. */
