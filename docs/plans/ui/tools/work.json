@@ -29321,8 +29321,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F11, lane 1."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. An officer connects an outside account for the organization on the organization page. Officers and staff with a task use it. A person who leaves cannot. Each use is in a log. OrgAccountsTest passes (3 tests). Remains: No real account has been connected. Accounts that use a stream key or a bot token are not offered for an organization yet. If the officer who added the account is deleted as a user, the stored secret goes too."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "An officer connects an outside account for the organization on the organization page. Officers and staff with a task use it. A person who leaves cannot. Each use is in a log. OrgAccountsTest passes (3 tests).",
+      "remains": "No real account has been connected. Accounts that use a stream key or a bot token are not offered for an organization yet. If the officer who added the account is deleted as a user, the stored secret goes too.",
+      "operator_step": "Enter a developer registration for one service, then connect a test account on an organization page."
     },
     {
       "id": "W-0642",
@@ -29348,8 +29356,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F11, lane 2."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. A queue of outside posts at /workspace/posts with a time and an approval per item. An edit removes the approval. Nothing goes out without one. OutsidePostQueueTest passes (5 tests). Remains: You have not seen it on a screen. The queue does not yet read the organization accounts of W-0641; the follow-up joins them."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A queue of outside posts at /workspace/posts with a time and an approval per item. An edit removes the approval. Nothing goes out without one. OutsidePostQueueTest passes (5 tests).",
+      "remains": "You have not seen it on a screen. The queue does not yet read the organization accounts of W-0641; the follow-up joins them.",
+      "operator_step": "Open /workspace/posts and draft three posts with times."
     },
     {
       "id": "W-0643",
@@ -29378,8 +29394,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F11, lane 3."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. Twelve platform senders: YouTube, Facebook pages, Instagram, Threads, X, LinkedIn, Mastodon, TikTok, Reddit, Discord, Telegram, Twitch. Bluesky is left out. PlatformPostsTest passes (16 tests) against faked services. Remains: No sender has reached a real service; every address and field is unverified. Each platform needs your developer registration and a test account. Not built: TikTok photo posts, Reddit galleries and video, LinkedIn organization pages. Instagram and Threads need the node reachable from the internet."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Twelve platform senders: YouTube, Facebook pages, Instagram, Threads, X, LinkedIn, Mastodon, TikTok, Reddit, Discord, Telegram, Twitch. Bluesky is left out. PlatformPostsTest passes (16 tests) against faked services.",
+      "remains": "No sender has reached a real service; every address and field is unverified. Each platform needs your developer registration and a test account. Not built: TikTok photo posts, Reddit galleries and video, LinkedIn organization pages. Instagram and Threads need the node reachable from the internet.",
+      "operator_step": "Register an app with one platform, enter it on the node, connect a test account and send one test post."
     },
     {
       "id": "W-0644",
@@ -29407,8 +29431,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F11, lane 4."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. Rules per platform for text length, attachments, formats and sizes. A post with a problem cannot be approved and every problem is named. OutsidePostQueueTest passes. Remains: The rule values come from general knowledge and must be checked against each platform. Video length is checked only for content project items."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Rules per platform for text length, attachments, formats and sizes. A post with a problem cannot be approved and every problem is named. OutsidePostQueueTest passes.",
+      "remains": "The rule values come from general knowledge and must be checked against each platform. Video length is checked only for content project items.",
+      "operator_step": "Write a post that is too long for one platform and see the problem named."
     },
     {
       "id": "W-0645",
@@ -29436,8 +29468,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F11, lane 5."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. A schedule for a room broadcast with a start time, an end time and saved targets. It uses the same start and stop as the page. ScheduledBroadcastTest passes (7 tests). Remains: No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. Two schedules of one person can overlap in one room."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A schedule for a room broadcast with a start time, an end time and saved targets. It uses the same start and stop as the page. ScheduledBroadcastTest passes (7 tests).",
+      "remains": "No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. Two schedules of one person can overlap in one room.",
+      "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room."
     },
     {
       "id": "W-0646",
@@ -29463,8 +29503,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F11, lane 6."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. A deck in a content project: built from a concept by your model, or from a template with no model. An editor, a present view with arrow keys, and Export PDF through the print dialog. DeckFactoryTest passes (8 tests). Remains: You have not seen it on a screen. The PDF comes from the browser print dialog; no direct file. Removing a deck asks for no confirmation."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A deck in a content project: built from a concept by your model, or from a template with no model. An editor, a present view with arrow keys, and Export PDF through the print dialog. DeckFactoryTest passes (8 tests).",
+      "remains": "You have not seen it on a screen. The PDF comes from the browser print dialog; no direct file. Removing a deck asks for no confirmation.",
+      "operator_step": "Open a content project, build a deck from a few lines and export the PDF."
     },
     {
       "id": "W-0647",
