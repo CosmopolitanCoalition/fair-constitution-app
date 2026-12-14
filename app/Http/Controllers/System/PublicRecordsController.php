@@ -45,6 +45,31 @@ class PublicRecordsController extends Controller
         $kinds         = array_values(array_filter((array) $request->query('kinds', [])));
         $legislatureId = (string) $request->query('legislature', '');
 
+        // Lane which-box (W-0550): a box that does not keep the community record shows the newest
+        // public records of a linked node, marked with that node, or a plain message that names
+        // what is missing. A box that keeps it reads its own record below, as before.
+        $nodeSource = app(\App\Services\Node\PageSource::class)->publicRecords($request->user(), $q, array_values(array_filter($kinds, 'is_string')));
+        if ($nodeSource !== null) {
+            $records = $nodeSource['records'];
+            unset($nodeSource['records']);
+
+            return Inertia::render('System/PublicRecords', [
+                'surface' => SurfaceMeta::for('system/public-records'),
+                'records' => ['data' => $records, 'next_cursor' => null, 'prev_cursor' => null],
+                'filters' => [
+                    'modules' => [],
+                    'legislatures' => [],
+                    'kinds' => PublicRecord::KINDS,
+                    'active' => ['q' => $q, 'kinds' => $kinds, 'legislature' => ''],
+                ],
+                'stats' => ['total' => 0, 'acts' => 0, 'votes' => 0, 'statements' => 0],
+                'composer' => ['legislatures' => [], 'subjects' => []],
+                'can' => ['statement' => false],
+                'urls' => ['statement' => '/system/public-records/statements'],
+                'node_source' => $nodeSource,
+            ]);
+        }
+
         $page = PublicRecord::query()
             ->when($kinds !== [], fn ($query) => $query->whereIn('kind', $kinds))
             ->when($legislatureId !== '', fn ($query) => $query->where('legislature_id', $legislatureId))

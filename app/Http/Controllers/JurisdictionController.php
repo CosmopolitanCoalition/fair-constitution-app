@@ -27,6 +27,21 @@ class JurisdictionController extends Controller
             return $this->operationsIndex($request);
         }
 
+        // Lane which-box (W-0550): a box that does not keep the community record shows the
+        // communities from a linked node, marked with that node, or a plain message that names
+        // what is missing. A box that keeps it reads its own tables below, as before.
+        $nodeSource = app(\App\Services\Node\PageSource::class)->communityList($request->user());
+        if ($nodeSource !== null) {
+            return Inertia::render('Jurisdictions/Browse', [
+                'places' => ['data' => [], 'current_page' => 1, 'next_page_url' => null, 'prev_page_url' => null],
+                'parent' => null,
+                'jurisdictionContext' => null,
+                'filters' => ['search' => ''],
+                'scope' => 'roots',
+                'node_source' => $nodeSource,
+            ]);
+        }
+
         $request->validate([
             'parent' => ['nullable', 'string', 'max:255'],
             'search' => ['nullable', 'string', 'max:120'],
