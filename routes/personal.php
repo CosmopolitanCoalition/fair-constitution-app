@@ -176,3 +176,6 @@ Route::middleware('api.key:assistant:voice')->prefix('rooms')->group(function ()
     Route::post('/turns/{turn}/answer', [$rv, 'answer'])->whereUuid('turn')->middleware('throttle:120,1,jv-rmb-answer');
     Route::post('/turns/{turn}/end', [$rv, 'end'])->whereUuid('turn')->middleware('throttle:120,1,jv-rmb-end');
 });
+
+// Lane assistant-modes (W-0733): the room voice loop reads the mode of its display, for the primed words and dictation.
+Route::middleware('api.key:assistant:voice')->get('/assistant/mode', [\App\Http\Controllers\Personal\Api\AssistantModeApiController::class, 'show'])->middleware('throttle:120,1,amd-api-mode');

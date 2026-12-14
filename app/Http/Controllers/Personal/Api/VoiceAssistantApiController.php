@@ -84,6 +84,22 @@ class VoiceAssistantApiController extends Controller
         if ($answered === null && ! empty($data['wakeless'])) {
             return response()->json(['mode' => 'ignored', 'text' => '', 'speech' => '', 'follow' => false, 'approval_window' => 0]);
         }
+        // Lane assistant-modes (W-0733): the mode of the display this key speaks through. A mode name changes the mode. In a
+        // dictation mode the words are typed into the focused field and only the words that end dictation act. Other words are
+        // read against the mode's primed words and go on. Dictated text is not kept in the conversation.
+        if ($answered === null) {
+            $moded = rescue(fn () => app(\App\Services\Assistant\Modes\ModeVoice::class)->turn($uid, $keyId, $data['message']), null);
+            if (is_array($moded) && $moded['reply'] !== null) {
+                if ($moded['reply']['mode'] !== 'dictation') {
+                    $keep($moded['reply']['speech']);
+                }
+
+                return response()->json($moded['reply']);
+            }
+            if (is_array($moded)) {
+                $data['message'] = $moded['message'];
+            }
+        }
         if ($answered !== null) {
             $said = $sealed($answered['said']);
             $keep($said, $answered['tool']);

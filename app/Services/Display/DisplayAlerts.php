@@ -63,9 +63,14 @@ class DisplayAlerts
             throw new InvalidArgumentException('An alert needs a title.');
         }
         $id = (string) Str::uuid();
+        $presentation = in_array($presentation, self::PRESENTATIONS, true) ? $presentation : ($level === 'urgent' ? 'full' : 'banner');
+        // Lane assistant-modes (W-0733): taking the whole screen unasked is for a top-priority alert only. Any other alert is a banner.
+        if ($presentation === 'full' && ! ScreenGuard::mayTakeScreen($level)) {
+            $presentation = 'banner';
+        }
         DB::table('display_alerts')->insert([
             'id' => $id, 'level' => $level,
-            'presentation' => in_array($presentation, self::PRESENTATIONS, true) ? $presentation : ($level === 'urgent' ? 'full' : 'banner'),
+            'presentation' => $presentation,
             'title' => $title, 'body' => trim($body) === '' ? null : mb_substr(trim($body), 0, 2000),
             'audience_kind' => $audienceKind, 'audience_id' => $audienceKind === 'node' ? null : $audienceId,
             'source' => mb_substr(trim($source) !== '' ? trim($source) : 'system', 0, 40), 'created_by' => $byUserId,

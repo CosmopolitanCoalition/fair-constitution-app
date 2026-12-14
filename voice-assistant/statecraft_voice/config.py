@@ -33,6 +33,10 @@ DEFAULTS = {
     "miss_say": True,
     "speaker_wait_s": 8.0,       # wait for a tap on the screen when the speaker match is weak (W-0538); 0 does not wait
     "rooms": True,               # room-behaviour lane: ask the node which microphone answers and lower the room's sound
+    # Lane assistant-modes (W-0733): the mode of the display. The primed words of the mode go to speech to text as a hint.
+    "prime_stt": True,           # give the speech recognition the primed words of the mode
+    "prime_chars": 200,          # longest hint; Whisper reads about 220 tokens of hint at most
+    "dictate_wait_s": 12.0,      # in a dictation mode: wait this long for the next phrase before the microphone closes
 }
 
 

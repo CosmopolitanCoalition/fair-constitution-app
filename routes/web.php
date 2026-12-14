@@ -374,6 +374,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/settings/voice-print', [$pas, 'delete'])->middleware('throttle:20,1,pas-print-delete')->name('settings.voice-print.delete');
 });
 
+// Lane assistant-modes (W-0733): the modes settings page, and the mode of this display by a key or by touch.
+Route::middleware('auth')->group(function () {
+    $amd = \App\Http\Controllers\Personal\AssistantModesController::class;
+    Route::get('/settings/assistant-modes', [$amd, 'page'])->name('settings.assistant-modes');
+    Route::get('/settings/assistant-modes/data', [$amd, 'data'])->middleware('throttle:60,1,amd-data')->name('settings.assistant-modes.data');
+    Route::put('/settings/assistant-modes/idle', [$amd, 'setIdle'])->middleware('throttle:10,1,amd-idle')->name('settings.assistant-modes.idle');
+    Route::put('/settings/assistant-modes/{key}', [$amd, 'save'])->where('key', '[a-z][a-z0-9_]{1,39}')->middleware('throttle:30,1,amd-save')->name('settings.assistant-modes.save');
+    Route::delete('/settings/assistant-modes/{key}', [$amd, 'remove'])->where('key', '[a-z][a-z0-9_]{1,39}')->middleware('throttle:30,1,amd-remove')->name('settings.assistant-modes.remove');
+    Route::put('/display/mode', [$amd, 'choose'])->middleware('throttle:60,1,amd-use')->name('display.mode.use');
+    Route::put('/display/mode/default', [$amd, 'setDefault'])->middleware('throttle:20,1,amd-default')->name('display.mode.default');
+    Route::post('/display/mode/touch', [$amd, 'touch'])->middleware('throttle:30,1,amd-touch')->name('display.mode.touch');
+});
+
 // Send to screen (W-0591): a screen takes its next act, once. The same call marks a paired screen as online.
 Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/acts/take', [\App\Http\Controllers\Device\ScreenActController::class, 'take'])->middleware('throttle:120,1,jv-sts-take')->name('display.acts.take');

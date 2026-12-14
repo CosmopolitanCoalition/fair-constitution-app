@@ -29,7 +29,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import apps, audio, failures, listening, rooms, screen, speaker, wyoming
+from . import apps, audio, failures, listening, modes, rooms, screen, speaker, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
@@ -266,12 +266,13 @@ class Phrases:
 
     def _one(self, pcm):
         port = settings()["live_port"]
+        hint = modes.prompt()   # assistant-modes lane: the words of the display's mode are heard first
         if port:
             try:
-                return wyoming.transcribe(pcm + bytes(RATE), port=port)   # half a second of quiet flushes the last word
+                return wyoming.transcribe(pcm + bytes(RATE), port=port, prompt=hint)   # half a second of quiet flushes the last word
             except Exception as e:
                 log("streaming speech to text failed:", type(e).__name__)
-        return wyoming.transcribe(pcm)
+        return wyoming.transcribe(pcm, prompt=hint)
 
     def _run(self):
         while True:
@@ -372,6 +373,7 @@ def route(text, wakeless=False):
         log("route: statecraft not reachable:", type(e).__name__)
         code = failures.for_exception(e)
         return {"speech": failures.sentence(code), "follow": False, "window": 0, "fault": code, "ignored": False}
+    modes.take(j)   # assistant-modes lane: every answer carries the mode of the display when it changed
     if j.get("mode") == "ignored":
         log("route: words without the wake word were not an answer")
         return {"speech": "", "follow": False, "window": 0, "fault": None, "ignored": True}
@@ -399,6 +401,7 @@ def turn(mic, first, window=0):
         audio.stop_speech()
         time.sleep(0.25)
     if first:
+        modes.fetch()   # assistant-modes lane: the mode of the display, for the primed words and dictation
         publish("listening")
         audio.chime(True)
     else:
@@ -406,8 +409,11 @@ def turn(mic, first, window=0):
             time.sleep(0.2)
         time.sleep(0.8 if not window else 0.2)
     mic.drain()
+    dictating = modes.dictating() and not window   # assistant-modes lane: every phrase is text, only the end words act
     if window:
         wait = float(window)
+    elif dictating and not first:
+        wait = float(cfg["dictate_wait_s"])
     else:
         wait = cfg["wait_s"] if first else float(cfg["followup_s"])
     silence = int(cfg["silence_ms"])
@@ -427,7 +433,7 @@ def turn(mic, first, window=0):
         log("turn: nothing heard")
         return done
     norm = re.sub(r"\s+", " ", re.sub(r"[^a-z ]", "", text.lower())).strip()
-    if not window and (CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))):
+    if not window and not dictating and (CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))):
         log("cancel word: nothing sent")
         audio.stop_speech()
         publish("idle")
@@ -440,17 +446,17 @@ def turn(mic, first, window=0):
         return done
     log("heard: %d words" % len(text.split()))
     publish("thinking", text)
-    if not window and DICTATE.match(norm):
+    if not window and not dictating and DICTATE.match(norm):
         dictate(mic)
         return done
-    if not window and LEARN.match(norm):
+    if not window and not dictating and LEARN.match(norm):
         learn_voice(mic)
         return done
     if window:   # the wait for a yes or no: nobody is asked who speaks, the session is the same
         LAST["pcm"] = b""
     else:
         ask_who()
-    reply = None if window else local_intent(norm)
+    reply = None if (window or dictating) else local_intent(norm)
     ans = {"speech": reply, "follow": False, "window": 0, "fault": None, "ignored": False}
     if reply is None:
         t_rt = time.time()
@@ -611,7 +617,8 @@ def main():
                     continue
                 if not res["follow"]:   # the answer asked nothing: the microphone closes
                     break
-                if float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"]):
+                # assistant-modes lane: a dictation keeps the microphone open until its end words or a long quiet.
+                if not modes.dictating() and (float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"])):
                     break
         finally:
             # The return step always runs: the room's sound comes back after the answer is read.
