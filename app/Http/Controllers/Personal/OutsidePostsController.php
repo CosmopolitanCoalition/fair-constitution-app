@@ -32,7 +32,9 @@ class OutsidePostsController extends Controller
     public function page(Request $r)
     {
         $user = $r->user();
-        $queue = $this->posts->listing($user, (string) $r->query('owner', 'me')) ?? $this->posts->listing($user, 'me');
+        // A repeated or nested "owner" in the address is not a string. It falls back to the person's own queue.
+        $owner = $r->query('owner');
+        $queue = $this->posts->listing($user, is_string($owner) ? mb_substr($owner, 0, 40) : 'me') ?? $this->posts->listing($user, 'me');
 
         return Inertia::render('Personal/OutsidePosts', [
             'queue' => $queue,
