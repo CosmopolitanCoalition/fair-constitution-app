@@ -67,4 +67,19 @@ return [
         // A voice display that reported within this many minutes is active.
         'active_minutes' => (int) env('ASSISTANT_VOICE_ACTIVE_MINUTES', 10),
     ],
+    // Lane voice-satellite (W-0726): the bounds of the audio a voice satellite sends to the node and asks back.
+    'satellite' => [
+        // The largest piece of request audio in one call, in bytes.
+        'chunk_max_bytes' => (int) env('VOICE_SAT_CHUNK_MAX_BYTES', 65536),
+        // The longest request, in seconds of audio.
+        'max_seconds' => (int) env('VOICE_SAT_MAX_SECONDS', 60),
+        // The sample rates the node takes, comma separated. The audio is mono 16-bit.
+        'rates' => (string) env('VOICE_SAT_RATES', '16000'),
+        // Seconds the node holds the pieces of one request before the request is sent. Unsent pieces are dropped after this.
+        'chunk_keep_s' => (int) env('VOICE_SAT_CHUNK_KEEP_S', 60),
+        // The longest text the node turns into speech for a satellite, in characters.
+        'speak_max_chars' => (int) env('VOICE_SAT_SPEAK_MAX_CHARS', 1200),
+        // The largest speech reply, in bytes.
+        'reply_max_bytes' => (int) env('VOICE_SAT_REPLY_MAX_BYTES', 8388608),
+    ],
 ];

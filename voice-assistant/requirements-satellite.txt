@@ -1,0 +1,3 @@
+# Lane voice-satellite (W-0726): only what satellite mode needs. The wake word runs on the board.
+# No speech to text and no text to speech: the node does both. Everything else is the Python standard library.
+pymicro-wakeword==2.0.0

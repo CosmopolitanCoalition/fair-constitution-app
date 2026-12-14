@@ -227,6 +227,8 @@ class DevicePairing
                 'collected' => $d->status === 'paired',
                 'paired_at' => $d->approved_at,
                 'last_seen_at' => $key?->last_used_at,
+                // Lane voice-satellite (W-0726): the device sends its spoken requests to the node as audio.
+                'satellite' => ! empty($d->satellite_at ?? null),
             ];
         })->filter()->values();
     }

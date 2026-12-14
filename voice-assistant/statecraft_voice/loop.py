@@ -32,6 +32,7 @@ from datetime import datetime
 from . import apps, audio, failures, listening, modes, rooms, screen, sounds, speaker, voices, wakewords, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 from . import notices  # lane notifier (W-0736)
+from . import satellite  # lane voice-satellite (W-0726)
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
 STATE = os.path.join(STATE_DIR, "loop.json")
@@ -223,7 +224,9 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
     SPEECH, QUIET = thresholds()
     if not before:
         publish(state, window=window)
-    phrases, seg = Phrases(before), None
+    # Lane voice-satellite (W-0726): a satellite writes nothing down. The node turns the audio into text.
+    sat = satellite.on()
+    phrases, seg, start_at = (satellite.NoWords() if sat else Phrases(before)), None, None
     log("record: speech above %d, quiet below %d (noise floor %d)" % (SPEECH, QUIET, FLOOR["v"]))
     while time.time() - t0 < limit:
         c = mic.get(0.5)
@@ -238,6 +241,7 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
                 started = True
                 if seg is None:
                     seg = max(0, len(buf) - CHUNK * 6)   # about 0.4 s before the first loud sound
+                    start_at = seg if start_at is None else start_at
             last_loud = now
         else:
             loud_run = 0
@@ -263,7 +267,8 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
         phrases.add(bytes(buf[seg:]))
     text = clean(phrases.finish())
     LAST["stt_failed"] = phrases.failed > 0 and not text
-    LAST["pcm"] = bytes(buf)
+    # A satellite sends the request from shortly before the first loud sound. The quiet before it is not sent.
+    LAST["pcm"] = bytes(buf[start_at or 0:]) if sat else bytes(buf)
     log("speech to text finished %.1f s after you stopped" % (time.time() - t_stop))
     return text, True, secs
 
@@ -438,6 +443,8 @@ def turn(mic, first, window=0):
     t_rec = time.time()
     text, heard, secs = record(mic, wait, silence, state="waiting" if window else "listening", window=window or None)
     log("listened %.1f s (%.1f s of audio)" % (time.time() - t_rec, secs))
+    if satellite.on():   # lane voice-satellite (W-0726): the request goes to the node as audio
+        return satellite_turn(heard, window, done)
     if not text and heard and first and secs < 4 and not LAST["stt_failed"]:   # only the wake word was said: listen once more
         mic.drain()
         text, heard, secs = record(mic, 6.0, silence)
@@ -481,6 +488,11 @@ def turn(mic, first, window=0):
         t_rt = time.time()
         ans = route(text, wakeless=bool(window))
         log("route took %.1f s" % (time.time() - t_rt))
+    return answer_out(ans, text, done)
+
+
+def answer_out(ans, text, done):
+    """Plays and says one answer of the node, and shows it. Used by a full box and by a satellite."""
     if ans["ignored"]:
         publish("idle")
         return done
@@ -499,6 +511,33 @@ def turn(mic, first, window=0):
         # brain-voices lane: the sentence is said in the voice of the brain that answered
         sounds.deliver(sound, said, sounds.play, lambda t: say(t, ans.get("voice")))
     return {"follow": ans["follow"], "window": ans["window"], "fault": None}
+
+
+def satellite_turn(heard, window, done):
+    """Lane voice-satellite (W-0726): sends the recorded request to the node and plays the answer.
+    The audio is held in memory only, and dropped when it is sent."""
+    pcm, LAST["pcm"] = LAST["pcm"], b""
+    if not heard or not pcm:
+        publish("idle")
+        log("turn: nothing heard")
+        return done
+    publish("thinking")
+    t_rt = time.time()
+    zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
+    ans = satellite.ask(pcm, SESSION["id"], wakeless=bool(window), history=list(HISTORY), tz=zone)
+    pcm = None
+    log("satellite turn took %.1f s" % (time.time() - t_rt))
+    heard_text = ans.get("heard") or ""
+    if heard_text and not ans["ignored"] and not ans["fault"]:
+        HISTORY.append({"role": "user", "text": heard_text})
+        HISTORY.append({"role": "assistant", "text": ans["speech"]})
+    target = ans.get("open")
+    if target:
+        try:
+            apps.close() if target == "close" else apps.show(target)
+        except OSError as e:
+            log("could not open the app:", type(e).__name__)
+    return answer_out(ans, heard_text, done)
 
 
 def learn_voice(mic):
@@ -568,7 +607,13 @@ def main():
     api_key()   # fails early and clearly if the key file is missing
     mic, det = Mic(), Detectors()
     audio.ON_FAIL["fn"] = lambda code: fault(code, speak=False)
-    voices.start()   # brain-voices lane: tell the node which voices this box has
+    if satellite.on():
+        # Lane voice-satellite (W-0726): the node makes the speech, and the box asks the node for its bounds.
+        audio.SOURCE["fn"] = satellite.speech
+        satellite.start()
+        log("satellite mode: speech to text and speech output run on the node")
+    else:
+        voices.start()   # brain-voices lane: tell the node which voices this box has
     publish("idle")
     last_end = 0.0
     notices.start()   # lane notifier (W-0736): ask the node for lines to say

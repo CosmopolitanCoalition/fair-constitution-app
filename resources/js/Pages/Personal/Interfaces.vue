@@ -205,6 +205,8 @@ const prsOwnerOf = d => (d.owner_type === 'person' ? (d.mine ? t('c_personal.prs
                     <span>
                         <strong>{{ d.name }}</strong>
                         <span class="muted"> · {{ t(`c_personal.ifc_kind_${d.kind}`) }} · {{ t(`c_personal.ifc_allow_${d.allowed}`) }}<template v-if="d.layout === 'car'"> · {{ t('c_personal.dvs_layout_car') }}</template></span>
+                        <!-- Lane voice-satellite (W-0726): a board that sends its spoken requests to the node as audio. -->
+                        <template v-if="d.satellite"> <span class="settings-pill" :title="t('c_personal.vst_badge_hint')">{{ t('c_personal.vst_badge') }}</span></template>
                         <br>
                         <span v-if="!d.collected" class="settings-pill">{{ t('c_personal.ifc_device_waiting') }}</span>
                         <span v-else class="muted">{{ d.last_seen_at ? t('c_personal.ifc_device_seen', { when: when(d.last_seen_at) }) : t('c_personal.ifc_device_never') }}</span>

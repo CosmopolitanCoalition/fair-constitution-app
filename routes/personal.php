@@ -204,3 +204,12 @@ Route::middleware('api.key:assistant:voice')->prefix('rooms')->group(function ()
 
 // Lane assistant-modes (W-0733): the room voice loop reads the mode of its display, for the primed words and dictation.
 Route::middleware('api.key:assistant:voice')->get('/assistant/mode', [\App\Http\Controllers\Personal\Api\AssistantModeApiController::class, 'show'])->middleware('throttle:120,1,amd-api-mode');
+
+// Lane voice-satellite (W-0726): a small board hears the wake word and sends the request to the node as audio. The node turns it into text, answers, and turns the answer into speech.
+Route::middleware('api.key:assistant:voice')->prefix('assistant/satellite')->group(function () {
+    $vst = \App\Http\Controllers\Personal\Api\VoiceSatelliteApiController::class;
+    Route::get('/hello', [$vst, 'hello'])->middleware('throttle:30,1,vst-hello');
+    Route::post('/audio', [$vst, 'audio'])->middleware('throttle:900,1,vst-audio');
+    Route::post('/turn', [$vst, 'turn'])->middleware([\App\Http\Middleware\AttachVoiceConfirm::class.':voice', 'throttle:30,1,vst-turn']);
+    Route::post('/speak', [$vst, 'speak'])->middleware('throttle:60,1,vst-speak');
+});

@@ -41,6 +41,15 @@ DEFAULTS = {
     "prime_stt": True,           # give the speech recognition the primed words of the mode
     "prime_chars": 200,          # longest hint; Whisper reads about 220 tokens of hint at most
     "dictate_wait_s": 12.0,      # in a dictation mode: wait this long for the next phrase before the microphone closes
+    # Lane voice-satellite (W-0726): "full" runs speech to text and text to speech on this box.
+    # "satellite" runs only the wake word and sends the request to the node as audio (satellite.py).
+    "mode": "full",
+    "room": "",                  # the room this box was paired for; the node refuses another room. Empty sends none.
+    "sat_chunk_bytes": 32000,    # bytes of audio in each piece sent to the node (one second at 16 kHz)
+    "sat_tries": 3,              # tries to send the audio before the box says it cannot reach the node
+    "sat_retry_s": 0.5,          # the first wait before a try again; each wait doubles
+    "sat_backoff_max_s": 60.0,   # the longest wait between two checks while the node is away
+    "sat_timeout_s": 60.0,       # seconds one call to the node may take
 }
 
 

@@ -321,6 +321,8 @@ class DeviceIdentity
                     'id' => (string) $r->id, 'name' => (string) $r->name, 'kind' => (string) $r->kind, 'allowed' => (string) $r->allowed,
                     'layout' => DevicePairing::layout($r->layout ?? null), 'collected' => true,
                     'paired_at' => $r->approved_at, 'last_seen_at' => $key->last_used_at,
+                    // Lane voice-satellite (W-0726): the device sends its spoken requests to the node as audio.
+                    'satellite' => ! empty($r->satellite_at ?? null),
                 ] + self::identity($r, $uid) + ['mine' => false, 'manage' => $this->manageable($user, (string) $r->id) !== null];
             }
         }

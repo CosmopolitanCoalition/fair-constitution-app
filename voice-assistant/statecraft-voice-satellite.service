@@ -1,0 +1,17 @@
+# Lane voice-satellite (W-0726). User service of a voice satellite. install-satellite.sh writes this file
+# to ~/.config/systemd/user/ with the folders of this box in place of @APP@ and @VENV@.
+# Needs: the key file at ~/.config/statecraft-voice/api_key (made by pairing), ffmpeg, PipeWire.
+[Unit]
+Description=Statecraft voice satellite (wake word on this board, speech on the node)
+After=pipewire.service pipewire-pulse.service network-online.target
+Wants=pipewire-pulse.service
+
+[Service]
+WorkingDirectory=@APP@
+Environment=STATECRAFT_VOICE_MODE=satellite
+ExecStart=@VENV@/bin/python -u -m statecraft_voice
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

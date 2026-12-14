@@ -8757,5 +8757,7 @@
   "lrn_settings_record_translation_s2_detail": "Select Save. The node then translates the records part by part.",
   "lrn_settings_record_translation_s3_do": "Repeat the parts that failed.",
   "lrn_settings_record_translation_s3_detail": "Select Try the failed parts again.",
-  "lrn_settings_record_translation_not": "This page does not change the language of the menus. To do that, open Interfaces."
+  "lrn_settings_record_translation_not": "This page does not change the language of the menus. To do that, open Interfaces.",
+  "vst_badge": "Voice satellite",
+  "vst_badge_hint": "This device hears the wake word and sends what you say to this node. The node writes it down, answers and speaks the answer."
 }
