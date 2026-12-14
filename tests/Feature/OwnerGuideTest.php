@@ -58,6 +58,8 @@ class OwnerGuideTest extends TestCase
             $t->timestamps();
             $t->softDeletes();
         });
+        // The page shell reads the build manifest. A test box may have no build.
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
     }
 
