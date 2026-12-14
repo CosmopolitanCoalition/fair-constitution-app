@@ -65,7 +65,14 @@ final class PageTooLong
             ], 503, ['Retry-After' => '30']);
         }
 
-        $again = $state->isSafe() ? $request->fullUrl() : url()->previous();
+        // A write is not repeated by a link. Its "try again" goes back to the page before, on this
+        // site only: the Referer header is the caller's to set.
+        $again = $request->fullUrl();
+        if (! $state->isSafe()) {
+            $home = url('/');
+            $previous = url()->previous($home);
+            $again = ($previous === $home || str_starts_with($previous, rtrim($home, '/').'/')) ? $previous : $home;
+        }
         $html = '<!DOCTYPE html><html lang="'.e(str_replace('_', '-', app()->getLocale())).'"><head><meta charset="utf-8">'
             .'<meta name="viewport" content="width=device-width, initial-scale=1">'
             .'<title>'.e(__('This page took too long')).'</title>'

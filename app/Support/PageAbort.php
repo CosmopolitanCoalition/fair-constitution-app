@@ -23,7 +23,8 @@ use Illuminate\Support\Facades\Event;
  * Limits on the database session (PostgreSQL only; other drivers are recorded, not changed):
  *  - statement_timeout: a reading page (GET, HEAD, OPTIONS) gets cga.page_abort.read_statement_ms.
  *    A request that changes data gets cga.page_abort.write_statement_ms, 0 by default, so its
- *    statements are never cut. A named route in cga.page_abort.route_ms, or a route with the
+ *    statements are never cut. A reading page that has written gets the write limit for every
+ *    later statement. A named route in cga.page_abort.route_ms, or a route with the
  *    RaisePageLimit middleware, gets a higher number.
  *  - client_connection_check_interval: while a statement runs, the database checks that the web
  *    worker is still connected. When the worker has ended, the statement is cancelled and an open
@@ -66,6 +67,9 @@ final class PageAbort
 
     /** @var array<string, int> connection name => statement limit now set on its session */
     private array $applied = [];
+
+    /** @var array<string, int> connection name => id of the PDO session that carries the limit */
+    private array $appliedPdo = [];
 
     /** @var array<string, array{pdo: int, st: string, cc: string}> settings before the request (console runs only) */
     private array $saved = [];
@@ -187,7 +191,8 @@ final class PageAbort
     /** The statement limit in force for this request, in milliseconds. 0 = no limit. */
     public function statementMs(): int
     {
-        if (! $this->safe) {
+        if (! $this->safe || $this->wrote) {
+            // A reading page that has started to write keeps the write limit for its later statements.
             return max(0, (int) config('cga.page_abort.write_statement_ms', 0));
         }
         $base = max(0, (int) config('cga.page_abort.read_statement_ms', 60000));
@@ -276,9 +281,6 @@ final class PageAbort
     {
         $name = $connection->getName();
         $ms = $this->statementMs();
-        if (array_key_exists($name, $this->applied) && $this->applied[$name] === $ms) {
-            return;
-        }
         if ($connection->getDriverName() !== 'pgsql') {
             // Only PostgreSQL has these session settings. The number is recorded for the tests.
             $this->applied[$name] = $ms;
@@ -289,6 +291,9 @@ final class PageAbort
         try {
             $pdo = $connection->getPdo();
             if (! $pdo instanceof \PDO) {
+                return;
+            }
+            if (array_key_exists($name, $this->applied) && $this->applied[$name] === $ms && ($this->appliedPdo[$name] ?? null) === spl_object_id($pdo)) {
                 return;
             }
             if (app()->runningInConsole() && ! isset($this->saved[$name])) {
@@ -312,7 +317,14 @@ final class PageAbort
             // pg_settings holds only the settings this server knows, so an older server skips the
             // connection check without an error that would break an open transaction.
             $pdo->query("SELECT set_config(name, CASE name{$cases} END, false) FROM pg_settings WHERE name IN ({$names})");
+            if ($ms === 0 && ($this->applied[$name] ?? 0) > 0 && ($this->appliedPdo[$name] ?? null) === spl_object_id($pdo)) {
+                // This session carries the reading limit of this request and the request now writes:
+                // back to the session's own limit, so the write is not cut.
+                $pdo->query('RESET statement_timeout');
+            }
             $this->applied[$name] = $ms;
+            // A reconnect (lost connection, DB::reconnect) gives a new session without the limits.
+            $this->appliedPdo[$name] = spl_object_id($pdo);
         } catch (\Throwable) {
             // The statement still runs. The server-side limits (php-fpm, nginx) still apply.
         }

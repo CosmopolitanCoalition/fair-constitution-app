@@ -107,6 +107,11 @@ class PageAbortTest extends TestCase
         Route::post('/_pgb/limits', $limits)->name('pgb.limits.write');
         Route::get('/_pgb/raised', $limits)->middleware(RaisePageLimit::class.':300')->name('pgb.raised');
         Route::get('/_pgb/named', $limits)->name('pgb.named');
+        Route::get('/_pgb/write-then-limits', function () use ($limits) {
+            DB::table('pgb_items')->insert(['label' => 'stamp']);
+
+            return $limits();
+        })->name('pgb.write_then_limits');
 
         // A page that opens a transaction and never closes it.
         Route::get('/_pgb/left-open', function () {
@@ -194,6 +199,13 @@ class PageAbortTest extends TestCase
 
         $write = $this->postJson('/_pgb/limits')->assertOk()->json();
         $this->assertSame(0, $write['statement_ms'], 'A write is never cut by a statement limit by default.');
+    }
+
+    public function test_a_reading_page_that_has_written_gets_the_write_limit_after(): void
+    {
+        $after = $this->getJson('/_pgb/write-then-limits')->assertOk()->json();
+        $this->assertSame(0, $after['statement_ms'], 'The statements after a write are not cut.');
+        $this->assertSame(0, $after['applied'][DB::connection()->getName()]);
     }
 
     public function test_a_raised_route_number_is_honoured(): void
