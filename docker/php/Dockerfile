@@ -75,13 +75,19 @@ COPY docker/php/entrypoint.sh /usr/local/bin/fc-entrypoint.sh
 RUN chmod +x /usr/local/bin/fc-entrypoint.sh
 ENTRYPOINT ["/usr/local/bin/fc-entrypoint.sh"]
 
-# ─── Composer (latest) ────────────────────────────────────────
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# ─── Composer 2 ───────────────────────────────────────────────
+# Lane sec-box (W-0661): the major version is named, so a new major cannot arrive unseen.
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # ─── Node.js 22 LTS (for Vite/npm inside container) ──────────
-RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
-    && apt-get install -y nodejs \
-    && rm -rf /var/lib/apt/lists/*
+# Lane sec-box (W-0661): Node comes from the official Node image, as Composer does above.
+# The image is fetched by its tag and checked by its digest like every other image. No
+# script from the network runs in a shell during the build.
+COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -sf ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -sf ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+    && node --version && npm --version
 
 # ─── lego (ACME client for the broker.tls role; DNS-01 via Cloudflare) ────────
 # Baked into the image so a volunteer who adopts the broker role never installs a

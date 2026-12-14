@@ -138,8 +138,16 @@ class H(BaseHTTPRequestHandler):
 
     def _auth(self):
         given = self.headers.get("X-Device-Token", "")
-        if not hmac.compare_digest(given, token()):
+        # Lane sec-box (W-0659): an empty or missing token file refuses every call. Before, an empty
+        # file matched a call that sent no token at all.
+        try:
+            want = token()
+        except (OSError, ValueError):  # ValueError: a token file that is not text
+            want = ""
+        if not want or not hmac.compare_digest(given.encode("utf-8", "replace"), want.encode("utf-8", "replace")):
             time.sleep(0.5)
+            # The refusal is written to the service log (the journal); the token is never written.
+            print("refused: no valid token from %s %s" % (self.client_address[0], self.path.split("?")[0][:80]), flush=True)
             self._send(401, {"error": "token"})
             return False
         return True

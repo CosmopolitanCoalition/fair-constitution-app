@@ -24,6 +24,9 @@ services:
   # Started by deploy.sh with `--profile voice up -d --force-recreate livekit`.
 
   edge:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: caddy:2-alpine
     container_name: ${CONTAINER_PREFIX:-fc}_edge
     # In the closed memory budget (WoS 2026-09-08: it ran with NO cap). Derived by get-started

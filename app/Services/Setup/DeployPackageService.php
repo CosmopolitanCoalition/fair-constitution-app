@@ -83,9 +83,12 @@ class DeployPackageService
             'REPO'        => 'CosmopolitanCoalition/fair-constitution-app',
             'BRANCH'      => 'main',
             'GAME_MODE'   => GameMode::current() ?? GameMode::PRODUCTION,
-            'NGINX_PORT'  => (string) (env('NGINX_HOST_PORT') ?: 8080),
-            'PG_PORT'     => (string) (env('POSTGRES_HOST_PORT') ?: 5432),
-            'VITE_PORT'   => (string) (env('VITE_HOST_PORT') ?: 5173),
+            // Lane sec-box (W-0659): a port setting may carry the local address ("127.0.0.1:5432"; a
+            // public box writes it for the web and Vite ports too). Only the port goes into the package,
+            // because deploy.ps1 reads each one as a number.
+            'NGINX_PORT'  => (string) (preg_replace('/^.*:/', '', (string) env('NGINX_HOST_PORT')) ?: 8080),
+            'PG_PORT'     => (string) (preg_replace('/^.*:/', '', (string) env('POSTGRES_HOST_PORT')) ?: 5432),
+            'VITE_PORT'   => (string) (preg_replace('/^.*:/', '', (string) env('VITE_HOST_PORT')) ?: 5173),
         ];
     }
 

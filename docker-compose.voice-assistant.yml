@@ -5,6 +5,9 @@
 # Audio stays on the machine. Models download once, on first start.
 services:
   whisper:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: rhasspy/wyoming-whisper:latest
     container_name: fc_whisper
     command: --model ${VOICE_WHISPER_MODEL:-small-int8} --language en
@@ -16,6 +19,9 @@ services:
     restart: unless-stopped
   # Streaming engine for the words shown on screen while you talk. The answer still uses the one above.
   whisper-live:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: rhasspy/wyoming-whisper:latest
     container_name: fc_whisper_live
     command: --language en --stt-library sherpa --sherpa-streaming --model ${VOICE_LIVE_MODEL:-sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06}
@@ -26,6 +32,9 @@ services:
     mem_limit: ${VOICE_LIVE_MEM:-512m}
     restart: unless-stopped
   piper:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: rhasspy/wyoming-piper:latest
     container_name: fc_piper
     command: --voice ${VOICE_PIPER_VOICE:-en_GB-alan-medium}

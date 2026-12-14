@@ -20,8 +20,11 @@ param(
 # host, starts every part, and opens the setup page. It does not ask for a
 # map-data folder: the map data page in the app gets the map data.
 #
-# Run from anywhere (downloads the app for you):
-#   irm https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.ps1 | iex
+# Run from anywhere (downloads the app for you). Download this file, read it, then run it
+# (lane sec-box, W-0661: nothing from the network is piped into a shell):
+#   irm https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.ps1 -OutFile get-started.ps1
+#   notepad get-started.ps1
+#   powershell -ExecutionPolicy Bypass -File .\get-started.ps1
 #
 # Or, if you already downloaded the code, run it from inside that folder:
 #   .\get-started.ps1              (first run, or normal start)
@@ -43,8 +46,8 @@ $Branch = 'main'
 function Say([string]$msg) { Write-Host $msg -ForegroundColor Cyan }
 
 # Read a line from the console. Returns $default when non-interactive or blank.
-# Works through `irm | iex` in an interactive PowerShell window (Read-Host reads
-# the console, not the piped script text); degrades to $default in automation.
+# Works in an interactive PowerShell window (Read-Host reads the console);
+# degrades to $default in automation.
 function Ask([string]$prompt, [string]$default) {
     if (-not [Environment]::UserInteractive) { return $default }
     try {

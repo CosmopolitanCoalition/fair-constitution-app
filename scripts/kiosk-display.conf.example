@@ -22,6 +22,12 @@ BROWSER=
 # yes = the install script installs cage (the full-screen session), a browser and curl when they are absent.
 INSTALL_PACKAGES=yes
 
+# yes = the browser rules of the display: no developer tools, no print dialog, no downloads,
+#       no file chooser, no private or guest window, no file or view-source addresses.
+#       The rules apply to every Chromium and Chrome on this box.
+# no  = no browser rules. Use no on a box that is also a desktop computer.
+LOCK_BROWSER=yes
+
 # yes = switch off the desktop login screen of the box, so the display owns the screen.
 # no  = leave it. Use no on a box that is also a desktop computer.
 REPLACE_DISPLAY_MANAGER=no

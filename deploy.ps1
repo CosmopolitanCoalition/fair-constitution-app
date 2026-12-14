@@ -194,7 +194,8 @@ Set-EnvVar "CONTAINER_PREFIX"    $Prefix
 # (.env.example deliberately omits this so each git worktree still auto-derives its own per-dir project.)
 Set-EnvVar "COMPOSE_PROJECT_NAME" $Project
 Set-EnvVar "NGINX_HOST_PORT"     "$NginxPort"
-Set-EnvVar "POSTGRES_HOST_PORT"  "$PgPort"
+# Lane sec-box (W-0659): the database is for this node only, so its port always binds the local address.
+Set-EnvVar "POSTGRES_HOST_PORT"  "127.0.0.1:$PgPort"
 Set-EnvVar "VITE_HOST_PORT"      "$VitePort"
 Set-EnvVar "FEDERATION_SELF_URL" $SelfUrl
 

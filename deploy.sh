@@ -210,7 +210,10 @@ set_env CONTAINER_PREFIX   "$PREFIX"
 # auto-derives its own per-dir project and they never collide.)
 set_env COMPOSE_PROJECT_NAME "$PROJECT"
 set_env NGINX_HOST_PORT    "$NGINX_PORT"
-set_env POSTGRES_HOST_PORT "$PG_PORT"
+# Lane sec-box (W-0659): the database is for this node only, so its port always binds the
+# local address. A value given with an address keeps only its port number.
+PG_PORT="${PG_PORT##*:}"
+set_env POSTGRES_HOST_PORT "127.0.0.1:${PG_PORT}"
 set_env VITE_HOST_PORT     "$VITE_PORT"
 set_env FEDERATION_SELF_URL "$SELF_URL"
 

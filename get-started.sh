@@ -5,8 +5,11 @@
 # starts every part, and opens the setup page. It does not ask for a map-data
 # folder: the map data page in the app gets the map data.
 #
-# Run from anywhere (downloads the app for you):
-#   curl -fsSL https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh | bash
+# Run from anywhere (downloads the app for you). Download this file, read it, then run it
+# (lane sec-box, W-0661: nothing from the network is piped into a shell):
+#   curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh
+#   less get-started.sh
+#   bash get-started.sh
 #
 # Or, if you already downloaded the code, run it from inside that folder:
 #   ./get-started.sh                (first run, or normal start)
@@ -53,8 +56,8 @@ done
 say()  { printf '\033[36m%s\033[0m\n' "$*"; }
 fail() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
-# Read a line from the TERMINAL (not stdin, which is the piped script under
-# `curl | bash`). Echoes $2 default when there's no tty (automation). Usage:
+# Read a line from the TERMINAL (not stdin, which can be a pipe). Echoes $2
+# default when there's no tty (automation). Usage:
 #   ans="$(ask 'Prompt' 'default')"
 ask() {
   local prompt="$1" default="${2:-}" ans=""
@@ -63,6 +66,17 @@ ask() {
     IFS= read -r ans < /dev/tty || ans=""
   fi
   [ -n "$ans" ] && printf '%s' "$ans" || printf '%s' "$default"
+}
+
+# Lane sec-box (W-0661): a change to the system settings of this computer (a system package,
+# a system service) is asked first. A person at the terminal answers it. With no terminal
+# (automation) the answer is CGA_SYSTEM_CHANGES: yes (the default) or no. The boot check
+# never changes system settings.
+system_change_ok() {
+  local ans
+  [ "$BOOT" = "1" ] && return 1
+  ans="$(ask "$1 [Y/n] " "${CGA_SYSTEM_CHANGES:-yes}")"
+  case "$ans" in [Nn]*) return 1 ;; *) return 0 ;; esac
 }
 
 get_env() { [ -f .env ] && grep -E "^[[:space:]]*$1=" .env | tail -1 | cut -d= -f2- | tr -d '"' || true; }
@@ -112,7 +126,8 @@ configure_map_data() {
 say "[1/5] Checking Docker..."
 command -v docker >/dev/null 2>&1 || fail "Docker is not installed.
 - Mac: install Docker Desktop from https://www.docker.com/products/docker-desktop/
-- Linux / Raspberry Pi:  curl -fsSL https://get.docker.com | sh
+- Linux / Raspberry Pi:  install Docker Engine from the signed package source for your
+  system, as shown at https://docs.docker.com/engine/install/
   then:  sudo usermod -aG docker \$USER   and log out and back in.
 Then run this again."
 
@@ -554,7 +569,8 @@ configure_host_memory() {
   # past the closed budget. Debian/Ubuntu only; absence is never fatal.
   if [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1 \
      && ! systemctl is-active --quiet earlyoom 2>/dev/null \
-     && command -v apt-get >/dev/null 2>&1; then
+     && command -v apt-get >/dev/null 2>&1 \
+     && system_change_ok "Install the system package earlyoom (it stops the largest program before the computer runs out of memory)?"; then
     sudo apt-get install -y earlyoom >/dev/null 2>&1 \
       && sudo systemctl enable --now earlyoom >/dev/null 2>&1 \
       && say "      earlyoom armed (host OOM guarantee)" || true
@@ -612,6 +628,10 @@ install_boot_unit() {
   local mode="$1" SUDO="" unit_tmp
   if ! command -v systemctl >/dev/null 2>&1; then
     [ "$mode" = "loud" ] && fail "The boot unit needs systemd (Linux). On this host, start Docker at login and run ./get-started.sh --boot after a resize."
+    return 0
+  fi
+  if [ "$mode" != "loud" ] && ! system_change_ok "Install the system service cga-boot.service (it re-measures this computer at each start)?"; then
+    say "      Boot check not installed. Install it later with:  sudo ./get-started.sh --install-boot-unit"
     return 0
   fi
   [ "$(id -u)" = "0" ] || SUDO="sudo"

@@ -2,6 +2,9 @@ services:
 
   # ─── PHP 8.4 / Laravel 12 Application ───────────────────────
   app:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     build:
       context: .
       dockerfile: docker/php/Dockerfile
@@ -107,6 +110,9 @@ services:
 
   # ─── Nginx ───────────────────────────────────────────────────
   nginx:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: nginx:1.27-alpine
     container_name: ${CONTAINER_PREFIX:-fc}_nginx
     mem_limit: ${MEM_NGINX:-256m}
@@ -143,6 +149,9 @@ services:
 
   # ─── PostgreSQL 17 + PostGIS 3.5 ─────────────────────────────
   postgres:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     # Default is the official image (amd64-only). On arm64 (Raspberry Pi, ARM
     # servers, Apple Silicon) set POSTGIS_IMAGE=imresamu/postgis:17-3.5 in .env —
     # a faithful multi-arch rebuild of the same Postgres 17 + PostGIS 3.5.
@@ -165,8 +174,11 @@ services:
     # Derived (audit row, 2026-08-30): work_mem × parallel workers +
     # headroom ≈ pg cap / 4, clamped [1g, 8g]. Installers write PG_SHM_SIZE.
     shm_size: ${PG_SHM_SIZE:-1gb}
+    # Lane sec-box (W-0659): the database is for this node only. The default binds the
+    # local address. POSTGRES_HOST_PORT may carry an address, as "127.0.0.1:5433" for a
+    # second stack on the same machine. Never set an address other than 127.0.0.1 here.
     ports:
-      - "${POSTGRES_HOST_PORT:-5432}:5432" # set POSTGRES_HOST_PORT in .env to avoid clashing with another stack on 5432
+      - "${POSTGRES_HOST_PORT:-127.0.0.1:5432}:5432"
     # HOST-DERIVED memory posture (operator ruling 2026-08-02: numbers are
     # never hard-coded when they can derive from the host — this stack must
     # scale from a Raspberry Pi to big iron). The installers (get-started.*)
@@ -282,6 +294,9 @@ services:
   # CGA conf.d overrides (postgres on the shared server, empty federation whitelist, no policy
   # server) merged on top. The matrix DB is created by init.sql (fresh volume) / the deploy guard.
   matrix:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: ${MATRIX_IMAGE:-ghcr.io/element-hq/synapse:latest}
     container_name: ${CONTAINER_PREFIX:-fc}_matrix
     mem_limit: ${MEM_MATRIX:-1g}
@@ -296,8 +311,11 @@ services:
       GID: "0"
     entrypoint: ["/bin/sh", "/cga-matrix-entrypoint.sh"]
     command: ["run"]
+    # Lane sec-box (W-0659): browsers and other homeservers reach Synapse through nginx
+    # (/_matrix/ on the Docker network). The raw port is for this node only, so the
+    # default binds the local address. MATRIX_HOST_PORT may carry an address and a port.
     ports:
-      - "${MATRIX_HOST_PORT:-8008}:8008"   # set MATRIX_HOST_PORT per checkout (parent 8008, worktrees bump)
+      - "${MATRIX_HOST_PORT:-127.0.0.1:8008}:8008"
     volumes:
       - matrix_data:/data
       - ./docker/matrix/conf.d:/data/conf.d:ro
@@ -323,6 +341,9 @@ services:
   # conf.d block. On a fresh box `php artisan matrix:setup` (K3-D) generates the config + the secret it
   # shares with Synapse; the dev config lives at docker/matrix/mas/config.yaml (gitignored — carries keys).
   mas:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: ${MAS_IMAGE:-ghcr.io/element-hq/matrix-authentication-service:latest}
     container_name: ${CONTAINER_PREFIX:-fc}_mas
     mem_limit: ${MEM_MAS:-512m}
@@ -344,6 +365,9 @@ services:
   # Needs STREAM_SERVER_SECRET in .env (any long random text). The app writes each broadcast's
   # stream into ./storage/app/broadcast; this container encodes it and sends it on.
   mediamtx:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: ${MEDIAMTX_IMAGE:-bluenviron/mediamtx:latest-ffmpeg}
     container_name: ${CONTAINER_PREFIX:-fc}_mediamtx
     profiles: ["broadcast"]
@@ -368,6 +392,9 @@ services:
   # tokens over the api_secret in docker/livekit/livekit.yaml (matches config/matrix.php dev defaults).
   # Pi A/V is deferred to the scaling boxes; this is the dev-stack SFU only.
   livekit:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: ${LIVEKIT_IMAGE:-livekit/livekit-server:latest}
     container_name: ${CONTAINER_PREFIX:-fc}_livekit
     # In the closed memory budget (WoS 2026-09-08: it ran with NO cap, LIMIT = the whole host).
@@ -404,6 +431,9 @@ services:
   # getUserMedia + wss). Point box-a.worldofstatecraft.org (DNS-only A record) at the
   # host's LAN IP. The plain :8081 http stack stays untouched.
   tlsproxy:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: nginx:1.27-alpine
     container_name: ${CONTAINER_PREFIX:-fc}_tlsproxy
     restart: unless-stopped
@@ -429,6 +459,9 @@ services:
   # The token is read from a file the operator writes. It is never in .env.
   # Runs as root inside the container so it can read the owner-only token file.
   tunnel:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
     container_name: ${CONTAINER_PREFIX:-fc}_tunnel
     restart: unless-stopped
@@ -457,6 +490,9 @@ services:
     container_name: ${CONTAINER_PREFIX:-fc}_relay
     restart: unless-stopped
     profiles: ["relay"]
+    # Lane sec-box (W-0659): NET_ADMIN is the one added right. The tunnel program must make
+    # its own network interface and routes inside the container. No other right is added.
+    # This is the one service without no-new-privileges: its start system was not tested with it.
     cap_add:
       - NET_ADMIN
     sysctls:
@@ -477,6 +513,9 @@ services:
   # eating jobs); the cache instance below keeps allkeys-lru for the
   # regenerable map cache. Sizing env-overridable per host.
   redis_queue:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: redis:7.4-alpine
     container_name: ${CONTAINER_PREFIX:-fc}_redis_queue
     mem_limit: ${MEM_REDIS_QUEUE:-512m}
@@ -495,6 +534,9 @@ services:
       - fc_network
 
   redis:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     image: redis:7.4-alpine
     container_name: ${CONTAINER_PREFIX:-fc}_redis
     mem_limit: ${MEM_REDIS_CACHE:-2g}
@@ -517,6 +559,9 @@ services:
 
   # ─── Vite Dev Server (Vue 3 hot reload) ──────────────────────
   vite:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     build:
       context: .
       dockerfile: docker/php/Dockerfile
@@ -587,6 +632,9 @@ services:
 
   # ─── Laravel Horizon (queue worker) ──────────────────────────
   horizon:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     build:
       context: .
       dockerfile: docker/php/Dockerfile
@@ -637,6 +685,9 @@ services:
   # default Horizon queue, plus horizon:snapshot every five). Mirrors the
   # horizon service's build/volumes/env so a single image serves both.
   scheduler:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     build:
       context: .
       dockerfile: docker/php/Dockerfile
@@ -683,6 +734,9 @@ services:
 
   # ─── Python ETL (geoBoundaries + WorldPop) ──────────
   etl:
+    # Lane sec-box (W-0659): no program in the container can gain rights it did not start with.
+    security_opt:
+      - no-new-privileges:true
     build:
       context: .
       dockerfile: docker/etl/Dockerfile
