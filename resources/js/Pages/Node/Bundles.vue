@@ -16,6 +16,8 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane bundle-check (W-0747): the check before an install or a removal.
+import BundleCheck from '@/Components/Node/BundleCheck.vue';
 
 const props = defineProps({ sets: Array, can_node: Boolean, bundles: Array, external: Array, host: Object, programs: Array, can_programs: Boolean });
 const { t } = useI18n();
@@ -251,6 +253,9 @@ async function checkProgram(p) {
                 </template>
             </article>
         </section>
+
+        <!-- Lane bundle-check (W-0747): the check before an install or a removal. -->
+        <BundleCheck :programs="programs" :sets="sets" />
 
         <section class="app-setting-card" aria-labelledby="bnd-programs">
             <h2 id="bnd-programs">{{ t('c_personal.bnd_programs') }}</h2>
