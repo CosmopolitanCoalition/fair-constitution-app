@@ -36,6 +36,8 @@ import TagChip from '@/Components/Ui/TagChip.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import ConstituentConsentPanel from '@/Components/Legislature/ConstituentConsentPanel.vue';
 import DepartmentCard from '@/Components/Executive/DepartmentCard.vue';
+// Lane exec-articles (W-0686): alterations of an elected office.
+import OfficeAlterationCard from '@/Components/Executive/OfficeAlterationCard.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -62,6 +64,8 @@ const props = defineProps({
     /** { cards:[DepartmentCardProps], total, href }. */
     departmentsSummary: { type: Object, default: () => ({ cards: [], total: 0, href: '' }) },
     can: { type: Object, default: () => ({ proposeDelegationBill: false, proposeConversionBill: false }) },
+    /** Lane exec-articles (W-0686): { rows, can_propose, propose_url, current_type }. */
+    alterations: { type: Object, default: () => ({ rows: [], can_propose: false, propose_url: '', current_type: null }) },
 });
 
 const page = usePage();
@@ -370,6 +374,9 @@ const typeLabel = computed(() => TYPE_LABELS[props.executive.type] ?? props.exec
                 </p>
             </template>
         </Card>
+
+        <!-- Lane exec-articles (W-0686): changes to an elected office -->
+        <OfficeAlterationCard v-if="isElected || alterations.rows.length" :alterations="alterations" />
 
         <!-- ===================================== term lockstep ========= -->
         <Card as="section" :title="t('c_institutions.executive_home.term_title', 'Term — one clock drives both elections')">

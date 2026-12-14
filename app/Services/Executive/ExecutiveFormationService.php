@@ -471,6 +471,14 @@ class ExecutiveFormationService
             return;
         }
 
+        // Lane exec-articles (W-0714): an additional-article vote of the
+        // constituents resolves through the article service.
+        if ($process->subject_type === \App\Models\ArticleProposal::SUBJECT_TYPE) {
+            app(\App\Services\Jurisdictions\AdditionalArticleService::class)->onProcessEvaluated($process);
+
+            return;
+        }
+
         $this->onProcessEvaluated($process);
     }
 
@@ -493,8 +501,13 @@ class ExecutiveFormationService
         $executive   = Executive::query()->findOrFail((string) $process->subject_id);
         $legislature = Legislature::query()->findOrFail((string) $process->initiating_legislature_id);
 
-        if ($process->kind !== 'exec_office_create') {
-            return; // alteration effects are payload-specific (minimal in D)
+        // Lane exec-articles (W-0686): a decided alteration applies through
+        // ExecutiveAlterationService (the conversion path for a passed vote,
+        // nothing for a failed one).
+        if ($process->kind === 'exec_office_alter') {
+            app(ExecutiveAlterationService::class)->onProcessDecided($process, $executive, $legislature);
+
+            return;
         }
 
         if ($process->status === MultiJurisdictionVote::STATUS_PASSED) {
@@ -541,7 +554,7 @@ class ExecutiveFormationService
      * multi_jurisdiction — no chamber-supermajority leg). Minimal D
      * surface: open the process; effects on pass are payload-specific.
      */
-    public function openAlteration(Legislature $legislature, Executive $executive, array $changes): MultiJurisdictionVote
+    public function openAlteration(Legislature $legislature, Executive $executive, array $changes, ?LegislatureMember $proposer = null): MultiJurisdictionVote
     {
         if ($executive->status !== Executive::STATUS_ELECTED) {
             throw new ConstitutionalViolation(
@@ -549,6 +562,10 @@ class ExecutiveFormationService
                 'Art. III §2'
             );
         }
+
+        // Lane exec-articles (W-0686): the change is checked before the vote
+        // opens (type and seat count only, the conversion floor applies).
+        $changes = ExecutiveAlterationService::normalizeChanges($executive, $changes);
 
         $constituents = $this->constituentJurisdictionIds($legislature);
 
@@ -580,6 +597,10 @@ class ExecutiveFormationService
             ref: 'F-LEG-015',
             jurisdictionId: (string) $legislature->jurisdiction_id,
         );
+
+        // Lane exec-articles (W-0686): store the change under its vote so it
+        // can be applied when the vote closes.
+        app(ExecutiveAlterationService::class)->record($process, $executive, $legislature, $changes, $proposer);
 
         return $process;
     }

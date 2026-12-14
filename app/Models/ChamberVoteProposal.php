@@ -109,6 +109,11 @@ class ChamberVoteProposal extends Model
     // enacting act (BudgetService::enact). The effect happens only on adoption.
     public const KIND_BUDGET_ENACTMENT = 'budget_enactment';
 
+    // Lane exec-articles (W-0714): an additional article (add, amend or repeal)
+    // of a jurisdiction with no constituents, decided by the legislature's own
+    // supermajority. Resolved by AdditionalArticleService.
+    public const KIND_ADDITIONAL_ARTICLE = 'additional_article';
+
     public const STATUS_OPEN = 'open';
 
     public const STATUS_ADOPTED = 'adopted';

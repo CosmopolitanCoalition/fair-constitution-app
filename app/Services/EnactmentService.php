@@ -271,6 +271,42 @@ class EnactmentService
     }
 
     /**
+     * Lane exec-articles (W-0714): an adopted additional article of a
+     * jurisdiction (Art. VII). It is a law of kind constitutional_article with
+     * version 1, written the same way as every other law. The source is the
+     * vote that adopted it: a chamber vote (no constituents) or the
+     * constituent vote (multi_jurisdiction_vote). Amendments add versions
+     * through amendLaw.
+     */
+    public function enactConstitutionalArticle(
+        Legislature $legislature,
+        string $title,
+        string $text,
+        string $sourceRefType,
+        string $sourceRefId,
+    ): Law {
+        if (trim($title) === '' || trim($text) === '') {
+            throw new ConstitutionalViolation(__('An additional article needs a title and a text.'), 'Art. VII');
+        }
+
+        return $this->writeLaw(
+            legislatureId: (string) $legislature->id,
+            jurisdictionId: (string) $legislature->jurisdiction_id,
+            title: $title,
+            kind: Law::KIND_CONSTITUTIONAL_ARTICLE,
+            scale: [(string) $legislature->jurisdiction_id],
+            text: $text,
+            origin: Law::ORIGIN_BILL,
+            sourceRefType: $sourceRefType,
+            sourceRefId: $sourceRefId,
+            scopeJudiciaryId: null,
+            enactingBillId: null,
+            effectiveAt: null,
+            viaForm: 'F-LEG-040',
+        );
+    }
+
+    /**
      * A FOUNDING law (Wave 6): written by the system actor at Step 4 for an
      * unseated chamber — today the charter of a system-act department
      * (F-LEG-016). origin = founding, source = the system act. The same

@@ -5,7 +5,7 @@ namespace App\Domain\Forms;
 use InvalidArgumentException;
 
 /**
- * Canonical registry of the constitutional forms — 132 total (pinned in tests/Feature/AuditChainSmokeTest.php): the 103 Template forms +
+ * Canonical registry of the constitutional forms — 133 total (pinned in tests/Feature/AuditChainSmokeTest.php): the 103 Template forms +
  * F-ELB-008 (Manual District Draw, Phase H) + the Phase K-1 civic-commons trio
  * F-SOC-001/002/003 (public square / halls testimony / carve-out removal) + the Phase K-3
  * F-SOC-004 (M-5 physical-law legal-compliance removal, operator-plane) + the Phase M
@@ -52,7 +52,7 @@ use InvalidArgumentException;
 class FormRegistry
 {
     /**
-     * All 132 canonical forms: id => [name, roles allowed to file].
+     * All 133 canonical forms: id => [name, roles allowed to file].
      * Roles per the catalog's "Filed by" column; 'roles' lists the role
      * codes whose holders may file (any one suffices). F-IND-006 is
      * additionally system-filed (see its handler's systemOnly()).
@@ -205,6 +205,8 @@ class FormRegistry
         'F-LEG-035' => ['name' => 'Judiciary Override Vote',                    'roles' => ['R-09']],
         'F-LEG-036' => ['name' => 'Vacancy Declaration',                        'roles' => ['R-09', 'R-10']],
         'F-LEG-039' => ['name' => 'Budget Act',                                 'roles' => ['R-09']],
+        // Lane exec-articles (W-0714): add, amend or repeal an additional article (Art. VII).
+        'F-LEG-040' => ['name' => 'Additional Article Act',                     'roles' => ['R-09']],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -459,6 +461,8 @@ class FormRegistry
         'F-LEG-037' => Handlers\JudicialNominationProposal::class,
         'F-LEG-038' => Handlers\JudicialCommitteeDesignation::class,
         'F-LEG-039' => Handlers\BudgetAct::class,
+        // Lane exec-articles (W-0714).
+        'F-LEG-040' => Handlers\AdditionalArticleAct::class,
         'F-LEG-018' => Handlers\JudiciaryConversionAct::class,
 
         // ── Phase E — cases / juries / advocates scope
@@ -614,7 +618,7 @@ class FormRegistry
         return self::HANDLERS[$canonicalId] ?? null;
     }
 
-    /** @return list<string> all 132 canonical form IDs. */
+    /** @return list<string> all 133 canonical form IDs. */
     public static function ids(): array
     {
         return array_keys(self::FORMS);

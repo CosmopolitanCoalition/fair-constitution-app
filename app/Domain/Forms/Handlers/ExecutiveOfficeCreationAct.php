@@ -119,7 +119,8 @@ class ExecutiveOfficeCreationAct implements FormHandler
     private function alter(?User $actor, array $payload): array
     {
         $legislature = ChamberActor::legislature($payload, 'F-LEG-015');
-        ChamberActor::member($actor, (string) $legislature->id, 'F-LEG-015');
+        // Lane exec-articles (W-0686): the proposer is kept on the alteration row.
+        $member = ChamberActor::member($actor, (string) $legislature->id, 'F-LEG-015');
 
         $executive = Executive::query()
             ->where('jurisdiction_id', $legislature->jurisdiction_id)
@@ -129,16 +130,20 @@ class ExecutiveOfficeCreationAct implements FormHandler
             throw new ConstitutionalViolation(__('No executive exists to alter.'), 'Art. III §2');
         }
 
+        $changes = (array) ($payload['changes'] ?? []);
+
         $process = $this->formation->openAlteration(
             $legislature,
             $executive,
-            (array) ($payload['changes'] ?? []),
+            $changes,
+            $member,
         );
 
         return [
             'action'       => 'alter',
             'executive_id' => (string) $executive->id,
             'process_id'   => (string) $process->id,
+            'changes'      => \App\Services\Executive\ExecutiveAlterationService::normalizeChanges($executive, $changes),
         ];
     }
 }
