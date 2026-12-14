@@ -175,10 +175,27 @@ class SharedEconomyTest extends TestCase
     {
         $before = DB::getDefaultConnection();
         DB::setDefaultConnection($node === 'b' ? self::B : $this->a);
+        $this->forgetNodeState();
         try {
             return $fn();
         } finally {
             DB::setDefaultConnection($before);
+            $this->forgetNodeState();
+        }
+    }
+
+    /**
+     * Both nodes run in one process here. A route keeps its controller, and the controller keeps services
+     * that remember which node they serve (the consent ledger remembers its own node id). A real box holds
+     * one node, so this is forgotten at every switch.
+     */
+    private function forgetNodeState(): void
+    {
+        foreach (app('router')->getRoutes() as $route) {
+            $route->controller = null;
+        }
+        foreach ([ConsentLedger::class, SharedLedger::class] as $class) {
+            app()->forgetInstance($class);
         }
     }
 

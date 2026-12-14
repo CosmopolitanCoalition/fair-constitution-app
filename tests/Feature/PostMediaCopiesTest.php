@@ -75,6 +75,10 @@ class PostMediaCopiesTest extends TestCase
         if (! function_exists('sodium_crypto_sign_keypair')) {
             $this->markTestSkipped('ext-sodium is needed to sign as another node.');
         }
+        // The peer channel writes a refused signature to the audit chain. The chain is not under test here.
+        $this->mock(\App\Services\AuditService::class, function ($m) {
+            $m->shouldReceive('append')->andReturnUsing(fn () => new \App\Models\AuditEntry);
+        });
         Schema::dropIfExists('users');
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
