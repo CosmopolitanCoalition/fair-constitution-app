@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Services\Import;
+
+use App\Models\User;
+use App\Services\Import\Kinds\NotesImporter;
+use App\Services\Media\Worker\MediaOwnerFolder;
+use App\Services\Media\Worker\MediaWorker;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Lane import-tools (W-0665). Media and documents from a folder on this box into the person's media
+ * folder, by the media job engine (the job kind import_copy).
+ *
+ * The command checks the source and the person's media folder, then queues one copy job, or takes
+ * up the job of a run that was stopped. By default the command drives the steps of the job itself,
+ * so the person sees the progress at the console. With $queueOnly the job is left to the media
+ * worker. A limit stops after that many steps: the job is paused and the same line goes on.
+ *
+ * A dry run lists the files, reads which of them were brought in before, and checks the free
+ * space. It writes nothing. The source is only read: no file of it is moved, changed or removed.
+ */
+class MediaImport
+{
+    public function __construct(
+        private readonly ImportLedger $ledger,
+        private readonly ImportState $state,
+        private readonly MediaOwnerFolder $folder,
+        private readonly MediaWorker $worker,
+    ) {}
+
+    /**
+     * @param  callable(string): void  $say
+     * @return array{ok: bool, state: string, run_id: ?string, job_id: ?string, files: int, written: int, skipped: int, refused: int, message: string}
+     */
+    public function run(User $user, string $source, bool $dry, int $limit, bool $fresh, bool $queueOnly, callable $say): array
+    {
+        $base = ['run_id' => null, 'job_id' => null, 'files' => 0, 'written' => 0, 'skipped' => 0, 'refused' => 0];
+        $checked = LocalSource::check($source);
+        if (! $checked['ok']) {
+            return ['ok' => false, 'state' => 'refused', 'message' => $checked['error']] + $base;
+        }
+        if (! $this->ledger->ready() || ! $this->worker->ready()) {
+            return ['ok' => false, 'state' => 'refused', 'message' => 'This node needs a database update before it can import. Run: php artisan migrate'] + $base;
+        }
+        $userId = (string) $user->getKey();
+        $root = $this->folder->root(MediaOwnerFolder::PERSON, $userId);
+        if ($root === null) {
+            return ['ok' => false, 'state' => 'refused', 'message' => 'This person has no media folder yet. Connect one in the media library first. The files are copied there.'] + $base;
+        }
+        $src = $checked['path'];
+        if (LocalSource::inside($root, $src) || LocalSource::inside($src, $root)) {
+            return ['ok' => false, 'state' => 'refused', 'message' => 'The source is the media folder itself, or holds it. Choose a folder outside the media folder.'] + $base;
+        }
+        $dest = 'Imported/'.NotesImporter::safePath(basename($src));
+
+        if ($dry) {
+            return $this->dryRun($userId, $src, $root, $say) + ['run_id' => null, 'job_id' => null];
+        }
+
+        if ($fresh) {
+            $this->state->clear($userId, 'media', $src);
+        }
+        $saved = $this->state->load($userId, 'media', $src);
+        $job = $saved !== null && $saved['job_id'] !== null ? DB::table(MediaWorker::TABLE)->where('id', $saved['job_id'])->first() : null;
+        if ($job !== null && in_array($job->state, ['queued', 'running', 'paused', 'failed'], true) && (string) $job->owner_id === $userId) {
+            $runId = $saved['run_id'];
+            $jobId = (string) $job->id;
+            $this->ledger->reopen($runId);
+            if (in_array($job->state, ['paused', 'failed'], true)) {
+                $this->worker->resume($jobId);
+            }
+            $say('Going on with the copy that was stopped.');
+        } else {
+            $runId = $this->ledger->start($userId, 'media', $src, false);
+            $made = $this->worker->enqueue('import_copy', MediaOwnerFolder::PERSON, $userId, null, ['source' => $src, 'dest' => $dest, 'run_id' => $runId], $userId);
+            if (isset($made['error'])) {
+                $this->ledger->finish($runId, 'failed', $made['error']);
+
+                return ['ok' => false, 'state' => 'failed', 'message' => $made['error'], 'run_id' => $runId] + $base;
+            }
+            $jobId = (string) $made['id'];
+        }
+        $this->state->save($userId, 'media', $src, $runId, 0, $jobId);
+
+        if (! $this->worker->on()) {
+            return $this->result('waiting', $runId, $jobId, 'The media worker is switched off. The copy waits in its queue and starts when the worker is switched on.');
+        }
+        if ($queueOnly) {
+            return $this->result('waiting', $runId, $jobId, 'The copy is in the queue of the media worker. The import page shows its counts.');
+        }
+
+        $began = microtime(true);
+        $steps = 0;
+        $waits = 0;
+        while (true) {
+            $row = DB::table(MediaWorker::TABLE)->where('id', $jobId)->first();
+            if ($row === null || ! in_array($row->state, ['running', 'queued'], true)) {
+                break;
+            }
+            if ($limit > 0 && $steps >= $limit) {
+                $this->worker->pause($jobId);
+                $this->ledger->finish($runId, 'stopped', 'Stopped after '.$steps.' steps. Run the same line again to go on.');
+
+                return $this->result('stopped', $runId, $jobId, 'Stopped after '.$steps.' steps. Run the same line again to go on.');
+            }
+            if ($row->state === 'queued') {
+                return $this->result('waiting', $runId, $jobId, 'The copy waits for a free place in the media worker. It runs on its own. The import page shows its counts.');
+            }
+            $out = $this->worker->step($jobId);
+            if ($out === 'busy') {
+                // The media worker runs this step now. The command waits for it, a bounded number of times.
+                if (++$waits > 600) {
+                    return $this->result('waiting', $runId, $jobId, 'The media worker is copying. The import page shows its counts.');
+                }
+                usleep(500000);
+
+                continue;
+            }
+            if ($out === 'off') {
+                return $this->result('waiting', $runId, $jobId, 'The media worker was switched off. The copy goes on when it is switched on.');
+            }
+            $steps++;
+            $run = $this->ledger->run($runId);
+            $row = DB::table(MediaWorker::TABLE)->where('id', $jobId)->first();
+            if ($run !== null && $row !== null) {
+                $p = MediaWorker::progress($row);
+                $say(sprintf('Step %d of %d. Copied %d, before %d, refused %d. %.1f s%s.', $p['steps_done'], $p['steps_total'], $run->written, $run->skipped, $run->refused,
+                    microtime(true) - $began, $p['left_seconds'] !== null ? ', about '.$p['left_seconds'].' s left' : ''));
+            }
+        }
+
+        $row = DB::table(MediaWorker::TABLE)->where('id', $jobId)->first();
+        if ($row !== null && $row->state === 'done') {
+            $this->state->clear($userId, 'media', $src);
+
+            return $this->result('done', $runId, $jobId, 'Done. The files are in the media folder under "'.$dest.'".');
+        }
+        $error = $row !== null ? (string) ($row->error ?? '') : '';
+        $this->ledger->finish($runId, 'stopped', $error !== '' ? $error : 'The copy stopped.');
+
+        return $this->result('stopped', $runId, $jobId, ($error !== '' ? $error.' ' : '').'Run the same line again to go on.');
+    }
+
+    /** The counts of the run, with the state and a sentence. */
+    private function result(string $state, string $runId, string $jobId, string $message): array
+    {
+        $run = $this->ledger->run($runId);
+
+        return ['ok' => true, 'state' => $state, 'run_id' => $runId, 'job_id' => $jobId, 'files' => (int) ($run->files_seen ?? 0),
+            'written' => (int) ($run->written ?? 0), 'skipped' => (int) ($run->skipped ?? 0), 'refused' => (int) ($run->refused ?? 0), 'message' => $message];
+    }
+
+    /** What a copy would do: the files, those brought in before, the bytes, and whether they fit. */
+    private function dryRun(string $userId, string $src, string $root, callable $say): array
+    {
+        $files = LocalSource::files($src, [], ImportRunner::maxFiles())['files'];
+        $new = 0;
+        $before = 0;
+        $refused = 0;
+        $bytes = 0;
+        $began = microtime(true);
+        foreach ($files as $i => $rel) {
+            $real = LocalSource::resolve($src, $rel);
+            $key = $real !== null ? LocalSource::fileKey($rel, $real) : null;
+            if ($key === null) {
+                $refused++;
+            } elseif ($this->ledger->has($userId, 'media', $key)) {
+                $before++;
+            } else {
+                $new++;
+                $bytes += (int) @filesize($real);
+            }
+            if (($i + 1) % ImportRunner::chunk() === 0) {
+                $say(sprintf('Files %d of %d read. %.1f s.', $i + 1, count($files), microtime(true) - $began));
+            }
+        }
+        $fits = FileCopy::fits($root, $bytes);
+        $message = 'Dry run: '.$new.' files ('.ImportRunner::size($bytes).') would be copied, '.$before.' were brought in before. '
+            .($fits ? 'They fit on the disk.' : 'They do NOT fit on the disk with the free space the node keeps.').' Nothing was written.';
+
+        return ['ok' => true, 'state' => 'done', 'files' => count($files), 'written' => $new, 'skipped' => $before, 'refused' => $refused, 'message' => $message];
+    }
+}

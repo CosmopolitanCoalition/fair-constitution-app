@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Services\Import;
+
+use App\Models\User;
+
+/**
+ * Lane import-tools (W-0665). Runs one import of text files for one person.
+ *
+ *   1. The source is checked: a folder or a file on this box. An address is refused (LocalSource).
+ *   2. The files are listed in name order, up to a bound.
+ *   3. A run that was stopped goes on: the state file names its run and the next file.
+ *   4. Each file is read and handed to the kind. Every CHUNK files the counts go to the run row,
+ *      the state file moves on, and one progress line is printed with the time and the time left.
+ *   5. With a limit, the run stops after that many files and keeps its state for the next run.
+ *
+ * A dry run writes nothing: no item, no run row and no state file. It counts what would be
+ * written. Nothing here opens a network connection.
+ */
+class ImportRunner
+{
+    public function __construct(private readonly ImportLedger $ledger, private readonly ImportState $state) {}
+
+    /** The files read between two progress lines and two saves of the state. A setting. */
+    public static function chunk(): int
+    {
+        return max(1, min(1000, (int) config('import_tools.chunk', 25)));
+    }
+
+    /** The most files one run lists. A setting, so a large box can raise it and a small one keep it. */
+    public static function maxFiles(): int
+    {
+        return max(1, (int) config('import_tools.max_files', 200000));
+    }
+
+    /**
+     * @param  callable(string): void  $say  prints one line for the person at the console
+     * @return array{ok: bool, state: string, run_id: ?string, files: int, files_seen: int, written: int, skipped: int, refused: int, problems: list<string>, message: string}
+     */
+    public function run(FileImporter $kind, User $user, string $source, bool $dry, int $limit, bool $fresh, callable $say): array
+    {
+        $empty = ['run_id' => null, 'files' => 0, 'files_seen' => 0, 'written' => 0, 'skipped' => 0, 'refused' => 0, 'problems' => []];
+        $checked = LocalSource::check($source);
+        if (! $checked['ok']) {
+            return ['ok' => false, 'state' => 'refused', 'message' => $checked['error']] + $empty;
+        }
+        if (! $this->ledger->ready()) {
+            return ['ok' => false, 'state' => 'refused', 'message' => 'This node needs a database update before it can import. Run: php artisan migrate'] + $empty;
+        }
+        $root = $checked['path'];
+        $userId = (string) $user->getKey();
+        $listed = LocalSource::files($root, $kind->endings(), self::maxFiles());
+        $files = $listed['files'];
+        if ($listed['more']) {
+            $say('The folder holds more than '.self::maxFiles().' files. This run reads the first '.self::maxFiles().' in name order.');
+        }
+
+        $runId = null;
+        $next = 0;
+        if (! $dry) {
+            if ($fresh) {
+                $this->state->clear($userId, $kind->kind(), $root);
+            }
+            $saved = $this->state->load($userId, $kind->kind(), $root);
+            $old = $saved !== null ? $this->ledger->run($saved['run_id']) : null;
+            if ($old !== null && (string) $old->user_id === $userId && in_array($old->state, ['running', 'stopped'], true)) {
+                $runId = (string) $old->id;
+                $next = min($saved['next'], count($files));
+                $this->ledger->reopen($runId);
+                $say('Going on with the run that was stopped, from file '.($next + 1).' of '.count($files).'.');
+            } else {
+                $runId = $this->ledger->start($userId, $kind->kind(), $root, false);
+            }
+        }
+
+        $ctx = new ImportContext($user, $kind->kind(), $runId, $dry, $this->ledger);
+        $began = microtime(true);
+        $seen = 0;
+        $flushed = ['files_seen' => 0, 'written' => 0, 'skipped' => 0, 'refused' => 0];
+        $flush = function (int $nextIndex) use (&$flushed, &$seen, $ctx, $runId, $userId, $kind, $root, $dry): void {
+            if ($dry || $runId === null) {
+                return;
+            }
+            $now = ['files_seen' => $seen, 'written' => $ctx->written, 'skipped' => $ctx->skipped, 'refused' => $ctx->refused];
+            $delta = [];
+            foreach ($now as $k => $v) {
+                $delta[$k] = $v - $flushed[$k];
+            }
+            $this->ledger->count($runId, $delta);
+            $flushed = $now;
+            $this->state->save($userId, $kind->kind(), $root, $runId, $nextIndex);
+        };
+
+        $total = count($files);
+        $stopped = false;
+        for ($i = $next; $i < $total; $i++) {
+            if ($limit > 0 && $seen >= $limit) {
+                $stopped = true;
+                break;
+            }
+            $rel = $files[$i];
+            $real = LocalSource::resolve($root, $rel);
+            $text = $real !== null ? LocalSource::read($real, $kind->maxBytes()) : null;
+            if ($text === null) {
+                $ctx->refuse($rel.': the file could not be read, or it is larger than '.self::size($kind->maxBytes()).'.');
+            } else {
+                try {
+                    $problem = $kind->read($user, is_file($root) ? dirname($root) : $root, $rel, $text, $ctx);
+                    if ($problem !== null) {
+                        $ctx->refuse($rel.': '.$problem);
+                    }
+                } catch (\Throwable $e) {
+                    report($e);
+                    $ctx->refuse($rel.': the file stopped with an error.');
+                }
+            }
+            $seen++;
+            if ($seen % self::chunk() === 0 || $i === $total - 1) {
+                $flush($i + 1);
+                $say(self::progress($i + 1 - $next, $total - $next, $ctx, $began, $dry));
+            }
+        }
+
+        if ($stopped) {
+            $flush($next + $seen);
+            $message = 'Stopped after '.$seen.' files. Run the same line again to go on.';
+            if ($runId !== null) {
+                $this->ledger->finish($runId, 'stopped', $message);
+            }
+        } else {
+            if ($runId !== null) {
+                $flush($total);
+                $this->ledger->finish($runId, 'done', $ctx->refused > 0 ? $ctx->refused.' items could not be brought in.' : null);
+                $this->state->clear($userId, $kind->kind(), $root);
+            }
+            $message = $dry
+                ? 'Dry run: '.$ctx->written.' items would be written, '.$ctx->skipped.' were brought in before. Nothing was written.'
+                : 'Done: '.$ctx->written.' items written, '.$ctx->skipped.' were brought in before, '.$ctx->refused.' could not be brought in.';
+        }
+        $totals = $runId !== null ? $this->ledger->run($runId) : null;
+
+        return [
+            'ok' => true, 'state' => $stopped ? 'stopped' : 'done', 'run_id' => $runId, 'files' => $total,
+            'files_seen' => $totals !== null ? (int) $totals->files_seen : $seen,
+            'written' => $totals !== null ? (int) $totals->written : $ctx->written,
+            'skipped' => $totals !== null ? (int) $totals->skipped : $ctx->skipped,
+            'refused' => $totals !== null ? (int) $totals->refused : $ctx->refused,
+            'problems' => $ctx->problems, 'message' => $message,
+        ];
+    }
+
+    /** One progress line: files done of the files of this run, the counts, the time and the time left. */
+    public static function progress(int $done, int $of, ImportContext $ctx, float $began, bool $dry): string
+    {
+        $elapsed = microtime(true) - $began;
+        $left = $done > 0 && $of > $done ? $elapsed / $done * ($of - $done) : 0.0;
+
+        return sprintf('Files %d of %d. %s %d, before %d, refused %d. %.1f s, about %.0f s left.',
+            $done, $of, $dry ? 'Would write' : 'Written', $ctx->written, $ctx->skipped, $ctx->refused, $elapsed, $left);
+    }
+
+    public static function size(int $bytes): string
+    {
+        return $bytes >= 1048576 ? round($bytes / 1048576, 1).' MB' : max(1, (int) round($bytes / 1024)).' KB';
+    }
+}

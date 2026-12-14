@@ -1334,6 +1334,13 @@ Route::middleware('auth')->prefix('settings/map-sources')->group(function () {
     Route::post('/copy/{id}/stop', [$ms, 'stop'])->whereUuid('id')->middleware('throttle:20,1,jv-map-sources-stop')->name('settings.map-sources.stop');
 });
 
+// Lane import-tools (W-0665): the import page. It shows the import commands and the last runs; it starts nothing, an import runs only on the box.
+Route::middleware('auth')->prefix('settings/import')->group(function () {
+    $imp = \App\Http\Controllers\Personal\ImportToolsController::class;
+    Route::get('/', [$imp, 'page'])->name('settings.import');
+    Route::get('/data', [$imp, 'data'])->middleware('throttle:60,1,jv-import-tools-data')->name('settings.import.data');
+});
+
 // Lane atlas-boot (W-0693, W-0718, W-0721): the Map settings page (on the Atlas or off, organization and node points, the map background, the people-layer grid), the public background choice, and the boot state a waiting place polls.
 Route::middleware('auth')->prefix('settings/map')->group(function () {
     $atb = \App\Http\Controllers\Personal\MapSettingsController::class;
