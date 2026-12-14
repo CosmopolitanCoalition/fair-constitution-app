@@ -491,6 +491,8 @@ services:
   # the provider of the internet line, and the reverse name of the public address
   # should be the mail host name. The app signs outgoing mail with the domain key.
   mail:
+    security_opt:
+      - no-new-privileges:true
     build: ./docker/mail
     image: ${CONTAINER_PREFIX:-fc}_mail
     container_name: ${CONTAINER_PREFIX:-fc}_mail

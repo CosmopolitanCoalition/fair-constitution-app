@@ -144,6 +144,10 @@ const PAGE_ROWS = [
     // Lane dav-sync (W-0680): calendar and contact sync with phone apps.
     { id: 'settings-calendar-sync', label: 'Phone calendar sync', icon: 'refresh-cw', href: '/settings/calendar-sync', area: 'settings', labelKey: 'c_personal.dav_nav' },
     // Lane home-shares (W-0729, W-0723): the home file share, and calendar and task sync with another node of the same person.
+    { id: 'settings-profile-card', label: 'Profile card', icon: 'user', href: '/settings/profile-card', area: 'settings', labelKey: 'c_personal.pfc_title' },
+    { id: 'settings-post-copies', label: 'Copies of post media', icon: 'film', href: '/settings/post-copies', area: 'settings', labelKey: 'c_personal.mdc_title' },
+    { id: 'settings-credential-homes', label: 'Homes for my credentials', icon: 'lock', href: '/connections/homes', area: 'settings', labelKey: 'c_personal.crh_title' },
+    { id: 'settings-node-care', label: 'Watch and copies', icon: 'shield', href: '/settings/node-care', area: 'settings', labelKey: 'c_personal.nwc_title' },
     { id: 'settings-folders', label: 'Home folders', icon: 'folder', href: '/settings/folders', area: 'settings', labelKey: 'c_personal.hsh_title' },
     { id: 'settings-own-sync', label: 'Your other nodes', icon: 'refresh-cw', href: '/settings/own-sync', area: 'settings', labelKey: 'c_personal.hsh_sync_title' },
     { id: 'settings-runs-where', label: 'What runs where', icon: 'map', href: '/settings/runs-where', area: 'settings', labelKey: 'c_personal.ncp_nav' },
@@ -301,6 +305,7 @@ const PAGE_ROWS = [
     { id: 'stipend', label: 'The civic stipend', icon: 'refresh-cw', href: '/economy/stipend', area: 'market', contract: 'economy/stipend.html' },
     { id: 'treasury', label: 'Public finance', icon: 'bar-chart', href: '/economy/treasury', area: 'market', contract: 'economy/treasury.html' },
     { id: 'economy-work', label: 'My work and hiring', icon: 'briefcase', href: '/economy/work', area: 'market', labelKey: 'c_personal.prg_economy_work' },
+    { id: 'economy-linked', label: 'Payments between linked nodes', icon: 'refresh-cw', href: '/economy/linked', area: 'market', labelKey: 'c_personal.sec_eco_title' },
     { id: 'economy-help', label: 'Give and find help', icon: 'users', href: '/economy/help', area: 'market', labelKey: 'c_personal.prg_economy_help' },
     { id: 'resident-agreements', label: 'Agreements between people', icon: 'file-text', href: '/economy/resident-agreements', area: 'market', labelKey: 'c_personal.prg_resident_agreements' },
     /* ---- Learn & help */
@@ -427,6 +432,10 @@ const SETTINGS_MENU = [
     ['runs-where', 'settings-runs-where', 'ncp_nav'],
     ['my-data', 'settings-my-data', 'ace_nav'],
     ['mail', 'settings-mail', 'nml_title'],
+    ['profile-card', 'settings-profile-card', 'pfc_title'],
+    ['post-copies', 'settings-post-copies', 'mdc_title'],
+    ['credential-homes', 'settings-credential-homes', 'crh_title'],
+    ['node-care', 'settings-node-care', 'nwc_title'],
     ['folders', 'settings-folders', 'hsh_title'],
     ['own-sync', 'settings-own-sync', 'hsh_sync_title'],
     ['access', 'accessibility', 'set_nav_access'],

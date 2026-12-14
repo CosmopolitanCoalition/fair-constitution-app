@@ -106,31 +106,24 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/resource-offer', 'pinned', 'Offers under a link. Twice changes nothing. Throttled.'],
         // Lane profile-card (W-0679).
         ['POST', '/api/federation/contact-exchange', 'pinned', 'Contact exchange under an approved person link. Handles sealed to this node, numbered, taken once. Throttled.'],
-        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
         // Lane credential-homes (W-0681).
         ['POST', '/api/federation/credential-home', 'pinned', 'Sealed owner key and credentials under a person link to the same account. Message id taken once. Throttled.'],
-        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
         // Lane node-block-receipts (W-0695).
         ['POST', '/api/federation/filing-answer', 'pinned', 'Answer to a filing this node carried: only from the node it went to, for a reference this node gave. Twice changes nothing. Throttled.'],
-        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
         // Lane shared-economy (W-0704): payments and the shared ledger read. SharedEconomyTest covers each refusal.
         ['POST', '/api/federation/shared-ledger', 'pinned', 'One payment under a link with the economy grant. The entry id is the key: twice posts once. Throttled.'],
         ['GET', '/api/federation/shared-ledger', 'pinned', 'Shared entries and one balance, under a link with the economy grant. Bounded pages. Throttled.'],
-        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
         // Lane media-copies (W-0754): post media copies. Each checks the link and the reader now. Throttled.
         ['GET', '/api/federation/post-media/permit', 'pinned', 'A sealed yes for one reader of one file, checked now under the link. Throttled.'],
         ['GET', '/api/federation/post-media/range', 'pinned', 'Bytes of one file for one reader, checked now under the link. Throttled.'],
         ['GET', '/api/federation/post-media/check', 'pinned', 'Which kept files are still offered under the link. Throttled.'],
         ['POST', '/api/federation/post-media/notice', 'pinned', 'Remove copies; only from the source node of the copies under an active link. Twice changes nothing. Throttled.'],
-        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
         // Lane node-watch-copies (W-0742, W-0668).
         ['POST', '/api/federation/node-watch', 'pinned', 'A watch ask under an approved link; decisions and ends only from the other side. Twice changes nothing. Throttled.'],
         ['GET', '/api/federation/node-watch/check', 'pinned', 'Answers only the node that watches under this wire id. Throttled.'],
         ['POST', '/api/federation/node-copy', 'pinned', 'Sealed chunks this node cannot open, under a link that allows storage, in the space the operator set. Throttled.'],
-        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
         // Lane home-shares (W-0723): calendar and task sync between two nodes of one person.
         ['POST', '/api/federation/own-sync', 'pinned', 'Person link and sync grant for the exact store. Bounded items. Twice changes nothing. Throttled.'],
-        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
         // lane authority-handover (W-0690)
         ['POST', '/api/federation/authority-handover', 'pinned', 'One place under a community link. Twice changes nothing. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],

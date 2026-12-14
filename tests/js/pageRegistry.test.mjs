@@ -98,6 +98,7 @@ const NOT_PAGES = new Set([
     '/settings/map-sources/data', '/settings/map-sources/linked',
     // Lane atlas-boot (W-0693): the state of the Map settings page as JSON.
     '/settings/map/data',
+    '/people/card', '/settings/profile-card/data', '/settings/post-copies/data', '/connections/homes/data', '/economy/linked/data', // fleet 17: data reads
     '/settings/mail/data', '/node/update/data', // fleet 16: data reads of the mail and update pages
     // Lane node-watch-copies (W-0742, W-0668): the state of the Watch and copies page as JSON.
     '/settings/node-care/data',
@@ -304,9 +305,8 @@ test('each menu is made from the rows', () => {
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 20); // lane media-worker (W-0633) added /node/media-worker
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
-    assert.equal(SETTINGS_NAV.length, 49); // fleet 16 added Mail on this node
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.
-    assert.equal(SETTINGS_NAV.length, 49);
+    assert.equal(SETTINGS_NAV.length, 55); // fleet 16 added mail; fleet 17 added six
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 9);
 });
 

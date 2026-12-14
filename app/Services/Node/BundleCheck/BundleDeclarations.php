@@ -57,6 +57,16 @@ class BundleDeclarations
             'needs' => [],
             'data' => ['./storage/app/relay'],
         ],
+        // The home file share (lane home-shares, W-0729). The image is built on the box from docker/folders.
+        'file_share' => [
+            'kind' => 'container',
+            'image' => '${FOLDERS_IMAGE:-statecraft-folders:local}',
+            'ports' => ['${FOLDERS_BIND_ADDRESS:-127.0.0.1}:445:445'],
+            'volumes' => ['./storage/app/private/folders:/shares', './storage/app/folders-config:/config:ro'],
+            'environment' => ['FOLDERS_GROUP_ID'],
+            'needs' => [],
+            'data' => ['./storage/app/folders-config', './storage/app/private/folders'],
+        ],
         // The node's own mail server (lane node-mail, W-0501). The image is built on the box from docker/mail.
         'mail_server' => [
             'kind' => 'container',

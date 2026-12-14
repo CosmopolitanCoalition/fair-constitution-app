@@ -44,6 +44,7 @@ export const ENTRY_PORTS = [
     ['docker-compose.yml', 'vite', '5173', 'dev', 'the developer server (profile dev)'],
     // Lane home-shares (W-0729): bound to the home network address of the box; 127.0.0.1 until the operator sets it.
     ['docker-compose.yml', 'folders', '445', 'network', 'the home file share (profile folders)'],
+    ['docker-compose.yml', 'mail', '25', 'network', 'incoming mail from other mail servers (profile mail); port 25 must face the internet'],
     ['docker-compose.public.yml', 'edge', '80', 'network', 'certificate challenge and redirect to https'],
     ['docker-compose.public.yml', 'edge', '443', 'network', 'the public front of the node'],
     ['docker-compose.public.yml', 'edge', '443/udp', 'network', 'the public front over HTTP/3'],

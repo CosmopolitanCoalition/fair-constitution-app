@@ -3460,7 +3460,6 @@ Route::post('/api/jurisdictions/reopen-maps', [JurisdictionController::class, 'r
 
 // Lane light-install (W-0722): the page of the dormant community part on a light install. Anyone signed in reads it.
 Route::get('/node/community-dormant', [\App\Http\Controllers\Node\LightInstallController::class, 'community'])->middleware('auth')->name('node.community-dormant');
-});
 
 // Lane home-shares (W-0729, W-0723): the home folders page (share password, addresses, household share rules, own folder files) and the sync of calendar and tasks with another node of the same person (allow, run, choose on a card).
 Route::middleware('auth')->group(function () {
