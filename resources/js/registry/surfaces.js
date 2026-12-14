@@ -144,6 +144,7 @@ const PAGE_ROWS = [
     { id: 'node-assistant-agent', label: 'Coding agent', icon: 'file-text', href: '/node/assistant/agent', area: 'mynode', labelKey: 'c_personal.cab_nav' },
     { id: 'node-commands', label: 'Maintenance', icon: 'sliders', href: '/node/commands', area: 'mynode', labelKey: 'c_personal.acl_nav_commands' },
     { id: 'node-lab', label: 'Assistant lab', icon: 'check', href: '/node/lab', area: 'mynode', labelKey: 'c_personal.acl_nav_lab' },
+    { id: 'node-change-lab', label: 'Change lab', icon: 'sliders', href: '/node/lab/changes', area: 'mynode', labelKey: 'c_personal.lab_nav' },
     { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },
     { id: 'node-zone', label: 'Names of this box', icon: 'globe', href: '/node/zone', area: 'mynode', labelKey: 'c_personal.znr_nav' },
     /* ---- Screens and broadcasts */

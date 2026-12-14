@@ -1338,6 +1338,7 @@
   "acl_nav_commands": "Maintenance",
   "acl_nav_commands_hint": "Named actions for the node owner",
   "acl_nav_lab": "Assistant lab",
+  "lab_nav": "Change lab",
   "acl_nav_lab_hint": "Ideas and faults for a developer",
   "acl_title": "Maintenance",
   "acl_intro": "A fixed list of maintenance actions for this node. An action that only reads runs at once. An action that changes something shows what will run and waits for your approval. There is no free command line here.",

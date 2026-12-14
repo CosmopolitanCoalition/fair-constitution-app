@@ -33,6 +33,9 @@ class ChangeLabGuard
         'host-admin/', '.git/', '.github/', '.githooks/',
     ];
 
+    /** A file header line that adds, changes or removes a symbolic link (120000) or a submodule (160000). */
+    public const LINK_MODE = '/^(?:(?:new file|deleted file|old|new) mode 1[26]0000|index [0-9a-f]+\.\.[0-9a-f]+ 1[26]0000)$/';
+
     /** A test file the checks may run: under tests/, a plain name that ends in Test.php. */
     public const TEST_FILE = '/^tests\/[A-Za-z0-9_\/]+Test\.php$/';
 
@@ -62,7 +65,7 @@ class ChangeLabGuard
     /**
      * The repository paths a git diff touches, on both sides. Only the file headers are read; the
      * lines inside a hunk are content. Returns null for a binary change or a file name that is not
-     * plain text, so such a diff is never staged.
+     * plain text, so such a diff is never staged. A symbolic link or a submodule returns null too.
      *
      * @return list<string>|null
      */
@@ -83,6 +86,9 @@ class ChangeLabGuard
             } elseif (str_starts_with($line, '@@ ')) {
                 $inHunk = true;
             } elseif (str_starts_with($line, 'Binary files ') || str_starts_with($line, 'GIT binary patch')) {
+                return null;
+            } elseif (preg_match(self::LINK_MODE, $line) === 1) {
+                // A symbolic link or a submodule can point outside the files read here (a link to .env in public/).
                 return null;
             } elseif (str_starts_with($line, '--- ') || str_starts_with($line, '+++ ')) {
                 $name = substr($line, 4);

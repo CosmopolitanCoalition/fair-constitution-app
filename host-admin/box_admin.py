@@ -278,6 +278,7 @@ TREE_NEVER = (
 TREE_TEST = re.compile(r"^tests/[A-Za-z0-9_/]+Test\.php$")
 CHANGE_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+LINK_MODE = re.compile(r"^(?:(?:new file|deleted file|old|new) mode 1[26]0000|index [0-9a-f]+\.\.[0-9a-f]+ 1[26]0000)$")
 CHECK_S, DEPLOY_S, AGENT_MIN_S, AGENT_MAX_S, AGENT_MIN_B, AGENT_MAX_B, REQUEST_MAX = 600, 1800, 10, 1800, 4096, 524288, 65536
 
 
@@ -340,7 +341,7 @@ def git(args, cwd, inp=None, timeout=120, strict=False):
 
 
 def patch_files(patch):
-    """The repository paths a git diff touches, on both sides. None for a binary change or a name that is not plain."""
+    """The repository paths a git diff touches, on both sides. None for a binary change, a symbolic link, a submodule or a name that is not plain."""
     files, in_hunk = [], False
     for line in patch.splitlines():
         if line.startswith("diff --git "):
@@ -354,6 +355,9 @@ def patch_files(patch):
         elif line.startswith("@@ "):
             in_hunk = True
         elif line.startswith(("Binary files ", "GIT binary patch")):
+            return None
+        elif LINK_MODE.match(line):
+            # A symbolic link or a submodule can point outside the files read here (a link to .env in public/).
             return None
         elif line.startswith(("--- ", "+++ ")):
             name = line[4:]
@@ -418,6 +422,10 @@ def tree_open():
         r = git(["worktree", "add", "-q", "--detach", tree, base], REPO)
         if r.returncode:
             return emit(ok=False, error="git worktree add failed: " + r.stderr.strip()[:300])
+    # The live tree holds the lab changes applied since the live commit. The working copy starts from the same code.
+    err = tree_catch_up(tree)
+    if err:
+        return emit(ok=False, error=err)
     # The checks need the installed packages. They are linked, never copied, and never part of a change.
     if os.path.isdir(os.path.join(REPO, "vendor")) and not os.path.exists(os.path.join(tree, "vendor")):
         try:
@@ -426,6 +434,39 @@ def tree_open():
             pass
     record(kind="lab-tree", result="opened at " + base)
     return emit(ok=True, path=tree, base=base)
+
+
+def tree_catch_up(tree):
+    """Puts the applied lab changes into a fresh working copy as one local commit, so its diff holds only the new change.
+    A change that is already in the live commit is left out. Returns an error text, or None."""
+    moved = False
+    for pid in load_stack():
+        try:
+            patch = read(os.path.join(applied_dir(), pid + ".patch"))
+        except (OSError, ValueError):
+            return "The record of an applied change is missing: " + pid
+        if git(["apply", "--check", "--whitespace=nowarn", "-"], tree, inp=patch).returncode == 0:
+            if git(["apply", "--whitespace=nowarn", "-"], tree, inp=patch).returncode:
+                return "An applied change could not be put into the working copy: " + pid
+            moved = True
+        elif git(["apply", "-R", "--check", "--whitespace=nowarn", "-"], tree, inp=patch).returncode:
+            return "An applied change does not fit the live commit: " + pid
+    if not moved:
+        return None
+    # Plumbing only: no hook runs and no setting of the live repository changes.
+    who = ["-c", "user.name=change lab", "-c", "user.email=lab@localhost"]
+    steps = (["add", "-A", "--", ".", ":(exclude)vendor", ":(exclude)node_modules"], ["write-tree"])
+    out = None
+    for args in steps:
+        r = git(args, tree)
+        if r.returncode:
+            return "git %s failed: %s" % (args[0], r.stderr.strip()[:300])
+        out = r.stdout.strip()
+    c = git(who + ["commit-tree", out, "-p", "HEAD", "-m", "change lab: the applied changes"], tree)
+    if c.returncode:
+        return "git commit-tree failed: " + c.stderr.strip()[:300]
+    r = git(["reset", "-q", "--soft", c.stdout.strip()], tree)
+    return None if r.returncode == 0 else "git reset failed: " + r.stderr.strip()[:300]
 
 
 def check_one(name, argv, cwd, timeout):

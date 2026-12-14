@@ -448,6 +448,11 @@ class ChangeLabTest extends TestCase
         // A removed line that starts with dashes is content, not a file header.
         $this->assertSame(['app/x.sql'], ChangeLabGuard::files("diff --git a/app/x.sql b/app/x.sql\n--- a/app/x.sql\n+++ b/app/x.sql\n@@ -1 +1 @@\n--- old comment\n+++ new line\n"));
         $this->assertNull(ChangeLabGuard::files("diff --git a/x.png b/x.png\nBinary files a/x.png and b/x.png differ\n"));
+        // A symbolic link (a link to .env in public/ would serve it) and a submodule are refused as a whole.
+        $link = "diff --git a/public/x.txt b/public/x.txt\nnew file mode 120000\nindex 0000000..1111111\n--- /dev/null\n+++ b/public/x.txt\n@@ -0,0 +1 @@\n+../.env\n";
+        $this->assertNull(ChangeLabGuard::files($link));
+        $this->assertNotSame([], ChangeLabGuard::refused($link));
+        $this->assertNull(ChangeLabGuard::files("diff --git a/lib b/lib\nindex 1111111..2222222 160000\n--- a/lib\n+++ b/lib\n@@ -1 +1 @@\n-Subproject commit 1\n+Subproject commit 2\n"));
         $this->assertTrue(ChangeLabGuard::never('../outside.php'));
         $this->assertFalse(ChangeLabGuard::never('app/Services/Feed/Example.php'));
     }

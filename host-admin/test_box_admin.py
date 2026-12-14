@@ -115,6 +115,34 @@ class TreeLabTest(unittest.TestCase):
         code, d = self.call(b.tree_rollback, "0" * 8 + "-0000-0000-0000-" + "0" * 12)
         self.assertEqual(code, 1)
 
+    def test_a_symbolic_link_or_a_submodule_is_refused(self):
+        link = "diff --git a/public/x.txt b/public/x.txt\nnew file mode 120000\nindex 0000000..1111111\n--- /dev/null\n+++ b/public/x.txt\n@@ -0,0 +1 @@\n+../.env\n\\ No newline at end of file\n"
+        self.assertIsNone(b.patch_files(link))
+        self.assertIsNone(b.patch_files("diff --git a/lib b/lib\nindex 1111111..2222222 160000\n--- a/lib\n+++ b/lib\n@@ -1 +1 @@\n-Subproject commit 1\n+Subproject commit 2\n"))
+
+    def test_a_second_change_starts_from_the_applied_one(self):
+        first, second = "3" * 8 + "-0000-0000-0000-" + "0" * 12, "4" * 8 + "-0000-0000-0000-" + "0" * 12
+        self.call(b.tree_open)
+        self.edit("app/a.txt", "two\n-- a line that looks like a header\n")
+        text, _, _ = b.tree_diff()
+        code, d = self.call(b.tree_apply, first, b.sha(text), stdin=text)
+        self.assertEqual(code, 0, d)
+        # A fresh working copy holds the applied change, and its diff holds only the new change.
+        code, d = self.call(b.tree_open)
+        self.assertEqual(code, 0, d)
+        self.assertEqual(b.read(os.path.join(b.tree_dir(), "app", "a.txt")), "two\n-- a line that looks like a header\n")
+        self.assertEqual(b.tree_diff()[0], "")
+        self.edit("app/a.txt", "three\n-- a line that looks like a header\n")
+        text, files, _ = b.tree_diff()
+        self.assertIn("-two", text)
+        code, d = self.call(b.tree_apply, second, b.sha(text), stdin=text)
+        self.assertEqual(code, 0, d)
+        self.assertEqual(b.read(os.path.join(self.repo, "app", "a.txt")), "three\n-- a line that looks like a header\n")
+        # Rolling back the second change leaves the first one live.
+        code, d = self.call(b.tree_rollback, second)
+        self.assertEqual(code, 0, d)
+        self.assertEqual(b.read(os.path.join(self.repo, "app", "a.txt")), "two\n-- a line that looks like a header\n")
+
     def test_a_working_copy_that_changed_after_approval_is_refused(self):
         self.call(b.tree_open)
         self.edit("app/a.txt", "two\n")

@@ -75,6 +75,7 @@
     {"id":"node-assistant-agent","href":"/node/assistant/agent","label":"Coding agent","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["coding agent","node assistant agent","assistant agent"]},
     {"id":"node-commands","href":"/node/commands","label":"Maintenance","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["maintenance","node commands","commands"]},
     {"id":"node-lab","href":"/node/lab","label":"Assistant lab","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["assistant lab","node lab","lab"]},
+    {"id":"node-change-lab","href":"/node/lab/changes","label":"Change lab","area":"mynode","kit":"individual","operator":false,"sandbox":false,"spoken":["change lab","node change lab"]},
     {"id":"node-reach","href":"/node/reach","label":"Reach from outside","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["reach from outside","node reach"]},
     {"id":"node-zone","href":"/node/zone","label":"Names of this box","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["names of this box","node zone","zone"]},
     {"id":"display-picker","href":"/display","label":"Who is using this display","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["person picker","picker","switch person","who is using this display","display picker"]},

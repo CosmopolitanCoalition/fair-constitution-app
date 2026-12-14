@@ -9,7 +9,7 @@
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -67,7 +67,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
 </script>
 
 <template>
-    <SettingsShell current="change-lab" :title="t('c_personal.lab_title')">
+    <NodeFrame page="node-change-lab" :title="t('c_personal.lab_title')">
         <template #intro>{{ t('c_personal.lab_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
@@ -193,7 +193,7 @@ const hasApplied = () => state.value.proposals.some(p => p.status === 'applied')
                 <li v-for="(s, i) in state.steps" :key="i">{{ when(s.at) }} · {{ s.step }} · {{ s.ok ? t('c_personal.lab_step_ok') : t('c_personal.lab_step_not_ok') }}<span v-if="s.detail" class="muted"> · {{ s.detail }}</span></li>
             </ul>
         </section>
-    </SettingsShell>
+    </NodeFrame>
 </template>
 
 <style scoped>
