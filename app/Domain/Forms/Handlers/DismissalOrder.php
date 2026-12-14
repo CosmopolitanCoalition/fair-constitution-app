@@ -63,6 +63,9 @@ class DismissalOrder implements FormHandler
 
         $this->cases->dismiss($case, $reason);
 
+        // Lane court-paths: a dismissed order review returns the order to issued.
+        app(\App\Services\Judiciary\CourtPathService::class)->onCaseDismissed($case->refresh());
+
         $this->filings->docket($case->refresh(), [
             'filing_form' => 'F-JDG-013',
             'filing_kind' => CaseFiling::KIND_ORDER,

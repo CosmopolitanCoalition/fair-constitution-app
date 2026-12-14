@@ -109,6 +109,9 @@ class CaseController extends Controller
             CourtCase::KIND_CIVIL => __('Civil'),
             CourtCase::KIND_CRIMINAL => __('Criminal'),
             CourtCase::KIND_ADMINISTRATIVE => __('Administrative'),
+            // Lane court-paths.
+            CourtCase::KIND_ORDER_REVIEW => __('Executive order review'),
+            CourtCase::KIND_ORG_DISSOLUTION => __('Organization dissolution'),
         ];
     }
 
@@ -145,6 +148,8 @@ class CaseController extends Controller
             'motions' => $this->filingRows($case, CaseFiling::KIND_MOTION),
             'evidence' => $this->filingRows($case, CaseFiling::KIND_EVIDENCE),
             'jury' => $this->juryProps($case),
+            // Lane court-paths: the order or organization this case names, with its state.
+            'subject' => app(\App\Http\Presenters\CourtPathPresenter::class)->caseSubject($case),
             'can' => [
                 // R-19/R-20: a seated judge of THIS court may advance the record.
                 // The engine (JudicialActor::seat) is the boundary — this drives
@@ -349,6 +354,8 @@ class CaseController extends Controller
             'ruling_reason' => (string) $request->input('ruling_reason', ''),
             'title' => (string) $request->input('title', ''),
             'references_filing_id' => $request->input('references_filing_id'),
+            // Lane court-paths: a granted motion on an order review may suspend or restore the order.
+            'order_effect' => $request->filled('order_effect') ? (string) $request->input('order_effect') : null,
         ]);
 
         return back()->with('status', __('Ruling appended to the docket with its written reason (F-JDG-014 · Art. IV §4).'));

@@ -9,6 +9,7 @@ use App\Models\CourtCase;
 use App\Models\User;
 use App\Services\Judiciary\CaseFilingService;
 use App\Services\Judiciary\CaseService;
+use App\Services\Judiciary\CourtPathService;
 
 /**
  * Shared case-opening logic for F-IND-017 (self/advocate) and F-ADV-001
@@ -43,6 +44,8 @@ trait OpensCases
 
         if (! in_array($kind, [
             CourtCase::KIND_CIVIL, CourtCase::KIND_CRIMINAL, CourtCase::KIND_ADMINISTRATIVE,
+            // Lane court-paths: an order review and an organization dissolution case.
+            ...CourtPathService::KINDS,
         ], true)) {
             // F-IND-016 (constitutional) is the sibling design's filing.
             throw new ConstitutionalViolation(
@@ -50,6 +53,12 @@ trait OpensCases
                 'Art. IV §4'
             );
         }
+
+        // Lane court-paths: a court-path case names its subject (an issued order, or an
+        // organization) as the respondent party. The subject is checked before any write.
+        $pathParties = CourtPathService::isCourtPath($kind)
+            ? app(CourtPathService::class)->subjectParties($kind, $payload, $formId)
+            : [];
 
         $filedByUserId = $actor !== null ? (string) $actor->getKey() : null;
         $onBehalfOf = isset($payload['filed_on_behalf_of_user_id'])
@@ -70,7 +79,16 @@ trait OpensCases
             'filed_by_user_id' => $filedByUserId,
             'filed_on_behalf_of_user_id' => $onBehalfOf,
             'advocate_id' => $advocate !== null ? (string) $advocate->id : null,
-            'parties' => $this->buildParties($payload, $advocate),
+            // A caller-supplied party never names a court-path subject: the checked subject
+            // row above is the only one, so the case cannot point at an unchecked order.
+            'parties' => array_merge(
+                array_values(array_filter(
+                    $this->buildParties($payload, $advocate),
+                    fn (array $party) => $pathParties === []
+                        || ! in_array($party['party_ref_type'] ?? null, [CourtPathService::REF_ORDER, CourtPathService::REF_ORGANIZATION], true),
+                )),
+                $pathParties,
+            ),
         ]);
 
         // The opening docket entry (the case_filing kind on the immutable docket).
@@ -85,9 +103,15 @@ trait OpensCases
             'enforce_attach_window' => false,
         ]);
 
+        // Lane court-paths: a challenged order shows under review with this case's link.
+        if ($pathParties !== []) {
+            app(CourtPathService::class)->onCaseOpened($case);
+        }
+
         return [
             'case_id' => (string) $case->id,
             'docket_no' => (string) $case->docket_no,
+            'subject' => $pathParties !== [] ? ['type' => $pathParties[0]['party_ref_type'], 'id' => $pathParties[0]['party_ref_id']] : null,
             'kind' => (string) $case->kind,
             'judiciary_id' => $judiciaryId,
             'advocate_id' => $advocate !== null ? (string) $advocate->id : null,

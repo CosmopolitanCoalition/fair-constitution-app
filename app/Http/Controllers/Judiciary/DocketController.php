@@ -46,6 +46,9 @@ class DocketController extends Controller
             CourtCase::KIND_CIVIL => __('Civil'),
             CourtCase::KIND_CRIMINAL => __('Criminal'),
             CourtCase::KIND_ADMINISTRATIVE => __('Administrative'),
+            // Lane court-paths.
+            CourtCase::KIND_ORDER_REVIEW => __('Executive order review'),
+            CourtCase::KIND_ORG_DISSOLUTION => __('Organization dissolution'),
         ];
     }
 
@@ -119,11 +122,16 @@ class DocketController extends Controller
                 ],
             ],
             'isAssociated' => $isAssociated,
+            // Lane court-paths: a dissolved court shows why it takes no new cases.
+            'closedNotice' => $judiciary->status === Judiciary::STATUS_DISSOLVED
+                ? __('This court was dissolved. It takes no new cases.')
+                : null,
             'can' => [
                 // Filing is association-only (Art. I). The engine is the
                 // boundary — this only decides whether the form renders enabled
                 // or whether the residency CTA shows instead.
-                'fileCase' => $request->user() !== null && $isAssociated,
+                'fileCase' => $request->user() !== null && $isAssociated
+                    && $judiciary->status !== Judiciary::STATUS_DISSOLVED,
             ],
         ]);
     }
@@ -269,7 +277,11 @@ class DocketController extends Controller
             'title' => (string) $request->input('title', ''),
             'statement_of_claim' => (string) $request->input('statement_of_claim', ''),
             'claimed_severity' => (string) $request->input('claimed_severity', ''),
-        ]);
+        ] + array_filter([
+            // Lane court-paths: the order or the organization a court-path case names.
+            'executive_order_id' => $request->filled('executive_order_id') ? (string) $request->input('executive_order_id') : null,
+            'organization_id' => $request->filled('organization_id') ? (string) $request->input('organization_id') : null,
+        ], fn ($v) => $v !== null));
 
         return back()->with(
             'status',

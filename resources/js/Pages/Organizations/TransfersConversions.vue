@@ -12,7 +12,7 @@
  *      MAJORITY VoteTally; compensation renders the HardenedChip floor.
  *   3. Public↔private conversion — F-ORG-006 request → F-LEG-027 bill.
  *   4. Internal restructuring (owner consent per the structure's own rules)
- *      + voluntary dissolution (F-ORG-007); judicial dissolution is Phase E.
+ *      + voluntary dissolution (F-ORG-007) and court-ordered dissolution.
  *
  * CONSTITUTIONAL POSTURE — pure renderer: the acquisition vote numbers are
  * engine snapshots; the floor + compensation are recorded facts. Every POST
@@ -51,6 +51,8 @@ const props = defineProps({
     deepLinks: { type: Object, default: () => ({}) },
     can: { type: Object, default: () => ({}) },
     urls: { type: Object, default: null },
+    /* Lane court-paths: { url, court_name, kind, organization_id } | null. */
+    judicialDissolution: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -76,6 +78,15 @@ function submitConversion() {
 function submitDissolution() {
     if (!props.urls?.dissolution) return;
     dissolutionForm.post(props.urls.dissolution, { preserveScroll: true, onSuccess: () => dissolutionForm.reset() });
+}
+
+/* Lane court-paths: a resident asks the court to dissolve this organization (F-IND-017, kind org_dissolution). */
+const courtForm = useForm({ title: '', statement_of_claim: '' });
+function submitCourtDissolution() {
+    const file = props.judicialDissolution;
+    if (!file) return;
+    courtForm.transform((data) => ({ ...data, kind: file.kind, organization_id: file.organization_id }))
+        .post(file.url, { preserveScroll: true, onSuccess: () => courtForm.reset() });
 }
 
 /* F-ORG-009 — the owners' act. Proposing consents; the consent that meets
@@ -405,8 +416,8 @@ function consentBadge(at) {
             <!-- dissolution -->
             <div class="card card--inset" style="margin-block-start: var(--space-4)">
                 <p style="margin-block-end: var(--space-2)">
-                    <strong style="color: var(--gov-fg)">{{ t('c_institutions.transfers_conversions.dissolution_strong', 'Dissolution') }}</strong> {{ t('c_institutions.transfers_conversions.dissolution_body_before', '— obligations settled, records archived, the audit chain preserved (') }}<FormChip form-id="F-ORG-007" />{{ t('c_institutions.transfers_conversions.dissolution_body_after', ', voluntary path). Judicial dissolution (WF-ORG-10) arrives with the judiciary.') }}
-                    <StatusBadge tone="neutral" icon="clock" style="margin-inline-start: var(--space-1)">{{ t('c_institutions.transfers_conversions.judicial_path_badge', 'judicial path · planned · Phase E') }}</StatusBadge>
+                    <strong style="color: var(--gov-fg)">{{ t('c_institutions.transfers_conversions.dissolution_strong', 'Dissolution') }}</strong> {{ t('c_institutions.transfers_conversions.dissolution_body_before', '— obligations settled, records archived, the audit chain preserved (') }}<FormChip form-id="F-ORG-007" />)
+                    {{ t('c_personal.cpa_org_paths', 'An organization ends in one of two ways. Its agent dissolves it, or a court orders it after a case.') }}
                 </p>
 
                 <DataTable
@@ -426,8 +437,26 @@ function consentBadge(at) {
                         <span v-else class="gloss">—</span>
                     </template>
                     <template #cell-status="{ row }"><StatusBadge tone="neutral">{{ row.status }}</StatusBadge></template>
+                    <template #cell-kind="{ row }">
+                        <template v-if="row.kind === 'judicial'">
+                            {{ t('c_personal.cpa_kind_judicial', 'By court order') }}
+                            <Link v-if="row.case" :href="row.case.href">{{ t('c_personal.cpa_case_link', 'case {docket}', { named: { docket: row.case.docket_no } }) }}</Link>
+                        </template>
+                        <template v-else>{{ t('c_personal.cpa_kind_voluntary', 'Voluntary') }}</template>
+                    </template>
                 </DataTable>
                 <p v-else class="gloss">{{ t('c_institutions.transfers_conversions.no_dissolutions', 'No dissolutions on record.') }}</p>
+
+                <!-- Lane court-paths: ask the court to dissolve this organization. -->
+                <form v-if="judicialDissolution" class="stack" style="gap: var(--space-2); margin-block-start: var(--space-3)" @submit.prevent="submitCourtDissolution">
+                    <strong>{{ t('c_personal.cpa_org_court_heading', 'Ask the court to dissolve this organization') }}</strong>
+                    <p class="gloss">{{ t('c_personal.cpa_org_court_gloss', 'Your case goes to {court}. Only the panel that hears it can order a dissolution.', { named: { court: judicialDissolution.court_name } }) }}</p>
+                    <label for="cpa-org-title">{{ t('c_personal.cpa_challenge_title', 'Title of your challenge') }}</label>
+                    <input id="cpa-org-title" v-model="courtForm.title" class="field-input" type="text" required maxlength="255" />
+                    <label for="cpa-org-claim">{{ t('c_personal.cpa_org_court_claim', 'Why the court should dissolve it') }}</label>
+                    <textarea id="cpa-org-claim" v-model="courtForm.statement_of_claim" class="field-input" rows="3"></textarea>
+                    <button type="submit" class="btn" :disabled="courtForm.processing">{{ t('c_personal.cpa_org_court_submit', 'File the case') }}</button>
+                </form>
 
                 <div v-if="urls?.dissolution" style="margin-block-start: var(--space-3)">
                     <FormCard

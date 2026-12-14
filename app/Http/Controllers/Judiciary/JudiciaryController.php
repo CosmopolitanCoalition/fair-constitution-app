@@ -72,6 +72,8 @@ class JudiciaryController extends Controller
             'judicialNominees' => fn () => app(\App\Support\GovernorNomineeDirectory::class)->page($request, 'court:'.$judiciary->id, $judiciary->jurisdiction_id, '/judiciaries/'.$judiciary->id),
             'conversion' => fn () => $this->conversionProps($judiciary),
             'term' => $this->termProps($judiciary),
+            // Lane court-paths: a dissolved court's date, act, closed judge terms and open cases.
+            'dissolution' => fn () => app(\App\Http\Presenters\CourtPathPresenter::class)->courtDissolution($judiciary),
             'can' => fn () => $this->can($request->user(), $judiciary),
         ]);
     }

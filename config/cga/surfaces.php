@@ -842,6 +842,8 @@ return [
             ['id' => 'F-LEG-037', 'availableTo' => ['R-09', 'R-10', 'R-11'], 'citation' => 'Constituent legislative majority or designated committee supermajority authorizes nomination before separate confirmation'],
             ['id' => 'F-LEG-038', 'availableTo' => ['R-09', 'R-10'], 'citation' => 'The creating legislature designates its judicial committee through a recorded supermajority act'],
             ['id' => 'F-LEG-018', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §3 — conversion to elected, dual supermajority (legislature + constituent jurisdictions)'],
+            // Lane court-paths: dissolution by the legislature that created the court, same vote as creation.
+            ['id' => 'F-LEG-044', 'availableTo' => ['R-09'], 'citation' => 'Art. IV §1 — the creating legislature dissolves its court by the same vote that created it'],
         ],
         'clocks'    => ['CLK-09', 'CLK-10', 'CLK-15', 'CLK-16'],
         'citation'  => 'Appointed judiciary · panels ≥3 odd, full court for major questions · Art. IV §2; Art. IV §4 · CLK-16',

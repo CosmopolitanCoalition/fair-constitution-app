@@ -155,6 +155,40 @@ class JudiciaryActService
         );
     }
 
+    // ── Lane court-paths (W-0687) ───────────────────────────────────────────
+    /**
+     * F-LEG-044 — Judiciary Dissolution Act. Rides the reserved judiciary_dissolution kind
+     * and opens under the creation act's vote type, so it needs the same threshold and the
+     * same chambers that created the court. CourtDissolutionService holds the checks and the
+     * adoption effect.
+     */
+    public function proposeDissolution(Legislature $legislature, LegislatureMember $proposer, string $reasonText): array
+    {
+        $judiciary = $this->judiciaryOf($legislature, 'F-LEG-044');
+
+        app(CourtDissolutionService::class)->assertDissolvable($legislature, $judiciary);
+
+        if (trim($reasonText) === '') {
+            throw new ConstitutionalViolation(
+                __('A dissolution act states why the court is dissolved.'),
+                'Art. IV §1'
+            );
+        }
+
+        return $this->propose(
+            $legislature,
+            $proposer,
+            ChamberVoteProposal::KIND_JUDICIARY_DISSOLUTION,
+            [
+                'judiciary_id' => (string) $judiciary->id,
+                'court_name' => (string) $judiciary->court_name,
+                'reason_text' => $reasonText,
+            ],
+            CourtDissolutionService::VOTE_TYPE,
+        ) + ['judiciary_id' => (string) $judiciary->id];
+    }
+    // ── end lane court-paths ────────────────────────────────────────────────
+
     // =========================================================================
     // Adoption effects ride ChamberActService::applyProposalAdoption (the
     // single chamber_vote_proposal resolution path — the EXEC_KINDS

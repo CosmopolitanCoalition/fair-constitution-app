@@ -52,6 +52,8 @@ final class InstitutionActController extends Controller
             'create-court' => ['court_name' => 'required|string|max:255', 'function_text' => 'required|string|max:30000', 'judges_per_constituent' => 'nullable|integer|min:1', 'committee_judge_count' => 'nullable|integer|min:1'],
             'elect-court' => ['judge_count' => 'required|integer|min:1', 'charter_text' => 'required|string|max:30000'],
             'create-cgc' => ['name' => 'required|string|max:255', 'charter' => 'required|string|max:30000', 'goods_services' => 'nullable|string|max:30000', 'owner_seats' => 'required|integer|min:1|max:99'],
+            // Lane court-paths: the reason the court is dissolved.
+            'dissolve-court' => ['reason_text' => 'required|string|max:30000'],
         };
         $payload = $request->validate($rules);
         if ($action === 'delegate-executive') {

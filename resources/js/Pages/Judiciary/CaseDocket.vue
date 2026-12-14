@@ -54,6 +54,8 @@ const props = defineProps({
     filingForm: { type: Object, default: () => ({ kinds: [], scales: [], severities: [] }) },
     isAssociated: { type: Boolean, default: false },
     can: { type: Object, default: () => ({ fileCase: false }) },
+    /* Lane court-paths: the plain sentence a dissolved court shows, or null. */
+    closedNotice: { type: String, default: null },
     /** Whole-chain aggregate view (/judiciary/docket): cases across every court
         in the viewer's chain. Read-only — filing happens on a single court. */
     aggregate: { type: Boolean, default: false },
@@ -166,6 +168,8 @@ function submitFiling() {
             {{ constitutionError }}
         </Banner>
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
+        <!-- Lane court-paths: a dissolved court takes no new cases. -->
+        <Banner v-if="closedNotice" tone="warning" role="status">{{ closedNotice }}</Banner>
 
         <!-- ============================================ header links ===== -->
         <div class="cluster">

@@ -29,6 +29,8 @@ final class InstitutionActWorkspace
         'create-court' => ['form' => 'F-LEG-017', 'kind' => 'judiciary_creation', 'name' => 'Create an appointed court'],
         'elect-court' => ['form' => 'F-LEG-018', 'kind' => 'judiciary_conversion', 'name' => 'Convert a court to elections'],
         'create-cgc' => ['form' => 'F-LEG-019', 'kind' => 'cgc_creation', 'name' => 'Create a common-good corporation'],
+        // Lane court-paths (W-0687): the legislature that created the court dissolves it.
+        'dissolve-court' => ['form' => 'F-LEG-044', 'kind' => 'judiciary_dissolution', 'name' => 'Dissolve the court'],
     ];
 
     public function __construct(private readonly ChamberVotePresenter $votes) {}
@@ -51,6 +53,8 @@ final class InstitutionActWorkspace
                 'create-department' => in_array($executive?->status, ['delegated', 'elected'], true) ? null : __('Delegate or elect this jurisdiction’s overseeing executive first.'),
                 'create-court' => $court?->status === 'forming' ? null : __('Court creation requires a judiciary awaiting formation.'),
                 'elect-court' => $court?->status === 'appointed' ? null : __('Conversion requires an appointed court.'),
+                // Lane court-paths: a court that exists and is not yet dissolved.
+                'dissolve-court' => in_array($court?->status, \App\Services\Judiciary\CourtDissolutionService::DISSOLVABLE_STATUSES, true) ? null : __('There is no court here to dissolve.'),
                 default => null,
             };
             $actions[] = ['key' => $key, 'name' => __($meta['name']), 'ready' => $reason === null, 'reason' => $reason];
@@ -77,7 +81,7 @@ final class InstitutionActWorkspace
             if (isset($payload['kind'])) {
                 $details[] = ['label' => __('Department function'), 'value' => ['chief_executive' => __('Chief executive'), 'treasury' => __('Treasury'), 'defense' => __('Defense'), 'state' => __('State'), 'justice' => __('Justice'), 'other' => __('Other')][$payload['kind']] ?? __('Other')];
             }
-            foreach (['delegated_scope' => __('Delegated powers'), 'member_count' => __('Executive seats'), 'target_type' => __('Executive structure'), 'name' => __('Name'), 'court_name' => __('Court name'), 'charter_text' => __('Charter'), 'function_text' => __('Court function'), 'judge_count' => __('Elected judges'), 'judges_per_constituent' => __('Judges per constituent'), 'committee_judge_count' => __('Committee-selected judges'), 'owner_seats' => __('Governor seats'), 'goods_services' => __('Goods and services')] as $key => $label) {
+            foreach (['delegated_scope' => __('Delegated powers'), 'member_count' => __('Executive seats'), 'target_type' => __('Executive structure'), 'name' => __('Name'), 'court_name' => __('Court name'), 'charter_text' => __('Charter'), 'function_text' => __('Court function'), 'judge_count' => __('Elected judges'), 'judges_per_constituent' => __('Judges per constituent'), 'committee_judge_count' => __('Committee-selected judges'), 'owner_seats' => __('Governor seats'), 'goods_services' => __('Goods and services'), 'reason_text' => __('Reason for dissolution')] as $key => $label) {
                 if (isset($payload[$key]) && is_scalar($payload[$key])) {
                     $details[] = ['label' => $label, 'value' => (string) $payload[$key]];
                 }

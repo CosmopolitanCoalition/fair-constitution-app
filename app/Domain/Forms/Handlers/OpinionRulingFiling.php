@@ -156,6 +156,12 @@ class OpinionRulingFiling implements FormHandler
                 'enforce_attach_window' => false,
             ]);
 
+            // Lane court-paths: on an order review or an organization dissolution case, the
+            // panel's majority opinion applies the finding its verdict carries (strike or
+            // uphold the order; dissolve the organization or not). Null for every other case.
+            $courtPath = app(\App\Services\Judiciary\CourtPathService::class)
+                ->applyOpinion($case->refresh(), $seat, $kind, $payload, $actor);
+
             // The opinion is terminal — the case closes (decided/sentenced → closed).
             $this->cases->close($case->refresh());
 
@@ -169,6 +175,7 @@ class OpinionRulingFiling implements FormHandler
             return [
                 'case_id' => (string) $case->id,
                 'opinion_id' => (string) $opinion->id,
+                'court_path' => $courtPath,
                 'kind' => $kind,
                 'appeal_outcome' => $appealOutcome !== '' ? $appealOutcome : null,
                 'appeal_of_case_id' => $isAppeal ? (string) $case->appeal_of_case_id : null,

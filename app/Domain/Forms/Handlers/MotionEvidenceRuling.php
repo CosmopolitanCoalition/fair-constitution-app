@@ -55,7 +55,7 @@ class MotionEvidenceRuling implements FormHandler
     public function handle(?User $actor, array $payload): array
     {
         $case = JudicialActor::case($payload, 'F-JDG-014');
-        JudicialActor::seat($actor, (string) $case->judiciary_id, 'F-JDG-014');
+        $seat = JudicialActor::seat($actor, (string) $case->judiciary_id, 'F-JDG-014');
 
         $ruling = (string) ($payload['ruling'] ?? '');
 
@@ -117,11 +117,22 @@ class MotionEvidenceRuling implements FormHandler
             'enforce_attach_window' => false,
         ]);
 
+        // Lane court-paths: on an order review, a granted motion may suspend the order or
+        // restore it while the case is open (`order_effect` = suspend | restore).
+        $orderEffect = app(\App\Services\Judiciary\CourtPathService::class)->applyRuling(
+            $case->refresh(),
+            $seat,
+            $kind,
+            $ruling,
+            isset($payload['order_effect']) ? (string) $payload['order_effect'] : null,
+        );
+
         return [
             'case_id' => (string) $case->id,
             'filing_id' => (string) $filing->id,
             'filing_kind' => $kind,
             'ruling' => $ruling,
+            'order_effect' => $orderEffect,
         ];
     }
 }

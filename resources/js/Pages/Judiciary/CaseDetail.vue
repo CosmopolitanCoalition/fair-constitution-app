@@ -62,6 +62,8 @@ const props = defineProps({
     /** { drawn, jurors, alternates, pool_size, pool_label, seed_audit_href } | null. */
     jury: { type: Object, default: null },
     can: { type: Object, default: () => ({ orderCourt: false }) },
+    /* Lane court-paths: { type:'executive_order'|'organization', label, title, status, in_force, struck_at, href } | null. */
+    subject: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -280,9 +282,12 @@ const rulingReason = ref('');
 const rulingBusy = ref(false);
 const rulingError = ref('');
 const rulingNotice = ref('');
+/* Lane court-paths: on an executive order review, a granted motion may suspend or restore the order. */
+const rulingOrderEffect = ref('');
 function openRuling(row, kind) {
     rulingRow.value = { key: `${kind}:${row.id ?? row.title}`, id: row.id ?? null, kind };
     rulingChoice.value = kind === 'evidence' ? 'admitted' : 'granted';
+    rulingOrderEffect.value = '';
     rulingReason.value = '';
     rulingError.value = '';
     rulingNotice.value = '';
@@ -298,6 +303,9 @@ function submitRuling() {
             references_filing_id: rulingRow.value.id,
             ruling: rulingChoice.value,
             ruling_reason: rulingReason.value.trim(),
+            ...(rulingRow.value.kind === 'motion' && rulingChoice.value === 'granted' && rulingOrderEffect.value
+                ? { order_effect: rulingOrderEffect.value }
+                : {}),
         },
         {
             preserveScroll: true,
@@ -322,6 +330,22 @@ function submitRuling() {
             {{ constitutionError }}
         </Banner>
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
+
+        <!-- Lane court-paths: what this case is about, and its state now. -->
+        <Card v-if="subject" as="section" :title="subject.type === 'executive_order' ? t('c_personal.cpa_subject_order', 'The executive order under review') : t('c_personal.cpa_subject_org', 'The organization in this case')">
+            <p>
+                <Link :href="subject.href">{{ subject.label }}</Link>
+                <span v-if="subject.type === 'executive_order' && subject.label !== subject.title"> {{ subject.title }}</span>
+            </p>
+            <p v-if="subject.type === 'executive_order'" class="cc-small">
+                <template v-if="subject.struck_at">{{ t('c_personal.cpa_subject_struck', 'Struck by the court on {date}. It has no effect from that day.', { named: { date: subject.struck_at } }) }}</template>
+                <template v-else-if="subject.in_force">{{ t('c_personal.cpa_subject_in_force', 'The order is in force while the court reviews it.') }}</template>
+                <template v-else>{{ t('c_personal.cpa_subject_not_in_force', 'The order is not in force.') }}</template>
+            </p>
+            <p v-else class="cc-small">
+                {{ subject.status === 'dissolved' ? t('c_personal.cpa_subject_org_dissolved', 'The organization is dissolved.') : t('c_personal.cpa_subject_org_active', 'The organization is still active. Only the panel can order its dissolution.') }}
+            </p>
+        </Card>
 
         <!-- ============================================ header badges ===== -->
         <Card as="section">
@@ -395,6 +419,15 @@ function submitRuling() {
                                         <option value="granted">{{ t('c_institutions.case_detail.opt_grant', 'Grant') }}</option>
                                         <option value="denied">{{ t('c_institutions.case_detail.opt_deny', 'Deny') }}</option>
                                     </select>
+                                    <!-- Lane court-paths: a granted motion on an order review may suspend or restore the order. -->
+                                    <template v-if="subject?.type === 'executive_order' && rulingChoice === 'granted'">
+                                        <label :for="'motion-effect-' + (row.id ?? row.title)">{{ t('c_personal.cpa_order_effect', 'Effect on the order') }}</label>
+                                        <select :id="'motion-effect-' + (row.id ?? row.title)" v-model="rulingOrderEffect">
+                                            <option value="">{{ t('c_personal.cpa_effect_none', 'No change') }}</option>
+                                            <option value="suspend">{{ t('c_personal.cpa_effect_suspend', 'Suspend the order while the case is open') }}</option>
+                                            <option value="restore">{{ t('c_personal.cpa_effect_restore', 'Restore the order') }}</option>
+                                        </select>
+                                    </template>
                                     <label :for="'motion-reason-' + (row.id ?? row.title)">{{ t('c_institutions.case_detail.written_reason', 'Written reason') }}</label>
                                     <textarea :id="'motion-reason-' + (row.id ?? row.title)" v-model="rulingReason" rows="2" required />
                                     <button type="submit" :disabled="rulingBusy || !rulingReason.trim()">{{ t('c_institutions.case_detail.file_ruling', 'File ruling') }}</button>

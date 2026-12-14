@@ -11,10 +11,13 @@
  * ("on the public record · #{seq}" → /system/public-records?seq=…) —
  * the order never took effect; the rejected attempt is on the record.
  *
- * Judicial review is a Phase E filing — `review` renders as a
- * planned-flag chip (deferral #1), consistent with the F-JDG-007 stub.
+ * Court review (lane court-paths): `review` carries the order's review facts
+ * (case link, struck date, whether it is in force) and, for an issued order of a
+ * place with a court, where a resident files a challenge (F-IND-017, kind
+ * order_review). The engine decides who may file.
  */
-import { computed } from 'vue';
+import { computed, reactive, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import StateStrip from '@/Components/Ui/StateStrip.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
@@ -60,6 +63,28 @@ const STATUS_LABELS = () => ({
     struck: t('c_institution_components.order_scope_card.status_struck', 'Struck'),
     revoked: t('c_institution_components.order_scope_card.status_revoked', 'Revoked'),
 });
+// Lane court-paths: the challenge form, opened on request.
+const challengeOpen = ref(false);
+const challengeBusy = ref(false);
+const challengeError = ref('');
+const challenge = reactive({ title: '', statement_of_claim: '' });
+function fileChallenge() {
+    const file = props.order.review?.file;
+    if (!file || challengeBusy.value) return;
+    router.post(file.url, {
+        kind: file.kind,
+        executive_order_id: file.executive_order_id,
+        title: challenge.title,
+        statement_of_claim: challenge.statement_of_claim,
+    }, {
+        preserveScroll: true,
+        onStart: () => { challengeBusy.value = true; challengeError.value = ''; },
+        onError: (errors) => { challengeError.value = Object.values(errors).flat().join(' '); },
+        onSuccess: () => { challengeOpen.value = false; challenge.title = ''; challenge.statement_of_claim = ''; },
+        onFinish: () => { challengeBusy.value = false; },
+    });
+}
+
 const badge = computed(() => {
     const entry = STATUS_BADGES[props.order.status];
     if (!entry) return { tone: 'neutral', icon: null, text: props.order.status };
@@ -113,9 +138,42 @@ const badge = computed(() => {
         <span class="cluster" style="gap: var(--space-2)">
             <StatusBadge :tone="badge.tone" :icon="badge.icon">{{ badge.text }}</StatusBadge>
             <span v-if="order.status === 'issued'" class="tag-chip">{{ t('c_institution_components.order_scope_card.judicially_reviewable', 'judicially reviewable · Art. IV §5') }}</span>
-            <span v-if="order.review" class="planned-flag" data-no-i18n>
-                judicial review · filing arrives with the judiciary · Phase E
+            <!-- Lane court-paths: the review case link and whether the order is in force. -->
+            <a v-if="order.review?.case" :href="order.review.case.href" class="tag-chip">
+                {{ t('c_personal.cpa_review_case', 'Court case {docket}', { named: { docket: order.review.case.docket_no } }) }}
+            </a>
+            <span v-if="order.review && ['issued', 'under_review', 'struck'].includes(order.status)" class="tag-chip">
+                {{ order.review.in_force ? t('c_personal.cpa_in_force', 'In force') : t('c_personal.cpa_not_in_force', 'Not in force') }}
             </span>
         </span>
+
+        <div v-if="order.review && (order.review.struck_at || order.review.suspended || order.review.outcome === 'upheld' || order.review.file)" style="flex-basis: 100%">
+            <p v-if="order.review.struck_at" class="cc-small">
+                {{ t('c_personal.cpa_struck_on', 'The court struck this order on {date}. It has no effect from that day. Its text and history stay on the record.', { named: { date: order.review.struck_at } }) }}
+            </p>
+            <p v-else-if="order.review.suspended" class="cc-small">
+                {{ t('c_personal.cpa_suspended', 'The court suspended this order while it reviews it.') }}
+            </p>
+            <p v-else-if="order.review.outcome === 'upheld'" class="cc-small">
+                {{ t('c_personal.cpa_upheld', 'The court reviewed this order and left it in force.') }}
+            </p>
+            <template v-if="order.review.file">
+                <button v-if="!challengeOpen" type="button" class="btn btn--ghost" @click="challengeOpen = true">
+                    {{ t('c_personal.cpa_challenge_open', 'Ask the court to review this order') }}
+                </button>
+                <form v-else @submit.prevent="fileChallenge" class="stack" style="gap: var(--space-2)">
+                    <p class="cc-small">{{ t('c_personal.cpa_challenge_gloss', 'Your challenge goes to {court}. The order stays in force while the court reviews it, unless the court decides otherwise.', { named: { court: order.review.file.court_name } }) }}</p>
+                    <label :for="'cpa-title-' + order.review.file.executive_order_id">{{ t('c_personal.cpa_challenge_title', 'Title of your challenge') }}</label>
+                    <input :id="'cpa-title-' + order.review.file.executive_order_id" v-model="challenge.title" class="field-input" type="text" required maxlength="255" />
+                    <label :for="'cpa-claim-' + order.review.file.executive_order_id">{{ t('c_personal.cpa_challenge_claim', 'Why the order is wrong') }}</label>
+                    <textarea :id="'cpa-claim-' + order.review.file.executive_order_id" v-model="challenge.statement_of_claim" class="field-input" rows="3"></textarea>
+                    <p v-if="challengeError" role="alert" class="cc-small">{{ challengeError }}</p>
+                    <span class="cluster" style="gap: var(--space-2)">
+                        <button type="submit" class="btn" :disabled="challengeBusy">{{ t('c_personal.cpa_challenge_submit', 'File the challenge') }}</button>
+                        <button type="button" class="btn btn--ghost" @click="challengeOpen = false">{{ t('c_personal.cpa_cancel', 'Cancel') }}</button>
+                    </span>
+                </form>
+            </template>
+        </div>
     </div>
 </template>
