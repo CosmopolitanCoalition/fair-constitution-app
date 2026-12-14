@@ -136,8 +136,13 @@ class BundlePrograms
             return 'This node needs a database update before that can be saved.';
         }
         $now = now();
-        $waiting = DB::table(self::TABLE)->where('program', $programId)->where('status', 'pending')->orderByDesc('requested_at')->first(['id']);
+        $waiting = DB::table(self::TABLE)->where('program', $programId)->where('status', 'pending')->orderByDesc('requested_at')->first(['id', 'action']);
         if ($waiting !== null) {
+            // A check changes nothing on the host, so it never replaces a waiting start or stop.
+            // The host reports what it sees after that start or stop anyway.
+            if ($action === 'check' && $waiting->action !== 'check') {
+                return null;
+            }
             DB::table(self::TABLE)->where('id', $waiting->id)->update([
                 'action' => $action, 'via' => $via, 'requested_by' => $byUserId, 'requested_at' => $now, 'updated_at' => $now,
             ]);
@@ -165,10 +170,25 @@ class BundlePrograms
         }
 
         return DB::transaction(function () {
-            $row = DB::table(self::TABLE)->where('status', 'pending')->orderBy('requested_at')->lockForUpdate()->first();
-            if ($row === null || self::find((string) $row->program) === null) {
+            $now = now();
+            $row = null;
+            // A waiting row of a program this version does not know is closed, so it never holds up the rows behind it.
+            for ($i = 0; $i < 50; $i++) {
+                $row = DB::table(self::TABLE)->where('status', 'pending')->orderBy('requested_at')->lockForUpdate()->first();
+                if ($row === null || self::find((string) $row->program) !== null) {
+                    break;
+                }
+                DB::table(self::TABLE)->where('id', $row->id)->update(['status' => 'failed', 'message' => 'That program does not exist.', 'finished_at' => $now, 'updated_at' => $now]);
+                $row = null;
+            }
+            if ($row === null) {
                 return null;
             }
+            // One host step works at a time. A request of this program that the host took before and
+            // never reported on is closed here, so the page does not show it as being carried out for ever.
+            DB::table(self::TABLE)->where('program', $row->program)->where('status', 'running')->update([
+                'status' => 'failed', 'message' => 'The host step took this request and did not report back.', 'finished_at' => $now, 'updated_at' => $now,
+            ]);
             $taken = DB::table(self::TABLE)->where('id', $row->id)->where('status', 'pending')
                 ->update(['status' => 'running', 'picked_at' => now(), 'updated_at' => now()]);
             if ($taken !== 1) {
@@ -231,6 +251,8 @@ class BundlePrograms
                 return 'That program does not exist.';
             }
             $clean = $this->clean($programId, $state);
+            // Only the newest timer report of a program is kept. A row a person asked for is never removed here.
+            DB::table(self::TABLE)->where('program', $programId)->where('via', 'host')->delete();
             DB::table(self::TABLE)->insert([
                 'id' => (string) Str::uuid(), 'program' => $programId, 'action' => 'check', 'status' => $ok ? 'done' : 'failed', 'via' => 'host',
                 'requested_by' => null, 'message' => $message === '' ? null : $message, 'state' => json_encode($clean),

@@ -301,4 +301,37 @@ class NodeBundleProgramsTest extends TestCase
         $this->assertSame(['services' => ['relay' => ['running' => false, 'health' => 'missing', 'memory' => null, 'processes' => null]], 'folders' => []], $state);
         $this->assertSame(0, DB::table(NodeMeasure::TABLE)->where('service', 'postgres')->count());
     }
+
+    public function test_a_check_keeps_a_waiting_start_and_a_lost_host_step_does_not_wait_for_ever(): void
+    {
+        $operator = $this->person('op@example.test', true);
+        $programs = app(BundlePrograms::class);
+
+        // A check asked while a start waits does not replace the start.
+        $this->actingAs($operator)->postJson('/node/bundles/programs/request', ['program' => 'stream_server', 'action' => 'start'])->assertOk();
+        $this->postJson('/node/bundles/programs/request', ['program' => 'stream_server', 'action' => 'check'])->assertOk();
+        $this->assertSame(['start'], DB::table('node_bundle_requests')->pluck('action')->all());
+
+        // The host takes the start and never reports. The next request it takes closes the lost one.
+        $lost = $this->hostClaims();
+        $this->travel(1)->seconds();
+        $this->postJson('/node/bundles/programs/request', ['program' => 'stream_server', 'action' => 'stop'])->assertOk();
+        $next = $this->hostClaims();
+        $this->assertSame('stop', $next['action']);
+        $this->assertSame('failed', DB::table('node_bundle_requests')->where('id', $lost['id'])->value('status'));
+        $this->hostReports($next['id'], ['services' => ['mediamtx' => ['running' => false, 'health' => 'none']]], 'Stopped. The data is kept.');
+        $this->assertNull($programs->health('stream_server')['waiting']);
+
+        // A waiting row of a program this version does not know is closed and does not hold up the next row.
+        DB::table('node_bundle_requests')->insert(['id' => (string) Str::uuid(), 'program' => 'gone', 'action' => 'start', 'status' => 'pending', 'via' => 'page',
+            'requested_at' => now()->subDay(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->postJson('/node/bundles/programs/request', ['program' => 'tunnel', 'action' => 'start'])->assertOk();
+        $this->assertSame('tunnel', $this->hostClaims()['program']);
+        $this->assertSame('failed', DB::table('node_bundle_requests')->where('program', 'gone')->value('status'));
+
+        // Only the newest timer report of a program is kept.
+        $this->hostReports(null, [], 'Report from the host timer.', false, 'relay');
+        $this->hostReports(null, [], 'Report from the host timer.', false, 'relay');
+        $this->assertSame(1, DB::table('node_bundle_requests')->where('program', 'relay')->count());
+    }
 }

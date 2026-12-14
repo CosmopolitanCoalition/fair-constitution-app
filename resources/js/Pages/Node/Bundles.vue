@@ -40,7 +40,7 @@ async function act(b, action) {
     try {
         const j = await post('/node/bundles/set', { bundle: b.id, scope: scope.value, action });
         sets.value = j.sets;
-        if (j.programs) programs.value = j.programs;
+        if (j.programs) { programs.value = j.programs; programChecks.value = {}; }
         notice.value = action === 'remove'
             ? t('c_personal.bnd_removed', { name: b.name }) + ' ' + (j.keeps || '')
             : action === 'install' ? t('c_personal.bnd_added', { name: b.name }) : t('c_personal.bnd_saved');
@@ -88,6 +88,10 @@ async function askProgram(p, action) {
     try {
         const j = await post('/node/bundles/programs/request', { program: p.id, action });
         programs.value = j.programs;
+        // The earlier live check is older than this request. The page shows the new state from the server.
+        const next = { ...programChecks.value };
+        delete next[p.id];
+        programChecks.value = next;
         notice.value = t('c_personal.bnd_prog_requested');
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
