@@ -16,6 +16,7 @@ import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({
     kinds: Array, order: Array, saved: Boolean, sources: Object, received: Array, issued: Array, can_issue: Object, two_factor_on: Boolean,
+    node_keys: { type: Object, default: () => ({ ready: false, operator: false, links: [], received: [], told: {} }) },
 });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
@@ -96,6 +97,24 @@ function usage(s) {
         return t(`c_personal.aks_limit_${k}`, { used: s.used ? s.used[span][what] : 0, max: s.limits[k] });
     });
 }
+
+// Lane subkeys (W-0530): sharing a key with a linked node, and keys that other nodes share with this node.
+const nodeKeys = computed(() => state.value.node_keys || { ready: false, operator: false, links: [], received: [], told: {} });
+const nodeForm = ref({ link_id: '' });
+async function shareWithNode() {
+    const f = form.value;
+    const ok = await call('/node-subkeys', 'POST', {
+        as: role.value?.type, issuer_id: role.value?.id || null, credential_id: f.credential_id, link_id: nodeForm.value.link_id, label: f.label, endpoint: f.endpoint, model: f.model,
+        requests_per_day: num(f.requests_per_day), requests_per_month: num(f.requests_per_month), tokens_per_day: num(f.tokens_per_day), tokens_per_month: num(f.tokens_per_month),
+        days: num(f.days), code: code.value || null,
+    }, t('c_personal.sbk_shared'));
+    if (ok) { form.value = { ...blank(), as: f.as }; nodeForm.value = { link_id: '' }; }
+}
+const tellAgain = s => call(`/node-subkeys/${s.id}/tell`, 'POST', null, t('c_personal.sbk_told'));
+const useNodeKey = p => call(`/peer-subkeys/${p.id}/accept`, 'POST', null, t('c_personal.sbk_accepted'));
+const nodeKeyState = p => (p.state === 'offered' ? t('c_personal.sbk_state_offered') : t(`c_personal.aks_state_${p.state}`));
+const stopNodeKey = p => call(`/peer-subkeys/${p.id}/release`, 'POST', null, t('c_personal.sbk_stopped'));
+const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.id] === false;
 </script>
 
 <template>
@@ -207,6 +226,52 @@ function usage(s) {
                     </div>
                 </li>
             </ul>
+        </section>
+
+        <!-- Lane subkeys (W-0530): share a key with a linked node, and keys other nodes share with this node. -->
+        <section v-if="roles.length && nodeKeys.ready" class="app-setting-card" aria-labelledby="sbk-share">
+            <h2 id="sbk-share">{{ t('c_personal.sbk_share_title') }}</h2>
+            <p>{{ t('c_personal.sbk_share_body') }}</p>
+            <p v-if="!nodeKeys.links.length" class="muted">{{ t('c_personal.sbk_links_none') }} <a href="/settings/sharing">{{ t('c_personal.sbk_sharing_link') }}</a></p>
+            <template v-else>
+                <Field :label="t('c_personal.sbk_node')"><template #control="{ id }">
+                    <select :id="id" v-model="nodeForm.link_id" class="select">
+                        <option value="" disabled>{{ t('c_personal.sbk_node_choose') }}</option>
+                        <option v-for="l in nodeKeys.links" :key="l.id" :value="l.id">{{ l.node }}</option>
+                    </select>
+                </template></Field>
+                <p class="muted">{{ t('c_personal.sbk_form_note') }}</p>
+                <Btn variant="primary" :disabled="busy || !form.credential_id || !nodeForm.link_id || !form.label || !form.endpoint || !form.model" @click="shareWithNode">{{ t('c_personal.sbk_share_button') }}</Btn>
+            </template>
+            <ul v-if="state.issued.some(notTold)" class="settings-list">
+                <li v-for="s in state.issued.filter(notTold)" :key="`told-${s.id}`" class="cluster" style="justify-content: space-between">
+                    <span><strong>{{ s.label }}</strong> <span class="muted">· {{ t('c_personal.aks_to', { name: s.receiver }) }} · {{ t('c_personal.sbk_not_told') }}</span></span>
+                    <Btn variant="secondary" :disabled="busy" @click="tellAgain(s)">{{ t('c_personal.sbk_tell_again') }}</Btn>
+                </li>
+            </ul>
+        </section>
+
+        <section v-if="nodeKeys.ready && nodeKeys.received.length" class="app-setting-card" aria-labelledby="sbk-received">
+            <h2 id="sbk-received">{{ t('c_personal.sbk_received_title') }}</h2>
+            <p>{{ t('c_personal.sbk_received_body') }}</p>
+            <ul class="settings-list">
+                <li v-for="p in nodeKeys.received" :key="p.id">
+                    <div class="cluster" style="justify-content: space-between">
+                        <span>
+                            <strong>{{ p.label }}</strong> <span class="muted">· {{ t('c_personal.sbk_from_node', { name: p.issuer, node: p.node }) }} · {{ p.model }}</span>
+                            <span class="settings-pill">{{ nodeKeyState(p) }}</span>
+                        </span>
+                        <span v-if="nodeKeys.operator" class="cluster">
+                            <Btn v-if="p.state === 'offered'" variant="primary" :disabled="busy" @click="useNodeKey(p)">{{ t('c_personal.sbk_use') }}</Btn>
+                            <Btn v-if="p.state === 'offered'" variant="ghost" :disabled="busy" @click="stopNodeKey(p)">{{ t('c_personal.sbk_decline') }}</Btn>
+                            <Btn v-if="p.state === 'live'" variant="ghost" :disabled="busy" @click="stopNodeKey(p)">{{ t('c_personal.aks_stop_using') }}</Btn>
+                        </span>
+                    </div>
+                    <p v-for="line in usage(p)" :key="line" class="muted">{{ line }}</p>
+                    <p v-if="p.expires_at" class="muted">{{ t('c_personal.aks_ends_on', { day: day(p.expires_at) }) }}</p>
+                </li>
+            </ul>
+            <p class="muted">{{ t('c_personal.sbk_counts_note') }}</p>
         </section>
     </SettingsShell>
 </template>

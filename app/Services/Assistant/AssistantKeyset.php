@@ -125,6 +125,11 @@ class AssistantKeyset
 
                     return ['llm' => ['endpoint' => (string) $s->endpoint, 'model' => (string) $s->model, 'key' => $key, 'source' => 'subkey', 'subkey' => (string) $s->id, 'vision' => false], 'stopped' => null];
                 }
+                // Lane subkeys (W-0530): a key another node shares with the operator of this node. The call is
+                // relayed to that node, which holds the key and counts the call. No key is on this node.
+                foreach (app(SubkeyRelay::class)->heldBy($userId) as $p) {
+                    return ['llm' => ['endpoint' => '', 'model' => (string) $p->model, 'key' => '', 'source' => 'subkey', 'relay' => ['server' => (string) $p->peer_server_id, 'subkey' => (string) $p->wire_id], 'vision' => false], 'stopped' => null];
+                }
             }
         }
 
@@ -310,6 +315,10 @@ class AssistantKeyset
             if ($credential) {
                 $this->access->log($credential, $userId, 'subkey_revoke', 'ok', (string) $s->grant_id);
             }
+            // Lane subkeys (W-0530): a share with another node tells that node it ended. A node that is not reached is refused at its next call.
+            if (($s->receiver_server_id ?? null) !== null) {
+                app(SubkeyRelay::class)->tell((string) $s->id);
+            }
         }
 
         return true;
@@ -382,7 +391,11 @@ class AssistantKeyset
                 'node' => (bool) (config('assistant.endpoint') && config('assistant.model')),
             ],
             'received' => $received->map(fn ($s) => $this->row($s))->values()->all(),
-            'issued' => $issued->map(fn ($s) => $this->row($s) + ['receiver' => $names[(string) $s->receiver_id] ?? 'Person'])->values()->all(),
+            // Lane subkeys (W-0530): a share with another node names that node.
+            'issued' => $issued->map(fn ($s) => $this->row($s) + [
+                'receiver' => ($s->receiver_label ?? null) ?: ($names[(string) $s->receiver_id] ?? 'Person'),
+                'to_node' => ($s->receiver_server_id ?? null) !== null,
+            ])->values()->all(),
             'can_issue' => $this->issuerChoices($user),
         ];
     }

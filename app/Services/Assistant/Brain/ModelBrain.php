@@ -3,6 +3,7 @@
 namespace App\Services\Assistant\Brain;
 
 use App\Services\Assistant\AssistantKeyset;
+use App\Services\Assistant\SubkeyRelay;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -49,17 +50,25 @@ class ModelBrain implements AssistantBrain
                 return ['text' => $stop, 'mode' => 'limit', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
             }
             try {
-                $res = Http::timeout((int) config('assistant.timeout', 60))
-                    ->withToken($this->llm['key'])
-                    ->post(rtrim($this->llm['endpoint'], '/').'/chat/completions', array_filter([
-                        'model' => $this->llm['model'],
-                        'messages' => $messages,
-                        'tools' => $tools ?: null,
-                    ]));
+                $body = array_filter([
+                    'model' => $this->llm['model'],
+                    'messages' => $messages,
+                    'tools' => $tools ?: null,
+                ]);
+                // Lane subkeys (W-0530): a key another node shares is used through that node. It checks, counts and calls.
+                $res = ! empty($this->llm['relay'])
+                    ? app(SubkeyRelay::class)->send($this->llm['relay'], $body)
+                    : Http::timeout((int) config('assistant.timeout', 60))
+                        ->withToken($this->llm['key'])
+                        ->post(rtrim($this->llm['endpoint'], '/').'/chat/completions', $body);
             } catch (\Throwable $e) {
                 $keys->record($this->llm, 0, 0, 'error');
 
                 return ['text' => 'The assistant model did not answer. Try again in a moment.', 'mode' => 'error', 'tool' => null, 'denied' => null];
+            }
+            // Lane subkeys (W-0530): a refused relayed call gets a sentence of this node, never text from the other node.
+            if (! empty($this->llm['relay']) && ($stop = SubkeyRelay::refusal($res)) !== null) {
+                return ['text' => $stop, 'mode' => 'limit', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
             }
             if (! $res->successful()) {
                 $keys->record($this->llm, 0, 0, 'error');

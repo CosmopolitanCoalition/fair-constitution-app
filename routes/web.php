@@ -424,6 +424,14 @@ Route::middleware('auth')->prefix('assistant-keys')->group(function () {
     Route::delete('/subkeys/{id}', [$k, 'revoke'])->whereUuid('id')->name('assistant-keys.subkeys.revoke');
     Route::get('/subkeys/{id}/uses', [$k, 'uses'])->whereUuid('id')->middleware('throttle:60,1,jv-akeys-uses')->name('assistant-keys.subkeys.uses');
 });
+// Lane subkeys (W-0530): share a model key with a linked node, tell that node again, and stop using a key another node shares.
+Route::middleware('auth')->prefix('assistant-keys')->group(function () {
+    $nk = \App\Http\Controllers\Personal\NodeSubkeysController::class;
+    Route::post('/node-subkeys', [$nk, 'issue'])->middleware('throttle:20,1,jv-sbk-issue')->name('assistant-keys.node-subkeys.issue');
+    Route::post('/node-subkeys/{id}/tell', [$nk, 'tell'])->whereUuid('id')->middleware('throttle:20,1,jv-sbk-tell')->name('assistant-keys.node-subkeys.tell');
+    Route::post('/peer-subkeys/{id}/accept', [$nk, 'accept'])->whereUuid('id')->middleware('throttle:20,1,jv-sbk-accept')->name('assistant-keys.peer-subkeys.accept');
+    Route::post('/peer-subkeys/{id}/release', [$nk, 'release'])->whereUuid('id')->middleware('throttle:20,1,jv-sbk-release')->name('assistant-keys.peer-subkeys.release');
+});
 // W-0588 - the person's one conversation with the assistant: the drawer on any device reads it, starts a new one, or deletes it.
 Route::middleware('auth')->prefix('assistant-conversation')->group(function () {
     $oc = \App\Http\Controllers\Node\AssistantConversationController::class;

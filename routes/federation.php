@@ -173,6 +173,10 @@ Route::get('/node-read', [\App\Http\Controllers\Federation\NodeReadController::c
 Route::post('/relay', [\App\Http\Controllers\Federation\RelayController::class, 'receive'])
     ->middleware('federation.signed');
 
+// Lane subkeys (W-0530) - a pinned peer sends a model call under a shared key, a notice that a share is live or ended, or the release of a share. The key never leaves the node that holds it.
+Route::post('/assistant-relay', [\App\Http\Controllers\Federation\AssistantRelayController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:240,1,sbk-relay']);
+
 // first-run-links (W-0613) - a pinned peer posts its signed reach document after its outside address changed. This node keeps it and sends the next delivery to the new address.
 Route::post('/reach-notice', [\App\Http\Controllers\Federation\ReachNoticeController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,jv-frl-reach-notice']);
