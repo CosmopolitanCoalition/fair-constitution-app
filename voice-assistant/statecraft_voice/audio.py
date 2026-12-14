@@ -23,6 +23,9 @@ _PENDING = {"n": 0, "stop": 0.0}
 _AEC = {"t": 0.0, "v": False}
 # Called with a failure code when speech cannot be made or played. The loop shows the failure on the screen.
 ON_FAIL = {"fn": None}
+# Lane voice-satellite (W-0726): in satellite mode the node makes the speech. fn(text, voice) returns the
+# bytes of a WAV file, or None. The bytes are played from memory through the player's input. No file is written.
+SOURCE = {"fn": None}
 
 
 def rms(chunk):
@@ -102,6 +105,27 @@ def stop_speech():
             pass
 
 
+def play_wav(wav):
+    """Lane voice-satellite (W-0726): plays the bytes of a WAV file through the player's input.
+    Nothing is written to disk but the player's process id, which stop_speech reads."""
+    os.makedirs(STATE_DIR, exist_ok=True)
+    pr = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", "-i", "pipe:0"], stdin=subprocess.PIPE, env=play_env())
+    try:
+        with open(SPEAK_PID, "w") as f:
+            f.write(str(pr.pid))
+        try:
+            pr.communicate(wav, timeout=300)
+        except subprocess.TimeoutExpired:
+            pr.kill()
+        except OSError:
+            pass   # the speech was stopped while it was handed to the player
+    finally:
+        try:
+            os.unlink(SPEAK_PID)
+        except OSError:
+            pass
+
+
 def speak(text, voice=None):
     """Says the text. voice is the voice of the brain that answered (brain-voices lane, W-0732), or None."""
     t = plain(text)
@@ -113,6 +137,13 @@ def speak(text, voice=None):
 
     def run():
         try:
+            if SOURCE["fn"] is not None:   # lane voice-satellite: the speech comes from the node
+                wav = SOURCE["fn"](t, voice)
+                if wav:
+                    with _PLAY:
+                        if _PENDING["stop"] <= t0:
+                            play_wav(wav)
+                return
             try:
                 pcm, fmt = wyoming.synthesize(t, voice)
             except Exception:

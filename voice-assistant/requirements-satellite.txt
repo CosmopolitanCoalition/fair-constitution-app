@@ -1,0 +1,6 @@
+# Lane voice-satellite (W-0726): only what satellite mode needs. The wake word runs on the board.
+# No speech to text and no text to speech: the node does both. Everything else is the Python standard library.
+# 2.5.0 is the first release with a 32-bit ARM (armv7l) wheel; 2.0.0 has only 64-bit ARM. Both wheels need glibc 2.35 or newer.
+pymicro-wakeword==2.5.0
+# The wake word's sound features. It has a 64-bit ARM wheel only; on a 32-bit board pip builds it and needs a C compiler.
+pymicro-features==2.0.2

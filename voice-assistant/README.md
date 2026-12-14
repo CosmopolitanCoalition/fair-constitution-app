@@ -107,3 +107,33 @@ A name is looked up as `<name>.json` in `~/.config/statecraft-voice/wakewords/`,
 Every word that loads wakes the box. A word whose model is missing, or does not load, is written in the log in one
 plain sentence, and the loop keeps running with the other words. The loop sends the list to the node, and
 Settings, Voice sounds, shows which words work on each box. `WAKE_WORD.md` says how to train a model for the name of a box.
+
+## Satellite mode: a small board with no Docker and no speech model
+The same program runs as a voice satellite when the setting `"mode"` is `"satellite"`. Nothing else changes in the code.
+- The board runs only the wake word. After the wake sound it records the request in memory.
+- It sends the request to the node in pieces of at most `sat_chunk_bytes` (and never more than the node takes),
+  with its paired voice key. The node turns it into text with its own speech to text, answers through the same voice path
+  as a full box, and turns the answer into speech with its own text to speech. The board plays it.
+- The confirm sounds play from the files in `sounds/`, so they work when the node is slow.
+- When the node cannot be reached, the board plays the error sound and the sentence "I cannot reach the node".
+  The node said that sentence once when it was reachable, and the board keeps it in `~/.config/statecraft-voice/sentences/`.
+  The board then asks the node again after a wait that doubles each time, up to `sat_backoff_max_s`.
+- A recorded request is never written to disk on the board. The node keeps the pieces only until the request is sent
+  (at most `VOICE_SAT_CHUNK_KEEP_S` seconds) and writes no audio to a table or a file.
+- The node takes a request of at most `VOICE_SAT_MAX_SECONDS` seconds, in pieces of at most `VOICE_SAT_CHUNK_MAX_BYTES`
+  bytes, at a sample rate in `VOICE_SAT_RATES`. A key that is not the key of a paired device is refused, and so is a room
+  that is not the room the device was paired for (set `"room"` in the settings to have the node check it).
+  A device removed under Settings, Apps and devices is refused at its next call.
+
+Install on the board (Raspberry Pi OS Bookworm or Debian 12 or newer, with a microphone and a speaker; the wake word
+wheels need glibc 2.35 or newer, and a 32-bit board also needs a C compiler for the sound features package):
+1. `sudo apt install python3-venv ffmpeg`
+2. Copy this folder to the board, then run `sh install-satellite.sh http://<node address>:8080`.
+   It makes a Python environment from `requirements-satellite.txt` (the wake word package only), writes
+   `settings.json` with `"mode": "satellite"`, and writes the service file `statecraft-voice-satellite.service`.
+3. Pair the board from this folder: `python3 -m statecraft_voice.pair "Kitchen satellite"`. It shows a short code. On the node, open
+   Settings, Apps and devices, type the code, choose Voice, and type the room of the board.
+4. `systemctl --user enable --now statecraft-voice-satellite`, and `sudo loginctl enable-linger $USER` so it starts at boot.
+
+The devices page marks the board as a voice satellite, with its room and the time it was last seen. Remove it there.
+A Raspberry Pi 5 with Whisper and Piper keeps running in full mode, as before.

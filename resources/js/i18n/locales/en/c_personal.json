@@ -9093,5 +9093,7 @@
   "lin_open_backups": "Open Backups",
   "lin_awake": "This box runs the full install. Hosting a community is not dormant here.",
   "lin_open_node": "Open the node page",
-  "lin_wake_link": "How to wake it"
+  "lin_wake_link": "How to wake it",
+  "vst_badge": "Voice satellite",
+  "vst_badge_hint": "This device hears the wake word and sends what you say to this node. The node writes it down, answers and speaks the answer."
 }
