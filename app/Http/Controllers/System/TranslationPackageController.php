@@ -5,9 +5,12 @@ namespace App\Http\Controllers\System;
 use App\Http\Controllers\Controller;
 use App\Jobs\I18n\ExportLanguagePackageJob;
 use App\Jobs\I18n\ImportLanguagePackageJob;
+use App\Services\I18n\LanguagePackageHost;
 use App\Services\I18n\LanguagePackageService;
+use App\Services\I18n\LanguagePackageUploadGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -31,6 +34,15 @@ class TranslationPackageController extends Controller
     public function __construct(private readonly LanguagePackageService $packages)
     {
     }
+
+    /** Lane language-pack: the strict upload check, resolved per call so a test can hand in smaller bounds. */
+    private function guard(): LanguagePackageUploadGuard
+    {
+        return app(LanguagePackageUploadGuard::class);
+    }
+
+    /** Lane language-pack: how long a download link works, in minutes. The card gets a fresh link at every poll. */
+    private const DOWNLOAD_MINUTES = 15;
 
     /** The coverage artifact the board reads; the card's truth about what is present. */
     private const COVERAGE_PATH = 'resources/js/i18n/coverage.json';
@@ -59,7 +71,7 @@ class TranslationPackageController extends Controller
             'actor' => (string) $request->user()?->getKey(),
         ]);
 
-        ExportLanguagePackageJob::dispatch($run, $locale);
+        ExportLanguagePackageJob::dispatch($run, $locale, (string) $request->user()?->getKey());
 
         return response()->json(['run' => $run, 'status' => 'queued']);
     }
@@ -71,7 +83,7 @@ class TranslationPackageController extends Controller
 
         $data = $request->validate([
             'locale' => ['required', 'string', 'max:16'],
-            'package' => ['required', 'file', 'max:65536'],
+            'package' => ['required', 'file', 'max:' . $this->guard()->maxUploadKilobytes()],
         ]);
         $locale = $data['locale'];
 
@@ -94,10 +106,18 @@ class TranslationPackageController extends Controller
             ], 422);
         }
 
+        // Lane language-pack: the strict check of names, paths, file count and sizes, before the file is kept.
+        $originalName = (string) $file->getClientOriginalName();
+        $check = $this->guard()->inspect((string) $file->getRealPath(), $originalName);
+        if (! $check['ok']) {
+            return response()->json(['error' => __($check['reason'])], 422);
+        }
+
         $run = $this->packages->newRunId();
         $importDir = $this->packages->importDir($run);
         $this->packages->ensureDir($importDir);
-        $file->move($importDir, $file->getClientOriginalName());
+        // A zip is kept under a fixed name. A single .json keeps its checked name: the name says its namespace.
+        $file->move($importDir, $ext === 'zip' ? 'package.zip' : $originalName);
 
         $this->packages->writeRun($run, [
             'kind' => 'import',
@@ -155,6 +175,18 @@ class TranslationPackageController extends Controller
         $actor = (string) $request->user()?->getKey();
         $locale = (string) ($record['locale'] ?? '');
 
+        if (($record['kind'] ?? '') === 'export' && ($record['requested'] ?? false) === true) {
+            // Lane language-pack: the empty package of a requested language is made again from its request.
+            $asked = $this->packages->requestedLanguage($locale);
+            if ($asked === null) {
+                return response()->json(['error' => __('[:locale] is not a requested language', ['locale' => $locale])], 422);
+            }
+            $new = $this->queueRequestedPackage($locale, (string) ($asked['name'] ?? $locale), $actor);
+            $this->packages->writeRun($run, ['retried_as' => $new]);
+
+            return response()->json(['run' => $new, 'status' => 'queued']);
+        }
+
         if (($record['kind'] ?? '') === 'export') {
             if (! $this->packages->isExportable($locale)) {
                 return response()->json(['error' => __('[:locale] is not exportable', ['locale' => $locale])], 422);
@@ -168,7 +200,7 @@ class TranslationPackageController extends Controller
                 'retry_of' => $run,
             ]);
             $this->packages->writeRun($run, ['retried_as' => $new]);
-            ExportLanguagePackageJob::dispatch($new, $locale);
+            ExportLanguagePackageJob::dispatch($new, $locale, $actor);
 
             return response()->json(['run' => $new, 'status' => 'queued']);
         }
@@ -195,6 +227,8 @@ class TranslationPackageController extends Controller
     public function download(Request $request, string $run, string $locale): BinaryFileResponse|JsonResponse
     {
         $this->operatorOnly($request);
+        // Lane language-pack: only a signed link that has not ended opens the file.
+        abort_unless($request->hasValidRelativeSignature(), 403);
 
         $zip = $this->packages->packageZipPath($run, $locale);
         if (! is_file($zip)) {
@@ -218,7 +252,10 @@ class TranslationPackageController extends Controller
         $source = $this->packages->sourceFiles();
 
         return response()->json([
-            'runs' => $this->packages->listRuns(),
+            'runs' => $this->withDownloadLinks($this->packages->listRuns()),
+            // Lane language-pack: the tools on this box and the upload bounds, for the card.
+            'host' => app(LanguagePackageHost::class)->status(),
+            'bounds' => $this->guard()->bounds(),
             'requests' => $this->packages->listRequests(),
             'targets' => $this->packages->targetLocales(),
             'languages' => $this->packages->languageRows($coverage),
@@ -244,23 +281,93 @@ class TranslationPackageController extends Controller
         return is_array($decoded) ? $decoded : null;
     }
 
-    /** Record a request for a language nobody has opened yet. */
+    /**
+     * Record a request for a language nobody has opened yet. With a language
+     * code of the strict form and a name (lane language-pack), the request
+     * also queues the language's empty package: every English string, ready
+     * to translate. Without a code it is a note, as before.
+     */
     public function requestLanguage(Request $request): JsonResponse
     {
         $this->operatorOnly($request);
 
         $data = $request->validate([
-            'locale' => ['required', 'string', 'max:64'],
+            'code' => ['nullable', 'string', 'max:16'],
+            'name' => ['nullable', 'string', 'max:64', 'required_with:code'],
+            'locale' => ['nullable', 'string', 'max:64', 'required_without:code'],
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
+        $actor = (string) ($request->user()?->getKey() ?? '');
+        $code = trim((string) ($data['code'] ?? ''));
 
-        $this->packages->recordRequest(
-            $data['locale'],
-            (string) ($request->user()?->getKey() ?? ''),
-            $data['note'] ?? '',
-        );
+        if ($code === '') {
+            $this->packages->recordRequest((string) $data['locale'], $actor, $data['note'] ?? '');
 
-        return response()->json(['requests' => $this->packages->listRequests()]);
+            return response()->json(['requests' => $this->packages->listRequests()]);
+        }
+
+        if (! $this->packages->isLocaleCode($code)) {
+            return response()->json([
+                'error' => __('A language code is two or three small letters, then optional parts such as -Hans or -BR.'),
+            ], 422);
+        }
+        if ($this->packages->isExportable($code)) {
+            return response()->json(['error' => __('This language is already in the list. Export it above.')], 422);
+        }
+        // The name is shown as text and written into the README. Control characters are removed.
+        $name = trim((string) preg_replace('/[\x00-\x1F\x7F]/u', '', (string) $data['name']));
+        if ($name === '') {
+            return response()->json(['error' => __('Give the name of the language.')], 422);
+        }
+
+        if ($this->packages->requestedLanguage($code) === null) {
+            $this->packages->recordRequest($code, $actor, $data['note'] ?? '', $name);
+        }
+        $run = $this->queueRequestedPackage($code, $name, $actor);
+
+        return response()->json(['requests' => $this->packages->listRequests(), 'run' => $run, 'status' => 'queued']);
+    }
+
+    /** Lane language-pack: record and queue the empty package of a requested language. Returns the run id. */
+    private function queueRequestedPackage(string $code, string $name, string $actor): string
+    {
+        $run = $this->packages->newRunId();
+        $this->packages->writeRun($run, [
+            'kind' => 'export',
+            'locale' => $code,
+            'language' => $name,
+            'requested' => true,
+            'status' => 'queued',
+            'actor' => $actor,
+        ]);
+        ExportLanguagePackageJob::dispatch($run, $code, $actor, true, $name);
+
+        return $run;
+    }
+
+    /**
+     * Lane language-pack: each finished export gets a signed download link
+     * that ends after DOWNLOAD_MINUTES. The link is relative, so it works
+     * behind a proxy or a tunnel.
+     *
+     * @param  list<array<string, mixed>>  $runs
+     * @return list<array<string, mixed>>
+     */
+    private function withDownloadLinks(array $runs): array
+    {
+        foreach ($runs as $i => $r) {
+            if (($r['kind'] ?? '') === 'export' && ($r['status'] ?? '') === 'ready'
+                && is_string($r['run'] ?? null) && is_string($r['locale'] ?? null)) {
+                $runs[$i]['download_url'] = URL::temporarySignedRoute(
+                    'system.translations.packages.download',
+                    now()->addMinutes(self::DOWNLOAD_MINUTES),
+                    ['run' => $r['run'], 'locale' => $r['locale']],
+                    false,
+                );
+            }
+        }
+
+        return $runs;
     }
 
     /** is_operator or 403 — the halt/resume gate. */

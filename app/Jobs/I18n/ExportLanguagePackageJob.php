@@ -2,6 +2,7 @@
 
 namespace App\Jobs\I18n;
 
+use App\Services\AuditService;
 use App\Services\I18n\LanguagePackageCatalog;
 use App\Services\I18n\LanguagePackageService;
 use Illuminate\Bus\Queueable;
@@ -45,14 +46,29 @@ class ExportLanguagePackageJob implements ShouldQueue
     public const CONNECTION = 'redis-long';
     public const QUEUE = 'long-running';
 
-    public function __construct(public string $run, public string $locale)
-    {
+    /**
+     * $actorId is the operator who asked, for the audit entry. $requested is
+     * true for the empty package of a requested language that is not in the
+     * language list yet; $languageName is its requested name.
+     */
+    public function __construct(
+        public string $run,
+        public string $locale,
+        public ?string $actorId = null,
+        public bool $requested = false,
+        public ?string $languageName = null,
+    ) {
         $this->onConnection(self::CONNECTION)->onQueue(self::QUEUE);
     }
 
-    public function handle(LanguagePackageService $packages, LanguagePackageCatalog $catalog): void
+    public function handle(LanguagePackageService $packages, LanguagePackageCatalog $catalog, ?AuditService $audit = null): void
     {
-        $packages->assertExportable($this->locale);
+        // Lane language-pack: a requested language is exported only when its request is on record.
+        if ($this->requested) {
+            $packages->assertRequestedLanguage($this->locale);
+        } else {
+            $packages->assertExportable($this->locale);
+        }
 
         $packages->writeRun($this->run, [
             'kind' => 'export',
@@ -72,6 +88,7 @@ class ExportLanguagePackageJob implements ShouldQueue
                 static function (int $done, int $total, string $label) use ($packages, $run): void {
                     $packages->writeRun($run, ['progress' => ['done' => $done, 'total' => $total, 'label' => $label]]);
                 },
+                $this->requested ? $this->languageName : null,
             );
 
             if ($summary['files'] === 0) {
@@ -97,6 +114,23 @@ class ExportLanguagePackageJob implements ShouldQueue
                 'zip' => basename($zipPath),
                 'finished_at' => now()->toIso8601String(),
             ]);
+
+            // Lane language-pack: one audit entry per export, with the counts and no file content.
+            $audit?->append(
+                module: 'i18n',
+                event: 'language_package.exported',
+                payload: [
+                    'run' => $this->run,
+                    'locale' => $this->locale,
+                    'requested' => $this->requested,
+                    'files' => $fileCount,
+                    'strings' => $summary['strings'],
+                    'translated' => $summary['translated'],
+                    'to_translate' => $summary['to_translate'],
+                ],
+                ref: 'WF-SYS-03',
+                actorId: $this->actorId,
+            );
         } catch (\Throwable $e) {
             $packages->writeRun($this->run, [
                 'status' => 'failed',

@@ -5,6 +5,7 @@ namespace App\Jobs\I18n;
 use App\Services\AuditService;
 use App\Services\I18n\LanguagePackageCatalog;
 use App\Services\I18n\LanguagePackageService;
+use App\Services\I18n\LanguagePackageUploadGuard;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -83,6 +84,21 @@ class ImportLanguagePackageJob implements ShouldQueue
                 ]);
 
                 return;
+            }
+
+            // Lane language-pack: every uploaded zip passes the strict check again before one byte is unpacked.
+            $guard = app(LanguagePackageUploadGuard::class);
+            foreach (glob(rtrim(str_replace('\\', '/', $target), '/') . '/*.zip') ?: [] as $zipPath) {
+                $check = $guard->inspectZip($zipPath);
+                if (! $check['ok']) {
+                    $packages->writeRun($this->run, [
+                        'status' => 'failed',
+                        'error' => $check['reason'],
+                        'finished_at' => now()->toIso8601String(),
+                    ]);
+
+                    return;
+                }
             }
 
             // A zip upload is unpacked inside the run first; the importer walks the tree.

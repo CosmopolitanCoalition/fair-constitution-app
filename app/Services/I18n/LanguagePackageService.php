@@ -164,6 +164,51 @@ class LanguagePackageService
         }
     }
 
+    // ── Lane language-pack: strict codes and requested languages ─────────────
+
+    /** A language code of a strict form: two or three small letters, then parts such as -Hans or -BR. */
+    public const LOCALE_CODE_PATTERN = '/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/';
+
+    /** True when the code has the strict form. It says nothing about whether the app knows the language. */
+    public function isLocaleCode(string $code): bool
+    {
+        return strlen($code) <= 16 && preg_match(self::LOCALE_CODE_PATTERN, $code) === 1;
+    }
+
+    public function assertLocaleCode(string $code): void
+    {
+        if (! $this->isLocaleCode($code)) {
+            throw new InvalidArgumentException('not a language code of the strict form: ' . $code);
+        }
+    }
+
+    /**
+     * The recorded request for a language code that is not in the language
+     * list yet, or null. Only a request made with a code counts.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function requestedLanguage(string $code): ?array
+    {
+        if (! $this->isLocaleCode($code)) {
+            return null;
+        }
+        foreach ($this->listRequests() as $row) {
+            if (is_array($row) && ($row['code'] ?? null) === $code) {
+                return $row;
+            }
+        }
+
+        return null;
+    }
+
+    public function assertRequestedLanguage(string $code): void
+    {
+        if ($this->requestedLanguage($code) === null) {
+            throw new InvalidArgumentException("[{$code}] is not a requested language");
+        }
+    }
+
     /**
      * What is actually in the app, one row per target: the registry name and
      * the coverage the gate last measured. A language with no catalogue on
@@ -252,6 +297,8 @@ class LanguagePackageService
     public function exportCommand(string $locale, string $run): array
     {
         $this->assertExportable($locale);
+        // Lane language-pack: the code reaches the argument list only in its strict form.
+        $this->assertLocaleCode($locale);
 
         return [
             'python3',
@@ -273,6 +320,8 @@ class LanguagePackageService
         $cmd = ['python3', base_path(self::IMPORT_SCRIPT), $target];
 
         if ($locale !== null && $locale !== '') {
+            // Lane language-pack: the code reaches the argument list only in its strict form.
+            $this->assertLocaleCode($locale);
             $cmd[] = '--locale';
             $cmd[] = $locale;
         }
@@ -564,7 +613,7 @@ class LanguagePackageService
      *
      * @return array<string, mixed> the recorded request
      */
-    public function recordRequest(string $locale, string $requester, string $note = ''): array
+    public function recordRequest(string $locale, string $requester, string $note = '', ?string $name = null): array
     {
         $this->ensureDir($this->base);
 
@@ -575,6 +624,11 @@ class LanguagePackageService
             'note' => $note,
             'at' => now()->toIso8601String(),
         ];
+        // Lane language-pack: a request made with a strict code and a name can have its empty package made.
+        if ($name !== null && $this->isLocaleCode($locale)) {
+            $entry['code'] = $locale;
+            $entry['name'] = $name;
+        }
 
         $list = $this->listRequests();
         $list[] = $entry;
