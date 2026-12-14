@@ -1109,6 +1109,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/content/board/data', [\App\Http\Controllers\Personal\ContentBoardController::class, 'data'])->middleware('throttle:120,1,cbd-read')->name('workspace.content.board.data');
 });
 
+// Lane deck-factory (W-0646): pitch decks of a content project. Read through the project's audience; only the owner or an officer of the owning organization changes a deck.
+Route::middleware('auth')->group(function () {
+    $dk = \App\Http\Controllers\Personal\ContentDecksController::class;
+    Route::get('/workspace/content/{id}/decks', [$dk, 'listing'])->whereUuid('id')->middleware('throttle:120,1,dck-list')->name('workspace.content.decks');
+    Route::post('/workspace/content/{id}/decks', [$dk, 'store'])->whereUuid('id')->middleware('throttle:10,1,dck-build')->name('workspace.content.decks.store');
+    Route::get('/workspace/content/{id}/decks/{deck}', [$dk, 'page'])->whereUuid('id')->whereUuid('deck')->name('workspace.content.decks.show');
+    Route::get('/workspace/content/{id}/decks/{deck}/data', [$dk, 'data'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:120,1,dck-read')->name('workspace.content.decks.data');
+    Route::get('/workspace/content/{id}/decks/{deck}/present', [$dk, 'present'])->whereUuid('id')->whereUuid('deck')->name('workspace.content.decks.present');
+    Route::get('/workspace/content/{id}/decks/{deck}/print', [$dk, 'printView'])->whereUuid('id')->whereUuid('deck')->name('workspace.content.decks.print');
+    Route::patch('/workspace/content/{id}/decks/{deck}', [$dk, 'rename'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.rename');
+    Route::post('/workspace/content/{id}/decks/{deck}/slides', [$dk, 'addSlide'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.slides.add');
+    Route::post('/workspace/content/{id}/decks/{deck}/order', [$dk, 'reorder'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.order');
+    Route::get('/workspace/content/{id}/decks/{deck}/pictures', [$dk, 'pictures'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:120,1,dck-pictures')->name('workspace.content.decks.pictures');
+    Route::patch('/workspace/content/{id}/decks/{deck}/slides/{slide}', [$dk, 'saveSlide'])->whereUuid('id')->whereUuid('deck')->whereUuid('slide')->middleware('throttle:120,1,dck-save')->name('workspace.content.decks.slides.save');
+    Route::delete('/workspace/content/{id}/decks/{deck}/slides/{slide}', [$dk, 'removeSlide'])->whereUuid('id')->whereUuid('deck')->whereUuid('slide')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.slides.remove');
+    Route::get('/workspace/content/{id}/decks/{deck}/slides/{slide}/picture', [$dk, 'picture'])->whereUuid('id')->whereUuid('deck')->whereUuid('slide')->middleware('throttle:600,1,dck-picture')->name('workspace.content.decks.slides.picture');
+});
+
 // Lane player-gaps (W-0745): how a library file plays (directly, or from a browser-playable copy the media worker makes), and the copy of the person's own file.
 Route::middleware('auth')->group(function () {
     $plg = \App\Http\Controllers\Personal\PlayCopyController::class;

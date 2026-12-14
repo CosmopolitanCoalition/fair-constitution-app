@@ -23,6 +23,8 @@ import TranslatePanel from '@/Components/Media/TranslatePanel.vue';
 // Lane project-files: a large recording in pieces with progress, and the files of the items in the page.
 import ProjectChunkUpload from '@/Components/Media/ProjectChunkUpload.vue';
 import ProjectItemPlayer from '@/Components/Media/ProjectItemPlayer.vue';
+// Lane deck-factory (W-0646): pitch decks of the project.
+import DeckPanel from '@/Components/Media/DeckPanel.vue';
 
 const props = defineProps({ project: Object, kinds: Array });
 const { t } = useI18n();
@@ -176,6 +178,8 @@ onBeforeUnmount(() => clearInterval(timer));
         <RawRecordingPanel :project="p" @changed="j => { p = j }" />
         <!-- Lane text-translation (W-0637): caption files, transcripts and their translations. -->
         <TranslatePanel :project-id="p.id" :active="p.status === 'active'" :refresh="(p.jobs || []).filter(j => j.state === 'done').length" @queued="reload" />
+        <!-- Lane deck-factory (W-0646): pitch decks built from a concept, the editor, the present view and the PDF export. -->
+        <DeckPanel :project-id="p.id" :active="p.status === 'active'" @changed="reload" />
 
         <section class="app-setting-card" aria-labelledby="mwk-pjobs">
             <h3 id="mwk-pjobs">{{ t('c_personal.mwk_jobs_title') }}</h3>

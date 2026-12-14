@@ -37,6 +37,8 @@ class ContentStages
         'cut' => 'cut',
         'captions' => 'captions',
         'translated_captions' => 'translated',
+        // Lane deck-factory (W-0646): a pitch deck does not move a project past its first stage.
+        'deck' => 'recording',
     ];
 
     /** @var array<string, string> item kinds added by extend() */
