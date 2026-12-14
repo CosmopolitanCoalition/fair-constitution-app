@@ -60,6 +60,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->tag([\App\Services\Outside\OutsideThreadSource::class], 'messages.thread_sources');
         // Lane media-worker (W-0633) - the one runner of outside media programs (ffmpeg, ffprobe). Tests bind FakeMediaRunner here.
         $this->app->bind(\App\Services\Media\Worker\MediaRunner::class, \App\Services\Media\Worker\ProcessMediaRunner::class);
+        // Lane improve-lab (W-0553, W-0564) - the one way the change lab reaches host-admin/box_admin.py. Tests bind a fake here.
+        $this->app->bindIf(\App\Services\Admin\Lab\BoxAdmin::class, \App\Services\Admin\Lab\HostBoxAdmin::class);
     }
 
     /**
