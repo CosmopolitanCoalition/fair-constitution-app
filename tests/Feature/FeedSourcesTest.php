@@ -79,7 +79,7 @@ class FeedSourcesTest extends TestCase
     }
 
     /** Writes a post row directly. $minutesAgo sets its time, so the order is known. */
-    private function seed(User $by, string $body, string $scope, ?string $ref = null, int $minutesAgo = 1, string $kind = 'text'): string
+    private function seedRows(User $by, string $body, string $scope, ?string $ref = null, int $minutesAgo = 1, string $kind = 'text'): string
     {
         $id = (string) Str::uuid();
         $at = now()->subMinutes($minutesAgo);
@@ -128,8 +128,8 @@ class FeedSourcesTest extends TestCase
         $this->joinOrganization($ann, $org, 'Garden Club');
         $this->joinOrganization($ben, $org, 'Garden Club');
 
-        $this->seed($ben, 'Club meeting on Friday', 'organization', $org, 3);
-        $this->seed($ben, 'Hello everyone', 'public', null, 2);
+        $this->seedRows($ben, 'Club meeting on Friday', 'organization', $org, 3);
+        $this->seedRows($ben, 'Hello everyone', 'public', null, 2);
 
         $answer = $this->feedFor($ann, "organization:$org");
         $this->assertSame(['Club meeting on Friday'], $this->bodies($answer));
@@ -150,11 +150,11 @@ class FeedSourcesTest extends TestCase
         $friends = $this->circle($ann, 'Old friends', $ben);
         $home = (string) app(Households::class)->home((string) $ann->id)->id;
 
-        $this->seed($ben, 'Ben says hi', 'public', null, 5);
-        $this->seed($cy, 'Cy says hi', 'public', null, 4);
-        $this->seed($ann, 'Dinner at seven', 'household', $home, 3);
-        $this->seed($ann, 'Note to old friends', 'circle', $friends, 2);
-        $this->seed($dee, 'Dee writes for the club', 'public', null, 1);
+        $this->seedRows($ben, 'Ben says hi', 'public', null, 5);
+        $this->seedRows($cy, 'Cy says hi', 'public', null, 4);
+        $this->seedRows($ann, 'Dinner at seven', 'household', $home, 3);
+        $this->seedRows($ann, 'Note to old friends', 'circle', $friends, 2);
+        $this->seedRows($dee, 'Dee writes for the club', 'public', null, 1);
         DB::table('social_follows')->insert(['id' => (string) Str::uuid(), 'follower_user_id' => (string) $ann->id, 'target_type' => 'user', 'target_id' => (string) $dee->id, 'created_at' => now(), 'updated_at' => now()]);
 
         // The circle reads the posts of its people and the owner's own posts to it. Not a stranger's post.
@@ -178,9 +178,9 @@ class FeedSourcesTest extends TestCase
         $org = (string) Str::uuid();
         $this->joinOrganization($ann, $org, 'Garden Club');
 
-        $this->seed($ben, 'Club pictures', 'organization', $org, 4, 'pictures');
-        $this->seed($ben, 'Club words', 'organization', $org, 3, 'text');
-        $this->seed($ben, 'Public pictures', 'public', null, 2, 'pictures');
+        $this->seedRows($ben, 'Club pictures', 'organization', $org, 4, 'pictures');
+        $this->seedRows($ben, 'Club words', 'organization', $org, 3, 'text');
+        $this->seedRows($ben, 'Public pictures', 'public', null, 2, 'pictures');
 
         $this->assertSame(['Club pictures'], $this->bodies($this->feedFor($ann, "organization:$org", 'pictures')));
         $this->assertSame(['Public pictures', 'Club pictures'], $this->bodies($this->feedFor($ann, "organization:$org,public", 'pictures')));
@@ -193,7 +193,7 @@ class FeedSourcesTest extends TestCase
         $ben = $this->person('ben@example.test');
         $org = (string) Str::uuid();
         $this->joinOrganization($ann, $org, 'Garden Club');
-        $this->seed($ben, 'Members only', 'organization', $org, 2);
+        $this->seedRows($ben, 'Members only', 'organization', $org, 2);
 
         $this->assertSame(['Members only'], $this->bodies($this->feedFor($ann, "organization:$org")));
         $this->actingAs($ann)->putJson('/posts/sources', ['sources' => ["organization:$org", 'public'], 'view' => 'all'])->assertOk();
@@ -222,9 +222,9 @@ class FeedSourcesTest extends TestCase
         FeedSourcesTestScopes::$places[(string) $ann->id] = [$region => 'North Region', $townA => 'Town A'];
         FeedSourcesTestScopes::$places[(string) $ben->id] = [$region => 'North Region', $townB => 'Town B'];
 
-        $this->seed($ben, 'Region news', 'community', $region, 3);
-        $this->seed($ann, 'Town A market', 'community', $townA, 2);
-        $this->seed($ben, 'Town B market', 'community', $townB, 1);
+        $this->seedRows($ben, 'Region news', 'community', $region, 3);
+        $this->seedRows($ann, 'Town A market', 'community', $townA, 2);
+        $this->seedRows($ben, 'Town B market', 'community', $townB, 1);
 
         $this->assertSame(['Town A market'], $this->bodies($this->feedFor($ann, "place:$townA")));
         $this->assertSame(['Region news'], $this->bodies($this->feedFor($ann, "place:$region")));
@@ -247,8 +247,8 @@ class FeedSourcesTest extends TestCase
         $ben = $this->person('ben@example.test');
         $org = (string) Str::uuid();
         $this->joinOrganization($ann, $org, 'Garden Club');
-        $this->seed($ben, 'An old club post', 'organization', $org, 60 * 24 * 30);
-        $this->seed($ben, 'Fresh public post', 'public', null, 5);
+        $this->seedRows($ben, 'An old club post', 'organization', $org, 60 * 24 * 30);
+        $this->seedRows($ben, 'Fresh public post', 'public', null, 5);
 
         $this->actingAs($ann)->putJson('/posts/sources', ['sources' => ["organization:$org", 'public', 'circle:'.Str::uuid()], 'view' => 'pictures'])
             ->assertOk()->assertJsonPath('choice.sources', ["organization:$org", 'public'])->assertJsonPath('choice.view', 'pictures');
@@ -278,12 +278,12 @@ class FeedSourcesTest extends TestCase
         };
 
         for ($i = 0; $i < 3; $i++) {
-            $this->seed($ben, "Post $i", $i % 2 ? 'public' : 'organization', $i % 2 ? null : $org, 100 - $i);
+            $this->seedRows($ben, "Post $i", $i % 2 ? 'public' : 'organization', $i % 2 ? null : $org, 100 - $i);
         }
         $count(); // The first read fills the caches of the framework.
         $few = $count();
         for ($i = 3; $i < 30; $i++) {
-            $this->seed($ben, "Post $i", $i % 2 ? 'public' : 'organization', $i % 2 ? null : $org, 100 - $i);
+            $this->seedRows($ben, "Post $i", $i % 2 ? 'public' : 'organization', $i % 2 ? null : $org, 100 - $i);
         }
         $this->assertSame($few, $count());
     }

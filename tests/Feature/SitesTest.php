@@ -380,6 +380,8 @@ class SitesTest extends TestCase
         $this->actingAs($ann)->get('http://shop.example.org/settings/sites/list')->assertNotFound();
 
         // Removing the host stops it at once. The name is free for the next owner who proves it.
+        // The test client keeps the host of the last request for a relative address. Go back to the node's own host.
+        \Illuminate\Support\Facades\URL::forceRootUrl((string) config('app.url'));
         $this->actingAs($ann)->deleteJson("/settings/sites/{$annSite['id']}/hosts/{$hosts[0]['id']}")->assertOk();
         $this->actingAs($bo)->postJson("/settings/sites/{$boSite['id']}/hosts/{$boHosts[0]['id']}/check")->assertOk()->assertJsonPath('checked.result', 'verified');
     }
