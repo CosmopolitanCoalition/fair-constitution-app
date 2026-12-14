@@ -566,6 +566,7 @@ class ExecutiveFormationService
         // Lane exec-articles (W-0686): the change is checked before the vote
         // opens (type and seat count only, the conversion floor applies).
         $changes = ExecutiveAlterationService::normalizeChanges($executive, $changes);
+        ExecutiveAlterationService::assertNoneOpen($executive);
 
         $constituents = $this->constituentJurisdictionIds($legislature);
 

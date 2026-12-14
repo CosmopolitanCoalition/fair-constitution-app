@@ -74,6 +74,30 @@ class ExecutiveAlterationService
         return ['target_type' => $type, 'member_count' => (int) $count];
     }
 
+    /**
+     * One open alteration per office. A second vote opened while the first is
+     * open would schedule a second election shape against the same office;
+     * the later one could only wait.
+     */
+    public static function assertNoneOpen(Executive $executive): void
+    {
+        if (! Schema::hasTable('executive_alterations')) {
+            return;
+        }
+
+        $open = ExecutiveAlteration::query()
+            ->where('executive_id', (string) $executive->id)
+            ->where('status', ExecutiveAlteration::STATUS_OPEN)
+            ->exists();
+
+        if ($open) {
+            throw new ConstitutionalViolation(
+                __('This office already has an alteration before the constituent legislatures. Wait until it is decided.'),
+                'Art. III §2'
+            );
+        }
+    }
+
     /** Store the change under its constituent vote. */
     public function record(
         MultiJurisdictionVote $process,

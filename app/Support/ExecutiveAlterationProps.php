@@ -44,7 +44,10 @@ final class ExecutiveAlterationProps
 
         return [
             'rows' => $rows,
-            'can_propose' => $executive->status === Executive::STATUS_ELECTED && isset($seats[$sourceJurisdiction]),
+            // One open alteration per office (ExecutiveAlterationService::assertNoneOpen).
+            'can_propose' => $executive->status === Executive::STATUS_ELECTED
+                && isset($seats[$sourceJurisdiction])
+                && ! in_array('open', array_column($rows, 'status'), true),
             'propose_url' => '/executives/'.$executive->id.'/alterations',
             'current_type' => $executive->type,
         ];

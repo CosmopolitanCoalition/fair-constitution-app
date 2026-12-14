@@ -471,6 +471,23 @@ class ExecArticlesTest extends TestCase
         ExecutiveAlterationService::normalizeChanges($office, ['term_years' => 9]);
     }
 
+    public function test_a_second_alteration_waits_until_the_open_one_is_decided(): void
+    {
+        [$leg] = $this->placeWith(3);
+        $member = $this->seat($this->person('ann@example.test'), $leg);
+        $office = $this->electedOffice($leg, Executive::TYPE_INDIVIDUAL);
+
+        app(ExecutiveFormationService::class)->openAlteration($leg, $office, ['target_type' => 'committee', 'member_count' => 5], $member);
+
+        try {
+            app(ExecutiveFormationService::class)->openAlteration($leg, $office, ['target_type' => 'committee', 'member_count' => 9], $member);
+            $this->fail('A second alteration opened while the first was open.');
+        } catch (ConstitutionalViolation) {
+            $this->assertSame(1, MultiJurisdictionVote::query()->where('kind', 'exec_office_alter')->count());
+            $this->assertSame(1, ExecutiveAlteration::query()->count());
+        }
+    }
+
     public function test_a_person_without_a_seat_cannot_propose_an_alteration(): void
     {
         [$leg] = $this->placeWith(3);
