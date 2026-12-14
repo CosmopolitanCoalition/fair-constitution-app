@@ -34,6 +34,8 @@ class AssistantTools
         'tmr_timers',
         // Lane music-library (W-0621).
         'mus_find', 'mus_play', 'mus_control',
+        // Lane content-tools (W-0640).
+        'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -82,6 +84,10 @@ class AssistantTools
         // Lane personal-acts (W-0600): PersonalActs checks the values of its own tools.
         if (in_array($toolId, PersonalActs::TOOLS, true)) {
             return app(PersonalActs::class)->missing($userId, $toolId, $args);
+        }
+        // Lane content-tools (W-0640): the content tools check the project, the worker, the program and the values before the card.
+        if (in_array($toolId, Content\ContentTools::TOOLS, true)) {
+            return app(Content\ContentTools::class)->missing($userId, $toolId, $args);
         }
         if ($toolId !== 'schedule') {
             return null;
@@ -226,6 +232,8 @@ class AssistantTools
             'tmr_timers' => app(\App\Services\Timers\SpokenTimers::class)->tool($userId, $args),
             // Lane music-library (W-0621): find music, play it in a room, and control what plays there.
             'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->run($userId, $permit->toolId, $args),
+            // Lane content-tools (W-0640): start a cut, a translation or a preparation after approval, or say where each video project stands.
+            'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => app(Content\ContentTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         });
     }

@@ -250,6 +250,8 @@ class AssistantService
             'tmr_timers' => ['text' => $message],
             // Lane music-library (W-0621): what to play, the room, the action and the level are read from the words.
             'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->words($userId, $best['tool'], $norm, $rest),
+            // Lane content-tools (W-0640): the content tools read the project, the part, the shape and the language from the person's own words.
+            'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => ['text' => $message],
             default => [],
         };
 
@@ -483,6 +485,10 @@ class AssistantService
         // Lane personal-acts (W-0600): only the values the tool knows go on, in a fixed order. The approval card shows those and no other line.
         if (in_array($toolId, PersonalActs::TOOLS, true)) {
             $args = PersonalActs::shown($toolId, $args);
+        }
+        // Lane content-tools (W-0640): the project is read from the words or from the project page in front, so the card shows its full name and every value.
+        if (in_array($toolId, Content\ContentTools::TOOLS, true)) {
+            $args = app(Content\ContentTools::class)->prepared($userId, $toolId, $args, $this->screen);
         }
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
             return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
@@ -738,6 +744,11 @@ When the person tells you a lasting fact about themselves that will help later, 
             'blt_ballot_approve' => ['candidates' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the candidates the person approves, as the person said them'], 'race' => ['type' => 'string', 'description' => 'The name of the race or of its place. Needed only when more than one race is open to the person']],
             // Lane timers (W-0623).
             'tmr_timers' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the timer or alarm, for example: set a ten minute timer called eggs, how long is left, pause the timer, add two minutes to the timer, set an alarm for 7 am, cancel all timers']],
+            // Lane content-tools (W-0640).
+            'ctl_cut' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'shape' => ['type' => 'string', 'enum' => array_keys(Content\ContentTools::SHAPES)], 'start' => ['type' => 'string', 'description' => 'Where the cut starts, as seconds or minutes and seconds, for example 0 or 1:00'], 'end' => ['type' => 'string', 'description' => 'Where the cut ends, for example 60 or 1:30'], 'master' => ['type' => 'string', 'description' => 'The name of the master. Leave out for the newest master'], 'crop' => ['type' => 'string', 'description' => 'For a vertical or square cut: left, centre, right, or a number from 0 to 100']],
+            'ctl_translate' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'language' => ['type' => 'string', 'description' => 'The language to translate into, by its English name or its code, for example Spanish or es'], 'file' => ['type' => 'string', 'description' => 'The name of the caption file or transcript. Leave out for the newest caption file']],
+            'ctl_status' => ['project' => ['type' => 'string', 'description' => 'The full name of one video project, or "this". Leave out for every project']],
+            'ctl_prepare' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'recording' => ['type' => 'string', 'description' => 'The name of the recording. Leave out for the newest recording']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {
