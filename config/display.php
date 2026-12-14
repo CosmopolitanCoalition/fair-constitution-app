@@ -17,3 +17,12 @@ return [
     // default mode. The operator can change it on the modes settings page. Zero keeps the mode.
     'mode_idle_minutes' => (int) env('DISPLAY_MODE_IDLE_MINUTES', 30),
 ];
+
+    // Lane layouts-undo (W-0734, W-0735): the smallest tile a layout may draw, in CSS pixels; how many earlier
+    // layouts "back" can return to; how often the screens page reads its layout; and how long "undo that" works.
+    'layout_tile_min_width' => (int) env('DISPLAY_LAYOUT_TILE_MIN_WIDTH', 320),
+    'layout_tile_min_height' => (int) env('DISPLAY_LAYOUT_TILE_MIN_HEIGHT', 220),
+    'layout_history' => (int) env('DISPLAY_LAYOUT_HISTORY', 10),
+    'layout_poll_seconds' => (int) env('DISPLAY_LAYOUT_POLL_SECONDS', 3),
+    'undo_seconds' => (int) env('DISPLAY_UNDO_SECONDS', 120),
+];

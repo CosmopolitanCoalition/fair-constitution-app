@@ -124,6 +124,8 @@ const NOT_PAGES = new Set([
     '/settings/sites/list', '/settings/articles/data', '/posts/sources',
     // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
     '/workspace/workouts/live/state',
+    // Lane layouts-undo (W-0734): the layout of the screens page is a data read of that page.
+    '/display/layout',
     // Lane text-translation (W-0637): the terms of one glossary, a data read of the glossary page.
     '/workspace/content/glossary/terms',
     '/node/health/measure', '/node/choices', '/node/links', '/node/connect', '/node/offers', '/reach-check',

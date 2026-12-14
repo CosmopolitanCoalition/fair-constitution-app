@@ -87,6 +87,10 @@ const menuIsBar = computed(() => isBarForm(menuForm(mode.value)));
 /* The lean form: a paired car screen shows the page and the bar, nothing else. */
 const lean = carSession;
 
+/* Lane layouts-undo (W-0734): a page shown in a tile of the screens page is framed. The screens page
+   itself follows spoken screen commands and reports what the screen shows; a tile does neither. */
+const framed = (() => { try { return typeof window !== 'undefined' && window.self !== window.top; } catch { return true; } })();
+
 /* The car bar: the Navigation link out and the voice button. */
 const pagePath = computed(() => (page.url ?? '/').split('?')[0]);
 const navOut = computed(() => (carSession.value ? page.props.car?.navigation_url || '' : ''));
@@ -399,7 +403,7 @@ onBeforeUnmount(() => {
         <main id="main" class="main-content" :class="mainClass">
             <template v-if="!lean">
                 <JarvisBar v-if="page.props.jarvis" />
-                <JarvisOverlay v-if="page.props.jarvis" />
+                <JarvisOverlay v-if="page.props.jarvis && !framed" />
                 <!-- The display shell: alerts on a display, and the on-screen keyboard on a TV kiosk only. -->
                 <DisplayAlerts v-if="page.props.jarvis || page.props.auth?.user" />
                 <OnScreenKeyboard v-if="page.props.kiosk" />

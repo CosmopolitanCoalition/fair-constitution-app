@@ -150,6 +150,8 @@ const PAGE_ROWS = [
     { id: 'display-picker', label: 'Who is using this display', icon: 'users', href: '/display', area: 'screens', labelKey: 'c_personal.prg_display_picker' },
     { id: 'display-home', label: 'Display home', icon: 'home', href: '/display/home', area: 'screens', labelKey: 'c_personal.prg_display_home' },
     { id: 'display-guest', label: 'Guest display', icon: 'user', href: '/display/guest', area: 'screens', labelKey: 'c_personal.prg_display_guest' },
+    // Lane layouts-undo (W-0734): the screens of a display, a layout of tiles.
+    { id: 'display-screens', label: 'Screens', icon: 'home', href: '/display/screens', area: 'screens', labelKey: 'c_personal.lay_title' },
     { id: 'broadcast-send', label: 'Send a stream from another tool', icon: 'play', href: '/broadcasts/send', area: 'screens', labelKey: 'c_personal.prg_broadcast_send' },
     /* Pages a screen or a car opens by itself. A person does not pick them from a menu. */
     { id: 'device-pair', label: 'Connect this screen', icon: 'plus', href: '/pair', area: 'screens', labelKey: 'c_personal.prg_device_pair', sitemap: false },

@@ -491,6 +491,20 @@ Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/acts/take', [\App\Http\Controllers\Device\ScreenActController::class, 'take'])->middleware('throttle:120,1,jv-sts-take')->name('display.acts.take');
 });
 
+// Lane layouts-undo (W-0734, W-0735): the screens page of a display (layouts of tiles), back to the earlier layout, and undo.
+Route::middleware('auth')->prefix('display')->group(function () {
+    $lay = \App\Http\Controllers\Personal\DisplayLayoutController::class;
+    Route::get('/screens', [$lay, 'show'])->name('display.screens');
+    Route::get('/layout', [$lay, 'state'])->middleware('throttle:120,1,lay-state')->name('display.layout');
+    Route::put('/layout', [$lay, 'setLayout'])->middleware('throttle:60,1,lay-set')->name('display.layout.set');
+    Route::put('/layout/viewport', [$lay, 'viewport'])->middleware('throttle:60,1,lay-viewport')->name('display.layout.viewport');
+    Route::put('/layout/focus', [$lay, 'focus'])->middleware('throttle:120,1,lay-focus')->name('display.layout.focus');
+    Route::post('/layout/back', [$lay, 'back'])->middleware('throttle:60,1,lay-back')->name('display.layout.back');
+    Route::put('/layout/tiles/{n}', [$lay, 'place'])->whereNumber('n')->middleware('throttle:60,1,lay-place')->name('display.layout.place');
+    Route::delete('/layout/tiles/{n}', [$lay, 'close'])->whereNumber('n')->middleware('throttle:60,1,lay-close')->name('display.layout.close');
+    Route::post('/undo', [$lay, 'undo'])->middleware('throttle:30,1,lay-undo')->name('display.undo');
+});
+
 // Room broadcasts: a person in a live room sends it out through this node's stream server.
 Route::middleware('auth')->prefix('broadcasts')->group(function () {
     $b = \App\Http\Controllers\Broadcast\BroadcastController::class;
