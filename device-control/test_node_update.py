@@ -57,7 +57,7 @@ class FakeBox:
     def blob_index(self):
         return {oid(c): c for files in self.commits.values() for c in files.values()}
 
-    def run(self, args, cwd, timeout=600, stdin_path=None, stdout_path=None):
+    def run(self, args, cwd, timeout=600, stdin_path=None, stdout_path=None, full=False):
         self.calls.append(list(args))
         if args[:3] == ["git", "-C", self.repo]:
             return self.git(args[3:])
@@ -107,7 +107,7 @@ class FakeBox:
             return (0, f.decode()) if f is not None else (128, "no file")
         if a[0] == "ls-tree":
             files = self.commits[a[-1]]
-            return 0, "\n".join("100644 blob %s\t%s" % (oid(c), p) for p, c in sorted(files.items()))
+            return 0, ("\0" if "-z" in a else "\n").join("100644 blob %s\t%s" % (oid(c), p) for p, c in sorted(files.items()))
         if a[:2] == ["diff", "--quiet"]:
             x, y, paths = self.commits[a[2]], self.commits[a[3]], a[5:]
             names = set(x) | set(y)
@@ -237,11 +237,11 @@ class UpdateCase(unittest.TestCase):
 
         real = self.box.run
 
-        def run(args, cwd, timeout=600, stdin_path=None, stdout_path=None):
+        def run(args, cwd, timeout=600, stdin_path=None, stdout_path=None, full=False):
             if "node:version" in args:
                 self.box.calls.append(list(args))
                 return 0, json.dumps({"commit": next(answers, OLD)})
-            return real(args, cwd, timeout, stdin_path, stdout_path)
+            return real(args, cwd, timeout, stdin_path, stdout_path, full)
         self.box.run = run
         self.s["health_seconds"] = 5
         st = self.go({"verb": "start", "kind": "update", "tag": "v2027.2.0"})
@@ -361,6 +361,46 @@ class UpdateCase(unittest.TestCase):
             t.addfile(info)
         with self.assertRaises(node_update.Fail):
             node_update.safe_extract(path, os.path.join(self.dir, "out"))
+
+
+@unittest.skipUnless(shutil.which("git"), "needs the git program")
+class RealGitCase(unittest.TestCase):
+    """The verify step with the real git program on a release of many files. The output of a git read is not cut,
+    so a long file list and a long checksum list are read whole."""
+
+    def setUp(self):
+        self.dir = os.path.realpath(tempfile.mkdtemp())
+        self.repo = os.path.join(self.dir, "app")
+        os.makedirs(self.repo)
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def git(self, *args):
+        import subprocess
+        r = subprocess.run(["git", "-C", self.repo, "-c", "user.name=t", "-c", "user.email=t@example.test", "-c", "core.autocrlf=false"] + list(args),
+                           capture_output=True)
+        self.assertEqual(0, r.returncode, r.stderr)
+        return r.stdout.decode().strip()
+
+    def test_a_release_of_many_files_is_read_whole(self):
+        self.git("init", "-q")
+        files = {"app/F%04d.php" % i: ("<?php return %d;\n" % i).encode() for i in range(400)}
+        files["notes dir/space name.txt"] = b"a path with a space\n"
+        files["RELEASE.json"] = json.dumps({"version": "2027.2.0", "notes": "x" * 5000}).encode()
+        for p, c in files.items():
+            os.makedirs(os.path.dirname(os.path.join(self.repo, p)) or self.repo, exist_ok=True)
+            with open(os.path.join(self.repo, p), "wb") as f:
+                f.write(c)
+        with open(os.path.join(self.repo, "RELEASE.sha256"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("".join("%s  %s\n" % (hashlib.sha256(c).hexdigest(), p) for p, c in sorted(files.items())))
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "release")
+        c = self.git("rev-parse", "HEAD")
+        run = node_update.Run(node_update.Box(), {}, self.repo, os.path.join(self.dir, "state"), "c" * 32, {"kind": "update", "tag": "v2027.2.0"})
+        run.st["to"] = {"commit": c, "version": None}
+        self.assertIn("402 files match", run.verify())
+        self.assertEqual("2027.2.0", run.st["to"]["version"])
 
 
 if __name__ == "__main__":

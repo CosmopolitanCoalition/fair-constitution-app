@@ -79,6 +79,9 @@ class NodeUpdateTest extends TestCase
         {
             public array $calls = [];
 
+            /** The start calls the box accepted. A start it refused started nothing. */
+            public array $accepted = [];
+
             public bool $busy = false;
 
             public ?array $state = null;
@@ -99,6 +102,7 @@ class NodeUpdateTest extends TestCase
                     return [409, ['error' => 'There is no update to roll back.']];
                 }
                 $this->busy = true;
+                $this->accepted[] = $body;
                 $id = bin2hex(random_bytes(16));
                 $this->state = ['run_id' => $id, 'kind' => $body['kind'], 'status' => 'starting', 'steps' => [], 'error' => null,
                     'from' => null, 'to' => null, 'tag' => $body['tag'] ?? null, 'restore_data' => (bool) ($body['restore_data'] ?? false)];
@@ -126,7 +130,7 @@ class NodeUpdateTest extends TestCase
 
             public function starts(): array
             {
-                return array_values(array_filter($this->calls, fn ($c) => ($c['verb'] ?? null) === 'start'));
+                return $this->accepted;
             }
         };
         $box = $this->box;

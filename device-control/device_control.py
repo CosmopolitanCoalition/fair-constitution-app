@@ -170,7 +170,10 @@ class H(BaseHTTPRequestHandler):
         if part == "update":
             if not local_peer(self.client_address[0], conf()):
                 return self._send(403, {"error": "Only the node on this machine updates it."})
-            return self._send(*node_update.handle(d))
+            try:
+                return self._send(*node_update.handle(d))
+            except Exception as e:   # a full disk or an unreadable state folder: the page gets a plain answer, not a cut connection
+                return self._send(500, {"error": "The update service failed: %s" % str(e)[:200]})
         if part in ("drives", "bluetooth"):
             return self._send(*removable.handle(part, d, conf()))
         act = d.get("action")

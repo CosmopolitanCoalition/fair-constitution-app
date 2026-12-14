@@ -137,13 +137,19 @@ class NodeUpdates
         }
         $from = is_array($state['from'] ?? null) ? $state['from'] : [];
         $to = is_array($state['to'] ?? null) ? $state['to'] : [];
-        DB::table('node_update_runs')->where('id', $id)->update([
+        $values = [
             'status' => $status, 'steps' => json_encode($steps),
-            'from_commit' => self::commit($from['commit'] ?? null), 'from_version' => self::short($from['version'] ?? null),
-            'to_commit' => self::commit($to['commit'] ?? null), 'to_version' => self::short($to['version'] ?? null),
             'error' => is_string($state['error'] ?? null) ? mb_substr($state['error'], 0, 2000) : null,
             'finished_at' => in_array($status, self::FINAL, true) ? now() : null, 'updated_at' => now(),
-        ]);
+        ];
+        // The box knows the versions only after its record step. Until then the row keeps what the node wrote at the start.
+        if ($from !== []) {
+            $values += ['from_commit' => self::commit($from['commit'] ?? null), 'from_version' => self::short($from['version'] ?? null)];
+        }
+        if ($to !== []) {
+            $values += ['to_commit' => self::commit($to['commit'] ?? null), 'to_version' => self::short($to['version'] ?? null)];
+        }
+        DB::table('node_update_runs')->where('id', $id)->update($values);
     }
 
     /**
@@ -188,7 +194,8 @@ class NodeUpdates
             [$status, $json] = $kind === 'update' ? $this->box->startUpdate((string) $tag) : $this->box->startRollback($restoreData);
             $boxRun = is_string($json['run_id'] ?? null) && preg_match('/^[0-9a-f]{32}$/', $json['run_id']) === 1 ? $json['run_id'] : null;
             if ($status !== 202 || $boxRun === null) {
-                return [$status === 202 ? 502 : $status, ['error' => UpdateBox::error($json)]];
+                // A refused token or address on the box is the box's setup, not the owner's sign-in: it is shown as a box error.
+                return [$status === 202 || in_array($status, [401, 403], true) ? 502 : $status, ['error' => UpdateBox::error($json)]];
             }
             $id = (string) Str::uuid();
             $current = $this->current();

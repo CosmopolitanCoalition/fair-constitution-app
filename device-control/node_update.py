@@ -139,8 +139,10 @@ def env_values(repo):
 class Box:
     """The real actions on this machine. The tests give a fake with the same methods."""
 
-    def run(self, args, cwd, timeout=600, stdin_path=None, stdout_path=None):
-        """Runs one fixed argument list without a shell. Returns (exit code, the last part of the output)."""
+    def run(self, args, cwd, timeout=600, stdin_path=None, stdout_path=None, full=False):
+        """Runs one fixed argument list without a shell. Returns (exit code, the output). The output is cut to its
+        last part, unless full is true: the git reads of a release (its file list, its checksum list, its release
+        file) need the whole output."""
         try:
             fin = open(stdin_path, "rb") if stdin_path else subprocess.DEVNULL
             fout = open(stdout_path, "wb") if stdout_path else subprocess.PIPE
@@ -152,7 +154,8 @@ class Box:
                 if stdout_path:
                     fout.close()
             text = (r.stdout or b"").decode("utf-8", "replace") if not stdout_path else ""
-            return r.returncode, (text + (r.stderr or b"").decode("utf-8", "replace")).strip()[-2000:]
+            out = (text + (r.stderr or b"").decode("utf-8", "replace")).strip()
+            return r.returncode, out if full else out[-2000:]
         except subprocess.TimeoutExpired:
             return 124, "Stopped after %d seconds." % timeout
         except OSError as e:
@@ -185,6 +188,7 @@ class Box:
                 left -= len(chunk)
             p.stdout.read(1)
             out[head[0]] = h.hexdigest()
+        p.stdout.close()
         p.wait()
         return out
 
@@ -367,7 +371,7 @@ class Run:
 
     # ---- small helpers
     def git(self, args, timeout=600):
-        return self.box.run(["git", "-C", self.repo] + args, self.repo, timeout)
+        return self.box.run(["git", "-C", self.repo] + args, self.repo, timeout, full=True)
 
     def head(self):
         code, out = self.git(["rev-parse", "HEAD"], 60)
@@ -532,11 +536,14 @@ class Run:
             m = SUM_LINE.match(line)
             if m:
                 want[m.group(2)] = m.group(1)
-        code, out = self.git(["ls-tree", "-r", "--full-tree", c], 600)
+        # -z: each path exactly as git stores it, never quoted, the same text make_release.py wrote in the list.
+        code, out = self.git(["ls-tree", "-r", "-z", "--full-tree", c], 600)
         if code:
             raise Fail("The files of the release could not be listed.")
         have = {}
-        for line in out.splitlines():
+        for line in out.split("\0"):
+            if not line:
+                continue
             meta, _, path = line.partition("\t")
             parts = meta.split()
             if len(parts) != 3:
