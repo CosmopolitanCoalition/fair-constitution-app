@@ -53,6 +53,8 @@ watch(library, () => load(path.value)); // folders-books lane
     <PageScaffold>
         <template #intro>{{ t('c_personal.md_intro') }}</template>
         <p v-if="error" role="alert" class="field-error">{{ error }} <a href="/connections/services">{{ t('c_personal.svc_goto') }}</a></p>
+        <!-- Lane media-details (W-0727): posters, plots and people from an online catalogue. -->
+        <p><a href="/workspace/media/details">{{ t('c_personal.mdt_open') }}</a></p>
 
         <section class="app-setting-card" aria-labelledby="md-list">
             <h2 id="md-list">/{{ crumbs.join('/') }}</h2>

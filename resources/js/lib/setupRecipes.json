@@ -1236,6 +1236,31 @@
           "kind": "finish"
         }
       ]
+    },
+    "tmdb": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "token",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "secret",
+            "language"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
     }
   },
   "node": {

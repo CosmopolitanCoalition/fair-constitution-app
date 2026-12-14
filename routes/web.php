@@ -711,6 +711,19 @@ Route::middleware('auth')->prefix('workspace/music')->group(function () {
     Route::get('/queue', [$mus, 'queue'])->middleware('throttle:120,1,mus-queue')->name('workspace.music.queue');
     Route::post('/queue/report', [$mus, 'report'])->middleware('throttle:120,1,mus-report')->name('workspace.music.report');
 });
+// Lane media-details (W-0727): film, show and album details and art from an online catalogue, the lookup run, and the wrong-match action.
+Route::middleware('auth')->prefix('workspace/media/details')->group(function () {
+    $mdt = \App\Http\Controllers\Personal\MediaDetailsController::class;
+    Route::get('/', [$mdt, 'page'])->name('workspace.media.details');
+    Route::get('/state', [$mdt, 'state'])->middleware('throttle:60,1,mdt-state')->name('workspace.media.details.state');
+    Route::post('/start', [$mdt, 'start'])->middleware('throttle:10,1,mdt-start')->name('workspace.media.details.start');
+    Route::post('/stop', [$mdt, 'stop'])->middleware('throttle:10,1,mdt-stop')->name('workspace.media.details.stop');
+    Route::get('/{id}', [$mdt, 'show'])->whereUuid('id')->middleware('throttle:120,1,mdt-show')->name('workspace.media.details.show');
+    Route::get('/{id}/art/{which}', [$mdt, 'art'])->whereUuid('id')->where('which', 'poster|backdrop')->middleware('throttle:600,1,mdt-art')->name('workspace.media.details.art');
+    Route::get('/{id}/candidates', [$mdt, 'candidates'])->whereUuid('id')->middleware('throttle:20,1,mdt-find')->name('workspace.media.details.candidates');
+    Route::post('/{id}/match', [$mdt, 'match'])->whereUuid('id')->middleware('throttle:20,1,mdt-match')->name('workspace.media.details.match');
+    Route::post('/{id}/clear', [$mdt, 'clear'])->whereUuid('id')->middleware('throttle:30,1,mdt-clear')->name('workspace.media.details.clear');
+});
 // Lane workout-model (W-0625, W-0626, W-0627): the workouts page, the exercise library, programs (write, copy, export, import) and sessions with their sets.
 Route::middleware('auth')->prefix('workspace/workouts')->group(function () {
     $wk = \App\Http\Controllers\Personal\WorkoutsController::class;
