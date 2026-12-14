@@ -278,6 +278,17 @@ Route::middleware('auth')->prefix('organizations')->group(function () {
     Route::post('/{organization}/assets/{kind}/{id}/items', [$a, 'storeItem'])->whereUuid(['organization', 'id'])->whereIn('kind', ['calendar', 'task_list', 'media_library'])->middleware('throttle:60,1,jv-oas-item')->name('organizations.assets.items.store');
     Route::delete('/{organization}/assets/{kind}/{id}', [$a, 'destroy'])->whereUuid(['organization', 'id'])->whereIn('kind', ['calendar', 'task_list', 'note', 'file', 'media_library', 'event', 'task'])->name('organizations.assets.destroy');
 });
+// Lane org-accounts (W-0641): outside accounts connected in the name of an organization; members read the list, officers connect, change, remove and read the use log.
+Route::middleware('auth')->prefix('organizations/{organization}/accounts')->group(function () {
+    $oac = \App\Http\Controllers\Organizations\OrgAccountsController::class;
+    Route::get('/', [$oac, 'index'])->whereUuid('organization')->middleware('throttle:60,1,oac-read')->name('organizations.accounts.index');
+    Route::post('/', [$oac, 'store'])->whereUuid('organization')->middleware('throttle:20,1,oac-save')->name('organizations.accounts.store');
+    Route::get('/{account}/connect', [$oac, 'connect'])->whereUuid(['organization', 'account'])->middleware('throttle:20,1,oac-connect')->name('organizations.accounts.connect');
+    Route::patch('/{account}', [$oac, 'update'])->whereUuid(['organization', 'account'])->middleware('throttle:30,1,oac-save')->name('organizations.accounts.update');
+    Route::delete('/{account}', [$oac, 'destroy'])->whereUuid(['organization', 'account'])->middleware('throttle:20,1,oac-save')->name('organizations.accounts.destroy');
+    Route::post('/{account}/check', [$oac, 'check'])->whereUuid(['organization', 'account'])->middleware('throttle:20,1,oac-check')->name('organizations.accounts.check');
+    Route::get('/{account}/log', [$oac, 'log'])->whereUuid(['organization', 'account'])->middleware('throttle:60,1,oac-log')->name('organizations.accounts.log');
+});
 // Lane body-homes (W-0624): the menu entries of a person's households and organizations, and the parts their home pages add.
 Route::middleware('auth')->group(function () {
     $bh = \App\Http\Controllers\Bodies\BodyHomeController::class;

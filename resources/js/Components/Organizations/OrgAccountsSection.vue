@@ -1,0 +1,162 @@
+<script setup>
+/**
+ * Lane org-accounts (W-0641): outside accounts connected in the name of one organization.
+ * A person who belongs to the organization sees the list. An officer adds an account, signs in to it,
+ * sets what it may be used for, removes it and reads its use log. An officer or a staff member runs a test.
+ * Anybody else sees one line that says members see this. No secret is ever sent to this page.
+ */
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import Card from '@/Components/Ui/Card.vue';
+import { csrfFetch } from '@/lib/csrf';
+import { parseTs } from '@/lib/workspaceApi';
+
+const props = defineProps({ organizationId: { type: String, required: true } });
+const { t } = useI18n();
+const base = `/organizations/${props.organizationId}/accounts`;
+const view = ref(null), loaded = ref(false), closed = ref(false), busy = ref(false), error = ref(''), notice = ref('');
+const form = reactive({ service: '', name: '', config: {}, client_secret: '', uses: ['read', 'post', 'upload', 'stream'] });
+const edits = reactive({}); // the uses being changed, by account id
+const logs = reactive({}); // the open use logs, by account id
+
+const service = computed(() => (view.value?.services || []).find(s => s.id === form.service) || null);
+const useLabel = key => t(`c_personal.oac_use_${key}`);
+const when = v => (v ? parseTs(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
+const json = (method, data) => ({ method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+
+function take(j) {
+    if (!j || !Array.isArray(j.accounts)) return;
+    view.value = j;
+    j.accounts.forEach(a => { edits[a.id] = [...a.uses]; });
+}
+
+async function call(path, options, done) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const r = await csrfFetch(base + path, options);
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok && path === '' && options.method === 'GET') { closed.value = true; return null; }
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        take(j);
+        if (done) notice.value = done;
+        return j;
+    } catch (e) { error.value = e.message; return null; } finally { busy.value = false; loaded.value = true; }
+}
+
+async function add() {
+    const j = await call('', json('POST', { service: form.service, name: form.name, config: form.config, client_secret: form.client_secret, uses: form.uses }), t('c_personal.oac_added'));
+    if (j && j.start) {
+        form.name = ''; form.client_secret = ''; form.config = {};
+        // The sign-in happens at the provider. The provider sends the officer back to the organization page.
+        window.location.assign(j.start);
+    }
+}
+function signIn(a) { window.location.assign(`${base}/${a.id}/connect`); }
+function saveUses(a) { call(`/${a.id}`, json('PATCH', { uses: edits[a.id] || [] }), t('c_personal.oac_saved')); }
+function remove(a) {
+    if (window.confirm(t('c_personal.oac_remove_sure', { name: a.name }))) call(`/${a.id}`, json('DELETE'), t('c_personal.oac_removed'));
+}
+async function check(a) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const r = await csrfFetch(`${base}/${a.id}/check`, json('POST', {}));
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        notice.value = j.ok ? t('c_personal.oac_check_ok', { name: a.name }) : t('c_personal.oac_check_failed', { name: a.name, why: j.message || '' });
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+async function toggleLog(a) {
+    if (logs[a.id]) { delete logs[a.id]; return; }
+    try {
+        const r = await csrfFetch(`${base}/${a.id}/log`, { method: 'GET', headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        logs[a.id] = j.entries || [];
+    } catch (e) { error.value = e.message; }
+}
+onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' } }));
+</script>
+
+<template>
+    <Card as="section" :title="t('c_personal.oac_title')">
+        <p v-if="!loaded" class="muted">{{ t('c_personal.oac_loading') }}</p>
+        <p v-else-if="closed || !view" class="muted">{{ t('c_personal.oac_members_only') }}</p>
+        <div v-else>
+            <p class="muted">{{ view.can_manage ? t('c_personal.oac_note_officer') : (view.can_use ? t('c_personal.oac_note_staff') : t('c_personal.oac_note_member')) }}</p>
+            <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+            <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+
+            <ul class="settings-list">
+                <li v-for="a in view.accounts" :key="a.id">
+                    <div class="cluster" style="justify-content: space-between">
+                        <span><strong>{{ a.name }}</strong> <span class="muted">· {{ a.service_name }}</span></span>
+                        <span class="muted">
+                            <template v-if="a.connected">{{ t('c_personal.oac_connected_by', { who: a.connected_by || '', when: when(a.connected_at) }) }}</template>
+                            <template v-else>{{ t('c_personal.oac_not_signed_in') }}</template>
+                        </span>
+                    </div>
+                    <p class="muted">{{ t('c_personal.oac_allowed') }}
+                        <template v-if="a.uses.length">{{ a.uses.map(useLabel).join(', ') }}</template>
+                        <template v-else>{{ t('c_personal.oac_nothing_allowed') }}</template>
+                    </p>
+                    <div class="cluster">
+                        <button v-if="view.can_use && a.connected" type="button" class="btn btn--secondary" :disabled="busy" @click="check(a)">{{ t('c_personal.oac_check') }}</button>
+                        <button v-if="view.can_manage" type="button" class="btn btn--secondary" :disabled="busy" @click="signIn(a)">{{ a.connected ? t('c_personal.oac_sign_in_again') : t('c_personal.oac_sign_in') }}</button>
+                        <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="toggleLog(a)">{{ logs[a.id] ? t('c_personal.oac_hide_log') : t('c_personal.oac_show_log') }}</button>
+                        <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="remove(a)">{{ t('c_personal.oac_remove') }}</button>
+                    </div>
+                    <form v-if="view.can_manage" class="cluster" @submit.prevent="saveUses(a)">
+                        <fieldset class="cluster">
+                            <legend>{{ t('c_personal.oac_uses_legend') }}</legend>
+                            <label v-for="u in view.uses" :key="u.key"><input v-model="edits[a.id]" type="checkbox" :value="u.key"> {{ useLabel(u.key) }}</label>
+                        </fieldset>
+                        <button class="btn btn--secondary" :disabled="busy">{{ t('c_personal.oac_save_uses') }}</button>
+                    </form>
+                    <div v-if="logs[a.id]">
+                        <h5>{{ t('c_personal.oac_log_title') }}</h5>
+                        <table v-if="logs[a.id].length" class="table">
+                            <thead><tr><th>{{ t('c_personal.oac_log_when') }}</th><th>{{ t('c_personal.oac_log_who') }}</th><th>{{ t('c_personal.oac_log_use') }}</th><th>{{ t('c_personal.oac_log_outcome') }}</th></tr></thead>
+                            <tbody>
+                                <tr v-for="(e, i) in logs[a.id]" :key="i">
+                                    <td>{{ when(e.at) }}</td>
+                                    <td>{{ e.who }}</td>
+                                    <td>{{ e.use_label }}</td>
+                                    <td>{{ e.outcome === 'ok' ? t('c_personal.oac_log_ok') : t('c_personal.oac_log_refused') }}<span v-if="e.detail" class="muted"> · {{ e.detail }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p v-else class="muted">{{ t('c_personal.oac_log_empty') }}</p>
+                    </div>
+                </li>
+                <li v-if="!view.accounts.length" class="muted">{{ t('c_personal.oac_none') }}</li>
+            </ul>
+
+            <form v-if="view.can_manage" @submit.prevent="add">
+                <h4>{{ t('c_personal.oac_add_title') }}</h4>
+                <p class="muted">{{ t('c_personal.oac_add_help') }}</p>
+                <label>{{ t('c_personal.oac_service') }}
+                    <select v-model="form.service" required @change="form.config = {}">
+                        <option value="" disabled>{{ t('c_personal.oac_pick_service') }}</option>
+                        <option v-for="s in view.services" :key="s.id" :value="s.id">{{ s.name }}</option>
+                    </select>
+                </label>
+                <template v-if="service">
+                    <p class="muted">{{ service.does }}</p>
+                    <p class="muted">{{ t('c_personal.oac_redirect_help') }} <code>{{ service.redirect_uri }}</code></p>
+                    <label>{{ t('c_personal.oac_name') }} <input v-model="form.name" required maxlength="60" :placeholder="t('c_personal.oac_name_example')"></label>
+                    <label v-for="f in service.fields" :key="f.key">{{ f.label }}
+                        <input v-model="form.config[f.key]" :required="f.required" maxlength="300" autocomplete="off">
+                    </label>
+                    <label v-if="service.secret">{{ service.secret }}
+                        <input v-model="form.client_secret" type="text" :required="!service.secret_optional" maxlength="2000" autocomplete="off" spellcheck="false">
+                    </label>
+                    <fieldset class="cluster">
+                        <legend>{{ t('c_personal.oac_uses_legend') }}</legend>
+                        <label v-for="u in view.uses" :key="u.key"><input v-model="form.uses" type="checkbox" :value="u.key"> {{ useLabel(u.key) }}</label>
+                    </fieldset>
+                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.oac_add_and_sign_in') }}</button>
+                </template>
+            </form>
+        </div>
+    </Card>
+</template>

@@ -33,6 +33,13 @@ class CredentialAccess
     /** The kind of a domain or certificate row. Its secret is used by the node only, through DomainAssets. */
     public const ASSET_KIND = 'asset';
 
+    /**
+     * Lane org-accounts (W-0641): the kind of the sealed part of an organization's outside account. It opens only
+     * through App\Services\Organizations\OrgAccounts, which decides by the officers and staff of the organization.
+     * It is never opened here, never attached to a person's own connection, and never listed with a person's credentials.
+     */
+    public const ORG_ACCOUNT_KIND = 'org_account';
+
     private const NOBODY = '00000000-0000-0000-0000-000000000000';
 
     private ?bool $hasOrganizations = null;
@@ -55,8 +62,8 @@ class CredentialAccess
     public function open(string $actorId, object $credential, string $use): ?string
     {
         // A domain or a certificate is never opened for a person or attached to a connection.
-        if (($credential->kind ?? null) === self::ASSET_KIND) {
-            $this->log($credential, $actorId, $use, 'refused', null, 'asset');
+        if (in_array($credential->kind ?? null, [self::ASSET_KIND, self::ORG_ACCOUNT_KIND], true)) {
+            $this->log($credential, $actorId, $use, 'refused', null, (string) $credential->kind);
 
             return null;
         }
@@ -84,13 +91,13 @@ class CredentialAccess
     {
         $cols = ['id', 'name', 'provider', 'hint', 'owner_type', 'owner_id'];
         $managedOrgs = $this->organizationsManagedBy($actorId);
-        $own = DB::table('user_secrets')->where('kind', '!=', self::ASSET_KIND)->where(fn ($q) => $q
+        $own = DB::table('user_secrets')->whereNotIn('kind', [self::ASSET_KIND, self::ORG_ACCOUNT_KIND])->where(fn ($q) => $q
             ->where(fn ($w) => $w->where('owner_type', 'user')->where('owner_id', $actorId))
             ->orWhere(fn ($w) => $w->where('owner_type', 'organization')->whereIn('owner_id', $managedOrgs ?: [self::NOBODY])))
             ->orderBy('name')->get($cols)->map(fn ($r) => (array) $r + ['access' => 'owner']);
 
         $granted = DB::table('credential_grants as g')->join('user_secrets as s', 's.id', '=', 'g.credential_id')
-            ->whereNull('g.revoked_at')->where(fn ($q) => $q->whereNull('g.expires_at')->orWhere('g.expires_at', '>', now()))
+            ->whereNull('g.revoked_at')->where('s.kind', '!=', self::ORG_ACCOUNT_KIND)->where(fn ($q) => $q->whereNull('g.expires_at')->orWhere('g.expires_at', '>', now()))
             ->where(fn ($q) => $q
                 ->where(fn ($w) => $w->where('g.grantee_type', 'user')->where('g.grantee_id', $actorId))
                 ->orWhere(fn ($w) => $w->where('g.grantee_type', 'organization')->whereIn('g.grantee_id', $this->organizationsOf($actorId) ?: [self::NOBODY])))

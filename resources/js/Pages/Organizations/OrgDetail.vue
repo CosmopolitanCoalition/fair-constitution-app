@@ -37,6 +37,7 @@ import BoardStrip from '@/Components/Organizations/BoardStrip.vue';
 import OwnershipPanel from '@/Components/Organizations/OwnershipPanel.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import OrgAssetsSection from '@/Components/Organizations/OrgAssetsSection.vue'; // lane org-assets (W-0603)
+import OrgAccountsSection from '@/Components/Organizations/OrgAccountsSection.vue'; // lane org-accounts (W-0641)
 import OrgMembers from '@/Components/Bodies/OrgMembers.vue'; // lane body-homes (W-0624)
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import SelectionIdentity from '@/Components/Ui/SelectionIdentity.vue';
@@ -244,6 +245,7 @@ const DELEGATION_BUCKETS = [
     { k: 'documents', t: t('c_institutions.org_detail.bucket_documents', 'Document packages') },
     { k: 'hiring', t: t('c_institutions.org_detail.bucket_hiring', 'Hiring') },
     { k: 'shares', t: t('c_institutions.org_detail.bucket_shares', 'Share issuance') },
+    { k: 'credentials', t: t('c_personal.oac_bucket_credentials') }, // lane org-accounts (W-0641)
 ];
 const bucketLabel = (k) => DELEGATION_BUCKETS.find((b) => b.k === k)?.t ?? titleize(k);
 const delegateBucket = ref('membership');
@@ -792,6 +794,8 @@ const documentColumns = [
         <!-- ============================================ documents ======= -->
         <!-- Lane org-assets (W-0603): the calendars, task lists, notes, files and media libraries the organization owns. -->
         <OrgAssetsSection v-if="$page.props.auth?.user" :key="organization.id" :organization-id="organization.id" />
+        <!-- Lane org-accounts (W-0641): outside accounts connected in the name of the organization. -->
+        <OrgAccountsSection v-if="$page.props.auth?.user" :key="'accounts-' + organization.id" :organization-id="organization.id" />
         <!-- Lane body-homes (W-0624): the members, for a person who belongs to the organization. -->
         <OrgMembers v-if="$page.props.auth?.user" :key="'members-' + organization.id" :organization-id="organization.id" />
 

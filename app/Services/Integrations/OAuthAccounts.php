@@ -157,8 +157,11 @@ class OAuthAccounts
         }
     }
 
-    /** One call to the provider's token address. Providers differ in where the app's id and secret go. */
-    private function tokenCall(array $spec, array $config, ?string $clientSecret, array $body): \Illuminate\Http\Client\Response
+    /**
+     * One call to the provider's token address. Providers differ in where the app's id and secret go.
+     * Lane org-accounts (W-0641): public so an organization's account signs in and renews by the same call.
+     */
+    public function tokenCall(array $spec, array $config, ?string $clientSecret, array $body): \Illuminate\Http\Client\Response
     {
         $http = Http::asForm()->timeout(15)->acceptJson()->withUserAgent((string) config('app.name', 'Statecraft').' node');
         $idParam = (string) ($spec['client_id_param'] ?? 'client_id');
@@ -170,7 +173,8 @@ class OAuthAccounts
         return $http->post($spec['token'], array_filter($body + [$idParam => $clientId, 'client_secret' => $clientSecret], fn ($v) => $v !== null && $v !== ''));
     }
 
-    private function payload(array $answer, ?string $oldRefresh): array
+    /** The tokens to keep from one answer of the token address. Lane org-accounts (W-0641): public for the same reason. */
+    public function payload(array $answer, ?string $oldRefresh): array
     {
         return [
             'access_token' => (string) $answer['access_token'],

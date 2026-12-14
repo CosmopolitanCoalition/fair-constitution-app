@@ -1,0 +1,702 @@
+<?php
+
+namespace App\Services\Organizations;
+
+use App\Domain\Organizations\StaffTask;
+use App\Models\User;
+use App\Services\Auth\OidcClient;
+use App\Services\Credentials\CredentialAccess;
+use App\Services\Integrations\ConnectorTemplates;
+use App\Services\Integrations\Integrations;
+use App\Services\Integrations\OAuthAccounts;
+use App\Support\CredentialVault;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * Lane org-accounts (W-0641): outside accounts connected in the name of an organization.
+ *
+ * An officer connects the account from the organization's page. An officer is the agent of the
+ * organization, or an active member who holds the credentials task (OrgDelegationService decides).
+ * The account is one row of org_accounts with its name, its plain settings and the named uses the
+ * organization allows. Its secret parts (the app's client secret and the sign-in tokens) are one
+ * organization-owned credential of kind "org_account", sealed by CredentialVault like every other
+ * stored secret. Several accounts of one service are allowed.
+ *
+ * Who uses an account: the agent, and every active member who holds any staff task of the
+ * organization. The answer is read from the tables at the moment of each use and is never kept,
+ * so a person who leaves the organization or loses the task is refused from that moment.
+ * Every use and every refusal is written to credential_uses under the account's credential id.
+ * The officers read that log. A person's own connections are not read or changed here.
+ */
+class OrgAccounts
+{
+    /** The named uses an organization switches on for each account, in the order the page shows them. */
+    public const USES = ['read', 'post', 'upload', 'stream'];
+
+    /** How many accounts one organization may hold, and how many of one service. */
+    public const PER_ORGANIZATION = 40;
+
+    public const PER_SERVICE = 12;
+
+    /** Services that are never offered here. There is no connection to the Bluesky network. */
+    private const NOT_OFFERED = ['bluesky'];
+
+    private const RENEW_BEFORE_SECONDS = 120;
+
+    private const LOG_ROWS = 50;
+
+    private const SESSION_KEY = 'oauth.org_connect';
+
+    private const OFFICERS_ONLY = 'Only an officer of the organization does this.';
+
+    /** @var array<string, bool> which tables and columns this node has */
+    private array $schema = [];
+
+    public function __construct(private readonly CredentialAccess $access) {}
+
+    /** The use in plain words. */
+    public static function useLabel(string $use): string
+    {
+        return match ($use) {
+            'read' => 'Read the account',
+            'post' => 'Publish posts',
+            'upload' => 'Upload media',
+            'stream' => 'Stream live',
+            default => $use,
+        };
+    }
+
+    /**
+     * The services an organization can connect: every service with an OAuth sign-in, from the built-in
+     * list and the connector templates. The redirect address is the one the node owner registers at the
+     * provider. It is the same address a person's own connection of that service uses.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function services(): array
+    {
+        $out = [];
+        foreach (array_merge(Integrations::catalog(), ConnectorTemplates::all()) as $p) {
+            if (! isset($p['oauth']) || in_array($p['id'], self::NOT_OFFERED, true)) {
+                continue;
+            }
+            $out[] = [
+                'id' => (string) $p['id'], 'name' => (string) $p['name'], 'does' => (string) ($p['does'] ?? ''),
+                'secret' => $p['secret'] ?? null, 'secret_optional' => (bool) ($p['secret_optional'] ?? false),
+                'fields' => array_values(array_map(fn ($f) => [
+                    'key' => (string) $f['key'], 'label' => (string) ($f['label'] ?? $f['key']), 'required' => (bool) ($f['required'] ?? false),
+                ], $p['fields'] ?? [])),
+                'redirect_uri' => OAuthAccounts::redirectUri((string) $p['id']),
+            ];
+        }
+
+        return $out;
+    }
+
+    // ── Who ──────────────────────────────────────────────────────────────────────────────────
+
+    /** May this person connect, change and remove the organization's accounts, and read the use log, right now? */
+    public function mayManage(User $by, string $organizationId): bool
+    {
+        $org = $this->standing($organizationId);
+        if ($org === null) {
+            return false;
+        }
+        if ($this->isAgent($org, $by)) {
+            return true;
+        }
+
+        return $this->isMember((string) $by->id, $organizationId) && $this->has('org_staff_grants')
+            && app(OrgDelegationService::class)->mayPerform($organizationId, $by, StaffTask::CREDENTIALS);
+    }
+
+    /** May this person use the organization's accounts right now? The agent, or an active member with any staff task. */
+    public function mayUseAccounts(User $by, string $organizationId): bool
+    {
+        $org = $this->standing($organizationId);
+        if ($org === null) {
+            return false;
+        }
+        if ($this->isAgent($org, $by)) {
+            return true;
+        }
+        if (! $this->isMember((string) $by->id, $organizationId) || ! $this->has('org_staff_grants')) {
+            return false;
+        }
+
+        return DB::table('org_staff_grants')->where('organization_id', $organizationId)->where('grantee_user_id', (string) $by->id)
+            ->where('status', 'active')->whereIn('task', StaffTask::BUCKETS)
+            ->when($this->has('org_staff_grants', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
+            ->exists();
+    }
+
+    /** Does this person see the list of accounts? The officers, the staff and the active members. */
+    public function maySee(User $by, string $organizationId): bool
+    {
+        return $this->mayUseAccounts($by, $organizationId)
+            || ($this->standing($organizationId) !== null && $this->isMember((string) $by->id, $organizationId));
+    }
+
+    // ── What the page reads ──────────────────────────────────────────────────────────────────
+
+    /**
+     * The organization's accounts for one person, or null when the person does not belong to it.
+     * No secret, token or app id is in the answer.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function view(User $by, string $organizationId): ?array
+    {
+        if (! $this->has('org_accounts') || ! $this->maySee($by, $organizationId)) {
+            return null;
+        }
+        $manage = $this->mayManage($by, $organizationId);
+        $rows = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')
+            ->orderBy('created_at')->limit(self::PER_ORGANIZATION)->get();
+        $names = $this->names($rows->pluck('connected_by')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all());
+
+        return [
+            'can_manage' => $manage,
+            'can_use' => $this->mayUseAccounts($by, $organizationId),
+            'uses' => array_map(fn ($u) => ['key' => $u, 'label' => self::useLabel($u)], self::USES),
+            'services' => $manage ? self::services() : [],
+            'accounts' => $rows->map(fn ($r) => $this->present($r, $names))->values()->all(),
+        ];
+    }
+
+    /**
+     * The accounts of one organization this person may use now for one use. Other features (the
+     * outside post queue, scheduled streams) pick an account from this list.
+     *
+     * @return list<array{id: string, name: string, service: string, service_name: string}>
+     */
+    public function usable(User $by, string $organizationId, string $use): array
+    {
+        if (! $this->has('org_accounts') || ! in_array($use, self::USES, true) || ! $this->mayUseAccounts($by, $organizationId)) {
+            return [];
+        }
+
+        return DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->whereNotNull('connected_at')
+            ->orderBy('name')->limit(self::PER_ORGANIZATION)->get()
+            ->filter(fn ($r) => in_array($use, self::decodeUses($r->uses), true))
+            ->map(fn ($r) => [
+                'id' => (string) $r->id, 'name' => (string) $r->name, 'service' => (string) $r->provider,
+                'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? $r->provider),
+            ])->values()->all();
+    }
+
+    // ── What an officer does ─────────────────────────────────────────────────────────────────
+
+    /**
+     * An officer adds an account: the service, a name, the plain settings of the app registration,
+     * the app's client secret when the service needs one, and the uses. The sign-in follows.
+     *
+     * @return array{ok: bool, code?: int, message?: string, id?: string}
+     */
+    public function add(User $by, string $organizationId, string $service, string $name, array $config, ?string $clientSecret, ?array $uses): array
+    {
+        if (! $this->has('org_accounts') || ! $this->mayManage($by, $organizationId)) {
+            return ['ok' => false, 'code' => 403, 'message' => self::OFFICERS_ONLY];
+        }
+        $offered = in_array($service, array_column(self::services(), 'id'), true);
+        $provider = $offered ? Integrations::provider($service) : null;
+        if ($provider === null) {
+            return ['ok' => false, 'code' => 422, 'message' => 'That service is not offered for an organization.'];
+        }
+        $name = trim($name);
+        if ($name === '') {
+            return ['ok' => false, 'code' => 422, 'message' => 'Give the account a name.'];
+        }
+        $clean = [];
+        foreach ($provider['fields'] ?? [] as $f) {
+            $key = (string) $f['key'];
+            $value = trim((string) ($config[$key] ?? ''));
+            if ($value === '' && ! empty($f['required'])) {
+                return ['ok' => false, 'code' => 422, 'message' => 'Fill in: '.($f['label'] ?? $key).'.'];
+            }
+            if ($value !== '') {
+                $clean[$key] = mb_substr($value, 0, 300);
+            }
+        }
+        if (OAuthAccounts::spec($service, $clean) === null) {
+            return ['ok' => false, 'code' => 422, 'message' => 'The settings do not make a safe sign-in address.'];
+        }
+        $live = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')
+            ->limit(self::PER_ORGANIZATION + 1)->get(['provider', 'name']);
+        if ($live->count() >= self::PER_ORGANIZATION) {
+            return ['ok' => false, 'code' => 422, 'message' => 'This organization has the largest number of accounts.'];
+        }
+        if ($live->where('provider', $service)->count() >= self::PER_SERVICE) {
+            return ['ok' => false, 'code' => 422, 'message' => 'This organization has the largest number of accounts of this service.'];
+        }
+        if ($live->contains(fn ($r) => mb_strtolower((string) $r->name) === mb_strtolower($name))) {
+            return ['ok' => false, 'code' => 422, 'message' => 'The organization already has an account with that name. Use a different name.'];
+        }
+
+        $id = (string) Str::uuid();
+        $credentialId = (string) Str::uuid();
+        $secret = trim((string) $clientSecret);
+        DB::transaction(function () use ($by, $organizationId, $service, $name, $clean, $secret, $uses, $id, $credentialId) {
+            DB::table('user_secrets')->insert(
+                CredentialVault::seal('organization', $organizationId, $credentialId, (string) json_encode(['client_secret' => $secret === '' ? null : $secret]))
+                + [
+                    'id' => $credentialId, 'user_id' => (string) $by->id, 'name' => 'org-account:'.$id, 'provider' => mb_substr($service, 0, 40),
+                    'hint' => null, 'kind' => CredentialAccess::ORG_ACCOUNT_KIND, 'owner_type' => 'organization', 'owner_id' => $organizationId,
+                    'created_at' => now(), 'updated_at' => now(),
+                ]
+            );
+            DB::table('org_accounts')->insert([
+                'id' => $id, 'organization_id' => $organizationId, 'provider' => $service, 'name' => mb_substr($name, 0, 60),
+                'config' => json_encode($clean), 'credential_id' => $credentialId, 'uses' => json_encode(self::cleanUses($uses ?? self::USES)),
+                'created_by' => (string) $by->id, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+        $this->note($credentialId, $by, 'add', 'ok');
+
+        return ['ok' => true, 'id' => $id];
+    }
+
+    /**
+     * An officer starts the sign-in at the provider. Returns the provider address to send the officer to.
+     * The provider returns to the service's one redirect address. callbackFor() picks the answer up there.
+     *
+     * @return array{ok: bool, code?: int, message?: string, url?: string}
+     */
+    public function begin(Request $request, User $by, string $organizationId, string $accountId): array
+    {
+        if (! $this->mayManage($by, $organizationId)) {
+            return ['ok' => false, 'code' => 403, 'message' => self::OFFICERS_ONLY];
+        }
+        $row = $this->account($organizationId, $accountId);
+        if ($row === null) {
+            return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
+        }
+        $config = self::config($row);
+        $spec = OAuthAccounts::spec((string) $row->provider, $config);
+        if ($spec === null || empty($config['client_id'])) {
+            return ['ok' => false, 'code' => 422, 'message' => 'The app settings of this account are not complete. Remove it and add it again.'];
+        }
+        $state = Str::random(40);
+        $verifier = Str::random(64);
+        $request->session()->put(self::SESSION_KEY, [
+            'account' => (string) $row->id, 'organization' => $organizationId, 'provider' => (string) $row->provider,
+            'state' => $state, 'verifier' => $verifier, 'at' => time(),
+        ]);
+        $query = ($spec['extra'] ?? []) + [
+            'response_type' => 'code', ($spec['client_id_param'] ?? 'client_id') => $config['client_id'],
+            'redirect_uri' => OAuthAccounts::redirectUri((string) $row->provider), 'scope' => $spec['scopes'], 'state' => $state,
+        ] + (($spec['pkce'] ?? true) ? ['code_challenge' => OidcClient::b64url(hash('sha256', $verifier, true)), 'code_challenge_method' => 'S256'] : []);
+
+        return ['ok' => true, 'url' => $spec['authorize'].(str_contains($spec['authorize'], '?') ? '&' : '?').http_build_query($query)];
+    }
+
+    /**
+     * The provider's answer at the shared redirect address. Returns null when the answer is not for an
+     * organization's sign-in started in this session, so the person's own connection handles it.
+     */
+    public function callbackFor(Request $request, string $provider): ?RedirectResponse
+    {
+        $flow = $request->hasSession() ? $request->session()->get(self::SESSION_KEY) : null;
+        $state = (string) $request->query('state', '');
+        if (! is_array($flow) || $state === '' || ! hash_equals((string) ($flow['state'] ?? ''), $state)) {
+            return null;
+        }
+        $request->session()->forget(self::SESSION_KEY);
+        $organizationId = (string) ($flow['organization'] ?? '');
+        $back = redirect('/organizations/'.$organizationId);
+        if (Integrations::base($provider) !== Integrations::base((string) ($flow['provider'] ?? '')) || time() - (int) ($flow['at'] ?? 0) > 600) {
+            return $back->with('status', 'The sign-in at the provider did not match this request. Start again.');
+        }
+        if (! $request->filled('code') || $request->user() === null) {
+            return $back->with('status', 'The provider did not approve the connection.');
+        }
+        $problem = $this->finish($request->user(), $organizationId, (string) ($flow['account'] ?? ''), (string) $request->query('code'), (string) ($flow['verifier'] ?? ''));
+
+        return $back->with('status', $problem ?? 'The account is connected for the organization.');
+    }
+
+    /** Exchange the returned code and keep the tokens in the account's credential. Returns a sentence when it fails. */
+    public function finish(User $by, string $organizationId, string $accountId, string $code, string $verifier): ?string
+    {
+        if (! $this->mayManage($by, $organizationId)) {
+            return self::OFFICERS_ONLY;
+        }
+        $row = $this->account($organizationId, $accountId);
+        $cred = $row ? $this->credential($row) : null;
+        $sealed = $cred ? $this->sealedOf($cred) : null;
+        if ($row === null || $sealed === null) {
+            return 'That account was removed, or its settings cannot be opened.';
+        }
+        $config = self::config($row);
+        $spec = OAuthAccounts::spec((string) $row->provider, $config);
+        if ($spec === null) {
+            return 'The app settings of this account are not complete.';
+        }
+        $oauth = app(OAuthAccounts::class);
+        try {
+            $r = $oauth->tokenCall($spec, $config, $sealed['client_secret'] ?? null, [
+                'grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => OAuthAccounts::redirectUri((string) $row->provider),
+            ] + (($spec['pkce'] ?? true) ? ['code_verifier' => $verifier] : []));
+        } catch (\Throwable) {
+            return 'The provider did not answer.';
+        }
+        if (! $r->successful() || ! is_string($r->json('access_token'))) {
+            $this->note((string) $row->credential_id, $by, 'sign_in', 'refused', 'The provider refused.');
+
+            return 'The provider refused the request.';
+        }
+        $this->reseal($cred, ['client_secret' => $sealed['client_secret'] ?? null] + $oauth->payload((array) $r->json(), null));
+        DB::table('org_accounts')->where('id', $row->id)->update(['connected_by' => (string) $by->id, 'connected_at' => now(), 'updated_at' => now()]);
+        $this->note((string) $row->credential_id, $by, 'sign_in', 'ok');
+
+        return null;
+    }
+
+    /**
+     * An officer changes the name or the uses of an account.
+     *
+     * @return array{ok: bool, code?: int, message?: string}
+     */
+    public function update(User $by, string $organizationId, string $accountId, ?string $name, ?array $uses): array
+    {
+        if (! $this->mayManage($by, $organizationId)) {
+            return ['ok' => false, 'code' => 403, 'message' => self::OFFICERS_ONLY];
+        }
+        $row = $this->account($organizationId, $accountId);
+        if ($row === null) {
+            return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
+        }
+        $change = ['updated_at' => now()];
+        if ($name !== null) {
+            $name = trim($name);
+            if ($name === '') {
+                return ['ok' => false, 'code' => 422, 'message' => 'Give the account a name.'];
+            }
+            $taken = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->where('id', '!=', $row->id)
+                ->limit(self::PER_ORGANIZATION)->pluck('name')->contains(fn ($n) => mb_strtolower((string) $n) === mb_strtolower($name));
+            if ($taken) {
+                return ['ok' => false, 'code' => 422, 'message' => 'The organization already has an account with that name. Use a different name.'];
+            }
+            $change['name'] = mb_substr($name, 0, 60);
+        }
+        if ($uses !== null) {
+            $change['uses'] = json_encode(self::cleanUses($uses));
+        }
+        DB::table('org_accounts')->where('id', $row->id)->update($change);
+        $this->note((string) $row->credential_id, $by, 'settings', 'ok', $uses !== null ? 'Uses: '.(implode(', ', self::cleanUses($uses)) ?: 'none') : null);
+
+        return ['ok' => true];
+    }
+
+    /**
+     * An officer removes an account. Its sealed part is deleted at once, so no later use can open it.
+     * The row stays with the time of removal, so the use log is still readable.
+     *
+     * @return array{ok: bool, code?: int, message?: string}
+     */
+    public function remove(User $by, string $organizationId, string $accountId): array
+    {
+        if (! $this->mayManage($by, $organizationId)) {
+            return ['ok' => false, 'code' => 403, 'message' => self::OFFICERS_ONLY];
+        }
+        $row = $this->account($organizationId, $accountId);
+        if ($row === null) {
+            return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
+        }
+        DB::transaction(function () use ($row, $by) {
+            DB::table('user_secrets')->where('id', $row->credential_id)->where('kind', CredentialAccess::ORG_ACCOUNT_KIND)->delete();
+            DB::table('org_accounts')->where('id', $row->id)->update(['removed_at' => now(), 'removed_by' => (string) $by->id, 'updated_at' => now()]);
+        });
+        $this->note((string) $row->credential_id, $by, 'remove', 'ok');
+
+        return ['ok' => true];
+    }
+
+    /**
+     * The use log of one account, newest first. Officers read it. Each line says who, when, which use and the outcome.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function log(User $by, string $organizationId, string $accountId): ?array
+    {
+        if (! $this->has('org_accounts') || ! Str::isUuid($accountId) || ! $this->mayManage($by, $organizationId)) {
+            return null;
+        }
+        $row = DB::table('org_accounts')->where('organization_id', $organizationId)->where('id', $accountId)->first();
+        if ($row === null) {
+            return null;
+        }
+        $lines = DB::table('credential_uses')->where('credential_id', $row->credential_id)->orderByDesc('created_at')->limit(self::LOG_ROWS)->get();
+        $names = $this->names($lines->pluck('actor_id')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all());
+
+        return [
+            'account' => ['id' => (string) $row->id, 'name' => (string) $row->name, 'removed' => $row->removed_at !== null],
+            'entries' => $lines->map(fn ($u) => [
+                'at' => $u->created_at, 'who' => $u->actor_id ? ($names[(string) $u->actor_id] ?? 'Person') : 'This node',
+                'use' => (string) $u->use, 'use_label' => in_array($u->use, self::USES, true) ? self::useLabel((string) $u->use) : (string) $u->use,
+                'outcome' => (string) $u->outcome, 'detail' => $u->detail,
+            ])->values()->all(),
+        ];
+    }
+
+    // ── The use ──────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * A client for one account and one named use, or null with $refusal set to ['code' => …, 'message' => …].
+     * The decision is made now, from the tables: the account stands, the person is the agent or an active
+     * member with a staff task, and the organization allows this use for this account. Each call writes
+     * one line to the use log. The token stays inside the returned client and is never given out.
+     */
+    public function client(string $accountId, User $by, string $use, ?array &$refusal = null): ?PendingRequest
+    {
+        $refusal = null;
+        $row = $this->has('org_accounts') && Str::isUuid($accountId) ? DB::table('org_accounts')->where('id', $accountId)->first() : null;
+        if ($row === null) {
+            $refusal = ['code' => 404, 'message' => 'That account is not here.'];
+
+            return null;
+        }
+        $refuse = function (int $code, string $message, string $why) use ($row, $by, $use, &$refusal) {
+            $this->note((string) $row->credential_id, $by, $use, 'refused', $why);
+            $refusal = ['code' => $code, 'message' => $message];
+
+            return null;
+        };
+        if ($row->removed_at !== null) {
+            return $refuse(410, 'That account was removed.', 'Removed.');
+        }
+        if (! in_array($use, self::USES, true)) {
+            return $refuse(422, 'That use is not known.', 'Unknown use.');
+        }
+        if (! $this->mayUseAccounts($by, (string) $row->organization_id)) {
+            return $refuse(403, 'Only an officer or a staff member of the organization uses its accounts.', 'Not an officer or staff member.');
+        }
+        if (! in_array($use, self::decodeUses($row->uses), true)) {
+            return $refuse(403, 'The organization has not allowed this account for "'.self::useLabel($use).'". An officer changes that on the organization page.', 'Use is off.');
+        }
+        $cred = $this->credential($row);
+        if ($cred === null || $row->connected_at === null) {
+            return $refuse(409, 'The account is not signed in yet. An officer connects it on the organization page.', 'Not signed in.');
+        }
+        $config = self::config($row);
+        $spec = OAuthAccounts::spec((string) $row->provider, $config);
+        $token = $spec ? $this->token($cred, $spec, $config) : null;
+        if ($token === null) {
+            return $refuse(409, 'The provider ended the sign-in. An officer connects the account again.', 'Sign-in ended.');
+        }
+        $this->note((string) $row->credential_id, $by, $use, 'ok');
+        $req = Http::timeout(15)->acceptJson()->baseUrl($spec['api'])->withToken($token)->withUserAgent((string) config('app.name', 'Statecraft').' node');
+        foreach ($spec['headers'] ?? [] as $header => $value) {
+            $req = $req->withHeaders([$header => ConnectorTemplates::fill((string) $value, $config)]);
+        }
+
+        return $req;
+    }
+
+    /**
+     * Read the account at the provider once: the test call of the service. This is a use named "read".
+     *
+     * @return array{ok: bool, code: int, message: string}
+     */
+    public function check(User $by, string $organizationId, string $accountId): array
+    {
+        $row = $this->account($organizationId, $accountId);
+        if ($row === null) {
+            return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
+        }
+        $client = $this->client((string) $row->id, $by, 'read', $no);
+        if ($client === null) {
+            return ['ok' => false, 'code' => (int) ($no['code'] ?? 403), 'message' => (string) ($no['message'] ?? 'Refused.')];
+        }
+        $config = self::config($row);
+        $ping = (string) (OAuthAccounts::spec((string) $row->provider, $config)['ping'] ?? '/');
+        try {
+            $r = $client->get(ConnectorTemplates::fill($ping, $config));
+        } catch (\Throwable) {
+            return ['ok' => false, 'code' => 200, 'message' => 'The service did not answer.'];
+        }
+
+        return ['ok' => $r->successful(), 'code' => 200, 'message' => $r->successful() ? 'The account answered.' : 'The service answered with '.$r->status().'.'];
+    }
+
+    // ── Inside ───────────────────────────────────────────────────────────────────────────────
+
+    /** A valid access token from the sealed part, renewed when it is close to running out. One renewal at a time. */
+    private function token(object $cred, array $spec, array $config): ?string
+    {
+        $now = $this->sealedOf($cred);
+        if (! is_array($now) || empty($now['access_token'])) {
+            return null;
+        }
+        if ((int) ($now['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time()) {
+            return (string) $now['access_token'];
+        }
+        if (empty($now['refresh_token'])) {
+            return null;
+        }
+
+        return Cache::lock('org-account-renew:'.$cred->id, 20)->block(15, function () use ($cred, $spec, $config) {
+            $fresh = DB::table('user_secrets')->where('id', $cred->id)->where('kind', CredentialAccess::ORG_ACCOUNT_KIND)->first();
+            $sealed = $fresh ? $this->sealedOf($fresh) : null;
+            if (! is_array($sealed) || empty($sealed['refresh_token'])) {
+                return null;
+            }
+            if (! empty($sealed['access_token']) && (int) ($sealed['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time()) {
+                return (string) $sealed['access_token'];
+            }
+            $oauth = app(OAuthAccounts::class);
+            try {
+                $r = $oauth->tokenCall($spec, $config, $sealed['client_secret'] ?? null, ['grant_type' => 'refresh_token', 'refresh_token' => (string) $sealed['refresh_token']]);
+            } catch (\Throwable) {
+                return null;
+            }
+            if (! $r->successful() || ! is_string($r->json('access_token'))) {
+                $this->access->log($fresh, null, 'renew', 'refused');
+
+                return null;
+            }
+            $payload = $oauth->payload((array) $r->json(), (string) $sealed['refresh_token']);
+            $this->reseal($fresh, ['client_secret' => $sealed['client_secret'] ?? null] + $payload);
+            $this->access->log($fresh, null, 'renew', 'ok');
+
+            return (string) $payload['access_token'];
+        });
+    }
+
+    /** Seal a new value into the account's credential, under the organization's key. */
+    private function reseal(object $cred, array $value): void
+    {
+        DB::table('user_secrets')->where('id', $cred->id)->update(
+            CredentialVault::seal((string) $cred->owner_type, (string) $cred->owner_id, (string) $cred->id, (string) json_encode($value))
+            + ['expires_at' => isset($value['expires_at']) ? date('c', (int) $value['expires_at']) : null, 'updated_at' => now()]
+        );
+    }
+
+    /** The opened sealed part of an account: client_secret, and after the sign-in the tokens. Never sent to a browser. */
+    private function sealedOf(object $cred): ?array
+    {
+        if ((string) $cred->owner_type !== 'organization' || ($cred->kind ?? null) !== CredentialAccess::ORG_ACCOUNT_KIND) {
+            return null;
+        }
+        $plain = CredentialVault::open($cred);
+        $out = $plain === null ? null : json_decode($plain, true);
+
+        return is_array($out) ? $out : null;
+    }
+
+    private function credential(object $row): ?object
+    {
+        return DB::table('user_secrets')->where('id', $row->credential_id)->where('kind', CredentialAccess::ORG_ACCOUNT_KIND)
+            ->where('owner_type', 'organization')->where('owner_id', $row->organization_id)->first();
+    }
+
+    /** A live account of this organization, or null. */
+    private function account(string $organizationId, string $accountId): ?object
+    {
+        if (! $this->has('org_accounts') || ! Str::isUuid($accountId) || ! Str::isUuid($organizationId)) {
+            return null;
+        }
+
+        return DB::table('org_accounts')->where('organization_id', $organizationId)->where('id', $accountId)->whereNull('removed_at')->first();
+    }
+
+    /** One line in the use log. The log is credential_uses, the same log every owned credential has. */
+    private function note(string $credentialId, User $by, string $use, string $outcome, ?string $detail = null): void
+    {
+        $this->access->log((object) ['id' => $credentialId], (string) $by->id, $use, $outcome, null, $detail);
+    }
+
+    /** @return array<string, mixed> */
+    private static function config(object $row): array
+    {
+        return json_decode((string) $row->config, true) ?: [];
+    }
+
+    /** @return list<string> */
+    private static function decodeUses(mixed $uses): array
+    {
+        $list = is_string($uses) ? (json_decode($uses, true) ?: []) : (array) $uses;
+
+        return array_values(array_intersect(self::USES, array_map('strval', $list)));
+    }
+
+    /** @return list<string> */
+    private static function cleanUses(array $uses): array
+    {
+        return array_values(array_intersect(self::USES, array_map('strval', $uses)));
+    }
+
+    /** @param array<string, string> $names */
+    private function present(object $r, array $names): array
+    {
+        return [
+            'id' => (string) $r->id, 'name' => (string) $r->name, 'service' => (string) $r->provider,
+            'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? $r->provider),
+            'uses' => self::decodeUses($r->uses), 'connected' => $r->connected_at !== null, 'connected_at' => $r->connected_at,
+            'connected_by' => $r->connected_by ? ($names[(string) $r->connected_by] ?? 'Person') : null,
+        ];
+    }
+
+    /**
+     * The shown names of a few people, by id. One bounded read.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    private function names(array $ids): array
+    {
+        $ids = array_values(array_filter($ids, fn ($id) => Str::isUuid($id)));
+        if ($ids === []) {
+            return [];
+        }
+        $out = [];
+        foreach (DB::table('users')->whereIn('id', array_slice($ids, 0, self::LOG_ROWS))->get() as $u) {
+            $out[(string) $u->id] = (string) (($u->display_name ?? null) ?: ($u->name ?? 'Person'));
+        }
+
+        return $out;
+    }
+
+    /** The organization while it stands, or null. */
+    private function standing(string $organizationId): ?object
+    {
+        if (! Str::isUuid($organizationId) || ! $this->has('organizations')) {
+            return null;
+        }
+
+        return DB::table('organizations')->where('id', $organizationId)
+            ->when($this->has('organizations', 'status'), fn ($q) => $q->where('status', '!=', 'dissolved'))
+            ->when($this->has('organizations', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
+            ->first();
+    }
+
+    private function isAgent(object $org, User $by): bool
+    {
+        return ($org->agent_user_id ?? null) !== null && (string) $org->agent_user_id === (string) $by->id;
+    }
+
+    private function isMember(string $userId, string $organizationId): bool
+    {
+        if (! $this->has('org_memberships')) {
+            return false;
+        }
+
+        return DB::table('org_memberships')->where('organization_id', $organizationId)->where('user_id', $userId)->where('status', 'active')
+            ->when($this->has('org_memberships', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
+            ->exists();
+    }
+
+    private function has(string $table, ?string $column = null): bool
+    {
+        $key = $table.'.'.($column ?? '');
+
+        return $this->schema[$key] ??= $column === null ? Schema::hasTable($table) : Schema::hasColumn($table, $column);
+    }
+}

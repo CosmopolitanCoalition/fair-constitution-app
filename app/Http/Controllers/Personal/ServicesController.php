@@ -204,6 +204,10 @@ class ServicesController extends Controller
     public function oauthCallback(Request $request, string $provider, \App\Services\Integrations\OAuthAccounts $accounts)
     {
         abort_unless(Integrations::validKey($provider) && isset(Integrations::provider($provider)['oauth']), 404);
+        // Lane org-accounts (W-0641): a sign-in an officer started for an organization's account returns to this same address.
+        if ($organization = app(\App\Services\Organizations\OrgAccounts::class)->callbackFor($request, $provider)) {
+            return $organization;
+        }
         if (! $request->filled('code') || ! $request->filled('state')) {
             return redirect('/connections/services')->with('status', 'The provider did not approve the connection.');
         }
