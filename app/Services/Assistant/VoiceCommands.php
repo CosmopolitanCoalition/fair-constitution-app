@@ -92,6 +92,12 @@ class VoiceCommands
             return null;
         }
 
+        // Lane network-voice (W-0738): the open problems, acknowledge, graph and access point words run the network tools,
+        // through the permission check and the one handler entry. Other words go on.
+        if (($network = app(Network\NetworkTools::class)->phrase($uid, $t)) !== null) {
+            return $network;
+        }
+
         // Lane connections-scopes (W-0509): a spoken command reaches an outside service with the named use "assistant_tools".
         // A use the person did not give answers with the refusal, which names the permission and the page.
         return \App\Services\Credentials\ServiceUses::forWords(fn () => $this->mail($uid, $t, $text) ?? $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->more($uid, $t) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)

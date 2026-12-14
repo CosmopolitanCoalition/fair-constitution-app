@@ -138,7 +138,8 @@ class Bundles
             'name' => 'Node care',
             'note' => 'The health of this node, and the outside services that watch and reach it.',
             'kit' => 'individual',
-            'toolkits' => ['node'],
+            // Lane network-voice (W-0738): the network tools of the assistant come with node care.
+            'toolkits' => ['node', 'network'],
             'pages' => [
                 ['href' => '/node/health', 'name' => 'Node health'],
                 // Lane monitoring (W-0724, W-0739): Zabbix problems and UniFi devices of the owner's own services.

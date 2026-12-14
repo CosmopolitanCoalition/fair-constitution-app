@@ -51,6 +51,8 @@ class AssistantPermissionsTest extends TestCase
         'mus_find', 'mus_play', 'mus_control',
         // Lane content-tools (W-0640).
         'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare',
+        // Lane network-voice (W-0738).
+        'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap',
     ];
 
     protected function setUp(): void

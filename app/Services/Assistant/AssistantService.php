@@ -252,6 +252,8 @@ class AssistantService
             'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->words($userId, $best['tool'], $norm, $rest),
             // Lane content-tools (W-0640): the content tools read the project, the part, the shape and the language from the person's own words.
             'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => ['text' => $message],
+            // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
+            'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             default => [],
         };
 
@@ -749,6 +751,10 @@ When the person tells you a lasting fact about themselves that will help later, 
             'ctl_translate' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'language' => ['type' => 'string', 'description' => 'The language to translate into, by its English name or its code, for example Spanish or es'], 'file' => ['type' => 'string', 'description' => 'The name of the caption file or transcript. Leave out for the newest caption file']],
             'ctl_status' => ['project' => ['type' => 'string', 'description' => 'The full name of one video project, or "this". Leave out for every project']],
             'ctl_prepare' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'recording' => ['type' => 'string', 'description' => 'The name of the recording. Leave out for the newest recording']],
+            // Lane network-voice (W-0738).
+            'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
+            'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],
+            'nvc_ap' => ['device' => ['type' => 'string', 'description' => 'The name of the device as the network knows it, for example phone']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {
