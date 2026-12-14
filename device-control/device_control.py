@@ -142,7 +142,7 @@ class H(BaseHTTPRequestHandler):
         # file matched a call that sent no token at all.
         try:
             want = token()
-        except OSError:
+        except (OSError, ValueError):  # ValueError: a token file that is not text
             want = ""
         if not want or not hmac.compare_digest(given.encode("utf-8", "replace"), want.encode("utf-8", "replace")):
             time.sleep(0.5)
