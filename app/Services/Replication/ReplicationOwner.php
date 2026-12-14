@@ -211,6 +211,11 @@ class ReplicationOwner
             $stopped = true;
         }
         $out['complete'] = ! $stopped;
+        // Lane copies-restore: after a full walk the sealed list of parts goes to the holder, once
+        // the person has taken a key file. It lets a new box of the person check every part.
+        if ($out['complete']) {
+            app(CopyIndex::class)->refresh($copyId);
+        }
 
         return $this->finish($copy, $out, $error, $started);
     }

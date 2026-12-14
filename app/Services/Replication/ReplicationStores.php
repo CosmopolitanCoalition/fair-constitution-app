@@ -74,6 +74,24 @@ class ReplicationStores
         }
     }
 
+    // Lane copies-restore: what a restore needs to know about a store.
+    /**
+     * The table entries of a store in the order they are written back: [table] for a table read
+     * by the owner column, [table, parent table, key column] for a table read through its parent.
+     *
+     * @return list<array{0: string, 1?: string, 2?: string}>
+     */
+    public function restoreTables(string $store): array
+    {
+        return $this->tables($store);
+    }
+
+    /** The column that names the owner in a table of this owner type. */
+    public function ownerColumn(string $ownerType): ?string
+    {
+        return self::OWNER_COLUMN[$ownerType] ?? null;
+    }
+
     /** The table entries of a store that exist on this box with the columns the read needs. */
     private function tables(string $store): array
     {

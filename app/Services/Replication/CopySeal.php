@@ -80,6 +80,23 @@ class CopySeal
         return $key !== null && strlen($key) === 32 ? $key : null;
     }
 
+    // Lane copies-restore: a key the person brings back in a key file is kept the same way as a new key.
+    /** Keeps a given key for the copy, wrapped by this box's own key. */
+    public function putKey(string $copyId, string $key): void
+    {
+        if (strlen($key) !== 32) {
+            throw new \InvalidArgumentException('A copy key has 32 bytes.');
+        }
+        $where = ['owner_type' => self::KEY_OWNER_TYPE, 'owner_id' => $copyId];
+        $wrapped = CredentialVault::wrapOwnerKey(self::KEY_OWNER_TYPE, $copyId, $key);
+        if (DB::table('credential_owner_keys')->where($where)->exists()) {
+            DB::table('credential_owner_keys')->where($where)->update(['wrapped_key' => $wrapped, 'updated_at' => now()]);
+
+            return;
+        }
+        DB::table('credential_owner_keys')->insert($where + ['id' => (string) Str::uuid(), 'wrapped_key' => $wrapped, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
     /** Removes the key of a copy that no longer exists. */
     public function forgetKey(string $copyId): void
     {

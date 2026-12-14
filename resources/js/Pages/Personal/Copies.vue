@@ -12,6 +12,14 @@ import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane copies-restore: the panel that reads a copy back, and the key file out and in.
+import CopyRestorePanel from '@/Components/Personal/CopyRestorePanel.vue';
+async function reloadLists() {
+    try {
+        const r = await fetch('/settings/copies/data', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (r.ok) lists.value = await r.json();
+    } catch { /* The lists stay as they were. */ }
+}
 
 const props = defineProps({ initial: { type: Object, default: () => ({}) } });
 const { t } = useI18n();
@@ -136,6 +144,9 @@ function stop(copy) {
                 </li>
             </ul>
         </section>
+
+        <!-- Lane copies-restore: read a copy back, and the key file. -->
+        <CopyRestorePanel v-if="lists.ready !== false" :copies="copies" :boxes="boxes" @refresh="reloadLists" />
 
         <section v-if="lists.ready !== false && holdings.length > 0" class="app-setting-card" aria-labelledby="rep-held">
             <h3 id="rep-held">{{ t('c_personal.rep_held_title') }}</h3>

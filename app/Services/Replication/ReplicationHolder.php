@@ -44,7 +44,7 @@ class ReplicationHolder
             return [503, ['state' => 'not_ready']];
         }
         // Only plain values are read. A list where a word belongs is an invalid message, never an error.
-        foreach (['type', 'copy', 'part', 'link', 'sha256', 'data', 'nonce', 'offset', 'length'] as $field) {
+        foreach (['type', 'copy', 'part', 'link', 'sha256', 'data', 'nonce', 'offset', 'length', 'check', 'secret'] as $field) {
             if (isset($body[$field]) && ! is_scalar($body[$field])) {
                 return [422, ['state' => 'invalid']];
             }
@@ -60,8 +60,97 @@ class ReplicationHolder
             'fetch' => $this->fetch($serverId, $copy, $body),
             'drop' => $this->drop($serverId, $copy, $body),
             'revoke' => $this->revoke($serverId, $copy),
+            // Lane copies-restore: the sealed list of parts, reading it back, and a new box of the same person taking over.
+            'index' => $this->index($serverId, $copy, $body),
+            'index_fetch' => $this->indexFetch($serverId, $copy),
+            'claim' => $this->claim($serverId, $serverName, $copy, $body),
             default => [422, ['state' => 'invalid']],
         };
+    }
+
+    // ── Lane copies-restore: the list of parts and the takeover by a new box ──────────────────
+
+    /**
+     * Stores the sealed list of the parts of a copy, beside the parts. This box cannot read it.
+     * It also keeps the hash of the takeover secret, so the owner can later take the copy over
+     * from a new box. The list is small and is not counted against the allowance.
+     */
+    private function index(string $serverId, string $copy, array $body): array
+    {
+        $data = base64_decode((string) ($body['data'] ?? ''), true);
+        if ($data === false || $data === '' || strlen($data) > CopySeal::MAX_SEALED_BYTES
+            || ! hash_equals(hash('sha256', $data), (string) ($body['sha256'] ?? ''))) {
+            return [422, ['state' => 'invalid']];
+        }
+        $wire = (string) ($body['link'] ?? '');
+        $link = Str::isUuid($wire)
+            ? DB::table('peer_links')->where('wire_id', $wire)->where('direction', 'incoming')->where('peer_server_id', $serverId)->first()
+            : null;
+        if ($link === null || ! $this->links->allows((string) $link->id, 'storage')) {
+            return [403, ['state' => 'refused']];
+        }
+        $holding = $this->mine($serverId, $copy);
+        if ($holding === null) {
+            return [200, ['state' => 'not_found']];
+        }
+        $file = $this->indexFile($copy);
+        $this->files->ensure(dirname($file));
+        if (file_put_contents($file.'.part', $data) !== strlen($data) || ! rename($file.'.part', $file)) {
+            @unlink($file.'.part');
+
+            return [500, ['state' => 'error']];
+        }
+        $check = (string) ($body['check'] ?? '');
+        if (preg_match('/^[0-9a-f]{64}$/', $check) && Schema::hasColumn('replication_holdings', 'claim_check')) {
+            DB::table('replication_holdings')->where('id', $holding->id)->update(['claim_check' => $check, 'updated_at' => now()]);
+        }
+
+        return [200, ['state' => 'held']];
+    }
+
+    /** Gives the sealed list of parts back to the box that owns the copy. */
+    private function indexFetch(string $serverId, string $copy): array
+    {
+        if ($this->mine($serverId, $copy) === null) {
+            return [200, ['state' => 'missing']];
+        }
+        $file = $this->indexFile($copy);
+        $data = is_file($file) ? @file_get_contents($file) : false;
+
+        return is_string($data) && $data !== '' ? [200, ['state' => 'index', 'data' => base64_encode($data)]] : [200, ['state' => 'missing']];
+    }
+
+    /**
+     * A new box of the same person takes over a copy. It shows the secret that only the key of
+     * the copy gives, and it must have an approved link to this box that allows storage. From
+     * then on only the new box reads, proves or deletes the copy.
+     */
+    private function claim(string $serverId, ?string $serverName, string $copy, array $body): array
+    {
+        $wire = (string) ($body['link'] ?? '');
+        $link = Str::isUuid($wire)
+            ? DB::table('peer_links')->where('wire_id', $wire)->where('direction', 'incoming')->where('peer_server_id', $serverId)->first()
+            : null;
+        if ($link === null || ! $this->links->allows((string) $link->id, 'storage')) {
+            return [403, ['state' => 'refused']];
+        }
+        $holding = DB::table('replication_holdings')->where('copy_wire_id', $copy)->where('status', 'holding')->first();
+        $check = $holding !== null && Schema::hasColumn('replication_holdings', 'claim_check') ? (string) ($holding->claim_check ?? '') : '';
+        $secret = (string) ($body['secret'] ?? '');
+        if ($check === '' || ! preg_match('/^[0-9a-f]{64}$/', $secret) || ! hash_equals($check, hash('sha256', $secret))) {
+            return [200, ['state' => 'not_found']];
+        }
+        DB::table('replication_holdings')->where('id', $holding->id)->update([
+            'owner_server_id' => $serverId, 'owner_name' => $serverName !== null ? mb_substr($serverName, 0, 160) : null,
+            'link_id' => $link->id, 'updated_at' => now(),
+        ]);
+
+        return [200, ['state' => 'claimed', 'parts' => (int) $holding->parts]];
+    }
+
+    private function indexFile(string $copy): string
+    {
+        return $this->copyFolder($copy).'/index.bin';
     }
 
     /** Stores one sealed part. The same part sent twice is stored once. */
