@@ -54,4 +54,17 @@ return [
         // The folder of the test phrases. Empty means voice-assistant/testphrases in the repository.
         'phrases_dir' => env('VOICE_PHRASES_DIR'),
     ],
+    // Lane brain-voices (W-0732, W-0744): the brief a carry switch passes on, and keeping the local model loaded.
+    'brain_voices' => [
+        // The longest brief, in characters.
+        'brief_chars' => (int) env('ASSISTANT_BRIEF_CHARS', 1500),
+        // The unload time of a local model server before the server reported its own. Ollama's own default is five minutes.
+        'local_unload_s' => (int) env('ASSISTANT_LOCAL_UNLOAD_S', 300),
+        // The share of the unload time between two keep-loaded calls, when the person set no interval.
+        'keep_share' => (float) env('ASSISTANT_LOCAL_KEEP_SHARE', 0.8),
+        // The shortest interval a person may set, in seconds.
+        'keep_min_s' => (int) env('ASSISTANT_LOCAL_KEEP_MIN_S', 30),
+        // A voice display that reported within this many minutes is active.
+        'active_minutes' => (int) env('ASSISTANT_VOICE_ACTIVE_MINUTES', 10),
+    ],
 ];

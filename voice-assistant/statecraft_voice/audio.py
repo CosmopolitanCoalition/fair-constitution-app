@@ -102,7 +102,8 @@ def stop_speech():
             pass
 
 
-def speak(text):
+def speak(text, voice=None):
+    """Says the text. voice is the voice of the brain that answered (brain-voices lane, W-0732), or None."""
     t = plain(text)
     if not t:
         return
@@ -112,7 +113,14 @@ def speak(text):
 
     def run():
         try:
-            pcm, fmt = wyoming.synthesize(t)
+            try:
+                pcm, fmt = wyoming.synthesize(t, voice)
+            except Exception:
+                if not voice:
+                    raise
+                pcm, fmt = wyoming.synthesize(t)   # a voice that is gone: the service's own voice says it
+            if not pcm and voice:
+                pcm, fmt = wyoming.synthesize(t)
             os.makedirs(STATE_DIR, exist_ok=True)
             with _PLAY:
                 if _PENDING["stop"] > t0:

@@ -279,3 +279,5 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('outside_po
 // Lane scheduled-stream (W-0645): starts each scheduled room broadcast at its start time and stops it at its end time, through the same methods the room page uses. Nothing due means two short reads.
 Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('broadcast_schedules') ? app(\App\Services\Broadcast\BroadcastSchedules::class)->tick() : 0)
     ->name('broadcast-schedules')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Lane brain-voices (W-0744): a person's local model is kept loaded while a voice display of their household runs. Each person's interval decides; only a server on their own network is called.
+Schedule::command('assistant:keep-local-loaded')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();

@@ -29,8 +29,8 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import apps, audio, failures, listening, rooms, screen, sounds, speaker, wakewords, wyoming
-from .config import STATE_DIR, api_key, settings
+from . import apps, audio, failures, listening, rooms, screen, sounds, speaker, voices, wakewords, wyoming
+from .config import STATE_DIR, api_key, asset, settings
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
 STATE = os.path.join(STATE_DIR, "loop.json")
@@ -86,7 +86,7 @@ def confirm(answer):
     """Lane voice-sounds (W-0731): plays the sound the node chose and says the sentence it chose.
     A device, media or screen action that worked only plays the done sound."""
     sound, text = sounds.plan(answer)
-    sounds.deliver(sound, text, sounds.play, say)
+    sounds.deliver(sound, text, sounds.play, lambda t: say(t, answer.get("voice")))
 
 
 def cue(name, sentence=""):
@@ -110,9 +110,10 @@ def quiet_zone():
     return time.time() - SPOKE["end"] < 1.5
 
 
-def say(text):
+def say(text, voice=None):
+    """Says the text. voice is the voice of the brain that answered (brain-voices lane), or None."""
     SPOKE["text"], SPOKE["t"] = text, time.time()
-    audio.speak(text)
+    audio.speak(text, voice)
 
 
 def echo_of(text, spoken):
@@ -400,7 +401,8 @@ def route(text, wakeless=False):
     log("route: %s, %d words" % (j.get("mode", "?"), len(speech.split())))
     code = j.get("fault") if j.get("fault") in failures.SENTENCES else None
     return {"speech": speech, "follow": bool(j.get("follow")), "window": int(j.get("approval_window") or 0), "fault": code, "ignored": False,
-            "confirm": j.get("confirm") if isinstance(j.get("confirm"), dict) else None}
+            "confirm": j.get("confirm") if isinstance(j.get("confirm"), dict) else None,
+            "voice": voices.pick(j)}
 
 
 def turn(mic, first, window=0):
@@ -487,7 +489,8 @@ def turn(mic, first, window=0):
         if ans["speech"]:
             publish("speaking" if said else "idle", text, ans["speech"])
             rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
-        sounds.deliver(sound, said, sounds.play, say)
+        # brain-voices lane: the sentence is said in the voice of the brain that answered
+        sounds.deliver(sound, said, sounds.play, lambda t: say(t, ans.get("voice")))
     return {"follow": ans["follow"], "window": ans["window"], "fault": None}
 
 
@@ -558,6 +561,7 @@ def main():
     api_key()   # fails early and clearly if the key file is missing
     mic, det = Mic(), Detectors()
     audio.ON_FAIL["fn"] = lambda code: fault(code, speak=False)
+    voices.start()   # brain-voices lane: tell the node which voices this box has
     publish("idle")
     last_end = 0.0
     mic_lost = False

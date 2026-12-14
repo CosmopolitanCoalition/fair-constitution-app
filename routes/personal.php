@@ -152,6 +152,9 @@ Route::middleware('api.key:assistant:voice')->group(function () {
     Route::post('/assistant/speaker/enrol', [\App\Http\Controllers\Personal\Api\SpeakerApiController::class, 'enrol'])->middleware('throttle:10,1,pas-api-enrol');
 });
 
+// Lane brain-voices (W-0732): a voice display reports the voices installed on it, so each brain can speak with its own voice.
+Route::middleware('api.key:assistant:voice')->post('/assistant/voices', [\App\Http\Controllers\Personal\Api\BrainVoicesApiController::class, 'voices'])->middleware('throttle:30,1,bvc-api-voices');
+
 // Pairing by a short code. A new device has no key yet: it asks for a code, then polls with its own secret until a person approves.
 Route::post('/devices/pair', [\App\Http\Controllers\Personal\Api\DevicePairingApiController::class, 'start'])->middleware('throttle:10,1,ifc-device-start');
 Route::post('/devices/pair/poll', [\App\Http\Controllers\Personal\Api\DevicePairingApiController::class, 'poll'])->middleware('throttle:40,1,ifc-device-poll');
