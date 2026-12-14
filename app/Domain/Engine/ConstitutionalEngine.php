@@ -176,6 +176,9 @@ class ConstitutionalEngine
             // dissolved middle layer takes no new business. Voting and candidacy are never gated.
             \App\Services\Jurisdictions\LayerClosure\ClosedLayerGate::assertOpen($canonical, $payload);
 
+            // Lane authority-handover (W-0690): a place being handed to another node, or held by it now, takes no changes here.
+            \App\Services\Federation\Handover\HandoverWriteGate::assertOpen($canonical, $payload, $actor !== null);
+
             $this->validator->check($canonical, $payload);
 
             return DB::transaction(function () use ($canonical, $handler, $actor, $payload, $actorId, $jurisdictionId, $demoId, $bypassed): EngineResult {

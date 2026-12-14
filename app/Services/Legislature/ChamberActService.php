@@ -361,6 +361,11 @@ class ChamberActService
                 app(\App\Services\Jurisdictions\AdditionalArticleService::class)->rejectFromChamber($proposal);
             }
 
+            // Lane authority-handover (W-0690): a failed handover vote refuses the request; nothing moves.
+            if ($proposal->proposal_kind === \App\Services\Federation\Handover\AuthorityHandovers::KIND) {
+                app(\App\Services\Federation\Handover\HandoverDecisions::class)->rejectFromChamber($proposal);
+            }
+
             return;
         }
 
@@ -614,6 +619,9 @@ class ChamberActService
             // F-LEG-047 writes the age of majority, each only on an adopted vote.
             \App\Services\Powers\ReservedPowerActs::KIND_WAR,
             \App\Services\Powers\ReservedPowerActs::KIND_AGE => app(\App\Services\Powers\ReservedPowerActs::class)->adopt($proposal, $vote),
+
+            // Lane authority-handover (W-0690): F-LEG-049 passed, so the place's write authority starts its move.
+            \App\Services\Federation\Handover\AuthorityHandovers::KIND => app(\App\Services\Federation\Handover\HandoverDecisions::class)->adoptFromChamber($proposal, $vote),
 
             default => throw new ConstitutionalViolation(
                 __('Unknown proposal kind [:proposal_kind].', ['proposal_kind' => $proposal->proposal_kind]),

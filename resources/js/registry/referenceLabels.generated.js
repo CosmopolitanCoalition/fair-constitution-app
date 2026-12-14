@@ -96,6 +96,8 @@ export default {
         "F-LEG-045": "Declaration of War",
         "F-LEG-046": "Military Resource Allocation",
         "F-LEG-047": "Age of Consent and Majority Act",
+        "F-LEG-049": "Authority Handover Act",
+        "F-LEG-050": "Authority Handover Board Decision",
         "F-SPK-001": "Session Call / Opening",
         "F-SPK-002": "Agenda Setting",
         "F-SPK-003": "Quorum Count Publication",

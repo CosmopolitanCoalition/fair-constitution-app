@@ -343,6 +343,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/household/{id}/ages/{user}', [\App\Http\Controllers\Personal\HouseholdAgeController::class, 'update'])
         ->whereUuid(['id', 'user'])->middleware('throttle:30,1,pwa-age-save')->name('household.ages.update');
 });
+// authority-handover lane (W-0690): the handover page of a place (public), and the ask, vote, board, complete and undo actions.
+Route::get('/jurisdictions/{slug}/handover', [\App\Http\Controllers\Jurisdictions\AuthorityHandoverController::class, 'show'])
+    ->middleware('throttle:60,1,ahv-page')->name('jurisdictions.handover');
+Route::middleware('auth')->group(function () {
+    $ahv = \App\Http\Controllers\Jurisdictions\AuthorityHandoverController::class;
+    Route::post('/jurisdictions/{slug}/handover/ask', [$ahv, 'ask'])->middleware('throttle:10,1,ahv-ask')->name('jurisdictions.handover.ask');
+    Route::post('/handovers/{id}/vote', [$ahv, 'vote'])->whereUuid('id')->middleware('throttle:20,1,ahv-vote')->name('handovers.vote');
+    Route::post('/handovers/{id}/board', [$ahv, 'board'])->whereUuid('id')->middleware('throttle:20,1,ahv-board')->name('handovers.board');
+    Route::post('/handovers/{id}/complete', [$ahv, 'complete'])->whereUuid('id')->middleware('throttle:20,1,ahv-complete')->name('handovers.complete');
+    Route::post('/handovers/{id}/undo', [$ahv, 'undo'])->whereUuid('id')->middleware('throttle:20,1,ahv-undo')->name('handovers.undo');
+});
 // Household invite links: the head makes and cancels a one-time link for a person with no account yet.
 Route::middleware('auth')->prefix('household/{id}/links')->group(function () {
     $h = \App\Http\Controllers\Personal\HouseholdController::class;
