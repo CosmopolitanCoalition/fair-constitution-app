@@ -125,12 +125,13 @@ The same program runs as a voice satellite when the setting `"mode"` is `"satell
   that is not the room the device was paired for (set `"room"` in the settings to have the node check it).
   A device removed under Settings, Apps and devices is refused at its next call.
 
-Install on the board (Raspberry Pi OS or Debian, with a microphone and a speaker):
+Install on the board (Raspberry Pi OS Bookworm or Debian 12 or newer, with a microphone and a speaker; the wake word
+wheels need glibc 2.35 or newer, and a 32-bit board also needs a C compiler for the sound features package):
 1. `sudo apt install python3-venv ffmpeg`
 2. Copy this folder to the board, then run `sh install-satellite.sh http://<node address>:8080`.
    It makes a Python environment from `requirements-satellite.txt` (the wake word package only), writes
    `settings.json` with `"mode": "satellite"`, and writes the service file `statecraft-voice-satellite.service`.
-3. Pair the board: `python -m statecraft_voice.pair "Kitchen satellite"`. It shows a short code. On the node, open
+3. Pair the board from this folder: `python3 -m statecraft_voice.pair "Kitchen satellite"`. It shows a short code. On the node, open
    Settings, Apps and devices, type the code, choose Voice, and type the room of the board.
 4. `systemctl --user enable --now statecraft-voice-satellite`, and `sudo loginctl enable-linger $USER` so it starts at boot.
 

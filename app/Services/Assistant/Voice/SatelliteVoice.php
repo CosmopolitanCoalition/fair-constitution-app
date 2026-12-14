@@ -25,6 +25,9 @@ class SatelliteVoice
     /** The failure sentences a board keeps as sound files, so it can say them when the node is slow or gone. */
     public const STORED_SENTENCES = ['node_down', 'key_refused', 'server_error'];
 
+    /** Whether device_pairings has satellite_at. Read once for each instance. */
+    private ?bool $hasSeenColumn = null;
+
     public function __construct(private readonly DeviceIdentity $identity) {}
 
     /** @return array{chunk_max_bytes: int, max_seconds: int, rates: list<int>, chunk_keep_s: int, speak_max_chars: int, reply_max_bytes: int} */
@@ -78,7 +81,9 @@ class SatelliteVoice
     /** Marks the device as a satellite. Written at most once a minute. */
     public function seen(object $row): void
     {
-        if (! Schema::hasColumn('device_pairings', 'satellite_at')) {
+        // The column check is read once for each instance: the audio route calls this for every piece.
+        $this->hasSeenColumn ??= Schema::hasColumn('device_pairings', 'satellite_at');
+        if (! $this->hasSeenColumn) {
             return;
         }
         $last = $row->satellite_at ?? null;
@@ -121,7 +126,8 @@ class SatelliteVoice
             return [413, 'This request is too long.'];
         }
         $keep = now()->addSeconds($b['chunk_keep_s']);
-        Cache::put($this->key($apiKeyId, $utterance, (string) $seq), $bytes, $keep);
+        // Base64: a database cache store on PostgreSQL keeps text, and raw samples are not valid text.
+        Cache::put($this->key($apiKeyId, $utterance, (string) $seq), base64_encode($bytes), $keep);
         Cache::put($metaKey, ['n' => $seq + 1, 'bytes' => $total, 'rate' => $rate], $keep);
 
         return null;
@@ -142,12 +148,13 @@ class SatelliteVoice
         $pcm = '';
         for ($i = 0; $i < $n; $i++) {
             $piece = Cache::get($this->key($apiKeyId, $utterance, (string) $i));
-            if (! is_string($piece)) {
+            $raw = is_string($piece) ? base64_decode($piece, true) : false;
+            if ($raw === false) {
                 $this->forget($apiKeyId, $utterance, $n);
 
                 return null;
             }
-            $pcm .= $piece;
+            $pcm .= $raw;
         }
         $this->forget($apiKeyId, $utterance, $n);
 
