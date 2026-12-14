@@ -88,6 +88,8 @@ const NOT_PAGES = new Set([
     '/settings/sound/now', '/settings/runs-where/communities',
     // map-sources lane (W-0610): the map data section of the "What runs where" page reads these.
     '/settings/map-sources/data', '/settings/map-sources/linked',
+    // Lane two-node-check (W-0620): the export block of the two-node check, sent as plain text.
+    '/settings/two-node-check/export',
     '/drafts', '/drafts/list',
     // W-0607: the state of the locked area. It says only that the area exists and whether it is open.
     '/locked-area/state',
