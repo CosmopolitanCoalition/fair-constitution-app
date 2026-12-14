@@ -141,9 +141,11 @@ class Bundles
             'toolkits' => ['node'],
             'pages' => [
                 ['href' => '/node/health', 'name' => 'Node health'],
+                // Lane monitoring (W-0724, W-0739): Zabbix problems and UniFi devices of the owner's own services.
+                ['href' => '/machines', 'name' => 'Machines and network'],
             ],
             'connections' => [
-                ['id' => 'monitoring', 'name' => 'Monitoring', 'providers' => ['zabbix'], 'required' => false,
+                ['id' => 'monitoring', 'name' => 'Monitoring', 'providers' => ['zabbix', 'unifi'], 'required' => false,
                     'why' => 'Monitoring watches your other machines.'],
                 ['id' => 'reach', 'name' => 'A domain and tunnel', 'providers' => ['cloudflare'], 'required' => false,
                     'why' => 'A tunnel makes this node reachable from outside your home.'],

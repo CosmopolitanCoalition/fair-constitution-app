@@ -286,3 +286,5 @@ Schedule::command('notifier:release')->everyMinute()->withoutOverlapping(2)->run
 // Lane watches (W-0737): the due watches are read, a bounded batch, each at the interval of its kind of source. Nothing due means one small indexed read.
 Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Services\Watches\Watches::class)->pollDue() : 0)
     ->name('watches-poll')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Lane monitoring (W-0724, W-0739): reads open Zabbix problems and UniFi device state from the connections people made. Each connection is read once per poll_seconds, in bounded pages.
+Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
