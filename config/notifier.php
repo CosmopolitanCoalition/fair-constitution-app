@@ -23,6 +23,10 @@ return [
     // each at most once in this many seconds.
     'presence_batch' => (int) env('NOTIFIER_PRESENCE_BATCH', 50),
     'presence_poll_seconds' => (int) env('NOTIFIER_PRESENCE_POLL_SECONDS', 120),
+    // One read waits at most this many seconds, and one pass stops after this many seconds, so the release of held
+    // signals that follows the pass is never held back by a Home Assistant that does not answer.
+    'presence_timeout_seconds' => (int) env('NOTIFIER_PRESENCE_TIMEOUT_SECONDS', 5),
+    'presence_pass_seconds' => (int) env('NOTIFIER_PRESENCE_PASS_SECONDS', 20),
     // Lane notifier-join: a scheduled routine whose result no room said in this many minutes goes to the digest.
     // The routines page hands a result to a room for the same ten minutes.
     'routine_unspoken_after_minutes' => (int) env('NOTIFIER_ROUTINE_UNSPOKEN_AFTER_MINUTES', 10),

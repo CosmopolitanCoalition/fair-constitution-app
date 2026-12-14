@@ -59,14 +59,15 @@ class NoticeBridge
         $name = trim((string) ($t->name ?? ''));
         $title = ($t->kind ?? 'timer') === 'alarm' ? __('Alarm') : __('Timer done');
         $options = ['channels' => $s['push'] ? ['screen', 'push'] : ['screen'], 'own' => ['screen']];
+        // The moment is part of the event and of the key. A timer that got more time starts its ring numbers again at 1.
+        $moment = now()->getTimestamp();
         if ($s['push']) {
-            // The moment is part of the event. A timer that got more time rings again with the same ring numbers.
-            $options['push'] = ['category' => 'reminders', 'event' => 'timer:'.$t->id.':'.$count.':'.now()->getTimestamp(),
+            $options['push'] = ['category' => 'reminders', 'event' => 'timer:'.$t->id.':'.$count.':'.$moment,
                 'context' => ['timer_id' => (string) $t->id, 'ring' => $count], 'expires_seconds' => max(60, (int) $s['repeat_seconds'])];
         }
 
-        // Each ring has its own key, so the flood rule never folds the rings of one timer.
-        return $this->notifier->toPerson($uid, 'timer', $priority, $title, $name !== '' ? Str::limit($name, 80) : '', 'timer:'.$t->id.':'.$count, $options) !== null;
+        // Each ring has its own key, so the flood rule never folds the rings of one timer, also after more time.
+        return $this->notifier->toPerson($uid, 'timer', $priority, $title, $name !== '' ? Str::limit($name, 80) : '', 'timer:'.$t->id.':'.$count.':'.$moment, $options) !== null;
     }
 
     /** The notice of a new message to one member. The words are made at sending, with the person's preview choice. */

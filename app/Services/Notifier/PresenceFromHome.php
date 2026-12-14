@@ -42,11 +42,20 @@ class PresenceFromHome
             $rows = $rows->concat(DB::table('notifier_settings')->whereNotNull('presence_entity')->where('presence_polled_at', '<=', $due)
                 ->orderBy('presence_polled_at')->limit($batch - $rows->count())->get(['user_id', 'presence_entity']));
         }
+        // The pass runs before the release of held signals. A Home Assistant that does not answer must not hold
+        // that release back, so the pass stops after its time budget. The people not read wait for the next pass.
+        $started = microtime(true);
+        $budget = max(1, (int) config('notifier.presence_pass_seconds', 20));
+        $read = 0;
         foreach ($rows as $row) {
+            if (microtime(true) - $started >= $budget) {
+                break;
+            }
             $this->read((string) $row->user_id, (string) $row->presence_entity);
+            $read++;
         }
 
-        return $rows->count();
+        return $read;
     }
 
     /**
@@ -63,7 +72,8 @@ class PresenceFromHome
             if ($client === null) {
                 return null;
             }
-            $r = $client->get('/api/states/'.rawurlencode($entity));
+            $wait = max(1, (int) config('notifier.presence_timeout_seconds', 5));
+            $r = $client->connectTimeout($wait)->timeout($wait)->get('/api/states/'.rawurlencode($entity));
             $state = $r->successful() ? $r->json('state') : null;
         } catch (\Throwable) {
             // A Home Assistant that does not answer changes nothing. The next pass asks again.
