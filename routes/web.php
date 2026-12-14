@@ -2260,6 +2260,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/economy/exchange', [\App\Http\Controllers\Economy\EconomyController::class, 'exchange'])->name('economy.exchange')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::get('/economy/resident-agreements', [\App\Http\Controllers\Economy\EconomyController::class, 'residentAgreements'])->name('economy.resident-agreements')->withoutMiddleware('auth'); // public read (Art. II §2)
 
+    // Lane public-finance (W-0703): the public finance page of a place (public read) and its forms (F-TRE-005..008, F-IND-018).
+    Route::get('/public-finance/{jurisdiction}', [\App\Http\Controllers\PublicFinance\PublicFinanceController::class, 'show'])
+        ->middleware('throttle:120,1,pfi-read')->name('public-finance.show')->withoutMiddleware('auth'); // public read (Art. II §2)
+    Route::middleware('throttle:30,1,pfi-act')->prefix('public-finance')->group(function () {
+        $pfi = \App\Http\Controllers\PublicFinance\PublicFinanceController::class;
+        Route::post('/returns/{filing}/settle', [$pfi, 'settleReturn'])->whereUuid('filing')->name('public-finance.returns.settle');
+        Route::post('/borrowings/{borrowing}/{action}', [$pfi, 'borrowing'])->whereUuid('borrowing')->whereIn('action', ['lend', 'draw', 'repay'])->name('public-finance.borrowings.act');
+        Route::post('/budget-lines/{appropriation}/programmes', [$pfi, 'openProgramme'])->whereUuid('appropriation')->name('public-finance.programmes.open');
+        Route::post('/programmes/{programme}/close', [$pfi, 'closeProgramme'])->whereUuid('programme')->name('public-finance.programmes.close');
+        Route::post('/programmes/{programme}/applications', [$pfi, 'apply'])->whereUuid('programme')->name('public-finance.programmes.apply');
+        Route::post('/applications/{application}/{action}', [$pfi, 'decide'])->whereUuid('application')->whereIn('action', ['award', 'decline', 'disburse'])->name('public-finance.applications.decide');
+        Route::post('/{jurisdiction}/acts', [$pfi, 'act'])->name('public-finance.acts');
+        Route::post('/{jurisdiction}/returns', [$pfi, 'fileReturn'])->name('public-finance.returns');
+    });
+
     // The write path (F-IND-022/023/024). These POST to the ENGINE, not to a
     // REST resource — EconomyActionController validates shape and files, and
     // holds no economic logic at all. There is deliberately no economy write

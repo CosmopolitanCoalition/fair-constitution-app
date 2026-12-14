@@ -287,6 +287,20 @@ class FormRegistry
         // bank's correct_keys never ride it — the answer catalog is
         // server-side only.
         'F-EDU-002' => ['name' => 'Training Material Publication',              'roles' => ['R-23']],
+
+        // ── Lane public-finance (W-0703): public finance actions (5 forms) ──
+        // F-TRE-005 files the schedule of a revenue act or a borrowing act; the stream, levy or
+        // borrowing exists only after its bill is enacted. F-IND-018 is the tax return (the free
+        // catalog slot the economy plan reserved for it). F-TRE-006 lends, draws and repays a
+        // borrowing. F-TRE-007 applies for a grant. F-TRE-008 opens programmes and awards,
+        // declines and pays grants. Every money movement posts to the one ledger.
+        // F-TRE-001..004 stay reserved for the catalog's treasury forms (disbursement, account
+        // open, financial report, stipend run), so this lane starts at F-TRE-005.
+        'F-TRE-005' => ['name' => 'Public Finance Act Schedule',                'roles' => ['R-09']],
+        'F-IND-018' => ['name' => 'Tax Return',                                 'roles' => ['R-01']],
+        'F-TRE-006' => ['name' => 'Borrowing Draw and Repayment',               'roles' => ['R-01']],
+        'F-TRE-007' => ['name' => 'Grant Application',                          'roles' => ['R-01']],
+        'F-TRE-008' => ['name' => 'Grant Programme and Decision',               'roles' => ['R-14', 'R-15', 'R-16']],
     ];
 
     /**
@@ -550,6 +564,13 @@ class FormRegistry
         // answer content outright (K2_ENGINE_PLAN §2). ──────────────────────
         'F-EDU-001' => Handlers\TrainingCompletion::class,
         'F-EDU-002' => Handlers\TrainingMaterialPublication::class,
+
+        // ── Lane public-finance (W-0703) ────────────────────────────────────
+        'F-TRE-005' => Handlers\PublicFinanceActSchedule::class,
+        'F-IND-018' => Handlers\TaxReturn::class,
+        'F-TRE-006' => Handlers\BorrowingAction::class,
+        'F-TRE-007' => Handlers\GrantApplicationFiling::class,
+        'F-TRE-008' => Handlers\GrantDecision::class,
     ];
 
     /**
