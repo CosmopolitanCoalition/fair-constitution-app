@@ -31799,8 +31799,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Open Zabbix problems become an alert and one task for the owner; a resolved problem closes the task. UniFi devices show online or offline at /machines with a tree. MonitoringTest passes (10 tests). Remains: No real Zabbix or UniFi service has been read; every field name is unverified. Syslog is not built. A signal for an organization goes to its keeper only."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Open Zabbix problems become an alert and one task for the owner; a resolved problem closes the task. UniFi devices show online or offline at /machines with a tree. MonitoringTest passes (10 tests).",
+      "remains": "No real Zabbix or UniFi service has been read; every field name is unverified. Syslog is not built. A signal for an organization goes to its keeper only.",
+      "operator_step": "Connect your Zabbix in the connections area, then open /machines."
     },
     {
       "id": "W-0725",
@@ -32008,8 +32016,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Seven short sounds made by a script in the repository. A device, media or screen action that worked plays the done sound and says nothing. An error plays the error sound, then one sentence. Settings per person and per room at /settings/voice-sounds. VoiceSoundsTest passes (12 tests); the voice program tests pass (37). Remains: It has not been heard on a display box. The voice program on the display box runs older code until its service is restarted. The car bar voice button still reads every reply aloud."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Seven short sounds made by a script in the repository. A device, media or screen action that worked plays the done sound and says nothing. An error plays the error sound, then one sentence. Settings per person and per room at /settings/voice-sounds. VoiceSoundsTest passes (12 tests); the voice program tests pass (37).",
+      "remains": "It has not been heard on a display box. The voice program on the display box runs older code until its service is restarted. The car bar voice button still reads every reply aloud.",
+      "operator_step": "Restart the voice service on the display box, then say: lights off."
     },
     {
       "id": "W-0732",
@@ -32035,8 +32051,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Each model connection has a voice at /settings/assistant-voices. \"Switch to local\" changes the brain and says one line in the new voice. \"Carry on\" passes a short brief. A brain that cannot do a request offers another connection and never switches silently. BrainVoicesTest passes (8 tests). Remains: It has not been heard with two real voices on a box. The voice program on the display box runs older code until its service is restarted."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Each model connection has a voice at /settings/assistant-voices. \"Switch to local\" changes the brain and says one line in the new voice. \"Carry on\" passes a short brief. A brain that cannot do a request offers another connection and never switches silently. BrainVoicesTest passes (8 tests).",
+      "remains": "It has not been heard with two real voices on a box. The voice program on the display box runs older code until its service is restarted.",
+      "operator_step": "Install a second voice on the display box, then say: switch to local."
     },
     {
       "id": "W-0733",
@@ -32062,8 +32086,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Seven modes as data: Home, Network, Dictation, Developer, Comms, Media, Studio, editable at /settings/assistant-modes. Saying a mode name changes the layout and the primed words. Only a top-priority alert may change the screen unasked. AssistantModesTest passes (7 tests). Remains: You have not seen a mode change on a screen. Whether the speech program on the box uses the primed words is not verified. A request such as \"turn on dark mode\" is now answered with the list of modes."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Seven modes as data: Home, Network, Dictation, Developer, Comms, Media, Studio, editable at /settings/assistant-modes. Saying a mode name changes the layout and the primed words. Only a top-priority alert may change the screen unasked. AssistantModesTest passes (7 tests).",
+      "remains": "You have not seen a mode change on a screen. Whether the speech program on the box uses the primed words is not verified. A request such as \"turn on dark mode\" is now answered with the list of modes.",
+      "operator_step": "Say: network mode. Then edit one mode on the settings page."
     },
     {
       "id": "W-0734",
@@ -32089,8 +32121,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Layouts single, split, vertical split, three, quad, six and eight at /display/screens, by voice, key and touch. \"Put <name> on screen 2\" and \"close screen 2\" work. The assistant is a tile. A layout too large for the screen is refused in plain words. ScreenLayoutsUndoTest passes (7 tests). Remains: You have not seen it on the display. An outside service page may refuse to show inside a tile; the page then gives an open link."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Layouts single, split, vertical split, three, quad, six and eight at /display/screens, by voice, key and touch. \"Put <name> on screen 2\" and \"close screen 2\" work. The assistant is a tile. A layout too large for the screen is refused in plain words. ScreenLayoutsUndoTest passes (7 tests).",
+      "remains": "You have not seen it on the display. An outside service page may refuse to show inside a tile; the page then gives an open link.",
+      "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2."
     },
     {
       "id": "W-0735",
@@ -32116,8 +32156,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. \"Back\" restores the prior layout. \"Undo that\" reverts the last device or mode action of that person inside a time window, through the same permission checks. ScreenLayoutsUndoTest passes. Remains: It has not been tried with a real device. Undo does not reach media on the screen player, the speakers, TV volume or directly connected devices."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "\"Back\" restores the prior layout. \"Undo that\" reverts the last device or mode action of that person inside a time window, through the same permission checks. ScreenLayoutsUndoTest passes.",
+      "remains": "It has not been tried with a real device. Undo does not reach media on the screen player, the speakers, TV volume or directly connected devices.",
+      "operator_step": "Turn a light off by voice, then say: undo that."
     },
     {
       "id": "W-0736",
@@ -32143,8 +32191,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. One notifier with priorities P1, P2, P3; quiet hours, presence, dictation hold and flood collapse; a digest; a record of every delivery; settings at /settings/notifier. NotifierTest passes (16 tests). Remains: You have not seen it on a screen. Older notices (timers, messages, calls, tasks, routines) still use their own paths; the follow-up moves them. Presence is set by hand on the page."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "One notifier with priorities P1, P2, P3; quiet hours, presence, dictation hold and flood collapse; a digest; a record of every delivery; settings at /settings/notifier. NotifierTest passes (16 tests).",
+      "remains": "You have not seen it on a screen. Older notices (timers, messages, calls, tasks, routines) still use their own paths; the follow-up moves them. Presence is set by hand on the page.",
+      "operator_step": "Open /settings/notifier and set quiet hours."
     },
     {
       "id": "W-0737",
@@ -32170,8 +32226,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. \"Tell me when\" and \"tell me if\" make a watch that the node itself checks. \"List my watches\" and \"cancel that watch\" work. A list at /settings/watches. VoiceWatchesTest passes (9 tests). Remains: No watch has run against a real device or monitoring service. Only Home Assistant entities and Zabbix measures can be watched."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "\"Tell me when\" and \"tell me if\" make a watch that the node itself checks. \"List my watches\" and \"cancel that watch\" work. A list at /settings/watches. VoiceWatchesTest passes (9 tests).",
+      "remains": "No watch has run against a real device or monitoring service. Only Home Assistant entities and Zabbix measures can be watched.",
+      "operator_step": "With Home Assistant connected say: tell me when the front door opens."
     },
     {
       "id": "W-0738",
@@ -32197,8 +32261,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Assistant tools: read open problems, acknowledge a problem in Zabbix after an approval card, graph a measure for an hour, a day or a week, and name the access point of a device. NetworkVoiceTest passes (9 tests). Remains: No real service has been used; the Zabbix and UniFi field names are unverified."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Assistant tools: read open problems, acknowledge a problem in Zabbix after an approval card, graph a measure for an hour, a day or a week, and name the access point of a device. NetworkVoiceTest passes (9 tests).",
+      "remains": "No real service has been used; the Zabbix and UniFi field names are unverified.",
+      "operator_step": "With Zabbix connected say: what problems are open."
     },
     {
       "id": "W-0739",
@@ -32224,8 +32296,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. A guided setup for a UniFi controller with a read-only key. An access point that goes offline, a WAN that goes down and an unknown client each raise a signal. A topology tree on /machines. MonitoringTest passes. Remains: No real controller has been read. The uplink field of the controller list is unverified, so the tree may be flat."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A guided setup for a UniFi controller with a read-only key. An access point that goes offline, a WAN that goes down and an unknown client each raise a signal. A topology tree on /machines. MonitoringTest passes.",
+      "remains": "No real controller has been read. The uplink field of the controller list is unverified, so the tree may be flat.",
+      "operator_step": "Connect your UniFi controller with a read-only key, then open /machines."
     },
     {
       "id": "W-0740",
@@ -32251,8 +32331,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. In the display shell: a swipe from the top edge shows or hides the quick bar, from the bottom edge the navigation bar; a long press on an open app gives Close. JS pins pass. Remains: It has not been tried on a touch screen."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "In the display shell: a swipe from the top edge shows or hides the quick bar, from the bottom edge the navigation bar; a long press on an open app gives Close. JS pins pass.",
+      "remains": "It has not been tried on a touch screen.",
+      "operator_step": "On the touch display swipe down from the top edge."
     },
     {
       "id": "W-0741",
@@ -32278,8 +32366,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. A page /display/box and a box service: list, mount read-only and eject USB drives with a notice; scan, pair, connect and forget Bluetooth devices. A guest cannot pair. DisplayBoxTest passes (7 tests); the box service tests pass (10). Remains: The box service is not installed on any box. Only devices that pair with no PIN work. A drive shows as a list of folders; files do not open or play from it yet."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A page /display/box and a box service: list, mount read-only and eject USB drives with a notice; scan, pair, connect and forget Bluetooth devices. A guest cannot pair. DisplayBoxTest passes (7 tests); the box service tests pass (10).",
+      "remains": "The box service is not installed on any box. Only devices that pair with no PIN work. A drive shows as a list of folders; files do not open or play from it yet.",
+      "operator_step": "Install the device-control service on the display box with its unit file, then plug in a USB drive."
     },
     {
       "id": "W-0742",
@@ -32332,8 +32428,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. The voice program takes a wake word model for the box name and a list of aliases; each model that loads wakes the box. A missing model is reported and the program keeps running. A guide tells how to train a model. Remains: No model for a box name exists; training is your step. Hey Jarvis keeps working as the alias."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The voice program takes a wake word model for the box name and a list of aliases; each model that loads wakes the box. A missing model is reported and the program keeps running. A guide tells how to train a model.",
+      "remains": "No model for a box name exists; training is your step. Hey Jarvis keeps working as the alias.",
+      "operator_step": "Train a wake word model with the guide in the voice-assistant folder and place the file on the box."
     },
     {
       "id": "W-0744",
@@ -32359,8 +32463,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. A scheduler line keeps a local model loaded while a voice display of the household was active in a recent window. No call goes to a paid service. BrainVoicesTest passes. Remains: It has not run against a real local model server."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A scheduler line keeps a local model loaded while a voice display of the household was active in a recent window. No call goes to a paid service. BrainVoicesTest passes.",
+      "remains": "It has not run against a real local model server.",
+      "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again."
     },
     {
       "id": "W-0745",
