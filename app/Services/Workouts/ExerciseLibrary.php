@@ -46,7 +46,8 @@ class ExerciseLibrary
             $now = now();
             $id = DB::table('workout_exercises')->where('slug', $row['slug'])->value('id');
             if ($id === null) {
-                DB::table('workout_exercises')->insert($row + ['id' => (string) Str::uuid(), 'user_id' => null, 'created_at' => $now, 'updated_at' => $now]);
+                // Two first page loads can seed at the same moment. The unique key keeps one row; the other insert is skipped.
+                DB::table('workout_exercises')->insertOrIgnore($row + ['id' => (string) Str::uuid(), 'user_id' => null, 'created_at' => $now, 'updated_at' => $now]);
             } else {
                 DB::table('workout_exercises')->where('id', $id)->update($row + ['deleted_at' => null, 'updated_at' => $now]);
             }

@@ -13,6 +13,7 @@
     {"id":"workspace-phone","href":"/workspace/phone","label":"Phone","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["calls","phone calls","dialer","phone","workspace phone"]},
     {"id":"workspace-media","href":"/workspace/media","label":"Media","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["shows","songs","media","workspace media"]},
     {"id":"workspace-music","href":"/workspace/music","label":"Music","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["music","workspace music"]},
+    {"id":"workspace-workouts","href":"/workspace/workouts","label":"Workouts","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["workouts","workspace workouts"]},
     {"id":"workspace-timers","href":"/workspace/timers","label":"Timers and alarms","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["timers and alarms","workspace timers","timers"]},
     {"id":"workspace-jarvis","href":"/workspace/jarvis","label":"Jarvis","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["assistant","chat with the assistant","jarvis","workspace jarvis"]},
     {"id":"workspace-questions","href":"/workspace/questions","label":"Questions","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["questions","workspace questions"]},

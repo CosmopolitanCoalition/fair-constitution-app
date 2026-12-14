@@ -353,11 +353,10 @@ class WorkoutPrograms
                     return [[], 'An exercise of "'.$dayName.'" is not readable.'];
                 }
                 $entry = null;
-                if (! $fromFile && isset($e['exercise_id']) && $e['exercise_id'] !== null && $e['exercise_id'] !== '') {
-                    $entry = is_string($e['exercise_id']) ? $this->library->row($userId, $e['exercise_id']) : null;
-                    if ($entry === null) {
-                        return [[], 'An exercise of "'.$dayName.'" is not in your library.'];
-                    }
+                // An id the person cannot read (an entry they removed, or another person's own entry)
+                // is dropped. The row keeps its name, so a program that used a removed entry still saves.
+                if (! $fromFile && isset($e['exercise_id']) && is_string($e['exercise_id']) && $e['exercise_id'] !== '') {
+                    $entry = $this->library->row($userId, $e['exercise_id']);
                 }
                 $exName = $entry !== null ? (string) $entry->name : $text($e['name'] ?? '', 120);
                 if ($exName === '') {
