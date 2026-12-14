@@ -139,6 +139,14 @@ Route::middleware('auth')->prefix('settings/interfaces')->group(function () {
     Route::delete('/devices/{id}', [$ifc, 'removeDevice'])->whereUuid('id')->name('settings.interfaces.devices.remove');
     Route::put('/keys/{id}/expiry', [$ifc, 'keyExpiry'])->whereUuid('id')->middleware('throttle:30,1,ifc-key-expiry')->name('settings.interfaces.keys.expiry');
 });
+// Lane pair-surfaces (W-0510, W-0532): rename, move to a room, set the level or owner, revoke a device, send a page to one screen, and the assistant channels.
+Route::middleware('auth')->prefix('settings/interfaces')->group(function () {
+    $prs = \App\Http\Controllers\Device\DeviceManageController::class;
+    Route::get('/devices', [$prs, 'list'])->middleware('throttle:60,1,prs-devices-list')->name('settings.interfaces.devices.list');
+    Route::patch('/devices/{id}', [$prs, 'update'])->whereUuid('id')->middleware('throttle:30,1,prs-devices-update')->name('settings.interfaces.devices.update');
+    Route::post('/devices/{id}/revoke', [$prs, 'revoke'])->whereUuid('id')->middleware('throttle:30,1,prs-devices-revoke')->name('settings.interfaces.devices.revoke');
+    Route::post('/devices/{id}/show', [$prs, 'show'])->whereUuid('id')->middleware('throttle:30,1,prs-devices-show')->name('settings.interfaces.devices.show');
+});
 // The device side of pairing (W-0532) and the car layout (W-0549): the page a new screen opens, the call that signs the screen in after approval, and the car home page.
 Route::get('/pair', [\App\Http\Controllers\Device\DevicePairController::class, 'page'])->middleware('throttle:30,1,dvs-pair-page')->name('device.pair');
 Route::post('/pair/enter', [\App\Http\Controllers\Device\DevicePairController::class, 'enter'])->middleware('throttle:40,1,dvs-pair-enter')->name('device.pair.enter');

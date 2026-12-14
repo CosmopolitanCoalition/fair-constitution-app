@@ -315,7 +315,55 @@ class ScreenActs
             }
             $found = $online;
         }
-        $screen = $found[0];
+
+        return $this->sendTo($userId, $page, $found[0]);
+    }
+
+    /**
+     * Lane pair-surfaces (W-0532): display routing to ONE screen picked by its id, from the device
+     * list on the node or by a paired device. The screen must be one the person can name. The same
+     * checks as a named screen apply, and a screen below level S3 opens no private page.
+     *
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    public function showOnDevice(string $userId, string $deviceId, string $pageSaid, ?Request $request = null): array
+    {
+        $page = ScreenPages::find(trim($pageSaid));
+        if ($page === null) {
+            return self::refuse('I do not know a page called "'.Str::limit(trim($pageSaid), 60, '').'". Try '.ScreenPages::examples().'.', 'unknown-page');
+        }
+        if ($this->kits->blocks($page['href']) !== null) {
+            return self::refuse('I cannot open '.$page['name'].'. That part is switched off on this node.', 'page-off');
+        }
+        if ($page['operator'] && ! $this->isOperator($userId, $request ?? request())) {
+            return self::refuse('The '.$page['name'].' page is for the operator of this node.', 'operator-only');
+        }
+        if (! $this->has('screen_acts')) {
+            return self::refuse('This node needs a database update before a page can be sent to a screen.', 'not-ready');
+        }
+        foreach ($this->screens($userId) as $screen) {
+            if ($screen['id'] === $deviceId) {
+                return $this->sendTo($userId, $page, $screen);
+            }
+        }
+
+        return self::refuse('That screen is not one of yours.', 'unknown-device');
+    }
+
+    /**
+     * Files the act for one chosen screen after the checks: the level of the screen, that it is
+     * online, and who is signed in on it.
+     *
+     * @param  array{id: string, href: string, name: string, private: bool}  $page
+     * @param  array{id: string, name: string, kind: string, own: bool}  $screen
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function sendTo(string $userId, array $page, array $screen): array
+    {
+        // Lane pair-surfaces (W-0532): a screen below S3 shows only shared things, so a private page never opens on it.
+        if ($page['private'] && app(DeviceIdentity::class)->levelOf($screen['id']) !== 'S3') {
+            return self::refuse('The '.$page['name'].' page shows private things. '.$screen['name'].' shows only shared things.', 'level');
+        }
         $seen = Cache::get('sts:seen:'.$screen['id']);
         if (! self::fresh($seen)) {
             return self::refuse($screen['name'].' is not online. Turn it on and try again.', 'device-offline');

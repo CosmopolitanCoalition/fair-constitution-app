@@ -19,6 +19,9 @@ class AuthenticateApiKey
         $key = ApiKeys::find((string) $request->bearerToken());
         abort_unless($key, 401, 'Missing or invalid API key.');
         abort_unless(in_array($scope, json_decode($key->scopes, true) ?: [], true), 403, 'This key lacks the '.$scope.' scope.');
+        // Lane pair-surfaces (W-0532): a paired device proves its level on every call. A removed device, or a level below what the scope needs, is refused.
+        $deviceRefusal = app(\App\Services\Devices\DeviceIdentity::class)->proveScope((string) $key->id, $scope);
+        abort_if($deviceRefusal !== null, $deviceRefusal === 'revoked' ? 401 : 403, $deviceRefusal === 'revoked' ? 'This device was removed. Pair it again.' : 'This device may not do this. Its level is too low.');
         $user = \App\Models\User::query()->find($key->user_id);
         abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 401, 'Account unavailable.');
         $request->setUserResolver(fn () => $user);

@@ -113,7 +113,8 @@ class DevicePairing
         return self::layout(DB::table('device_pairings')->where('api_key_id', $apiKeyId)->where('status', 'paired')->value('layout'));
     }
 
-    private static function hashCode(string $code): string
+    /** The stored hash of a code. Public for DeviceIdentity::place (lane pair-surfaces), which finds the row a code approved. */
+    public static function hashCode(string $code): string
     {
         return hash('sha256', 'device-pairing:'.self::normalize($code));
     }

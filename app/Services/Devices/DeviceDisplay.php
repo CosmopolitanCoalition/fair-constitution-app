@@ -53,7 +53,9 @@ class DeviceDisplay
     {
         $key = ApiKeys::find($presented);
 
-        return $key && in_array('kiosk:login', json_decode((string) $key->scopes, true) ?: [], true) ? $key : null;
+        // Lane pair-surfaces (W-0532): a screen opens only when its device is still paired at level S2 or more.
+        return $key && in_array('kiosk:login', json_decode((string) $key->scopes, true) ?: [], true)
+            && app(DeviceIdentity::class)->proveScope((string) $key->id, 'kiosk:login') === null ? $key : null;
     }
 
     /**
@@ -80,6 +82,8 @@ class DeviceDisplay
         // sent to this screen by name reaches it (W-0591).
         $request->session()->put('kiosk_key', (string) $key->id);
         $request->session()->put('display.device', (string) $key->id);
+        // Lane pair-surfaces (W-0532): an S2 screen opens as a guest screen, a household's S3 screen opens locked for a member to sign in.
+        app(DeviceIdentity::class)->openDisplay($request, (string) $key->id);
 
         return $layout === 'car' ? '/car' : '/workspace';
     }

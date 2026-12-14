@@ -25,6 +25,8 @@ class KioskEntryController extends Controller
         $key = DB::table('api_keys')->where('id', (string) $request->query('key'))->whereNull('revoked_at')
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->first();
         abort_unless($key && in_array('kiosk:login', json_decode($key->scopes, true) ?: [], true), 403, 'This key cannot sign in a display.');
+        // Lane pair-surfaces (W-0532): the link opens a screen only while its device is still paired at level S2 or more.
+        abort_if(app(\App\Services\Devices\DeviceIdentity::class)->proveScope((string) $key->id, 'kiosk:login') !== null, 403, 'This device may not open a screen.');
         $user = User::query()->find($key->user_id);
         abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 403, 'Account unavailable.');
 
@@ -39,6 +41,8 @@ class KioskEntryController extends Controller
         $request->session()->put(DeviceDisplay::SESSION_LAYOUT, app(DevicePairing::class)->layoutOfKey((string) $key->id));
         // The display is named by its device key, so each person's tab groups stay with this display.
         $request->session()->put('display.device', (string) $key->id);
+        // Lane pair-surfaces (W-0532): an S2 screen opens as a guest screen, a household's S3 screen opens locked. The same rule as DeviceDisplay::enter.
+        app(\App\Services\Devices\DeviceIdentity::class)->openDisplay($request, (string) $key->id);
         DB::table('api_keys')->where('id', $key->id)->update(['last_used_at' => now()]);
 
         // W-0593: a screen that names no page opens the one home page.

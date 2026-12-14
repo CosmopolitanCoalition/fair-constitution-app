@@ -202,6 +202,8 @@ class DisplayController extends Controller
 
     private function switchTo(Request $r, string $userId, string $household, string $by)
     {
+        // Lane pair-surfaces (W-0532): a person signs in only on a screen of level S3. A screen below S3 shows shared things only.
+        abort_unless(app(\App\Services\Devices\DeviceIdentity::class)->maySignIn($r), 403, 'This screen shows only shared things. Nobody can sign in on it.');
         $user = User::query()->find($userId);
         abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 422, 'That account is not available.');
         $this->display->become($r, $user, $household, $by);
