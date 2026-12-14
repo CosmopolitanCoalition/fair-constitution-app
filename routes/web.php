@@ -805,6 +805,15 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::post('/services/{provider}/start', [$cns, 'start'])->middleware('throttle:30,1,jv-cns-start')->name('connections.services.start');
     Route::put('/services/{provider}/uses', [$cns, 'uses'])->middleware('throttle:30,1,jv-cns-uses')->name('connections.services.uses');
 });
+// Lane credential-homes (W-0681): homes for my credentials on my own linked nodes; adding one asks for the password again; remove has no throttle (escape hatch).
+Route::middleware('auth')->prefix('connections/homes')->group(function () {
+    $crh = \App\Http\Controllers\Personal\CredentialHomesController::class;
+    Route::get('/', [$crh, 'show'])->name('connections.homes');
+    Route::get('/data', [$crh, 'read'])->middleware('throttle:60,1,crh-view')->name('connections.homes.data');
+    Route::post('/', [$crh, 'add'])->middleware('throttle:10,1,crh-add')->name('connections.homes.add');
+    Route::delete('/{home}', [$crh, 'remove'])->whereUuid('home')->name('connections.homes.remove');
+    Route::put('/renewer/{credential}', [$crh, 'renewer'])->whereUuid('credential')->middleware('throttle:30,1,crh-renewer')->name('connections.homes.renewer');
+});
 // Lane pay-connections (W-0750): payment handles, the owner's own payment provider, pay buttons and reports; the public pay pages and the provider's signed notice (no CSRF: the provider has no session, the signature is the guard).
 Route::middleware('auth')->prefix('connections/payments')->group(function () {
     $pc = \App\Http\Controllers\Personal\PaymentsController::class;

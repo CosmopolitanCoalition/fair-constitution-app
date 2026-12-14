@@ -195,3 +195,6 @@ Route::post('/resource-offer', [\App\Http\Controllers\Federation\ResourceOfferCo
 // Lane profile-card (W-0679) - a pinned peer delivers one contact exchange message under an approved person link. A message that arrives twice changes nothing.
 Route::post('/contact-exchange', [\App\Http\Controllers\Federation\ContactExchangeController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:60,1,pfc-wire']);
+// Lane credential-homes (W-0681) - a pinned peer sends the sealed owner key and credentials for a home, a removal, a pull, a renewed token or use lines. A message id is taken once only.
+Route::post('/credential-home', [\App\Http\Controllers\Federation\CredentialHomeController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,crh-wire']);

@@ -55,12 +55,21 @@ class CredentialAccess
 
     public function mayUse(string $actorId, object $credential, string $use): bool
     {
+        // Lane credential-homes (W-0681): a copy held for a person whose credential lives on another node is decided by HeldCredentials.
+        if (($credential->home_copy ?? false) === true) {
+            return app(Homes\HeldCredentials::class)->mayUse($actorId, $credential, $use);
+        }
+
         return $this->manages($actorId, $credential) || $this->grantFor($actorId, $credential, $use) !== null;
     }
 
     /** The secret for a use the actor is allowed, or null. The node calls this. The result is never sent to a browser. */
     public function open(string $actorId, object $credential, string $use): ?string
     {
+        // Lane credential-homes (W-0681): a held copy opens with the owner key sealed to this node, and its use is reported to the origin.
+        if (($credential->home_copy ?? false) === true) {
+            return app(Homes\HeldCredentials::class)->open($actorId, $credential, $use);
+        }
         // A domain or a certificate is never opened for a person or attached to a connection.
         if (in_array($credential->kind ?? null, [self::ASSET_KIND, self::ORG_ACCOUNT_KIND], true)) {
             $this->log($credential, $actorId, $use, 'refused', null, (string) $credential->kind);

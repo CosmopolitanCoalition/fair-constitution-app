@@ -309,3 +309,5 @@ Schedule::command('node:mail-config')->everyFiveMinutes()->withoutOverlapping(5)
     ->when(fn () => \Illuminate\Support\Facades\Schema::hasTable('node_mail_settings') && app(\App\Services\NodeMail\NodeMailSettings::class)->enabled());
 // Lane profile-card (W-0679): proven profile links are checked again on a slow schedule (each read is a queued job), and owed contact exchange messages are sent.
 Schedule::command('profile-card:upkeep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
+// Lane credential-homes (W-0681): changed credentials go to the homes the owner chose, removals are sent again, homes whose link ended are removed, and uses of held copies are reported to the origin.
+Schedule::command('credential-homes:sync')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();

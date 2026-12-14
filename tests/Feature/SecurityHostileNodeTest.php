@@ -109,6 +109,11 @@ class SecurityHostileNodeTest extends TestCase
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 
+        // Lane credential-homes (W-0681).
+        ['POST', '/api/federation/credential-home', 'pinned', 'Sealed owner key and credentials under a person link to the same account. Message id taken once. Throttled.'],
+        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
+    ];
+
     private const JOIN_WIRE = '/api/federation/join-link';
 
     private const HEARTBEAT = '/api/federation/heartbeat';
