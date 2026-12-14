@@ -321,6 +321,29 @@ class ContentToolsTest extends TestCase
         }
     }
 
+    public function test_two_projects_with_one_name_are_told_apart_and_a_name_names_no_shape(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $root = $this->mediaFolder($ann);
+        $this->project($ann, $root, 'Spring talk');
+        [$pid, $mid] = $this->project($ann, $root, 'Spring talk');
+        app(MediaWorkerSwitch::class)->set(true, null);
+
+        // The page in front names the second of two projects called Spring talk. The yes queues work on that one.
+        $said = $this->says($ann, 'Make a vertical clip of this, the first minute', ['screen' => ['path' => "/workspace/content/$pid"]]);
+        $this->assertSame('approval-pending', $said['denied'], (string) $said['text']);
+        $ran = $this->approve($ann, (string) $said['approval']['id']);
+        $this->assertStringContainsString('is in the queue', (string) $ran);
+        $job = DB::table('media_jobs')->first();
+        $this->assertSame($pid, (string) $job->project_id);
+        $this->assertSame($mid, json_decode((string) $job->input, true)['item_id']);
+
+        // The words of a project name are not read as the shape or the crop.
+        $short = app(ContentTools::class)->prepared((string) $ann->id, ContentTools::CUT, ['text' => 'Make a vertical clip of the first minute of "My short film on the left"']);
+        $this->assertSame('vertical', $short['shape']);
+        $this->assertArrayNotHasKey('crop', $short);
+    }
+
     // ── A translation ────────────────────────────────────────────────────────────────────────
 
     public function test_translate_the_captions_to_spanish_waits_for_the_card_and_then_queues_one_job(): void

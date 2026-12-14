@@ -157,15 +157,20 @@ class ContentTools
             $project = $front ?? (count($seen) === 1 ? $seen[0] : null);
         }
         $out['project'] = $project !== null ? (string) $project['name'] : $given;
+        // The words without the project's name: a name such as "My short film" names no shape, range or crop.
+        $words = (string) preg_replace('/["“][^"”]*["”]/u', ' ', $text);
+        if ($project !== null && trim((string) $project['name']) !== '') {
+            $words = (string) preg_replace('/'.preg_quote((string) $project['name'], '/').'/iu', ' ', $words);
+        }
 
         if ($toolId === self::CUT) {
             $items = $project !== null ? $this->items((string) $project['id'], ['master']) : [];
             $out['master'] = $this->itemName($items, $out['master'], $text);
-            $shape = self::shape($out['shape'] !== '' ? $out['shape'] : $text, $out['shape'] === '');
+            $shape = self::shape($out['shape'] !== '' ? $out['shape'] : $words, $out['shape'] === '');
             $out['shape'] = $shape ?? $out['shape'];
             $length = $this->length($items, $out['master']);
             if ($out['start'] === '' && $out['end'] === '' && $text !== '') {
-                $range = self::range($text, $length);
+                $range = self::range($words, $length);
                 if ($range !== null) {
                     [$out['start'], $out['end']] = [CutRange::label($range[0]), CutRange::label($range[1])];
                 }
@@ -175,7 +180,7 @@ class ContentTools
                     $out[$key] = $at !== null ? CutRange::label($at) : $out[$key];
                 }
             }
-            if ($out['crop'] === '' && $text !== '' && $out['shape'] !== 'clip' && preg_match('/\b(left|right|centre|center)\b/iu', $text, $c)) {
+            if ($out['crop'] === '' && $text !== '' && $out['shape'] !== 'clip' && preg_match('/\b(left|right|centre|center)\b/iu', $words, $c)) {
                 $out['crop'] = strtolower($c[1]) === 'center' ? 'centre' : strtolower($c[1]);
             }
             if ($out['crop'] === '') {
@@ -190,6 +195,11 @@ class ContentTools
         } elseif ($toolId === self::PREPARE) {
             $items = $project !== null ? $this->items((string) $project['id'], ['recording']) : [];
             $out['recording'] = $this->itemName($items, $out['recording'], $text);
+        }
+        // Two projects the person sees may share a name. The one meant is then carried by its id as well,
+        // so the check before the card and the check after the yes find the same project.
+        if ($project !== null && count(array_filter($seen, fn ($r) => self::plain((string) $r['name']) === self::plain((string) $project['name']))) > 1) {
+            $out['project_id'] = (string) $project['id'];
         }
 
         return $out;
@@ -230,7 +240,7 @@ class ContentTools
     {
         try {
             if ($toolId === self::STATUS) {
-                return $this->status($userId, self::str($args, 'project'));
+                return $this->status($userId, self::str($args, 'project'), self::str($args, 'project_id'));
             }
             $plan = $this->plan($userId, $toolId, $args);
             if ($plan['problem'] !== null) {
@@ -305,7 +315,7 @@ class ContentTools
         if ($user === null) {
             return ['problem' => 'That is not available yet.'];
         }
-        [$row, $problem] = $this->exactProject($user, self::str($args, 'project'));
+        [$row, $problem] = $this->exactProject($user, self::str($args, 'project'), self::str($args, 'project_id'));
         if ($problem !== null) {
             return ['problem' => $problem];
         }
@@ -460,7 +470,7 @@ class ContentTools
      *
      * @return array{text: string, data: array<string, mixed>}
      */
-    public function status(string $userId, string $given = ''): array
+    public function status(string $userId, string $given = '', string $givenId = ''): array
     {
         if (! $this->projects->ready()) {
             return ['text' => self::NOT_READY, 'data' => []];
@@ -471,7 +481,7 @@ class ContentTools
         }
         $given = trim($given);
         if ($given !== '') {
-            [$row, $problem] = $this->exactProject($user, $given);
+            [$row, $problem] = $this->exactProject($user, $given, $givenId);
             if ($problem !== null) {
                 return ['text' => $problem, 'data' => []];
             }
@@ -600,11 +610,12 @@ class ContentTools
 
     /**
      * The one project the given full name stands for, among the projects the person sees, or the
-     * sentence to say. With no name, the person's one project.
+     * sentence to say. With no name, the person's one project. $id tells apart projects that share
+     * the name; it counts only for a project the person sees that has that name.
      *
      * @return array{0: ?array<string, mixed>, 1: ?string}
      */
-    private function exactProject(User $user, string $given): array
+    private function exactProject(User $user, string $given, string $id = ''): array
     {
         $seen = $this->projects->listing($user)['projects'];
         $given = trim($given);
@@ -621,6 +632,13 @@ class ContentTools
         $hits = array_values(array_filter($seen, fn ($r) => self::plain((string) $r['name']) === self::plain($given)));
         if (count($hits) === 1) {
             return [$hits[0], null];
+        }
+        if ($id !== '' && Str::isUuid($id)) {
+            foreach ($hits as $r) {
+                if (strtolower((string) $r['id']) === strtolower($id)) {
+                    return [$r, null];
+                }
+            }
         }
         if (count($hits) > 1) {
             return [null, 'More than one of your projects is called '.$hits[0]['name'].'. Open the one you mean and say this.'];
