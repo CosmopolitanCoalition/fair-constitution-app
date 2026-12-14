@@ -13,6 +13,7 @@ import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import HouseholdKit from '@/Components/Household/HouseholdKit.vue'; // household-kit lane
 import HouseholdAcross from '@/Components/Household/HouseholdAcross.vue'; // household-two-box lane
 import HouseholdRooms from '@/Components/HomeRooms/HouseholdRooms.vue'; // room-behaviour lane
+import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -256,6 +257,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             </form>
 
             <HouseholdFiles :household-id="h.id" />
+            <!-- Lane pay-connections (W-0750): the household's payment handles its members may see. -->
+            <SupportHandles :owner-type="'household'" :owner-id="h.id" />
             <!-- household-kit lane: proposals, succession triggers and the organization toolkit. -->
             <HouseholdKit :household="h" @changed="v => (state = v)" />
         </section>

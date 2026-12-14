@@ -1,0 +1,298 @@
+<script setup>
+/**
+ * Lane long-posts (W-0749): the articles page. A person writes long posts as themselves or for an
+ * organization they act for: a title, a summary, a cover picture and a body of blocks. A draft is
+ * read by its author only. Publishing gives it the chosen audience, the same audiences as any
+ * post. A change after the first publish shows "edited". The person also sees who follows each
+ * writer, and the newest articles of the writers they follow.
+ */
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import SettingsShell from '@/Components/Settings/SettingsShell.vue';
+import BlockForm from '@/Components/Sites/BlockForm.vue';
+import { BLOCK_KINDS, kindLabelKey, newBlock } from '@/Components/Sites/blockKinds.js';
+import { csrfFetch } from '@/lib/csrf';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+
+const props = defineProps({ view: Object });
+const { t } = useI18n();
+const state = ref(props.view);
+const busy = ref(false), error = ref(''), notice = ref('');
+const copy = (v) => JSON.parse(JSON.stringify(v));
+
+async function request(url, method = 'GET', data = null, isForm = false) {
+    busy.value = true; error.value = '';
+    try {
+        const headers = isForm ? { Accept: 'application/json' } : { 'Content-Type': 'application/json', Accept: 'application/json' };
+        const r = await csrfFetch(url, { method, headers, body: isForm ? data : (data ? JSON.stringify(data) : undefined) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        return j;
+    } catch (e) { error.value = e.message; return null; } finally { busy.value = false; }
+}
+const reload = async () => { const j = await request('/settings/articles/data'); if (j) state.value = j; };
+
+/* Start a new article */
+const start = ref({ writer: state.value.writers[0] ? `${state.value.writers[0].type}:${state.value.writers[0].id}` : '', title: '' });
+async function create() {
+    notice.value = '';
+    const [writer_type, writer_id] = start.value.writer.split(':');
+    const j = await request('/settings/articles', 'POST', { writer_type, writer_id, title: start.value.title });
+    if (j) { start.value.title = ''; open(j); notice.value = t('c_personal.lpo_started'); await reload(); }
+}
+
+/* The article being edited: a copy, saved with "Save". */
+const editing = ref(null);
+function open(article) { editing.value = copy(article); }
+async function pick(id) { const j = await request(`/settings/articles/${id}`); if (j) open(j); }
+const base = computed(() => (editing.value ? `/settings/articles/${editing.value.id}` : ''));
+const isOrg = computed(() => editing.value?.writer?.type === 'organization');
+const scopeChoices = computed(() => (isOrg.value ? ['public', 'organization'] : editing.value?.scopes || []));
+const refChoices = computed(() => {
+    const a = state.value.audiences || {};
+    const scope = editing.value?.scope;
+    if (isOrg.value) return scope === 'organization' ? [{ id: editing.value.writer.id, name: editing.value.writer.label }] : [];
+    return { household: a.households, organization: a.organizations, circle: a.circles }[scope] || [];
+});
+function setScope(scope) {
+    editing.value.scope = scope;
+    editing.value.scope_ref = refChoices.value[0]?.id || null;
+}
+const addKind = ref('text');
+const addBlock = () => { editing.value.blocks.push(newBlock(addKind.value)); };
+function moveBlock(i, by) {
+    const b = editing.value.blocks;
+    const j = i + by;
+    if (j < 0 || j >= b.length) return;
+    [b[i], b[j]] = [b[j], b[i]];
+}
+const removeBlock = (i) => { if (window.confirm(t('c_personal.lpo_block_remove_confirm'))) editing.value.blocks.splice(i, 1); };
+
+async function save() {
+    notice.value = '';
+    const e = editing.value;
+    const data = { title: e.title, summary: e.summary, cover_file_id: e.cover_file_id || null, blocks: e.blocks };
+    if (e.scope) Object.assign(data, { scope: e.scope, scope_ref: e.scope === 'public' ? null : e.scope_ref });
+    const j = await request(base.value, 'PUT', data);
+    if (j) { open(j); notice.value = t('c_personal.lpo_saved'); await reload(); }
+}
+async function publish() {
+    notice.value = '';
+    if (!(await saveQuiet())) return;
+    const j = await request(`${base.value}/publish`, 'POST');
+    if (j) { open(j); notice.value = t(j.mail_queued ? 'c_personal.lpo_published_mail' : 'c_personal.lpo_published'); await reload(); }
+}
+async function saveQuiet() {
+    const e = editing.value;
+    const data = { title: e.title, summary: e.summary, cover_file_id: e.cover_file_id || null, blocks: e.blocks };
+    if (!e.published) Object.assign(data, { scope: e.scope, scope_ref: e.scope === 'public' ? null : e.scope_ref });
+    const j = await request(base.value, 'PUT', data);
+    if (j) open(j);
+    return !!j;
+}
+async function unpublish() {
+    if (!window.confirm(t('c_personal.lpo_unpublish_confirm'))) return;
+    const j = await request(`${base.value}/unpublish`, 'POST');
+    if (j) { open(j); notice.value = t('c_personal.lpo_unpublished'); await reload(); }
+}
+async function removeArticle() {
+    if (!window.confirm(t('c_personal.lpo_remove_confirm', { title: editing.value.title }))) return;
+    const j = await request(base.value, 'DELETE');
+    if (j) { state.value = j; editing.value = null; notice.value = t('c_personal.lpo_removed'); }
+}
+
+/* Pictures are files of the article's post. */
+const upload = ref(null);
+async function addPicture() {
+    const file = upload.value?.files?.[0];
+    if (!file) return;
+    const body = new FormData();
+    body.append('file', file);
+    const j = await request(`/posts/${editing.value.id}/files`, 'POST', body, true);
+    if (j) { if (upload.value) upload.value.value = ''; await refreshFiles(); notice.value = t('c_personal.lpo_picture_added'); }
+}
+async function removePicture(f) {
+    if (!window.confirm(t('c_personal.lpo_picture_remove_confirm', { name: f.name }))) return;
+    const j = await request(`/posts/${editing.value.id}/files/${f.id}`, 'DELETE');
+    if (j) await refreshFiles();
+}
+async function refreshFiles() {
+    const j = await request(base.value);
+    if (j) { editing.value.files = j.files; if (!j.files.some((f) => f.id === editing.value.cover_file_id)) editing.value.cover_file_id = ''; }
+}
+
+/* Followers of a writer */
+const followersOf = ref(state.value.writers[0] ? `${state.value.writers[0].type}:${state.value.writers[0].id}` : '');
+const followerData = ref(null);
+async function loadFollowers() {
+    const [writer_type, writer_id] = followersOf.value.split(':');
+    const j = await request(`/settings/articles/followers?writer_type=${encodeURIComponent(writer_type)}&writer_id=${encodeURIComponent(writer_id)}`);
+    if (j) followerData.value = j;
+}
+
+/* Writers I follow and their newest articles */
+const feedPage = ref(1), feed = ref(null);
+async function loadFeed(page = 1) {
+    const j = await request(`/settings/articles/following?page=${page}`);
+    if (j) { feed.value = j; feedPage.value = page; }
+}
+async function unfollow(w) {
+    const j = await request('/settings/articles/follow', 'DELETE', { writer_type: w.type, writer_id: w.id });
+    if (j) { state.value.following = j.following; notice.value = t('c_personal.lpo_unfollowed', { name: w.name }); }
+}
+const writerKey = (w) => `${w.type}:${w.id}`;
+</script>
+
+<template>
+    <SettingsShell current="articles" :title="t('c_personal.lpo_title')">
+        <template #intro>{{ t('c_personal.lpo_intro') }}</template>
+        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <p v-if="!state.ready" class="settings-notice">{{ t('c_personal.lpo_not_ready') }}</p>
+
+        <template v-else>
+            <section class="app-setting-card" aria-labelledby="lpo-new">
+                <h3 id="lpo-new">{{ t('c_personal.lpo_new_title') }}</h3>
+                <form @submit.prevent="create">
+                    <Field id="lpo-writer" :label="t('c_personal.lpo_f_writer')" :hint="t('c_personal.lpo_writer_hint')"><template #control="{ id }"><select :id="id" v-model="start.writer" class="select">
+                        <option v-for="w in state.writers" :key="writerKey(w)" :value="writerKey(w)">{{ w.label }}</option>
+                    </select></template></Field>
+                    <Field id="lpo-new-title" :label="t('c_personal.lpo_f_title')"><template #control="{ id }"><input :id="id" v-model="start.title" type="text" maxlength="160" required class="field-input"></template></Field>
+                    <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.lpo_start') }}</Btn>
+                </form>
+            </section>
+
+            <section class="app-setting-card" aria-labelledby="lpo-mine">
+                <h3 id="lpo-mine">{{ t('c_personal.lpo_mine_title') }}</h3>
+                <p v-if="state.articles.length === 0" class="muted">{{ t('c_personal.lpo_none') }}</p>
+                <ul class="settings-list">
+                    <li v-for="a in state.articles" :key="a.id" class="cluster" style="justify-content: space-between">
+                        <span>
+                            <strong>{{ a.title }}</strong>
+                            <span class="settings-pill">{{ t(a.published ? 'c_personal.lpo_state_published' : 'c_personal.lpo_state_draft') }}</span>
+                            <span v-if="a.edited" class="muted"> {{ t('c_personal.lpo_edited') }}</span>
+                        </span>
+                        <span class="cluster">
+                            <Btn as="a" size="sm" variant="ghost" :href="a.address" target="_blank" rel="noopener">{{ t('c_personal.lpo_open_page') }}</Btn>
+                            <Btn size="sm" variant="secondary" :disabled="busy" @click="pick(a.id)">{{ t('c_personal.lpo_edit') }}</Btn>
+                        </span>
+                    </li>
+                </ul>
+            </section>
+
+            <section v-if="editing" class="app-setting-card" aria-labelledby="lpo-edit">
+                <h3 id="lpo-edit">
+                    {{ t('c_personal.lpo_edit_title', { title: editing.title }) }}
+                    <span class="settings-pill">{{ t(editing.published ? 'c_personal.lpo_state_published' : 'c_personal.lpo_state_draft') }}</span>
+                </h3>
+                <p class="muted">{{ t('c_personal.lpo_writer_is', { name: editing.writer.label }) }}</p>
+                <p>{{ t('c_personal.lpo_address_is') }} <a :href="editing.address" target="_blank" rel="noopener">{{ editing.address }}</a></p>
+                <p v-if="editing.edited_at" class="muted">{{ t('c_personal.lpo_edited_note') }}</p>
+
+                <Field id="lpo-e-title" :label="t('c_personal.lpo_f_title')"><template #control="{ id }"><input :id="id" v-model="editing.title" type="text" maxlength="160" required class="field-input"></template></Field>
+                <Field id="lpo-e-summary" :label="t('c_personal.lpo_f_summary')" :hint="t('c_personal.lpo_summary_hint')"><template #control="{ id }"><textarea :id="id" v-model="editing.summary" rows="2" maxlength="400" class="field-input"></textarea></template></Field>
+
+                <fieldset>
+                    <legend>{{ t('c_personal.lpo_f_audience') }}</legend>
+                    <p class="muted">{{ t(editing.published ? 'c_personal.lpo_audience_published' : 'c_personal.lpo_audience_draft') }}</p>
+                    <Field id="lpo-e-scope" :label="t('c_personal.lpo_f_who')"><template #control="{ id }"><select :id="id" :value="editing.scope" class="select" @change="setScope($event.target.value)">
+                        <option v-for="s in scopeChoices" :key="s" :value="s">{{ t(`c_personal.lpo_scope_${s}`) }}</option>
+                    </select></template></Field>
+                    <Field v-if="editing.scope !== 'public'" id="lpo-e-ref" :label="t('c_personal.lpo_f_which')"><template #control="{ id }"><select :id="id" v-model="editing.scope_ref" class="select">
+                        <option v-for="g in refChoices" :key="g.id" :value="g.id">{{ g.name }}</option>
+                    </select></template></Field>
+                    <p v-if="editing.scope !== 'public' && refChoices.length === 0" class="muted">{{ t('c_personal.lpo_no_groups') }}</p>
+                </fieldset>
+
+                <h4>{{ t('c_personal.lpo_pictures_title') }}</h4>
+                <p class="muted">{{ t('c_personal.lpo_pictures_note', { n: editing.limits.pictures, mb: editing.limits.picture_max_mb }) }}</p>
+                <form @submit.prevent="addPicture">
+                    <Field id="lpo-upload" :label="t('c_personal.lpo_f_upload')"><template #control="{ id }"><input :id="id" ref="upload" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="field-input"></template></Field>
+                    <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.lpo_picture_add') }}</Btn>
+                </form>
+                <ul class="settings-list">
+                    <li v-for="f in editing.files" :key="f.id" class="cluster" style="justify-content: space-between">
+                        <span class="cluster"><img :src="f.url" alt="" width="48" height="48" style="object-fit: cover; border-radius: 4px"><span>{{ f.name }}</span></span>
+                        <Btn size="sm" variant="secondary" :disabled="busy" @click="removePicture(f)">{{ t('c_personal.lpo_picture_remove') }}</Btn>
+                    </li>
+                </ul>
+                <Field id="lpo-e-cover" :label="t('c_personal.lpo_f_cover')"><template #control="{ id }"><select :id="id" v-model="editing.cover_file_id" class="select">
+                    <option value="">{{ t('c_personal.lpo_no_cover') }}</option>
+                    <option v-for="f in editing.files" :key="f.id" :value="f.id">{{ f.name }}</option>
+                </select></template></Field>
+
+                <h4>{{ t('c_personal.lpo_body_title') }}</h4>
+                <p v-if="editing.blocks.length === 0" class="muted">{{ t('c_personal.lpo_no_blocks') }}</p>
+                <article v-for="(b, i) in editing.blocks" :key="b.id || `new-${i}`" class="app-setting-card" :aria-label="t(kindLabelKey(b.kind))">
+                    <h5 class="cluster" style="justify-content: space-between">
+                        <span>{{ i + 1 }}. {{ t(kindLabelKey(b.kind)) }}</span>
+                        <span class="cluster">
+                            <Btn size="sm" variant="ghost" :disabled="i === 0" @click="moveBlock(i, -1)">{{ t('c_personal.sit_move_up') }}</Btn>
+                            <Btn size="sm" variant="ghost" :disabled="i === editing.blocks.length - 1" @click="moveBlock(i, 1)">{{ t('c_personal.sit_move_down') }}</Btn>
+                            <Btn size="sm" variant="secondary" @click="removeBlock(i)">{{ t('c_personal.lpo_block_remove') }}</Btn>
+                        </span>
+                    </h5>
+                    <BlockForm v-model:block="editing.blocks[i]" :files="editing.files" :pages="[]" :uid="`lpo-${editing.id}-${i}`" />
+                </article>
+                <div class="cluster">
+                    <Field id="lpo-add-kind" :label="t('c_personal.lpo_f_add_block')"><template #control="{ id }"><select :id="id" v-model="addKind" class="select">
+                        <option v-for="k in editing.kinds.filter((x) => x in BLOCK_KINDS)" :key="k" :value="k">{{ t(kindLabelKey(k)) }}</option>
+                    </select></template></Field>
+                    <Btn variant="secondary" :disabled="editing.blocks.length >= editing.limits.blocks" @click="addBlock">{{ t('c_personal.lpo_block_add') }}</Btn>
+                </div>
+
+                <div class="cluster">
+                    <Btn variant="primary" :disabled="busy" @click="save">{{ t('c_personal.lpo_save') }}</Btn>
+                    <Btn v-if="!editing.published" variant="primary" :disabled="busy" @click="publish">{{ t('c_personal.lpo_publish') }}</Btn>
+                    <Btn v-else variant="secondary" :disabled="busy" @click="unpublish">{{ t('c_personal.lpo_unpublish') }}</Btn>
+                    <Btn variant="danger" :disabled="busy" @click="removeArticle">{{ t('c_personal.lpo_remove') }}</Btn>
+                </div>
+                <p class="muted">{{ t(state.mail_available ? 'c_personal.lpo_mail_on' : 'c_personal.lpo_mail_off') }}</p>
+            </section>
+
+            <section class="app-setting-card" aria-labelledby="lpo-followers">
+                <h3 id="lpo-followers">{{ t('c_personal.lpo_followers_title') }}</h3>
+                <p class="muted">{{ t('c_personal.lpo_followers_note') }}</p>
+                <div class="cluster">
+                    <Field id="lpo-followers-of" :label="t('c_personal.lpo_f_writer')"><template #control="{ id }"><select :id="id" v-model="followersOf" class="select">
+                        <option v-for="w in state.writers" :key="writerKey(w)" :value="writerKey(w)">{{ w.label }}</option>
+                    </select></template></Field>
+                    <Btn variant="secondary" :disabled="busy" @click="loadFollowers">{{ t('c_personal.lpo_followers_show') }}</Btn>
+                </div>
+                <template v-if="followerData">
+                    <p>{{ t('c_personal.lpo_followers_count', { n: followerData.count }) }}</p>
+                    <p>{{ t('c_personal.lpo_mail_readers_count', { n: followerData.mail_readers }) }}</p>
+                    <ul class="settings-list">
+                        <li v-for="(p, i) in followerData.people" :key="i">{{ p.name }} <span class="muted">{{ t('c_personal.lpo_since', { date: p.since }) }}</span></li>
+                    </ul>
+                </template>
+            </section>
+
+            <section class="app-setting-card" aria-labelledby="lpo-following">
+                <h3 id="lpo-following">{{ t('c_personal.lpo_following_title') }}</h3>
+                <p class="muted">{{ t('c_personal.lpo_following_note') }}</p>
+                <p v-if="state.following.length === 0" class="muted">{{ t('c_personal.lpo_following_none') }}</p>
+                <ul class="settings-list">
+                    <li v-for="w in state.following" :key="writerKey(w)" class="cluster" style="justify-content: space-between">
+                        <span>{{ w.name }}</span>
+                        <Btn size="sm" variant="secondary" :disabled="busy" @click="unfollow(w)">{{ t('c_personal.lpo_unfollow') }}</Btn>
+                    </li>
+                </ul>
+                <Btn variant="secondary" :disabled="busy" @click="loadFeed(1)">{{ t('c_personal.lpo_feed_show') }}</Btn>
+                <template v-if="feed">
+                    <p v-if="feed.articles.length === 0" class="muted">{{ t('c_personal.lpo_feed_empty') }}</p>
+                    <article v-for="a in feed.articles" :key="a.id" class="settings-tile">
+                        <p><a :href="a.url"><strong>{{ a.title }}</strong></a> <span class="muted">{{ a.writer }} · {{ a.date }}</span>
+                            <span v-if="a.edited" class="muted"> {{ t('c_personal.lpo_edited') }}</span></p>
+                        <p v-if="a.summary">{{ a.summary }}</p>
+                    </article>
+                    <div class="cluster">
+                        <Btn v-if="feedPage > 1" variant="ghost" :disabled="busy" @click="loadFeed(feedPage - 1)">{{ t('c_personal.lpo_newer') }}</Btn>
+                        <Btn v-if="feed.more" variant="ghost" :disabled="busy" @click="loadFeed(feedPage + 1)">{{ t('c_personal.lpo_older') }}</Btn>
+                    </div>
+                </template>
+            </section>
+        </template>
+    </SettingsShell>
+</template>

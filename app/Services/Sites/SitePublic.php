@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Services\Sites;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Lane sites (W-0748): the public front door of a site.
+ *
+ * A visitor reads only the published copy (sites.published). A site that is not published, a page
+ * it does not have and a file it does not name all answer with the same plain "not found" page.
+ * The page is made on the server from Blade, so a link preview reads the title and the short
+ * description, and every value an owner wrote is printed escaped. The page loads no script of the
+ * app. The only script it can load is the owner's own analytics tag (SiteAnalytics), and the
+ * Content-Security-Policy header allows nothing else.
+ */
+class SitePublic
+{
+    public function __construct(
+        private readonly SiteBlocks $blocks,
+        private readonly SiteAnalytics $analytics,
+    ) {}
+
+    /** The published site with this name, or null. One read by the unique name. */
+    public function bySlug(string $slug): ?object
+    {
+        if (preg_match(Sites::SLUG, $slug) !== 1 || ! Schema::hasTable('sites')) {
+            return null;
+        }
+
+        return DB::table('sites')->where('slug', $slug)->whereNotNull('published_at')->first();
+    }
+
+    /** The published site with this id, or null. */
+    public function byId(string $id): ?object
+    {
+        if (! Str::isUuid($id) || ! Schema::hasTable('sites')) {
+            return null;
+        }
+
+        return DB::table('sites')->where('id', $id)->whereNotNull('published_at')->first();
+    }
+
+    /**
+     * One page of the published copy. $withAnalytics is false for a visitor who is signed in on
+     * this node, so the owner's tag never runs beside a signed-in session.
+     */
+    public function page(object $site, ?string $pageSlug, string $base, bool $withAnalytics): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        if ($site->published_at === null || ! is_array($copy)) {
+            return $this->missing();
+        }
+
+        return $this->show($site, $copy, $pageSlug, $base, $withAnalytics ? $this->analytics->idFor($site) : null, false);
+    }
+
+    /** A page of a copy: the published copy, or the draft in the editor's preview. */
+    public function show(object $site, array $copy, ?string $pageSlug, string $base, ?string $measurementId, bool $preview): Response
+    {
+        $pages = is_array($copy['pages'] ?? null) ? $copy['pages'] : [];
+        $front = (string) ($copy['front'] ?? '');
+        $slug = $pageSlug ?? $front;
+        $page = $pages[$slug] ?? null;
+        if (! is_array($page)) {
+            return $this->missing();
+        }
+        $ctx = new SiteContext(
+            (string) $site->id, (string) $site->owner_type, (string) $site->owner_id, $base,
+            array_map('strval', array_keys($pages)),
+            array_values(array_filter((array) ($copy['files'] ?? []), 'is_string')),
+            array_values(array_filter((array) ($copy['media'] ?? []), 'is_array')),
+            $front,
+        );
+        $menu = [];
+        foreach ((array) ($copy['menu'] ?? []) as $item) {
+            if (is_array($item) && isset($pages[$item['slug'] ?? ''])) {
+                $menu[] = ['title' => (string) ($item['title'] ?? ''), 'url' => $ctx->pageUrl((string) $item['slug']), 'current' => $item['slug'] === $slug];
+            }
+        }
+        $theme = in_array($copy['theme'] ?? null, Sites::THEMES, true) ? $copy['theme'] : 'light';
+        $nonce = base64_encode(random_bytes(16));
+        $measurementId = $preview ? null : SiteAnalytics::validId($measurementId);
+
+        $html = view('sites.page', [
+            'siteTitle' => (string) ($copy['title'] ?? ''),
+            'description' => (string) ($copy['description'] ?? ''),
+            'pageTitle' => (string) ($page['title'] ?? ''),
+            'isFront' => $slug === $front,
+            'home' => $ctx->pageUrl($front),
+            'menu' => $menu,
+            'blocks' => $this->blocks->presentList($page['blocks'] ?? [], $ctx),
+            'theme' => $theme,
+            'accent' => Sites::ACCENTS[$copy['accent'] ?? ''] ?? Sites::ACCENTS['purple'],
+            'nonce' => $nonce,
+            'measurementId' => $measurementId,
+            'preview' => $preview,
+        ])->render();
+
+        return response($html, 200, $this->headers($nonce, $measurementId) + ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+
+    /** One picture the published copy names, or the plain "not found" page. */
+    public function file(object $site, string $fileId): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        $named = is_array($copy) ? (array) ($copy['files'] ?? []) : [];
+        if (! Str::isUuid($fileId) || ! in_array(strtolower($fileId), $named, true)) {
+            return $this->missing();
+        }
+
+        return $this->send($site, strtolower($fileId), 'public, max-age=300');
+    }
+
+    /** One picture of the site, for the editor and its preview. */
+    public function send(object $site, string $fileId, string $cache = 'private, no-store'): Response
+    {
+        $file = DB::table('site_files')->where('site_id', $site->id)->where('id', $fileId)->first();
+        $disk = Storage::disk((string) config('posts.files.disk', 'local'));
+        if ($file === null || ! $disk->exists((string) $file->path)) {
+            return $this->missing();
+        }
+
+        return $disk->response((string) $file->path, null, [
+            'Content-Type' => (string) $file->mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+            'Cache-Control' => $cache,
+        ]);
+    }
+
+    /** The same plain answer for a site, a page or a file that is not there or not published. */
+    public function missing(): Response
+    {
+        $nonce = base64_encode(random_bytes(16));
+
+        return response(view('sites.missing', ['nonce' => $nonce])->render(), 404, $this->headers($nonce, null) + ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+
+    /** The headers of every public page. The policy allows the owner's analytics only when it is on. */
+    private function headers(string $nonce, ?string $measurementId): array
+    {
+        $script = "'none'";
+        $connect = "'none'";
+        $img = "'self'";
+        if ($measurementId !== null) {
+            $script = "'nonce-{$nonce}' https://www.googletagmanager.com";
+            $connect = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
+            $img = "'self' https://*.google-analytics.com https://*.googletagmanager.com";
+        }
+
+        return [
+            'Content-Security-Policy' => "default-src 'none'; script-src {$script}; connect-src {$connect}; img-src {$img}; style-src 'nonce-{$nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+            'X-Content-Type-Options' => 'nosniff',
+            'Referrer-Policy' => 'strict-origin-when-cross-origin',
+        ];
+    }
+}

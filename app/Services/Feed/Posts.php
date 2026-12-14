@@ -343,13 +343,25 @@ class Posts
      * The home feed: the posts of every audience the reader belongs to, newest first.
      * A page starts after the cursor of the page before it, so no page counts rows it skips.
      *
+     * Lane post-kinds: $kinds keeps only posts of those kinds (PostKinds::VIEWS). The sight rules are the same.
+     *
      * @return array{data: list<array>, next: ?string}
      */
-    public function feed(string $userId, ?string $cursor = null, int $limit = self::PAGE): array
+    public function feed(string $userId, ?string $cursor = null, int $limit = self::PAGE, ?array $kinds = null, ?array $sources = null): array
     {
         $limit = max(1, min(50, $limit));
+        // Lane post-kinds: a box without the kind column has no post of any one kind yet.
+        if ($kinds !== null && ($kinds === [] || ! app(PostKinds::class)->ready())) {
+            return ['data' => [], 'next' => null];
+        }
         $reach = $this->reach($userId);
         $after = $this->cursor($cursor);
+        // Lane feed-sources (W-0752): the sources the reader chose, read against the reader's groups of this moment.
+        $feedSources = $sources !== null ? app(FeedSources::class) : null;
+        $chosen = $feedSources?->resolve($userId, $sources, $reach);
+        if ($chosen !== null && $chosen['applied'] === []) {
+            return $feedSources->emptyAnswer($chosen);
+        }
 
         $rows = DB::table('feed_posts as p')->whereNull('p.deleted_at')->whereNull('p.parent_id')
             ->where(function ($w) use ($userId, $reach) {
@@ -364,6 +376,8 @@ class Posts
                 });
             })
             ->whereNotExists(fn ($s) => $s->select(DB::raw(1))->from('feed_hides as fh')->whereColumn('fh.post_id', 'p.id')->where('fh.user_id', $userId))
+            ->when($kinds !== null, fn ($q) => $q->whereIn('p.kind', array_values($kinds))) // Lane post-kinds: one view.
+            ->when($chosen !== null, fn ($q) => $feedSources->constrain($q, $chosen, $userId)) // Lane feed-sources: the chosen sources.
             ->when($after !== null, fn ($q) => $q->where(fn ($w) => $w->where('p.created_at', '<', $after[0])
                 ->orWhere(fn ($x) => $x->where('p.created_at', '=', $after[0])->where('p.id', '<', $after[1]))))
             ->orderByDesc('p.created_at')->orderByDesc('p.id')->limit($limit + 1)->get(['p.*']);
@@ -372,10 +386,13 @@ class Posts
         $page = $rows->take($limit)->values();
         $last = $page->last();
 
-        return [
+        $answer = [
             'data' => $this->present($page->all(), $userId),
             'next' => $more && $last ? rtrim(strtr(base64_encode($last->created_at.'|'.$last->id), '+/', '-_'), '=') : null,
         ];
+
+        // Lane feed-sources: which chosen source each post came from, and the sources with nothing new.
+        return $chosen !== null ? $feedSources->annotate($answer, $page->all(), $more, $chosen, $userId, $after === null) : $answer;
     }
 
     /** One post with its replies, oldest reply first. Answers ['missing' => true] outside the audience. */
@@ -594,7 +611,7 @@ class Posts
             'author_display' => $display !== null ? mb_substr((string) $display, 0, 120) : null,
             'civic_thread_id' => $civic['thread_id'] ?? null, 'civic_post_id' => $civic['post_id'] ?? null,
             'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + app(PostKinds::class)->forNewPost()); // Lane post-kinds: a new post holds no file yet, so it is text.
 
         return $id;
     }
@@ -699,6 +716,15 @@ class Posts
                 'taken_down' => $r->taken_down_at !== null,
                 'in_square' => $r->civic_post_id !== null,
                 'files' => $files[$id] ?? [],
+                // Lane long-posts (W-0749): an article shows its title, its address and the edited mark.
+                'article' => isset($r->kind) && $r->kind === 'article' && isset($r->article_slug) ? [
+                    'title' => (string) ($r->title ?? ''),
+                    'url' => '/articles/'.$r->article_slug,
+                    'edited' => isset($r->edited_at) && $r->edited_at !== null,
+                    'draft' => (string) $r->scope === 'me',
+                ] : null,
+                // Lane post-kinds: what the post holds, for the views of the posts page.
+                'kind' => isset($r->kind) ? (string) $r->kind : null,
             ];
         }, $rows);
     }

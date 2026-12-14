@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Services\Payments\Providers;
+
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Lane pay-connections (W-0750): Stripe, with the owner's own secret key or restricted key.
+ *
+ * UNVERIFIED: every address, field name and event name below is written from Stripe's public
+ * reference and has not been tried with a Stripe test account yet. They are all in this one class.
+ *
+ * The narrowest key is a restricted key that may only write Checkout Sessions. The signing secret
+ * is the one Stripe shows for the notice address the owner adds in the Stripe dashboard.
+ */
+final class StripeProvider implements PaymentProvider
+{
+    public const API = 'https://api.stripe.com/v1';
+
+    public const CHECKOUT_PATH = '/checkout/sessions';
+
+    public const CHECKOUT_HOSTS = ['checkout.stripe.com'];
+
+    public const SIGNATURE_HEADER = 'stripe-signature';
+
+    /** How old a signed notice may be, in seconds. An older one is refused, so a copied notice cannot be sent again later. */
+    public const TOLERANCE = 300;
+
+    /** The notice of a finished checkout, and the notice of a later monthly or yearly charge. */
+    public const EVENT_CHECKOUT = 'checkout.session.completed';
+
+    public const EVENT_RENEWAL = 'invoice.paid';
+
+    /** The name the node gives its button id in the provider's metadata. */
+    public const META_BUTTON = 'cga_button';
+
+    private const KEY_PATTERN = '/^(sk|rk)_(test|live)_[A-Za-z0-9]{10,200}$/';
+
+    private const SIGNING_PATTERN = '/^whsec_[A-Za-z0-9+\/=]{10,200}$/';
+
+    public function id(): string
+    {
+        return 'stripe';
+    }
+
+    public function name(): string
+    {
+        return 'Stripe';
+    }
+
+    public function recurring(): bool
+    {
+        return true;
+    }
+
+    public function clean(array $in, bool $first, array $old): array|string
+    {
+        $key = trim((string) ($in['key'] ?? ''));
+        $signing = trim((string) ($in['signing'] ?? ''));
+        if ($key === '' && $first) {
+            return 'Enter the secret key or the restricted key from your Stripe account.';
+        }
+        if ($key !== '' && ! preg_match(self::KEY_PATTERN, $key)) {
+            return 'A Stripe key starts with sk_ or rk_, then test_ or live_.';
+        }
+        if ($signing !== '' && ! preg_match(self::SIGNING_PATTERN, $signing)) {
+            return 'A Stripe signing secret starts with whsec_.';
+        }
+        // The mode is read from the key: a test key never takes real money.
+        $mode = $key !== '' ? (str_contains(substr($key, 0, 8), '_test_') ? 'test' : 'live') : (string) ($old['mode'] ?? 'test');
+
+        return ['key' => $key !== '' ? $key : null, 'signing' => $signing !== '' ? $signing : null, 'mode' => $mode, 'settings' => []];
+    }
+
+    public function checkout(array $account, string $key, array $button, int $amountMinor, string $returnUrl): array
+    {
+        $recurring = in_array($button['interval'], ['month', 'year'], true);
+        $price = [
+            'currency' => strtolower($button['currency']),
+            'unit_amount' => $amountMinor,
+            'product_data' => ['name' => mb_substr($button['name'], 0, 80)],
+        ];
+        if ($recurring) {
+            $price['recurring'] = ['interval' => $button['interval']];
+        }
+        $meta = [self::META_BUTTON => $button['id']];
+        $fields = [
+            'mode' => $recurring ? 'subscription' : 'payment',
+            'success_url' => $returnUrl.'?result=paid',
+            'cancel_url' => $returnUrl.'?result=cancelled',
+            'client_reference_id' => $button['id'],
+            'metadata' => $meta,
+            'line_items' => [['quantity' => 1, 'price_data' => $price]],
+        ];
+        $fields[$recurring ? 'subscription_data' : 'payment_intent_data'] = ['metadata' => $meta];
+        try {
+            $r = Http::timeout(15)->asForm()->acceptJson()->withToken($key)->post(self::API.self::CHECKOUT_PATH, $fields);
+        } catch (\Throwable) {
+            return ['ok' => false, 'message' => 'Stripe did not answer. Try again later.'];
+        }
+        $url = $r->json('url');
+        if (! $r->successful() || ! is_string($url)) {
+            return ['ok' => false, 'message' => 'Stripe refused the request. The owner can check the key.'];
+        }
+
+        return ['ok' => true, 'url' => $url, 'ref' => (string) $r->json('id', '')];
+    }
+
+    public function checkoutHosts(array $account): array
+    {
+        return self::CHECKOUT_HOSTS;
+    }
+
+    public function finish(array $account, string $key, string $ref): bool
+    {
+        // Stripe takes the payment on its own page. Nothing is left for the node to do.
+        return true;
+    }
+
+    public function verify(string $body, array $headers, array $account, string $signing, ?string $key): ?array
+    {
+        $time = null;
+        $given = [];
+        foreach (explode(',', (string) ($headers[self::SIGNATURE_HEADER] ?? '')) as $part) {
+            [$name, $value] = array_pad(explode('=', trim($part), 2), 2, '');
+            if ($name === 't') {
+                $time = $value;
+            } elseif ($name === 'v1' && $value !== '') {
+                $given[] = $value;
+            }
+        }
+        if ($time === null || ! ctype_digit($time) || $given === [] || abs(time() - (int) $time) > self::TOLERANCE) {
+            return null;
+        }
+        $expected = hash_hmac('sha256', $time.'.'.$body, $signing);
+        $good = false;
+        foreach ($given as $value) {
+            $good = $good || hash_equals($expected, $value);
+        }
+        if (! $good) {
+            return null;
+        }
+        $event = json_decode($body, true);
+        if (! is_array($event) || ! is_string($event['id'] ?? null) || $event['id'] === '') {
+            return null;
+        }
+        $o = is_array($event['data']['object'] ?? null) ? $event['data']['object'] : [];
+        $when = (int) ($event['created'] ?? time());
+        $report = null;
+        if (($event['type'] ?? '') === self::EVENT_CHECKOUT && ($o['payment_status'] ?? '') === 'paid') {
+            $report = [
+                'amount_minor' => (int) ($o['amount_total'] ?? 0),
+                'currency' => strtoupper((string) ($o['currency'] ?? '')),
+                'ref' => self::text($o['payment_intent'] ?? null) ?? self::text($o['subscription'] ?? null) ?? self::text($o['id'] ?? null),
+                'button' => self::text($o['metadata'][self::META_BUTTON] ?? null) ?? self::text($o['client_reference_id'] ?? null),
+                'payer' => self::text($o['customer_details']['name'] ?? null),
+                'paid_at' => $when,
+            ];
+        } elseif (($event['type'] ?? '') === self::EVENT_RENEWAL && ($o['billing_reason'] ?? '') === 'subscription_cycle') {
+            // The first charge of a subscription is reported by the finished checkout. Only the later charges are reported here.
+            $report = [
+                'amount_minor' => (int) ($o['amount_paid'] ?? 0),
+                'currency' => strtoupper((string) ($o['currency'] ?? '')),
+                'ref' => self::text($o['id'] ?? null),
+                'button' => self::text($o['subscription_details']['metadata'][self::META_BUTTON] ?? null)
+                    ?? self::text($o['parent']['subscription_details']['metadata'][self::META_BUTTON] ?? null),
+                'payer' => self::text($o['customer_name'] ?? null),
+                'paid_at' => $when,
+            ];
+        }
+
+        return ['event_id' => mb_substr($event['id'], 0, 120), 'report' => $report];
+    }
+
+    private static function text(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? mb_substr($value, 0, 120) : null;
+    }
+}

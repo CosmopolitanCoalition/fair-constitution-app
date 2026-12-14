@@ -101,6 +101,10 @@ return Application::configure(basePath: dirname(__DIR__))
             ],
         );
 
+        // Lane sites (W-0748): a request to an owner's verified host name gets that site's public pages
+        // only, before any route or session runs. Requests to this node's own address pass at once.
+        $middleware->append(\App\Http\Middleware\ServeSiteHost::class);
+
         // Rig/TLS: behind the tlsproxy terminator (X-Forwarded-Proto https) the app must detect
         // https + the real host so secure-context pages (WebCrypto/getUserMedia for voice) and cookies
         // resolve correctly. The proxy is internal (Docker network); trust all forwarded headers here.

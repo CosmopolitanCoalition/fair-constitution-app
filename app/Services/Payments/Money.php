@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Services\Payments;
+
+/**
+ * Lane pay-connections (W-0750): amounts and currencies of a pay button.
+ *
+ * An amount is kept as a whole number of the currency's smallest unit (cents for USD). Text is
+ * turned into that number with string arithmetic, so no rounding of a decimal fraction happens.
+ */
+final class Money
+{
+    /** The currencies a button may use. Both providers accept each of them. */
+    public const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'JPY', 'MXN', 'BRL', 'INR', 'SGD', 'HKD', 'ZAR'];
+
+    /** Currencies with no smaller unit. */
+    private const ZERO_DECIMAL = ['JPY'];
+
+    /** The smallest and the largest amount of one payment, in whole units of the currency. */
+    public const MIN_UNITS = 1;
+
+    public const MAX_UNITS = 100000;
+
+    public static function known(string $currency): bool
+    {
+        return in_array(strtoupper($currency), self::CURRENCIES, true);
+    }
+
+    /** How many digits follow the decimal point in this currency. */
+    public static function digits(string $currency): int
+    {
+        return in_array(strtoupper($currency), self::ZERO_DECIMAL, true) ? 0 : 2;
+    }
+
+    /** The amount typed as text ("12", "12.5", "12,50"), in the smallest unit. Null when it is not a lawful amount. */
+    public static function minor(string $text, string $currency): ?int
+    {
+        $digits = self::digits($currency);
+        $text = trim($text);
+        $pattern = $digits === 0 ? '/^(\d{1,7})$/' : '/^(\d{1,7})(?:[.,](\d{1,2}))?$/';
+        if (! preg_match($pattern, $text, $m)) {
+            return null;
+        }
+        $fraction = $digits === 0 ? '' : str_pad($m[2] ?? '', $digits, '0');
+        $minor = (int) ($m[1].$fraction);
+
+        return self::inRange($minor, $currency) ? $minor : null;
+    }
+
+    /** Is this amount, in the smallest unit, between the smallest and the largest payment? */
+    public static function inRange(int $minor, string $currency): bool
+    {
+        $unit = 10 ** self::digits($currency);
+
+        return $minor >= self::MIN_UNITS * $unit && $minor <= self::MAX_UNITS * $unit;
+    }
+
+    /** The amount as decimal text with a point, for example "12.50". */
+    public static function decimal(int $minor, string $currency): string
+    {
+        $digits = self::digits($currency);
+        if ($digits === 0) {
+            return (string) $minor;
+        }
+        $unit = 10 ** $digits;
+
+        return intdiv($minor, $unit).'.'.str_pad((string) ($minor % $unit), $digits, '0', STR_PAD_LEFT);
+    }
+
+    /** The amount with its currency code, for a list. */
+    public static function show(int $minor, string $currency): string
+    {
+        return self::decimal($minor, $currency).' '.strtoupper($currency);
+    }
+}

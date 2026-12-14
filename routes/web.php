@@ -204,6 +204,65 @@ Route::middleware('auth')->prefix('settings/domains')->group(function () {
     Route::post('/{id}/certificates', [$dc, 'certificate'])->whereUuid('id')->middleware('throttle:10,1,jv-domains-cert');
     Route::delete('/{id}', [$dc, 'removeDomain'])->whereUuid('id');
 });
+// Lane sites (W-0748): websites on a node. /site/<name> is the public front door, open signed out; /settings/sites is the editor.
+Route::middleware('throttle:120,1,sit-public')->prefix('site')->group(function () {
+    $sp = \App\Http\Controllers\Sites\SitePublicController::class;
+    Route::get('/{slug}', [$sp, 'front'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public');
+    Route::get('/{slug}/files/{file}', [$sp, 'file'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('file')->name('sites.public.file');
+    Route::get('/{slug}/{page}', [$sp, 'page'])->where(['slug' => '[a-z0-9-]{3,40}', 'page' => '[a-z0-9-]{1,40}'])->name('sites.public.page');
+});
+Route::middleware('auth')->prefix('settings/sites')->group(function () {
+    $st = \App\Http\Controllers\Personal\SitesController::class;
+    Route::get('/', [$st, 'index'])->name('sites.index');
+    Route::get('/list', [$st, 'list'])->middleware('throttle:60,1,sit-list')->name('sites.list');
+    Route::post('/', [$st, 'create'])->middleware('throttle:20,1,sit-create')->name('sites.create');
+    Route::get('/{id}', [$st, 'edit'])->whereUuid('id')->name('sites.edit');
+    Route::get('/{id}/data', [$st, 'data'])->whereUuid('id')->middleware('throttle:60,1,sit-data')->name('sites.data');
+    Route::put('/{id}', [$st, 'settings'])->whereUuid('id')->middleware('throttle:60,1,sit-save')->name('sites.settings');
+    Route::delete('/{id}', [$st, 'destroy'])->whereUuid('id')->name('sites.destroy');
+    Route::post('/{id}/pages', [$st, 'addPage'])->whereUuid('id')->middleware('throttle:30,1,sit-page-add')->name('sites.pages.add');
+    Route::put('/{id}/pages/{page}', [$st, 'savePage'])->whereUuid('id')->whereUuid('page')->middleware('throttle:60,1,sit-page-save')->name('sites.pages.save');
+    Route::delete('/{id}/pages/{page}', [$st, 'removePage'])->whereUuid('id')->whereUuid('page')->name('sites.pages.remove');
+    Route::put('/{id}/menu', [$st, 'menu'])->whereUuid('id')->middleware('throttle:60,1,sit-menu')->name('sites.menu');
+    Route::post('/{id}/publish', [$st, 'publish'])->whereUuid('id')->middleware('throttle:30,1,sit-publish')->name('sites.publish');
+    Route::post('/{id}/unpublish', [$st, 'unpublish'])->whereUuid('id')->name('sites.unpublish');
+    Route::get('/{id}/preview/files/{file}', [$st, 'previewFile'])->whereUuid('id')->whereUuid('file')->middleware('throttle:240,1,sit-preview-file')->name('sites.preview.file');
+    Route::get('/{id}/preview/{page?}', [$st, 'preview'])->whereUuid('id')->where('page', '[a-z0-9-]{1,40}')->middleware('throttle:60,1,sit-preview')->name('sites.preview');
+    Route::post('/{id}/files', [$st, 'upload'])->whereUuid('id')->middleware('throttle:30,1,sit-upload')->name('sites.files.add');
+    Route::put('/{id}/files/{file}', [$st, 'fileMedia'])->whereUuid('id')->whereUuid('file')->middleware('throttle:60,1,sit-file')->name('sites.files.media');
+    Route::delete('/{id}/files/{file}', [$st, 'removeFile'])->whereUuid('id')->whereUuid('file')->name('sites.files.remove');
+    Route::post('/{id}/hosts', [$st, 'addHost'])->whereUuid('id')->middleware('throttle:20,1,sit-host-add')->name('sites.hosts.add');
+    Route::post('/{id}/hosts/{host}/check', [$st, 'checkHost'])->whereUuid('id')->whereUuid('host')->middleware('throttle:12,1,sit-host-check')->name('sites.hosts.check');
+    Route::put('/{id}/hosts/{host}', [$st, 'hostShare'])->whereUuid('id')->whereUuid('host')->middleware('throttle:30,1,sit-host-share')->name('sites.hosts.share');
+    Route::delete('/{id}/hosts/{host}', [$st, 'removeHost'])->whereUuid('id')->whereUuid('host')->name('sites.hosts.remove');
+    Route::put('/{id}/analytics', [$st, 'analytics'])->whereUuid('id')->middleware('throttle:30,1,sit-analytics')->name('sites.analytics');
+});
+// Lane long-posts (W-0749): articles. /articles/<name> is the article page, open signed out for a public article; /settings/articles is the writer's page.
+Route::middleware('throttle:120,1,lpo-public')->group(function () {
+    $ap = \App\Http\Controllers\Articles\ArticlePublicController::class;
+    Route::get('/articles/{slug}', [$ap, 'show'])->where('slug', '[a-z0-9-]{1,90}')->name('articles.public');
+    Route::get('/articles/{slug}/files/{file}', [$ap, 'file'])->where('slug', '[a-z0-9-]{1,90}')->whereUuid('file')->middleware('throttle:240,1,lpo-public-file')->name('articles.public.file');
+    Route::post('/articles/{slug}/mail', [$ap, 'ask'])->where('slug', '[a-z0-9-]{1,90}')->middleware('throttle:6,1,lpo-mail-ask')->name('articles.mail.ask');
+    Route::post('/articles/{slug}/follow', [$ap, 'follow'])->where('slug', '[a-z0-9-]{1,90}')->middleware(['auth', 'throttle:30,1,lpo-follow-form'])->name('articles.follow.form');
+    Route::get('/article-mail/{reader}/confirm', [$ap, 'confirmForm'])->whereUuid('reader')->name('articles.mail.confirm');
+    Route::post('/article-mail/{reader}/confirm', [$ap, 'confirm'])->whereUuid('reader')->middleware('throttle:20,1,lpo-mail-confirm')->name('articles.mail.confirm.do');
+    Route::get('/article-mail/{reader}/stop', [$ap, 'stop'])->whereUuid('reader')->middleware('throttle:20,1,lpo-mail-stop')->name('articles.mail.stop');
+});
+Route::middleware('auth')->prefix('settings/articles')->group(function () {
+    $ar = \App\Http\Controllers\Personal\ArticlesController::class;
+    Route::get('/', [$ar, 'index'])->name('articles.index');
+    Route::get('/data', [$ar, 'data'])->middleware('throttle:60,1,lpo-data')->name('articles.data');
+    Route::get('/followers', [$ar, 'followers'])->middleware('throttle:60,1,lpo-followers')->name('articles.followers');
+    Route::get('/following', [$ar, 'following'])->middleware('throttle:60,1,lpo-following')->name('articles.following');
+    Route::post('/follow', [$ar, 'follow'])->middleware('throttle:30,1,lpo-follow')->name('articles.follow');
+    Route::delete('/follow', [$ar, 'unfollow'])->middleware('throttle:30,1,lpo-unfollow')->name('articles.unfollow');
+    Route::post('/', [$ar, 'create'])->middleware('throttle:20,1,lpo-create')->name('articles.create');
+    Route::get('/{id}', [$ar, 'show'])->whereUuid('id')->middleware('throttle:60,1,lpo-show')->name('articles.show');
+    Route::put('/{id}', [$ar, 'save'])->whereUuid('id')->middleware('throttle:60,1,lpo-save')->name('articles.save');
+    Route::post('/{id}/publish', [$ar, 'publish'])->whereUuid('id')->middleware('throttle:20,1,lpo-publish')->name('articles.publish');
+    Route::post('/{id}/unpublish', [$ar, 'unpublish'])->whereUuid('id')->middleware('throttle:20,1,lpo-unpublish')->name('articles.unpublish');
+    Route::delete('/{id}', [$ar, 'destroy'])->whereUuid('id')->middleware('throttle:20,1,lpo-delete')->name('articles.destroy');
+});
 // Households: members, invitations and what is shared.
 Route::middleware('auth')->prefix('household')->group(function () {
     $h = \App\Http\Controllers\Personal\HouseholdController::class;
@@ -320,6 +379,17 @@ Route::middleware('auth')->prefix('posts')->group(function () {
     Route::post('/{post}/hide', [$p, 'hide'])->whereUuid('post')->name('posts.hide');
     Route::delete('/{post}/hide', [$p, 'unhide'])->whereUuid('post')->name('posts.unhide');
     Route::post('/{post}/report', [$p, 'report'])->whereUuid('post')->middleware('throttle:20,1,posts-report')->name('posts.report');
+});
+
+// Lane post-kinds (W-0751): the live view of the posts page, the rooms live now that the person may enter.
+Route::middleware('auth')->get('/posts/live', [\App\Http\Controllers\Personal\PostKindsController::class, 'live'])
+    ->middleware('throttle:60,1,jv-pkd-live')->name('posts.live');
+
+// Lane feed-sources (W-0752): the sources of the feed with the person's names for them, and the last choice.
+Route::middleware('auth')->prefix('posts/sources')->group(function () {
+    $fs = \App\Http\Controllers\Personal\FeedSourcesController::class;
+    Route::get('/', [$fs, 'index'])->middleware('throttle:60,1,jv-fsr-list')->name('posts.sources');
+    Route::put('/', [$fs, 'remember'])->middleware('throttle:60,1,jv-fsr-save')->name('posts.sources.remember');
 });
 
 // Lane posts-reach (W-0541): files of a post read only by its audience, and posts kept from linked nodes.
@@ -510,6 +580,29 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::post('/services/{provider}/stop', [$cns, 'stop'])->name('connections.services.stop');
     Route::post('/services/{provider}/start', [$cns, 'start'])->middleware('throttle:30,1,jv-cns-start')->name('connections.services.start');
     Route::put('/services/{provider}/uses', [$cns, 'uses'])->middleware('throttle:30,1,jv-cns-uses')->name('connections.services.uses');
+});
+// Lane pay-connections (W-0750): payment handles, the owner's own payment provider, pay buttons and reports; the public pay pages and the provider's signed notice (no CSRF: the provider has no session, the signature is the guard).
+Route::middleware('auth')->prefix('connections/payments')->group(function () {
+    $pc = \App\Http\Controllers\Personal\PaymentsController::class;
+    Route::get('/', [$pc, 'show'])->name('connections.payments');
+    Route::get('/data', [$pc, 'read'])->middleware('throttle:60,1,jv-pay-view')->name('connections.payments.data');
+    Route::post('/handles', [$pc, 'addHandle'])->middleware('throttle:30,1,jv-pay-handle')->name('connections.payments.handles.add');
+    Route::post('/handles/{handle}/audience', [$pc, 'handleAudience'])->whereUuid('handle')->middleware('throttle:30,1,jv-pay-handle-aud')->name('connections.payments.handles.audience');
+    Route::delete('/handles/{handle}', [$pc, 'removeHandle'])->whereUuid('handle')->name('connections.payments.handles.remove');
+    Route::put('/accounts/{provider}', [$pc, 'saveAccount'])->whereIn('provider', ['stripe', 'paypal'])->middleware('throttle:20,1,jv-pay-account')->name('connections.payments.accounts.save');
+    Route::delete('/accounts/{account}', [$pc, 'removeAccount'])->whereUuid('account')->name('connections.payments.accounts.remove');
+    Route::post('/buttons', [$pc, 'addButton'])->middleware('throttle:30,1,jv-pay-button')->name('connections.payments.buttons.add');
+    Route::post('/buttons/{button}', [$pc, 'changeButton'])->whereUuid('button')->middleware('throttle:30,1,jv-pay-button-change')->name('connections.payments.buttons.change');
+    Route::delete('/buttons/{button}', [$pc, 'removeButton'])->whereUuid('button')->name('connections.payments.buttons.remove');
+});
+Route::prefix('pay')->group(function () {
+    $pay = \App\Http\Controllers\Payments\PayController::class;
+    Route::get('/support/{type}/{id}', [$pay, 'support'])->whereIn('type', ['user', 'household', 'organization', 'community'])->where('id', '[A-Za-z0-9-]{1,64}')->middleware('throttle:60,1,pay-support')->name('pay.support');
+    Route::post('/notice/{token}', [$pay, 'notice'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:120,1,pay-notice')
+        ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->name('pay.notice');
+    Route::get('/{button}', [$pay, 'page'])->whereUuid('button')->middleware('throttle:60,1,pay-page')->name('pay.page');
+    Route::post('/{button}/checkout', [$pay, 'checkout'])->whereUuid('button')->middleware('throttle:10,1,pay-checkout')->name('pay.checkout');
+    Route::get('/{button}/back', [$pay, 'back'])->whereUuid('button')->middleware('throttle:20,1,pay-back')->name('pay.back');
 });
 // Assistant keys: the order of a person's model sources, and shared model keys with limits (issue, see, end, use log).
 Route::middleware('auth')->prefix('assistant-keys')->group(function () {

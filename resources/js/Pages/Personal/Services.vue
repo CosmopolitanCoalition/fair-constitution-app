@@ -107,6 +107,8 @@ function addAnother(p) {
     <SettingsShell current="services" :title="t('c_personal.set_nav_services')">
         <template #intro>{{ t('c_personal.svc_intro') }}</template>
         <p><Link class="btn btn--secondary" href="/broadcasts/send">{{ t('c_personal.pbr_link') }}</Link> <span class="muted">{{ t('c_personal.pbr_link_note') }}</span></p>
+        <!-- Lane pay-connections (W-0750): the Payments section of the connections area. -->
+        <p><Link class="btn btn--secondary" href="/connections/payments">{{ t('c_personal.pay_link') }}</Link> <span class="muted">{{ t('c_personal.pay_link_note') }}</span></p>
 
         <Field :label="t('c_personal.svc_find')">
             <template #control="{ id }"><input :id="id" class="field-input" v-model="find" type="search" maxlength="60" :placeholder="t('c_personal.svc_find_hint')"></template>

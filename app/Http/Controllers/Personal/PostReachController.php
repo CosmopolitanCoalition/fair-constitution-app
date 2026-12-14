@@ -32,7 +32,11 @@ class PostReachController extends Controller
             ['file.max' => "This file is too large. The limit is $max MB.", 'file.uploaded' => "This file is too large. The limit is $max MB."],
         );
         $uid = (string) $r->user()->id;
-        $result = $this->media->add($uid, $post, $d['file']);
+        // Lane post-kinds: what the author's browser read of a video. The probe program replaces it when the worker is on.
+        // These facts are optional. PostKinds::browserFacts checks each range and drops facts it cannot use, so an
+        // odd value from a browser never refuses the upload itself.
+        $facts = array_map(fn ($v) => is_scalar($v) ? $v : null, $r->only(['seconds', 'width', 'height']));
+        $result = $this->media->add($uid, $post, $d['file'], $facts);
         abort_if(! empty($result['missing']), 404);
         if (isset($result['problem'])) {
             return response()->json(['message' => $result['problem']], 422);

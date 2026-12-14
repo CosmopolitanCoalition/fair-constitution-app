@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Services\Payments;
+
+use App\Models\User;
+use App\Services\Credentials\AssetOwners;
+use App\Services\Credentials\CredentialAccess;
+use App\Services\Payments\Providers\PaymentProviders;
+use App\Support\CredentialVault;
+use App\Support\SecretVault;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * Lane pay-connections (W-0750): the owner's own payment provider account, and the payment reports.
+ *
+ * The provider key and the signing secret are sealed rows of user_secrets, on the credential rail,
+ * under the holder as owner. They carry the node-only kind (CredentialAccess::ASSET_KIND): they are
+ * never revealed to a person, never attached to another connection and never granted. This class is
+ * the only reader. It opens a secret for one named use, "payments", and writes each opening to the
+ * owner's credential log. No method returns a key.
+ *
+ * Methods that change something return null when they succeed, or one plain sentence that says why not.
+ */
+class PaymentAccounts
+{
+    /** The named use written to the credential log each time a payment secret is opened. */
+    public const USE = 'payments';
+
+    /** The most reports one read returns. */
+    public const REPORT_LIMIT = 200;
+
+    public function __construct(
+        private readonly AssetOwners $owners,
+        private readonly CredentialAccess $access,
+    ) {}
+
+    public function ready(): bool
+    {
+        return Schema::hasTable('payment_accounts');
+    }
+
+    /**
+     * Connect a provider for a holder, or replace its key, its signing secret or its settings.
+     *
+     * @param  array<string, mixed>  $in  key, signing, client_id, mode, payer_names
+     */
+    public function connect(User $by, string $ownerType, string $ownerId, string $providerId, array $in): ?string
+    {
+        if (! $this->ready()) {
+            return 'Payment connections are not set up on this node yet.';
+        }
+        if (! $this->owners->manages($by, $ownerType, $ownerId)) {
+            return 'You do not manage that holder.';
+        }
+        $provider = PaymentProviders::get($providerId);
+        if ($provider === null) {
+            return 'That payment provider is not known.';
+        }
+        $old = $this->account($ownerType, $ownerId, $providerId);
+        $clean = $provider->clean($in, $old === null, $old !== null ? $this->shape($old) : []);
+        if (is_string($clean)) {
+            return $clean;
+        }
+        $uid = (string) $by->id;
+        $id = $old !== null ? (string) $old->id : (string) Str::uuid();
+        DB::transaction(function () use ($old, $id, $uid, $ownerType, $ownerId, $providerId, $clean, $in) {
+            $keyId = $old?->key_credential_id;
+            $signingId = $old?->signing_credential_id;
+            if ($clean['key'] !== null) {
+                $keyId = $this->seal($keyId, $uid, $ownerType, $ownerId, $providerId, 'Payment key '.$providerId.' '.substr($id, 0, 8), $clean['key']);
+            }
+            if ($clean['signing'] !== null) {
+                $signingId = $this->seal($signingId, $uid, $ownerType, $ownerId, $providerId, 'Payment signing '.$providerId.' '.substr($id, 0, 8), $clean['signing']);
+            }
+            $row = [
+                'mode' => $clean['mode'], 'key_credential_id' => $keyId, 'signing_credential_id' => $signingId,
+                'settings' => json_encode($clean['settings']), 'updated_at' => now(),
+                // A save that does not name the choice keeps the one stored.
+                'payer_names' => array_key_exists('payer_names', $in) && $in['payer_names'] !== null ? (bool) $in['payer_names'] : (bool) ($old->payer_names ?? false),
+            ];
+            if ($old !== null) {
+                DB::table('payment_accounts')->where('id', $id)->update($row);
+            } else {
+                DB::table('payment_accounts')->insert($row + [
+                    'id' => $id, 'owner_type' => $ownerType, 'owner_id' => $ownerId, 'provider' => $providerId,
+                    'notice_token' => Str::random(48), 'created_by' => $uid, 'created_at' => now(),
+                ]);
+            }
+        });
+
+        return null;
+    }
+
+    /** Remove a provider account, its sealed secrets and its buttons. The reports stay with the owner. */
+    public function remove(User $by, string $id): ?string
+    {
+        $row = $this->ready() && Str::isUuid($id) ? DB::table('payment_accounts')->where('id', $id)->first() : null;
+        if ($row === null || ! $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id)) {
+            return 'That payment connection was not found.';
+        }
+        DB::transaction(function () use ($row) {
+            $ids = array_values(array_filter([$row->key_credential_id, $row->signing_credential_id]));
+            if ($ids !== []) {
+                DB::table('user_secrets')->whereIn('id', $ids)->where('kind', CredentialAccess::ASSET_KIND)->delete();
+            }
+            if (Schema::hasTable('payment_buttons')) {
+                DB::table('payment_buttons')->where('account_id', $row->id)->whereNull('deleted_at')->update(['active' => false, 'deleted_at' => now(), 'updated_at' => now()]);
+            }
+            DB::table('payment_accounts')->where('id', $row->id)->delete();
+        });
+
+        return null;
+    }
+
+    /** The stored account of a holder for one provider, or null. */
+    public function account(string $ownerType, string $ownerId, string $provider): ?object
+    {
+        return $this->ready() ? DB::table('payment_accounts')->where('owner_type', $ownerType)->where('owner_id', $ownerId)->where('provider', $provider)->first() : null;
+    }
+
+    /** The stored account with this id, or null. */
+    public function find(string $id): ?object
+    {
+        return $this->ready() && Str::isUuid($id) ? DB::table('payment_accounts')->where('id', $id)->first() : null;
+    }
+
+    /** The account by the token in its notice address, or null. The token is the only lookup a provider can make. */
+    public function byNoticeToken(string $token): ?object
+    {
+        return $this->ready() && preg_match('/^[A-Za-z0-9]{48}$/', $token) ? DB::table('payment_accounts')->where('notice_token', $token)->first() : null;
+    }
+
+    /**
+     * The account as an adapter reads it: id, mode and the settings that are not secret.
+     *
+     * @return array{id: string, mode: string, settings: array<string, mixed>}
+     */
+    public function shape(object $row): array
+    {
+        return ['id' => (string) $row->id, 'mode' => (string) $row->mode, 'settings' => json_decode((string) ($row->settings ?? ''), true) ?: []];
+    }
+
+    /**
+     * Open the provider key ("key") or the signing secret ("signing") of an account, for the node's own call.
+     * The opening is written to the owner's credential log. The value is never sent to a browser.
+     */
+    public function secret(object $account, string $which, ?string $actorId): ?string
+    {
+        $id = $which === 'key' ? $account->key_credential_id : $account->signing_credential_id;
+        if ($id === null) {
+            return null;
+        }
+        $row = DB::table('user_secrets')->where('id', $id)->where('kind', CredentialAccess::ASSET_KIND)->first();
+        if ($row === null) {
+            return null;
+        }
+        $plain = CredentialVault::open($row);
+        $this->access->log($row, $actorId, self::USE, $plain === null ? 'refused' : 'ok', null, $which);
+
+        return $plain;
+    }
+
+    /**
+     * The accounts of a holder for the people who manage it. No key, only its last four characters.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function forOwner(string $ownerType, string $ownerId): array
+    {
+        if (! $this->ready()) {
+            return [];
+        }
+        $rows = DB::table('payment_accounts')->where('owner_type', $ownerType)->where('owner_id', $ownerId)->orderBy('provider')->limit(10)->get();
+        $hints = DB::table('user_secrets')->whereIn('id', $rows->pluck('key_credential_id')->filter()->all() ?: ['00000000-0000-0000-0000-000000000000'])->pluck('hint', 'id');
+
+        return $rows->map(function ($r) use ($hints) {
+            $settings = json_decode((string) ($r->settings ?? ''), true) ?: [];
+
+            return [
+                'id' => (string) $r->id, 'provider' => (string) $r->provider, 'mode' => (string) $r->mode,
+                'key_hint' => (string) ($hints[(string) $r->key_credential_id] ?? ''), 'signing_set' => $r->signing_credential_id !== null,
+                'client_id' => isset($settings['client_id']) ? (string) $settings['client_id'] : null,
+                'payer_names' => (bool) $r->payer_names, 'notice_url' => url('/pay/notice/'.$r->notice_token),
+            ];
+        })->values()->all();
+    }
+
+    /**
+     * The payment reports of a holder, newest first. Only a person who manages the holder reads them.
+     *
+     * @return list<array<string, mixed>>|null null when this person does not manage the holder
+     */
+    public function reports(User $by, string $ownerType, string $ownerId): ?array
+    {
+        if (! $this->owners->manages($by, $ownerType, $ownerId)) {
+            return null;
+        }
+        if (! Schema::hasTable('payment_reports')) {
+            return [];
+        }
+        $rows = DB::table('payment_reports')->where('owner_type', $ownerType)->where('owner_id', $ownerId)->orderByDesc('paid_at')->limit(self::REPORT_LIMIT)->get();
+        $names = Schema::hasTable('payment_buttons')
+            ? DB::table('payment_buttons')->whereIn('id', $rows->pluck('button_id')->filter()->unique()->all() ?: ['00000000-0000-0000-0000-000000000000'])->pluck('name', 'id')
+            : collect();
+
+        return $rows->map(fn ($r) => [
+            'id' => (string) $r->id, 'provider' => (string) $r->provider, 'button' => $r->button_id !== null ? ($names[(string) $r->button_id] ?? null) : null,
+            'amount' => Money::show((int) $r->amount_minor, (string) $r->currency), 'provider_ref' => $r->provider_ref,
+            'payer_name' => $r->payer_name, 'paid_at' => (string) $r->paid_at,
+        ])->values()->all();
+    }
+
+    /** Seal a value as a node-only credential of the holder. Returns the credential id. */
+    private function seal(?string $existingId, string $uid, string $ownerType, string $ownerId, string $provider, string $name, string $value): string
+    {
+        $existing = $existingId !== null ? DB::table('user_secrets')->where('id', $existingId)->first() : null;
+        $id = $existing !== null ? (string) $existing->id : (string) Str::uuid();
+        $sealed = CredentialVault::seal($ownerType, $ownerId, $id, $value) + ['hint' => SecretVault::hint($value), 'updated_at' => now()];
+        if ($existing !== null) {
+            DB::table('user_secrets')->where('id', $id)->update($sealed);
+        } else {
+            DB::table('user_secrets')->insert($sealed + [
+                'id' => $id, 'user_id' => $uid, 'name' => mb_substr($name, 0, 80), 'provider' => $provider,
+                'owner_type' => $ownerType, 'owner_id' => $ownerId, 'kind' => CredentialAccess::ASSET_KIND, 'created_at' => now(),
+            ]);
+        }
+
+        return $id;
+    }
+}

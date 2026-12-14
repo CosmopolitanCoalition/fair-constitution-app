@@ -1,0 +1,28 @@
+/* Lane sites (W-0748): the block kinds the site editor offers, each with the data of a new, empty block.
+ * The server keeps the same list in App\Services\Sites\SiteBlocks. A lane that adds a kind adds one
+ * entry here, one section in BlockForm.vue and the words c_personal.sit_kind_<kind>. */
+export const BLOCK_KINDS = {
+    heading: () => ({ text: '', level: 2 }),
+    text: () => ({ source: '' }),
+    picture: () => ({ file: '', alt: '', caption: '' }),
+    pictures: () => ({ items: [] }),
+    button: () => ({ label: '', href: '' }),
+    columns: () => ({ left: { heading: '', source: '' }, right: { heading: '', source: '' } }),
+    posts: () => ({ title: '', count: 5 }),
+    media: () => ({ title: '' }),
+    profile: () => ({ name: '', text: '', file: '' }),
+    contact: () => ({ type: 'email', label: '', value: '' }),
+    divider: () => ({}),
+    // Lane long-posts (W-0749): a quote, and the blog of the owner's public articles.
+    quote: () => ({ text: '', source: '' }),
+    blog: () => ({ title: '', count: 10 }),
+};
+
+/* A new block of one kind. The node gives it an id when the page is saved. */
+export function newBlock(kind) {
+    const make = BLOCK_KINDS[kind] || (() => ({}));
+    return { id: null, kind, data: make() };
+}
+
+/* The words that name a kind. */
+export const kindLabelKey = (kind) => `c_personal.sit_kind_${kind}`;

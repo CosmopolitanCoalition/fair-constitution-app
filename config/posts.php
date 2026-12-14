@@ -42,4 +42,18 @@ return [
         // The most linked nodes one pull asks.
         'max_links' => (int) env('POST_REACH_MAX_LINKS', 50),
     ],
+    // Lane post-kinds (W-0751): the kinds of post the posts page shows in its views.
+    'kinds' => [
+        // The longest short video, in seconds. A longer video is a long video.
+        'short_max_seconds' => (int) env('CGA_POST_SHORT_MAX_SECONDS', 90),
+        // The time limit of one probe of a video, in seconds.
+        'probe_seconds' => (int) env('CGA_MEDIA_PROBE_SECONDS', 20),
+        // Posts per batch of the posts:kinds command. 0 derives it from the PHP memory limit.
+        'backfill_chunk' => (int) env('CGA_POST_KIND_CHUNK', 0),
+    ],
+    // Lane feed-sources (W-0752): the feed by source.
+    'sources' => [
+        // How many days back a post counts as new, for the words "nothing new from this source".
+        'new_days' => (int) env('CGA_FEED_NEW_DAYS', 7),
+    ],
 ];

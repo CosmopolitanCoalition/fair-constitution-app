@@ -30,15 +30,25 @@ class PostsController extends Controller
             'reports' => $this->posts->reports($r->user()),
             // Lane posts-reach: the kinds and sizes of files a post can carry.
             'fileLimits' => \App\Services\Feed\PostMedia::limits(),
+            // Lane post-kinds: the views of the page and the longest short video.
+            'postKinds' => ['views' => array_keys(\App\Services\Feed\PostKinds::VIEWS), 'short_max_seconds' => \App\Services\Feed\PostKinds::shortMaxSeconds()],
         ]);
     }
 
-    /** One page of the home feed. `after` is the `next` value of the page before it. */
+    /**
+     * One page of the home feed. `after` is the `next` value of the page before it.
+     * Lane post-kinds: `kind` is a view of the page (short, pictures, text, long). "all" or none reads every post.
+     */
     public function feed(Request $r): JsonResponse
     {
-        $d = $r->validate(['after' => 'nullable|string|max:200', 'limit' => 'nullable|integer|min:1|max:50']);
+        $d = $r->validate(['after' => 'nullable|string|max:200', 'limit' => 'nullable|integer|min:1|max:50',
+            'kind' => 'nullable|string|in:all,'.implode(',', array_keys(\App\Services\Feed\PostKinds::VIEWS)),
+            // Lane feed-sources (W-0752): one source or several, comma separated (place:<id>, organization:<id>, household:<id>, circle:<id>, following, public).
+            'source' => 'nullable|string|max:2400']);
+        $kinds = \App\Services\Feed\PostKinds::kindsOf($d['kind'] ?? null);
+        $sources = ($d['source'] ?? '') !== '' ? explode(',', $d['source']) : null;
 
-        return response()->json($this->posts->feed((string) $r->user()->id, $d['after'] ?? null, (int) ($d['limit'] ?? Posts::PAGE)));
+        return response()->json($this->posts->feed((string) $r->user()->id, $d['after'] ?? null, (int) ($d['limit'] ?? Posts::PAGE), $kinds, $sources));
     }
 
     public function audiences(Request $r): JsonResponse

@@ -38,6 +38,7 @@ import { achievementTitle } from '@/lib/achievementTitle';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import OfficeHistory from '@/Components/Social/OfficeHistory.vue';
 import CandidacyEndorsements from '@/Components/Social/CandidacyEndorsements.vue';
+import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
 
 defineOptions({ layout: AppShellV2 });
 
@@ -316,6 +317,9 @@ function submitWithdrawEndorsement() {
                 </Btn>
             </div>
         </div>
+
+        <!-- Lane pay-connections (W-0750): the payment handles and pay buttons this viewer may see. -->
+        <SupportHandles :key="'pay-' + person.id" owner-type="user" :owner-id="person.id" />
 
         <!-- ───────────────────────────────── self-edit door (F-IND-002 §②) -->
         <Card v-if="isSelf && editing" as="section" :title="t('c_gap_civic_social.person_profile.edit_card_title', 'Edit your public profile')">

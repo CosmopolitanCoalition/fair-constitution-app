@@ -1,0 +1,2 @@
+{{-- Lane sites (W-0748): the runs of one paragraph. Text is escaped. Links are checked by SafeLink. --}}
+@foreach ($runs as $run)@if (! empty($run['br']))<br>@elseif (isset($run['href']))<a href="{{ $run['href'] }}" rel="noopener noreferrer"@if (! empty($run['external'])) target="_blank"@endif>{{ $run['t'] }}</a>@elseif (! empty($run['b']))<strong>{{ $run['t'] }}</strong>@elseif (! empty($run['i']))<em>{{ $run['t'] }}</em>@else{{ $run['t'] }}@endif{{ '' }}@endforeach

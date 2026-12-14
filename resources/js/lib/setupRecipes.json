@@ -1286,6 +1286,30 @@
           "kind": "finish"
         }
       ]
+    },
+    "site_analytics": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "id",
+          "kind": "read",
+          "docs": true
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "measurement_id"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
     }
   },
   "node": {

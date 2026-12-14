@@ -63,8 +63,11 @@ class PostMedia
         ];
     }
 
-    /** The author adds one file to their own post. */
-    public function add(string $userId, string $postId, UploadedFile $file): array
+    /**
+     * The author adds one file to their own post. Lane post-kinds: $facts holds what the author's
+     * browser read of a video (seconds, width, height). The kind of the post is written again.
+     */
+    public function add(string $userId, string $postId, UploadedFile $file, array $facts = []): array
     {
         if (! $this->ready() || ! Str::isUuid($postId)) {
             return self::MISSING;
@@ -113,6 +116,9 @@ class PostMedia
             Storage::disk($this->disk())->delete($stored);
             throw $e;
         }
+        // Lane post-kinds: the length and shape of a video, then the kind of the post.
+        app(PostKinds::class)->keepFacts($id, $facts);
+        app(PostKinds::class)->refresh($postId);
 
         return ['id' => $id];
     }
@@ -130,6 +136,7 @@ class PostMedia
         }
         DB::table('feed_post_files')->where('id', $row->id)->update(['deleted_at' => now(), 'updated_at' => now()]);
         Storage::disk($this->disk())->delete((string) $row->path);
+        app(PostKinds::class)->refresh($postId); // Lane post-kinds: the post may now be another kind.
 
         return ['id' => $fileId];
     }
@@ -163,6 +170,10 @@ class PostMedia
         foreach ($rows as $f) {
             $file = ['id' => (string) $f->id, 'kind' => (string) $f->kind, 'mime' => (string) $f->mime, 'bytes' => (int) $f->bytes, 'name' => (string) $f->name];
             $file += $withHash ? ['sha256' => (string) $f->sha256] : ['url' => '/posts/'.$f->post_id.'/files/'.$f->id];
+            // Lane post-kinds: the length and shape of a video, when known, for the short video view.
+            if (! $withHash && isset($f->duration_ms)) {
+                $file += ['seconds' => round(((int) $f->duration_ms) / 1000, 1), 'width' => (int) ($f->width ?? 0), 'height' => (int) ($f->height ?? 0)];
+            }
             $out[(string) $f->post_id][] = $file;
         }
 

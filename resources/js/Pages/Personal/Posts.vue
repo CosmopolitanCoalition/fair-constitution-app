@@ -6,7 +6,7 @@
  * by the same people as the post. The author can make the audience smaller or delete the post.
  * A reader can hide a post from their own feed or report it.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -17,8 +17,43 @@ import Field from '@/Components/Ui/Field.vue';
 // Lane posts-reach: files in posts, and posts from linked nodes.
 import PostFiles from '@/Components/Posts/PostFiles.vue';
 import LinkedPosts from '@/Components/Posts/LinkedPosts.vue';
+// Lane post-kinds: the views of the page (short videos, pictures, text, long videos, live), and what the browser reads of a video.
+import PostKindViews from '@/Components/Posts/PostKindViews.vue';
+import { videoFacts } from '@/lib/postKinds';
+// Lane feed-sources (W-0752): the feed by source. The chips choose; the choice is kept per person.
+import FeedSourceChips from '@/Components/Posts/FeedSourceChips.vue';
+import { sourceQuery, sourcesIn } from '@/lib/feedSources';
+const view = ref('all');
+const sources = ref([]);
+const sourceList = ref([]);
+const quiet = ref([]);
+const newDays = ref(7);
+let sourcesReady = false;
+async function readBySource() {
+    const j = await call(`/feed?limit=20${sourceQuery(sources.value)}`, 'GET');
+    if (!j) return;
+    posts.value = j.data || []; next.value = j.next || null;
+    quiet.value = sourcesIn(sourceList.value, j.quiet || []);
+    if ((j.dropped || []).length) sources.value = sources.value.filter(k => !j.dropped.includes(k));
+}
+async function keepChoice() {
+    if (!sourcesReady) return;
+    try {
+        await csrfFetch('/posts/sources', { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ sources: sources.value, view: view.value }) });
+    } catch { /* The choice is a convenience. The feed works without it. */ }
+}
+function onSourcesLoaded({ choice, sources: list, newDays: days }) {
+    sourceList.value = list; newDays.value = days;
+    if (choice.view && choice.view !== view.value) view.value = choice.view;
+    // The watcher below reads the feed for the kept sources.
+    if ((choice.sources || []).length) sources.value = choice.sources;
+    sourcesReady = true;
+}
+watch(sources, () => { if (sourcesReady) { readBySource(); keepChoice(); } });
+watch(view, () => keepChoice());
+const sourceParam = computed(() => sources.value.join(','));
 
-const props = defineProps({ feed: Object, audiences: Object, circles: Array, reactions: Array, reports: Array, fileLimits: Object });
+const props = defineProps({ feed: Object, audiences: Object, circles: Array, reactions: Array, reports: Array, fileLimits: Object, postKinds: Object });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const posts = ref(props.feed?.data || []);
@@ -92,6 +127,9 @@ async function sendFiles(postId) {
         try {
             const form = new FormData();
             form.append('file', f);
+            // Lane post-kinds: the length and shape of a video, so the post lands in the right view.
+            const facts = await videoFacts(f);
+            if (facts) { form.append('seconds', String(facts.seconds)); form.append('width', String(facts.width)); form.append('height', String(facts.height)); }
             const r = await csrfFetch(`/posts/${postId}/files`, { method: 'POST', headers: { Accept: 'application/json' }, body: form });
             const j = await r.json().catch(() => ({}));
             if (!r.ok) throw new Error(t('c_personal.prc_file_failed', { name: f.name, why: j.message || t('c_personal.failed') }));
@@ -100,7 +138,7 @@ async function sendFiles(postId) {
     }
 }
 async function more() {
-    const j = await call(`/feed?after=${encodeURIComponent(next.value)}`, 'GET');
+    const j = await call(`/feed?after=${encodeURIComponent(next.value)}${sourceQuery(sources.value)}`, 'GET'); // Lane feed-sources: the same sources.
     if (j) { posts.value.push(...j.data); next.value = j.next; }
 }
 async function toggle(p) {
@@ -204,16 +242,24 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
             </ul>
         </section>
 
-        <section class="app-setting-card" aria-labelledby="cpo-feed">
+        <!-- Lane feed-sources (W-0752): the sources of the feed, combined with the view below. -->
+        <FeedSourceChips v-model="sources" @loaded="onSourcesLoaded" />
+        <PostKindViews v-model="view" :sources="sourceParam" />
+        <section v-show="view === 'all'" class="app-setting-card" aria-labelledby="cpo-feed">
             <h3 id="cpo-feed">{{ t('c_personal.cpo_feed') }}</h3>
             <p v-if="lastHidden" role="status" class="muted">{{ t('c_personal.cpo_hidden') }}
                 <Btn variant="ghost" :disabled="busy" @click="unhide">{{ t('c_personal.cpo_undo') }}</Btn>
             </p>
-            <p v-if="!posts.length" class="muted">{{ t('c_personal.cpo_empty') }}</p>
+            <p v-for="q in quiet" :key="q.key" class="muted" role="status">{{ t('c_personal.fsr_quiet', { name: q.name || t(`c_personal.fsr_plain_${q.type}`), days: newDays }) }}</p>
+            <p v-if="!posts.length && sources.length" class="muted">{{ t('c_personal.fsr_empty') }}</p>
+            <p v-else-if="!posts.length" class="muted">{{ t('c_personal.cpo_empty') }}</p>
             <article v-for="p in posts" :key="p.id" class="settings-tile" :aria-label="t('c_personal.cpo_post_by', { name: p.author })">
                 <p><strong>{{ p.author }}</strong><span v-if="p.mine" class="muted"> · {{ t('c_personal.hh_you') }}</span>
                     <span class="settings-pill">{{ audienceLabel(p) }}</span> <span class="muted">{{ when(p.at) }}</span></p>
                 <p v-if="p.taken_down" class="settings-notice settings-notice--error">{{ t('c_personal.cpo_taken_down') }}</p>
+                <p v-if="p.article"><a :href="p.article.url"><strong>{{ p.article.title }}</strong></a>
+                    <span v-if="p.article.draft" class="settings-pill">{{ t('c_personal.lpo_state_draft') }}</span>
+                    <span v-if="p.article.edited" class="muted"> {{ t('c_personal.lpo_edited') }}</span></p>
                 <p style="white-space: pre-wrap">{{ p.body }}</p>
                 <PostFiles :files="p.files || []" :post-id="p.id" :mine="p.mine" @changed="place" />
                 <p v-if="p.in_square" class="muted">{{ t('c_personal.cpo_in_square') }}</p>

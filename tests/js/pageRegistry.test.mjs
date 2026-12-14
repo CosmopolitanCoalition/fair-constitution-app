@@ -121,6 +121,7 @@ const NOT_PAGES = new Set([
     // Fleet 9: data reads of the connections page and of the assistant drawer.
     '/connections/scopes', '/assistant-conversation/upkeep',
     '/workspace/media/details/state', '/broadcasts/schedules',
+    '/settings/sites/list', '/settings/articles/data', '/posts/sources',
     // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
     '/workspace/workouts/live/state',
     // Lane text-translation (W-0637): the terms of one glossary, a data read of the glossary page.
@@ -134,6 +135,10 @@ const NOT_PAGES = new Set([
     '/homes/menu',
     // Lane post-queue (W-0642): the content project files an outside post can carry, a data read of the outside posts page.
     '/workspace/posts/files',
+    // Lane long-posts (W-0749): the followers of a writer and the articles of followed writers, data reads of the articles page.
+    '/settings/articles/followers', '/settings/articles/following',
+    // Lane pay-connections (W-0750): the state of the Payments section for one holder, as data.
+    '/connections/payments/data',
 ]);
 
 /* Two kinds of address are data by their place, so they need no line above:
@@ -278,7 +283,7 @@ test('each menu is made from the rows', () => {
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17); // lane media-worker (W-0633) added /node/media-worker
     // Lane media-worker (W-0633): the media worker page is the seventeenth.
-    assert.equal(SETTINGS_NAV.length, 36);
+    assert.equal(SETTINGS_NAV.length, 38);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
 
