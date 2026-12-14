@@ -191,80 +191,55 @@ services:
       POSTGRES_USER: fc_user
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
       POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
-    # Dev rig tuning — generous memory for bulk geospatial loads, SSD cost hints.
+      # Lane db-host-settings (W-0671): pinned database settings. Empty = derived
+      # at start by docker/postgres/start.sh from the container memory limit, the
+      # cores and the disk type of the data directory. A value set in .env wins.
+      # The installers still write the memory values (PG_SHARED_BUFFERS and the
+      # rest); a key removed from .env is derived by the container instead.
+      PG_DISK_TYPE: ${PG_DISK_TYPE:-}
+      CGA_PG_HOST_SHARE_PCT: ${CGA_PG_HOST_SHARE_PCT:-}
+      PG_SHARED_BUFFERS: ${PG_SHARED_BUFFERS:-}
+      PG_EFFECTIVE_CACHE: ${PG_EFFECTIVE_CACHE:-}
+      PG_WORK_MEM: ${PG_WORK_MEM:-}
+      PG_MAINTENANCE_MEM: ${PG_MAINTENANCE_MEM:-}
+      PG_WAL_BUFFERS: ${PG_WAL_BUFFERS:-}
+      PG_MAX_CONNECTIONS: ${PG_MAX_CONNECTIONS:-}
+      PG_RANDOM_PAGE_COST: ${PG_RANDOM_PAGE_COST:-}
+      PG_EFFECTIVE_IO_CONCURRENCY: ${PG_EFFECTIVE_IO_CONCURRENCY:-}
+      PG_MAINTENANCE_IO_CONCURRENCY: ${PG_MAINTENANCE_IO_CONCURRENCY:-}
+      PG_CHECKPOINT_TIMEOUT: ${PG_CHECKPOINT_TIMEOUT:-}
+      PG_CHECKPOINT_COMPLETION_TARGET: ${PG_CHECKPOINT_COMPLETION_TARGET:-}
+      PG_MAX_WAL: ${PG_MAX_WAL:-}
+      PG_MIN_WAL: ${PG_MIN_WAL:-}
+      PG_WAL_COMPRESSION: ${PG_WAL_COMPRESSION:-}
+      PG_MAX_WORKER_PROCESSES: ${PG_MAX_WORKER_PROCESSES:-}
+      PG_MAX_PARALLEL_WORKERS: ${PG_MAX_PARALLEL_WORKERS:-}
+      PG_PARALLEL_PER_GATHER: ${PG_PARALLEL_PER_GATHER:-}
+      PG_PARALLEL_MAINTENANCE: ${PG_PARALLEL_MAINTENANCE:-}
+      PG_AUTOVACUUM_COST_LIMIT: ${PG_AUTOVACUUM_COST_LIMIT:-}
+    # Lane db-host-settings (W-0671): the start script measures the host and
+    # passes the derived settings as "-c" arguments ahead of the command below,
+    # then runs the image's own entrypoint. The measures and every value, with
+    # the input it came from, are printed to the container log (lines that
+    # start with "cga-pg-settings:") and kept in
+    # /etc/postgresql/cga-host-settings.conf inside the container. The
+    # arithmetic is docker/postgres/derive-settings.sh, pinned by
+    # tests/deploy/test_pg_host_settings.sh. Settings apply on a database
+    # restart; the memory limit above applies on container RECREATE.
     #
-    # Phase L (memory-tuned): shared_buffers dropped from 4 GB → 1 GB. We're
-    # write-heavy (ETL bulk-loads native-vertex GeoJSON) and barely re-read
-    # any pages, so a large buffer pool was wasted memory. Inserts of giant
-    # MultiPolygons (Nunavut: ~200 MB GeoJSON → multi-million-vertex geometry)
-    # need ~2–3 GB of transient operator memory for ST_GeomFromGeoJSON +
-    # ST_MakeValid + ST_Multi. With the 5 GB container cap, 4 GB of that was
-    # locked up by shared_buffers and the OS was OOM-killing the backend
-    # whenever a giant insert hit the 1 GB headroom. Dropping shared_buffers
-    # to 1 GB gives the operators ~4 GB of room — comfortable for any single
-    # feature in the world dataset.
-    #
-    # 2026-08-02 (the AUS-ADM0 kill-loop, Phase-L lesson relearned): the
-    # host-derive installer wrote a SMALLER cap (60% of host) while keeping
-    # ~1 GB buffers — headroom fell below the same giant transient and the
-    # backend kill-loop returned. Defaults now match the installers' headroom
-    # law: buffers/work_mem stay small so (cap − shared_buffers) always funds
-    # the largest single-feature insert. The ETL also ships WKB now (near-1x
-    # server transient) — GeoJSON parse trees only remain for rare fallbacks.
+    # The headroom law still holds: shared_buffers stays at most 512 MB, so
+    # (limit - shared_buffers) funds the largest single-geometry insert.
+    entrypoint: ["/bin/sh", "/cga-pg/start.sh"]
     command:
       - "postgres"
-      - "-c"
-      - "shared_buffers=${PG_SHARED_BUFFERS:-512MB}"
-      - "-c"
-      - "effective_cache_size=${PG_EFFECTIVE_CACHE:-4GB}"
-      - "-c"
-      - "work_mem=${PG_WORK_MEM:-64MB}"
-      - "-c"
-      - "maintenance_work_mem=${PG_MAINTENANCE_MEM:-512MB}"
-      - "-c"
-      - "max_wal_size=${PG_MAX_WAL:-8GB}"
-      - "-c"
-      - "min_wal_size=${PG_MIN_WAL:-1GB}"
-      - "-c"
-      - "checkpoint_completion_target=0.9"
-      - "-c"
-      - "wal_buffers=${PG_WAL_BUFFERS:-64MB}"
-      - "-c"
-      - "random_page_cost=1.1"
-      - "-c"
-      - "effective_io_concurrency=200"
-      # Derived parallel posture (lane 2G's audit, operator order
-      # 2026-08-30): workers=cores, parallel=cores/2, per_gather=2 (13
-      # concurrent lanes leave no headroom for 4-wide gathers per query),
-      # maintenance=cores/4. Env-overridable; installers derive per host.
-      # Applies on container RECREATE, not restart.
-      - "-c"
-      - "max_worker_processes=${PG_MAX_WORKER_PROCESSES:-12}"
-      - "-c"
-      - "max_parallel_workers=${PG_MAX_PARALLEL_WORKERS:-6}"
-      - "-c"
-      - "max_parallel_workers_per_gather=${PG_PARALLEL_PER_GATHER:-2}"
-      - "-c"
-      - "max_parallel_maintenance_workers=${PG_PARALLEL_MAINTENANCE:-3}"
-      # Derived (audit row, 2026-08-30): from the postgres memory cap —
-      # each connection is real memory. clamp(pg_mb/23, 100, 800): 200 on
-      # the 8 GB reference, 800 on burst iron (widens the lane universe).
-      - "-c"
-      - "max_connections=${PG_MAX_CONNECTIONS:-200}"
       - "-c"
       - "statement_timeout=0"
       - "-c"
       - "idle_in_transaction_session_timeout=0"
-      # Autovacuum derivation (audit row, 2026-08-30 — was ALTER SYSTEM on
-      # the reference box only; a fresh box must get it from code). Cost
-      # limit scales with cores: clamp(200 × cores/2, 200, 2000) — 1200 on
-      # the 12-core reference. Per-table scale factors ride the
-      # 2026_08_30_050000 migration. Installers write the env key.
-      - "-c"
-      - "autovacuum_vacuum_cost_limit=${PG_AUTOVACUUM_COST_LIMIT:-200}"
     volumes:
       - postgres_data:/var/lib/postgresql/data   # named volume — persists across rebuilds
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./docker/postgres:/cga-pg:ro              # start.sh + derive-settings.sh (W-0671)
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U fc_user -d fair_constitution"]
       interval: 5s
