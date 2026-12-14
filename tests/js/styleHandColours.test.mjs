@@ -51,6 +51,15 @@ const ALLOWED = {
         reason: 'A QR code is black modules on a white quiet zone in every theme, so a phone camera reads it.',
         colours: { '#fff': 2, '#000': 1 },
     },
+    // Desk, fleet 13 merge: files of fleets 11 that this pin first met at the merge.
+    'resources/js/Components/Media/DeckSlide.vue': {
+        reason: 'A slide is a white sheet with dark text in every theme, the same as its exported picture.',
+        colours: { '#ffffff': 1, '#111111': 1, '#eeeeee': 1 },
+    },
+    'resources/js/Components/Posts/PostKindViews.vue': {
+        reason: 'A video and a picture post sit on a black ground with white caption text over a dark band in every theme.',
+        colours: { '#000': 2, '#fff': 2, 'rgba(0, 0, 0, 0.7)': 1 },
+    },
 };
 
 test('no page or component in the covered folders holds a new hand-written colour', () => {

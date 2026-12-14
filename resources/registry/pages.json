@@ -28,6 +28,7 @@
     {"id":"workspace-inbox","href":"/workspace/inbox","label":"Inbox","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["emails","e-mail","e mail","inbox","workspace inbox"]},
     {"id":"workspace-receptionist","href":"/workspace/receptionist","label":"Receptionist","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["receptionist","workspace receptionist"]},
     {"id":"workspace-routines","href":"/workspace/routines","label":"Routines","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["routines","workspace routines"]},
+    {"id":"workspace-routine-editor","href":"/workspace/routines/editor","label":"Workflow editor","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["workflow editor","workspace routine editor","routine editor"]},
     {"id":"workspace-screen-pictures","href":"/workspace/screen-pictures","label":"Kept screen pictures","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["kept screen pictures","workspace screen pictures","screen pictures"]},
     {"id":"posts","href":"/posts","label":"Posts","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":[]},
     {"id":"outside","href":"/outside","label":"People outside the mesh","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["people outside the mesh"]},

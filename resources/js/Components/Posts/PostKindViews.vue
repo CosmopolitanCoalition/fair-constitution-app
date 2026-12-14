@@ -269,7 +269,7 @@ onBeforeUnmount(() => { if (listening && typeof document !== 'undefined') docume
     border-radius: 6px;
     overflow: hidden;
     cursor: pointer;
-    background: var(--gov-surface-2, #ddd);
+    background: var(--gov-surface-2);
 }
 .pkd-tile img { width: 100%; height: 100%; object-fit: cover; }
 .pkd-count {

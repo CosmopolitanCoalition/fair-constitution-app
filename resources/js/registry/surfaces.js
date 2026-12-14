@@ -89,6 +89,7 @@ const PAGE_ROWS = [
     { id: 'workspace-inbox', label: 'Inbox', icon: 'message-square', href: '/workspace/inbox', area: 'workspace' },
     { id: 'workspace-receptionist', label: 'Receptionist', icon: 'users', href: '/workspace/receptionist', area: 'workspace' },
     { id: 'workspace-routines', label: 'Routines', icon: 'clock', href: '/workspace/routines', area: 'workspace', labelKey: 'c_personal.prg_routines' },
+    { id: 'workspace-routine-editor', label: 'Workflow editor', icon: 'clock', href: '/workspace/routines/editor', area: 'workspace', labelKey: 'c_personal.wfe_title' },
     { id: 'workspace-screen-pictures', label: 'Kept screen pictures', icon: 'file-text', href: '/workspace/screen-pictures', area: 'workspace', labelKey: 'c_personal.prg_screen_pictures' },
     { id: 'posts', label: 'Posts', icon: 'message-square', href: '/posts', area: 'workspace', labelKey: 'c_personal.cpo_nav' },
     { id: 'outside', label: 'People outside the mesh', icon: 'users', href: '/outside', area: 'workspace', labelKey: 'c_personal.olc_nav' },

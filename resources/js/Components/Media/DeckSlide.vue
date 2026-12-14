@@ -72,7 +72,7 @@ const columns = computed(() => deckColumns(props.slide.body));
     box-sizing: border-box;
     background: #ffffff;
     color: #111111;
-    border: 1px solid var(--gov-border, #cccccc);
+    border: 1px solid var(--gov-border);
 }
 /* The text sizes follow the width of the slide box (cqw is one hundredth of that width). */
 .dck-slide__in {

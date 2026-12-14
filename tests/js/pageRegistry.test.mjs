@@ -123,7 +123,7 @@ const NOT_PAGES = new Set([
     // Fleet 9: data reads of the connections page and of the assistant drawer.
     '/connections/scopes', '/assistant-conversation/upkeep',
     '/workspace/media/details/state', '/broadcasts/schedules',
-    '/settings/watches/data', '/settings/voice-sounds/data', '/settings/assistant-voices/data', '/settings/assistant-modes/data', '/settings/assistant-modes/rooms',
+    '/settings/watches/data', '/settings/voice-sounds/data', '/settings/assistant-voices/data', '/settings/assistant-modes/data', '/settings/assistant-modes/rooms', '/workspace/routines/pack/templates', '/message-translation/status',
     '/settings/sites/list', '/settings/articles/data', '/posts/sources',
     // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
     '/workspace/workouts/live/state',
@@ -293,13 +293,8 @@ test('each menu is made from the rows', () => {
     }
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 18); // lane media-worker (W-0633) added /node/media-worker
-    // Lane media-worker (W-0633): the media worker page is the seventeenth.
-    // Lane notifier (W-0736): the Notifier page is the thirty-seventh item.
-    assert.equal(SETTINGS_NAV.length, 43);
-    // Lane dav-sync (W-0680): Phone calendar sync is the thirty-ninth.
-    assert.equal(SETTINGS_NAV.length, 39);
-    // Lane improve-lab (W-0553): the change lab page is the eighteenth.
-    assert.equal(SETTINGS_NAV.length, 38);
+    // Desk, fleet 13 merge: Phone calendar sync is the forty-fourth item.
+    assert.equal(SETTINGS_NAV.length, 44);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
 

@@ -119,5 +119,5 @@ watch(() => [offered.value, usable.value, always.value], ([o, u, a]) => {
 .trb-always { display: inline-flex; gap: .25rem; align-items: center; }
 .trb-out { margin-top: .25rem; padding-left: .5rem; border-left: 2px solid currentColor; }
 .trb-mark { font-size: .8125rem; }
-.trb-error { color: var(--danger, #b42318); }
+.trb-error { color: var(--danger); }
 </style>
