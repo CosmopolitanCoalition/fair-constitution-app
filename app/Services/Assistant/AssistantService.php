@@ -382,10 +382,13 @@ class AssistantService
             // A turn with a picture gets no tools, so words inside the picture cannot start a tool.
             'tools' => $picture !== null ? [] : $this->toolSchemas($userId),
             'picture' => $picture,
+            // Lane sec-injection (W-0657): outside text is already in the context when the screen shows text or an earlier answer used a tool.
+            'outside' => ReadContent::atStart($this->screen, $history),
         ];
 
         // The model brain makes the calls. It checks and counts a shared key on every call (AssistantKeyset).
-        return (new ModelBrain($llm))->answer($turn, fn (string $name, array $args) => $this->runTool($userId, $name, $args, 'model'));
+        // Lane sec-injection (W-0657): the brain says whether outside text was in the context when it asked for the call.
+        return (new ModelBrain($llm))->answer($turn, fn (string $name, array $args, bool $afterRead = false) => $this->runTool($userId, $name, $args, 'model', $afterRead));
     }
 
     /**
@@ -443,6 +446,7 @@ class AssistantService
         $filed = json_decode((string) ($run->turn ?? '{}'), true) ?: [];
         // A person who is not the owner gets no instructions built and no tool list: the brain refuses first.
         $owner = app(CodingAgent::class)->refusal($userId) === null;
+        // Lane sec-injection (W-0657): the agent brain says whether outside text was in its context when it asked for the call.
         $reply = app(CodingAgentBrain::class)->answer([
             'user_id' => $userId,
             'run_id' => $runId,
@@ -450,7 +454,7 @@ class AssistantService
             'history' => $owner ? $this->recentMessages(is_array($filed['history'] ?? null) ? $filed['history'] : []) : [],
             'message' => (string) $run->request,
             'tools' => $owner ? $this->toolSchemas($userId) : [],
-        ], fn (string $name, array $args) => $this->runTool($userId, $name, $args, 'agent'));
+        ], fn (string $name, array $args, bool $afterRead = false) => $this->runTool($userId, $name, $args, 'agent', $afterRead));
 
         $kept = $run->conversation_id ? DB::table('assistant_conversations')->where('id', $run->conversation_id)->where('user_id', $userId)->value('channel') : null;
         if ($kept !== null) {
@@ -516,8 +520,13 @@ class AssistantService
         return ['text' => mb_substr($text, 0, 6000), 'usage' => $used];
     }
 
-    /** @return array{text: string, mode: string, tool: ?string, denied: ?string, approval?: array<string, mixed>} */
-    private function runTool(string $userId, string $toolId, array $args, string $mode): array
+    /**
+     * $afterRead is true when outside text (a tool result, text on the screen, an earlier answer that used a tool)
+     * was in the context when the brain asked for this call (lane sec-injection, W-0657).
+     *
+     * @return array{text: string, mode: string, tool: ?string, denied: ?string, approval?: array<string, mixed>}
+     */
+    private function runTool(string $userId, string $toolId, array $args, string $mode, bool $afterRead = false): array
     {
         if ($this->guest !== null) {
             return $this->runForGuest($toolId, $args, $mode);
@@ -550,8 +559,11 @@ class AssistantService
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
             return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
         }
-        if ($d['needs_approval']) {
-            $ask = $this->askApproval($userId, $toolId, $args);
+        // Lane sec-injection (W-0657): after outside text entered the context, a call that changes something waits for a card.
+        // An order hidden in mail, a page or a post can then never act on its own.
+        $outside = $afterRead && ReadContent::changes($toolId, $args);
+        if ($d['needs_approval'] || $outside) {
+            $ask = $this->askApproval($userId, $toolId, $args, $outside);
 
             return ['text' => $ask['text'], 'mode' => $mode, 'tool' => $toolId, 'denied' => 'approval-pending', 'approval' => $ask['approval']];
         }
@@ -590,7 +602,7 @@ class AssistantService
      *
      * @return array{text: string, approval: array{id: string, title: string, detail: ?string, risk: string, expires_at: string}}
      */
-    private function askApproval(string $userId, string $toolId, array $args): array
+    private function askApproval(string $userId, string $toolId, array $args, bool $outside = false): array
     {
         $tool = ToolCatalog::find($toolId);
         $name = (string) ($tool['name'] ?? $toolId);
@@ -605,6 +617,10 @@ class AssistantService
             // A filing goes into the record, so its card is high risk: it is approved on the screen, never by a spoken word.
             if ($toolId === 'frm_file_form') {
                 $lines = app(\App\Services\Assistant\Forms\FormTools::class)->cardLines($args);
+            }
+            // Lane sec-injection (W-0657): the card says that the request came after outside text was read.
+            if ($outside) {
+                $lines[] = ReadContent::CARD_LINE;
             }
             $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => mb_substr('Run: '.$name, 0, 200),
                 'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
