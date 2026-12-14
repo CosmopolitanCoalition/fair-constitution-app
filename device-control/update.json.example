@@ -1,0 +1,9 @@
+{
+  "repo": "/path/to/the/node/code",
+  "require_signed_tag": false,
+  "restart_services": ["app", "horizon", "scheduler"],
+  "build_min_mb": 3072,
+  "health_seconds": 180,
+  "backup_room": 0.6,
+  "keep_backups": 2
+}
