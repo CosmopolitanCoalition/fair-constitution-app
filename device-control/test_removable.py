@@ -78,9 +78,13 @@ class RemovableTest(unittest.TestCase):
             f.write("hello")
         self.box = FakeBox(self.folder)
         removable.RUN = self.box
+        # The fake drive mounts in a temporary folder, so that folder stands in for /media here.
+        self.roots = removable.MOUNT_ROOTS
+        removable.MOUNT_ROOTS = self.roots + (self.folder,)
 
     def tearDown(self):
         removable.RUN = removable._run
+        removable.MOUNT_ROOTS = self.roots
         shutil.rmtree(self.folder, ignore_errors=True)
 
     def call(self, kind, body):
@@ -111,6 +115,19 @@ class RemovableTest(unittest.TestCase):
         self.assertTrue(out["ejected"])
         self.assertIn(["udisksctl", "unmount", "--no-user-interaction", "--block-device", "/dev/sdb1"], self.box.calls)
         self.assertIn(["udisksctl", "power-off", "--no-user-interaction", "--block-device", "/dev/sdb"], self.box.calls)
+
+    def test_the_boxs_own_usb_disk_is_never_listed(self):
+        # A box that starts from a USB disk: its root and its boot partition are mounted outside /media.
+        boot = {"name": "sda", "size": 1, "type": "disk", "rm": False, "hotplug": True, "tran": "usb", "children": [
+            {"name": "sda1", "fstype": "vfat", "type": "part", "mountpoint": "/boot/firmware"},
+            {"name": "sda2", "fstype": "ext4", "type": "part", "mountpoint": "/"}]}
+        real = self.box
+        removable.RUN = lambda args, timeout=15: Done(json.dumps({"blockdevices": [boot]})) if args[0] == "lsblk" else real(args, timeout)
+        code, out = self.call("drives", dict(MANAGER, action="list"))
+        self.assertEqual((code, out["drives"]), (200, []))
+        code, _ = self.call("drives", dict(GUEST, action="eject", id="sda1"))
+        self.assertEqual(code, 404)
+        self.assertFalse(any(c[0] == "udisksctl" for c in real.calls))
 
     def test_writing_needs_a_manager_who_asks_for_it(self):
         code, _ = self.call("drives", dict(GUEST, action="mount", id="sdb1"))

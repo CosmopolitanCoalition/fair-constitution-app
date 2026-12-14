@@ -35,6 +35,11 @@ KINDS = [("audio-headset", "headset"), ("audio-headphones", "headset"), ("audio-
          ("phone", "phone"), ("computer", "computer"), ("video-display", "display")]
 AUDIO_KINDS = ("speaker", "headset")
 
+# Where udisks mounts a removable drive. A disk with any file system mounted elsewhere (the root, /boot,
+# a swap area) belongs to the box itself, for example a box that starts from a USB disk: it is never listed,
+# so nobody ejects it, powers it off or reads the box's own files through it.
+MOUNT_ROOTS = ("/media/", "/run/media/", "/mnt/")
+
 DRIVE_ACTIONS = ("list", "mount", "eject", "files")
 BT_ACTIONS = ("list", "scan", "pair", "trust", "connect", "disconnect", "forget")
 
@@ -82,6 +87,20 @@ def _flag(v):
 
 # ------------------------------------------------------------------ drives
 
+def _mountpoints(node):
+    """Every mount point of a block device and of everything inside it (partitions, encrypted or LVM volumes)."""
+    for m in [node.get("mountpoint")] + list(node.get("mountpoints") or []):
+        if m:
+            yield str(m)
+    for child in node.get("children") or []:
+        yield from _mountpoints(child)
+
+
+def _box_disk(disk):
+    """True when a part of this disk is mounted outside the places removable drives go: the box's own disk."""
+    return any(not m.startswith(MOUNT_ROOTS) for m in _mountpoints(disk))
+
+
 def list_drives():
     """The removable drives: USB and hot-plugged disks and their partitions that hold a file system."""
     res = RUN(["lsblk", "--json", "--bytes", "--output", "NAME,SIZE,LABEL,FSTYPE,RM,HOTPLUG,MOUNTPOINT,TYPE,TRAN,RO"])
@@ -94,7 +113,7 @@ def list_drives():
         if disk.get("type") != "disk":
             continue
         removable = _flag(disk.get("rm")) or _flag(disk.get("hotplug")) or disk.get("tran") == "usb"
-        if not removable:
+        if not removable or _box_disk(disk):
             continue
         parts = [p for p in disk.get("children") or [] if p.get("type") == "part"]
         for node in (parts or [disk]):
