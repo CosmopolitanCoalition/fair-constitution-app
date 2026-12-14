@@ -9,6 +9,8 @@ import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+// map-sources lane (W-0610): the map data section.
+import MapSourcesSection from '@/Components/MapSources/MapSourcesSection.vue';
 
 const props = defineProps({ map: Object, is_operator: Boolean });
 const { t } = useI18n();
@@ -164,5 +166,8 @@ function whatToDo(row) {
             <p><Link href="/node/sharing">{{ t('c_personal.ncp_nodes_manage') }}</Link></p>
             <Btn variant="secondary" :disabled="loading" @click="load">{{ t('c_personal.ncp_check_again') }}</Btn>
         </section>
+
+        <!-- map-sources lane (W-0610): where the map data comes from, in order. -->
+        <MapSourcesSection />
     </SettingsShell>
 </template>

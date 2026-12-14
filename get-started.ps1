@@ -1,7 +1,6 @@
 param(
-    # Re-ask the build-dependent questions (map-data folder, etc.) on an existing
-    # box and recreate the containers so the answers take effect. Use this instead
-    # of hand-running docker commands to change where the app reads map data.
+    # Accepted for older guides. The installer no longer asks for a map-data
+    # folder (W-0610): the map data page in the app gets the map data.
     [switch]$Reconfigure,
     # Re-derive host-sized values after a resize (operator order 2026-08-30,
     # the cloud-box enabler): re-measures the host and overwrites every value
@@ -17,19 +16,19 @@ param(
 
 # Cosmopolitan Governance App - get started (Windows 10/11)
 #
-# Installs nothing by hand: it checks Docker, downloads the app, ASKS the few
-# settings that must be baked in before the containers are built (mainly: where
-# your map-data files live), starts everything, and opens the setup page.
+# Installs nothing by hand: it checks Docker, downloads the app, measures the
+# host, starts every part, and opens the setup page. It does not ask for a
+# map-data folder: the map data page in the app gets the map data.
 #
 # Run from anywhere (downloads the app for you):
 #   irm https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.ps1 | iex
 #
 # Or, if you already downloaded the code, run it from inside that folder:
 #   .\get-started.ps1              (first run, or normal start)
-#   .\get-started.ps1 -Reconfigure (change the map-data folder etc. and recreate)
+#   .\get-started.ps1 -Reconfigure (accepted for older guides; the map-data question is gone)
 #
-# Works in stock Windows PowerShell 5.1 and PowerShell 7. To preseed without any
-# prompts (automation), set $env:CGA_ARCHIVE_PATH before running.
+# Works in stock Windows PowerShell 5.1 and PowerShell 7. To point the app at a
+# map-data folder (automation), set $env:CGA_ARCHIVE_PATH before running.
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # progress bars slow downloads badly in PowerShell 5.1
@@ -111,15 +110,16 @@ function Invoke-Git {
     }
 }
 
-# Ask where the map-data files live and write ARCHIVE_PATH / PROTOMAPS_DIR into
-# .env BEFORE the containers are built, so the folder is mounted from the first
-# boot. This is the thing that otherwise forces a `docker compose up -d` recreate
-# mid-setup - settling it here removes that entirely.
+# Map data (W-0610, map-sources lane). The installer never asks for a map-data
+# folder. The map data section in the app (Settings, What runs where, Map data) shows where the map
+# data comes from, in order: this box, a linked node, the official public sources.
+# Two quiet cases still set the folder, with no question:
+#   - $env:CGA_ARCHIVE_PATH is set (automation).
+#   - The folder is still the default and a known map-data folder exists.
 function Configure-MapData([bool]$firstRun) {
     $current   = Get-EnvValue 'ARCHIVE_PATH'
     $isDefault = ($current -eq '' -or $current -eq './data/archive')
 
-    # Automation override - no prompt.
     if ($env:CGA_ARCHIVE_PATH) {
         $p = ($env:CGA_ARCHIVE_PATH.Trim().Trim('"').Trim("'") -replace '\\', '/').TrimEnd('/')
         Set-EnvValue 'ARCHIVE_PATH' $p
@@ -128,48 +128,28 @@ function Configure-MapData([bool]$firstRun) {
         return
     }
 
-    # Only ask on the first run, when it's still unset/default, or on -Reconfigure.
-    if (-not ($firstRun -or $isDefault -or $Reconfigure)) { return }
+    # A folder that is already set stays as it is.
+    if (-not $isDefault) { return }
 
-    # Detect a likely folder (a real archive has a geoBoundaries_repo subfolder).
     $candidates = @(
         'D:\fair-constitution-map-files',
         (Join-Path $HOME 'fair-constitution-map-files'),
         (Join-Path $HOME 'Downloads\fair-constitution-map-files')
     )
-    $detected = $null
     foreach ($c in $candidates) {
         # A candidate on a drive that does not exist (e.g. D:\ on a single-C: PC) makes
         # Join-Path throw a terminating DriveNotFoundException under 'Stop' - catch and skip.
         try {
             if ((Test-Path (Join-Path $c 'geoBoundaries_repo')) -or (Test-Path (Join-Path $c 'worldpop_100m_latest'))) {
-                $detected = $c; break
+                $found = ($c -replace '\\', '/').TrimEnd('/')
+                Set-EnvValue 'ARCHIVE_PATH' $found
+                Set-EnvValue 'PROTOMAPS_DIR' "$found/protomaps_pmtiles"
+                Say "      Found map-data files in $c. The app reads them from there."
+                return
             }
         } catch { }
     }
-    $default = if ($detected) { $detected } elseif (-not $isDefault) { ($current -replace '/', '\') } else { '' }
-
-    Say ''
-    Say 'Map data (boundaries + population).'
-    Write-Host '  If you have already downloaded the geoBoundaries + WorldPop files, tell me the'
-    Write-Host '  folder and the app will read them directly. Leave blank to skip - you can'
-    Write-Host '  download them later from inside the app.'
-    if ($detected) { Write-Host "  (Found a likely folder: $detected)" -ForegroundColor DarkGray }
-
-    $promptText = if ($default) { "Map data folder [$default]" } else { "Map data folder (blank to skip)" }
-    $ans = Ask $promptText $default
-
-    if ([string]::IsNullOrWhiteSpace($ans)) {
-        Say '  No folder set - point at it later with -Reconfigure, or use the in-app download.'
-        return
-    }
-    # Strip surrounding quotes first - Windows "Copy as path" wraps the path in
-    # double-quotes, which would otherwise corrupt the .env line and break the mount.
-    $ans = $ans.Trim().Trim('"').Trim("'")
-    $ans = ($ans -replace '\\', '/').TrimEnd('/')
-    Set-EnvValue 'ARCHIVE_PATH' $ans
-    Set-EnvValue 'PROTOMAPS_DIR' "$ans/protomaps_pmtiles"
-    Say "  Map-data folder set to $ans  (applied when the app starts below - no docker commands needed)."
+    Say '      Map data: open Settings, What runs where, Map data in the app. It copies the map from a linked node or the official public sources.'
 }
 
 # -- 1. Is Docker installed and running? -------------------------------------

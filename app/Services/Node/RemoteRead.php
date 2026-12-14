@@ -34,6 +34,8 @@ class RemoteRead
     public const KINDS = [
         'communities' => 'community_record',
         'community_summary' => 'community_record',
+        // map-sources lane (W-0610): does the node hold the map data. A node that serves the community record answers it.
+        'map_data' => 'community_record',
     ];
 
     /** The most rows one list answer holds. */
@@ -208,6 +210,11 @@ class RemoteRead
      */
     public static function clean(string $what, array $data): array
     {
+        // map-sources lane (W-0610): the map data answer keeps its own known fields.
+        if ($what === 'map_data') {
+            return MapSources::cleanAnswer($data);
+        }
+
         if ($what === 'communities') {
             $rows = [];
             foreach (is_array($data['communities'] ?? null) ? $data['communities'] : [] as $row) {
