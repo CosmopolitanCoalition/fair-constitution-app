@@ -775,7 +775,7 @@
    "title": "Peer links from the Sharing page"
   },
   "W-0504": {
-   "note": "Desk 2026-12-13, fleet 4. Built: one audience class decides at read time who sees a calendar, event, task list, note, contact card or profile field. Rings: me, a household, an organization, named people, a community, everyone. Default is only me. Leaving a household ends sight at once. Settings page /settings/audience. Proof: AudienceRingsTest (10 tests) on the demo box. Not built: sight for people on other nodes, a summary level (free or busy only), mail and files. Page not seen in a browser.",
+   "note": "Desk 2026-12-13, fleet 5 merged and on Defiant. One settings page at /settings/audience sets each data class per audience. AudienceClassesTest passes (7 tests). Open point: the assistant \"right now\" read of household calendars does not call the audience check; it reads household rows only.",
    "date": "2026-12-13",
    "title": "Per-item audience permissions"
   },
@@ -1049,6 +1049,41 @@
    "note": "Desk 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_160000 applied. AssistantBallotPathTest passes (8 tests). A merge fault that put the two ballot tools in the pre-approve list was repaired the same day. Stays open until one ballot is carried in the browser.",
    "date": "2026-12-13",
    "title": "Ballot path"
+  },
+  "W-0603": {
+   "note": "Desk 2026-12-13, fleet 5 merged and on Defiant. An officer adds and removes the five kinds on the organization page. Members read them in the normal lists. OrgAssetsTest passes (4 tests). Not built: rename and edit, member writes, the assistant reading organization assets, seek in a long media file. Stays open until walked in the browser.",
+   "date": "2026-12-13",
+   "title": "Organizations and sub-organizations own calendars"
+  },
+  "W-0604": {
+   "note": "Desk 2026-12-13, fleet 5 merged and on Defiant. One label model, one filter component on five lists, a project page at /labels. LabelsProjectsTest passes (5 tests). Open point: on the media page a label view is not narrowed by library. Stays open until walked in the browser.",
+   "date": "2026-12-13",
+   "title": "Labels, tags and projects"
+  },
+  "W-0605": {
+   "note": "Desk 2026-12-13, fleet 5 merged and on Defiant. Table personal_groupings holds note folders, contact books and media libraries. FoldersBooksTest passes (4 tests). Not built: copy of groupings to a second node. Stays open until walked in the browser.",
+   "date": "2026-12-13",
+   "title": "Folders for notes"
+  },
+  "W-0606": {
+   "note": "Desk 2026-12-13, fleet 5 merged and on Defiant. Several named accounts per provider for a person. ManyAccountsTest passes (4 tests). Behaviour change: removing an account now removes its copied mail, events and contacts. Not built: accounts owned by an organization. Needs two test accounts to walk.",
+   "date": "2026-12-13",
+   "title": "More than one account of the same provider"
+  },
+  "W-0607": {
+   "note": "Desk 2026-12-13, fleet 5 merged and on Defiant. A note can be locked. Unlock by passkey, authenticator code or PIN, with an idle close. A shared display never unlocks. LockedAreaTest passes (7 tests). Not built: a locked folder does not yet hide the notes inside it; the authenticator code has no count of wrong tries. Stays open.",
+   "date": "2026-12-13",
+   "title": "A locked folder or library with a second unlock"
+  },
+  "W-0608": {
+   "note": "Desk 2026-12-13, fleet 5 merged and on Defiant. The assistant check reads the locked area (AreaLockedItems). LockedAssistantTest passes (5 tests). Open point: a note that person A shared with the household and locked is still read by person B's assistant. Stays open.",
+   "date": "2026-12-13",
+   "title": "The assistant never uses a locked item"
+  },
+  "W-0609": {
+   "note": "Desk 2026-12-13, fleet 5 merged and on Defiant. Five leak test files pass (11 tests): shared display, search, notifications, copies, assistant answers. Locked items are not yet in the set. The hand walk is not done. Stays open.",
+   "date": "2026-12-13",
+   "title": "Leak tests"
   }
  }
 }
