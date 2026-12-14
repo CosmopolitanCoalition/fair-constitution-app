@@ -201,6 +201,36 @@ class MusicTools
         return null;
     }
 
+    /**
+     * The arguments of one music tool, read from the words a person typed to the assistant.
+     * Words that parse() knows give its answer. Other words give the place and the title as they
+     * were said, so the tool can answer that it does not know the room or the music.
+     *
+     * @return array<string, mixed>
+     */
+    public function words(string $userId, string $toolId, string $t, string $rest = ''): array
+    {
+        $call = rescue(fn () => $this->library->ready() && $this->rooms->ready() ? $this->parse($userId, $t) : null, null, false);
+        if (is_array($call) && $call[0] === $toolId) {
+            return $call[1];
+        }
+        if ($toolId === 'mus_find') {
+            return ['query' => $rest];
+        }
+        if ($toolId === 'mus_play') {
+            if (preg_match('/\bplay (?:my |the )?playlist (.+?)(?: (?:in|on) (?:the |my )?(.+))?$/', $t, $m)) {
+                return ['playlist' => $m[1], 'where' => $m[2] ?? ''];
+            }
+
+            return preg_match('/\bplay (.+) (?:in|on) (?:the |my )?(.+)$/', $t, $m) ? ['what' => $m[1], 'where' => $m[2]] : [];
+        }
+        if (preg_match('/\b(pause|stop|resume|play|next|skip|previous)\b.*? (?:in|on) (?:the |my )?(.+)$/', $t, $m)) {
+            return ['where' => $m[2], 'action' => ['resume' => 'play', 'skip' => 'next'][$m[1]] ?? $m[1]];
+        }
+
+        return [];
+    }
+
     /** True when the words mean the last open list, a playlist, or tracks in the music the person may hear. */
     private function knows(string $userId, string $what): bool
     {

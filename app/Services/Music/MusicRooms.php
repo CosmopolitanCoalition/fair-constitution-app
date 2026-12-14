@@ -72,6 +72,18 @@ class MusicRooms
             ->where(fn ($w) => $w->where(fn ($q) => $q->where('user_id', $viewerId)->whereNull('household_id'))
                 ->when($households !== [], fn ($q) => $q->orWhereIn('household_id', $households)))
             ->orderBy('name')->limit(self::ROOMS_MAX)->get();
+        // A room of a household is used through the speaker of the person who added it. When that
+        // person is no longer a full member of the household, the others do not see the room.
+        $still = [];
+        $rows = $rows->filter(function ($r) use ($viewerId, &$still) {
+            $owner = (string) $r->user_id;
+            if ($owner === $viewerId || $r->household_id === null) {
+                return $owner === $viewerId;
+            }
+            $still[$owner] ??= $this->audience->households($owner, true);
+
+            return in_array((string) $r->household_id, $still[$owner], true);
+        })->values();
 
         return $rows->map(fn ($r) => $this->shape($viewerId, $r))->all();
     }

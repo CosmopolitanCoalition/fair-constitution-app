@@ -350,6 +350,10 @@ class MusicLibrary
                     continue;
                 }
                 $full = $dir.DIRECTORY_SEPARATOR.$name;
+                // A name that is not valid text, or a path too long for its row, cannot be kept. It is left out, and the scan goes on.
+                if (! mb_check_encoding($name, 'UTF-8') || strlen($rel.'/'.$name) > 1000) {
+                    continue;
+                }
                 if (is_link($full)) {
                     continue;
                 }
@@ -364,7 +368,12 @@ class MusicLibrary
                     continue;
                 }
                 $read++;
-                $this->record($userId, $child, $full);
+                try {
+                    $this->record($userId, $child, $full);
+                } catch (\Throwable $e) {
+                    // One file that cannot be kept does not stop the scan of the others.
+                    report($e);
+                }
             }
             if ($i >= count($names)) {
                 array_shift($pending);
@@ -382,6 +391,15 @@ class MusicLibrary
         }
 
         return ! $done;
+    }
+
+    /** Marks a scan that could not go on, so the page does not show it as running. */
+    public function failScan(string $userId, string $why): void
+    {
+        if ($this->ready()) {
+            DB::table(self::SCANS)->where('user_id', $userId)->whereIn('state', ['queued', 'running'])
+                ->update(['state' => 'failed', 'error' => mb_substr($why, 0, 250), 'updated_at' => now()]);
+        }
     }
 
     /** Reads the tags of one file and keeps its row. A file that did not change keeps its tags. */

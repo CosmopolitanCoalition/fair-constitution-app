@@ -108,7 +108,8 @@ class Playlists
         $best = null;
         foreach ($this->visible($viewerId) as $list) {
             $have = implode(' ', MusicLibrary::words($list['name']));
-            $score = $have === $want ? 2 : (str_contains($have, $want) ? 1 : 0);
+            // Whole words only: "in" is not the playlist "Dinner".
+            $score = $have === $want ? 2 : (str_contains(' '.$have.' ', ' '.$want.' ') ? 1 : 0);
             if ($score > 0 && ($best === null || $score > $best[0])) {
                 $best = [$score, ['id' => $list['id'], 'name' => $list['name']]];
             }

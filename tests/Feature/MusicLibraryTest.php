@@ -359,6 +359,10 @@ class MusicLibraryTest extends TestCase
         $this->postJson('/workspace/music/playlists', ['name' => 'Dinner', 'tracks' => array_column($found, 'id')])->assertOk();
         $tools = app(MusicTools::class);
         $this->assertSame(['mus_play', ['what' => 'it', 'where' => 'kitchen']], $tools->parse((string) $ann->id, 'play it in the kitchen'));
+        // The typed words give the same call. A place that is not known keeps its name, so the tool can say so.
+        $this->assertSame(['what' => 'it', 'where' => 'kitchen'], $tools->words((string) $ann->id, 'mus_play', 'play it in the kitchen'));
+        $this->assertSame(['what' => 'it', 'where' => 'garage'], $tools->words((string) $ann->id, 'mus_play', 'play it in the garage'));
+        $this->assertSame(['where' => 'kitchen', 'action' => 'next'], $tools->words((string) $ann->id, 'mus_control', 'next song in the kitchen'));
         $this->assertSame('Playing Blue Moon in Kitchen.', $tools->phrase((string) $ann->id, 'play it in the kitchen'));
 
         // The speaker got the first track, then the next one in its queue, each with its own address.

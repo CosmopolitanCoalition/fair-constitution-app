@@ -33,4 +33,10 @@ class ScanMusicLibraryJob implements ShouldQueue
             self::dispatch($this->userId);
         }
     }
+
+    /** The last try failed. The scan is marked as stopped. The person starts it again from the page. */
+    public function failed(?\Throwable $e): void
+    {
+        app(MusicLibrary::class)->failScan($this->userId, 'The scan stopped before the end. Start it again.');
+    }
 }
