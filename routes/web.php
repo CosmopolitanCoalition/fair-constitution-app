@@ -2442,7 +2442,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/system/public-records/statements', [\App\Http\Controllers\System\PublicRecordsController::class, 'statement'])
         ->name('system.public-records.statements');                           // F-LEG-006
     // Lane record-translation (W-0705): a public record in the reader's language, segment review, and the node's record languages.
-    Route::get('/records/{seq}', [\App\Http\Controllers\System\RecordTranslationController::class, 'show'])->whereNumber('seq')->withoutMiddleware('auth')->name('records.read');
+    Route::get('/records/{seq}', [\App\Http\Controllers\System\RecordTranslationController::class, 'show'])->whereNumber('seq')->withoutMiddleware('auth')->middleware('throttle:120,1,rtr-page')->name('records.read');
     Route::get('/records/{seq}/read', [\App\Http\Controllers\System\RecordTranslationController::class, 'read'])->whereNumber('seq')->withoutMiddleware('auth')->middleware('throttle:120,1,rtr-read')->name('records.read.data');
     Route::post('/records/translations/{id}/review', [\App\Http\Controllers\System\RecordTranslationController::class, 'review'])->whereUuid('id')->middleware('throttle:30,1,rtr-review')->name('records.translations.review');
     Route::get('/records/translations/{id}/history', [\App\Http\Controllers\System\RecordTranslationController::class, 'history'])->whereUuid('id')->middleware('throttle:60,1,rtr-history')->name('records.translations.history');

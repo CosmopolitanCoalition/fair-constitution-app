@@ -31,6 +31,9 @@ class RecordTranslationTest extends TestCase
     /** When true the fake engine does not answer. */
     private bool $engineDown = false;
 
+    /** When true the fake engine answers with empty strings. */
+    private bool $engineEmpty = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -114,6 +117,9 @@ class RecordTranslationTest extends TestCase
         $this->calls[] = $segments;
         if ($this->engineDown) {
             return null;
+        }
+        if ($this->engineEmpty) {
+            return array_map(fn () => '', $segments);
         }
 
         return array_map(fn ($s) => '['.$to.'] '.$s, $segments);
@@ -286,6 +292,32 @@ class RecordTranslationTest extends TestCase
         $this->engineDown = false;
         $this->sweepOnce();
         $this->assertSame(0, DB::table('record_translation_memory')->whereIn('state', ['pending', 'failed'])->count());
+    }
+
+    public function test_empty_answers_count_as_attempts_and_do_not_loop(): void
+    {
+        $this->fakeEngine();
+        $this->languages(['es']);
+        config(['record_translation.attempts' => 2]);
+        $this->publish('Act 1', 'One.');
+        $this->engineEmpty = true;
+        $result = $this->sweepOnce();
+        // One call only: the run stops when a batch fills nothing.
+        $this->assertCount(1, $this->calls);
+        $this->assertSame(0, $result['filled']);
+        $this->assertSame(2, $this->pending('es'));
+        $this->sweepOnce();
+        $this->assertSame(2, DB::table('record_translation_memory')->where('state', 'failed')->count());
+    }
+
+    public function test_a_reader_who_lists_the_source_language_first_reads_the_original(): void
+    {
+        $this->fakeEngine();
+        $this->languages(['es']);
+        $record = $this->publish('Act 1 - Parks', 'The parks open at dawn.');
+        $this->sweepOnce();
+        $reader = $this->person('ana@example.test', ['en', 'es']);
+        $this->actingAs($reader)->getJson("/records/{$record->seq}/read")->assertOk()->assertJsonPath('language', 'en');
     }
 
     public function test_only_the_operator_changes_the_settings_and_everyone_reads_them(): void

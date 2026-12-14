@@ -115,21 +115,39 @@ class RecordTranslationSweep
                 $this->report($progress, $batches, $filled, $failed, $started);
                 break;
             }
-            $filled += $this->saveBatch($rows, array_values($answer), $engine->name());
+            [$done, $empty] = $this->saveBatch($rows, array_values($answer), $engine->name());
+            $filled += $done;
+            if ($empty !== []) {
+                // An empty answer for a segment counts as one attempt, so the same segments are not
+                // sent again and again in one run, and they reach the failed state at the limit.
+                $failed += $this->markAttempt(collect($empty));
+            }
             $this->report($progress, $batches, $filled, $failed, $started);
+            if ($done === 0) {
+                $note = 'The engine gave empty answers for a batch. The next sweep tries again.';
+                break;
+            }
         }
 
         return $this->finish($filled, $failed, $this->records->cappedCount(RecordTranslations::STATE_PENDING), $batches, $note);
     }
 
-    /** Saves one answered batch in one transaction. Returns the number of segments filled. */
-    private function saveBatch($rows, array $answer, string $engineName): int
+    /**
+     * Saves one answered batch in one transaction. Returns the number of segments filled and the rows
+     * that got an empty answer.
+     *
+     * @return array{0: int, 1: list<object>}
+     */
+    private function saveBatch($rows, array $answer, string $engineName): array
     {
         $done = 0;
-        DB::transaction(function () use ($rows, $answer, $engineName, &$done) {
+        $empty = [];
+        DB::transaction(function () use ($rows, $answer, $engineName, &$done, &$empty) {
             foreach ($rows->values() as $i => $row) {
                 $text = trim((string) ($answer[$i] ?? ''));
                 if ($text === '') {
+                    $empty[] = $row;
+
                     continue;
                 }
                 $taken = DB::table('record_translation_memory')->where([
@@ -147,7 +165,7 @@ class RecordTranslationSweep
             }
         });
 
-        return $done;
+        return [$done, $empty];
     }
 
     /** One more attempt on each row of a failed batch. Returns the number of rows now marked failed. */

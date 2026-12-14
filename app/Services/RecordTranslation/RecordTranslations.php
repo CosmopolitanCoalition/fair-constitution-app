@@ -254,6 +254,10 @@ class RecordTranslations
             $chosen = [app()->getLocale()];
         }
         foreach ($chosen as $code) {
+            // A reader who lists the source language before a target reads the original first.
+            if ($code === $source) {
+                return $source;
+            }
             if (is_string($code) && in_array($code, $languages, true)) {
                 return $code;
             }
