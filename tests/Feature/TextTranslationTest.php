@@ -209,7 +209,7 @@ class TextTranslationTest extends TestCase
         return DB::table('media_jobs')->where('id', $jid)->first();
     }
 
-    private function translated(string $pid, string $jobId): object
+    private function translated(string $pid, string $jobId): ?object
     {
         return DB::table('media_project_items')->where('project_id', $pid)->where('job_id', $jobId)->where('kind', 'translated_captions')->first();
     }
