@@ -199,9 +199,12 @@ class NodeCopies
             'type' => 'begin', 'copy' => $wireId, 'link' => $linkWire, 'chunks' => $chunks,
             'bytes' => (int) $copy->plain_bytes + 32 * $chunks, 'made_at' => WaitingDeliveries::iso($copy->source_made_at),
         ]);
-        $this->noteRemoved($begin);
+        $this->noteRemoved($begin, $server);
         if (($begin['state'] ?? null) === 'full') {
             return ['error' => $this->fail($copy, __('The copy home has no room for this copy. Its operator sets the space.'))] + $out;
+        }
+        if (($begin['state'] ?? null) === 'refused') {
+            return ['error' => $this->fail($copy, __('The copy home refused this copy. Its link does not allow storage there.'))] + $out;
         }
         if (($begin['state'] ?? null) !== 'ready') {
             return ['error' => __('The copy home did not answer. The next run continues.')] + $out;
@@ -215,8 +218,13 @@ class NodeCopies
                 return $out;
             }
             $offset = $index * $chunkBytes;
-            $plain = $this->pack->read($layout, (string) $copy->source_dir, $offset, (int) min($chunkBytes, $layout['total'] - $offset));
-            $sealed = NodeCopyPack::seal($key, $wireId, $index, $index === $chunks - 1, $plain);
+            try {
+                $plain = $this->pack->read($layout, (string) $copy->source_dir, $offset, (int) min($chunkBytes, $layout['total'] - $offset));
+                $sealed = NodeCopyPack::seal($key, $wireId, $index, $index === $chunks - 1, $plain);
+            } catch (\RuntimeException) {
+                // A file of the backup changed or went away during the copy. The next run sends a new copy.
+                return ['error' => $this->fail($copy, __('The backup of this copy changed or is gone. The next run sends a new copy.'))] + $out;
+            }
             $sha = hash('sha256', $sealed);
             $answer = $this->wire->post($server, NodeCareWire::COPY_PATH, [
                 'type' => 'chunk', 'copy' => $wireId, 'idx' => $index, 'sha256' => $sha, 'data' => base64_encode($sealed),
@@ -238,7 +246,7 @@ class NodeCopies
 
         $whole = NodeCopyPack::whole(DB::table('node_copy_chunks')->where('copy_id', $copy->id)->orderBy('idx')->pluck('sha256')->all());
         $finish = $this->wire->post($server, NodeCareWire::COPY_PATH, ['type' => 'finish', 'copy' => $wireId, 'chunks' => $chunks, 'whole' => $whole]);
-        $this->noteRemoved($finish);
+        $this->noteRemoved($finish, $server);
         if (($finish['state'] ?? null) === 'confirmed' && hash_equals($whole, (string) ($finish['whole'] ?? ''))) {
             DB::table('node_copies')->where('id', $copy->id)->update(['status' => 'confirmed', 'whole_sha' => $whole, 'confirmed_at' => now(), 'error' => null, 'updated_at' => now()]);
             $out['confirmed'] = true;
@@ -325,12 +333,16 @@ class NodeCopies
 
     // ── Small helpers ────────────────────────────────────────────────────────────────────────
 
-    /** Marks the copies the copy home removed to make room or to keep its set number. */
-    private function noteRemoved(?array $answer): void
+    /**
+     * Marks the copies the copy home removed to make room or to keep its set number. Only copies
+     * held on that node are marked: a copy home cannot mark a copy that another node holds.
+     */
+    private function noteRemoved(?array $answer, string $serverId): void
     {
         $removed = array_values(array_filter((array) ($answer['removed'] ?? []), fn ($w) => is_string($w) && Str::isUuid($w)));
         if ($removed !== []) {
-            DB::table('node_copies')->whereIn('wire_id', array_slice($removed, 0, 200))->where('status', '!=', 'removed')
+            $homes = DB::table('node_copy_homes')->where('peer_server_id', $serverId)->limit(self::LIST_LIMIT)->pluck('id')->all();
+            DB::table('node_copies')->whereIn('home_id', $homes)->whereIn('wire_id', array_slice($removed, 0, 200))->where('status', '!=', 'removed')
                 ->update(['status' => 'removed', 'removed_at' => now(), 'updated_at' => now()]);
         }
     }

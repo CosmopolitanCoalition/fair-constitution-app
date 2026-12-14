@@ -42,6 +42,9 @@ class NodeWatches
     /** How many rows each list on the page holds. */
     private const LIST_LIMIT = 100;
 
+    /** The most asks from one node that wait for the operator here at one time. */
+    private const PENDING_LIMIT = 20;
+
     /** Answers of the other node that end a delivery that is owed. */
     private const FINAL_ANSWERS = ['pending', 'active', 'refused', 'ended', 'not_found', 'refused_link', 'invalid'];
 
@@ -370,6 +373,10 @@ class NodeWatches
             }
 
             return [200, ['state' => (string) $existing->status]];
+        }
+        // A linked node waits for the operator with a bounded number of asks, so it cannot fill the table.
+        if (DB::table('node_watches')->where('side', 'watcher')->where('peer_server_id', $serverId)->where('status', 'pending')->count() >= self::PENDING_LIMIT) {
+            return [429, ['state' => 'busy']];
         }
         $contact = mb_substr(trim((string) ($body['contact'] ?? '')), 0, 190);
         DB::table('node_watches')->insert([

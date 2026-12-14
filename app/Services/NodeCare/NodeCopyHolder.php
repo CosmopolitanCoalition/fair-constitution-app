@@ -95,6 +95,15 @@ class NodeCopyHolder
             return [507, ['state' => 'full']];
         }
         $removed = [];
+        // The sending node sends one copy at a time under a link. A new copy under the same link
+        // means an unfinished one there was given up: it goes, so it does not hold space for ever.
+        $left = DB::table('node_copy_holdings')->where('owner_server_id', $serverId)->where('link_id', $link->id)
+            ->where('status', 'receiving')->orderBy('created_at')->limit(100)->get();
+        foreach ($left as $old) {
+            if ($this->erase($old)) {
+                $removed[] = (string) $old->wire_id;
+            }
+        }
         while ($this->held($serverId) + $bytes > $limit) {
             $oldest = DB::table('node_copy_holdings')->where('owner_server_id', $serverId)->where('status', 'complete')->orderBy('completed_at')->first();
             if ($oldest === null || ! $this->erase($oldest)) {
