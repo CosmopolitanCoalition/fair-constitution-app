@@ -455,6 +455,16 @@ Route::middleware('auth')->group(function () {
     Route::delete('/settings/voice-print', [$pas, 'delete'])->middleware('throttle:20,1,pas-print-delete')->name('settings.voice-print.delete');
 });
 
+// Lane voice-sounds (W-0731, W-0743): confirmation sounds and sentences for a person and a room, the wake words of each room box, and the sound files for a display.
+Route::middleware('auth')->group(function () {
+    $vsn = \App\Http\Controllers\Personal\VoiceSoundsController::class;
+    Route::get('/settings/voice-sounds', [$vsn, 'page'])->name('settings.voice-sounds');
+    Route::get('/settings/voice-sounds/data', [$vsn, 'data'])->middleware('throttle:60,1,jv-vsn-data')->name('settings.voice-sounds.data');
+    Route::put('/settings/voice-sounds', [$vsn, 'savePerson'])->middleware('throttle:30,1,jv-vsn-save')->name('settings.voice-sounds.save');
+    Route::put('/settings/voice-sounds/rooms/{room}', [$vsn, 'saveRoom'])->whereUuid('room')->middleware('throttle:30,1,jv-vsn-room')->name('settings.voice-sounds.room');
+    Route::get('/voice-sounds/{name}.wav', [$vsn, 'sound'])->where('name', 'wake|acknowledge|done|error|notice|dictation_start|dictation_end')->middleware('throttle:120,1,jv-vsn-sound')->name('voice-sounds.file');
+});
+
 // Send to screen (W-0591): a screen takes its next act, once. The same call marks a paired screen as online.
 Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/acts/take', [\App\Http\Controllers\Device\ScreenActController::class, 'take'])->middleware('throttle:120,1,jv-sts-take')->name('display.acts.take');
@@ -915,7 +925,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::get('/assistant/surfaces', [$n, 'surfaces'])->name('node.assistant.surfaces');
     // W-0523 - the assistant behind the drawer. W-0522 - every tool run passes AssistantAccess.
     Route::post('/assistant/chat', [\App\Http\Controllers\Node\AssistantChatController::class, 'chat'])
-        ->middleware('throttle:40,1')->name('node.assistant.chat');
+        // Lane voice-sounds (W-0731): a spoken turn on a display gets the confirm field (a sound, a sentence or both).
+        ->middleware(['throttle:40,1', \App\Http\Middleware\AttachVoiceConfirm::class.':display'])->name('node.assistant.chat');
     // W-0519 - the assistant from the first login: the first-login step, and the model the operator shares with everyone.
     Route::get('/assistant/start', [\App\Http\Controllers\Node\NodeAssistantController::class, 'start'])->name('node.assistant.start');
     Route::post('/assistant/start/done', [\App\Http\Controllers\Node\NodeAssistantController::class, 'finish'])->middleware('throttle:20,1,jv-node-assistant-start')->name('node.assistant.start.done');

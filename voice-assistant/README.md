@@ -44,7 +44,8 @@ When the person allows "Screen and voice", `pair.py` also saves the key as `~/.c
 where `kiosk/kiosk.sh` reads it in TV mode.
 
 ## What it does
-- Wake word "Hey Jarvis" (local model). The wake word during speech stops the speech.
+- Wake word "Hey Jarvis" (local model), and a model trained on the name of the box when one is set (see "Wake words" below).
+  The wake word during speech stops the speech.
 - Stop words: stop, cancel, never mind, thanks.
 - Exact commands with no model: time and date.
 - Follow-up: if the reply asks a question, the microphone stays open for six seconds.
@@ -80,3 +81,29 @@ there too (from Home Assistant or a direct connector). Then the loop does this (
   the answer has been read. The end step always runs. The node also returns the sound by itself after three minutes.
 - A room with no listening, or in its quiet hours, stays silent.
 - A satellite in no room, or a node without rooms, answers by itself as before. Set `"rooms": false` to never ask.
+
+## Short sounds in place of spoken confirmations
+The node says how to confirm each answer in the `confirm` field of its reply: a sound, a sentence, or both
+(`statecraft_voice/sounds.py`, `app/Services/Assistant/Voice/VoiceConfirm.php` on the node).
+- A device, media or screen action that worked plays the done sound and says nothing.
+- An answer that carries information is always said.
+- A failure plays the error sound, then one plain sentence.
+- A request that waits for approval plays the notice sound, then the question.
+- The wake word plays the wake sound. A stop word plays the acknowledge sound. Dictation plays its own sound at the start and at the end.
+- Under Settings, Voice sounds, a person or a room turns "say a sentence after an action" on, for a person
+  who cannot hear the difference between the tones, or turns the sounds off. Then a sentence is always said.
+- A display that takes spoken requests in its browser plays the same files. The node serves them at `/voice-sounds/<name>.wav`.
+
+The sounds are made in code: `python tools/make_sounds.py` writes `sounds/*.wav`. The script writes the same bytes
+each time, and a test checks that the committed files came from it. To change a sound, change its shape in the script
+and run it again.
+
+## Wake words
+Two settings in `settings.json` choose the wake words:
+- `wake_model`: the model trained on the name of this box, for example `"my_box"`. Empty means none.
+- `wake_aliases`: more words that also wake the box. The default is `["hey_jarvis"]`.
+
+A name is looked up as `<name>.json` in `~/.config/statecraft-voice/wakewords/`, then in `wakewords/` of this folder.
+Every word that loads wakes the box. A word whose model is missing, or does not load, is written in the log in one
+plain sentence, and the loop keeps running with the other words. The loop sends the list to the node, and
+Settings, Voice sounds, shows which words work on each box. `WAKE_WORD.md` says how to train a model for the name of a box.

@@ -9,6 +9,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import BallotCards from '@/Components/Assistant/BallotCards.vue';
 import ConversationMeter from '@/Components/Assistant/ConversationMeter.vue'; // Lane convo-upkeep (W-0631)
+import { useVoiceConfirmSounds } from '@/composables/useVoiceConfirmSounds.js'; // Lane voice-sounds (W-0731)
 
 const { t } = useI18n();
 const page = usePage();
@@ -16,6 +17,8 @@ const { isOpen, thread, listening, speechSupported, close, attach, send, decide,
 // One conversation (W-0588). The thread comes from the node. A cached thread of another person is dropped before it shows.
 attach(page.props.auth?.user?.id || null);
 watch(() => page.props.auth?.user?.id || null, id => attach(id));
+// Lane voice-sounds (W-0731): the reply to a spoken turn plays its confirmation sound on this screen.
+useVoiceConfirmSounds(thread);
 // A turn from another device shows where it came from: spoken, or the kind of device.
 const KINDS = ['phone', 'tablet', 'desktop', 'tv', 'car', 'display', 'voice'];
 function origin(m) {

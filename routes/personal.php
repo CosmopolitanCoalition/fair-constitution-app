@@ -126,7 +126,9 @@ Route::middleware('api.key:mail:send')->group(function () {
 });
 
 // The voice loop on a node posts what it heard. The reply comes from AssistantService as the key's owner.
-Route::middleware('api.key:assistant:voice')->post('/assistant/voice', [VoiceAssistantApiController::class, 'turn']);
+// Lane voice-sounds (W-0731, W-0743): the reply says how to confirm it (a sound, a sentence or both), and the loop reports its wake words.
+Route::middleware(['api.key:assistant:voice', \App\Http\Middleware\AttachVoiceConfirm::class.':voice'])->post('/assistant/voice', [VoiceAssistantApiController::class, 'turn']);
+Route::middleware('api.key:assistant:voice')->post('/assistant/wake-words', [\App\Http\Controllers\Personal\VoiceSoundsController::class, 'reportWakeWords'])->middleware('throttle:30,1,jv-vsn-wake');
 // Scheduled routine runs the room has not read aloud yet. Each is handed out once.
 Route::middleware('api.key:assistant:voice')->post('/assistant/routines/unspoken', [\App\Http\Controllers\Personal\RoutinesController::class, 'unspoken']);
 

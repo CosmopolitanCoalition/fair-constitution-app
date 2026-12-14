@@ -18,7 +18,10 @@ DEFAULTS = {
     "piper_host": "127.0.0.1", "piper_port": 10200,
     "live_port": 10301,          # streaming speech to text for the words on screen; 0 turns it off
     "dictate_max_s": 600,        # longest dictation
-    "wake_words": ["hey_jarvis"],
+    "wake_words": ["hey_jarvis"],  # older setting: its names count as aliases (wakewords.py)
+    # Lane voice-sounds (W-0743): the model trained on the name of this box, and more words that also wake it.
+    "wake_model": "",
+    "wake_aliases": ["hey_jarvis"],
     "wake_cutoff": 0.8,          # probability needed to wake
     "wake_cutoff_speaking": 0.8,  # same while the assistant speaks: its own voice is echo cancelled
     "silence_ms": 1400,          # quiet that ends a request
