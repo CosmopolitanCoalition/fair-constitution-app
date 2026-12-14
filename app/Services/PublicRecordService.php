@@ -139,6 +139,8 @@ class PublicRecordService
             $entry = $this->audit->append(...$act);
             $attributes['audit_seq'] = $this->audit->isBatching() ? null : (int) $entry->seq;
             $record = PublicRecord::create($attributes);
+            // Lane record-translation (W-0705): pending translation rows for the record languages of this node.
+            app(\App\Services\RecordTranslation\RecordTranslations::class)->queueAfterPublish($record);
 
             return $record;
         };

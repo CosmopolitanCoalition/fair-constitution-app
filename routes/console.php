@@ -70,6 +70,8 @@ Schedule::command('replication:run')->hourlyAt(45)->withoutOverlapping(240)->run
 Schedule::command('domains:check')->dailyAt('03:40')->withoutOverlapping(30)->runInBackground()->onOneServer();
 // Relays of ended links end, owed "relay ended" messages are sent again, and a tunnel settings file that exists is kept in step. No relay means one small query.
 Schedule::command('node:relay-config --refresh')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Lane record-translation (W-0705): pending segments of public records are translated in bounded batches. Nothing waiting means two small queries.
+Schedule::command('records:translate')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground()->onOneServer();
 
 // ── Autoscale pump (pull engine, 2026-07-19) ─────────────────────────────
 // THE run's only liveness root. The old self-rescheduling orchestrator tick

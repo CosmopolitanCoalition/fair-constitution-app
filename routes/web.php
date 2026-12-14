@@ -2441,6 +2441,15 @@ Route::middleware('auth')->group(function () {
         ->name('system.public-records.legislatures')->withoutMiddleware('auth'); // W-0440 typed search, public read
     Route::post('/system/public-records/statements', [\App\Http\Controllers\System\PublicRecordsController::class, 'statement'])
         ->name('system.public-records.statements');                           // F-LEG-006
+    // Lane record-translation (W-0705): a public record in the reader's language, segment review, and the node's record languages.
+    Route::get('/records/{seq}', [\App\Http\Controllers\System\RecordTranslationController::class, 'show'])->whereNumber('seq')->withoutMiddleware('auth')->name('records.read');
+    Route::get('/records/{seq}/read', [\App\Http\Controllers\System\RecordTranslationController::class, 'read'])->whereNumber('seq')->withoutMiddleware('auth')->middleware('throttle:120,1,rtr-read')->name('records.read.data');
+    Route::post('/records/translations/{id}/review', [\App\Http\Controllers\System\RecordTranslationController::class, 'review'])->whereUuid('id')->middleware('throttle:30,1,rtr-review')->name('records.translations.review');
+    Route::get('/records/translations/{id}/history', [\App\Http\Controllers\System\RecordTranslationController::class, 'history'])->whereUuid('id')->middleware('throttle:60,1,rtr-history')->name('records.translations.history');
+    Route::get('/settings/record-translation', [\App\Http\Controllers\System\RecordTranslationController::class, 'settingsPage'])->name('settings.record-translation');
+    Route::get('/settings/record-translation/data', [\App\Http\Controllers\System\RecordTranslationController::class, 'settingsData'])->middleware('throttle:60,1,rtr-data')->name('settings.record-translation.data');
+    Route::put('/settings/record-translation', [\App\Http\Controllers\System\RecordTranslationController::class, 'save'])->middleware('throttle:20,1,rtr-save')->name('settings.record-translation.save');
+    Route::post('/settings/record-translation/retry', [\App\Http\Controllers\System\RecordTranslationController::class, 'retry'])->middleware('throttle:10,1,rtr-retry')->name('settings.record-translation.retry');
     Route::get('/system/term-sync', [\App\Http\Controllers\System\TermSyncController::class, 'show'])
         ->name('system.term-sync')->withoutMiddleware('auth');
 
