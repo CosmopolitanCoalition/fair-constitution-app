@@ -57,13 +57,21 @@ class InterfacesController extends Controller
             'allowed' => ['required', Rule::in(array_keys(DevicePairing::ALLOW))],
             'name' => 'nullable|string|max:80',
             'layout' => ['nullable', Rule::in(DevicePairing::LAYOUTS)],
+            // Lane pair-surfaces (W-0532): the owner, the room and the level of the new device.
+            'owner_type' => ['nullable', Rule::in(\App\Services\Devices\DeviceIdentity::OWNERS)],
+            'owner_id' => 'nullable|uuid',
+            'room' => 'nullable|string|max:'.\App\Services\Devices\DeviceIdentity::ROOM_MAX,
+            'level' => ['nullable', Rule::in(\App\Services\Devices\DeviceIdentity::LEVELS)],
         ]);
         $uid = (string) $r->user()->id;
         $this->refuseWhenThrottled($r);
         abort_if($this->pairing->count($uid) >= DevicePairing::MAX_DEVICES, 422, 'Remove an old device first.');
+        // Lane pair-surfaces: an owner the person does not belong to is refused before the code is used.
+        abort_if(isset($d['owner_type']) && app(\App\Services\Devices\DeviceIdentity::class)->mayOwn($uid, (string) $d['owner_type'], $d['owner_id'] ?? null) === null, 422, 'The device cannot belong to that owner.');
         if (! $this->pairing->approve($uid, $d['code'], $d['allowed'], $d['name'] ?? null, $d['layout'] ?? null)) {
             $this->wrong($r);
         }
+        app(\App\Services\Devices\DeviceIdentity::class)->place($uid, $d['code'], $d);
 
         return response()->json($this->state($r), 201);
     }
@@ -117,7 +125,11 @@ class InterfacesController extends Controller
 
         return [
             'keys' => $keys,
-            'devices' => $this->pairing->devices($uid),
+            // Lane pair-surfaces (W-0532): the devices with owner, room and level, the household's devices too, and the assistant channels.
+            'devices' => app(\App\Services\Devices\DeviceIdentity::class)->devices($r->user()),
+            'owners' => app(\App\Services\Devices\DeviceIdentity::class)->owners($uid),
+            'levels' => \App\Services\Devices\DeviceIdentity::LEVELS,
+            'channels' => app(\App\Services\Devices\AssistantChannels::class)->rows($uid),
             // The phones and browsers that get notifications (W-0548). Removing one here stops its notifications.
             'notify_devices' => PhoneAppController::devices($uid),
             'scopes' => ApiKeys::SCOPES,

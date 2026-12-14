@@ -15,7 +15,7 @@ import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 
-const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, layouts: Array, code_minutes: Number, notify_devices: Array });
+const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, layouts: Array, code_minutes: Number, notify_devices: Array, owners: Array, levels: Array, channels: Array });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const state = ref({ keys: props.keys || [], devices: props.devices || [], notify: props.notify_devices || [] });
@@ -42,11 +42,11 @@ async function act(fn, done) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await fn(); if (done) notice.value = done; } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
-const take = j => { state.value = { keys: j.keys || [], devices: j.devices || [], notify: j.notify_devices || [] }; };
+const take = j => { state.value = { keys: j.keys || [], devices: j.devices || [], notify: j.notify_devices || [] }; if (j.channels) prs.value.channels = j.channels; };
 const refresh = async () => take(await call('/settings/interfaces/list', 'GET'));
 
 // Pair a device: type the code, see which device it is, pick what it may do, approve.
-const pair = ref({ code: '', allowed: 'both', name: '', layout: 'standard' });
+const pair = ref({ code: '', allowed: 'both', name: '', layout: 'standard', owner: 'person', room: '', level: '' });
 const found = ref(null);
 const checkCode = () => act(async () => {
     found.value = null;
@@ -57,11 +57,11 @@ const checkCode = () => act(async () => {
     pair.value.allowed = found.value.kind === 'voice' ? 'voice' : found.value.kind === 'tv' ? 'display' : 'both';
 });
 const approve = () => act(async () => {
-    take(await call('/settings/interfaces/pair', 'POST', pair.value));
-    pair.value = { code: '', allowed: 'both', name: '', layout: 'standard' };
+    take(await call('/settings/interfaces/pair', 'POST', prsPairBody(pair.value)));
+    pair.value = { code: '', allowed: 'both', name: '', layout: 'standard', owner: 'person', room: '', level: '' };
     found.value = null;
 }, t('c_personal.ifc_pair_done'));
-const cancelPair = () => { found.value = null; pair.value = { code: '', allowed: 'both', name: '', layout: 'standard' }; };
+const cancelPair = () => { found.value = null; pair.value = { code: '', allowed: 'both', name: '', layout: 'standard', owner: 'person', room: '', level: '' }; };
 const removeDevice = d => act(async () => take(await call(`/settings/interfaces/devices/${d.id}`, 'DELETE')), t('c_personal.ifc_device_removed'));
 // A phone or browser that gets notifications (W-0548). Removing it stops its notifications.
 const removeNotify = d => act(async () => { await call(`/settings/notifications/devices/${d.id}`, 'DELETE'); await refresh(); }, t('c_personal.phn_device_removed'));
@@ -90,6 +90,33 @@ const setExpiry = k => act(async () => {
 // The address a screen with a browser opens to pair itself.
 const pairAddress = (typeof window === 'undefined' ? '' : window.location.origin) + '/pair';
 const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
+
+// Lane pair-surfaces (W-0510, W-0532): owner, room and level of a device, revoke, send a page to one screen, and the channels.
+const prs = ref({ channels: props.channels || [], edit: {}, page: {} });
+const prsOwners = computed(() => props.owners || []);
+const prsOwnerKey = o => `${o.type}:${o.id}`;
+const prsOwnerLabel = o => (o.type === 'person' ? t('c_personal.prs_owner_me') : `${t(`c_personal.prs_owner_${o.type}`)}: ${o.name || ''}`);
+function prsPairBody(p) {
+    const body = { code: p.code, allowed: p.allowed, name: p.name, layout: p.layout, room: p.room || null };
+    const owner = prsOwners.value.find(o => prsOwnerKey(o) === p.owner);
+    if (owner && owner.type !== 'person') { body.owner_type = owner.type; body.owner_id = owner.id; }
+    if (p.level) body.level = p.level;
+    return body;
+}
+const prsTake = j => { state.value = { ...state.value, devices: j.devices || [] }; prs.value.channels = j.channels || []; };
+const prsEditOf = d => (prs.value.edit[d.id] ||= { name: d.name, room: d.room || '', level: d.level || 'S3' });
+const prsSave = d => act(async () => {
+    const e = prsEditOf(d);
+    prsTake(await call(`/settings/interfaces/devices/${d.id}`, 'PATCH', { name: e.name, room: e.room || null, level: e.level }));
+    delete prs.value.edit[d.id];
+}, t('c_personal.prs_saved'));
+const prsRevoke = d => act(async () => prsTake(await call(`/settings/interfaces/devices/${d.id}/revoke`, 'POST')), t('c_personal.ifc_device_removed'));
+const prsIsScreen = d => d.collected && (d.allowed === 'display' || d.allowed === 'both');
+const prsShow = d => act(async () => {
+    const out = await call(`/settings/interfaces/devices/${d.id}/show`, 'POST', { page: prs.value.page[d.id] || '' });
+    notice.value = out.text;
+});
+const prsOwnerOf = d => (d.owner_type === 'person' ? (d.mine ? t('c_personal.prs_owner_me') : t('c_personal.prs_owner_member')) : `${t(`c_personal.prs_owner_${d.owner_type}`)}: ${d.owner_name || ''}`);
 </script>
 
 <template>
@@ -146,6 +173,17 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
                     <legend>{{ t('c_personal.dvs_layout_legend') }}</legend>
                     <RadioGroup v-model="pair.layout" :label="t('c_personal.dvs_layout_legend')" :options="(layouts || []).map(l => ({ value: l, label: t(`c_personal.dvs_layout_${l}`) + ' · ' + t(`c_personal.dvs_layout_${l}_does`) }))" />
                 </fieldset>
+                <!-- Lane pair-surfaces: who owns the device, its room and its level. -->
+                <Field v-if="prsOwners.length > 1" :label="t('c_personal.prs_owner')"><template #control="{ id }">
+                    <select :id="id" v-model="pair.owner" class="field-input">
+                        <option v-for="o in prsOwners" :key="prsOwnerKey(o)" :value="o.type === 'person' ? 'person' : prsOwnerKey(o)">{{ prsOwnerLabel(o) }}</option>
+                    </select>
+                </template></Field>
+                <Field :label="t('c_personal.prs_room')"><template #control="{ id }"><input :id="id" v-model="pair.room" type="text" maxlength="60" autocomplete="off" :placeholder="t('c_personal.prs_room_hint')" class="field-input"></template></Field>
+                <fieldset>
+                    <legend>{{ t('c_personal.prs_level') }}</legend>
+                    <RadioGroup v-model="pair.level" :label="t('c_personal.prs_level')" :options="[{ value: '', label: t('c_personal.prs_level_auto') }, ...(levels || []).map(l => ({ value: l, label: t(`c_personal.prs_level_${l}`) }))]" />
+                </fieldset>
                 <div class="cluster">
                     <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.ifc_pair_approve') }}</Btn>
                     <Btn variant="secondary" :disabled="busy" @click="cancelPair">{{ t('c_personal.ifc_pair_cancel') }}</Btn>
@@ -165,8 +203,40 @@ const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
                         <br>
                         <span v-if="!d.collected" class="settings-pill">{{ t('c_personal.ifc_device_waiting') }}</span>
                         <span v-else class="muted">{{ d.last_seen_at ? t('c_personal.ifc_device_seen', { when: when(d.last_seen_at) }) : t('c_personal.ifc_device_never') }}</span>
+                        <!-- Lane pair-surfaces: owner, room and level, with the controls to change them. -->
+                        <br><span class="muted">{{ prsOwnerOf(d) }} · {{ d.room || t('c_personal.prs_no_room') }} · {{ t(`c_personal.prs_level_${d.level || 'S3'}`) }}</span>
+                        <details v-if="d.manage">
+                            <summary>{{ t('c_personal.prs_change') }}</summary>
+                            <form @submit.prevent="prsSave(d)">
+                                <Field :label="t('c_personal.ifc_pair_name')"><template #control="{ id }"><input :id="id" v-model="prsEditOf(d).name" type="text" maxlength="80" autocomplete="off" class="field-input"></template></Field>
+                                <Field :label="t('c_personal.prs_room')"><template #control="{ id }"><input :id="id" v-model="prsEditOf(d).room" type="text" maxlength="60" autocomplete="off" class="field-input"></template></Field>
+                                <fieldset>
+                                    <legend>{{ t('c_personal.prs_level') }}</legend>
+                                    <RadioGroup v-model="prsEditOf(d).level" :label="t('c_personal.prs_level')" :options="(levels || []).map(l => ({ value: l, label: t(`c_personal.prs_level_${l}`) }))" />
+                                </fieldset>
+                                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.prs_save') }}</Btn>
+                            </form>
+                        </details>
+                        <form v-if="prsIsScreen(d)" class="cluster" @submit.prevent="prsShow(d)">
+                            <Field :label="t('c_personal.prs_show_page')"><template #control="{ id }"><input :id="id" v-model="prs.page[d.id]" type="text" maxlength="80" autocomplete="off" :placeholder="t('c_personal.prs_show_hint')" class="field-input"></template></Field>
+                            <Btn variant="secondary" type="submit" :disabled="busy || !prs.page[d.id]">{{ t('c_personal.prs_show') }}</Btn>
+                        </form>
                     </span>
-                    <Btn variant="secondary" :disabled="busy" @click="removeDevice(d)">{{ t('c_personal.ifc_device_remove') }}</Btn>
+                    <Btn v-if="d.mine" variant="secondary" :disabled="busy" @click="removeDevice(d)">{{ t('c_personal.ifc_device_remove') }}</Btn>
+                    <Btn v-else-if="d.manage" variant="secondary" :disabled="busy" @click="prsRevoke(d)">{{ t('c_personal.ifc_device_remove') }}</Btn>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Lane pair-surfaces (W-0532): the channels that reach the assistant, with their state. -->
+        <section class="app-setting-card" aria-labelledby="prs-channels">
+            <h2 id="prs-channels">{{ t('c_personal.prs_channels_title') }}</h2>
+            <p>{{ t('c_personal.prs_channels_body') }}</p>
+            <ul class="settings-list">
+                <li v-for="c in prs.channels" :key="c.id">
+                    <strong>{{ t(`c_personal.prs_channel_${c.id}`) }}</strong>
+                    <span class="settings-pill" :class="{ 'settings-pill--ok': c.state === 'on' }">{{ t(`c_personal.prs_state_${c.state}`) }}</span>
+                    <br><span class="muted">{{ t(`c_personal.prs_reaches_${c.reaches}`) }}<template v-if="c.count"> · {{ t('c_personal.prs_count', { n: c.count }) }}</template><template v-if="c.last_used_at"> · {{ t('c_personal.ifc_device_seen', { when: when(c.last_used_at) }) }}</template></span>
                 </li>
             </ul>
         </section>
