@@ -29325,11 +29325,15 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. An officer connects an outside account for the organization on the organization page. Officers and staff with a task use it. A person who leaves cannot. Each use is in a log. OrgAccountsTest passes (3 tests). Remains: No real account has been connected. Accounts that use a stream key or a bot token are not offered for an organization yet. If the officer who added the account is deleted as a user, the stored secret goes too."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 follow-up merged and on Defiant. Accounts that use a key or a bot token (a Discord webhook, a Telegram bot, a Mastodon token, a stream key) can now be added for an organization. PostOrgJoinTest passes."
         }
       ],
       "build": "built_outside",
       "built_text": "An officer connects an outside account for the organization on the organization page. Officers and staff with a task use it. A person who leaves cannot. Each use is in a log. OrgAccountsTest passes (3 tests).",
-      "remains": "No real account has been connected. Accounts that use a stream key or a bot token are not offered for an organization yet. If the officer who added the account is deleted as a user, the stored secret goes too.",
+      "remains": "No real account has been connected. If the officer who added the account is deleted as a user, the stored secret goes too.",
       "operator_step": "Enter a developer registration for one service, then connect a test account on an organization page."
     },
     {
@@ -29360,11 +29364,15 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. A queue of outside posts at /workspace/posts with a time and an approval per item. An edit removes the approval. Nothing goes out without one. OutsidePostQueueTest passes (5 tests). Remains: You have not seen it on a screen. The queue does not yet read the organization accounts of W-0641; the follow-up joins them."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 follow-up merged and on Defiant. The post queue now sends an organization post through the organization account, and the use log holds each send. A new staff task, publishing, lets a staff member approve an organization post. PostOrgJoinTest passes (5 tests)."
         }
       ],
       "build": "built_operator",
       "built_text": "A queue of outside posts at /workspace/posts with a time and an approval per item. An edit removes the approval. Nothing goes out without one. OutsidePostQueueTest passes (5 tests).",
-      "remains": "You have not seen it on a screen. The queue does not yet read the organization accounts of W-0641; the follow-up joins them.",
+      "remains": "You have not seen it on a screen.",
       "operator_step": "Open /workspace/posts and draft three posts with times."
     },
     {
@@ -29472,11 +29480,15 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. A schedule for a room broadcast with a start time, an end time and saved targets. It uses the same start and stop as the page. ScheduledBroadcastTest passes (7 tests). Remains: No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. Two schedules of one person can overlap in one room."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 follow-up merged and on Defiant. Two schedules that overlap in one room are now refused. Scheduling for an organization uses the publishing task. An organization stream key is stored, and the broadcast code does not read it yet."
         }
       ],
       "build": "built_outside",
       "built_text": "A schedule for a room broadcast with a start time, an end time and saved targets. It uses the same start and stop as the page. ScheduledBroadcastTest passes (7 tests).",
-      "remains": "No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. Two schedules of one person can overlap in one room.",
+      "remains": "No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. The broadcast does not read an organization stream key yet.",
       "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room."
     },
     {
@@ -29507,11 +29519,15 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 11 part A merged and on Defiant. A deck in a content project: built from a concept by your model, or from a template with no model. An editor, a present view with arrow keys, and Export PDF through the print dialog. DeckFactoryTest passes (8 tests). Remains: You have not seen it on a screen. The PDF comes from the browser print dialog; no direct file. Removing a deck asks for no confirmation."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 follow-up merged and on Defiant. Removing a deck now asks first and removes its slides."
         }
       ],
       "build": "built_operator",
       "built_text": "A deck in a content project: built from a concept by your model, or from a template with no model. An editor, a present view with arrow keys, and Export PDF through the print dialog. DeckFactoryTest passes (8 tests).",
-      "remains": "You have not seen it on a screen. The PDF comes from the browser print dialog; no direct file. Removing a deck asks for no confirmation.",
+      "remains": "You have not seen it on a screen. The PDF comes from the browser print dialog; no direct file.",
       "operator_step": "Open a content project, build a deck from a few lines and export the PDF."
     },
     {
@@ -29541,8 +29557,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F11, lane 7."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 follow-up merged and on Defiant. Four assistant tools: build a deck from a note or a concept, draft posts for a project (one per connected account, fitted to each platform), set the time of a post, and read the queue. Each makes drafts only, after an approval card. No tool approves or sends. PublishToolsTest passes (13 tests). Remains: You have not asked the assistant on a screen. A draft made by the assistant holds no file; you add it on the posts page. Phrases such as \"in 2 hours\" are not read."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Four assistant tools: build a deck from a note or a concept, draft posts for a project (one per connected account, fitted to each platform), set the time of a post, and read the queue. Each makes drafts only, after an approval card. No tool approves or sends. PublishToolsTest passes (13 tests).",
+      "remains": "You have not asked the assistant on a screen. A draft made by the assistant holds no file; you add it on the posts page. Phrases such as \"in 2 hours\" are not read.",
+      "operator_step": "Ask the assistant: build a deck about <a concept>. Then: draft posts for <a project>."
     },
     {
       "id": "W-0648",
