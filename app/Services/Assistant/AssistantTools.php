@@ -36,6 +36,8 @@ class AssistantTools
         'mus_find', 'mus_play', 'mus_control',
         // Lane content-tools (W-0640).
         'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare',
+        // Lane watches (W-0737).
+        'wch_watches',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -234,6 +236,8 @@ class AssistantTools
             'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->run($userId, $permit->toolId, $args),
             // Lane content-tools (W-0640): start a cut, a translation or a preparation after approval, or say where each video project stands.
             'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => app(Content\ContentTools::class)->run($userId, $permit->toolId, $args),
+            // Lane watches (W-0737): make, list and cancel the person's own watches, from the person's words.
+            'wch_watches' => app(\App\Services\Watches\SpokenWatches::class)->tool($userId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         });
     }

@@ -51,6 +51,8 @@ class AssistantPermissionsTest extends TestCase
         'mus_find', 'mus_play', 'mus_control',
         // Lane content-tools (W-0640).
         'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare',
+        // Lane watches (W-0737).
+        'wch_watches',
     ];
 
     protected function setUp(): void

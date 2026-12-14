@@ -71,6 +71,8 @@ class ToolCatalog
         'timers' => ['name' => 'Timers and alarms', 'note' => 'Sets, reads, pauses and cancels your own timers and alarms.'],
         // Lane content-tools (W-0640).
         'content' => ['name' => 'Video projects', 'note' => 'Says where your video projects stand, and starts a cut, a translation or the preparation of a recording after you approve it.'],
+        // Lane watches (W-0737).
+        'watches' => ['name' => 'Watches', 'note' => 'Tells you when something happens: a measure crosses a value, a device changes, a timer ends or an event starts.'],
     ];
 
     /**
@@ -137,6 +139,8 @@ class ToolCatalog
         ['id' => 'ctl_translate', 'name' => 'Translate captions', 'toolkit' => 'content', 'does' => 'Start a translation of the captions or the transcript of one of your video projects into one language. Text only. It uses your own model connection. A card shows every value, and the work starts only after you approve it.', 'reads' => 'The names of the video projects you see and of their caption files and transcripts.', 'writes' => 'One translation job of the media worker for a project you own or manage, after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Translate the captions', 'Translate the subtitles', 'Translate the transcript', 'Translate my captions', 'Translate captions', 'Translate subtitles'], 'store' => null, 'state' => 'built'],
         ['id' => 'ctl_status', 'name' => 'Where is my video', 'toolkit' => 'content', 'does' => 'Say where each of your video projects stands, or the one you name, with the work in progress, its steps and the time left.', 'reads' => 'The video projects you see, their stage and their jobs.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Where is my video', 'Where are my videos', 'How is my video', 'Status of my video', 'My video projects', 'Video project status'], 'store' => null, 'state' => 'built'],
         ['id' => 'ctl_prepare', 'name' => 'Prepare a recording', 'toolkit' => 'content', 'does' => 'Start "Prepare this recording" on a recording of one of your video projects: the transcript, the list of repeated lines, the trimmed master, the audio, the captions and the thumbnails. A card shows the recording, and the work starts only after you approve it.', 'reads' => 'The names of the video projects you see and of their recordings.', 'writes' => 'The first job of the preparation for a project you own or manage, after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Prepare the recording', 'Prepare this recording', 'Prepare my recording', 'Prepare a recording'], 'store' => null, 'state' => 'built'],
+        // Lane watches (W-0737). The logic is in App\Services\Watches. The node reads the source. Nothing is written into the outside service.
+        ['id' => 'wch_watches', 'name' => 'Watches', 'toolkit' => 'watches', 'does' => 'Make, list and cancel your own watches. A watch tells you once when something happens, or every time if you say so. Give the person\'s words in text, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch.', 'reads' => 'The measures of your monitoring service, the states of your devices in Home Assistant, your timers and your calendar, as far as you let the assistant read them.', 'writes' => 'Your own watches. Nothing in the outside service.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
     ];
 
     /**
