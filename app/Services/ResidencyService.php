@@ -461,6 +461,15 @@ class ResidencyService implements ResidencyHandlerDelegate
             return 0;
         }
 
+        // Lane settings-reach (W-0709): a place that never amended the window reads
+        // its nearest amending ancestor, not the import default on its own row.
+        if (\App\Services\Settings\SettingReach::active()) {
+            $reached = app(\App\Services\Settings\SettingReach::class)
+                ->resolve((string) $claim->jurisdiction_id, 'residency_confirmation_days');
+
+            return $reached !== null ? (int) $reached : self::DEFAULT_THRESHOLD_DAYS;
+        }
+
         $own = DB::table('constitutional_settings')
             ->where('jurisdiction_id', $claim->jurisdiction_id)
             ->value('residency_confirmation_days');

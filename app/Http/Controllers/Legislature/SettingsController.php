@@ -10,6 +10,7 @@ use App\Models\ConstitutionalSettings;
 use App\Models\Legislature;
 use App\Models\SettingChange;
 use App\Services\ConstitutionalValidator;
+use App\Services\Settings\SettingReach;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -276,19 +277,39 @@ class SettingsController extends Controller
 
         $bounds = ConstitutionalValidator::SETTING_BOUNDS;
 
+        // Lane settings-reach (W-0709): when the own-settings table exists, each
+        // amendable key resolves through SettingReach, so a child shows the value
+        // of its nearest amending ancestor and names that ancestor.
+        $levelsById = [];
+        foreach ($chain as $level) {
+            $levelsById[(string) $level->id] = $level;
+        }
+        $reachKeys = SettingReach::active()
+            ? array_values(array_filter(self::REGISTER_KEYS, fn (string $k) => SettingReach::reaches($k)))
+            : [];
+        $reached = $reachKeys === [] ? [] : app(SettingReach::class)->sources($jurisdictionId, $reachKeys);
+
         $register = [];
 
         foreach (self::REGISTER_KEYS as $key) {
             $value     = null;
             $provider  = null;
 
-            foreach ($chain as $level) {
-                $row = $rowsByJurisdiction->get((string) $level->id);
+            if (array_key_exists($key, $reached)) {
+                $value    = $reached[$key]['value'];
+                $source   = $reached[$key]['source'];
+                $provider = $source !== null
+                    ? ($levelsById[$source] ?? (object) ['id' => $source, 'name' => null, 'depth' => $reached[$key]['depth']])
+                    : null;
+            } else {
+                foreach ($chain as $level) {
+                    $row = $rowsByJurisdiction->get((string) $level->id);
 
-                if ($row !== null && $row->{$key} !== null) {
-                    $value    = $row->{$key};
-                    $provider = $level;
-                    break;
+                    if ($row !== null && $row->{$key} !== null) {
+                        $value    = $row->{$key};
+                        $provider = $level;
+                        break;
+                    }
                 }
             }
 
@@ -323,6 +344,13 @@ class SettingsController extends Controller
                 'inherited_from' => $provider !== null && (int) $provider->depth > 0
                     ? ['jurisdiction_name' => $provider->name]
                     : null,
+                // Lane settings-reach: 'own' (this place), 'inherited' (from the named
+                // ancestor) or 'default' (no place in the chain holds a value).
+                'source'         => $provider === null
+                    ? ['kind' => 'default', 'jurisdiction_name' => null]
+                    : ((int) $provider->depth > 0
+                        ? ['kind' => 'inherited', 'jurisdiction_name' => $provider->name]
+                        : ['kind' => 'own', 'jurisdiction_name' => $provider->name]),
             ];
         }
 

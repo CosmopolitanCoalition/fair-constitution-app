@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Settings\SettingReach;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -29,6 +30,21 @@ class SettingsResolver
     /** Per-request memo: "<jurisdiction>:<column>" => resolved value|null. */
     private array $memo = [];
 
+    // Lane settings-reach (W-0709): when the own-settings table exists, an
+    // amendable setting resolves through SettingReach. A child that never amended
+    // it reads its nearest amending ancestor, never the import default on its own
+    // row. Other columns, and a box without the table, keep the walk below.
+    private ?SettingReach $reach = null;
+
+    private function reachFor(string $column): ?SettingReach
+    {
+        if (! SettingReach::reaches($column) || ! SettingReach::active()) {
+            return null;
+        }
+
+        return $this->reach ??= new SettingReach;
+    }
+
     /**
      * First non-null value of $column on the jurisdiction's settings row or
      * the nearest ancestor's, or null when no row in the chain carries one.
@@ -42,6 +58,10 @@ class SettingsResolver
         $key = $jurisdictionId . ':' . $column;
         if (array_key_exists($key, $this->memo)) {
             return $this->memo[$key];
+        }
+
+        if (($reach = $this->reachFor($column)) !== null) {
+            return $this->memo[$key] = $reach->resolve($jurisdictionId, $column);
         }
 
         $row = DB::selectOne(
@@ -109,6 +129,18 @@ class SettingsResolver
             return;
         }
 
+        // Lane settings-reach: the amendable columns warm in one SettingReach walk.
+        $reached = array_values(array_filter($fetch, fn (string $c) => $this->reachFor($c) !== null));
+        if ($reached !== []) {
+            foreach ($this->reach->sources($jurisdictionId, $reached) as $column => $source) {
+                $this->memo[$jurisdictionId . ':' . $column] = $source['value'];
+            }
+            $fetch = array_values(array_diff($fetch, $reached));
+            if ($fetch === []) {
+                return;
+            }
+        }
+
         $select = implode(",\n", array_map(
             static fn (string $c) => "(array_agg(cs.{$c} ORDER BY c.depth) FILTER (WHERE cs.{$c} IS NOT NULL))[1] AS {$c}",
             $fetch
@@ -142,5 +174,6 @@ class SettingsResolver
     public function flush(): void
     {
         $this->memo = [];
+        $this->reach?->flush();
     }
 }

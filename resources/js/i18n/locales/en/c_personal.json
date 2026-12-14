@@ -8671,5 +8671,9 @@
   "mls_eco_saved": "Saved.",
   "mls_eco_failed": "That did not work. Try again.",
   "mls_eco_all": "All economy achievements",
-  "mls_eco_not_yet": "Not yet earned"
+  "mls_eco_not_yet": "Not yet earned",
+  "str_source_own": "Own setting",
+  "str_source_from": "From {name}",
+  "str_source_parent": "a parent place",
+  "str_source_default": "Default value"
 }
