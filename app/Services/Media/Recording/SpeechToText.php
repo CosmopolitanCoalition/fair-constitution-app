@@ -21,7 +21,7 @@ final class SpeechToText
     /** The bare name of the program. A name with a folder or a space in it is not used. */
     public static function program(): string
     {
-        $name = trim((string) env('CGA_MEDIA_STT_PROGRAM', ''));
+        $name = trim((string) \App\Services\Media\Worker\MediaWorkerEnv::get('CGA_MEDIA_STT_PROGRAM', ''));
 
         return preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $name) ? $name : self::DEFAULT_PROGRAM;
     }
@@ -29,7 +29,7 @@ final class SpeechToText
     /** The path of the model file, or null when none is set or the file is not there. */
     public static function model(): ?string
     {
-        $path = trim((string) env('CGA_MEDIA_STT_MODEL', ''));
+        $path = trim((string) \App\Services\Media\Worker\MediaWorkerEnv::get('CGA_MEDIA_STT_MODEL', ''));
 
         return $path !== '' && is_file($path) ? $path : null;
     }

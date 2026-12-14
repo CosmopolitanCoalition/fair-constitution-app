@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Media\Cuts\CaptionCut;
 use App\Services\Media\Cuts\CutRange;
 use App\Services\Media\Projects\ContentProjects;
+use App\Services\Media\Projects\ProjectItemFiles;
 use App\Services\Media\Worker\MediaJobKinds;
 use App\Services\Media\Worker\MediaOwnerFolder;
 use Illuminate\Http\Request;
@@ -22,16 +23,7 @@ use Inertia\Inertia;
  */
 class ContentCutsController extends Controller
 {
-    /** The item kinds that are sound or video. */
-    private const MEDIA_KINDS = ['recording', 'master', 'cut'];
-
     private const CAPTION_KINDS = ['captions', 'translated_captions'];
-
-    private const TYPES = [
-        'mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm', 'mov' => 'video/quicktime', 'mkv' => 'video/x-matroska',
-        'mp3' => 'audio/mpeg', 'm4a' => 'audio/mp4', 'ogg' => 'audio/ogg', 'oga' => 'audio/ogg', 'opus' => 'audio/ogg',
-        'wav' => 'audio/wav', 'flac' => 'audio/flac',
-    ];
 
     public function __construct(private readonly ContentProjects $projects, private readonly MediaOwnerFolder $folder) {}
 
@@ -63,18 +55,15 @@ class ContentCutsController extends Controller
         ]);
     }
 
-    /** One sound or video file of the project, for the player. The browser may ask for parts of it. */
+    /**
+     * One file of a project item, for the player and the pictures: a recording, a master, a cut,
+     * an audio file or a thumbnail. The browser may ask for parts of it.
+     * Lane project-files: this is the one file route of a project. ProjectItemFiles does the sight
+     * check, the path check and the content type.
+     */
     public function file(Request $r, string $id, string $item)
     {
-        [$row, $full] = $this->located($r, $id, $item);
-        abort_unless(in_array($row->kind, self::MEDIA_KINDS, true), 404);
-        $ext = strtolower(pathinfo((string) $row->name, PATHINFO_EXTENSION));
-
-        return response()->file($full, [
-            'Content-Type' => self::TYPES[$ext] ?? 'application/octet-stream',
-            'Cache-Control' => 'private, max-age=300',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return app(ProjectItemFiles::class)->serve((string) $r->user()->getKey(), $id, $item);
     }
 
     /** One caption file of the project as WebVTT, the format a browser plays beside a video. */

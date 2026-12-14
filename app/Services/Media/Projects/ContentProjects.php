@@ -468,6 +468,13 @@ class ContentProjects
         return null;
     }
 
+    // Lane project-files: a recording that arrived in pieces (ProjectUploads) becomes an item of the project.
+    /** Adds a finished upload as a recording item. The caller checked that the person changes the project. Null, or one sentence. */
+    public function addUploadedRecording(User $user, object $project, string $name, string $rel, int $bytes): ?string
+    {
+        return $this->addItem($user, $project, 'recording', $name, $rel, $bytes);
+    }
+
     private function noFolder(string $ownerKind): string
     {
         return $ownerKind === MediaOwnerFolder::PERSON

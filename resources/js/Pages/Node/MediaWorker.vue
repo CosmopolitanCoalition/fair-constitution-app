@@ -77,6 +77,8 @@ onBeforeUnmount(() => clearInterval(timer));
             <h3 id="mwk-programs">{{ t('c_personal.mwk_programs_title') }}</h3>
             <p v-if="!missing.length" class="muted">{{ t('c_personal.mwk_programs_all') }}</p>
             <p v-else role="status" class="settings-notice">{{ t('c_personal.mwk_programs_missing', { names: missing.map(p => p.program).join(', ') }) }}</p>
+            <!-- Lane project-files: the app image carries ffmpeg and ffprobe once it is built again. -->
+            <p v-if="missing.some(p => p.program === 'ffmpeg' || p.program === 'ffprobe')" class="muted">{{ t('c_personal.pjf_rebuild_note') }}</p>
             <ul>
                 <li v-for="p in state.programs" :key="p.program">
                     <strong>{{ p.program }}</strong>

@@ -12,7 +12,7 @@ namespace App\Services\Media\Worker;
  *   piece length   the seconds of media one step handles: shorter on a small box, so a stop loses less
  *   step limit     the time limit of one step: many times the piece length, so a slow box still ends
  *
- * Every value has an env override, read at the moment of the question:
+ * Every value has an env override, read through config/media_worker.php (MediaWorkerEnv):
  *   CGA_MEDIA_JOBS, CGA_MEDIA_THREADS, CGA_MEDIA_JOB_MB, CGA_MEDIA_MEMORY_SHARE,
  *   CGA_MEDIA_CORE_RESERVE, CGA_MEDIA_SEGMENT_SECONDS, CGA_MEDIA_STEP_SECONDS.
  *
@@ -40,7 +40,7 @@ class MediaWorkerSizing
     /** The share of the container memory the media jobs may hold together, in MB. */
     public function memoryBudgetMb(): int
     {
-        $share = (float) (env('CGA_MEDIA_MEMORY_SHARE') ?: 0.5);
+        $share = (float) (MediaWorkerEnv::get('CGA_MEDIA_MEMORY_SHARE') ?: 0.5);
         $share = $share > 0.05 && $share <= 1.0 ? $share : 0.5;
 
         return max(64, (int) floor($this->host->memoryMb() * $share));
@@ -110,7 +110,7 @@ class MediaWorkerSizing
     {
         $set = [];
         foreach (['CGA_MEDIA_JOBS', 'CGA_MEDIA_THREADS', 'CGA_MEDIA_JOB_MB', 'CGA_MEDIA_MEMORY_SHARE', 'CGA_MEDIA_CORE_RESERVE', 'CGA_MEDIA_SEGMENT_SECONDS', 'CGA_MEDIA_STEP_SECONDS'] as $name) {
-            if (env($name) !== null && env($name) !== '') {
+            if (MediaWorkerEnv::isSet($name)) {
                 $set[] = $name;
             }
         }
@@ -126,7 +126,7 @@ class MediaWorkerSizing
 
     private static function envInt(string $name): ?int
     {
-        $v = env($name);
+        $v = MediaWorkerEnv::get($name);
         if ($v === null || $v === '' || ! is_numeric($v)) {
             return null;
         }
