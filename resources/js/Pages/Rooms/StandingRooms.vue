@@ -9,6 +9,8 @@ import { computed, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 defineOptions({ layout: AppShellV2 });
@@ -70,7 +72,7 @@ function move(room, step) {
             </nav>
         </header>
 
-        <p v-if="error" role="alert" class="error">{{ error }}</p>
+        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
         <p v-if="notice" role="status">{{ notice }}</p>
 
         <section class="card">
@@ -85,14 +87,15 @@ function move(room, step) {
                         <span v-if="room.in_use"> · {{ t('c_personal.mnr_rooms_in_use') }}</span>
                     </div>
                     <div v-if="state.canArrange && !room.formula" class="room-tools">
-                        <label>
-                            <span class="sr-only">{{ t('c_personal.mnr_rooms_rename_label', { name: room.name }) }}</span>
-                            <input v-model="editing[room.id]" type="text" maxlength="120" :placeholder="room.name" />
-                        </label>
-                        <button type="button" class="btn" :disabled="busy" @click="rename(room)">{{ t('c_personal.mnr_rooms_rename') }}</button>
-                        <button type="button" class="btn" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_up_label', { name: room.name })" @click="move(room, -1)">{{ t('c_personal.mnr_rooms_up') }}</button>
-                        <button type="button" class="btn" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_down_label', { name: room.name })" @click="move(room, 1)">{{ t('c_personal.mnr_rooms_down') }}</button>
-                        <button type="button" class="btn" :disabled="busy || room.in_use" @click="retire(room)">{{ t('c_personal.mnr_rooms_retire') }}</button>
+                        <Field :label="t('c_personal.mnr_rooms_rename_label', { name: room.name })">
+                            <template #control="{ id, describedBy }">
+                                <input :id="id" v-model="editing[room.id]" class="field-input" type="text" maxlength="120" :placeholder="room.name" :aria-describedby="describedBy" />
+                            </template>
+                        </Field>
+                        <Btn variant="secondary" :disabled="busy" @click="rename(room)">{{ t('c_personal.mnr_rooms_rename') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_up_label', { name: room.name })" @click="move(room, -1)">{{ t('c_personal.mnr_rooms_up') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" :aria-label="t('c_personal.mnr_rooms_down_label', { name: room.name })" @click="move(room, 1)">{{ t('c_personal.mnr_rooms_down') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy || room.in_use" @click="retire(room)">{{ t('c_personal.mnr_rooms_retire') }}</Btn>
                     </div>
                 </li>
             </ol>
@@ -102,17 +105,19 @@ function move(room, step) {
         <section v-if="state.canArrange" class="card">
             <h2>{{ t('c_personal.mnr_rooms_add_title') }}</h2>
             <form class="room-tools" @submit.prevent="add">
-                <label>
-                    {{ t('c_personal.mnr_rooms_name') }}
-                    <input v-model="newRoom.name" type="text" maxlength="120" required />
-                </label>
-                <label>
-                    {{ t('c_personal.mnr_rooms_category') }}
-                    <select v-model="newRoom.category">
-                        <option v-for="c in categories" :key="c" :value="c">{{ categoryLabel(c) }}</option>
-                    </select>
-                </label>
-                <button type="submit" class="btn btn--primary" :disabled="busy || !newRoom.name.trim()">{{ t('c_personal.mnr_rooms_add') }}</button>
+                <Field :label="t('c_personal.mnr_rooms_name')" required>
+                    <template #control="{ id, describedBy }">
+                        <input :id="id" v-model="newRoom.name" class="field-input" type="text" maxlength="120" required :aria-describedby="describedBy" />
+                    </template>
+                </Field>
+                <Field :label="t('c_personal.mnr_rooms_category')">
+                    <template #control="{ id, describedBy }">
+                        <select :id="id" v-model="newRoom.category" class="select" :aria-describedby="describedBy">
+                            <option v-for="c in categories" :key="c" :value="c">{{ categoryLabel(c) }}</option>
+                        </select>
+                    </template>
+                </Field>
+                <Btn type="submit" variant="primary" :disabled="busy || !newRoom.name.trim()">{{ t('c_personal.mnr_rooms_add') }}</Btn>
             </form>
         </section>
         <p v-else>{{ signedIn ? t('c_personal.mnr_rooms_officer_only') : t('c_personal.mnr_rooms_sign_in') }}</p>
@@ -122,9 +127,6 @@ function move(room, step) {
 <style scoped>
 .standing-rooms { max-inline-size: 60rem; margin-inline: auto; padding: var(--space-4); display: grid; gap: 1.2rem; }
 .room-list { padding-inline-start: 1.4rem; display: grid; gap: .8rem; }
-.room-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.room-tools input, .room-tools select { min-block-size: 44px; }
-.standing-rooms a, .standing-rooms .btn { min-block-size: 44px; display: inline-flex; align-items: center; }
-.error { color: var(--gov-danger, #b00020); }
-.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.room-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+.standing-rooms a { min-block-size: 44px; display: inline-flex; align-items: center; }
 </style>
