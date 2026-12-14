@@ -130,6 +130,12 @@ class CapabilityRegistryTest extends TestCase
             app(InstanceIdentityService::class)->ensureIdentity();
             $svc = app(CapabilityService::class);
             $svc->registerSelf('mesh.member'); // we will advertise this back
+            // join-approval lane (W-0615): a node that waits for approval gives no roles. This test
+            // pins learning on an accepted handshake, so the community accepts at once here.
+            if (\Illuminate\Support\Facades\Schema::hasTable('join_approval_settings')) {
+                DB::table('join_approval_settings')->insert(['id' => (string) Str::uuid(), 'kind' => 'community', 'target_id' => null,
+                    'mode' => 'open', 'seq' => 1000000, 'changed_by_user_id' => null, 'changed_by_name' => 'Capability test', 'created_at' => now()]);
+            }
 
             $peerServerId = (string) Str::uuid();
             $response = app(\App\Services\Federation\PeerService::class)->receiveHandshake([

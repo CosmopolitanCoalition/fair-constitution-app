@@ -120,7 +120,7 @@ class PeerService
      * Initiate the handshake: present OUR identity to the peer's /handshake and
      * pin the identity it returns. Promotes the peer to trust_established.
      */
-    public function initiateHandshake(FederationPeer $peer): FederationPeer
+    public function initiateHandshake(FederationPeer $peer, ?array $join = null, ?string $requesterUserId = null): FederationPeer
     {
         // The multiplex resolves the ladder by server_id, so the peer must be discovered
         // first (discover() pins the remote server_id + learns its transports). Guard with
@@ -134,6 +134,9 @@ class PeerService
         $payload['transports'] = $this->transports->selfEndpoints();
         $payload['capabilities'] = $this->capabilities->selfCapabilities(); // ★4 — advertise our role set, signed with the payload
         $payload['broker_authorizations'] = $this->brokerAuth->wire(); // ★8/A1 — advertise our broker-routing facts
+        // join-approval lane (W-0615): the handshake names the body this node asks to join. With none named it asks for the other node's community.
+        $joinApproval = app(\App\Services\Links\JoinApproval::class);
+        $payload['join'] = $joinApproval->joinBlock($join);
 
         // Handshake over the multiplex ladder (G8b) — the peer's transports learned at
         // discovery are already in the ladder, so a handshake survives a down clearnet.
@@ -172,6 +175,8 @@ class PeerService
 
         $this->audit->append('federation', 'peer.trust_established',
             ['peer_server_id' => $remoteServerId, 'url' => $peer->url, 'direction' => 'initiated'], 'WF-JUR-06');
+        // join-approval lane (W-0615): keep the other node's answer, so its later decision has a request to land on.
+        $joinApproval->recordAnswer($peer, $payload['join'], is_array($remote['join'] ?? null) ? $remote['join'] : [], $requesterUserId);
 
         return $peer;
     }
@@ -224,7 +229,7 @@ class PeerService
             (string) ($payload['url'] ?? 'the calling peer')
         );
 
-        $this->upsertTrustedPeer($serverId, $publicKey, [
+        $attrs = [
             'name' => $payload['name'] ?? null,
             'url' => $payload['url'] ?? null,
             'schema_version' => $payload['schema_version'] ?? null,
@@ -233,14 +238,39 @@ class PeerService
             'matrix_server_name' => $payload['matrix_server_name'] ?? null,
             'instance_class' => InstanceClass::normalize($payload['instance_class'] ?? null),
             'game_mode' => GameMode::normalize($payload['game_mode'] ?? null),
-        ], FederationPeer::RELATION_SOVEREIGN, 'received');
+        ];
+
+        // join-approval lane (W-0615, ruling 2026-12-13): a node this node does not know yet, or a
+        // known node with a new key, is not trusted here. Its join request waits for the body it
+        // names. A node that is known with the same key stays known.
+        $join = null;
+        $keyChange = false;
+        $gate = app(\App\Services\Links\JoinApproval::class);
+        $known = FederationPeer::query()->where('server_id', $serverId)->first();
+        if ($gate->nodeGateOn() && ! ($known !== null && $known->isTrusted() && (string) $known->public_key === $publicKey)) {
+            $keyChange = $known !== null && $known->isTrusted();
+            $join = $gate->openNodeJoin($serverId, $publicKey, (string) ($attrs['name'] ?? $attrs['url'] ?? ''), $keyChange, (array) ($payload['join'] ?? []));
+            if ($join['state'] === 'pending' && ! $keyChange) {
+                $this->upsertWaitingPeer($serverId, $publicKey, $attrs);
+            }
+        }
+        $trusted = $join === null || $join['state'] === 'approved';
+        if ($trusted) {
+            $this->upsertTrustedPeer($serverId, $publicKey, $attrs, FederationPeer::RELATION_SOVEREIGN, 'received');
+        }
 
         // Learn the introducing peer's transports (G8b), and advertise ours back so
-        // the initiator's ladder is populated symmetrically.
-        $this->transports->recordPeerTransports($serverId, (array) ($payload['transports'] ?? []));
-        $this->capabilities->recordPeerCapabilities($serverId, (array) ($payload['capabilities'] ?? []));
+        // the initiator's ladder is populated symmetrically. A node that waits for approval
+        // gives only its addresses; its roles count after approval, on its next handshake.
+        // A known node that shows a new key changes nothing here until the new key is approved.
+        if ($trusted || ($join['state'] === 'pending' && ! $keyChange)) {
+            $this->transports->recordPeerTransports($serverId, (array) ($payload['transports'] ?? []));
+        }
+        if ($trusted) {
+            $this->capabilities->recordPeerCapabilities($serverId, (array) ($payload['capabilities'] ?? []));
+        }
         $fromPeer = FederationPeer::query()->where('server_id', $serverId)->whereNull('deleted_at')->first();
-        if ($fromPeer !== null) {
+        if ($fromPeer !== null && $fromPeer->isTrusted() && $trusted) {
             $this->brokerAuth->ingest((array) ($payload['broker_authorizations'] ?? []), $fromPeer); // ★8/A1
         }
 
@@ -249,7 +279,41 @@ class PeerService
             'transports' => $this->transports->selfEndpoints(),
             'capabilities' => $this->capabilities->selfCapabilities(), // ★4 — advertise our role set back, symmetrically
             'broker_authorizations' => $this->brokerAuth->wire(), // ★8/A1 — advertise our broker-routing facts back
-        ];
+        ] + ($join !== null ? ['join' => $join] : []);
+    }
+
+    /**
+     * join-approval lane (W-0615): records a node that asked to join and waits for approval. The
+     * row holds what the node said about itself, in the "handshake" status, which is not trusted.
+     * A pinned request from it is refused until the body approves it.
+     *
+     * @param  array<string,mixed>  $attrs
+     */
+    private function upsertWaitingPeer(string $serverId, string $publicKey, array $attrs): FederationPeer
+    {
+        $peer = FederationPeer::query()->where('server_id', $serverId)->first()
+            ?? new FederationPeer(['server_id' => $serverId]);
+        $old = (array) ($peer->metadata ?? []);
+        $peer->fill([
+            'name' => $attrs['name'] ?? $peer->name,
+            'url' => $attrs['url'] ?? $peer->url ?? '',
+            'public_key' => $publicKey,
+            'relation' => $peer->relation ?: FederationPeer::RELATION_SOVEREIGN,
+            'status' => FederationPeer::STATUS_HANDSHAKE,
+            'metadata' => [
+                'schema_version' => $attrs['schema_version'] ?? null,
+                'matrix_server_name' => $attrs['matrix_server_name'] ?? ($old['matrix_server_name'] ?? null),
+                'instance_class' => $attrs['instance_class'] ?? ($old['instance_class'] ?? null),
+                'game_mode' => $attrs['game_mode'] ?? ($old['game_mode'] ?? null),
+            ],
+            'constitutional_version' => $attrs['constitutional_version'] ?? $peer->constitutional_version,
+            'app_release' => $attrs['app_release'] ?? $peer->app_release,
+        ]);
+        $peer->save();
+
+        $this->audit->append('federation', 'peer.join_requested', ['peer_server_id' => $serverId], 'WF-JUR-06');
+
+        return $peer;
     }
 
     /**

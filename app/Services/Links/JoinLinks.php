@@ -131,6 +131,8 @@ class JoinLinks
             'created_at' => now(), 'updated_at' => now(),
         ]);
         $this->record($id, 'sent', $by, null, ['kind' => $kind, 'scopes' => $scopes]);
+        // join-approval lane (W-0615): a body set to accept with no approval accepts the request at once.
+        app(JoinApproval::class)->acceptIfOpen($id, false);
 
         return null;
     }
@@ -206,6 +208,10 @@ class JoinLinks
         if ($row->status !== 'pending') {
             return 'This request is already decided.';
         }
+        // join-approval lane (W-0615): only a community request, decided by an operator, replaces the pinned key of a known node.
+        if ($approve && ($why = app(JoinApproval::class)->refusesApproval($row)) !== null) {
+            return $why;
+        }
         $asked = $this->listOf($row->scopes);
         $granted = $approve ? ($scopes === null ? $asked : array_values(array_intersect($asked, $this->cleanScopes($scopes)))) : [];
         if ($approve && $granted === []) {
@@ -213,6 +219,10 @@ class JoinLinks
         }
         $note = $note !== null && trim($note) !== '' ? mb_substr(trim($note), 0, 300) : null;
         $remote = $row->direction === 'incoming';
+        // join-approval lane (W-0615): under the household rule "adults together" a yes is recorded and the request waits for the other adults.
+        if ($approve && app(JoinApproval::class)->holdForOthers($by, $row)) {
+            return null;
+        }
 
         $done = DB::transaction(function () use ($row, $by, $approve, $granted, $note, $remote) {
             // The status check is part of the update, so two answers at the same moment make one decision.
@@ -234,6 +244,8 @@ class JoinLinks
         if (! $done) {
             return 'This request is already decided.';
         }
+        // join-approval lane (W-0615): an approved node join makes the node a known node before it is told.
+        app(JoinApproval::class)->afterDecision($row, $approve);
 
         if ($approve && $asked !== $granted) {
             $this->record((string) $row->wire_id, 'approved_narrower', $by, null, ['asked' => $asked, 'scopes' => $granted, 'note' => $note]);
@@ -417,6 +429,8 @@ class JoinLinks
             'at' => $r->created_at, 'not_told' => $r->owed !== null,
             'can_decide' => $pending && $this->onTargetSide($r, $s),
             'can_withdraw' => $pending && $this->onRequesterSide($r, $s),
+            // join-approval lane (W-0615): true when a whole node asks to join.
+            'node_join' => ! empty($r->node_join),
         ];
     }
 
@@ -469,10 +483,11 @@ class JoinLinks
             return [404, ['state' => 'not_found']];
         }
         $message = trim((string) ($body['message'] ?? ''));
+        $newId = (string) Str::uuid();
 
         try {
             DB::table('join_requests')->insert([
-                'id' => (string) Str::uuid(), 'wire_id' => $wire, 'direction' => 'incoming', 'kind' => $kind,
+                'id' => $newId, 'wire_id' => $wire, 'direction' => 'incoming', 'kind' => $kind,
                 'target_id' => $target['id'], 'target_ref' => $ref !== '' ? $ref : null, 'target_label' => $target['label'],
                 'requester_user_id' => null, 'requester_name' => $who,
                 'peer_server_id' => $server, 'peer_name' => $this->peerName($peer),
@@ -488,6 +503,10 @@ class JoinLinks
             return [200, ['state' => 'pending']];
         }
         $this->record($wire, 'received', null, $server, ['kind' => $kind, 'scopes' => $scopes, 'requester_name' => $who]);
+        // join-approval lane (W-0615): a body set to accept with no approval accepts the request at once and tells the other node.
+        if (app(JoinApproval::class)->acceptIfOpen($newId, true)) {
+            return [200, ['state' => 'approved']];
+        }
 
         return [200, ['state' => 'pending']];
     }
@@ -718,8 +737,8 @@ class JoinLinks
         return match ($kind) {
             'community' => $this->isOperator($by),
             'person' => $targetId !== null && $targetId === $me,
-            'household' => $targetId !== null && Schema::hasTable('household_members')
-                && DB::table('household_members')->where('household_id', $targetId)->where('user_id', $me)->where('role', 'head')->where('status', 'active')->exists(),
+            // join-approval lane (W-0615): the household's own rule says who decides (a head, or an adult under an adult rule).
+            'household' => $targetId !== null && app(JoinApproval::class)->householdMayDecide($me, $targetId),
             'organization' => $targetId !== null && Schema::hasTable('organizations')
                 && app(OrgDelegationService::class)->mayPerform($targetId, $by, StaffTask::MEMBERSHIP),
             default => false,
@@ -735,9 +754,8 @@ class JoinLinks
     private function standing(User $by): array
     {
         $me = (string) $by->id;
-        $households = Schema::hasTable('household_members')
-            ? DB::table('household_members')->where('user_id', $me)->where('role', 'head')->where('status', 'active')->limit(200)->pluck('household_id')->map(fn ($v) => (string) $v)->all()
-            : [];
+        // join-approval lane (W-0615): the households where this person decides by the household's rule.
+        $households = app(JoinApproval::class)->householdsIDecide($me);
         $orgs = [];
         if (Schema::hasTable('organizations')) {
             $soft = Schema::hasColumn('organizations', 'deleted_at');
@@ -941,5 +959,74 @@ class JoinLinks
         $list = is_string($value) ? json_decode($value, true) : $value;
 
         return is_array($list) ? array_values(array_filter($list, 'is_string')) : [];
+    }
+
+    // ── join-approval lane (W-0615): what JoinApproval reads and does through this class ───────
+
+    /** Finds a target on this node, the same way a request does. Null when there is none. */
+    public function targetFor(string $kind, string $ref): ?array
+    {
+        return in_array($kind, self::KINDS, true) ? $this->resolve($kind, $ref) : null;
+    }
+
+    /** Keeps the known scope names. */
+    public function scopesFrom(array $scopes): array
+    {
+        return $this->cleanScopes($scopes);
+    }
+
+    /** The households and organizations this person stands for. */
+    public function standingOf(User $by): array
+    {
+        return $this->standing($by);
+    }
+
+    /** Writes one line of the record of a request. */
+    public function writeEvent(string $wireId, string $event, ?User $actor, ?string $serverId, array $detail): void
+    {
+        $this->record($wireId, $event, $actor, $serverId, $detail);
+    }
+
+    /** The name this node shows to other nodes. */
+    public function thisNodeName(): string
+    {
+        return $this->nodeName();
+    }
+
+    /**
+     * Accepts a waiting request because its body is set to accept with no approval. The owner who
+     * chose that setting is recorded as the decider. With $tell true another node is told at once.
+     * True when the request was accepted here.
+     */
+    public function acceptBySetting(string $requestId, ?User $owner, string $note, bool $tell): bool
+    {
+        $row = $this->ready() ? DB::table('join_requests')->where('id', $requestId)->first() : null;
+        if ($row === null || $row->status !== 'pending' || ! in_array($row->direction, ['local', 'incoming'], true)) {
+            return false;
+        }
+        $granted = $this->listOf($row->scopes);
+        $owes = $row->direction === 'incoming' && $tell;
+        $done = DB::transaction(function () use ($row, $owner, $note, $granted, $owes) {
+            $changed = DB::table('join_requests')->where('id', $row->id)->where('status', 'pending')->update([
+                'status' => 'approved', 'granted_scopes' => json_encode($granted),
+                'decided_by_user_id' => $owner !== null ? (string) $owner->id : null, 'decided_by_name' => $owner !== null ? $this->nameOf($owner) : null,
+                'decision_note' => mb_substr($note, 0, 300), 'decided_at' => now(), 'owed' => $owes ? 'decision' : null, 'updated_at' => now(),
+            ]);
+            if ($changed !== 1) {
+                return false;
+            }
+            $this->makeLink($row, $granted);
+
+            return true;
+        });
+        if (! $done) {
+            return false;
+        }
+        $this->record((string) $row->wire_id, 'accepted_by_setting', $owner, null, ['scopes' => $granted]);
+        if ($owes) {
+            $this->deliverRequestRow((string) $row->id);
+        }
+
+        return true;
     }
 }

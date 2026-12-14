@@ -692,6 +692,14 @@ Route::middleware('auth')->prefix('node/connect')->group(function () {
     Route::post('/{id}/resend', [$cn, 'resend'])->whereUuid('id')->middleware('throttle:20,1,jv-node-connect-resend')->name('node.connect.resend');
 });
 
+// join-approval lane (W-0615): the page "Who may join". Anyone signed in reads it; the service lets only an owner change a place's setting.
+Route::middleware('auth')->prefix('settings/join-approval')->group(function () {
+    $ja = \App\Http\Controllers\Personal\JoinApprovalController::class;
+    Route::get('/', [$ja, 'page'])->name('settings.join-approval');
+    Route::get('/data', [$ja, 'data'])->middleware('throttle:60,1,jv-join-approval-data')->name('settings.join-approval.data');
+    Route::post('/', [$ja, 'save'])->middleware('throttle:30,1,jv-join-approval-save')->name('settings.join-approval.save');
+});
+
 // Consent ledger (W-0503): the page "What I share and what is shared with me", and the share, change, withdraw, give back and history actions.
 Route::middleware('auth')->prefix('settings/sharing')->group(function () {
     $cn = \App\Http\Controllers\Personal\ConsentController::class;
