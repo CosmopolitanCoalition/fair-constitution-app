@@ -83,6 +83,15 @@ class AttestedForwardedActor implements ResolvesForwardedActor
             throw new ForwardedWriteRefused('unknown_subject', 403);
         }
 
+        // 4. Lane sec-hostile-node (W-0658): only the subject's HOME node vouches for them. A person
+        // with no home recorded is homed here, so only this node attests them. Otherwise a linked
+        // node could attest any person of this node, with any roles, by its own key.
+        $home = (string) ($user->home_server_id ?? '');
+        $homeNode = $home !== '' ? $home : $this->identity->serverId();
+        if (strtolower($homeNode) !== strtolower((string) $attestation->issuer_server_id)) {
+            throw new ForwardedWriteRefused('issuer_is_not_the_home_of_the_subject', 403);
+        }
+
         // Authorize this one forwarded write against the attested snapshot.
         $this->context->set((string) $user->getKey(), (array) $attestation->roles);
 
@@ -109,8 +118,13 @@ class AttestedForwardedActor implements ResolvesForwardedActor
         }
 
         $peer = FederationPeer::query()->where('server_id', $issuerServerId)->first();
+        // Lane sec-hostile-node (W-0658): a node that is not linked now (waiting, ended or blocked)
+        // vouches for nobody, also when another node relays what it signed before.
+        if ($peer === null || ! $peer->isTrusted()) {
+            return null;
+        }
 
-        return $peer?->public_key !== null ? (string) $peer->public_key : null;
+        return $peer->public_key !== null ? (string) $peer->public_key : null;
     }
 
     /**

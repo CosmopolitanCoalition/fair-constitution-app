@@ -83,7 +83,11 @@ class RoleGrantController extends Controller
             return (string) $from->public_key;
         }
         $peer = FederationPeer::query()->where('server_id', $serverId)->whereNull('deleted_at')->first();
+        // Lane sec-hostile-node (W-0658): a node that is not linked now (waiting, ended or blocked) is no authority.
+        if ($peer === null || ! $peer->isTrusted()) {
+            return null;
+        }
 
-        return $peer?->public_key !== null ? (string) $peer->public_key : null;
+        return $peer->public_key !== null ? (string) $peer->public_key : null;
     }
 }

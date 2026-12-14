@@ -108,11 +108,17 @@ class SelfAddress
         if ($host === '' || $host === 'localhost' || str_ends_with($host, '.localhost')) {
             return true;
         }
+        // Lane sec-hostile-node (W-0658): a number written in another form ("2130706433", "0x7f.1",
+        // "0177.0.0.1") is not a normal address. The web client reads such forms as this machine, so
+        // each one counts as this machine. A loopback number inside an IPv6 address counts too.
         if (filter_var($host, FILTER_VALIDATE_IP) === false) {
-            return false;
+            return preg_match('/^(0x[0-9a-f]*|[0-9]+)(\.(0x[0-9a-f]*|[0-9]+)){0,3}\.?$/', $host) === 1;
+        }
+        if (str_contains($host, ':') && preg_match('/^(::ffff:|::ffff:0:|::)(\d+\.\d+\.\d+\.\d+)$/', $host, $m) === 1) {
+            $host = $m[2];
         }
 
-        return str_starts_with($host, '127.') || in_array($host, ['0.0.0.0', '::1', '::'], true);
+        return str_starts_with($host, '127.') || str_starts_with($host, '0.') || in_array($host, ['0.0.0.0', '::1', '::'], true);
     }
 
     /**

@@ -353,7 +353,9 @@ class JoinApproval
         $this->links->writeEvent($wire, 'received', null, $serverId, ['kind' => $kind, 'scopes' => $scopes, 'node_join' => true, 'key_change' => $keyChange]);
 
         // The answer rides the handshake response, so nothing is sent on its own here.
-        if ($this->acceptIfOpen($id, false)) {
+        // Lane sec-hostile-node (W-0658): a new key for a known node is never accepted by the
+        // "accept at once" setting. Otherwise any node could take the name of a linked node.
+        if (! $keyChange && $this->acceptIfOpen($id, false)) {
             $row = DB::table('join_requests')->where('id', $id)->first();
 
             return ['state' => 'approved', 'wire_id' => $wire, 'scopes' => $scopes, 'decided_by_name' => (string) ($row->decided_by_name ?? '')];

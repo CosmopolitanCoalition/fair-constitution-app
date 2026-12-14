@@ -80,7 +80,12 @@ class SyncController extends Controller
         // signature over its canonical form.
         $tail = json_decode((string) $request->getContent(), true) ?? [];
 
-        $log = $this->sync->ingestTail($peer, $tail);
+        $log = $this->sync->ingestTail($peer, is_array($tail) ? $tail : []);
+        // Lane sec-hostile-node (W-0658): a tail that failed its checks shows on the mesh health page.
+        if (str_starts_with((string) $log->result, 'rejected')) {
+            $reason = is_array($log->detail) ? (string) ($log->detail['reason'] ?? $log->result) : (string) $log->result;
+            \App\Services\Mesh\PeerRefusals::record((string) $peer->server_id, 'sync_rejected', $request->path(), mb_substr($reason, 0, 80));
+        }
 
         return response()->json([
             'result' => $log->result,

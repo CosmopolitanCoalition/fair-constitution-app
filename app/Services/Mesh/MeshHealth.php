@@ -37,7 +37,7 @@ class MeshHealth
     public function view(bool $operator): array
     {
         $out = ['ready' => Schema::hasTable('federation_peers'), 'enabled' => $this->federationOn(), 'operator' => $operator,
-            'contact_notes' => PeerContact::ready(), 'nodes' => [], 'waiting_total' => 0];
+            'contact_notes' => PeerContact::ready(), 'nodes' => [], 'waiting_total' => 0, 'refusals' => []];
         if (! $out['ready']) {
             return $out;
         }
@@ -64,6 +64,8 @@ class MeshHealth
         }
         $out['nodes'] = array_values($nodes);
         $out['waiting_total'] = array_sum(array_column($out['nodes'], 'waiting_count'));
+        // Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused, newest first.
+        $out['refusals'] = PeerRefusals::recent();
 
         return $out;
     }

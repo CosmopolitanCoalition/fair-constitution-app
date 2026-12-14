@@ -69,13 +69,24 @@ class FederationClient
     private function send(string $method, string $baseUrl, string $requestTarget, string $body, ?int $timeoutSeconds = null): Response
     {
         $timestamp = now()->timestamp;
-        $signature = $this->identity->sign(self::signingString($method, $requestTarget, $timestamp, $body));
+        // W-0658 (lane sec-hostile-node): with cga.federation_sign_v2 on, the request is signed in the
+        // second form, which names the node it is for and carries a nonce taken once only.
+        $v2 = (bool) config('cga.federation_sign_v2', false);
+        $nonce = $v2 ? bin2hex(random_bytes(16)) : '';
+        $audience = $v2 ? $this->audienceFor($baseUrl) : '';
+        $signature = $this->identity->sign($v2
+            ? PeerSignatureV2::signingString($method, $requestTarget, $timestamp, $nonce, $audience, $body)
+            : self::signingString($method, $requestTarget, $timestamp, $body));
 
         $headers = [
             'X-Federation-Server-Id' => $this->identity->serverId(),
             'X-Federation-Timestamp' => (string) $timestamp,
             'X-Federation-Signature' => $signature,
         ];
+        if ($v2) {
+            $headers[PeerSignatureV2::NONCE_HEADER] = $nonce;
+            $headers[PeerSignatureV2::AUDIENCE_HEADER] = $audience;
+        }
 
         $url = rtrim($baseUrl, '/').$requestTarget;
 
@@ -103,5 +114,26 @@ class FederationClient
         PeerContact::answered($baseUrl, $response);
 
         return $response;
+    }
+
+    /**
+     * W-0658 (lane sec-hostile-node): the server id of the known node at this address, or an empty
+     * text when no known node has it (a first contact). The address is compared with and without
+     * its last slash, as the peer table stores both forms.
+     */
+    private function audienceFor(string $baseUrl): string
+    {
+        try {
+            $url = rtrim($baseUrl, '/');
+            $server = \App\Models\FederationPeer::query()->whereIn('url', [$url, $url.'/'])->value('server_id');
+            if ($server === null && \Illuminate\Support\Facades\Schema::hasTable('federation_transports')) {
+                $server = \Illuminate\Support\Facades\DB::table('federation_transports')->where('is_self', false)
+                    ->whereIn('address', [$url, $url.'/'])->value('server_id');
+            }
+
+            return $server !== null ? (string) $server : '';
+        } catch (\Throwable) {
+            return '';
+        }
     }
 }
