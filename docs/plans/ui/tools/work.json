@@ -21688,8 +21688,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F9 (was phase N4, order 91). Blocker: none (was none). Basis: Latest note: the remaining groups are separate rows. It names no outside part."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. Each connection shows what it may be used for. A shared credential is opened only for the uses the owner gave, and the assistant and routines are refused the others. ServiceScopesTest passes (5 tests). Remains: You have not seen it on a screen. Shares made before today give connect only, so the owner must share again for the assistant to use them. A household cannot own a credential yet. The pipeline builder is now row W-0755."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Each connection shows what it may be used for. A shared credential is opened only for the uses the owner gave, and the assistant and routines are refused the others. ServiceScopesTest passes (5 tests).",
+      "remains": "You have not seen it on a screen. Shares made before today give connect only, so the owner must share again for the assistant to use them. A household cannot own a credential yet. The pipeline builder is now row W-0755.",
+      "operator_step": "Open /connections/services and read the uses on one connection."
     },
     {
       "id": "W-0510",
@@ -23504,8 +23512,15 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F9 (was phase N4, order 118). Blocker: none (was none). Basis: The latest note names no part."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. The parity page reads the feature names that are in the repository. Remains: The import of a feature package written by the home assistant is not built. No such file exists here; the other side writes it."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The parity page reads the feature names that are in the repository.",
+      "remains": "The import of a feature package written by the home assistant is not built. No such file exists here; the other side writes it."
     },
     {
       "id": "W-0537",
@@ -25175,8 +25190,15 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: the model reads the screen title, path, page text (marked as content) and recent pages, for the drawer and for a room display. Memory the user edits exists as guide notes. Not checked against each J row."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. The assistant proposes a memory from a conversation, keeps the turn it came from, and never writes memory from a shared display. AssistantMemoryContextTest (10 tests) and AssistantMemoryTest (8 tests) pass. Remains: The room voice loop is not treated as a shared display, so a spoken remember in a room is kept for the owner of that device. With keep-without-asking on, a proposal that starts in a tool result can be kept at once."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The assistant proposes a memory from a conversation, keeps the turn it came from, and never writes memory from a shared display. AssistantMemoryContextTest (10 tests) and AssistantMemoryTest (8 tests) pass.",
+      "remains": "The room voice loop is not treated as a shared display, so a spoken remember in a room is kept for the owner of that device. With keep-without-asking on, a proposal that starts in a tool result can be kept at once."
     },
     {
       "id": "W-0559",
@@ -28693,8 +28715,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F9, lane 1."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. Tables for exercises, programs, days, sessions and sets. WorkoutModelTest passes (5 tests). Remains: You have not seen it on a screen."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Tables for exercises, programs, days, sessions and sets. WorkoutModelTest passes (5 tests).",
+      "remains": "You have not seen it on a screen.",
+      "operator_step": "Open /workspace/workouts, write a program with one day and start it."
     },
     {
       "id": "W-0626",
@@ -28722,8 +28752,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F9, lane 2."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. An exercise list of 82 entries written as plain facts, with a video link field that each person fills. No outside catalogue is copied. WorkoutModelTest passes (5 tests). Remains: You have not seen it on a screen."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "An exercise list of 82 entries written as plain facts, with a video link field that each person fills. No outside catalogue is copied. WorkoutModelTest passes (5 tests).",
+      "remains": "You have not seen it on a screen.",
+      "operator_step": "Open /workspace/workouts, find an exercise and add a link to it."
     },
     {
       "id": "W-0627",
@@ -28751,8 +28789,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F9, lane 3."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. A programs page: write, copy, export to a file, import from a file, share with a household. A shared program can be started and copied by a member and changed only by its owner. WorkoutModelTest passes (5 tests). Remains: You have not seen it on a screen. Programs do not refresh on other open screens until reload."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A programs page: write, copy, export to a file, import from a file, share with a household. A shared program can be started and copied by a member and changed only by its owner. WorkoutModelTest passes (5 tests).",
+      "remains": "You have not seen it on a screen. Programs do not refresh on other open screens until reload.",
+      "operator_step": "Open /workspace/workouts, export a program, import it on a second account, and share one with the household."
     },
     {
       "id": "W-0628",
@@ -28780,8 +28826,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F9, lane 4."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. Workout mode at /workspace/workouts/live for the TV and the phone: one live workout per person, a large rest countdown, remote keys, and screens that follow each other. WorkoutModeTest passes (7 tests). Remains: It has not run on the TV with a remote. While a workout runs, the left and right keys do not move between buttons."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Workout mode at /workspace/workouts/live for the TV and the phone: one live workout per person, a large rest countdown, remote keys, and screens that follow each other. WorkoutModeTest passes (7 tests).",
+      "remains": "It has not run on the TV with a remote. While a workout runs, the left and right keys do not move between buttons.",
+      "operator_step": "Start a program on the phone, open workout mode on the TV and step through one day with the remote."
     },
     {
       "id": "W-0629",
@@ -28809,8 +28863,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F9, lane 5."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. The spoken words done, next and pause act only while the speaker has a workout running. WorkoutModeTest passes (7 tests). Remains: It has not been spoken to the room microphone. The voice service on Defiant still runs older code and needs a copy and a restart. The typed assistant does not take these words."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The spoken words done, next and pause act only while the speaker has a workout running. WorkoutModeTest passes (7 tests).",
+      "remains": "It has not been spoken to the room microphone. The voice service on Defiant still runs older code and needs a copy and a restart. The typed assistant does not take these words.",
+      "operator_step": "After the voice service is restarted: start a workout and say done, next and pause."
     },
     {
       "id": "W-0630",
@@ -28838,8 +28900,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F9, lane 6."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. A history page per exercise with past sets. WorkoutModeTest passes (7 tests). Remains: You have not seen it on a screen. History is private; there is no way yet to show it to the household."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A history page per exercise with past sets. WorkoutModeTest passes (7 tests).",
+      "remains": "You have not seen it on a screen. History is private; there is no way yet to show it to the household.",
+      "operator_step": "Finish one workout, then open an exercise from /workspace/workouts and read its history."
     },
     {
       "id": "W-0631",
@@ -28867,8 +28937,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F9, lane 7."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. The conversation folds older turns into a summary, shows a meter of its size, lets the person open and delete summaries, and keeps the guide first. ConversationUpkeepTest passes (7 tests). Remains: You have not seen it on a screen. The size of the model is one setting for the whole node, not one per model connection."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The conversation folds older turns into a summary, shows a meter of its size, lets the person open and delete summaries, and keeps the guide first. ConversationUpkeepTest passes (7 tests).",
+      "remains": "You have not seen it on a screen. The size of the model is one setting for the whole node, not one per model connection.",
+      "operator_step": "Open the assistant drawer, read the meter, and press the fold button."
     },
     {
       "id": "W-0632",
@@ -28896,8 +28974,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F9, lane 8."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 9 merged and on Defiant. A parity page at /node/parity lists the home assistant feature names from the repository, shows what Statecraft has for each, and takes a seen or not seen mark with a note. ParityPageTest passes (6 tests). Remains: You have not seen it on a screen. Only the newest mark per feature is kept. The sections for the two small boxes are a later row."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A parity page at /node/parity lists the home assistant feature names from the repository, shows what Statecraft has for each, and takes a seen or not seen mark with a note. ParityPageTest passes (6 tests).",
+      "remains": "You have not seen it on a screen. Only the newest mark per feature is kept. The sections for the two small boxes are a later row.",
+      "operator_step": "Open /node/parity as operator and mark one feature as seen."
     },
     {
       "id": "W-0633",

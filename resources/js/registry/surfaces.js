@@ -406,7 +406,7 @@ const JARVIS_MENU = [
     ['home', [['workspace-home', '⌂'], ['workspace-questions', '?']]],
     ['talk', [['workspace-jarvis', '✦'], ['workspace-voice', '●'], ['workspace-phone', '☎'], ['workspace-receptionist', '☏'],
         ['workspace-texts', '✉'], ['workspace-inbox', '✉'], ['workspace-contacts', '☺']]],
-    ['plan', [['workspace-calendar', '▦'], ['workspace-tasks', '✓'], ['workspace-notes', '✎'], ['workspace-timers', '◷']]],
+    ['plan', [['workspace-calendar', '▦'], ['workspace-tasks', '✓'], ['workspace-notes', '✎'], ['workspace-timers', '◷'], ['workspace-workouts', '◆']]],
     ['media', [['workspace-media', '▶'], ['workspace-music', '♪']]],
     ['system', [['node-health', '◔'], ['workspace-devices', '⌂'], ['workspace-pipelines', '⇄'], ['workspace-services', '⚙']]],
 ];
