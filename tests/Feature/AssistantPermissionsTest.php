@@ -55,6 +55,10 @@ class AssistantPermissionsTest extends TestCase
         'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue',
     ];
 
+        // Lane watches (W-0737).
+        'wch_watches',
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();

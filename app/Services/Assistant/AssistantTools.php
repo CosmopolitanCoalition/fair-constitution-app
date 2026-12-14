@@ -40,6 +40,10 @@ class AssistantTools
         'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue',
     ];
 
+        // Lane watches (W-0737).
+        'wch_watches',
+    ];
+
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
     private ?Locked\LockedView $lock = null;
 
@@ -242,6 +246,11 @@ class AssistantTools
             'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => app(Content\ContentTools::class)->run($userId, $permit->toolId, $args),
             // Lane publish-tools (W-0647): build a deck, draft posts or set the time of a draft after approval, or read the post queue. Nothing is approved or sent here.
             'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue' => app(Publish\PublishTools::class)->run($userId, $permit->toolId, $args),
+            default => ['text' => 'That tool is not built yet.', 'data' => []],
+        });
+
+            // Lane watches (W-0737): make, list and cancel the person's own watches, from the person's words.
+            'wch_watches' => app(\App\Services\Watches\SpokenWatches::class)->tool($userId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         });
     }

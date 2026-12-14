@@ -69,6 +69,14 @@ Route::middleware('auth')->prefix('settings/notifier')->group(function () {
     Route::post('/presence', [$ntf, 'presence'])->middleware('throttle:30,1,ntf-presence')->name('settings.notifier.presence');
     Route::post('/busy', [$ntf, 'busy'])->middleware('throttle:60,1,ntf-busy')->name('settings.notifier.busy');
 });
+// Lane watches (W-0737): the Watches page of Settings. The person's watches in one sentence each, a new watch from typed words, and cancel.
+Route::middleware('auth')->prefix('settings/watches')->group(function () {
+    $wch = \App\Http\Controllers\Personal\WatchesController::class;
+    Route::get('/', [$wch, 'page'])->name('settings.watches');
+    Route::get('/data', [$wch, 'data'])->middleware('throttle:60,1,wch-data')->name('settings.watches.data');
+    Route::post('/', [$wch, 'store'])->middleware('throttle:20,1,wch-store')->name('settings.watches.store');
+    Route::delete('/{id}', [$wch, 'cancel'])->whereUuid('id')->middleware('throttle:30,1,wch-cancel')->name('settings.watches.cancel');
+});
 
 // ── Game-as-OIDC-provider (K3-C.2) — the AUTHORIZE endpoint is the one OIDC route that needs the citizen's
 // session: behind `auth`, an unauthenticated player is sent to the game login (intended preserved) and

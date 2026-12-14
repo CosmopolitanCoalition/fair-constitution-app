@@ -75,6 +75,10 @@ class ToolCatalog
         'publishing' => ['name' => 'Decks and outside posts', 'note' => 'Builds a deck, drafts outside posts, sets the time of a draft and reads your post queue. It makes only drafts. You approve each post yourself.'],
     ];
 
+        // Lane watches (W-0737).
+        'watches' => ['name' => 'Watches', 'note' => 'Tells you when something happens: a measure crosses a value, a device changes, a timer ends or an event starts.'],
+    ];
+
     /**
      * Every tool. "class" is the safety class: R reads, W makes a change the owner can undo,
      * A asks the owner before it acts. "store" is the datastore the tool uses, if any.
@@ -144,6 +148,10 @@ class ToolCatalog
         ['id' => 'ptl_drafts', 'name' => 'Draft outside posts', 'toolkit' => 'publishing', 'does' => 'Write one draft post for each connected outside account of the owner of a content project, fitted to the rules of each platform, from the title, the description and the transcript. It uses the owner\'s own model connection; without one it makes one plain text from the title and the description. A card shows every value first. It makes only drafts: no post is approved or sent. You approve each post on the Outside posts page.', 'reads' => 'The content projects you see, their description and transcript, and the names of the outside accounts of the owner.', 'writes' => 'Draft posts in the queue of the owner, after you approve it. Never an approval and never a send.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Draft posts for', 'Draft posts', 'Write posts for', 'Draft the posts', 'Draft social posts'], 'store' => null, 'state' => 'built'],
         ['id' => 'ptl_schedule', 'name' => 'Schedule a post', 'toolkit' => 'publishing', 'does' => 'Set the publish time of one draft post: give the platform, the time in your own time zone and, when there are more drafts, a few words of the post. A card shows every value first. Only the time changes: the post is not approved and not sent, and an approved post loses its approval. You approve it on the Outside posts page.', 'reads' => 'Your open posts and those of your organizations.', 'writes' => 'The publish time of one post, after you approve it.', 'class' => 'A', 'min_surface' => 'S1', 'phrases' => ['Schedule the', 'Schedule my', 'Set the time of the'], 'store' => null, 'state' => 'built'],
         ['id' => 'ptl_queue', 'name' => 'My post queue', 'toolkit' => 'publishing', 'does' => 'Say what is in your queue of outside posts, and in the queues of your organizations, one sentence for each post: its platform, its first words, its state and its time.', 'reads' => 'Your posts that have not gone yet, and those of your organizations.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['What is in my post queue', 'My post queue', 'Post queue', 'My outside posts', 'My scheduled posts'], 'store' => null, 'state' => 'built'],
+    ];
+
+        // Lane watches (W-0737). The logic is in App\Services\Watches. The node reads the source. Nothing is written into the outside service.
+        ['id' => 'wch_watches', 'name' => 'Watches', 'toolkit' => 'watches', 'does' => 'Make, list and cancel your own watches. A watch tells you once when something happens, or every time if you say so. Give the person\'s words in text, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch.', 'reads' => 'The measures of your monitoring service, the states of your devices in Home Assistant, your timers and your calendar, as far as you let the assistant read them.', 'writes' => 'Your own watches. Nothing in the outside service.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
     ];
 
     /**

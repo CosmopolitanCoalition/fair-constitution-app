@@ -113,6 +113,8 @@ class VoiceCommands
         // Lane workout-mode (W-0629): "done", "next" and "pause" act on the speaker's live workout first. With none they go on.
         // Lane timers (W-0623): timer and alarm commands come next, so "stop" silences a ringing timer before it reaches the player.
         return (\App\Services\Workouts\SpokenWorkout::act($t) !== null ? app(\App\Services\Workouts\SpokenWorkout::class)->handle($uid, $t) : null)
+            // Lane watches (W-0737): "tell me when ...", "list my watches" and "cancel that watch". Other words go on.
+            ?? app(\App\Services\Watches\SpokenWatches::class)->handle($uid, $t, $this->tz)
             ?? app(\App\Services\Timers\SpokenTimers::class)->handle($uid, $t, $this->tz)
             ?? app(SpokenTasks::class)->handle($uid, $t, $this->tz) ?? app(SpokenRoutines::class)->handle($uid, $t, $this->tz) ?? app(SpokenTexts::class)->handle($uid, $t);
     }

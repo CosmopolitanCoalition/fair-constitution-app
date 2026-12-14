@@ -288,6 +288,11 @@ class AssistantService
             default => [],
         };
 
+            // Lane watches (W-0737): the watch commands read the person's whole words.
+            'wch_watches' => ['text' => $message],
+            default => [],
+        };
+
         return $this->runTool($userId, $best['tool'], $args, 'router');
     }
 
@@ -794,6 +799,10 @@ When the person tells you a lasting fact about themselves that will help later, 
             'ptl_deck' => ['concept' => ['type' => 'string', 'description' => 'What the deck is about, in the person\'s own words. Leave out when the deck is built from a note'], 'note' => ['type' => 'string', 'description' => 'The title of one of the person\'s notes to build from, or "this" for the note in front'], 'project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out to make a new project named from the concept']],
             'ptl_drafts' => ['project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out when the person has one project']],
             'ptl_schedule' => ['platform' => ['type' => 'string', 'description' => 'The platform of the post, for example Mastodon or YouTube'], 'time' => ['type' => 'string', 'description' => 'When to publish, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'post' => ['type' => 'string', 'description' => 'A few words of the text of the post. Needed only when there is more than one draft for that platform']],
+        ];
+
+            // Lane watches (W-0737).
+            'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

@@ -283,3 +283,6 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('broadcast_
 Schedule::command('assistant:keep-local-loaded')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane notifier (W-0736): held signals, flood summaries and digests that are due are sent. Nothing held means one small indexed read.
 Schedule::command('notifier:release')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
+// Lane watches (W-0737): the due watches are read, a bounded batch, each at the interval of its kind of source. Nothing due means one small indexed read.
+Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Services\Watches\Watches::class)->pollDue() : 0)
+    ->name('watches-poll')->everyMinute()->withoutOverlapping(5)->onOneServer();
