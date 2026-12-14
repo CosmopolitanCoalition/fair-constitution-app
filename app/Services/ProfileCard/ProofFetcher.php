@@ -51,17 +51,39 @@ class ProofFetcher
                 return ['ok' => false, 'reason' => substr($ip, 1)];
             }
 
+            // The body is taken by curl in pieces. A piece past the limit stops the read at once, so
+            // no more than the limit is ever held. The read stays on the curl handler: a streamed
+            // request would go to another handler that ignores the curl options below.
+            $buffer = '';
+            $over = false;
+            $max = self::maxBytes();
             try {
-                $options = ['stream' => true];
-                if ($ip !== null && defined('CURLOPT_RESOLVE')) {
-                    // The read goes to the number that was checked, so the name cannot change in between.
-                    $port = (int) (parse_url($url, PHP_URL_PORT) ?: 443);
-                    $options['curl'] = [CURLOPT_RESOLVE => [$host.':'.$port.':'.(str_contains($ip, ':') ? '['.$ip.']' : $ip)]];
+                $options = [];
+                if (extension_loaded('curl') && defined('CURLOPT_RESOLVE') && defined('CURLOPT_WRITEFUNCTION')) {
+                    $curl = [CURLOPT_WRITEFUNCTION => static function ($ch, string $piece) use (&$buffer, &$over, $max): int {
+                        if (strlen($buffer) + strlen($piece) > $max) {
+                            $over = true;
+
+                            return 0;
+                        }
+                        $buffer .= $piece;
+
+                        return strlen($piece);
+                    }];
+                    if ($ip !== null) {
+                        // The read goes to the number that was checked, so the name cannot change in between.
+                        $port = (int) (parse_url($url, PHP_URL_PORT) ?: 443);
+                        $curl[CURLOPT_RESOLVE] = [$host.':'.$port.':'.(str_contains($ip, ':') ? '['.$ip.']' : $ip)];
+                    }
+                    $options['curl'] = $curl;
                 }
                 $response = Http::withoutRedirecting()->withOptions($options)->timeout(10)->connectTimeout(5)
                     ->withHeaders(['Accept' => 'text/html, text/plain;q=0.9, */*;q=0.1'])->get($url);
             } catch (\Throwable) {
-                return ['ok' => false, 'reason' => 'unreachable'];
+                return ['ok' => false, 'reason' => $over ? 'too_large' : 'unreachable'];
+            }
+            if ($over) {
+                return ['ok' => false, 'reason' => 'too_large'];
             }
 
             $status = $response->status();
@@ -86,7 +108,9 @@ class ProofFetcher
                 return ['ok' => false, 'reason' => 'too_large'];
             }
 
-            return $this->readBounded($response);
+            // With curl the body is in the buffer. Without it (or under a faked client) the body is
+            // read from the answer, and a body past the limit is refused all the same.
+            return $buffer !== '' ? ['ok' => true, 'body' => $buffer] : $this->readBounded($response);
         }
 
         return ['ok' => false, 'reason' => 'too_many_redirects'];
@@ -153,6 +177,9 @@ class ProofFetcher
         $max = self::maxBytes();
         try {
             $stream = $response->toPsrResponse()->getBody();
+            if ($stream->isSeekable()) {
+                $stream->rewind();
+            }
             $body = '';
             while (! $stream->eof()) {
                 $body .= $stream->read(8192);

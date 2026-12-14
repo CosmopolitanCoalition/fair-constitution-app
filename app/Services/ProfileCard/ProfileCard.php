@@ -526,7 +526,8 @@ class ProfileCard
         }
 
         return [
-            'households' => array_map('strval', array_keys($this->scopes()->households($viewerId, true))),
+            // A reader is any active member, a guest included, as for a household post (Posts).
+            'households' => array_map('strval', array_keys($this->scopes()->households($viewerId))),
             'orgs' => array_map('strval', array_keys($this->scopes()->organizations($viewerId))),
             'owner_households' => array_map('strval', array_keys($this->scopes()->households($ownerId, true))),
             'owner_orgs' => array_map('strval', array_keys($this->scopes()->organizations($ownerId))),
