@@ -1094,6 +1094,10 @@ class SetupController extends Controller
                 'created_at' => $now,
             ]));
         }
+
+        // Lane settings-reach (W-0709): the founding row is the top of every chain.
+        // A new stamp on it makes every cached inherited value below it read again.
+        \App\Services\Settings\SettingReach::bump($jurisdictionId);
     }
 
     /**

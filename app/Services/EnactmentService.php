@@ -663,7 +663,7 @@ class EnactmentService
             'last_amendment_process_id' => $processId,
         ])->save();
 
-        SettingChange::create([
+        $change = SettingChange::create([
             'jurisdiction_id' => $jurisdictionId,
             'legislature_id' => $legislatureId,
             'setting_key' => $key,
@@ -687,6 +687,12 @@ class EnactmentService
             ref: 'F-LEG-031',
             jurisdictionId: $jurisdictionId,
         );
+
+        // Lane settings-reach (W-0709): record that this jurisdiction now holds the
+        // setting as its own, and stamp it, so the places below it that have no
+        // value of their own resolve the new value. No child row is written.
+        app(\App\Services\Settings\SettingReach::class)
+            ->recordOwn($jurisdictionId, $key, (string) $law->id, (string) $change->id);
 
         // Resolution happens at evaluation time everywhere — bust the
         // per-request memo so this very transaction's later reads see it.

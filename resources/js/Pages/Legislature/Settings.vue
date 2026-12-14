@@ -68,6 +68,18 @@ function provenance(setting) {
     return t('c_legislature_workspace.settings_page.prov_default', 'Template default · in force since founding');
 }
 
+/* Lane settings-reach (W-0709): where the value comes from. "Own setting" when
+   this place amended it, "From <ancestor>" when it reaches down from a parent. */
+function sourceLabel(setting) {
+    const source = setting.source;
+    if (!source) return '';
+    if (source.kind === 'own') return t('c_personal.str_source_own', 'Own setting');
+    if (source.kind === 'inherited') {
+        return t('c_personal.str_source_from', { name: source.jurisdiction_name ?? t('c_personal.str_source_parent', 'a parent place') }, 'From {name}');
+    }
+    return t('c_personal.str_source_default', 'Default value');
+}
+
 /* The lockstep pair renders as one joined row. */
 const rows = computed(() => {
     const out = [];
@@ -194,7 +206,10 @@ function fmt(iso) {
                                     <span class="cc-small">{{ boundsLine(row.joined[0]) }}</span>
                                     <span class="citation" style="display: block">{{ row.joined[0].basis }}</span>
                                 </td>
-                                <td><span class="citation">{{ provenance(row.joined[0]) }}</span></td>
+                                <td>
+                                    <span class="citation">{{ provenance(row.joined[0]) }}</span>
+                                    <span class="cc-small" data-testid="setting-source" style="display: block">{{ sourceLabel(row.joined[0]) }}</span>
+                                </td>
                                 <td v-if="can.propose">
                                     <Btn
                                         v-for="s in row.joined"
@@ -221,6 +236,7 @@ function fmt(iso) {
                                 </td>
                                 <td>
                                     <span class="citation">{{ provenance(row.setting) }}</span>
+                                    <span class="cc-small" data-testid="setting-source" style="display: block">{{ sourceLabel(row.setting) }}</span>
                                     <Link
                                         v-if="row.setting.enacted_by"
                                         :href="row.setting.enacted_by.href"

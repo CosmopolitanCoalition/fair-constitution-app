@@ -6669,5 +6669,9 @@
   "vsn_title_hint": "Short sounds in place of spoken confirmations, and the wake words of each box.",
   "bvc_title_hint": "The voice of each model the assistant uses.",
   "amd_title_hint": "Screen layouts and primed words for each assistant mode.",
-  "wch_title_hint": "The things you asked the assistant to tell you about."
+  "wch_title_hint": "The things you asked the assistant to tell you about.",
+  "str_source_own": "Own setting",
+  "str_source_from": "From {name}",
+  "str_source_parent": "a parent place",
+  "str_source_default": "Default value"
 }
