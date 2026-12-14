@@ -152,7 +152,11 @@ class SharePasswords
         }
         $candidate = $base;
         // Names of the system accounts in the file server container are never given to a person.
-        $reserved = ['root', 'nobody', 'daemon', 'bin', 'sys', 'adm', 'admin', 'guest', 'nodefiles', 'samba', 'operator', 'mail', 'news', 'ftp', 'sshd', 'www-data'];
+        // The list holds the accounts of the Alpine base image (/etc/passwd) and of common packages.
+        // The container also refuses a name whose account exists with another number.
+        $reserved = ['root', 'nobody', 'daemon', 'bin', 'sys', 'adm', 'admin', 'guest', 'nodefiles', 'samba', 'operator', 'mail', 'news', 'ftp', 'sshd', 'www-data',
+            'lp', 'sync', 'shutdown', 'halt', 'uucp', 'cron', 'games', 'ntp', 'at', 'man', 'postmaster', 'squid', 'xfs', 'smmsp', 'cyrus', 'vpopmail', 'utmp',
+            'nogroup', 'users', 'wheel', 'kmem', 'tty', 'disk', 'audio', 'video', 'input', 'netdev', 'ping', 'shadow', 'dialout', 'floppy', 'cdrom', 'tape', 'kvm'];
         for ($i = 2; in_array($candidate, $reserved, true) || DB::table(self::TABLE)->where('username', $candidate)->exists(); $i++) {
             $candidate = $base.$i;
         }

@@ -34,6 +34,14 @@ async function runSync(l) {
 }
 const choose = (c, side) => call(`/cards/${c.id}`, { side });
 const storeName = (s) => (s === 'calendar' ? t('c_personal.hsh_store_calendar') : t('c_personal.hsh_store_tasks'));
+// The name of a field in plain words, not the name of its column.
+const FIELD_KEYS = {
+    title: 'c_personal.hsh_f_title', starts_at: 'c_personal.hsh_f_starts_at', ends_at: 'c_personal.hsh_f_ends_at', all_day: 'c_personal.hsh_f_all_day',
+    location: 'c_personal.hsh_f_location', notes: 'c_personal.hsh_f_notes', status: 'c_personal.hsh_f_status', deleted: 'c_personal.hsh_f_deleted',
+    priority: 'c_personal.hsh_f_priority', due_at: 'c_personal.hsh_f_due_at', remind_at: 'c_personal.hsh_f_remind_at',
+    completed_at: 'c_personal.hsh_f_completed_at', repeat_rule: 'c_personal.hsh_f_repeat_rule',
+};
+const fieldName = (f) => (FIELD_KEYS[f] ? t(FIELD_KEYS[f]) : f);
 const show = (v) => (v === true ? t('c_personal.hsh_yes') : v === false ? t('c_personal.hsh_no') : v === null || v === '' ? t('c_personal.hsh_empty') : String(v));
 </script>
 
@@ -49,7 +57,7 @@ const show = (v) => (v === true ? t('c_personal.hsh_yes') : v === false ? t('c_p
             <p class="muted">{{ t('c_personal.hsh_cards_note') }}</p>
             <div v-for="c in state.cards" :key="c.id" class="choice">
                 <h3>{{ c.title || storeName(c.store) }}</h3>
-                <p class="muted">{{ t('c_personal.hsh_card_field', { field: c.field }) }}</p>
+                <p class="muted">{{ t('c_personal.hsh_card_field', { field: fieldName(c.field) }) }}</p>
                 <div class="row">
                     <Btn variant="secondary" :disabled="busy" @click="choose(c, 'here')">{{ t('c_personal.hsh_keep_here') }}: {{ show(c.here) }}</Btn>
                     <Btn variant="secondary" :disabled="busy" @click="choose(c, 'there')">{{ t('c_personal.hsh_take_there', { node: c.there_name }) }}: {{ show(c.there) }}</Btn>

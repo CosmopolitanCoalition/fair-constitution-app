@@ -24,6 +24,12 @@ if ! getent group nodefiles >/dev/null 2>&1; then
     addgroup -g "$GROUP_ID" nodefiles
 fi
 
+# When Docker made the shares folder (it did not exist on the box yet), root owns it and the node
+# cannot make folders in it. The shared group gets write on it, so the node can.
+if [ -d /shares ] && [ "$(stat -c %u /shares)" = "0" ]; then
+    chgrp nodefiles /shares && chmod 2770 /shares || true
+fi
+
 sync_users() {
     : > "$STATE/want"
     if [ -f "$CONFIG/users" ]; then
@@ -35,10 +41,17 @@ sync_users() {
             case "$uid" in
                 ''|*[!0-9]*) continue ;;
             esac
-            echo "$name" >> "$STATE/want"
-            if ! id "$name" >/dev/null 2>&1; then
-                adduser -D -H -h /nonexistent -s /sbin/nologin -u "$uid" -G nodefiles "$name"
+            if id "$name" >/dev/null 2>&1; then
+                # An account of the image with this name and another number is never used or removed.
+                if [ "$(id -u "$name")" != "$uid" ]; then
+                    echo "Skipped $name: an account of the image has that name."
+                    continue
+                fi
+            elif ! adduser -D -H -h /nonexistent -s /sbin/nologin -u "$uid" -G nodefiles "$name"; then
+                echo "Could not make the account $name."
+                continue
             fi
+            echo "$name" >> "$STATE/want"
         done < "$CONFIG/users"
     fi
     removed=0

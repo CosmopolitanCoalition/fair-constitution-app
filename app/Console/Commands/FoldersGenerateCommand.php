@@ -41,6 +41,12 @@ class FoldersGenerateCommand extends Command
         if (! is_dir($dir)) {
             @mkdir($dir, 0750, true);
         }
+        // Docker makes the folder as root when the file server starts before the node wrote it.
+        if (! is_dir($dir) || ! is_writable($dir)) {
+            $this->line('The settings folder '.$dir.' cannot be written. Give it to the user of the app, then run this again.');
+
+            return self::FAILURE;
+        }
         $written = 0;
         foreach ($made['files'] as $name => $text) {
             $written += $this->writeIfChanged($dir.'/'.$name, $text) ? 1 : 0;

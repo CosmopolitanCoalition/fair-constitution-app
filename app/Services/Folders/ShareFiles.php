@@ -170,6 +170,12 @@ class ShareFiles
             if (! empty($f['claimed']) || $f['mtime'] > $settled || strlen($prefix.$rel) > 255) {
                 continue;
             }
+            // A folder with more rows than one scan reads leaves some rows unread. A file of such a
+            // row already has its row: it is never added a second time.
+            if ($rows->count() >= $limit
+                && DB::table('household_files')->where('household_id', $householdId)->where('path', $prefix.$rel)->whereNull('deleted_at')->exists()) {
+                continue;
+            }
             $name = mb_substr($rel, 0, 180);
             DB::table('household_files')->insert([
                 'id' => (string) Str::uuid(), 'household_id' => $householdId, 'user_id' => $f['owner'] !== null ? ($byUid[$f['owner']] ?? null) : null,
@@ -282,10 +288,33 @@ class ShareFiles
         return $candidate;
     }
 
+    /**
+     * Makes the folder with group write and the group bit set. mkdir() takes the umask off the
+     * mode (02770 became 02750 under the usual umask 022, and the file server could not write), so
+     * the mode is set again after. A folder made by a command that runs as root (the scheduler)
+     * gets the owner of the disk root and the shared group, so the app and the file server both
+     * write in it.
+     */
     private function makeDir(string $dir): void
     {
-        if (! is_dir($dir)) {
-            @mkdir($dir, 02770, true);
+        if (is_dir($dir)) {
+            return;
+        }
+        // Each missing parent is made the same way, so the folders above a share get the group too.
+        $parent = dirname($dir);
+        if ($parent !== $dir && ! is_dir($parent)) {
+            $this->makeDir($parent);
+        }
+        if (! @mkdir($dir, 02770)) {
+            return;
+        }
+        @chmod($dir, 02770);
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            $owner = @fileowner($this->full(''));
+            if (is_int($owner) && $owner > 0) {
+                @chown($dir, $owner);
+            }
+            @chgrp($dir, max(1, (int) config('folders.group_id', 33)));
         }
     }
 }

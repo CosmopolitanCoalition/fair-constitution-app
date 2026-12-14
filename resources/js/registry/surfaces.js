@@ -141,6 +141,9 @@ const PAGE_ROWS = [
     { id: 'settings-domains', label: 'Addresses and domains', icon: 'globe', href: '/settings/domains', area: 'settings', labelKey: 'c_personal.adr_nav' },
     // Lane dav-sync (W-0680): calendar and contact sync with phone apps.
     { id: 'settings-calendar-sync', label: 'Phone calendar sync', icon: 'refresh-cw', href: '/settings/calendar-sync', area: 'settings', labelKey: 'c_personal.dav_nav' },
+    // Lane home-shares (W-0729, W-0723): the home file share, and calendar and task sync with another node of the same person.
+    { id: 'settings-folders', label: 'Home folders', icon: 'folder', href: '/settings/folders', area: 'settings', labelKey: 'c_personal.hsh_title' },
+    { id: 'settings-own-sync', label: 'Your other nodes', icon: 'refresh-cw', href: '/settings/own-sync', area: 'settings', labelKey: 'c_personal.hsh_sync_title' },
     { id: 'settings-runs-where', label: 'What runs where', icon: 'map', href: '/settings/runs-where', area: 'settings', labelKey: 'c_personal.ncp_nav' },
     /* ---- My node */
     { id: 'node-home', label: 'This node', icon: 'sliders', href: '/node', area: 'mynode' },
@@ -414,6 +417,8 @@ const SETTINGS_MENU = [
     ['domains', 'settings-domains', 'adr_nav'],
     ['calendar-sync', 'settings-calendar-sync', 'dav_nav'],
     ['runs-where', 'settings-runs-where', 'ncp_nav'],
+    ['folders', 'settings-folders', 'hsh_title'],
+    ['own-sync', 'settings-own-sync', 'hsh_sync_title'],
     ['access', 'accessibility', 'set_nav_access'],
     ['people', 'node-people', 'set_nav_people', 'operator'],
     ['backups', 'node-backups', 'set_nav_backups', 'operator'],
