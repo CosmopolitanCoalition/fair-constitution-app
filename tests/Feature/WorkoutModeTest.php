@@ -227,6 +227,21 @@ class WorkoutModeTest extends TestCase
         $this->assertStringContainsString('last set', $last->json('said'));
     }
 
+    public function test_ending_the_workout_from_the_workouts_page_stops_the_rest_timer(): void
+    {
+        $a = $this->person('ann@example.test');
+        $live = $this->begin($a, $this->program($a));
+        $timerId = $this->step($a, 'done', ['rev' => $live['rev']])->assertOk()->json('live.rest.timer_id');
+        $this->assertSame('running', DB::table('person_timers')->where('id', $timerId)->value('status'));
+
+        // The workouts page ends the workout. The rest timer does not ring afterwards, and workout mode follows.
+        $this->actingAs($a)->postJson("/workspace/workouts/sessions/{$live['session']['id']}/finish", ['state' => 'stopped'])->assertOk();
+        $this->assertSame('cancelled', DB::table('person_timers')->where('id', $timerId)->value('status'));
+        $this->actingAs($a)->getJson('/workspace/workouts/live/state')->assertOk()->assertJsonPath('live', null);
+        $rows = $this->actingAs($a)->getJson('/workspace/changes?since=0&kinds=workout')->assertOk()->json('rows');
+        $this->assertSame(['added', 'changed', 'changed'], array_column($rows, 'act'));
+    }
+
     public function test_the_steps_of_the_remote_keys_move_through_the_plan(): void
     {
         $a = $this->person('ann@example.test');

@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Schema;
  * rest_ends_at      the server end time of the rest between two sets, or null.
  * rest_left_seconds the seconds of rest that were left when the workout was paused.
  * rest_timer_id     the timer (person_timers) that rings at the end of the rest, or null.
+ *
+ * workout_sessions_one_running  a partial unique index: one running session per person, so two
+ *                   screens that start a workout at the same moment cannot both start one.
  */
 return new class extends Migration
 {
@@ -40,12 +43,20 @@ return new class extends Migration
                 });
             }
         }
+        // PostgreSQL and SQLite both take a partial unique index. A running session closes the old way
+        // (state set to done or stopped), so the index holds at most one row per person.
+        if (in_array(Schema::getConnection()->getDriverName(), ['pgsql', 'sqlite'], true)) {
+            Schema::getConnection()->statement("CREATE UNIQUE INDEX IF NOT EXISTS workout_sessions_one_running ON workout_sessions (user_id) WHERE state = 'running'");
+        }
     }
 
     public function down(): void
     {
         if (! Schema::hasTable('workout_sessions')) {
             return;
+        }
+        if (in_array(Schema::getConnection()->getDriverName(), ['pgsql', 'sqlite'], true)) {
+            Schema::getConnection()->statement('DROP INDEX IF EXISTS workout_sessions_one_running');
         }
         foreach (['live_index', 'live_set', 'live_rev', 'paused_at', 'rest_ends_at', 'rest_left_seconds', 'rest_timer_id'] as $column) {
             if (Schema::hasColumn('workout_sessions', $column)) {

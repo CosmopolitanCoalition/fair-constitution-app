@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Personal\ChangeFeed;
 use App\Services\Workouts\ExerciseLibrary;
 use App\Services\Workouts\WorkoutPrograms;
 use App\Services\Workouts\WorkoutSessions;
@@ -176,6 +177,8 @@ class WorkoutsController extends Controller
         $uid = (string) $request->user()->id;
         $out = $this->sessions->start($uid, $data['program_id'] ?? null, $data['day_id'] ?? null, (string) ($data['name'] ?? ''));
         abort_if($out['error'] !== null, 422, (string) $out['error']);
+        // Lane workout-mode (W-0628): workout mode on the other screens follows this change.
+        app(ChangeFeed::class)->record($uid, 'workout', (string) $out['id'], 'added');
 
         return response()->json(['session' => $this->sessions->get($uid, (string) $out['id'])], 201);
     }
@@ -201,6 +204,7 @@ class WorkoutsController extends Controller
         $uid = (string) $request->user()->id;
         $out = $this->sessions->recordSet($uid, $id, $data);
         abort_if($out['error'] !== null, 422, (string) $out['error']);
+        app(ChangeFeed::class)->record($uid, 'workout', $id, 'changed');
 
         return response()->json(['session' => $this->sessions->get($uid, $id)], 201);
     }
@@ -212,6 +216,7 @@ class WorkoutsController extends Controller
         $uid = (string) $request->user()->id;
         $said = $this->sessions->finish($uid, $id, (string) ($data['state'] ?? 'done'));
         abort_if($said !== null, 422, (string) $said);
+        app(ChangeFeed::class)->record($uid, 'workout', $id, 'changed');
 
         return response()->json(['session' => $this->sessions->get($uid, $id)]);
     }
@@ -221,6 +226,7 @@ class WorkoutsController extends Controller
         DisplaySession::refuseGuestWrite($request);
         $said = $this->sessions->delete((string) $request->user()->id, $id);
         abort_if($said !== null, 404, (string) $said);
+        app(ChangeFeed::class)->record((string) $request->user()->id, 'workout', $id, 'removed');
 
         return response()->json(['ok' => true]);
     }
