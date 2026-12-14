@@ -1001,6 +1001,16 @@ Route::middleware('auth')->prefix('workspace/routines')->group(function () {
 Route::post('/hooks/routines/{secret}', [\App\Http\Controllers\Personal\WorkflowEditorController::class, 'incoming'])->where('secret', '[A-Za-z0-9]{48}')
     ->middleware('throttle:60,1,wfe-hook-in')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->name('routines.hook');
 
+// Lane routine-pack (W-0677): the built-in routine templates, the fill of open placeholders, and the import of the flows of a feature package.
+Route::middleware('auth')->prefix('workspace/routines/pack')->group(function () {
+    $rp = \App\Http\Controllers\Personal\RoutinePackController::class;
+    Route::get('/templates', [$rp, 'templates'])->middleware('throttle:60,1,rpk-read')->name('workspace.routines.pack.templates');
+    Route::post('/templates/{id}', [$rp, 'add'])->where('id', '[a-z_]{1,40}')->middleware('throttle:30,1,rpk-add')->name('workspace.routines.pack.add');
+    Route::get('/fills/{id}', [$rp, 'open'])->whereUuid('id')->middleware('throttle:60,1,rpk-read')->name('workspace.routines.pack.open');
+    Route::post('/fills/{id}', [$rp, 'fill'])->whereUuid('id')->middleware('throttle:30,1,rpk-fill')->name('workspace.routines.pack.fill');
+    Route::post('/import', [$rp, 'import'])->middleware('throttle:10,1,rpk-import')->name('workspace.routines.pack.import');
+});
+
 // Kept screen pictures: the pictures of the screen a person told the assistant to keep. Their own list, one picture, delete.
 Route::middleware('auth')->prefix('workspace/screen-pictures')->group(function () {
     $sp = \App\Http\Controllers\Personal\ScreenPicturesController::class;

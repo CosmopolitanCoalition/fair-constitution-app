@@ -1,0 +1,37 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Morning brief",
+  "phrase": "good morning",
+  "run_at": "[[time]]",
+  "days": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "hello",
+      "kind": "say",
+      "text": "Good morning.",
+      "label": "Greeting"
+    },
+    {
+      "id": "brief",
+      "kind": "tool",
+      "tool": "briefing",
+      "args": {},
+      "label": "Read the day"
+    },
+    {
+      "id": "bye",
+      "kind": "say",
+      "text": "Have a good day.",
+      "label": "Last line"
+    }
+  ]
+}

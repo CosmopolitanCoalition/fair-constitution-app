@@ -77,6 +77,8 @@ class ToolCatalog
         'watches' => ['name' => 'Watches', 'note' => 'Tells you when something happens: a measure crosses a value, a device changes, a timer ends or an event starts.'],
         // Lane network-voice (W-0738).
         'network' => ['name' => 'Machines and network', 'note' => 'Reads the open Zabbix problems, acknowledges one after you approve it, graphs a measure and finds the access point of a device.'],
+        // Lane routine-pack (W-0677).
+        'routines' => ['name' => 'Routines', 'note' => 'Lists your routines with how each one starts, and starts one by its name.'],
     ];
 
     /**
@@ -155,6 +157,8 @@ class ToolCatalog
         ['id' => 'nvc_ack', 'name' => 'Acknowledge a machine problem', 'toolkit' => 'network', 'does' => 'Acknowledge one open Zabbix problem. Give words from its name in problem, for example disk. With one match a card shows the problem, and Zabbix is told only after you approve it. With more than one match it asks which.', 'reads' => 'The open problems of the Zabbix connections you may use.', 'writes' => 'One acknowledgement in Zabbix with a note that names you, after you approve the card.', 'class' => 'W', 'min_surface' => 'S1', 'phrases' => ['Acknowledge the', 'Acknowledge'], 'store' => null, 'state' => 'built'],
         ['id' => 'nvc_graph', 'name' => 'Graph a measure', 'toolkit' => 'network', 'does' => 'Draw a line chart of one Zabbix measure for the last hour, day or week on your screen, and say the low, the high and the latest value. Give the measure and the range.', 'reads' => 'The history of one measure of the Zabbix connections you may use, in a bounded number of points.', 'writes' => 'Nothing. The chart shows on your screen for a short time.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Show a graph of', 'Make a graph of', 'Show me a graph of'], 'store' => null, 'state' => 'built'],
         ['id' => 'nvc_ap', 'name' => 'Which access point', 'toolkit' => 'network', 'does' => 'Name the access point a device is on and its signal. Give the name of the device.', 'reads' => 'The clients of the UniFi connections you may use, and the device table of the node.', 'writes' => 'Nothing.', 'class' => 'R', 'min_surface' => 'S2', 'phrases' => ['Which access point is', 'What access point is', 'Which ap is'], 'store' => null, 'state' => 'built'],
+        // Lane routine-pack (W-0677). The logic is in App\Services\Routines\Pack\RoutineStarter. Each step of a started routine that changes something still asks first.
+        ['id' => 'rpk_routines', 'name' => 'Routines', 'toolkit' => 'routines', 'does' => 'List your routines and how each one starts: by button, at a time of day, by repeat or by its words. Or start one of your routines by its name. Give the action (list or start) and the name.', 'reads' => 'The names, times and words of your own routines.', 'writes' => 'One run of one of your routines. Each step of it that changes something asks you first.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
     ];
 
     /**

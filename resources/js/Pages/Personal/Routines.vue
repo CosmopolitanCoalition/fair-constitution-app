@@ -99,6 +99,56 @@ const stepWords = s => {
     }
     return s.text ? t(`c_personal.vrt_step_${s.kind}_with`, { text: s.text }) : t(`c_personal.vrt_kind_${s.kind}`);
 };
+// Lane routine-pack (W-0677): the built-in templates, added in two steps, and the import of a feature package.
+const templates = ref([]);
+const picked = ref(null); // step two: the template whose placeholders the person fills
+const pickForm = ref({ name: '', values: {} });
+const packReport = ref(null);
+const packText = ref('');
+const fillForms = ref({}); // routine id -> values of its open placeholders
+const fillInput = kind => (kind === 'time' ? 'time' : (kind === 'minutes' || kind === 'level') ? 'number' : 'text');
+const bounds = kind => (kind === 'level' ? { min: 0, max: 100 } : kind === 'minutes' ? { min: 1, max: 1440 } : {});
+async function packCall(path, method, data) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const r = await csrfFetch(`/workspace/routines/pack${path}`, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        if (j.routines) list.value = j.routines;
+        return j;
+    } catch (e) { error.value = e.message; return null; } finally { busy.value = false; }
+}
+const pickTemplate = tpl => {
+    picked.value = tpl;
+    pickForm.value = { name: tpl.name, values: Object.fromEntries(tpl.fills.map(f => [f.key, f.default])) };
+};
+async function addTemplate() {
+    const j = await packCall(`/templates/${picked.value.id}`, 'POST', { name: pickForm.value.name, values: pickForm.value.values });
+    if (j) { notice.value = t('c_personal.rpk_added', { name: pickForm.value.name }); picked.value = null; }
+}
+async function importPackage(e) {
+    const file = e?.target?.files?.[0];
+    const text = file ? await file.text() : packText.value;
+    const j = await packCall('/import', 'POST', { text });
+    if (j) {
+        packReport.value = j.report;
+        fillForms.value = Object.fromEntries(j.report.flows.filter(f => f.routine_id).map(f => [f.routine_id, Object.fromEntries(f.fills.filter(x => x.open).map(x => [x.key, '']))]));
+        notice.value = t('c_personal.rpk_import_done', { made: j.report.made, total: j.report.flows.length });
+    }
+    if (e?.target) e.target.value = '';
+}
+async function fillRoutine(flow) {
+    // Only the places the person filled are sent. A key or a password is always sent empty, so it is taken out.
+    const given = fillForms.value[flow.routine_id] || {};
+    const values = Object.fromEntries(flow.fills.filter(x => x.open && (x.kind === 'secret' || String(given[x.key] ?? '').trim() !== '')).map(x => [x.key, x.kind === 'secret' ? '' : given[x.key]]));
+    const j = await packCall(`/fills/${flow.routine_id}`, 'POST', { values });
+    if (j) {
+        const still = new Set(j.open.map(o => o.key));
+        flow.fills = flow.fills.map(f => ({ ...f, open: still.has(f.key) }));
+        notice.value = t('c_personal.rpk_filled');
+    }
+}
+onMounted(async () => { const j = await packCall('/templates', 'GET'); if (j) templates.value = j.templates; });
 const whenWords = r => {
     if (!r.run_at) return t('c_personal.vrt_when_never');
     const days = r.days.length ? r.days.map(d => t(`c_personal.vrt_day_${d}`)).join(', ') : t('c_personal.vrt_every_day');
@@ -114,6 +164,94 @@ const whenWords = r => {
         <p><Link href="/workspace/routines/editor">{{ t('c_personal.wfe_open_editor') }}</Link></p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+
+        <!-- Lane routine-pack (W-0677): the built-in templates. Step one picks a template, step two fills its places and adds it. -->
+        <section class="app-setting-card" aria-labelledby="rpk-templates">
+            <h2 id="rpk-templates">{{ t('c_personal.rpk_templates_title') }}</h2>
+            <p class="muted">{{ t('c_personal.rpk_templates_intro') }}</p>
+            <template v-if="!picked">
+                <ul class="vrt-list">
+                    <li v-for="tpl in templates" :key="tpl.id">
+                        <h3>{{ t(`c_personal.rpk_tpl_${tpl.id}`) }}</h3>
+                        <p>{{ t(`c_personal.rpk_tpl_${tpl.id}_about`) }}</p>
+                        <ol>
+                            <li v-for="(s, i) in tpl.steps" :key="i">{{ s.tool_name || s.label || t(`c_personal.vrt_kind_${s.kind}`) }}</li>
+                        </ol>
+                        <Btn variant="secondary" :disabled="busy" @click="pickTemplate(tpl)">{{ t('c_personal.rpk_use') }}</Btn>
+                    </li>
+                </ul>
+            </template>
+            <form v-else @submit.prevent="addTemplate">
+                <h3>{{ t('c_personal.rpk_step_two', { name: t(`c_personal.rpk_tpl_${picked.id}`) }) }}</h3>
+                <p class="muted">{{ t('c_personal.rpk_step_two_hint') }}</p>
+                <Field :label="t('c_personal.vrt_name')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="pickForm.name" required maxlength="80"></template>
+                </Field>
+                <template v-for="f in picked.fills" :key="f.key">
+                    <Field :label="t(`c_personal.rpk_fill_${f.kind}`)" :hint="t(`c_personal.rpk_fill_${f.kind}_hint`)">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" class="field-input" :type="fillInput(f.kind)" v-model="pickForm.values[f.key]" maxlength="300" autocomplete="off" :aria-describedby="describedBy"
+                                :required="f.kind === 'time' || f.kind === 'minutes'" v-bind="bounds(f.kind)">
+                        </template>
+                    </Field>
+                </template>
+                <p v-if="picked.run_at" class="muted">{{ t('c_personal.vrt_time_hint', { zone: timezone }) }}</p>
+                <p class="muted">{{ t('c_personal.rpk_asks_first') }}</p>
+                <div class="cluster">
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.rpk_add') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="picked = null">{{ t('c_personal.vrt_cancel') }}</Btn>
+                </div>
+            </form>
+        </section>
+
+        <!-- Lane routine-pack (W-0677): the flows of a feature package come in as routines, switched off, with a report. -->
+        <section class="app-setting-card" aria-labelledby="rpk-import">
+            <h2 id="rpk-import">{{ t('c_personal.rpk_import_title') }}</h2>
+            <p class="muted">{{ t('c_personal.rpk_import_intro') }}</p>
+            <Field :label="t('c_personal.rpk_import_file')">
+                <template #control="{ id }"><input :id="id" type="file" accept="application/json,.json" :disabled="busy" @change="importPackage"></template>
+            </Field>
+            <Field :label="t('c_personal.rpk_import_paste')">
+                <template #control="{ id }"><textarea :id="id" class="field-input" v-model="packText" rows="4" maxlength="262144" autocomplete="off"></textarea></template>
+            </Field>
+            <Btn variant="secondary" :disabled="busy || !packText" @click="importPackage()">{{ t('c_personal.rpk_import_go') }}</Btn>
+            <div v-if="packReport" class="rpk-report" role="region" :aria-label="t('c_personal.rpk_report_title')">
+                <h3>{{ t('c_personal.rpk_report_title') }}</h3>
+                <p class="muted">{{ t('c_personal.rpk_report_features', { n: packReport.features }) }}</p>
+                <article v-for="f in packReport.flows" :key="f.key + (f.routine_id || '')" class="rpk-flow">
+                    <h4>{{ f.name }} <span v-if="f.group" class="settings-pill">{{ t(`c_personal.rpk_group_${f.group}`) }}</span></h4>
+                    <p v-if="f.problem" class="field-error">{{ f.problem }}</p>
+                    <p v-if="f.trigger">{{ f.trigger }}</p>
+                    <ol v-if="f.lines.length">
+                        <li v-for="l in f.lines" :key="l.n">
+                            <strong>{{ l.state === 'marked' ? t('c_personal.rpk_line_marked') : t('c_personal.rpk_line_mapped') }}</strong> {{ l.label }}<template v-if="l.reason">. {{ l.reason }}</template>
+                        </li>
+                    </ol>
+                    <ul v-if="f.left_out.length">
+                        <li v-for="(w, i) in f.left_out" :key="i">{{ w }}</li>
+                    </ul>
+                    <template v-if="f.fills.length">
+                        <p>{{ t('c_personal.rpk_taken_out') }}</p>
+                        <ul>
+                            <li v-for="x in f.fills" :key="x.key">{{ t(`c_personal.rpk_fill_${x.kind}`) }}: {{ x.where }}<template v-if="!x.open"> ({{ t('c_personal.rpk_fill_closed') }})</template></li>
+                        </ul>
+                    </template>
+                    <form v-if="f.routine_id && f.fills.some(x => x.open)" @submit.prevent="fillRoutine(f)">
+                        <p>{{ t('c_personal.rpk_fills_intro') }}</p>
+                        <template v-for="x in f.fills.filter(y => y.open)" :key="x.key">
+                            <p v-if="x.kind === 'secret'" class="muted">{{ t('c_personal.rpk_fill_secret_note', { where: x.where }) }}</p>
+                            <Field v-else :label="t(`c_personal.rpk_fill_${x.kind}`)" :hint="x.where">
+                                <template #control="{ id, describedBy }">
+                                    <input :id="id" class="field-input" :type="fillInput(x.kind)" v-model="fillForms[f.routine_id][x.key]" maxlength="300" autocomplete="off" :aria-describedby="describedBy">
+                                </template>
+                            </Field>
+                        </template>
+                        <Btn type="submit" variant="secondary" :disabled="busy">{{ t('c_personal.rpk_fill_save') }}</Btn>
+                    </form>
+                    <p v-if="f.routine_id"><Link :href="`/workspace/routines/editor?id=${f.routine_id}`">{{ t('c_personal.rpk_open_editor') }}</Link></p>
+                </article>
+            </div>
+        </section>
 
         <section class="app-setting-card" aria-labelledby="vrt-mine">
             <h2 id="vrt-mine">{{ t('c_personal.vrt_mine') }}</h2>
@@ -277,4 +415,7 @@ const whenWords = r => {
 .vrt-list > li:last-child, .vrt-steps > li:last-child { border-block-end: 0; }
 .rtn-card { margin-block: 0.75rem; padding: 0.75rem 1rem; border: 2px solid var(--gov-border); border-radius: 0.5rem; }
 .rtn-detail { white-space: pre-line; overflow-wrap: anywhere; }
+/* Lane routine-pack (W-0677). */
+.rpk-report { margin-block-start: 1rem; }
+.rpk-flow { margin-block: 1rem; padding-block-end: 1rem; border-block-end: 1px solid var(--gov-border); overflow-wrap: anywhere; }
 </style>

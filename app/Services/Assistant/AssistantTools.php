@@ -42,6 +42,8 @@ class AssistantTools
         'wch_watches',
         // Lane network-voice (W-0738).
         'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap',
+        // Lane routine-pack (W-0677).
+        'rpk_routines',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -250,6 +252,8 @@ class AssistantTools
             'wch_watches' => app(\App\Services\Watches\SpokenWatches::class)->tool($userId, $args),
             // Lane network-voice (W-0738): the open Zabbix problems, an acknowledgement from an approved card, a graph, and the access point of a device.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => app(Network\NetworkTools::class)->run($userId, $permit->toolId, $args),
+            // Lane routine-pack (W-0677): list the person's routines with how each one starts, or start one by its name.
+            'rpk_routines' => app(\App\Services\Routines\Pack\RoutineStarter::class)->tool($userId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         });
     }

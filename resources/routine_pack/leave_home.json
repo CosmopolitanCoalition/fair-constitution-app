@@ -1,0 +1,37 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Leave home",
+  "phrase": "i am leaving",
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "quiet",
+      "kind": "tool",
+      "tool": "pause",
+      "args": {
+        "where": "[[room]]",
+        "stop": true
+      },
+      "label": "Stop the music"
+    },
+    {
+      "id": "today",
+      "kind": "tool",
+      "tool": "agenda",
+      "args": {
+        "days": 1
+      },
+      "label": "What is on today"
+    },
+    {
+      "id": "bye",
+      "kind": "say",
+      "text": "Have a good trip.",
+      "label": "Last line"
+    }
+  ]
+}
