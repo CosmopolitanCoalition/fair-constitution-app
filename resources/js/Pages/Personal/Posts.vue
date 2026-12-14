@@ -14,8 +14,11 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane posts-reach: files in posts, and posts from linked nodes.
+import PostFiles from '@/Components/Posts/PostFiles.vue';
+import LinkedPosts from '@/Components/Posts/LinkedPosts.vue';
 
-const props = defineProps({ feed: Object, audiences: Object, circles: Array, reactions: Array, reports: Array });
+const props = defineProps({ feed: Object, audiences: Object, circles: Array, reactions: Array, reports: Array, fileLimits: Object });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const posts = ref(props.feed?.data || []);
@@ -74,7 +77,27 @@ function place(thread) {
 }
 async function send() {
     const j = await call('', 'POST', { body: draft.value.body, ...split(draft.value.audience) });
-    if (j) { place(j); draft.value.body = ''; unsent.sent(); notice.value = t('c_personal.cpo_posted'); }
+    if (j) { place(j); draft.value.body = ''; unsent.sent(); notice.value = t('c_personal.cpo_posted'); await sendFiles(j.post.id); }
+}
+// Lane posts-reach: the files chosen for a new post are added one by one after the post is written.
+const chosen = ref([]);
+const fileInput = ref(null);
+const accept = computed(() => (props.fileLimits?.endings || []).map(e => `.${e}`).join(','));
+async function sendFiles(postId) {
+    const files = chosen.value;
+    chosen.value = [];
+    if (fileInput.value) fileInput.value.value = '';
+    for (const f of files) {
+        busy.value = true; error.value = '';
+        try {
+            const form = new FormData();
+            form.append('file', f);
+            const r = await csrfFetch(`/posts/${postId}/files`, { method: 'POST', headers: { Accept: 'application/json' }, body: form });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(t('c_personal.prc_file_failed', { name: f.name, why: j.message || t('c_personal.failed') }));
+            place(j);
+        } catch (e) { error.value = e.message; } finally { busy.value = false; }
+    }
 }
 async function more() {
     const j = await call(`/feed?after=${encodeURIComponent(next.value)}`, 'GET');
@@ -156,6 +179,10 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
                     <template #control="{ id }"><select :id="id" class="select" v-model="draft.audience"><option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option></select></template>
                 </Field>
                 <p v-if="draft.audience.startsWith('community:')" class="muted">{{ t('c_personal.cpo_community_note') }}</p>
+                <Field :label="t('c_personal.prc_files')">
+                    <template #control="{ id }"><input :id="id" ref="fileInput" type="file" class="field-input" multiple :accept="accept" @change="chosen = Array.from($event.target.files || [])"></template>
+                </Field>
+                <p class="muted">{{ t('c_personal.prc_files_hint', { n: props.fileLimits?.max_pictures ?? 0, pic: props.fileLimits?.picture_max_mb ?? 0, media: props.fileLimits?.media_max_mb ?? 0 }) }}</p>
                 <Btn type="submit" variant="primary" :disabled="busy || !draft.body.trim()">{{ t('c_personal.cpo_post') }}</Btn>
             </form>
         </section>
@@ -188,6 +215,7 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
                     <span class="settings-pill">{{ audienceLabel(p) }}</span> <span class="muted">{{ when(p.at) }}</span></p>
                 <p v-if="p.taken_down" class="settings-notice settings-notice--error">{{ t('c_personal.cpo_taken_down') }}</p>
                 <p style="white-space: pre-wrap">{{ p.body }}</p>
+                <PostFiles :files="p.files || []" :post-id="p.id" :mine="p.mine" @changed="place" />
                 <p v-if="p.in_square" class="muted">{{ t('c_personal.cpo_in_square') }}</p>
                 <div class="cluster">
                     <Btn v-for="k in props.reactions" :key="k" variant="ghost" :pressed="p.my_reaction === k" :disabled="busy" @click="react(p, k)">
@@ -264,5 +292,7 @@ const dropCircle = c => circleCall(`/${c.id}`, 'DELETE');
                 <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.cpo_circle_make') }}</Btn>
             </form>
         </section>
+
+        <LinkedPosts :circles="circles" />
     </SettingsShell>
 </template>

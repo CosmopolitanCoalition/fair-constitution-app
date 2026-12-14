@@ -275,6 +275,19 @@ Route::middleware('auth')->prefix('posts')->group(function () {
     Route::post('/{post}/report', [$p, 'report'])->whereUuid('post')->middleware('throttle:20,1,posts-report')->name('posts.report');
 });
 
+// Lane posts-reach (W-0541): files of a post read only by its audience, and posts kept from linked nodes.
+Route::middleware('auth')->prefix('posts')->group(function () {
+    $pr = \App\Http\Controllers\Personal\PostReachController::class;
+    Route::get('/linked', [$pr, 'linked'])->name('posts.linked');
+    Route::post('/linked/pull', [$pr, 'pull'])->middleware('throttle:10,1,jv-prc-pull')->name('posts.linked.pull');
+    Route::get('/linked/{copy}/files/{file}', [$pr, 'linkedFile'])->whereUuid(['copy', 'file'])->middleware('throttle:120,1,jv-prc-linked-file')->name('posts.linked.file');
+    Route::post('/circles/{circle}/links', [$pr, 'circleAdd'])->whereUuid('circle')->middleware('throttle:30,1,jv-prc-circle-link')->name('posts.circles.links.store');
+    Route::delete('/circles/{circle}/links/{link}', [$pr, 'circleRemove'])->whereUuid(['circle', 'link'])->name('posts.circles.links.destroy');
+    Route::post('/{post}/files', [$pr, 'upload'])->whereUuid('post')->middleware('throttle:30,1,jv-prc-upload')->name('posts.files.store');
+    Route::get('/{post}/files/{file}', [$pr, 'file'])->whereUuid(['post', 'file'])->name('posts.files.show');
+    Route::delete('/{post}/files/{file}', [$pr, 'removeFile'])->whereUuid(['post', 'file'])->name('posts.files.destroy');
+});
+
 // Shared display: the person picker, unlock by display PIN or passkey, guest mode, and the person's own display PIN.
 Route::middleware('auth')->prefix('display')->group(function () {
     $d = \App\Http\Controllers\Personal\DisplayController::class;

@@ -163,6 +163,11 @@ Route::post('/replication', [ReplicationController::class, 'receive'])
 // list, or the public summary of one community. GET only. The answer is signed by this node.
 Route::get('/node-read', [\App\Http\Controllers\Federation\NodeReadController::class, 'read'])
     ->middleware(['federation.signed', 'throttle:120,1']);
+// Lane posts-reach (W-0541) - a pinned peer reads the posts this node offers it under one link, or one file of such a post. GET only. The one rule is checked at each read.
+Route::get('/post-reach', [\App\Http\Controllers\Federation\PostReachController::class, 'list'])
+    ->middleware(['federation.signed', 'throttle:60,1,jv-prc-wire']);
+Route::get('/post-reach/file', [\App\Http\Controllers\Federation\PostReachController::class, 'file'])
+    ->middleware(['federation.signed', 'throttle:240,1,jv-prc-wire-file']);
 // Relay for a box behind a router (W-0499) - a pinned peer asks for a relay over an approved link, or says that a relay ended.
 Route::post('/relay', [\App\Http\Controllers\Federation\RelayController::class, 'receive'])
     ->middleware('federation.signed');
