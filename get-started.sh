@@ -18,6 +18,12 @@
 #   ./get-started.sh --install-boot-unit   (Linux + systemd: run the boot check at every boot)
 #   ./get-started.sh --print-boot-unit     (print that unit and exit)
 #   ./get-started.sh --no-boot-unit        (do NOT arm the boot check this run)
+#   ./get-started.sh --light        (the light install for a small board: prebuilt image and interface, nothing built)
+#   ./get-started.sh --full         (the full install, even on a small host)
+#   ./get-started.sh --dry-run      (print the install choice and every step and download of the light install; change nothing)
+#
+# A FIRST install on a host below the full set's memory need chooses the light install
+# by itself and says so (scripts/install/light_lib.sh). An installed box keeps its kind.
 #
 # A normal setup on Linux + systemd arms the boot check by itself (like earlyoom),
 # so a box that resizes itself re-derives on reboot with no hand step. Opt out with
@@ -38,6 +44,7 @@ BOOT=0
 BOOT_UNIT=""
 NO_BOOT_UNIT="${CGA_NO_BOOT_UNIT:-0}"
 NO_PULL="${CGA_NO_PULL:-0}"
+INSTALL_KIND=""; DRY_RUN=0
 for a in "$@"; do
   case "$a" in
     --reconfigure) RECONFIGURE=1 ;;
@@ -47,6 +54,9 @@ for a in "$@"; do
     --install-boot-unit) BOOT_UNIT=install ;;
     --print-boot-unit)   BOOT_UNIT=print ;;
     --no-boot-unit) NO_BOOT_UNIT=1 ;;
+    --light)       INSTALL_KIND=light ;;   # light-install lane
+    --full)        INSTALL_KIND=full ;;    # light-install lane
+    --dry-run)     DRY_RUN=1 ;;            # light-install lane
   esac
 done
 
@@ -75,6 +85,57 @@ set_env() {
   else
     printf '%s=%s\n' "$key" "$val" >> .env
   fi
+}
+
+# -- Light install (light-install lane, W-0722) -------------------------------
+# choose_install_kind prints light or full. --light / --full decide; a box that
+# was installed light stays light; any other installed box stays full; a FIRST
+# install compares the host with the full set's memory need
+# (scripts/install/light_lib.sh, cga_install_mode).
+choose_install_kind() {
+  if [ -n "$INSTALL_KIND" ]; then printf '%s' "$INSTALL_KIND"; return 0; fi
+  if [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then printf 'light'; return 0; fi
+  if [ -f .env ] && [ "${FIRST_RUN:-0}" != "1" ]; then printf 'full'; return 0; fi
+  [ -f scripts/install/light_lib.sh ] || { printf 'full'; return 0; }
+  # shellcheck source=scripts/install/light_lib.sh
+  . scripts/install/light_lib.sh
+  local mb; mb="$(cga_host_mb)"
+  if [ "${mb:-0}" -le 0 ]; then printf 'full'; return 0; fi
+  cga_install_mode "$mb" 80
+}
+# The dry run: the code folder must be here. It prints the choice and, for the
+# light install, every step and download. It changes nothing.
+if [ "$DRY_RUN" = "1" ]; then
+  [ -f docker-compose.yml ] && [ -f scripts/install/light-install.sh ] || fail "Run the dry run from inside the code folder."
+  kind="$(choose_install_kind)"
+  if [ "$kind" = "light" ]; then
+    say "This computer gets the light install. The dry run of it follows. Nothing is changed."
+    CGA_INSTALL_MODE=light exec bash scripts/install/light-install.sh --dry-run
+  fi
+  say "This computer gets the full install. The dry run covers the light install only; run with --light --dry-run to see it."
+  exit 0
+fi
+
+# W-0453 (light-install lane): the identity of the map-data folder. On Linux the
+# installer measures the folder on the host: the device of the disk that holds
+# it and its path inside that disk (findmnt). The setup page compares that with
+# what the container sees behind /archive, so an archive on its own disk is
+# known to be applied before any data lands, and a half-applied change still
+# shows as pending. Written as ARCHIVE_MOUNT_ID="major:minor|root|path".
+record_archive_identity() {
+  local p real line dev rest target fsroot rel root
+  p="$(get_env ARCHIVE_PATH)"
+  case "$p" in /*) ;; *) return 0 ;; esac
+  [ -d "$p" ] && command -v findmnt >/dev/null 2>&1 || return 0
+  real="$(cd "$p" && pwd -P)" || return 0
+  line="$(findmnt -n -r -o MAJ:MIN,TARGET,FSROOT --target "$real" 2>/dev/null | tail -1)"
+  [ -n "$line" ] || return 0
+  dev="${line%% *}"; rest="${line#* }"; target="${rest%% *}"; fsroot="${rest#* }"
+  # findmnt -r writes a space in a path as \x20.
+  target="${target//\\x20/ }"; fsroot="${fsroot//\\x20/ }"
+  if [ "$target" = "/" ]; then rel="$real"; else rel="${real#"$target"}"; fi
+  if [ "$fsroot" = "/" ]; then root="${rel:-/}"; else root="${fsroot%/}${rel}"; fi
+  set_env ARCHIVE_MOUNT_ID "\"$dev|$root|$p\""
 }
 
 # Map data (W-0610, map-sources lane). The installer never asks for a map-data
@@ -566,6 +627,13 @@ configure_host_memory() {
 # burst box throttling up or down — re-measure and overwrite every value
 # still in the DERIVED_KEYS ledger, report what changed, and stop. The
 # operator recreates the named services when ready; nothing boots here.
+# Light install (light-install lane): the full allocator never sizes a light box.
+# A plain run of this script re-measures a light box and applies its own caps.
+if { [ "$REDERIVE_ONLY" = "1" ] || [ "$BOOT" = "1" ]; } && [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
+  say "This box is a light install. Run ./get-started.sh to measure it again and apply the light sizes."
+  exit 0
+fi
+
 if [ "$REDERIVE_ONLY" = "1" ]; then
   REDERIVE=1
   say "Re-deriving host-sized values (hand-pinned values — those removed from DERIVED_KEYS — stay untouched)..."
@@ -695,8 +763,19 @@ if [ "$BOOT" = "1" ]; then
   exit 0
 fi
 
+# Light install (light-install lane, W-0722): a small board takes the prebuilt
+# image and interface files and builds nothing. The light installer does the
+# rest of the steps itself.
+if [ "$(choose_install_kind)" = "light" ]; then
+  say "[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here."
+  configure_map_data "$FIRST_RUN"
+  record_archive_identity
+  exec bash scripts/install/light-install.sh
+fi
+
 say "[4/5] Configuring..."
 configure_map_data "$FIRST_RUN"
+record_archive_identity
 configure_host_memory
 
 # THE INTERFACE IS A BUILT BUNDLE BY DEFAULT (WoS 2026-09-02): a remote

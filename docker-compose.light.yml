@@ -1,0 +1,245 @@
+# Light install (light-install lane, W-0722): the stack for a small board.
+#
+# Used in place of docker-compose.yml. scripts/install/light-install.sh writes
+# COMPOSE_FILE=docker-compose.light.yml and COMPOSE_PROFILES=light into .env,
+# so a plain `docker compose up -d` in the code folder starts these six
+# services and nothing else:
+#
+#   nginx      the web server; serves the prebuilt interface files
+#   app        php-fpm, from the prebuilt app image (code and libraries inside)
+#   postgres   the database
+#   redis      one small cache, also the queue
+#   worker     one small queue worker for the personal and household jobs
+#   scheduler  the clock (schedule:work)
+#
+# The community part is in the app image but dormant: the map-data pipeline
+# (etl), the large queue (horizon), the chat server (matrix, mas), the voice
+# server and the model servers are not in this file and do not start. The
+# engine pumps and the world's clocks are off (CGA_ENGINE_PUMPS=false,
+# CGA_CLOCKS_FROZEN=true). Nothing here builds: every service names an image.
+#
+# Every cap below is written into .env by the installer from the host size
+# (scripts/install/light_lib.sh, cga_light_caps). The fallbacks are for a
+# 1 GB board. A cap applies when the container is recreated.
+
+x-app-image: &app-image
+  image: "${CGA_APP_IMAGE:?run scripts/install/light-install.sh first, it sets the app image}"
+  pull_policy: missing
+  restart: unless-stopped
+  working_dir: /var/www/html
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  networks:
+    - fc_network
+
+x-app-env: &app-env
+  APP_ENV: ${APP_ENV:-production}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  CGA_INSTALL_PROFILE: light
+  CGA_MEM_PROFILE: light
+  CGA_LIGHT_BOUND_MB: ${CGA_LIGHT_BOUND_MB:-}
+  CGA_ENGINE_PUMPS: ${CGA_ENGINE_PUMPS:-false}
+  CGA_CLOCKS_FROZEN: ${CGA_CLOCKS_FROZEN:-true}
+  REDIS_HOST: redis
+  REDIS_QUEUE_HOST: redis
+  LOG_LEVEL: ${LOG_LEVEL:-warning}
+  # No boot prewarm and no index warm on a small board: tiles are made on first view.
+  CGA_PREWARM: "0"
+  CGA_WARM_INDEXES: "0"
+
+services:
+
+  app:
+    <<: *app-image
+    container_name: ${CONTAINER_PREFIX:-fc}_app
+    profiles: ["light"]
+    mem_limit: ${MEM_APP:-192m}
+    memswap_limit: ${MEM_APP_SWAP:-192m}
+    command: ["php-fpm"]
+    volumes:
+      - ./.env:/var/www/html/.env
+      - storage:/var/www/html/storage
+      # The interface files of the release, unpacked by the installer.
+      - ${CGA_RELEASE_DIR:-./release/current}/public/build:/var/www/html/public/build:ro
+      - ${CGA_RELEASE_DIR:-./release/current}/public/i18n:/var/www/html/public/i18n:ro
+      - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects
+    environment:
+      <<: *app-env
+      PHP_OPCACHE_ENABLE: 1
+      CGA_FPM_DERIVE: ${CGA_FPM_DERIVE:-1}
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/www/html/vendor/autoload.php"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: ${CONTAINER_PREFIX:-fc}_nginx
+    profiles: ["light"]
+    restart: unless-stopped
+    mem_limit: ${MEM_NGINX:-24m}
+    memswap_limit: ${MEM_NGINX_SWAP:-24m}
+    ports:
+      - "${NGINX_HOST_PORT:-8080}:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${CGA_RELEASE_DIR:-./release/current}/public:/var/www/html/public:ro
+      - storage:/var/www/html/storage:ro
+      - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - fc_network
+
+  postgres:
+    image: ${POSTGIS_IMAGE:-imresamu/postgis:17-3.5}
+    container_name: ${CONTAINER_PREFIX:-fc}_postgres
+    profiles: ["light"]
+    restart: unless-stopped
+    stop_grace_period: 60s
+    mem_limit: ${POSTGRES_MEM_LIMIT:-128m}
+    memswap_limit: ${POSTGRES_MEM_LIMIT_SWAP:-128m}
+    shm_size: ${PG_SHM_SIZE:-64m}
+    oom_score_adj: -500
+    environment:
+      POSTGRES_DB: fair_constitution
+      POSTGRES_USER: fc_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+      # The profile and the memory reach the database service, so a host
+      # derivation of the database settings can read them here.
+      CGA_MEM_PROFILE: light
+      CGA_DB_MEM_LIMIT: ${POSTGRES_MEM_LIMIT:-128m}
+    # The PG_* values are read from .env. The fallbacks fit a 1 GB board.
+    # The write settings (PG_SYNC_COMMIT, PG_CHECKPOINT_TIMEOUT, PG_WAL_*)
+    # come from the installer's SD-card check.
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=${PG_SHARED_BUFFERS:-32MB}"
+      - "-c"
+      - "effective_cache_size=${PG_EFFECTIVE_CACHE:-256MB}"
+      - "-c"
+      - "work_mem=${PG_WORK_MEM:-2MB}"
+      - "-c"
+      - "maintenance_work_mem=${PG_MAINTENANCE_MEM:-32MB}"
+      - "-c"
+      - "max_wal_size=${PG_MAX_WAL:-256MB}"
+      - "-c"
+      - "min_wal_size=${PG_MIN_WAL:-64MB}"
+      - "-c"
+      - "wal_buffers=${PG_WAL_BUFFERS:-1MB}"
+      - "-c"
+      - "max_connections=${PG_MAX_CONNECTIONS:-30}"
+      - "-c"
+      - "max_worker_processes=${PG_MAX_WORKER_PROCESSES:-4}"
+      - "-c"
+      - "max_parallel_workers=${PG_MAX_PARALLEL_WORKERS:-0}"
+      - "-c"
+      - "max_parallel_workers_per_gather=${PG_PARALLEL_PER_GATHER:-0}"
+      - "-c"
+      - "max_parallel_maintenance_workers=${PG_PARALLEL_MAINTENANCE:-0}"
+      - "-c"
+      - "synchronous_commit=${PG_SYNC_COMMIT:-on}"
+      - "-c"
+      - "checkpoint_timeout=${PG_CHECKPOINT_TIMEOUT:-5min}"
+      - "-c"
+      - "checkpoint_completion_target=0.9"
+      - "-c"
+      - "wal_compression=${PG_WAL_COMPRESSION:-on}"
+      - "-c"
+      - "wal_writer_delay=${PG_WAL_WRITER_DELAY:-200ms}"
+      - "-c"
+      - "random_page_cost=1.1"
+      - "-c"
+      - "statement_timeout=0"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fc_user -d fair_constitution"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks:
+      - fc_network
+
+  # One small instance for the cache and the queue. Queue payloads carry no
+  # expiry, so volatile-lru never removes a job; cache entries with an expiry
+  # are removed first when it is full. It saves to disk rarely (REDIS_SAVE_SECONDS).
+  redis:
+    image: redis:7.4-alpine
+    container_name: ${CONTAINER_PREFIX:-fc}_redis
+    profiles: ["light"]
+    restart: unless-stopped
+    mem_limit: ${MEM_REDIS_CACHE:-48m}
+    memswap_limit: ${MEM_REDIS_CACHE_SWAP:-48m}
+    command: redis-server --appendonly no --save "${REDIS_SAVE_SECONDS:-300} 1" --maxmemory ${REDIS_CACHE_MAXMEMORY:-32mb} --maxmemory-policy volatile-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      fc_network:
+        aliases:
+          - redis_queue
+
+  worker:
+    <<: *app-image
+    container_name: ${CONTAINER_PREFIX:-fc}_worker
+    profiles: ["light"]
+    mem_limit: ${MEM_WORKER:-128m}
+    memswap_limit: ${MEM_WORKER_SWAP:-128m}
+    # One process. It leaves after 200 jobs or an hour so its memory never grows; Docker starts it again.
+    # It reads both queues through the redis-long connection (same store), so a long job is
+    # never handed out twice; a job stopped by a crash comes back after that connection's wait.
+    command: ["php", "artisan", "queue:work", "redis-long", "--queue=default,long-running", "--sleep=3", "--tries=3", "--max-jobs=200", "--max-time=3600", "--memory=96"]
+    volumes:
+      - ./.env:/var/www/html/.env
+      - storage:/var/www/html/storage
+      - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects
+    environment:
+      <<: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  scheduler:
+    <<: *app-image
+    container_name: ${CONTAINER_PREFIX:-fc}_scheduler
+    profiles: ["light"]
+    init: true
+    mem_limit: ${MEM_SCHEDULER:-192m}
+    memswap_limit: ${MEM_SCHEDULER_SWAP:-192m}
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ./.env:/var/www/html/.env
+      - storage:/var/www/html/storage
+      - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects
+    environment:
+      <<: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  storage:
+    driver: local
+
+networks:
+  fc_network:
+    driver: bridge

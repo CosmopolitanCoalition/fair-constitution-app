@@ -8757,5 +8757,22 @@
   "lrn_settings_record_translation_s2_detail": "Select Save. The node then translates the records part by part.",
   "lrn_settings_record_translation_s3_do": "Repeat the parts that failed.",
   "lrn_settings_record_translation_s3_detail": "Select Try the failed parts again.",
-  "lrn_settings_record_translation_not": "This page does not change the language of the menus. To do that, open Interfaces."
+  "lrn_settings_record_translation_not": "This page does not change the language of the menus. To do that, open Interfaces.",
+  "lin_title": "Hosting a community on this box",
+  "lin_intro": "This box is a light install. It runs your own tools and your household.",
+  "lin_dormant_title": "The community part is dormant here",
+  "lin_sentence": "Hosting a community is dormant on this box. This box has little memory, so only your own tools and your household run here.",
+  "lin_reading_open": "You can still read and join communities that other nodes host.",
+  "lin_version": "Release on this box: {version}.",
+  "lin_wake_title": "How to wake it on a bigger computer",
+  "lin_wake_body": "A computer with at least {gb} GB of memory can host a community.",
+  "lin_more": "more",
+  "lin_step_backup": "Make a backup of this node.",
+  "lin_step_install": "On the bigger computer, run the installer. It chooses the full install by itself.",
+  "lin_step_restore": "Restore the backup on the bigger computer.",
+  "lin_step_same_box": "If you give this computer more memory, run the installer again with the full install.",
+  "lin_open_backups": "Open Backups",
+  "lin_awake": "This box runs the full install. Hosting a community is not dormant here.",
+  "lin_open_node": "Open the node page",
+  "lin_wake_link": "How to wake it"
 }

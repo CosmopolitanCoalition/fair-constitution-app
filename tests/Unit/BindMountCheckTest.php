@@ -106,6 +106,58 @@ class BindMountCheckTest extends TestCase
         $this->assertTrue(BindMountCheck::applied($info, '/archive', '/mnt/data'));
     }
 
+    // W-0453 (light-install lane): the recorded identity decides, never the presence of data.
+
+    public function test_an_archive_on_its_own_disk_is_applied_and_not_pending_before_any_data_lands(): void
+    {
+        // The installer measured /mnt/data/archive on the host: disk 8:33, folder /archive inside it.
+        $expect = BindMountCheck::identity('8:33|/archive|/mnt/data/archive', '/mnt/data/archive/');
+        $info = [self::APP, '150 90 8:33 /archive /archive ro,relatime - ext4 /dev/sdc1 rw'];
+
+        $this->assertSame(['device' => '8:33', 'root' => '/archive'], $expect);
+        $ok = BindMountCheck::applied($info, '/archive', '/mnt/data/archive', '/var/www/html', $expect);
+        $this->assertTrue($ok);
+        $this->assertFalse(BindMountCheck::pending($ok, false, false), 'an empty folder that is bound is not pending');
+    }
+
+    public function test_a_half_applied_change_still_reports_pending_even_when_the_old_folder_holds_data(): void
+    {
+        // The old bind is /archive on the root disk. Its root ends the new path, so the suffix
+        // rule alone would say applied. The recorded identity names disk 8:33, so it is not.
+        $expect = BindMountCheck::identity('8:33|/archive|/mnt/data/archive', '/mnt/data/archive');
+        $info = [self::APP, '151 90 8:1 /archive /archive ro,relatime - ext4 /dev/sda1 rw'];
+
+        $this->assertTrue(BindMountCheck::applied($info, '/archive', '/mnt/data/archive'), 'the suffix rule is fooled');
+        $ok = BindMountCheck::applied($info, '/archive', '/mnt/data/archive', '/var/www/html', $expect);
+        $this->assertFalse($ok);
+        $this->assertTrue(BindMountCheck::pending($ok, false, true), 'data in the old folder does not hide the pending change');
+
+        // An identity recorded for an older path is not used: the suffix rule decides again.
+        $this->assertNull(BindMountCheck::identity('8:33|/archive|/mnt/old/archive', '/mnt/data/archive'));
+        $this->assertNull(BindMountCheck::identity('not an identity', '/mnt/data/archive'));
+    }
+
+    public function test_a_desktop_container_host_still_answers_null_with_a_recorded_identity(): void
+    {
+        $expect = BindMountCheck::identity('0:50|/e/archive|/e/archive', '/e/archive');
+        $desktop = [self::APP, '152 90 0:50 /run/desktop/mnt/host/e/archive /archive rw - 9p drvfs rw'];
+
+        $ok = BindMountCheck::applied($desktop, '/archive', '/e/archive', '/var/www/html', $expect);
+        $this->assertNull($ok);
+        // When the check cannot tell, the datasets stand in as before.
+        $this->assertTrue(BindMountCheck::pending($ok, false, false));
+        $this->assertFalse(BindMountCheck::pending($ok, false, true));
+        $this->assertFalse(BindMountCheck::pending(null, true, false), 'the default folder is never pending');
+    }
+
+    public function test_a_btrfs_identity_carries_the_subvolume_in_its_root(): void
+    {
+        $expect = BindMountCheck::identity('0:31|/@/srv/archive|/srv/archive', '/srv/archive');
+        $info = ['160 90 0:31 /@/home/wos/app /var/www/html rw - btrfs /dev/sda2 rw,subvol=/@', '161 90 0:31 /@/srv/archive /archive ro - btrfs /dev/sda2 rw,subvol=/@'];
+
+        $this->assertTrue(BindMountCheck::applied($info, '/archive', '/srv/archive', '/var/www/html', $expect));
+    }
+
     public function test_the_mount_table_is_read_from_a_file_and_a_missing_file_is_empty(): void
     {
         $file = tempnam(sys_get_temp_dir(), 'mnt');

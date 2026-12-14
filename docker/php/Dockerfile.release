@@ -1,0 +1,87 @@
+# The prebuilt app image (light-install lane, W-0722).
+#
+# Built once per release for linux/arm64 and linux/amd64 by
+# scripts/release/build-release.sh or .github/workflows/release.yml, and
+# downloaded by the light install. The code and its PHP libraries are inside
+# the image; the box builds nothing. The interface files are NOT inside: they
+# are built once for every computer and shipped beside the image as
+# cga-assets-<version>.tar.gz, which the light install mounts at public/build
+# and public/i18n.
+#
+# The same system programs and PHP extensions as docker/php/Dockerfile, less
+# Node.js (nothing is built at run time) and less the development settings.
+
+FROM php:8.4-fpm
+
+LABEL org.opencontainers.image.title="Cosmopolitan Governance App"
+LABEL org.opencontainers.image.source="https://github.com/CosmopolitanCoalition/fair-constitution-app"
+LABEL org.opencontainers.image.licenses="See LICENSE"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    git \
+    curl \
+    zip \
+    unzip \
+    libpq-dev \
+    postgresql-client \
+    rsync \
+    openssh-client \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libzip-dev \
+    libicu-dev \
+    libonig-dev \
+    libxml2-dev \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) \
+        pdo pdo_pgsql pgsql zip mbstring exif pcntl bcmath intl gd opcache xml sockets
+
+RUN pecl install redis && docker-php-ext-enable redis
+
+# Production PHP settings, then the project's own settings on top.
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php/php-local.ini $PHP_INI_DIR/conf.d/99-local.ini
+COPY docker/php/zz-pool.conf /usr/local/etc/php-fpm.d/zz-pool.conf
+COPY docker/php/entrypoint.sh /usr/local/bin/fc-entrypoint.sh
+RUN chmod +x /usr/local/bin/fc-entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/fc-entrypoint.sh"]
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# lego, the certificate client of the broker role, as in docker/php/Dockerfile.
+ARG LEGO_VERSION=4.17.4
+RUN arch="$(dpkg --print-architecture)" \
+    && case "$arch" in amd64) lego_arch=amd64 ;; arm64) lego_arch=arm64 ;; armhf) lego_arch=armv7 ;; *) lego_arch="$arch" ;; esac \
+    && curl -fsSL "https://github.com/go-acme/lego/releases/download/v${LEGO_VERSION}/lego_v${LEGO_VERSION}_linux_${lego_arch}.tar.gz" -o /tmp/lego.tar.gz \
+    && tar -xzf /tmp/lego.tar.gz -C /usr/local/bin lego \
+    && rm /tmp/lego.tar.gz \
+    && /usr/local/bin/lego --version
+
+WORKDIR /var/www/html
+
+# The libraries first, so a code change reuses this layer.
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-progress --no-scripts --no-autoloader
+
+# The code. Docker/php/Dockerfile.release.dockerignore keeps out .env, data,
+# node_modules, vendor, storage contents, tests and the built interface files.
+COPY . .
+
+# The class map, the package list, and the stamp the entrypoint compares, so
+# the entrypoint never runs composer install on the box.
+RUN composer dump-autoload --no-dev --optimize --no-interaction \
+    && php artisan package:discover --ansi \
+    && cat composer.json composer.lock | sha256sum | cut -d' ' -f1 > vendor/.installed-hash \
+    && mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache public/build public/i18n \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+ARG CGA_VERSION=dev
+ENV CGA_VERSION=${CGA_VERSION}
+LABEL org.opencontainers.image.version=${CGA_VERSION}
+
+CMD ["php-fpm"]
