@@ -62,8 +62,11 @@ class ParityList
     public static function problems(string $text): array
     {
         $found = [];
+        // A day written as year-month-day is not a phone number. It is taken out before the phone test,
+        // so a note such as "looked on 2026-12-13 10:30" is not refused.
+        $noDays = (string) preg_replace('/\b\d{4}-\d{2}-\d{2}\b/', ' ', $text);
         foreach (self::PATTERNS as $kind => $pattern) {
-            if (preg_match($pattern, $text) === 1) {
+            if (preg_match($pattern, $kind === 'phone' ? $noDays : $text) === 1) {
                 $found[] = $kind;
             }
         }

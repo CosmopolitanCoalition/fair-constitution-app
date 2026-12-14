@@ -15,6 +15,9 @@ import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import Field from '@/Components/Ui/Field.vue';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 
 const props = defineProps({
     ready: Boolean, can_mark: Boolean, groups: Array, rows: Array, package: Array, export: String, today: String,
@@ -27,6 +30,10 @@ const onlyNotSeen = ref(false), onlyNoPage = ref(false);
 const editing = ref(null);
 const form = ref({ state: 'seen', looked_on: '', note: '' });
 
+const stateOptions = computed(() => [
+    { value: 'seen', label: t('c_personal.pty_mark_seen') },
+    { value: 'not_seen', label: t('c_personal.pty_mark_not_seen') },
+]);
 const isSeen = r => r.mark?.state === 'seen';
 const noPage = r => r.link.kind === 'none' || !r.built;
 const shown = computed(() => state.value.rows.filter(r => (!onlyNotSeen.value || !isSeen(r)) && (!onlyNoPage.value || noPage(r))));
@@ -98,8 +105,8 @@ async function copy() {
         <section class="app-setting-card" aria-labelledby="pty-list">
             <h3 id="pty-list">{{ t('c_personal.pty_list_title') }}</h3>
             <div class="cluster pty-filters">
-                <label><input type="checkbox" v-model="onlyNotSeen"> {{ t('c_personal.pty_filter_not_seen') }}</label>
-                <label><input type="checkbox" v-model="onlyNoPage"> {{ t('c_personal.pty_filter_no_page') }}</label>
+                <CheckboxField v-model="onlyNotSeen" name="only_not_seen">{{ t('c_personal.pty_filter_not_seen') }}</CheckboxField>
+                <CheckboxField v-model="onlyNoPage" name="only_no_page">{{ t('c_personal.pty_filter_no_page') }}</CheckboxField>
                 <Btn variant="secondary" @click="download">{{ t('c_personal.pty_export') }}</Btn>
                 <Btn variant="ghost" @click="copy">{{ t('c_personal.pty_copy') }}</Btn>
             </div>
@@ -138,18 +145,17 @@ async function copy() {
                                 <tr v-if="editing === r.id">
                                     <td colspan="6">
                                         <form class="pty-form" @submit.prevent="save(r)">
-                                            <fieldset>
-                                                <legend>{{ t('c_personal.pty_form_legend', { name: r.name }) }}</legend>
-                                                <label><input type="radio" value="seen" v-model="form.state"> {{ t('c_personal.pty_mark_seen') }}</label>
-                                                <label><input type="radio" value="not_seen" v-model="form.state"> {{ t('c_personal.pty_mark_not_seen') }}</label>
-                                            </fieldset>
-                                            <label>{{ t('c_personal.pty_form_day') }}
-                                                <input class="field-input" type="date" v-model="form.looked_on" :max="state.today" :required="form.state === 'seen'">
-                                            </label>
-                                            <label>{{ t('c_personal.pty_form_note') }}
-                                                <input class="field-input" type="text" v-model="form.note" maxlength="300" autocomplete="off">
-                                            </label>
-                                            <p class="muted">{{ t('c_personal.pty_form_hint') }}</p>
+                                            <RadioGroup v-model="form.state" :name="`pty-state-${r.id}`" :label="t('c_personal.pty_form_legend', { name: r.name })" :options="stateOptions" />
+                                            <Field :label="t('c_personal.pty_form_day')" :required="form.state === 'seen'">
+                                                <template #control="{ id, describedBy }">
+                                                    <input :id="id" class="field-input" type="date" v-model="form.looked_on" :max="state.today" :required="form.state === 'seen'" :aria-describedby="describedBy">
+                                                </template>
+                                            </Field>
+                                            <Field :label="t('c_personal.pty_form_note')" :hint="t('c_personal.pty_form_hint')">
+                                                <template #control="{ id, describedBy }">
+                                                    <input :id="id" class="field-input" type="text" v-model="form.note" maxlength="300" autocomplete="off" :aria-describedby="describedBy">
+                                                </template>
+                                            </Field>
                                             <div class="cluster">
                                                 <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.pty_save') }}</Btn>
                                                 <Btn variant="ghost" :disabled="busy" @click="editing = null">{{ t('c_personal.pty_cancel') }}</Btn>

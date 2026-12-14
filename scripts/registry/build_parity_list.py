@@ -129,8 +129,13 @@ PATTERNS = {
 }
 
 
+DAY = re.compile(r'\b\d{4}-\d{2}-\d{2}\b')
+
+
 def problems(text):
-    return [k for k, p in PATTERNS.items() if p.search(text)]
+    # A day written as year-month-day is not a phone number. It is taken out before the phone test.
+    no_days = DAY.sub(' ', text)
+    return [k for k, p in PATTERNS.items() if p.search(no_days if k == 'phone' else text)]
 
 
 def build():

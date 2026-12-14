@@ -79,6 +79,8 @@ class ParityPageTest extends TestCase
         $this->assertContains('url', ParityList::problems('See www.example'));
         // Row ids, ranges and dates are not personal data.
         $this->assertSame([], ParityList::problems('J-0001 to J-0023, N-defiant-ready, W-0632, 2026-12-13'));
+        // A day with a time in a note is not a phone number.
+        $this->assertSame([], ParityList::problems('Looked on 2026-12-13 10:30, it worked'));
     }
 
     public function test_the_data_file_is_clean(): void
