@@ -62,7 +62,7 @@ class PeerContact
                 return;
             }
             // An answer after an error is always written, so the page shows at once that the node is back.
-            DB::table('federation_peers')->where('url', $url)
+            DB::table('federation_peers')->whereIn('url', [$url, $url.'/'])
                 ->where(fn ($q) => $q->whereNull('last_answer_at')->orWhere('last_answer_at', '<', now()->subSeconds(self::QUIET_SECONDS))
                     ->orWhereColumn('last_error_at', '>=', 'last_answer_at'))
                 ->update(['last_answer_at' => now()]);
@@ -116,6 +116,7 @@ class PeerContact
 
     private static function noteError(string $url, string $problem): void
     {
-        DB::table('federation_peers')->where('url', $url)->update(['last_error' => mb_substr($problem, 0, 300), 'last_error_at' => now()]);
+        // The stored address of a node may end with a slash. Both forms are the same node.
+        DB::table('federation_peers')->whereIn('url', [$url, $url.'/'])->update(['last_error' => mb_substr($problem, 0, 300), 'last_error_at' => now()]);
     }
 }

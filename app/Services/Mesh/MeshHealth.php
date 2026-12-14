@@ -156,14 +156,25 @@ class MeshHealth
         if (! Schema::hasTable('node_connections')) {
             return 0;
         }
-        $ids = DB::table('node_connections')->whereNotNull('owed')
+        $rows = DB::table('node_connections')->whereNotNull('owed')
             ->when($serverId !== null, fn ($q) => $q->where('peer_server_id', $serverId))
-            ->orderBy('updated_at')->limit(self::CONNECT_LIMIT)->pluck('id');
+            ->orderBy('updated_at')->limit(self::CONNECT_LIMIT)->get(['id', 'peer_server_id']);
         $connect = app(NodeConnect::class);
         $sent = 0;
-        foreach ($ids as $id) {
+        $down = [];
+        foreach ($rows as $row) {
+            // A node that did not take a message in this run is not tried again in this run, so one
+            // node that is switched off does not hold the request for a full wait per row.
+            $to = (string) $row->peer_server_id;
+            if (isset($down[$to])) {
+                continue;
+            }
             // The caller already checked that this person is the node operator.
-            $sent += $connect->resend(true, (string) $id) === null ? 1 : 0;
+            if ($connect->resend(true, (string) $row->id) === null) {
+                $sent++;
+            } else {
+                $down[$to] = true;
+            }
         }
 
         return $sent;
