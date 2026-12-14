@@ -104,6 +104,8 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/reach-notice', 'pinned', 'Signed reach document; the address moves only where SelfAddress::mayMove allows.'],
         ['POST', '/api/federation/household-vote', 'pinned', 'Household proposals for members of this node. Throttled.'],
         ['POST', '/api/federation/resource-offer', 'pinned', 'Offers under a link. Twice changes nothing. Throttled.'],
+        // Lane profile-card (W-0679).
+        ['POST', '/api/federation/contact-exchange', 'pinned', 'Contact exchange under an approved person link. Handles sealed to this node, numbered, taken once. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 

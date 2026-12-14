@@ -307,3 +307,5 @@ Schedule::command('milestones:sweep')->dailyAt('01:40')->withoutOverlapping()->o
 Schedule::command('node:mail-send')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 Schedule::command('node:mail-config')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer()
     ->when(fn () => \Illuminate\Support\Facades\Schema::hasTable('node_mail_settings') && app(\App\Services\NodeMail\NodeMailSettings::class)->enabled());
+// Lane profile-card (W-0679): proven profile links are checked again on a slow schedule (each read is a queued job), and owed contact exchange messages are sent.
+Schedule::command('profile-card:upkeep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();

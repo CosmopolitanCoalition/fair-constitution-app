@@ -192,3 +192,6 @@ Route::post('/household-vote', [\App\Http\Controllers\Federation\HouseholdVoteCo
 // resource-offers lane (W-0506) - a pinned peer delivers a resource offer, the answer to one, a withdrawal or an end. A message that arrives twice changes nothing.
 Route::post('/resource-offer', [\App\Http\Controllers\Federation\ResourceOfferController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:60,1,jv-rof-wire']);
+// Lane profile-card (W-0679) - a pinned peer delivers one contact exchange message under an approved person link. A message that arrives twice changes nothing.
+Route::post('/contact-exchange', [\App\Http\Controllers\Federation\ContactExchangeController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:60,1,pfc-wire']);
