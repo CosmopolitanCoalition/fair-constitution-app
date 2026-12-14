@@ -170,3 +170,7 @@ Route::post('/relay', [\App\Http\Controllers\Federation\RelayController::class, 
 // first-run-links (W-0613) - a pinned peer posts its signed reach document after its outside address changed. This node keeps it and sends the next delivery to the new address.
 Route::post('/reach-notice', [\App\Http\Controllers\Federation\ReachNoticeController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,jv-frl-reach-notice']);
+
+// household-two-box lane (W-0618) - a pinned peer sends a household proposal for a member of this node, that member's signed answer, or the result of a proposal.
+Route::post('/household-vote', [\App\Http\Controllers\Federation\HouseholdVoteController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:60,1,jv-htb-wire']);
