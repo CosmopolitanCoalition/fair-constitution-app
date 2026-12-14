@@ -75,6 +75,8 @@ class JudiciaryOverrideVote implements FormHandler
             $proposer,
             $challenge,
             isset($payload['dissent_text']) ? (string) $payload['dissent_text'] : null,
+            // Court chain lane (W-0688): the one law of a several-law finding this vote overrules.
+            is_string($payload['finding_law_id'] ?? null) && $payload['finding_law_id'] !== '' ? $payload['finding_law_id'] : null,
         );
 
         return $out + [

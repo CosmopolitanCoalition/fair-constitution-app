@@ -653,6 +653,10 @@ class JudicialSeatService
 
         $judiciary->forceFill(['status' => Judiciary::STATUS_APPOINTED])->save();
 
+        // Court chain lane (W-0707): a newly seated court links itself and the
+        // nearby courts that now have it as their nearest parent (bounded).
+        app(CourtChain::class)->onCourtSeated($judiciary);
+
         $this->audit->append(
             module: 'judiciary',
             event: 'judiciary.appointed',

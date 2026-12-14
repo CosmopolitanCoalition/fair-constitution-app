@@ -202,6 +202,14 @@ class JudiciaryFormationService
             'source_legislature_id' => (string) $legislature->id,
         ])->save();
 
+        // Court chain lane (W-0707): the new court names the court of the
+        // nearest ancestor jurisdiction that has a seated court.
+        $chain = app(CourtChain::class);
+
+        if ($chain->available()) {
+            $chain->link($judiciary);
+        }
+
         $this->audit->append(
             module: 'judiciary',
             event: 'judiciary.created',

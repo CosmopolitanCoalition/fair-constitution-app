@@ -42,6 +42,8 @@ import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import ConstituentConsentPanel from '@/Components/Legislature/ConstituentConsentPanel.vue';
 import JudicialConfirmations from '@/Components/Judiciary/JudicialConfirmations.vue';
 import JudicialNominations from '@/Components/Judiciary/JudicialNominations.vue';
+// Court chain lane (W-0707): where appeals go and where they come from.
+import CourtAppealChain from '@/Components/Judiciary/CourtAppealChain.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -78,6 +80,8 @@ const props = defineProps({
     can: { type: Object, default: () => ({ proposeCreationBill: false, proposeConversionBill: false }) },
     /* Lane court-paths: { dissolved_on, act:{act_number,href}|null, judges:[{seat_number,name,term_ended_on}], open_cases:[{docket_no,title,status,href}] } | null. */
     dissolution: { type: Object, default: null },
+    /** Court chain lane (W-0707): { goes_to, comes_from, page, has_more, has_previous } | null */
+    appealChain: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -168,6 +172,8 @@ const panelColumns = [
             </ul>
             <p v-else class="gloss">{{ t('c_personal.cpa_court_no_open', 'This court had no open cases.') }}</p>
         </Card>
+        <!-- Court chain lane (W-0707): appeals go up the chain of courts. -->
+        <CourtAppealChain :chain="appealChain" />
 
         <!-- ===================================== how it sits =========== -->
         <Card as="section" :title="t('c_institutions.judiciary_home.sits_title', 'How this court sits')">

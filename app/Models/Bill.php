@@ -69,6 +69,8 @@ class Bill extends Model
         'targets_setting_key',
         'proposed_value',
         'targets_challenge_id',
+        // Court chain lane (W-0688): the one named law of a several-law finding this bill remedies.
+        'targets_finding_law_id',
         'effective_at',
         'status',
         'committee_id',

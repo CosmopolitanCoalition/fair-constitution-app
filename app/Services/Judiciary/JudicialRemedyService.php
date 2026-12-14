@@ -47,8 +47,16 @@ class JudicialRemedyService
      * Gated by the caller (the CLK-11 fire job or the F-JDG-006 handler) on
      * now ≥ max(veto_closes_at, remedy_due_at) — both windows must have closed.
      */
-    public function applyRemedy(ConstitutionalChallenge $challenge): ?Law
+    public function applyRemedy(ConstitutionalChallenge $challenge, ?string $findingLawId = null): ?Law
     {
+        // Court chain lane (W-0688): a finding that names several laws is
+        // remedied per law, each after its own two windows have closed.
+        $multi = app(MultiLawFindings::class);
+
+        if ($multi->isMultiLawChallenge($challenge)) {
+            return $multi->applyRemedy($challenge, $findingLawId);
+        }
+
         return DB::transaction(function () use ($challenge): ?Law {
             $fresh = ConstitutionalChallenge::query()->whereKey($challenge->id)->lockForUpdate()->first();
 
@@ -84,36 +92,7 @@ class JudicialRemedyService
 
             $law = Law::query()->whereKey((string) $finding->offending_law_id)->lockForUpdate()->firstOrFail();
 
-            if ($recommendation->remedy_kind === RemedyRecommendation::KIND_MODIFY) {
-                // §5.5 — append a law_versions row source='judicial_remedy';
-                // history preserved. This path PIERCES a CLK-19 referendum
-                // shield (EnactmentService::amendLaw admits judicial_remedy).
-                $this->enactments->amendLaw(
-                    law: $law,
-                    text: (string) $recommendation->recommended_text,
-                    source: LawVersion::SOURCE_JUDICIAL_REMEDY,
-                    sourceRefType: 'constitutional_challenges',
-                    sourceRefId: (string) $fresh->id,
-                    viaForm: 'F-JDG-006',
-                );
-                // Law::STATUS_AMENDED is set by amendLaw — the modified law
-                // remains in force at its new version.
-            } else {
-                // remove — append a final repeal version (history preserved)
-                // AND flip the status to STRUCK (the judiciary removed it under
-                // Art. IV §5, distinct from legislative `repealed`).
-                $this->enactments->amendLaw(
-                    law: $law,
-                    text: sprintf('[STRUCK by judicial remedy — Art. IV §5.5] Act %s is removed for irreconcilable '
-                        .'constitutional contradiction; the offending text is superseded by this repeal version.', $law->act_number),
-                    source: LawVersion::SOURCE_JUDICIAL_REMEDY,
-                    sourceRefType: 'constitutional_challenges',
-                    sourceRefId: (string) $fresh->id,
-                    viaForm: 'F-JDG-006',
-                );
-
-                $law->forceFill(['status' => Law::STATUS_STRUCK])->save();
-            }
+            $this->editLawText($law, $recommendation, (string) $fresh->id);
 
             $law->refresh();
             $newVersionId = DB::table('law_versions')
@@ -173,5 +152,45 @@ class JudicialRemedyService
 
             return $law;
         });
+    }
+
+    /**
+     * Apply one recommendation to one law's text (Art. IV §5.5). A modify
+     * remedy appends the replacement text as a new version. A remove remedy
+     * appends a repeal version and marks the law struck. History is kept.
+     * Used by the one-law path and by each law of a several-law finding.
+     */
+    public function editLawText(Law $law, RemedyRecommendation $recommendation, string $challengeId): void
+    {
+        if ($recommendation->remedy_kind === RemedyRecommendation::KIND_MODIFY) {
+            // §5.5 — append a law_versions row source='judicial_remedy';
+            // history preserved. This path PIERCES a CLK-19 referendum
+            // shield (EnactmentService::amendLaw admits judicial_remedy).
+            $this->enactments->amendLaw(
+                law: $law,
+                text: (string) $recommendation->recommended_text,
+                source: LawVersion::SOURCE_JUDICIAL_REMEDY,
+                sourceRefType: 'constitutional_challenges',
+                sourceRefId: $challengeId,
+                viaForm: 'F-JDG-006',
+            );
+            // Law::STATUS_AMENDED is set by amendLaw — the modified law
+            // remains in force at its new version.
+        } else {
+            // remove — append a final repeal version (history preserved)
+            // AND flip the status to STRUCK (the judiciary removed it under
+            // Art. IV §5, distinct from legislative `repealed`).
+            $this->enactments->amendLaw(
+                law: $law,
+                text: sprintf('[STRUCK by judicial remedy — Art. IV §5.5] Act %s is removed for irreconcilable '
+                    .'constitutional contradiction; the offending text is superseded by this repeal version.', $law->act_number),
+                source: LawVersion::SOURCE_JUDICIAL_REMEDY,
+                sourceRefType: 'constitutional_challenges',
+                sourceRefId: $challengeId,
+                viaForm: 'F-JDG-006',
+            );
+
+            $law->forceFill(['status' => Law::STATUS_STRUCK])->save();
+        }
     }
 }

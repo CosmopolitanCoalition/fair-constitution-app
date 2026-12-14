@@ -57,6 +57,9 @@ class RemedyRecommendation implements FormHandler
             'rationale_text' => (string) ($payload['rationale_text'] ?? ''),
             'remedy_timeframe_days' => (int) ($payload['remedy_timeframe_days'] ?? 0),
             'veto_window_days' => (int) ($payload['veto_window_days'] ?? 0),
+            // Court chain lane (W-0688): the law of a several-law finding, or a list of per-law remedies.
+            'law_id' => is_string($payload['law_id'] ?? null) && $payload['law_id'] !== '' ? $payload['law_id'] : null,
+            'remedies' => is_array($payload['remedies'] ?? null) ? array_values($payload['remedies']) : null,
         ]);
 
         return [
@@ -67,6 +70,7 @@ class RemedyRecommendation implements FormHandler
             'veto_window_days' => (int) $recommendation->veto_window_days,
             'clk11_timer_id' => (string) $recommendation->clk11_timer_id,
             'clk12_timer_id' => (string) $recommendation->clk12_timer_id,
+            'law_id' => $recommendation->law_id !== null ? (string) $recommendation->law_id : null,
             'status' => (string) $challenge->refresh()->status,
             'filed_by_seat' => (string) $seat->id,
             'jurisdiction_id' => (string) $challenge->jurisdiction_id,

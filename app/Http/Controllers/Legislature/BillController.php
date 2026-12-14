@@ -200,6 +200,8 @@ class BillController extends Controller
             // answers, so ConstitutionalChallengeService::onRemedialEnactment
             // closes the challenge when this bill enacts within the CLK-12 window.
             'targets_challenge_id' => $request->input('targets_challenge_id') ?: null,
+            // Court chain lane (W-0688): the named law of a several-law finding.
+            'targets_finding_law_id' => $request->input('targets_finding_law_id') ?: null,
         ]);
 
         return back()->with('status', __('Bill introduced (F-LEG-003) — version 1 recorded; scale & scope are fixed at introduction (Art. V §4).'));

@@ -147,6 +147,8 @@ class ChallengeController extends Controller
             'finds_contradiction' => $request->boolean('finds_contradiction'),
             'contradiction_against' => $request->input('contradiction_against') ?: $challenge->claimed_basis,
             'offending_law_id' => $request->input('offending_law_id') ?: (string) $challenge->challenged_law_id,
+            // Court chain lane (W-0688): two or more ids name several offending laws.
+            'offending_law_ids' => array_values(array_filter((array) $request->input('offending_law_ids', []), 'is_string')),
             'offending_version_no' => $request->filled('offending_version_no') ? (int) $request->input('offending_version_no') : null,
             'opinion_text' => (string) $request->input('opinion_text', ''),
             'full_court' => $request->boolean('full_court'),
@@ -175,6 +177,8 @@ class ChallengeController extends Controller
             'rationale_text' => (string) $request->input('rationale_text', ''),
             'remedy_timeframe_days' => (int) $request->input('remedy_timeframe_days', 0),
             'veto_window_days' => (int) $request->input('veto_window_days', 0),
+            // Court chain lane (W-0688): the law of a several-law finding this remedy is for.
+            'law_id' => $request->input('law_id') ?: null,
             'jurisdiction_id' => (string) $challenge->jurisdiction_id,
         ]);
 
@@ -196,6 +200,8 @@ class ChallengeController extends Controller
         $this->engine->file('F-LEG-035', $request->user(), [
             'challenge_id' => (string) $challenge->id,
             'dissent_text' => $request->input('dissent_text'),
+            // Court chain lane (W-0688): the one law of a several-law finding to overrule.
+            'finding_law_id' => $request->input('finding_law_id') ?: null,
             'jurisdiction_id' => (string) $challenge->jurisdiction_id,
         ]);
 
@@ -217,6 +223,8 @@ class ChallengeController extends Controller
     {
         $this->engine->file('F-JDG-006', $request->user(), [
             'challenge_id' => (string) $challenge->id,
+            // Court chain lane (W-0688): the one law of a several-law finding to remedy.
+            'finding_law_id' => $request->input('finding_law_id') ?: null,
             'jurisdiction_id' => (string) $challenge->jurisdiction_id,
         ]);
 
@@ -259,6 +267,8 @@ class ChallengeController extends Controller
                 ],
             ],
             'isAssociated' => $chainIds !== [],
+            // Court chain lane (W-0688): every law a finding names, with its own two windows.
+            'findingLaws' => fn () => app(\App\Support\FindingLawsPresenter::class)->forChallenge($challenge, $user),
             'can' => $this->outcomeGates($challenge, $user) + [
                 // R-03 = any active residency association. The engine is the
                 // boundary (422); this only drives the form's enabled state.

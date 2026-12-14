@@ -72,11 +72,31 @@ class ConstitutionalFinding implements FormHandler
         // verdict. (case verdict overturns ride the appeal machinery.)
         $offendingLawId = (string) ($payload['offending_law_id'] ?? $challenge->challenged_law_id);
 
-        if (! DB::table('laws')->where('id', $offendingLawId)->whereNull('deleted_at')->exists()) {
-            throw new ConstitutionalViolation(
-                __('A constitutional finding names a law in error (Art. IV §5.2) — it never re-opens a closed criminal judgement (Art. II §8).'),
-                'Art. II §8'
-            );
+        // Court chain lane (W-0688): a finding may name several offending laws.
+        // The first named law is the finding's own offending law. One or zero
+        // ids leave the finding on the one-law path, exactly as before.
+        $namedLawIds = \App\Services\Judiciary\MultiLawFindings::normalizeIds($payload['offending_law_ids'] ?? []);
+
+        if (count($namedLawIds) >= 2) {
+            // A malformed id is refused here, before it reaches a uuid column.
+            foreach ($namedLawIds as $lawId) {
+                if (! \Illuminate\Support\Str::isUuid($lawId)) {
+                    throw new ConstitutionalViolation(__('A finding names only laws that exist (Art. IV §5.2).'), 'Art. IV §5');
+                }
+            }
+
+            $offendingLawId = $namedLawIds[0];
+        } else {
+            $namedLawIds = [];
+        }
+
+        foreach (array_values(array_unique([$offendingLawId, ...$namedLawIds])) as $lawId) {
+            if (! DB::table('laws')->where('id', $lawId)->whereNull('deleted_at')->exists()) {
+                throw new ConstitutionalViolation(
+                    __('A constitutional finding names a law in error (Art. IV §5.2) — it never re-opens a closed criminal judgement (Art. II §8).'),
+                    'Art. II §8'
+                );
+            }
         }
 
         $finding = $this->challenges->recordFinding($challenge, [
@@ -85,6 +105,7 @@ class ConstitutionalFinding implements FormHandler
             'superior_authority_law_id' => isset($payload['superior_authority_law_id']) ? (string) $payload['superior_authority_law_id'] : null,
             'constitutional_citation' => isset($payload['constitutional_citation']) ? (string) $payload['constitutional_citation'] : null,
             'offending_law_id' => $offendingLawId,
+            'offending_law_ids' => $namedLawIds,
             'offending_version_no' => isset($payload['offending_version_no']) ? (int) $payload['offending_version_no'] : null,
             'opinion_text' => (string) ($payload['opinion_text'] ?? ''),
             'full_court' => (bool) ($payload['full_court'] ?? false),
@@ -102,7 +123,7 @@ class ConstitutionalFinding implements FormHandler
             'status' => (string) $challenge->refresh()->status,
             'filed_by_seat' => (string) $seat->id,
             'jurisdiction_id' => (string) $challenge->jurisdiction_id,
-        ];
+        ] + ($namedLawIds !== [] ? ['offending_law_ids' => $namedLawIds] : []);
     }
 
     private function resolveChallenge(array $payload): ConstitutionalChallenge

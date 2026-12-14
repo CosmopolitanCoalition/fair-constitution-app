@@ -2359,5 +2359,14 @@
     "worker_rep_parity_employees must be ≥ worker_rep_min_employees.": "worker_rep_parity_employees must be ≥ worker_rep_min_employees.",
     "you": "you",
     "your courts": "your courts",
-    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4"
+    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4",
+    "A finding names only laws that exist (Art. IV §5.2).": "A finding names only laws that exist (Art. IV §5.2).",
+    "Each law gets one remedy. This law is listed twice.": "Each law gets one remedy. This law is listed twice.",
+    "No named law has an open veto window. An override must be adopted within the set window (Art. IV §5.4).": "No named law has an open veto window. An override must be adopted within the set window (Art. IV §5.4).",
+    "No seated court is above this one, so the same court hears the appeal as a full bench.": "No seated court is above this one, so the same court hears the appeal as a full bench.",
+    "The appeal goes to :court, the court of the jurisdiction above.": "The appeal goes to :court, the court of the jurisdiction above.",
+    "The veto window for this law has closed, or the law is already resolved (Art. IV §5.4).": "The veto window for this law has closed, or the law is already resolved (Art. IV §5.4).",
+    "This finding names several laws. Each remedy names the law it remedies (law_id).": "This finding names several laws. Each remedy names the law it remedies (law_id).",
+    "This law already has a remedy and its own windows.": "This law already has a remedy and its own windows.",
+    "This law is not named in the finding.": "This law is not named in the finding."
 }

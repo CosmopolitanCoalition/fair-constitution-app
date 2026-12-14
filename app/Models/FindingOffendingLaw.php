@@ -25,10 +25,17 @@ class FindingOffendingLaw extends Model
         'law_id',
         'version_no',
         'remedy_recommendation_id',
+        // Court chain lane (W-0688): each named law carries its own state.
+        'status',
+        'resolution_path',
+        'resolution_ref_type',
+        'resolution_ref_id',
+        'resolved_at',
     ];
 
     protected $casts = [
         'version_no' => 'integer',
+        'resolved_at' => 'datetime',
     ];
 
     public function finding(): BelongsTo
@@ -39,5 +46,10 @@ class FindingOffendingLaw extends Model
     public function law(): BelongsTo
     {
         return $this->belongsTo(Law::class, 'law_id');
+    }
+
+    public function recommendation(): BelongsTo
+    {
+        return $this->belongsTo(RemedyRecommendation::class, 'remedy_recommendation_id');
     }
 }
