@@ -86,7 +86,7 @@ class SetupFlowTest extends TestCase
     }
 
     /** A minimal run table with one run in the given state. */
-    private function run(string $status): void
+    private function seedRun(string $status): void
     {
         if (! Schema::hasTable('autoscale_runs')) {
             Schema::create('autoscale_runs', function ($t) {
@@ -160,13 +160,13 @@ class SetupFlowTest extends TestCase
         $this->assertStringNotContainsString('/jurisdictions/earth', $json, 'No link to the place repair page while locked.');
 
         // A live run: the start is not offered again; the lift stays.
-        $this->run('mapping');
+        $this->seedRun('mapping');
         $flow = $this->actingAs($op)->getJson('/api/setup/flow')->assertOk()->json();
         $this->assertSame(['lift'], self::controls($flow));
         $this->assertSame('current', self::steps($flow)['generate']);
 
         // Generation ends: the flow links to the maps.
-        $this->run('done');
+        $this->seedRun('done');
         $flow = $this->actingAs($op)->getJson('/api/setup/flow')->assertOk()->json();
         $this->assertSame(['review' => 'done', 'lock' => 'done', 'generate' => 'done', 'maps' => 'done'], self::steps($flow));
         $this->assertSame(['lift'], self::controls($flow));
@@ -181,7 +181,7 @@ class SetupFlowTest extends TestCase
         $op = $this->user('op@example.test', true);
         $other = $this->user('second@example.test', true);
         $this->actingAs($op)->postJson('/api/setup/flow/lock', [])->assertOk();
-        $this->run('mapping');
+        $this->seedRun('mapping');
 
         $this->actingAs($other)->postJson('/api/setup/flow/lift', ['note' => 'One border is wrong'])->assertOk()->assertJsonPath('already_open', false);
         $rows = DB::table('geography_lock_events')->orderBy('seq')->get();
