@@ -726,6 +726,15 @@ Route::middleware('auth')->prefix('settings/runs-where')->group(function () {
     Route::get('/communities/{id}', [$cp, 'community'])->whereUuid('id')->middleware('throttle:60,1,jv-runs-where-community')->name('settings.runs-where.community');
 });
 
+// Map data sources (W-0610, map-sources lane): the map data section of the "What runs where" page. Anyone signed in reads where the map comes from; the node operator asks for or stops a copy from a linked node.
+Route::middleware('auth')->prefix('settings/map-sources')->group(function () {
+    $ms = \App\Http\Controllers\Node\MapSourcesController::class;
+    Route::get('/data', [$ms, 'data'])->middleware('throttle:60,1,jv-map-sources-data')->name('settings.map-sources.data');
+    Route::get('/linked', [$ms, 'linked'])->middleware('throttle:20,1,jv-map-sources-linked')->name('settings.map-sources.linked');
+    Route::post('/copy', [$ms, 'copy'])->middleware('throttle:10,1,jv-map-sources-copy')->name('settings.map-sources.copy');
+    Route::post('/copy/{id}/stop', [$ms, 'stop'])->whereUuid('id')->middleware('throttle:20,1,jv-map-sources-stop')->name('settings.map-sources.stop');
+});
+
 // Names of this box (W-0497, W-0499): anyone signed in reads the DNS zone and the relays, the node operator saves addresses and offers, asks for or ends a relay.
 Route::middleware('auth')->prefix('node/zone')->group(function () {
     $zr = \App\Http\Controllers\Node\ZoneRelayController::class;

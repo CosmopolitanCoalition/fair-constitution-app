@@ -84,6 +84,8 @@ const NOT_PAGES = new Set([
     // Data reads a page makes in the background. Each answers with data, not with a page.
     '/settings/boxes/find', '/settings/audience/fields', '/settings/audience/item', '/settings/domains/find',
     '/settings/sound/now', '/settings/runs-where/communities',
+    // map-sources lane (W-0610): the map data section of the "What runs where" page reads these.
+    '/settings/map-sources/data', '/settings/map-sources/linked',
     '/drafts', '/drafts/list',
     // W-0607: the state of the locked area. It says only that the area exists and whether it is open.
     '/locked-area/state',

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Cosmopolitan Governance App - get started (macOS / Linux / Raspberry Pi)
 #
-# Installs nothing by hand: checks Docker, downloads the app, ASKS the few
-# settings that must be baked in before the containers are built (mainly: where
-# your map-data files live), starts everything, and opens the setup page.
+# Installs nothing by hand: checks Docker, downloads the app, measures the host,
+# starts every part, and opens the setup page. It does not ask for a map-data
+# folder: the map data page in the app gets the map data.
 #
 # Run from anywhere (downloads the app for you):
 #   curl -fsSL https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh | bash
 #
 # Or, if you already downloaded the code, run it from inside that folder:
 #   ./get-started.sh                (first run, or normal start)
-#   ./get-started.sh --reconfigure  (change the map-data folder etc. and recreate)
+#   ./get-started.sh --reconfigure  (accepted for older guides; the map-data question is gone)
 #   ./get-started.sh --rederive     (re-measure the host and rewrite the derived sizes; never updates code)
 #   ./get-started.sh --no-pull      (start without checking for a code update)
 #   ./get-started.sh --boot         (the boot check: when the host's RAM or cores changed, re-derive
@@ -77,13 +77,15 @@ set_env() {
   fi
 }
 
-# Ask where the map-data files live and write ARCHIVE_PATH / PROTOMAPS_DIR into
-# .env BEFORE the containers are built, so the folder is mounted from the first
-# boot - removing the mid-setup `docker compose up -d` recreate entirely.
+# Map data (W-0610, map-sources lane). The installer never asks for a map-data
+# folder. The map data section in the app (Settings, What runs where, Map data) shows where the map
+# data comes from, in order: this box, a linked node, the official public sources.
+# Two quiet cases still set the folder, with no question:
+#   - CGA_ARCHIVE_PATH is set (automation).
+#   - The folder is still the default and a known map-data folder exists.
 configure_map_data() {
-  local first_run="$1" current is_default candidate detected="" default ans
+  local current candidate
   current="$(get_env ARCHIVE_PATH)"
-  if [ -z "$current" ] || [ "$current" = "./data/archive" ]; then is_default=1; else is_default=0; fi
 
   if [ -n "${CGA_ARCHIVE_PATH:-}" ]; then
     set_env ARCHIVE_PATH "$CGA_ARCHIVE_PATH"
@@ -92,35 +94,18 @@ configure_map_data() {
     return
   fi
 
-  # Ask on first run, when unset/default, or on --reconfigure.
-  if [ "$first_run" != "1" ] && [ "$is_default" != "1" ] && [ "$RECONFIGURE" != "1" ]; then return; fi
-  [ -e /dev/tty ] || return   # non-interactive: keep defaults
+  # A folder that is already set stays as it is.
+  if [ -n "$current" ] && [ "$current" != "./data/archive" ]; then return; fi
 
   for candidate in "$HOME/fair-constitution-map-files" "$HOME/Downloads/fair-constitution-map-files" "/mnt/fair-constitution-map-files"; do
-    if [ -d "$candidate/geoBoundaries_repo" ] || [ -d "$candidate/worldpop_100m_latest" ]; then detected="$candidate"; break; fi
+    if [ -d "$candidate/geoBoundaries_repo" ] || [ -d "$candidate/worldpop_100m_latest" ]; then
+      set_env ARCHIVE_PATH "$candidate"
+      set_env PROTOMAPS_DIR "$candidate/protomaps_pmtiles"
+      say "      Found map-data files in $candidate. The app reads them from there."
+      return
+    fi
   done
-  if [ -n "$detected" ]; then default="$detected"; elif [ "$is_default" != "1" ]; then default="$current"; else default=""; fi
-
-  say ""
-  say "Map data (boundaries + population)."
-  printf '  If you already downloaded the geoBoundaries + WorldPop files, tell me the\n'
-  printf '  folder and the app reads them directly. Leave blank to skip - you can\n'
-  printf '  download them later from inside the app.\n'
-  [ -n "$detected" ] && printf '  (Found a likely folder: %s)\n' "$detected"
-
-  if [ -n "$default" ]; then ans="$(ask "Map data folder [$default]: " "$default")"; else ans="$(ask 'Map data folder (blank to skip): ' '')"; fi
-
-  if [ -z "$ans" ]; then
-    say "  No folder set - point at it later with --reconfigure, or use the in-app download."
-    return
-  fi
-  # Strip a surrounding pair of quotes (some file managers copy a path wrapped in
-  # them) - an interior quote would corrupt the .env line and break the mount.
-  case "$ans" in \"*\") ans="${ans#\"}"; ans="${ans%\"}";; \'*\') ans="${ans#\'}"; ans="${ans%\'}";; esac
-  ans="${ans%/}"
-  set_env ARCHIVE_PATH "$ans"
-  set_env PROTOMAPS_DIR "$ans/protomaps_pmtiles"
-  say "  Map-data folder set to $ans  (applied when the app starts below - no docker commands needed)."
+  say "      Map data: open Settings, What runs where, Map data in the app. It copies the map from a linked node or the official public sources."
 }
 
 # -- 1. Is Docker installed and running? -------------------------------------

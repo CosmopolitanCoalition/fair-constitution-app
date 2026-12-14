@@ -1087,6 +1087,10 @@ onBeforeUnmount(() => {
                 <p class="text-gray-400 text-sm">
                     {{ t('c_setup.step2_map_data.intro', 'Point at your map data, then run the ETL pipeline. Progress streams live from the ETL container. Once the run completes, review any flagged discrepancies before continuing to districting.') }}
                 </p>
+                <!-- map-sources lane (W-0610): a linked node may already hold the map. -->
+                <p class="text-gray-400 text-sm mt-2">
+                    <a href="/settings/runs-where#map-data" class="underline hover:text-gray-200">{{ t('c_personal.msr_setup_link', 'Another node may already hold the map. Open Settings, What runs where, Map data to copy it from a node you are linked to.') }}</a>
+                </p>
             </header>
 
             <!-- Your map data (detected inventory at the REAL container path) -->

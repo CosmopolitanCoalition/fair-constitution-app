@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Federation;
 
 use App\Http\Controllers\Controller;
 use App\Services\Node\CommunityReads;
+use App\Services\Node\MapSources;
 use App\Services\Node\NodeCapability;
 use App\Services\Node\RemoteRead;
 use Illuminate\Http\JsonResponse;
@@ -39,7 +40,8 @@ class NodeReadController extends Controller
             return response()->json(['state' => 'not_served'], 404);
         }
 
-        $data = $communities->serve($what, $id);
+        // map-sources lane (W-0610): the map data answer comes from MapSources. Every other kind is a community read.
+        $data = $what === 'map_data' ? app(MapSources::class)->serve() : $communities->serve($what, $id);
         if ($data === null) {
             return response()->json(['state' => 'not_found'], 404);
         }
