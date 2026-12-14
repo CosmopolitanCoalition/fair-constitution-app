@@ -29,7 +29,8 @@ const fileInput = ref(null);
 let timer = null;
 
 const base = computed(() => `/workspace/content/${p.value.id}`);
-const ITEM_KINDS = ['recording', 'master', 'cut', 'captions', 'translated_captions'];
+// Lane raw-recording (W-0635): transcript, takes, audio and thumbnail are the products of a raw recording.
+const ITEM_KINDS = ['recording', 'master', 'cut', 'captions', 'translated_captions', 'transcript', 'takes', 'audio', 'thumbnail'];
 const groups = computed(() => ITEM_KINDS.map(kind => ({ kind, items: (p.value.items || []).filter(i => i.kind === kind) })).filter(g => g.items.length));
 const openJobs = computed(() => (p.value.jobs || []).some(j => MWK_OPEN.includes(j.state)));
 const hasMaster = computed(() => (props.kinds || []).some(k => k.kind === 'master'));

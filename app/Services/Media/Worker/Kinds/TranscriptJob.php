@@ -116,7 +116,7 @@ class TranscriptJob extends RecordingKind
         if ($lines === null) {
             throw new MediaStepFailed('The speech-to-text program wrote no lines that this node can read.');
         }
-        if (! Transcript::write($ctx->workFile($name.'.lines.json'), (string) json_encode($lines))) {
+        if (! Transcript::write($ctx->workFile($name.'.lines.json'), (string) json_encode($lines, JSON_INVALID_UTF8_SUBSTITUTE))) {
             throw new MediaStepFailed('The lines of a part of the recording could not be saved.');
         }
         @unlink($wav);
@@ -144,7 +144,7 @@ class TranscriptJob extends RecordingKind
         ];
         $name = self::base($item).' transcript.json';
         [$full] = $this->projectTarget($ctx, 'Transcripts', $name);
-        if (! Transcript::write($full, (string) json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT))) {
+        if (! Transcript::write($full, (string) json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE))) {
             throw new MediaStepFailed('The transcript could not be saved in the project folder.');
         }
 

@@ -7,7 +7,7 @@
  * owner reads the lines the app proposes to remove, changes them if needed, and accepts. Then the
  * rest runs. Each stage can also run alone. Each job shows on the project page with its steps.
  */
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -20,6 +20,8 @@ const { t } = useI18n();
 const statuses = ref({}); // recording id -> status
 const review = ref(null); // the open list of repeated lines
 const removals = ref([]);
+// The start of each line of the open list, by its number, so a repeat finds its later take at once.
+const startOf = computed(() => new Map((review.value?.lines || []).map(l => [l.i, l.start])));
 const busy = ref(false), error = ref(''), notice = ref('');
 let timer = null;
 
@@ -122,7 +124,7 @@ onBeforeUnmount(() => clearInterval(timer));
                         <span class="muted">{{ rrcStamp(line.start) }}</span>
                         {{ line.text }}
                     </label>
-                    <span v-if="line.repeat_of !== null" class="settings-pill">{{ t('c_personal.rrc_said_again', { time: rrcStamp((review.lines.find(l => l.i === line.repeat_of) || {}).start) }) }}</span>
+                    <span v-if="line.repeat_of !== null" class="settings-pill">{{ t('c_personal.rrc_said_again', { time: rrcStamp(startOf.get(line.repeat_of)) }) }}</span>
                 </li>
             </ul>
             <p v-if="review.more" class="muted">{{ t('c_personal.rrc_review_more', { n: review.more }) }}</p>

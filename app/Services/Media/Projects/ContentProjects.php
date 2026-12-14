@@ -35,7 +35,8 @@ class ContentProjects
 
     public const ITEMS = 'media_project_items';
 
-    public const ITEM_KINDS = ['recording', 'master', 'cut', 'captions', 'translated_captions'];
+    // Lane raw-recording (W-0635): transcript, takes, audio and thumbnail are the products of a raw recording.
+    public const ITEM_KINDS = ['recording', 'master', 'cut', 'captions', 'translated_captions', 'transcript', 'takes', 'audio', 'thumbnail'];
 
     private const NOT_FOUND = 'That project was not found.';
 

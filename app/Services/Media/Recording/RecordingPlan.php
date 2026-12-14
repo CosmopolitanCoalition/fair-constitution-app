@@ -39,6 +39,11 @@ class RecordingPlan
         if ($job->project_id === null) {
             return;
         }
+        // An archived or removed project takes no new work, the same rule ContentProjects::queue keeps.
+        $active = DB::table('media_projects')->where('id', $job->project_id)->whereNull('deleted_at')->where('status', 'active')->exists();
+        if (! $active) {
+            return;
+        }
         $input = json_decode((string) ($job->input ?? ''), true) ?: [];
         $made = DB::table('media_project_items')->where('project_id', $job->project_id)->where('job_id', $job->id)->whereNull('deleted_at')
             ->orderBy('created_at')->limit(50)->get(['id', 'kind', 'facts']);

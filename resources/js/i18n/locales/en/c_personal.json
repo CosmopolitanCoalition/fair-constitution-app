@@ -5375,5 +5375,9 @@
   "rrc_accept": "Accept and make the trimmed master",
   "rrc_save_changes": "Save the changes",
   "rrc_accept_done": "The lines to remove are saved.",
-  "rrc_close": "Close"
+  "rrc_close": "Close",
+  "mwk_item_transcript": "Transcripts",
+  "mwk_item_takes": "Lines said again",
+  "mwk_item_audio": "Audio files",
+  "mwk_item_thumbnail": "Thumbnails"
 }

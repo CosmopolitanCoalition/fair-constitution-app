@@ -31,7 +31,8 @@ final class Transcript
      */
     public static function parseProgramOutput(string $json, float $offset): ?array
     {
-        $data = json_decode($json, true);
+        // whisper.cpp may cut a character of several bytes between two tokens. Such bytes become U+FFFD, so the line is kept.
+        $data = json_decode($json, true, 512, JSON_INVALID_UTF8_SUBSTITUTE);
         if (! is_array($data)) {
             return null;
         }

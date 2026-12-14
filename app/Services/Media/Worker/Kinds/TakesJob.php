@@ -82,7 +82,7 @@ class TakesJob extends RecordingKind
         $name = $base.' takes.json';
         [$full] = $this->projectTarget($ctx, 'Transcripts', $name);
         $doc = ['version' => 1, 'transcript_item_id' => (string) $item->id, 'window' => $window, 'proposed' => $proposed, 'segments' => $lines];
-        if (! Transcript::write($full, (string) json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT))) {
+        if (! Transcript::write($full, (string) json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE))) {
             throw new MediaStepFailed('The list of repeated lines could not be saved in the project folder.');
         }
         $facts = self::facts($item);
