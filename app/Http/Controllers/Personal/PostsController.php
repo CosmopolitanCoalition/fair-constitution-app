@@ -28,6 +28,8 @@ class PostsController extends Controller
             'circles' => $this->posts->circles($uid),
             'reactions' => Posts::REACTIONS,
             'reports' => $this->posts->reports($r->user()),
+            // Lane posts-reach: the kinds and sizes of files a post can carry.
+            'fileLimits' => \App\Services\Feed\PostMedia::limits(),
         ]);
     }
 

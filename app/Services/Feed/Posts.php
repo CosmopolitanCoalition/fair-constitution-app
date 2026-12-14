@@ -194,8 +194,18 @@ class Posts
         }
         DB::table('feed_posts')->where(fn ($w) => $w->where('id', $postId)->orWhere('parent_id', $postId))
             ->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]);
+        // Lane posts-reach: the files of a deleted post are removed from the disk.
+        app(PostMedia::class)->forget($postId);
 
         return ['id' => $postId];
+    }
+
+    /** Lane posts-reach: may this person read this post (never a reply) right now? Its files follow the same answer. */
+    public function mayRead(string $userId, string $postId): bool
+    {
+        $found = Str::isUuid($postId) ? $this->readable($userId, $postId) : null;
+
+        return $found !== null && $found[0]->parent_id === null;
     }
 
     /** Sets, changes or removes the person's reaction. $kind null removes it. */
@@ -666,8 +676,10 @@ class Posts
         $replies = DB::table('feed_posts')->whereIn('parent_id', $ids)->whereNull('deleted_at')->whereNull('taken_down_at')
             ->selectRaw('parent_id, count(*) as n')->groupBy('parent_id')->pluck('n', 'parent_id')->all();
         $groups = $this->groupNames($rows, $userId);
+        // Lane posts-reach: the pictures, video and sound of each post. Every address checks the reader again.
+        $files = app(PostMedia::class)->forPosts($ids);
 
-        return array_map(function ($r) use ($userId, $names, $counts, $mine, $replies, $groups) {
+        return array_map(function ($r) use ($userId, $names, $counts, $mine, $replies, $groups, $files) {
             $id = (string) $r->id;
             $ref = $r->scope_ref !== null ? (string) $r->scope_ref : null;
 
@@ -686,6 +698,7 @@ class Posts
                 'replies' => (int) ($replies[$id] ?? 0),
                 'taken_down' => $r->taken_down_at !== null,
                 'in_square' => $r->civic_post_id !== null,
+                'files' => $files[$id] ?? [],
             ];
         }, $rows);
     }

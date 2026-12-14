@@ -58,6 +58,10 @@ class NodeCatalog
             ['id' => 'household_notes', 'name' => 'Household notes', 'owner' => 'household', 'status' => 'built', 'table' => 'personal_notes', 'audience' => 'household', 'replication' => 'home_box', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'Notes a household shares with its members.'],
             ['id' => 'organization_records', 'name' => 'Organization records', 'owner' => 'organization', 'status' => 'partial', 'table' => null, 'audience' => 'organization', 'replication' => 'community_copy', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'Members, boards, ledgers, minutes. Officers set the policy.'],
             ['id' => 'community_record', 'name' => 'Community record', 'owner' => 'community', 'status' => 'built', 'table' => null, 'audience' => 'public', 'replication' => 'community_copy', 'assistant' => ['read', 'quote'], 'after' => 'sealed', 'note' => 'Public square, halls, laws. Closed-session material follows the representatives\' policy.'],
+            // Lane posts-reach (W-0541): the posts a person, a household or an organization can let a linked node read.
+            ['id' => 'posts', 'name' => 'Posts', 'owner' => 'individual', 'status' => 'built', 'table' => null, 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Your posts for everyone, and for the circles that name a person on the linked node.'],
+            ['id' => 'household_posts', 'name' => 'Household posts', 'owner' => 'household', 'status' => 'built', 'table' => null, 'audience' => 'household', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Posts written for the household, for a member on another node.'],
+            ['id' => 'organization_posts', 'name' => 'Organization posts', 'owner' => 'organization', 'status' => 'built', 'table' => null, 'audience' => 'organization', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Posts written for the organization, for a member on another node.'],
         ];
     }
 
