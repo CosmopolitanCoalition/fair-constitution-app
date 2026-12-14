@@ -1029,6 +1029,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/content/{id}/jobs', [$cp, 'queue'])->whereUuid('id')->middleware('throttle:30,1,mwk-queue')->name('workspace.content.jobs');
 });
 
+// Lane raw-recording (W-0635): the products of one raw recording in a content project (transcript, repeated lines, trimmed master, audio, captions, thumbnails).
+Route::middleware('auth')->group(function () {
+    $rr = \App\Http\Controllers\Personal\RawRecordingController::class;
+    Route::get('/workspace/content/{id}/recording/{item}', [$rr, 'status'])->whereUuid('id')->whereUuid('item')->middleware('throttle:120,1,rrc-read')->name('workspace.content.recording');
+    Route::post('/workspace/content/{id}/recording/{item}/prepare', [$rr, 'prepare'])->whereUuid('id')->whereUuid('item')->middleware('throttle:20,1,rrc-prepare')->name('workspace.content.recording.prepare');
+    Route::post('/workspace/content/{id}/recording/{item}/run/{stage}', [$rr, 'runStage'])->whereUuid('id')->whereUuid('item')->where('stage', 'transcript|takes|trim|audio|captions|thumbnails')->middleware('throttle:30,1,rrc-run')->name('workspace.content.recording.run');
+    Route::get('/workspace/content/{id}/takes/{takes}', [$rr, 'review'])->whereUuid('id')->whereUuid('takes')->middleware('throttle:120,1,rrc-review')->name('workspace.content.takes');
+    Route::post('/workspace/content/{id}/takes/{takes}', [$rr, 'accept'])->whereUuid('id')->whereUuid('takes')->middleware('throttle:30,1,rrc-accept')->name('workspace.content.takes.accept');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

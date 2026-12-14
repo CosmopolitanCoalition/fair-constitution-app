@@ -15,6 +15,13 @@ class MediaJobKinds
     public const KINDS = [
         // Lane media-worker (W-0633): a master from a recording, made piece by piece.
         'master' => Kinds\MasterJob::class,
+        // Lane raw-recording (W-0635): the products of one raw recording. "Prepare this recording" queues them in this order.
+        'rec_transcript' => Kinds\TranscriptJob::class,
+        'rec_takes' => Kinds\TakesJob::class,
+        'rec_trim' => Kinds\TrimJob::class,
+        'rec_audio' => Kinds\AudioJob::class,
+        'rec_captions' => Kinds\CaptionsJob::class,
+        'rec_thumbs' => Kinds\ThumbnailsJob::class,
     ];
 
     /** @var array<string, class-string<MediaJobKind>> */
