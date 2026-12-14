@@ -20578,7 +20578,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. A person invites a person and names the relationship, with own words allowed. One helper answers what one person is to another. The audience settings and the household rules read it. Page /settings/relationships. RelationshipRolesTest passes (6 tests). Open points: a word set by one head counts for every head of that household; the invite form shows whether an email has an account. Not built: words on a tie to a person on another node. Not walked in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A person can invite another person and name the relationship, with their own words allowed. The relationship is stored and the audience settings and household rules read it.",
+      "remains": "Nobody has done an invite with a relationship on the screen yet.",
+      "operator_step": "Open /settings/relationships on Defiant, invite a person, name the relationship and check it shows on their membership."
     },
     {
       "id": "W-0493",
@@ -20666,7 +20670,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The decision rule is now enforced (one head decides, adults together, any adult). Succession triggers with an explicit hand-over. One setting turns on the business toolkit. HouseholdKitTest passes (4 tests). Not built: assistant tools for the kit, a notice to the named person. Open point: in a household of two adults the named person can record \"cannot act\" and take over alone. Stays open until walked in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A household can pick how it decides (one head, adults together, any adult), and the app enforces that choice. It can name a successor with an explicit hand-over, share calendars, tasks, notes and files, and turn on the business toolkit with one setting.",
+      "remains": "The operator has not walked the household kit page in a browser. Two extras are outside the done-when and still missing: assistant tools for the kit and a notice to the named successor. Open point: in a household of two adults, the named person can record that the other cannot act and then take over alone.",
+      "operator_step": "On Defiant, open /household. Pick a decision preset, name a successor, add a shared file and turn on the business toolkit. Check that each one shows."
     },
     {
       "id": "W-0494",
@@ -20729,15 +20737,18 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 5. Built: the operator chooses simulation or real. Simulation shows one banner on civic pages. Real mode reads real people only in the converted lists and counts. Proof: CommunityModeTest (3 tests). Many civic reads are not converted (results, vacancies, executive, judiciary, directories). Flag: in real mode the population used for petition and referendum thresholds changes; quorum and vote counts do not."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The operator can choose simulation or real community. Simulation shows a banner on civic pages. Real mode leaves out simulated people in some lists and counts.",
+      "remains": "Many civic pages still show simulated people in real mode: results, vacancies, executive, judiciary and directories. In real mode the population used for petition and referendum limits changes, and this is not yet settled."
     },
     {
       "id": "W-0495",
       "title": "Address data model and internal resolver",
       "phase": "F6",
-      "order": 64,
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "done_when": "Tables hold the person name, optional sub-profile, box slug, locality chain, generated unique id and chosen alias. A resolver turns any address form on page 5 of the mesh diagram into a person, a box and a datastore. Pins cover every form and the web-profile dot form.",
       "depends_on": [
@@ -20746,7 +20757,8 @@
       "detail": "Forms: User@Organization(s).LocalityChain(s), User@LocalityChain(s), User@OwnDomain, Organization(s)@LocalityChain(s), User+Unique+Alias@earth. The + chain of hosted inboxes comes later. No DNS is needed for this step.",
       "evidence": [
         "docs/architecture/NODE_PARADIGM.md",
-        "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+        "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+        "app/Services/Address/AddressBook.php, resources/js/lib/addressText.js, tests/Feature/AddressBookTest.php (5 tests, every-form test at line 167, resolver at line 272), tests/js/addressText.test.mjs (11 tests, dot form at line 66)"
       ],
       "sources": [
         {
@@ -20796,6 +20808,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: parse and print of every address form, stored per person, household and organization, unique in a zone, with a resolver. Proof: AddressBookTest (5 tests) and the JS pin (11 tests). One defect fixed after merge: the domain routes shared one rate count."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: closed. Two readers checked every part of the done-when text against the code and the tests that passed on the demo box."
         }
       ]
     },
@@ -20901,7 +20917,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: zone data for the node's own name. A child node's delegation appears when its join request is approved and goes when the link ends. Export as a standard zone file and as a home resolver file. Page /node/zone. Proof: ZonesAndRelayTest (5 tests). No name server runs: the operator's own server must serve the file."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The node writes the name records for its own name. A child node's record appears when its join request is approved and goes away when the link ends. The records can be exported as a standard file and as a home name-lookup file, and there is a page to see them.",
+      "remains": "No name server runs on the box, so no box serves its own names yet. No name has been looked up from the root down to a household box, and the demo tree has not been looked up on the demo box.",
+      "operator_step": "Connect a domain account and a name server that serves the exported file from the page /node/zone, then look up a household name on the demo box."
     },
     {
       "id": "W-0498",
@@ -20972,7 +20992,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built to the operator ruling of 2026-12-12: a domain and a certificate are owned credentials with renewal dates, grants to boxes, and a daily check. Page /settings/domains. No certificate is requested: that step records that it needs a certificate service. The node does not serve a granted domain yet."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "A domain and a certificate can be saved as owned items, with renewal dates, grants to chosen boxes and a daily check, on the page /settings/domains. The node can read a domain's text records to check ownership.",
+      "remains": "No certificate is ever requested: the only certificate service in the code is a placeholder that refuses. A box does not yet serve a granted domain, and removing one record does not revoke it."
     },
     {
       "id": "W-0499",
@@ -21047,7 +21070,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F6 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "partly",
+      "remains": "Not built: passing public traffic through the tunnel. Not built: passing public traffic through the tunnel. It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0500",
@@ -21114,7 +21140,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "remains": "It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0501",
@@ -21193,7 +21222,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F8 (was phase N2, order 84). Blocker: provider_account (was none). Basis: The latest note names no part. The done-when needs a number bought from a carrier, and the ruling of 2026-12-13 names Twilio."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "Calls can go through an outside phone service, and a call rule can send a call to an outside phone exchange address.",
+      "remains": "No phone exchange runs on the box itself, and no bought number routes into one."
     },
     {
       "id": "W-0503",
@@ -21264,7 +21296,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "remains": "It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0504",
@@ -21331,7 +21366,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. One settings page at /settings/audience sets each data class per audience. AudienceClassesTest passes (7 tests). Open point: the assistant \"right now\" read of household calendars does not call the audience check; it reads household rows only."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "One settings page sets who sees notes, tasks, calendars, free or busy time, contacts and profile details. The circles are me, household, organization, named people, community and everyone. Only me is the default. Tests for this passed on the demo box.",
+      "remains": "Mail, files and room messages cannot be opened to any circle beyond me yet. The assistant's quick look at household calendars does not use this check. The proof page in the mesh diagram is not done."
     },
     {
       "id": "W-0505",
@@ -21402,7 +21440,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "partly",
+      "remains": "Not built: key escrow with other people. Not built: key escrow with other people. It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0506",
@@ -21524,7 +21565,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. An accepted offer is now a real limit for sealed copies held for another node. An offer travels to a linked node as a signed record. Community settings: replication target, quota per member, minimum offer, roles for larger nodes. ResourceOfferWireTest passes (3 tests). Behaviour change to confirm: once a node has any storage offer row, it holds sealed parts only for community links with an accepted use. Waits for two real boxes for the cross-node part."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "An owner offers storage, relay, a shared model or backup space with limits. The community sets a copy target, a share per member, a minimum offer and roles for larger nodes. An accepted offer limits how many sealed copies the node holds for others, and an offer can travel to a linked node. One page shows offers, uses, shares and a chart of the node's links, and a use can be ended from there.",
+      "remains": "The chart shows the node's links only. It does not show which box holds each copy and why. Offers between two real boxes have not been tried."
     },
     {
       "id": "W-0507",
@@ -21708,7 +21752,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. Devices pair by a short code with an expiry and a wrong-try limit. Each has an owner, a room, a kind and a level it proves on every call. The list is on the node with rename, move and revoke. PairSurfacesTest passes (8 tests, simulated device). Open points: an open screen session is not ended when the device is revoked; a household speaker at the lowest level still reaches the assistant tools of the person who paired it. No real device has paired."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The Interfaces page has install steps, keys, pairing by a short code, and a device list with rename, move and remove. Pairing was tested with a pretend device.",
+      "remains": "No real device has paired.",
+      "operator_step": "Open /settings/interfaces on Defiant, pair a real voice speaker or screen with the short code, and remove it from the list."
     },
     {
       "id": "W-0511",
@@ -21795,7 +21843,11 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: backup:restore-people and backup:restore-files (scratch target, hash check first, refusal over live rows without a flag). The size fault on the page is fixed. Proof: BackupRestoreTest (6 tests). backup:matrix ran on the demo box: 2 databases, 212 files, check passed. backup:files ran with 0 files. Fault found: the scheduler container on the demo box cannot start subprocesses since 2026-12-12 19:50 UTC, so no scheduled backup runs until it is restarted."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Hourly backups of real people's records, plus nightly chat-database and file backups, are built and scheduled. A delivery step sends them to a second box, and restore commands load them into a scratch area and count the rows. The people and chat backups were run on the demo box and passed their checks.",
+      "remains": "No backup has reached a second box, because no second box is set as the target. The scheduler on the demo box could not start backups after 2026-12-12 and must be restarted. No restore into a scratch database has been compared against a real delivered copy.",
+      "operator_step": "Restart the scheduler on Defiant. Then open /node/backups, set the second box as the backup target, and wait for one hourly delivery to show there."
     },
     {
       "id": "W-0512",
@@ -21925,7 +21977,10 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: backup:database, table by table, leaves out the simulated mass by a size rule, resumable. Not run. No restore command for it."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "A command backs up the whole database table by table. It leaves out the simulated population and can resume after a stop. It has never been run.",
+      "remains": "No trial on the small chat database has been done, and the operator has not chosen among the four options. No schedule runs the whole-database backup. No restore command exists for it, so no monthly full restore test exists. No alert warns when a backup is stale."
     },
     {
       "id": "W-0514",
@@ -22031,9 +22086,9 @@
       "id": "W-0516",
       "title": "Assistant permission check: toolkits follow the user's current roles",
       "phase": "F4",
-      "order": 34,
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "done_when": "Every assistant call resolves the user's current roles and scopes. A tool or data set the user does not hold is absent for the assistant. A test ends a role term and shows the toolkit gone on the next call.",
       "depends_on": [
@@ -22041,7 +22096,8 @@
       ],
       "detail": "The assistant has no standing grant. It reuses the same permission system as the user's own screens.",
       "evidence": [
-        "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+        "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+        "app/Services/Assistant/AssistantAccess.php; app/Services/Assistant/RoleRailTools.php; tests/Feature/AssistantRoleRailTest.php:198 (term ends, toolkit gone); tests/Feature/AssistantPermissionsTest.php; tests/Unit/AssistantAccessTest.php"
       ],
       "sources": [
         {
@@ -22095,6 +22151,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Tools for an office are there only while the person holds the seat. AssistantRoleRailTest passes (5 tests). Stays open until checked with a real seat holder."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: closed. Two readers checked every part of the done-when text against the code and the tests that passed on the demo box."
         }
       ]
     },
@@ -22199,7 +22259,10 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: memories sealed per person, propose then confirm, page /settings/memory, spoken remember, forget and what do you know, recall of at most 6, guest refused. Proof: AssistantMemoryTest (8 tests); keep, recall and forget ran live on the demo box. Not built: per-role datastore permissions, memory following the person across nodes."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "Each person has a private note store for the assistant. The person can read, edit and delete each note on a settings page. The assistant can remember, recall and forget by voice. Sharing rules for shared stores now exist in the permission check.",
+      "remains": "The note store does not follow the person to another node. No code copies notes between nodes."
     },
     {
       "id": "W-0518",
@@ -22270,7 +22333,11 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: order of self-hosted model, own key and shared key. Proof: AssistantKeysetTest (5 tests) with a faked client. No real provider was called."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A person can set the order of brain sources: a model on the node, their own key, or a key shared by a household, organization or community. Shared keys relay through the issuer, each share has its own quota, and nodes can relay to each other.",
+      "remains": "No real model provider has been called. The tests use a fake one.",
+      "operator_step": "Connect one real model key or self-hosted model on the demo box at /workspace/connections, then ask the assistant a question."
     },
     {
       "id": "W-0519",
@@ -22338,7 +22405,11 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: node model the operator shares, daily number per person, first-login step. Proof: AssistantFirstLoginTest (7 tests). No real model was called."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "After sign-up, a first-login step offers the assistant on a model that the operator shares with the node. Each person has a daily usage limit. The person can move to their own key later.",
+      "remains": "No real model has been called. The node needs a real model provider account and key before the assistant can answer at first login and guide setup.",
+      "operator_step": "Add a model provider key for the node on Defiant at /connections. Then create a new account and check that the assistant greets you and guides setup."
     },
     {
       "id": "W-0520",
@@ -22498,7 +22569,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_170000 (store_policies) applied. AssistantRoleRailTest and AssistantPermissionsTest pass."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "Each assistant read, quote and write asks the store's owner rules at the moment of the call. A household or organization head sets who may read and what a former member keeps: nothing, read only, or sealed until released. A test ends a relationship and shows all three rules take effect.",
+      "remains": "Community representatives cannot set an after-relationship rule for community stores. The community record is fixed as read-only for residents."
     },
     {
       "id": "W-0523",
@@ -22569,7 +22643,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Fleet 3 found no stub reply in the drawer path: the drawer calls the real assistant service and now stores each turn on the node."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The drawer sends each message with the page in front to the node. The node picks a phrase answer or a model, calls it, stores the turn and its usage in the person's conversation, and returns the reply. The placeholder reply is gone.",
+      "remains": "No real model has answered through the drawer on the demo box. Streaming replies and a brain choice per person are noted as not built, but they are not in the finish condition.",
+      "operator_step": "With a model connected on the demo box, open the assistant drawer on any page and ask a question; a real answer comes back."
     },
     {
       "id": "W-0524",
@@ -22658,7 +22736,10 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: the approval card inside the drawer, and the one item in front (task, event, contact, note) sent with the request after an ownership check. Proof: AssistantDrawerApprovalTest (6 tests), drawer pin (11 tests). Not seen in a browser with a model connected."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The drawer sends the one item in front (task, event, contact, note) after an ownership check. Action requests show an approval card inside the drawer and wait for the owner. Speech to text works in browsers that support it, and the microphone button hides elsewhere so the person types.",
+      "remains": "Reading replies aloud on request is not built in the drawer. Only the car voice page speaks."
     },
     {
       "id": "W-0525",
@@ -22728,7 +22809,10 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: ToolCatalog owns the tool list; switches by node, household and person; page /settings/tools. Proof: ToolCatalogTest (4 tests), page seen in Edge. Not built: dry run of a tool, the n8n read of the catalog."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "One tool list feeds the assistant tools page. On and off switches for the node, the household and the person are saved.",
+      "remains": "No dry run of a tool from the page. The outside workflow tool does not read the list. A drafted tool cannot wait as inactive for the owner's approval before it goes live."
     },
     {
       "id": "W-0526",
@@ -22794,7 +22878,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The page records a start or stop request. A host-side program (bundle_supervisor.py) carries it out and reports health and measured memory and disk. NodeBundleProgramsTest passes (7 tests). The host program is not installed or run on Defiant yet. Open point: two host programs at once can close each other's request."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Adding or removing a bundle on the bundles page records a start or stop request. A separate program on the host carries out the request, runs a health check and reports measured memory and disk. Removing a bundle keeps its data. The page marks figures as measured or estimated.",
+      "remains": "Install and start scripts/ops/bundle_supervisor.py on Defiant. Then add one bundle at /node/bundles and check that it shows healthy with measured memory and disk. Open point: two copies of the host program running at once can close each other's request."
     },
     {
       "id": "W-0527",
@@ -22888,7 +22975,11 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: /connections/services shows each service as numbered steps; the key is pasted on the card and stored in the vault; 33 connector templates. Open until one service is connected by the operator."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The services page shows each outside service as numbered steps. The key goes straight into the vault. A check confirms the connection. There are 33 service templates.",
+      "remains": "No outside service has been connected with a real account yet.",
+      "operator_step": "Open /connections/services on Defiant, pick one service, follow its steps with a real account, and confirm the check shows it connected."
     },
     {
       "id": "W-0528",
@@ -22958,7 +23049,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "remains": "It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0529",
@@ -23078,7 +23172,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A body that owns a model key issues a subkey. The call is relayed with the issuer's key, which never leaves the issuer's node. The quota is enforced at call time. Counts only are shown. A call from a linked node travels the signed channel. SubkeyRelayTest passes (5 tests, faked model). Open points: calls in flight at the same moment can pass the request limit by their number; the summary step does not know the relay source. No real model call has been relayed."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A household, organization or community that owns a model key issues a subkey. A call through the subkey goes through the issuer's key, which never leaves the issuer's node. The limit is checked at each call and only counts are shown. A call from a linked node uses the signed link, and an operator can stop sharing.",
+      "remains": "No real model call has gone through the relay; tests use a pretend model. Calls made at the same moment can pass the limit by a few.",
+      "operator_step": "On the Assistant page, issue a subkey from a body that owns a real model key and send one question through it from a second node."
     },
     {
       "id": "W-0531",
@@ -23203,7 +23301,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8. See W-0510: pairing, levels, routing to one screen and the channel list are built and tested with a simulated device. No real device has paired."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "Screens and voice speakers pair with their own identity and level. A page goes to one screen at a time. A list shows which ways reach the assistant.",
+      "remains": "Alexa is listed as planned only, and phone calls reach the inbox, not the assistant tools."
     },
     {
       "id": "W-0533",
@@ -23283,7 +23384,11 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: NodeKits is the one owner of \"is this kit on\". A kit that is off hides its menu entries, refuses its pages with a plain page and removes its assistant tools. Migration turned Household on for existing boxes. Proof: NodeKitSwitchTest (12 tests). Not seen in a browser: the switch page needs the operator sign-in. API-key routes are not gated."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Each kit switch now changes what the box runs. A kit that is off hides its menu entries, refuses its pages and removes its assistant tools. Individual is always on, and every person gets a household of one.",
+      "remains": "Nobody has seen the switch page work in a browser, because it needs the operator sign-in. Routes reached with an access key are not yet blocked when a kit is off.",
+      "operator_step": "Sign in as operator, open the kit switches on the This node page at /node, turn a kit off and on, and check that the menu and pages follow."
     },
     {
       "id": "W-0534",
@@ -23521,7 +23626,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. Each person keeps their own place at a display. Guest mode keeps nothing. A person may enrol a voice print, sealed in their own space; a weak match asks who it is; a voice match alone opens nothing private. Page /settings/voice-print. PeopleAtScreenTest passes (5 tests). The voice print step was faked in tests. Not seen on the display."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Each person keeps their own place on a shared display. Guest mode keeps nothing. A person can enrol a voice print; a weak match asks who is speaking.",
+      "remains": "The voice print was faked in tests and nobody has used it at the real display.",
+      "operator_step": "At the Defiant display, enrol a voice print at /settings/voice-print, then speak to check you are recognised and a guest sees nothing private."
     },
     {
       "id": "W-0539",
@@ -23584,7 +23693,11 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 5. Built: page /node/reach with plain steps, the token sealed in the vault, a reach check, and a compose service that is off by default. Proof: NodePublicAccessTest (8 tests), page seen in Edge. No tunnel was made: that needs the operator's provider account."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A reach page gives plain steps for outside access. The tunnel token is sealed in the vault, a reach check exists, and a tunnel service is ready but switched off.",
+      "remains": "No tunnel has been made. That needs the operator's Cloudflare account. The node has not been reached from outside the home, and the answer for phone access away from home is not yet recorded for Voyager.",
+      "operator_step": "Make a tunnel in your Cloudflare account, paste its token on Defiant at /node/reach, start the tunnel, then open the node from a phone away from home."
     },
     {
       "id": "W-0540",
@@ -23696,7 +23809,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A post carries pictures and one video or sound file. The scope decides every read, file addresses included. A post for people on a linked node is offered there and removed after a withdrawal. PostReachTest passes (3 tests). Open points: community posts from a linked node are shown to the node operators only on the reading node; household, organization and community posts across nodes have no test; a copy stays when the source node goes away for good."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Posts carry a privacy choice (me, household, organization, circle, community, public), pictures and one video or sound file. The choice decides who can read the post and its files. A post meant for people on a linked node is offered there and removed when withdrawn. The page is /posts.",
+      "remains": "A post has not reached a real second node. Household, organization and community posts across nodes have no test. Community posts from a linked node show only to that node's operators.",
+      "operator_step": "Link a household node and a community node, then post with each privacy choice on /posts and check who sees it on each node."
     },
     {
       "id": "W-0542",
@@ -24120,7 +24237,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "partly",
+      "remains": "Not built: files and calls across nodes, people of other nodes in groups. Not built: files and calls across nodes, people of other nodes in groups. It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0547",
@@ -24183,7 +24303,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8. Texts and calls now have a provider adapter (Twilio, see W-0622). Needs a provider account."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Email and phone or text threads with people outside the network show in one list, and replies wait for approval. A Twilio connection exists for texts and calls.",
+      "remains": "No phone service account is connected, so no call or text has gone out.",
+      "operator_step": "Enter a Twilio account under connected services, then open /outside on Defiant and reach a person by email and by phone."
     },
     {
       "id": "W-0548",
@@ -24246,7 +24370,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7. A new message now sends a web push under the person's settings and quiet hours, with no message text unless previews are on. Covered by MessagesAcrossNodesTest with a faked sender. No push has reached a real phone."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The app can be installed on a phone, works offline with a fallback page, and has notification settings with quiet hours. An incoming call and a new message send a notification, and calls start from a conversation.",
+      "remains": "No notification has reached a real phone, and no call or message has been placed or received on an installed phone app.",
+      "operator_step": "Install the app on a phone from the demo box, turn on notifications, then send a message and place a call to it from another account."
     },
     {
       "id": "W-0549",
@@ -24307,7 +24435,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6. Built: page /pair where a new screen shows a short code and enters the display when the owner approves; an install script for a Linux box; a car layout with large targets and a short page set. Proof: DeviceSideTest (11 tests); /pair answers on the demo box. The install script has not run on a box. No car screen has been used."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A new screen can pair by showing a short code that the owner approves. An install script for a Linux box and a car layout with large buttons and a short set of pages exist.",
+      "remains": "The install script has never run on a real Linux box, and no car touchscreen has run Statecraft with voice.",
+      "operator_step": "Run the install script on a spare Linux box and on the car screen, open the /pair page on each, approve the code, and speak a command."
     },
     {
       "id": "W-0550",
@@ -24376,7 +24508,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "remains": "It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0551",
@@ -24468,7 +24603,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged; the node side is on Defiant. Built: long listening that ends on a real pause, yes or no without the wake word in a short window, the microphone closes after an answer, each failure has one plain sentence, an accuracy measure with a number on the system page. VoiceLoopTest passes (20 tests); the Python tests pass (12). The voice loop program on Defiant still runs the older code: it needs a copy to its own folder and a restart, which is the operator's step. The merged loop file was joined from three lanes and has not run."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Long listening, yes or no without the wake word, the microphone closing after an answer, plain failure sentences and an accuracy number are built and tested.",
+      "remains": "The voice program on Defiant still runs the older version, and the new merged version has never run.",
+      "operator_step": "Copy the new voice program to its folder on Defiant, restart the voice service, and talk to it in the room."
     },
     {
       "id": "W-0552",
@@ -24540,7 +24679,10 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: fixed catalogue of named actions, approval before a change action, run record, refused on a display. Proof: AdminCommandLabTest (8 tests); \"show disk use\" answered live on the demo box."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Admin commands are a fixed list of named actions. A change action waits for the owner's approval on screen. Each run is recorded. The display and the public side are refused. Secret, disk and user actions are not on the list.",
+      "remains": "The swaynag approval click for a host-admin change action has not been seen on the box display."
     },
     {
       "id": "W-0553",
@@ -24716,7 +24858,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8. A full-screen player with a choice of audio track and music by voice are built (see W-0621). No speaker is connected."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Audio track choice, a full-screen player, sound to the screen or a speaker, and music by voice are built.",
+      "remains": "No real speaker is connected, so Sonos output is not shown working.",
+      "operator_step": "Connect a Sonos speaker on Defiant and ask by voice for music to play on it."
     },
     {
       "id": "W-0555",
@@ -24780,7 +24926,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6. Built on the display: tab groups per person and display, an app launcher that hides pages whose kit is off, an on-screen keyboard in kiosk mode, system alerts with a history, a device control panel. Proof: DisplayShellTest (4 tests) and the JS pin (10 tests). Alerts arrive by a 20 second poll. No system event sends an alert yet. Not seen on the kiosk."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The display has tab groups per person, an app launcher that hides switched-off parts, an on-screen keyboard, alerts with a history, and a device control panel. A person can send an alert to a screen and it arrives within about 20 seconds.",
+      "remains": "No system event (backup finished, node restart, timer, message) sends a display alert. Connect at least one system event to DisplayAlerts. After that, check the tab groups, launcher, on-screen keyboard, alerts and device panel on the kiosk screen."
     },
     {
       "id": "W-0556",
@@ -24860,7 +25009,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8. A provider adapter for texts now exists (Twilio, see W-0622). Needs a provider account and a live mailbox."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Mail can be read aloud by voice, replies go to the approval queue, and texts have a Twilio connection.",
+      "remains": "No live mailbox and no phone service account are connected.",
+      "operator_step": "Connect a mailbox and a Twilio account on Defiant, ask the assistant to read your mail, and dictate a text reply and send it."
     },
     {
       "id": "W-0557",
@@ -24936,7 +25089,10 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: routines (fixed safe steps) run by voice, time of day or button, page /workspace/routines, spoken task commands. Proof: RoutinesTest (6 tests), page seen in Edge. Not built: menu entry, room voice loop reading a scheduled run aloud, dashboards."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "Routines of safe steps run by voice, by time of day or by a button, on their own page. Spoken task commands work.",
+      "remains": "Dashboards are not built. The routines page has no menu entry. A scheduled run is not read aloud in the room."
     },
     {
       "id": "W-0558",
@@ -25088,7 +25244,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F6 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "remains": "It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0560",
@@ -25128,7 +25287,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8. Rooms, device pairing and answer routing to the right room are built (see W-0510 and W-0562). Needs more than one screen and microphone."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Rooms, device pairing and sending the answer to the right room are built and tested with pretend devices.",
+      "remains": "It has not run with more than one real screen and microphone in one home.",
+      "operator_step": "Pair two screens and two microphones in different rooms at /settings/interfaces and check each room answers on its own screen."
     },
     {
       "id": "W-0561",
@@ -25219,7 +25382,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. 48 services have a recipe with a check step. One test fails when a service has none. SetupRecipesTest passes (8 tests). Provider screens are described in general words; none was checked against a real account."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "48 services have a step-by-step setup with a check step, and a test fails if any service has none.",
+      "remains": "No setup was tried against a real account, so it is not known that a new person can finish each one alone.",
+      "operator_step": "Have a new person follow a setup page under connections with their own service account and see if they finish without help."
     },
     {
       "id": "W-0562",
@@ -25310,7 +25477,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. Rooms hold screens, microphones and speakers. The room's sound is lowered while the assistant listens and always returned. Rules per room: quiet hours, no camera, no listening. RoomBehaviourTest passes (9 tests, fake connector). Open point: the spoken \"camera on\" is not covered by the no-camera rule. Fix pile: the room banner for the display is not mounted because it asks the node every two seconds. No real device proven."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Rooms hold screens, microphones and speakers. Room sound is lowered while the assistant listens and is returned after. Speakers can be reached directly or through Home Assistant.",
+      "remains": "No real TV or speaker has been tried.",
+      "operator_step": "With a real TV and Sonos connected on Defiant, say the wake word and check the TV gets quieter and comes back."
     },
     {
       "id": "W-0563",
@@ -25349,7 +25520,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8. When two microphones hear the wake word, one takes the turn by fixed tie rules (see W-0562). Tested with simulated wake reports. Open point: a late report can open a second window, so two rooms can answer. Needs two microphones."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "When two microphones hear the wake word close together, one takes the turn by fixed rules.",
+      "remains": "A microphone that reports late opens a second turn, so two rooms can still answer."
     },
     {
       "id": "W-0564",
@@ -25538,7 +25712,11 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: capture with consent each time, size cap, vision flag on the model, kept only on request. Proof: ScreenPictureRequestTest (7 tests). Fault found and fixed at deploy: the consent rule refused every chat request without a picture. Not seen with a vision model."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The assistant can take a picture of the screen with consent each time, with a size limit, and keep it only on request. A test proves this path.",
+      "remains": "No model that reads pictures has been connected, so a description of the screen has not been seen.",
+      "operator_step": "Connect a model account that reads pictures on the assistant settings page, then ask the assistant what is on the screen."
     },
     {
       "id": "W-0567",
@@ -25680,7 +25858,11 @@
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: a connected Microsoft or Google account copies the 50 newest inbox messages (AccountSync, scopes Mail.Read and gmail.readonly), every 30 minutes and on request. Proof: AccountSyncTest with faked providers. Open until the operator connects a real account. IMAP mailboxes are not built."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A connected Microsoft or Google account copies the newest inbox messages every 30 minutes and on request. Drafts can be written in Statecraft. A test with pretend providers passes.",
+      "remains": "No real mailbox has been connected. Plain mail servers (not Microsoft or Google) are not supported yet.",
+      "operator_step": "Connect a real Microsoft or Google account at /connections/services on Defiant, then open the mail page and read and draft a message."
     },
     {
       "id": "W-0569",
@@ -25930,7 +26112,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1, on the demo box. Video list: 5.5 s to 0.18 s (48 KB, paged). Reach document: 3.2 s to 0.08 s (kept copy). Chat room creation refused with status 429: cause was the chat server rate limit on the app's own resident accounts; setting changed, none since 15:16 UTC on 2026-12-13. Chat read: bounded at 4 s with a pause after a miss (was 15 s); still over the 1 s target when the chat server does not answer. Web workers sized from the container: 6 workers, 198 MB each (was 16 workers with a 6 GB cap in a 587 MB container). Test runs log to their own file. Open: 7,017 old failed jobs remain (jobs:failed-report removes them only with a flag); one day of logs to watch; meeting rooms and private rooms still create the chat room inside the page request."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "On the demo box the video list and the reach document now answer in under one second. The chat room errors stopped after a chat server setting change. Web workers are now sized to the container. A command can list and remove old failed jobs.",
+      "remains": "The chat dock read can still take up to 4 seconds when the chat server does not answer. Meeting rooms and private rooms still create the chat room while the page loads. About 7,017 old failed jobs are still on the list, because nobody has run the remove step. One full day of logs has not been checked."
     },
     {
       "id": "W-0575",
@@ -25987,7 +26172,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: the simulation, map and autoscale pumps return after one cheap read when their engine has no active run (BoxRuntimeTest, 15 tests). Not checked: a clean install, and a ten-minute watch of the scheduler."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The simulation, map and district background jobs now stop after one quick check when no run is active. A node with no saved profile runs every part, and setup asks no node size question.",
+      "remains": "The setup first step turns parts off. A clean install that takes the default answer saves only the Individual part. To meet the row, the first step must keep every part on or stop saving the kit list. The clean install and the ten-minute scheduler watch are still not done."
     },
     {
       "id": "W-0576",
@@ -26149,7 +26337,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: /node/assistant/tools is merged into /settings/tools and /node/assistant/surfaces into /settings/interfaces; both old addresses redirect. Seen in Edge: /settings/tools. Names changed where two pages only shared a word (Links and peers). Open: two message lists remain (the private rooms page and Messages); /node/assistant holds a choice that no code reads."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The two assistant tools pages are now one page, and the two assistant places pages are now one page. The old addresses send people to the new pages. Two pages that only shared a word got new names.",
+      "remains": "Two message lists remain separate: the private rooms page and Messages. The start pages and sharing pages on the comparison list have not been merged. The assistant page holds a choice that the app does not use."
     },
     {
       "id": "W-0580",
@@ -26270,7 +26461,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: built and mounted in the shell. In TV mode arrow keys move focus by position, Enter activates, Back closes, and the on-screen keyboard opens for a text field. Pin tvInput (12). Not checked with a remote on a TV browser."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "In TV mode the arrow keys move between items on any page, Enter opens, Back closes, and the on-screen keyboard opens for a text box. This is part of the main frame, not only the paired kiosk.",
+      "remains": "It has not been tried on a real TV browser with a remote.",
+      "operator_step": "Open the site in a TV's web browser, move through a page with the remote arrows only, and type in a text box with the on-screen keyboard."
     },
     {
       "id": "W-0583",
@@ -26325,7 +26520,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: built and on the demo box. Light values for every colour token, contrast pin themeContrast (9), a choice per person (light, dark, follow the device) on the Sign-in and security page, saved on the server, stamped before first paint. ThemeChoiceTest (8 tests) passes. Seen in Edge: the security page in light. Not done: a walk of every menu page in light; colours inside some page files still do not follow the theme."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "A light theme exists for every shared colour. Each person can pick light, dark or follow the device on the Sign-in and security page; the choice is saved on the server, so it holds after sign-out and on other devices. The security page was seen in light.",
+      "remains": "Some pages still use their own colours that do not change with the theme, so not every menu page is known to be readable in light. No walk of every menu page in light has been done."
     },
     {
       "id": "W-0584",
@@ -26382,7 +26580,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: the 43 personal pages use the shared button and field components where one fits. Pins personalBareControls and personalPagesSharedControlsB. Kept as plain tags with the shared class, with reasons: controls that need a hidden label, tile and keypad buttons, list checkboxes, radios with rich labels."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The 43 personal pages use the shared button and field parts wherever one fits. A check fails if a new plain button or field appears.",
+      "remains": "A few plain buttons and fields remain on purpose, each with a reason (hidden labels, large tiles, keypad keys, list ticks, rich choices). So the scan still finds some plain controls, which the done text does not allow."
     },
     {
       "id": "W-0585",
@@ -26439,7 +26640,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: Node, Operator, Device, Auth, Support and Rooms pages use the shared components; node pages share one frame (NodeFrame) and one menu with the current page marked (also row W-0573). Pin nodePagesControls (6). Not seen in Edge after the change: the node pages and the sign-in page."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "Node, host, device, sign-in, support and room pages use the shared button and field parts. Node pages share one frame and one menu that marks the current page.",
+      "remains": "Five pages still hold a few plain controls with reasons (large car and pairing buttons, rich choices, a hidden-label message box). Nobody has looked at the node pages or the sign-in page after the change."
     },
     {
       "id": "W-0586",
@@ -26496,7 +26700,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: hand-written colours replaced with tokens in 40 files; 8 kept with reasons (data colours). Pin styleHandColours (6). Four meanings have no token yet: text on a danger fill, an upward shadow, a scrim, a raised surface that follows the theme."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "Hand-written colours were replaced with shared colours in 40 files. A check fails if a new hand-written colour appears.",
+      "remains": "Eight files keep hand-written colours for data, and four kinds of colour have no shared value yet (text on a red fill, an upward shadow, a dimming layer, a raised surface). Nobody has checked the 21 pages in light and dark."
     },
     {
       "id": "W-0587",
@@ -26551,7 +26758,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: on phone, tablet, TV and car the map pages hide the editing tools and show a read-only map with a list; desktop is unchanged. No service, query or geometry code changed. Pin mapReadOnlyTools (8). Not seen in a browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "On phone, tablet, TV and car the map pages hide the editing tools and show a map you can only look at, with a list. On a desktop the editors are unchanged. No map data or map drawing code was changed.",
+      "remains": "It has not been seen in a browser on a phone, a tablet, a TV or a desktop.",
+      "operator_step": "Open a district map on a phone, a tablet and a TV and check that only a map and a list show, then open the same map on a desktop and check the editors still work."
     },
     {
       "id": "W-0588",
@@ -26608,7 +26819,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The conversation is kept on the node per person. Typed turns and spoken turns join one conversation. Secret values and ballot rankings are removed before a turn is stored. OneConversationTest (6 tests) passes. Not walked on two real devices with voice."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Each person has one conversation kept on the node. Typed and spoken turns join it in order. Secrets and ballot rankings are removed before a turn is stored.",
+      "remains": "Not yet tried with a typed turn on a desktop, a spoken turn at the room display and a check on a phone.",
+      "operator_step": "Type a question in the drawer at /workspace on a desktop, ask a spoken follow-up at the room display, then open the drawer on a phone and see both turns in order."
     },
     {
       "id": "W-0589",
@@ -26663,7 +26878,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. A per-person record of the last page and item, offered on another device of the same person as a Continue card on the home page. Sign-in, ballot, secret and operator pages are never recorded. ContinueHereTest (7 tests) passes. Pages do not yet name the item in front; the card offers the page."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The node keeps each person's last page and offers it on their other device as a Continue card on the home page. Sign-in, ballot, secret and operator pages are never kept.",
+      "remains": "Pages do not yet report the item in front, and the Continue card does not offer the open draft. It offers only the page."
     },
     {
       "id": "W-0590",
@@ -26718,7 +26936,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. A change feed per person carries ids and kinds only. Tasks, Notes, Calendar and Contacts reload changed rows while the page is visible. ChangeFeedTest (7 tests) passes. Open: a household member other than the actor and the owner gets no feed row for a shared item. Not walked on two screens."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Each person has a change feed that carries only which item changed. Tasks, Notes, Calendar and Contacts reload the changed rows while the page is open.",
+      "remains": "Not yet seen on two screens. A household member who is neither the actor nor the owner gets no change for a shared item, but that case is outside the finish condition.",
+      "operator_step": "Sign in as the same person on two screens at /workspace/tasks, add a task on one, and see it appear on the other within a few seconds with no reload."
     },
     {
       "id": "W-0591",
@@ -26775,7 +26997,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The assistant tool 'show a page on a screen' opens a page on the asking device or on a named device of the same person or household. ScreenActsTest (7 tests) passes. On a guest display the words keep their read answer. Not walked with a real TV."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The assistant can open a page on the device that asked, or on a named device of the same person or household.",
+      "remains": "Not yet tried with a real TV.",
+      "operator_step": "With the TV paired at /workspace/devices, say or type \"show my calendar on the TV\" and see the TV open the calendar; then ask with no device name and see the asking device open it."
     },
     {
       "id": "W-0592",
@@ -26833,7 +27059,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. Drafts for messages, posts and mail are kept per person and read on another device. One server class refuses ballot, ranking, password, PIN, key and token kinds. PersonalDraftsTest (4 tests) passes."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Drafts for messages, posts and mail are kept per person and read on another device. Ballot rankings, passwords, PINs, keys and tokens are refused, and they never enter the change feed or the continue record.",
+      "remains": "Start a draft at /workspace/messages on one device and open the same page on a second device to see it. Then start a ballot ranking and type a key value on the first device, and check that neither shows on the second."
     },
     {
       "id": "W-0593",
@@ -26890,7 +27119,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. One home page at /workspace with a right-now block, tiles, the Continue card, continue watching and a community block. Seen in Edge. OneHomeTest (9 tests) passes. Open: /civic (Today) still exists as its own page and does not redirect; the paired display home and the car page stay because they do a separate job."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "One home page at /workspace opens after sign-in, with a right-now block, tiles, the Continue card and a community block. The old front address and the screen-bar switch send a signed-in person there.",
+      "remains": "The community day page at /civic is still its own start page and does not send people to the one home page. The car page and the shared display home also stay as separate pages."
     },
     {
       "id": "W-0594",
@@ -26945,15 +27177,19 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The play position is saved per person and item and offered on another device; a dismissed alert is marked for the person. PlayerFollowTest (5 tests) passes. Not walked with a film on two devices."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The play position is saved per person and item and offered on another device. A dismissed alert is marked for the person on every device.",
+      "remains": "Not yet tried with a film on two devices.",
+      "operator_step": "Play a film at /workspace/media to the middle on one device and stop, open it on a second device and accept the resume offer; then dismiss an alert on one device and check it is gone on the other."
     },
     {
       "id": "W-0595",
       "title": "A field list per form, starting with the forms residents file most",
       "phase": "F4",
-      "order": 33,
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Read from the form registry. The inventory found one filing method for all forms.",
       "done_when": "Run the coverage command: it lists each form with its fields, types and required marks. The first set covers the forms residents file most.",
@@ -26966,7 +27202,9 @@
           "wave": "F4"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        "app/Services/Assistant/Forms/FormFields.php; app/Services/Assistant/FormCoverage.php; app/Console/Commands/AssistantFormCoverageCommand.php; tests/Feature/AssistantFormToolsTest.php:294"
+      ],
       "history": [
         {
           "date": "2026-12-13",
@@ -26995,6 +27233,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. 19 forms have a field list (FormFields.php). The command assistant:form-coverage reports 132 forms: 19 covered, 9 never by the assistant, 2 with no handler, 102 not covered. AssistantFormToolsTest passes (7 tests). Stays open: 102 forms have no field list."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: closed. Two readers checked every part of the done-when text against the code and the tests that passed on the demo box."
         }
       ]
     },
@@ -27050,7 +27292,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. frm_forms_here and frm_file_form file through the engine after an approval card. AssistantFormToolsTest passes. Stays open until one real filing is walked in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The assistant lists the forms the person's roles allow and files one after an approval card. The filing is recorded with the person as filer. A person without the role is refused the same as by a click. Tests prove each part.",
+      "remains": "One real filing has not been walked in the browser.",
+      "operator_step": "On the node, ask the assistant what you can file here, then file one form, approve the card, and check the record."
     },
     {
       "id": "W-0597",
@@ -27103,7 +27349,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. NavigatePagesTest passes (8 tests). Stays open until walked on a phone and the display."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "One navigate tool opens any page from the page list. A page whose part is switched off gets a spoken refusal. Tests prove this.",
+      "remains": "Not yet walked on a phone, a desktop and the TV display.",
+      "operator_step": "Ask the assistant to open my tasks on a phone, a desktop and the TV display, then ask for a page whose part is off."
     },
     {
       "id": "W-0598",
@@ -27156,7 +27406,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. ThisItemTest passes (8 tests). With no model connected only \"save this\" acts on the item. Stays open until walked in the browser."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The page in front sends the item for elections, races, bills, petitions, cases, organizations and places. The assistant can name the item. Tests prove this.",
+      "remains": "With no language model connected, only save this acts on the item, so an approval card for other acts on the item has not been seen.",
+      "operator_step": "With a model account connected, open one item of each kind, ask what is this, then ask for an act and check the card names the item."
     },
     {
       "id": "W-0599",
@@ -27207,7 +27461,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Six read tools. CommunityReadToolsTest passes (9 tests). Stays open until walked in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Six read tools answer open elections, my representatives, bill status, agenda, my cases and my balance. A person never gets another person's cases or balance. Tests prove this.",
+      "remains": "The six questions have not been asked in the browser and compared to the pages.",
+      "operator_step": "As a resident of a place with data, ask the six questions in the browser and compare each answer to its page."
     },
     {
       "id": "W-0600",
@@ -27258,7 +27516,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Five tools, each asks first. PersonalActsTest passes (7 tests). Stays open until walked in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Five tools invite a household member, send a message, write a post, change a setting and switch a device. Each shows an approval card first. Tests prove this.",
+      "remains": "The five acts have not been walked in the browser.",
+      "operator_step": "In the browser, ask the assistant for each of the five acts, approve each card, and check that each one happens."
     },
     {
       "id": "W-0601",
@@ -27311,7 +27573,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_150000 applied. RoutineToolsTest passes (8 tests). An approval given by voice resumes the run within one minute, not at once. Stays open until a routine is run by a person."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A routine step can call any tool under its owner's rights. A step that needs approval waits for it. A voice approval resumes the run within one minute. Tests prove this.",
+      "remains": "No person has built and run such a routine by button and by time.",
+      "operator_step": "On the routines page, build a routine with one personal step and one community read step, run it by button and by time, and approve any waiting step."
     },
     {
       "id": "W-0602",
@@ -27364,7 +27630,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_160000 applied. AssistantBallotPathTest passes (8 tests). A merge fault that put the two ballot tools in the pre-approve list was repaired the same day. Stays open until one ballot is carried in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The assistant can carry a ranking to a ballot after an approval card. The ranking is kept nowhere else. A test pins the list of forms with no tool.",
+      "remains": "One ballot has not been carried through the assistant in the browser.",
+      "operator_step": "In the browser, tell the assistant a ranking for an open race, approve the card, and check the ballot is cast."
     },
     {
       "id": "W-0603",
@@ -27411,7 +27681,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. An officer adds and removes the five kinds on the organization page. Members read them in the normal lists. OrgAssetsTest passes (4 tests). Not built: rename and edit, member writes, the assistant reading organization assets, seek in a long media file. Stays open until walked in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "An officer adds calendars, task lists, notes, files and media libraries owned by the organization. Members see them in their normal lists. A person who leaves loses sight at once. A sub-organization has its own set. Four tests passed on the demo box.",
+      "remains": "The operator has not walked it in the browser. Renaming, member editing and assistant reading are extras outside this row.",
+      "operator_step": "On Defiant, open an organization page as an officer, add one of each of the five kinds, then check as a member and as a person who left."
     },
     {
       "id": "W-0604",
@@ -27458,7 +27732,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. One label model, one filter component on five lists, a project page at /labels. LabelsProjectsTest passes (5 tests). Open point: on the media page a label view is not narrowed by library. Stays open until walked in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "One label works on notes, contacts, tasks, mail and media. Each list has the same filter. A project page shows all five kinds together. Five tests passed on the demo box.",
+      "remains": "The operator has not walked it in the browser. On the media page the label view is not narrowed by library.",
+      "operator_step": "On Defiant, put one label on a note, a contact, a task, a mail and a film, filter each list, then open the project at /labels."
     },
     {
       "id": "W-0605",
@@ -27505,7 +27783,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. Table personal_groupings holds note folders, contact books and media libraries. FoldersBooksTest passes (4 tests). Not built: copy of groupings to a second node. Stays open until walked in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A person can make note folders, contact books and media libraries, move items between them, and show one or all. Four tests passed on the demo box.",
+      "remains": "The operator has not walked it in the browser.",
+      "operator_step": "On Defiant, make two note folders, two contact books and two media libraries, move an item, and switch each list between one and all."
     },
     {
       "id": "W-0606",
@@ -27552,7 +27834,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. Several named accounts per provider for a person. ManyAccountsTest passes (4 tests). Behaviour change: removing an account now removes its copied mail, events and contacts. Not built: accounts owned by an organization. Needs two test accounts to walk."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A person can hold several named accounts of one provider. Each copied item shows its account. Removing one account leaves the other working. Four tests passed on the demo box.",
+      "remains": "Two real test accounts of one provider have not been connected. Accounts owned by an organization are not built, but that is outside this row.",
+      "operator_step": "At /connections/services on Defiant, connect two test accounts of the same provider and check mail, calendar and contacts show which account each item came from."
     },
     {
       "id": "W-0607",
@@ -27601,7 +27887,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. A note can be locked. Unlock by passkey, authenticator code or PIN, with an idle close. A shared display never unlocks. LockedAreaTest passes (7 tests). Not built: a locked folder does not yet hide the notes inside it; the authenticator code has no count of wrong tries. Stays open."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "A single note can be locked. It opens by passkey, authenticator code or PIN, closes when idle, and never opens on a shared display. Wrong PINs are refused for a time. Seven tests passed on the demo box.",
+      "remains": "A whole folder or library cannot be locked. Locking a folder does not hide the notes inside it."
     },
     {
       "id": "W-0608",
@@ -27650,7 +27939,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. The assistant check reads the locked area (AreaLockedItems). LockedAssistantTest passes (5 tests). Open point: a note that person A shared with the household and locked is still read by person B's assistant. Stays open."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The assistant check skips locked notes. Room and shared screen answers do not use them. Five tests passed on the demo box.",
+      "remains": "A note in a locked folder cannot be set up because folders cannot be locked. A note one person shares with the household and locks is still read by another member's assistant."
     },
     {
       "id": "W-0609",
@@ -27700,7 +27992,10 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. Five leak test files pass (11 tests): shared display, search, notifications, copies, assistant answers. Locked items are not yet in the set. The hand walk is not done. Stays open."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "Five leak test files cover the shared screen, search, notifications, copies and backups, and assistant answers including a guest. They passed on the demo box.",
+      "remains": "Locked items are not in the leak test set. The hand walk of each place has not been done."
     },
     {
       "id": "W-0610",
@@ -27746,7 +28041,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The first run does not ask for a map-data folder. A Map data section on the What runs where page shows the three sources in order and records a copy request from a linked node. MapSourcesTest and MapSourcesFirstRunTest pass (10 tests). Flag for the operator: a map copied from a linked node is stamped as a mirror of that node, not as this node's own. The copy from a real second node waits for a second machine."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The first run no longer asks for a map-data folder. The What runs where page has a Map data section that lists three sources in order: this box, a linked node, the official public sources. It can record a request to copy the maps from a linked node.",
+      "remains": "No install has been done on a clean machine. No copy has come from a real second node, because no second machine is linked. Flag for the operator: a map copied from a linked node is stamped as that node's mirror, not as this node's own.",
+      "operator_step": "Install on a clean second machine, link it to Defiant, open the What runs where page on the new machine, and ask for the map copy from Defiant."
     },
     {
       "id": "W-0611",
@@ -27789,7 +28088,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. Page /setup/flow orders the existing steps and adds the lock record and an operator lift. The geodata and districting engines were not changed. SetupFlowTest passes (5 tests). Open point: after a lift and a new lock, an older finished generation still counts as done. Not walked: no generation was started."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The /setup/flow page puts the steps in one order: review the geography, lock it, generate districts, see the maps. The lock records who and when. After the lock, the page offers no control that changes the geography. An operator can lift the lock with a recorded act.",
+      "remains": "No district generation has been started through this flow, so the operator has not seen it run with progress to the maps. Open point: after a lift and a new lock, an older finished generation still counts as done.",
+      "operator_step": "On Defiant, open /setup/flow. Review and lock the geography, start generation, and watch it reach the maps."
     },
     {
       "id": "W-0612",
@@ -27832,7 +28135,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The first run asks for a node name with a default from the host name and turns links on. FirstRunLinksTest passes (4 tests). Not walked on a fresh node."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The first run asks for a node name, with a default taken from the machine name. It turns links on, and the reach document answers with that name.",
+      "remains": "This has not been tried on a fresh node. Only tests on the demo box prove it.",
+      "operator_step": "Install a fresh node, finish the first run, then open /.well-known/cga-reach on it and check that it shows the chosen name."
     },
     {
       "id": "W-0613",
@@ -27877,7 +28184,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The reach document and the address stated to peers follow the saved address; a peer refreshes its stored address from the signed document. Covered by FirstRunLinksTest with a simulated second node. Open point: the address is stated before the reach check passes. A real second node is needed for the done-when."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The reach document and the address given to other nodes follow the address saved on the reach page. A linked node updates its stored address from the signed reach document.",
+      "remains": "No real second node has sent a delivery to the saved address. A simulated second node proves it only in tests. Open point: the address is given out before the reach check passes.",
+      "operator_step": "Save the outside address on Defiant at /node/reach, then check that a real linked second node sends its next delivery to that address."
     },
     {
       "id": "W-0614",
@@ -27923,7 +28234,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. One page; both sides show the same short fingerprint made from both node keys; the link is approved after both confirm. NodeConnectTest passes (5 tests, simulated second node). A run between two real machines waits for a second machine."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "One Connect to another node page exists. Both sides show the same short fingerprint made from both node keys. The link is approved only after both owners confirm.",
+      "remains": "No run between two real machines has been done. Only a simulated second node proves it.",
+      "operator_step": "On Defiant, open the Connect to another node page, enter the second machine's address, compare the fingerprint on both screens, and confirm on both."
     },
     {
       "id": "W-0615",
@@ -27969,7 +28284,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. A node is not known before approval. The body's own rule decides (household, organization, community, one person). A recorded setting accepts at once. Page /settings/join-approval. JoinApprovalTest passes (7 tests). Flag for the operator: approval by a household or one person gives the node trust at node level, not only for that body. Open points: no limit on repeat requests from a refused node; the handshake answer shows whether a named person exists."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A new node is not known until the body it joins approves it. A household, an organization, a community or one person decides by its own rule. Owners can record a setting that accepts new nodes at once. The setting is on /settings/join-approval.",
+      "remains": "No real second node has asked to join. Only tests prove it. Flag for the operator: approval by a household or one person trusts the node for the whole node, not only for that body. Open points: a refused node can ask again with no limit, and the handshake answer shows whether a named person exists.",
+      "operator_step": "From a second machine, ask to join a household on Defiant. Approve it under the household's rule, then turn on accept-at-once at /settings/join-approval and check that the next node joins at once."
     },
     {
       "id": "W-0616",
@@ -28015,7 +28334,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The guide is in the Learn area with links to each page by its registry name. OwnerGuideTest passes (5 tests). Open point: the outside-access step says the node starts the tunnel by itself; the Reach page still shows a terminal step. The done-when needs a new person, a fresh computer and a second node."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A plain owner guide with numbered steps is in the Learn area. It links to each page it names.",
+      "remains": "No new person has installed a node and linked it with only the guide. That needs a new person, a fresh computer and a second node. Open point: the guide says the node starts the tunnel by itself, but the reach page still shows a terminal step.",
+      "operator_step": "Give a person new to the project the guide at /learn/guides and a fresh computer. Have them install a node and link it to Defiant, and file each step they could not do."
     },
     {
       "id": "W-0617",
@@ -28061,7 +28384,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "partly",
+      "remains": "Not built: a person's own file store, write back. Not built: a person's own file store, write back. It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0618",
@@ -28106,7 +28432,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "remains": "It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0619",
@@ -28145,7 +28474,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. Page /settings/mesh-health lists linked nodes, last contact each way, the last error and the deliveries that wait, with Retry for one node or all. MeshHealthTest passes (3 tests). Open points: the last error text is English only; the list shows at most 100 nodes. Not walked in the browser."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The page /settings/mesh-health lists each linked node, the last contact each way, the last error and the deliveries that wait. The operator can retry one node or all. A test stops a pretend second node, sees deliveries wait, then retries and sees them delivered.",
+      "remains": "Nobody has opened the page in a browser, and the stop-and-retry steps have not been done with a real second node.",
+      "operator_step": "With two linked boxes, open /settings/mesh-health, stop the second box, check that deliveries show as waiting, start it again and press Retry."
     },
     {
       "id": "W-0620",
@@ -28184,7 +28517,10 @@
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "remains": "It has not been seen working between two real boxes.",
+      "built_text": "Both sides are built and pass tests with a simulated second node."
     },
     {
       "id": "W-0621",
@@ -28217,7 +28553,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. Music libraries with tags read from files, search, playlists, a queue per room, play in a named room through the device connector with a fallback to the display. Page /workspace/music. MusicLibraryTest passes (6 tests, fake speaker). Behaviour change: \"play music in the kitchen\" with no list open now answers \"Tell me what to play\". No real speaker has played."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Music library search, playlists, a queue per room, and play in a named room are built, with the display as backup.",
+      "remains": "No real speaker has played a track.",
+      "operator_step": "Open /workspace/music on Defiant, build a playlist and say play it in the kitchen with a real kitchen speaker connected."
     },
     {
       "id": "W-0622",
@@ -28250,7 +28590,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. A Twilio adapter: the account is an owned credential; send and receive texts in the conversation list; place and receive calls; every incoming request is checked by signature; routing rules per number. TwilioCallsTest passes (7 tests, faked provider). Not verified against Twilio: the request shapes, the signature check behind the tunnel, the call instructions. Needs a Twilio account."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A Twilio connection sends and receives texts, places and receives calls, checks each incoming request, and has call rules per number.",
+      "remains": "It was tested only with a pretend Twilio and needs a real Twilio account.",
+      "operator_step": "Enter a Twilio account on Defiant, call and text from /outside, then set a forward rule and call again."
     },
     {
       "id": "W-0623",
@@ -28281,7 +28625,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. Timers and alarms per person, stored on the node, by voice phrases or the page /workspace/timers, with a ring on the display and a push to the phone. PersonTimersTest passes (5 tests). Open point: in typed chat some sentences with the word \"timer\" go to another tool. No push has reached a real phone."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Timers belong to one person, can be set by voice or on the timers page, ring on the display and send a push to the phone.",
+      "remains": "No push has reached a real phone, and the count down has not been seen on the TV.",
+      "operator_step": "Say set a ten minute timer on Defiant and check it counts down and rings on the TV and on your phone."
     },
     {
       "id": "W-0624",
@@ -28315,7 +28663,11 @@
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 8 merged and on Defiant. The menu shows one entry per household and per organization of the person, cached per person. Each opens one home with the calendar, tasks, files, notes and members. BodyHomesTest passes (5 tests). Open point: on a cache miss the menu read makes about ten small queries; not measured on the demo box. Not walked in the browser."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The menu shows one entry for each household and each organization of the person. Each opens a home with calendar, tasks, files, notes and members.",
+      "remains": "Nobody has opened the menu entries on the screen yet.",
+      "operator_step": "Sign in on Defiant, open the menu, and open the household entry and each organization entry."
     },
     {
       "id": "W-0625",

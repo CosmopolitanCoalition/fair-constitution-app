@@ -1075,12 +1075,16 @@ const D=%%DATA%%;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ACT=['open','blocked','awaiting_go','deferred'];
 const SCO={open:'bad',blocked:'block',awaiting_go:'warn',deferred:'low',done:'good',moot:'low'};
+const BLB={built_operator:'built · waits for your check',built_outside:'built · waits for an outside part',partly:'partly built',none:'not built yet'};
+const BCL={built_operator:'partial',built_outside:'partial',partly:'open',none:'open'};
+const bpill=it=>(isActS(it.status)&&it.build)?`<span class="pill p-${BCL[it.build]}">${BLB[it.build]}</span>`:`<span class="pill p-${it.status}">${SLB[it.status]||it.status}</span>`;
+const isActS=st=>['open','blocked','awaiting_go','deferred'].indexOf(st)>=0;
 const SLB={open:'open',blocked:'blocked',awaiting_go:'awaiting GO',deferred:'deferred',done:'done',moot:'moot'};
 const items=D.items;
 const phaseName={};D.phases.forEach(p=>phaseName[p.id]=p.name);
 const isAct=it=>ACT.indexOf(it.status)>=0;
 let view='work',q='',showDone=false,sortKey='order',sortDir=1,qShowResolved=false;
-let flt={phase:'all',kind:'all',status:'all',blocker:'all'};
+let flt={phase:'all',kind:'all',status:'all',blocker:'all',build:'all'};
 const tilesEl=document.getElementById('tiles');
 function hi(t){if(!q)return esc(t);const s=String(t==null?'':t);const i=s.toLowerCase().indexOf(q);if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length));}
 // open-question answers persist in the page, unchanged from prior versions.
@@ -1105,7 +1109,7 @@ function renderTiles(){
   const acts=items.filter(isAct);
   let h='';
   const staged={};
-  (D.stages||[]).forEach(s=>{const n=acts.filter(it=>s.fleets.indexOf(it.phase)>=0).length;s.fleets.forEach(f=>staged[f]=1);h+=tile(s.name,n,'open items · '+s.fleets[0]+(s.fleets.length>1?' to '+s.fleets[s.fleets.length-1]:''));});
+  (D.stages||[]).forEach(s=>{const n=acts.filter(it=>s.fleets.indexOf(it.phase)>=0).length;s.fleets.forEach(f=>staged[f]=1);const sb=acts.filter(it=>s.fleets.indexOf(it.phase)>=0&&(it.build==='built_operator'||it.build==='built_outside')).length;h+=tile(s.name,n,(sb?sb+' built and waiting · '+(n-sb)+' to build · ':'open items · ')+s.fleets[0]+(s.fleets.length>1?' to '+s.fleets[s.fleets.length-1]:''));});
   const rest=acts.filter(it=>!staged[it.phase]).length;
   if(D.stages&&D.stages.length){if(rest)h+=tile('No fleet yet',rest,'open items in older phases');}
   else D.phases.filter(p=>p.id!=='done').forEach(p=>{const n=acts.filter(it=>it.phase===p.id).length;h+=tile(p.name,n,'open items');});
@@ -1123,7 +1127,7 @@ function ctrlHTML(){
     const kinds=['all'].concat([...new Set(items.map(i=>i.kind))].sort());
     const stats=['all'].concat([...new Set(items.map(i=>i.status))].sort());
     const blks=['all'].concat([...new Set(items.filter(i=>showDone||isAct(i)).map(i=>i.blocker||''))].sort());
-    return sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
+    return sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
   }
   if(view==='questions'){return `<button class="chip" id="qres" aria-pressed="${qShowResolved}">Show resolved</button>`;}
   return '';
@@ -1146,6 +1150,7 @@ function workRows(){
     if(flt.kind!=='all'&&it.kind!==flt.kind)return false;
     if(flt.status!=='all'&&it.status!==flt.status)return false;
     if(flt.blocker!=='all'&&(it.blocker||'')!==flt.blocker)return false;
+    if(flt.build!=='all'&&(it.build||'none')!==flt.build)return false;
     if(showChanged&&!changed(it.id))return false;
     if(q){const hay=(it.id+' '+it.title+' '+it.detail+' '+it.done_when+' '+it.sources.map(s=>s.list+' '+s.ref).join(' ')).toLowerCase();if(hay.indexOf(q)<0)return false;}
     return true;
@@ -1168,6 +1173,9 @@ function detailHTML(it){
   const idmap={};items.forEach(x=>idmap[x.id]=x.title);
   let h='<dl>';
   h+=`<dt>Done when</dt><dd>${hi(it.done_when)||'<em>-</em>'}</dd>`;
+  if(it.build&&it.built_text)h+=`<dt>Built</dt><dd>${hi(it.built_text)}</dd>`;
+  if(it.remains)h+=`<dt>What remains</dt><dd>${hi(it.remains)}</dd>`;
+  if(it.operator_step)h+=`<dt>To close it</dt><dd>${hi(it.operator_step)}</dd>`;
   if(it.detail)h+=`<dt>Detail</dt><dd>${hi(it.detail)}</dd>`;
   if(it.depends_on&&it.depends_on.length)h+=`<dt>Depends on</dt><dd>${it.depends_on.map(d=>`<span class="srcbadge">${esc(d)}</span>${esc(idmap[d]||'')}`).join(' · ')}</dd>`;
   if(it.sources&&it.sources.length)h+=`<dt>Sources</dt><dd>${it.sources.map(s=>`<span class="srcbadge">${esc(s.list)}${s.wave?' '+esc(s.wave):''}</span>${esc(s.ref)}`).join('<br>')}</dd>`;
@@ -1184,7 +1192,7 @@ function workView(){
   rows.forEach(it=>{
     const src=it.sources.map(s=>`<span class="srcbadge">${esc(s.list)}</span>`).join('');
     const o=OVR[it.id]||{};const ov=o.sel?` <span class="pill p-${o.sel}" title="your change, not yet folded in">→ ${SLB[o.sel]||o.sel}</span>`:(o.notes?' <span class="pill p-open" title="note pending export">note</span>':'');
-    h+=`<tr class="wrow${changed(it.id)?' chg':''}" data-id="${esc(it.id)}"><td class="c-order">${it.order==null?'—':it.order}</td><td class="c-id">${esc(it.id)}</td><td class="c-title">${hi(it.title)}</td><td>${esc(phaseName[it.phase]||it.phase)}</td><td class="kindb">${esc(it.kind)}</td><td><span class="pill p-${it.status}">${SLB[it.status]||it.status}</span>${ov}</td><td>${esc(it.blocker==='none'?'-':it.blocker)}</td><td>${src}</td></tr>`;
+    h+=`<tr class="wrow${changed(it.id)?' chg':''}" data-id="${esc(it.id)}"><td class="c-order">${it.order==null?'—':it.order}</td><td class="c-id">${esc(it.id)}</td><td class="c-title">${hi(it.title)}</td><td>${esc(phaseName[it.phase]||it.phase)}</td><td class="kindb">${esc(it.kind)}</td><td>${bpill(it)}${ov}</td><td>${esc(it.blocker==='none'?'-':it.blocker)}</td><td>${src}</td></tr>`;
     h+=`<tr class="drow hidden" data-for="${esc(it.id)}"><td colspan="${COLS.length}"><div class="detail" style="border:0;padding:0">${detailHTML(it)}</div></td></tr>`;
   });
   h+='</tbody></table></div>';
@@ -1219,7 +1227,7 @@ function planView(){
   if(!D.stages||!D.stages.length)return '<div class="detail">No plan is stored in work.json.</div>';
   const byId={};items.forEach(it=>byId[it.id]=it);
   const ph={};D.phases.forEach(p=>ph[p.id]=p);
-  const rowLine=id=>{const it=byId[id];if(!it)return '';const b=it.blocker&&it.blocker!=='none'?` <span class="srcbadge">${esc(it.blocker)}</span>`:'';return `<div class="lane-r"><span class="meta">${esc(it.id)}</span><span>${hi(it.title)}</span><span class="pill p-${it.status}">${SLB[it.status]||it.status}</span>${b}</div>`;};
+  const rowLine=id=>{const it=byId[id];if(!it)return '';const b=it.blocker&&it.blocker!=='none'?` <span class="srcbadge">${esc(it.blocker)}</span>`:'';return `<div class="lane-r"><span class="meta">${esc(it.id)}</span><span>${hi(it.title)}</span>${bpill(it)}${b}</div>`;};
   const match=t=>!q||String(t).toLowerCase().indexOf(q)>=0;
   let h='<p class="stamp">Six stages, fourteen fleets. Each lane lists the rows that cover it. Open a fleet to see its lanes.</p>';
   D.stages.forEach(s=>{
@@ -1286,6 +1294,7 @@ function buildControls(){
   wire('f_kind',e=>{flt.kind=e.target.value;render();});
   wire('f_status',e=>{flt.status=e.target.value;render();});
   wire('f_blocker',e=>{flt.blocker=e.target.value;render();});
+  wire('f_build',e=>{flt.build=e.target.value;render();});
   const sd=document.getElementById('showdone');if(sd)sd.addEventListener('click',()=>{showDone=!showDone;sd.setAttribute('aria-pressed',String(showDone));render();});
   const sc=document.getElementById('showchanged');if(sc)sc.addEventListener('click',()=>{showChanged=!showChanged;sc.setAttribute('aria-pressed',String(showChanged));render();});
   const qr=document.getElementById('qres');if(qr)qr.addEventListener('click',()=>{qShowResolved=!qShowResolved;qr.setAttribute('aria-pressed',String(qShowResolved));render();});
