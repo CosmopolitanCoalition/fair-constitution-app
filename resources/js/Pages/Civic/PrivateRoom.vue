@@ -20,6 +20,8 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import CallChatLayout from '@/Components/Civic/Room/CallChatLayout.vue';
 import InviteButton from '@/Components/Invite/InviteButton.vue';
+// Lane qr-short-links (W-0702): the room's own short address as a QR code, to open it on another device.
+import QrCode from '@/Components/Sharing/QrCode.vue';
 import Card from '@/Components/Ui/Card.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -39,6 +41,9 @@ const props = defineProps({
     myMxid: { type: String, default: null },
     myUserId: { type: String, default: null },
 });
+
+// Lane qr-short-links: the full address of this room. It opens for members only.
+const roomAddress = computed(() => (typeof window !== 'undefined' && props.room?.href ? window.location.origin + props.room.href : ''));
 
 const page = usePage();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
@@ -128,6 +133,10 @@ useLiveRoom({
                 </div>
                 <div class="cluster" style="gap: var(--space-2)">
                     <InviteButton :spec="{ kind: 'space', space_id: room.id }" :label="t('c_civic.private_room.invite_friend', 'Invite a friend')" />
+                    <details v-if="room.href" class="room-qr">
+                        <summary>{{ t('c_personal.qrl_room_summary') }}</summary>
+                        <QrCode :value="roomAddress" :label="t('c_personal.qrl_room_label')" />
+                    </details>
                     <Btn v-if="!room.is_owner" variant="ghost" size="sm" @click="leave">{{ t('c_civic.private_room.leave', 'Leave') }}</Btn>
                 </div>
             </div>

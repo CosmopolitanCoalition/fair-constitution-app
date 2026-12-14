@@ -126,7 +126,7 @@ class AdvocateController extends Controller
             'composer' => fn () => $this->composerProps(),
             'composer_cases' => Inertia::optional(fn () => $casePage('composer')['cases']->map(fn (CourtCase $case) => [
                 'id' => (string) $case->id, 'title' => $case->title, 'docket_no' => $case->docket_no,
-                'status' => $case->status, 'state' => $this->stateLabels()[$case->status][0] ?? ucfirst((string) $case->status), 'href' => '/cases/'.$case->id,
+                'status' => $case->status, 'state' => $this->stateLabels()[$case->status][0] ?? ucfirst((string) $case->status), 'href' => $case->shortPath(), // lane qr-short-links: the short address
             ])->all()),
             'composer_case_pages' => Inertia::optional(fn () => $casePage('composer')['pagination']),
             'registerTargetId' => $context['targetId'],

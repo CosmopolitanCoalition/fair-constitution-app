@@ -46,6 +46,11 @@ const ALLOWED = {
         reason: 'Leaflet layer style: the outline and fill of the chosen place on the set-up map.',
         colours: { '#60a5fa': 1, '#1e293b': 1 },
     },
+    // Lane qr-short-links (W-0702).
+    'resources/js/Components/Sharing/QrCode.vue': {
+        reason: 'A QR code is black modules on a white quiet zone in every theme, so a phone camera reads it.',
+        colours: { '#fff': 2, '#000': 1 },
+    },
 };
 
 test('no page or component in the covered folders holds a new hand-written colour', () => {

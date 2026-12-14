@@ -157,7 +157,8 @@ class ElectionController extends Controller
         $election = $this->resolveViewerElection($request->user(), $place);
 
         if ($election !== null) {
-            return redirect()->route('elections.show', $election->id);
+            // Lane qr-short-links (W-0698): the page opens at its short address when it has one.
+            return redirect()->route('elections.show', $election->short_code ?: $election->id);
         }
 
         return $this->renderEmptyState($request, $place);
@@ -178,7 +179,7 @@ class ElectionController extends Controller
             'candidacy' => redirect()->route('elections.candidacy.create', $election->id),
             'ranked-ballot' => redirect()->route('elections.ranked-ballot', $election->id),
             'results' => redirect()->route('elections.results', $election->id),
-            default => redirect()->route('elections.show', $election->id),
+            default => redirect()->route('elections.show', $election->short_code ?: $election->id), // lane qr-short-links
         };
     }
 

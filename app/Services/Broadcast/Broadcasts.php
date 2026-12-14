@@ -89,6 +89,8 @@ class Broadcasts
             'targets' => json_encode($shown), 'sealed_addresses' => Crypt::encryptString(json_encode($addresses)),
             'push_token_hash' => $token ? hash('sha256', $token) : null, 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
+        // Lane qr-short-links (W-0698): the watch page gets its short address code.
+        \App\Support\ShortLinks::assign('broadcast', $id);
 
         return ['broadcast' => DB::table('room_broadcasts')->find($id), 'push_token' => $token];
     }
@@ -174,7 +176,8 @@ class Broadcasts
             'targets' => $mine ? (json_decode((string) $b->targets, true) ?: []) : [], 'places' => $this->places($b), 'on_node' => (bool) $b->on_node,
             'relay_ready' => $b->relay_seen_at !== null && now()->diffInSeconds($b->relay_seen_at, true) < 20,
             'width' => $w, 'height' => $h, 'started_at' => $b->started_at, 'ended_at' => $b->ended_at,
-            'watch_url' => $b->on_node ? url('/live/'.$b->id) : null,
+            // Lane qr-short-links (W-0698): the watch address uses the short code when the row has one.
+            'watch_url' => $b->on_node ? url(\App\Support\ShortLinks::path('broadcast', (string) $b->id, $b->short_code ?? null)) : null,
             'hls_url' => $b->on_node ? '/broadcast/hls/out/'.$b->id.'/index.m3u8' : null,
             'pull_url' => $b->on_node && config('room_broadcast.rtmp_public') ? rtrim((string) config('room_broadcast.rtmp_public'), '/').'/out/'.$b->id : null,
         ];

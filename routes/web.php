@@ -492,7 +492,8 @@ Route::middleware('auth')->prefix('broadcasts/schedules')->group(function () {
     Route::post('/{id}/cancel', [$sc, 'cancel'])->whereUuid('id')->middleware('throttle:30,1,sst-cancel')->name('broadcasts.schedules.cancel');
 });
 // Anyone with the link watches a broadcast that its owner put on this node.
-Route::get('/live/{id}', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watch'])->whereUuid('id')->name('live.watch');
+// Lane qr-short-links (W-0698): the watch page opens by its short code or by the old long id.
+Route::get('/live/{id}', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watch'])->where('id', \App\Support\ShortLinks::ROUTE_PATTERN)->middleware(\App\Http\Middleware\ShortLinkAddress::class.':broadcast,id')->name('live.watch');
 Route::get('/live/{id}/state', [\App\Http\Controllers\Broadcast\BroadcastController::class, 'watchState'])->whereUuid('id')->middleware('throttle:60,1');
 
 // W-0547 - people outside the mesh: a person's email and telephone threads, the reply that waits for their yes, and their channels.
@@ -1883,7 +1884,8 @@ Route::middleware('auth')->group(function () {
 
     // FE-B2 — ElectionDetail
     Route::get('/elections/{election}', [ElectionController::class, 'show'])
-        ->whereUuid('election')->name('elections.show');
+        // Lane qr-short-links (W-0698): the short code or the old long id opens the page.
+        ->where('election', \App\Support\ShortLinks::ROUTE_PATTERN)->middleware(\App\Http\Middleware\ShortLinkAddress::class.':election,election')->name('elections.show');
 
     // FE-B3 — CandidacyRegistration (F-IND-011); the candidate profile is absorbed into social/profile (A4)
     Route::get('/elections/{election}/candidacy', [CandidacyController::class, 'create'])
@@ -2099,7 +2101,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/legislatures/{legislature}/cultural-institutions', [BillController::class, 'proposeCulturalInstitution'])
         ->whereUuid('legislature')->name('cultural-institutions.propose');    // F-LEG-028
     Route::get('/bills/{bill}', [BillController::class, 'show'])
-        ->whereUuid('bill')->name('bills.show')->withoutMiddleware('auth'); // public read (Art. II §2)
+        // Lane qr-short-links (W-0698): the short code or the old long id opens the page.
+        ->where('bill', \App\Support\ShortLinks::ROUTE_PATTERN)->middleware(\App\Http\Middleware\ShortLinkAddress::class.':bill,bill')->name('bills.show')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::post('/bills/{bill}/refer', [BillController::class, 'refer'])
         ->whereUuid('bill')->name('bills.refer');                             // F-LEG-007 / F-CHR-003
     Route::get('/bills/{bill}/conversation', [\App\Http\Controllers\Legislature\BillConversationController::class, 'show'])
@@ -2395,7 +2398,8 @@ Route::middleware('auth')->group(function () {
         ->name('organizations.transfers-conversions');                             // FE-D9
 
     Route::get('/organizations/{organization}', [\App\Http\Controllers\Organizations\OrganizationController::class, 'show'])
-        ->whereUuid('organization')->name('organizations.show')->withoutMiddleware('auth'); // 302s is_cgc → /cgc; public read (W-0444)
+        // Lane qr-short-links (W-0698): the short code or the old long id opens the page.
+        ->where('organization', \App\Support\ShortLinks::ROUTE_PATTERN)->middleware(\App\Http\Middleware\ShortLinkAddress::class.':organization,organization')->name('organizations.show')->withoutMiddleware('auth'); // 302s is_cgc → /cgc; public read (W-0444)
     // Design Round 2 ② — the org's economic control panel (dues policy + cap table).
     Route::get('/organizations/{organization}/economy', [\App\Http\Controllers\Organizations\OrgEconomyController::class, 'show'])
         ->whereUuid('organization')->name('organizations.economy');
@@ -2501,7 +2505,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/judiciaries/{judiciary}/cases', [\App\Http\Controllers\Judiciary\DocketController::class, 'store'])
         ->whereUuid('judiciary')->name('judiciary.cases.store');                  // F-IND-017 / F-ADV-001
     Route::get('/cases/{case}', [\App\Http\Controllers\Judiciary\CaseController::class, 'show'])
-        ->whereUuid('case')->name('judiciary.cases.show')->withoutMiddleware('auth'); // public read (Art. II §2)
+        // Lane qr-short-links (W-0698): the short code or the old long id opens the page.
+        ->where('case', \App\Support\ShortLinks::ROUTE_PATTERN)->middleware(\App\Http\Middleware\ShortLinkAddress::class.':case,case')->name('judiciary.cases.show')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::post('/cases/{case}/acceptance', [\App\Http\Controllers\Judiciary\CaseController::class, 'acceptance'])
         ->whereUuid('case')->name('judiciary.cases.acceptance');                  // F-JDG-001
     Route::post('/cases/{case}/jury-orders', [\App\Http\Controllers\Judiciary\CaseController::class, 'juryOrder'])
@@ -2605,7 +2610,8 @@ Route::middleware('auth')->prefix('civic')->name('civic.')->group(function () {
     Route::post('/rooms', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'store'])->name('rooms.store');
     Route::get('/rooms/new', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'create'])->name('rooms.create');
     Route::get('/rooms/{space}', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'show'])
-        ->whereUuid('space')->name('rooms.show');
+        // Lane qr-short-links (W-0698): the short code or the old long id opens the page. The member gate stays in the controller.
+        ->where('space', \App\Support\ShortLinks::ROUTE_PATTERN)->middleware(\App\Http\Middleware\ShortLinkAddress::class.':room,space')->name('rooms.show');
     Route::post('/rooms/{space}/post', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'post'])
         ->whereUuid('space')->name('rooms.post');
     Route::post('/rooms/{space}/leave', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'leave'])

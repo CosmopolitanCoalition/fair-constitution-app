@@ -144,6 +144,13 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: \App\Http\Middleware\RedirectIfSetupIncomplete::class,
         );
 
+        // Lane qr-short-links (W-0698): a short page address is turned into the row id before the
+        // route binds its model, so the page's controller and its permission checks run unchanged.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\ShortLinkAddress::class,
+        );
+
         // WI-3 session auth: unauthenticated → /login; already-authenticated
         // hitting guest-only routes (login/register) → the civic dashboard
         // (WI-8 — /civic is the post-login landing).

@@ -4,7 +4,7 @@
  * pair a device by the short code it shows, the list of paired devices, and the person's keys.
  * A new key is shown once as plain text. No field on this page hides what is typed.
  */
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { appInstalled, installAvailable, installApp } from '@/lib/installedApp';
@@ -48,6 +48,11 @@ const refresh = async () => take(await call('/settings/interfaces/list', 'GET'))
 // Pair a device: type the code, see which device it is, pick what it may do, approve.
 const pair = ref({ code: '', allowed: 'both', name: '', layout: 'standard', owner: 'person', room: '', level: '' });
 const found = ref(null);
+// Lane qr-short-links (W-0702): a QR code scanned from a device's screen opens this page with ?code= in the address.
+onMounted(() => {
+    const given = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('code');
+    if (given && /^[A-Za-z0-9-]{6,12}$/.test(given)) pair.value.code = given.toUpperCase();
+});
 const checkCode = () => act(async () => {
     found.value = null;
     found.value = await call('/settings/interfaces/pair/check', 'POST', { code: pair.value.code });

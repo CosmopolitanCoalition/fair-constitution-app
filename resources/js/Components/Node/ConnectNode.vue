@@ -12,6 +12,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+// Lane qr-short-links (W-0702): this node's address as a QR code, for the owner of another node to scan.
+import QrCode from '@/Components/Sharing/QrCode.vue';
 
 const emit = defineEmits(['connected']);
 const { t } = useI18n();
@@ -40,7 +42,12 @@ const start = () => call('', 'POST', { address: address.value }, t('c_personal.c
 const confirm = c => call(`/${c.id}/confirm`, 'POST', null, t('c_personal.cnn_confirmed_done'));
 const refuse = (c, mismatch) => call(`/${c.id}/refuse`, 'POST', { mismatch }, t('c_personal.cnn_refused_done'));
 const resend = c => call(`/${c.id}/resend`, 'POST', null, t('c_personal.cnn_resent_done'));
-onMounted(() => call('', 'GET'));
+onMounted(() => {
+    // Lane qr-short-links: an address given in the page address (?address=) fills the field.
+    const given = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('address');
+    if (given && given.length <= 300) address.value = given.trim();
+    call('', 'GET');
+});
 </script>
 
 <template>
@@ -53,6 +60,10 @@ onMounted(() => call('', 'GET'));
 
         <template v-if="state.ready">
             <p v-if="state.this_box.address" class="muted">{{ t('c_personal.cnn_this_address', { address: state.this_box.address }) }}</p>
+            <details v-if="state.this_box.address" class="cnn-qr">
+                <summary>{{ t('c_personal.qrl_node_summary') }}</summary>
+                <QrCode :value="state.this_box.address" :label="t('c_personal.qrl_node_label')" />
+            </details>
 
             <template v-if="loaded && !state.enabled">
                 <p class="muted">{{ t('c_personal.cnn_off') }}</p>

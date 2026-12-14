@@ -234,7 +234,7 @@ class CoDeterminationController extends Controller
 
         return [
             'status' => $election->status,
-            'href' => '/elections/'.$election->id,
+            'href' => $election->shortPath(), // lane qr-short-links: the short address
         ];
     }
 
@@ -263,7 +263,7 @@ class CoDeterminationController extends Controller
                 ? __('Private enterprise (stock)')
                 : __('Private enterprise'));
 
-        return [$org->name, '/organizations/'.$org->id, $kind];
+        return [$org->name, $org->shortPath(), $kind]; // lane qr-short-links: the short address
     }
 
     // -------------------------------------------------------------------------

@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Organization extends Model
 {
     use HasUuids, SoftDeletes;
+    // Lane qr-short-links (W-0698): the short code of the page address is made with the row.
+    use \App\Models\Concerns\HasShortCode;
 
     public const TYPE_POLITICAL_PARTY = 'political_party';
 

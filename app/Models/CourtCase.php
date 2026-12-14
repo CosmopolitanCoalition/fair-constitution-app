@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class CourtCase extends Model
 {
     use HasUuids, SoftDeletes;
+    // Lane qr-short-links (W-0698): the short code of the page address is made with the row.
+    use \App\Models\Concerns\HasShortCode;
 
     protected $table = 'cases';
 

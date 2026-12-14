@@ -82,7 +82,7 @@ function whenLabel(iso) {
                     “{{ created.title }}” {{ t('places.messages.created_ready', 'is ready. Share this link — whoever opens it lands in this room with a seat saved.') }}
                 </p>
                 <InviteButton :spec="{ kind: 'space', space_id: created.id }" :label="t('places.messages.create_link', 'Create the invite link')" />
-                <p><Link :href="`/civic/rooms/${created.id}`" class="underline">{{ t('places.messages.open_conversation', 'Open the conversation') }}</Link></p>
+                <p><Link :href="created.href || `/civic/rooms/${created.id}`" class="underline">{{ t('places.messages.open_conversation', 'Open the conversation') }}</Link></p>
             </div>
         </Card>
 
@@ -95,7 +95,7 @@ function whenLabel(iso) {
 
         <section v-if="rooms.length" class="card" style="padding: 0" :aria-label="t('places.messages.conversations', 'Conversations')">
             <div class="msg-inbox">
-                <Link v-for="r in rooms" :key="r.id" class="conv-row" :href="`/civic/rooms/${r.id}`">
+                <Link v-for="r in rooms" :key="r.id" class="conv-row" :href="r.href || `/civic/rooms/${r.id}`">
                     <span class="conv-avatar" aria-hidden="true">{{ initials(r.title) }}</span>
                     <span class="conv-main">
                         <span class="conv-top">
