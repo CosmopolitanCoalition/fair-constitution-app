@@ -159,7 +159,7 @@ class PostMedia
         }
         $out = [];
         $rows = DB::table('feed_post_files')->whereIn('post_id', $postIds)->whereNull('deleted_at')
-            ->orderBy('position')->orderBy('created_at')->limit(count($postIds) * 8)->get();
+            ->orderBy('position')->orderBy('created_at')->limit(count($postIds) * (self::limits()['max_pictures'] + 1))->get();
         foreach ($rows as $f) {
             $file = ['id' => (string) $f->id, 'kind' => (string) $f->kind, 'mime' => (string) $f->mime, 'bytes' => (int) $f->bytes, 'name' => (string) $f->name];
             $file += $withHash ? ['sha256' => (string) $f->sha256] : ['url' => '/posts/'.$f->post_id.'/files/'.$f->id];

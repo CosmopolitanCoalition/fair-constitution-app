@@ -181,6 +181,11 @@ class PostReach
         foreach ($grants as $g) {
             $grantor = ConsentLedger::party((string) $g->grantor_type, $g->grantor_id !== null ? (string) $g->grantor_id : null, (string) $g->grantor_server_id);
             $grantee = ConsentLedger::party((string) $g->grantee_type, $g->grantee_id !== null ? (string) $g->grantee_id : null, (string) $g->grantee_server_id);
+            // This grant, under this link, must be on for reading now. The ledger answers for the two
+            // parties over all their links, so the terms of this one grant are checked here first.
+            if (! $this->grantReads($g) || ! $this->links->allows((string) $link->id, ConsentLedger::scopeFor('store', (string) $g->what_id))) {
+                continue;
+            }
             // The ledger answers at this moment: the verb, the end date, the link and the signed entry.
             if (! $this->ledger->allowed($grantee, (string) $g->what_id, 'read', $grantor)) {
                 continue;
@@ -253,6 +258,17 @@ class PostReach
         ])->values()->all();
     }
 
+    /** Does this one grant row allow reading now? Its own verbs and its own end date decide. */
+    private function grantReads(object $g): bool
+    {
+        $verbs = is_string($g->verbs) ? json_decode($g->verbs, true) : $g->verbs;
+        if (! is_array($verbs) || ! in_array('read', $verbs, true)) {
+            return false;
+        }
+
+        return $g->expires_at === null || (string) $g->expires_at > now()->utc()->format('Y-m-d\TH:i:s\Z');
+    }
+
     /** Seals one answer of this node. `payload` is the exact text that is signed. */
     public function seal(string $wireId, string $nonce, array $data): array
     {
@@ -279,8 +295,10 @@ class PostReach
         }
         $ids = array_column(array_slice($this->links->nodeLinks($by), 0, $this->maxLinks()), 'link_id');
         $out = [];
-        foreach ($ids === [] ? [] : DB::table('peer_links')->whereIn('id', $ids)->get() as $link) {
-            $out[(string) $link->id] = $this->pull($link);
+        // A person waits for this answer. Links that are not asked in the time allowed are asked by the next run.
+        $until = microtime(true) + max(1, (int) config('posts.reach.pull_budget_seconds', 20));
+        foreach ($ids === [] ? [] : DB::table('peer_links')->whereIn('id', $ids)->orderBy('created_at')->get() as $link) {
+            $out[(string) $link->id] = microtime(true) < $until ? $this->pull($link) : 'later';
         }
 
         return $out;
@@ -531,7 +549,7 @@ class PostReach
         }
         try {
             $response = $this->client->get((string) $peer->url, self::FILE_PATH,
-                ['link' => (string) $link->wire_id, 'post' => (string) $copy->source_post_id, 'file' => (string) $entry['id']], $this->timeout());
+                ['link' => (string) $link->wire_id, 'post' => (string) $copy->source_post_id, 'file' => (string) $entry['id']], $this->fileTimeout());
         } catch (\Throwable) {
             return null;
         }
@@ -705,6 +723,12 @@ class PostReach
     private function timeout(): int
     {
         return max(1, (int) config('posts.reach.timeout_seconds', 8));
+    }
+
+    /** A file is larger than a list, so the wait for it has its own limit. */
+    private function fileTimeout(): int
+    {
+        return max($this->timeout(), (int) config('posts.reach.file_timeout_seconds', 60));
     }
 
     private function maxLinks(): int

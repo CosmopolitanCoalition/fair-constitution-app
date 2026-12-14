@@ -33,6 +33,10 @@ return [
         'max_posts' => (int) env('POST_REACH_MAX_POSTS', 50),
         // How long this node waits for a linked node, in seconds.
         'timeout_seconds' => (int) env('POST_REACH_TIMEOUT_SECONDS', 8),
+        // How long this node waits for one file from a linked node, in seconds.
+        'file_timeout_seconds' => (int) env('POST_REACH_FILE_TIMEOUT_SECONDS', 60),
+        // How long one "Check linked nodes now" may take, in seconds. Links not asked in that time are asked by the next run.
+        'pull_budget_seconds' => (int) env('POST_REACH_PULL_BUDGET_SECONDS', 20),
         // The largest file this node passes on from a linked node, in megabytes.
         'remote_file_max_mb' => (int) env('POST_REACH_FILE_MAX_MB', 50),
         // The most linked nodes one pull asks.
