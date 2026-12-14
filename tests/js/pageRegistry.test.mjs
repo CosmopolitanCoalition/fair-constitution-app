@@ -118,6 +118,8 @@ const NOT_PAGES = new Set([
     '/workspace/music/state', '/workspace/music/search', '/workspace/music/queue',
     // Lane workout-model (W-0627): the state is a data read of the workouts page.
     '/workspace/workouts/state',
+    // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
+    '/workspace/workouts/live/state',
     '/node/health/measure', '/node/choices', '/node/links', '/node/connect', '/node/offers', '/reach-check',
     '/federation/cluster/sync-progress', '/civic/jurisdictions/search',
     '/system/translations/progress', '/system/translations/packages',

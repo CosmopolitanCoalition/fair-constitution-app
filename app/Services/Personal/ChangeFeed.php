@@ -16,7 +16,8 @@ use Illuminate\Support\Str;
 class ChangeFeed
 {
     /** The only item kinds the feed accepts. */
-    public const KINDS = ['task', 'note', 'event', 'contact'];
+    // Lane workout-mode (W-0628): "workout" is a person's live workout session, so the TV and the phone follow each other.
+    public const KINDS = ['task', 'note', 'event', 'contact', 'workout'];
 
     /** The only acts the feed accepts. "synced" means many items of one kind changed at once. */
     public const ACTS = ['added', 'changed', 'removed', 'synced'];

@@ -2,6 +2,8 @@
 
 namespace App\Services\Workouts;
 
+use App\Services\Timers\Timers;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -16,8 +18,8 @@ use Illuminate\Support\Str;
  * A session keeps the program name and the day name, and each set keeps the exercise name, so
  * the history reads the same after the program or the exercise entry is deleted.
  *
- * States: running, done, stopped. A person has at most one running session. Starting a new one
- * ends a running one as stopped.
+ * States: running, done, stopped. A person has at most one running session. A new one does not
+ * start while one runs (lane workout-mode, W-0628).
  *
  * Methods that change something return ['id' => ..., 'error' => null] when they succeed, or
  * ['id' => null, 'error' => one plain sentence] when they do not.
@@ -30,6 +32,9 @@ class WorkoutSessions
     public const MAX_SETS = 500;
 
     public const HISTORY_LIMIT = 100;
+
+    /** Lane workout-mode (W-0628): the sentence when a person starts a workout while one runs. */
+    public const ONE_LIVE = 'You have a workout running. Resume it or end it first.';
 
     public function __construct(
         private readonly WorkoutPrograms $programs,
@@ -74,11 +79,25 @@ class WorkoutSessions
         }
         $now = now();
         $id = (string) Str::uuid();
-        DB::transaction(function () use ($userId, $programId, $dayId, $programName, $dayName, $now, $id) {
-            DB::table('workout_sessions')->where('user_id', $userId)->where('state', 'running')->update(['state' => 'stopped', 'ended_at' => $now, 'updated_at' => $now]);
-            DB::table('workout_sessions')->insert(['id' => $id, 'user_id' => $userId, 'program_id' => $programId, 'day_id' => $dayId,
-                'program_name' => $programName, 'day_name' => $dayName, 'state' => 'running', 'started_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
-        });
+        // Lane workout-mode (W-0628): one live session per person. A second one does not start while
+        // one runs: the person resumes it or ends it first.
+        // Two screens that start at the same moment meet the unique index of running sessions: the second one is refused.
+        try {
+            $started = DB::transaction(function () use ($userId, $programId, $dayId, $programName, $dayName, $now, $id) {
+                if (DB::table('workout_sessions')->where('user_id', $userId)->where('state', 'running')->exists()) {
+                    return false;
+                }
+                DB::table('workout_sessions')->insert(['id' => $id, 'user_id' => $userId, 'program_id' => $programId, 'day_id' => $dayId,
+                    'program_name' => $programName, 'day_name' => $dayName, 'state' => 'running', 'started_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+
+                return true;
+            });
+        } catch (UniqueConstraintViolationException) {
+            $started = false;
+        }
+        if (! $started) {
+            return ['id' => null, 'error' => self::ONE_LIVE];
+        }
 
         return ['id' => $id, 'error' => null];
     }
@@ -143,6 +162,7 @@ class WorkoutSessions
         }
         $state = in_array($state, ['done', 'stopped'], true) ? $state : 'done';
         DB::table('workout_sessions')->where('id', $sessionId)->update(['state' => $state, 'ended_at' => now(), 'updated_at' => now()]);
+        $this->stopRest($userId, $session);
 
         return null;
     }
@@ -150,9 +170,11 @@ class WorkoutSessions
     /** The person deletes one of their own sessions and its sets. */
     public function delete(string $userId, string $sessionId): ?string
     {
-        if ($this->own($userId, $sessionId) === null) {
+        $session = $this->own($userId, $sessionId);
+        if ($session === null) {
             return 'That workout was not found.';
         }
+        $this->stopRest($userId, $session);
         DB::transaction(function () use ($sessionId) {
             DB::table('workout_sets')->where('session_id', $sessionId)->delete();
             DB::table('workout_sessions')->where('id', $sessionId)->delete();
@@ -213,6 +235,18 @@ class WorkoutSessions
         $id = DB::table('workout_sessions')->where('user_id', $userId)->where('state', 'running')->orderByDesc('started_at')->value('id');
 
         return $id !== null ? $this->get($userId, (string) $id) : null;
+    }
+
+    /**
+     * Lane workout-mode (W-0628): a workout that ends or is deleted from any page stops its rest
+     * timer, so the "Rest" timer does not ring after the workout is over.
+     */
+    private function stopRest(string $userId, object $session): void
+    {
+        $timerId = $session->rest_timer_id ?? null;
+        if ($timerId !== null && Timers::ready()) {
+            app(Timers::class)->cancel($userId, (string) $timerId);
+        }
     }
 
     /** A session row of this person. */
