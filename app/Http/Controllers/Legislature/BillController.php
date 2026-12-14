@@ -88,6 +88,7 @@ class BillController extends Controller
             'machine'     => config('cga.state_machines.bill'),
             'bills'       => $bills->map(fn (Bill $bill) => [
                 'id'            => (string) $bill->id,
+                'href'          => $bill->shortPath(), // lane qr-short-links: the short address of the bill
                 'title'         => $bill->title,
                 'sponsor'       => ['name' => $this->memberDisplayName($bill->sponsor)],
                 'status'        => $bill->status,

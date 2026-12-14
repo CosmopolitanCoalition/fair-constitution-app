@@ -280,7 +280,7 @@ class BoardElectionController extends Controller
                 'live' => ! in_array($election->status, [
                     Election::STATUS_FINAL, Election::STATUS_CANCELLED,
                 ], true),
-                'href' => '/elections/'.$election->id,
+                'href' => $election->shortPath(), // lane qr-short-links: the short address
             ] : null,
             'result' => $election !== null ? $this->result($election) : null,
             // The open-nomination window phase for THIS track's election —

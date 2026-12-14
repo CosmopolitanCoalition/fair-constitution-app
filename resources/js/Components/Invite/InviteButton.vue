@@ -10,6 +10,8 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
+// Lane qr-short-links (W-0702): the link is also shown as a QR code, with the time it ends.
+import QrCode from '@/Components/Sharing/QrCode.vue';
 
 const { t } = useI18n();
 
@@ -20,6 +22,7 @@ const props = defineProps({
 });
 
 const url = ref(null);
+const endsAt = ref(null);
 const slug = ref('');
 const origin = typeof window !== 'undefined' ? window.location.host : '';
 const minting = ref(false);
@@ -35,6 +38,7 @@ async function mint() {
         const body = slug.value.trim() ? { ...props.spec, slug: slug.value.trim().toLowerCase() } : props.spec;
         const { data } = await window.axios.post('/invites', body);
         url.value = data.url;
+        endsAt.value = data.expires_at ?? null;
     } catch (e) {
         const fieldError = e?.response?.data?.errors?.slug?.[0];
         error.value = e?.response?.data?.error ?? fieldError ?? t('c_civic_components.invite_button.error_default', 'Could not create an invite link.');
@@ -85,6 +89,7 @@ async function share() {
             <input class="field-input invite-url" readonly :value="url" :aria-label="t('c_civic_components.invite_button.invite_link', 'Invite link')" @focus="$event.target.select()" />
             <Btn variant="secondary" size="sm" @click="copy">{{ copied ? t('c_civic_components.invite_button.copied', 'Copied!') : t('c_civic_components.invite_button.copy', 'Copy') }}</Btn>
             <Btn v-if="canShare" variant="ghost" size="sm" @click="share">{{ t('c_civic_components.invite_button.share', 'Share') }}</Btn>
+            <QrCode class="invite-qr" :value="url" :ends-at="endsAt" :show-text="false" :label="t('c_personal.qrl_invite_label')" />
         </div>
 
         <p v-if="error" class="invite-error">{{ error }}</p>
@@ -98,6 +103,7 @@ async function share() {
     align-items: center;
     flex-wrap: wrap;
 }
+.invite-qr { flex-basis: 100%; }
 .invite-make { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
 .invite-custom__field { display: flex; align-items: center; gap: 0.25rem; margin-block-start: var(--space-1); }
 .invite-custom__prefix { opacity: 0.7; font-size: 0.85rem; white-space: nowrap; }

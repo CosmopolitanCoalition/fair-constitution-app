@@ -8,10 +8,12 @@
  * The page has no shell and no sign-in. It asks for a new code by itself a few times. After that
  * it waits for a touch, so a screen that nobody uses does not ask for codes without end.
  */
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
+// Lane qr-short-links (W-0702): a phone scans the code and opens the approval page with the code filled in.
+import QrCode from '@/Components/Sharing/QrCode.vue';
 
 defineOptions({ layout: null });
 const props = defineProps({ name: String, kind: String, layout: String, code_minutes: Number, renewals: Number });
@@ -21,6 +23,8 @@ const { t } = useI18n();
 const phase = ref('asking');
 const code = ref('');
 const approveAt = ref('');
+const codeEnds = ref(null);
+const pairLink = computed(() => (approveAt.value && code.value ? `${approveAt.value}?code=${encodeURIComponent(code.value)}` : ''));
 let pollToken = '';
 let interval = 3;
 let expiresAt = 0;
@@ -44,6 +48,7 @@ async function ask() {
         pollToken = j.poll_token;
         interval = Math.min(30, Math.max(2, Number(j.interval) || 3));
         expiresAt = Date.now() + (Number(j.expires_in) || 600) * 1000;
+        codeEnds.value = expiresAt;
         retryIn = 5;
         phase.value = 'code';
         later(poll, interval);
@@ -102,6 +107,7 @@ onBeforeUnmount(() => clearTimeout(timer));
                 <li>{{ t('c_personal.dvs_pair_step_4') }}</li>
             </ol>
             <p class="dvs-note">{{ t('c_personal.dvs_pair_note', { n: code_minutes }) }}</p>
+            <QrCode v-if="pairLink" class="dvs-qr" :value="pairLink" :ends-at="codeEnds" size="min(40vh, 20rem)" :label="t('c_personal.qrl_pair_label')" />
         </template>
 
         <p v-else-if="phase === 'asking'" class="dvs-lead" role="status">{{ t('c_personal.dvs_pair_asking') }}</p>
@@ -130,6 +136,7 @@ onBeforeUnmount(() => clearTimeout(timer));
     border: 4px solid var(--gov-border-strong, currentColor); border-radius: 1rem; background: var(--gov-surface, Canvas); }
 .dvs-steps { text-align: start; font-size: clamp(1.1rem, 2.2vw, 1.6rem); line-height: 1.6; margin: 0; padding-inline-start: 1.5em; }
 .dvs-where { display: block; font-family: var(--font-mono, monospace); font-size: 0.85em; overflow-wrap: anywhere; }
+.dvs-qr { align-items: center; }
 .dvs-note { font-size: clamp(1rem, 1.8vw, 1.3rem); opacity: 0.85; margin: 0; }
 .dvs-big { min-block-size: 5rem; padding-inline: 2.5rem; font: inherit; font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; cursor: pointer; border-radius: 1rem;
     border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }

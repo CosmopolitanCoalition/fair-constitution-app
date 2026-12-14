@@ -289,6 +289,10 @@ class PostKinds
         }
         $uid = (string) $user->getKey();
         $cols = ['id', 'user_id', 'room', 'title', 'framing', 'on_node', 'started_at'];
+        // Lane qr-short-links (W-0698): the short code of the watch address, where the column exists.
+        if (\App\Support\ShortLinks::ready('broadcast')) {
+            $cols[] = \App\Support\ShortLinks::COLUMN;
+        }
         // The person's own live broadcasts first, through the (user_id, status) index, so a busy node never pushes them out.
         $own = DB::table('room_broadcasts')->where('user_id', $uid)->where('status', 'live')->orderByDesc('started_at')->orderByDesc('id')
             ->limit(self::LIVE_LIMIT)->get($cols);
@@ -337,7 +341,8 @@ class PostKinds
             'framing' => (string) $k[0]->framing === 'portrait' ? 'portrait' : 'landscape',
             'mine' => $k[1],
             'started_at' => $k[0]->started_at !== null ? (string) $k[0]->started_at : null,
-            'watch_url' => $k[0]->on_node ? '/live/'.$k[0]->id : null,
+            // Lane qr-short-links (W-0698): the watch address uses the short code when the row has one.
+            'watch_url' => $k[0]->on_node ? \App\Support\ShortLinks::path('broadcast', (string) $k[0]->id, $k[0]->short_code ?? null) : null,
         ], $kept);
     }
 }

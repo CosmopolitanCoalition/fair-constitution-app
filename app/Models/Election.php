@@ -33,6 +33,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Election extends Model
 {
     use HasUuids, SoftDeletes;
+    // Lane qr-short-links (W-0698): the short code of the page address is made with the row.
+    use \App\Models\Concerns\HasShortCode;
 
     public const KIND_GENERAL         = 'general';
     public const KIND_SPECIAL         = 'special';

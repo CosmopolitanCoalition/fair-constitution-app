@@ -44,6 +44,29 @@ final class PublicId
         return $id;
     }
 
+    /**
+     * Lane qr-short-links (W-0698): letters and digits that are easy to read aloud and to type.
+     * Lower case only. No 0, o, 1, l or i, so no two signs look alike.
+     */
+    private const READABLE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+    /**
+     * A random readable id for a page address, e.g. "k7mq2xa9". It always holds at least one
+     * digit, so it never reads as a word of a fixed address such as "/organizations/mine".
+     */
+    public static function readable(int $length = 8): string
+    {
+        $max = strlen(self::READABLE_ALPHABET) - 1;
+        do {
+            $id = '';
+            for ($i = 0; $i < $length; $i++) {
+                $id .= self::READABLE_ALPHABET[random_int(0, $max)];
+            }
+        } while (strpbrk($id, '23456789') === false);
+
+        return $id;
+    }
+
     /** The shared, project-configured Sqids instance (one alphabet everywhere). */
     public static function sqids(): Sqids
     {

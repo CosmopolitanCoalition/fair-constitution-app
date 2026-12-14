@@ -7085,5 +7085,17 @@
   "hrl_ocg_by_staff": "Given by {name}, who holds the credentials task",
   "hrl_ocg_until": "until {date}",
   "hrl_ocg_ended_on": "ended on {date}",
-  "hrl_ocg_withdraw": "Take back"
+  "hrl_ocg_withdraw": "Take back",
+  "qrl_alt": "QR code",
+  "qrl_too_long": "This address is too long for a QR code. Copy the text instead.",
+  "qrl_scan": "Point a phone camera at the code to open the address.",
+  "qrl_copy": "Copy",
+  "qrl_copied": "Copied",
+  "qrl_ends": "This link ends {when}.",
+  "qrl_invite_label": "QR code of the invite link",
+  "qrl_pair_label": "QR code that opens the approval page with this code filled in",
+  "qrl_node_summary": "Show this address as a QR code",
+  "qrl_node_label": "QR code of this node's address",
+  "qrl_room_summary": "Open on another device",
+  "qrl_room_label": "QR code of this room's address. It opens for members only"
 }

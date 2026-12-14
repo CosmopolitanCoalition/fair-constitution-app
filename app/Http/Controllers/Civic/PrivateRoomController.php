@@ -60,6 +60,7 @@ class PrivateRoomController extends Controller
 
             return [
                 'id'          => (string) $s->id,
+                'href'        => $s->shortPath(), // lane qr-short-links: the short address of the room
                 'title'       => $s->title,
                 'is_owner'    => (string) $s->owner_user_id === (string) $user->getKey(),
                 'memberCount' => (int) $s->memberships_count,
@@ -150,6 +151,8 @@ class PrivateRoomController extends Controller
                 'id'       => (string) $space->id,
                 'title'    => $space->title,
                 'is_owner' => (string) $space->owner_user_id === (string) $user->getKey(),
+                // Lane qr-short-links (W-0698): the room's own address, for members to open it on another device.
+                'href'     => $space->shortPath(),
             ],
             'roomId'     => $room?->matrix_room_id,
             'reachable'  => $reachable,

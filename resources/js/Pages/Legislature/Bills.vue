@@ -219,7 +219,7 @@ function boundsLabel(bounds) {
 
             <DataTable v-else :columns="columns" :rows="filteredBills" row-key="id" :caption="t('c_legislature_pages.bills.table_caption', 'Bills of this chamber')">
                 <template #cell-title="{ row }">
-                    <Link :href="`/bills/${row.id}`"><strong>{{ row.title }}</strong></Link>
+                    <Link :href="row.href || `/bills/${row.id}`"><strong>{{ row.title }}</strong></Link>
                     <span v-if="row.committee" class="cc-small" style="display: block">
                         {{ t('c_legislature_pages.bills.committee_row', { name: row.committee.name }) }}
                     </span>
