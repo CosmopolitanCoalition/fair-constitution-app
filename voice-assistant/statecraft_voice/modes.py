@@ -35,7 +35,8 @@ def fetch():
     """Reads the mode from the node. A failure keeps the last mode."""
     req = urllib.request.Request(_url(), headers={"Authorization": "Bearer " + api_key(), "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=5) as r:
+        # A short wait: this read runs before the listening chime, so a slow node must not hold the chime back.
+        with urllib.request.urlopen(req, timeout=2) as r:
             return take(json.loads(r.read() or b"{}"))
     except Exception:
         return CURRENT["mode"]

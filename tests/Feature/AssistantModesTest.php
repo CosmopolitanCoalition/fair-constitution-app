@@ -194,6 +194,10 @@ class AssistantModesTest extends TestCase
         $this->assertSame('network', $mode['key']);
         $this->assertSame(['see you at noon, thanks'], array_column($mode['typed'], 'text'));
         Http::assertNothingSent();
+        // Dictated words are typed, never kept in the conversation: neither a dictated turn nor the turn that ends it.
+        $bodies = DB::table('assistant_messages')->where('user_id', $ann->id)->pluck('body')->implode(' | ');
+        $this->assertStringNotContainsString('lights off', $bodies);
+        $this->assertStringNotContainsString('noon', $bodies);
     }
 
     public function test_a_normal_notice_cannot_change_the_screen_and_a_top_priority_one_can(): void

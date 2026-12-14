@@ -27,7 +27,7 @@ class ModeVoice
      * One spoken turn. "reply" is the answer when this turn was a mode turn, else null; then
      * "message" is the words for the rest of the assistant, read against the primed words.
      *
-     * @return array{reply: ?array<string, mixed>, message: string, mode: array<string, mixed>}
+     * @return array{reply: ?array<string, mixed>, message: string, mode: array<string, mixed>, dictated?: bool}
      */
     public function turn(string $userId, string $apiKeyId, string $message): array
     {
@@ -43,11 +43,12 @@ class ModeVoice
                 $this->modes->type($display, $typed);
             }
             if (! $ended) {
-                return ['reply' => self::reply('dictation', '', $mode, true), 'message' => $message, 'mode' => $mode];
+                return ['reply' => self::reply('dictation', '', $mode, true), 'message' => $message, 'mode' => $mode, 'dictated' => true];
             }
             $back = $this->modes->endDictation($display, $userId);
 
-            return ['reply' => self::reply('command', 'Dictation ended. '.$back['name'].' mode.', $back), 'message' => $message, 'mode' => $back];
+            // The words before the end words are dictated text: the turn is not kept in the conversation.
+            return ['reply' => self::reply('command', 'Dictation ended. '.$back['name'].' mode.', $back), 'message' => $message, 'mode' => $back, 'dictated' => true];
         }
 
         $t = self::norm($message);

@@ -139,7 +139,8 @@ class ModeBook
             return $owner;
         }
         $clean = self::clean(['key' => $key] + $data);
-        if ($clean === null) {
+        // "idle" and "data" are addresses of the settings page itself, so a mode cannot be saved under them.
+        if ($clean === null || in_array($clean['key'], ['idle', 'data'], true)) {
             return 'Give the mode a short name made of letters.';
         }
         $where = ['owner_kind' => $owner[0], 'owner_id' => $owner[1], 'mode_key' => $clean['key']];

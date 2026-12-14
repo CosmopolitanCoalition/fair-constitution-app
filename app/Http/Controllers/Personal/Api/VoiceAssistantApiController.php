@@ -90,7 +90,7 @@ class VoiceAssistantApiController extends Controller
         if ($answered === null) {
             $moded = rescue(fn () => app(\App\Services\Assistant\Modes\ModeVoice::class)->turn($uid, $keyId, $data['message']), null);
             if (is_array($moded) && $moded['reply'] !== null) {
-                if ($moded['reply']['mode'] !== 'dictation') {
+                if (empty($moded['dictated'])) {
                     $keep($moded['reply']['speech']);
                 }
 
