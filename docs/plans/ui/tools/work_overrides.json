@@ -1134,6 +1134,11 @@
    "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. Page /settings/mesh-health lists linked nodes, last contact each way, the last error and the deliveries that wait, with Retry for one node or all. MeshHealthTest passes (3 tests). Open points: the last error text is English only; the list shows at most 100 nodes. Not walked in the browser.",
    "date": "2026-12-13",
    "title": "Mesh health page: peers, pending deliveries, retry"
+  },
+  "W-0620": {
+   "note": "Desk 2026-12-13, fleet 7 merged and on Defiant. The tool is built: command mesh:two-node-check and page /settings/two-node-check. It runs a scripted check against a named linked node for every row that waits for a second node, removes its test rows, and exports a block for this work list. Four more steps cover shared items, household approval, messages and subkey relay. TwoNodeCheckTest and the four step tests pass (23 tests, simulated second node). The run itself waits for a second real box. Open point: a run from the page is one web request and can take minutes when the other node does not answer.",
+   "date": "2026-12-13",
+   "title": "Two-node results recorded against each open work row"
   }
  }
 }

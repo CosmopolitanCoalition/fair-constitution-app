@@ -18297,6 +18297,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6. Built: a resumable download in Setup Step 2 with per-file progress, halt that seizes, a size and checksum record per file, and media:check. Proof: MediaIngestTest (7 tests) and the card pin (4 tests). media:check on the demo box reports 0 of 61 films present. No download was run."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: a resumable download in Setup Step 2 with per-file progress, halt that seizes, a size and checksum record per file, and media:check. Proof: MediaIngestTest (7 tests) and the card pin (4 tests). media:check on the demo box reports 0 of 61 films present. No download was run."
         }
       ]
     },
@@ -18350,6 +18354,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: no fleet on the grand plan (phase P1 stays). Blocker: none (was none). Basis: Latest note: the web server on the demo box refuses the waiting-file folder (403). That is a repair, not an outside part. No lane on the grand plan covers this row. Its phase stays."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: /videos/manage lists every film with tracks and surfaces; upload in pieces with resume; type checked by content; assign to a surface; hide or remove. Proof: VideoManagerUploadTest (9 tests), VideoManagerControllerTest (6 tests), the upload pin (8 tests). The waiting-file folder is refused by the web server on the demo box (403). No film was uploaded."
         },
         {
           "date": "2026-12-13",
@@ -18527,6 +18535,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F12 (was phase P1, order 68). Blocker: device (was none). Basis: Latest note: not checked on a box whose archive sits on its own disk."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 5. Built: the check reads the mount table and recognises an archive on its own disk. Proof: BindMountCheckTest (11 tests). Not checked on a box with such a disk."
         },
         {
           "date": "2026-12-12",
@@ -20098,6 +20110,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Registration is one transaction. AccountClosure service and the account:close command pass a household to the named successor and end the person's sessions. The real engine, handlers and registry run in HouseholdRealRegistryTest on sqlite (7 tests); HouseholdEngineTest 8 tests. Finding: no training gate applies to F-IND-012, F-ORG-007 or F-ORG-001. Not proven: the Postgres audit path. No page closes an account. Open ruling: a closing head whose hand-over is refused leaves the closed account as agent."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Registration is one transaction. AccountClosure service and the account:close command pass a household to the named successor and end the person's sessions. The real engine, handlers and registry run in HouseholdRealRegistryTest on sqlite (7 tests); HouseholdEngineTest 8 tests. Finding: no training gate applies to F-IND-012, F-ORG-007 or F-ORG-001. Not proven: the Postgres audit path. No page closes an account. Open ruling: a closing head whose hand-over is refused leaves the closed account as agent."
         }
       ]
     },
@@ -20153,6 +20169,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F8 (was phase N1, order 74). Blocker: none (was none). Basis: Latest note: relationship words are read by no permission rule yet. Build work."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: relationship word and under-18 flag on a membership, a one-time 7-day invite link for a person with no account. Proof: HouseholdRolesTest (4 tests), page seen in Edge. The link is not bound to the email. Relationship words are read by no permission rule yet."
         },
         {
           "date": "2026-12-12",
@@ -20245,6 +20265,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The decision rule is now enforced (one head decides, adults together, any adult). Succession triggers with an explicit hand-over. One setting turns on the business toolkit. HouseholdKitTest passes (4 tests). Not built: assistant tools for the kit, a notice to the named person. Open point: in a household of two adults the named person can record \"cannot act\" and take over alone. Stays open until walked in the browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The decision rule is now enforced (one head decides, adults together, any adult). Succession triggers with an explicit hand-over. One setting turns on the business toolkit. HouseholdKitTest passes (4 tests). Not built: assistant tools for the kit, a notice to the named person. Open point: in a household of two adults the named person can record \"cannot act\" and take over alone. Stays open until walked in the browser."
         }
       ]
     },
@@ -20288,6 +20312,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F1 (was phase N1, order 76). Blocker: none (was none). Basis: Latest note: many civic reads are not converted to real mode. Build work."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 5. Built: the operator chooses simulation or real. Simulation shows one banner on civic pages. Real mode reads real people only in the converted lists and counts. Proof: CommunityModeTest (3 tests). Many civic reads are not converted (results, vacancies, executive, judiciary, directories). Flag: in real mode the population used for petition and referendum thresholds changes; quorum and vote counts do not."
         },
         {
           "date": "2026-12-12",
@@ -20348,6 +20376,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F6 (was phase N2, order 77). Blocker: none (was none). Basis: Latest note: built and proven by tests. It names no outside part."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: parse and print of every address form, stored per person, household and organization, unique in a zone, with a resolver. Proof: AddressBookTest (5 tests) and the JS pin (11 tests). One defect fixed after merge: the domain routes shared one rate count."
         },
         {
           "date": "2026-12-13",
@@ -20456,6 +20488,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: zone data for the node's own name. A child node's delegation appears when its join request is approved and goes when the link ends. Export as a standard zone file and as a home resolver file. Page /node/zone. Proof: ZonesAndRelayTest (5 tests). No name server runs: the operator's own server must serve the file."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: zone data for the node's own name. A child node's delegation appears when its join request is approved and goes when the link ends. Export as a standard zone file and as a home resolver file. Page /node/zone. Proof: ZonesAndRelayTest (5 tests). No name server runs: the operator's own server must serve the file."
         }
       ]
     },
@@ -20507,6 +20543,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F7 (was phase N2, order 80). Blocker: provider_account (was none). Basis: Latest note: no certificate is requested; the step needs a certificate service."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built to the operator ruling of 2026-12-12: a domain and a certificate are owned credentials with renewal dates, grants to boxes, and a daily check. Page /settings/domains. No certificate is requested: that step records that it needs a certificate service. The node does not serve a granted domain yet."
         },
         {
           "date": "2026-12-13",
@@ -20582,6 +20622,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: two linked nodes exchange public keys and an address plan and each writes a tunnel file. Private keys stay on their own box. The relay service is off by default. Not built: passing public traffic through the tunnel. No relay has run."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4. Built: two linked nodes exchange public keys and an address plan and each writes a tunnel file. Private keys stay on their own box. The relay service is off by default. Not built: passing public traffic through the tunnel. No relay has run."
         }
       ]
     },
@@ -20633,6 +20677,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 5. Built: a signed reach document at /.well-known/cga-reach (answers on the demo box), a resolver with hop limit and cache, a browser module that orders and falls back between boxes. Proof: NearestBoxTest (9 tests). No second box has been asked."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. The shell shows which box serves the page and lets the person pick another. The pick is kept per device. Seen on Defiant's own display (\"Box: This box\"). whichBox pin passes (6 tests). Fix pile: on the display the indicator pushes the language list to a second header line. Waits for two real boxes."
         },
         {
           "date": "2026-12-13",
@@ -20771,6 +20819,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7. Data paths now ask the ledger: shared items, posts, messages, resource offers, subkeys. ConsentLedgerTest still passes. No entry has crossed two real nodes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7. Data paths now ask the ledger: shared items, posts, messages, resource offers, subkeys. ConsentLedgerTest still passes. No entry has crossed two real nodes."
         }
       ]
     },
@@ -20818,6 +20870,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F5 (was phase N3, order 86). Blocker: none (was none). Basis: Latest note: sight for people on other nodes, a summary level, mail and files are not built. Build work."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. One settings page at /settings/audience sets each data class per audience. AudienceClassesTest passes (7 tests). Open point: the assistant \"right now\" read of household calendars does not call the audience check; it reads household rows only."
         },
         {
           "date": "2026-12-13",
@@ -20885,6 +20941,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: an owner chooses stores and linked boxes. Copies are sealed with a key the holder never has. The holder answers proof questions. A bad part is repaired alone. Revoke rotates the key. Page /settings/copies. Proof: ReplicationTest (7 tests); replication:run runs on the demo box with 0 copies. Not built: import of a read-back copy into the tables, key escrow. No copy has moved between two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A copy can be read back: each part is checked, a preview shows what would change, the owner confirms, and existing rows are never overwritten without a choice. A key file lets the same person restore on a new node. CopyRestoreTest passes (5 tests). Not built: key escrow with other people. Open points: a large restore runs inside one web request; the old box keeps its copy active after a new box takes over. Waits for two real boxes."
         },
         {
           "date": "2026-12-13",
@@ -20999,6 +21059,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: an owner offers storage, relay, a shared model or backup space. The amount cannot exceed what node:measure reports as spare. Only an approved link can take an offer. Proof: ResourceOffersTest (5 tests). An accepted offer is a record only: no data moves. Offers across two nodes are not built."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. An accepted offer is now a real limit for sealed copies held for another node. An offer travels to a linked node as a signed record. Community settings: replication target, quota per member, minimum offer, roles for larger nodes. ResourceOfferWireTest passes (3 tests). Behaviour change to confirm: once a node has any storage offer row, it holds sealed parts only for community links with an accepted use. Waits for two real boxes for the cross-node part."
         },
         {
           "date": "2026-12-13",
@@ -21179,6 +21243,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 5. Built: page /settings/interfaces with install steps, keys, pairing by a short code and a device list with remove. Proof: DevicePairingTest (11 tests), page seen in Edge. No device has paired: the satellite and the kiosk do not ask for a code yet."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 5. Built: page /settings/interfaces with install steps, keys, pairing by a short code and a device list with remove. Proof: DevicePairingTest (11 tests), page seen in Edge. No device has paired: the satellite and the kiosk do not ask for a code yet."
         }
       ]
     },
@@ -21246,6 +21314,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F6 (was phase N5, order 93). Blocker: operator_run (was operator_go). Basis: Latest note: the scheduler container on the demo box must be restarted before a scheduled backup runs."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: backup:restore-people and backup:restore-files (scratch target, hash check first, refusal over live rows without a flag). The size fault on the page is fixed. Proof: BackupRestoreTest (6 tests). backup:matrix ran on the demo box: 2 databases, 212 files, check passed. backup:files ran with 0 files. Fault found: the scheduler container on the demo box cannot start subprocesses since 2026-12-12 19:50 UTC, so no scheduled backup runs until it is restarted."
         },
         {
           "date": "2026-12-12",
@@ -21380,6 +21452,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: backup:database, table by table, leaves out the simulated mass by a size rule, resumable. Not run. No restore command for it."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: backup:database, table by table, leaves out the simulated mass by a size rule, resumable. Not run. No restore command for it."
         }
       ]
     },
@@ -21421,6 +21497,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F12 (was phase N5, order 96). Blocker: operator_run (was none). Basis: Latest note: the host measure script must be run on the host."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 5. Built: node:measure and a health page section. Ran on the demo box: app services 715 MB measured, database 451 GB on disk. The other containers need scripts/node-measure-host.sh run on the host. Proof: NodeMeasureTest (9 tests)."
         },
         {
           "date": "2026-12-12",
@@ -21515,6 +21595,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F4 (was phase N4, order 98). Blocker: none (was none). Basis: Latest note: the real role service on Postgres is not tested in this check. A test run by the desk."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Tools for an office are there only while the person holds the seat. AssistantRoleRailTest passes (5 tests). Stays open until checked with a real seat holder."
         },
         {
           "date": "2026-12-13",
@@ -21626,6 +21710,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: memories sealed per person, propose then confirm, page /settings/memory, spoken remember, forget and what do you know, recall of at most 6, guest refused. Proof: AssistantMemoryTest (8 tests); keep, recall and forget ran live on the demo box. Not built: per-role datastore permissions, memory following the person across nodes."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: memories sealed per person, propose then confirm, page /settings/memory, spoken remember, forget and what do you know, recall of at most 6, guest refused. Proof: AssistantMemoryTest (8 tests); keep, recall and forget ran live on the demo box. Not built: per-role datastore permissions, memory following the person across nodes."
         }
       ]
     },
@@ -21689,6 +21777,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: order of self-hosted model, own key and shared key. Proof: AssistantKeysetTest (5 tests) with a faked client. No real provider was called."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: order of self-hosted model, own key and shared key. Proof: AssistantKeysetTest (5 tests) with a faked client. No real provider was called."
         }
       ]
     },
@@ -21737,6 +21829,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F6 (was phase N4, order 101). Blocker: provider_account (was none). Basis: Latest note: no real model was called. The node needs a model source."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: node model the operator shares, daily number per person, first-login step. Proof: AssistantFirstLoginTest (7 tests). No real model was called."
         },
         {
           "date": "2026-12-12",
@@ -21897,6 +21993,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_170000 (store_policies) applied. AssistantRoleRailTest and AssistantPermissionsTest pass."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_170000 (store_policies) applied. AssistantRoleRailTest and AssistantPermissionsTest pass."
         }
       ]
     },
@@ -21940,6 +22040,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F3 (was phase N4, order 105). Blocker: none (was none). Basis: Latest note: streaming, a brain choice per person and a drawer check in a signed-in browser remain. Build and desk work."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Fleet 3 found no stub reply in the drawer path: the drawer calls the real assistant service and now stores each turn on the node."
         },
         {
           "date": "2026-12-13",
@@ -22041,6 +22145,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: the approval card inside the drawer, and the one item in front (task, event, contact, note) sent with the request after an ownership check. Proof: AssistantDrawerApprovalTest (6 tests), drawer pin (11 tests). Not seen in a browser with a model connected."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: the approval card inside the drawer, and the one item in front (task, event, contact, note) sent with the request after an ownership check. Proof: AssistantDrawerApprovalTest (6 tests), drawer pin (11 tests). Not seen in a browser with a model connected."
         }
       ]
     },
@@ -22103,6 +22211,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: ToolCatalog owns the tool list; switches by node, household and person; page /settings/tools. Proof: ToolCatalogTest (4 tests), page seen in Edge. Not built: dry run of a tool, the n8n read of the catalog."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: ToolCatalog owns the tool list; switches by node, household and person; page /settings/tools. Proof: ToolCatalogTest (4 tests), page seen in Edge. Not built: dry run of a tool, the n8n read of the catalog."
         }
       ]
     },
@@ -22153,6 +22265,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 5. Built: a bundle switches its tools on through the tool catalog, lists the connections it needs and reports what is missing. Proof: NodeBundlesTest (6 tests). Page not seen in a browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The page records a start or stop request. A host-side program (bundle_supervisor.py) carries it out and reports health and measured memory and disk. NodeBundleProgramsTest passes (7 tests). The host program is not installed or run on Defiant yet. Open point: two host programs at once can close each other's request."
         },
         {
           "date": "2026-12-13",
@@ -22247,6 +22363,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: /connections/services shows each service as numbered steps; the key is pasted on the card and stored in the vault; 33 connector templates. Open until one service is connected by the operator."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: /connections/services shows each service as numbered steps; the key is pasted on the card and stored in the vault; 33 connector templates. Open until one service is connected by the operator."
         }
       ]
     },
@@ -22301,6 +22421,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 5. Built to the operator ruling of 2026-12-12: request and approve to join a community, a household, an organization or one person; the right approver for each kind; a link both sides hold and either side ends. Proof: JoinLinksTest (8 tests), section seen in Edge on /node/sharing. No request has crossed two real nodes. No data moves over a link yet."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7. Data now moves over a link under a grant (see W-0617). Waits for two real boxes."
         },
         {
           "date": "2026-12-13",
@@ -22413,6 +22537,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: issue, quota by requests and tokens, expiry, revoke, use log. Proof: AssistantKeysetTest. Not built: sharing between node operators across nodes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A body that owns a model key issues a subkey. The call is relayed with the issuer's key, which never leaves the issuer's node. The quota is enforced at call time. Counts only are shown. A call from a linked node travels the signed channel. SubkeyRelayTest passes (5 tests, faked model). Open points: calls in flight at the same moment can pass the request limit by their number; the summary step does not know the relay source. No real model call has been relayed."
         },
         {
           "date": "2026-12-13",
@@ -22534,6 +22662,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6. The device side of pairing is built: /pair for a screen and a pairing client for the voice satellite (voice-assistant/statecraft_voice/pair.py). No real device has paired."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. The device side of pairing is built: /pair for a screen and a pairing client for the voice satellite (voice-assistant/statecraft_voice/pair.py). No real device has paired."
         }
       ]
     },
@@ -22594,6 +22726,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F1 (was phase N1, order 115). Blocker: operator_run (was none). Basis: Latest note: the switch page was not seen in a browser because it needs the operator sign-in."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: NodeKits is the one owner of \"is this kit on\". A kit that is off hides its menu entries, refuses its pages with a plain page and removes its assistant tools. Migration turned Household on for existing boxes. Proof: NodeKitSwitchTest (12 tests). Not seen in a browser: the switch page needs the operator sign-in. API-key routes are not gated."
         },
         {
           "date": "2026-12-12",
@@ -22832,6 +22968,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: a PIN take-over holds operator rights off, guest turns do not use a member's model key, idle return to the picker (default 15 minutes), remote and touch focus order, passkey take-over test. Proof: DisplayProofTest (4 tests), SharedDisplayTest (4 tests). Not seen on the kiosk."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: a PIN take-over holds operator rights off, guest turns do not use a member's model key, idle return to the picker (default 15 minutes), remote and touch focus order, passkey take-over test. Proof: DisplayProofTest (4 tests), SharedDisplayTest (4 tests). Not seen on the kiosk."
         }
       ]
     },
@@ -22875,6 +23015,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F6 (was phase N2, order 121). Blocker: provider_account (was none). Basis: Latest note: no tunnel was made; that needs the operator's provider account."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 5. Built: page /node/reach with plain steps, the token sealed in the vault, a reach check, and a compose service that is off by default. Proof: NodePublicAccessTest (8 tests), page seen in Edge. No tunnel was made: that needs the operator's provider account."
         },
         {
           "date": "2026-12-12",
@@ -22987,6 +23131,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A post carries pictures and one video or sound file. The scope decides every read, file addresses included. A post for people on a linked node is offered there and removed after a withdrawal. PostReachTest passes (3 tests). Open points: community posts from a linked node are shown to the node operators only on the reading node; household, organization and community posts across nodes have no test; a copy stays when the source node goes away for good."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A post carries pictures and one video or sound file. The scope decides every read, file addresses included. A post for people on a linked node is offered there and removed after a withdrawal. PostReachTest passes (3 tests). Open points: community posts from a linked node are shown to the node operators only on the reading node; household, organization and community posts across nodes have no test; a copy stays when the source node goes away for good."
         }
       ]
     },
@@ -23052,6 +23200,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F11 (was phase N6, order 124). Blocker: none (was none). Basis: Latest note: the canvas was not seen in a browser. Desk work."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: scenes (speaker, grid, screen with inset), title strip, name strip, picture overlay, switch while live. Proof: BroadcastScenesTest (6 tests), broadcastScenes JS pin (9 tests). The canvas was not seen in a browser."
         },
         {
           "date": "2026-12-12",
@@ -23151,6 +23303,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: Facebook sign-in connector with a Page id and a live-video start. Unproven against Facebook."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: Facebook sign-in connector with a Page id and a live-video start. Unproven against Facebook."
         }
       ]
     },
@@ -23222,6 +23378,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F11 (was phase N6, order 126). Blocker: operator_run (was none). Basis: Latest note: not run with a streaming program."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: page /broadcasts/send starts a stream sent from OBS or another node, shows the address and key once, lists running and recent broadcasts. Proof: PushBroadcastTest (3 tests), page seen in Edge. Not run with OBS."
         },
         {
           "date": "2026-12-12",
@@ -23314,6 +23474,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: everyone in a room sees who broadcasts it and to which kind of place; several people broadcast one room; ending one leaves the others. Proof: RoomBroadcastTest (5 tests). Not run with two live people."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: everyone in a room sees who broadcasts it and to which kind of place; several people broadcast one room; ending one leaves the others. Proof: RoomBroadcastTest (5 tests). Not run with two live people."
         }
       ]
     },
@@ -23367,6 +23531,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A conversation with a person on a linked node is delivered over the signed channel, queued and retried. The page states which protection the conversation has. Block and report work across the link. MessagesAcrossNodesTest passes (3 tests, simulated second node). Behaviour change: a route to another node now also needs a ledger grant for messages. Waits for two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A conversation with a person on a linked node is delivered over the signed channel, queued and retried. The page states which protection the conversation has. Block and report work across the link. MessagesAcrossNodesTest passes (3 tests, simulated second node). Behaviour change: a route to another node now also needs a ledger grant for messages. Waits for two real boxes."
         }
       ]
     },
@@ -23410,6 +23578,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F8 (was phase N6, order 129). Blocker: provider_account (was none). Basis: Latest note: no provider is connected; a call needs a telephone service."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: a channel adapter interface, an email adapter over the connected mail account, a generic telephone and text adapter set by an owned credential, an outside-threads store matched to contact cards, replies through the existing approval rules, page People outside the mesh. Proof: OutsideChannelsTest (7 tests). No call is placed: that state records that it needs a telephone service. No provider is connected. Flag: the outbound address check refuses few private addresses."
         },
         {
           "date": "2026-12-13",
@@ -23477,6 +23649,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7. A new message now sends a web push under the person's settings and quiet hours, with no message text unless previews are on. Covered by MessagesAcrossNodesTest with a faked sender. No push has reached a real phone."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7. A new message now sends a web push under the person's settings and quiet hours, with no message text unless previews are on. Covered by MessagesAcrossNodesTest with a faked sender. No push has reached a real phone."
         }
       ]
     },
@@ -23518,6 +23694,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F2 (was phase N6, order 131). Blocker: device (was none). Basis: Latest note: the install script has not run on a box and no car screen has been used."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: page /pair where a new screen shows a short code and enters the display when the owner approves; an install script for a Linux box; a car layout with large targets and a short page set. Proof: DeviceSideTest (11 tests); /pair answers on the demo box. The install script has not run on a box. No car screen has been used."
         },
         {
           "date": "2026-12-13",
@@ -23583,6 +23763,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: a map of what this node serves, what a linked node serves, and what is not available. A personal box reads the community list and one public summary from a linked node, read-only, bounded and cached. Page /settings/runs-where. Proof: NodeCapabilityTest (8 tests). The civic pages do not use the map yet. No read has crossed two real nodes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A shared helper asks the capability map. Two pages use it (the places list and public records) and show data from a linked node, marked, or a plain message. WhichBoxPagesTest passes (6 tests). Behaviour change to confirm: on a box with the Community part off, those two pages no longer read local tables. Waits for two real boxes."
         },
         {
           "date": "2026-12-13",
@@ -23671,6 +23855,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. The room voice loop runs on Defiant (voice-assistant/, statecraft-voice.service). The voice conversation now keeps its thread and summary on the node."
         }
       ]
     },
@@ -23735,6 +23923,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: fixed catalogue of named actions, approval before a change action, run record, refused on a display. Proof: AdminCommandLabTest (8 tests); \"show disk use\" answered live on the demo box."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: fixed catalogue of named actions, approval before a change action, run record, refused on a display. Proof: AdminCommandLabTest (8 tests); \"show disk use\" answered live on the demo box."
         }
       ]
     },
@@ -23787,6 +23979,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: no fleet on the grand plan (phase N4 stays). Blocker: none (was none). Basis: Latest note: stage, check and deploy of a change are not built. Build work. No lane on the grand plan covers this row. Its phase stays."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: the owner records an idea or a fault, lists them, exports a file. Not built: stage, check and deploy a change."
         },
         {
           "date": "2026-12-12",
@@ -23891,6 +24087,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6. Built: audio and caption choice kept per person, a full-screen player, sound output to this screen or a speaker through the device connectors, assistant tools for play, pause, next and volume. Proof: MediaSoundParityTest (6 tests). No speaker is connected. Flag: older voice phrases (mute, power, number words) do not pass the new tool switch."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built: audio and caption choice kept per person, a full-screen player, sound output to this screen or a speaker through the device connectors, assistant tools for play, pause, next and volume. Proof: MediaSoundParityTest (6 tests). No speaker is connected. Flag: older voice phrases (mute, power, number words) do not pass the new tool switch."
         }
       ]
     },
@@ -23935,6 +24135,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F2 (was phase N4, order 137). Blocker: device (was none). Basis: Latest note: not seen on the kiosk."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6. Built on the display: tab groups per person and display, an app launcher that hides pages whose kit is off, an on-screen keyboard in kiosk mode, system alerts with a history, a device control panel. Proof: DisplayShellTest (4 tests) and the JS pin (10 tests). Alerts arrive by a 20 second poll. No system event sends an alert yet. Not seen on the kiosk."
         },
         {
           "date": "2026-12-13",
@@ -24019,6 +24223,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Texts by voice answer \"not set up on this node\" through one provider interface. No provider adapter."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Texts by voice answer \"not set up on this node\" through one provider interface. No provider adapter."
         }
       ]
     },
@@ -24075,6 +24283,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F4 (was phase N4, order 139). Blocker: none (was none). Basis: Latest note: the menu entry, the spoken scheduled run and dashboards are not built. Build work."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 2. Built: routines (fixed safe steps) run by voice, time of day or button, page /workspace/routines, spoken task commands. Proof: RoutinesTest (6 tests), page seen in Edge. Not built: menu entry, room voice loop reading a scheduled run aloud, dashboards."
         },
         {
           "date": "2026-12-12",
@@ -24163,6 +24375,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: the model reads the screen title, path, page text (marked as content) and recent pages, for the drawer and for a room display. Memory the user edits exists as guide notes. Not checked against each J row."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: the model reads the screen title, path, page text (marked as content) and recent pages, for the drawer and for a room display. Memory the user edits exists as guide notes. Not checked against each J row."
         }
       ]
     },
@@ -24207,6 +24423,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F6 (was phase N4, order 141). Blocker: second_node (was none). Basis: Latest note: not run on a fresh box. A fresh box is the second machine."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 5. Built: personal first run at /setup/personal (what the box is for, a check of the box, the owner account, name and language, a finish page). A box with no community skips every map and simulation step. Proof: PersonalFirstRunTest (7 tests); the set-up demo box is not redirected. Not run on a fresh box. The installer still asks for the map-data folder."
         },
         {
           "date": "2026-12-12",
@@ -24338,6 +24558,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Every connector template now has the numbered steps on its card. The longer recipe format exists for Home Assistant only."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Every connector template now has the numbered steps on its card. The longer recipe format exists for Home Assistant only."
         }
       ]
     },
@@ -24409,6 +24633,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F8 (was phase N4, order 144). Blocker: device (was none). Basis: Latest note: no real device proven."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Operator correction 2026-12-12: direct device control is allowed and Home Assistant is one route. Built: direct connectors for Sonos, UPnP, Roku, WLED, Shelly, Tasmota, Hue, Kodi, MusicCast, Denon and LG webOS with spoken control. No real device proven."
         },
         {
           "date": "2026-12-12",
@@ -24503,6 +24731,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: no fleet on the grand plan (phase N4 stays). Blocker: provider_account (was none). Basis: Latest note: no real agent was installed or run. An agent needs its own signed-in account. No lane on the grand plan covers this row. Its phase stays."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: brain adapter, agent run by a queued job, owner only, off by default, folder list, time limit, run record. Proof: CodingAgentBrainTest (10 tests) with a faked process. No real agent was installed or run. The process is not sandboxed."
         },
         {
           "date": "2026-12-12",
@@ -24613,6 +24845,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F4 (was phase N4, order 148). Blocker: provider_account (was none). Basis: Latest note: not seen with a vision model."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12, fleet 3. Built: capture with consent each time, size cap, vision flag on the model, kept only on request. Proof: ScreenPictureRequestTest (7 tests). Fault found and fixed at deploy: the consent rule refused every chat request without a picture. Not seen with a vision model."
         },
         {
           "date": "2026-12-12",
@@ -24747,6 +24983,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F5 (was phase N4, order 150). Blocker: provider_account (was none). Basis: Latest note: open until the operator connects a real account."
+        },
+        {
+          "date": "2026-12-12",
+          "note": "Desk note 2026-12-12. Built: a connected Microsoft or Google account copies the 50 newest inbox messages (AccountSync, scopes Mail.Read and gmail.readonly), every 30 minutes and on request. Proof: AccountSyncTest with faked providers. Open until the operator connects a real account. IMAP mailboxes are not built."
         },
         {
           "date": "2026-12-12",
@@ -25001,6 +25241,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1, on the demo box. Video list: 5.5 s to 0.18 s (48 KB, paged). Reach document: 3.2 s to 0.08 s (kept copy). Chat room creation refused with status 429: cause was the chat server rate limit on the app's own resident accounts; setting changed, none since 15:16 UTC on 2026-12-13. Chat read: bounded at 4 s with a pause after a miss (was 15 s); still over the 1 s target when the chat server does not answer. Web workers sized from the container: 6 workers, 198 MB each (was 16 workers with a 6 GB cap in a 587 MB container). Test runs log to their own file. Open: 7,017 old failed jobs remain (jobs:failed-report removes them only with a flag); one day of logs to watch; meeting rooms and private rooms still create the chat room inside the page request."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1, on the demo box. Video list: 5.5 s to 0.18 s (48 KB, paged). Reach document: 3.2 s to 0.08 s (kept copy). Chat room creation refused with status 429: cause was the chat server rate limit on the app's own resident accounts; setting changed, none since 15:16 UTC on 2026-12-13. Chat read: bounded at 4 s with a pause after a miss (was 15 s); still over the 1 s target when the chat server does not answer. Web workers sized from the container: 6 workers, 198 MB each (was 16 workers with a 6 GB cap in a 587 MB container). Test runs log to their own file. Open: 7,017 old failed jobs remain (jobs:failed-report removes them only with a flag); one day of logs to watch; meeting rooms and private rooms still create the chat room inside the page request."
         }
       ]
     },
@@ -25030,6 +25274,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F1, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: the simulation, map and autoscale pumps return after one cheap read when their engine has no active run (BoxRuntimeTest, 15 tests). Not checked: a clean install, and a ten-minute watch of the scheduler."
         },
         {
           "date": "2026-12-13",
@@ -25204,6 +25452,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: /node/assistant/tools is merged into /settings/tools and /node/assistant/surfaces into /settings/interfaces; both old addresses redirect. Seen in Edge: /settings/tools. Names changed where two pages only shared a word (Links and peers). Open: two message lists remain (the private rooms page and Messages); /node/assistant holds a choice that no code reads."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 1. Fleet 1: /node/assistant/tools is merged into /settings/tools and /node/assistant/surfaces into /settings/interfaces; both old addresses redirect. Seen in Edge: /settings/tools. Names changed where two pages only shared a word (Links and peers). Open: two message lists remain (the private rooms page and Messages); /node/assistant holds a choice that no code reads."
         }
       ]
     },
@@ -25317,6 +25569,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: built and mounted in the shell. In TV mode arrow keys move focus by position, Enter activates, Back closes, and the on-screen keyboard opens for a text field. Pin tvInput (12). Not checked with a remote on a TV browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: built and mounted in the shell. In TV mode arrow keys move focus by position, Enter activates, Back closes, and the on-screen keyboard opens for a text field. Pin tvInput (12). Not checked with a remote on a TV browser."
         }
       ]
     },
@@ -25344,6 +25600,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: built and on the demo box. Light values for every colour token, contrast pin themeContrast (9), a choice per person (light, dark, follow the device) on the Sign-in and security page, saved on the server, stamped before first paint. ThemeChoiceTest (8 tests) passes. Seen in Edge: the security page in light. Not done: a walk of every menu page in light; colours inside some page files still do not follow the theme."
         },
         {
           "date": "2026-12-13",
@@ -25413,6 +25673,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: the 43 personal pages use the shared button and field components where one fits. Pins personalBareControls and personalPagesSharedControlsB. Kept as plain tags with the shared class, with reasons: controls that need a hidden label, tile and keypad buttons, list checkboxes, radios with rich labels."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: the 43 personal pages use the shared button and field components where one fits. Pins personalBareControls and personalPagesSharedControlsB. Kept as plain tags with the shared class, with reasons: controls that need a hidden label, tile and keypad buttons, list checkboxes, radios with rich labels."
         }
       ]
     },
@@ -25442,6 +25706,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: Node, Operator, Device, Auth, Support and Rooms pages use the shared components; node pages share one frame (NodeFrame) and one menu with the current page marked (also row W-0573). Pin nodePagesControls (6). Not seen in Edge after the change: the node pages and the sign-in page."
         },
         {
           "date": "2026-12-13",
@@ -25511,6 +25779,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: hand-written colours replaced with tokens in 40 files; 8 kept with reasons (data colours). Pin styleHandColours (6). Four meanings have no token yet: text on a danger fill, an upward shadow, a scrim, a raised surface that follows the theme."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: hand-written colours replaced with tokens in 40 files; 8 kept with reasons (data colours). Pin styleHandColours (6). Four meanings have no token yet: text on a danger fill, an upward shadow, a scrim, a raised surface that follows the theme."
         }
       ]
     },
@@ -25538,6 +25810,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F2, lane 8."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 2. Fleet 2: on phone, tablet, TV and car the map pages hide the editing tools and show a read-only map with a list; desktop is unchanged. No service, query or geometry code changed. Pin mapReadOnlyTools (8). Not seen in a browser."
         },
         {
           "date": "2026-12-13",
@@ -25607,6 +25883,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The conversation is kept on the node per person. Typed turns and spoken turns join one conversation. Secret values and ballot rankings are removed before a turn is stored. OneConversationTest (6 tests) passes. Not walked on two real devices with voice."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The conversation is kept on the node per person. Typed turns and spoken turns join one conversation. Secret values and ballot rankings are removed before a turn is stored. OneConversationTest (6 tests) passes. Not walked on two real devices with voice."
         }
       ]
     },
@@ -25634,6 +25914,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 2."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. A per-person record of the last page and item, offered on another device of the same person as a Continue card on the home page. Sign-in, ballot, secret and operator pages are never recorded. ContinueHereTest (7 tests) passes. Pages do not yet name the item in front; the card offers the page."
         },
         {
           "date": "2026-12-13",
@@ -25701,6 +25985,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. A change feed per person carries ids and kinds only. Tasks, Notes, Calendar and Contacts reload changed rows while the page is visible. ChangeFeedTest (7 tests) passes. Open: a household member other than the actor and the owner gets no feed row for a shared item. Not walked on two screens."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. A change feed per person carries ids and kinds only. Tasks, Notes, Calendar and Contacts reload changed rows while the page is visible. ChangeFeedTest (7 tests) passes. Open: a household member other than the actor and the owner gets no feed row for a shared item. Not walked on two screens."
         }
       ]
     },
@@ -25730,6 +26018,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The assistant tool 'show a page on a screen' opens a page on the asking device or on a named device of the same person or household. ScreenActsTest (7 tests) passes. On a guest display the words keep their read answer. Not walked with a real TV."
         },
         {
           "date": "2026-12-13",
@@ -25800,6 +26092,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. Drafts for messages, posts and mail are kept per person and read on another device. One server class refuses ballot, ranking, password, PIN, key and token kinds. PersonalDraftsTest (4 tests) passes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. Drafts for messages, posts and mail are kept per person and read on another device. One server class refuses ballot, ranking, password, PIN, key and token kinds. PersonalDraftsTest (4 tests) passes."
         }
       ]
     },
@@ -25829,6 +26125,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F3, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. One home page at /workspace with a right-now block, tiles, the Continue card, continue watching and a community block. Seen in Edge. OneHomeTest (9 tests) passes. Open: /civic (Today) still exists as its own page and does not redirect; the paired display home and the car page stay because they do a separate job."
         },
         {
           "date": "2026-12-13",
@@ -25896,6 +26196,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The play position is saved per person and item and offered on another device; a dismissed alert is marked for the person. PlayerFollowTest (5 tests) passes. Not walked with a film on two devices."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, grand plan fleet 3. Built and on the demo box. The play position is saved per person and item and offered on another device; a dismissed alert is marked for the person. PlayerFollowTest (5 tests) passes. Not walked with a film on two devices."
         }
       ]
     },
@@ -25923,6 +26227,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F4, lane 1."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. 19 forms have a field list (FormFields.php). The command assistant:form-coverage reports 132 forms: 19 covered, 9 never by the assistant, 2 with no handler, 102 not covered. AssistantFormToolsTest passes (7 tests). Stays open: 102 forms have no field list."
         },
         {
           "date": "2026-12-13",
@@ -25985,6 +26293,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. frm_forms_here and frm_file_form file through the engine after an approval card. AssistantFormToolsTest passes. Stays open until one real filing is walked in the browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. frm_forms_here and frm_file_form file through the engine after an approval card. AssistantFormToolsTest passes. Stays open until one real filing is walked in the browser."
         }
       ]
     },
@@ -26014,6 +26326,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F4, lane 3."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. NavigatePagesTest passes (8 tests). Stays open until walked on a phone and the display."
         },
         {
           "date": "2026-12-13",
@@ -26075,6 +26391,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. ThisItemTest passes (8 tests). With no model connected only \"save this\" acts on the item. Stays open until walked in the browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. ThisItemTest passes (8 tests). With no model connected only \"save this\" acts on the item. Stays open until walked in the browser."
         }
       ]
     },
@@ -26118,6 +26438,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Six read tools. CommunityReadToolsTest passes (9 tests). Stays open until walked in the browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Six read tools. CommunityReadToolsTest passes (9 tests). Stays open until walked in the browser."
         }
       ]
     },
@@ -26145,6 +26469,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F4, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Five tools, each asks first. PersonalActsTest passes (7 tests). Stays open until walked in the browser."
         },
         {
           "date": "2026-12-13",
@@ -26206,6 +26534,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_150000 applied. RoutineToolsTest passes (8 tests). An approval given by voice resumes the run within one minute, not at once. Stays open until a routine is run by a person."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_150000 applied. RoutineToolsTest passes (8 tests). An approval given by voice resumes the run within one minute, not at once. Stays open until a routine is run by a person."
         }
       ]
     },
@@ -26235,6 +26567,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F4, lane 8."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 4 merged and on Defiant. Migration 2026_12_23_160000 applied. AssistantBallotPathTest passes (8 tests). A merge fault that put the two ballot tools in the pre-approve list was repaired the same day. Stays open until one ballot is carried in the browser."
         },
         {
           "date": "2026-12-13",
@@ -26290,6 +26626,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. An officer adds and removes the five kinds on the organization page. Members read them in the normal lists. OrgAssetsTest passes (4 tests). Not built: rename and edit, member writes, the assistant reading organization assets, seek in a long media file. Stays open until walked in the browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. An officer adds and removes the five kinds on the organization page. Members read them in the normal lists. OrgAssetsTest passes (4 tests). Not built: rename and edit, member writes, the assistant reading organization assets, seek in a long media file. Stays open until walked in the browser."
         }
       ]
     },
@@ -26317,6 +26657,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F5, lane 2."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. One label model, one filter component on five lists, a project page at /labels. LabelsProjectsTest passes (5 tests). Open point: on the media page a label view is not narrowed by library. Stays open until walked in the browser."
         },
         {
           "date": "2026-12-13",
@@ -26368,6 +26712,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. Table personal_groupings holds note folders, contact books and media libraries. FoldersBooksTest passes (4 tests). Not built: copy of groupings to a second node. Stays open until walked in the browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. Table personal_groupings holds note folders, contact books and media libraries. FoldersBooksTest passes (4 tests). Not built: copy of groupings to a second node. Stays open until walked in the browser."
         }
       ]
     },
@@ -26395,6 +26743,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F5, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. Several named accounts per provider for a person. ManyAccountsTest passes (4 tests). Behaviour change: removing an account now removes its copied mail, events and contacts. Not built: accounts owned by an organization. Needs two test accounts to walk."
         },
         {
           "date": "2026-12-13",
@@ -26448,6 +26800,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. A note can be locked. Unlock by passkey, authenticator code or PIN, with an idle close. A shared display never unlocks. LockedAreaTest passes (7 tests). Not built: a locked folder does not yet hide the notes inside it; the authenticator code has no count of wrong tries. Stays open."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. A note can be locked. Unlock by passkey, authenticator code or PIN, with an idle close. A shared display never unlocks. LockedAreaTest passes (7 tests). Not built: a locked folder does not yet hide the notes inside it; the authenticator code has no count of wrong tries. Stays open."
         }
       ]
     },
@@ -26477,6 +26833,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F5, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. The assistant check reads the locked area (AreaLockedItems). LockedAssistantTest passes (5 tests). Open point: a note that person A shared with the household and locked is still read by person B's assistant. Stays open."
         },
         {
           "date": "2026-12-13",
@@ -26531,6 +26891,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. Five leak test files pass (11 tests): shared display, search, notifications, copies, assistant answers. Locked items are not yet in the set. The hand walk is not done. Stays open."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 5 merged and on Defiant. Five leak test files pass (11 tests): shared display, search, notifications, copies, assistant answers. Locked items are not yet in the set. The hand walk is not done. Stays open."
         }
       ]
     },
@@ -26561,6 +26925,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F6, lane 1."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The first run does not ask for a map-data folder. A Map data section on the What runs where page shows the three sources in order and records a copy request from a linked node. MapSourcesTest and MapSourcesFirstRunTest pass (10 tests). Flag for the operator: a map copied from a linked node is stamped as a mirror of that node, not as this node's own. The copy from a real second node waits for a second machine."
         },
         {
           "date": "2026-12-13",
@@ -26604,6 +26972,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. Page /setup/flow orders the existing steps and adds the lock record and an operator lift. The geodata and districting engines were not changed. SetupFlowTest passes (5 tests). Open point: after a lift and a new lock, an older finished generation still counts as done. Not walked: no generation was started."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. Page /setup/flow orders the existing steps and adds the lock record and an operator lift. The geodata and districting engines were not changed. SetupFlowTest passes (5 tests). Open point: after a lift and a new lock, an older finished generation still counts as done. Not walked: no generation was started."
         }
       ]
     },
@@ -26631,6 +27003,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F6, lane 3."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The first run asks for a node name with a default from the host name and turns links on. FirstRunLinksTest passes (4 tests). Not walked on a fresh node."
         },
         {
           "date": "2026-12-13",
@@ -26668,6 +27044,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F6, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The reach document and the address stated to peers follow the saved address; a peer refreshes its stored address from the signed document. Covered by FirstRunLinksTest with a simulated second node. Open point: the address is stated before the reach check passes. A real second node is needed for the done-when."
         },
         {
           "date": "2026-12-13",
@@ -26714,6 +27094,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. One page; both sides show the same short fingerprint made from both node keys; the link is approved after both confirm. NodeConnectTest passes (5 tests, simulated second node). A run between two real machines waits for a second machine."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. One page; both sides show the same short fingerprint made from both node keys; the link is approved after both confirm. NodeConnectTest passes (5 tests, simulated second node). A run between two real machines waits for a second machine."
         }
       ]
     },
@@ -26744,6 +27128,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F6, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. A node is not known before approval. The body's own rule decides (household, organization, community, one person). A recorded setting accepts at once. Page /settings/join-approval. JoinApprovalTest passes (7 tests). Flag for the operator: approval by a household or one person gives the node trust at node level, not only for that body. Open points: no limit on repeat requests from a refused node; the handshake answer shows whether a named person exists."
         },
         {
           "date": "2026-12-13",
@@ -26790,6 +27178,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The guide is in the Learn area with links to each page by its registry name. OwnerGuideTest passes (5 tests). Open point: the outside-access step says the node starts the tunnel by itself; the Reach page still shows a terminal step. The done-when needs a new person, a fresh computer and a second node."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 6 merged and on Defiant. The guide is in the Learn area with links to each page by its registry name. OwnerGuideTest passes (5 tests). Open point: the outside-access step says the node starts the tunnel by itself; the Reach page still shows a terminal step. The done-when needs a new person, a fresh computer and a second node."
         }
       ]
     },
@@ -26820,6 +27212,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F7, lane 3."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. Both sides are built. A person shares one calendar, note or household file under a ledger grant. The other node reads it over the signed channel and shows it marked and read-only. The check runs at each read. LinkedSharesTest passes (3 tests, simulated second node). Not built: a person's own file store, write back. Open points: a whole-store grant on household notes also sends archived notes; copies stay when the source node stops trusting this node. Waits for two real boxes."
         },
         {
           "date": "2026-12-13",
@@ -26857,6 +27253,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. Both sides are built. A household holds an adult whose home is a linked node. A proposal goes to that node, the signed answer returns, and the act passes only when every adult on both boxes agreed. HouseholdAcrossNodesTest passes (2 tests, simulated second node). Flags for the operator: one person who decides join requests can add a remote adult alone, and can end that member's link alone; a new join request is decided by the local adults only. Waits for two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. Both sides are built. A household holds an adult whose home is a linked node. A proposal goes to that node, the signed answer returns, and the act passes only when every adult on both boxes agreed. HouseholdAcrossNodesTest passes (2 tests, simulated second node). Flags for the operator: one person who decides join requests can add a remote adult alone, and can end that member's link alone; a new join request is decided by the local adults only. Waits for two real boxes."
         }
       ]
     },
@@ -26888,6 +27288,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. Page /settings/mesh-health lists linked nodes, last contact each way, the last error and the deliveries that wait, with Retry for one node or all. MeshHealthTest passes (3 tests). Open points: the last error text is English only; the list shows at most 100 nodes. Not walked in the browser."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. Page /settings/mesh-health lists linked nodes, last contact each way, the last error and the deliveries that wait, with Retry for one node or all. MeshHealthTest passes (3 tests). Open points: the last error text is English only; the list shows at most 100 nodes. Not walked in the browser."
         }
       ]
     },
@@ -26915,6 +27319,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F7, lane 8."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. The tool is built: command mesh:two-node-check and page /settings/two-node-check. It runs a scripted check against a named linked node for every row that waits for a second node, removes its test rows, and exports a block for this work list. Four more steps cover shared items, household approval, messages and subkey relay. TwoNodeCheckTest and the four step tests pass (23 tests, simulated second node). The run itself waits for a second real box. Open point: a run from the page is one web request and can take minutes when the other node does not answer."
         }
       ]
     },
