@@ -172,6 +172,10 @@ class ConstitutionalEngine
                 $bypassed[] = 'training';
             }
 
+            // Lane middle-layer (W-0710): a legislature, executive or court that closed with a
+            // dissolved middle layer takes no new business. Voting and candidacy are never gated.
+            \App\Services\Jurisdictions\LayerClosure\ClosedLayerGate::assertOpen($canonical, $payload);
+
             $this->validator->check($canonical, $payload);
 
             return DB::transaction(function () use ($canonical, $handler, $actor, $payload, $actorId, $jurisdictionId, $demoId, $bypassed): EngineResult {

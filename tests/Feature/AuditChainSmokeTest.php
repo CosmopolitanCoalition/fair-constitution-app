@@ -175,8 +175,12 @@ class AuditChainSmokeTest extends TestCase
         //   a coarse task bucket to a named person; the delegate derives R-31
         //   and holds no constitutional office. Grant and revoke are audited
         //   acts, so the count rises to 131 deliberately.
-        $this->assertCount(132, FormRegistry::FORMS);
-        $this->assertCount(132, FormRegistry::ids());
+        // Lane middle-layer (W-0710): + F-LEG-046 (Middle Layer Closing Step, system-filed, one
+        //   bounded batch of the closing of a dissolved middle layer) and F-JDG-021 (Case Venue
+        //   Order, a justice of the closed court moves a waiting case to a former child's court).
+        $middleLayerForms = 2;
+        $this->assertCount(132 + $middleLayerForms, FormRegistry::FORMS);
+        $this->assertCount(132 + $middleLayerForms, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

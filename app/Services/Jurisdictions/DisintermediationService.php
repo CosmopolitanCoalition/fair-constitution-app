@@ -171,6 +171,12 @@ class DisintermediationService
                 'constituents_inheriting' => $folded['constituents'],
             ], 'F-LEG-030', null, (string) $process->intermediary_jurisdiction_id);
 
+            // Lane middle-layer (W-0710): open the closing of the dissolved layer. It closes the
+            // legislature, executive and court, ends the judges' appointments, copies the records
+            // to each former child and lists the open cases. The work runs after this commit, in
+            // bounded batches (LayerClosureRunner).
+            app(\App\Services\Jurisdictions\LayerClosure\LayerClosures::class)->begin($process->refresh());
+
             return $process->refresh();
         });
     }
