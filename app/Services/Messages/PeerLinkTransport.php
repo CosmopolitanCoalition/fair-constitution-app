@@ -26,6 +26,13 @@ class PeerLinkTransport implements DeliveryAnswer, MessageTransport
     /** Answers of the other node that end a delivery: it will never take this message. */
     private const FINAL_STATUS = [403, 404, 422];
 
+    /**
+     * The states the message path of the other node gives with a final answer. A 404 or a 403
+     * with no such state comes from somewhere else (the node switched its links off, a proxy), so
+     * the message waits and is tried again.
+     */
+    private const FINAL_STATES = ['refused', 'unknown', 'invalid'];
+
     private string $answer = DeliveryAnswer::DOWN;
 
     public function __construct(
@@ -60,7 +67,7 @@ class PeerLinkTransport implements DeliveryAnswer, MessageTransport
 
                 return true;
             }
-            if (in_array($response->status(), self::FINAL_STATUS, true)) {
+            if (in_array($response->status(), self::FINAL_STATUS, true) && in_array($response->json('state'), self::FINAL_STATES, true)) {
                 $this->answer = DeliveryAnswer::REFUSED;
             }
 

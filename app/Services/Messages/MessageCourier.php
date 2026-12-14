@@ -102,7 +102,8 @@ class MessageCourier
         $started = microtime(true);
         $kept = 0;
         if ($this->has('dm_messages', 'next_try_at')) {
-            $due = DB::table('dm_messages')
+            // A message that was taken back is never sent again.
+            $due = DB::table('dm_messages')->whereNull('deleted_at')
                 ->where(fn ($q) => $q->where(fn ($w) => $w->whereIn('delivery', ['queued', 'failed'])->whereNotNull('next_try_at')->where('next_try_at', '<=', now()))
                     // A message whose first try never finished (the process stopped) is picked up after two minutes.
                     ->orWhere(fn ($w) => $w->where('delivery', 'queued')->whereNull('next_try_at')->where('created_at', '<=', now()->subMinutes(2))))
@@ -127,7 +128,13 @@ class MessageCourier
                     return $kept;
                 }
                 $person = $m->user_id !== null ? User::query()->find($m->user_id) : null;
-                if ($person !== null && $this->tellRead($person, (string) $m->conversation_id)) {
+                if ($person === null) {
+                    // The person is gone. Nothing is owed for them.
+                    DB::table('dm_members')->where('conversation_id', $m->conversation_id)->where('user_id', $m->user_id)->update(['read_owed_at' => null]);
+
+                    continue;
+                }
+                if ($this->tellRead($person, (string) $m->conversation_id)) {
                     $kept++;
                 }
             }
@@ -225,7 +232,7 @@ class MessageCourier
         $serverId = strtolower($serverId);
         $wire = (string) ($body['up_to_wire_id'] ?? '');
         $from = strtolower(trim((string) ($body['from'] ?? '')));
-        if (! Str::isUuid($wire) || ! Str::isUuid($serverId) || $from === '' || strlen($from) > 320) {
+        if (! Str::isUuid($wire) || ! Str::isUuid($serverId) || $from === '' || strlen($from) > 320 || ! $this->has('dm_messages', 'wire_id')) {
             return [422, ['state' => 'invalid']];
         }
         $mine = DB::table('dm_messages')->where('wire_id', $wire)->whereNotNull('sender_user_id')->first(['conversation_id', 'seq']);
@@ -303,6 +310,10 @@ class MessageCourier
             ->where('remote_server_id', $serverId)->where('remote_address', $from)->first() : null;
         if ($reporter === null) {
             return [404, ['state' => 'unknown']];
+        }
+        // One open report of one message from one node. A node that sends more fills no list.
+        if (DB::table('dm_reports')->where('message_id', $message->id)->where('from_server_id', $serverId)->where('status', 'open')->exists()) {
+            return [200, ['state' => 'duplicate']];
         }
         $label = mb_substr(trim((string) ($body['from_label'] ?? '')), 0, 120);
         $copy = $message->deleted_at === null ? $this->privacy->open((string) $message->conversation_id, $message->body_sealed) : '';
