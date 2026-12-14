@@ -99,6 +99,8 @@ const NOT_PAGES = new Set([
     // Lane atlas-boot (W-0693): the state of the Map settings page as JSON.
     '/settings/map/data',
     '/settings/mail/data', '/node/update/data', // fleet 16: data reads of the mail and update pages
+    // Lane node-watch-copies (W-0742, W-0668): the state of the Watch and copies page as JSON.
+    '/settings/node-care/data',
     // Lane two-node-check (W-0620): /data is the state of the page as JSON, and /export is the export block as plain text.
     '/settings/two-node-check/data', '/settings/two-node-check/export',
     // Data reads of fleet 8.

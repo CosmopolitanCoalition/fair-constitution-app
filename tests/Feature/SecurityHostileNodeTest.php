@@ -123,6 +123,11 @@ class SecurityHostileNodeTest extends TestCase
         ['GET', '/api/federation/post-media/check', 'pinned', 'Which kept files are still offered under the link. Throttled.'],
         ['POST', '/api/federation/post-media/notice', 'pinned', 'Remove copies; only from the source node of the copies under an active link. Twice changes nothing. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
+        // Lane node-watch-copies (W-0742, W-0668).
+        ['POST', '/api/federation/node-watch', 'pinned', 'A watch ask under an approved link; decisions and ends only from the other side. Twice changes nothing. Throttled.'],
+        ['GET', '/api/federation/node-watch/check', 'pinned', 'Answers only the node that watches under this wire id. Throttled.'],
+        ['POST', '/api/federation/node-copy', 'pinned', 'Sealed chunks this node cannot open, under a link that allows storage, in the space the operator set. Throttled.'],
+        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 
     private const JOIN_WIRE = '/api/federation/join-link';

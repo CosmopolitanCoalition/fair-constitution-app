@@ -216,3 +216,11 @@ Route::get('/post-media/check', [\App\Http\Controllers\Federation\PostMediaContr
     ->middleware(['federation.signed', 'throttle:60,1,jv-mdc-check']);
 Route::post('/post-media/notice', [\App\Http\Controllers\Federation\PostMediaController::class, 'notice'])
     ->middleware(['federation.signed', 'throttle:120,1,jv-mdc-notice']);
+
+// Lane node-watch-copies (W-0742, W-0668) - a pinned peer asks this node to watch it, decides or ends a watch, announces a quiet time, or checks that this node is up; a pinned peer sends a sealed copy of its backup in chunks, reads a chunk back or deletes a copy. A message that arrives twice changes nothing.
+Route::post('/node-watch', [\App\Http\Controllers\Federation\NodeWatchController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:60,1,jv-nwc-wire']);
+Route::get('/node-watch/check', [\App\Http\Controllers\Federation\NodeWatchController::class, 'check'])
+    ->middleware(['federation.signed', 'throttle:120,1,jv-nwc-check']);
+Route::post('/node-copy', [\App\Http\Controllers\Federation\NodeCopyController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:600,1,jv-nwc-copy']);

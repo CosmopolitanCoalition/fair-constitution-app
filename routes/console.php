@@ -303,6 +303,8 @@ Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Servic
     ->name('watches-poll')->everyMinute()->withoutOverlapping(5)->onOneServer();
 // Lane monitoring (W-0724, W-0739): reads open Zabbix problems and UniFi device state from the connections people made. Each connection is read once per poll_seconds, in bounded pages.
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
+// Lane node-watch-copies (W-0742, W-0668): check the nodes this node watches, send owed watch messages, send copies to their copy homes. No watch and no copy home means a few small queries.
+Schedule::command('node:care-run')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane milestones (W-0706): nightly repair of place milestones and personal economy achievements from the small institutional tables and the economy records. Bounded batches, a saved cursor, idempotent awards.
 Schedule::command('milestones:sweep')->dailyAt('01:40')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
 // Lane node-mail (W-0501): sends the approved mail of the node's mail account, and keeps the mail server's domain list current. With the server off and nothing approved, each is one small read.
