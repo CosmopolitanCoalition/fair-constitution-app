@@ -93,6 +93,8 @@ function day(value) {
             <h2 id="phn-what">{{ t('c_personal.phn_what_title') }}</h2>
             <p>{{ t('c_personal.phn_what_body') }}</p>
             <CheckboxField v-model="form.messages"><strong>{{ t('c_personal.phn_messages') }}</strong> · {{ t('c_personal.phn_messages_does') }}</CheckboxField>
+            <!-- Lane messages-across: the text of a message shows in its notice only when this is on. -->
+            <CheckboxField v-model="form.previews" :disabled="!form.messages"><strong>{{ t('c_personal.mxa_previews') }}</strong> · {{ t('c_personal.mxa_previews_does') }}</CheckboxField>
             <CheckboxField v-model="form.calls"><strong>{{ t('c_personal.phn_calls') }}</strong> · {{ t('c_personal.phn_calls_does') }}</CheckboxField>
             <CheckboxField v-model="form.reminders"><strong>{{ t('c_personal.phn_reminders') }}</strong> · {{ t('c_personal.phn_reminders_does') }}</CheckboxField>
 

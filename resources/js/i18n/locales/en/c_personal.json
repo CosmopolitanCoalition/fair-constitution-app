@@ -3729,5 +3729,13 @@
   "ogd_help_3": "Learn & help has more lessons, guided journeys and short videos.",
   "ogd_help_4": "To ask the people who make the app, open an issue on the project page: github.com/CosmopolitanCoalition/fair-constitution-app/issues",
     "lck_title_hint": "Lock notes behind a second unlock",
-    "jap_title_hint": "Choose who approves a node that asks to join"
+    "jap_title_hint": "Choose who approves a node that asks to join",
+    "mxa_enc_node_link": "This conversation travels over the signed link between the two boxes. Each box keeps a sealed copy. The people who run either box could open it. It is not end-to-end encrypted.",
+    "mxa_queued": "Waiting to send",
+    "mxa_read": "Read",
+    "mxa_refused": "Not taken by the other box",
+    "mxa_retry_auto": "This box tries again on its own.",
+    "mxa_reported_other_box": "The report also went to the box of the person who wrote it.",
+    "mxa_previews": "Show the message text",
+    "mxa_previews_does": "The notice shows who wrote and the first words. When this is off, the notice only says that a new message came."
 }

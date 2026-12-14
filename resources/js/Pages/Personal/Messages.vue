@@ -154,7 +154,7 @@ async function send() {
     draft.value = ''; replyTo.value = null; file.value = null;
     unsent.sent();
     if (fileInput.value) fileInput.value.value = '';
-    if (j.message.delivery === 'failed') error.value = t('c_personal.dmx_not_delivered');
+    if (j.message.delivery === 'failed') error.value = t('c_personal.dmx_not_delivered') + ' ' + t('c_personal.mxa_retry_auto');
     nextTick(() => { if (thread.value) thread.value.scrollTop = thread.value.scrollHeight; });
     reloadList();
 }
@@ -184,7 +184,7 @@ async function unblock(b) {
 }
 async function report() {
     const j = await act(() => api(`/${current.value.id}/report`, 'POST', { reason: reportText.value, message_id: reportFor.value?.id || null }));
-    if (j) { reportFor.value = null; reportText.value = ''; notice.value = j.copy_sent ? t('c_personal.dmx_reported_copy') : t('c_personal.dmx_reported'); }
+    if (j) { reportFor.value = null; reportText.value = ''; notice.value = (j.copy_sent ? t('c_personal.dmx_reported_copy') : t('c_personal.dmx_reported')) + (j.told_other_box ? ' ' + t('c_personal.mxa_reported_other_box') : ''); }
 }
 async function closeReport(r) {
     const j = await act(() => api(`/reports/${r.id}`, 'POST'));
@@ -277,7 +277,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
         <section v-if="current" class="app-setting-card settings-tile--open" aria-labelledby="dmx-open">
             <h2 id="dmx-open">{{ current.title || t('c_personal.dmx_no_name') }}</h2>
-            <p class="settings-notice" role="note">{{ protection(current.encryption) }}</p>
+            <p class="settings-notice" role="note">{{ current.protection === 'node_link' ? t('c_personal.mxa_enc_node_link') : protection(current.encryption) }}</p>
             <p v-if="current.kind === 'group'" class="muted">{{ t('c_personal.dmx_people', { names: current.members.map(m => (m.me ? t('c_personal.dmx_you') : m.label)).join(', ') }) }}</p>
             <p v-if="current.other_box" class="muted">{{ current.reachable ? t('c_personal.dmx_other_box', { address: current.address }) : t('c_personal.dmx_other_box_unreachable') }}</p>
             <p v-if="current.blocked_by_me" class="settings-notice settings-notice--error">{{ t('c_personal.dmx_you_blocked') }}</p>
@@ -315,6 +315,10 @@ onBeforeUnmount(() => clearInterval(timer));
                         <p><strong>{{ m.mine ? t('c_personal.dmx_you') : m.sender }}</strong> <span class="muted">{{ when(m.at) }}</span>
                             <span v-if="m.mine && current.other_box && m.delivery === 'sent'" class="settings-pill">{{ t('c_personal.dmx_delivered') }}</span>
                             <span v-if="m.delivery === 'failed'" class="settings-pill">{{ t('c_personal.dmx_failed') }}</span>
+                            <!-- Lane messages-across: the states of a message that goes to another box. -->
+                            <span v-if="m.mine && m.delivery === 'queued'" class="settings-pill">{{ t('c_personal.mxa_queued') }}</span>
+                            <span v-if="m.mine && m.delivery === 'read'" class="settings-pill settings-pill--ok">{{ t('c_personal.mxa_read') }}</span>
+                            <span v-if="m.mine && m.delivery === 'refused'" class="settings-pill">{{ t('c_personal.mxa_refused') }}</span>
                         </p>
                         <blockquote v-if="m.reply_to" class="muted">{{ m.reply_to.sender }}: {{ m.reply_to.body || t('c_personal.dmx_reply_gone') }}</blockquote>
                         <p v-if="m.kind === 'call'">{{ t('c_personal.dmx_call_started', { name: m.mine ? t('c_personal.dmx_you') : m.sender }) }}

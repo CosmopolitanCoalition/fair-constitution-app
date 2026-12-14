@@ -13,15 +13,77 @@ use App\Services\Links\JoinLinks;
  * The link is the permission (JoinLinks). A person writes to a person on another node only while
  * they stand on an active link of the kind "person" with that node, and the link allows
  * "messages". The other node makes the same check for the person who receives.
+ *
+ * Lane messages-across: a route out of this node also needs a live grant of the writer's messages
+ * in the consent ledger (PeerMessageGate). Taking a message in needs the link only: what arrives
+ * is data from the other node, stored as a marked copy.
  */
-class PeerLinkTransport implements MessageTransport
+class PeerLinkTransport implements DeliveryAnswer, MessageTransport
 {
     /** The path on the other node that takes one message. */
     public const WIRE_PATH = '/api/federation/direct-message';
 
-    public function __construct(private readonly JoinLinks $links, private readonly FederationClient $client) {}
+    /** Answers of the other node that end a delivery: it will never take this message. */
+    private const FINAL_STATUS = [403, 404, 422];
+
+    private string $answer = DeliveryAnswer::DOWN;
+
+    public function __construct(
+        private readonly JoinLinks $links,
+        private readonly FederationClient $client,
+        private readonly PeerMessageGate $gate,
+    ) {}
 
     public function route(User $from, array $serverIds): ?array
+    {
+        $link = $this->link($from, $serverIds);
+
+        return $link !== null && $this->gate->granted($from, $link['link_id']) ? $link : null;
+    }
+
+    public function accepts(User $to, string $serverId): bool
+    {
+        return $this->link($to, [$serverId]) !== null;
+    }
+
+    public function deliver(array $route, array $envelope): bool
+    {
+        $this->answer = DeliveryAnswer::DOWN;
+        try {
+            $peer = FederationPeer::query()->where('server_id', $route['server_id'])->first();
+            if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
+                return false;
+            }
+            $response = $this->client->post((string) $peer->url, self::WIRE_PATH, $envelope);
+            if ($response->successful()) {
+                $this->answer = DeliveryAnswer::KEPT;
+
+                return true;
+            }
+            if (in_array($response->status(), self::FINAL_STATUS, true)) {
+                $this->answer = DeliveryAnswer::REFUSED;
+            }
+
+            return false;
+        } catch (\Throwable) {
+            // The message stays on this node, marked as not delivered. It is sent again later.
+            return false;
+        }
+    }
+
+    public function lastAnswer(): string
+    {
+        return $this->answer;
+    }
+
+    /**
+     * The active link of the kind "person" from this person to one of these nodes that allows
+     * messages, or null.
+     *
+     * @param  list<string>  $serverIds
+     * @return array{link_id: string, server_id: string}|null
+     */
+    private function link(User $from, array $serverIds): ?array
     {
         $serverIds = array_map(fn ($id) => strtolower((string) $id), $serverIds);
         foreach ($this->links->nodeLinks($from) as $link) {
@@ -32,25 +94,5 @@ class PeerLinkTransport implements MessageTransport
         }
 
         return null;
-    }
-
-    public function accepts(User $to, string $serverId): bool
-    {
-        return $this->route($to, [$serverId]) !== null;
-    }
-
-    public function deliver(array $route, array $envelope): bool
-    {
-        try {
-            $peer = FederationPeer::query()->where('server_id', $route['server_id'])->first();
-            if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
-                return false;
-            }
-
-            return $this->client->post((string) $peer->url, self::WIRE_PATH, $envelope)->successful();
-        } catch (\Throwable) {
-            // The message stays on this node, marked as not delivered. The person can send it again.
-            return false;
-        }
     }
 }

@@ -42,6 +42,8 @@ class PhoneAppController extends Controller
             'quiet_on' => 'required|boolean',
             'quiet_from' => ['required', 'string', 'regex:/^([01]?\d|2[0-3]):[0-5]\d$/D'],
             'quiet_until' => ['required', 'string', 'regex:/^([01]?\d|2[0-3]):[0-5]\d$/D'],
+            // Lane messages-across: show the text of a message in its notice.
+            'previews' => 'sometimes|boolean',
         ]);
         abort_if($d['quiet_on'] && NotificationSettings::clock($d['quiet_from']) === NotificationSettings::clock($d['quiet_until']), 422, 'Quiet hours need a start time and a different end time.');
         $this->settings->save((string) $r->user()->id, $d);
