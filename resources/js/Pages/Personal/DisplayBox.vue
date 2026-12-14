@@ -16,6 +16,9 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane box-files (W-0741): the folders and files of an open drive, and a pairing that asks for a PIN.
+import BoxDriveBrowser from '@/Components/Display/BoxDriveBrowser.vue';
+import BoxPinPairing from '@/Components/Display/BoxPinPairing.vue';
 
 const props = defineProps({
     level: { type: String, default: null }, why: { type: String, default: null }, available: Boolean, guest_pair: Boolean,
@@ -50,7 +53,7 @@ async function saveTouch() {
 /* ---------------------------------------------------------------- USB drives */
 const drives = ref([]), driveErr = ref(''), driveMsg = ref(''), driveBusy = ref(false);
 const write = ref(false);
-const open = ref(null); // { id, label, path, entries, more, read_only }
+const open = ref(null); // { id, label, read_only }. Lane box-files: BoxDriveBrowser reads the folders itself.
 const sizeText = n => (n >= 1e9 ? t('c_personal.dbx_size_gb', { n: (n / 1e9).toFixed(1) }) : t('c_personal.dbx_size_mb', { n: Math.max(1, Math.round(n / 1e6)) }));
 const driveName = d => d.label || t('c_personal.dbx_drive_unnamed');
 
@@ -58,7 +61,7 @@ async function loadDrives() {
     driveErr.value = '';
     try { drives.value = (await call('/display/box/drives')).drives || []; } catch (e) { driveErr.value = e.message; }
 }
-async function openDrive(d, path = '') {
+async function openDrive(d) {
     driveErr.value = ''; driveMsg.value = ''; driveBusy.value = true;
     try {
         let mounted = d;
@@ -66,13 +69,10 @@ async function openDrive(d, path = '') {
             mounted = await call('/display/box/drives/mount', 'POST', { id: d.id, write: write.value });
             driveMsg.value = mounted.read_only ? t('c_personal.dbx_drive_open_ro', { name: driveName(d) }) : t('c_personal.dbx_drive_open_rw', { name: driveName(d) });
         }
-        const list = await call(`/display/box/drives/files?id=${encodeURIComponent(d.id)}&path=${encodeURIComponent(path)}`);
-        open.value = { id: d.id, label: driveName(d), read_only: mounted.read_only, ...list };
+        open.value = { id: d.id, label: driveName(d), read_only: !!mounted.read_only };
         await loadDrives();
     } catch (e) { driveErr.value = e.message; } finally { driveBusy.value = false; }
 }
-const into = name => openDrive({ id: open.value.id, mounted: true, read_only: open.value.read_only }, open.value.path ? `${open.value.path}/${name}` : name);
-const up = () => openDrive({ id: open.value.id, mounted: true, read_only: open.value.read_only }, open.value.path.split('/').slice(0, -1).join('/'));
 async function eject(d) {
     driveErr.value = ''; driveMsg.value = ''; driveBusy.value = true;
     try {
@@ -95,16 +95,24 @@ async function scan() {
     btErr.value = ''; btMsg.value = ''; scanning.value = true;
     try { devices.value = (await call('/display/box/bluetooth/scan', 'POST')).devices || []; btMsg.value = t('c_personal.dbx_bt_scan_done'); } catch (e) { btErr.value = e.message; } finally { scanning.value = false; }
 }
+/* Lane box-files (W-0741): Pair goes through the pairing agent, which shows a PIN or a question when the device asks. */
+const pairing = ref(null);
+async function pairDone(state) {
+    const d = pairing.value;
+    pairing.value = null;
+    if (!d) return;
+    if (state === 'done') {
+        // The agent trusted the device. A guest may not connect every kind of device; the pairing still stands.
+        await call('/display/box/bluetooth/act', 'POST', { action: 'connect', address: d.address }).catch(() => null);
+        btMsg.value = t('c_personal.dbx_bt_done_pair', { name: d.name });
+    } else btMsg.value = t(`c_personal.bxf_pin_end_${['failed', 'refused', 'timeout', 'stopped'].includes(state) ? state : 'failed'}`, { name: d.name });
+    await loadDevices();
+}
 async function act(d, action) {
+    if (action === 'pair') { btErr.value = ''; btMsg.value = ''; pairing.value = d; return; }
     btErr.value = ''; btMsg.value = ''; btBusy.value = d.address;
     try {
         await call('/display/box/bluetooth/act', 'POST', { action, address: d.address });
-        // A new device is trusted right after pairing, so it connects again by itself.
-        // A guest may not connect every kind of device; the pairing still stands when the connect is refused.
-        if (action === 'pair') {
-            await call('/display/box/bluetooth/act', 'POST', { action: 'trust', address: d.address }).catch(() => null);
-            await call('/display/box/bluetooth/act', 'POST', { action: 'connect', address: d.address }).catch(() => null);
-        }
         btMsg.value = t(`c_personal.dbx_bt_done_${action}`, { name: d.name });
         await loadDevices();
     } catch (e) { btErr.value = e.message; } finally { btBusy.value = ''; }
@@ -170,19 +178,7 @@ onMounted(async () => {
                         </span>
                     </li>
                 </ul>
-                <div v-if="open" class="dbx-files" aria-live="polite">
-                    <h3>{{ t('c_personal.dbx_files_title', { name: open.label }) }}</h3>
-                    <p class="muted">{{ open.path ? '/' + open.path : '/' }} <span v-if="open.read_only">· {{ t('c_personal.dbx_drive_is_ro') }}</span></p>
-                    <Btn v-if="open.path" variant="secondary" :disabled="driveBusy" @click="up">{{ t('c_personal.dbx_files_up') }}</Btn>
-                    <p v-if="!open.entries.length" class="muted">{{ t('c_personal.dbx_files_empty') }}</p>
-                    <ul class="dbx-list">
-                        <li v-for="e in open.entries" :key="e.name" class="dbx-row">
-                            <Btn v-if="e.folder" variant="ghost" :disabled="driveBusy" :aria-label="t('c_personal.dbx_files_open_folder', { name: e.name })" @click="into(e.name)">📁 {{ e.name }}</Btn>
-                            <span v-else>{{ e.name }} <span class="muted">{{ sizeText(e.size) }}</span></span>
-                        </li>
-                    </ul>
-                    <p v-if="open.more" class="muted">{{ t('c_personal.dbx_files_more') }}</p>
-                </div>
+                <BoxDriveBrowser v-if="open" :key="open.id" :drive="open" />
             </section>
 
             <section class="app-setting-card" aria-labelledby="dbx-bt">
@@ -192,6 +188,7 @@ onMounted(async () => {
                     <Btn v-if="canPair" variant="primary" :disabled="scanning" @click="scan">{{ scanning ? t('c_personal.dbx_bt_scanning') : t('c_personal.dbx_bt_scan') }}</Btn>
                     <Btn variant="secondary" :disabled="scanning" @click="loadDevices">{{ t('c_personal.dbx_refresh') }}</Btn>
                 </div>
+                <BoxPinPairing v-if="pairing" :key="pairing.address" :device="pairing" @done="pairDone" />
                 <p v-if="btMsg" role="status">{{ btMsg }}</p>
                 <p v-if="btErr" role="alert" class="field-error">{{ btErr }}</p>
                 <p v-if="!devices.length" class="muted">{{ t('c_personal.dbx_bt_none') }}</p>
@@ -199,7 +196,7 @@ onMounted(async () => {
                     <li v-for="d in devices" :key="d.address" class="dbx-row">
                         <span><strong>{{ d.name }}</strong> <span class="muted">{{ kindLabel(d.kind) }} · {{ d.connected ? t('c_personal.dbx_bt_connected') : d.paired ? t('c_personal.dbx_bt_paired') : t('c_personal.dbx_bt_new') }}</span></span>
                         <span class="dbx-acts">
-                            <Btn v-if="!d.paired && canPair" variant="primary" :disabled="!!btBusy" @click="act(d, 'pair')">{{ t('c_personal.dbx_bt_pair') }}</Btn>
+                            <Btn v-if="!d.paired && canPair" variant="primary" :disabled="!!btBusy || !!pairing" @click="act(d, 'pair')">{{ t('c_personal.dbx_bt_pair') }}</Btn>
                             <Btn v-if="d.paired && !d.connected && canConnect(d)" variant="secondary" :disabled="!!btBusy" @click="act(d, 'connect')">{{ t('c_personal.dbx_bt_connect') }}</Btn>
                             <Btn v-if="d.connected && canConnect(d)" variant="secondary" :disabled="!!btBusy" @click="act(d, 'disconnect')">{{ t('c_personal.dbx_bt_disconnect') }}</Btn>
                             <Btn v-if="d.paired && manager" variant="danger" :disabled="!!btBusy" @click="act(d, 'forget')">{{ t('c_personal.dbx_bt_forget') }}</Btn>
@@ -225,5 +222,4 @@ onMounted(async () => {
 .dbx-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .dbx-acts :deep(.btn) { min-block-size: 3rem; }
 .dbx-notice { font-weight: 600; }
-.dbx-files { margin-top: 1rem; }
 </style>

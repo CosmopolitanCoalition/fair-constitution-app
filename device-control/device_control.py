@@ -4,8 +4,11 @@ Only the Statecraft app server calls it, with a shared token. It binds to one ad
 never to the open network. Actions are fixed: volume, speaker mute, microphone mute, camera on or off. Nothing else runs.
 Settings: ~/.config/statecraft-device/settings.json {"bind": "172.21.0.1", "port": 8765}; token in ~/.config/statecraft-device/token.
 Lane display-box (W-0741): POST /drives and POST /bluetooth reach USB drives and Bluetooth (removable.py). They need
-"display_key" in settings.json, the id of the display's device key, and refuse every call that names another display."""
+"display_key" in settings.json, the id of the display's device key, and refuse every call that names another display.
+Lane box-files (W-0741): POST /drives/read gives the bytes of one file of a mounted drive, in one range, to the node
+on this machine only (a loopback address, or the node's own network beside the bind address)."""
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -158,6 +161,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(400, {"error": "body"})
         # Lane display-box (W-0741): drives and Bluetooth. The settings file is read on each call, so a change needs no restart.
         part = self.path.split("?")[0].strip("/")
+        if part == "drives/read":
+            return self._read_file(d)
         if part in ("drives", "bluetooth"):
             return self._send(*removable.handle(part, d, conf()))
         act = d.get("action")
@@ -173,6 +178,50 @@ class H(BaseHTTPRequestHandler):
         else:
             return self._send(400, {"error": "action"})
         self._send(200, state())
+
+
+def local_peer(peer, conf_now):
+    """Lane box-files (W-0741): True when the caller is on this machine: a loopback address, or an address in
+    the private network of the bind address (the Docker network of the node). Every other address is refused."""
+    try:
+        ip = ipaddress.ip_address(peer)
+        if ip.is_loopback:
+            return True
+        bind = ipaddress.ip_address(settings()["bind"])
+        if not bind.is_private or bind.version != ip.version:
+            return False
+        prefix = removable.bounded(conf_now, "local_prefix")
+        return ip in ipaddress.ip_network("%s/%d" % (bind, min(prefix, bind.max_prefixlen)), strict=False)
+    except ValueError:
+        return False
+
+
+def _read_file(self, body):
+    """Lane box-files (W-0741): the bytes of one file of a drive, streamed in blocks. Never run, only read."""
+    c = conf()
+    if not local_peer(self.client_address[0], c):
+        return self._send(403, {"error": "Only the node on this machine reads the files of a drive."})
+    try:
+        status, headers, it = removable.open_read(body if isinstance(body, dict) else {}, c, self.headers.get("Range", ""))
+    except removable.Refused as r:
+        return self._send(r.code, {"error": r.message})
+    except (OSError, ValueError):
+        return self._send(502, {"error": "The box could not read that file."})
+    try:
+        self.send_response(status)
+        for k, v in headers.items():
+            self.send_header(k, v)
+        self.end_headers()
+        for b in it:
+            self.wfile.write(b)
+    except (BrokenPipeError, ConnectionResetError):
+        pass
+    finally:
+        if hasattr(it, "close"):
+            it.close()
+
+
+H._read_file = _read_file
 
 
 def main():

@@ -20,7 +20,8 @@ const LOCAL_KEY = 'plf_positions';
 const whole = n => Math.max(0, Math.floor(Number(n) || 0));
 
 /** Does the player keep a position for this item at all? A film or a sound file, never a picture. */
-export const tracked = item => !!item && !item.dir && (item.kind === 'video' || item.kind === 'audio') && typeof item.path === 'string' && item.path !== '';
+// Lane box-files (W-0741): a file played from a USB drive carries its own address (src). Its place is not kept, because the drive leaves.
+export const tracked = item => !!item && !item.dir && !item.src && (item.kind === 'video' || item.kind === 'audio') && typeof item.path === 'string' && item.path !== '';
 
 /** Is the item finished at this position? */
 export function isFinished(position, length) {
