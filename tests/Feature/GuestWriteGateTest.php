@@ -67,6 +67,21 @@ class GuestWriteGateTest extends TestCase
         $this->actingAs($u)->postJson('/api/export/jurisdictions/abc/halt')->assertStatus(403);
     }
 
+    /** Lane sec-rails (W-0656): an export copies whole tables, so its start, list and download are the operator's. */
+    public function test_only_the_operator_starts_lists_or_downloads_an_export(): void
+    {
+        $this->postJson('/api/export/jurisdictions', ['tables' => ['users']])->assertStatus(401);
+        $this->getJson('/api/export/jurisdictions')->assertStatus(401);
+        $this->getJson('/api/export/jurisdictions/list')->assertStatus(401);
+        $this->getJson('/api/export/jurisdictions/download/map-data.tar.gz')->assertStatus(401);
+
+        // The operator check is the first line of each handler, so nothing is read or started before it.
+        $u = $this->person('registered');
+        $this->actingAs($u)->postJson('/api/export/jurisdictions', ['tables' => ['users']])->assertStatus(403);
+        $this->actingAs($u)->getJson('/api/export/jurisdictions/list')->assertStatus(403);
+        $this->actingAs($u)->getJson('/api/export/jurisdictions/download/map-data.tar.gz')->assertStatus(403);
+    }
+
     public function test_a_closed_account_cannot_sign_in(): void
     {
         $this->person('closed', 'closed@example.org');
