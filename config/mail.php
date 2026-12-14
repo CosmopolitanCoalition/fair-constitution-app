@@ -54,6 +54,9 @@ return [
             'transport' => 'smtp',
             'host' => env('NODE_MAIL_HOST', 'mail'),
             'port' => env('NODE_MAIL_PORT', 25),
+            // The container offers STARTTLS with a certificate it made itself. Inside the box network the
+            // name is not checked, else every send fails on the self-made certificate.
+            'verify_peer' => env('NODE_MAIL_VERIFY_PEER', false),
             'timeout' => 20,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],

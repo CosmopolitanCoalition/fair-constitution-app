@@ -131,11 +131,14 @@ class NodeMailOut
         if ($user === null || $from === null) {
             return $this->fail($draft, 'You have no address on this node to send from.');
         }
-        $tries = DB::table('node_mail_log')->where('draft_id', $draft->id)->where('outcome', 'failed')->count();
+        // Tries are counted since the owner's last yes. After the last try the draft goes back to the
+        // approval list, so it does not hold its place at the head of every later batch.
+        $tries = DB::table('node_mail_log')->where('draft_id', $draft->id)->where('outcome', 'failed')
+            ->when(! empty($draft->approved_at), fn ($q) => $q->where('created_at', '>=', $draft->approved_at))->count();
         if ($tries >= self::MAX_TRIES) {
-            return 'failed';
+            return $this->fail($draft, 'The message could not be sent after several tries.');
         }
-        if (DB::table('node_mail_log')->where('user_id', $uid)->where('direction', 'out')->where('created_at', '>', now()->subHour())->count()
+        if (DB::table('node_mail_log')->where('user_id', $uid)->where('direction', 'out')->where('outcome', 'sent')->where('created_at', '>', now()->subHour())->count()
             >= $this->settings->limit('outbound_per_person_hour')) {
             return 'waiting';
         }
@@ -159,8 +162,13 @@ class NodeMailOut
 
         // The mail is built once. The copies for this node and for the mail server are the same text.
         $email = $this->build($draft, $from, $to);
+        // A retry after a partial failure skips the addresses that were reached already.
+        $done = DB::table('node_mail_log')->where('draft_id', $draft->id)->where('outcome', 'sent')->pluck('peer')->all();
         try {
             foreach ($routes as $route) {
+                if (in_array(mb_substr($route['address'], 0, 255), $done, true)) {
+                    continue;
+                }
                 if ($route['way'] === 'here') {
                     $this->inbox->store($email->toString(), $from, $route['address'], $route['users'] ?? []);
                     $this->log($uid, $from, $route['address'], 'here', 'sent', (string) $draft->id);
@@ -169,6 +177,7 @@ class NodeMailOut
                     $this->log($uid, $from, $route['address'], 'mesh', 'sent', (string) $draft->id);
                 }
             }
+            $outside = array_values(array_filter($outside, fn ($a) => ! in_array(mb_substr($a, 0, 255), $done, true)));
             if ($outside !== []) {
                 $signed = $this->keys->sign($email, NodeMailDomains::domainOf($from), $uid);
                 $this->transmit((string) config('nodemail.mailer', 'node'), $signed, $from, $outside);
@@ -192,7 +201,8 @@ class NodeMailOut
         $email = (new Email)->from(new Address($from))->to(...$to)
             ->subject((string) $draft->subject)->text((string) $draft->body);
         $domain = NodeMailDomains::domainOf($from);
-        $email->getHeaders()->addIdHeader('Message-ID', Str::uuid()->toString().'@'.$domain);
+        // The id comes from the draft, so a retry carries the same id and an inbox here stores it once.
+        $email->getHeaders()->addIdHeader('Message-ID', strtolower((string) $draft->id).'@'.$domain);
         if (! empty($draft->in_reply_to)) {
             $reply = trim((string) $draft->in_reply_to, " <>");
             // Only a message id of the usual shape is copied. Anything else is left out.

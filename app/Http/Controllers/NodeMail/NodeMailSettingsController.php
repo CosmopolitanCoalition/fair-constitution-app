@@ -9,6 +9,7 @@ use App\Services\Node\BundlePrograms;
 use App\Services\NodeMail\AddressConfirmation;
 use App\Services\NodeMail\MailRecords;
 use App\Services\NodeMail\NodeMailDomains;
+use App\Services\NodeMail\NodeMailInbox;
 use App\Services\NodeMail\NodeMailKeys;
 use App\Services\NodeMail\NodeMailOut;
 use App\Services\NodeMail\NodeMailSettings;
@@ -16,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -93,6 +95,19 @@ class NodeMailSettingsController extends Controller
         abort_unless(in_array($domain, array_column($this->domainsFor($request->user()), 'domain'), true), 403);
 
         return response()->json(['domain' => $domain, 'records' => $this->records->check($domain)]);
+    }
+
+    /** Opens a file of a received message. Only the person who received it may open it. */
+    public function file(Request $request, string $id, NodeMailInbox $inbox)
+    {
+        $row = $inbox->file((string) $request->user()->id, $id);
+        abort_if($row === null, 404);
+        $disk = Storage::disk(NodeMailInbox::disk());
+        abort_unless($disk->exists((string) $row->path), 404);
+
+        return $disk->download((string) $row->path, (string) $row->name, [
+            'Content-Type' => 'application/octet-stream', 'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /** Sends a confirmation link for the person's address, or for a new address. */

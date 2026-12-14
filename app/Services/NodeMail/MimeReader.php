@@ -118,7 +118,12 @@ final class MimeReader
         }
         $charset = strtolower($params['charset'] ?? 'utf-8');
         if ($charset !== 'utf-8' && $charset !== 'us-ascii' && $charset !== '') {
-            $converted = @mb_convert_encoding($content, 'UTF-8', $charset);
+            // An unknown charset name throws a ValueError in PHP 8. The text is then kept as it came.
+            try {
+                $converted = @mb_convert_encoding($content, 'UTF-8', $charset);
+            } catch (\ValueError) {
+                $converted = null;
+            }
             $content = is_string($converted) ? $converted : $content;
         }
         if ($type === 'text/plain' && $text === null) {

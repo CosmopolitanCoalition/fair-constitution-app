@@ -218,6 +218,11 @@ class NodeMailTest extends TestCase
         $this->assertSame('notes.txt', $files[0]->name);
         Storage::disk('local')->assertExists($files[0]->path);
         $this->assertSame('small notes', Storage::disk('local')->get($files[0]->path));
+        // The message names the link of the kept file. Only the person who received it opens it.
+        $this->assertStringContainsString('/settings/mail/files/'.$files[0]->id, $mail->body);
+        $this->actingAs($ann)->get('/settings/mail/files/'.$files[0]->id)->assertOk();
+        $other = $this->person('other@example.test');
+        $this->actingAs($other)->get('/settings/mail/files/'.$files[0]->id)->assertNotFound();
 
         // The same message again is stored once.
         $this->deliver($raw, 'sam@outside.example', $to)->assertOk();

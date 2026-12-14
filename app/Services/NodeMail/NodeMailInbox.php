@@ -120,19 +120,25 @@ class NodeMailInbox
                 continue;
             }
             $id = (string) Str::uuid();
+            // Each kept file gets its id now, so the message text can name the link that opens it.
+            $kept = Schema::hasTable('node_mail_attachments') ? array_map(fn ($f) => $f + ['id' => (string) Str::uuid()], $files) : [];
+            $body = $text;
+            if ($kept !== []) {
+                $body .= "\n\nFiles:\n".implode("\n", array_map(fn ($f) => '- '.$f['name'].': '.url('/settings/mail/files/'.$f['id']), $kept));
+            }
             $n = DB::table('mail_messages')->insertOrIgnore([
                 'id' => $id, 'user_id' => $uid, 'account' => self::ACCOUNT, 'external_id' => mb_substr($key, 0, 200),
                 'from_name' => $mail['from_name'], 'from_email' => $sender, 'subject' => $mail['subject'] === '' ? null : $mail['subject'],
-                'preview' => mb_substr((string) preg_replace('/\s+/u', ' ', $text), 0, 280), 'body' => mb_substr($text, 0, 200000),
+                'preview' => mb_substr((string) preg_replace('/\s+/u', ' ', $text), 0, 280), 'body' => mb_substr($body, 0, 200000),
                 'received_at' => now(), 'is_read' => false, 'is_flagged' => false, 'created_at' => now(), 'updated_at' => now(),
             ]);
             if ($n === 0) {
                 continue; // The same message reached this person before.
             }
             $ids[] = $id;
-            $this->keepFiles($id, $uid, $files);
+            $this->keepFiles($id, $uid, $kept);
             if ($sender !== null) {
-                $this->thread($uid, $id, $sender, $mail['from_name'], $mail['subject'], $text);
+                $this->thread($uid, $id, $sender, $mail['from_name'], $mail['subject'], $body);
             }
             $this->log('in', $from, $to, $uid, 'kept', $bytes ?? strlen($raw), $id);
             rescue(fn () => app(\App\Services\Notifier\Notifier::class)->toPerson($uid, 'mail', 3, 'New mail from '.($mail['from_name'] ?: $sender ?: 'someone'), (string) $mail['subject'], 'mail:'.$id), null, false);
@@ -199,15 +205,31 @@ class NodeMailInbox
         return [$keep, $left];
     }
 
-    /** @param list<array{name: string, mime: string, content: string}> $files */
+    /** The disk of the message files. */
+    public static function disk(): string
+    {
+        return (string) config('messages.attachments.disk', config('household.files.disk', 'local'));
+    }
+
+    /** One kept file of its owner, or null. */
+    public function file(string $uid, string $fileId): ?object
+    {
+        if (! Schema::hasTable('node_mail_attachments')) {
+            return null;
+        }
+
+        return DB::table('node_mail_attachments')->where('id', $fileId)->where('user_id', $uid)->first(['id', 'name', 'mime', 'path']);
+    }
+
+    /** @param list<array{id: string, name: string, mime: string, content: string}> $files */
     private function keepFiles(string $mailId, string $uid, array $files): void
     {
         if ($files === [] || ! Schema::hasTable('node_mail_attachments')) {
             return;
         }
-        $disk = (string) config('messages.attachments.disk', config('household.files.disk', 'local'));
+        $disk = self::disk();
         foreach ($files as $file) {
-            $id = (string) Str::uuid();
+            $id = $file['id'];
             // The stored name is the id. The name from the message is kept in the row only.
             $path = 'mail/'.$uid.'/'.$mailId.'/'.$id;
             Storage::disk($disk)->put($path, $file['content']);
