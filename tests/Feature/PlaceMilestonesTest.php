@@ -29,7 +29,10 @@ class PlaceMilestonesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Schema::dropIfExists('users');
+        foreach (['place_milestones', 'economy_achievements', 'achievement_sweep_cursors', 'marketplace_listings', 'economic_account_bindings',
+            'legitimacy_snapshots', 'ubi_disbursements', 'legislatures', 'elections', 'jurisdictions', 'users'] as $table) {
+            Schema::dropIfExists($table);
+        }
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
             $t->string('name');

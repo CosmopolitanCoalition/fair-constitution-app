@@ -54,10 +54,8 @@ async function more(list) {
 
 <template>
     <PageScaffold :title="t('c_personal.mls_wall_title', { place: place.name })">
-        <template #intro>
-            <p>{{ t('c_personal.mls_wall_intro') }}</p>
-            <p v-if="parent"><Link :href="`/jurisdictions/${parent.slug}/milestones`">{{ t('c_personal.mls_up', { place: parent.name }) }}</Link></p>
-        </template>
+        <template #intro>{{ t('c_personal.mls_wall_intro') }}</template>
+        <p v-if="parent"><Link :href="`/jurisdictions/${parent.slug}/milestones`">{{ t('c_personal.mls_up', { place: parent.name }) }}</Link></p>
 
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
 

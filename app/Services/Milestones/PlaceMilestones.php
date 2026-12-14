@@ -65,6 +65,25 @@ class PlaceMilestones
         $parent = DB::table('jurisdictions')->where('id', $jurisdictionId)->value('parent_id');
 
         return DB::transaction(function () use ($jurisdictionId, $key, $earned, $sourceTable, $sourceId, $parent): bool {
+            // The row first: when two paths award the same milestone at once (the hook and the
+            // sweep), only the one whose row lands seals an audit entry.
+            $rowId = (string) Str::uuid();
+            $written = DB::table('place_milestones')->insertOrIgnore([
+                'id' => $rowId,
+                'jurisdiction_id' => $jurisdictionId,
+                'parent_jurisdiction_id' => $parent === null ? null : (string) $parent,
+                'milestone_key' => $key,
+                'earned_at' => $earned,
+                'source_table' => $sourceTable,
+                'source_id' => $sourceId,
+                'audit_seq' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            if ($written === 0) {
+                return false;
+            }
+
             $entry = $this->audit->append(
                 module: 'milestones',
                 event: 'milestone/earned',
@@ -78,21 +97,11 @@ class PlaceMilestones
                 actorId: null,
                 jurisdictionId: $jurisdictionId,
             );
+            if ($entry->seq !== null) {
+                DB::table('place_milestones')->where('id', $rowId)->update(['audit_seq' => $entry->seq]);
+            }
 
-            $written = DB::table('place_milestones')->insertOrIgnore([
-                'id' => (string) Str::uuid(),
-                'jurisdiction_id' => $jurisdictionId,
-                'parent_jurisdiction_id' => $parent === null ? null : (string) $parent,
-                'milestone_key' => $key,
-                'earned_at' => $earned,
-                'source_table' => $sourceTable,
-                'source_id' => $sourceId,
-                'audit_seq' => $entry->seq,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            return $written > 0;
+            return true;
         });
     }
 
@@ -286,10 +295,17 @@ class PlaceMilestones
         if (! is_array($pair) || count($pair) !== 2 || ! is_string($pair[0]) || ! is_string($pair[1])) {
             return null;
         }
-        if (! Str::isUuid($pair[1]) || strtotime($pair[0]) === false) {
+        if (! Str::isUuid($pair[1])) {
+            return null;
+        }
+        // The cursor comes from the browser. Only a real date is passed to the database, in the
+        // same form the writes use, so a strange date string cannot make the query fail.
+        try {
+            $at = Carbon::parse($pair[0])->format('Y-m-d H:i:s');
+        } catch (\Throwable) {
             return null;
         }
 
-        return [$pair[0], $pair[1]];
+        return [$at, $pair[1]];
     }
 }
