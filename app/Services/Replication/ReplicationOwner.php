@@ -134,6 +134,13 @@ class ReplicationOwner
         if (! $this->links->allows((string) $copy->link_id, 'storage')) {
             return $this->finish($copy, $out, 'The link to that box no longer allows storage.', $started);
         }
+        // Lane copies-restore: a copy brought here with a key file is not sent before it was read
+        // back. The parts have the same ids on every box, so the rows of this box would replace
+        // the parts the holder keeps for the person.
+        if (($copy->origin ?? null) === 'imported' && Schema::hasTable('replication_restores')
+            && ! DB::table('replication_restores')->where('copy_id', $copyId)->where('kind', 'restore')->where('status', 'done')->exists()) {
+            return $this->finish($copy, $out, 'Read this copy back first. Until then this box sends nothing to it.', $started);
+        }
         $key = $this->seal->key($copyId);
         if ($key === null) {
             return $this->finish($copy, $out, 'This box cannot open the key of this copy.', $started);
@@ -211,6 +218,11 @@ class ReplicationOwner
             $stopped = true;
         }
         $out['complete'] = ! $stopped;
+        // Lane copies-restore: after a full walk the sealed list of parts goes to the holder, once
+        // the person has taken a key file. It lets a new box of the person check every part.
+        if ($out['complete']) {
+            app(CopyIndex::class)->refresh($copyId);
+        }
 
         return $this->finish($copy, $out, $error, $started);
     }

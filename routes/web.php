@@ -785,6 +785,16 @@ Route::middleware('auth')->prefix('settings/copies')->group(function () {
     Route::post('/{id}/stop', [$cp, 'stop'])->whereUuid('id')->middleware('throttle:20,1,jv-copies-stop')->name('settings.copies.stop');
 });
 
+// Lane copies-restore (W-0505): read a copy back into the tables (preview, then confirm), the list of restores, and the key file out and in.
+Route::middleware('auth')->prefix('settings/copies')->group(function () {
+    $cr = \App\Http\Controllers\Personal\CopyRestoreController::class;
+    Route::get('/restores', [$cr, 'list'])->middleware('throttle:60,1,jv-cpr-list')->name('settings.copies.restores');
+    Route::post('/{id}/restore', [$cr, 'preview'])->whereUuid('id')->middleware('throttle:6,1,jv-cpr-preview')->name('settings.copies.restore.preview');
+    Route::post('/restores/{id}/confirm', [$cr, 'confirm'])->whereUuid('id')->middleware('throttle:6,1,jv-cpr-confirm')->name('settings.copies.restore.confirm');
+    Route::post('/{id}/key', [$cr, 'exportKey'])->whereUuid('id')->middleware('throttle:6,1,jv-cpr-key-out')->name('settings.copies.key.export');
+    Route::post('/import', [$cr, 'importKey'])->middleware('throttle:6,1,jv-cpr-key-in')->name('settings.copies.key.import');
+});
+
 // Node capability (W-0550): the "What runs where" page, the map behind it, and the person's communities read from the node that serves them. Every route is a read.
 Route::middleware('auth')->prefix('settings/runs-where')->group(function () {
     $cp = \App\Http\Controllers\Node\CapabilityController::class;

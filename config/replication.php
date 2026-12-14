@@ -27,4 +27,7 @@ return [
 
     // Rounds in a row without an answer before a copy is shown as not answering.
     'no_answer_rounds' => (int) env('REPLICATION_NO_ANSWER_ROUNDS', 3),
+
+    // Lane copies-restore: stretching rounds for the phrase of a new key file. Empty: 210000.
+    'key_file_rounds' => env('REPLICATION_KEY_FILE_ROUNDS'),
 ];
