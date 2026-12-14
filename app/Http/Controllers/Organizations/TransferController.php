@@ -36,7 +36,8 @@ use Inertia\Response;
  *     conversion + its vote, never originates it.
  *  3. Public↔private conversion — F-ORG-006 request → F-LEG-027 act.
  *  4. Internal restructuring (owner consent per the structure's own rules)
- *     + voluntary dissolution (F-ORG-007); judicial dissolution is Phase E.
+ *     + voluntary dissolution (F-ORG-007) and court-ordered dissolution (an
+ *     org_dissolution case decided by the panel's F-JDG-003 opinion).
  *
  * CONSTITUTIONAL POSTURE — pure renderer: the acquisition vote's threshold
  * numbers are engine snapshots from the chamber_votes row; the fair-market
@@ -78,6 +79,8 @@ class TransferController extends Controller
             'conversions' => $this->conversionRows($orgFilter),
             'restructurings' => $this->restructureRows($orgFilter, $request),
             'dissolutions' => $this->dissolutionRows($focusOrg),
+            // Lane court-paths: where a resident asks the court to dissolve this organization.
+            'judicialDissolution' => $focusOrg !== null ? app(\App\Http\Presenters\CourtPathPresenter::class)->orgFiling($focusOrg) : null,
             'deepLinks' => [
                 // F-LEG-026/F-LEG-027 are legislative acts — they ride the
                 // bill flow; this page deep-links, it never POSTs them.
@@ -380,22 +383,26 @@ class TransferController extends Controller
     }
 
     /**
-     * Voluntary dissolutions (dissolved orgs). The judicial path
-     * (WF-ORG-10) is Phase E — rendered as a planned-flag in the page.
+     * Dissolutions (dissolved orgs). Lane court-paths: each row says whether the organization
+     * was dissolved voluntarily (F-ORG-007) or by a court order (judicial, with the case link).
      */
     private function dissolutionRows(?Organization $focusOrg): array
     {
-        return Organization::query()
+        $orgs = Organization::query()
             ->where('status', Organization::STATUS_DISSOLVED)
             ->when($focusOrg !== null, fn ($q) => $q->whereKey($focusOrg->id))
             ->orderByDesc('dissolved_at')
-            ->get()
+            ->get();
+        $kinds = app(\App\Http\Presenters\CourtPathPresenter::class)->dissolutionKinds($orgs);
+
+        return $orgs
             ->map(fn (Organization $org) => [
                 'org' => [
                     'name' => $org->name,
                     'href' => "/organizations/{$org->id}",
                 ],
-                'kind' => 'voluntary',
+                'kind' => $kinds[(string) $org->id]['kind'] ?? 'voluntary',
+                'case' => $kinds[(string) $org->id]['case'] ?? null,
                 'status' => $org->status,
                 'archived_record_href' => $org->registration_record_id !== null
                     ? '/system/public-records'

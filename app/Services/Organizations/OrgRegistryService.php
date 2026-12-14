@@ -217,6 +217,47 @@ class OrgRegistryService
             );
         }
 
+        return $this->closeOut($org, $actor, $reason, 'F-ORG-007', null);
+    }
+
+    /**
+     * Lane court-paths: a court-ordered dissolution (WF-ORG-10, judicial path). The panel's
+     * F-JDG-003 opinion orders it; this runs the SAME closing steps as the voluntary path
+     * (closeOut) and records the case that ordered it. A court order does not wait for the
+     * organization's open agreements: they stay on record, and the count is returned so the
+     * public record can name them. A Common Good Corporation's intellectual property is not
+     * touched here, so it stays in the public domain (Art. III §5).
+     *
+     * @return array<string, mixed>
+     */
+    public function dissolveByCourt(Organization $org, string $caseId, ?User $actor, ?string $reason): array
+    {
+        return DB::transaction(function () use ($org, $caseId, $actor, $reason) {
+            $locked = Organization::query()->whereKey($org->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === Organization::STATUS_DISSOLVED) {
+                throw new ConstitutionalViolation(__('Organization is already dissolved.'), 'WF-ORG-10');
+            }
+
+            $openContracts = OrgContract::query()
+                ->where('organization_id', $locked->id)
+                ->whereIn('status', [OrgContract::STATUS_OFFERED, OrgContract::STATUS_ACTIVE])
+                ->count();
+
+            return $this->closeOut($locked, $actor, $reason, 'F-JDG-003', $caseId)
+                + ['open_contracts' => $openContracts, 'case_id' => $caseId];
+        });
+    }
+
+    /**
+     * The closing steps every dissolution runs: memberships and workers end, stakes close,
+     * document packages retire, the board closes, the headcount recompute queues, and the
+     * dissolution is published. $caseId names the court case of a judicial dissolution.
+     *
+     * @return array<string, mixed>
+     */
+    private function closeOut(Organization $org, ?User $actor, ?string $reason, string $viaForm, ?string $caseId): array
+    {
         $endedMemberships = OrgMembership::query()
             ->where('organization_id', $org->id)
             ->whereIn('status', [OrgMembership::STATUS_APPLIED, OrgMembership::STATUS_ACTIVE])
@@ -243,6 +284,9 @@ class OrgRegistryService
             ->update(['status' => \App\Models\OrgDocumentPackage::STATUS_RETIRED, 'updated_at' => now()]);
 
         $org->forceFill(['dissolution_reason' => $reason])->save();
+        if ($caseId !== null) {
+            $org->forceFill(['dissolved_by_case_id' => $caseId])->save();
+        }
         $this->setStatus($org, Organization::STATUS_DISSOLVED);
 
         if ($org->board_id !== null) {
@@ -254,12 +298,12 @@ class OrgRegistryService
 
         $record = $this->records->publish(
             kind: 'act',
-            title: "Organization dissolved — {$org->name}",
+            title: $caseId !== null ? "Organization dissolved by court order — {$org->name}" : "Organization dissolved — {$org->name}",
             body: $reason,
             attrs: [
                 'actor_user_id'   => $actor?->getKey() !== null ? (string) $actor->getKey() : null,
                 'jurisdiction_id' => (string) $org->jurisdiction_id,
-                'via_form'        => 'F-ORG-007',
+                'via_form'        => $viaForm,
                 'via_workflow'    => 'WF-ORG-10',
                 'subject_type'    => 'organizations',
                 'subject_id'      => (string) $org->id,

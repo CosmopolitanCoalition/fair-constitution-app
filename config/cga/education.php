@@ -76,6 +76,8 @@ return [
         'F-LEG-030' => 'legislature', 'F-LEG-031' => 'legislature',
         'F-LEG-032' => 'legislature', 'F-LEG-033' => 'legislature',
         'F-LEG-034' => 'legislature', 'F-LEG-035' => 'legislature',
+        // Lane court-paths: the court dissolution act, gated like the creation act F-LEG-017.
+        'F-LEG-044' => 'legislature',
         'F-SPK-001' => 'legislature', 'F-SPK-002' => 'legislature',
         'F-SPK-003' => 'legislature', 'F-SPK-004' => 'legislature',
         'F-SPK-005' => 'legislature', 'F-SPK-006' => 'legislature',

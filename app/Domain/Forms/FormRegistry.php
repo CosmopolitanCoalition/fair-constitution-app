@@ -205,6 +205,8 @@ class FormRegistry
         'F-LEG-035' => ['name' => 'Judiciary Override Vote',                    'roles' => ['R-09']],
         'F-LEG-036' => ['name' => 'Vacancy Declaration',                        'roles' => ['R-09', 'R-10']],
         'F-LEG-039' => ['name' => 'Budget Act',                                 'roles' => ['R-09']],
+        // Lane court-paths (W-0687): the legislature act that dissolves its court.
+        'F-LEG-044' => ['name' => 'Judiciary Dissolution Act',                  'roles' => ['R-09']],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -460,6 +462,8 @@ class FormRegistry
         'F-LEG-038' => Handlers\JudicialCommitteeDesignation::class,
         'F-LEG-039' => Handlers\BudgetAct::class,
         'F-LEG-018' => Handlers\JudiciaryConversionAct::class,
+        // Lane court-paths (W-0687): dissolution rides the reserved judiciary_dissolution kind.
+        'F-LEG-044' => Handlers\JudiciaryDissolutionAct::class,
 
         // ── Phase E — cases / juries / advocates scope
         // (PHASE_E_DESIGN_cases_juries §B: the adjudication core. F-IND-015

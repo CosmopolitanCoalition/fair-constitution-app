@@ -62,6 +62,8 @@ const props = defineProps({
     /** { drawn, jurors, alternates, pool_size, pool_label, seed_audit_href } | null. */
     jury: { type: Object, default: null },
     can: { type: Object, default: () => ({ orderCourt: false }) },
+    /* Lane court-paths: { type:'executive_order'|'organization', label, title, status, in_force, struck_at, href } | null. */
+    subject: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -322,6 +324,22 @@ function submitRuling() {
             {{ constitutionError }}
         </Banner>
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
+
+        <!-- Lane court-paths: what this case is about, and its state now. -->
+        <Card v-if="subject" as="section" :title="subject.type === 'executive_order' ? t('c_personal.cpa_subject_order', 'The executive order under review') : t('c_personal.cpa_subject_org', 'The organization in this case')">
+            <p>
+                <Link :href="subject.href">{{ subject.label }}</Link>
+                <span v-if="subject.type === 'executive_order' && subject.label !== subject.title"> {{ subject.title }}</span>
+            </p>
+            <p v-if="subject.type === 'executive_order'" class="cc-small">
+                <template v-if="subject.struck_at">{{ t('c_personal.cpa_subject_struck', 'Struck by the court on {date}. It has no effect from that day.', { named: { date: subject.struck_at } }) }}</template>
+                <template v-else-if="subject.in_force">{{ t('c_personal.cpa_subject_in_force', 'The order is in force while the court reviews it.') }}</template>
+                <template v-else>{{ t('c_personal.cpa_subject_not_in_force', 'The order is not in force.') }}</template>
+            </p>
+            <p v-else class="cc-small">
+                {{ subject.status === 'dissolved' ? t('c_personal.cpa_subject_org_dissolved', 'The organization is dissolved.') : t('c_personal.cpa_subject_org_active', 'The organization is still active. Only the panel can order its dissolution.') }}
+            </p>
+        </Card>
 
         <!-- ============================================ header badges ===== -->
         <Card as="section">

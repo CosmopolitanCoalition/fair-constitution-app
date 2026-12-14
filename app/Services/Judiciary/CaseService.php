@@ -73,6 +73,9 @@ class CaseService
         $judiciaryId = (string) $attrs['judiciary_id'];
         $judiciary = Judiciary::query()->findOrFail($judiciaryId);
 
+        // Lane court-paths: a dissolved court refuses every new case with a plain sentence.
+        CourtPathService::assertCourtTakesCases($judiciary);
+
         if (! in_array($judiciary->status, Judiciary::OPERATING_STATUSES, true)) {
             throw new ConstitutionalViolation(
                 'A case is filed before a court that is hearing cases (appointed or elected).',

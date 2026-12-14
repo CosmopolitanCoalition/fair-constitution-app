@@ -309,8 +309,10 @@ class ExecutiveActionController extends Controller
         $laws = Law::query()->whereIn('id', $lawIds)->get()->keyBy('id');
         $powers = EmergencyPower::query()->whereIn('id', $powerIds)->get()->keyBy('id');
         $seqs = PublicRecord::query()->whereIn('id', $recordIds)->pluck('seq', 'id');
+        // Lane court-paths: each order's court review facts (case link, struck date, in force).
+        $reviews = app(\App\Http\Presenters\CourtPathPresenter::class)->orderReviews($orders, (string) $executive->jurisdiction_id);
 
-        return $orders->map(function (ExecutiveOrder $order) use ($laws, $powers, $seqs) {
+        return $orders->map(function (ExecutiveOrder $order) use ($laws, $powers, $seqs, $reviews) {
             $enabling = $this->orderEnabling($order, $laws, $powers);
 
             $seq = $order->record_id !== null ? ($seqs[$order->record_id] ?? null) : null;
@@ -330,7 +332,7 @@ class ExecutiveActionController extends Controller
                 'public_record' => $seq !== null
                     ? ['seq' => (int) $seq, 'href' => '/system/public-records?seq='.$seq]
                     : null,
-                'review' => null,
+                'review' => $reviews[(string) $order->id] ?? null,
             ];
         })->values()->all();
     }

@@ -32,6 +32,13 @@ class CourtCase extends Model
 
     public const KIND_CONSTITUTIONAL = 'constitutional';
 
+    // Lane court-paths: a resident's challenge of an issued executive order, and a case that
+    // asks the court to dissolve an organization. Both are filed through F-IND-017 and decided
+    // by the panel's verdict and F-JDG-003 opinion (CourtPathService).
+    public const KIND_ORDER_REVIEW = 'order_review';
+
+    public const KIND_ORG_DISSOLUTION = 'org_dissolution';
+
     public const STATUS_FILED = 'filed';
 
     public const STATUS_ACCEPTED = 'accepted';

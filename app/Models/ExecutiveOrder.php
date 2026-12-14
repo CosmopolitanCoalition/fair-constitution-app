@@ -65,7 +65,21 @@ class ExecutiveOrder extends Model
 
     protected $casts = [
         'issued_at' => 'datetime',
+        // Lane court-paths: the court review facts.
+        'struck_at' => 'datetime',
+        'suspended_at' => 'datetime',
     ];
+
+    /**
+     * Lane court-paths: whether the order has effect now. An issued order and an order under
+     * court review are in force, unless the court suspended it. A struck, revoked or rejected
+     * order has no effect.
+     */
+    public function inForce(): bool
+    {
+        return in_array($this->status, [self::STATUS_ISSUED, self::STATUS_UNDER_REVIEW], true)
+            && $this->suspended_at === null;
+    }
 
     public function executive(): BelongsTo
     {

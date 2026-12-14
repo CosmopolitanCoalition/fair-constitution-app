@@ -573,6 +573,10 @@ class ChamberActService
 
             ChamberVoteProposal::KIND_JUDICIARY_CONVERSION => app(\App\Services\Judiciary\JudiciaryFormationService::class)->applyConversionAdoption($proposal, $vote),
 
+            // Lane court-paths: F-LEG-044 dissolves the court (status dissolved, judge terms
+            // close with the date, open cases listed as needing a new court).
+            ChamberVoteProposal::KIND_JUDICIARY_DISSOLUTION => app(\App\Services\Judiciary\CourtDissolutionService::class)->applyDissolution($proposal, $vote),
+
             // ── Phase E challenge & law (PHASE_E_DESIGN_challenge_law §B.5):
             // F-LEG-035 supermajority override of a constitutional finding
             // (Path 2). On adoption within CLK-11 the law stands UNCHANGED and

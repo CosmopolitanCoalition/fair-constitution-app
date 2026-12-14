@@ -76,6 +76,8 @@ const props = defineProps({
     /** { years, clk, civilLockstep, amendable }. */
     term: { type: Object, default: () => ({ years: 10, clk: 'CLK-09', civilLockstep: 'CLK-10', amendable: true }) },
     can: { type: Object, default: () => ({ proposeCreationBill: false, proposeConversionBill: false }) },
+    /* Lane court-paths: { dissolved_on, act:{act_number,href}|null, judges:[{seat_number,name,term_ended_on}], open_cases:[{docket_no,title,status,href}] } | null. */
+    dissolution: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -144,6 +146,28 @@ const panelColumns = [
                 dual supermajorities · Art. IV §3
             </span>
         </p>
+
+        <!-- Lane court-paths: a dissolved court, its closed judge terms and its open cases. -->
+        <Card v-if="dissolution" as="section" :title="t('c_personal.cpa_court_dissolved_title', 'This court is dissolved')">
+            <p>
+                {{ t('c_personal.cpa_court_dissolved_on', 'The legislature dissolved this court on {date}. The court takes no new cases.', { named: { date: dissolution.dissolved_on ?? '' } }) }}
+                <a v-if="dissolution.act" :href="dissolution.act.href">{{ dissolution.act.act_number }}</a>
+            </p>
+            <h3>{{ t('c_personal.cpa_court_judges_heading', 'Judges whose terms closed') }}</h3>
+            <ul v-if="dissolution.judges.length">
+                <li v-for="judge in dissolution.judges" :key="judge.seat_number">
+                    {{ t('c_personal.cpa_court_judge_row', 'Seat {seat}: {name}. Term closed on {date}.', { named: { seat: judge.seat_number, name: judge.name, date: judge.term_ended_on ?? '' } }) }}
+                </li>
+            </ul>
+            <p v-else class="gloss">{{ t('c_personal.cpa_court_no_judges', 'No judge was serving when the court was dissolved.') }}</p>
+            <h3>{{ t('c_personal.cpa_court_open_heading', 'Open cases that need a new court') }}</h3>
+            <ul v-if="dissolution.open_cases.length">
+                <li v-for="item in dissolution.open_cases" :key="item.docket_no">
+                    <Link :href="item.href">{{ item.docket_no }}</Link> {{ item.title }} ({{ item.status }})
+                </li>
+            </ul>
+            <p v-else class="gloss">{{ t('c_personal.cpa_court_no_open', 'This court had no open cases.') }}</p>
+        </Card>
 
         <!-- ===================================== how it sits =========== -->
         <Card as="section" :title="t('c_institutions.judiciary_home.sits_title', 'How this court sits')">
