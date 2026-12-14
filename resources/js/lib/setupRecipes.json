@@ -1286,6 +1286,32 @@
           "kind": "finish"
         }
       ]
+    },
+    "unifi": {
+      "steps": [
+        {
+          "kind": "need"
+        },
+        {
+          "key": "key",
+          "kind": "read",
+          "link": "https://help.ui.com/"
+        },
+        {
+          "kind": "fields",
+          "fields": [
+            "base_url",
+            "site",
+            "secret"
+          ]
+        },
+        {
+          "kind": "check"
+        },
+        {
+          "kind": "finish"
+        }
+      ]
     }
   },
   "node": {

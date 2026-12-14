@@ -59,6 +59,30 @@ Route::middleware('auth')->group(function () {
     Route::post('/app-notifications/ring', [$phn, 'ring'])->middleware('throttle:12,1,phn-ring')->name('app-notifications.ring');
     Route::get('/share-in', [$phn, 'share'])->middleware('throttle:60,1,phn-share')->name('share.in');
 });
+// Lane notifier (W-0736): the Notifier page of Settings. Quiet hours, digest times, channels per priority, the record, a test signal, home or away, and a call on the display.
+Route::middleware('auth')->prefix('settings/notifier')->group(function () {
+    $ntf = \App\Http\Controllers\Personal\NotifierController::class;
+    Route::get('/', [$ntf, 'page'])->name('settings.notifier');
+    Route::get('/data', [$ntf, 'data'])->middleware('throttle:60,1,ntf-data')->name('settings.notifier.data');
+    Route::put('/', [$ntf, 'save'])->middleware('throttle:30,1,ntf-save')->name('settings.notifier.save');
+    Route::post('/test', [$ntf, 'test'])->middleware('throttle:10,1,ntf-test')->name('settings.notifier.test');
+    Route::post('/presence', [$ntf, 'presence'])->middleware('throttle:30,1,ntf-presence')->name('settings.notifier.presence');
+    Route::post('/busy', [$ntf, 'busy'])->middleware('throttle:60,1,ntf-busy')->name('settings.notifier.busy');
+});
+// Lane monitoring (W-0724, W-0739): the Machines and network page. Zabbix problems, UniFi devices and the topology tree of the sources a person sees.
+Route::middleware('auth')->prefix('machines')->group(function () {
+    $mon = \App\Http\Controllers\Personal\MachinesController::class;
+    Route::get('/', [$mon, 'page'])->name('machines');
+    Route::get('/data', [$mon, 'data'])->middleware('throttle:60,1,mon-data')->name('machines.data');
+    Route::get('/{source}', [$mon, 'one'])->whereUuid('source')->middleware('throttle:60,1,mon-one')->name('machines.one');
+    Route::put('/{source}/priorities', [$mon, 'priorities'])->whereUuid('source')->middleware('throttle:30,1,mon-save')->name('machines.priorities');
+    Route::put('/{source}/owner', [$mon, 'owner'])->whereUuid('source')->middleware('throttle:30,1,mon-owner')->name('machines.owner');
+    Route::put('/{source}/networks', [$mon, 'networks'])->whereUuid('source')->middleware('throttle:30,1,mon-networks')->name('machines.networks');
+    Route::post('/{source}/clients/{client}/known', [$mon, 'known'])->whereUuid(['source', 'client'])->middleware('throttle:60,1,mon-known')->name('machines.known');
+    Route::post('/{source}/push-secret', [$mon, 'pushSecret'])->whereUuid('source')->middleware('throttle:10,1,mon-push-secret')->name('machines.push-secret');
+    Route::delete('/{source}/push-secret', [$mon, 'dropPush'])->whereUuid('source')->middleware('throttle:10,1,mon-push-drop')->name('machines.push-drop');
+    Route::post('/{source}/poll', [$mon, 'poll'])->whereUuid('source')->middleware('throttle:6,1,mon-poll')->name('machines.poll');
+});
 
 // ── Game-as-OIDC-provider (K3-C.2) — the AUTHORIZE endpoint is the one OIDC route that needs the citizen's
 // session: behind `auth`, an unauthenticated player is sent to the game login (intended preserved) and

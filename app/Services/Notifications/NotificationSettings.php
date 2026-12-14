@@ -31,7 +31,8 @@ class NotificationSettings
     ];
 
     /** Categories that quiet hours never hold. */
-    public const URGENT = ['calls', 'test'];
+    // Lane notifier (W-0736): the notifier applies the quiet hours itself, so a P1 still goes.
+    public const URGENT = ['calls', 'test', 'notifier'];
 
     /**
      * Whether the database has the settings table. Read once for each process and connection.

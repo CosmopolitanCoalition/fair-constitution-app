@@ -129,6 +129,10 @@ Route::middleware('api.key:mail:send')->group(function () {
 Route::middleware('api.key:assistant:voice')->post('/assistant/voice', [VoiceAssistantApiController::class, 'turn']);
 // Scheduled routine runs the room has not read aloud yet. Each is handed out once.
 Route::middleware('api.key:assistant:voice')->post('/assistant/routines/unspoken', [\App\Http\Controllers\Personal\RoutinesController::class, 'unspoken']);
+// Lane notifier (W-0736): the notifier lines the room has not said yet. Each is handed out once.
+Route::middleware(['api.key:assistant:voice', 'throttle:120,1,ntf-api-unspoken'])->post('/assistant/notifier/unspoken', [\App\Http\Controllers\Personal\NotifierController::class, 'unspoken']);
+// Lane monitoring (W-0724): a Zabbix server pushes problems here. The guard is the secret the node made for that one source, not an API key.
+Route::middleware('throttle:120,1,mon-api-push')->post('/monitor/{source}/push', [\App\Http\Controllers\Personal\Api\MonitorPushController::class, 'push']);
 
 // A build session asks for a yes and polls for it. Deciding happens on the owner's screen or by voice.
 Route::middleware('api.key:approvals:request')->group(function () {

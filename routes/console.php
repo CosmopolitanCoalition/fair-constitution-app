@@ -279,3 +279,7 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('outside_po
 // Lane scheduled-stream (W-0645): starts each scheduled room broadcast at its start time and stops it at its end time, through the same methods the room page uses. Nothing due means two short reads.
 Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('broadcast_schedules') ? app(\App\Services\Broadcast\BroadcastSchedules::class)->tick() : 0)
     ->name('broadcast-schedules')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Lane notifier (W-0736): held signals, flood summaries and digests that are due are sent. Nothing held means one small indexed read.
+Schedule::command('notifier:release')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
+// Lane monitoring (W-0724, W-0739): reads open Zabbix problems and UniFi device state from the connections people made. Each connection is read once per poll_seconds, in bounded pages.
+Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
