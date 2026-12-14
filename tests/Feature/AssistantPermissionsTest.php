@@ -49,6 +49,8 @@ class AssistantPermissionsTest extends TestCase
         'tmr_timers',
         // Lane music-library (W-0621).
         'mus_find', 'mus_play', 'mus_control',
+        // Lane content-tools (W-0640).
+        'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare',
     ];
 
     protected function setUp(): void
