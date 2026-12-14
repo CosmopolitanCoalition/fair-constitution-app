@@ -338,6 +338,10 @@ class ContentProjects
         if ($problem !== null) {
             return $problem;
         }
+        // Lane post-org-join: a deck goes with its slides through Decks::remove, which asks for a confirmation first.
+        if (Str::isUuid($itemId) && DB::table(self::ITEMS)->where('id', $itemId)->where('project_id', $p->id)->where('kind', 'deck')->whereNull('deleted_at')->exists()) {
+            return 'Remove a deck with the remove button of the deck. It asks first and removes its slides too.';
+        }
         $n = Str::isUuid($itemId) ? DB::table(self::ITEMS)->where('id', $itemId)->where('project_id', $p->id)->whereNull('deleted_at')
             ->update(['deleted_at' => now(), 'updated_at' => now()]) : 0;
 

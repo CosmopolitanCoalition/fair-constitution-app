@@ -89,6 +89,8 @@ const NOT_PAGES = new Set([
     '/settings/interfaces/devices', '/display/place', '/display/speaker', '/settings/voice-print/data', '/settings/relationships/data',
     // A file sent as it is, not a page of the app.
     '/workspace/rubric', '/node/lab/export',
+    // Lane network-voice (W-0738): the last graph of the person as JSON. The page itself is /machines/graph.
+    '/machines/graph/data',
     // Data reads a page makes in the background. Each answers with data, not with a page.
     '/settings/boxes/find', '/settings/audience/fields', '/settings/audience/item', '/settings/domains/find',
     '/settings/sound/now', '/settings/runs-where/communities',
@@ -121,9 +123,12 @@ const NOT_PAGES = new Set([
     // Fleet 9: data reads of the connections page and of the assistant drawer.
     '/connections/scopes', '/assistant-conversation/upkeep',
     '/workspace/media/details/state', '/broadcasts/schedules',
+    '/settings/watches/data', '/settings/voice-sounds/data', '/settings/assistant-voices/data', '/settings/assistant-modes/data',
     '/settings/sites/list', '/settings/articles/data', '/posts/sources',
     // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
     '/workspace/workouts/live/state',
+    // Lane layouts-undo (W-0734): the layout of the screens page is a data read of that page.
+    '/display/layout',
     // Lane text-translation (W-0637): the terms of one glossary, a data read of the glossary page.
     '/workspace/content/glossary/terms',
     '/node/health/measure', '/node/choices', '/node/links', '/node/connect', '/node/offers', '/reach-check',
@@ -131,6 +136,8 @@ const NOT_PAGES = new Set([
     '/system/translations/progress', '/system/translations/packages',
     '/operator/operations/apply-status',
     '/dev/users', '/dev/playtest/state', '/dev/scenario/state',
+    // Lane monitoring (W-0724, W-0739): the state of the Machines and network page, as data.
+    '/machines/data',
     // Lane body-homes (W-0624): the menu entries of households and organizations, as data.
     '/homes/menu',
     // Lane post-queue (W-0642): the content project files an outside post can carry, a data read of the outside posts page.
@@ -139,6 +146,8 @@ const NOT_PAGES = new Set([
     '/settings/articles/followers', '/settings/articles/following',
     // Lane pay-connections (W-0750): the state of the Payments section for one holder, as data.
     '/connections/payments/data',
+    // Lane display-box (W-0740, W-0741): the touch settings, the drive list, a drive's folder and the Bluetooth list. Data reads of the display box page.
+    '/display/box/touch', '/display/box/drives', '/display/box/drives/files', '/display/box/bluetooth',
 ]);
 
 /* Two kinds of address are data by their place, so they need no line above:
@@ -283,7 +292,8 @@ test('each menu is made from the rows', () => {
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17); // lane media-worker (W-0633) added /node/media-worker
     // Lane media-worker (W-0633): the media worker page is the seventeenth.
-    assert.equal(SETTINGS_NAV.length, 38);
+    // Lane notifier (W-0736): the Notifier page is the thirty-seventh item.
+    assert.equal(SETTINGS_NAV.length, 43);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
 

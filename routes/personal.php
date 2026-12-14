@@ -126,9 +126,15 @@ Route::middleware('api.key:mail:send')->group(function () {
 });
 
 // The voice loop on a node posts what it heard. The reply comes from AssistantService as the key's owner.
-Route::middleware('api.key:assistant:voice')->post('/assistant/voice', [VoiceAssistantApiController::class, 'turn']);
+// Lane voice-sounds (W-0731, W-0743): the reply says how to confirm it (a sound, a sentence or both), and the loop reports its wake words.
+Route::middleware(['api.key:assistant:voice', \App\Http\Middleware\AttachVoiceConfirm::class.':voice'])->post('/assistant/voice', [VoiceAssistantApiController::class, 'turn']);
+Route::middleware('api.key:assistant:voice')->post('/assistant/wake-words', [\App\Http\Controllers\Personal\VoiceSoundsController::class, 'reportWakeWords'])->middleware('throttle:30,1,jv-vsn-wake');
 // Scheduled routine runs the room has not read aloud yet. Each is handed out once.
 Route::middleware('api.key:assistant:voice')->post('/assistant/routines/unspoken', [\App\Http\Controllers\Personal\RoutinesController::class, 'unspoken']);
+// Lane notifier (W-0736): the notifier lines the room has not said yet. Each is handed out once.
+Route::middleware(['api.key:assistant:voice', 'throttle:120,1,ntf-api-unspoken'])->post('/assistant/notifier/unspoken', [\App\Http\Controllers\Personal\NotifierController::class, 'unspoken']);
+// Lane monitoring (W-0724): a Zabbix server pushes problems here. The guard is the secret the node made for that one source, not an API key.
+Route::middleware('throttle:120,1,mon-api-push')->post('/monitor/{source}/push', [\App\Http\Controllers\Personal\Api\MonitorPushController::class, 'push']);
 
 // A build session asks for a yes and polls for it. Deciding happens on the owner's screen or by voice.
 Route::middleware('api.key:approvals:request')->group(function () {
@@ -149,6 +155,9 @@ Route::middleware('api.key:assistant:voice')->group(function () {
     Route::get('/assistant/speaker/enrol', [\App\Http\Controllers\Personal\Api\SpeakerApiController::class, 'pending'])->middleware('throttle:60,1,pas-api-pending');
     Route::post('/assistant/speaker/enrol', [\App\Http\Controllers\Personal\Api\SpeakerApiController::class, 'enrol'])->middleware('throttle:10,1,pas-api-enrol');
 });
+
+// Lane brain-voices (W-0732): a voice display reports the voices installed on it, so each brain can speak with its own voice.
+Route::middleware('api.key:assistant:voice')->post('/assistant/voices', [\App\Http\Controllers\Personal\Api\BrainVoicesApiController::class, 'voices'])->middleware('throttle:30,1,bvc-api-voices');
 
 // Pairing by a short code. A new device has no key yet: it asks for a code, then polls with its own secret until a person approves.
 Route::post('/devices/pair', [\App\Http\Controllers\Personal\Api\DevicePairingApiController::class, 'start'])->middleware('throttle:10,1,ifc-device-start');
@@ -176,3 +185,6 @@ Route::middleware('api.key:assistant:voice')->prefix('rooms')->group(function ()
     Route::post('/turns/{turn}/answer', [$rv, 'answer'])->whereUuid('turn')->middleware('throttle:120,1,jv-rmb-answer');
     Route::post('/turns/{turn}/end', [$rv, 'end'])->whereUuid('turn')->middleware('throttle:120,1,jv-rmb-end');
 });
+
+// Lane assistant-modes (W-0733): the room voice loop reads the mode of its display, for the primed words and dictation.
+Route::middleware('api.key:assistant:voice')->get('/assistant/mode', [\App\Http\Controllers\Personal\Api\AssistantModeApiController::class, 'show'])->middleware('throttle:120,1,amd-api-mode');

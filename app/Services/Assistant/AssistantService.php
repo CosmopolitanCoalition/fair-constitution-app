@@ -59,6 +59,22 @@ class AssistantService
      */
     public function reply(string $userId, string $message, array $history = [], array $chat = []): array
     {
+        // Lane brain-voices (W-0732): a spoken or typed switch of the brain of the conversation, the brief a
+        // carry switch passes on, and the offer of another connection when the brain in use cannot answer.
+        // BrainSwitch decides those. The turn itself is answered by answerTurn below.
+        return app(Brain\BrainSwitch::class)->around($userId, trim($message), $history, $chat,
+            fn (array $h, array $c): array => $this->answerTurn($userId, $message, $h, $c));
+    }
+
+    /**
+     * One turn, as reply() describes it.
+     *
+     * @param  list<array{role: string, text: string}>  $history
+     * @param  array<string, mixed>  $chat
+     * @return array<string, mixed>
+     */
+    private function answerTurn(string $userId, string $message, array $history = [], array $chat = []): array
+    {
         $message = trim($message);
         if ($message === '') {
             return $this->out('Say or type something and I will try to help.', 'router');
@@ -123,6 +139,17 @@ class AssistantService
     private function model(string $userId, ?string $choice): array
     {
         $this->held = null;
+        // Lane brain-voices (W-0732): the rules brain answers with no model. A conversation switched to one named
+        // connection asks that connection alone: never another source and never the node's model in its place.
+        if ($this->guest === null && $choice === Brain\BrainRoster::RULES) {
+            return [null, false];
+        }
+        if ($this->guest === null && Brain\BrainRoster::named($choice)) {
+            $picked = app(AssistantKeyset::class)->resolve($userId, $choice);
+            $this->stopped = $picked['llm'] === null ? $picked['stopped'] : null;
+
+            return [$picked['llm'], false];
+        }
         $llm = $this->llm($userId, in_array($choice, ['main', 'local'], true) ? $choice : null);
         $node = $llm !== null && ($llm['node'] ?? false);
         if ($node && $this->guest !== null) {
@@ -196,6 +223,10 @@ class AssistantService
         if ($act !== null && ($best === null || $act['at'] < (int) strpos($norm, $best['p']))) {
             $best = ['tool' => $act['tool'], 'p' => $act['p']];
         }
+        // Lane publish-tools (W-0647): "schedule the ..." sets the time of a post only when the words name a post ("reschedule the meeting" is not one).
+        if ($best !== null && $best['tool'] === 'ptl_schedule' && ! preg_match('/\bposts?\b/', $norm)) {
+            $best = null;
+        }
         // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
         $pageTool = null;
         if ($best !== null && $best['tool'] === 'show_page' && (\App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null
@@ -203,6 +234,11 @@ class AssistantService
                 || \App\Support\DisplaySession::isGuest(request()))) {
             $pageTool = $best;
             $best = null;
+        }
+        // Lane network-voice (W-0738): network words that no catalog phrase holds ("graph wan for the last day") are read from
+        // the start of the words, the same way the spoken commands read them.
+        if ($best === null && ($network = Network\NetworkTools::words(Network\NetworkTools::normal($message))) !== null) {
+            $best = ['tool' => $network[0], 'p' => ''];
         }
         if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
@@ -252,6 +288,12 @@ class AssistantService
             'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->words($userId, $best['tool'], $norm, $rest),
             // Lane content-tools (W-0640): the content tools read the project, the part, the shape and the language from the person's own words.
             'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => ['text' => $message],
+            // Lane publish-tools (W-0647): the deck and post tools read the project, the note, the platform and the time from the person's own words.
+            'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue' => ['text' => $message],
+            // Lane watches (W-0737): the watch commands read the person's whole words.
+            'wch_watches' => ['text' => $message],
+            // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
+            'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             default => [],
         };
 
@@ -490,6 +532,10 @@ class AssistantService
         if (in_array($toolId, Content\ContentTools::TOOLS, true)) {
             $args = app(Content\ContentTools::class)->prepared($userId, $toolId, $args, $this->screen);
         }
+        // Lane publish-tools (W-0647): the values are read from the words, the note or the project in front, so the card shows every value.
+        if (in_array($toolId, Publish\PublishTools::TOOLS, true)) {
+            $args = app(Publish\PublishTools::class)->prepared($userId, $toolId, $args, $this->screen);
+        }
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
             return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
         }
@@ -574,6 +620,10 @@ class AssistantService
         if ((string) $a->tool === CodingAgent::WRITE_TOOL) {
             // W-0564 - a write the coding agent proposed. A queued job writes the file and records the result.
             return app(CodingAgent::class)->approvedWrite($approvalId);
+        }
+        // Lane brain-voices (W-0732): the person said yes to asking another of their connections. It answers the request now.
+        if ((string) $a->tool === Brain\BrainOffer::TOOL) {
+            return app(Brain\BrainOffer::class)->approved($approvalId);
         }
         $d = $this->access->call($userId, (string) $a->tool);
         if (! $d['allowed']) {
@@ -749,6 +799,16 @@ When the person tells you a lasting fact about themselves that will help later, 
             'ctl_translate' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'language' => ['type' => 'string', 'description' => 'The language to translate into, by its English name or its code, for example Spanish or es'], 'file' => ['type' => 'string', 'description' => 'The name of the caption file or transcript. Leave out for the newest caption file']],
             'ctl_status' => ['project' => ['type' => 'string', 'description' => 'The full name of one video project, or "this". Leave out for every project']],
             'ctl_prepare' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'recording' => ['type' => 'string', 'description' => 'The name of the recording. Leave out for the newest recording']],
+            // Lane publish-tools (W-0647).
+            'ptl_deck' => ['concept' => ['type' => 'string', 'description' => 'What the deck is about, in the person\'s own words. Leave out when the deck is built from a note'], 'note' => ['type' => 'string', 'description' => 'The title of one of the person\'s notes to build from, or "this" for the note in front'], 'project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out to make a new project named from the concept']],
+            'ptl_drafts' => ['project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out when the person has one project']],
+            'ptl_schedule' => ['platform' => ['type' => 'string', 'description' => 'The platform of the post, for example Mastodon or YouTube'], 'time' => ['type' => 'string', 'description' => 'When to publish, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'post' => ['type' => 'string', 'description' => 'A few words of the text of the post. Needed only when there is more than one draft for that platform']],
+            // Lane watches (W-0737).
+            'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
+            // Lane network-voice (W-0738).
+            'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
+            'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],
+            'nvc_ap' => ['device' => ['type' => 'string', 'description' => 'The name of the device as the network knows it, for example phone']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

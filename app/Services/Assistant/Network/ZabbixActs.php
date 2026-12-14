@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Services\Assistant\Network;
+
+use App\Services\Monitoring\MonitorReadFailed;
+use App\Services\Monitoring\ZabbixAdapter;
+use Illuminate\Http\Client\PendingRequest;
+
+/**
+ * Lane network-voice (W-0738): the Zabbix calls of the assistant tools, in one place.
+ *
+ * UNVERIFIED: the method names, parameters and fields below follow the Zabbix API reference of
+ * version 6 and 7 (event.acknowledge, item.get, history.get, trend.get, JSON-RPC 2.0 at
+ * api_jsonrpc.php, the API token as a bearer token). They were not tried against a real Zabbix
+ * server. Change them here, and only here, when a real server answers differently.
+ *
+ * The client comes from Integrations::client: the owner's own address and API token. The only
+ * change these calls make in Zabbix is the acknowledgement a person approved on a card.
+ */
+class ZabbixActs
+{
+    /** The action bits of event.acknowledge: 2 acknowledges the event, 4 adds a message. */
+    public const ACK_ACTION = 2 | 4;
+
+    /** The fields of one item in the item.get answer. */
+    public const ITEM_FIELDS = ['id' => 'itemid', 'name' => 'name', 'units' => 'units', 'type' => 'value_type'];
+
+    /** The value types that hold numbers: 0 is a decimal number, 3 is a whole number. The others hold text. */
+    public const NUMERIC_TYPES = [0, 3];
+
+    /** The fields of one history row and of one trend row. A trend row gives the average of one hour. */
+    public const HISTORY_FIELDS = ['clock' => 'clock', 'value' => 'value'];
+
+    public const TREND_FIELDS = ['clock' => 'clock', 'value' => 'value_avg'];
+
+    /**
+     * Acknowledges one problem with a note. True when Zabbix names the event in its answer.
+     */
+    public function acknowledge(PendingRequest $client, string $eventId, string $note): bool
+    {
+        $result = $this->call($client, 'event.acknowledge', ['eventids' => [$eventId], 'action' => self::ACK_ACTION, 'message' => mb_substr($note, 0, 2000)]);
+        $ids = array_map('strval', (array) ($result['eventids'] ?? []));
+
+        return in_array($eventId, $ids, true);
+    }
+
+    /**
+     * The items whose name holds the words, at most $limit, with their host.
+     *
+     * @return list<array{id: string, name: string, units: string, type: int, host: string}>
+     */
+    public function items(PendingRequest $client, string $words, int $limit): array
+    {
+        $f = self::ITEM_FIELDS;
+        $rows = $this->call($client, 'item.get', [
+            'output' => array_values($f), 'selectHosts' => ['host', 'name'], 'search' => ['name' => $words],
+            'monitored' => true, 'sortfield' => 'name', 'limit' => max(1, $limit),
+        ]);
+        $out = [];
+        foreach ($rows as $row) {
+            if (! is_array($row) || (string) ($row[$f['id']] ?? '') === '') {
+                continue;
+            }
+            $host = $row['hosts'][0] ?? [];
+            $out[] = [
+                'id' => (string) $row[$f['id']], 'name' => mb_substr((string) ($row[$f['name']] ?? ''), 0, 200), 'units' => mb_substr((string) ($row[$f['units']] ?? ''), 0, 20),
+                'type' => (int) ($row[$f['type']] ?? -1), 'host' => mb_substr((string) ($host['name'] ?? ($host['host'] ?? '')), 0, 160),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * The numbers of one item between two times, oldest first, at most $limit. Trends give one
+     * average for each hour and suit a day or a week. History gives each reading and suits an hour.
+     *
+     * @return list<array{0: int, 1: float}>  pairs of time (seconds) and value
+     */
+    public function series(PendingRequest $client, array $item, int $from, int $till, int $limit, bool $trends): array
+    {
+        $limit = max(1, $limit);
+        if ($trends) {
+            $f = self::TREND_FIELDS;
+            $rows = $this->call($client, 'trend.get', ['output' => ['itemid', 'clock', 'value_min', 'value_avg', 'value_max'], 'itemids' => [$item['id']],
+                'time_from' => $from, 'time_till' => $till, 'limit' => $limit]);
+        } else {
+            $f = self::HISTORY_FIELDS;
+            // The newest readings first, so a limit that bites keeps the end of the range, which holds the latest value.
+            $rows = $this->call($client, 'history.get', ['output' => 'extend', 'history' => (int) $item['type'], 'itemids' => [$item['id']],
+                'time_from' => $from, 'time_till' => $till, 'sortfield' => 'clock', 'sortorder' => 'DESC', 'limit' => $limit]);
+        }
+        $out = [];
+        foreach (array_slice($rows, 0, $limit) as $row) {
+            if (! is_array($row) || ! is_numeric($row[$f['clock']] ?? null) || ! is_numeric($row[$f['value']] ?? null)) {
+                continue;
+            }
+            $out[] = [(int) $row[$f['clock']], (float) $row[$f['value']]];
+        }
+        usort($out, fn ($a, $b) => $a[0] <=> $b[0]);
+
+        return $out;
+    }
+
+    /**
+     * One JSON-RPC call. A refusal or an error answer throws with a plain sentence that never holds the token.
+     *
+     * @return array<mixed>
+     */
+    private function call(PendingRequest $client, string $method, array $params): array
+    {
+        $r = $client->post(ZabbixAdapter::ENDPOINT, ['jsonrpc' => '2.0', 'method' => $method, 'params' => $params, 'id' => 1]);
+        if (! $r->successful()) {
+            throw new MonitorReadFailed('Zabbix answered with '.$r->status().'.');
+        }
+        $result = $r->json('result');
+        if (! is_array($result)) {
+            throw new MonitorReadFailed('Zabbix refused the request. Check the API token and its rights.');
+        }
+
+        return $result;
+    }
+}

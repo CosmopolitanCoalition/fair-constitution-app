@@ -44,6 +44,8 @@ class Launcher
         ['id' => 'services', 'path' => '/connections/services', 'group' => 'system', 'glyph' => '⚙'],
         ['id' => 'settings', 'path' => '/settings', 'group' => 'system', 'glyph' => '⚙'],
         ['id' => 'display', 'path' => '/display/home', 'group' => 'system', 'glyph' => '▤'],
+        // Lane layouts-undo (W-0734): the screens page, with its layouts of tiles.
+        ['id' => 'screens', 'path' => '/display/screens', 'group' => 'system', 'glyph' => '▦'],
     ];
 
     /** @var array<string, bool> route answers of this request, by path */

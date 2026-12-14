@@ -29,8 +29,9 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import apps, audio, failures, listening, rooms, screen, speaker, wyoming
+from . import apps, audio, failures, listening, modes, rooms, screen, sounds, speaker, voices, wakewords, wyoming
 from .config import STATE_DIR, api_key, asset, settings
+from . import notices  # lane notifier (W-0736)
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
 STATE = os.path.join(STATE_DIR, "loop.json")
@@ -79,7 +80,20 @@ def fault(code, speak=True, mic=None):
     log("failure:", code)
     publish("error", reply=text, mic=mic, fault=code)
     if speak and code != "tts_down":
-        say(text)
+        confirm({"speech": text, "fault": code})   # lane voice-sounds: the error sound, then the sentence
+
+
+def confirm(answer):
+    """Lane voice-sounds (W-0731): plays the sound the node chose and says the sentence it chose.
+    A device, media or screen action that worked only plays the done sound."""
+    sound, text = sounds.plan(answer)
+    sounds.deliver(sound, text, sounds.play, lambda t: say(t, answer.get("voice")))
+
+
+def cue(name, sentence=""):
+    """Lane voice-sounds (W-0731): a sound the loop decides by itself, with the sentence when the choices ask for it."""
+    sound, text = sounds.local(name, sentence)
+    sounds.deliver(sound, text, sounds.play, say)
 
 
 def thresholds():
@@ -97,9 +111,10 @@ def quiet_zone():
     return time.time() - SPOKE["end"] < 1.5
 
 
-def say(text):
+def say(text, voice=None):
+    """Says the text. voice is the voice of the brain that answered (brain-voices lane), or None."""
     SPOKE["text"], SPOKE["t"] = text, time.time()
-    audio.speak(text)
+    audio.speak(text, voice)
 
 
 def echo_of(text, spoken):
@@ -169,31 +184,30 @@ class Mic:
                 return
 
 
-class Detectors:
-    """Wake word models from the wakewords folder. Default: Hey Jarvis only."""
+class Detectors(wakewords.Bank):
+    """Lane voice-sounds (W-0743): the model trained on the box name and every alias (wakewords.py).
+    Each word that loads wakes the box. A missing model is logged and reported in a plain sentence.
+    The words that work are sent to the node once each time they change, for the settings page."""
+    SENT = {"report": None}
+
     def __init__(self):
         from pymicro_wakeword import MicroWakeWord, MicroWakeWordFeatures
-        self._cls, self._feat = MicroWakeWord, MicroWakeWordFeatures
-        self.last = ""
-        self.reset()
+        super().__init__(MicroWakeWord, MicroWakeWordFeatures, settings(), log=log)
 
     def reset(self):
-        self.models = {}
-        for n in settings()["wake_words"]:
-            try:
-                self.models[n] = self._cls.from_config(config_path=asset("wakewords", n + ".json"))
-            except Exception as e:
-                log("wake word model %s not loaded: %s" % (n, e))
-        self.feats = self._feat()
+        self.cfg = settings()
+        super().reset()
+        if self.report != Detectors.SENT["report"]:
+            Detectors.SENT["report"] = self.report
+            body = dict(self.report)
+            threading.Thread(target=lambda: _report_words(body), daemon=True).start()
 
-    def feed(self, chunk, cutoff):
-        hit = False
-        for x in self.feats.process_streaming(chunk):
-            for n, m in self.models.items():
-                m.probability_cutoff = cutoff
-                if m.process_streaming(x):
-                    hit, self.last = True, n
-        return hit
+
+def _report_words(body):
+    try:
+        screen.post("wake-words", body)
+    except Exception as e:
+        log("wake words not reported:", type(e).__name__)
 
 
 def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", window=None):
@@ -266,12 +280,13 @@ class Phrases:
 
     def _one(self, pcm):
         port = settings()["live_port"]
+        hint = modes.prompt()   # assistant-modes lane: the words of the display's mode are heard first
         if port:
             try:
-                return wyoming.transcribe(pcm + bytes(RATE), port=port)   # half a second of quiet flushes the last word
+                return wyoming.transcribe(pcm + bytes(RATE), port=port, prompt=hint)   # half a second of quiet flushes the last word
             except Exception as e:
                 log("streaming speech to text failed:", type(e).__name__)
-        return wyoming.transcribe(pcm)
+        return wyoming.transcribe(pcm, prompt=hint)
 
     def _run(self):
         while True:
@@ -307,7 +322,7 @@ DICTATE_END = re.compile(r"[\s,.]*\b(stop listening|end dictation|stop dictating
 
 def dictate(mic):
     """Each pause is written down. A stop phrase or two long quiets end it. The text becomes a scratch note."""
-    say("I am listening. Say end dictation when you are done.")
+    cue("dictation_start", "I am listening. Say end dictation when you are done.")
     while quiet_zone():
         time.sleep(0.2)
     mic.drain()
@@ -331,6 +346,7 @@ def dictate(mic):
             break
     full = " ".join(w for w in words if w).strip()
     publish("idle", full)
+    cue("dictation_end")
     if not full:
         say("I heard nothing to write down.")
         return
@@ -367,14 +383,15 @@ def route(text, wakeless=False):
     except urllib.error.HTTPError as e:
         log("route: statecraft answered HTTP", e.code)
         code = failures.for_http(e.code)
-        return {"speech": failures.sentence(code), "follow": False, "window": 0, "fault": code, "ignored": False}
+        return {"speech": failures.sentence(code), "follow": False, "window": 0, "fault": code, "ignored": False, "confirm": None}
     except Exception as e:
         log("route: statecraft not reachable:", type(e).__name__)
         code = failures.for_exception(e)
-        return {"speech": failures.sentence(code), "follow": False, "window": 0, "fault": code, "ignored": False}
+        return {"speech": failures.sentence(code), "follow": False, "window": 0, "fault": code, "ignored": False, "confirm": None}
+    modes.take(j)   # assistant-modes lane: every answer carries the mode of the display when it changed
     if j.get("mode") == "ignored":
         log("route: words without the wake word were not an answer")
-        return {"speech": "", "follow": False, "window": 0, "fault": None, "ignored": True}
+        return {"speech": "", "follow": False, "window": 0, "fault": None, "ignored": True, "confirm": None}
     speech = (j.get("speech") or "").strip()
     target = j.get("open")
     if target:
@@ -386,7 +403,9 @@ def route(text, wakeless=False):
     HISTORY.append({"role": "assistant", "text": speech})
     log("route: %s, %d words" % (j.get("mode", "?"), len(speech.split())))
     code = j.get("fault") if j.get("fault") in failures.SENTENCES else None
-    return {"speech": speech, "follow": bool(j.get("follow")), "window": int(j.get("approval_window") or 0), "fault": code, "ignored": False}
+    return {"speech": speech, "follow": bool(j.get("follow")), "window": int(j.get("approval_window") or 0), "fault": code, "ignored": False,
+            "confirm": j.get("confirm") if isinstance(j.get("confirm"), dict) else None,
+            "voice": voices.pick(j)}
 
 
 def turn(mic, first, window=0):
@@ -399,15 +418,20 @@ def turn(mic, first, window=0):
         audio.stop_speech()
         time.sleep(0.25)
     if first:
+        modes.fetch()   # assistant-modes lane: the mode of the display, for the primed words and dictation
         publish("listening")
-        audio.chime(True)
+        if not sounds.play("wake"):   # lane voice-sounds: the made wake sound, else the older chime
+            audio.chime(True)
     else:
         while quiet_zone():
             time.sleep(0.2)
         time.sleep(0.8 if not window else 0.2)
     mic.drain()
+    dictating = modes.dictating() and not window   # assistant-modes lane: every phrase is text, only the end words act
     if window:
         wait = float(window)
+    elif dictating and not first:
+        wait = float(cfg["dictate_wait_s"])
     else:
         wait = cfg["wait_s"] if first else float(cfg["followup_s"])
     silence = int(cfg["silence_ms"])
@@ -427,10 +451,11 @@ def turn(mic, first, window=0):
         log("turn: nothing heard")
         return done
     norm = re.sub(r"\s+", " ", re.sub(r"[^a-z ]", "", text.lower())).strip()
-    if not window and (CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))):
+    if not window and not dictating and (CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))):
         log("cancel word: nothing sent")
         audio.stop_speech()
         publish("idle")
+        cue("acknowledge")
         return done
     spoke = SPOKE["text"] if time.time() - SPOKE["t"] < 45 else ""
     quiet_wake = first and not audio.speaking()
@@ -440,18 +465,18 @@ def turn(mic, first, window=0):
         return done
     log("heard: %d words" % len(text.split()))
     publish("thinking", text)
-    if not window and DICTATE.match(norm):
+    if not window and not dictating and DICTATE.match(norm):
         dictate(mic)
         return done
-    if not window and LEARN.match(norm):
+    if not window and not dictating and LEARN.match(norm):
         learn_voice(mic)
         return done
     if window:   # the wait for a yes or no: nobody is asked who speaks, the session is the same
         LAST["pcm"] = b""
     else:
         ask_who()
-    reply = None if window else local_intent(norm)
-    ans = {"speech": reply, "follow": False, "window": 0, "fault": None, "ignored": False}
+    reply = None if (window or dictating) else local_intent(norm)
+    ans = {"speech": reply, "follow": False, "window": 0, "fault": None, "ignored": False, "confirm": None}
     if reply is None:
         t_rt = time.time()
         ans = route(text, wakeless=bool(window))
@@ -463,12 +488,16 @@ def turn(mic, first, window=0):
         publish("error", text, failures.sentence(ans["fault"]), fault=ans["fault"])
         if ans["speech"]:
             rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
-            say(ans["speech"])
+            confirm(ans)   # lane voice-sounds: the error sound, then the sentence
         return dict(done, fault=ans["fault"])
-    if ans["speech"]:
-        publish("speaking", text, ans["speech"])
-        rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
-        say(ans["speech"])
+    if ans["speech"] or ans["confirm"]:
+        # lane voice-sounds: a sound, a sentence or both, as the node chose. The screen shows speaking only when a sentence is said.
+        sound, said = sounds.plan(ans)
+        if ans["speech"]:
+            publish("speaking" if said else "idle", text, ans["speech"])
+            rooms.answer(ROOM["turn"], ans["speech"])   # room-behaviour lane: the answer shows on this room's screen
+        # brain-voices lane: the sentence is said in the voice of the brain that answered
+        sounds.deliver(sound, said, sounds.play, lambda t: say(t, ans.get("voice")))
     return {"follow": ans["follow"], "window": ans["window"], "fault": None}
 
 
@@ -535,12 +564,14 @@ def wait_speech_end(mic, det, show=True):
 
 def main():
     cfg = settings()
-    log("statecraft voice loop starting (wake words %s, cutoff %.2f, microphone %s)" % (",".join(cfg["wake_words"]), cfg["wake_cutoff"], audio.mic_source()))
+    log("statecraft voice loop starting (wake words %s, cutoff %.2f, microphone %s)" % (",".join(wakewords.names(cfg)), cfg["wake_cutoff"], audio.mic_source()))
     api_key()   # fails early and clearly if the key file is missing
     mic, det = Mic(), Detectors()
     audio.ON_FAIL["fn"] = lambda code: fault(code, speak=False)
+    voices.start()   # brain-voices lane: tell the node which voices this box has
     publish("idle")
     last_end = 0.0
+    notices.start()   # lane notifier (W-0736): ask the node for lines to say
     mic_lost = False
     while True:
         c = mic.get(1.0)
@@ -562,6 +593,10 @@ def main():
             f = FLOOR["v"]
             FLOOR["v"] = (0.9 * f + 0.1 * r) if r < f else (0.97 * f + 0.03 * r) if r < f * 1.5 else (0.9995 * f + 0.0005 * r)
         finish_room()
+        # Lane notifier (W-0736): a notifier line is said when no request runs. The node already held it through quiet hours.
+        if not woke and not sp:
+            for line in notices.due():
+                say(line)
         if not woke or time.time() - last_end < 1.5:
             continue
         # room-behaviour lane (W-0563): an interruption keeps this room's turn. A new wake word asks
@@ -611,7 +646,8 @@ def main():
                     continue
                 if not res["follow"]:   # the answer asked nothing: the microphone closes
                     break
-                if float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"]):
+                # assistant-modes lane: a dictation keeps the microphone open until its end words or a long quiet.
+                if not modes.dictating() and (float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"])):
                     break
         finally:
             # The return step always runs: the room's sound comes back after the answer is read.

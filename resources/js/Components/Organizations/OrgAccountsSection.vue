@@ -5,7 +5,7 @@
  * sets what it may be used for, removes it and reads its use log. An officer or a staff member runs a test.
  * Anybody else sees one line that says members see this. No secret is ever sent to this page.
  */
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Card from '@/Components/Ui/Card.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -44,13 +44,22 @@ async function call(path, options, done) {
 }
 
 async function add() {
-    const j = await call('', json('POST', { service: form.service, name: form.name, config: form.config, client_secret: form.client_secret, uses: form.uses }), t('c_personal.oac_added'));
+    const isKey = service.value?.kind === 'key'; // lane post-org-join
+    const j = await call('', json('POST', { service: form.service, name: form.name, config: form.config, client_secret: form.client_secret, uses: form.uses }),
+        isKey ? t('c_personal.poj_key_added') : t('c_personal.oac_added'));
+    // Lane post-org-join: the key is never sent back, so the form forgets it at once.
+    if (j) { form.name = ''; form.client_secret = ''; form.config = {}; }
     if (j && j.start) {
-        form.name = ''; form.client_secret = ''; form.config = {};
         // The sign-in happens at the provider. The provider sends the officer back to the organization page.
         window.location.assign(j.start);
     }
 }
+// Lane post-org-join: a key service starts with the uses it serves (posting, or streaming).
+function pickService() {
+    form.config = {};
+    if (service.value?.uses) form.uses = [...service.value.uses];
+}
+watch(() => form.service, pickService);
 function signIn(a) { window.location.assign(`${base}/${a.id}/connect`); }
 function saveUses(a) { call(`/${a.id}`, json('PATCH', { uses: edits[a.id] || [] }), t('c_personal.oac_saved')); }
 function remove(a) {
@@ -100,8 +109,9 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <template v-else>{{ t('c_personal.oac_nothing_allowed') }}</template>
                     </p>
                     <div class="cluster">
-                        <button v-if="view.can_use && a.connected" type="button" class="btn btn--secondary" :disabled="busy" @click="check(a)">{{ t('c_personal.oac_check') }}</button>
-                        <button v-if="view.can_manage" type="button" class="btn btn--secondary" :disabled="busy" @click="signIn(a)">{{ a.connected ? t('c_personal.oac_sign_in_again') : t('c_personal.oac_sign_in') }}</button>
+                        <button v-if="view.can_use && a.connected && a.kind !== 'key'" type="button" class="btn btn--secondary" :disabled="busy" @click="check(a)">{{ t('c_personal.oac_check') }}</button>
+                        <button v-if="view.can_manage && a.kind !== 'key'" type="button" class="btn btn--secondary" :disabled="busy" @click="signIn(a)">{{ a.connected ? t('c_personal.oac_sign_in_again') : t('c_personal.oac_sign_in') }}</button>
+                        <span v-if="a.kind === 'key'" class="muted">{{ t('c_personal.poj_key_kept') }}</span>
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="toggleLog(a)">{{ logs[a.id] ? t('c_personal.oac_hide_log') : t('c_personal.oac_show_log') }}</button>
                         <button v-if="view.can_manage" type="button" class="btn btn--ghost" :disabled="busy" @click="remove(a)">{{ t('c_personal.oac_remove') }}</button>
                     </div>
@@ -135,14 +145,15 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                 <h4>{{ t('c_personal.oac_add_title') }}</h4>
                 <p class="muted">{{ t('c_personal.oac_add_help') }}</p>
                 <label>{{ t('c_personal.oac_service') }}
-                    <select v-model="form.service" required @change="form.config = {}">
+                    <select v-model="form.service" required>
                         <option value="" disabled>{{ t('c_personal.oac_pick_service') }}</option>
                         <option v-for="s in view.services" :key="s.id" :value="s.id">{{ s.name }}</option>
                     </select>
                 </label>
                 <template v-if="service">
                     <p class="muted">{{ service.does }}</p>
-                    <p class="muted">{{ t('c_personal.oac_redirect_help') }} <code>{{ service.redirect_uri }}</code></p>
+                    <p v-if="service.redirect_uri" class="muted">{{ t('c_personal.oac_redirect_help') }} <code>{{ service.redirect_uri }}</code></p>
+                    <p v-else class="muted">{{ t('c_personal.poj_key_help') }}</p>
                     <label>{{ t('c_personal.oac_name') }} <input v-model="form.name" required maxlength="60" :placeholder="t('c_personal.oac_name_example')"></label>
                     <label v-for="f in service.fields" :key="f.key">{{ f.label }}
                         <input v-model="form.config[f.key]" :required="f.required" maxlength="300" autocomplete="off">
@@ -154,7 +165,7 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                         <legend>{{ t('c_personal.oac_uses_legend') }}</legend>
                         <label v-for="u in view.uses" :key="u.key"><input v-model="form.uses" type="checkbox" :value="u.key"> {{ useLabel(u.key) }}</label>
                     </fieldset>
-                    <button class="btn btn--primary" :disabled="busy">{{ t('c_personal.oac_add_and_sign_in') }}</button>
+                    <button class="btn btn--primary" :disabled="busy">{{ service.kind === 'key' ? t('c_personal.poj_add_key_account') : t('c_personal.oac_add_and_sign_in') }}</button>
                 </template>
             </form>
         </div>

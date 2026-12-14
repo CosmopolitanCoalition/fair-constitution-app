@@ -1,6 +1,10 @@
 [Unit]
-Description=Statecraft room device control (volume, microphone, camera)
+Description=Statecraft room device control (volume, microphone, camera, USB drives, Bluetooth)
 After=network-online.target pipewire.service
+# Lane display-box (W-0741): drives use udisks2 (udisksctl) and Bluetooth uses BlueZ (bluetoothctl).
+# Both are standard packages of the box. The service runs as the person signed in at the display,
+# so udisks lets it mount a removable drive of that seat without a password prompt.
+Wants=udisks2.service bluetooth.service
 
 [Service]
 ExecStart=/usr/bin/python3 %h/statecraft-voice/app/device-control/device_control.py

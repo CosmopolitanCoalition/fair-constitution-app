@@ -103,6 +103,15 @@ export const PAGE_LEARN = {
     'broadcast-send': { controls: ['c_personal.pbr_start', 'c_personal.pbr_paste_title', 'c_personal.pbr_running_title'], go: ['workspace-services'] },
     'device-pair': { controls: ['c_personal.dvs_pair_step_2', 'c_personal.dvs_pair_step_3', 'c_personal.dvs_pair_again'], go: ['settings-interfaces'], guide: 'assistant-tv' },
     'device-car': { controls: ['c_personal.dvs_car_lead', 'c_personal.dvs_car_send'], go: ['settings-interfaces'], guide: 'assistant-app' },
+    'settings-notifier': { controls: ['c_personal.ntf_save', 'c_personal.ntf_presence_mark_home', 'c_personal.ntf_record_refresh'], go: ['settings-watches', 'settings-notifications'] },
+    'settings-watches': { controls: ['c_personal.wch_new_save', 'c_personal.wch_cancel', 'c_personal.wch_refresh'], go: ['settings-notifier'] },
+    'settings-voice-sounds': { controls: ['c_personal.vsn_save', 'c_personal.vsn_save_room', 'c_personal.vsn_refresh'], go: ['household', 'settings-sound'] },
+    'settings-assistant-voices': { controls: ['c_personal.bvc_voice_label', 'c_personal.bvc_name_label'], go: ['assistant-keys', 'settings-sound'] },
+    'settings-assistant-modes': { controls: ['c_personal.amd_use_here', 'c_personal.amd_add', 'c_personal.amd_edit'], go: ['display-screens'] },
+    'machines': { controls: ['c_personal.mon_read_now', 'c_personal.mon_save', 'c_personal.mon_client_mark'], go: ['workspace-services', 'settings-notifier'] },
+    'machines-graph': { controls: ['c_personal.nvc_none_title'], go: ['machines'] },
+    'display-screens': { controls: ['c_personal.lay_layouts', 'c_personal.lay_back', 'c_personal.lay_undo'], go: ['settings-assistant-modes', 'display-home'] },
+    'display-box': { controls: ['c_personal.dbx_save', 'c_personal.dbx_drive_eject', 'c_personal.dbx_bt_scan'], go: ['settings-interfaces', 'household'] },
 };
 
 /** The catalogue key part of a page id: dashes become underscores. */

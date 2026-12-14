@@ -18,7 +18,10 @@ DEFAULTS = {
     "piper_host": "127.0.0.1", "piper_port": 10200,
     "live_port": 10301,          # streaming speech to text for the words on screen; 0 turns it off
     "dictate_max_s": 600,        # longest dictation
-    "wake_words": ["hey_jarvis"],
+    "wake_words": ["hey_jarvis"],  # older setting: its names count as aliases (wakewords.py)
+    # Lane voice-sounds (W-0743): the model trained on the name of this box, and more words that also wake it.
+    "wake_model": "",
+    "wake_aliases": ["hey_jarvis"],
     "wake_cutoff": 0.8,          # probability needed to wake
     "wake_cutoff_speaking": 0.8,  # same while the assistant speaks: its own voice is echo cancelled
     "silence_ms": 1400,          # quiet that ends a request
@@ -33,6 +36,11 @@ DEFAULTS = {
     "miss_say": True,
     "speaker_wait_s": 8.0,       # wait for a tap on the screen when the speaker match is weak (W-0538); 0 does not wait
     "rooms": True,               # room-behaviour lane: ask the node which microphone answers and lower the room's sound
+    "voices_report_s": 3600,     # brain-voices lane: how often the installed voices are sent to the node; 0 = only at start
+    # Lane assistant-modes (W-0733): the mode of the display. The primed words of the mode go to speech to text as a hint.
+    "prime_stt": True,           # give the speech recognition the primed words of the mode
+    "prime_chars": 200,          # longest hint; Whisper reads about 220 tokens of hint at most
+    "dictate_wait_s": 12.0,      # in a dictation mode: wait this long for the next phrase before the microphone closes
 }
 
 

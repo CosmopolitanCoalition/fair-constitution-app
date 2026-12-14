@@ -7,6 +7,8 @@ import { useI18n } from 'vue-i18n';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 import TabGroupBar from '@/Components/Display/TabGroupBar.vue';
 import SpeakerPrompt from '@/Components/Display/SpeakerPrompt.vue'; // Lane people-at-screen (W-0538)
+import TouchGestureHost from '@/Components/Display/TouchGestureHost.vue'; // Lane display-box (W-0740)
+import DriveNotice from '@/Components/Display/DriveNotice.vue'; // Lane display-box (W-0741)
 import { remoteKeys } from '@/lib/remoteKeys';
 import { useDisplayIdle } from '@/composables/useDisplayIdle';
 import { JARVIS_GROUPS } from '@/registry/surfaces.js';
@@ -54,6 +56,9 @@ const clock = computed(() => now.value.toLocaleString(locale.value, { weekday: '
         <TabGroupBar />
         <!-- Lane people-at-screen (W-0538): who is speaking at this shared display, and what it asks first. -->
         <SpeakerPrompt v-if="page.props.kiosk" />
+        <!-- Lane display-box (W-0740, W-0741): edge swipes for the bars, a long press to close an open app, and the USB drive notice. -->
+        <TouchGestureHost v-if="page.props.kiosk" />
+        <DriveNotice v-if="page.props.kiosk" />
     </nav>
 </template>
 

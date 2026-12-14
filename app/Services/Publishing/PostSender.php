@@ -25,8 +25,11 @@ use Illuminate\Support\Facades\Schema;
  *   - the person who approved may still approve for the owner;
  *   - the check of the platform's rules finds no problem;
  *   - the files are still in the owner's media folder;
- *   - the account opens through the credential rail for the person who approved.
- * A post that changed after approval goes back to "waiting" with no approval.
+ *   - the account opens through the credential rail for the person who approved. An organization
+ *     account opens through OrgAccounts::key in the approver's name, for "post" (and "upload" when the
+ *     post carries files); its use log keeps each send.
+ * A post that changed after approval goes back to "waiting" with no approval. A post whose approver may
+ * no longer approve, or may no longer use the organization's account, fails and loses its approval.
  *
  * A send that fails with a sentence that allows a retry is tried again later, up to "max_attempts"
  * tries in all. Then the post stops in the state "failed" with a plain sentence. A send that stopped
@@ -98,7 +101,8 @@ class PostSender
             return $this->removeApproval($row, 'The post changed after it was approved. It needs a new approval.');
         }
         if ($approver === null || ! $this->posts->mayApprove($approver, (string) $row->owner_type, (string) $row->owner_id)) {
-            return $this->removeApproval($row, 'The person who approved this post may no longer approve for its owner. It needs a new approval.');
+            // Lane post-org-join: the send fails, the approval goes, and nothing is tried again until someone approves again.
+            return $this->failWithoutApproval($row, 'The person who approved this post may no longer approve for its owner, so nothing was sent. It needs a new approval.');
         }
 
         // The rules, again, just before it goes.
@@ -121,7 +125,9 @@ class PostSender
         }
         $credential = $this->accounts->open($row, $approverId);
         if (is_string($credential)) {
-            return $this->fail($row, $credential, false);
+            // Lane post-org-join: an approver who may no longer use the organization's account loses the approval too.
+            return in_array($credential, [PostAccounts::APPROVER_GONE, PostAccounts::APPROVER_LEFT], true)
+                ? $this->failWithoutApproval($row, $credential) : $this->fail($row, $credential, false);
         }
 
         try {
@@ -186,6 +192,22 @@ class PostSender
         $this->posts->event((string) $row->id, null, 'approval_removed', $sentence);
 
         return 'waiting';
+    }
+
+    /**
+     * Lane post-org-join. The send fails and the approval is removed: the post stops in the state "failed"
+     * with a plain sentence, and it is not tried again until a person who may approve it approves it again.
+     */
+    private function failWithoutApproval(object $row, string $sentence): string
+    {
+        $sentence = mb_substr($sentence, 0, 400);
+        DB::table(OutsidePosts::TABLE)->where('id', $row->id)->where('state', 'sending')->update([
+            'state' => 'failed', 'approved_by' => null, 'approved_at' => null, 'approved_hash' => null,
+            'lease_until' => null, 'next_attempt_at' => null, 'failure' => $sentence, 'updated_at' => now(),
+        ]);
+        $this->posts->event((string) $row->id, null, 'failed', $sentence);
+
+        return 'failed';
     }
 
     /** One failed try. With a retry and tries left, the post waits for the next try. Otherwise it stops. */

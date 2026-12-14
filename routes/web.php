@@ -59,6 +59,45 @@ Route::middleware('auth')->group(function () {
     Route::post('/app-notifications/ring', [$phn, 'ring'])->middleware('throttle:12,1,phn-ring')->name('app-notifications.ring');
     Route::get('/share-in', [$phn, 'share'])->middleware('throttle:60,1,phn-share')->name('share.in');
 });
+// Lane notifier (W-0736): the Notifier page of Settings. Quiet hours, digest times, channels per priority, the record, a test signal, home or away, and a call on the display.
+Route::middleware('auth')->prefix('settings/notifier')->group(function () {
+    $ntf = \App\Http\Controllers\Personal\NotifierController::class;
+    Route::get('/', [$ntf, 'page'])->name('settings.notifier');
+    Route::get('/data', [$ntf, 'data'])->middleware('throttle:60,1,ntf-data')->name('settings.notifier.data');
+    Route::put('/', [$ntf, 'save'])->middleware('throttle:30,1,ntf-save')->name('settings.notifier.save');
+    Route::post('/test', [$ntf, 'test'])->middleware('throttle:10,1,ntf-test')->name('settings.notifier.test');
+    Route::post('/presence', [$ntf, 'presence'])->middleware('throttle:30,1,ntf-presence')->name('settings.notifier.presence');
+    Route::post('/busy', [$ntf, 'busy'])->middleware('throttle:60,1,ntf-busy')->name('settings.notifier.busy');
+});
+// Lane watches (W-0737): the Watches page of Settings. The person's watches in one sentence each, a new watch from typed words, and cancel.
+Route::middleware('auth')->prefix('settings/watches')->group(function () {
+    $wch = \App\Http\Controllers\Personal\WatchesController::class;
+    Route::get('/', [$wch, 'page'])->name('settings.watches');
+    Route::get('/data', [$wch, 'data'])->middleware('throttle:60,1,wch-data')->name('settings.watches.data');
+    Route::post('/', [$wch, 'store'])->middleware('throttle:20,1,wch-store')->name('settings.watches.store');
+    Route::delete('/{id}', [$wch, 'cancel'])->whereUuid('id')->middleware('throttle:30,1,wch-cancel')->name('settings.watches.cancel');
+});
+
+// Lane monitoring (W-0724, W-0739): the Machines and network page. Zabbix problems, UniFi devices and the topology tree of the sources a person sees.
+Route::middleware('auth')->prefix('machines')->group(function () {
+    $mon = \App\Http\Controllers\Personal\MachinesController::class;
+    Route::get('/', [$mon, 'page'])->name('machines');
+    Route::get('/data', [$mon, 'data'])->middleware('throttle:60,1,mon-data')->name('machines.data');
+    Route::get('/{source}', [$mon, 'one'])->whereUuid('source')->middleware('throttle:60,1,mon-one')->name('machines.one');
+    Route::put('/{source}/priorities', [$mon, 'priorities'])->whereUuid('source')->middleware('throttle:30,1,mon-save')->name('machines.priorities');
+    Route::put('/{source}/owner', [$mon, 'owner'])->whereUuid('source')->middleware('throttle:30,1,mon-owner')->name('machines.owner');
+    Route::put('/{source}/networks', [$mon, 'networks'])->whereUuid('source')->middleware('throttle:30,1,mon-networks')->name('machines.networks');
+    Route::post('/{source}/clients/{client}/known', [$mon, 'known'])->whereUuid(['source', 'client'])->middleware('throttle:60,1,mon-known')->name('machines.known');
+    Route::post('/{source}/push-secret', [$mon, 'pushSecret'])->whereUuid('source')->middleware('throttle:10,1,mon-push-secret')->name('machines.push-secret');
+    Route::delete('/{source}/push-secret', [$mon, 'dropPush'])->whereUuid('source')->middleware('throttle:10,1,mon-push-drop')->name('machines.push-drop');
+    Route::post('/{source}/poll', [$mon, 'poll'])->whereUuid('source')->middleware('throttle:6,1,mon-poll')->name('machines.poll');
+});
+// Lane network-voice (W-0738): the line chart the assistant drew from the numbers of one Zabbix measure, on the asking person's screen.
+Route::middleware('auth')->prefix('machines/graph')->group(function () {
+    $nvc = \App\Http\Controllers\Personal\NetworkGraphController::class;
+    Route::get('/', [$nvc, 'page'])->name('machines.graph');
+    Route::get('/data', [$nvc, 'data'])->middleware('throttle:60,1,nvc-graph-data')->name('machines.graph.data');
+});
 
 // ── Game-as-OIDC-provider (K3-C.2) — the AUTHORIZE endpoint is the one OIDC route that needs the citizen's
 // session: behind `auth`, an unauthenticated player is sent to the game login (intended preserved) and
@@ -442,6 +481,22 @@ Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/shell/devices/act', [$s, 'deviceAct'])->middleware('throttle:60,1,jv-scp-device-act')->name('display.shell.devices.act');
 });
 
+// Lane display-box (W-0740, W-0741): the touch settings of displays, and the USB drives and Bluetooth of the display box.
+Route::middleware('auth')->prefix('display/box')->group(function () {
+    $dbx = \App\Http\Controllers\Personal\DisplayBoxController::class;
+    Route::get('/', [$dbx, 'page'])->name('display.box');
+    Route::get('/touch', [$dbx, 'touch'])->middleware('throttle:60,1,dbx-touch')->name('display.box.touch');
+    Route::put('/touch', [$dbx, 'saveTouch'])->middleware('throttle:20,1,dbx-touch-save')->name('display.box.touch.save');
+    Route::get('/drives', [$dbx, 'drives'])->middleware('throttle:60,1,dbx-drives')->name('display.box.drives');
+    Route::post('/drives/mount', [$dbx, 'mount'])->middleware('throttle:20,1,dbx-drive-mount')->name('display.box.drives.mount');
+    Route::post('/drives/eject', [$dbx, 'eject'])->middleware('throttle:20,1,dbx-drive-eject')->name('display.box.drives.eject');
+    Route::get('/drives/files', [$dbx, 'files'])->middleware('throttle:120,1,dbx-drive-files')->name('display.box.drives.files');
+    Route::get('/bluetooth', [$dbx, 'bluetooth'])->middleware('throttle:60,1,dbx-bt')->name('display.box.bluetooth');
+    Route::post('/bluetooth/scan', [$dbx, 'scan'])->middleware('throttle:10,1,dbx-bt-scan')->name('display.box.bluetooth.scan');
+    Route::post('/bluetooth/act', [$dbx, 'btAct'])->middleware('throttle:30,1,dbx-bt-act')->name('display.box.bluetooth.act');
+    Route::put('/guest-pairing', [$dbx, 'guestPairing'])->middleware('throttle:20,1,dbx-guest-pair')->name('display.box.guest_pairing');
+});
+
 // Lane people-at-screen (W-0538): each person's place on a display, who is speaking at it, and the person's own voice print.
 Route::middleware('auth')->group(function () {
     $pas = \App\Http\Controllers\Personal\PeopleAtScreenController::class;
@@ -455,9 +510,54 @@ Route::middleware('auth')->group(function () {
     Route::delete('/settings/voice-print', [$pas, 'delete'])->middleware('throttle:20,1,pas-print-delete')->name('settings.voice-print.delete');
 });
 
+// Lane voice-sounds (W-0731, W-0743): confirmation sounds and sentences for a person and a room, the wake words of each room box, and the sound files for a display.
+Route::middleware('auth')->group(function () {
+    $vsn = \App\Http\Controllers\Personal\VoiceSoundsController::class;
+    Route::get('/settings/voice-sounds', [$vsn, 'page'])->name('settings.voice-sounds');
+    Route::get('/settings/voice-sounds/data', [$vsn, 'data'])->middleware('throttle:60,1,jv-vsn-data')->name('settings.voice-sounds.data');
+    Route::put('/settings/voice-sounds', [$vsn, 'savePerson'])->middleware('throttle:30,1,jv-vsn-save')->name('settings.voice-sounds.save');
+    Route::put('/settings/voice-sounds/rooms/{room}', [$vsn, 'saveRoom'])->whereUuid('room')->middleware('throttle:30,1,jv-vsn-room')->name('settings.voice-sounds.room');
+    Route::get('/voice-sounds/{name}.wav', [$vsn, 'sound'])->where('name', 'wake|acknowledge|done|error|notice|dictation_start|dictation_end')->middleware('throttle:120,1,jv-vsn-sound')->name('voice-sounds.file');
+});
+
+// Lane brain-voices (W-0732, W-0744): the voice, the spoken name, the paid mark and the keep-loaded time of each brain of the person's assistant.
+Route::middleware('auth')->group(function () {
+    $bvc = \App\Http\Controllers\Personal\BrainVoicesController::class;
+    Route::get('/settings/assistant-voices', [$bvc, 'page'])->name('settings.assistant-voices');
+    Route::get('/settings/assistant-voices/data', [$bvc, 'data'])->middleware('throttle:60,1,bvc-data')->name('settings.assistant-voices.data');
+    Route::put('/settings/assistant-voices', [$bvc, 'save'])->middleware('throttle:30,1,bvc-save')->name('settings.assistant-voices.save');
+});
+
+// Lane assistant-modes (W-0733): the modes settings page, and the mode of this display by a key or by touch.
+Route::middleware('auth')->group(function () {
+    $amd = \App\Http\Controllers\Personal\AssistantModesController::class;
+    Route::get('/settings/assistant-modes', [$amd, 'page'])->name('settings.assistant-modes');
+    Route::get('/settings/assistant-modes/data', [$amd, 'data'])->middleware('throttle:60,1,amd-data')->name('settings.assistant-modes.data');
+    Route::put('/settings/assistant-modes/idle', [$amd, 'setIdle'])->middleware('throttle:10,1,amd-idle')->name('settings.assistant-modes.idle');
+    Route::put('/settings/assistant-modes/{key}', [$amd, 'save'])->where('key', '[a-z][a-z0-9_]{1,39}')->middleware('throttle:30,1,amd-save')->name('settings.assistant-modes.save');
+    Route::delete('/settings/assistant-modes/{key}', [$amd, 'remove'])->where('key', '[a-z][a-z0-9_]{1,39}')->middleware('throttle:30,1,amd-remove')->name('settings.assistant-modes.remove');
+    Route::put('/display/mode', [$amd, 'choose'])->middleware('throttle:60,1,amd-use')->name('display.mode.use');
+    Route::put('/display/mode/default', [$amd, 'setDefault'])->middleware('throttle:20,1,amd-default')->name('display.mode.default');
+    Route::post('/display/mode/touch', [$amd, 'touch'])->middleware('throttle:30,1,amd-touch')->name('display.mode.touch');
+});
+
 // Send to screen (W-0591): a screen takes its next act, once. The same call marks a paired screen as online.
 Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/acts/take', [\App\Http\Controllers\Device\ScreenActController::class, 'take'])->middleware('throttle:120,1,jv-sts-take')->name('display.acts.take');
+});
+
+// Lane layouts-undo (W-0734, W-0735): the screens page of a display (layouts of tiles), back to the earlier layout, and undo.
+Route::middleware('auth')->prefix('display')->group(function () {
+    $lay = \App\Http\Controllers\Personal\DisplayLayoutController::class;
+    Route::get('/screens', [$lay, 'show'])->name('display.screens');
+    Route::get('/layout', [$lay, 'state'])->middleware('throttle:120,1,lay-state')->name('display.layout');
+    Route::put('/layout', [$lay, 'setLayout'])->middleware('throttle:60,1,lay-set')->name('display.layout.set');
+    Route::put('/layout/viewport', [$lay, 'viewport'])->middleware('throttle:60,1,lay-viewport')->name('display.layout.viewport');
+    Route::put('/layout/focus', [$lay, 'focus'])->middleware('throttle:120,1,lay-focus')->name('display.layout.focus');
+    Route::post('/layout/back', [$lay, 'back'])->middleware('throttle:60,1,lay-back')->name('display.layout.back');
+    Route::put('/layout/tiles/{n}', [$lay, 'place'])->whereNumber('n')->middleware('throttle:60,1,lay-place')->name('display.layout.place');
+    Route::delete('/layout/tiles/{n}', [$lay, 'close'])->whereNumber('n')->middleware('throttle:60,1,lay-close')->name('display.layout.close');
+    Route::post('/undo', [$lay, 'undo'])->middleware('throttle:30,1,lay-undo')->name('display.undo');
 });
 
 // Room broadcasts: a person in a live room sends it out through this node's stream server.
@@ -915,7 +1015,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::get('/assistant/surfaces', [$n, 'surfaces'])->name('node.assistant.surfaces');
     // W-0523 - the assistant behind the drawer. W-0522 - every tool run passes AssistantAccess.
     Route::post('/assistant/chat', [\App\Http\Controllers\Node\AssistantChatController::class, 'chat'])
-        ->middleware('throttle:40,1')->name('node.assistant.chat');
+        // Lane voice-sounds (W-0731): a spoken turn on a display gets the confirm field (a sound, a sentence or both).
+        ->middleware(['throttle:40,1', \App\Http\Middleware\AttachVoiceConfirm::class.':display'])->name('node.assistant.chat');
     // W-0519 - the assistant from the first login: the first-login step, and the model the operator shares with everyone.
     Route::get('/assistant/start', [\App\Http\Controllers\Node\NodeAssistantController::class, 'start'])->name('node.assistant.start');
     Route::post('/assistant/start/done', [\App\Http\Controllers\Node\NodeAssistantController::class, 'finish'])->middleware('throttle:20,1,jv-node-assistant-start')->name('node.assistant.start.done');
@@ -1219,6 +1320,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/workspace/content/{id}/decks/{deck}/slides/{slide}', [$dk, 'removeSlide'])->whereUuid('id')->whereUuid('deck')->whereUuid('slide')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.slides.remove');
     Route::get('/workspace/content/{id}/decks/{deck}/slides/{slide}/picture', [$dk, 'picture'])->whereUuid('id')->whereUuid('deck')->whereUuid('slide')->middleware('throttle:600,1,dck-picture')->name('workspace.content.decks.slides.picture');
 });
+
+// Lane post-org-join: removing a whole deck asks for a confirmation and removes its slides in the same act.
+Route::middleware('auth')->delete('/workspace/content/{id}/decks/{deck}', \App\Http\Controllers\Personal\DeckRemoveController::class)
+    ->whereUuid('id')->whereUuid('deck')->middleware('throttle:30,1,poj-deck-remove')->name('workspace.content.decks.remove');
 
 // Lane player-gaps (W-0745): how a library file plays (directly, or from a browser-playable copy the media worker makes), and the copy of the person's own file.
 Route::middleware('auth')->group(function () {

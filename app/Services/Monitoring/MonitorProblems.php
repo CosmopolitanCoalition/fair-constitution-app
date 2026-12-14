@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Services\Monitoring;
+
+use App\Services\Notifier\Notifier;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Lane monitoring (W-0724): one Zabbix problem becomes one signal and one task, once.
+ *
+ * The problem row is written with insertOrIgnore on (source, problem id). Only the call that wrote
+ * the row raises the signal and opens the task, so a repeat poll, or a push and a poll of the same
+ * problem, never make a second task. The host is the correlation key of the signal, so the
+ * notifier folds a flood of problems from one machine into one summary.
+ *
+ * When the problem ends, the task is closed (or noted when someone closed it already) and a
+ * priority 3 signal says it is fixed.
+ */
+class MonitorProblems
+{
+    public function __construct(private readonly Notifier $notifier, private readonly MonitorTasks $tasks) {}
+
+    /**
+     * Records one open problem. Returns true when it was new.
+     *
+     * @param  array{id: string, host: string, name: string, severity: int}  $p
+     */
+    public function seen(object $source, array $p, string $heardBy = 'poll'): bool
+    {
+        $priority = MonitorSources::priorities($source)[(string) $p['severity']] ?? 2;
+        $host = $p['host'] !== '' ? $p['host'] : 'Unknown machine';
+        $name = $p['name'] !== '' ? $p['name'] : 'A problem';
+        $id = (string) Str::uuid();
+        $wrote = DB::table('monitor_problems')->insertOrIgnore([
+            'id' => $id, 'source_id' => $source->id, 'external_id' => mb_substr($p['id'], 0, 64), 'host' => mb_substr($host, 0, 160),
+            'name' => mb_substr($name, 0, 240), 'severity' => $p['severity'], 'priority' => $priority, 'status' => 'open',
+            'heard_by' => $heardBy, 'opened_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        if ($wrote !== 1) {
+            return false;
+        }
+        if ($priority === 0) {
+            // The owner ignores this level: the problem is listed on the page, with no signal and no task.
+            return true;
+        }
+        $title = mb_substr($host.': '.$name, 0, 160);
+        $signal = self::raise($this->notifier, $source, $priority, $title, 'Zabbix reports a problem on '.$host.'.', 'host:'.mb_substr($host, 0, 100));
+        $task = $this->tasks->open($source, 'Fix: '.$name.' on '.$host, 'Zabbix reported this problem. The task closes when Zabbix says it is resolved.', $priority);
+        DB::table('monitor_problems')->where('id', $id)->update(['task_id' => $task, 'signal_id' => $signal, 'updated_at' => now()]);
+
+        return true;
+    }
+
+    /** Marks one problem as ended. Returns true when it was open. */
+    public function ended(object $source, string $externalId): bool
+    {
+        $row = DB::table('monitor_problems')->where('source_id', $source->id)->where('external_id', $externalId)->where('status', 'open')->first();
+        if (! $row) {
+            return false;
+        }
+        $changed = DB::table('monitor_problems')->where('id', $row->id)->where('status', 'open')
+            ->update(['status' => 'resolved', 'resolved_at' => now(), 'updated_at' => now()]);
+        if ($changed !== 1) {
+            return false;
+        }
+        if ($row->task_id) {
+            $this->tasks->close((string) $row->task_id, 'Zabbix says this problem was resolved at '.now()->toIso8601String().'.');
+        }
+        if ((int) $row->priority > 0) {
+            self::raise($this->notifier, $source, 3, mb_substr('Fixed: '.$row->host.': '.$row->name, 0, 160), '', 'host:'.mb_substr((string) $row->host, 0, 100));
+        }
+
+        return true;
+    }
+
+    /**
+     * Raises one signal to the owner of a source: the household, or the person. An organization's
+     * signals go to the person who made the connection, as the notifier has no organization audience.
+     */
+    public static function raise(Notifier $notifier, object $source, int $priority, string $title, string $body, string $key): ?string
+    {
+        if ($priority < 1 || $priority > 3) {
+            return null;
+        }
+        $household = $source->owner_type === 'household';
+
+        return $notifier->signal('monitoring', $household ? 'household' : 'person', $household ? (string) $source->owner_id : (string) $source->user_id,
+            $priority, $title, $body, $key);
+    }
+}

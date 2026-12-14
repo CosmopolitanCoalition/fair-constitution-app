@@ -36,6 +36,12 @@ class AssistantTools
         'mus_find', 'mus_play', 'mus_control',
         // Lane content-tools (W-0640).
         'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare',
+        // Lane publish-tools (W-0647).
+        'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue',
+        // Lane watches (W-0737).
+        'wch_watches',
+        // Lane network-voice (W-0738).
+        'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -88,6 +94,10 @@ class AssistantTools
         // Lane content-tools (W-0640): the content tools check the project, the worker, the program and the values before the card.
         if (in_array($toolId, Content\ContentTools::TOOLS, true)) {
             return app(Content\ContentTools::class)->missing($userId, $toolId, $args);
+        }
+        // Lane publish-tools (W-0647): the deck and post tools check the project, the note, the accounts, the post and the time before the card.
+        if (in_array($toolId, Publish\PublishTools::TOOLS, true)) {
+            return app(Publish\PublishTools::class)->missing($userId, $toolId, $args);
         }
         if ($toolId !== 'schedule') {
             return null;
@@ -234,6 +244,12 @@ class AssistantTools
             'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->run($userId, $permit->toolId, $args),
             // Lane content-tools (W-0640): start a cut, a translation or a preparation after approval, or say where each video project stands.
             'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => app(Content\ContentTools::class)->run($userId, $permit->toolId, $args),
+            // Lane publish-tools (W-0647): build a deck, draft posts or set the time of a draft after approval, or read the post queue. Nothing is approved or sent here.
+            'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue' => app(Publish\PublishTools::class)->run($userId, $permit->toolId, $args),
+            // Lane watches (W-0737): make, list and cancel the person's own watches, from the person's words.
+            'wch_watches' => app(\App\Services\Watches\SpokenWatches::class)->tool($userId, $args),
+            // Lane network-voice (W-0738): the open Zabbix problems, an acknowledgement from an approved card, a graph, and the access point of a device.
+            'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => app(Network\NetworkTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         });
     }

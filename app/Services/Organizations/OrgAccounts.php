@@ -94,10 +94,12 @@ class OrgAccounts
                     'key' => (string) $f['key'], 'label' => (string) ($f['label'] ?? $f['key']), 'required' => (bool) ($f['required'] ?? false),
                 ], $p['fields'] ?? [])),
                 'redirect_uri' => OAuthAccounts::redirectUri((string) $p['id']),
+                'kind' => 'oauth', // lane post-org-join: a sign-in at the provider
             ];
         }
 
-        return $out;
+        // Lane post-org-join: the services added with a key or a bot token, after the sign-in services.
+        return array_merge($out, OrgKeyServices::all());
     }
 
     // ── Who ──────────────────────────────────────────────────────────────────────────────────
@@ -188,7 +190,7 @@ class OrgAccounts
             ->filter(fn ($r) => in_array($use, self::decodeUses($r->uses), true))
             ->map(fn ($r) => [
                 'id' => (string) $r->id, 'name' => (string) $r->name, 'service' => (string) $r->provider,
-                'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? $r->provider),
+                'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? OrgKeyServices::nameOf((string) $r->provider) ?? $r->provider),
             ])->values()->all();
     }
 
@@ -204,6 +206,10 @@ class OrgAccounts
     {
         if (! $this->has('org_accounts') || ! $this->mayManage($by, $organizationId)) {
             return ['ok' => false, 'code' => 403, 'message' => self::OFFICERS_ONLY];
+        }
+        // Lane post-org-join: a service added with a key or a bot token has no sign-in step.
+        if (OrgKeyServices::find($service) !== null) {
+            return $this->addKey($by, $organizationId, $service, $name, $config, $clientSecret, $uses);
         }
         $offered = in_array($service, array_column(self::services(), 'id'), true);
         $provider = $offered ? Integrations::provider($service) : null;
@@ -277,6 +283,9 @@ class OrgAccounts
         $row = $this->account($organizationId, $accountId);
         if ($row === null) {
             return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
+        }
+        if (self::isKeyAccount($row)) { // lane post-org-join
+            return ['ok' => false, 'code' => 422, 'message' => 'This account uses a key. It has no sign-in.'];
         }
         $config = self::config($row);
         $spec = OAuthAccounts::spec((string) $row->provider, $config);
@@ -457,41 +466,18 @@ class OrgAccounts
     public function client(string $accountId, User $by, string $use, ?array &$refusal = null): ?PendingRequest
     {
         $refusal = null;
-        $row = $this->has('org_accounts') && Str::isUuid($accountId) ? DB::table('org_accounts')->where('id', $accountId)->first() : null;
-        if ($row === null) {
-            $refusal = ['code' => 404, 'message' => 'That account is not here.'];
+        // Lane post-org-join: an account added with a key has no address to call from here. Its key goes to a sender through key().
+        $peek = $this->has('org_accounts') && Str::isUuid($accountId) ? DB::table('org_accounts')->where('id', $accountId)->first() : null;
+        if ($peek !== null && self::isKeyAccount($peek)) {
+            $refusal = ['code' => 422, 'message' => 'This account uses a key. It is used by the outside posts and the broadcasts.'];
 
             return null;
         }
-        $refuse = function (int $code, string $message, string $why) use ($row, $by, $use, &$refusal) {
-            $this->note((string) $row->credential_id, $by, $use, 'refused', $why);
-            $refusal = ['code' => $code, 'message' => $message];
-
+        $open = $this->gate($accountId, $by, [$use], $refusal);
+        if ($open === null) {
             return null;
-        };
-        if ($row->removed_at !== null) {
-            return $refuse(410, 'That account was removed.', 'Removed.');
         }
-        if (! in_array($use, self::USES, true)) {
-            return $refuse(422, 'That use is not known.', 'Unknown use.');
-        }
-        if (! $this->mayUseAccounts($by, (string) $row->organization_id)) {
-            return $refuse(403, 'Only an officer or a staff member of the organization uses its accounts.', 'Not an officer or staff member.');
-        }
-        if (! in_array($use, self::decodeUses($row->uses), true)) {
-            return $refuse(403, 'The organization has not allowed this account for "'.self::useLabel($use).'". An officer changes that on the organization page.', 'Use is off.');
-        }
-        $cred = $this->credential($row);
-        if ($cred === null || $row->connected_at === null) {
-            return $refuse(409, 'The account is not signed in yet. An officer connects it on the organization page.', 'Not signed in.');
-        }
-        $config = self::config($row);
-        $spec = OAuthAccounts::spec((string) $row->provider, $config);
-        $token = $spec ? $this->token($cred, $spec, $config) : null;
-        if ($token === null) {
-            return $refuse(409, 'The provider ended the sign-in. An officer connects the account again.', 'Sign-in ended.');
-        }
-        $this->note((string) $row->credential_id, $by, $use, 'ok');
+        ['config' => $config, 'spec' => $spec, 'token' => $token] = $open;
         $req = Http::timeout(15)->acceptJson()->baseUrl($spec['api'])->withToken($token)->withUserAgent((string) config('app.name', 'Statecraft').' node');
         foreach ($spec['headers'] ?? [] as $header => $value) {
             $req = $req->withHeaders([$header => ConnectorTemplates::fill((string) $value, $config)]);
@@ -511,6 +497,13 @@ class OrgAccounts
         if ($row === null) {
             return ['ok' => false, 'code' => 404, 'message' => 'That account is not here.'];
         }
+        if (self::isKeyAccount($row)) { // lane post-org-join: a person who may not use the accounts learns nothing about the account
+            if (! $this->mayUseAccounts($by, $organizationId)) {
+                return ['ok' => false, 'code' => 403, 'message' => 'Only an officer or a staff member of the organization uses its accounts.'];
+            }
+
+            return ['ok' => false, 'code' => 422, 'message' => 'This account uses a key. It is tested when a post or a broadcast uses it.'];
+        }
         $client = $this->client((string) $row->id, $by, 'read', $no);
         if ($client === null) {
             return ['ok' => false, 'code' => (int) ($no['code'] ?? 403), 'message' => (string) ($no['message'] ?? 'Refused.')];
@@ -526,29 +519,277 @@ class OrgAccounts
         return ['ok' => $r->successful(), 'code' => 200, 'message' => $r->successful() ? 'The account answered.' : 'The service answered with '.$r->status().'.'];
     }
 
+    // ── Lane post-org-join: keys for the senders, the use check, and accounts added with a key ──
+
+    /**
+     * One account opened for one send by one person, for named uses: the post queue asks for "post",
+     * and "upload" as well when the post carries files. The same check as client() decides, now, and each
+     * use is written to the use log. Null with $refusal set when the person or a use is refused.
+     * The returned key opens the sealed part only when a sender asks for the token.
+     *
+     * @param  list<string>  $uses
+     */
+    public function key(string $accountId, User $by, array $uses, ?array &$refusal = null, ?string $detail = null): ?OrgAccountKey
+    {
+        $open = $this->gate($accountId, $by, $uses, $refusal, $detail);
+        if ($open === null) {
+            return null;
+        }
+        $row = $open['row'];
+        $credentialId = (string) $row->credential_id;
+        $organizationId = (string) $row->organization_id;
+        $isKey = self::isKeyAccount($row);
+        $spec = $open['spec'];
+        $config = $open['config'];
+        // The closure keeps no token. Each call reads the sealed part at that moment.
+        $token = function (?string $refused) use ($credentialId, $organizationId, $isKey, $spec, $config): ?string {
+            $cred = DB::table('user_secrets')->where('id', $credentialId)->where('kind', CredentialAccess::ORG_ACCOUNT_KIND)
+                ->where('owner_type', 'organization')->where('owner_id', $organizationId)->first();
+            if ($cred === null) {
+                return null;
+            }
+            if ($isKey) {
+                $sealed = $this->sealedOf($cred);
+
+                return $refused === null && is_string($sealed['secret'] ?? null) && $sealed['secret'] !== '' ? $sealed['secret'] : null;
+            }
+
+            return $spec === null ? null : $this->token($cred, $spec, $config, $refused);
+        };
+
+        return new OrgAccountKey((string) $row->id, $token, self::plainSettings($config));
+    }
+
+    /**
+     * Why an account of the organization cannot be used for these uses, in one plain sentence, or null.
+     * It reads the account and the uses the organization allows. It names no person and writes no log
+     * line, so the post queue calls it at each check.
+     *
+     * @param  list<string>  $uses
+     */
+    public function useProblem(string $organizationId, string $accountId, array $uses): ?string
+    {
+        $row = $this->account($organizationId, $accountId);
+        if ($row === null) {
+            return 'The account of this post is no longer connected.';
+        }
+        if ($row->connected_at === null) {
+            return 'The account is not signed in yet. An officer connects it on the organization page.';
+        }
+        $allowed = self::decodeUses($row->uses);
+        foreach ($uses as $use) {
+            if (! in_array($use, $allowed, true)) {
+                return 'The organization has switched off "'.self::useLabel($use).'" for this account. An officer changes that on the organization page.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The live, connected accounts of one organization: id, name and service. No secret. The post queue
+     * lists them for an organization's draft.
+     *
+     * @return list<array{id: string, name: string, provider: string}>
+     */
+    public function listed(string $organizationId): array
+    {
+        if (! $this->has('org_accounts') || ! Str::isUuid($organizationId)) {
+            return [];
+        }
+
+        return DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')->whereNotNull('connected_at')
+            ->orderBy('name')->limit(self::PER_ORGANIZATION)->get(['id', 'name', 'provider'])
+            ->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name, 'provider' => (string) $r->provider])->values()->all();
+    }
+
+    /** Was this account added with a key or a bot token, and not with a sign-in? */
+    public static function isKeyAccount(object $row): bool
+    {
+        return (self::config($row)['_auth'] ?? null) === 'key';
+    }
+
+    /**
+     * The check of client() and key(): the account stands, each use is known, the person may use the
+     * organization's accounts, the organization allows each use, and the account gives a token or key.
+     * A refusal is written to the use log with its reason. A pass writes one line per use.
+     *
+     * @param  list<string>  $uses
+     * @return array{row: object, config: array<string, mixed>, spec: ?array, token: string}|null
+     */
+    private function gate(string $accountId, User $by, array $uses, ?array &$refusal, ?string $detail = null): ?array
+    {
+        $refusal = null;
+        $uses = array_values(array_unique(array_map('strval', $uses)));
+        $row = $this->has('org_accounts') && Str::isUuid($accountId) ? DB::table('org_accounts')->where('id', $accountId)->first() : null;
+        if ($row === null || $uses === []) {
+            $refusal = ['code' => 404, 'message' => 'That account is not here.'];
+
+            return null;
+        }
+        $refuse = function (int $code, string $message, string $why, string $use) use ($row, $by, &$refusal) {
+            $this->note((string) $row->credential_id, $by, $use, 'refused', $why);
+            $refusal = ['code' => $code, 'message' => $message, 'reason' => $why];
+
+            return null;
+        };
+        if ($row->removed_at !== null) {
+            return $refuse(410, 'That account was removed.', 'Removed.', $uses[0]);
+        }
+        foreach ($uses as $use) {
+            if (! in_array($use, self::USES, true)) {
+                return $refuse(422, 'That use is not known.', 'Unknown use.', $use);
+            }
+        }
+        if (! $this->mayUseAccounts($by, (string) $row->organization_id)) {
+            return $refuse(403, 'Only an officer or a staff member of the organization uses its accounts.', 'Not an officer or staff member.', $uses[0]);
+        }
+        $allowed = self::decodeUses($row->uses);
+        foreach ($uses as $use) {
+            if (! in_array($use, $allowed, true)) {
+                return $refuse(403, 'The organization has not allowed this account for "'.self::useLabel($use).'". An officer changes that on the organization page.', 'Use is off.', $use);
+            }
+        }
+        $cred = $this->credential($row);
+        if ($cred === null || $row->connected_at === null) {
+            return $refuse(409, 'The account is not signed in yet. An officer connects it on the organization page.', 'Not signed in.', $uses[0]);
+        }
+        $config = self::config($row);
+        if (self::isKeyAccount($row)) {
+            $spec = null;
+            $sealed = $this->sealedOf($cred);
+            $token = is_string($sealed['secret'] ?? null) && $sealed['secret'] !== '' ? $sealed['secret'] : null;
+            if ($token === null) {
+                return $refuse(409, 'The key of this account cannot be opened. An officer removes the account and adds it again.', 'Key missing.', $uses[0]);
+            }
+        } else {
+            $spec = OAuthAccounts::spec((string) $row->provider, $config);
+            $token = $spec ? $this->token($cred, $spec, $config) : null;
+            if ($token === null) {
+                return $refuse(409, 'The provider ended the sign-in. An officer connects the account again.', 'Sign-in ended.', $uses[0]);
+            }
+        }
+        foreach ($uses as $use) {
+            $this->note((string) $row->credential_id, $by, $use, 'ok', $detail);
+        }
+
+        return ['row' => $row, 'config' => $config, 'spec' => $spec, 'token' => $token];
+    }
+
+    /**
+     * An officer adds an account of a key service: the plain settings the service needs and its key or
+     * bot token. The key is sealed at once in the account's credential and is never sent back. The account
+     * is ready at once: there is no sign-in step.
+     *
+     * @return array{ok: bool, code?: int, message?: string, id?: string, key?: bool}
+     */
+    private function addKey(User $by, string $organizationId, string $service, string $name, array $config, ?string $secret, ?array $uses): array
+    {
+        $spec = OrgKeyServices::find($service);
+        $name = trim($name);
+        if ($spec === null) {
+            return ['ok' => false, 'code' => 422, 'message' => 'That service is not offered for an organization.'];
+        }
+        if ($name === '') {
+            return ['ok' => false, 'code' => 422, 'message' => 'Give the account a name.'];
+        }
+        $clean = [];
+        foreach ($spec['fields'] as $f) {
+            $value = trim((string) ($config[$f['key']] ?? ''));
+            if ($value === '') {
+                if (! empty($f['required'])) {
+                    return ['ok' => false, 'code' => 422, 'message' => 'Fill in: '.$f['label'].'.'];
+                }
+
+                continue;
+            }
+            $why = OrgKeyServices::formProblem($f['form'] ?? null, $value, (string) $f['label']);
+            if ($why !== null) {
+                return ['ok' => false, 'code' => 422, 'message' => $why];
+            }
+            $clean[$f['key']] = mb_substr($value, 0, 300);
+        }
+        $secret = trim((string) $secret);
+        if ($secret === '') {
+            return ['ok' => false, 'code' => 422, 'message' => 'Fill in: '.$spec['secret'].'.'];
+        }
+        $why = OrgKeyServices::formProblem($spec['secret_form'] ?? null, $secret, (string) $spec['secret']);
+        if ($why !== null) {
+            return ['ok' => false, 'code' => 422, 'message' => $why];
+        }
+        $provider = (string) $spec['provider'];
+        $live = DB::table('org_accounts')->where('organization_id', $organizationId)->whereNull('removed_at')
+            ->limit(self::PER_ORGANIZATION + 1)->get(['provider', 'name']);
+        if ($live->count() >= self::PER_ORGANIZATION) {
+            return ['ok' => false, 'code' => 422, 'message' => 'This organization has the largest number of accounts.'];
+        }
+        if ($live->where('provider', $provider)->count() >= self::PER_SERVICE) {
+            return ['ok' => false, 'code' => 422, 'message' => 'This organization has the largest number of accounts of this service.'];
+        }
+        if ($live->contains(fn ($r) => mb_strtolower((string) $r->name) === mb_strtolower($name))) {
+            return ['ok' => false, 'code' => 422, 'message' => 'The organization already has an account with that name. Use a different name.'];
+        }
+        $clean['_auth'] = 'key';
+        $id = (string) Str::uuid();
+        $credentialId = (string) Str::uuid();
+        DB::transaction(function () use ($by, $organizationId, $provider, $name, $clean, $secret, $uses, $spec, $id, $credentialId) {
+            DB::table('user_secrets')->insert(
+                CredentialVault::seal('organization', $organizationId, $credentialId, (string) json_encode(['secret' => $secret]))
+                + [
+                    'id' => $credentialId, 'user_id' => (string) $by->id, 'name' => 'org-account:'.$id, 'provider' => mb_substr($provider, 0, 40),
+                    'hint' => null, 'kind' => CredentialAccess::ORG_ACCOUNT_KIND, 'owner_type' => 'organization', 'owner_id' => $organizationId,
+                    'created_at' => now(), 'updated_at' => now(),
+                ]
+            );
+            DB::table('org_accounts')->insert([
+                'id' => $id, 'organization_id' => $organizationId, 'provider' => $provider, 'name' => mb_substr($name, 0, 60),
+                'config' => json_encode($clean), 'credential_id' => $credentialId, 'uses' => json_encode(self::cleanUses($uses ?? $spec['uses'])),
+                'created_by' => (string) $by->id, 'connected_by' => (string) $by->id, 'connected_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+        $this->note($credentialId, $by, 'add', 'ok');
+
+        return ['ok' => true, 'id' => $id, 'key' => true];
+    }
+
+    /**
+     * The settings of an account a sender reads: the plain settings, with the node's own marks taken out.
+     *
+     * @param  array<string, mixed>  $config
+     * @return array<string, mixed>
+     */
+    private static function plainSettings(array $config): array
+    {
+        return array_filter($config, fn ($v, $k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_BOTH);
+    }
+
     // ── Inside ───────────────────────────────────────────────────────────────────────────────
 
-    /** A valid access token from the sealed part, renewed when it is close to running out. One renewal at a time. */
-    private function token(object $cred, array $spec, array $config): ?string
+    /**
+     * A valid access token from the sealed part, renewed when it is close to running out. One renewal at a time.
+     * Lane post-org-join: with $refused (the token a platform just refused) a token equal to it is renewed now.
+     */
+    private function token(object $cred, array $spec, array $config, ?string $refused = null): ?string
     {
         $now = $this->sealedOf($cred);
         if (! is_array($now) || empty($now['access_token'])) {
             return null;
         }
-        if ((int) ($now['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time()) {
+        $notRefused = fn (string $t) => $refused === null || ! hash_equals($t, $refused);
+        if ((int) ($now['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time() && $notRefused((string) $now['access_token'])) {
             return (string) $now['access_token'];
         }
         if (empty($now['refresh_token'])) {
             return null;
         }
 
-        return Cache::lock('org-account-renew:'.$cred->id, 20)->block(15, function () use ($cred, $spec, $config) {
+        return Cache::lock('org-account-renew:'.$cred->id, 20)->block(15, function () use ($cred, $spec, $config, $notRefused) {
             $fresh = DB::table('user_secrets')->where('id', $cred->id)->where('kind', CredentialAccess::ORG_ACCOUNT_KIND)->first();
             $sealed = $fresh ? $this->sealedOf($fresh) : null;
             if (! is_array($sealed) || empty($sealed['refresh_token'])) {
                 return null;
             }
-            if (! empty($sealed['access_token']) && (int) ($sealed['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time()) {
+            if (! empty($sealed['access_token']) && (int) ($sealed['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time() && $notRefused((string) $sealed['access_token'])) {
                 return (string) $sealed['access_token'];
             }
             $oauth = app(OAuthAccounts::class);
@@ -638,9 +879,10 @@ class OrgAccounts
     {
         return [
             'id' => (string) $r->id, 'name' => (string) $r->name, 'service' => (string) $r->provider,
-            'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? $r->provider),
+            'service_name' => (string) (Integrations::provider((string) $r->provider)['name'] ?? OrgKeyServices::nameOf((string) $r->provider) ?? $r->provider),
             'uses' => self::decodeUses($r->uses), 'connected' => $r->connected_at !== null, 'connected_at' => $r->connected_at,
             'connected_by' => $r->connected_by ? ($names[(string) $r->connected_by] ?? 'Person') : null,
+            'kind' => self::isKeyAccount($r) ? 'key' : 'oauth', // lane post-org-join
         ];
     }
 

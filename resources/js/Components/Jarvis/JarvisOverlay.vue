@@ -13,6 +13,9 @@ import { wapi } from '@/lib/workspaceApi';
 // Lane voice-loop (W-0551): the true state of the room voice loop and its microphone.
 import VoiceLoopChip from '@/Components/Jarvis/VoiceLoopChip.vue';
 const voice = ref(null);
+// Lane assistant-modes (W-0733): the mode of this display, its layout and the dictated words to type.
+import ModeChip from '@/Components/Jarvis/ModeChip.vue';
+const displayMode = ref(null);
 
 const { t } = useI18n();
 const page = usePage();
@@ -77,6 +80,7 @@ function follow(a) {
 function take(j) {
     presence.value = j.presence; card.value = j.card; pending.value = j.pending; hasPhone.value = j.phone;
     if ('voice' in j) voice.value = j.voice; // Lane voice-loop (W-0551): an answer without it keeps the state shown
+    if ('display_mode' in j) displayMode.value = j.display_mode; // Lane assistant-modes (W-0733)
     duck(j.presence?.age < 90 ? j.presence.state : 'idle');
     follow(j.act);
     // W-0591: a page sent to this screen by name, or asked from this screen. It runs once.
@@ -150,6 +154,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
 <template>
     <CallCard v-if="hasPhone" />
     <VoiceLoopChip :voice="voice" />
+    <ModeChip :mode="displayMode" />
     <button v-if="showTalk" class="talk" :class="panel.pos && `at-${panel.pos}`" :style="{ opacity: (panel.opacity || 100) / 100 }" type="button" :aria-label="t('c_personal.ov_hide_talk')" @click="dismissed = presence.at">
         <span class="th">{{ stateLabel }}</span>
         <span v-if="presence.heard" class="you" :class="{ live: presence.state === 'listening' || presence.state === 'dictating' }">{{ presence.heard }}</span>

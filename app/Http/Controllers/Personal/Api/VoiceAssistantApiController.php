@@ -25,6 +25,8 @@ class VoiceAssistantApiController extends Controller
             'mic' => 'nullable|in:open,closed,none', 'fault' => 'nullable|in:'.implode(',', array_keys(VoiceFailures::SENTENCES)), 'window' => 'nullable|integer|min:0|max:60', 'beat' => 'nullable|boolean']);
         $uid = (string) $request->user()->id;
         app(VoiceLoopState::class)->put($uid, $d['state'], $d['mic'] ?? null, $d['fault'] ?? null, isset($d['window']) ? (int) $d['window'] : null);
+        // Lane brain-voices (W-0744): the display is running. The local model of its household is kept loaded while it runs.
+        rescue(fn () => app(\App\Services\Assistant\Brain\BrainRoster::class)->seen($uid, (string) $request->attributes->get('api_key_id', '')), null, false);
         // The words panel knows the older states: waiting for a yes or no is listening, and a failure shows its sentence as the reply.
         // The loop repeats its state every 30 seconds. A repeat is not news: the words panel keeps its age and stays hidden.
         if (empty($d['beat'])) {
@@ -75,6 +77,17 @@ class VoiceAssistantApiController extends Controller
         };
         // Lane locked-assistant (W-0608): the last check for a spoken answer that no model made. A room answer never names a locked item.
         $sealed = fn (string $text): string => (string) rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->seal($uid, ['text' => $text])['text'], \App\Services\Assistant\Locked\LockedAnswers::CLOSED, false);
+        // Lane brain-voices (W-0732): every spoken answer names the voice of the brain that holds the conversation, read after the answer.
+        // The display is also marked as running, so its household's local model stays loaded (W-0744).
+        $voice = function () use ($uid, $request, $one): array {
+            $keyId = (string) $request->attributes->get('api_key_id', '');
+            $roster = app(\App\Services\Assistant\Brain\BrainRoster::class);
+            rescue(fn () => $roster->seen($uid, $keyId), null, false);
+
+            $cid = $one->ready() ? $one->current($uid)?->id : null;
+
+            return (array) rescue(fn () => $roster->forDisplay($uid, $keyId, $cid !== null ? (string) $cid : null), ['voice' => null, 'voice_brain' => null], false);
+        };
         // Lane voice-loop (W-0551): a yes or no inside the approval window of this session and key decides that request.
         // Words without the wake word that are not such an answer are ignored: nothing runs and nothing is kept.
         $session = (string) ($data['session'] ?? '');
@@ -84,11 +97,27 @@ class VoiceAssistantApiController extends Controller
         if ($answered === null && ! empty($data['wakeless'])) {
             return response()->json(['mode' => 'ignored', 'text' => '', 'speech' => '', 'follow' => false, 'approval_window' => 0]);
         }
+        // Lane assistant-modes (W-0733): the mode of the display this key speaks through. A mode name changes the mode. In a
+        // dictation mode the words are typed into the focused field and only the words that end dictation act. Other words are
+        // read against the mode's primed words and go on. Dictated text is not kept in the conversation.
+        if ($answered === null) {
+            $moded = rescue(fn () => app(\App\Services\Assistant\Modes\ModeVoice::class)->turn($uid, $keyId, $data['message']), null);
+            if (is_array($moded) && $moded['reply'] !== null) {
+                if (empty($moded['dictated'])) {
+                    $keep($moded['reply']['speech']);
+                }
+
+                return response()->json($moded['reply']);
+            }
+            if (is_array($moded)) {
+                $data['message'] = $moded['message'];
+            }
+        }
         if ($answered !== null) {
             $said = $sealed($answered['said']);
             $keep($said, $answered['tool']);
 
-            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'approval_window' => 0]);
+            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'approval_window' => 0] + $voice());
         }
         $said = $approvals->spoken($uid, $data['message']);
         if ($said === 'Approved.') {
@@ -103,7 +132,7 @@ class VoiceAssistantApiController extends Controller
             $said = $sealed($said);
             $keep($said, $ranTool ?? null);
 
-            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false]);
+            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false] + $voice());
         }
         $commands = app(\App\Services\Assistant\VoiceCommands::class);
         $done = $commands->handle($uid, $data['message'], $data['tz'] ?? null);
@@ -111,7 +140,7 @@ class VoiceAssistantApiController extends Controller
             $done = $sealed($done);
             $keep($done);
 
-            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $commands->open]);
+            return response()->json(['mode' => 'command', 'text' => $done, 'speech' => $done, 'follow' => str_contains($done, '?'), 'open' => $commands->open] + $voice());
         }
         if ($one->ready()) {
             $reply = $one->turn($assistant, $uid, $data['message'], 'spoken', $device);
@@ -143,6 +172,6 @@ class VoiceAssistantApiController extends Controller
         $open = $approvalId !== '' ? $window->open($uid, $session, $keyId, $approvalId, $speech) : 0;
 
         return response()->json($reply + ['speech' => $speech, 'follow' => $open === 0 && $speech !== '' && str_contains($tail, '?'),
-            'fault' => $fault, 'fault_text' => $fault !== null ? VoiceFailures::sentence($fault) : null, 'approval_window' => $open]);
+            'fault' => $fault, 'fault_text' => $fault !== null ? VoiceFailures::sentence($fault) : null, 'approval_window' => $open] + $voice());
     }
 }

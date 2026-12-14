@@ -281,6 +281,8 @@ export function useAssistant() {
             // stored copy now. The node stores the same sentence in their place.
             if (/^blt_/.test(data.tool || '')) mine.text = 'A ballot choice. It is not kept in the conversation.';
             slot.denied = data.denied;
+            // Lane voice-sounds (W-0731): a spoken turn says how to confirm it: a sound, a sentence or both (lib/voiceSounds.js).
+            if (data.confirm) slot.confirm = data.confirm;
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.
             if (data.denied === 'approval-pending' && data.approval?.id) slot.approval = data.approval;
             // What became of a shared picture: whether the model saw it, and where it is when the person kept it.

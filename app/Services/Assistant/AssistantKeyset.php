@@ -89,6 +89,10 @@ class AssistantKeyset
      */
     public function resolve(string $userId, ?string $choice = null): array
     {
+        // Lane brain-voices (W-0732): a conversation switched to one named connection asks that connection alone.
+        if (Brain\BrainRoster::named($choice)) {
+            return $this->namedSource($userId, (string) $choice);
+        }
         $brain = in_array($choice, ['main', 'local'], true) ? $choice : ($this->choices->get($userId, 'voice')['brain'] ?? 'main');
         $order = $this->order($userId);
         if ($brain === 'local') {
@@ -540,5 +544,39 @@ class AssistantKeyset
     private function hasOrganizations(): bool
     {
         return $this->hasOrganizations ??= Schema::hasTable('organizations');
+    }
+
+    /**
+     * Lane brain-voices (W-0732): the model of one named connection, the person's own key ("own") or one
+     * shared key ("subkey:<id>"). The same checks as resolve() apply. No other source is tried.
+     *
+     * @return array{llm: array<string, mixed>|null, stopped: ?string}
+     */
+    private function namedSource(string $userId, string $choice): array
+    {
+        if ($choice === Brain\BrainRoster::OWN) {
+            $own = $this->integrations->load($userId, 'model');
+            if ($own && ! empty($own['config']['endpoint']) && ! empty($own['config']['model']) && $own['secret']) {
+                return ['llm' => ['endpoint' => (string) $own['config']['endpoint'], 'model' => (string) $own['config']['model'], 'key' => (string) $own['secret'], 'source' => 'own_key', 'vision' => self::takesPictures($own['config']['vision'] ?? null)], 'stopped' => null];
+            }
+
+            return ['llm' => null, 'stopped' => null];
+        }
+        $id = substr($choice, strlen(Brain\BrainRoster::SUBKEY));
+        foreach ($this->liveSubkeys($userId) as $s) {
+            if ((string) $s->id !== $id || ! $this->stillRelated($s)) {
+                continue;
+            }
+            if (($why = $this->spent($s)) !== null) {
+                $this->noteStopped($s);
+
+                return ['llm' => null, 'stopped' => $why];
+            }
+            $key = $this->openKey($userId, $s);
+
+            return ['llm' => $key === null ? null : ['endpoint' => (string) $s->endpoint, 'model' => (string) $s->model, 'key' => $key, 'source' => 'subkey', 'subkey' => (string) $s->id, 'vision' => false], 'stopped' => null];
+        }
+
+        return ['llm' => null, 'stopped' => null];
     }
 }

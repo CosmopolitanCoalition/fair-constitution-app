@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Services\Organizations;
+
+/**
+ * Lane post-org-join (W-0641). The services an organization adds with a key or a bot token, and not
+ * with a sign-in at the provider: a Discord webhook, a Discord bot, a Telegram bot, a Mastodon access
+ * token and the stream keys.
+ *
+ * Each entry names the service the account is stored as ("provider", the same name a person's own
+ * connection of that service uses, so the post queue and its senders know it), the plain settings it
+ * needs, what the secret is, and the uses an officer finds switched on when the account is added.
+ * The secret is sealed in the account's credential by OrgAccounts and is never sent back to a page.
+ */
+final class OrgKeyServices
+{
+    private const ALL = [
+        ['id' => 'discord_hook', 'provider' => 'discord_hook', 'name' => 'Discord webhook',
+            'does' => 'Posts to one Discord channel through the webhook address Discord gives.',
+            'secret' => 'Webhook address from Discord', 'secret_form' => 'https', 'fields' => [], 'uses' => ['post', 'upload']],
+        ['id' => 'discord_bot', 'provider' => 'discord_bot', 'name' => 'Discord bot',
+            'does' => 'Posts to a Discord channel through a bot of the organization.',
+            'secret' => 'Bot token', 'fields' => [['key' => 'channel_id', 'label' => 'Channel ID the bot posts to (a post can also name one)', 'required' => false, 'form' => 'digits']],
+            'uses' => ['post', 'upload']],
+        ['id' => 'telegram', 'provider' => 'telegram', 'name' => 'Telegram bot',
+            'does' => 'Posts to a Telegram channel or chat through a bot of the organization.',
+            'secret' => 'Bot token from BotFather', 'fields' => [], 'uses' => ['post', 'upload']],
+        ['id' => 'mastodon_token', 'provider' => 'mastodon', 'name' => 'Mastodon (access token)',
+            'does' => 'Posts to a Mastodon account with an access token made on the server.',
+            'secret' => 'Access token of the application on your server', 'fields' => [['key' => 'base_url', 'label' => 'Address of your server (for example https://mastodon.social)', 'required' => true, 'form' => 'https']],
+            'uses' => ['post', 'upload']],
+        ['id' => 'rtmp', 'provider' => 'rtmp', 'name' => 'Stream target (RTMP)',
+            'does' => 'A place to send a live stream to, with its server address and stream key.',
+            'secret' => 'Stream key', 'fields' => [['key' => 'server', 'label' => 'Server address (for example rtmps://live.example.com/app)', 'required' => true, 'form' => 'rtmp']],
+            'uses' => ['stream']],
+        ['id' => 'youtube_key', 'provider' => 'youtube_key', 'name' => 'YouTube Live (stream key)',
+            'does' => 'Sends a live stream to YouTube.', 'secret' => 'Stream key from YouTube Studio', 'fields' => [], 'uses' => ['stream']],
+        ['id' => 'twitch_key', 'provider' => 'twitch_key', 'name' => 'Twitch (stream key)',
+            'does' => 'Sends a live stream to Twitch.', 'secret' => 'Primary stream key from the Twitch dashboard', 'fields' => [], 'uses' => ['stream']],
+        ['id' => 'facebook_key', 'provider' => 'facebook_key', 'name' => 'Facebook Live (stream key)',
+            'does' => 'Sends a live stream to Facebook.', 'secret' => 'Stream key from Facebook Live Producer', 'fields' => [], 'uses' => ['stream']],
+    ];
+
+    /**
+     * Every key service, in the shape the organization page reads. No secret is in it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function all(): array
+    {
+        return array_map(fn (array $s) => [
+            'id' => $s['id'], 'name' => $s['name'], 'does' => $s['does'], 'secret' => $s['secret'], 'secret_optional' => false,
+            'fields' => array_map(fn (array $f) => ['key' => $f['key'], 'label' => $f['label'], 'required' => $f['required']], $s['fields']),
+            'redirect_uri' => null, 'kind' => 'key', 'uses' => $s['uses'],
+        ], self::ALL);
+    }
+
+    /** One key service by its id, or null. */
+    public static function find(string $id): ?array
+    {
+        foreach (self::ALL as $s) {
+            if ($s['id'] === $id) {
+                return $s;
+            }
+        }
+
+        return null;
+    }
+
+    /** The shown name of a key service by the provider it is stored as, or null. */
+    public static function nameOf(string $provider): ?string
+    {
+        foreach (self::ALL as $s) {
+            if ($s['provider'] === $provider) {
+                return $s['name'];
+            }
+        }
+
+        return null;
+    }
+
+    /** One plain sentence when a value does not have the form the service needs, or null when it does. */
+    public static function formProblem(?string $form, string $value, string $label): ?string
+    {
+        return match ($form) {
+            'https' => str_starts_with(strtolower($value), 'https://') && filter_var($value, FILTER_VALIDATE_URL) !== false
+                ? null : $label.' must be a web address that starts with https://.',
+            'rtmp' => preg_match('#^rtmps?://[^\s/]+#i', $value) === 1 ? null : $label.' must start with rtmp:// or rtmps://.',
+            'digits' => preg_match('/^\d{1,24}$/', $value) === 1 ? null : $label.' must be a number.',
+            default => null,
+        };
+    }
+}
