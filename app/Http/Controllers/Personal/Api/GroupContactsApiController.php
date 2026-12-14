@@ -15,12 +15,20 @@ use Illuminate\Support\Facades\DB;
  */
 class GroupContactsApiController extends Controller
 {
-    public function __construct(private readonly GroupContacts $groups) {}
+    /**
+     * A new GroupContacts for each request. The router keeps one controller object for each route,
+     * and GroupContacts keeps the groups of a person for its own life. A fresh one here means the
+     * groups are read again on every request, so a person who left a group loses sight at once.
+     */
+    private function groups(): GroupContacts
+    {
+        return app(GroupContacts::class);
+    }
 
     /** The sources the contact pages show: the person's own list, each household and each organization. */
     public function sources(Request $r): array
     {
-        return ['data' => $this->groups->sources($r->user())];
+        return ['data' => $this->groups()->sources($r->user())];
     }
 
     /** The contacts of every source the person reads, or of one source, that match the words. */
@@ -28,23 +36,23 @@ class GroupContactsApiController extends Controller
     {
         $d = $r->validate(['q' => 'nullable|string|max:120', 'source' => 'nullable|string|max:60', 'limit' => 'nullable|integer|min:1|max:200']);
 
-        return ['data' => $this->groups->search($r->user(), (string) ($d['q'] ?? ''), $d['source'] ?? null, (int) ($d['limit'] ?? 50))];
+        return ['data' => $this->groups()->search($r->user(), (string) ($d['q'] ?? ''), $d['source'] ?? null, (int) ($d['limit'] ?? 50))];
     }
 
     /** One group contact. */
     public function show(Request $r, string $id): array
     {
-        $row = $this->groups->find((string) $r->user()->id, $id);
+        $row = $this->groups()->find((string) $r->user()->id, $id);
         abort_unless($row !== null, 404, GroupContacts::NOT_FOUND);
 
-        return ['data' => $this->groups->annotate($r->user(), [$row])[0]];
+        return ['data' => $this->groups()->annotate($r->user(), [$row])[0]];
     }
 
     /** Adds a contact to the list of a household or an organization. */
     public function store(Request $r, string $type, string $group): JsonResponse
     {
         abort_unless(in_array($type, GroupContacts::TYPES, true), 404);
-        $out = $this->groups->add($r->user(), $type, $group, $this->rules($r, true));
+        $out = $this->groups()->add($r->user(), $type, $group, $this->rules($r, true));
 
         return $this->answer($r, $out, 201);
     }
@@ -52,7 +60,7 @@ class GroupContactsApiController extends Controller
     /** Changes the fields of one group contact. */
     public function update(Request $r, string $id): JsonResponse
     {
-        $no = $this->groups->change($r->user(), $id, $this->rules($r, false));
+        $no = $this->groups()->change($r->user(), $id, $this->rules($r, false));
 
         return $this->answer($r, $no ?? ['id' => $id]);
     }
@@ -60,7 +68,7 @@ class GroupContactsApiController extends Controller
     /** Takes one contact out of the list of a group. */
     public function destroy(Request $r, string $id): JsonResponse
     {
-        $no = $this->groups->remove($r->user(), $id);
+        $no = $this->groups()->remove($r->user(), $id);
         abort_if($no !== null, $no['status'] ?? 404, $no['message'] ?? GroupContacts::NOT_FOUND);
 
         return response()->json(['done' => true]);
@@ -69,7 +77,7 @@ class GroupContactsApiController extends Controller
     /** Copies one group contact to the person's own list. */
     public function copy(Request $r, string $id): JsonResponse
     {
-        $out = $this->groups->copyToMine($r->user(), $id);
+        $out = $this->groups()->copyToMine($r->user(), $id);
         if (isset($out['id'])) {
             // The person's other screens read the list again (ids only).
             app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'contact', $out['id'], 'added');
@@ -85,7 +93,7 @@ class GroupContactsApiController extends Controller
     {
         $d = $r->validate(['type' => 'required|string|in:'.implode(',', GroupContacts::TYPES), 'group' => 'required|uuid']);
 
-        return $this->answer($r, $this->groups->offer($r->user(), $id, $d['type'], $d['group']), 201);
+        return $this->answer($r, $this->groups()->offer($r->user(), $id, $d['type'], $d['group']), 201);
     }
 
     /**
@@ -100,7 +108,7 @@ class GroupContactsApiController extends Controller
         }
         $row = DB::table('crm_contacts')->where('id', (string) $out['id'])->first();
 
-        return response()->json(['data' => $row !== null ? $this->groups->annotate($r->user(), [$row])[0] : null], $status);
+        return response()->json(['data' => $row !== null ? $this->groups()->annotate($r->user(), [$row])[0] : null], $status);
     }
 
     /** The same fields and rules as a personal contact. */

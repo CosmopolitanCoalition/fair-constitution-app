@@ -233,6 +233,8 @@ class GroupContactsTest extends TestCase
         $this->assertSame('Doctor Dee', DB::table('crm_contacts')->where('id', $copy['id'])->value('name'));
 
         // Bo leaves. The household's list is gone for him at the next read, and his copy stays.
+        // He reads the card through the same route first, so a kept answer from before he left would show.
+        $this->actingAs($bo)->getJson("/workspace/api/group-contacts/$id")->assertOk();
         DB::table('household_members')->where('household_id', $home)->where('user_id', $bo->id)->update(['status' => 'left']);
         $this->assertSame([$copy['id']], $this->ids($this->actingAs($bo)->getJson('/workspace/api/contacts')));
         $this->actingAs($bo)->getJson("/workspace/api/group-contacts/$id")->assertNotFound();
