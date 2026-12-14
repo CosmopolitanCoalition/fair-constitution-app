@@ -265,3 +265,6 @@ Schedule::call(fn () => app(\App\Services\Drafts\Drafts::class)->removeOld())
 Schedule::command('assistant:ballot-cards-sweep')->everyMinute()->withoutOverlapping(5)->onOneServer();
 // household-two-box lane (W-0618): household proposals, answers and results that another node has not received yet are sent again. Nothing owed means two small queries.
 Schedule::command('household:across-resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// room-behaviour lane (W-0562): a room turn that stayed open past its time is closed and the room's speakers and TV return to their level. Nothing open means two small queries.
+Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('home_room_turns') ? app(\App\Services\HomeRooms\RoomTurns::class)->restoreStale() : 0)
+    ->name('room-sound-return')->everyMinute()->withoutOverlapping(5)->onOneServer();

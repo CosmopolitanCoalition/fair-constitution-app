@@ -151,3 +151,12 @@ Route::middleware('api.key:kiosk:login')->post('/kiosk/ticket', [KioskTicketApiC
 
 // W-0547 - a telephone provider posts an inbound text here. No key: the token names the channel and the provider's signature is the guard.
 Route::post('/outside/hook/{token}', [\App\Http\Controllers\Personal\OutsideController::class, 'hook'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:120,1,olc-hook');
+
+// room-behaviour lane (W-0562, W-0563): a microphone reports a wake word and its sound level, one room takes the turn, the answer goes to that room's screens, and the room's sound returns after.
+Route::middleware('api.key:assistant:voice')->prefix('rooms')->group(function () {
+    $rv = \App\Http\Controllers\Personal\Api\RoomVoiceApiController::class;
+    Route::post('/wake', [$rv, 'wake'])->middleware('throttle:120,1,jv-rmb-wake');
+    Route::post('/wake/{report}/decide', [$rv, 'decide'])->whereUuid('report')->middleware('throttle:240,1,jv-rmb-decide');
+    Route::post('/turns/{turn}/answer', [$rv, 'answer'])->whereUuid('turn')->middleware('throttle:120,1,jv-rmb-answer');
+    Route::post('/turns/{turn}/end', [$rv, 'end'])->whereUuid('turn')->middleware('throttle:120,1,jv-rmb-end');
+});

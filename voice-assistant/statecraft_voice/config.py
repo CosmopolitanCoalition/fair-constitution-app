@@ -28,6 +28,7 @@ DEFAULTS = {
     "mic": "",                   # PipeWire source name; empty = echo_cancel.source if present, else default
     "sink": "",                  # PipeWire sink name; empty = echo_cancel.sink if present, else default
     "miss_say": True,
+    "rooms": True,               # room-behaviour lane: ask the node which microphone answers and lower the room's sound
 }
 
 

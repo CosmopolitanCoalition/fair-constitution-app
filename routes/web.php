@@ -247,6 +247,17 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::post('/across/votes/{vote}/answer', [$x, 'answer'])->whereUuid('vote')->middleware('throttle:30,1,jv-htb-answer')->name('household.across.answer');
     Route::post('/{id}/across/members', [$x, 'admit'])->whereUuid('id')->middleware('throttle:20,1,jv-htb-admit')->name('household.across.admit');
 });
+// room-behaviour lane (W-0560, W-0562, W-0563): the rooms of a household with their screens, microphones and speakers, each room's rules, and the room state a screen shows.
+Route::middleware('auth')->prefix('household/rooms')->group(function () {
+    $rm = \App\Http\Controllers\Personal\HomeRoomsController::class;
+    Route::get('/', [$rm, 'show'])->name('household.rooms.show');
+    Route::get('/screen', [$rm, 'screen'])->middleware('throttle:120,1,jv-rmb-screen')->name('household.rooms.screen');
+    Route::post('/', [$rm, 'store'])->middleware('throttle:30,1,jv-rmb-save')->name('household.rooms.store');
+    Route::patch('/{room}', [$rm, 'update'])->whereUuid('room')->middleware('throttle:60,1,jv-rmb-save')->name('household.rooms.update');
+    Route::delete('/{room}', [$rm, 'destroy'])->whereUuid('room')->middleware('throttle:30,1,jv-rmb-save')->name('household.rooms.destroy');
+    Route::post('/{room}/devices', [$rm, 'addDevice'])->whereUuid('room')->middleware('throttle:60,1,jv-rmb-save')->name('household.rooms.devices.store');
+    Route::delete('/{room}/devices/{device}', [$rm, 'removeDevice'])->whereUuid(['room', 'device'])->middleware('throttle:60,1,jv-rmb-save')->name('household.rooms.devices.destroy');
+});
 // Organization assets (W-0603): members read the calendars, task lists, notes, files and media libraries an organization owns; an officer adds and removes.
 Route::middleware('auth')->prefix('organizations')->group(function () {
     $a = \App\Http\Controllers\Organizations\OrgAssetsController::class;

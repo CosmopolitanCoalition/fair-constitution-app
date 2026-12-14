@@ -48,3 +48,16 @@ where `kiosk/kiosk.sh` reads it in TV mode.
 - Stop words: stop, cancel, never mind, thanks.
 - Exact commands with no model: time and date.
 - Follow-up: if the reply asks a question, the microphone stays open for six seconds.
+
+## Rooms: several microphones, screens and speakers in one home
+Put each satellite and screen in a room on the node, under Household, Rooms. Put the room's speakers and TV
+there too (from Home Assistant or a direct connector). Then the loop does this (`statecraft_voice/rooms.py`):
+- On the wake word it sends `POST <node>/api/v1/rooms/wake` with `{"level": <decibels above the room noise>}`.
+  It waits the given `wait_ms`, then asks `POST <node>/api/v1/rooms/wake/<report>/decide`.
+- One microphone of the household takes the turn: the loudest, then the room of the last turn, then the lowest id.
+  The others stay silent. Their room screens show which room answers.
+- While the turn runs, the node lowers the room's speakers and TV. The loop sends the answer to
+  `POST <node>/api/v1/rooms/turns/<turn>/answer` for the room's screen, and `POST .../turns/<turn>/end` when
+  the answer has been read. The end step always runs. The node also returns the sound by itself after three minutes.
+- A room with no listening, or in its quiet hours, stays silent.
+- A satellite in no room, or a node without rooms, answers by itself as before. Set `"rooms": false` to never ask.

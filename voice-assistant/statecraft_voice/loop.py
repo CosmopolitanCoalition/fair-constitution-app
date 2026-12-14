@@ -24,7 +24,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-from . import apps, audio, screen, wyoming
+from . import apps, audio, rooms, screen, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
@@ -33,6 +33,11 @@ FLOOR = {"v": 15.0}         # running estimate of the room noise
 SPOKE = {"text": "", "t": 0.0, "end": 0.0}
 INTR = {"t": 0.0}
 HISTORY = collections.deque(maxlen=8)
+# room-behaviour lane (W-0562, W-0563): the room turn this microphone holds, the turn whose sound
+# still has to come back after the answer is read, and the sound levels of the last half second.
+ROOM = {"turn": None}
+PENDING = {"turn": None, "status": "done"}
+RECENT = collections.deque(maxlen=8)
 MISS = "I did not catch that. Please say it again."
 
 JUNK = re.compile(r"^(thank you|thanks|bye|you|okay|ok|um|uh|hmm|yeah)[.! ]*$", re.I)
@@ -388,8 +393,16 @@ def turn(mic, first):
         log("route took %.1f s" % (time.time() - t_rt))
     if reply:
         publish("speaking", text, reply)
+        rooms.answer(ROOM["turn"], reply)   # room-behaviour lane: the answer shows on this room's screen
         say(reply)
     return asked
+
+
+def finish_room(force=False):
+    """room-behaviour lane: the room's sound comes back once the answer has been read, or at once when forced."""
+    if PENDING["turn"] and (force or not quiet_zone()):
+        rooms.end(PENDING["turn"], PENDING["status"])
+        PENDING["turn"] = None
 
 
 def wait_speech_end(mic, det):
@@ -420,11 +433,31 @@ def main():
             continue
         sp = quiet_zone()
         woke = det.feed(c, cfg["wake_cutoff_speaking"] if sp else cfg["wake_cutoff"])
+        r = audio.rms(c)
+        RECENT.append(r)
         if not sp:   # the floor follows steady quiet quickly and loud sound very slowly
-            f, r = FLOOR["v"], audio.rms(c)
+            f = FLOOR["v"]
             FLOOR["v"] = (0.9 * f + 0.1 * r) if r < f else (0.97 * f + 0.03 * r) if r < f * 1.5 else (0.9995 * f + 0.0005 * r)
+        finish_room()
         if not woke or time.time() - last_end < 1.5:
             continue
+        # room-behaviour lane (W-0563): an interruption keeps this room's turn. A new wake word asks
+        # the node which microphone answers. Another room answering, or a quiet room, means silence here.
+        if sp and PENDING["turn"]:
+            held = PENDING["turn"]
+            PENDING["turn"] = None
+        else:
+            finish_room(force=True)
+            got = rooms.claim(rooms.level_db(max(RECENT) if RECENT else 0, FLOOR["v"]))
+            if not got["take"]:
+                log("silent: " + ("another room answers" if got.get("answered_in") else "this room is quiet now"))
+                publish("idle")
+                det.reset()
+                mic.drain()
+                last_end = time.time()
+                continue
+            held = got["turn"]
+        ROOM["turn"], status = held, "done"
         if sp:
             audio.stop_speech()
             INTR["t"] = time.time()
@@ -432,24 +465,30 @@ def main():
         else:
             log("wake word (%s)" % det.last)
         first, follow = True, 0
-        while True:
-            try:
-                asked = turn(mic, first)
-            except Exception as e:
-                log("turn error", type(e).__name__, str(e)[:100])
-                asked = False
-            first = False
-            follow += 1
-            if not asked:   # the answer asked nothing: the microphone closes
-                break
-            if wait_speech_end(mic, det) == "wake":
-                audio.stop_speech()
-                INTR["t"] = time.time()
-                log("wake word interrupted the answer")
-                first, follow = True, 0
-                continue
-            if float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"]):
-                break
+        try:
+            while True:
+                try:
+                    asked = turn(mic, first)
+                except Exception as e:
+                    log("turn error", type(e).__name__, str(e)[:100])
+                    asked = False
+                    status = "failed"
+                first = False
+                follow += 1
+                if not asked:   # the answer asked nothing: the microphone closes
+                    break
+                if wait_speech_end(mic, det) == "wake":
+                    audio.stop_speech()
+                    INTR["t"] = time.time()
+                    log("wake word interrupted the answer")
+                    first, follow = True, 0
+                    continue
+                if float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"]):
+                    break
+        finally:
+            # The return step always runs: the room's sound comes back after the answer is read.
+            PENDING["turn"], PENDING["status"] = held, status
+            ROOM["turn"] = None
         publish("idle")
         det.reset()
         mic.drain()
