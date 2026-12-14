@@ -219,6 +219,9 @@ class FormRegistry
         'F-SPK-007' => ['name' => 'Impeachment/Censure/Expulsion Presiding',    'roles' => ['R-10']],
         'F-SPK-008' => ['name' => 'Attendance Compulsion Order',                'roles' => ['R-10']],
         'F-SPK-009' => ['name' => 'Session Minutes Publication',                'roles' => ['R-10', 'R-29']],
+        // Lane minutes-rooms (W-0696): an institution arranges its own standing rooms. The handler
+        // checks the office against the one institution (Speaker or office staff, or a judge of that court).
+        'F-SPK-010' => ['name' => 'Standing Room Arrangement',                  'roles' => ['R-10', 'R-29', 'R-19', 'R-20']],
 
         // ── F-CHR — Committee Chair Forms (4) ───────────────────────────────
         'F-CHR-001' => ['name' => 'Committee Meeting Call',                     'roles' => ['R-12']],
@@ -714,6 +717,7 @@ class FormRegistry
         'F-SPK-003' => Handlers\QuorumCountPublication::class,
         'F-SPK-008' => Handlers\AttendanceCompulsionOrder::class,
         'F-SPK-009' => Handlers\SessionMinutesPublication::class,
+        'F-SPK-010' => Handlers\StandingRoomArrangement::class, // lane minutes-rooms (W-0696)
 
         // ── Phase C — legislature operations, chamber-ops scope ─────────────
         // (PHASE_C_DESIGN_chamber_ops §G.1: speaker, committees, oversight,

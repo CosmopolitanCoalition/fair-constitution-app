@@ -201,6 +201,10 @@ class AuditChainSmokeTest extends TestCase
         //   count rises by 3 deliberately.
         $this->assertCount(132 + 3, FormRegistry::FORMS);
         $this->assertCount(132 + 3, FormRegistry::ids());
+        // Lane minutes-rooms (W-0696): + F-SPK-010 Standing Room Arrangement.
+        $laneMinutesRooms = 1;
+        $this->assertCount(132 + $laneMinutesRooms, FormRegistry::FORMS);
+        $this->assertCount(132 + $laneMinutesRooms, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

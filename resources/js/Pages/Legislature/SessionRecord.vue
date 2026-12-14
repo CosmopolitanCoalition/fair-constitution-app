@@ -8,7 +8,7 @@ import ArchivePager from '@/Components/Legislature/ArchivePager.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
-defineProps({ legislature: Object, workspace: Object, session: Object, attendance: Object, motions: Object, records: Object, selectedMotion: Object, casts: Object });
+defineProps({ legislature: Object, workspace: Object, session: Object, attendance: Object, motions: Object, records: Object, selectedMotion: Object, casts: Object, recordCheck: { type: Object, default: null } });
 const date = value => value ? localeFmt.dateTime(new Date(value)) : '—';
 const label = value => String(value ?? '').replaceAll('_', ' ');
 </script>
@@ -75,6 +75,23 @@ const label = value => String(value ?? '').replaceAll('_', ' ');
                 <Link v-if="record.auditHref" :href="record.auditHref">{{ t('c_legislature_pages_b.session_record.audit_entry', 'Audit-chain entry') }}</Link>
             </details>
             <ArchivePager :page="records" :label="t('c_legislature_pages_b.session_record.record_pages', 'Public record pages')" />
+        </section>
+        <!-- Lane minutes-rooms (W-0692): every act of this session against the published records. Read-only. -->
+        <section v-if="recordCheck" id="record-check" class="card">
+            <h2>{{ t('c_personal.mnr_check_title') }}</h2>
+            <p>{{ t('c_personal.mnr_check_lede') }}</p>
+            <p v-if="recordCheck.available === false">{{ t('c_personal.mnr_check_unavailable') }}</p>
+            <template v-else>
+                <p role="status">{{ t('c_personal.mnr_check_summary', { acts: recordCheck.acts, missing: recordCheck.missing.length }) }}</p>
+                <p v-if="recordCheck.complete && !recordCheck.truncated">{{ t('c_personal.mnr_check_complete') }}</p>
+                <p v-if="recordCheck.truncated">{{ t('c_personal.mnr_check_partial') }}</p>
+                <ul v-if="recordCheck.missing.length">
+                    <li v-for="miss in recordCheck.missing" :key="miss.seq">
+                        {{ t('c_personal.mnr_check_missing_row', { form: miss.form, name: miss.name, when: date(miss.at) }) }}
+                        <Link :href="'/system/audit-chain?seq=' + miss.seq">{{ t('c_personal.mnr_check_audit_link') }}</Link>
+                    </li>
+                </ul>
+            </template>
         </section>
     </div>
 </template>

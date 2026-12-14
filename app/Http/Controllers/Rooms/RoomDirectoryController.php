@@ -26,10 +26,13 @@ use Inertia\Response;
 /** Browse one place and one kind of room. Listing never provisions a Matrix room. */
 class RoomDirectoryController extends Controller
 {
+    /** The kinds of room this directory lists. Standing rooms take their category from this list. */
+    public const SECTIONS = ['chambers', 'committees', 'courts', 'boards'];
+
     public function index(Request $request): Response
     {
         $input = $request->validate([
-            'section' => ['nullable', Rule::in(['chambers', 'committees', 'courts', 'boards'])],
+            'section' => ['nullable', Rule::in(self::SECTIONS)],
             'cursor' => ['nullable', 'string', 'max:1024'],
         ]);
         $cursor = $this->cursor($input['cursor'] ?? null);
@@ -111,6 +114,8 @@ class RoomDirectoryController extends Controller
             'selectedPlace' => $place ? JurisdictionContext::chip($place) : null,
             'jurisdictionContext' => $place ? JurisdictionContext::forRoom($place) : null,
             'section' => $section, 'rooms' => $rows, 'commons' => $commons, 'pagination' => $pagination,
+            // Lane minutes-rooms (W-0696): the standing rooms of this place's legislature and court, in their own order.
+            'standingRooms' => $place !== null ? app(\App\Services\Rooms\InstitutionRooms::class)->forPlace((string) $place->id) : [],
         ]);
     }
 

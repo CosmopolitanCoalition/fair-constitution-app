@@ -50,10 +50,12 @@ class SessionController extends Controller
     public function show(Request $request, Legislature $legislature): Response
     {
         if ($request->has('session')) {
-            return Inertia::render('Legislature/SessionRecord', array_merge(
-                $this->archiveFrame($legislature),
-                app(\App\Services\Legislature\SessionArchive::class)->record($request, (string) $legislature->id),
-            ));
+            $record = app(\App\Services\Legislature\SessionArchive::class)->record($request, (string) $legislature->id);
+            // Lane minutes-rooms (W-0692): the read-only check that every act of this session
+            // has a published record. Bounded: one session's audit range, at most WEB_MAX_ROWS entries.
+            $record['recordCheck'] = app(\App\Services\Legislature\RecordCompleteness::class)->forSession((string) $record['session']['id']);
+
+            return Inertia::render('Legislature/SessionRecord', array_merge($this->archiveFrame($legislature), $record));
         }
         $legislature->loadMissing('jurisdiction:id,name,slug,parent_id,adm_level');
 
@@ -271,6 +273,9 @@ class SessionController extends Controller
             'jurisdiction_id' => (string) $session->legislature?->jurisdiction_id,
             'minutes_body'    => (string) $request->input('minutes_body', ''),
             'minutes_title'   => $request->input('minutes_title'),
+            // Lane minutes-rooms (W-0692): build the minutes from the record, then the addendum.
+            'from_record'     => $request->boolean('from_record'),
+            'addendum'        => $request->input('addendum'),
         ]);
 
         $dueBy = $session->legislature?->fresh()?->next_meeting_due_by?->toDateString();
