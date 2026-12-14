@@ -20,6 +20,12 @@ import GroupingBar from '@/Components/Personal/GroupingBar.vue';
 import GroupingMove from '@/Components/Personal/GroupingMove.vue';
 import { isOneGrouping, moveToGrouping } from '@/lib/groupings';
 const book = ref('all'), books = ref([]);
+// Lane group-contacts (W-0682): the list the page shows (all, mine, a household or an organization) and the card part about lists.
+import ContactSources from '@/Components/Personal/ContactSources.vue';
+import GroupContactCard from '@/Components/Personal/GroupContactCard.vue';
+const source = ref('all'), sources = ref([]);
+const sourceOf = c => c.source_type === 'household' || c.source_type === 'organization' ? c.source_name : '';
+const addTarget = () => sources.value.find(s => s.key === source.value && s.type !== 'mine' && s.can_edit) || null;
 
 const { t, locale } = useI18n();
 const { accountName } = useAccountNames(); // lane many-accounts
@@ -44,7 +50,8 @@ async function list(q) {
     // Lane labels-projects (W-0604): the chosen label goes to the server with the search words.
     const label = labelId.value ? `&label_id=${labelId.value}` : '';
     const grouping = book.value !== 'all' ? `&grouping=${book.value}` : ''; // folders-books lane: one book or all
-    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}${label}${grouping}`)).data;
+    const from = source.value !== 'all' ? `&source=${encodeURIComponent(source.value)}` : ''; // lane group-contacts
+    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}${label}${grouping}${from}`)).data;
     if (n === asked) { contacts.value = rows; shown = q; }
 }
 const load = () => list(query.value);
@@ -54,6 +61,7 @@ watch(labelId, () => run(load));
 onMounted(() => run(load));
 const search = () => run(load);
 watch(book, () => run(() => list(shown))); // folders-books lane
+watch(source, () => run(() => list(shown))); // lane group-contacts
 // Another screen of the same person changed a contact. Read the list again in the background, and
 // the open card when it is one of the changed ones. The forms are not touched, so typing stays.
 let stale = null;
@@ -73,6 +81,14 @@ watch(busy, on => { if (!on && stale) refresh(stale); });
 useChangeFeed(['contact'], refresh);
 const add = () => run(async () => {
     const f = form.value;
+    // Lane group-contacts (W-0682): with a group list chosen that the person may change, the new contact goes to that list.
+    const group = addTarget();
+    if (group) {
+        await wapi(`/group-contacts/${group.type}/${group.id}`, 'POST', { name: f.name, phone: f.phone || null, email: f.email || null, organization: f.organization || null });
+        form.value = { name: '', phone: '', email: '', organization: '' };
+        await load();
+        return;
+    }
     const made = await wapi('/contacts', 'POST', { name: f.name, phone: f.phone || null, email: f.email || null, organization: f.organization || null });
     // folders-books lane: a new contact goes into the book the list shows.
     if (isOneGrouping(book.value)) await moveToGrouping('contact_book', made.data.id, book.value);
@@ -113,12 +129,15 @@ useSpoken('list', cmd => {
             <LabelFilter v-model="labelId" />
             <!-- folders-books lane (W-0605) -->
             <GroupingBar kind="contact_book" v-model="book" v-model:groupings="books" />
+            <!-- lane group-contacts (W-0682) -->
+            <ContactSources v-model="source" v-model:sources="sources" />
             <p v-if="!contacts.length" class="muted">{{ t('c_personal.crm_none') }}</p>
             <ul class="ws-list">
                 <li v-for="c in contacts" :key="c.id">
                     <Btn variant="secondary" :disabled="busy" @click="show(c.id)">{{ c.name }}</Btn>
                     <span class="muted"> {{ [c.organization, c.phone, c.email].filter(Boolean).join(' · ') }}</span>
                     <span v-if="c.contact_class !== 'standard'"> · {{ t('c_personal.crm_class_' + c.contact_class) }}</span>
+                    <span v-if="sourceOf(c)" class="muted"> · {{ sourceOf(c) }}</span>
                     <ItemLabels kind="contact" :item-key="c.id" @changed="labelId && search()" />
                     <GroupingMove v-if="c.user_id === me" kind="contact_book" :item="c.id" :current="c.grouping_id" :groupings="books" :label="c.name" @moved="run(() => list(shown))" />
                     <span v-if="c.external_source && c.user_id === me" class="muted"> · {{ t('c_personal.mac_from', { account: accountName(c.external_source) }) }}</span>
@@ -131,7 +150,10 @@ useSpoken('list', cmd => {
             <p class="muted">{{ [open.contact.organization, open.contact.phone, open.contact.email].filter(Boolean).join(' · ') }}</p>
             <p v-if="open.contact.external_source && open.contact.user_id === me" class="muted">{{ t('c_personal.mac_from', { account: accountName(open.contact.external_source) }) }}</p>
             <WhoCanSee v-if="open.contact.user_id === me" :key="open.contact.id" kind="contact" :id="open.contact.id" />
-            <p v-else class="muted">{{ t('c_personal.aur_shared_card') }}</p>
+            <p v-else-if="!open.contact.household_id && !open.contact.organization_id" class="muted">{{ t('c_personal.aur_shared_card') }}</p>
+            <!-- lane group-contacts (W-0682) -->
+            <GroupContactCard v-if="contacts.find(c => c.id === open.contact.id)" :row="contacts.find(c => c.id === open.contact.id)" :sources="sources"
+                @changed="refresh({ ids: [open.contact.id], all: false })" @removed="open = null; run(() => list(shown))" />
             <h3>{{ t('c_personal.crm_followups') }}</h3>
             <p v-if="!open.followups.length" class="muted">{{ t('c_personal.crm_followups_none') }}</p>
             <ul class="ws-list">
@@ -161,6 +183,7 @@ useSpoken('list', cmd => {
 
         <section class="app-setting-card" aria-labelledby="new-contact">
             <h2 id="new-contact">{{ t('c_personal.crm_add') }}</h2>
+            <p v-if="addTarget()" class="muted">{{ t('c_personal.gct_add_to', { name: addTarget().name || t('c_personal.gct_unnamed') }) }}</p>
             <form @submit.prevent="add">
                 <Field :label="t('c_personal.crm_name')"><template #control="{ id }"><input :id="id" v-model="form.name" required maxlength="160" class="field-input"></template></Field>
                 <Field :label="t('c_personal.crm_phone')"><template #control="{ id }"><input :id="id" v-model="form.phone" type="tel" maxlength="40" class="field-input"></template></Field>

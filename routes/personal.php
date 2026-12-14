@@ -108,6 +108,22 @@ Route::middleware('api.key:crm:write')->group(function () {
     Route::post('/followups/{id}/complete', [CrmApiController::class, 'completeFollowup']);
 });
 
+// Lane group-contacts (W-0682): the contact lists of a household and of an organization, the sources of the contact pages, and copies both ways.
+Route::middleware('api.key:crm:read')->prefix('group-contacts')->group(function () {
+    $gc = \App\Http\Controllers\Personal\Api\GroupContactsApiController::class;
+    Route::get('/sources', [$gc, 'sources'])->middleware('throttle:60,1,gct-sources');
+    Route::get('/', [$gc, 'search'])->middleware('throttle:120,1,gct-search');
+    Route::get('/{id}', [$gc, 'show'])->whereUuid('id')->middleware('throttle:120,1,gct-show');
+});
+Route::middleware('api.key:crm:write')->prefix('group-contacts')->group(function () {
+    $gc = \App\Http\Controllers\Personal\Api\GroupContactsApiController::class;
+    Route::post('/{type}/{group}', [$gc, 'store'])->where('type', 'household|organization')->whereUuid('group')->middleware('throttle:30,1,gct-add');
+    Route::patch('/{id}', [$gc, 'update'])->whereUuid('id')->middleware('throttle:30,1,gct-change');
+    Route::delete('/{id}', [$gc, 'destroy'])->whereUuid('id')->middleware('throttle:30,1,gct-remove');
+    Route::post('/{id}/copy', [$gc, 'copy'])->whereUuid('id')->middleware('throttle:30,1,gct-copy');
+    Route::post('/{id}/offer', [$gc, 'offer'])->whereUuid('id')->middleware('throttle:30,1,gct-offer');
+});
+
 Route::middleware('api.key:mail:read')->group(function () {
     Route::get('/mail/messages', [MailApiController::class, 'messages']);
     Route::get('/mail/messages/{id}', [MailApiController::class, 'show']);
