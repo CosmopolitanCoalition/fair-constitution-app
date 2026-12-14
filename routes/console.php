@@ -270,3 +270,6 @@ Schedule::command('household:across-resend')->everyFiveMinutes()->withoutOverlap
 // room-behaviour lane (W-0562): a room turn that stayed open past its time is closed and the room's speakers and TV return to their level. Nothing open means two small queries.
 Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('home_room_turns') ? app(\App\Services\HomeRooms\RoomTurns::class)->restoreStale() : 0)
     ->name('room-sound-return')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Lane media-worker (W-0633): sends a step message a media job is owed, for example after a queue worker was killed. With the worker switched off this is one short read.
+Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('media_jobs') ? app(\App\Services\Media\Worker\MediaWorker::class)->kick() : 0)
+    ->name('media-worker-kick')->everyMinute()->withoutOverlapping(5)->onOneServer();
