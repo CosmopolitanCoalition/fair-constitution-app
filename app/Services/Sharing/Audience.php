@@ -85,7 +85,8 @@ class Audience
         'event' => ['table' => 'personal_events', 'soft' => true, 'household' => false, 'parent' => ['calendar', 'calendar_id']],
         'task_list' => ['table' => 'task_projects', 'soft' => false, 'household' => true, 'parent' => null],
         'note' => ['table' => 'personal_notes', 'soft' => true, 'household' => true, 'parent' => null],
-        'contact' => ['table' => 'crm_contacts', 'soft' => true, 'household' => false, 'parent' => null],
+        // Lane group-contacts (W-0682): a contact belongs to a person, a household or an organization. A household's members read it.
+        'contact' => ['table' => 'crm_contacts', 'soft' => true, 'household' => true, 'parent' => null],
         // Lane audience-rings: a file belongs to a household. Its members read it.
         'file' => ['table' => 'household_files', 'soft' => true, 'household' => true, 'parent' => null],
         // Lane workout-model (W-0627): a workout program. Its owner opens it to a household or to named people.

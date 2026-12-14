@@ -372,7 +372,9 @@ class AssistantTools
             return ['text' => 'Who should I look for? For example: find a contact Jane.', 'data' => []];
         }
         $like = '%'.str_replace(['%', '_'], ['\%', '\_'], mb_strtolower($query)).'%';
-        $rows = DB::table('crm_contacts')->where('user_id', $userId)->whereNull('deleted_at')
+        // Lane group-contacts (W-0682): the person's own contacts and the lists of the households and organizations
+        // the person belongs to at this moment. A person outside a group reads none of its list.
+        $rows = DB::table('crm_contacts')->where(fn ($w) => app(\App\Services\Contacts\GroupContacts::class)->orGroups($w->where('user_id', $userId), $userId))->whereNull('deleted_at')
             ->where(fn ($w) => $w->whereRaw('lower(name) like ?', [$like])->orWhereRaw('lower(organization) like ?', [$like])->orWhereRaw('lower(email) like ?', [$like]))
             // Lane locked-assistant (W-0608): a locked contact is left out while the locked area is closed.
             ->tap(fn ($q) => $this->unlocked($q, 'contact'))

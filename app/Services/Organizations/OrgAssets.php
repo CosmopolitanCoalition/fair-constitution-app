@@ -44,6 +44,8 @@ class OrgAssets
         'calendar' => ['personal_calendars', false],
         'task_list' => ['task_projects', false],
         'note' => ['personal_notes', true],
+        // Lane group-contacts (W-0682): the contact list of an organization. GroupContacts adds and changes its rows.
+        'contact' => ['crm_contacts', true],
     ];
 
     /** The source a calendar of an organization carries. It is never picked as a person's own default calendar. */

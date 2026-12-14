@@ -12,10 +12,15 @@ class CrmApiController extends Controller
 {
     public function contacts(Request $r)
     {
-        $d = $r->validate(['q' => 'nullable|string|max:120', 'limit' => 'nullable|integer|min:1|max:200', 'grouping' => 'nullable|string|max:36']);
+        $d = $r->validate(['q' => 'nullable|string|max:120', 'limit' => 'nullable|integer|min:1|max:200', 'grouping' => 'nullable|string|max:36', 'source' => 'nullable|string|max:60']);
         // Own contacts, and the contact cards other people opened to the person (W-0504).
         $shared = app(\App\Services\Sharing\Audience::class)->readable((string) $r->user()->id, 'contact');
-        $q = DB::table('crm_contacts')->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('id', $shared))->whereNull('deleted_at')
+        // Lane group-contacts (W-0682): the lists of the person's households and organizations join by their owner
+        // column, read now. "source" narrows to one list; each row says which list it is from.
+        $groups = app(\App\Services\Contacts\GroupContacts::class);
+        $uid = (string) $r->user()->id;
+        $q = DB::table('crm_contacts')->where(fn ($w) => $groups->orGroups($w->where('user_id', $r->user()->id)->orWhereIn('id', $shared), $uid))->whereNull('deleted_at')
+            ->tap(fn ($q) => $groups->narrow($q, $uid, $d['source'] ?? null))
             ->when($d['q'] ?? null, function ($q, $v) {
                 $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $v).'%';
                 $q->where(fn ($w) => $w->whereRaw('lower(name) like ?', [strtolower($like)])->orWhereRaw('lower(organization) like ?', [strtolower($like)])->orWhereRaw('lower(email) like ?', [strtolower($like)]));
@@ -26,7 +31,8 @@ class CrmApiController extends Controller
         // folders-books lane (W-0605): one contact book, the contacts with no book, or all when nothing is asked.
         $q = app(\App\Services\Personal\Groupings::class)->scope($q, (string) $r->user()->id, 'contact_book', $d['grouping'] ?? null);
 
-        return ['data' => $q->orderBy('name')->limit($d['limit'] ?? 50)->get()];
+        // Lane group-contacts (W-0682): each row carries its source, the name of its group and whether the person changes it.
+        return ['data' => $groups->annotate($r->user(), $q->orderBy('name')->limit($d['limit'] ?? 50)->get())];
     }
 
     /** Caller identity: match a phone number or an email to a contact. Returns null data when unknown. */
