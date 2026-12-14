@@ -13,6 +13,11 @@ import { useI18n } from 'vue-i18n';
 import NowPlaying from '@/Components/Jarvis/NowPlaying.vue';
 import { SCREEN, closePlayer, forgetPosition, loadOffer, loadSound, mediaSrc, onSpeaker, playOnSpeaker, player, saveChoices, savePosition, setAutoplay, setOutput, speakerAct, stepItem, subsSrc } from '@/lib/player';
 import { saveGate, tracked } from '@/lib/playPosition';
+// Lane player-gaps (W-0745, W-0730): a copy for a file the browser cannot decode, and the media keys of the system.
+import { csrfFetch } from '@/lib/csrf';
+import { askPlay, knownDirect, playChoice } from '@/lib/playSource';
+import { setSessionPosition, setSessionState, showOnSession, wireMediaSession } from '@/lib/mediaSession';
+import { mwkDuration } from '@/lib/mediaWorker';
 
 const { t } = useI18n();
 const page = usePage();
@@ -54,6 +59,29 @@ const clock = s => {
     return n >= 3600 ? `${Math.floor(n / 3600)}:${two(Math.floor(n / 60) % 60)}:${two(n % 60)}` : `${Math.floor(n / 60)}:${two(n % 60)}`;
 };
 const fail = msg => { error.value = msg === 'failed' ? t('c_personal.failed') : (msg || ''); };
+
+/* Lane player-gaps (W-0745). Where the video is read from: the file itself, or a copy the media worker makes.
+   copyState is what shows while no picture plays: { mode, jobState, message, progress }, or null. */
+const videoSrc = ref('');
+const copyState = ref(null);
+let copyTimer = null;
+async function prepareVideo(item, again = false) {
+    clearTimeout(copyTimer);
+    copyTimer = null;
+    if (knownDirect(item)) { copyState.value = null; videoSrc.value = mediaSrc(item); return; }
+    if (!again && !copyState.value) videoSrc.value = '';
+    const out = await askPlay(csrfFetch, item.path, again);
+    // The person moved to another item while the answer came.
+    if (player.item?.path !== item.path) return;
+    const pick = playChoice(out, item, mediaSrc);
+    copyState.value = pick.state;
+    if (pick.src !== videoSrc.value) videoSrc.value = pick.src;
+    if (pick.poll > 0) copyTimer = setTimeout(() => { if (player.item?.path === item.path) prepareVideo(item); }, pick.poll);
+}
+const copyLeft = computed(() => mwkDuration(t, copyState.value?.progress?.left_seconds));
+/* Lane player-gaps (W-0730): the system media controls (a headset button, a keyboard media key) reach this player. */
+let unwireSession = () => {};
+const sessionPosition = () => { if (el.value) setSessionPosition(navigator, el.value.currentTime, el.value.duration, el.value.playbackRate); };
 
 /* The position follows the person (W-0594). */
 // The resume offer that waits for an answer: { position, text }, or null.
@@ -107,7 +135,7 @@ function applyStart() {
     el.value.currentTime = wantAt;
     wantAt = null;
 }
-function onAudioReady(e) { length.value = e.target.duration || 0; applyStart(); }
+function onAudioReady(e) { length.value = e.target.duration || 0; applyStart(); sessionPosition(); }
 const onLeave = () => keep('leave', true);
 const onHidden = () => { if (document.visibilityState === 'hidden') keep('leave', true); };
 
@@ -164,6 +192,7 @@ function ready() {
     readInside();
     length.value = el.value?.duration || 0;
     applyStart();
+    sessionPosition();
     applyCaptions();
     // The person's kept sound language is used when this video has it.
     const kept = player.sound.audio;
@@ -213,11 +242,13 @@ function mute(on) {
 const ended = () => { keep('ended'); last = null; if (player.autoplay) stepItem(1); };
 function onPlay() {
     player.playing = true; syncDub();
+    setSessionState(navigator, true); sessionPosition();
     // The person pressed play and did not answer the offer: the item goes on from where it is now.
     if (offer.value && stoodStill) { offer.value = null; held = false; stoodStill = false; gate = saveGate(Date.now()); }
 }
 function onPause() {
     player.playing = false; syncDub();
+    setSessionState(navigator, false); sessionPosition();
     if (offer.value) stoodStill = true;
     keep('pause');
 }
@@ -260,6 +291,10 @@ watch(() => player.item?.path, async () => {
     last = null; offer.value = null; held = false; stoodStill = false; wantAt = null; gate = saveGate(Date.now());
     error.value = ''; now.value = 0; length.value = 0;
     const item = player.item;
+    // Lane player-gaps (W-0745, W-0730): the system controls show this item, and a video finds where it is read from.
+    clearTimeout(copyTimer); copyTimer = null; copyState.value = null; videoSrc.value = '';
+    showOnSession(navigator, window.MediaMetadata, item, path => mediaSrc({ path }));
+    if (item?.kind === 'video') prepareVideo(item);
     if (!item) return;
     askOffer(item);
     await loadSound();
@@ -317,6 +352,8 @@ function spoken(e) {
 onMounted(() => {
     window.addEventListener('jarvis:act', spoken);
     window.addEventListener('keydown', onKey);
+    // Lane player-gaps (W-0730): play, pause, stop, previous, next and seek from the system media controls.
+    unwireSession = wireMediaSession(navigator, { play: resume, pause, stop: closePlayer, previous: () => stepItem(-1), next: () => stepItem(1), seekBy: seek, seekTo });
     document.addEventListener('fullscreenchange', onFullChange);
     window.addEventListener('pagehide', onLeave);
     document.addEventListener('visibilitychange', onHidden);
@@ -328,6 +365,9 @@ onBeforeUnmount(() => {
     window.removeEventListener('pagehide', onLeave);
     document.removeEventListener('visibilitychange', onHidden);
     keep('stop');
+    // Lane player-gaps (W-0745, W-0730)
+    unwireSession();
+    clearTimeout(copyTimer);
 });
 </script>
 
@@ -373,7 +413,23 @@ onBeforeUnmount(() => {
             <button type="button" @click="takeOffer(false)">{{ t('c_personal.plf_start_again') }}</button>
         </div>
 
-        <video v-if="isVideo" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!player.full" autoplay playsinline
+        <!-- Lane player-gaps (W-0745): a file the browser cannot decode waits for its copy. The page says why nothing plays yet. -->
+        <div v-if="isVideo && copyState" class="plg" role="status" aria-live="polite">
+            <template v-if="copyState.mode === 'wait'">
+                <p>{{ t('c_personal.plg_making_copy') }}</p>
+                <p v-if="copyState.jobState === 'queued'">{{ t('c_personal.plg_queued') }}</p>
+                <p v-if="copyState.progress">{{ t('c_personal.plg_progress', { done: copyState.progress.steps_done, total: copyState.progress.steps_total }) }}
+                    <template v-if="copyLeft"> {{ t('c_personal.plg_left', { time: copyLeft }) }}</template></p>
+                <progress v-if="copyState.progress" :value="copyState.progress.steps_done" :max="copyState.progress.steps_total" :aria-label="t('c_personal.plg_making_copy')"></progress>
+            </template>
+            <p v-else-if="copyState.mode === 'needs_worker'">{{ t('c_personal.plg_needs_worker') }}</p>
+            <template v-else-if="copyState.mode === 'failed'">
+                <p>{{ t('c_personal.plg_failed') }} {{ copyState.message }}</p>
+                <button type="button" @click="prepareVideo(player.item, true)">{{ t('c_personal.plg_try_again') }}</button>
+            </template>
+            <p v-else>{{ copyState.message || t('c_personal.failed') }}</p>
+        </div>
+        <video v-if="isVideo && videoSrc" ref="el" :key="player.item.path" :src="videoSrc" :aria-label="player.item.name" :controls="!player.full" autoplay playsinline
             @ended="ended" @loadedmetadata="ready" @play="onPlay" @pause="onPause" @timeupdate="onTime" @seeked="syncDub" @ratechange="syncDub" @volumechange="onVolume" @dblclick="setFull(!player.full)">
             <track v-for="c in tracks.captions" :key="c.lang" kind="subtitles" :srclang="c.lang" :label="c.lang === 'und' ? t('c_personal.mdp_default') : c.label" :src="subsSrc(player.item, c.lang)">
         </video>
@@ -464,6 +520,11 @@ onBeforeUnmount(() => {
 .pl.full .plb button.main { min-width: 10rem; background: var(--cc-white); color: var(--cc-black); font-weight: 700; }
 .pl.full .plb button[aria-pressed="true"] { background: var(--cc-white); color: var(--cc-black); }
 .pl.full button:focus-visible, .pl.full select:focus-visible, .pl.full input:focus-visible { outline: 4px solid var(--cc-gold-400); outline-offset: 3px; }
+.plg { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.75rem 1rem; border-radius: 0.75rem; border: 2px solid var(--gov-border-strong, currentColor); }
+.plg p { margin: 0; }
+.plg progress { width: 100%; height: 1rem; }
+.plg button { align-self: flex-start; min-height: 2.8rem; padding: 0.4rem 1rem; border-radius: 0.6rem; border: 1px solid var(--gov-border-strong, currentColor); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pl.full .plg { margin: auto; max-width: 40rem; font-size: 1.35rem; border-color: var(--cc-white); }
 .plk { margin: 0; text-align: center; font-size: 1rem; color: var(--cc-gray-300); }
 .plq { max-height: 30%; overflow-y: auto; margin: 0; }
 .plq button { background: transparent; border: 0; color: inherit; cursor: pointer; padding: 0.35rem; text-align: start; }

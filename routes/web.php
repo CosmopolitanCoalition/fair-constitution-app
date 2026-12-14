@@ -1029,6 +1029,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/content/{id}/jobs', [$cp, 'queue'])->whereUuid('id')->middleware('throttle:30,1,mwk-queue')->name('workspace.content.jobs');
 });
 
+// Lane player-gaps (W-0745): how a library file plays (directly, or from a browser-playable copy the media worker makes), and the copy of the person's own file.
+Route::middleware('auth')->group(function () {
+    $plg = \App\Http\Controllers\Personal\PlayCopyController::class;
+    Route::post('/workspace/media/play', [$plg, 'open'])->middleware('throttle:120,1,plg-open')->name('workspace.media.play');
+    Route::get('/workspace/media/play/copy/{id}', [$plg, 'copy'])->whereUuid('id')->name('workspace.media.play.copy');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

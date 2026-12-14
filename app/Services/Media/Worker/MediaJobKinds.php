@@ -15,6 +15,8 @@ class MediaJobKinds
     public const KINDS = [
         // Lane media-worker (W-0633): a master from a recording, made piece by piece.
         'master' => Kinds\MasterJob::class,
+        // Lane player-gaps (W-0745): a browser-playable copy of a library file the browser cannot decode.
+        'play_copy' => Kinds\PlayCopyJob::class,
     ];
 
     /** @var array<string, class-string<MediaJobKind>> */

@@ -68,6 +68,8 @@ watch(library, () => load(path.value)); // folders-books lane
                         <img v-if="tiles && (it.art || it.kind === 'image')" :src="mediaSrc(it.art ? { path: it.art } : it)" alt="" loading="lazy">
                         <span v-else :class="{ 'md-big': tiles }" aria-hidden="true">{{ it.dir ? '▣' : it.kind === 'audio' ? '♪' : it.kind === 'image' ? '▧' : '▶' }}</span>
                         <span>{{ it.name }}</span>
+                        <!-- Lane player-gaps (W-0745): the browser cannot decode this file. It plays from a copy the media worker makes. -->
+                        <span v-if="it.play === 'convert'" class="muted">{{ t('c_personal.plg_copy_mark') }}</span>
                     </Btn>
                     <ItemLabels v-if="!it.dir" kind="media" :item-key="it.path" @changed="labelId && load('')" />
                     <GroupingMove kind="media_library" :item="it.path" :current="it.library" :groupings="libraries" :label="it.name" @moved="load(path)" />
