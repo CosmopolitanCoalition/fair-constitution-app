@@ -5,7 +5,7 @@
  * and confirms. The person also takes a key file of a copy, and brings a copy to this box with
  * a key file. The list at the end shows every restore and key file with who and when.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -29,6 +29,8 @@ const importText = ref('');
 const importName = ref('');
 const importPhrase = ref('');
 const importLink = ref('');
+// The first box is chosen until the person chooses another.
+watch(() => props.boxes, list => { if (!list.some(b => b.link_id === importLink.value)) importLink.value = list[0]?.link_id || ''; }, { immediate: true });
 
 const active = computed(() => props.copies.filter(c => c.health !== 'stopped' && c.health !== 'stopping'));
 const mineOnly = computed(() => active.value.filter(c => c.owner_type === 'person'));

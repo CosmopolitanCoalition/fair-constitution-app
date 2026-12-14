@@ -5,6 +5,7 @@ namespace App\Services\Replication;
 use App\Models\User;
 use App\Services\Backup\BackupStore;
 use App\Services\Links\JoinLinks;
+use App\Support\LockedArea;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -53,6 +54,9 @@ class CopyRestore
     /** @var array<string, array<string, true>> the columns of each table, read once */
     private array $columns = [];
 
+    /** True while a preview must give no title: the person keeps a locked area (W-0607). */
+    private bool $hideLabels = false;
+
     public function __construct(
         private readonly ReplicationOwner $owner,
         private readonly ReplicationStores $stores,
@@ -89,6 +93,9 @@ class CopyRestore
             return $this->refuse($by, $copy, $error);
         }
 
+        // A person with a locked area gets no titles in a preview. The preview does not know
+        // whether the area is open in this session, so it names the rows by id.
+        $this->hideLabels = LockedArea::ready() && DB::table('locked_areas')->where('user_id', (string) $by->id)->exists();
         $state = $this->newState();
         $error = $this->readParts($copy, $key, $plan['parts'], fn (array $p) => $this->fetchPart($copy, $p[0]), function (array $p, array $rows) use ($plan, $copy, &$state) {
             foreach ($this->examine($plan, $copy, $p[1], $rows, $state['parents']) as $entry) {
@@ -629,7 +636,9 @@ class CopyRestore
             return;
         }
         $label = null;
-        foreach (['title', 'name', 'subject', 'summary'] as $column) {
+        $hidden = $this->hideLabels
+            || ($entry['table'] === 'personal_notes' && LockedArea::isLocked((string) ($entry['local']['user_id'] ?? ''), 'note', $entry['id']));
+        foreach ($hidden ? [] : ['title', 'name', 'subject', 'summary'] as $column) {
             if (is_string($entry['local'][$column] ?? null) && $entry['local'][$column] !== '') {
                 $label = mb_substr($entry['local'][$column], 0, 80);
                 break;

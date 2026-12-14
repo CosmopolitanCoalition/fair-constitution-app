@@ -365,6 +365,11 @@ class ReplicationHolder
         DB::table('replication_holdings')->where('id', $holding->id)->update([
             'parts' => 0, 'bytes' => 0, 'status' => 'deleted', 'deleted_at_holder' => now(), 'updated_at' => now(),
         ]);
+        // Lane copies-restore: the takeover check of a deleted copy is forgotten. A key file of
+        // the old key cannot take over a copy that is started again later.
+        if (Schema::hasColumn('replication_holdings', 'claim_check')) {
+            DB::table('replication_holdings')->where('id', $holding->id)->update(['claim_check' => null]);
+        }
 
         return true;
     }

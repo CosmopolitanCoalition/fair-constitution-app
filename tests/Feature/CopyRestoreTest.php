@@ -367,6 +367,15 @@ class CopyRestoreTest extends TestCase
         // The same file a second time finds the copy here already.
         $this->actingAs($ann2)->postJson('/settings/copies/import', ['key_file' => $text, 'phrase' => self::PHRASE, 'link_id' => $linkId])->assertStatus(422);
 
+        // Before the copy is read back, the new box sends nothing: its own rows must not replace the parts the holder keeps.
+        $this->notes($ann2, 7, 8);
+        $this->wire->log = [];
+        $early = app(ReplicationOwner::class)->send($copyId);
+        $this->assertFalse($early['complete']);
+        $this->assertStringContainsString('Read this copy back first', (string) $early['error']);
+        $this->assertSame([], $this->wire->log);
+        DB::table('personal_notes')->where('user_id', (string) $ann2->id)->delete();
+
         // The restore on the new box checks every part against the sealed list and writes the notes to the new person.
         $preview = $this->actingAs($ann2)->postJson("/settings/copies/$copyId/restore")->assertOk()->json('restore');
         $this->assertSame(6, $preview['counts']['add']);
