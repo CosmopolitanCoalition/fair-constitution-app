@@ -83,7 +83,8 @@ class PhaseDPageSmokeTest extends TestCase
                 ["/departments/{$dept->id}", 200, 'Executive/DepartmentDetail'],
                 ["/departments/{$dept->id}/reporting", 200, 'Executive/DepartmentReporting'],
                 ['/organizations', 200, 'Organizations/Registry'],
-                ["/organizations/{$org->id}", 200, 'Organizations/OrgDetail'],
+                // The page opens at its short address; the long one answers 301 (lane qr-short-links, W-0698).
+                [$org->shortPath(), 200, 'Organizations/OrgDetail'],
                 ['/organizations/co-determination', 200, 'Organizations/CoDetermination'],
                 ['/organizations/transfers-conversions', 302, null],
                 ["/organizations/transfers-conversions?org={$org->id}", 200, 'Organizations/TransfersConversions'],

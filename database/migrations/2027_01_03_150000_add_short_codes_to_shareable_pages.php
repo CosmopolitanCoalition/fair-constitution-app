@@ -35,6 +35,15 @@ return new class extends Migration
             }
             $index = $table.'_short_code_unique';
             if (DB::getDriverName() === 'pgsql') {
+                // A concurrent build that stopped part way leaves an INVALID index of this name, which
+                // enforces nothing. IF NOT EXISTS would keep it, so drop it first and build it again.
+                $invalid = DB::selectOne(
+                    'SELECT 1 AS found FROM pg_class c JOIN pg_index i ON i.indexrelid = c.oid WHERE c.relname = ? AND NOT i.indisvalid',
+                    [$index],
+                );
+                if ($invalid !== null) {
+                    DB::statement("DROP INDEX CONCURRENTLY IF EXISTS {$index}");
+                }
                 DB::statement("CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS {$index} ON {$table} (".ShortLinks::COLUMN.')');
             } elseif (! Schema::hasIndex($table, $index)) {
                 Schema::table($table, function (Blueprint $t) use ($index) {

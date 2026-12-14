@@ -94,7 +94,7 @@ class MessagesInboxTest extends TestCase
             $space = $this->aPrivateSpace($owner, 'Render check');
 
             $this->actingAs($owner)
-                ->get('/civic/rooms/'.$space->id)
+                ->get($space->shortPath()) // the short address; the long one answers 301 (lane qr-short-links)
                 ->assertOk()
                 ->assertInertia(fn (Assert $page) => $page
                     ->component('Civic/PrivateRoom')
