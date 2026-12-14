@@ -290,14 +290,8 @@ class AssistantService
             'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => ['text' => $message],
             // Lane publish-tools (W-0647): the deck and post tools read the project, the note, the platform and the time from the person's own words.
             'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue' => ['text' => $message],
-            default => [],
-        };
-
             // Lane watches (W-0737): the watch commands read the person's whole words.
             'wch_watches' => ['text' => $message],
-            default => [],
-        };
-
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             default => [],
@@ -809,12 +803,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'ptl_deck' => ['concept' => ['type' => 'string', 'description' => 'What the deck is about, in the person\'s own words. Leave out when the deck is built from a note'], 'note' => ['type' => 'string', 'description' => 'The title of one of the person\'s notes to build from, or "this" for the note in front'], 'project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out to make a new project named from the concept']],
             'ptl_drafts' => ['project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out when the person has one project']],
             'ptl_schedule' => ['platform' => ['type' => 'string', 'description' => 'The platform of the post, for example Mastodon or YouTube'], 'time' => ['type' => 'string', 'description' => 'When to publish, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'post' => ['type' => 'string', 'description' => 'A few words of the text of the post. Needed only when there is more than one draft for that platform']],
-        ];
-
             // Lane watches (W-0737).
             'wch_watches' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the watch, for example: tell me if WAN latency goes above 80 ms, tell me when the front door opens, list my watches, cancel that watch']],
-        ];
-
             // Lane network-voice (W-0738).
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],
