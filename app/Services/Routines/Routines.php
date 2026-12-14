@@ -10,26 +10,40 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Routines a person owns: a named list of steps from a fixed safe set.
+ * Routines: a trigger and a graph of steps, owned by a person, a household or an organization.
  *
- * A routine runs by voice, by a button, or at a time of day. Every run loads the routine by its
- * id together with its owner, so one person's routine never runs for another person. A step only
- * reads the owner's own data, says a line, adds a task for the owner, or starts a scene in the
- * owner's own Home Assistant. No step of these kinds sends a message or spends money.
+ * A routine runs by voice, by a button, at a time of day, every few minutes, or from an incoming
+ * hook address. Every run loads the routine by its id and checks who may run it, so one person's
+ * routine never runs for another person.
  *
- * A step may also call a tool of the assistant (W-0601, RoutineTools). Such a step runs as the owner,
- * with the owner's roles and switches of that moment. A step that changes something waits for the
- * owner's approval, unless the owner approved that exact step in advance and the tool allows that.
- * A run has a bounded time, and each step of a run gets one record.
+ * The steps are stored as one JSON list (see RoutineFlow for the shape). Each step has an id and a
+ * kind (RoutineFlow::KINDS). A step goes on to the next step in the list, or to the step its "next"
+ * names; a test step goes one of two ways. A step reads the values of earlier steps through the
+ * small expression form (FlowExpression): paths and comparisons only, never code.
+ *
+ * A tool step runs as the person who runs the routine, with that person's roles and switches of
+ * that moment (W-0601, RoutineTools). A step that changes something waits for that person's
+ * approval, unless they approved that exact step in advance and the tool allows that.
+ *
+ * A run is stored step by step: the input, the output, the time and the outcome of each step.
+ * A run that waits (for an approval, an answer or a time) keeps its place and its values, so it
+ * goes on at that step after a restart. A run is bounded in steps and in time by the settings in
+ * config/routines.php.
  */
 class Routines
 {
-    /** The kinds of step, in the order the page offers them. A kind marked true needs words from the person. */
+    /** The fixed kinds of step of the first routines page. A kind marked true needs words from the person. */
     public const KINDS = ['say' => true, 'events' => false, 'tasks_due' => false, 'mail_count' => false, 'add_task' => true, 'scene' => true];
 
-    public const MAX_STEPS = 12;
+    /** The most steps one routine holds. */
+    public const MAX_STEPS = 40;
 
     public const MAX_PER_PERSON = 50;
+
+    /** The shortest and the longest repeat, in minutes. */
+    public const REPEAT_MIN = 5;
+
+    public const REPEAT_MAX = 10080;
 
     /** How long after its time of day a routine may still start, in minutes. A routine made later in the day waits for tomorrow. */
     private const LATE_MINUTES = 10;
@@ -37,71 +51,118 @@ class Routines
     /** How many routines one pass of the clock reads at a time. */
     private const BATCH = 200;
 
-    /** The cache key of the mark a run holds while it goes on after an approval. */
+    /** The cache key of the mark a run holds while it goes on after a wait. */
     private const RESUMING = 'routines:resuming:';
 
     public function __construct(private readonly Integrations $integrations, private readonly RoutineTools $tools) {}
 
-    /** @return list<array<string, mixed>> the person's routines, as the page shows them */
+    /** @return list<array<string, mixed>> the person's own routines, as the routines page shows them */
     public function list(string $userId): array
     {
-        return DB::table('routines')->where('user_id', $userId)->whereNull('deleted_at')->orderBy('name')->limit(self::MAX_PER_PERSON)->get()
+        return DB::table('routines')->where('user_id', $userId)->whereNull('deleted_at')
+            ->when(RoutineFlow::ready(), fn ($q) => $q->where('owner_kind', 'person'))
+            ->orderBy('name')->limit(self::MAX_PER_PERSON)->get()
             ->map(function ($r) use ($userId) {
                 // The newest run of this routine: what it said, and the outcome of each step.
                 $last = DB::table('routine_runs')->where('routine_id', $r->id)->orderByDesc('created_at')->first();
+                $steps = $this->steps($r);
 
                 return [
                     'id' => (string) $r->id, 'name' => $r->name, 'phrase' => $r->phrase,
                     // A tool step also carries the name of its tool, for the page to show.
-                    'steps' => array_map(fn ($s) => $s['kind'] === RoutineTools::KIND ? $s + ['tool_name' => RoutineTools::name((string) $s['tool'])] : $s, $this->steps($r)),
+                    'steps' => array_map(fn ($s) => $s['kind'] === RoutineTools::KIND ? $s + ['tool_name' => RoutineTools::name((string) $s['tool'])] : $s, $steps),
                     'run_at' => $r->run_at, 'days' => $r->days ? array_map('intval', explode(',', (string) $r->days)) : [],
                     'enabled' => (bool) $r->enabled, 'last_run_at' => $r->last_run_at,
                     'last_said' => $last->said ?? null,
                     'last_run' => $last ? $this->tools->runView($userId, $last) : null,
+                    // W-0755: a routine with branches or the newer step kinds is changed in the workflow editor.
+                    'is_flow' => self::isFlow($steps),
                 ];
             })->values()->all();
+    }
+
+    /** True when the steps use a branch, a jump or a kind the first routines page does not show. */
+    public static function isFlow(array $steps): bool
+    {
+        foreach ($steps as $s) {
+            $kind = (string) ($s['kind'] ?? '');
+            if ((! isset(self::KINDS[$kind]) && $kind !== RoutineTools::KIND) || isset($s['next']) || isset($s['map']) || isset($s['label'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
      * Makes a routine, or changes the one with the given id. Returns a sentence when it cannot be saved, or null.
      *
-     * @param  array{name: string, phrase?: ?string, steps: list<array{kind: string, text?: ?string}>, run_at?: ?string, days?: list<int>, enabled?: bool}  $d
+     * @param  array<string, mixed>  $d
      */
     public function save(string $userId, ?string $id, array $d): ?string
     {
-        $name = trim((string) $d['name']);
+        $saved = $this->store($userId, $id, $d);
+
+        return is_string($saved) ? $saved : null;
+    }
+
+    /**
+     * Makes a routine, or changes the one with the given id. Returns the id, or a sentence when it cannot be saved.
+     * A new routine may belong to a household or an organization (owner_kind, owner_id); that body's rule decides.
+     *
+     * @param  array{name: string, phrase?: ?string, steps: mixed, run_at?: ?string, days?: list<int>, enabled?: bool, repeat_minutes?: ?int, owner_kind?: string, owner_id?: ?string}  $d
+     * @return array{id: string}|string
+     */
+    public function store(string $userId, ?string $id, array $d): array|string
+    {
+        $name = trim((string) ($d['name'] ?? ''));
         if (SpokenTasks::words($name) === '') {
             return 'Give the routine a name with letters or numbers.';
         }
-        $steps = [];
-        foreach ($d['steps'] as $s) {
-            $kind = (string) ($s['kind'] ?? '');
-            if ($kind === RoutineTools::KIND) {
-                // A step that calls a tool: the tool, its fixed values and the advance approval are checked.
-                $clean = $this->tools->clean($userId, $s);
-                if (is_string($clean)) {
-                    return $clean;
-                }
-                $steps[] = $clean;
-
-                continue;
+        $owners = app(RoutineOwners::class);
+        $flow = RoutineFlow::ready();
+        $old = null;
+        if ($id !== null) {
+            $old = DB::table('routines')->where('id', $id)->whereNull('deleted_at')->first();
+            if (! $old || ! $owners->may($userId, $old)) {
+                return 'That routine is gone.';
             }
-            if (! isset(self::KINDS[$kind])) {
-                return 'One step is not a kind this node knows.';
+            $kind = RoutineOwners::kindOf($old);
+            $ownerId = $kind === 'person' ? null : (string) $old->owner_id;
+        } else {
+            $kind = (string) ($d['owner_kind'] ?? 'person');
+            $ownerId = $kind === 'person' ? null : (string) ($d['owner_id'] ?? '');
+            if (! in_array($kind, RoutineOwners::KINDS, true)) {
+                return 'Pick who owns the routine.';
             }
-            $text = trim((string) ($s['text'] ?? ''));
-            if (self::KINDS[$kind] && $text === '') {
-                return 'One step needs words. Fill it in or remove it.';
+            if ($kind !== 'person' && (! $flow || ! $owners->mayForBody($userId, $kind, (string) $ownerId))) {
+                return $kind === 'household' ? 'You cannot make routines for that household.' : 'You cannot make routines for that organization.';
             }
-            $steps[] = self::KINDS[$kind] ? ['kind' => $kind, 'text' => mb_substr($text, 0, 300)] : ['kind' => $kind];
         }
-        if ($steps === [] || count($steps) > self::MAX_STEPS) {
-            return 'A routine has between 1 and '.self::MAX_STEPS.' steps.';
+        $steps = app(RoutineFlow::class)->clean($userId, $d['steps'] ?? null);
+        if (is_string($steps)) {
+            return $steps;
+        }
+        $repeat = $d['repeat_minutes'] ?? null;
+        if ($repeat !== null && $repeat !== '') {
+            if (! is_numeric($repeat) || (int) $repeat < self::REPEAT_MIN || (int) $repeat > self::REPEAT_MAX) {
+                return 'A routine repeats every '.self::REPEAT_MIN.' to '.self::REPEAT_MAX.' minutes.';
+            }
+            if (! $flow) {
+                return 'This node needs a database update before a routine can repeat.';
+            }
+            $repeat = (int) $repeat;
+        } else {
+            $repeat = null;
         }
         $phrase = SpokenTasks::words((string) ($d['phrase'] ?? ''));
-        $others = DB::table('routines')->where('user_id', $userId)->whereNull('deleted_at')->when($id, fn ($q) => $q->where('id', '!=', $id))->get(['name', 'phrase']);
+        // The names and phrases of the same owner's other routines.
+        $others = DB::table('routines')->whereNull('deleted_at')->when($id, fn ($q) => $q->where('id', '!=', $id))
+            ->when($kind === 'person', fn ($q) => $q->where('user_id', $userId)->when($flow, fn ($w) => $w->where('owner_kind', 'person')))
+            ->when($kind !== 'person', fn ($q) => $q->where('owner_kind', $kind)->where('owner_id', $ownerId))
+            ->limit(self::MAX_PER_PERSON + 1)->get(['name', 'phrase']);
         if ($id === null && $others->count() >= self::MAX_PER_PERSON) {
-            return 'You have the most routines this node keeps for one person.';
+            return 'You have the most routines this node keeps for one owner.';
         }
         if ($others->contains(fn ($o) => self::spokenName((string) $o->name) === self::spokenName($name))) {
             return 'You already have a routine with that name.';
@@ -116,24 +177,37 @@ class Routines
             'run_at' => ($d['run_at'] ?? null) ?: null, 'days' => $days !== [] && count($days) < 7 ? implode(',', $days) : null,
             'enabled' => (bool) ($d['enabled'] ?? true), 'updated_at' => now(),
         ];
-        if ($id === null) {
-            DB::table('routines')->insert($row + ['id' => (string) Str::uuid(), 'user_id' => $userId, 'created_at' => now()]);
+        if ($flow) {
+            $row['repeat_minutes'] = $repeat;
+            if ($old === null || (int) ($old->repeat_minutes ?? 0) !== (int) $repeat) {
+                $row['next_repeat_at'] = $repeat ? now()->addMinutes($repeat) : null;
+            }
+        }
+        if ($old === null) {
+            $newId = (string) Str::uuid();
+            DB::table('routines')->insert($row + ['id' => $newId, 'user_id' => $userId, 'created_at' => now()]
+                + ($flow ? ['owner_kind' => $kind, 'owner_id' => $ownerId] : []));
 
-            return null;
+            return ['id' => $newId];
+        }
+        // The routine of a household or an organization runs by clock and by hook as the person who saved it last.
+        if ($kind !== 'person') {
+            $row['user_id'] = $userId;
         }
         // A changed time of day may run again today, so the day mark is cleared with it.
-        $old = DB::table('routines')->where('id', $id)->where('user_id', $userId)->whereNull('deleted_at')->first(['run_at']);
-        if (! $old) {
-            return 'That routine is gone.';
-        }
-        DB::table('routines')->where('id', $id)->where('user_id', $userId)->update($row + ($old->run_at !== $row['run_at'] ? ['last_run_on' => null] : []));
+        DB::table('routines')->where('id', $old->id)->update($row + ($old->run_at !== $row['run_at'] ? ['last_run_on' => null] : []));
 
-        return null;
+        return ['id' => (string) $old->id];
     }
 
     public function delete(string $userId, string $id): bool
     {
-        return DB::table('routines')->where('id', $id)->where('user_id', $userId)->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]) === 1;
+        $r = DB::table('routines')->where('id', $id)->whereNull('deleted_at')->first();
+        if (! $r || ! app(RoutineOwners::class)->may($userId, $r)) {
+            return false;
+        }
+
+        return DB::table('routines')->where('id', $id)->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]) === 1;
     }
 
     /** The person's routine a spoken name means ("morning" or "morning routine"), or null. */
@@ -160,21 +234,28 @@ class Routines
     }
 
     /**
-     * Runs one routine of this person, step by step in order, and returns the words to say.
-     * Returns null when the person has no such routine. The run is written down, with one record
-     * for each step. A run that reaches a step that needs the owner's approval stops there and waits.
+     * Runs one routine for this person, from its first step, and returns the words to say.
+     * Returns null when the person may not run it. The run is written down, with one record for
+     * each step. A run that reaches a step that waits stops there and keeps its place.
+     *
+     * @param  array<string, mixed>  $trigger  what started the run beside "via" (a hook sends checked values as data)
      */
-    public function run(string $userId, string $routineId, string $via, ?string $tz = null): ?string
+    public function run(string $userId, string $routineId, string $via, ?string $tz = null, array $trigger = []): ?string
     {
-        $r = DB::table('routines')->where('id', $routineId)->where('user_id', $userId)->whereNull('deleted_at')->first();
-        if (! $r) {
+        $r = DB::table('routines')->where('id', $routineId)->whereNull('deleted_at')->first();
+        if (! $r || ! app(RoutineOwners::class)->may($userId, $r)) {
             return null;
         }
         $tz = $this->zone($tz ?? (string) DB::table('users')->where('id', $userId)->value('timezone'));
-        $out = $this->walk($userId, $r, $this->steps($r), 0, $tz);
-        $text = $out['said'] === [] ? 'Done.' : implode(' ', $out['said']);
         $runId = (string) Str::uuid();
-        DB::table('routine_runs')->insert(['id' => $runId, 'routine_id' => $r->id, 'user_id' => $userId, 'via' => $via, 'said' => $text, 'created_at' => now()] + $this->runState($out));
+        $steps = $this->steps($r);
+        $start = ['via' => $via] + $trigger;
+        $flow = new FlowRun($userId, $r, $tz, FlowRun::fresh($start), false, RoutineOwners::householdOf($r), $runId);
+        $out = $this->walk($flow, $steps, 0, 0);
+        $text = $out['said'] === [] ? 'Done.' : implode(' ', $out['said']);
+        DB::table('routine_runs')->insert(['id' => $runId, 'routine_id' => $r->id, 'user_id' => $userId, 'via' => mb_substr($via, 0, 12), 'said' => $text, 'created_at' => now()]
+            + $this->runState($out, $steps, 0)
+            + (RoutineFlow::ready() ? ['trigger_data' => json_encode(RoutineFlow::bound($start), JSON_UNESCAPED_UNICODE)] : []));
         $this->tools->record($runId, $userId, $out['records']);
         DB::table('routines')->where('id', $r->id)->update(['last_run_at' => now()]);
 
@@ -182,7 +263,34 @@ class Routines
     }
 
     /**
-     * Goes on with the runs that wait for an approval, once the owner decided or the request ran out.
+     * A test run: every step shows what it would do. A tool that changes something is not called,
+     * nothing waits, nobody is asked and no notice is sent. Steps that only read do run, so a test
+     * step sees real values. Nothing of the test run is stored. Null when the person may not run it.
+     *
+     * @param  array<string, string>  $answers  the answer to use for each ask step, by step id
+     * @return array{said: string, status: string, steps: list<array<string, mixed>>}|null
+     */
+    public function dryRun(string $userId, string $routineId, array $answers = []): ?array
+    {
+        $r = DB::table('routines')->where('id', $routineId)->whereNull('deleted_at')->first();
+        if (! $r || ! app(RoutineOwners::class)->may($userId, $r)) {
+            return null;
+        }
+        $tz = $this->zone((string) DB::table('users')->where('id', $userId)->value('timezone'));
+        $flow = new FlowRun($userId, $r, $tz, FlowRun::fresh(['via' => 'test']), true, RoutineOwners::householdOf($r), null, 0, 0, $answers);
+        $out = $this->walk($flow, $this->steps($r), 0, 0);
+
+        return ['said' => $out['said'] === [] ? 'Done.' : implode(' ', $out['said']), 'status' => (string) $out['status'],
+            'steps' => array_map(fn ($x) => [
+                'position' => (int) $x['position'], 'step_id' => $x['step_id'] ?? null, 'kind' => (string) $x['kind'], 'tool' => $x['tool'] ?? null,
+                'tool_name' => ! empty($x['tool']) ? RoutineTools::name((string) $x['tool']) : null, 'outcome' => (string) $x['outcome'],
+                'reason' => $x['reason'] ?? null, 'said' => (string) ($x['said'] ?? ''), 'ms' => (int) ($x['ms'] ?? 0),
+                'input' => $x['input'] ?? null, 'output' => $x['output'] ?? null,
+            ], $out['records'])];
+    }
+
+    /**
+     * Goes on with the runs that wait: for an approval or an answer once it came or ran out, and for a time once it came.
      * With a person, only that person's runs. Called each minute by the clock, and by the page.
      * Returns how many runs moved on.
      */
@@ -191,8 +299,11 @@ class Routines
         if (! $this->tools->ready()) {
             return 0;
         }
+        $flow = RoutineFlow::ready();
         $rows = DB::table('routine_runs')->where('status', 'waiting')->when($userId, fn ($q) => $q->where('user_id', $userId))
-            ->orderBy('created_at')->limit(self::BATCH)->get(['id', 'routine_id', 'user_id', 'said', 'waiting_approval_id', 'steps_left', 'step_offset']);
+            // A run that waits for a time is read only once its time came, so long waits never crowd out the others.
+            ->when($flow, fn ($q) => $q->where(fn ($w) => $w->whereNull('wake_at')->orWhere('wake_at', '<=', now())))
+            ->orderBy('created_at')->limit(self::BATCH)->get();
         $moved = 0;
         foreach ($rows as $run) {
             try {
@@ -202,9 +313,9 @@ class Routines
                 $this->close($run);
             }
         }
-        // A run whose process ended in the middle of going on is closed. Its approved step is never run a second time.
+        // A run whose process ended in the middle of going on is closed. Its step is never run a second time.
         $stuck = DB::table('routine_runs')->where('status', 'resuming')->when($userId, fn ($q) => $q->where('user_id', $userId))
-            ->orderBy('created_at')->limit(self::BATCH)->get(['id', 'step_offset']);
+            ->orderBy('created_at')->limit(self::BATCH)->get();
         foreach ($stuck as $run) {
             if (! Cache::has(self::RESUMING.$run->id)) {
                 $this->close($run);
@@ -220,14 +331,14 @@ class Routines
         try {
             DB::table('routine_runs')->where('id', $run->id)->whereIn('status', ['waiting', 'resuming'])
                 ->update(['status' => 'stopped', 'waiting_approval_id' => null, 'steps_left' => null]);
-            $this->tools->settle((string) $run->id, (int) $run->step_offset, 'failed', 'interrupted', 'The routine stopped at this step. It did not finish.');
+            $this->tools->settle((string) $run->id, (int) $run->step_offset + (int) ($run->flow_cursor ?? 0), 'failed', 'interrupted', 'The routine stopped at this step. It did not finish.');
         } catch (\Throwable) {
             // The next pass of the clock tries again.
         }
     }
 
     /**
-     * The owner decides the approval request one of their runs waits for, from the routines page.
+     * The person decides the approval request one of their runs waits for, from the routines page.
      * The run goes on at once. Returns false when the person has no such waiting run, or the
      * request was already decided or ran out.
      */
@@ -246,13 +357,65 @@ class Routines
         return $decided;
     }
 
-    /** One waiting run goes on, or ends, by the state of its approval request. False while the request is still open. */
+    /**
+     * The person picks one choice of the question one of their runs waits at. The run goes on at once.
+     * Returns false when the person has no such waiting run, or the choice is not one of the choices.
+     */
+    public function answer(string $userId, string $runId, string $choice): bool
+    {
+        if (! RoutineFlow::ready() || ! $this->tools->ready()) {
+            return false;
+        }
+        $run = DB::table('routine_runs')->where('id', $runId)->where('user_id', $userId)->where('status', 'waiting')->whereNotNull('question_id')->first(['id', 'question_id']);
+        $q = $run ? DB::table('assistant_questions')->where('id', $run->question_id)->where('user_id', $userId)->where('status', 'open')->first(['id', 'options']) : null;
+        if (! $q) {
+            return false;
+        }
+        $options = json_decode((string) ($q->options ?? '[]'), true);
+        if (! is_array($options) || ! in_array($choice, $options, true)) {
+            return false;
+        }
+        $done = DB::table('assistant_questions')->where('id', $q->id)->where('status', 'open')
+            ->update(['status' => 'answered', 'answer' => $choice, 'answered_at' => now(), 'updated_at' => now()]) === 1;
+        $this->resumeWaiting($userId);
+
+        return $done;
+    }
+
+    /**
+     * The stored steps of a waiting run, the place of the step it waits at, and the place of the
+     * first stored step in the routine. A run stored before the flow columns keeps only the steps
+     * from its waiting step on.
+     *
+     * @return array{0: list<array<string, mixed>>, 1: int, 2: int}
+     */
+    private function snapshot(object $run): array
+    {
+        $steps = json_decode((string) ($run->steps_left ?? ''), true);
+        $steps = is_array($steps) ? array_values(array_filter($steps, 'is_array')) : [];
+        if (RoutineFlow::ready() && isset($run->flow_cursor)) {
+            return [$steps, (int) $run->flow_cursor, (int) $run->step_offset];
+        }
+
+        return [$steps, 0, (int) $run->step_offset];
+    }
+
+    /** One waiting run goes on, or ends. False while it must still wait. */
     private function resume(object $run): bool
     {
         $userId = (string) $run->user_id;
-        $a = DB::table('assistant_approvals')->where('id', $run->waiting_approval_id)->where('user_id', $userId)->first();
-        $state = ! $a ? 'expired' : ((string) $a->status === 'pending' ? (now()->greaterThan($a->expires_at) ? 'expired' : 'pending') : (string) $a->status);
-        if ($state === 'pending') {
+        [$steps, $cursor, $base] = $this->snapshot($run);
+        $step = $steps[$cursor] ?? null;
+        $position = $base + $cursor;
+        $r = DB::table('routines')->where('id', $run->routine_id)->whereNull('deleted_at')->first();
+        $values = json_decode((string) ($run->flow_values ?? ''), true);
+        $values = is_array($values) ? $values + FlowRun::fresh() : FlowRun::fresh();
+        $tz = $this->zone((string) DB::table('users')->where('id', $userId)->value('timezone'));
+        $flow = new FlowRun($userId, $r ?? (object) ['id' => (string) $run->routine_id, 'name' => '', 'user_id' => $userId], $tz, $values, false,
+            $r ? RoutineOwners::householdOf($r) : null, (string) $run->id, $position, (int) ($run->steps_taken ?? 0));
+        $handler = is_array($step) ? RoutineFlow::kind((string) ($step['kind'] ?? '')) : null;
+        $tooOld = RoutineFlow::ready() && Carbon::parse((string) $run->created_at)->lt(now()->subDays(RoutineFlow::runDays()));
+        if ($handler !== null && ! $tooOld && $handler->pending($flow, $step, $run)) {
             return false;
         }
         // The mark tells the clock that this run is going on now. A run in that state with no mark was left by a process that ended.
@@ -261,146 +424,186 @@ class Routines
         if (DB::table('routine_runs')->where('id', $run->id)->where('status', 'waiting')->update(['status' => 'resuming']) !== 1) {
             return false;
         }
-        $left = json_decode((string) $run->steps_left, true);
-        $left = is_array($left) ? array_values($left) : [];
-        $offset = (int) $run->step_offset;
-        $first = $left[0] ?? null;
-        $r = DB::table('routines')->where('id', $run->routine_id)->where('user_id', $userId)->whereNull('deleted_at')->first();
-        $out = ['said' => [], 'records' => [], 'status' => 'done', 'waiting' => null];
-        if ($state === 'approved' && $r && is_array($first)) {
-            // Another screen may have run the approved tool already. Its answer is on the request.
-            $text = trim((string) ($a->result ?? ''));
-            $lost = $text === '' ? $this->tools->lost($userId, (string) ($first['tool'] ?? '')) : null;
-            if ($lost !== null) {
-                // The owner lost the tool between the request and the approval. The step is skipped.
-                $this->tools->settle((string) $run->id, $offset, 'skipped', $lost['reason'], $lost['text']);
-                $text = $lost['text'];
-            } else {
-                if ($text === '') {
-                    // The same path a card uses: the approved request runs its tool once, checked again at this moment.
-                    $ran = app(\App\Services\Assistant\AssistantService::class)->runApproved($userId, (string) $a->id);
-                    $text = trim((string) ($ran ?? DB::table('assistant_approvals')->where('id', $a->id)->value('result')));
-                }
-                if ($text === '' && ! ($a->decided_at && now()->subMinutes(self::LATE_MINUTES)->greaterThan($a->decided_at))) {
-                    // Another screen is running the tool at this moment. The run waits for its answer.
-                    DB::table('routine_runs')->where('id', $run->id)->update(['status' => 'waiting']);
-
-                    return false;
-                }
-                if ($text === '') {
-                    // The answer never came. The step is closed, so the run does not wait for ever.
-                    $text = 'Step '.($offset + 1).' was approved, but it gave no answer.';
-                    $this->tools->settle((string) $run->id, $offset, 'failed', 'no-answer', $text);
-                } else {
-                    $this->tools->settle((string) $run->id, $offset, 'approved', null, $text);
-                }
-            }
-            $tz = $this->zone((string) DB::table('users')->where('id', $userId)->value('timezone'));
-            $out = $this->walk($userId, $r, array_slice($left, 1), $offset + 1, $tz);
-            array_unshift($out['said'], $text);
-        } else {
-            [$outcome, $line] = match (true) {
-                $state === 'rejected' => ['rejected', 'You said no to step '.($offset + 1).'. The routine stopped there.'],
-                $state === 'approved' => ['failed', 'The routine was removed. It stopped at step '.($offset + 1).'.'],
-                default => ['expired', 'Nobody approved step '.($offset + 1).' in time. The routine stopped there.'],
-            };
-            $this->tools->settle((string) $run->id, $offset, $outcome, $state === 'approved' ? 'routine-gone' : null, $line);
+        $out = ['said' => [], 'records' => [], 'status' => 'done', 'waiting' => null, 'taken' => $flow->taken, 'values' => $values];
+        $n = $position + 1;
+        if ($handler === null || $r === null || ! app(RoutineOwners::class)->may($userId, $r)) {
+            $line = 'The routine was removed. It stopped at step '.$n.'.';
+            $this->tools->settle((string) $run->id, $position, 'failed', 'routine-gone', $line);
             $out['said'] = [$line];
-            $out['status'] = $outcome === 'failed' ? 'stopped' : $outcome;
+            $out['status'] = 'stopped';
+        } elseif ($tooOld) {
+            $line = 'The routine waited too long. It stopped at step '.$n.'.';
+            $this->tools->settle((string) $run->id, $position, 'timeout', 'run-too-long', $line);
+            $out['said'] = [$line];
+            $out['status'] = 'timeout';
+        } else {
+            try {
+                $res = RoutineFlow::result($handler->resume($flow, $step, $run));
+            } catch (\Throwable) {
+                $res = RoutineFlow::result(['outcome' => 'failed', 'reason' => 'error', 'said' => 'One step did not work.', 'end' => 'stopped']);
+            }
+            if ($res['outcome'] === 'waiting') {
+                // The step must wait a little longer, for example while another screen runs the approved tool.
+                DB::table('routine_runs')->where('id', $run->id)->update(['status' => 'waiting']);
+
+                return false;
+            }
+            $this->tools->settle((string) $run->id, $position, $res['outcome'], $res['reason'], $res['said'], $res['output']);
+            $flow->values['steps'][(string) ($step['id'] ?? 's'.$n)] = ['text' => $res['said'], 'outcome' => $res['outcome']] + $res['output'];
+            if ($res['end'] !== null) {
+                $out['status'] = $res['end'];
+                $out['values'] = $flow->values;
+            } else {
+                $next = RoutineFlow::next($steps, $cursor, RoutineFlow::index($steps), $res['next']);
+                $out = $next === null ? ['values' => $flow->values] + $out : $this->walk($flow, $steps, $next, $base);
+            }
+            if ($res['said'] !== '') {
+                array_unshift($out['said'], $res['said']);
+            }
         }
-        DB::table('routine_runs')->where('id', $run->id)->update(['said' => trim((string) $run->said.' '.implode(' ', $out['said']))] + $this->runState($out));
+        DB::table('routine_runs')->where('id', $run->id)->update(['said' => trim((string) $run->said.' '.implode(' ', $out['said']))] + $this->runState($out, $steps, $base));
         $this->tools->record((string) $run->id, $userId, $out['records']);
 
         return true;
     }
 
     /**
-     * Runs a list of steps in order and returns what was said and one record for each step.
-     * It stops at a step that waits for approval, and when the time of the run is used up.
-     * $offset is the place of the first of these steps in the routine.
+     * Runs the steps from the step at place $cursor, following the graph, and returns what was said,
+     * one record for each step, the state the run ends in, and the values of the steps.
+     * It stops at a step that waits, at a stop step, at the end, when the time of this stretch is
+     * used up, and when the run took the most steps the settings allow.
+     * $base is the place in the routine of the first of these stored steps.
      *
      * @param  list<array<string, mixed>>  $steps
-     * @return array{said: list<string>, records: list<array<string, mixed>>, status: string, waiting: ?array{approval: string, left: list<array<string, mixed>>, offset: int}}
+     * @return array{said: list<string>, records: list<array<string, mixed>>, status: string, waiting: ?array<string, mixed>, taken: int, values: array<string, mixed>}
      */
-    private function walk(string $userId, object $routine, array $steps, int $offset, string $tz): array
+    private function walk(FlowRun $run, array $steps, int $cursor, int $base): array
     {
         // Lane connections-scopes (W-0509): the steps reach outside services with the named use "routines".
         // A use the person did not give is said once, with the permission it misses and the page.
         if (\App\Services\Credentials\ServiceUses::current() !== \App\Services\Credentials\ServiceUses::ROUTINES) {
-            $walked = \App\Services\Credentials\ServiceUses::within(\App\Services\Credentials\ServiceUses::ROUTINES, fn () => $this->walk($userId, $routine, $steps, $offset, $tz), $no);
+            $walked = \App\Services\Credentials\ServiceUses::within(\App\Services\Credentials\ServiceUses::ROUTINES, fn () => $this->walk($run, $steps, $cursor, $base), $no);
             if ($no !== null && ! in_array($no, $walked['said'], true)) {
                 $walked['said'][] = $no;
             }
 
             return $walked;
         }
-        $out = ['said' => [], 'records' => [], 'status' => 'done', 'waiting' => null];
+        $out = ['said' => [], 'records' => [], 'status' => 'done', 'waiting' => null, 'taken' => $run->taken, 'values' => $run->values];
         $steps = array_values($steps);
+        $index = RoutineFlow::index($steps);
+        $ready = $this->tools->ready();
+        $flowReady = RoutineFlow::ready();
         $started = microtime(true);
         $slow = false;
-        foreach ($steps as $i => $step) {
-            $isTool = $step['kind'] === RoutineTools::KIND;
-            $base = ['position' => $offset + $i, 'kind' => (string) $step['kind'], 'tool' => $isTool ? (string) ($step['tool'] ?? '') : null];
-            // The run has a bounded time. When it is used up, or one step took too long, the steps that are left do not run.
-            if ($i > 0 && ($slow || microtime(true) - $started >= RoutineTools::routineSeconds())) {
-                if ($out['status'] !== 'timeout') {
-                    $out['status'] = 'timeout';
-                    $out['said'][] = 'The routine ran out of time. The steps that were left did not run.';
+        $n = 0;
+        $i = isset($steps[$cursor]) ? $cursor : null;
+        while ($i !== null) {
+            $step = $steps[$i];
+            $kind = (string) ($step['kind'] ?? '');
+            $id = (string) ($step['id'] ?? 's'.($base + $i + 1));
+            $head = ['position' => $base + $i, 'kind' => $kind, 'tool' => $kind === RoutineTools::KIND ? (string) ($step['tool'] ?? '') : null, 'step_id' => $id];
+            // The stretch has a bounded time. When it is used up, or one step took too long, the steps that are left do not run.
+            if ($n > 0 && ($slow || microtime(true) - $started >= RoutineTools::routineSeconds())) {
+                $out['status'] = 'timeout';
+                $out['said'][] = 'The routine ran out of time. The steps that were left did not run.';
+                foreach (RoutineFlow::chain($steps, $i, $index) as $j) {
+                    $s = $steps[$j];
+                    $out['records'][] = ['position' => $base + $j, 'kind' => (string) ($s['kind'] ?? ''), 'tool' => ($s['kind'] ?? '') === RoutineTools::KIND ? (string) ($s['tool'] ?? '') : null,
+                        'step_id' => (string) ($s['id'] ?? ''), 'outcome' => 'timeout', 'reason' => $slow ? 'step-too-slow' : 'routine-out-of-time', 'said' => '', 'ms' => 0];
                 }
-                $out['records'][] = $base + ['outcome' => 'timeout', 'reason' => $slow ? 'step-too-slow' : 'routine-out-of-time', 'said' => '', 'ms' => 0];
-
-                continue;
+                break;
             }
+            // The run has a bounded number of steps, counted over all its stretches. A loop stops here.
+            if ($out['taken'] >= RoutineFlow::maxSteps()) {
+                $out['status'] = 'limit';
+                $out['said'][] = 'The routine took more steps than this node allows. It stopped.';
+                $out['records'][] = $head + ['outcome' => 'limit', 'reason' => 'too-many-steps', 'said' => '', 'ms' => 0];
+                break;
+            }
+            $run->position = $base + $i;
+            $run->taken = $out['taken'];
+            $handler = RoutineFlow::kind($kind);
             $before = microtime(true);
             try {
-                $res = $isTool
-                    ? $this->tools->step($userId, $routine, $step, $offset + $i)
-                    : ['outcome' => 'ran', 'reason' => null, 'said' => trim($this->step($userId, $step, $tz)), 'approval' => null];
+                $res = RoutineFlow::result($handler !== null ? $handler->run($run, $step) : ['outcome' => 'skipped', 'reason' => 'unknown-kind', 'said' => '']);
             } catch (\Throwable) {
-                $res = ['outcome' => 'failed', 'reason' => 'error', 'said' => 'One step did not work.', 'approval' => null];
+                $res = RoutineFlow::result(['outcome' => 'failed', 'reason' => 'error', 'said' => 'One step did not work.']);
+            }
+            // A wait this node cannot keep is not started: the step is skipped and the run goes on.
+            $waitKind = (string) ($res['wait']['kind'] ?? '');
+            if ($res['outcome'] === 'waiting' && (! $ready || $res['wait'] === null || ($waitKind !== 'approval' && ! $flowReady))) {
+                $res = RoutineFlow::result(['outcome' => 'skipped', 'reason' => 'needs-update', 'said' => 'Step '.($base + $i + 1).' was skipped. This node needs a database update before a routine can wait.']);
+                $waitKind = '';
             }
             $ms = (int) round((microtime(true) - $before) * 1000);
-            $out['records'][] = $base + ['outcome' => $res['outcome'], 'reason' => $res['reason'], 'said' => $res['said'], 'ms' => $ms, 'approval' => $res['approval']];
+            $n++;
+            $out['taken']++;
+            $run->values['steps'][$id] = ['text' => $res['said'], 'outcome' => $res['outcome']] + $res['output'];
+            $out['records'][] = $head + ['outcome' => $res['outcome'], 'reason' => $res['reason'], 'said' => $res['said'], 'ms' => $ms,
+                'approval' => $res['approval'] ?? ($waitKind === 'approval' ? (string) $res['wait']['id'] : null),
+                'input' => $res['input'] ?? RoutineFlow::given($step), 'output' => $res['output']];
             if ($res['said'] !== '') {
                 $out['said'][] = $res['said'];
             }
             if ($res['outcome'] === 'waiting') {
+                $w = $res['wait'];
                 $out['status'] = 'waiting';
-                $out['waiting'] = ['approval' => (string) $res['approval'], 'left' => array_slice($steps, $i), 'offset' => $offset + $i];
+                $out['waiting'] = ['cursor' => $i, 'kind' => $waitKind, 'approval' => $waitKind === 'approval' ? (string) $w['id'] : null,
+                    'question' => $waitKind === 'question' ? (string) $w['id'] : null, 'wake_at' => $waitKind === 'time' ? $w['until'] : null];
+                break;
+            }
+            if ($res['end'] !== null) {
+                $out['status'] = $res['end'];
                 break;
             }
             $slow = $ms > RoutineTools::stepSeconds() * 1000;
+            $i = RoutineFlow::next($steps, $i, $index, $res['next']);
         }
+        $out['values'] = $run->values;
 
         return $out;
     }
 
     /**
      * The state columns of a run row, from the result of a walk. Empty on a node that has no state columns yet.
+     * With the flow columns, a waiting run keeps every step, its place and the values of the earlier steps.
+     * Without them, it keeps the steps from the waiting step on, as the first routines did.
      *
      * @param  array<string, mixed>  $out
+     * @param  list<array<string, mixed>>  $steps
      * @return array<string, mixed>
      */
-    private function runState(array $out): array
+    private function runState(array $out, array $steps, int $base): array
     {
         if (! $this->tools->ready()) {
             return [];
         }
         $w = $out['waiting'] ?? null;
+        $row = ['status' => (string) $out['status'], 'waiting_approval_id' => $w['approval'] ?? null];
+        $flow = RoutineFlow::ready();
+        if ($w === null) {
+            return $row + ['steps_left' => null, 'step_offset' => 0]
+                + ($flow ? ['flow_cursor' => null, 'flow_values' => null, 'wake_at' => null, 'waiting_kind' => null, 'question_id' => null, 'steps_taken' => (int) ($out['taken'] ?? 0)] : []);
+        }
+        if ($flow) {
+            return $row + ['steps_left' => json_encode($steps, JSON_UNESCAPED_UNICODE), 'step_offset' => $base, 'flow_cursor' => (int) $w['cursor'],
+                'flow_values' => json_encode($out['values'] ?? FlowRun::fresh(), JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR),
+                'steps_taken' => (int) ($out['taken'] ?? 0), 'wake_at' => $w['wake_at'], 'waiting_kind' => $w['kind'], 'question_id' => $w['question']];
+        }
 
-        return ['status' => (string) $out['status'], 'waiting_approval_id' => $w['approval'] ?? null,
-            'steps_left' => $w ? json_encode($w['left'], JSON_UNESCAPED_UNICODE) : null, 'step_offset' => $w['offset'] ?? 0];
+        return $row + ['steps_left' => json_encode(array_slice($steps, (int) $w['cursor']), JSON_UNESCAPED_UNICODE), 'step_offset' => $base + (int) $w['cursor']];
     }
 
     /**
-     * Starts every routine whose time of day has come, once per day each. Called each minute by the scheduler.
-     * A routine is claimed for the day in one update before it runs, so two clocks never run it twice.
-     * Returns how many routines ran.
+     * Starts every routine whose time of day has come, once per day each, and every routine whose
+     * repeat has come. Called each minute by the scheduler. A routine is claimed before it runs, so
+     * two clocks never run it twice. Returns how many routines ran.
      */
     public function runDue(?Carbon $now = null): int
     {
         $now ??= now();
-        // The runs that waited for an approval go on first, once their request is decided or ran out.
+        // The runs that wait go on first, once their request is decided, their answer came or their time came.
         $this->resumeWaiting();
         $ran = 0;
         $after = null;
@@ -435,7 +638,101 @@ class Routines
             }
         } while ($rows->count() === self::BATCH);
 
+        return $ran + $this->runRepeats($now);
+    }
+
+    /** W-0755: starts the routines whose repeat has come. Each is claimed by moving its next time first. */
+    private function runRepeats(Carbon $now): int
+    {
+        if (! RoutineFlow::ready()) {
+            return 0;
+        }
+        $ran = 0;
+        $after = null;
+        do {
+            $rows = DB::table('routines')->whereNull('deleted_at')->where('enabled', true)->whereNotNull('repeat_minutes')
+                ->where(fn ($w) => $w->whereNull('next_repeat_at')->orWhere('next_repeat_at', '<=', $now))
+                ->when($after, fn ($q) => $q->where('id', '>', $after))->orderBy('id')->limit(self::BATCH)->get(['id', 'user_id', 'repeat_minutes', 'next_repeat_at']);
+            if ($rows->isEmpty()) {
+                break;
+            }
+            $after = (string) $rows->last()->id;
+            foreach ($rows as $r) {
+                $old = $r->next_repeat_at;
+                $claimed = DB::table('routines')->where('id', $r->id)->where('enabled', true)
+                    ->where(fn ($w) => $old === null ? $w->whereNull('next_repeat_at') : $w->where('next_repeat_at', $old))
+                    ->update(['next_repeat_at' => $now->copy()->addMinutes(max(self::REPEAT_MIN, (int) $r->repeat_minutes))]);
+                if ($claimed === 1 && $this->run((string) $r->user_id, (string) $r->id, 'repeat') !== null) {
+                    $ran++;
+                }
+            }
+        } while ($rows->count() === self::BATCH);
+
         return $ran;
+    }
+
+    /**
+     * W-0755: the routines the workflow editor lists for this person: their own, and those of the
+     * households and organizations they belong to.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function editorList(string $userId): array
+    {
+        $owners = app(RoutineOwners::class);
+        $bodies = RoutineFlow::ready() ? $owners->bodies($userId) : ['household' => [], 'organization' => [], 'names' => []];
+        $rows = DB::table('routines')->whereNull('deleted_at')
+            ->where(function ($q) use ($userId, $bodies) {
+                $q->where(fn ($w) => $w->where('user_id', $userId)->when(RoutineFlow::ready(), fn ($x) => $x->where('owner_kind', 'person')));
+                foreach (['household', 'organization'] as $kind) {
+                    if ($bodies[$kind] !== []) {
+                        $q->orWhere(fn ($w) => $w->where('owner_kind', $kind)->whereIn('owner_id', $bodies[$kind]));
+                    }
+                }
+            })->orderBy('name')->limit(self::MAX_PER_PERSON * 3)->get();
+
+        return $rows->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name, 'enabled' => (bool) $r->enabled,
+            'owner_kind' => RoutineOwners::kindOf($r), 'owner_id' => $r->owner_id ?? null, 'owner_name' => $bodies['names'][(string) ($r->owner_id ?? '')] ?? null,
+            'steps' => count($this->steps($r)), 'can_edit' => $owners->may($userId, $r)])->values()->all();
+    }
+
+    /**
+     * W-0755: one routine for the workflow editor, with the result of this person's newest run of it.
+     * Null when the person may not read it.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function detail(string $userId, string $id): ?array
+    {
+        $r = DB::table('routines')->where('id', $id)->whereNull('deleted_at')->first();
+        $owners = app(RoutineOwners::class);
+        if (! $r || ! $owners->mayRead($userId, $r)) {
+            return null;
+        }
+        // Only the person's own runs are shown. A run of another member may hold that member's own data.
+        $last = DB::table('routine_runs')->where('routine_id', $r->id)->where('user_id', $userId)->orderByDesc('created_at')->first();
+
+        return [
+            'id' => (string) $r->id, 'name' => (string) $r->name, 'phrase' => $r->phrase, 'run_at' => $r->run_at,
+            'days' => $r->days ? array_map('intval', explode(',', (string) $r->days)) : [], 'enabled' => (bool) $r->enabled,
+            'repeat_minutes' => isset($r->repeat_minutes) ? ($r->repeat_minutes === null ? null : (int) $r->repeat_minutes) : null,
+            'owner_kind' => RoutineOwners::kindOf($r), 'owner_id' => $r->owner_id ?? null,
+            'hook' => ! empty($r->hook_hash) ? ['hint' => (string) $r->hook_hint] : null,
+            'can_edit' => $owners->may($userId, $r),
+            'steps' => array_map(fn ($s) => $s['kind'] === RoutineTools::KIND ? $s + ['tool_name' => RoutineTools::name((string) $s['tool'])] : $s, $this->steps($r)),
+            'last_run' => $last ? $this->tools->runView($userId, $last) : null,
+        ];
+    }
+
+    /** W-0755: the routine as the file a person exports, or null when the person may not read it. */
+    public function export(string $userId, string $id): ?array
+    {
+        $r = DB::table('routines')->where('id', $id)->whereNull('deleted_at')->first();
+        if (! $r || ! app(RoutineOwners::class)->mayRead($userId, $r)) {
+            return null;
+        }
+
+        return RoutineFlow::export($r, $this->steps($r));
     }
 
     /**
@@ -471,18 +768,21 @@ class Routines
         return DB::table('routines')->where('user_id', $userId)->whereNull('deleted_at')->where('enabled', true)->orderBy('name')->limit(self::MAX_PER_PERSON)->get();
     }
 
-    /** @return list<array<string, mixed>> the stored steps that this node still knows: a fixed kind, or a tool step */
+    /** @return list<array<string, mixed>> the stored steps that this node still knows, each with an id */
     private function steps(object $routine): array
     {
-        $steps = json_decode((string) $routine->steps, true);
-
-        return array_values(array_filter(is_array($steps) ? $steps : [], fn ($s) => is_array($s)
-            && (isset(self::KINDS[$s['kind'] ?? '']) || (($s['kind'] ?? '') === RoutineTools::KIND && is_string($s['tool'] ?? null)))));
+        return RoutineFlow::load((string) $routine->steps);
     }
 
     private function zone(string $tz): string
     {
         return $tz !== '' && in_array($tz, \DateTimeZone::listIdentifiers(), true) ? $tz : (string) config('app.timezone');
+    }
+
+    /** One step of a fixed kind, as the words to say. Steps\FixedStep calls this. */
+    public function fixed(string $userId, array $step, string $tz): string
+    {
+        return $this->step($userId, $step, $tz);
     }
 
     /** One step, as the words to say. */

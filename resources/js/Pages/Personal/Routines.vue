@@ -110,6 +110,8 @@ const whenWords = r => {
     <PageScaffold :title="t('c_personal.vrt_title')">
         <template #intro>{{ t('c_personal.vrt_intro') }}</template>
         <p><Link href="/workspace/tasks">{{ t('c_personal.vrt_to_tasks') }}</Link></p>
+        <!-- Lane workflow-editor (W-0755): the editor builds routines with branches, waits and questions. -->
+        <p><Link href="/workspace/routines/editor">{{ t('c_personal.wfe_open_editor') }}</Link></p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
 
@@ -152,7 +154,8 @@ const whenWords = r => {
                     <p v-if="said[r.id] || r.last_said" class="muted" role="status">{{ t('c_personal.vrt_last_said', { text: said[r.id] || r.last_said }) }}</p>
                     <div class="cluster">
                         <Btn variant="primary" :disabled="busy" @click="runNow(r)">{{ t('c_personal.vrt_run') }}</Btn>
-                        <Btn variant="secondary" :disabled="busy" @click="edit(r)">{{ t('c_personal.vrt_change') }}</Btn>
+                        <Btn v-if="!r.is_flow" variant="secondary" :disabled="busy" @click="edit(r)">{{ t('c_personal.vrt_change') }}</Btn>
+                        <Link v-else :href="`/workspace/routines/editor?id=${r.id}`" :aria-label="t('c_personal.wfe_flow_note')">{{ t('c_personal.wfe_flow_note') }}</Link>
                         <Btn variant="secondary" :disabled="busy" @click="remove(r)">{{ t('c_personal.ws_remove') }}</Btn>
                     </div>
                 </li>
