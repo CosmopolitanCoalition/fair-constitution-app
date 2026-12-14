@@ -145,6 +145,11 @@ class PostMediaCopies
             if ($peer === null) {
                 return null;
             }
+            if ($this->filling((string) $link->id, $postId, $fileId)) {
+                // Another play of the same file is filling the copy now. This play reads the file
+                // from the owner's node and keeps nothing, so neither play breaks the other.
+                return $this->passThrough($by, $copyId, $fileId);
+            }
             $bytes = (int) $entry['bytes'];
             if (! $this->makeRoom($bytes)) {
                 // Larger than the whole store: passed through to the reader, not kept.
@@ -167,6 +172,10 @@ class PostMediaCopies
         if ($row === null) {
             return null;
         }
+        if ((string) $row->state !== 'complete' && $this->freshFill($row)) {
+            // Another play is filling this copy now. It is not ready, and it is not removed.
+            return null;
+        }
         if ((string) $row->state !== 'complete' || Carbon::parse((string) $row->expires_at)->lte(now()) || ! Storage::disk($this->settings->disk())->exists((string) $row->path)) {
             $this->drop($row);
 
@@ -174,6 +183,26 @@ class PostMediaCopies
         }
 
         return $row;
+    }
+
+    /** Is a copy of this file being filled now by another play? */
+    private function filling(string $linkId, string $postId, string $fileId): bool
+    {
+        $row = DB::table(self::TABLE)->where('link_id', $linkId)->where('source_post_id', $postId)->where('file_id', $fileId)
+            ->where('state', '!=', 'complete')->first();
+
+        return $row !== null && $this->freshFill($row);
+    }
+
+    /** A filling copy that received a range within the time one range may take. Older ones were left by a stopped play. */
+    private function freshFill(object $row): bool
+    {
+        return $row->updated_at !== null && Carbon::parse((string) $row->updated_at)->gte(now()->subSeconds($this->fillSeconds()));
+    }
+
+    private function fillSeconds(): int
+    {
+        return $this->fileTimeout() + 60;
     }
 
     /**
@@ -238,7 +267,8 @@ class PostMediaCopies
         $id = (string) Str::uuid();
         $path = PostCopySettings::FOLDER.'/'.$id.'.bin';
         // A row left by a run that stopped half way is replaced.
-        DB::table(self::TABLE)->where('link_id', $link->id)->where('source_post_id', $postId)->where('file_id', $fileId)->get()->each(fn ($r) => $this->drop($r));
+        DB::table(self::TABLE)->where('link_id', $link->id)->where('source_post_id', $postId)->where('file_id', $fileId)->get()
+            ->reject(fn ($r) => (string) $r->state !== 'complete' && $this->freshFill($r))->each(fn ($r) => $this->drop($r));
         try {
             DB::table(self::TABLE)->insert([
                 'id' => $id, 'link_id' => (string) $link->id, 'source_server_id' => strtolower((string) $peer->server_id), 'source_post_id' => $postId,
@@ -280,6 +310,8 @@ class PostMediaCopies
                 }
                 fwrite($handle, $body);
                 hash_update($hash, $body);
+                // The copy is still being filled: other plays leave it alone.
+                DB::table(self::TABLE)->where('id', $id)->update(['updated_at' => now()]);
             }
             fclose($handle);
             $handle = null;
@@ -409,7 +441,10 @@ class PostMediaCopies
         }
         // Each round removes up to EVICT_ROWS copies. The store is small: a few rounds at most.
         for ($round = 0; $round < 100 && $used + $need > $max; $round++) {
-            $rows = DB::table(self::TABLE)->orderByRaw('COALESCE(last_played_at, created_at)')->orderBy('id')->limit(self::EVICT_ROWS)->get();
+            // A copy another play is filling now is not removed under it.
+            $rows = DB::table(self::TABLE)
+                ->where(fn ($w) => $w->where('state', 'complete')->orWhere('updated_at', '<', now()->subSeconds($this->fillSeconds())))
+                ->orderByRaw('COALESCE(last_played_at, created_at)')->orderBy('id')->limit(self::EVICT_ROWS)->get();
             if ($rows->isEmpty()) {
                 break;
             }
