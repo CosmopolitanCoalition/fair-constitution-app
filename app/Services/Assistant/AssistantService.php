@@ -196,6 +196,10 @@ class AssistantService
         if ($act !== null && ($best === null || $act['at'] < (int) strpos($norm, $best['p']))) {
             $best = ['tool' => $act['tool'], 'p' => $act['p']];
         }
+        // Lane publish-tools (W-0647): "schedule the ..." sets the time of a post only when the words name a post ("reschedule the meeting" is not one).
+        if ($best !== null && $best['tool'] === 'ptl_schedule' && ! preg_match('/\bposts?\b/', $norm)) {
+            $best = null;
+        }
         // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
         $pageTool = null;
         if ($best !== null && $best['tool'] === 'show_page' && (\App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null

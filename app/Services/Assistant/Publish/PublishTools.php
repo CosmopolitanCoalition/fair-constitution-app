@@ -282,7 +282,8 @@ class PublishTools
         }
         $out['concept'] = $concept;
         $llm = null;
-        if ($row !== null && ($p = $this->projects->find((string) $row['id'])) !== null) {
+        // Only a project the person manages names its owner's model. The check refuses the others.
+        if ($row !== null && ($p = $this->projects->find((string) $row['id'])) !== null && $this->projects->manages($user, $p)) {
             [$ownerKind, $ownerId] = ContentProjects::owner($p);
             $llm = $this->models->forOwner($ownerKind, $ownerId, $me);
         } elseif ($out['new_project'] !== 'no') {
@@ -431,6 +432,10 @@ class PublishTools
         }
         $out = ['project' => $row !== null ? (string) $row['name'] : $given, 'accounts' => '', 'written_by' => '', 'uses' => ''];
         $p = $row !== null ? $this->projects->find((string) $row['id']) : null;
+        // A project that is only opened to the person names no account and no model of its owner. The check then refuses it.
+        if ($p !== null && $this->posts->ready() && ! $this->posts->mayDraft($user, ContentProjects::owner($p)[0] === MediaOwnerFolder::PERSON ? 'user' : 'organization', ContentProjects::owner($p)[1])) {
+            $p = null;
+        }
         if ($p !== null) {
             [$ownerKind, $ownerId] = ContentProjects::owner($p);
             $postOwner = $ownerKind === MediaOwnerFolder::PERSON ? 'user' : 'organization';
@@ -600,7 +605,8 @@ class PublishTools
         }
         $at = $time !== '' ? self::readTime($time, $tz) : null;
         // A time that was read is kept as year-month-day hour:minute in the person's time zone, so the check after the yes reads the same time.
-        $out['time'] = $at !== null ? $at->format('Y-m-d H:i') : $time;
+        // A time given with its own zone ("...Z") is turned into the person's zone first, so the card and the act agree.
+        $out['time'] = $at !== null ? $at->setTimezone($tz)->format('Y-m-d H:i') : $time;
         $out['time_zone'] = $tz;
         $out['sending'] = self::TIME_ONLY;
 
