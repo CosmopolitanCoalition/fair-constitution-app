@@ -35,7 +35,7 @@ const PINNED_WITHOUT_LEARN = [
     'judiciary-home', 'jurisdiction-browser', 'juror-view', 'launchpad', 'operator-node',
     'operator-operations', 'org-mine', 'oversight', 'referendums', 'role-explorer', 'room-new', 'rooms',
     'session-console', 'settings', 'setup-bootstrap', 'setup-flow', 'setup-join', 'setup-mode',
-    'setup-operator', 'setup-personal', 'setup-wizard', 'sign-in-verify', 'simworld', 'speaker-tools',
+    'setup-operator', 'setup-personal', 'setup-wizard', 'sign-in-forgot', 'sign-in-verify', 'simworld', 'speaker-tools',
     'support-report', 'tour-index', 'video-manager',
 ].sort();
 

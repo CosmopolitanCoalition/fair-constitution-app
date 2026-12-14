@@ -3372,7 +3372,7 @@ Route::post('/api/jurisdictions/reopen-maps', [JurisdictionController::class, 'r
 // ── End geodata repair plane ─────────────────────────────────────────────────────────────
 
 // Lane light-install (W-0722): the page of the dormant community part on a light install. Anyone signed in reads it.
-Route::middleware('auth')->get('/node/community-dormant', [\App\Http\Controllers\Node\LightInstallController::class, 'community'])->name('node.community-dormant');
+Route::get('/node/community-dormant', [\App\Http\Controllers\Node\LightInstallController::class, 'community'])->middleware('auth')->name('node.community-dormant');
 
 // Session auth — register / login / logout (WI-3).
 // TV kiosk mode: a node's own display signs in through a one-time signed link (see KioskTicketApiController).

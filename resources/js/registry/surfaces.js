@@ -145,6 +145,7 @@ const PAGE_ROWS = [
     { id: 'settings-calendar-sync', label: 'Phone calendar sync', icon: 'refresh-cw', href: '/settings/calendar-sync', area: 'settings', labelKey: 'c_personal.dav_nav' },
     { id: 'settings-runs-where', label: 'What runs where', icon: 'map', href: '/settings/runs-where', area: 'settings', labelKey: 'c_personal.ncp_nav' },
     // Lane account-close-export (W-0651): export my data, close my account.
+    { id: 'settings-mail', label: 'Mail on this node', icon: 'mail', href: '/settings/mail', area: 'settings', labelKey: 'c_personal.nml_title' },
     { id: 'settings-my-data', label: 'My data', icon: 'lock', href: '/settings/my-data', area: 'settings', labelKey: 'c_personal.ace_nav' },
     /* ---- My node */
     { id: 'node-home', label: 'This node', icon: 'sliders', href: '/node', area: 'mynode' },
@@ -166,6 +167,8 @@ const PAGE_ROWS = [
     { id: 'node-assistant-agent', label: 'Coding agent', icon: 'file-text', href: '/node/assistant/agent', area: 'mynode', labelKey: 'c_personal.cab_nav' },
     { id: 'node-commands', label: 'Maintenance', icon: 'sliders', href: '/node/commands', area: 'mynode', labelKey: 'c_personal.acl_nav_commands' },
     { id: 'node-lab', label: 'Assistant lab', icon: 'check', href: '/node/lab', area: 'mynode', labelKey: 'c_personal.acl_nav_lab' },
+    { id: 'node-community-dormant', label: 'Hosting a community on this box', icon: 'info', href: '/node/community-dormant', area: 'mynode', labelKey: 'c_personal.lin_title' },
+    { id: 'node-update', label: 'Update', icon: 'sliders', href: '/node/update', area: 'mynode', labelKey: 'c_personal.nup_nav' },
     { id: 'node-change-lab', label: 'Change lab', icon: 'sliders', href: '/node/lab/changes', area: 'mynode', labelKey: 'c_personal.lab_nav' },
     { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },
     { id: 'node-zone', label: 'Names of this box', icon: 'globe', href: '/node/zone', area: 'mynode', labelKey: 'c_personal.znr_nav' },
@@ -198,6 +201,7 @@ const PAGE_ROWS = [
     { id: 'onboarding', label: 'Create your account', icon: 'user', href: '/register', area: 'me', contract: 'civic/onboarding.html' },
     /* The sign-in pages (routes/auth.php). A person reaches them from the front page, not from a menu. */
     { id: 'sign-in', label: 'Sign in', icon: 'lock', href: '/login', area: 'me', labelKey: 'c_personal.prg_sign_in', sitemap: false },
+    { id: 'sign-in-forgot', label: 'Forgot your password', icon: 'lock', href: '/forgot', area: 'me', labelKey: 'c_personal.nml_forgot_title', sitemap: false },
     { id: 'sign-in-verify', label: 'Second sign-in step', icon: 'lock', href: '/login/verify', area: 'me', labelKey: 'c_personal.prg_sign_in_verify', sitemap: false },
     { id: 'residency', label: 'Say where you live', icon: 'map-pin', href: '/civic/residency', area: 'me', contract: 'civic/residency.html' },
     { id: 'relocation', label: 'Move somewhere new', icon: 'map', href: '/civic/relocation', area: 'me', contract: 'civic/relocation.html' },
@@ -419,6 +423,7 @@ const SETTINGS_MENU = [
     ['calendar-sync', 'settings-calendar-sync', 'dav_nav'],
     ['runs-where', 'settings-runs-where', 'ncp_nav'],
     ['my-data', 'settings-my-data', 'ace_nav'],
+    ['mail', 'settings-mail', 'nml_title'],
     ['access', 'accessibility', 'set_nav_access'],
     ['people', 'node-people', 'set_nav_people', 'operator'],
     ['backups', 'node-backups', 'set_nav_backups', 'operator'],

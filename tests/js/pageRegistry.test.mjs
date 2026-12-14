@@ -98,6 +98,7 @@ const NOT_PAGES = new Set([
     '/settings/map-sources/data', '/settings/map-sources/linked',
     // Lane atlas-boot (W-0693): the state of the Map settings page as JSON.
     '/settings/map/data',
+    '/settings/mail/data', '/node/update/data', // fleet 16: data reads of the mail and update pages
     // Lane two-node-check (W-0620): /data is the state of the page as JSON, and /export is the export block as plain text.
     '/settings/two-node-check/data', '/settings/two-node-check/export',
     // Data reads of fleet 8.
@@ -294,10 +295,10 @@ test('each menu is made from the rows', () => {
         assert.equal(new Set(list).size, list.length);
     }
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 18); // lane media-worker (W-0633) added /node/media-worker
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 20); // lane media-worker (W-0633) added /node/media-worker
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
-    assert.equal(SETTINGS_NAV.length, 48);
+    assert.equal(SETTINGS_NAV.length, 49); // fleet 16 added Mail on this node
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 9);
 });
 

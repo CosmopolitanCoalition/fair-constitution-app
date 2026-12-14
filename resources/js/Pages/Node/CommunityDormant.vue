@@ -23,7 +23,7 @@ const stepText = s => t('c_personal.lin_step_' + s.id, { gb: props.wake_gb || t(
 </script>
 
 <template>
-    <NodeFrame :title="t('c_personal.lin_title')">
+    <NodeFrame page="node-community-dormant" :title="t('c_personal.lin_title')">
         <template #intro>{{ t('c_personal.lin_intro') }}</template>
 
         <section v-if="dormant" class="app-setting-card" role="status" aria-labelledby="lin-dormant">
