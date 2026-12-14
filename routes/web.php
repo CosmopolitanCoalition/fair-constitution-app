@@ -1961,6 +1961,18 @@ Route::middleware('auth')->group(function () {
     Route::put('/settings/economy-achievements/{key}', [$mls, 'display'])->where('key', 'ACH-ECO-[0-9]{3}')->middleware('throttle:30,1,mls-eco-save')->name('settings.economy-achievements.display');
 });
 
+// Lane shared-economy (W-0704): pay an account on a linked node and see one's own payments between nodes. Each act is checked in SharedLedger and SharedAccounts.
+Route::middleware('auth')->group(function () {
+    $sec = \App\Http\Controllers\Economy\LinkedEconomyController::class;
+    Route::get('/economy/linked', [$sec, 'page'])->name('economy.linked');
+    Route::get('/economy/linked/data', [$sec, 'data'])->middleware('throttle:60,1,sec-data')->name('economy.linked.data');
+    Route::post('/economy/linked/addresses', [$sec, 'openAddress'])->middleware('throttle:20,1,sec-address')->name('economy.linked.address');
+    Route::delete('/economy/linked/addresses/{handle}', [$sec, 'closeAddress'])->where('handle', '[a-z0-9]{8,40}')->middleware('throttle:20,1,sec-address-close')->name('economy.linked.address.close');
+    Route::post('/economy/linked/pay', [$sec, 'pay'])->middleware('throttle:20,1,sec-pay')->name('economy.linked.pay');
+    Route::get('/economy/linked/entries/{entry}/sides', [$sec, 'bothSides'])->whereUuid('entry')->middleware('throttle:30,1,sec-sides')->name('economy.linked.sides');
+    Route::post('/economy/linked/share', [$sec, 'share'])->middleware('throttle:10,1,sec-share')->name('economy.linked.share');
+});
+
 // ── Learn — the graded education plane (K-2, ruling A5) ─────────────────────────────────
 // READING IS OPEN TO EVERYONE, guests included (§5.0.2: no role gate exists or can be
 // asked for). The CHECK is authed (a pass files F-EDU-001 on the record) and throttled

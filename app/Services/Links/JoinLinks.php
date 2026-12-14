@@ -40,7 +40,8 @@ class JoinLinks
     public const KINDS = ['community', 'household', 'organization', 'person'];
 
     /** What a link can allow. The request names some of these. The approver may allow fewer. */
-    public const SCOPES = ['members', 'calendar', 'datastore', 'messages', 'storage', 'compute'];
+    // Lane shared-economy (W-0704): 'economy' lets payments and ledger reads cross the link.
+    public const SCOPES = ['members', 'calendar', 'datastore', 'messages', 'storage', 'compute', 'economy'];
 
     /** Kinds that a node asks for when the target is on another node. Only the node operator sends these. */
     private const NODE_KINDS = ['community', 'organization'];

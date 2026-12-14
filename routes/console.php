@@ -314,3 +314,5 @@ Schedule::command('credential-homes:sync')->everyFiveMinutes()->withoutOverlappi
 // Lane node-block-receipts (W-0695): answers to filings carried here from another node that the other node has not taken yet are sent again. Nothing owed means one small indexed read.
 Schedule::call(fn () => \App\Services\Mesh\FilingAnswers::ready() ? app(\App\Services\Mesh\FilingAnswers::class)->deliverOwed() : 0)
     ->name('filing-answers-resend')->everyFiveMinutes()->withoutOverlapping(5)->onOneServer();
+// Lane shared-economy (W-0704): payments to a linked node that wait for its answer are sent again. Nothing held means one small indexed read.
+Schedule::command('economy:linked-resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();

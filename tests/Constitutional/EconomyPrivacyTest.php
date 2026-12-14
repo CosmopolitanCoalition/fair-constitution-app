@@ -43,6 +43,8 @@ class EconomyPrivacyTest extends TestCase
             'marketplace_listings', 'marketplace_orders',
             'work_postings', 'work_applications',
             'assistance_requests', 'joint_ledgers', 'joint_ledger_parties', 'joint_ledger_movements',
+            // Lane shared-economy (W-0704): payments between nodes name account addresses only.
+            'economy_account_addresses', 'shared_ledger_transfers', 'shared_ledger_reconciliations',
         ];
 
         $offenders = [];

@@ -113,6 +113,10 @@ class SecurityHostileNodeTest extends TestCase
         // Lane node-block-receipts (W-0695).
         ['POST', '/api/federation/filing-answer', 'pinned', 'Answer to a filing this node carried: only from the node it went to, for a reference this node gave. Twice changes nothing. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
+        // Lane shared-economy (W-0704): payments and the shared ledger read. SharedEconomyTest covers each refusal.
+        ['POST', '/api/federation/shared-ledger', 'pinned', 'One payment under a link with the economy grant. The entry id is the key: twice posts once. Throttled.'],
+        ['GET', '/api/federation/shared-ledger', 'pinned', 'Shared entries and one balance, under a link with the economy grant. Bounded pages. Throttled.'],
+        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 
     private const JOIN_WIRE = '/api/federation/join-link';

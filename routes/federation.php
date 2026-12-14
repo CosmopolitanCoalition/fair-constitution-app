@@ -202,3 +202,8 @@ Route::post('/credential-home', [\App\Http\Controllers\Federation\CredentialHome
 // Lane node-block-receipts (W-0695) - a pinned peer answers a filing this node carried to it: accepted or refused. Only the node the filing went to answers it; the same answer twice changes nothing.
 Route::post('/filing-answer', [\App\Http\Controllers\Federation\FilingAnswerController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:120,1,jv-nbr-answer']);
+// Lane shared-economy (W-0704) - a pinned peer sends one payment to an account here (POST), or reads the entries this node shares with it and the balance of this node's account in one of them (GET). The link, the consent grant and the account rules are checked in SharedLedger. A payment that arrives twice is posted once.
+Route::post('/shared-ledger', [\App\Http\Controllers\Federation\SharedLedgerController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,sec-wire']);
+Route::get('/shared-ledger', [\App\Http\Controllers\Federation\SharedLedgerController::class, 'read'])
+    ->middleware(['federation.signed', 'throttle:120,1,sec-wire-read']);
