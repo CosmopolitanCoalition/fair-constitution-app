@@ -22,6 +22,9 @@ use InvalidArgumentException;
  */
 class OperatorIdentityService
 {
+    /** A hash checked for an unknown user name, made once per process (lane sec-signin, W-0655). */
+    private static ?string $unknownHash = null;
+
     public function __construct(
         private readonly AuditService $audit,
         private readonly InstanceIdentityService $instance,
@@ -66,9 +69,14 @@ class OperatorIdentityService
             ->whereNull('deleted_at')
             ->first();
 
-        if ($account === null
-            || ! $account->isActive()
-            || ! Hash::check($plaintextPassword, (string) $account->password)) {
+        // Lane sec-signin (W-0655): an unknown or inactive account still checks one password hash, so the time
+        // of the answer does not tell which user names exist.
+        if ($account === null || ! $account->isActive()) {
+            Hash::check($plaintextPassword, self::$unknownHash ??= Hash::make('no-such-operator-account'));
+
+            return null;
+        }
+        if (! Hash::check($plaintextPassword, (string) $account->password)) {
             return null;
         }
 

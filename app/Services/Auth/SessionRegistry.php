@@ -34,16 +34,23 @@ class SessionRegistry
         return (bool) Cache::get('session-revoked:'.$hash, false);
     }
 
-    /** Record this request's session. One write at sign-in, then at most one every five minutes. */
-    public function touch(Request $request, string $userId): void
+    /**
+     * Record this request's session. One write at sign-in, then at most one every five minutes.
+     * Returns false when the row says the session was signed out. Lane sec-signin (W-0655): this is the
+     * second check behind the cache flag, so a signed-out session stays out after the cache is cleared.
+     */
+    public function touch(Request $request, string $userId): bool
     {
         $hash = self::hash($request);
         $mark = $request->session()->get('session_registry');
         if (is_array($mark) && ($mark['hash'] ?? null) === $hash && time() - (int) ($mark['at'] ?? 0) < self::SEEN_EVERY_SECONDS) {
-            return;
+            return true;
         }
         $now = now();
-        $updated = DB::table('user_sessions')->where('session_hash', $hash)->where('user_id', $userId)->update(['last_seen_at' => $now, 'ip' => $request->ip()]);
+        $updated = DB::table('user_sessions')->where('session_hash', $hash)->where('user_id', $userId)->whereNull('revoked_at')->update(['last_seen_at' => $now, 'ip' => $request->ip()]);
+        if (! $updated && DB::table('user_sessions')->where('session_hash', $hash)->whereNotNull('revoked_at')->exists()) {
+            return false;
+        }
         if (! $updated) {
             DB::table('user_sessions')->insertOrIgnore([
                 'id' => (string) Str::uuid(), 'user_id' => $userId, 'session_hash' => $hash,
@@ -52,6 +59,8 @@ class SessionRegistry
             ]);
         }
         $request->session()->put('session_registry', ['hash' => $hash, 'at' => time()]);
+
+        return true;
     }
 
     /** @return list<array<string, mixed>> */
@@ -78,6 +87,10 @@ class SessionRegistry
         }
         if ($rows->isNotEmpty()) {
             DB::table('user_sessions')->whereIn('id', $rows->pluck('id'))->update(['revoked_at' => now()]);
+        }
+        // Lane sec-signin (W-0655): "sign out everywhere" changes the remember-me token even when no session
+        // row is listed, so a copied remember-me cookie of a browser that was never listed stops working too.
+        if ($rows->isNotEmpty() || $id === null) {
             DB::table('users')->where('id', $userId)->update(['remember_token' => Str::random(60)]);
         }
 

@@ -61,6 +61,9 @@ class DisplayController extends Controller
             return response()->json(['message' => 'Too many wrong tries. Wait, then try again.', 'retry_after' => max(RateLimiter::availableIn($short), $dayTries > self::TRIES_DAY ? RateLimiter::availableIn($day) : 0)], 429);
         }
         if (! $this->display->checkPin($d['user_id'], $d['pin'])) {
+            // Lane sec-signin (W-0655): the wrong PIN is recorded for the member, who reads it on the Security page.
+            app(\App\Services\Auth\SecretTries::class)->record('display_pin', 'wrong', $d['user_id'], $r, $d['user_id']);
+
             return response()->json(['message' => 'That PIN is not right.'], 422);
         }
         RateLimiter::clear($short);

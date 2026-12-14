@@ -14,7 +14,13 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 const props = defineProps({
     twoFactor: Object, passkeys: Array, sessions: Array, identities: Array, available: Array, operator: Boolean, providers: Array, secrets: Array,
     callbackBase: String, registration: String, displayPin: Object,
+    // Lane sec-signin (W-0655): wrong tries on this account, and the node's latest for the operator.
+    signInTries: { type: Array, default: () => [] }, nodeSignInTries: { type: Array, default: () => [] },
 });
+// Lane sec-signin (W-0655): a plain name for each place a secret is tried, and for each outcome.
+const SSI_KINDS = ['password', 'operator_password', 'second_factor', 'second_factor_step', 'password_check', 'reset_link', 'passkey', 'api_key', 'app_password', 'pairing_code', 'display_pin', 'locked_area_pin', 'hook_secret', 'invite_code', 'oidc_client', 'kiosk_ticket'];
+const ssiKind = k => (SSI_KINDS.includes(k) ? t(`c_personal.ssi_kind_${k}`) : k);
+const ssiOutcome = o => (['wrong', 'held', 'released'].includes(o) ? t(`c_personal.ssi_outcome_${o}`) : o);
 const { t } = useI18n();
 const status = computed(() => usePage().props.flash?.status ?? null);
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -185,6 +191,30 @@ const deleteProvider = id => run(async () => { await call(`/providers/${id}`, 'D
                 </li>
             </ul>
             <Btn v-if="sessions.length > 1" variant="secondary" :disabled="busy" @click="endSession(null)">{{ t('c_personal.sec_sess_end_others') }}</Btn>
+        </section>
+
+        <!-- Lane sec-signin (W-0655): wrong tries on this account. The operator also sees the latest on the whole node. -->
+        <section class="app-setting-card" aria-labelledby="ssi-tries">
+            <h2 id="ssi-tries">{{ t('c_personal.ssi_title') }}</h2>
+            <p>{{ t('c_personal.ssi_body') }}</p>
+            <p v-if="!signInTries.length" class="muted">{{ t('c_personal.ssi_none') }}</p>
+            <ul>
+                <li v-for="(x, i) in signInTries" :key="'own-' + i">
+                    <strong>{{ ssiKind(x.kind) }}</strong> {{ ssiOutcome(x.outcome) }}
+                    <span class="muted">{{ x.device }} · {{ x.ip }} · {{ x.at }}</span>
+                </li>
+            </ul>
+            <template v-if="operator">
+                <h3>{{ t('c_personal.ssi_node_title') }}</h3>
+                <p>{{ t('c_personal.ssi_node_body') }}</p>
+                <p v-if="!nodeSignInTries.length" class="muted">{{ t('c_personal.ssi_none') }}</p>
+                <ul>
+                    <li v-for="(x, i) in nodeSignInTries" :key="'node-' + i">
+                        <strong>{{ ssiKind(x.kind) }}</strong> {{ ssiOutcome(x.outcome) }}
+                        <span class="muted">{{ x.known_account ? t('c_personal.ssi_known') : t('c_personal.ssi_unknown') }} · {{ x.device }} · {{ x.ip }} · {{ x.at }}</span>
+                    </li>
+                </ul>
+            </template>
         </section>
 
         <section class="app-setting-card" aria-labelledby="sec-linked">

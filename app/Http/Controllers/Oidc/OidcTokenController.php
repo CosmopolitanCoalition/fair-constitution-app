@@ -17,7 +17,15 @@ class OidcTokenController extends Controller
 {
     public function token(Request $request, OidcProviderService $oidc): JsonResponse
     {
+        // Lane sec-signin (W-0655): a wrong client secret or code is counted per address and recorded.
+        $tries = app(\App\Services\Auth\SecretTries::class);
+        if ($tries->held('oidc_client', null, $request)) {
+            return response()->json(['error' => 'invalid_client'], 401)->withHeaders(['Cache-Control' => 'no-store', 'Pragma' => 'no-cache']);
+        }
         $result = $oidc->exchange($request->post(), $request->header('Authorization'));
+        if (in_array($result['body']['error'] ?? null, ['invalid_client', 'invalid_grant'], true)) {
+            $tries->fail('oidc_client', null, $request);
+        }
 
         return response()->json($result['body'], $result['status'])
             ->withHeaders(['Cache-Control' => 'no-store', 'Pragma' => 'no-cache']);

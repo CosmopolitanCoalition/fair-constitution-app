@@ -40,6 +40,9 @@ class SecurityController extends Controller
             'secrets' => $operator ? $access->usableBy($uid)->where('access', 'owner')->values() : [],
             'callbackBase' => url('/auth'),
             'registration' => (string) config('cga.registration', 'open'),
+            // Lane sec-signin (W-0655): wrong tries on this account, and for the operator the latest on the whole node.
+            'signInTries' => rescue(fn () => app(\App\Services\Auth\SecretTries::class)->recentFor($uid), [], false),
+            'nodeSignInTries' => $operator ? rescue(fn () => app(\App\Services\Auth\SecretTries::class)->recent(), [], false) : [],
         ]);
     }
 
@@ -166,6 +169,7 @@ class SecurityController extends Controller
     private function password(Request $request): void
     {
         $request->validate(['password' => 'required|string']);
-        abort_unless(Hash::check($request->input('password'), $request->user()->password), 422, 'Password is not correct.');
+        // Lane sec-signin (W-0655): wrong passwords asked again inside a session are counted too.
+        app(\App\Services\Auth\SecretTries::class)->checkPassword($request, (string) $request->input('password'));
     }
 }

@@ -49,6 +49,8 @@ class InviteController extends Controller
         if ($invite === null) {
             if (! $locked) {
                 RateLimiter::hit($missKey, self::MISS_WINDOW);
+                // Lane sec-signin (W-0655): the miss is recorded for the operator. The answer stays the same.
+                app(\App\Services\Auth\SecretTries::class)->record('invite_code', 'wrong', $token, $request);
             }
 
             // Invalid / expired / revoked — still let them in the front door (never a dead end).

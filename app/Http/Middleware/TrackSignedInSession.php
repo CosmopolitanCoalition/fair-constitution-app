@@ -27,18 +27,29 @@ class TrackSignedInSession
             $ended = false;
         }
         if ($ended) {
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return $request->expectsJson() ? response()->json(['message' => 'Unauthenticated.'], 401) : redirect('/login');
+            return $this->end($request);
         }
         try {
-            $this->registry->touch($request, (string) Auth::guard('web')->id());
+            $live = $this->registry->touch($request, (string) Auth::guard('web')->id());
         } catch (\Throwable) {
             // The table is absent on a box that has not migrated yet. The request goes on.
+            $live = true;
+        }
+        // Lane sec-signin (W-0655): the session row says this session was signed out (the cache flag was lost).
+        if (! $live) {
+            return $this->end($request);
         }
 
         return $next($request);
+    }
+
+    /** Ends this session: the person is signed out here and the session id and token change. */
+    private function end(Request $request): Response
+    {
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return $request->expectsJson() ? response()->json(['message' => 'Unauthenticated.'], 401) : redirect('/login');
     }
 }

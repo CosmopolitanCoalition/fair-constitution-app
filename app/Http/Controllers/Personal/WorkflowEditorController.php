@@ -140,7 +140,15 @@ class WorkflowEditorController extends Controller
     /** An incoming call to a hook address. No session: the secret in the address is the key. */
     public function incoming(Request $r, string $secret)
     {
+        // Lane sec-signin (W-0655): unknown hook addresses are counted per address. A hold answers like an unknown address.
+        $tries = app(\App\Services\Auth\SecretTries::class);
+        if ($tries->held('hook_secret', null, $r)) {
+            return response()->json(['accepted' => false], 404);
+        }
         $state = app(RoutineHooks::class)->receive($secret, (string) $r->getContent());
+        if ($state === 'unknown') {
+            $tries->fail('hook_secret', null, $r);
+        }
 
         return match ($state) {
             'started' => response()->json(['accepted' => true], 202),

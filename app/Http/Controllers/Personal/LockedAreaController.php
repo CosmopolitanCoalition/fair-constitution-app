@@ -90,13 +90,23 @@ class LockedAreaController extends Controller
         $d = $r->validate(['method' => 'required|string|in:pin,code', 'code' => 'required|string|max:20']);
         $uid = (string) $r->user()->id;
         $code = preg_replace('/\s+/', '', $d['code']) ?? '';
+        // Lane sec-signin (W-0655): wrong PINs and codes are recorded for the owner, and wrong codes are counted per person and address.
+        $tries = app(\App\Services\Auth\SecretTries::class);
         if ($d['method'] === 'pin') {
             abort_unless(LockedArea::hasPin($uid), 422, 'You have no PIN for the locked area.');
             abort_if(LockedArea::pinBlocked($uid), 429, 'Too many wrong tries. Wait a few minutes or use another way to unlock.');
-            abort_unless(LockedArea::checkPin($uid, $code), 422, 'That PIN is not right.');
+            if (! LockedArea::checkPin($uid, $code)) {
+                $tries->record('locked_area_pin', 'wrong', $uid, $r, $uid);
+                abort(422, 'That PIN is not right.');
+            }
         } else {
+            abort_if($tries->held('second_factor_step', $uid, $r, $uid), 429, 'Too many wrong codes. Wait, then try again.');
             // Six digits only: a recovery code is for sign-in and is not spent here.
-            abort_unless(preg_match('/^\d{6}$/', $code) === 1 && $twoFactor->enabled($uid) && $twoFactor->verify($uid, $code), 422, 'That code is not right. Enter a current code from your authenticator app.');
+            if (! (preg_match('/^\d{6}$/', $code) === 1 && $twoFactor->enabled($uid) && $twoFactor->verify($uid, $code))) {
+                $tries->fail('second_factor_step', $uid, $r, $uid);
+                abort(422, 'That code is not right. Enter a current code from your authenticator app.');
+            }
+            $tries->pass('second_factor_step', $uid, $r);
         }
         abort_unless(LockedArea::open($r, $d['method']), 403, self::SHARED_SCREEN);
 

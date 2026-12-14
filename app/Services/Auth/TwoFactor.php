@@ -90,7 +90,14 @@ class TwoFactor
     public function demand(string $userId, ?string $code): void
     {
         if ($this->enabled($userId)) {
-            abort_unless($code !== null && $code !== '' && $this->verify($userId, $code), 422, 'Enter a current code from your authenticator app.');
+            // Lane sec-signin (W-0655): wrong codes inside a session are counted per person and address too.
+            $tries = app(SecretTries::class);
+            abort_if($tries->held('second_factor_step', $userId, request(), $userId), 429, 'Too many wrong codes. Wait, then try again.');
+            if ($code === null || $code === '' || ! $this->verify($userId, $code)) {
+                $tries->fail('second_factor_step', $userId, request(), $userId);
+                abort(422, 'Enter a current code from your authenticator app.');
+            }
+            $tries->pass('second_factor_step', $userId, request());
         }
     }
 

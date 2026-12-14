@@ -122,7 +122,8 @@ class OidcProviderService
         [$cid, $csecret] = $this->clientCredentials($post, $authorizationHeader);
 
         // Constant-time client authentication.
-        if ($cid === '' || ! hash_equals((string) $client['id'], $cid) || ! hash_equals((string) $client['secret'], $csecret)) {
+        // Lane sec-signin (W-0655): a node with no client secret set refuses every client. An empty secret never matches an empty one.
+        if ($cid === '' || (string) ($client['secret'] ?? '') === '' || ! hash_equals((string) $client['id'], $cid) || ! hash_equals((string) $client['secret'], $csecret)) {
             return ['status' => 401, 'body' => ['error' => 'invalid_client']];
         }
         if (($post['grant_type'] ?? null) !== 'authorization_code') {
@@ -162,7 +163,8 @@ class OidcProviderService
         }
 
         $user = User::query()->find((string) $row->user_id);
-        if ($user === null) {
+        // Lane sec-signin (W-0655): a closed or deceased account gets no token, even with a code made before it closed.
+        if ($user === null || in_array((string) $user->status, ['closed', 'deceased'], true)) {
             return ['status' => 400, 'body' => ['error' => 'invalid_grant']];
         }
 

@@ -42,6 +42,12 @@ class AuthenticateDavPassword
 
         $name = (string) $request->getUser();
         $password = (string) $request->getPassword();
+        // Lane sec-signin (W-0655): wrong app passwords are also counted per user name (from every address and from
+        // this address) and recorded for the owner. A hold gives the same answer as the address limit above.
+        $tries = app(\App\Services\Auth\SecretTries::class);
+        if ($name !== '' && $tries->held('app_password', $name, $request)) {
+            return $this->tooMany();
+        }
         $key = $password !== '' ? $this->passwords->find($password) : null;
         $user = $key !== null ? User::query()->find($key->user_id) : null;
         $nameOk = $user !== null && ($name === (string) $user->getKey() || ($user->email !== null && strcasecmp($name, (string) $user->email) === 0));
@@ -51,6 +57,10 @@ class AuthenticateDavPassword
             // as a failed sign-in. Only a wrong password or a wrong name counts.
             if ($password !== '' || $name !== '') {
                 $this->limiter->hit('dav-fail:'.$address, 60);
+                // The record names the account the user name points at, so its owner reads the wrong tries. One lookup by the unique email index.
+                $ownerId = $nameOk ? (string) $user->getKey()
+                    : (filter_var($name, FILTER_VALIDATE_EMAIL) ? User::query()->where('email', mb_strtolower(trim($name)))->value('id') : null);
+                $tries->fail('app_password', $name !== '' ? $name : null, $request, $ownerId !== null ? (string) $ownerId : null);
             }
 
             return response('Sign in with your email address and an app password made on the calendar sync settings page.', 401, [
@@ -62,6 +72,7 @@ class AuthenticateDavPassword
             return $this->tooMany();
         }
         $this->limiter->hit('dav-key:'.$key->id, 60);
+        $tries->pass('app_password', $name, $request);
 
         $request->setUserResolver(fn () => $user);
         $request->attributes->set('dav_key_id', (string) $key->id);
