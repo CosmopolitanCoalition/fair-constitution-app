@@ -36,8 +36,13 @@ class ContentBoardController extends Controller
     /** The owner the request names: "me" or the id of an organization. */
     private function owner(Request $r): string
     {
-        $d = $r->validate(['owner' => ['nullable', 'string', 'max:40']]);
+        // An owner that is not a short string is treated as an unknown board, never a redirect.
+        $owner = $r->query('owner');
 
-        return (string) ($d['owner'] ?? 'me') ?: 'me';
+        if ($owner === null || $owner === '') {
+            return 'me';
+        }
+
+        return is_string($owner) && strlen($owner) <= 40 ? $owner : 'unknown';
     }
 }

@@ -30,9 +30,8 @@ const ownerChoices = computed(() => (props.owners || []).map(o => ({
     value: o.owner,
     label: o.owner === 'me' ? t('c_personal.cbd_owner_me') : o.name,
 })));
-const boardName = computed(() => (board.value.owner === 'me' || !board.value.owner_name
-    ? t('c_personal.cbd_owner_me')
-    : board.value.owner_name));
+const isMine = computed(() => board.value.owner === 'me' || !board.value.owner_name);
+const boardName = computed(() => (isMine.value ? t('c_personal.cbd_owner_me') : board.value.owner_name));
 const dur = s => mwkDuration(t, s);
 
 async function load() {
@@ -74,7 +73,7 @@ useChangeFeed([CBD_FEED_KIND], () => load());
                     </select>
                 </template>
             </Field>
-            <p class="muted" role="status">{{ t('c_personal.cbd_summary', { name: boardName, n: total }) }}</p>
+            <p class="muted" role="status">{{ isMine ? t('c_personal.cbd_summary_me', { n: total }) : t('c_personal.cbd_summary', { name: boardName, n: total }) }}</p>
             <Link href="/workspace/content" class="cbd-link">{{ t('c_personal.cbd_all_projects') }}</Link>
         </div>
         <p v-if="board.truncated" class="muted">{{ t('c_personal.cbd_truncated') }}</p>

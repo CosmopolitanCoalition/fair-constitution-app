@@ -22,7 +22,8 @@ use Illuminate\Support\Str;
  * belong to now (OrgAssets::sees). Nobody else sees it. Seeing a board changes nothing.
  *
  * The read is one bounded set of queries, whatever the number of cards: the projects, the item
- * counts of all of them in one grouped query, and the open jobs of all of them in one query.
+ * counts of all of them in one grouped query, the open jobs of all of them in one query, and the
+ * newest finished jobs of the projects with no open job in one query.
  * No query runs per card.
  */
 class ContentBoard
@@ -113,15 +114,33 @@ class ContentBoard
             }
         }
 
-        // Query 3: the open jobs and the failed jobs of every project. A card shows one of them.
+        // Query 3: the open jobs of every project. A card shows the one it prefers.
+        // Query 4: the newest finished jobs of the projects with no open job. A card shows the
+        // newest one only when it failed, so a failure that a later job repaired is not shown.
+        // Finished jobs pile up over time; they are read in their own query so they never crowd
+        // an open job out of the bound.
         $jobs = [];
         if ($ids !== [] && $this->worker->ready()) {
-            $found = DB::table(MediaWorker::TABLE)->whereIn('project_id', $ids)->whereIn('state', self::JOB_STATES)
-                ->orderByDesc('created_at')->limit(self::LIMIT * count(self::JOB_STATES))->get();
+            $found = DB::table(MediaWorker::TABLE)->whereIn('project_id', $ids)->whereIn('state', MediaWorker::OPEN)
+                ->orderByDesc('created_at')->limit(self::LIMIT * count(MediaWorker::OPEN))->get();
             foreach ($found as $j) {
                 $pid = (string) $j->project_id;
                 if (! isset($jobs[$pid]) || $this->prefer($j, $jobs[$pid])) {
                     $jobs[$pid] = $j;
+                }
+            }
+            $idle = array_values(array_diff($ids, array_keys($jobs)));
+            if ($idle !== []) {
+                $latest = [];
+                $ended = DB::table(MediaWorker::TABLE)->whereIn('project_id', $idle)->whereNotIn('state', MediaWorker::OPEN)
+                    ->orderByDesc('created_at')->limit(self::LIMIT * 4)->get();
+                foreach ($ended as $j) {
+                    $latest[(string) $j->project_id] ??= $j;
+                }
+                foreach ($latest as $pid => $j) {
+                    if ((string) $j->state === 'failed') {
+                        $jobs[$pid] = $j;
+                    }
                 }
             }
         }

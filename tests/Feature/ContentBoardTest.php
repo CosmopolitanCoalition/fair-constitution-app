@@ -307,6 +307,36 @@ class ContentBoardTest extends TestCase
         $this->assertArrayNotHasKey('path', $card);
     }
 
+    public function test_a_card_shows_a_failure_only_while_no_later_job_repaired_it(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $pid = $this->actingAs($ann)->postJson('/workspace/content', ['name' => 'Talk'])->assertOk()->json('id');
+        $card = function () use ($ann, $pid): ?array {
+            foreach ($this->boardOf($ann)['columns'] as $col) {
+                foreach ($col['cards'] as $c) {
+                    if ($c['id'] === $pid) {
+                        return $c;
+                    }
+                }
+            }
+
+            return null;
+        };
+
+        $failed = $this->jobFor($pid, $ann, 'failed', 1, 4);
+        DB::table('media_jobs')->where('id', $failed)->update(['created_at' => now()->subMinutes(10)]);
+        $this->assertSame('failed', $card()['job']['state']);
+
+        // A later job that finished repairs the failure: the card shows no job.
+        $done = $this->jobFor($pid, $ann, 'done', 4, 4);
+        DB::table('media_jobs')->where('id', $done)->update(['created_at' => now()->subMinutes(5)]);
+        $this->assertNull($card()['job']);
+
+        // An open job is shown before any finished one.
+        $this->jobFor($pid, $ann, 'queued', 0, 3);
+        $this->assertSame('queued', $card()['job']['state']);
+    }
+
     // ── The change feed ──────────────────────────────────────────────────────────────────────
 
     public function test_a_change_of_a_project_reaches_the_feed_of_the_people_who_see_it(): void

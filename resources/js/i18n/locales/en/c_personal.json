@@ -5345,6 +5345,7 @@
   "cbd_owner": "Whose board",
   "cbd_owner_me": "You",
   "cbd_summary": "Board of {name}. Projects: {n}.",
+  "cbd_summary_me": "Your board. Projects: {n}.",
   "cbd_all_projects": "All projects",
   "cbd_open_board": "Open the content board",
   "cbd_truncated": "The board shows the newest projects only. Open All projects to see the rest.",
