@@ -276,3 +276,6 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('media_jobs
 // Lane post-queue (W-0642): hands each approved outside post whose time has come to its own queued job. The sender checks the approval again. Nothing due means two small indexed queries.
 Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('outside_posts') ? app(\App\Services\Publishing\PostSender::class)->due() : 0)
     ->name('outside-posts-due')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Lane scheduled-stream (W-0645): starts each scheduled room broadcast at its start time and stops it at its end time, through the same methods the room page uses. Nothing due means two short reads.
+Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('broadcast_schedules') ? app(\App\Services\Broadcast\BroadcastSchedules::class)->tick() : 0)
+    ->name('broadcast-schedules')->everyMinute()->withoutOverlapping(5)->onOneServer();

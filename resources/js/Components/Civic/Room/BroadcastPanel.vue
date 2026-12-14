@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 import { Radio, Square } from 'lucide-vue-next';
 import Btn from '@/Components/Ui/Btn.vue';
 import BroadcastScenes from '@/Components/Civic/Room/BroadcastScenes.vue';
+import ScheduledBroadcasts from '@/Components/Civic/Room/ScheduledBroadcasts.vue'; // lane scheduled-stream (W-0645)
 import { broadcast, endBroadcast, listBroadcasts, startBroadcast, stopBroadcast } from '@/lib/roomBroadcast.js';
 
 const props = defineProps({
@@ -62,6 +63,14 @@ const start = () => startBroadcast({
     participants: () => people, nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
 }).then(load);
 const stop = () => stopBroadcast().then(load);
+// Lane scheduled-stream (W-0645): a schedule started this room's broadcast; this browser sends its picture.
+const attach = (sch) => {
+    if (!props.inCall || broadcast.phase !== 'idle') return;
+    startBroadcast({
+        room: props.room, jurisdictionId: props.jurisdictionId, existingId: sch.broadcast_id, sceneId: sch.scene_id,
+        participants: () => people, nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
+    }).then(load);
+};
 const endOther = (b) => endBroadcast(b.id).then(load);
 async function copy(text) {
     await navigator.clipboard?.writeText(text);
@@ -156,4 +165,6 @@ onBeforeUnmount(() => clearInterval(poll));
             </li>
         </ul>
     </div>
+    <!-- Lane scheduled-stream (W-0645): the next scheduled broadcast of this room, and the person's own schedules -->
+    <ScheduledBroadcasts :room="room" :jurisdiction-id="jurisdictionId" :title="title" :accounts="accounts" :in-call="inCall" class="mt-2" @attach="attach" />
 </template>
