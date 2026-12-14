@@ -142,6 +142,8 @@ const PAGE_ROWS = [
     // Lane dav-sync (W-0680): calendar and contact sync with phone apps.
     { id: 'settings-calendar-sync', label: 'Phone calendar sync', icon: 'refresh-cw', href: '/settings/calendar-sync', area: 'settings', labelKey: 'c_personal.dav_nav' },
     { id: 'settings-runs-where', label: 'What runs where', icon: 'map', href: '/settings/runs-where', area: 'settings', labelKey: 'c_personal.ncp_nav' },
+    // Lane account-close-export (W-0651): export my data, close my account.
+    { id: 'settings-my-data', label: 'My data', icon: 'lock', href: '/settings/my-data', area: 'settings', labelKey: 'c_personal.ace_nav' },
     /* ---- My node */
     { id: 'node-home', label: 'This node', icon: 'sliders', href: '/node', area: 'mynode' },
     { id: 'node-people', label: 'Accounts on this node', icon: 'users', href: '/node/people', area: 'mynode' },
@@ -414,6 +416,7 @@ const SETTINGS_MENU = [
     ['domains', 'settings-domains', 'adr_nav'],
     ['calendar-sync', 'settings-calendar-sync', 'dav_nav'],
     ['runs-where', 'settings-runs-where', 'ncp_nav'],
+    ['my-data', 'settings-my-data', 'ace_nav'],
     ['access', 'accessibility', 'set_nav_access'],
     ['people', 'node-people', 'set_nav_people', 'operator'],
     ['backups', 'node-backups', 'set_nav_backups', 'operator'],
