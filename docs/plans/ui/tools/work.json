@@ -29886,8 +29886,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. Every place a secret is tried is listed in one table (25 entries) with a test. One shared counter holds wrong tries per account and address, per account from all addresses, and per address. Fifteen defects were fixed: the password, operator, code, reset link, passkey, API key, calendar password, pairing code and hook paths now count; a closed account gets the same answer as a wrong key; a signed-out session cannot come back; the console password reset ends every session. The Security page shows the tries. Commands signin:check and signin:release exist. Remains: Kiosk links are not bound to the device that asked. A new API key or calendar password is shown without a fresh second-factor code. The display PIN and locked-area PIN count per person only. Four addresses with wrong passwords can hold one account for 15 minutes."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Every place a secret is tried is listed in one table (25 entries) with a test. One shared counter holds wrong tries per account and address, per account from all addresses, and per address. Fifteen defects were fixed: the password, operator, code, reset link, passkey, API key, calendar password, pairing code and hook paths now count; a closed account gets the same answer as a wrong key; a signed-out session cannot come back; the console password reset ends every session. The Security page shows the tries. Commands signin:check and signin:release exist.",
+      "remains": "Kiosk links are not bound to the device that asked. A new API key or calendar password is shown without a fresh second-factor code. The display PIN and locked-area PIN count per person only. Four addresses with wrong passwords can hold one account for 15 minutes.",
+      "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Sign-in\"."
     },
     {
       "id": "W-0656",
@@ -29919,8 +29927,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. Twenty permission rails are listed in one table, each with a test in which a signed-in person without the right is refused. A sweep test fails for any write route with no sign-in, signature or secret unless it is on a list of 38 routes with a reason. Two defects were fixed in review. Remains: Twelve rails record nothing when they refuse (roles, kits, audience rings, organization staff tasks, household acts, the operator gate and guard, guest display, box secrets, owner-only pages, API key scope, map editor). The map data route /api/etl/geodata/chain-kick takes calls with no secret. The civic engine controllers were not checked row by row."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Twenty permission rails are listed in one table, each with a test in which a signed-in person without the right is refused. A sweep test fails for any write route with no sign-in, signature or secret unless it is on a list of 38 routes with a reason. Two defects were fixed in review.",
+      "remains": "Twelve rails record nothing when they refuse (roles, kits, audience rings, organization staff tasks, household acts, the operator gate and guard, guest display, box secrets, owner-only pages, API key scope, map editor). The map data route /api/etl/geodata/chain-kick takes calls with no secret. The civic engine controllers were not checked row by row.",
+      "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Permission rails\"."
     },
     {
       "id": "W-0657",
@@ -29950,8 +29966,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. Text the assistant reads from outside (a page, a mail, a file, a calendar entry, a web result, the screen text of the drawer) is marked as outside text. After outside text, every changing tool waits for an approval card that says so. A spoken yes that repeats the words of the last answer is ignored for a short time. Tests plant an order in each kind of text. Remains: The running chat summary and history sent by the client are not counted as outside text. A waiting plain card for the same act is reused without the outside-text line. Because the drawer always sends the page text, every changing act from the drawer now asks for a card: this is a setting (assistant.screen_text_is_outside) and your call."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Text the assistant reads from outside (a page, a mail, a file, a calendar entry, a web result, the screen text of the drawer) is marked as outside text. After outside text, every changing tool waits for an approval card that says so. A spoken yes that repeats the words of the last answer is ignored for a short time. Tests plant an order in each kind of text.",
+      "remains": "The running chat summary and history sent by the client are not counted as outside text. A waiting plain card for the same act is reused without the outside-text line. Because the drawer always sends the page text, every changing act from the drawer now asks for a card: this is a setting (assistant.screen_text_is_outside) and your call.",
+      "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Hidden instructions\"."
     },
     {
       "id": "W-0658",
@@ -29983,8 +30007,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. A second signed form for node requests binds the receiving node and a one-use number, so a request cannot be replayed to another node. Refusals are recorded and shown on the mesh health page. A node address that points at this machine or a private network is refused for a known node. A mirror cannot vouch for people of its host. Tests play a hostile linked node. Remains: The second signed form is off until you set CGA_FEDERATION_SIGN_V2 on every box and then CGA_FEDERATION_REQUIRE_V2. A first contact from an unknown node can still record a local address. A linked node can make a voice-room token under any outside name. Refusals recorded before the signature check take the sender from an unverified header."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A second signed form for node requests binds the receiving node and a one-use number, so a request cannot be replayed to another node. Refusals are recorded and shown on the mesh health page. A node address that points at this machine or a private network is refused for a known node. A mirror cannot vouch for people of its host. Tests play a hostile linked node.",
+      "remains": "The second signed form is off until you set CGA_FEDERATION_SIGN_V2 on every box and then CGA_FEDERATION_REQUIRE_V2. A first contact from an unknown node can still record a local address. A linked node can make a voice-room token under any outside name. Refusals recorded before the signature check take the sender from an unverified header.",
+      "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Hostile node\". Then switch on the second signed form on each box."
     },
     {
       "id": "W-0659",
@@ -30014,8 +30046,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The database and chat server ports bind to the local machine by default on a new install. Containers get no-new-privileges. The check script lists open ports and container rights. The run sheet covers ports, containers and the kiosk account. Remains: Existing boxes keep their old port values until you change two lines in .env and recreate two containers. Containers still run as root. The sign-in helper port 8090 faces the network on a box with no edge. Several images use a moving tag. The kiosk account is still in the input group. None of the container changes was started on a box."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The database and chat server ports bind to the local machine by default on a new install. Containers get no-new-privileges. The check script lists open ports and container rights. The run sheet covers ports, containers and the kiosk account.",
+      "remains": "Existing boxes keep their old port values until you change two lines in .env and recreate two containers. Containers still run as root. The sign-in helper port 8090 faces the network on a box with no edge. Several images use a moving tag. The kiosk account is still in the input group. None of the container changes was started on a box.",
+      "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Sections \"Ports and containers\" and \"Kiosk account\"."
     },
     {
       "id": "W-0660",
@@ -30045,8 +30085,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The people backup is sealed with a backup key and its list of files is signed. A restore check opens a backup and compares it. A command rotates the app key and re-wraps personal secrets. The run sheet gives the full restore on a blank machine. Remains: The database, files and chat server backups are not sealed. The app key rotation does not re-wrap election keys or waiting assistant cards. Organization owner keys are not in the people backup. After an app key rotation with no backup key set, older backups show as unreadable."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The people backup is sealed with a backup key and its list of files is signed. A restore check opens a backup and compares it. A command rotates the app key and re-wraps personal secrets. The run sheet gives the full restore on a blank machine.",
+      "remains": "The database, files and chat server backups are not sealed. The app key rotation does not re-wrap election keys or waiting assistant cards. Organization owner keys are not in the people backup. After an app key rotation with no backup key set, older backups show as unreadable.",
+      "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Data at rest and restore\". The restore on a blank machine is your step."
     },
     {
       "id": "W-0661",
@@ -30076,8 +30124,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The installer and every package source were read. The run sheet lists each download, whether it is pinned and whether it is checked. Unused packages are named. Remains: The certificate tool download has no checksum. Several packages and images are not pinned. Release tags are not signed. Removal of two unused packages waits for your decision."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The installer and every package source were read. The run sheet lists each download, whether it is pinned and whether it is checked. Unused packages are named.",
+      "remains": "The certificate tool download has no checksum. Several packages and images are not pinned. Release tags are not signed. Removal of two unused packages waits for your decision.",
+      "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Installer and packages\"."
     },
     {
       "id": "W-0662",
@@ -30372,8 +30428,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The districts map page reads named columns only and no longer loads every ancestor with its shape. The districts-at answer uses a fixed number of grouped reads. Page data is stored and reused until the districts change. Shapes of children come in pages. Two indexes on the place table serve the parent lookups. Four defects were fixed in review, one of them a stale stored page. Remains: The page was not timed on the box before and after (Brazil). The first read of a large country still pays the cost of the seat budget per child, which is districting engine code. The browser does not ask by map view yet."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The districts map page reads named columns only and no longer loads every ancestor with its shape. The districts-at answer uses a fixed number of grouped reads. Page data is stored and reused until the districts change. Shapes of children come in pages. Two indexes on the place table serve the parent lookups. Four defects were fixed in review, one of them a stale stored page.",
+      "remains": "The page was not timed on the box before and after (Brazil). The first read of a large country still pays the cost of the seat budget per child, which is districting engine code. The browser does not ask by map view yet.",
+      "operator_step": "Open the districts page of a large country twice and compare the times."
     },
     {
       "id": "W-0671",
@@ -30403,8 +30467,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The database container derives its settings from the host at start: memory, cores and the disk type (spinning or solid state). The values are written to a record file. Every value can be set in .env. Four defects were fixed in review. Remains: On an installed box the installer values in .env still pin memory and log size. The database container on Defiant was not recreated, so the new start script is not running there. A virtual disk on Windows reports as spinning."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The database container derives its settings from the host at start: memory, cores and the disk type (spinning or solid state). The values are written to a record file. Every value can be set in .env. Four defects were fixed in review.",
+      "remains": "On an installed box the installer values in .env still pin memory and log size. The database container on Defiant was not recreated, so the new start script is not running there. A virtual disk on Windows reports as spinning.",
+      "operator_step": "Recreate the database container on Defiant when you choose, then read the record file."
     },
     {
       "id": "W-0672",
@@ -30434,8 +30506,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. A reading page has a statement limit of 60 seconds and a page budget of 180 seconds; a write request has none. Heavy steps of the districts page check whether the browser has left. A stopped page is recorded and shows a plain page with a retry link. Four defects were fixed in review. Remains: Under the web server in use, \"the browser has left\" is seen only when the page sends output, so most stops come from the time limits. The record table is not pruned. The check on the box (leave a heavy page, watch the database) is your step."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A reading page has a statement limit of 60 seconds and a page budget of 180 seconds; a write request has none. Heavy steps of the districts page check whether the browser has left. A stopped page is recorded and shows a plain page with a retry link. Four defects were fixed in review.",
+      "remains": "Under the web server in use, \"the browser has left\" is seen only when the page sends output, so most stops come from the time limits. The record table is not pruned. The check on the box (leave a heavy page, watch the database) is your step.",
+      "operator_step": "Open a heavy districts page, close the tab, and read /node pages for the stop record."
     },
     {
       "id": "W-0673",
@@ -30558,8 +30638,15 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The Today feed helper no longer builds one query with every legislature id. The test file runs inside the memory of the app container. Remains: The cause on the live box was not proven; the helper fix is correct in any case."
         }
-      ]
+      ],
+      "build": "built",
+      "built_text": "The Today feed helper no longer builds one query with every legislature id. The test file runs inside the memory of the app container.",
+      "remains": "The cause on the live box was not proven; the helper fix is correct in any case."
     },
     {
       "id": "W-0677",
@@ -30977,8 +31064,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 15 merged and on Defiant. The ballot code was reviewed end to end by an AI reviewer, not by a named cryptographer. Three defects were fixed: the ballot page no longer keeps the salt in the session, the receipt is sealed in the session, and a failed cast leaves no candidate ids in the log. Nine design findings are filed as rows W-0757 to W-0765. No PROTECTED file was changed. Remains: A named human reviewer has not reported. Findings D1, D4 and D9 need that reviewer. Findings D2, D3, D6 and D8 need your ruling."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The ballot code was reviewed end to end by an AI reviewer, not by a named cryptographer. Three defects were fixed: the ballot page no longer keeps the salt in the session, the receipt is sealed in the session, and a failed cast leaves no candidate ids in the log. Nine design findings are filed as rows W-0757 to W-0765. No PROTECTED file was changed.",
+      "remains": "A named human reviewer has not reported. Findings D1, D4 and D9 need that reviewer. Findings D2, D3, D6 and D8 need your ruling.",
+      "operator_step": "Name a reviewer for the ballot scheme, and read rows W-0757 to W-0765."
     },
     {
       "id": "W-0690",
@@ -33193,6 +33288,255 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added on the operator's word of 2026-12-13 (websites on a node, kinds of post, the AT Protocol, the final plan for his boxes)."
+        }
+      ]
+    },
+    {
+      "id": "W-0757",
+      "title": "Ballot secrecy: cast order links a voter to a ballot in the database while voting is open",
+      "phase": "F15",
+      "order": 217,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "The record of who voted and the ballot are written in one step. A person with read access to the database during the voting period can join them by the write order. A backup made in that period keeps the link. Change: ballots go to a waiting pool and a mixer moves them in shuffled batches of a set minimum size.",
+      "done_when": "During an open election no query joins a voter record to a ballot by write order or position. A test proves it on PostgreSQL. A named reviewer agrees.",
+      "depends_on": [
+        "W-0689"
+      ],
+      "sources": [
+        {
+          "list": "fleet 15",
+          "ref": "ballot-review lane, finding D1",
+          "title": "Ballot scheme review 2026-12-14",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D1). Not built."
+        }
+      ]
+    },
+    {
+      "id": "W-0758",
+      "title": "Ballot receipt: decide whether the assistant card may show the proof of how a person voted",
+      "phase": "F15",
+      "order": 217,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_go",
+      "detail": "A receipt with its secret number proves the ranking to anyone the voter shows it to. The ballot page no longer shows the secret number. The assistant card still does. Hiding it removes the voter's own check.",
+      "done_when": "A rubric question records the ruling. The assistant card follows it.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "fleet 15",
+          "ref": "ballot-review lane, finding D2",
+          "title": "Ballot scheme review 2026-12-14",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D2). Not built."
+        }
+      ]
+    },
+    {
+      "id": "W-0759",
+      "title": "Daily count preview can reveal a single voter's first choice",
+      "phase": "F15",
+      "order": 217,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_go",
+      "detail": "The daily preview shows first choices as soon as one ballot exists. The difference between two days shows the choices of that day's voters. Change: no preview below a minimum number of ballots, and none when fewer than that number arrived since the last one.",
+      "done_when": "A rubric question records the minimum. The preview is withheld below it. A test covers one voter and a slow day.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "fleet 15",
+          "ref": "ballot-review lane, finding D3",
+          "title": "Ballot scheme review 2026-12-14",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D3). Not built."
+        }
+      ]
+    },
+    {
+      "id": "W-0760",
+      "title": "A count that anyone can check end to end",
+      "phase": "F15",
+      "order": 217,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "Only ballot fingerprints are published. Nobody outside can recount. First step: publish the grouped rankings with the result. Full proof needs a verifiable shuffle, for the reviewer.",
+      "done_when": "The published record lets a third party recount a race. A named reviewer states what is still not proven.",
+      "depends_on": [
+        "W-0689"
+      ],
+      "sources": [
+        {
+          "list": "fleet 15",
+          "ref": "ballot-review lane, finding D4",
+          "title": "Ballot scheme review 2026-12-14",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D4). Not built."
+        }
+      ]
+    },
+    {
+      "id": "W-0761",
+      "title": "Referendum ballot fingerprints are never published",
+      "phase": "F15",
+      "order": 217,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The publish job works per race. A referendum ballot has no race, so its fingerprints are not published and a receipt can only be checked against the live database.",
+      "done_when": "Each referendum question publishes its sorted fingerprint list and root before the tally. A receipt checks against the public record.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "fleet 15",
+          "ref": "ballot-review lane, finding D5",
+          "title": "Ballot scheme review 2026-12-14",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D5). Not built."
+        }
+      ]
+    },
+    {
+      "id": "W-0762",
+      "title": "Ballot key custody: one holder and no split",
+      "phase": "F15",
+      "order": 217,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_go",
+      "detail": "The key that opens ballots comes from the app key and every worker holds it. Change: seal each ballot to a public key of the election so casting needs no secret, and open the secret only in the count jobs, optionally split among named trustees. This conflicts with the daily preview.",
+      "done_when": "A rubric question records the ruling on trustees and on the daily preview. Casting holds no key that opens a ballot.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "fleet 15",
+          "ref": "ballot-review lane, finding D6",
+          "title": "Ballot scheme review 2026-12-14",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D6). Not built."
+        }
+      ]
+    },
+    {
+      "id": "W-0763",
+      "title": "The assistant ballot card stores a person's ranking in the database for ten minutes",
+      "phase": "F15",
+      "order": 217,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The waiting card keeps the sealed ranking on the person's row. A backup from that window plus the app key reveals it. Change: hold it in the cache with a time limit, not in the database.",
+      "done_when": "A waiting ballot card leaves no row that joins the person to the ranking. A test checks the tables after a card is made.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "fleet 15",
+          "ref": "ballot-review lane, finding D7",
+          "title": "Ballot scheme review 2026-12-14",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D7). Not built."
+        }
+      ]
+    },
+    {
+      "id": "W-0764",
+      "title": "The console command can cast a ballot in any person's name",
+      "phase": "F15",
+      "order": 217,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_go",
+      "detail": "The form filing command accepts the ballot forms for any person id. Its record looks like a page cast. Refusing it conflicts with an earlier ruling that the console can file every form.",
+      "done_when": "A rubric question records the ruling. The command follows it and the record names the console.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "fleet 15",
+          "ref": "ballot-review lane, finding D8",
+          "title": "Ballot scheme review 2026-12-14",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D8). Not built."
+        }
+      ]
+    },
+    {
+      "id": "W-0765",
+      "title": "The open (approval) ballot is linked to the voter",
+      "phase": "F15",
+      "order": 217,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "Approvals are rows with the person and the candidate. Their secrecy depends on row access only. A scheme that keeps approvals revocable and unlinked is work for the reviewer.",
+      "done_when": "A named reviewer proposes a scheme. A rubric question records the choice.",
+      "depends_on": [
+        "W-0689"
+      ],
+      "sources": [
+        {
+          "list": "fleet 15",
+          "ref": "ballot-review lane, finding D9",
+          "title": "Ballot scheme review 2026-12-14",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D9). Not built."
         }
       ]
     }

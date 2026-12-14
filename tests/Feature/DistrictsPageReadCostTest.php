@@ -168,7 +168,7 @@ class DistrictsPageReadCostTest extends TestCase
         return $id;
     }
 
-    private function seed(): void
+    private function seedPlaces(): void
     {
         $this->district('S', 7, ['A', 'B']);               // members are children of S
         $this->district('A', 5, ['a1', 'a2']);             // members one level below A: counted per member row
@@ -294,7 +294,7 @@ class DistrictsPageReadCostTest extends TestCase
 
     public function test_districts_at_member_rows_equal_the_old_statement(): void
     {
-        $this->seed();
+        $this->seedPlaces();
         foreach ([$this->mapA, $this->mapB, null] as $map) {
             foreach (['S', 'A', 'B'] as $scope) {
                 $old = $this->oldMemberRows($map, $this->j[$scope]);
@@ -312,7 +312,7 @@ class DistrictsPageReadCostTest extends TestCase
 
     public function test_districts_at_giant_rows_equal_the_old_statement(): void
     {
-        $this->seed();
+        $this->seedPlaces();
         $giants = [$this->j['A'], $this->j['A2']];
         $old = $this->oldGiantRows($this->j['S'], $giants, 1999, 900);
         $new = DistrictsAtReader::giantRows($this->leg, $this->j['S'], $giants, 1999, 900, 2);
@@ -335,7 +335,7 @@ class DistrictsPageReadCostTest extends TestCase
 
     public function test_districts_at_query_count_is_bounded_and_does_not_grow_with_districts(): void
     {
-        $this->seed();
+        $this->seedPlaces();
         $giants = [$this->j['A'], $this->j['A2']];
 
         DB::flushQueryLog();
