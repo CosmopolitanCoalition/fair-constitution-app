@@ -120,7 +120,7 @@ async function showHistory(s) {
                             <Btn v-if="translatedView && s.state !== 'original'" variant="ghost" size="sm" @click="shown[s.index] = !shown[s.index]">{{ originalShown(s) ? t('c_personal.rtr_hide_original') : t('c_personal.rtr_show_original') }}</Btn>
                         </div>
                         <p :lang="s.state === 'original' ? state.source_language : state.language" style="white-space: pre-line" :style="s.part === 'title' ? 'font-weight: 600' : ''">{{ s.text }}</p>
-                        <blockquote v-if="translatedView && s.state !== 'original' && originalShown(s)" :lang="state.source_language" class="cc-small" style="white-space: pre-line; border-inline-start: 3px solid var(--gov-border, #999); padding-inline-start: var(--space-2)">
+                        <blockquote v-if="translatedView && s.state !== 'original' && originalShown(s)" :lang="state.source_language" class="cc-small" style="white-space: pre-line; border-inline-start: 3px solid var(--gov-border); padding-inline-start: var(--space-2)">
                             <strong>{{ t('c_personal.rtr_original_label') }}</strong> {{ s.original }}
                         </blockquote>
 

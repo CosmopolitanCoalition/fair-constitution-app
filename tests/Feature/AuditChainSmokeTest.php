@@ -114,7 +114,7 @@ class AuditChainSmokeTest extends TestCase
     // FormRegistry
     // -------------------------------------------------------------------------
 
-    public function test_registry_holds_exactly_132_canonical_forms(): void
+    public function test_registry_holds_exactly_148_canonical_forms(): void
     {
         // 103 Template forms + F-ELB-008 (Manual District Draw, Phase H) + the
         // Phase K-1 civic-commons trio F-SOC-001/002/003 (public square / halls
@@ -175,41 +175,18 @@ class AuditChainSmokeTest extends TestCase
         //   a coarse task bucket to a named person; the delegate derives R-31
         //   and holds no constitutional office. Grant and revoke are audited
         //   acts, so the count rises to 131 deliberately.
-        // Lane middle-layer (W-0710): + F-LEG-048 (Middle Layer Closing Step, system-filed, one
-        //   bounded batch of the closing of a dissolved middle layer) and F-JDG-021 (Case Venue
-        //   Order, a justice of the closed court moves a waiting case to a former child's court).
-        $middleLayerForms = 2;
-        $this->assertCount(132 + $middleLayerForms, FormRegistry::FORMS);
-        $this->assertCount(132 + $middleLayerForms, FormRegistry::ids());
-        // Lane public-finance (W-0703): + F-TRE-005 (finance act schedule), F-IND-018 (tax
-        // return), F-TRE-006 (borrowing lend/draw/repay), F-TRE-007 (grant application),
-        // F-TRE-008 (grant programme and decision). Five forms.
-        $publicFinanceForms = 5;
-        $this->assertCount(132 + $publicFinanceForms, FormRegistry::FORMS);
-        $this->assertCount(132 + $publicFinanceForms, FormRegistry::ids());
-        // + F-LEG-044 (lane court-paths, W-0687): Judiciary Dissolution Act. A member of the
-        //   legislature that created the court proposes its dissolution on the reserved
-        //   judiciary_dissolution kind, under the creation act's vote type. One form: +1.
-        $this->assertCount(133, FormRegistry::FORMS);
-
-        // + lane exec-articles (W-0714): F-LEG-040 Additional Article Act. One form.
-        $this->assertCount(133, FormRegistry::FORMS);
-        $this->assertCount(133, FormRegistry::ids());
-        // powers-age lane (W-0715, W-0716): + F-LEG-045 Declaration of War,
-        //   F-LEG-046 Military Resource Allocation and F-LEG-047 Age of
-        //   Consent and Majority Act (Art. V §5 reserved powers), so the
-        //   count rises by 3 deliberately.
-        $this->assertCount(132 + 3, FormRegistry::FORMS);
-        $this->assertCount(132 + 3, FormRegistry::ids());
-        // Lane minutes-rooms (W-0696): + F-SPK-010 Standing Room Arrangement.
-        $laneMinutesRooms = 1;
-        $this->assertCount(132 + $laneMinutesRooms, FormRegistry::FORMS);
-        $this->assertCount(132 + $laneMinutesRooms, FormRegistry::ids());
-        // Lane org-proceedings (W-0699): + F-ORG-012/013/014, an organization's or a household's own
-        // motion, recorded meeting and internal dispute (no office, no clock, no court). Three forms.
-        $orgProceedings = 3;
-        $this->assertCount(132 + $orgProceedings, FormRegistry::FORMS);
-        $this->assertCount(132 + $orgProceedings, FormRegistry::ids());
+        // Fleet 14 (2026-12-14) adds sixteen forms, so the count rises to 148 deliberately:
+        //   middle-layer (W-0710): F-LEG-048 Middle Layer Closing Step, F-JDG-021 Case Venue Order.
+        //   public-finance (W-0703): F-TRE-005 finance act schedule, F-IND-018 tax return,
+        //     F-TRE-006 borrowing, F-TRE-007 grant application, F-TRE-008 grant programme and decision.
+        //   court-paths (W-0687): F-LEG-044 Judiciary Dissolution Act.
+        //   exec-articles (W-0714): F-LEG-040 Additional Article Act.
+        //   powers-age (W-0715, W-0716): F-LEG-045 Declaration of War, F-LEG-046 Military Resource
+        //     Allocation, F-LEG-047 Age of Consent and Majority Act.
+        //   minutes-rooms (W-0696): F-SPK-010 Standing Room Arrangement.
+        //   org-proceedings (W-0699): F-ORG-012/013/014 internal motion, meeting and dispute.
+        $this->assertCount(148, FormRegistry::FORMS);
+        $this->assertCount(148, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

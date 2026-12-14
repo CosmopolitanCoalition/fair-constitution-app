@@ -610,12 +610,6 @@ class ChamberActService
             // legislature's supermajority (no constituents).
             ChamberVoteProposal::KIND_ADDITIONAL_ARTICLE => app(\App\Services\Jurisdictions\AdditionalArticleService::class)->adoptFromChamber($proposal, $vote),
 
-            default => throw new ConstitutionalViolation(
-                __('Unknown proposal kind [:proposal_kind].', ['proposal_kind' => $proposal->proposal_kind]),
-                'WF-SYS-04'
-            ),
-        };
-
             // powers-age lane (W-0715, W-0716): F-LEG-045 records a declaration of war and
             // F-LEG-047 writes the age of majority, each only on an adopted vote.
             \App\Services\Powers\ReservedPowerActs::KIND_WAR,

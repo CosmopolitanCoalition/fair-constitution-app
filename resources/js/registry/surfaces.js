@@ -124,6 +124,7 @@ const PAGE_ROWS = [
     // Lane notifier (W-0736): quiet hours, digest times, channels per priority and the record of the one notifier.
     // Lane atlas-boot (W-0693, W-0718): your point on the Atlas, organization and node points, the map background.
     { id: 'settings-map', label: 'Map', icon: 'map', href: '/settings/map', area: 'settings', labelKey: 'c_personal.atb_title' },
+    { id: 'settings-record-translation', label: 'Record translation', icon: 'globe', href: '/settings/record-translation', area: 'settings', labelKey: 'c_personal.rtr_settings_title' },
     { id: 'settings-notifier', label: 'Notifier', icon: 'flag', href: '/settings/notifier', area: 'settings', labelKey: 'c_personal.ntf_nav' },
     // Fleet 12: voice sounds (W-0731), a voice per brain (W-0732), assistant modes (W-0733) and watches (W-0737).
     { id: 'settings-voice-sounds', label: 'Voice sounds', icon: 'sliders', href: '/settings/voice-sounds', area: 'settings', labelKey: 'c_personal.vsn_title' },
@@ -398,6 +399,7 @@ const SETTINGS_MENU = [
     ['notifications', 'settings-notifications', 'phn_nav'],
     ['notifier', 'settings-notifier', 'ntf_nav'],
     ['map', 'settings-map', 'atb_title'],
+    ['record-translation', 'settings-record-translation', 'rtr_settings_title', 'operator'],
     ['watches', 'settings-watches', 'wch_title'],
     ['economy-achievements', 'settings-economy-achievements', 'mls_eco_title'],
     ['voice-sounds', 'settings-voice-sounds', 'vsn_title'],

@@ -273,51 +273,7 @@ final class BoardChairWorkflowTest extends TestCase
         self::assertFalse($props['canCast']);
         self::assertTrue($props['submitted']);
         self::assertSame([$this->id(11)], $props['memberSeats'][0]['rankings']);
-        self::assertCount(134, FormRegistry::FORMS); // + W-0710 F-LEG-048 / F-JDG-021 (middle-layer closing); + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
-    }
-
-    public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void
-    {
-        BoardSeat::whereKey($this->id(11))->update(['holder_user_id' => $this->id(100)]);
-
-        // Lane public-finance (W-0703) adds five forms: F-TRE-005..008 and F-IND-018.
-        self::assertCount(132 + 5, FormRegistry::FORMS); // + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
-    }
-
-    public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void
-    {
-        BoardSeat::whereKey($this->id(11))->update(['holder_user_id' => $this->id(100)]);
-
-        // Lane court-paths adds F-LEG-044 (Judiciary Dissolution Act): +1.
-        self::assertCount(133, FormRegistry::FORMS); // + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
-    }
-
-    public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void
-    {
-        BoardSeat::whereKey($this->id(11))->update(['holder_user_id' => $this->id(100)]);
-
-        self::assertCount(133, FormRegistry::FORMS); // + F-LEG-040 Additional Article Act (lane exec-articles, W-0714) // + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
-    }
-
-    public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void
-    {
-        BoardSeat::whereKey($this->id(11))->update(['holder_user_id' => $this->id(100)]);
-
-        self::assertCount(132 + 3, FormRegistry::FORMS); // powers-age lane adds F-LEG-045/046/047 (W-0715, W-0716); + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
-    }
-
-    public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void
-    {
-        BoardSeat::whereKey($this->id(11))->update(['holder_user_id' => $this->id(100)]);
-
-        self::assertCount(132 + 1 /* lane minutes-rooms: F-SPK-010 */, FormRegistry::FORMS); // + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
-    }
-
-    public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void
-    {
-        BoardSeat::whereKey($this->id(11))->update(['holder_user_id' => $this->id(100)]);
-
-        self::assertCount(135, FormRegistry::FORMS); // lane org-proceedings (W-0699) adds F-ORG-012/013/014 (internal motion, meeting, dispute; no office, no clock, no court). // + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
+        self::assertCount(148, FormRegistry::FORMS); // fleet 14 adds sixteen forms (see AuditChainSmokeTest); // + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
     }
 
     public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void

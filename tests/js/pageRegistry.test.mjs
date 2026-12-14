@@ -125,7 +125,7 @@ const NOT_PAGES = new Set([
     // Fleet 9: data reads of the connections page and of the assistant drawer.
     '/connections/scopes', '/assistant-conversation/upkeep',
     '/workspace/media/details/state', '/broadcasts/schedules',
-    '/settings/watches/data', '/settings/voice-sounds/data', '/settings/assistant-voices/data', '/settings/assistant-modes/data', '/settings/assistant-modes/rooms', '/workspace/routines/pack/templates', '/message-translation/status',
+    '/settings/watches/data', '/settings/voice-sounds/data', '/settings/assistant-voices/data', '/settings/assistant-modes/data', '/settings/assistant-modes/rooms', '/workspace/routines/pack/templates', '/settings/record-translation/data', '/message-translation/status',
     '/settings/sites/list', '/settings/articles/data', '/posts/sources',
     // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
     '/workspace/workouts/live/state',
@@ -295,14 +295,9 @@ test('each menu is made from the rows', () => {
     }
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 18); // lane media-worker (W-0633) added /node/media-worker
-    // Desk, fleet 13 merge: Phone calendar sync is the forty-fourth item.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17); // lane media-worker (W-0633) added /node/media-worker
-    // Lane media-worker (W-0633): the media worker page is the seventeenth.
-    // Lane notifier (W-0736): the Notifier page is the thirty-seventh item.
-    // Lane milestones (W-0706): Economy achievements is the forty-fourth item.
-    // Lane atlas-boot (W-0693): the Map page is the forty-fourth item.
-    assert.equal(SETTINGS_NAV.length, 44);
-    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
+    // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
+    assert.equal(SETTINGS_NAV.length, 47);
+    assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 9);
 });
 
 test('the menu list files hold no address of their own', () => {
