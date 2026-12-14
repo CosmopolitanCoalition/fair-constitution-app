@@ -231,6 +231,24 @@ Route::middleware('auth')->prefix('settings/audience')->group(function () {
     Route::get('/person/{id}/busy', [$au, 'busy'])->whereUuid('id')->middleware('throttle:60,1,aud-busy')->name('settings.audience.busy');
 });
 
+// Lane profile-card (W-0679): WebFinger for people who chose to be findable, the profile card as each reader sees it, and the owner's card page (links, proofs, contact exchange).
+Route::get('/.well-known/webfinger', [\App\Http\Controllers\ProfileCard\WebFingerController::class, 'show'])->middleware('throttle:60,1,pfc-webfinger')->name('profile-card.webfinger');
+Route::get('/people/card', [\App\Http\Controllers\ProfileCard\ProfileCardController::class, 'card'])->middleware('throttle:120,1,pfc-card')->name('profile-card.card');
+Route::middleware('auth')->prefix('settings/profile-card')->group(function () {
+    $pc = \App\Http\Controllers\ProfileCard\ProfileCardController::class;
+    Route::get('/', [$pc, 'page'])->name('settings.profile-card');
+    Route::get('/data', [$pc, 'data'])->middleware('throttle:120,1,pfc-data')->name('settings.profile-card.data');
+    Route::put('/settings', [$pc, 'saveSettings'])->middleware('throttle:30,1,pfc-settings')->name('settings.profile-card.settings');
+    Route::post('/links', [$pc, 'addLink'])->middleware('throttle:30,1,pfc-links')->name('settings.profile-card.links.add');
+    Route::patch('/links/{id}', [$pc, 'updateLink'])->whereUuid('id')->middleware('throttle:30,1,pfc-links')->name('settings.profile-card.links.update');
+    Route::delete('/links/{id}', [$pc, 'deleteLink'])->whereUuid('id')->middleware('throttle:30,1,pfc-links')->name('settings.profile-card.links.delete');
+    Route::post('/links/{id}/check', [$pc, 'check'])->whereUuid('id')->middleware('throttle:10,1,pfc-check')->name('settings.profile-card.links.check');
+    Route::post('/exchanges', [$pc, 'ask'])->middleware('throttle:20,1,pfc-exchange')->name('settings.profile-card.exchanges.ask');
+    Route::post('/exchanges/{id}/approve', [$pc, 'approve'])->whereUuid('id')->middleware('throttle:20,1,pfc-exchange')->name('settings.profile-card.exchanges.approve');
+    Route::post('/exchanges/{id}/decline', [$pc, 'decline'])->whereUuid('id')->middleware('throttle:20,1,pfc-exchange')->name('settings.profile-card.exchanges.decline');
+    Route::post('/exchanges/{id}/end', [$pc, 'end'])->whereUuid('id')->middleware('throttle:20,1,pfc-exchange')->name('settings.profile-card.exchanges.end');
+});
+
 // Addresses and domains (W-0495, W-0498): a person's mesh addresses, and own domains with their certificates and the boxes that host them.
 Route::middleware('auth')->prefix('settings/domains')->group(function () {
     $dc = \App\Http\Controllers\Personal\DomainsController::class;

@@ -299,3 +299,5 @@ Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Servic
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane milestones (W-0706): nightly repair of place milestones and personal economy achievements from the small institutional tables and the economy records. Bounded batches, a saved cursor, idempotent awards.
 Schedule::command('milestones:sweep')->dailyAt('01:40')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
+// Lane profile-card (W-0679): proven profile links are checked again on a slow schedule (each read is a queued job), and owed contact exchange messages are sent.
+Schedule::command('profile-card:upkeep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
