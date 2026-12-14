@@ -247,6 +247,7 @@ const DELEGATION_BUCKETS = [
     { k: 'hiring', t: t('c_institutions.org_detail.bucket_hiring', 'Hiring') },
     { k: 'shares', t: t('c_institutions.org_detail.bucket_shares', 'Share issuance') },
     { k: 'credentials', t: t('c_personal.oac_bucket_credentials') }, // lane org-accounts (W-0641)
+    { k: 'publishing', t: t('c_personal.poj_bucket_publishing') }, // lane post-org-join
 ];
 const bucketLabel = (k) => DELEGATION_BUCKETS.find((b) => b.k === k)?.t ?? titleize(k);
 const delegateBucket = ref('membership');

@@ -125,6 +125,9 @@ abstract class HttpPlatformAdapter extends RuleCheckedAdapter
      */
     protected function token(PostCredential $c, ?string $refused = null): ?string
     {
+        if ($c->key !== null) { // lane post-org-join: an organization account renews through its own key
+            return $c->key->token($refused);
+        }
         $source = $this->oauthSource($c);
         if ($source !== null) {
             return $this->oauth->accessToken($source['user'], $source['provider'], $source['config'], $source['secret'], ServiceUses::CONNECT, $refused);
@@ -172,6 +175,9 @@ abstract class HttpPlatformAdapter extends RuleCheckedAdapter
      */
     private function settingsOf(PostCredential $c): array
     {
+        if ($c->key !== null) { // lane post-org-join: the plain settings of an organization account
+            return $c->key->settings();
+        }
         if ($c->accountKind === 'connection') {
             return $c->config;
         }

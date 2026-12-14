@@ -6251,5 +6251,14 @@
   "fsr_quiet": "Nothing new from {name} in the last {days} days.",
   "fsr_empty": "No posts from the sources you chose.",
   "sit_nav_hint": "Build a public site from blocks, and use your own domain.",
-  "lpo_title_hint": "Write articles, and see who follows you."
+  "lpo_title_hint": "Write articles, and see who follows you.",
+  "poj_bucket_publishing": "Publishing: approve outside posts, schedule broadcasts and manage decks",
+  "poj_key_added": "The account is added. Its key is kept for the organization and is not shown again.",
+  "poj_key_kept": "Uses a key. The key is kept for the organization and is not shown again.",
+  "poj_key_help": "This service uses a key or a bot token, not a sign-in. Paste it below. After you save, nobody can read it again on this page.",
+  "poj_add_key_account": "Add the account",
+  "poj_deck_remove_title": "Remove this deck",
+  "poj_deck_remove_sure": "Remove the deck \"{name}\" and its {n} slides? This cannot be undone.",
+  "poj_deck_remove_yes": "Yes, remove the deck",
+  "poj_deck_remove_no": "Keep the deck"
 }

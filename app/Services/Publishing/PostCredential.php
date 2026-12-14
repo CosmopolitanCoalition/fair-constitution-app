@@ -14,6 +14,7 @@ use App\Services\Integrations\OAuthAccounts;
  *
  *   accountKind   "connection": a connection of the person ($accountRef is its key, for example "mastodon.2")
  *                 "credential": an owned credential of the organization ($accountRef is its id)
+ *                 "org_account": an organization account of OrgAccounts ($accountRef is its id; no secret here, only $key)
  *   secret        the opened secret: for a connection the secret saved with it, for a credential its value
  *   config        the saved settings of the connection (for example a server address). Empty for a credential.
  */
@@ -30,14 +31,20 @@ final class PostCredential
         public readonly ?string $secret,
         public readonly array $config = [],
         public readonly ?string $credentialKind = null,
+        // Lane post-org-join: an organization account ("org_account") reaches its token and settings only through this key.
+        public readonly ?AccountKey $key = null,
     ) {}
 
     /**
      * The token to call the platform with. For an account signed in at the provider (OAuth) this is
      * the access token, renewed when it is close to running out. Otherwise it is the stored secret.
+     * An organization account gives its token through its key.
      */
     public function accessToken(): ?string
     {
+        if ($this->key !== null) { // lane post-org-join
+            return $this->key->token();
+        }
         if ($this->accountKind === 'connection' && OAuthAccounts::spec($this->accountRef, $this->config) !== null) {
             return app(OAuthAccounts::class)->accessToken($this->ownerId, $this->accountRef, $this->config, $this->secret, ServiceUses::CONNECT);
         }
