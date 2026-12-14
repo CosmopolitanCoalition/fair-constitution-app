@@ -18951,8 +18951,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. The archive check compares what the container sees with what the configuration asks, by mount identity, not by the presence of data. Three cases are pinned: a separate disk reports ready, a half-applied change reports pending, a desktop host answers null. Remains: It was not run on a Linux host with a separate disk."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The archive check compares what the container sees with what the configuration asks, by mount identity, not by the presence of data. Three cases are pinned: a separate disk reports ready, a half-applied change reports pending, a desktop host answers null.",
+      "remains": "It was not run on a Linux host with a separate disk.",
+      "operator_step": "On a Linux host with the archive on its own disk, open the map data sources page."
     },
     {
       "id": "W-0454",
@@ -20526,8 +20534,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. Every real person has one home household. It is made at sign-in through one method that is safe when two requests meet. A household of one shows as \"Just you\" and asks for no rule, no second adult and no successor. When a second person joins, the same household becomes shared and no row moves. A person who joins another household chooses to keep or leave their own. Leaving a shared household gives a new household of one. Simulated people get none. Remains: The page was not seen in a browser. Shared rows of a household a person left stay with the person and do not move to the new home. The safety of two meeting requests on the real database is reasoned and tested with a stand-in."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Every real person has one home household. It is made at sign-in through one method that is safe when two requests meet. A household of one shows as \"Just you\" and asks for no rule, no second adult and no successor. When a second person joins, the same household becomes shared and no row moves. A person who joins another household chooses to keep or leave their own. Leaving a shared household gives a new household of one. Simulated people get none.",
+      "remains": "The page was not seen in a browser. Shared rows of a household a person left stay with the person and do not move to the new home. The safety of two meeting requests on the real database is reasoned and tested with a stand-in.",
+      "operator_step": "Sign in as a new person and open Household."
     },
     {
       "id": "W-0492",
@@ -21210,8 +21226,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from N2 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. A mail bundle runs a mail server in a container that takes mail only for the domains of the node and is no open relay. Incoming mail lands in the native inbox of the person or the shared address. Outgoing mail passes the approval rules and is signed with a key that is an owned asset of the domain. The domain page shows the four records to publish, with a copy control and a check. One address form works on and off the mesh. Page /settings/mail. Remains: No mail has gone through a real domain. Incoming mail uses a self-made certificate. Phones cannot read mail with a mail app; mail is read in the inbox. Household and organization subdomains get no records in the zone. The mail log tables are not pruned."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A mail bundle runs a mail server in a container that takes mail only for the domains of the node and is no open relay. Incoming mail lands in the native inbox of the person or the shared address. Outgoing mail passes the approval rules and is signed with a key that is an owned asset of the domain. The domain page shows the four records to publish, with a copy control and a check. One address form works on and off the mesh. Page /settings/mail.",
+      "remains": "No mail has gone through a real domain. Incoming mail uses a self-made certificate. Phones cannot read mail with a mail app; mail is read in the inbox. Household and organization subdomains get no records in the zone. The mail log tables are not pruned.",
+      "operator_step": "On a real domain: publish the records, ask the provider to open port 25 and set the reverse name, then start the mail bundle."
     },
     {
       "id": "W-0502",
@@ -29723,8 +29747,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. Page /node/update for the owner: the running version, the newest version, what changed, Update with progress by steps, the result, Roll back with or without the data, and the history. The box service runs the steps with fixed commands: backup, fetch, verify by checksum list, switch, migrate, restart, check, and roll back by itself on a failed step. One update at a time. A release script makes the checksum list. Remains: No release exists yet, so Check reports none. Nothing ran on a real box. The box service on the display box does not update itself. Signed tags need your signing key."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Page /node/update for the owner: the running version, the newest version, what changed, Update with progress by steps, the result, Roll back with or without the data, and the history. The box service runs the steps with fixed commands: backup, fetch, verify by checksum list, switch, migrate, restart, check, and roll back by itself on a failed step. One update at a time. A release script makes the checksum list.",
+      "remains": "No release exists yet, so Check reports none. Nothing ran on a real box. The box service on the display box does not update itself. Signed tags need your signing key.",
+      "operator_step": "Make a first release with scripts/release/make_release.py, then press Check on /node/update."
     },
     {
       "id": "W-0651",
@@ -29756,8 +29788,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. Page /settings/my-data. Export: a queued job with progress writes one archive of the person's own notes, contacts, calendar, tasks, messages, files, routines and settings, with no secret and no row of another person; the download link asks for the password again and ends by time. Close: sign-in is refused on every path, sessions and keys end, the household passes to the successor, organization roles are vacated, the public record stays, and private rows are removed after a waiting period. The operator can reopen inside the period. Remains: The page was not seen in a browser. Reopening restores sign-in only, not the household, seats or keys. After removal the account row keeps the name and mail address. A person with only a passkey or an outside sign-in cannot confirm the export or the close. A death starts the same removal with no rule for heirs."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Page /settings/my-data. Export: a queued job with progress writes one archive of the person's own notes, contacts, calendar, tasks, messages, files, routines and settings, with no secret and no row of another person; the download link asks for the password again and ends by time. Close: sign-in is refused on every path, sessions and keys end, the household passes to the successor, organization roles are vacated, the public record stays, and private rows are removed after a waiting period. The operator can reopen inside the period.",
+      "remains": "The page was not seen in a browser. Reopening restores sign-in only, not the household, seats or keys. After removal the account row keeps the name and mail address. A person with only a passkey or an outside sign-in cannot confirm the export or the close. A death starts the same removal with no rule for heirs.",
+      "operator_step": "Open /settings/my-data, make an export and download it."
     },
     {
       "id": "W-0652",
@@ -30260,8 +30300,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from F14 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. Commands under import: bring notes, contacts, calendar, tasks, media and documents, chat history and routines from a local folder into one named person's space. Each makes no network call, follows no link out of the folder, is bounded, resumes, has a dry run and does not duplicate on a second run. Page /settings/import lists the lines to run and the last runs; it starts nothing. Remains: It ran only on made-up files. A copied file with the same name and other content is overwritten inside the Imported folder. A resume after files were added to the source can skip files until a fresh run. A failed copy job in queued mode stays shown as running."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Commands under import: bring notes, contacts, calendar, tasks, media and documents, chat history and routines from a local folder into one named person's space. Each makes no network call, follows no link out of the folder, is bounded, resumes, has a dry run and does not duplicate on a second run. Page /settings/import lists the lines to run and the last runs; it starts nothing.",
+      "remains": "It ran only on made-up files. A copied file with the same name and other content is overwritten inside the Imported folder. A resume after files were added to the source can skip files until a fresh run. A failed copy job in queued mode stays shown as running.",
+      "operator_step": "On the box, run one import line with --dry-run on a folder of your choice."
     },
     {
       "id": "W-0666",
@@ -30862,8 +30910,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. The sign-in page has \"Forgot your password\". The person always sees the same sentence. A one-use link that ends by time goes by mail when the node can send mail and the address is confirmed. The link sets a new password, ends every session and is recorded. A new or changed address is confirmed by a link. A node that cannot send mail tells the person to ask the operator. Remains: It was not tried with real mail. A confirmed address answers more slowly than an unknown one, which can show that an account exists. The request table is not pruned."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The sign-in page has \"Forgot your password\". The person always sees the same sentence. A one-use link that ends by time goes by mail when the node can send mail and the address is confirmed. The link sets a new password, ends every session and is recorded. A new or changed address is confirmed by a link. A node that cannot send mail tells the person to ask the operator.",
+      "remains": "It was not tried with real mail. A confirmed address answers more slowly than an unknown one, which can show that an account exists. The request table is not pruned.",
+      "operator_step": "After mail works on the node, ask for a reset link and open it."
     },
     {
       "id": "W-0684",
@@ -32143,8 +32199,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: operator word: the old media program on the small box is outmoded and is removed. The Statecraft screen takes the display. No switch between the two is needed."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. A light profile starts only the web server, app, database, cache, one worker and the scheduler, with memory limits derived from the host. The installer chooses it by itself on a small box, downloads images and interface files by version with a checksum check, and builds nothing. A dry run prints every step. The community part is dormant there and a page says how to wake it. A release script and workflow files build images for two processor types. Remains: No release is published and the image store is not public. No board ran it. The Windows installer has no light path. The bound at which the installer chooses light has no ruling from you."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A light profile starts only the web server, app, database, cache, one worker and the scheduler, with memory limits derived from the host. The installer chooses it by itself on a small box, downloads images and interface files by version with a checksum check, and builds nothing. A dry run prints every step. The community part is dormant there and a page says how to wake it. A release script and workflow files build images for two processor types.",
+      "remains": "No release is published and the image store is not public. No board ran it. The Windows installer has no light path. The bound at which the installer chooses light has no ruling from you.",
+      "operator_step": "Publish a release, then run the installer on a small board."
     },
     {
       "id": "W-0723",
@@ -32263,8 +32327,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. The voice program has a satellite mode by a config switch. The wake word runs on the board. The request goes to the node in bounded pieces over the paired voice key. The node makes the text, the answer and the speech, and the board plays it. Confirm sounds play from the board. With the node away the board plays the error sound and retries. No audio is kept on the board. The satellite shows on the devices page with Remove. An install script with no Docker and a system unit exist. Remains: No board ran it. The node speaks with its default voice, not the voice of the chosen brain. One of the packages has no build for 32-bit boards and needs a newer system than Raspberry Pi OS Bullseye. Full mode on a Pi 5 was not run again after the change."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The voice program has a satellite mode by a config switch. The wake word runs on the board. The request goes to the node in bounded pieces over the paired voice key. The node makes the text, the answer and the speech, and the board plays it. Confirm sounds play from the board. With the node away the board plays the error sound and retries. No audio is kept on the board. The satellite shows on the devices page with Remove. An install script with no Docker and a system unit exist.",
+      "remains": "No board ran it. The node speaks with its default voice, not the voice of the chosen brain. One of the packages has no build for 32-bit boards and needs a newer system than Raspberry Pi OS Bullseye. Full mode on a Pi 5 was not run again after the change.",
+      "operator_step": "Run install-satellite.sh on a small board and pair it."
     },
     {
       "id": "W-0727",
@@ -32985,8 +33057,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 16 merged and on Defiant. Before a bundle or package is added, a check scores its source, version pin, signature, rights asked, ports, dependencies and data, from a table that is data. The page shows each finding in plain words. A low score holds the install until the owner confirms on a card. Before a removal the check lists what breaks and what data stays. The result and the decision are recorded. Remains: The page was not seen in a browser. Images in the catalogue are not pinned by digest, so each is held until you confirm it once. The bundles page does not show the held note. Removing data folders is your manual step on the box."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Before a bundle or package is added, a check scores its source, version pin, signature, rights asked, ports, dependencies and data, from a table that is data. The page shows each finding in plain words. A low score holds the install until the owner confirms on a card. Before a removal the check lists what breaks and what data stays. The result and the decision are recorded.",
+      "remains": "The page was not seen in a browser. Images in the catalogue are not pinned by digest, so each is held until you confirm it once. The bundles page does not show the held note. Removing data folders is your manual step on the box.",
+      "operator_step": "Open the bundles page and add a bundle to see the check."
     },
     {
       "id": "W-0748",
