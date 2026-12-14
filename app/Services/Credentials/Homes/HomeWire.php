@@ -141,10 +141,17 @@ class HomeWire
             ->where('from_server_id', strtolower($fromServerId))->exists();
     }
 
-    /** Removes message ids older than two days, a small batch at a time. The marks of removed homes stay. */
+    /**
+     * Removes message ids older than two days, a small batch at a time. The mark of a removed home
+     * stays for thirty days. A signed message is refused after the replay window of a few minutes,
+     * and the origin sends no store for a removed home, so an older mark protects nothing. Without
+     * this limit a linked node could make rows here that are never removed.
+     */
     public function prune(): void
     {
-        $old = DB::table('credential_home_messages')->where('type', '!=', 'remove')->where('received_at', '<', now()->subDays(2))
+        $old = DB::table('credential_home_messages')
+            ->where(fn ($q) => $q->where(fn ($w) => $w->where('type', '!=', 'remove')->where('received_at', '<', now()->subDays(2)))
+                ->orWhere(fn ($w) => $w->where('type', 'remove')->where('received_at', '<', now()->subDays(30))))
             ->orderBy('received_at')->limit(500)->pluck('id')->all();
         if ($old !== []) {
             DB::table('credential_home_messages')->whereIn('id', $old)->delete();
