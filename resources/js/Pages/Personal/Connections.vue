@@ -7,6 +7,8 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane connections-scopes (W-0509): every outside service with its owner, scopes, uses, last use and stop control.
+import ServiceScopes from '@/Components/Connections/ServiceScopes.vue';
 
 const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array, twoFactorOn: Boolean, types: Array });
 const { t } = useI18n();
@@ -58,7 +60,8 @@ const hide = id => { const { [id]: _drop, ...rest } = revealing.value; revealing
 const removeSecret = id => run(async () => { await call(`/secrets/${id}`, 'DELETE'); hide(id); refresh(); });
 const loadAccess = async id => {
     const out = await call(`/secrets/${id}/access`, 'GET');
-    sharing.value = { ...sharing.value, [id]: { email: '', organization_id: '', days: '', to_email: '', to_organization_id: '', ...(sharing.value[id] || {}), ...out } };
+    // Lane connections-scopes (W-0509): "give" holds the uses a new share gives besides connect. Both start on.
+    sharing.value = { ...sharing.value, [id]: { email: '', organization_id: '', days: '', to_email: '', to_organization_id: '', give: ['assistant_tools', 'routines'], ...(sharing.value[id] || {}), ...out } };
 };
 const toggleSharing = id => run(async () => {
     if (sharing.value[id]) { const { [id]: _drop, ...rest } = sharing.value; sharing.value = rest; return; }
@@ -66,7 +69,7 @@ const toggleSharing = id => run(async () => {
 });
 const share = id => run(async () => {
     const s = sharing.value[id];
-    await call(`/secrets/${id}/grants`, 'POST', { email: s.email || null, organization_id: s.organization_id || null, days: s.days ? Number(s.days) : null, code: code.value || null });
+    await call(`/secrets/${id}/grants`, 'POST', { email: s.email || null, organization_id: s.organization_id || null, days: s.days ? Number(s.days) : null, uses: ['connect', ...(s.give || [])], code: code.value || null });
     s.email = ''; s.organization_id = ''; s.days = '';
     await loadAccess(id); refresh();
 });
@@ -119,6 +122,8 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
             </ul>
         </section>
 
+        <ServiceScopes />
+
         <section class="app-setting-card" aria-labelledby="secrets-title">
             <h2 id="secrets-title">{{ t('c_personal.secrets_title') }}</h2>
             <p>{{ t('c_personal.secrets_body') }} <a href="/connections/security">{{ t('c_personal.sec_link') }}</a></p>
@@ -168,6 +173,7 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                         <ul>
                             <li v-for="g in sharing[s.id].grants" :key="g.id">
                                 <strong>{{ g.grantee }}</strong>
+                                <span class="muted"> · {{ g.uses.map(u => t(`c_personal.cns_svc_use_${u}`)).join(', ') }}</span>
                                 <span v-if="g.expires_at" class="muted"> {{ t('c_personal.expires') }}: {{ g.expires_at }}</span>
                                 <Btn variant="secondary" :disabled="busy" @click="unshare(s.id, g.id)">{{ t('c_personal.cred_stop') }}</Btn>
                             </li>
@@ -181,6 +187,10 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                                 </select>
                             </template></Field>
                             <Field :label="t('c_personal.cred_days')"><template #control="{ id }"><input :id="id" v-model="sharing[s.id].days" type="number" min="1" max="3650" class="field-input"></template></Field>
+                            <fieldset>
+                                <legend>{{ t('c_personal.cns_svc_give_legend') }}</legend>
+                                <CheckboxField v-for="u in ['assistant_tools', 'routines']" :key="u" :model-value="sharing[s.id].give.includes(u)" @update:model-value="on => sharing[s.id].give = on ? [...sharing[s.id].give, u] : sharing[s.id].give.filter(x => x !== u)">{{ t(`c_personal.cns_svc_use_${u}`) }}</CheckboxField>
+                            </fieldset>
                             <Btn variant="primary" type="submit" :disabled="busy || (!sharing[s.id].email && !sharing[s.id].organization_id)">{{ t('c_personal.cred_share') }}</Btn>
                         </form>
                         <h3>{{ t('c_personal.cred_transfer_title') }}</h3>

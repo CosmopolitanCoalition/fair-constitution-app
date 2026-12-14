@@ -324,6 +324,16 @@ class Routines
      */
     private function walk(string $userId, object $routine, array $steps, int $offset, string $tz): array
     {
+        // Lane connections-scopes (W-0509): the steps reach outside services with the named use "routines".
+        // A use the person did not give is said once, with the permission it misses and the page.
+        if (\App\Services\Credentials\ServiceUses::current() !== \App\Services\Credentials\ServiceUses::ROUTINES) {
+            $walked = \App\Services\Credentials\ServiceUses::within(\App\Services\Credentials\ServiceUses::ROUTINES, fn () => $this->walk($userId, $routine, $steps, $offset, $tz), $no);
+            if ($no !== null && ! in_array($no, $walked['said'], true)) {
+                $walked['said'][] = $no;
+            }
+
+            return $walked;
+        }
         $out = ['said' => [], 'records' => [], 'status' => 'done', 'waiting' => null];
         $steps = array_values($steps);
         $started = microtime(true);

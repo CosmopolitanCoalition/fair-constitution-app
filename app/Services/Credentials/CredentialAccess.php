@@ -20,8 +20,12 @@ use Illuminate\Support\Str;
  */
 class CredentialAccess
 {
-    /** connect: attach the credential to one of your own service connections; the node calls the service for you. */
-    public const USES = ['connect'];
+    /**
+     * connect: attach the credential to one of your own service connections; the node calls the service for you.
+     * Lane connections-scopes (W-0509): assistant_tools and routines are the named uses of your assistant and
+     * your routines (ServiceUses). A grant names the uses it gives. A grant made before this change gives connect only.
+     */
+    public const USES = ['connect', 'assistant_tools', 'routines'];
 
     /** assistant: the node calls a model with the credential for the grantee's assistant. A subkey grant names this use only. */
     public const ASSISTANT = 'assistant';
@@ -63,7 +67,9 @@ class CredentialAccess
 
             return null;
         }
-        if ($credential->expires_at !== null && now()->greaterThan($credential->expires_at)) {
+        // Lane connections-scopes (W-0509): the end date of a stored account sign-in (kind "oauth") is the end of its
+        // short access token. OAuthAccounts renews that token after it opens the row, so the date never refuses here.
+        if ($credential->expires_at !== null && ($credential->kind ?? null) !== 'oauth' && now()->greaterThan($credential->expires_at)) {
             $this->log($credential, $actorId, $use, 'refused', $grant?->id, 'expired');
 
             return null;

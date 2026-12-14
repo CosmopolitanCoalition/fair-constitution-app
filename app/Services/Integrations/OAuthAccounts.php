@@ -112,7 +112,8 @@ class OAuthAccounts
     public function accessToken(string $userId, string $provider, array $config, ?string $clientSecret): ?string
     {
         $row = empty($config['_token_id']) ? null : DB::table('user_secrets')->where('id', $config['_token_id'])->first();
-        $tokens = $row ? json_decode((string) $this->access->open($userId, $row, 'connect'), true) : null;
+        // Lane connections-scopes (W-0509): the token row opens for the named use in force (a page, the assistant or a routine).
+        $tokens = $row ? json_decode((string) $this->access->open($userId, $row, \App\Services\Credentials\ServiceUses::current()), true) : null;
         if (! is_array($tokens) || empty($tokens['access_token'])) {
             return null;
         }
@@ -139,7 +140,7 @@ class OAuthAccounts
             $payload = $this->payload($r->json(), (string) $tokens['refresh_token']);
             DB::table('user_secrets')->where('id', $row->id)->update(
                 CredentialVault::seal((string) $row->owner_type, (string) $row->owner_id, (string) $row->id, json_encode($payload))
-                + ['expires_at' => date('c', $payload['expires_at']), 'updated_at' => now()]
+                + ['expires_at' => date('c', $payload['expires_at']), 'updated_at' => now()] + self::scopeDetails($payload)
             );
             $this->access->log($row, $userId, 'renew', 'ok');
 
@@ -179,6 +180,23 @@ class OAuthAccounts
         ];
     }
 
+    /**
+     * Lane connections-scopes (W-0509): the permissions the provider gave, kept beside the sealed tokens in plain
+     * words so the connections page shows them without opening the secret. An answer with no scope keeps the
+     * last one. A box before the credential types update has no details column, and nothing is written there.
+     *
+     * @return array<string, string>
+     */
+    private static function scopeDetails(array $payload): array
+    {
+        $scope = trim((string) ($payload['scope'] ?? ''));
+        if ($scope === '' || ! \Illuminate\Support\Facades\Schema::hasColumn('user_secrets', 'details')) {
+            return [];
+        }
+
+        return ['details' => json_encode(['scope' => mb_substr($scope, 0, 2000)])];
+    }
+
     private function store(string $userId, string $provider, array $payload): string
     {
         $name = 'oauth:'.$provider;
@@ -186,7 +204,7 @@ class OAuthAccounts
         $id = $existing ? (string) $existing->id : (string) Str::uuid();
         $ownerType = $existing ? (string) $existing->owner_type : 'user';
         $ownerId = $existing ? (string) $existing->owner_id : $userId;
-        $sealed = CredentialVault::seal($ownerType, $ownerId, $id, json_encode($payload)) + ['expires_at' => date('c', $payload['expires_at']), 'updated_at' => now()];
+        $sealed = CredentialVault::seal($ownerType, $ownerId, $id, json_encode($payload)) + ['expires_at' => date('c', $payload['expires_at']), 'updated_at' => now()] + self::scopeDetails($payload);
         $existing
             ? DB::table('user_secrets')->where('id', $id)->update($sealed)
             : DB::table('user_secrets')->insert($sealed + [
