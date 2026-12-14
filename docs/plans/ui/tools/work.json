@@ -23943,8 +23943,16 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: scenes (speaker, grid, screen with inset), title strip, name strip, picture overlay, switch while live. Proof: BroadcastScenesTest (6 tests), broadcastScenes JS pin (9 tests). The canvas was not seen in a browser."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: built state set from the notes of 2026-12-12 and the tests in the repository. A person in a live room starts and stops a broadcast of the room, with scenes (speaker, grid, screen with inset), a title strip, a name strip and a picture overlay, switched while live. BroadcastScenesTest and RoomBroadcastTest are in the repository. Remains: The canvas has not been seen in a browser with a live room."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A person in a live room starts and stops a broadcast of the room, with scenes (speaker, grid, screen with inset), a title strip, a name strip and a picture overlay, switched while live. BroadcastScenesTest and RoomBroadcastTest are in the repository.",
+      "remains": "The canvas has not been seen in a browser with a live room.",
+      "operator_step": "Start a broadcast from a live room and switch scenes."
     },
     {
       "id": "W-0543",
@@ -24038,8 +24046,16 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: Facebook sign-in connector with a Page id and a live-video start. Unproven against Facebook."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: built state set from the notes of 2026-12-12 and the tests in the repository. Stream targets hold an address and a key in the credential store. A Facebook sign-in connector with a Page id and a live-video start exists. Organization stream keys are read through the credential rail. Remains: No provider has received a stream. Each provider waits for your account and stream key."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Stream targets hold an address and a key in the credential store. A Facebook sign-in connector with a Page id and a live-video start exists. Organization stream keys are read through the credential rail.",
+      "remains": "No provider has received a stream. Each provider waits for your account and stream key.",
+      "operator_step": "Enter one stream key on the stream targets page and start a test broadcast."
     },
     {
       "id": "W-0544",
@@ -24129,8 +24145,16 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12. Built: page /broadcasts/send starts a stream sent from OBS or another node, shows the address and key once, lists running and recent broadcasts. Proof: PushBroadcastTest (3 tests), page seen in Edge. Not run with OBS."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: built state set from the notes of 2026-12-12 and the tests in the repository. The page /broadcasts/send starts a stream that comes from a streaming program or another node, shows the address and key once, and lists running and recent broadcasts. PushBroadcastTest is in the repository. Remains: It has not run with a streaming program or with several providers at once."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The page /broadcasts/send starts a stream that comes from a streaming program or another node, shows the address and key once, and lists running and recent broadcasts. PushBroadcastTest is in the repository.",
+      "remains": "It has not run with a streaming program or with several providers at once.",
+      "operator_step": "Send a stream from a streaming program to the address the page shows."
     },
     {
       "id": "W-0545",
@@ -24217,8 +24241,16 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Built: everyone in a room sees who broadcasts it and to which kind of place; several people broadcast one room; ending one leaves the others. Proof: RoomBroadcastTest (5 tests). Not run with two live people."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: built state set from the notes of 2026-12-12 and the tests in the repository. Everyone in a room sees who broadcasts it and to which kind of place. Several people broadcast one room; ending one leaves the others. RoomBroadcastTest is in the repository. Remains: It has not run with two live people. The host refusal has not been tried."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Everyone in a room sees who broadcasts it and to which kind of place. Several people broadcast one room; ending one leaves the others. RoomBroadcastTest is in the repository.",
+      "remains": "It has not run with two live people. The host refusal has not been tried.",
+      "operator_step": "With a second person in a room, each start a broadcast."
     },
     {
       "id": "W-0546",
