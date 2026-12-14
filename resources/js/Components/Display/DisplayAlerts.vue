@@ -12,6 +12,14 @@ import { csrfFetch } from '@/lib/csrf';
 import { splitAlerts } from '@/lib/displayShell';
 import { nextPollDelay } from '@/lib/pollBackoff';
 import TimerStrip from '@/Components/Timers/TimerStrip.vue'; // Lane timers (W-0623): the count down and the ring of timers, on every page.
+// Lane notifier-join: a new P1 or P2 alert of the notifier plays the notice sound once (lib/voiceSounds.js).
+import { playSound } from '@/lib/voiceSounds.js';
+import { loadPlayed, savePlayed, soundsToPlay } from '@/lib/notifierJoin.js';
+const played = loadPlayed();
+function playNew(list) {
+    const sounds = soundsToPlay(list, played, Date.now());
+    if (sounds.length) { savePlayed(played); playSound(sounds[0]); }
+}
 
 const props = defineProps({ every: { type: Number, default: 20000 } });
 const { t } = useI18n();
@@ -30,6 +38,7 @@ async function load() {
             const j = await r.json();
             const before = idsOf(alerts.value);
             alerts.value = j.alerts || []; guest.value = !!j.guest;
+            playNew(alerts.value); // Lane notifier-join
             ok = true; changed = before !== idsOf(alerts.value);
         }
     } catch { /* With no answer the display keeps what it shows. */ }

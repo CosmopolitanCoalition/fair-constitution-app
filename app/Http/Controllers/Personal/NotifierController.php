@@ -103,6 +103,8 @@ class NotifierController extends Controller
             'digest_channels' => NotifierSettings::DIGEST_CHANNELS,
             'max_digests' => NotifierSettings::MAX_DIGESTS,
             'timezone' => (string) ($r->user()->timezone ?: config('app.timezone')),
+            // Lane notifier-join: timers in quiet hours and the Home Assistant entity that says who is home.
+            'join' => app(\App\Services\Notifier\NotifierJoinSettings::class)->of($uid),
         ];
     }
 }

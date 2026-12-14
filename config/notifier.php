@@ -19,6 +19,15 @@ return [
     'release_batch' => (int) env('NOTIFIER_RELEASE_BATCH', 200),
     // The record keeps each row this many days.
     'record_days' => (int) env('NOTIFIER_RECORD_DAYS', 30),
+    // Lane notifier-join: presence read from a person's own Home Assistant. One pass reads at most this many people,
+    // each at most once in this many seconds.
+    'presence_batch' => (int) env('NOTIFIER_PRESENCE_BATCH', 50),
+    'presence_poll_seconds' => (int) env('NOTIFIER_PRESENCE_POLL_SECONDS', 120),
+    // Lane notifier-join: a scheduled routine whose result no room said in this many minutes goes to the digest.
+    // The routines page hands a result to a room for the same ten minutes.
+    'routine_unspoken_after_minutes' => (int) env('NOTIFIER_ROUTINE_UNSPOKEN_AFTER_MINUTES', 10),
+    // Lane notifier-join: the most routine results one pass sends to the digest.
+    'routine_batch' => (int) env('NOTIFIER_ROUTINE_BATCH', 200),
     // The defaults of a person who saved no choices.
     'defaults' => [
         'digest_times' => ['08:00', '18:00'],

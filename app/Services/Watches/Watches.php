@@ -208,9 +208,11 @@ class Watches
         }
         $read ??= ServiceUses::within(ServiceUses::ASSISTANT_TOOLS, fn () => $this->sources->read($w));
         if ($read['gone'] !== null) {
-            // The source went away: one signal says so, and the watch ends.
-            $this->signal($w, 'The '.$w->name.' watch ended', (string) $read['gone']);
-            $this->end($w, 'gone', (string) $read['gone']);
+            // The source went away: the watch ends, and one signal says so.
+            // Lane notifier-join: the end is claimed first. Only the check that ended it raises the signal.
+            if ($this->end($w, 'gone', (string) $read['gone']) === 1) {
+                $this->signal($w, 'The '.$w->name.' watch ended', (string) $read['gone']);
+            }
 
             return true;
         }
@@ -261,21 +263,31 @@ class Watches
         return true;
     }
 
-    /** The condition met, so one signal goes, and the watch ends or waits for the next time. */
+    /**
+     * The condition met, so the watch ends or waits for the next time, and one signal goes.
+     *
+     * Lane notifier-join: the watch is claimed with a guarded update BEFORE the signal. A poll and an
+     * event check that meet on the same watch both reach this point. Only the one whose update
+     * changed the row raises the signal: a one-shot watch must still be active, a watch that tells
+     * every time must still be armed.
+     */
     private function fire(object $w, string $value, array $set): void
     {
         [$title, $body] = $this->words($w, $value);
-        $this->signal($w, $title, $body);
         if ($w->every_time) {
-            $this->later($w, $set + ['armed' => false, 'met_since' => null, 'fired_count' => (int) $w->fired_count + 1, 'fired_at' => now(),
-                'next_check_at' => $this->nextCheck($w, $value)]);
-
-            return;
+            $claimed = DB::table(self::TABLE)->where('id', $w->id)->where('status', self::ACTIVE)->where('armed', true)->update($set + [
+                'armed' => false, 'met_since' => null, 'fired_count' => (int) $w->fired_count + 1, 'fired_at' => now(),
+                'next_check_at' => $this->nextCheck($w, $value), 'last_checked_at' => now(), 'updated_at' => now(),
+            ]);
+        } else {
+            $claimed = DB::table(self::TABLE)->where('id', $w->id)->where('status', self::ACTIVE)->update($set + [
+                'status' => 'done', 'fired_count' => (int) $w->fired_count + 1, 'fired_at' => now(), 'ended_reason' => 'Told you.', 'ended_at' => now(),
+                'next_check_at' => null, 'updated_at' => now(),
+            ]);
         }
-        DB::table(self::TABLE)->where('id', $w->id)->where('status', self::ACTIVE)->update($set + [
-            'status' => 'done', 'fired_count' => (int) $w->fired_count + 1, 'fired_at' => now(), 'ended_reason' => 'Told you.', 'ended_at' => now(),
-            'next_check_at' => null, 'updated_at' => now(),
-        ]);
+        if ($claimed === 1) {
+            $this->signal($w, $title, $body);
+        }
     }
 
     /**
@@ -335,9 +347,10 @@ class Watches
         rescue(fn () => app(Notifier::class)->toPerson((string) $w->user_id, 'watch', (int) $w->priority ?: 2, $title, $body, 'watch:'.$w->id), null, true);
     }
 
-    private function end(object $w, string $status, string $why): void
+    /** Ends the watch while it is still active. Returns 1 when this call ended it, 0 when another did. */
+    private function end(object $w, string $status, string $why): int
     {
-        DB::table(self::TABLE)->where('id', $w->id)->where('status', self::ACTIVE)->update([
+        return DB::table(self::TABLE)->where('id', $w->id)->where('status', self::ACTIVE)->update([
             'status' => $status, 'ended_reason' => mb_substr($why, 0, 160), 'ended_at' => now(), 'next_check_at' => null, 'updated_at' => now(),
         ]);
     }

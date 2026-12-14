@@ -16,6 +16,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const props = defineProps({
     settings: Object, record: Array, presence: String, channels: Array, digest_channels: Array, max_digests: Number, timezone: String,
+    join: Object, // Lane notifier-join
 });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
@@ -76,6 +77,17 @@ const save = () => act(async () => take(await request('/settings/notifier', 'PUT
 const test = p => act(async () => take(await request('/settings/notifier/test', 'POST', { priority: p })), t('c_personal.ntf_test_sent'));
 const mark = s => act(async () => take(await request('/settings/notifier/presence', 'POST', { state: s })), t('c_personal.ntf_presence_saved'));
 const refresh = () => act(async () => take(await request('/settings/notifier/data', 'GET')));
+
+// Lane notifier-join: timers and alarms in quiet hours, and presence read from Home Assistant.
+REASON_KEYS.shown_by_source = 'c_personal.ntj_reason_shown_by_source';
+REASON_KEYS.not_named = 'c_personal.ntj_reason_not_named';
+const join = ref({ alarms_in_quiet: props.join?.alarms_in_quiet !== false, presence_entity: props.join?.presence_entity || '' });
+function takeJoin(j) {
+    join.value = { alarms_in_quiet: j.join?.alarms_in_quiet !== false, presence_entity: j.join?.presence_entity || '' };
+    if (j.presence) presence.value = j.presence;
+}
+const saveJoin = () => act(async () => takeJoin(await request('/settings/notifier/join', 'PUT', join.value)), t('c_personal.ntj_saved'));
+const automatic = () => act(async () => takeJoin(await request('/settings/notifier/presence/auto', 'POST')), t('c_personal.ntj_auto_done'));
 function when(value) {
     if (!value) return '';
     const d = new Date(value);
@@ -157,6 +169,21 @@ function when(value) {
                 <Btn variant="secondary" :disabled="busy" @click="mark('away')">{{ t('c_personal.ntf_presence_mark_away') }}</Btn>
             </div>
         </section>
+
+        <!-- Lane notifier-join -->
+        <form class="app-setting-card" aria-labelledby="ntj-title" @submit.prevent="saveJoin">
+            <h2 id="ntj-title">{{ t('c_personal.ntj_title') }}</h2>
+            <CheckboxField v-model="join.alarms_in_quiet">{{ t('c_personal.ntj_alarms_in_quiet') }}</CheckboxField>
+            <p class="muted">{{ t('c_personal.ntj_alarms_in_quiet_help') }}</p>
+            <Field :label="t('c_personal.ntj_entity')">
+                <template #control="{ id }"><input :id="id" class="field-input" v-model="join.presence_entity" type="text" autocomplete="off" spellcheck="false" :placeholder="t('c_personal.ntj_entity_example')"></template>
+            </Field>
+            <p class="muted">{{ t('c_personal.ntj_entity_help') }}</p>
+            <div class="cluster">
+                <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.ntj_save') }}</Btn>
+                <Btn variant="secondary" :disabled="busy" @click="automatic">{{ t('c_personal.ntj_auto') }}</Btn>
+            </div>
+        </form>
 
         <section class="app-setting-card" aria-labelledby="ntf-test">
             <h2 id="ntf-test">{{ t('c_personal.ntf_test_title') }}</h2>

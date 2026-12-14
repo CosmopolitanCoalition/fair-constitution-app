@@ -69,6 +69,12 @@ Route::middleware('auth')->prefix('settings/notifier')->group(function () {
     Route::post('/presence', [$ntf, 'presence'])->middleware('throttle:30,1,ntf-presence')->name('settings.notifier.presence');
     Route::post('/busy', [$ntf, 'busy'])->middleware('throttle:60,1,ntf-busy')->name('settings.notifier.busy');
 });
+// Lane notifier-join: timers and alarms in quiet hours, presence read from the person's Home Assistant, and the hand switch back to automatic.
+Route::middleware('auth')->prefix('settings/notifier')->group(function () {
+    $ntj = \App\Http\Controllers\Personal\NotifierJoinController::class;
+    Route::put('/join', [$ntj, 'save'])->middleware('throttle:30,1,ntj-save')->name('settings.notifier.join');
+    Route::post('/presence/auto', [$ntj, 'automatic'])->middleware('throttle:30,1,ntj-auto')->name('settings.notifier.presence.auto');
+});
 // Lane watches (W-0737): the Watches page of Settings. The person's watches in one sentence each, a new watch from typed words, and cancel.
 Route::middleware('auth')->prefix('settings/watches')->group(function () {
     $wch = \App\Http\Controllers\Personal\WatchesController::class;

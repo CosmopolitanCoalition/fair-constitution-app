@@ -345,6 +345,15 @@ class Timers
      */
     private function ring(object $t, int $count, array $s): void
     {
+        // Lane notifier-join: the ring is a signal of the one notifier, which records it and sends the phone notice.
+        // A box without the notifier tables keeps the old path below.
+        try {
+            if (app(\App\Services\Notifier\NoticeBridge::class)->timerRing($t, $count, $s)) {
+                return;
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
         if (! $s['push'] || ! Schema::hasTable('web_push_subscriptions') || ! Schema::hasTable('web_push_deliveries')) {
             return;
         }

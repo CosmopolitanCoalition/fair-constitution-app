@@ -6669,5 +6669,17 @@
   "vsn_title_hint": "Short sounds in place of spoken confirmations, and the wake words of each box.",
   "bvc_title_hint": "The voice of each model the assistant uses.",
   "amd_title_hint": "Screen layouts and primed words for each assistant mode.",
-  "wch_title_hint": "The things you asked the assistant to tell you about."
+  "wch_title_hint": "The things you asked the assistant to tell you about.",
+  "ntj_title": "Timers and who is at home",
+  "ntj_alarms_in_quiet": "Timers and alarms ring during quiet hours",
+  "ntj_alarms_in_quiet_help": "Turn this off and a ringing timer waits on your phone until the quiet time ends. The display still shows it.",
+  "ntj_entity": "Home Assistant person or device tracker",
+  "ntj_entity_example": "person.sam",
+  "ntj_entity_help": "Your own Home Assistant connection says whether you are at home. Leave it empty to set it by hand. A mark you set by hand wins until you choose Automatic.",
+  "ntj_save": "Save",
+  "ntj_saved": "Saved.",
+  "ntj_auto": "Automatic",
+  "ntj_auto_done": "Home Assistant decides again.",
+  "ntj_reason_shown_by_source": "Shown by the part that raised it",
+  "ntj_reason_not_named": "Not a way this notice uses"
 }
