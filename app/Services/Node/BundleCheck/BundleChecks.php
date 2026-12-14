@@ -250,17 +250,18 @@ class BundleChecks
     }
 
     /**
-     * The last checks, newest first, for the page.
+     * The last checks, newest first, for the page. The node operator reads every check. Any other
+     * person reads only the checks they ran.
      *
      * @return list<array<string, mixed>>
      */
-    public function recent(int $limit = 10): array
+    public function recent(string $userId, bool $operator, int $limit = 10): array
     {
         if (! $this->ready()) {
             return [];
         }
 
-        return DB::table(self::TABLE)->orderByDesc('created_at')->limit($limit)
+        return DB::table(self::TABLE)->when(! $operator, fn ($q) => $q->where('checked_by', $userId))->orderByDesc('created_at')->limit($limit)
             ->get(['id', 'kind', 'subject_kind', 'subject', 'subject_name', 'score', 'held', 'decision', 'created_at', 'decided_at'])
             ->map(fn ($r) => [
                 'id' => (string) $r->id, 'kind' => (string) $r->kind, 'subject_kind' => (string) $r->subject_kind, 'subject' => (string) $r->subject,

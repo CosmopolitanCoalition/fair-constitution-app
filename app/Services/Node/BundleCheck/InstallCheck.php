@@ -206,7 +206,7 @@ class InstallCheck
             'image' => null, 'source' => null, 'address' => '', 'insecure' => false, 'tag' => '', 'digest' => null,
             'checksum' => null, 'signature' => null,
             'privileged' => (bool) ($raw['privileged'] ?? false),
-            'host_network' => in_array(strtolower((string) ($raw['network_mode'] ?? '')), ['host'], true) || (bool) ($raw['host_network'] ?? false),
+            'host_network' => strtolower(self::str($raw['network_mode'] ?? '')) === 'host' || (bool) ($raw['host_network'] ?? false),
             'caps' => self::list($raw['cap_add'] ?? ($raw['capabilities'] ?? [])),
             'devices' => self::list($raw['devices'] ?? []),
             'mounts' => [], 'user' => null, 'ports' => [],
@@ -254,7 +254,7 @@ class InstallCheck
         $checksum = $raw['checksum'] ?? null;
         if (is_string($checksum) && trim($checksum) !== '') {
             $d['checksum'] = ['type' => str_contains($checksum, ':') ? strtolower((string) strtok($checksum, ':')) : 'sha256', 'value' => self::text($checksum, 200)];
-        } elseif (is_array($checksum) && trim((string) ($checksum['value'] ?? '')) !== '') {
+        } elseif (is_array($checksum) && trim(self::str($checksum['value'] ?? '')) !== '') {
             $d['checksum'] = ['type' => self::text($checksum['type'] ?? 'sha256', 20), 'value' => self::text($checksum['value'], 200)];
         }
         $signature = $raw['signature'] ?? null;
@@ -274,7 +274,7 @@ class InstallCheck
         $environment = $raw['environment'] ?? [];
         if (is_array($environment)) {
             foreach ($environment as $key => $value) {
-                $name = is_int($key) ? (string) strtok((string) $value, '=') : (string) $key;
+                $name = is_int($key) ? (string) strtok(self::str($value), '=') : (string) $key;
                 if (preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,63}$/', $name)) {
                     $d['environment'][] = $name;
                 }
@@ -319,9 +319,9 @@ class InstallCheck
     {
         if (is_array($port)) {
             $ip = self::text($port['host_ip'] ?? '', 60);
-            $published = isset($port['published']) ? (string) $port['published'] : '';
+            $published = self::str($port['published'] ?? '');
             $proto = strtolower(self::text($port['protocol'] ?? 'tcp', 8));
-            $target = (string) ($port['target'] ?? '');
+            $target = self::str($port['target'] ?? '');
         } else {
             $text = self::text($port, 120);
             if ($text === '') {
@@ -442,7 +442,7 @@ class InstallCheck
         $out = [];
         foreach ($value as $key => $item) {
             // The long form of depends_on is a map of names.
-            $text = is_array($item) ? (is_string($key) ? $key : (string) ($item['name'] ?? '')) : (string) $item;
+            $text = is_array($item) ? (is_string($key) ? $key : self::str($item['name'] ?? '')) : self::str($item);
             $text = self::text($text, 120);
             if ($text !== '') {
                 $out[] = $text;
@@ -450,6 +450,12 @@ class InstallCheck
         }
 
         return array_values(array_unique($out));
+    }
+
+    /** A pasted value as text. A list or a map where one value is expected reads as nothing. */
+    private static function str(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
     }
 
     private static function text(mixed $value, int $max): string

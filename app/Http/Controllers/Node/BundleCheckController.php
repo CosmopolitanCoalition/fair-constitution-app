@@ -44,8 +44,9 @@ class BundleCheckController extends Controller
             abort_unless(is_array($parsed) && $parsed !== [] && ! array_is_list($parsed), 422, 'The description is not readable. Paste it as JSON with fields such as name, image, ports and volumes.');
             $result = $this->checks->forDeclaration($parsed);
             // A pasted declaration, a host package or a program from elsewhere, is kept apart from
-            // the catalogue: it is stored as a package and its subject carries a prefix.
-            [$kind, $subject, $declaration] = ['package', 'declared:'.$result['declaration']['id'], $parsed];
+            // the catalogue: it is stored as a package and its subject carries a prefix. The declaration
+            // is stored as the check read it, so the values of its settings (possible secrets) are never kept.
+            [$kind, $subject, $declaration] = ['package', 'declared:'.$result['declaration']['id'], $result['declaration']];
         } else {
             abort(422, 'Choose a program, a bundle, or paste a description.');
         }
@@ -97,7 +98,13 @@ class BundleCheckController extends Controller
         if ($data['action'] !== 'stop' && $check->subject_kind === 'program') {
             $action = $check->kind === 'install' ? 'start' : 'stop';
             $programs = app(BundlePrograms::class);
-            $filed = $programs->ready() ? $programs->request((string) $check->subject, $action, $userId, 'check') : 'This node needs a database update before that can be saved.';
+            // A start passes the same gate as the start button: the check confirmed here must be of the
+            // declaration the catalogue holds now. A confirmation of an older declaration files nothing.
+            $filed = match (true) {
+                ! $programs->ready() => 'This node needs a database update before that can be saved.',
+                $action === 'start' && ! $this->checks->cleared((string) $check->subject) => 'The decision is saved. The program has changed since this check. Run the check again before it starts.',
+                default => $programs->request((string) $check->subject, $action, $userId, 'check'),
+            };
             $message = $filed ?? ($action === 'start'
                 ? 'The decision is saved. A request to start it waits for the host step.'
                 : 'The decision is saved. A request to stop it waits for the host step. Its data stays.');
@@ -105,7 +112,7 @@ class BundleCheckController extends Controller
             $message = 'The decision is saved. This node installs no package from outside its catalogue by itself. The node operator installs it on the box.';
         }
 
-        return response()->json(['decision' => \App\Services\Node\BundleCheck\BundleChecks::DECISIONS[$data['action']], 'message' => $message, 'recent' => $this->checks->recent()]);
+        return response()->json(['decision' => \App\Services\Node\BundleCheck\BundleChecks::DECISIONS[$data['action']], 'message' => $message, 'recent' => $this->checks->recent($userId, $operator)]);
     }
 
     /** The separate act of removing the data that stays. The operator types the name to confirm. */
@@ -120,7 +127,7 @@ class BundleCheckController extends Controller
         $result = $this->checks->removeData($check, $data['name'], (string) $request->user()->id, $operator);
         abort_unless(isset($result['id']), $result[0] ?? 422, $result[1] ?? '');
 
-        return response()->json(['removed' => $result, 'recent' => $this->checks->recent()]);
+        return response()->json(['removed' => $result, 'recent' => $this->checks->recent((string) $request->user()->id, $operator)]);
     }
 
     /**

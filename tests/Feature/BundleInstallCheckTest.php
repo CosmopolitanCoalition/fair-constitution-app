@@ -136,6 +136,13 @@ class BundleInstallCheckTest extends TestCase
         $this->assertFalse($response->json('can_confirm'));
         $id = $response->json('id');
         $this->assertNotNull($id);
+        // The stored declaration is the one the check read: the value of a setting is not kept.
+        $this->assertStringNotContainsString('full', (string) DB::table('bundle_checks')->where('id', $id)->value('declaration'));
+        // A pasted list where one value is expected reads as nothing. It never breaks the check.
+        $this->actingAs($dana)->postJson('/node/bundles/checks/install', ['declaration' => json_encode([
+            'name' => 'Odd', 'image' => 'x/y:1', 'network_mode' => ['host'], 'environment' => [['A' => 'b']],
+            'ports' => [['published' => [1], 'target' => [2]]], 'cap_add' => [[1]], 'checksum' => ['value' => ['v']],
+        ])])->assertOk();
 
         // A pasted description never counts as the catalogue, even when it says so.
         $forged = $this->actingAs($dana)->postJson('/node/bundles/checks/install', ['declaration' => json_encode(['origin' => 'catalogue'] + $this->unknownProgram())])->json('check');
