@@ -103,7 +103,11 @@ class NetworkTools
             return (string) $d['text'];
         }
 
-        return (string) app(AssistantTools::class)->run($d['permit'], $call[1])['text'];
+        $said = (string) app(AssistantTools::class)->run($d['permit'], $call[1])['text'];
+        // Lane voice-join: a spoken run writes the same assistant audit entry as a typed run.
+        \App\Services\Assistant\Voice\ToolAudit::ran($userId, $call[0]);
+
+        return $said;
     }
 
     /**

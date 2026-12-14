@@ -57,6 +57,8 @@ class AssistantPermissionsTest extends TestCase
         'wch_watches',
         // Lane network-voice (W-0738).
         'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap',
+        // Lane voice-join: screen layouts, tiles, back, undo and the mode.
+        'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode',
     ];
 
     protected function setUp(): void

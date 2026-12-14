@@ -39,6 +39,9 @@ class VoiceCommands
     /** A web address the display should open over Statecraft, or "close". The room loop does it. */
     public ?string $open = null;
 
+    /** Lane voice-join: the name of the command that answered the last words, or null when none did and the words go on to the assistant. */
+    public ?string $by = null;
+
     public function __construct(
         private readonly RoomDevices $room,
         private readonly NodeChoices $choices,
@@ -88,6 +91,7 @@ class VoiceCommands
         $this->tz = $tz && in_array($tz, \DateTimeZone::listIdentifiers(), true) ? $tz : (string) config('app.timezone');
         $t = trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $text)))));
         $t = trim((string) preg_replace('/^(please|can you|could you|would you) /', '', preg_replace('/ (please|for me)$/', '', $t)));
+        $this->by = null;
         if ($t === '') {
             return null;
         }
@@ -99,6 +103,8 @@ class VoiceCommands
         // Lane network-voice (W-0738): the open problems, acknowledge, graph and access point words run the network tools,
         // through the permission check and the one handler entry. Other words go on.
         if (($network = app(Network\NetworkTools::class)->phrase($uid, $t)) !== null) {
+            $this->by = 'network';
+
             return $network;
         }
 
@@ -108,21 +114,66 @@ class VoiceCommands
         // Every other command runs inside around(), which records the state a device, media or mode command replaces.
         $layouts = app(\App\Services\Display\SpokenLayouts::class);
 
-        return \App\Services\Credentials\ServiceUses::forWords(fn () => $layouts->handle($uid, $t) ?? $layouts->around($uid, $t, fn () => $this->mail($uid, $t, $text) ?? $this->confirm($uid, $t) ?? $this->questions($uid, $t, $text) ?? $this->more($uid, $t) ?? $this->screenWords($uid, $t) ?? $this->navigate($uid, $t) ?? $this->lists($uid, $t) ?? $this->calendar($uid, $t) ?? $this->player($uid, $t) ?? $this->devices($uid, $t)
-            ?? $this->apps($uid, $t) ?? $this->panel($uid, $t) ?? $this->sound($uid, $t) ?? $this->things($uid, $t) ?? $this->home($uid, $t) ?? $this->dialByName($uid, $t) ?? $this->people($uid, $t) ?? $this->brain($uid, $t) ?? $this->call($uid, $t) ?? $this->style($uid, $t) ?? $this->readOut($uid, $t)
-            ?? app(SpokenRoutines::class)->phrase($uid, $t, $this->tz)));
+        return \App\Services\Credentials\ServiceUses::forWords(function () use ($uid, $t, $text, $layouts): ?string {
+            if (($said = $layouts->handle($uid, $t)) !== null) {
+                $this->by = 'layouts';
+
+                return $said;
+            }
+
+            return $layouts->around($uid, $t, fn () => $this->first($uid, $t, $text));
+        });
     }
 
-    /** Spoken tasks, routines by name, and text messages. Each lives in its own class. */
-    private function more(string $uid, string $t): ?string
+    /**
+     * Lane voice-join: the spoken commands in their order. The first one that knows the words answers,
+     * and its name is kept in $by. The order is pinned by tests/Feature/VoicePhraseOrderTest.php.
+     */
+    private function first(string $uid, string $t, string $raw): ?string
     {
-        // Lane workout-mode (W-0629): "done", "next" and "pause" act on the speaker's live workout first. With none they go on.
-        // Lane timers (W-0623): timer and alarm commands come next, so "stop" silences a ringing timer before it reaches the player.
-        return (\App\Services\Workouts\SpokenWorkout::act($t) !== null ? app(\App\Services\Workouts\SpokenWorkout::class)->handle($uid, $t) : null)
+        $steps = [
+            'mail' => fn () => $this->mail($uid, $t, $raw),
+            'confirm' => fn () => $this->confirm($uid, $t),
+            'questions' => fn () => $this->questions($uid, $t, $raw),
+            // Lane workout-mode (W-0629): "done", "next" and "pause" act on the speaker's live workout first. With none they go on.
+            'workout' => fn () => \App\Services\Workouts\SpokenWorkout::act($t) !== null ? app(\App\Services\Workouts\SpokenWorkout::class)->handle($uid, $t) : null,
             // Lane watches (W-0737): "tell me when ...", "list my watches" and "cancel that watch". Other words go on.
-            ?? app(\App\Services\Watches\SpokenWatches::class)->handle($uid, $t, $this->tz)
-            ?? app(\App\Services\Timers\SpokenTimers::class)->handle($uid, $t, $this->tz)
-            ?? app(SpokenTasks::class)->handle($uid, $t, $this->tz) ?? app(SpokenRoutines::class)->handle($uid, $t, $this->tz) ?? app(SpokenTexts::class)->handle($uid, $t);
+            'watches' => fn () => app(\App\Services\Watches\SpokenWatches::class)->handle($uid, $t, $this->tz),
+            // Lane timers (W-0623): timer and alarm commands come next, so "stop" silences a ringing timer before it reaches the player.
+            'timers' => fn () => app(\App\Services\Timers\SpokenTimers::class)->handle($uid, $t, $this->tz),
+            // Spoken tasks, routines by name, and text messages. Each lives in its own class.
+            'tasks' => fn () => app(SpokenTasks::class)->handle($uid, $t, $this->tz),
+            'routines' => fn () => app(SpokenRoutines::class)->handle($uid, $t, $this->tz),
+            'texts' => fn () => app(SpokenTexts::class)->handle($uid, $t),
+            'screen_words' => fn () => $this->screenWords($uid, $t),
+            'navigate' => fn () => $this->navigate($uid, $t),
+            'lists' => fn () => $this->lists($uid, $t),
+            'calendar' => fn () => $this->calendar($uid, $t),
+            'player' => fn () => $this->player($uid, $t),
+            'devices' => fn () => $this->devices($uid, $t),
+            'apps' => fn () => $this->apps($uid, $t),
+            'panel' => fn () => $this->panel($uid, $t),
+            'sound' => fn () => $this->sound($uid, $t),
+            'things' => fn () => $this->things($uid, $t),
+            'home' => fn () => $this->home($uid, $t),
+            'dial' => fn () => $this->dialByName($uid, $t),
+            'people' => fn () => $this->people($uid, $t),
+            'brain' => fn () => $this->brain($uid, $t),
+            'call' => fn () => $this->call($uid, $t),
+            'style' => fn () => $this->style($uid, $t),
+            'read_out' => fn () => $this->readOut($uid, $t),
+            'routine_phrase' => fn () => app(SpokenRoutines::class)->phrase($uid, $t, $this->tz),
+        ];
+        foreach ($steps as $name => $step) {
+            $said = $step();
+            if ($said !== null) {
+                $this->by = $name;
+
+                return $said;
+            }
+        }
+
+        return null;
     }
 
     private function navigate(string $uid, string $t): ?string
@@ -134,6 +185,13 @@ class VoiceCommands
         }
         if (preg_match('/^(?:show|open|go to|switch to|bring up|take me to)(?: me)?(?: my| the)? ([a-z]+)(?: page| tab| screen)?$/', $t, $m) && isset(self::PAGES[$m[1]])) {
             $this->screen($uid, 'nav', self::PAGES[$m[1]]);
+
+            return '';
+        }
+        // Lane voice-join: the launcher pages by their spoken names ("open machines and network", "open the display box").
+        if (preg_match('/^(?:show|open|go to|switch to|bring up|take me to)(?: me)? (.+?)(?: page| tab| screen)?$/', $t, $m)
+            && ($href = app(\App\Services\Display\Launcher::class)->spoken($m[1])) !== null) {
+            $this->screen($uid, 'nav', $href);
 
             return '';
         }

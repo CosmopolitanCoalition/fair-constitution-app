@@ -6681,5 +6681,18 @@
   "ntj_auto": "Automatic",
   "ntj_auto_done": "Home Assistant decides again.",
   "ntj_reason_shown_by_source": "Shown by the part that raised it",
-  "ntj_reason_not_named": "Not a way this notice uses"
+  "ntj_reason_not_named": "Not a way this notice uses",
+  "scp_page_machines": "Machines and network",
+  "scp_page_box": "Display box",
+  "vcj_rooms_title": "Default mode of each room",
+  "vcj_rooms_help": "Each screen in a room goes back to the room's default mode when nobody uses it. A screen that has its own default keeps it.",
+  "vcj_rooms_none": "Your households have no rooms yet. Add rooms on the Rooms page.",
+  "vcj_room_label": "{room} in {household}",
+  "vcj_room_screens": "Screens in this room: {n}",
+  "vcj_room_home": "Home",
+  "vcj_room_saved": "The default mode of {room} is saved.",
+  "vcj_follow_help": "This screen has its own default mode. You can make it follow its room again.",
+  "vcj_follow": "Follow the room",
+  "vcj_follow_done": "This screen now follows the default mode of its room.",
+  "vcj_failed": "That did not work. Try again."
 }

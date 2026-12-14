@@ -227,6 +227,11 @@ class AssistantService
         if ($best !== null && $best['tool'] === 'ptl_schedule' && ! preg_match('/\bposts?\b/', $norm)) {
             $best = null;
         }
+        // Lane voice-join: "acknowledge" is a command only at the start of the words. Inside other words ("add a task
+        // acknowledge the invoice") the longest phrase of another tool takes them.
+        if ($best !== null && $best['tool'] === Network\NetworkTools::ACK && ! Voice\PhraseOrder::startsCommand($norm, ['acknowledge', 'ack'])) {
+            $best = Voice\PhraseOrder::bestWithout($norm, [Network\NetworkTools::ACK], fn (string $p): string => $this->normalize($p));
+        }
         // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
         $pageTool = null;
         if ($best !== null && $best['tool'] === 'show_page' && (\App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null
@@ -239,6 +244,10 @@ class AssistantService
         // the start of the words, the same way the spoken commands read them.
         if ($best === null && ($network = Network\NetworkTools::words(Network\NetworkTools::normal($message))) !== null) {
             $best = ['tool' => $network[0], 'p' => ''];
+        }
+        // Lane voice-join: layout, tile, back, undo and mode words run the screen tools, read the way the spoken commands read them.
+        if ($best === null && ($screenAct = \App\Services\Display\DisplayActs::routed($userId, Network\NetworkTools::normal($message))) !== null) {
+            $best = ['tool' => $screenAct, 'p' => ''];
         }
         if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
@@ -294,6 +303,8 @@ class AssistantService
             'wch_watches' => ['text' => $message],
             // Lane network-voice (W-0738): the network tools read the problem, the measure, the range and the device from the person's own words.
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
+            // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
+            'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode' => ['text' => $message],
             default => [],
         };
 
@@ -809,6 +820,11 @@ When the person tells you a lasting fact about themselves that will help later, 
             'nvc_ack' => ['problem' => ['type' => 'string', 'description' => 'Words from the name of the open problem or of its machine, for example disk']],
             'nvc_graph' => ['measure' => ['type' => 'string', 'description' => 'Words from the name of the Zabbix measure, for example WAN'], 'range' => ['type' => 'string', 'enum' => array_keys(Network\NetworkTools::RANGES)]],
             'nvc_ap' => ['device' => ['type' => 'string', 'description' => 'The name of the device as the network knows it, for example phone']],
+            // Lane voice-join.
+            'vcj_layout' => ['layout' => ['type' => 'string', 'enum' => array_keys(\App\Services\Display\ScreenLayouts::LAYOUTS), 'description' => 'single is one screen, split is side by side, vsplit is top and bottom']],
+            'vcj_place' => ['tile' => ['type' => 'integer', 'description' => 'The tile number, from 1 to 8'], 'what' => ['type' => 'string', 'description' => 'What to show: a page such as calendar or tasks, a connected service by its name, or assistant']],
+            'vcj_close' => ['tile' => ['type' => 'integer', 'description' => 'The tile number, from 1 to 8']],
+            'vcj_mode' => ['mode' => ['type' => 'string', 'description' => 'The name of the mode, for example home, network, media or dictation']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {
@@ -852,11 +868,8 @@ When the person tells you a lasting fact about themselves that will help later, 
 
     private function audit(string $userId, string $toolId): void
     {
-        try {
-            app(\App\Services\AuditService::class)->append('assistant', 'tool.run', ['tool' => $toolId], 'users', $userId);
-        } catch (\Throwable) {
-            // The tool ran. A missing audit sink does not undo it.
-        }
+        // Lane voice-join: ToolAudit writes the one entry, so the spoken commands write the same one.
+        Voice\ToolAudit::ran($userId, $toolId);
     }
 
     private function normalize(string $s): string

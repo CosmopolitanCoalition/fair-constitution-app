@@ -553,14 +553,12 @@ class ScreenLayouts
         return ['kind' => $kind, 'label' => $label, 'href' => $kind === 'assistant' ? self::ASSISTANT : $href];
     }
 
-    /** The display key for a request that is not a browser session: the voice key, else the person's own. */
+    /**
+     * The display key of a request. Lane voice-join: DisplayKey is the one owner, so the voice loop,
+     * the typed assistant and the kiosk browser name the same display the same way.
+     */
     public static function keyFor(\Illuminate\Http\Request $request): string
     {
-        $key = (string) $request->attributes->get('api_key_id', '');
-        if ($key !== '' && preg_match('/^[A-Za-z0-9\-]{1,60}$/', $key)) {
-            return 'key:'.$key;
-        }
-
-        return $request->hasSession() ? DisplaySession::key($request) : 'own';
+        return DisplayKey::of($request);
     }
 }

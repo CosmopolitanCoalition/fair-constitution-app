@@ -177,7 +177,7 @@ class DisplayShellController extends Controller
         abort_if($result !== '', 502, (string) $result);
         // Lane layouts-undo (W-0735): the action is kept for "undo that". A device template cannot tell its state
         // before the change, so the action is kept as one that cannot be undone, and undo never reaches past it.
-        rescue(fn () => app(\App\Services\Display\UndoActions::class)->record($this->me($r), DisplaySession::key($r), 'device', $d['action'].' '.$d['key'], null, null), null, false);
+        rescue(fn () => app(\App\Services\Display\UndoActions::class)->record($this->me($r), \App\Services\Display\DisplayKey::of($r), 'device', $d['action'].' '.$d['key'], null, null), null, false);
 
         return ['done' => true];
     }
