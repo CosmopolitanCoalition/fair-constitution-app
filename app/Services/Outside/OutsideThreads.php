@@ -157,7 +157,7 @@ class OutsideThreads
                     continue;
                 }
                 $secret = DB::table('user_secrets')->where('id', $id)->first();
-                if (! $secret || ($secret->kind ?? null) === CredentialAccess::ASSET_KIND || ! $this->access->mayUse($uid, $secret, 'connect')) {
+                if (! $secret || in_array($secret->kind ?? null, [CredentialAccess::ASSET_KIND, CredentialAccess::ORG_ACCOUNT_KIND], true) || ! $this->access->mayUse($uid, $secret, 'connect')) {
                     return 'That credential is not one you can use.';
                 }
                 $row[$column] = (string) $secret->id;

@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers\Organizations;
+
+use App\Http\Controllers\Controller;
+use App\Services\Organizations\OrgAccounts;
+use Illuminate\Http\Request;
+
+/**
+ * W-0641 - outside accounts connected in the name of an organization.
+ *
+ * A person who belongs to the organization reads the list. An officer adds an account, starts its
+ * sign-in, changes its name and uses, removes it and reads its use log. An officer or a staff member
+ * runs the test call. Every answer is decided at the moment of the request. No answer carries a
+ * secret, a token or the app id.
+ */
+class OrgAccountsController extends Controller
+{
+    public function __construct(private readonly OrgAccounts $accounts) {}
+
+    /** The organization's accounts, or 403 for a person who does not belong to it. */
+    public function index(Request $r, string $organization)
+    {
+        $view = $this->accounts->view($r->user(), $organization);
+        abort_if($view === null, 403, 'Members of the organization see its accounts.');
+
+        return response()->json($view);
+    }
+
+    /** An officer adds an account. The answer names the address that starts the sign-in. */
+    public function store(Request $r, string $organization)
+    {
+        $d = $r->validate([
+            'service' => ['required', 'string', 'max:24'],
+            'name' => ['required', 'string', 'max:60'],
+            'config' => ['nullable', 'array', 'max:12'],
+            'config.*' => ['nullable', 'string', 'max:300'],
+            'client_secret' => ['nullable', 'string', 'max:2000'],
+            'uses' => ['nullable', 'array', 'max:8'],
+            'uses.*' => ['string', 'in:'.implode(',', OrgAccounts::USES)],
+        ]);
+        $out = $this->accounts->add($r->user(), $organization, $d['service'], $d['name'], $d['config'] ?? [], $d['client_secret'] ?? null, $d['uses'] ?? null);
+        abort_unless($out['ok'], $out['code'] ?? 422, $out['message'] ?? '');
+
+        return response()->json([
+            'id' => $out['id'],
+            'start' => '/organizations/'.$organization.'/accounts/'.$out['id'].'/connect',
+        ] + ($this->accounts->view($r->user(), $organization) ?? []), 201);
+    }
+
+    /** An officer goes to the provider to sign in to the account. */
+    public function connect(Request $r, string $organization, string $account)
+    {
+        $out = $this->accounts->begin($r, $r->user(), $organization, $account);
+        if (! $out['ok']) {
+            return redirect('/organizations/'.$organization)->with('status', $out['message'] ?? 'The sign-in did not start.');
+        }
+
+        return redirect()->away($out['url']);
+    }
+
+    /** An officer changes the name or the uses of an account. */
+    public function update(Request $r, string $organization, string $account)
+    {
+        $d = $r->validate([
+            'name' => ['nullable', 'string', 'max:60'],
+            'uses' => ['nullable', 'array', 'max:8'],
+            'uses.*' => ['string', 'in:'.implode(',', OrgAccounts::USES)],
+        ]);
+        $out = $this->accounts->update($r->user(), $organization, $account, $d['name'] ?? null, $r->has('uses') ? ($d['uses'] ?? []) : null);
+        abort_unless($out['ok'], $out['code'] ?? 422, $out['message'] ?? '');
+
+        return response()->json($this->accounts->view($r->user(), $organization) ?? []);
+    }
+
+    /** An officer removes an account. Its use ends at once. */
+    public function destroy(Request $r, string $organization, string $account)
+    {
+        $out = $this->accounts->remove($r->user(), $organization, $account);
+        abort_unless($out['ok'], $out['code'] ?? 422, $out['message'] ?? '');
+
+        return response()->json($this->accounts->view($r->user(), $organization) ?? []);
+    }
+
+    /** An officer or a staff member reads the account at the provider once. */
+    public function check(Request $r, string $organization, string $account)
+    {
+        $out = $this->accounts->check($r->user(), $organization, $account);
+        abort_if($out['code'] !== 200, $out['code'], $out['message']);
+
+        return response()->json(['ok' => $out['ok'], 'message' => $out['message']]);
+    }
+
+    /** The use log of one account. Officers read it. */
+    public function log(Request $r, string $organization, string $account)
+    {
+        $log = $this->accounts->log($r->user(), $organization, $account);
+        abort_if($log === null, 403, 'Officers of the organization read the use log.');
+
+        return response()->json($log);
+    }
+}

@@ -25,6 +25,9 @@ final class StaffTask
     public const HIRING     = 'hiring';
     public const SHARES     = 'shares';
 
+    /** Lane org-accounts (W-0641): connect, set the uses of, remove and read the use log of the organization's outside accounts. */
+    public const CREDENTIALS = 'credentials';
+
     /** @var list<string> the fixed, allowlisted buckets a grant may name. */
     public const BUCKETS = [
         self::PROFILE,
@@ -33,6 +36,7 @@ final class StaffTask
         self::DOCUMENTS,
         self::HIRING,
         self::SHARES,
+        self::CREDENTIALS, // lane org-accounts (W-0641)
     ];
 
     /**
