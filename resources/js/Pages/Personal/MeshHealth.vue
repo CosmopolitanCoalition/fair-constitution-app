@@ -111,6 +111,22 @@ onBeforeUnmount(() => clearInterval(timer));
                 </li>
             </ul>
         </section>
+
+        <!-- Lane authority-handover (W-0690): the places this node handed to other nodes or took from them. -->
+        <section v-if="state.ready" class="app-setting-card" aria-labelledby="ahv-places">
+            <h3 id="ahv-places">{{ t('c_personal.ahv_mesh_title') }}</h3>
+            <p class="muted">{{ t('c_personal.ahv_mesh_intro') }}</p>
+            <p v-if="!(state.places_held || []).length" class="muted">{{ t('c_personal.ahv_mesh_none') }}</p>
+            <ul v-else class="mhl-list">
+                <li v-for="p in state.places_held" :key="p.id">
+                    <a v-if="p.slug" :href="`/jurisdictions/${p.slug}/handover`"><strong>{{ p.place_name }}</strong></a>
+                    <strong v-else>{{ p.place_name }}</strong>:
+                    {{ t(`c_personal.ahv_state_${p.side}_${p.status}`) }}
+                    <span v-if="p.holder" class="muted"> · {{ p.holder.here ? t('c_personal.ahv_holder_here', { node: p.holder.name }) : t('c_personal.ahv_holder_there', { node: p.holder.name }) }}</span>
+                    <span v-if="p.waiting" class="muted"> · {{ t('c_personal.ahv_waiting') }}</span>
+                </li>
+            </ul>
+        </section>
     </SettingsShell>
 </template>
 

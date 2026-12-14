@@ -131,6 +131,9 @@ class SecurityHostileNodeTest extends TestCase
         // Lane home-shares (W-0723): calendar and task sync between two nodes of one person.
         ['POST', '/api/federation/own-sync', 'pinned', 'Person link and sync grant for the exact store. Bounded items. Twice changes nothing. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
+        // lane authority-handover (W-0690)
+        ['POST', '/api/federation/authority-handover', 'pinned', 'One place under a community link. Twice changes nothing. Throttled.'],
+        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 
     private const JOIN_WIRE = '/api/federation/join-link';

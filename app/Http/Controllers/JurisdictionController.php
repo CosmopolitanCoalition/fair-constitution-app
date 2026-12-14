@@ -215,6 +215,14 @@ class JurisdictionController extends Controller
         $props = $this->viewerProps($jurisdiction);
         $props['surface']  = \App\Support\SurfaceMeta::for('jurisdictions/place');
         $props['map_href'] = '/jurisdictions/'.$jurisdiction->slug.'/map';
+        // Lane authority-handover (W-0690): which node holds write authority over the place.
+        try {
+            $props['holder'] = app(\App\Services\Federation\Handover\AuthorityHandovers::class)->holderOf((object) [
+                'authoritative_server_id' => $jurisdiction->authoritative_server_id,
+            ]);
+        } catch (\Throwable) {
+            $props['holder'] = null;
+        }
 
         return Inertia::render('Jurisdictions/Home', $props);
     }

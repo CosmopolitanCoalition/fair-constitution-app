@@ -68,6 +68,13 @@ class MeshHealth
         $out['waiting_total'] = array_sum(array_column($out['nodes'], 'waiting_count'));
         // Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused, newest first.
         $out['refusals'] = PeerRefusals::recent();
+        // Lane authority-handover (W-0690): the places this node handed to other nodes or took from them, and those moving now.
+        try {
+            $out['places_held'] = app(\App\Services\Federation\Handover\AuthorityHandovers::class)->meshView();
+        } catch (\Throwable $e) {
+            report($e);
+            $out['places_held'] = [];
+        }
 
         return $out;
     }
@@ -96,6 +103,8 @@ class MeshHealth
         if (FilingAnswers::ready()) {
             $delivered += $this->attempt(fn () => app(FilingAnswers::class)->deliverOwed($serverId));
         }
+        // Lane authority-handover (W-0690): a handover message another node has not received yet.
+        $delivered += $this->attempt(fn () => app(\App\Services\Federation\Handover\HandoverWire::class)->resend(50, $serverId));
 
         return $delivered;
     }

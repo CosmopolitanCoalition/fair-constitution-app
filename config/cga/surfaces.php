@@ -1317,6 +1317,9 @@ return [
             ['id' => 'F-LEG-045', 'availableTo' => ['R-09'], 'citation' => 'Art. V §5 · a declaration of war, a reserved power of the encompassing place'],
             ['id' => 'F-LEG-046', 'availableTo' => ['R-09'], 'citation' => 'Art. V §5 · an allocation of military resources'],
             ['id' => 'F-LEG-047', 'availableTo' => ['R-09'], 'citation' => 'Art. V §5 · the age of consent and of majority'],
+            // Lane authority-handover (W-0690): the handover page of a place. F-LEG-050 has no role at the engine; the handler checks the operator.
+            ['id' => 'F-LEG-049', 'availableTo' => ['R-09'], 'citation' => 'Art. II §2 · hand the place\'s write authority to another node, supermajority of every chamber'],
+            ['id' => 'F-LEG-050', 'availableTo' => [], 'citation' => 'Art. II §2 · the operator board decides when no legislature is seated'],
         ],
     ],
     'jurisdictions/viewer' => [

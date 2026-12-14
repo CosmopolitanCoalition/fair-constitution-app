@@ -222,6 +222,10 @@ class FormRegistry
         'F-LEG-045' => ['name' => 'Declaration of War',                         'roles' => ['R-09']],
         'F-LEG-046' => ['name' => 'Military Resource Allocation',               'roles' => ['R-09']],
         'F-LEG-047' => ['name' => 'Age of Consent and Majority Act',            'roles' => ['R-09']],
+        // Lane authority-handover (W-0690): the vote that hands a place's write authority to another
+        // node, and the operator board's decision when no legislature is seated (checked in the handler).
+        'F-LEG-049' => ['name' => 'Authority Handover Act',                     'roles' => ['R-09']],
+        'F-LEG-050' => ['name' => 'Authority Handover Board Decision',          'roles' => []],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -507,6 +511,9 @@ class FormRegistry
         'F-LEG-045' => Handlers\WarDeclaration::class,
         'F-LEG-046' => Handlers\MilitaryResourceAllocation::class,
         'F-LEG-047' => Handlers\AgeOfMajorityAct::class,
+        // Lane authority-handover (W-0690): the handover vote and the operator board decision.
+        'F-LEG-049' => Handlers\AuthorityHandoverAct::class,
+        'F-LEG-050' => Handlers\AuthorityHandoverBoardDecision::class,
         'F-LEG-018' => Handlers\JudiciaryConversionAct::class,
         // Lane court-paths (W-0687): dissolution rides the reserved judiciary_dissolution kind.
         'F-LEG-044' => Handlers\JudiciaryDissolutionAct::class,

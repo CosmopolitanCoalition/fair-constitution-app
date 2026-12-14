@@ -185,8 +185,10 @@ class AuditChainSmokeTest extends TestCase
         //     Allocation, F-LEG-047 Age of Consent and Majority Act.
         //   minutes-rooms (W-0696): F-SPK-010 Standing Room Arrangement.
         //   org-proceedings (W-0699): F-ORG-012/013/014 internal motion, meeting and dispute.
-        $this->assertCount(148, FormRegistry::FORMS);
-        $this->assertCount(148, FormRegistry::ids());
+        // lane authority-handover: +2 (W-0690): F-LEG-049 Authority Handover Act, F-LEG-050 Authority
+        //   Handover Board Decision. The count rises to 150 deliberately.
+        $this->assertCount(150, FormRegistry::FORMS);
+        $this->assertCount(150, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void
