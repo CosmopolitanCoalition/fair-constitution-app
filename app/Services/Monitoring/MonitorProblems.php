@@ -75,17 +75,22 @@ class MonitorProblems
     }
 
     /**
-     * Raises one signal to the owner of a source: the household, or the person. An organization's
-     * signals go to the person who made the connection, as the notifier has no organization audience.
+     * Raises one signal to the owner of a source. Lane notifier-join: a household's signal reaches its
+     * adults, and an organization's signal reaches its officers, through the notifier's audience rules.
+     * When that body has nobody to reach, the signal goes to the person who made the connection.
+     * A person's source signals that person.
      */
     public static function raise(Notifier $notifier, object $source, int $priority, string $title, string $body, string $key): ?string
     {
         if ($priority < 1 || $priority > 3) {
             return null;
         }
-        $household = $source->owner_type === 'household';
+        $type = (string) $source->owner_type;
+        if (in_array($type, ['household', 'organization'], true) && Str::isUuid((string) $source->owner_id)
+            && app(\App\Services\Notifier\AudienceMembers::class)->of($type, (string) $source->owner_id, 'officers') !== []) {
+            return $notifier->signal('monitoring', $type, (string) $source->owner_id, $priority, $title, $body, $key, ['members' => 'officers']);
+        }
 
-        return $notifier->signal('monitoring', $household ? 'household' : 'person', $household ? (string) $source->owner_id : (string) $source->user_id,
-            $priority, $title, $body, $key);
+        return $notifier->signal('monitoring', 'person', (string) $source->user_id, $priority, $title, $body, $key);
     }
 }

@@ -61,7 +61,18 @@ class MessageNotice
             ? DB::table('dm_blocks')->whereIn('user_id', $members)->where('blocked_user_id', $senderId)->pluck('user_id')->map(fn ($v) => (string) $v)->all()
             : [];
         $devices = 0;
+        // Lane notifier-join: each notice is a P2 signal of the one notifier. A box without its tables keeps the outbox path.
+        $bridge = app(\App\Services\Notifier\NoticeBridge::class);
         foreach (array_diff($members, $refusing) as $uid) {
+            try {
+                if ($bridge->message($uid, $conversationId, $messageId)) {
+                    $devices++;
+
+                    continue;
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
             try {
                 $devices += $this->outbox->toPerson($uid, 'messages', 'dm:'.$messageId, [
                     'path' => '/messages?open='.$conversationId, 'dm_conversation_id' => $conversationId, 'dm_message_id' => $messageId,

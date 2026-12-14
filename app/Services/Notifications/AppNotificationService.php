@@ -96,7 +96,14 @@ class AppNotificationService
             ->where('user_id', '<>', $callerId)->orderBy('user_id')->limit(self::MAX_RING)->pluck('user_id');
         $event = 'call:'.$spaceId.':'.intdiv(now()->getTimestamp(), 60);
         $count = 0;
+        // Lane notifier-join: a ring is a P1 signal of the one notifier when its tables are on this box.
+        $bridge = app(\App\Services\Notifier\NoticeBridge::class);
         foreach ($members as $member) {
+            if (rescue(fn () => $bridge->call((string) $member, $spaceId), false)) {
+                $count++;
+
+                continue;
+            }
             $count += $this->queueFor((string) $member, 'calls', $event, ['space_id' => $spaceId], now()->addMinutes(2));
         }
         if ($count > 0) {
@@ -117,8 +124,13 @@ class AppNotificationService
         }
         $due = DB::table('personal_tasks')->whereNull('deleted_at')->where('status', 'open')
             ->where('remind_at', '<=', now())->where('remind_at', '>', now()->subMinutes(30))
-            ->orderBy('remind_at')->orderBy('id')->limit(200)->get(['id', 'user_id', 'remind_at']);
+            ->orderBy('remind_at')->orderBy('id')->limit(200)->get(['id', 'user_id', 'remind_at', 'title']);
+        // Lane notifier-join: a reminder is a P2 signal of the one notifier when its tables are on this box.
+        $bridge = app(\App\Services\Notifier\NoticeBridge::class);
         foreach ($due as $task) {
+            if (rescue(fn () => $bridge->taskDue($task), false)) {
+                continue;
+            }
             $this->queueFor((string) $task->user_id, 'reminders', 'task:'.$task->id.':'.$task->remind_at, ['task_id' => $task->id], null);
         }
     }
@@ -168,19 +180,41 @@ class AppNotificationService
         if ($sender) {
             $query->where('user_id', '<>', $sender);
         }
+        // Lane notifier-join: when the notifier tables are on this box, each person with a device that takes this
+        // notice gets one P2 signal of the one notifier. Otherwise each device gets the outbox row as before.
+        $bridge = app(\App\Services\Notifier\NoticeBridge::class);
+        $people = [];
         $query->where('created_at', '<=', Carbon::createFromTimestampMs($at))->orderBy('id')->chunkById(100,
-            function ($devices) use ($category, $event, $room) {
+            function ($devices) use ($category, $event, $room, $bridge, &$people) {
                 foreach ($devices as $device) {
+                    if ($bridge->on()) {
+                        $people[(string) $device->user_id] = true;
+
+                        continue;
+                    }
                     $this->enqueue($device, $category, 'matrix:'.$event['event_id'], [
                         'space_id' => $room->entity_id, 'matrix_room_id' => $room->matrix_room_id,
                     ]);
                 }
             });
+        foreach (array_keys($people) as $uid) {
+            if (rescue(fn () => $bridge->matrix($uid, $category, (string) $event['event_id'], (string) $room->entity_id, (string) $room->matrix_room_id), false)) {
+                continue;
+            }
+            // The notifier failed for this person: their devices get the outbox row as before.
+            foreach (DB::table('web_push_subscriptions')->where('user_id', $uid)->where($category, true)->orderBy('id')->limit(self::MAX_DEVICES)->get() as $device) {
+                $this->enqueue($device, $category, 'matrix:'.$event['event_id'], ['space_id' => $room->entity_id, 'matrix_room_id' => $room->matrix_room_id]);
+            }
+        }
     }
 
     public function invitationAccepted(string $inviterId, string $inviteId, string $userId): void
     {
         if ($inviterId === $userId) {
+            return;
+        }
+        // Lane notifier-join: the inviter gets a P3 signal of the one notifier, in the digest, when its tables are on this box.
+        if (rescue(fn () => app(\App\Services\Notifier\NoticeBridge::class)->invitationAccepted($inviterId, $inviteId, $userId), false)) {
             return;
         }
         foreach (DB::table('web_push_subscriptions')->where('user_id', $inviterId)->where('invitations', true)->get() as $device) {
@@ -204,6 +238,8 @@ class AppNotificationService
     {
         $devices = DB::table('web_push_subscriptions')->where('clocks', true)
             ->orderByRaw('clocks_checked_at ASC NULLS FIRST')->orderBy('id')->limit(50)->get();
+        // Lane notifier-join: a clock reminder is a P2 signal of the one notifier when its tables are on this box.
+        $bridge = app(\App\Services\Notifier\NoticeBridge::class);
         foreach ($devices as $device) {
             if ($this->isResident($device)) {
                 foreach (self::PUBLIC_CLOCKS as $clock) {
@@ -211,6 +247,9 @@ class AppNotificationService
                     $timer = ClockTimer::query()->where('clock_id', $clock)->where('jurisdiction_id', $device->clock_jurisdiction_id)
                         ->armed()->where('fires_at', '>', now())->where('fires_at', '<=', now()->addMinutes($device->remind_minutes))
                         ->orderBy('fires_at')->orderBy('id')->first();
+                    if ($timer && rescue(fn () => $bridge->clock($device, $timer), false)) {
+                        continue;
+                    }
                     if ($timer) {
                         $this->enqueue($device, 'clocks', 'clock:'.$timer->id.':'.$timer->fires_at->toIso8601String(), [
                             'timer_id' => $timer->id, 'fires_at' => $timer->fires_at->toIso8601String(),

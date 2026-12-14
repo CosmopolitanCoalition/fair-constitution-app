@@ -17,7 +17,7 @@
    which surfaces here as `degraded` — the room stays text-only, never an error.
    ============================================================================ */
 
-import { onScopeDispose, ref, shallowRef } from 'vue';
+import { onScopeDispose, ref, shallowRef, watch } from 'vue';
 import { requestVoiceToken } from '../lib/deviceIdentity.js';
 
 // livekit-client is a heavy SFU SDK — load it ONLY when a player joins voice, so it
@@ -58,6 +58,21 @@ export function useVoiceRoom() {
     let disposed = false;
     let deviceChangeBound = false;
     const isCurrent = (r) => !disposed && room.value === r;
+
+    // Lane notifier-join: the display tells the one notifier while a call is live (POST /settings/notifier/busy),
+    // so a P2 signal waits until the call ends. No import is added: a page without fetch or cookies sends nothing.
+    let callReported = false;
+    function reportCall(on) {
+        if (callReported === on || typeof fetch !== 'function' || typeof document === 'undefined') return;
+        callReported = on;
+        const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+        const token = m ? { 'X-XSRF-TOKEN': decodeURIComponent(m[1]) } : { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '' };
+        fetch('/settings/notifier/busy', { method: 'POST', credentials: 'same-origin', keepalive: true,
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...token }, body: JSON.stringify({ kind: 'call', on }) })
+            .catch(() => { /* The call goes on. The notifier ends an unended call mark by itself. */ });
+    }
+    watch(connectionState, state => reportCall(state === 'connected' || state === 'reconnecting'));
+    onScopeDispose(() => reportCall(false));
 
     function resetMedia() {
         micEnabled.value = false;

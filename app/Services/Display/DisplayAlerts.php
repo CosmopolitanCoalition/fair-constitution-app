@@ -43,6 +43,9 @@ class DisplayAlerts
     /** Whether the alert table exists. A "yes" is remembered. */
     private ?bool $ready = null;
 
+    /** Lane notifier-join: whether the alert table has its sound column. */
+    private ?bool $sound = null;
+
     public function __construct(private readonly Households $households) {}
 
     /**
@@ -111,7 +114,7 @@ class DisplayAlerts
         $rows = $this->reaching($userId)->where(fn ($w) => $w->whereNull('a.expires_at')->orWhere('a.expires_at', '>', now()))
             ->whereNotExists(fn ($q) => $q->from('display_alert_dismissals as d')->whereColumn('d.alert_id', 'a.id')->where('d.user_id', $userId))
             ->orderByRaw("case a.level when 'urgent' then 0 when 'warning' then 1 else 2 end")->orderByDesc('a.created_at')
-            ->limit(self::QUEUE)->get(['a.id', 'a.level', 'a.presentation', 'a.title', 'a.body', 'a.audience_kind', 'a.source', 'a.created_at']);
+            ->limit(self::QUEUE)->get($this->queueColumns());
 
         return $rows->map(fn ($r) => self::shape($r))->all();
     }
@@ -130,7 +133,7 @@ class DisplayAlerts
         $rows = DB::table('display_alerts as a')->where('a.audience_kind', 'guests')->where('a.audience_id', $householdId)
             ->where(fn ($w) => $w->whereNull('a.expires_at')->orWhere('a.expires_at', '>', now()))
             ->orderByRaw("case a.level when 'urgent' then 0 when 'warning' then 1 else 2 end")->orderByDesc('a.created_at')
-            ->limit(self::QUEUE)->get(['a.id', 'a.level', 'a.presentation', 'a.title', 'a.body', 'a.audience_kind', 'a.source', 'a.created_at']);
+            ->limit(self::QUEUE)->get($this->queueColumns());
 
         return $rows->map(fn ($r) => self::shape($r))->all();
     }
@@ -199,7 +202,18 @@ class DisplayAlerts
             'id' => (string) $r->id, 'level' => (string) $r->level, 'presentation' => (string) $r->presentation,
             'title' => (string) $r->title, 'body' => (string) ($r->body ?? ''),
             'audience' => (string) $r->audience_kind, 'source' => (string) $r->source, 'at' => self::instant($r->created_at),
+            // Lane notifier-join: the sound the display plays once when the alert arrives, or null.
+            'sound' => isset($r->sound) && is_string($r->sound) && $r->sound !== '' ? $r->sound : null,
         ];
+    }
+
+    /** Lane notifier-join: the columns of a queue read. The sound column is read when the box has it. */
+    private function queueColumns(): array
+    {
+        $columns = ['a.id', 'a.level', 'a.presentation', 'a.title', 'a.body', 'a.audience_kind', 'a.source', 'a.created_at'];
+        $this->sound ??= (bool) rescue(fn () => Schema::hasColumn('display_alerts', 'sound'), false, false);
+
+        return $this->sound ? [...$columns, 'a.sound'] : $columns;
     }
 
     /** A stored time as one instant with its zone, so every browser reads it the same way. */

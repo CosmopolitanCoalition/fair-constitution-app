@@ -2,6 +2,7 @@
 
 namespace App\Services\Notifier;
 
+use App\Services\Assistant\Voice\VoiceConfirm;
 use App\Services\Display\DisplayAlerts;
 use App\Services\Notifications\AppNotificationService;
 use App\Services\Notifier\Rules\FloodRule;
@@ -45,6 +46,12 @@ class Notifier
     /** @var array<string, bool> */
     private static array $ready = [];
 
+    /** Lane notifier-join: whether notifier_signals has its route column, for each connection. @var array<string, bool> */
+    private static array $routes = [];
+
+    /** Lane notifier-join: whether display_alerts has its sound column, for each connection. @var array<string, bool> */
+    private static array $sounds = [];
+
     public function __construct(
         private readonly AudienceMembers $members,
         private readonly NotifierSettings $settings,
@@ -63,12 +70,21 @@ class Notifier
     public static function reset(): void
     {
         self::$ready = [];
+        self::$routes = [];
+        self::$sounds = [];
         NotifierSettings::reset();
+        NotifierJoinSettings::reset();
     }
 
     /**
      * Raises one signal. Returns the signal id, or null on a box that has no notifier tables yet.
      * $options: room_id (the room the signal is about, for the room's quiet hours), by (the person who raised it).
+     *
+     * Lane notifier-join adds four options for the older callers that moved onto the notifier:
+     *   channels  the channels this signal uses, in place of the person's channels for the priority
+     *   own       the channels the caller shows itself (the display shows a ringing timer). They are recorded as sent, never held.
+     *   push      the phone notice of the caller: category, event, context and expires_seconds. The phone gets the words of that notice.
+     *   members   "officers": a household reaches its adults only. An organization always reaches its officers.
      */
     public function signal(string $source, string $audienceKind, ?string $audienceId, int $priority, string $title, string $body = '', ?string $key = null, array $options = []): ?string
     {
@@ -87,21 +103,33 @@ class Notifier
         }
         $key = $key !== null && trim($key) !== '' ? mb_substr(trim($key), 0, 120) : null;
         $roomId = isset($options['room_id']) && Str::isUuid((string) $options['room_id']) ? (string) $options['room_id'] : null;
-        $signal = $this->store([
+        // Lane notifier-join: the route of an older caller, kept on the signal so a held signal is sent the same way later.
+        $route = self::route($options);
+        $fields = [
             'kind' => 'signal', 'source' => mb_substr(trim($source) !== '' ? trim($source) : 'system', 0, 40),
             'audience_kind' => $audienceKind, 'audience_id' => $audienceKind === 'node' ? null : $audienceId,
             'priority' => $priority, 'correlation_key' => $key, 'title' => $title,
             'body' => trim($body) === '' ? null : mb_substr(trim($body), 0, 2000), 'room_id' => $roomId,
             'created_by' => isset($options['by']) && Str::isUuid((string) $options['by']) ? (string) $options['by'] : null,
-        ]);
-        $people = $this->members->of($audienceKind, $audienceKind === 'node' ? null : $audienceId);
+        ];
+        if ($route !== null && self::routesReady()) {
+            $fields['route'] = json_encode($route);
+        }
+        $signal = $this->store($fields);
+        if ($route !== null) {
+            // The route rides on the signal in this request also on a box whose table has no route column yet.
+            $signal->route = json_encode($route);
+        }
+        $members = in_array($options['members'] ?? 'all', AudienceMembers::MEMBERS, true) ? (string) ($options['members'] ?? 'all') : 'all';
+        $people = $this->members->of($audienceKind, $audienceKind === 'node' ? null : $audienceId, $members);
         if ($people === []) {
             return $signal->id;
         }
         $states = array_values($this->presence->states($people));
         $home = in_array('home', $states, true) ? 'home' : (count(array_unique($states)) === 1 && $states[0] === 'away' ? 'away' : 'unknown');
         foreach ($people as $userId) {
-            $case = new NotifierCase($signal->id, $userId, $priority, $title, $key, $roomId, $this->settings->channels($userId, $priority), $home);
+            $channels = $route !== null && isset($route['channels']) ? $route['channels'] : $this->settings->channels($userId, $priority);
+            $case = new NotifierCase($signal->id, $userId, $priority, $title, $key, $roomId, $channels, $home);
             foreach (self::RULES as $rule) {
                 app($rule)->apply($case);
             }
@@ -138,8 +166,10 @@ class Notifier
 
             return;
         }
+        // Lane notifier-join: a channel the caller shows itself is never held. The caller already shows it.
+        $own = self::routeOf($signal)['own'] ?? [];
         foreach ($c->channels as $channel) {
-            if ($c->holdUntil !== null) {
+            if ($c->holdUntil !== null && ! in_array($channel, $own, true)) {
                 $this->write($base + ['channel' => $channel, 'decision' => 'held', 'reason' => $c->holdReason, 'steps' => $c->steps, 'release_at' => $c->holdUntil]);
             } else {
                 $this->send($signal, $c->userId, $channel, $c->steps, 'sent', $c->key);
@@ -154,6 +184,19 @@ class Notifier
     private function send(object $signal, string $userId, string $channel, array $steps, string $reason, ?string $key): void
     {
         $base = ['signal_id' => $signal->id, 'user_id' => $userId, 'priority' => (int) $signal->priority, 'correlation_key' => $key, 'channel' => $channel];
+        // Lane notifier-join: the caller shows this channel itself, for example the display rings a timer. The record says so.
+        $route = self::routeOf($signal);
+        if (in_array($channel, $route['own'] ?? [], true)) {
+            $this->write($base + ['decision' => 'sent', 'reason' => 'shown_by_source', 'steps' => $steps]);
+
+            return;
+        }
+        // A caller that named its channels is never sent by another one, for example a timer whose owner turned its phone notice off.
+        if (isset($route['channels']) && ! in_array($channel, $route['channels'], true)) {
+            $this->write($base + ['decision' => 'dropped', 'reason' => 'not_named', 'steps' => $steps]);
+
+            return;
+        }
         if ($channel === 'screen') {
             if (! Schema::hasTable('display_alerts')) {
                 $this->write($base + ['decision' => 'dropped', 'reason' => 'no_screen', 'steps' => $steps]);
@@ -164,6 +207,11 @@ class Notifier
             $steps[] = ['rule' => 'screen', 'outcome' => $take ? 'takes_screen' : 'banner'];
             $level = (int) $signal->priority === 1 ? 'urgent' : ((int) $signal->priority === 2 && $signal->kind === 'signal' ? 'warning' : 'info');
             $alert = app(DisplayAlerts::class)->toPerson($userId, (string) $signal->title, (string) ($signal->body ?? ''), $level, $take ? 'full' : 'banner', 'notifier');
+            // Lane notifier-join: a P1 or P2 plays the notice sound of the voice-sounds lane on the display, unless the person turned sounds off.
+            $sound = $this->noticeSound($userId, (int) $signal->priority, $alert);
+            if ($sound !== null) {
+                $steps[] = ['rule' => 'sound', 'outcome' => $sound];
+            }
             $this->write($base + ['decision' => 'sent', 'reason' => $take ? 'takes_screen' : $reason, 'steps' => $steps, 'ref' => $alert]);
 
             return;
@@ -181,8 +229,10 @@ class Notifier
                 return;
             }
             $id = $this->write($base + ['decision' => 'sent', 'reason' => $reason, 'steps' => $steps]);
-            $phones = app(AppNotificationService::class)->toPerson($userId, 'notifier', 'ntf:'.$id, ['delivery_id' => $id],
-                (int) $signal->priority === 1 ? now()->addHour() : now()->addDay());
+            // Lane notifier-join: an older caller's phone notice keeps its own time to live. NotifierPush words it as before.
+            $expires = isset($route['push']['expires_seconds']) ? now()->addSeconds(max(60, (int) $route['push']['expires_seconds']))
+                : ((int) $signal->priority === 1 ? now()->addHour() : now()->addDay());
+            $phones = app(AppNotificationService::class)->toPerson($userId, 'notifier', 'ntf:'.$id, ['delivery_id' => $id], $expires);
             DB::table('notifier_deliveries')->where('id', $id)->update($phones > 0
                 ? ['ref' => (string) $phones, 'updated_at' => now()] : ['decision' => 'dropped', 'reason' => 'no_phone', 'ref' => '0', 'updated_at' => now()]);
 
@@ -427,5 +477,72 @@ class Notifier
     private static function instant(mixed $stored): ?string
     {
         return $stored === null ? null : Carbon::parse((string) $stored)->toIso8601String();
+    }
+
+    // ── Lane notifier-join: the route of an older caller, and the notice sound ──────────────────
+
+    /**
+     * The route the options name, or null when they name none. Unknown channels and categories are left out.
+     *
+     * @return array{channels?: list<string>, own?: list<string>, push?: array<string, mixed>}|null
+     */
+    private static function route(array $options): ?array
+    {
+        $route = [];
+        foreach (['channels', 'own'] as $field) {
+            if (isset($options[$field]) && is_array($options[$field])) {
+                $route[$field] = array_values(array_intersect(NotifierSettings::CHANNELS, array_map('strval', $options[$field])));
+            }
+        }
+        $push = $options['push'] ?? null;
+        $category = is_array($push) ? (string) ($push['category'] ?? '') : '';
+        if ($category !== '' && $category !== 'notifier' && $category !== 'test' && in_array($category, AppNotificationService::CATEGORIES, true)) {
+            $route['push'] = ['category' => $category, 'event' => mb_substr((string) ($push['event'] ?? ''), 0, 200),
+                'context' => is_array($push['context'] ?? null) ? $push['context'] : []];
+            if (isset($push['expires_seconds'])) {
+                $route['push']['expires_seconds'] = max(60, (int) $push['expires_seconds']);
+            }
+        }
+
+        return $route === [] ? null : $route;
+    }
+
+    /** @return array<string, mixed> the route stored on a signal, or an empty array */
+    public static function routeOf(object $signal): array
+    {
+        $raw = $signal->route ?? null;
+        if (! is_string($raw) || $raw === '') {
+            return [];
+        }
+        $route = json_decode($raw, true);
+
+        return is_array($route) ? $route : [];
+    }
+
+    /** True when notifier_signals has the route column. */
+    private static function routesReady(): bool
+    {
+        return self::$routes[DB::getDefaultConnection()] ??= Schema::hasColumn('notifier_signals', 'route');
+    }
+
+    /**
+     * Marks the display alert of a P1 or P2 with the notice sound. The display plays it once. A person
+     * who turned confirmation sounds off gets no sound. Returns what the record says, or null.
+     */
+    private function noticeSound(string $userId, int $priority, string $alertId): ?string
+    {
+        if (! in_array($priority, [1, 2], true)) {
+            return null;
+        }
+        $on = (bool) rescue(fn () => app(VoiceConfirm::class)->person($userId)['sounds'], true, false);
+        if (! $on) {
+            return 'sounds_off';
+        }
+        if (! (self::$sounds[DB::getDefaultConnection()] ??= Schema::hasColumn('display_alerts', 'sound'))) {
+            return null;
+        }
+        DB::table('display_alerts')->where('id', $alertId)->update(['sound' => 'notice']);
+
+        return 'notice';
     }
 }
