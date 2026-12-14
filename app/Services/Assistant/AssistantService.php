@@ -196,6 +196,10 @@ class AssistantService
         if ($act !== null && ($best === null || $act['at'] < (int) strpos($norm, $best['p']))) {
             $best = ['tool' => $act['tool'], 'p' => $act['p']];
         }
+        // Lane publish-tools (W-0647): "schedule the ..." sets the time of a post only when the words name a post ("reschedule the meeting" is not one).
+        if ($best !== null && $best['tool'] === 'ptl_schedule' && ! preg_match('/\bposts?\b/', $norm)) {
+            $best = null;
+        }
         // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
         $pageTool = null;
         if ($best !== null && $best['tool'] === 'show_page' && (\App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null
@@ -252,6 +256,8 @@ class AssistantService
             'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->words($userId, $best['tool'], $norm, $rest),
             // Lane content-tools (W-0640): the content tools read the project, the part, the shape and the language from the person's own words.
             'ctl_cut', 'ctl_translate', 'ctl_status', 'ctl_prepare' => ['text' => $message],
+            // Lane publish-tools (W-0647): the deck and post tools read the project, the note, the platform and the time from the person's own words.
+            'ptl_deck', 'ptl_drafts', 'ptl_schedule', 'ptl_queue' => ['text' => $message],
             default => [],
         };
 
@@ -489,6 +495,10 @@ class AssistantService
         // Lane content-tools (W-0640): the project is read from the words or from the project page in front, so the card shows its full name and every value.
         if (in_array($toolId, Content\ContentTools::TOOLS, true)) {
             $args = app(Content\ContentTools::class)->prepared($userId, $toolId, $args, $this->screen);
+        }
+        // Lane publish-tools (W-0647): the values are read from the words, the note or the project in front, so the card shows every value.
+        if (in_array($toolId, Publish\PublishTools::TOOLS, true)) {
+            $args = app(Publish\PublishTools::class)->prepared($userId, $toolId, $args, $this->screen);
         }
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
             return ['text' => $need, 'mode' => $mode, 'tool' => $toolId, 'denied' => null];
@@ -749,6 +759,10 @@ When the person tells you a lasting fact about themselves that will help later, 
             'ctl_translate' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'language' => ['type' => 'string', 'description' => 'The language to translate into, by its English name or its code, for example Spanish or es'], 'file' => ['type' => 'string', 'description' => 'The name of the caption file or transcript. Leave out for the newest caption file']],
             'ctl_status' => ['project' => ['type' => 'string', 'description' => 'The full name of one video project, or "this". Leave out for every project']],
             'ctl_prepare' => ['project' => ['type' => 'string', 'description' => 'The full name of the video project, or "this" for the project page in front. Leave out when the person has one project'], 'recording' => ['type' => 'string', 'description' => 'The name of the recording. Leave out for the newest recording']],
+            // Lane publish-tools (W-0647).
+            'ptl_deck' => ['concept' => ['type' => 'string', 'description' => 'What the deck is about, in the person\'s own words. Leave out when the deck is built from a note'], 'note' => ['type' => 'string', 'description' => 'The title of one of the person\'s notes to build from, or "this" for the note in front'], 'project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out to make a new project named from the concept']],
+            'ptl_drafts' => ['project' => ['type' => 'string', 'description' => 'The full name of the content project, or "this" for the project page in front. Leave out when the person has one project']],
+            'ptl_schedule' => ['platform' => ['type' => 'string', 'description' => 'The platform of the post, for example Mastodon or YouTube'], 'time' => ['type' => 'string', 'description' => 'When to publish, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'post' => ['type' => 'string', 'description' => 'A few words of the text of the post. Needed only when there is more than one draft for that platform']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {
