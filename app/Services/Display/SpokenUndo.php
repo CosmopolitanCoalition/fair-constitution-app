@@ -3,9 +3,12 @@
 namespace App\Services\Display;
 
 use App\Services\Assistant\RoomDevices;
+use App\Services\Credentials\CredentialAccess;
+use App\Services\Credentials\ServiceUses;
 use App\Services\Integrations\DeviceActions;
 use App\Services\Integrations\Integrations;
 use App\Services\Node\NodeChoices;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Lane layouts-undo (W-0735) - the state a spoken device, media or mode command is about to replace.
@@ -25,8 +28,11 @@ class SpokenUndo
     /** Words that send, post or spend something. Such an action cannot be taken back. */
     private const MESSAGE = '/^(?:send|text|message|email|mail|reply|post|publish|share|buy|order|purchase|pay|tip)\b/';
 
-    /** Words that change a device, the player or a mode. When the state is not read, the action is marked with no prior state. */
-    private const ACTION = '/^(?:turn|switch|set|dim|brighten|mute|unmute|play|pause|resume|stop|next|skip|previous|louder|quieter|fast forward|rewind|volume|lock|unlock|open the|close the|start|use|camera)\b/';
+    /**
+     * Words that change a device, the player or a mode. When the state is not read, the action is marked with no prior state.
+     * A step through the calendar or the mail list moves a page only. It is not an action.
+     */
+    private const ACTION = '/^(?!(?:next|previous|last) (?:week|month|day|message|email|mail)$)(?:turn|switch|set|dim|brighten|mute|unmute|play|pause|resume|stop|next|skip|previous|louder|quieter|fast forward|rewind|volume|lock|unlock|open the|close the|start|use|camera)\b/';
 
     public function __construct(
         private readonly Integrations $integrations,
@@ -159,7 +165,7 @@ class SpokenUndo
         if ($this->devices->find($userId, $tv !== null ? 'tv' : (string) $name) !== null) {
             return $unknown;
         }
-        $client = $this->integrations->client($userId, 'home_assistant');
+        $client = $this->quietClient($userId);
         if (! $client) {
             return $unknown;
         }
@@ -205,6 +211,31 @@ class SpokenUndo
         }
 
         return $unknown;
+    }
+
+    /**
+     * The Home Assistant client, or null when the use in force may not reach it. The read here comes
+     * before the command runs. A use that is not given is not refused here, so no refusal is noted
+     * for words that another command answers. The command itself refuses when it is the one that needs it.
+     */
+    private function quietClient(string $userId): ?\Illuminate\Http\Client\PendingRequest
+    {
+        $row = DB::table('user_integrations')->where('user_id', $userId)->where('provider', 'home_assistant')->first();
+        if (! $row || ! $row->enabled) {
+            return null;
+        }
+        $use = ServiceUses::current();
+        if (! ServiceUses::allows(json_decode((string) $row->config, true) ?: [], 'home_assistant', $use)) {
+            return null;
+        }
+        if (! empty($row->secret_id)) {
+            $secret = DB::table('user_secrets')->where('id', $row->secret_id)->first();
+            if ($secret && ! app(CredentialAccess::class)->mayUse($userId, $secret, $use)) {
+                return null;
+            }
+        }
+
+        return $this->integrations->client($userId, 'home_assistant');
     }
 
     /** Words as a spoken command gives them: lower case, letters, digits and single spaces. */

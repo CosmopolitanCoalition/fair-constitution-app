@@ -48,6 +48,9 @@ class SpokenLayouts
         if (UndoActions::replaying()) {
             return null;
         }
+        if (self::replyWaits($userId)) {
+            return null;
+        }
         if (preg_match('/^(?:undo|undo that|undo it|undo the last (?:thing|action|change)|take that back|reverse that)$/', $t)) {
             return $this->undo->undo($userId, $this->undoKey());
         }
@@ -91,7 +94,7 @@ class SpokenLayouts
      */
     public function around(string $userId, string $t, callable $command): ?string
     {
-        if (UndoActions::replaying() || ! $this->undo->ready()) {
+        if (UndoActions::replaying() || ! $this->undo->ready() || self::replyWaits($userId)) {
             return $command();
         }
         $before = rescue(fn () => $this->states->before($userId, $t), null, false);
@@ -106,6 +109,14 @@ class SpokenLayouts
         }
 
         return $said;
+    }
+
+    /** True when a mail reply waits for its words. It takes whatever is said next (VoiceCommands::mail), so those words are the reply. */
+    private static function replyWaits(string $userId): bool
+    {
+        $draft = Cache::get('jarvis:reply:'.$userId);
+
+        return is_array($draft) && array_key_exists('body', $draft) && $draft['body'] === null;
     }
 
     /** The layout these words ask for, or null. A layout word needs "layout", "screens", "view" or "split" with it. */
