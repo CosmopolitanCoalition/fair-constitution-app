@@ -30770,8 +30770,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. A resident files a challenge to an issued executive order. The order shows under review with the case link and stays in force. A finding against it sets the order to struck with the date and the case link; a finding for it returns it to issued. Only the seated panel decides. CourtPathsTest passes (4 tests). Remains: You have not walked it. An appeal outcome does not change the order back."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A resident files a challenge to an issued executive order. The order shows under review with the case link and stays in force. A finding against it sets the order to struck with the date and the case link; a finding for it returns it to issued. Only the seated panel decides. CourtPathsTest passes (4 tests).",
+      "remains": "You have not walked it. An appeal outcome does not change the order back.",
+      "operator_step": "Challenge an issued order on a demo place and file the opinion as the panel."
     },
     {
       "id": "W-0685",
@@ -30797,8 +30805,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. A case against an organization can end in a dissolution order from the panel. The organization is dissolved by the same closing steps as the voluntary path, and the entry shows as judicial with the case link. The intellectual property of a common good corporation stays public domain. CourtPathsTest passes. Remains: You have not walked it. An appeal outcome does not reverse a dissolution."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A case against an organization can end in a dissolution order from the panel. The organization is dissolved by the same closing steps as the voluntary path, and the entry shows as judicial with the case link. The intellectual property of a common good corporation stays public domain. CourtPathsTest passes.",
+      "remains": "You have not walked it. An appeal outcome does not reverse a dissolution.",
+      "operator_step": "File a dissolution case against a demo organization and decide it."
     },
     {
       "id": "W-0686",
@@ -30824,8 +30840,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. A passed alteration vote of the constituents changes the executive office through the existing executive services, at the time the conversion rule gives. A failed vote changes nothing. The office page shows the alteration, the vote and the effect date. ExecArticlesTest passes (15 tests). Remains: You have not walked it. When an executive election of the old shape is already pending, the passed alteration stays waiting and nothing applies it later; the fix is in the election service, which is yours. Alteration votes opened before this change are not applied."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A passed alteration vote of the constituents changes the executive office through the existing executive services, at the time the conversion rule gives. A failed vote changes nothing. The office page shows the alteration, the vote and the effect date. ExecArticlesTest passes (15 tests).",
+      "remains": "You have not walked it. When an executive election of the old shape is already pending, the passed alteration stays waiting and nothing applies it later; the fix is in the election service, which is yours. Alteration votes opened before this change are not applied.",
+      "operator_step": "Open an alteration vote on a demo place and close it as passed."
     },
     {
       "id": "W-0687",
@@ -30851,8 +30875,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. A member proposes the dissolution of the court (form F-LEG-044). Adoption uses the same threshold and chambers as the act that created the court. The court then shows dissolved, refuses new filings, closes its judge terms with the date, and lists its open cases as needing a new court. CourtPathsTest passes. Remains: You have not walked it. The open cases are listed only; nothing moves them. The vote path that applies the dissolution has no test of its own."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A member proposes the dissolution of the court (form F-LEG-044). Adoption uses the same threshold and chambers as the act that created the court. The court then shows dissolved, refuses new filings, closes its judge terms with the date, and lists its open cases as needing a new court. CourtPathsTest passes.",
+      "remains": "You have not walked it. The open cases are listed only; nothing moves them. The vote path that applies the dissolution has no test of its own.",
+      "operator_step": "Propose the dissolution of a demo court and adopt it."
     },
     {
       "id": "W-0688",
@@ -30878,8 +30910,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. One finding names one or several laws. Each law gets its own veto window and its own remedy window and is remedied alone. A finding with one law behaves as before. CourtChainTest passes (6 tests). Remains: You have not walked it. The older tracker buttons refuse a finding with several laws and point to the per-law controls."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "One finding names one or several laws. Each law gets its own veto window and its own remedy window and is remedied alone. A finding with one law behaves as before. CourtChainTest passes (6 tests).",
+      "remains": "You have not walked it. The older tracker buttons refuse a finding with several laws and point to the per-law controls.",
+      "operator_step": "File a finding that names two laws on a demo challenge."
     },
     {
       "id": "W-0689",
@@ -30986,8 +31026,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. When a session closes, the node drafts the minutes from the record: attendance, motions, votes with counts, acts. The Speaker adds an addendum and cannot change a count. A check lists any act with no published record. SessionMinutesAndRoomsTest passes (6 tests). Remains: You have not walked it. The draft reads every vote of the legislature to find those of one session, which is slow on a large chamber."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "When a session closes, the node drafts the minutes from the record: attendance, motions, votes with counts, acts. The Speaker adds an addendum and cannot change a count. A check lists any act with no published record. SessionMinutesAndRoomsTest passes (6 tests).",
+      "remains": "You have not walked it. The draft reads every vote of the legislature to find those of one session, which is slow on a large chamber.",
+      "operator_step": "Close a demo session and open the minutes form."
     },
     {
       "id": "W-0693",
@@ -31013,8 +31061,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. A person puts one nameless point on the Atlas in a coarse square near their residence and removes it at once. Squares with too few people are merged before anything shows. Organizations and nodes opt in the same way. AtlasBootTest passes (8 tests). Remains: You have not used it. The map settings page has no place picker for the node point."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A person puts one nameless point on the Atlas in a coarse square near their residence and removes it at once. Squares with too few people are merged before anything shows. Organizations and nodes opt in the same way. AtlasBootTest passes (8 tests).",
+      "remains": "You have not used it. The map settings page has no place picker for the node point.",
+      "operator_step": "Open /settings/map and select Put yourself on the map."
     },
     {
       "id": "W-0694",
@@ -31102,8 +31158,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. An officer of a legislature or a seated judge of a court adds, names, reorders and retires standing rooms (F-SPK-010). The rooms list shows them in that order. SessionMinutesAndRoomsTest passes. Remains: A custom room is listed and arranged only; it cannot be entered live yet. No court clerk office exists, so seated judges act for court rooms."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "An officer of a legislature or a seated judge of a court adds, names, reorders and retires standing rooms (F-SPK-010). The rooms list shows them in that order. SessionMinutesAndRoomsTest passes.",
+      "remains": "A custom room is listed and arranged only; it cannot be entered live yet. No court clerk office exists, so seated judges act for court rooms.",
+      "operator_step": "Add a room to a demo legislature on the rooms page."
     },
     {
       "id": "W-0697",
@@ -31129,8 +31193,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. An organization sets its board and group meetings public or private, default private, by a recorded act. Public lets a signed-out visitor open the board room and its record. OrgProceedingsTest passes (7 tests). Remains: You have not walked it. A household that chose public is readable by signed-in people only."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "An organization sets its board and group meetings public or private, default private, by a recorded act. Public lets a signed-out visitor open the board room and its record. OrgProceedingsTest passes (7 tests).",
+      "remains": "You have not walked it. A household that chose public is readable by signed-in people only.",
+      "operator_step": "Set a demo organization to public and open its board room signed out."
     },
     {
       "id": "W-0698",
@@ -31191,8 +31263,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. An organization or a household decides motions and holds recorded meetings under its own rule: majority, supermajority or unanimity (F-ORG-012, 013, 014). A dispute between members is heard by members the body names; the page says it is not a court. OrgProceedingsTest passes. Remains: You have not walked it. A refused filing writes the motion or dispute text into the audit row. Under two household presets any one adult can change the proceeding rules alone. No menu entry leads to the page."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "An organization or a household decides motions and holds recorded meetings under its own rule: majority, supermajority or unanimity (F-ORG-012, 013, 014). A dispute between members is heard by members the body names; the page says it is not a court. OrgProceedingsTest passes.",
+      "remains": "You have not walked it. A refused filing writes the motion or dispute text into the audit row. Under two household presets any one adult can change the proceeding rules alone. No menu entry leads to the page.",
+      "operator_step": "Propose a motion in a demo organization."
     },
     {
       "id": "W-0700",
@@ -31307,8 +31387,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. Five new forms on the existing ledger. A revenue stream with its levy, and a borrowing, exist only after their bill is enacted. A resident or an organization files a tax return; the amount is computed from the enacted rate and paid to the treasury. A borrowing is never drawn beyond the act. A grant is awarded and paid only inside its budget line. A public page /public-finance/{place} shows streams, budget lines, borrowings and awards, and never a return. PublicFinanceTest passes (8 tests). Remains: You have not used it. A department board cannot decide grants yet. The schedule of a finance bill is fixed when filed: a floor amendment does not change it. A withdrawn bill leaves its schedule pending. No menu entry leads to the page."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Five new forms on the existing ledger. A revenue stream with its levy, and a borrowing, exist only after their bill is enacted. A resident or an organization files a tax return; the amount is computed from the enacted rate and paid to the treasury. A borrowing is never drawn beyond the act. A grant is awarded and paid only inside its budget line. A public page /public-finance/{place} shows streams, budget lines, borrowings and awards, and never a return. PublicFinanceTest passes (8 tests).",
+      "remains": "You have not used it. A department board cannot decide grants yet. The schedule of a finance bill is fixed when filed: a floor amendment does not change it. A withdrawn bill leaves its schedule pending. No menu entry leads to the page.",
+      "operator_step": "Open /public-finance/ with a place address and read the page."
     },
     {
       "id": "W-0704",
@@ -31361,8 +31449,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. A translation memory for public records. A published record is queued for each chosen language; a resumable job fills it part by part; the reader sees the translation with a machine translated or reviewed mark and a show original control. The original is always the legal text. The operator page is /settings/record-translation. RecordTranslationTest passes (10 tests). Remains: No translation engine is connected, so nothing is translated yet and the page says so. Records published before a language was chosen are not queued."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A translation memory for public records. A published record is queued for each chosen language; a resumable job fills it part by part; the reader sees the translation with a machine translated or reviewed mark and a show original control. The original is always the legal text. The operator page is /settings/record-translation. RecordTranslationTest passes (10 tests).",
+      "remains": "No translation engine is connected, so nothing is translated yet and the page says so. Records published before a language was chosen are not queued.",
+      "operator_step": "Connect a model for translation, choose languages at /settings/record-translation."
     },
     {
       "id": "W-0706",
@@ -31388,8 +31484,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. Place milestones are awarded once per place with a date and no person, and shown on a milestone wall. Personal economy achievements are private unless the person shows one. A resumable sweep awards past milestones. PlaceMilestonesTest passes (7 tests). Remains: You have not seen the wall. Four achievements are listed as earnable but nothing awards them yet. The nightly sweep reads its source tables in full, which may be slow on Defiant. No link leads to the wall from the place page."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Place milestones are awarded once per place with a date and no person, and shown on a milestone wall. Personal economy achievements are private unless the person shows one. A resumable sweep awards past milestones. PlaceMilestonesTest passes (7 tests).",
+      "remains": "You have not seen the wall. Four achievements are listed as earnable but nothing awards them yet. The nightly sweep reads its source tables in full, which may be slow on Defiant. No link leads to the wall from the place page.",
+      "operator_step": "Open the milestone wall of a demo place."
     },
     {
       "id": "W-0707",
@@ -31415,8 +31519,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. Each court names the court of its nearest ancestor place that has a seated court. An appeal opens in that court with both cases linked. The court page shows Appeals go to and Appeals come from. A command links existing courts in bounded batches. CourtChainTest passes. Remains: With no court above, the same court hears the appeal en banc, as your ruling of 2026-09-13 says; the refusal in the work row was not built for that reason. The link command has not run on Defiant."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Each court names the court of its nearest ancestor place that has a seated court. An appeal opens in that court with both cases linked. The court page shows Appeals go to and Appeals come from. A command links existing courts in bounded batches. CourtChainTest passes.",
+      "remains": "With no court above, the same court hears the appeal en banc, as your ruling of 2026-09-13 says; the refusal in the work row was not built for that reason. The link command has not run on Defiant.",
+      "operator_step": "Run the court link command when the box is quiet, then open a court page."
     },
     {
       "id": "W-0708",
@@ -31477,8 +31589,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. A child place that never amended a setting now reads the value of its nearest ancestor that did. No child row is rewritten. The settings page shows own or from the ancestor. The stipend run pays the reached floor. SettingReachTest passes (8 tests). Remains: You have not walked it. Defiant has no past setting changes, so its backfill has nothing to do. The seat band settings read through an older path still use the own row."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A child place that never amended a setting now reads the value of its nearest ancestor that did. No child row is rewritten. The settings page shows own or from the ancestor. The stipend run pays the reached floor. SettingReachTest passes (8 tests).",
+      "remains": "You have not walked it. Defiant has no past setting changes, so its backfill has nothing to do. The seat band settings read through an older path still use the own row.",
+      "operator_step": "Amend a setting at a demo root and open the settings page of a child."
     },
     {
       "id": "W-0710",
@@ -31504,8 +31624,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. After a passed disintermediation a resumable job closes the middle layer: its legislature, executive and court refuse new business, judge appointments end, and each former child place receives a marked copy of the laws, orders and records. An open case waits and moves only by an order of the justices (F-JDG-021). One page shows each step. MiddleLayerClosingTest passes (4 tests). Remains: You have not walked it. Seat sizes are not recomputed after the tree change: that is in the districting engine, which is yours. Pending clock timers of the closed layer are not cancelled and fail when they fire. A moved case that already had a panel cannot be given a new panel."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "After a passed disintermediation a resumable job closes the middle layer: its legislature, executive and court refuse new business, judge appointments end, and each former child place receives a marked copy of the laws, orders and records. An open case waits and moves only by an order of the justices (F-JDG-021). One page shows each step. MiddleLayerClosingTest passes (4 tests).",
+      "remains": "You have not walked it. Seat sizes are not recomputed after the tree change: that is in the districting engine, which is yours. Pending clock timers of the closed layer are not cancelled and fail when they fire. A moved case that already had a panel cannot be given a new panel.",
+      "operator_step": "Pass a disintermediation on a demo tree and open its closing page."
     },
     {
       "id": "W-0711",
@@ -31612,8 +31740,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. A member proposes, amends or repeals an additional article (form F-LEG-040). With constituent places it needs the constituent supermajority; with none, the supermajority of the legislature. An adopted article is a versioned text with full history on a public page. A proposal that contradicts a hard rule is refused. ExecArticlesTest passes. Remains: You have not walked it. Only the declared provisions of an article are checked against the hard rules; free text cannot be checked. Comments in older code name F-LEG-040 for a currency form that was never registered. No menu entry leads to the articles page."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A member proposes, amends or repeals an additional article (form F-LEG-040). With constituent places it needs the constituent supermajority; with none, the supermajority of the legislature. An adopted article is a versioned text with full history on a public page. A proposal that contradicts a hard rule is refused. ExecArticlesTest passes.",
+      "remains": "You have not walked it. Only the declared provisions of an article are checked against the hard rules; free text cannot be checked. Comments in older code name F-LEG-040 for a currency form that was never registered. No menu entry leads to the articles page.",
+      "operator_step": "Propose an article on a demo place."
     },
     {
       "id": "W-0715",
@@ -31639,8 +31775,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. A powers page per place lists each joint and reserved power and whether this place may use it. A declaration of war (F-LEG-045) is refused below the encompassing level and needs the supermajority in each chamber. A military allocation (F-LEG-046) ends no later than the legislative term. PowersAndAgeOfMajorityTest passes (10 tests). Remains: You have not walked it. There is no peace or repeal act. The other powers are listed as data only."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A powers page per place lists each joint and reserved power and whether this place may use it. A declaration of war (F-LEG-045) is refused below the encompassing level and needs the supermajority in each chamber. A military allocation (F-LEG-046) ends no later than the legislative term. PowersAndAgeOfMajorityTest passes (10 tests).",
+      "remains": "You have not walked it. There is no peace or repeal act. The other powers are listed as data only.",
+      "operator_step": "Open the powers page of a demo place."
     },
     {
       "id": "W-0716",
@@ -31666,8 +31810,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. The age of majority is a setting, default 18, changed by an act of an encompassing place (F-LEG-047). A household member under that age is marked a minor. Voting and candidacy do not read it; a test pins that. PowersAndAgeOfMajorityTest passes. Remains: The bound of 16 to 21 was chosen by the desk; your answer in the rubric sets the final bound. You have not walked it."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The age of majority is a setting, default 18, changed by an act of an encompassing place (F-LEG-047). A household member under that age is marked a minor. Voting and candidacy do not read it; a test pins that. PowersAndAgeOfMajorityTest passes.",
+      "remains": "The bound of 16 to 21 was chosen by the desk; your answer in the rubric sets the final bound. You have not walked it.",
+      "operator_step": "Answer the rubric question on the age bound."
     },
     {
       "id": "W-0717",
@@ -31720,8 +31872,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. The map background is a choice: the local file, a web map service the operator enters, or both. No service address ships as a default. AtlasBootTest passes. Remains: Three map pages keep their own background code and do not follow the choice. The app sends no page security policy, so the service host is not named in one."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The map background is a choice: the local file, a web map service the operator enters, or both. No service address ships as a default. AtlasBootTest passes.",
+      "remains": "Three map pages keep their own background code and do not follow the choice. The app sends no page security policy, so the service host is not named in one.",
+      "operator_step": "At /settings/map choose a web map service and open a map."
     },
     {
       "id": "W-0719",
@@ -31817,8 +31977,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. Opening a place that waits to boot raises that one item in the queue; the page shows starting now and turns ready. A bound per person per minute stops queue starving. AtlasBootTest passes. Remains: It has not been seen on a place that waits. A reviewer saw a possible fault in the older queue claim query; it is not verified."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Opening a place that waits to boot raises that one item in the queue; the page shows starting now and turns ready. A bound per person per minute stops queue starving. AtlasBootTest passes.",
+      "remains": "It has not been seen on a place that waits. A reviewer saw a possible fault in the older queue claim query; it is not verified.",
+      "operator_step": "Open a place that has not booted."
     },
     {
       "id": "W-0722",
