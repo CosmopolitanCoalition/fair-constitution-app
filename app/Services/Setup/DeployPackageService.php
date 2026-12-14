@@ -84,7 +84,8 @@ class DeployPackageService
             'BRANCH'      => 'main',
             'GAME_MODE'   => GameMode::current() ?? GameMode::PRODUCTION,
             'NGINX_PORT'  => (string) (env('NGINX_HOST_PORT') ?: 8080),
-            'PG_PORT'     => (string) (env('POSTGRES_HOST_PORT') ?: 5432),
+            // Lane sec-box (W-0659): the setting may carry the local address ("127.0.0.1:5432"). Only the port goes into the package.
+            'PG_PORT'     => (string) (preg_replace('/^.*:/', '', (string) env('POSTGRES_HOST_PORT')) ?: 5432),
             'VITE_PORT'   => (string) (env('VITE_HOST_PORT') ?: 5173),
         ];
     }

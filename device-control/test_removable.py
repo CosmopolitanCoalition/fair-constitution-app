@@ -5,6 +5,8 @@ no drive is mounted and no radio is touched. Pins: a drive is listed, mounted re
 a malformed drive id or device address is refused before any tool runs; a call that names another
 display is refused; a call without the token is refused; a guest cannot pair unless the household
 allowed it, and a guest connects only a paired speaker."""
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -225,6 +227,30 @@ class TokenTest(unittest.TestCase):
         code, out = self.post({"X-Device-Token": "test-token-value"})
         self.assertEqual(code, 200, out)
         self.assertEqual([d["id"] for d in out["drives"]], ["sdb1"])
+
+    # Lane sec-box (W-0659): an empty or missing token file never lets a call through.
+    def test_an_empty_token_file_refuses_a_call_with_no_token(self):
+        with open(os.path.join(self.conf, "token"), "w") as f:
+            f.write("")
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            self.assertEqual(self.post({})[0], 401)
+            self.assertEqual(self.post({"X-Device-Token": ""})[0], 401)
+        self.assertEqual(self.box.calls, [])
+        self.assertIn("refused: no valid token", log.getvalue())
+
+    def test_a_missing_token_file_refuses_every_call(self):
+        os.unlink(os.path.join(self.conf, "token"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.post({"X-Device-Token": "test-token-value"})[0], 401)
+        self.assertEqual(self.box.calls, [])
+
+    def test_the_refusal_record_never_holds_the_token(self):
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            self.assertEqual(self.post({"X-Device-Token": "wrong-guess"})[0], 401)
+        self.assertNotIn("wrong-guess", log.getvalue())
+        self.assertNotIn("test-token-value", log.getvalue())
 
 
 if __name__ == "__main__":

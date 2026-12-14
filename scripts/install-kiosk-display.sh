@@ -26,6 +26,9 @@ CONF_NAME=kiosk.conf
 LAUNCHER=/usr/local/bin/statecraft-kiosk-browser
 UNIT=/etc/systemd/system/statecraft-kiosk.service
 PAM=/etc/pam.d/statecraft-kiosk
+# Lane sec-box (W-0659): the browser rules of the display. Chromium and Google Chrome read these folders.
+POLICY_NAME=statecraft-kiosk.json
+POLICY_DIRS="/etc/chromium/policies/managed /etc/chromium-browser/policies/managed /etc/opt/chrome/policies/managed"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'install-kiosk-display: %s\n' "$*" >&2; exit 1; }
@@ -53,6 +56,7 @@ if [ "$mode" = remove ]; then
     systemctl disable --now statecraft-kiosk.service >/dev/null 2>&1 || true
   fi
   rm -f "$root$UNIT" "$root$PAM" "$root$LAUNCHER"
+  for d in $POLICY_DIRS; do rm -f "$root$d/$POLICY_NAME"; done
   if [ -z "$stage" ] && command -v systemctl >/dev/null 2>&1; then systemctl daemon-reload || true; fi
   say "The display session is removed. The settings file and the display account are kept."
   say "Remove the device on the node too: Settings, Apps and devices."
@@ -75,6 +79,8 @@ kiosk_user=$(setting KIOSK_USER "$source_conf")
 browser=$(setting BROWSER "$source_conf")
 install_packages=$(setting INSTALL_PACKAGES "$source_conf")
 replace_dm=$(setting REPLACE_DISPLAY_MANAGER "$source_conf")
+lock_browser=$(setting LOCK_BROWSER "$source_conf")
+[ -n "$lock_browser" ] || lock_browser=yes
 [ -n "$layout" ] || layout=standard
 [ -n "$kiosk_user" ] || kiosk_user=statecraft-kiosk
 [ -n "$install_packages" ] || install_packages=yes
@@ -83,6 +89,7 @@ replace_dm=$(setting REPLACE_DISPLAY_MANAGER "$source_conf")
 [ -n "$node_url" ] || fail "NODE_URL is not set in $source_conf"
 printf '%s' "$node_url" | grep -Eq '^https?://[A-Za-z0-9._-]+(:[0-9]+)?$' || fail "NODE_URL must look like https://node.example or http://192.0.2.10:8080, with no path. It is: $node_url"
 case "$layout" in standard|car) ;; *) fail "LAYOUT must be standard or car. It is: $layout" ;; esac
+case "$lock_browser" in yes|no) ;; *) fail "LOCK_BROWSER must be yes or no. It is: $lock_browser" ;; esac
 printf '%s' "$kiosk_user" | grep -Eq '^[a-z_][a-z0-9_-]{0,30}$' || fail "KIOSK_USER is not a valid account name: $kiosk_user"
 
 # 1. The settings file in its fixed place.
@@ -127,12 +134,27 @@ if [ -z "$stage" ]; then
 fi
 
 # 3. The display account. It is made only when it is absent.
+# Lane sec-box (W-0659): the account has no login shell and a home folder only it can read.
+# The display service starts the browser directly, so it needs no shell.
+no_shell=/usr/sbin/nologin
+for s in /usr/sbin/nologin /sbin/nologin /bin/false; do
+  if [ -x "$s" ]; then no_shell="$s"; break; fi
+done
 if [ -z "$stage" ]; then
   if ! id -u "$kiosk_user" >/dev/null 2>&1; then
-    useradd --create-home --shell /bin/sh --comment "Statecraft display" "$kiosk_user"
+    useradd --create-home --shell "$no_shell" --comment "Statecraft display" "$kiosk_user"
     passwd -l "$kiosk_user" >/dev/null 2>&1 || true
-    say "Account made: $kiosk_user (no password, cannot sign in by hand)"
+    say "Account made: $kiosk_user (no password, no shell, cannot sign in by hand)"
+  else
+    # An account that was there before is not changed. Its shell is reported, so the owner can decide.
+    shell_now=$(getent passwd "$kiosk_user" | cut -d: -f7)
+    case "$shell_now" in
+      */nologin|*/false) ;;
+      *) say "Note: the account $kiosk_user has the shell $shell_now. A display account needs none: sudo usermod -s $no_shell $kiosk_user" ;;
+    esac
   fi
+  home_dir=$(getent passwd "$kiosk_user" | cut -d: -f6)
+  if [ -n "$home_dir" ] && [ -d "$home_dir" ] && [ "$home_dir" != / ]; then chmod 700 "$home_dir"; fi
   for g in video input render audio; do
     if getent group "$g" >/dev/null 2>&1; then usermod -aG "$g" "$kiosk_user"; fi
   done
@@ -181,6 +203,38 @@ exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" \
 LAUNCH
 chmod 755 "$root$LAUNCHER"
 say "Start program: $root$LAUNCHER"
+
+# 4b. Lane sec-box (W-0659): the browser rules. They turn off the developer tools, the print
+# dialog, downloads, the file chooser, private and guest windows, and the file, view-source and
+# browser-internal addresses. They apply to every Chromium and Chrome on this box, so a box that
+# is also a desktop computer sets LOCK_BROWSER=no.
+for d in $POLICY_DIRS; do
+  if [ "$lock_browser" = yes ]; then
+    mkdir -p "$root$d"
+    cat > "$root$d/$POLICY_NAME" <<'POLICY'
+{
+  "DeveloperToolsAvailability": 2,
+  "PrintingEnabled": false,
+  "DownloadRestrictions": 3,
+  "AllowFileSelectionDialogs": false,
+  "IncognitoModeAvailability": 1,
+  "BrowserGuestModeEnabled": false,
+  "BrowserAddPersonEnabled": false,
+  "BrowserSignin": 0,
+  "SyncDisabled": true,
+  "PasswordManagerEnabled": false,
+  "TaskManagerEndProcessEnabled": false,
+  "EditBookmarksEnabled": false,
+  "ExternalProtocolDialogShowAlwaysOpenCheckbox": false,
+  "URLBlocklist": ["file://*", "view-source:*", "chrome://*", "chrome-untrusted://*", "devtools://*", "chrome-extension://*", "javascript://*", "mailto:*", "tel:*", "sms:*", "ssh:*", "ftp://*"]
+}
+POLICY
+    chmod 644 "$root$d/$POLICY_NAME"
+  else
+    rm -f "$root$d/$POLICY_NAME"
+  fi
+done
+if [ "$lock_browser" = yes ]; then say "Browser rules: $POLICY_NAME in each browser policy folder"; else say "Browser rules: off (LOCK_BROWSER=no)"; fi
 
 # 5. The sign-in rules of the display session, and the service that owns the first screen.
 mkdir -p "$root$(dirname "$PAM")" "$root$(dirname "$UNIT")"

@@ -75,10 +75,13 @@ services:
     container_name: cga_ha_haproxy
     volumes:
       - ./docker/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    # Lane sec-box (W-0659): the database endpoints and the dashboard bind the local address
+    # by default. A lab that spreads the cluster over two machines sets HA_BIND_ADDRESS to the
+    # address of its private lab network, never to a public address.
     ports:
-      - "${HA_PG_WRITE_PORT:-5440}:5432" # app write endpoint (current primary)
-      - "${HA_PG_READ_PORT:-5441}:5433"  # app read endpoint (hot standbys)
-      - "${HA_STATS_PORT:-7000}:7000"    # HAProxy stats dashboard
+      - "${HA_BIND_ADDRESS:-127.0.0.1}:${HA_PG_WRITE_PORT:-5440}:5432" # app write endpoint (current primary)
+      - "${HA_BIND_ADDRESS:-127.0.0.1}:${HA_PG_READ_PORT:-5441}:5433"  # app read endpoint (hot standbys)
+      - "${HA_BIND_ADDRESS:-127.0.0.1}:${HA_STATS_PORT:-7000}:7000"    # HAProxy stats dashboard
     depends_on: [patroni1, patroni2]
     networks: [ha]
 

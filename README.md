@@ -52,23 +52,31 @@ first run.
 
 - **Windows / Mac:** install [Docker Desktop](https://www.docker.com/products/docker-desktop/),
   open it, and wait until it says **Engine running**.
-- **Linux / Raspberry Pi:** `curl -fsSL https://get.docker.com | sh`, then
+- **Linux / Raspberry Pi:** install Docker Engine from the signed package source for your
+  system, as shown at https://docs.docker.com/engine/install/ . Then
   `sudo usermod -aG docker $USER` and log out and back in.
 
 **Step 2 — run the start command for your system.** It downloads the app, starts it, and opens
 the setup page when it's ready. The first run builds everything — give it 10–30 minutes; later
 starts take seconds.
 
+The start command is a script file. Download it, read it, then run it. Nothing from the
+network runs before you have read it.
+
 **Windows 10 / 11** — open PowerShell (press **Start**, type `PowerShell`, press **Enter**) and paste:
 
 ```powershell
-irm https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.ps1 | iex
+irm https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.ps1 -OutFile get-started.ps1
+notepad get-started.ps1
+powershell -ExecutionPolicy Bypass -File .\get-started.ps1
 ```
 
 **macOS / Linux / Raspberry Pi** — open Terminal and paste:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh | bash
+curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh
+less get-started.sh
+bash get-started.sh
 ```
 
 *Already downloaded the code yourself (ZIP or `git clone`)? Run the same script from inside

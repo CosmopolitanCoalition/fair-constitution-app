@@ -33,7 +33,8 @@ return [
     'admin_token' => env('MATRIX_ADMIN_TOKEN'),
 
     // The host port Synapse is published on (dev convenience / curl checks). Behind nginx in prod.
-    'host_port' => (int) env('MATRIX_HOST_PORT', 8008),
+    // Lane sec-box (W-0659): the setting may carry the local address ("127.0.0.1:8008"); only the port is kept.
+    'host_port' => (int) preg_replace('/^.*:/', '', (string) env('MATRIX_HOST_PORT', '8008')),
 
     // .well-known delegation (served dynamically by WellKnownController — nginx cannot env-substitute).
     // m.server must name where the federation API is reachable: the CGA nginx, which proxies /_matrix/.
