@@ -131,6 +131,8 @@ Route::middleware(['api.key:assistant:voice', \App\Http\Middleware\AttachVoiceCo
 Route::middleware('api.key:assistant:voice')->post('/assistant/wake-words', [\App\Http\Controllers\Personal\VoiceSoundsController::class, 'reportWakeWords'])->middleware('throttle:30,1,jv-vsn-wake');
 // Scheduled routine runs the room has not read aloud yet. Each is handed out once.
 Route::middleware('api.key:assistant:voice')->post('/assistant/routines/unspoken', [\App\Http\Controllers\Personal\RoutinesController::class, 'unspoken']);
+// Lane notifier (W-0736): the notifier lines the room has not said yet. Each is handed out once.
+Route::middleware(['api.key:assistant:voice', 'throttle:120,1,ntf-api-unspoken'])->post('/assistant/notifier/unspoken', [\App\Http\Controllers\Personal\NotifierController::class, 'unspoken']);
 
 // A build session asks for a yes and polls for it. Deciding happens on the owner's screen or by voice.
 Route::middleware('api.key:approvals:request')->group(function () {

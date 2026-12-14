@@ -286,6 +286,8 @@ test('each menu is made from the rows', () => {
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17); // lane media-worker (W-0633) added /node/media-worker
     // Lane media-worker (W-0633): the media worker page is the seventeenth.
     assert.equal(SETTINGS_NAV.length, 38);
+    // Lane notifier (W-0736): the Notifier page is the thirty-seventh item.
+    assert.equal(SETTINGS_NAV.length, 37);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
 

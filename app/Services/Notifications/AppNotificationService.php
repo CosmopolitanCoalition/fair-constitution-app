@@ -27,7 +27,9 @@ class AppNotificationService
     public const PUBLIC_CLOCKS = ['CLK-01', 'CLK-02', 'CLK-03', 'CLK-04', 'CLK-18', 'CLK-21', 'CLK-22'];
 
     /** Every category the outbox takes. */
-    public const CATEGORIES = ['test', 'invitations', 'messages', 'clocks', 'calls', 'reminders'];
+    public const CATEGORIES = ['test', 'invitations', 'messages', 'clocks', 'calls', 'reminders',
+        // Lane notifier (W-0736): a signal of the one notifier. The notifier applies quiet hours itself.
+        'notifier'];
 
     /** Categories a single device can switch off on its own. The other switches belong to the person. */
     public const DEVICE_SWITCHES = ['invitations', 'messages', 'clocks'];
@@ -241,6 +243,10 @@ class AppNotificationService
         $context = json_decode($delivery->context, true, flags: JSON_THROW_ON_ERROR);
         if ($delivery->category === 'calls') {
             return $this->callPayload($device, $context);
+        }
+        // Lane notifier (W-0736): a signal of the one notifier is checked again and worded by NotifierPush.
+        if ($delivery->category === 'notifier') {
+            return app(\App\Services\Notifier\NotifierPush::class)->payload($delivery, $device, $context);
         }
         // Lane timers (W-0623): the ring of a timer is worded and checked again by TimerNotice.
         if ($delivery->category === 'reminders' && isset($context['timer_id'])) {

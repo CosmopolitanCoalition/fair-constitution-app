@@ -281,3 +281,5 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('broadcast_
     ->name('broadcast-schedules')->everyMinute()->withoutOverlapping(5)->onOneServer();
 // Lane brain-voices (W-0744): a person's local model is kept loaded while a voice display of their household runs. Each person's interval decides; only a server on their own network is called.
 Schedule::command('assistant:keep-local-loaded')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Lane notifier (W-0736): held signals, flood summaries and digests that are due are sent. Nothing held means one small indexed read.
+Schedule::command('notifier:release')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
