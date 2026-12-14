@@ -90,7 +90,7 @@ const answerWord = a => a === 'agree' ? t('c_personal.htb_answer_agree') : a ===
                             <span>{{ c.name }} · {{ t('c_personal.htb_lives_on', { node: c.node }) }}</span>
                             <label class="cluster">
                                 <span class="muted">{{ t('c_personal.htb_role') }}</span>
-                                <select v-model="roles[c.link_id]" class="select">
+                                <select :value="roles[c.link_id] || 'adult'" class="select" @change="roles[c.link_id] = $event.target.value">
                                     <option value="adult">{{ t('c_personal.hh_role_adult') }}</option>
                                     <option value="child">{{ t('c_personal.hh_role_child') }}</option>
                                 </select>

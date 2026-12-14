@@ -106,6 +106,12 @@ class HouseholdAcross
                 'link_wire_id' => (string) $link->wire_id, 'created_at' => now()]);
         }
         $this->links->writeEvent((string) $link->wire_id, 'household_member', $by, null, ['role' => $role]);
+        // An adult who joins while a proposal is open must also agree to it, the same as a new local adult. Their node is owed it.
+        if ($role === 'adult') {
+            foreach (DB::table('household_proposals')->where('household_id', $householdId)->where('status', 'open')->orderBy('created_at')->limit(self::LIST_LIMIT)->pluck('id') as $pid) {
+                $this->announce((string) $pid);
+            }
+        }
 
         return null;
     }
@@ -192,6 +198,12 @@ class HouseholdAcross
         if (! $this->ready()) {
             return [503, ['state' => 'not_ready']];
         }
+        // Each named field is text. A list in its place is refused here, before any field is read.
+        foreach (['type', 'proposal_id', 'link_wire_id', 'answer', 'act', 'status'] as $field) {
+            if (isset($body[$field]) && ! is_string($body[$field])) {
+                return [422, ['state' => 'invalid']];
+            }
+        }
         if (! Str::isUuid((string) ($body['proposal_id'] ?? '')) || ! Str::isUuid((string) ($body['link_wire_id'] ?? ''))) {
             return [422, ['state' => 'invalid']];
         }
@@ -233,10 +245,11 @@ class HouseholdAcross
         if (! $told) {
             return [404, ['state' => 'not_found']];
         }
-        if ($p->status !== 'open') {
-            return [409, ['state' => 'closed', 'result' => (string) $p->status]];
-        }
         $before = DB::table('household_proposal_answers')->where('proposal_id', $p->id)->where('remote_member_id', $member->id)->first();
+        if ($p->status !== 'open') {
+            // "counted" is true when this same answer was recorded before the proposal closed and is now sent again.
+            return [409, ['state' => 'closed', 'result' => (string) $p->status, 'counted' => $before !== null && $before->answer === $answer]];
+        }
         if ($before !== null) {
             return $before->answer === $answer ? [200, ['state' => 'open']] : [409, ['state' => 'already_answered']];
         }
@@ -306,7 +319,8 @@ class HouseholdAcross
         }
         $held = $this->heldBecause($member);
         if ($held !== null) {
-            DB::table('household_proposal_deliveries')->where('id', $id)->update(['held' => $held, 'updated_at' => now()]);
+            // A link that ended does not start again, so nothing more is owed under it. A missing grant can be given later, so that message stays owed.
+            DB::table('household_proposal_deliveries')->where('id', $id)->update(['held' => $held, 'updated_at' => now()] + ($held === 'no_link' ? ['owed' => null] : []));
 
             return false;
         }
@@ -466,7 +480,7 @@ class HouseholdAcross
 
             return false;
         }
-        [$status, $state, $result] = $answer;
+        [$status, $state, $result, $counted] = $answer;
         if ($status >= 200 && $status < 300) {
             $update = ['owed' => null, 'updated_at' => now()];
             if (in_array($state, ['done', 'refused', 'failed'], true)) {
@@ -478,11 +492,12 @@ class HouseholdAcross
         }
         if ($state === 'closed') {
             // The proposal closed before this answer arrived. The other node refused the answer. Its result stands.
+            // When the other node says this same answer was already counted, the first send arrived and only its reply was lost.
             DB::table('household_remote_votes')->where('id', $id)->update(['owed' => null,
                 'status' => in_array($result, ['done', 'refused', 'failed'], true) ? $result : 'failed',
-                'result_note' => 'The proposal was already closed when your answer arrived. Your answer was not counted.', 'updated_at' => now()]);
+                'result_note' => $counted ? null : 'The proposal was already closed when your answer arrived. Your answer was not counted.', 'updated_at' => now()]);
 
-            return false;
+            return $counted;
         }
         if (in_array($state, ['not_found', 'no_link', 'not_adult', 'already_answered', 'invalid'], true)) {
             DB::table('household_remote_votes')->where('id', $id)->update(['owed' => null, 'status' => 'failed',
@@ -577,13 +592,18 @@ class HouseholdAcross
 
     /**
      * Posts one signed message to a trusted node. Returns the HTTP status, the "state" and the
-     * "result" of the answer, or null when the node was not reached.
+     * "result" of the answer and whether it says "counted", or null when the node was not reached.
+     * Nothing is sent while links to other nodes are switched off on this node.
      *
-     * @return array{0: int, 1: string, 2: string}|null
+     * @return array{0: int, 1: string, 2: string, 3: bool}|null
      */
     private function tell(string $serverId, array $payload): ?array
     {
         try {
+            if (! Schema::hasTable('instance_settings') || ! Schema::hasColumn('instance_settings', 'federation_enabled')
+                || ! (bool) DB::table('instance_settings')->whereNull('deleted_at')->value('federation_enabled')) {
+                return null;
+            }
             $peer = FederationPeer::query()->where('server_id', $serverId)->first();
             if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
                 return null;
@@ -592,7 +612,7 @@ class HouseholdAcross
             $state = $response->json('state');
             $result = $response->json('result');
 
-            return [$response->status(), is_string($state) ? $state : '', is_string($result) ? $result : ''];
+            return [$response->status(), is_string($state) ? $state : '', is_string($result) ? $result : '', $response->json('counted') === true];
         } catch (\Throwable) {
             // The local step already stands. The message stays owed and is sent again later.
             return null;

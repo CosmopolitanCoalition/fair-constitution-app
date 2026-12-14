@@ -251,8 +251,10 @@ class HouseholdAcrossNodesTest extends TestCase
         Http::assertSent($this->sent('result', (string) $p->id, 'done'));
 
         // An answer for a closed proposal is refused.
-        $this->fromNode($oak, self::WIRE, $yes)->assertStatus(409)->assertJsonPath('state', 'closed')->assertJsonPath('result', 'done');
-        $this->fromNode($oak, self::WIRE, ['answer' => 'refuse'] + $yes)->assertStatus(409);
+        $this->fromNode($oak, self::WIRE, $yes)->assertStatus(409)->assertJsonPath('state', 'closed')->assertJsonPath('result', 'done')->assertJsonPath('counted', true);
+        $this->fromNode($oak, self::WIRE, ['answer' => 'refuse'] + $yes)->assertStatus(409)->assertJsonPath('counted', false);
+        // A field that is a list in place of text is refused.
+        $this->fromNode($oak, self::WIRE, ['answer' => ['agree']] + $yes)->assertStatus(422);
         $this->assertSame(1, DB::table('household_proposal_answers')->count());
 
         // A no from Kim closes the next proposal on this box too, and the result goes back.
