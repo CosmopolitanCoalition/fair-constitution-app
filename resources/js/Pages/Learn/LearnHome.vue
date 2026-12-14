@@ -16,6 +16,10 @@ import Banner from '@/Components/Ui/Banner.vue';
 import Card from '@/Components/Ui/Card.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+// Lane owner-guide (W-0616): the guide for a new node owner opens on this page at ?guide=new-owner.
+import { usePage } from '@inertiajs/vue3';
+import OwnerGuide from '@/Components/Learn/OwnerGuide.vue';
+import { OWNER_GUIDE_HREF, isOwnerGuideUrl } from '@/lib/ownerGuide.js';
 
 defineOptions({ layout: AppShellV2 });
 
@@ -31,16 +35,27 @@ const recommendedTracks = computed(() =>
     props.tracks.filter((tr) => props.recommended.includes(tr.key)));
 const otherTracks = computed(() =>
     props.tracks.filter((tr) => !props.recommended.includes(tr.key)));
+
+// Lane owner-guide (W-0616): true when the address asks for the guide for a new node owner.
+const inertiaPage = usePage();
+const ownerGuideOpen = computed(() => isOwnerGuideUrl(inertiaPage.url));
 </script>
 
 <template>
     <PageScaffold :surface="surface" :title="t('c_learn.ui.title')">
         <template #intro>{{ t('c_learn.ui.intro') }}</template>
 
+        <!-- Lane owner-guide (W-0616): the guide for a new node owner replaces the track list. -->
+        <template v-if="ownerGuideOpen">
+            <Link href="/learn" class="btn"><Icon name="graduation-cap" size="sm" />{{ t('c_personal.ogd_back') }}</Link>
+            <OwnerGuide />
+        </template>
+        <template v-else>
         <nav class="learning-paths" :aria-label="t('c_learn.ui.learning_paths', 'Ways to learn')">
             <Link href="/explore" class="btn"><Icon name="users" size="sm" />{{ t('c_navigation.role-explorer', 'Explore civic roles') }}</Link>
             <Link href="/journeys" class="btn"><Icon name="list-checks" size="sm" />{{ t('c_learn.ui.guided_journeys', 'Guided journeys') }}</Link>
             <Link href="/videos" class="btn"><Icon name="play" size="sm" />{{ t('c_learn.ui.watch_videos', 'Watch videos') }}</Link>
+            <Link :href="OWNER_GUIDE_HREF" class="btn" :title="t('c_personal.ogd_open_hint')"><Icon name="sliders" size="sm" />{{ t('c_personal.ogd_open') }}</Link>
         </nav>
 
         <section v-if="recommendedTracks.length" aria-labelledby="rec-h" class="stack">
@@ -78,6 +93,7 @@ const otherTracks = computed(() =>
                 </ul>
             </Card>
         </section>
+        </template>
 
     </PageScaffold>
 </template>

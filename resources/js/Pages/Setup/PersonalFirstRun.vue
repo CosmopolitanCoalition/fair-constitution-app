@@ -11,6 +11,8 @@ import { useI18n } from 'vue-i18n'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import { csrfFetch } from '@/lib/csrf'
 import { useLocaleFormat } from '@/composables/useLocaleFormat'
+// Lane owner-guide (W-0616): the guide for a new node owner, opened beside the first run.
+import { OWNER_GUIDE_HREF } from '@/lib/ownerGuide.js'
 
 const { t } = useI18n()
 const { number } = useLocaleFormat()
@@ -119,6 +121,12 @@ const nextSteps = [
                 {{ i + 1 }}. {{ t(`c_personal.fno_step_${s}`) }}
             </li>
         </ol>
+
+        <!-- Lane owner-guide (W-0616): the guide opens in a new tab, so the first run stays open here. -->
+        <p class="mb-6 text-sm text-gray-400">
+            <a :href="OWNER_GUIDE_HREF" target="_blank" rel="noopener" class="text-emerald-300 underline">{{ t('c_personal.ogd_first_run_link') }}</a>
+            <span class="block text-gray-500">{{ t('c_personal.ogd_first_run_hint') }}</span>
+        </p>
 
         <div v-if="error" role="alert" class="mb-6 text-sm text-red-400">{{ error }}</div>
 

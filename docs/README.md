@@ -19,6 +19,7 @@ Dates on this page are git dates: the last commit that changed the file.
 | [`../README.md`](../README.md) | What the system is and how to start it. | 2026-12-13 |
 | [`architecture/NODE_PARADIGM.md`](architecture/NODE_PARADIGM.md) | The node model: one node holds personal, household, organization and community tools. Rulings of 2026-11-02, 2026-12-12 and 2026-12-13. | 2026-12-13 |
 | [`architecture/PACKAGES_AND_CREDENTIALS.md`](architecture/PACKAGES_AND_CREDENTIALS.md) | Packages for a node, and credentials as owned assets. Rulings of 2026-12-12. | 2026-12-13 |
+| [`../resources/js/lib/ownerGuide.js`](../resources/js/lib/ownerGuide.js) | The guide for a new node owner (W-0616). It is a page in the app, not a document: Learn & help, then "Guide for a new node owner" (`/learn?guide=new-owner`). The first-run page links to it. The text is in `resources/js/i18n/locales/en/c_personal.json` under `ogd_`. | 2026-12-13 |
 
 ## 2. The single list of work
 
