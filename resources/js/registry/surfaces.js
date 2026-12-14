@@ -133,6 +133,8 @@ const PAGE_ROWS = [
     { id: 'settings-sharing', label: 'Sharing', icon: 'users', href: '/settings/sharing', area: 'settings', labelKey: 'c_personal.cns_nav' },
     { id: 'settings-copies', label: 'Copies on other boxes', icon: 'refresh-cw', href: '/settings/copies', area: 'settings', labelKey: 'c_personal.rep_nav' },
     { id: 'settings-domains', label: 'Addresses and domains', icon: 'globe', href: '/settings/domains', area: 'settings', labelKey: 'c_personal.adr_nav' },
+    // Lane dav-sync (W-0680): calendar and contact sync with phone apps.
+    { id: 'settings-calendar-sync', label: 'Phone calendar sync', icon: 'refresh-cw', href: '/settings/calendar-sync', area: 'settings', labelKey: 'c_personal.dav_nav' },
     { id: 'settings-runs-where', label: 'What runs where', icon: 'map', href: '/settings/runs-where', area: 'settings', labelKey: 'c_personal.ncp_nav' },
     /* ---- My node */
     { id: 'node-home', label: 'This node', icon: 'sliders', href: '/node', area: 'mynode' },
@@ -400,6 +402,7 @@ const SETTINGS_MENU = [
     ['copies', 'settings-copies', 'rep_nav'],
     ['outside', 'outside', 'olc_nav'],
     ['domains', 'settings-domains', 'adr_nav'],
+    ['calendar-sync', 'settings-calendar-sync', 'dav_nav'],
     ['runs-where', 'settings-runs-where', 'ncp_nav'],
     ['access', 'accessibility', 'set_nav_access'],
     ['people', 'node-people', 'set_nav_people', 'operator'],

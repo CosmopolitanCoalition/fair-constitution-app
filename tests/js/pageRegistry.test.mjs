@@ -296,6 +296,8 @@ test('each menu is made from the rows', () => {
     // Lane media-worker (W-0633): the media worker page is the seventeenth.
     // Lane notifier (W-0736): the Notifier page is the thirty-seventh item.
     assert.equal(SETTINGS_NAV.length, 43);
+    // Lane dav-sync (W-0680): Phone calendar sync is the thirty-ninth.
+    assert.equal(SETTINGS_NAV.length, 39);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
 
