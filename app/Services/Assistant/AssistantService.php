@@ -625,6 +625,12 @@ class AssistantService
             $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => mb_substr('Run: '.$name, 0, 200),
                 'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
+        } elseif ($outside && ! str_contains((string) $a->detail, ReadContent::CARD_LINE)) {
+            // Lane sec-injection (W-0657): the same request already waits on a plain card. It now came after outside text too,
+            // so that card gets the line before the person decides it.
+            $detail = trim((string) $a->detail."\n".ReadContent::CARD_LINE);
+            DB::table('assistant_approvals')->where('id', $a->id)->where('status', 'pending')->update(['detail' => $detail, 'updated_at' => now()]);
+            $a->detail = $detail;
         }
 
         return ['text' => 'That needs your approval. It is waiting on your screen. You can also say approve or reject.',

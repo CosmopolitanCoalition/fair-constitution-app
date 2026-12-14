@@ -98,7 +98,9 @@ class AssistantAccess
     {
         $d = $this->decide($userId, $toolId, $householdId);
         if (! $d['allowed']) {
-            $this->record($userId, null, $d, $surface);
+            // Lane sec-injection (W-0657): a tool that is not in the catalog is recorded under the name that was asked for,
+            // so the record shows what a model tried to call after it read outside text.
+            $this->record($userId, null, ['tool' => $d['tool'] ?? ($toolId !== '' ? $toolId : null)] + $d, $surface);
 
             return $d + ['text' => self::sentence($d['reason']), 'permit' => null];
         }
