@@ -180,3 +180,6 @@ Route::post('/reach-notice', [\App\Http\Controllers\Federation\ReachNoticeContro
 // household-two-box lane (W-0618) - a pinned peer sends a household proposal for a member of this node, that member's signed answer, or the result of a proposal.
 Route::post('/household-vote', [\App\Http\Controllers\Federation\HouseholdVoteController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:60,1,jv-htb-wire']);
+// resource-offers lane (W-0506) - a pinned peer delivers a resource offer, the answer to one, a withdrawal or an end. A message that arrives twice changes nothing.
+Route::post('/resource-offer', [\App\Http\Controllers\Federation\ResourceOfferController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:60,1,jv-rof-wire']);

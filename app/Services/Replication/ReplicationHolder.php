@@ -90,8 +90,12 @@ class ReplicationHolder
         $old = is_file($file) ? (int) filesize($file) : null;
         $add = strlen($data) - (int) $old;
         $held = (int) DB::table('replication_holdings')->where('link_id', $link->id)->where('status', 'holding')->sum('bytes');
-        if ($add > 0 && $add > $this->allowance()->room($link, $held)) {
-            return [507, ['state' => 'full']];
+        $allowance = $this->allowance();
+        if ($add > 0 && $add > $allowance->room($link, $held)) {
+            // resource-offers lane (W-0506): the answer names why with a fixed code, never with text.
+            $reason = $allowance instanceof OfferAllowance ? $allowance->reason() : null;
+
+            return [507, ['state' => 'full'] + ($reason !== null ? ['reason' => $reason] : [])];
         }
 
         $this->files->ensure(dirname($file));
@@ -282,6 +286,7 @@ class ReplicationHolder
 
     private function allowance(): HoldingAllowance
     {
-        return app()->bound(HoldingAllowance::class) ? app(HoldingAllowance::class) : app(DiskShareAllowance::class);
+        // resource-offers lane (W-0506): accepted offers are the limit. OfferAllowance falls back to DiskShareAllowance on a node with no storage offer.
+        return app()->bound(HoldingAllowance::class) ? app(HoldingAllowance::class) : app(OfferAllowance::class);
     }
 }

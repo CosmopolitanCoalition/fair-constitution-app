@@ -48,8 +48,14 @@ class ResourceOffersController extends Controller
             'on' => ['nullable', 'boolean'],
         ]);
 
-        return $this->answer($r, $this->offers->change($r->user(), $id,
-            isset($data['amount']) ? (int) $data['amount'] : null, isset($data['on']) ? (bool) $data['on'] : null));
+        $error = $this->offers->change($r->user(), $id,
+            isset($data['amount']) ? (int) $data['amount'] : null, isset($data['on']) ? (bool) $data['on'] : null);
+        // resource-offers lane (W-0506): an offer switched off is withdrawn from the linked nodes it was sent to.
+        if ($error === null) {
+            app(\App\Services\Node\ResourceOfferWire::class)->afterChange($id);
+        }
+
+        return $this->answer($r, $error);
     }
 
     /** The node owner sets the share of the community pool for one member. */
@@ -85,7 +91,13 @@ class ResourceOffersController extends Controller
 
     public function end(Request $r, string $id): JsonResponse
     {
-        return $this->answer($r, $this->offers->end($r->user(), $id));
+        $error = $this->offers->end($r->user(), $id);
+        // resource-offers lane (W-0506): a use made by a linked node ends on that node too.
+        if ($error === null) {
+            app(\App\Services\Node\ResourceOfferWire::class)->afterUseEnded($id);
+        }
+
+        return $this->answer($r, $error);
     }
 
     /** The fresh lists after a change, or the sentence that says why nothing changed. */

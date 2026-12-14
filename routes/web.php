@@ -741,6 +741,17 @@ Route::middleware('auth')->prefix('node/offers')->group(function () {
     Route::post('/{id}/ask', [$ro, 'ask'])->whereUuid('id')->middleware('throttle:30,1,jv-node-offers-use')->name('node.offers.ask');
 });
 
+// resource-offers lane (W-0506): offers sent to and taken from linked nodes, the community targets, the own limits and the roles of member nodes. Anyone signed in reads. The services check each action.
+Route::middleware('auth')->prefix('node/offers')->group(function () {
+    $rw = \App\Http\Controllers\Node\ResourceOfferWireController::class;
+    Route::get('/wire', [$rw, 'index'])->middleware('throttle:60,1,jv-rof-data')->name('node.offers.wire');
+    Route::post('/settings', [$rw, 'settings'])->middleware('throttle:30,1,jv-rof-save')->name('node.offers.settings');
+    Route::post('/roles', [$rw, 'roles'])->middleware('throttle:30,1,jv-rof-save')->name('node.offers.roles');
+    Route::post('/{id}/send', [$rw, 'send'])->whereUuid('id')->middleware('throttle:20,1,jv-rof-send')->name('node.offers.send');
+    Route::post('/received/{id}/answer', [$rw, 'reply'])->whereUuid('id')->middleware('throttle:30,1,jv-rof-answer')->name('node.offers.received.answer');
+    Route::post('/wire/{id}/end', [$rw, 'end'])->whereUuid('id')->middleware('throttle:30,1,jv-rof-answer')->name('node.offers.wire.end');
+});
+
 // Copies on other boxes (W-0505): the page, its lists, and the start, send, check, move and stop actions on a copy of my data.
 Route::middleware('auth')->prefix('settings/copies')->group(function () {
     $cp = \App\Http\Controllers\Personal\CopiesController::class;

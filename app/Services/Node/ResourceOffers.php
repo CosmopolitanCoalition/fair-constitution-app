@@ -113,6 +113,11 @@ class ResourceOffers
             $out['memory'] = max(0, $host - $used - (int) ceil($host * $this->share('memory_reserve')));
         }
 
+        // resource-offers lane (W-0506): the owner's own limits lower the measured ceiling, never raise it.
+        $capped = app(ResourceSettings::class)->cap(['disk' => $out['disk'], 'memory' => $out['memory']]);
+        $out['disk'] = $capped['disk'];
+        $out['memory'] = $capped['memory'];
+
         return $out;
     }
 
@@ -227,6 +232,11 @@ class ResourceOffers
         if ($others + $amount > $pool) {
             return 'The pool has '.NodeMeasure::size(max(0, $pool - $others)).' left to share out. Set that much or less.';
         }
+        // resource-offers lane (W-0506): the community quota per member bounds a share of storage.
+        $quota = self::RESOURCES[$resource]['base'] === 'disk' ? app(ResourceSettings::class)->memberQuota() : null;
+        if ($quota !== null && $amount > $quota) {
+            return 'This community gives each member at most '.NodeMeasure::size($quota).'. Set that much or less.';
+        }
         $inUse = $this->usedOfPool($linkId, $resource);
         if ($amount < $inUse) {
             return 'This member already uses '.NodeMeasure::size($inUse).'. Set that much or more.';
@@ -325,6 +335,56 @@ class ResourceOffers
             ->update(['status' => 'ended', 'ended_at' => now(), 'updated_at' => now()]);
 
         return $changed === 1 ? null : 'This has already ended.';
+    }
+
+    // resource-offers lane (W-0506): a take that arrives from a linked node (ResourceOfferWire).
+    /**
+     * A linked node takes part of an offer that this node sent to it. Sending the offer over
+     * that link was the owner's consent, so a take inside the offer is accepted at once. The
+     * same rules as a local ask apply: the offer is on, the link is in the audience and allows
+     * the resource, and the amount is left in the offer and inside a member share.
+     *
+     * @return array{0: ?string, 1: ?string} the sentence that says why not, and the id of the new use
+     */
+    public function takeOverWire(string $offerId, string $linkId, int $amount, string $takerName): array
+    {
+        if (! $this->ready() || ! Str::isUuid($offerId) || ! Str::isUuid($linkId)) {
+            return ['This offer was not found.', null];
+        }
+        if ($amount < 1) {
+            return ['Enter how much you want to use.', null];
+        }
+
+        return DB::transaction(function () use ($offerId, $linkId, $amount, $takerName) {
+            $offer = DB::table(self::OFFERS)->where('id', $offerId)->lockForUpdate()->first();
+            $link = DB::table('peer_links')->where('id', $linkId)->first();
+            if ($offer === null || $link === null || $link->direction !== 'incoming') {
+                return [self::NOT_LINKED, null];
+            }
+            if (($problem = $this->mayUse($offer, $link, $amount)) !== null) {
+                return [$problem, null];
+            }
+            $id = (string) Str::uuid();
+            DB::table(self::USES)->insert([
+                'id' => $id, 'offer_id' => $offer->id, 'resource' => $offer->resource, 'link_id' => $link->id,
+                'taker_user_id' => null, 'taker_name' => mb_substr($takerName, 0, 160), 'amount' => $amount, 'status' => 'accepted',
+                'decided_by_user_id' => $offer->owner_user_id, 'decided_by_name' => $offer->owner_name, 'decided_at' => now(),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+
+            return [null, $id];
+        });
+    }
+
+    /** Ends one use without a person, when the linked node that took it says so. */
+    public function endUse(string $useId): bool
+    {
+        if (! $this->ready() || ! Str::isUuid($useId)) {
+            return false;
+        }
+
+        return DB::table(self::USES)->where('id', $useId)->whereIn('status', ['asked', 'accepted'])
+            ->update(['status' => 'ended', 'ended_at' => now(), 'updated_at' => now()]) === 1;
     }
 
     /**
