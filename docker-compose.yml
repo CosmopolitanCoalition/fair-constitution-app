@@ -86,6 +86,8 @@ services:
       CGA_FPM_OPCACHE_MB: ${CGA_FPM_OPCACHE_MB:-}
       CGA_FPM_MEMORY_MB: ${CGA_FPM_MEMORY_MB:-}
       CGA_FPM_MAX_REQUESTS: ${CGA_FPM_MAX_REQUESTS:-}
+      # Lane page-abort (W-0672): seconds before php-fpm ends one request (empty = 3660, 0 = never).
+      CGA_FPM_TERMINATE_SECONDS: ${CGA_FPM_TERMINATE_SECONDS:-}
     healthcheck:
       # vendor/autoload.php exists once the entrypoint's composer install finishes —
       # at which point php-fpm is listening. The generous window (start_period +

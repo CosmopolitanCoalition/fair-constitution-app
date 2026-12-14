@@ -1,0 +1,263 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RaisePageLimit;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Support\PageAbort;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Foundation\Console\ClosureCommand;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+/**
+ * Lane page-abort (W-0672): a web page stops its database work when it takes too long or its
+ * browser has left. Runs on the sqlite fixture connection. A statement timeout is a PostgreSQL
+ * setting, so the timeout itself is shown by the driver's own error (SQLSTATE 57014) thrown from
+ * a route; the number set on the session is shown through PageAbort::applied().
+ */
+class PageAbortTest extends TestCase
+{
+    /** Steps a test route finished before it stopped. */
+    public static int $steps = 0;
+
+    /** @var list<string> what a job or command saw: 'none' when no web limit was in force */
+    public static array $seen = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        self::$steps = 0;
+        self::$seen = [];
+        Schema::dropIfExists('page_stop_events');
+        (require base_path('database/migrations/2027_01_05_190000_create_page_stop_events.php'))->up();
+        Schema::dropIfExists('pgb_items');
+        Schema::create('pgb_items', function ($t) {
+            $t->increments('id');
+            $t->string('label');
+        });
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+
+        config([
+            'cga.page_abort.enabled' => true,
+            'cga.page_abort.read_statement_ms' => 60000,
+            'cga.page_abort.write_statement_ms' => 0,
+            'cga.page_abort.read_budget_ms' => 180000,
+            'cga.page_abort.route_ms' => ['pgb.named' => 90000],
+        ]);
+
+        $this->defineRoutes();
+    }
+
+    private function defineRoutes(): void
+    {
+        // A reading page whose statement ran past its limit: PostgreSQL's own cancel error.
+        Route::get('/_pgb/slow', function () {
+            $driver = new \PDOException('SQLSTATE[57014]: Query canceled: 7 ERROR:  canceling statement due to statement timeout');
+            $driver->errorInfo = ['57014', 7, 'ERROR:  canceling statement due to statement timeout'];
+            throw new QueryException('pgsql', 'select pg_sleep(600)', [], $driver);
+        })->name('pgb.slow');
+
+        // A heavy page: many steps, each one a query, checked between steps.
+        $loop = function () {
+            foreach (range(1, 20) as $i) {
+                if ($i === 3 && request()->boolean('close')) {
+                    PageAbort::current()?->markClosed();
+                }
+                if ($i === 2 && request()->boolean('write')) {
+                    DB::table('pgb_items')->insert(['label' => 'written']);
+                }
+                if (request()->boolean('slow')) {
+                    usleep(3000);
+                }
+                PageAbort::check();
+                DB::select('select 1');
+                self::$steps++;
+            }
+
+            return response()->json(['steps' => self::$steps]);
+        };
+        Route::get('/_pgb/loop', $loop)->name('pgb.loop');
+        Route::post('/_pgb/loop', $loop)->name('pgb.loop.write');
+        Route::get('/_pgb/loop-in-transaction', function () use ($loop) {
+            return DB::transaction(fn () => $loop());
+        })->name('pgb.loop.transaction');
+
+        // The limits in force for this request.
+        $limits = function () {
+            DB::select('select 1');
+            $state = PageAbort::current();
+
+            return response()->json([
+                'statement_ms' => $state?->statementMs(),
+                'budget_ms' => $state?->budgetMs(),
+                'applied' => $state?->applied(),
+            ]);
+        };
+        Route::get('/_pgb/limits', $limits)->name('pgb.limits');
+        Route::post('/_pgb/limits', $limits)->name('pgb.limits.write');
+        Route::get('/_pgb/raised', $limits)->middleware(RaisePageLimit::class.':300')->name('pgb.raised');
+        Route::get('/_pgb/named', $limits)->name('pgb.named');
+
+        // A page that opens a transaction and never closes it.
+        Route::get('/_pgb/left-open', function () {
+            DB::beginTransaction();
+            DB::table('pgb_items')->insert(['label' => 'never committed']);
+
+            return response()->json(['ok' => true]);
+        })->name('pgb.left_open');
+    }
+
+    public function test_a_statement_past_its_limit_gives_the_plain_page_and_a_record_with_the_route(): void
+    {
+        $this->get('/_pgb/slow')
+            ->assertStatus(503)
+            ->assertHeader('Retry-After', '30')
+            ->assertSee('This page took too long')
+            ->assertSee('Try again');
+
+        $row = DB::table('page_stop_events')->first();
+        $this->assertNotNull($row, 'The stop is recorded.');
+        $this->assertSame('statement_timeout', $row->kind);
+        $this->assertSame('pgb.slow', $row->route_name);
+        $this->assertSame('GET', $row->method);
+        $this->assertSame('/_pgb/slow', $row->path);
+        $this->assertSame(60000, (int) $row->limit_ms);
+    }
+
+    public function test_a_json_caller_gets_the_same_answer_as_json(): void
+    {
+        $this->getJson('/_pgb/slow')
+            ->assertStatus(503)
+            ->assertJson(['too_long' => true, 'retry' => true]);
+        $this->assertSame(1, DB::table('page_stop_events')->where('kind', 'statement_timeout')->count());
+    }
+
+    public function test_the_check_stops_a_loop_when_the_connection_is_marked_closed(): void
+    {
+        $this->get('/_pgb/loop?close=1')->assertStatus(503)->assertSee('This page took too long');
+
+        $this->assertSame(2, self::$steps, 'The loop stopped at the first check after the browser left.');
+        $row = DB::table('page_stop_events')->first();
+        $this->assertSame('client_gone', $row->kind);
+        $this->assertSame('pgb.loop', $row->route_name);
+    }
+
+    public function test_the_check_lets_a_page_with_its_browser_run_to_the_end(): void
+    {
+        $this->getJson('/_pgb/loop')->assertOk()->assertJson(['steps' => 20]);
+        $this->assertSame(0, DB::table('page_stop_events')->count());
+    }
+
+    public function test_a_request_that_changes_data_is_never_cut_by_the_check(): void
+    {
+        $this->postJson('/_pgb/loop?close=1')->assertOk()->assertJson(['steps' => 20]);
+        $this->assertSame(0, DB::table('page_stop_events')->count());
+    }
+
+    public function test_a_reading_page_that_has_started_to_write_is_not_cut(): void
+    {
+        $this->getJson('/_pgb/loop?write=1&close=1')->assertOk()->assertJson(['steps' => 20]);
+        $this->assertSame(1, DB::table('pgb_items')->count());
+    }
+
+    public function test_a_page_inside_a_transaction_is_not_cut(): void
+    {
+        $this->getJson('/_pgb/loop-in-transaction?close=1')->assertOk()->assertJson(['steps' => 20]);
+    }
+
+    public function test_the_page_budget_stops_a_slow_reading_page(): void
+    {
+        config(['cga.page_abort.read_budget_ms' => 1, 'cga.page_abort.read_statement_ms' => 1]);
+
+        $this->get('/_pgb/loop?slow=1')->assertStatus(503);
+
+        $this->assertLessThan(20, self::$steps);
+        $this->assertSame('page_budget', DB::table('page_stop_events')->value('kind'));
+    }
+
+    public function test_a_reading_page_gets_the_default_limit_and_a_write_gets_none(): void
+    {
+        $read = $this->getJson('/_pgb/limits')->assertOk()->json();
+        $this->assertSame(60000, $read['statement_ms']);
+        $this->assertSame(180000, $read['budget_ms']);
+        $this->assertSame(60000, $read['applied'][DB::connection()->getName()], 'The limit is set on the session before the first statement.');
+
+        $write = $this->postJson('/_pgb/limits')->assertOk()->json();
+        $this->assertSame(0, $write['statement_ms'], 'A write is never cut by a statement limit by default.');
+    }
+
+    public function test_a_raised_route_number_is_honoured(): void
+    {
+        $raised = $this->getJson('/_pgb/raised')->assertOk()->json();
+        $this->assertSame(300000, $raised['statement_ms']);
+        $this->assertSame(300000, $raised['budget_ms'], 'The whole-page time is never below the statement limit.');
+        $this->assertSame(300000, $raised['applied'][DB::connection()->getName()]);
+
+        $named = $this->getJson('/_pgb/named')->assertOk()->json();
+        $this->assertSame(90000, $named['statement_ms'], 'A route named in cga.page_abort.route_ms gets its number.');
+
+        $plain = $this->getJson('/_pgb/limits')->assertOk()->json();
+        $this->assertSame(60000, $plain['statement_ms'], 'Other routes keep the default.');
+    }
+
+    public function test_a_transaction_left_open_is_rolled_back_when_the_request_ends(): void
+    {
+        $this->getJson('/_pgb/left-open')->assertOk();
+
+        $this->assertSame(0, DB::transactionLevel());
+        $this->assertSame(0, DB::table('pgb_items')->count(), 'The uncommitted insert is rolled back.');
+    }
+
+    public function test_a_queue_job_and_an_artisan_command_get_no_limit(): void
+    {
+        // A web request first, so the connection already carries the before-query hook.
+        $this->getJson('/_pgb/limits')->assertOk();
+        $this->assertNull(PageAbort::current(), 'The state ends with the request.');
+
+        PageAbortProbeJob::dispatchSync();
+
+        $this->app->make(ConsoleKernel::class)->registerCommand(new ClosureCommand('pgb:probe', function () {
+            DB::select('select 1');
+            PageAbortTest::$seen[] = PageAbort::current() === null ? 'none' : 'set';
+        }));
+        Artisan::call('pgb:probe');
+
+        $this->assertSame(['none', 'none'], self::$seen);
+        PageAbort::check();   // Outside a web request the check does nothing.
+        $this->assertTrue(true);
+    }
+
+    public function test_the_write_reader_tells_writes_from_reads(): void
+    {
+        $this->assertTrue(PageAbort::isWrite('insert into t values (1)'));
+        $this->assertTrue(PageAbort::isWrite('  UPDATE t SET a = 1'));
+        $this->assertTrue(PageAbort::isWrite('with x as (delete from t returning *) select * from x'));
+        $this->assertTrue(PageAbort::isWrite('select * from t where id = 1 for update'));
+        $this->assertFalse(PageAbort::isWrite('select * from updates'));
+        $this->assertFalse(PageAbort::isWrite('with x as (select 1) select * from x'));
+        $this->assertFalse(PageAbort::isWrite('SET statement_timeout = 100'));
+    }
+}
+
+/** A queued job that records whether a web limit was in force while it ran. */
+class PageAbortProbeJob implements ShouldQueue
+{
+    use Dispatchable;
+    use Queueable;
+
+    public function handle(): void
+    {
+        DB::select('select 1');
+        PageAbortTest::$seen[] = PageAbort::current() === null ? 'none' : 'set';
+    }
+}

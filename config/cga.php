@@ -547,4 +547,34 @@ return [
         'dispatch' => true,
     ],
 
+    /*
+    | Lane page-abort (W-0672) - a web page stops its database work when it takes too long or its
+    | browser has left. These limits apply to web requests only (App\Http\Middleware\BoundPageWork);
+    | queue jobs, the scheduler, artisan commands, migrations and the ETL never get them.
+    | read_statement_ms   the longest one database statement of a reading page (GET, HEAD) may run.
+    |                     Past it the statement is cancelled and the person sees "this page took too
+    |                     long" with a button to try again. 0 = no limit.
+    | write_statement_ms  the same limit for a request that changes data. 0 = no limit, so a write is
+    |                     never cut.
+    | read_budget_ms      the whole time a reading page may work. Past it the checks between the steps
+    |                     of the heavy pages stop the page. Never below the statement limit in force.
+    |                     0 = no limit.
+    | client_check_ms     how often the database checks, while a statement runs, that the web worker
+    |                     is still connected. A statement of a worker that ended is cancelled. 0 = off.
+    | route_ms            a higher statement limit for named routes that need it (route name => ms).
+    |                     The map layers build once and are then kept in the cache for every visitor.
+    */
+    'page_abort' => [
+        'enabled' => (bool) env('CGA_PAGE_ABORT', true),
+        'read_statement_ms' => (int) env('CGA_WEB_READ_STATEMENT_MS', 60000),
+        'write_statement_ms' => (int) env('CGA_WEB_WRITE_STATEMENT_MS', 0),
+        'read_budget_ms' => (int) env('CGA_WEB_READ_BUDGET_MS', 180000),
+        'client_check_ms' => (int) env('CGA_WEB_CLIENT_CHECK_MS', 5000),
+        'route_ms' => [
+            'jurisdictions.children.geojson' => (int) env('CGA_WEB_MAP_LAYER_STATEMENT_MS', 300000),
+            'jurisdictions.siblings.geojson' => (int) env('CGA_WEB_MAP_LAYER_STATEMENT_MS', 300000),
+            'jurisdictions.self.geojson' => (int) env('CGA_WEB_MAP_LAYER_STATEMENT_MS', 300000),
+        ],
+    ],
+
 ];
