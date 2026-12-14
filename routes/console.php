@@ -60,6 +60,8 @@ Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->
 Schedule::command('offers:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane posts-reach (W-0541): ask each linked node for the posts it offers now, so withdrawn and narrowed posts leave this node. No link means one small query.
 Schedule::command('posts:reach-pull')->everyTenMinutes()->withoutOverlapping(10)->runInBackground()->onOneServer();
+// Lane messages-across: messages, read marks and reports that another node has not taken yet are sent again. Nothing waiting means three small indexed reads.
+Schedule::command('messages:deliver')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
 // Copies on other boxes (W-0505): send what is missing, ask holders for proofs, repair bad parts, finish revokes. No copy and nothing held means a few small queries.
 Schedule::command('replication:run')->hourlyAt(45)->withoutOverlapping(240)->runInBackground()->onOneServer();
 // Domains and certificates: once a day, mark what ends soon and look up the record of verified domains again. No domains means one empty read.

@@ -53,6 +53,9 @@ class DirectMessages
         private readonly MessagePrivacy $privacy,
         private readonly MessageTransport $transport,
         private readonly Households $households,
+        // Lane messages-across: sending to another node with retries, and the notice of a new message.
+        private readonly MessageCourier $courier,
+        private readonly MessageNotice $notice,
     ) {}
 
     /** True when this node holds the tables. A box before its database update has none. */
@@ -185,7 +188,7 @@ class DirectMessages
         }
         $route = $this->transport->route($me, $servers);
         if ($route === null) {
-            return ['state' => 'no_link', 'problem' => 'That person is on another box. It is not reachable yet. Ask that person for a link on the Sharing page first.'];
+            return ['state' => 'no_link', 'problem' => 'That person is on another box. It is not reachable yet. On the Sharing page, ask that person for a link that covers messages, then share your messages with them.'];
         }
         $text = strtolower((string) ($found['text']['full'] ?? $found['text']['short'] ?? trim($address)));
         if (strlen($text) > 320) {
@@ -393,7 +396,7 @@ class DirectMessages
             $this->append((string) $c->id, [
                 'id' => $messageId, 'sender_user_id' => $uid, 'sender_label' => $this->nameOf($me), 'kind' => $fileRow !== null ? 'file' : 'text',
                 'body_sealed' => $body === '' ? null : $this->privacy->seal((string) $c->id, $body), 'reply_to_id' => $reply?->id,
-                'wire_id' => $wire, 'delivery' => 'here',
+                'wire_id' => $wire, 'delivery' => $wire !== null ? 'queued' : 'here',
             ], $fileRow, $uid);
         } catch (\Throwable $e) {
             // No row, so no bytes: a file with no row is never listed or deleted.
@@ -409,6 +412,8 @@ class DirectMessages
                 'to' => (string) $other->remote_address, 'body' => $body, 'reply_wire_id' => $reply?->wire_id, 'sent_at' => now()->toIso8601String(),
             ]);
         }
+        // The other people of this node get a notice on their devices.
+        $this->notice->newMessage((string) $c->id, $messageId, $uid);
 
         return ['message' => $this->one($c, $messageId, $uid)];
     }
@@ -478,6 +483,10 @@ class DirectMessages
         [$c, $m] = $found;
         $seq = max((int) $m->last_read_seq, min($seq, (int) $c->last_seq));
         DB::table('dm_members')->where('id', $m->id)->update(['last_read_seq' => $seq, 'updated_at' => now()]);
+        // A person on another node sees how far this person has read.
+        if ($seq > (int) $m->last_read_seq && $c->kind === 'direct' && $c->mode !== MessagePrivacy::MATRIX) {
+            $this->courier->tellRead($me, (string) $c->id);
+        }
 
         return ['last_read_seq' => $seq];
     }
@@ -646,8 +655,10 @@ class DirectMessages
             'reason' => $reason, 'copy_sealed' => $copy === '' ? null : $this->privacy->seal('report:'.$reportId, $copy),
             'status' => 'open', 'created_at' => now(),
         ]);
+        // A message that came from another node is also reported to the people who run that node.
+        $told = $message !== null && $message->sender_user_id === null && $message->wire_id !== null && $this->courier->tellReport($reportId);
 
-        return ['reported' => true, 'copy_sent' => $copy !== ''];
+        return ['reported' => true, 'copy_sent' => $copy !== '', 'told_other_box' => $told];
     }
 
     /** The open reports, for a person who runs this node. Anybody else gets an empty list. */
@@ -718,15 +729,18 @@ class DirectMessages
         $id = $this->remoteDirect($uid, $this->nameOf($person), $from, $serverId, $label !== '' ? $label : $from);
         $replyWire = (string) ($body['reply_wire_id'] ?? '');
         $reply = Str::isUuid($replyWire) ? DB::table('dm_messages')->where('wire_id', $replyWire)->where('conversation_id', $id)->value('id') : null;
+        $messageId = (string) Str::uuid();
         try {
             $this->append($id, [
-                'id' => (string) Str::uuid(), 'sender_user_id' => null, 'sender_label' => $label !== '' ? $label : $from, 'kind' => 'text',
+                'id' => $messageId, 'sender_user_id' => null, 'sender_label' => $label !== '' ? $label : $from, 'kind' => 'text',
                 'body_sealed' => $this->privacy->seal($id, $text), 'reply_to_id' => $reply, 'wire_id' => $wire, 'delivery' => 'received',
             ], null, null);
         } catch (QueryException) {
             // The same message arrived in two requests at once. The first one stands.
             return [200, ['state' => 'duplicate']];
         }
+        // The person gets a notice on their devices, under their own settings.
+        $this->notice->newMessage($id, $messageId, null);
 
         return [200, ['state' => 'stored']];
     }
@@ -793,6 +807,8 @@ class DirectMessages
             'muted' => $m->muted_at !== null,
             'blocked_by_me' => $other !== null && $this->iBlocked($uid, $other),
             'other_box' => $remote,
+            // Lane messages-across: how the conversation travels. "node_link" is the signed link between two nodes, with a sealed copy on each.
+            'protection' => $c->mode === MessagePrivacy::MATRIX ? 'matrix' : ($remote ? 'node_link' : 'sealed'),
             'address' => $remote ? (string) $other->remote_address : null,
             'reachable' => ! $remote || $this->transport->route($me, [(string) $other->remote_server_id]) !== null,
             'last_seq' => (int) $c->last_seq,
@@ -906,11 +922,10 @@ class DirectMessages
         });
     }
 
-    /** Gives a stored message to the other node and records whether that node kept it. */
+    /** Gives a stored message to the other node and records the answer. A message that was not taken waits for the next try. */
     private function handOver(array $route, string $messageId, array $envelope): void
     {
-        $kept = $this->transport->deliver($route, $envelope);
-        DB::table('dm_messages')->where('id', $messageId)->update(['delivery' => $kept ? 'sent' : 'failed']);
+        $this->courier->handOver($route, $messageId, $envelope);
     }
 
     /** One message in the shape the page shows. */
@@ -1065,16 +1080,7 @@ class DirectMessages
     /** The address this person writes from, for the other node to answer. Null when they have none. */
     private function myAddress(User $me): ?string
     {
-        foreach ($this->book->mine($me) as $row) {
-            if (($row['owner']['type'] ?? '') === 'user' && ($row['sub'] ?? '') === '') {
-                $text = $row['full'] ?? $row['short'] ?? null;
-                if (is_string($text) && $text !== '') {
-                    return strtolower($text);
-                }
-            }
-        }
-
-        return null;
+        return $this->courier->addressOf($me);
     }
 
     /** @return array{0: int, 1: string}|null the place in the list that a `next` value names */

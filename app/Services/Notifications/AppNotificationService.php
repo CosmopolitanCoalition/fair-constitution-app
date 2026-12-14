@@ -245,6 +245,10 @@ class AppNotificationService
         if ($delivery->category === 'reminders') {
             return $this->reminderPayload($delivery, $device, $context);
         }
+        // Lane messages-across: a notice of a direct message is checked again and worded by MessageNotice.
+        if ($delivery->category === 'messages' && isset($context['dm_message_id'])) {
+            return app(\App\Services\Messages\MessageNotice::class)->payload($delivery, $device, $context);
+        }
         if ($delivery->category === 'messages' && isset($context['path'])) {
             return ['title' => 'World of Statecraft', 'body' => __('You have a new message.'),
                 'url' => self::localPath($context['path'], '/civic/rooms'), 'tag' => 'wos-'.$delivery->event_key];

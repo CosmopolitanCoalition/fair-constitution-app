@@ -19,6 +19,8 @@ class NotificationSettings
     public const DEFAULTS = [
         'messages' => true, 'calls' => true, 'reminders' => true,
         'quiet_on' => false, 'quiet_from' => '22:00', 'quiet_until' => '07:00',
+        // Lane messages-across: the text of a message shows in its notice only when this is on.
+        'previews' => false,
     ];
 
     /** The switch of a person that each notification category answers to. */
@@ -54,7 +56,7 @@ class NotificationSettings
         return self::ready() ? DB::table('notification_settings')->where('user_id', $userId)->first() : null;
     }
 
-    /** @return array{messages: bool, calls: bool, reminders: bool, quiet_on: bool, quiet_from: string, quiet_until: string} */
+    /** @return array{messages: bool, calls: bool, reminders: bool, quiet_on: bool, quiet_from: string, quiet_until: string, previews: bool} */
     public function of(string $userId): array
     {
         $row = $this->row($userId);
@@ -67,10 +69,11 @@ class NotificationSettings
             'quiet_on' => (bool) $row->quiet_on,
             'quiet_from' => self::clock((string) $row->quiet_from) ?? self::DEFAULTS['quiet_from'],
             'quiet_until' => self::clock((string) $row->quiet_until) ?? self::DEFAULTS['quiet_until'],
+            'previews' => (bool) ($row->message_previews ?? false),
         ];
     }
 
-    /** Saves the person's choices. Only the six known fields are written. */
+    /** Saves the person's choices. Only the known fields are written. */
     public function save(string $userId, array $choices): array
     {
         $set = [];
@@ -83,6 +86,10 @@ class NotificationSettings
             if (isset($choices[$time]) && self::clock((string) $choices[$time]) !== null) {
                 $set[$time] = self::clock((string) $choices[$time]);
             }
+        }
+        // Lane messages-across: the preview switch, on a box that has its column.
+        if (array_key_exists('previews', $choices) && self::ready() && Schema::hasColumn('notification_settings', 'message_previews')) {
+            $set['message_previews'] = (bool) $choices['previews'];
         }
         if ($set !== [] && self::ready()) {
             $this->write($userId, $set);
