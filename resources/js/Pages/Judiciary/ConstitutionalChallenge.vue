@@ -26,6 +26,8 @@ import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Art4Section5Tracker from '@/Components/Judiciary/Art4Section5Tracker.vue';
+// Court chain lane (W-0688): every law a finding names, each with its own windows.
+import FindingLawWindows from '@/Components/Judiciary/FindingLawWindows.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -43,6 +45,8 @@ const props = defineProps({
     fileForm: { type: Object, default: () => ({ lawOptions: [], scaleOptions: [], bases: [] }) },
     isAssociated: { type: Boolean, default: false },
     can: { type: Object, default: () => ({}) },
+    /** Court chain lane (W-0688): { laws, options, can } for a finding that names several laws. */
+    findingLaws: { type: Object, default: () => ({ laws: [], options: [], can: {} }) },
 });
 
 const page = usePage();
@@ -92,6 +96,8 @@ function submitFiling() {
              F-IND-016 composer lives below (the tracker's internal FormCard
              does not forward submit — the page owns the POST). -->
         <Art4Section5Tracker :challenge="challenge" :machine="machine" :file-form="null" :can="can" />
+        <!-- Court chain lane (W-0688): the laws a finding names and their own windows. -->
+        <FindingLawWindows :challenge-id="challenge?.id ?? null" :data="findingLaws" />
 
         <!-- ============================================ F-IND-016 ======== -->
         <!-- The filing door — always available (file the first challenge, or

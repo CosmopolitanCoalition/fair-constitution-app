@@ -48,6 +48,7 @@ class JudiciaryOverrideService
         LegislatureMember $proposer,
         ConstitutionalChallenge $challenge,
         ?string $dissentText = null,
+        ?string $findingLawId = null,
     ): array {
         if ($challenge->status !== ConstitutionalChallenge::STATUS_LEGISLATIVE_WINDOW_OPEN) {
             throw new ConstitutionalViolation(
@@ -56,18 +57,27 @@ class JudiciaryOverrideService
             );
         }
 
-        $recommendation = RemedyRecommendation::query()->find((string) $challenge->remedy_id);
+        // Court chain lane (W-0688): a finding that names several laws checks
+        // the veto window of the named law (or of any open law when none is named).
+        $multi = app(MultiLawFindings::class);
 
-        if ($recommendation === null) {
-            throw new ConstitutionalViolation(__('No remedy window is open on this challenge.'), 'Art. IV §5');
-        }
+        if ($multi->isMultiLawChallenge($challenge)) {
+            $multi->assertOverridable($challenge, $findingLawId);
+        } else {
+            $findingLawId = null;
+            $recommendation = RemedyRecommendation::query()->find((string) $challenge->remedy_id);
 
-        // §5.4 — the CLK-11 veto window must still be open at FILING time.
-        if (now()->greaterThan($recommendation->veto_closes_at)) {
-            throw new ConstitutionalViolation(
-                __('The judicial veto window has closed — a supermajority override must be adopted within the set window (Art. IV §5.4); the window has expired.'),
-                'Art. IV §5'
-            );
+            if ($recommendation === null) {
+                throw new ConstitutionalViolation(__('No remedy window is open on this challenge.'), 'Art. IV §5');
+            }
+
+            // §5.4 — the CLK-11 veto window must still be open at FILING time.
+            if (now()->greaterThan($recommendation->veto_closes_at)) {
+                throw new ConstitutionalViolation(
+                    __('The judicial veto window has closed — a supermajority override must be adopted within the set window (Art. IV §5.4); the window has expired.'),
+                    'Art. IV §5'
+                );
+            }
         }
 
         $proposal = ChamberVoteProposal::create([
@@ -76,7 +86,7 @@ class JudiciaryOverrideService
             'payload' => [
                 'challenge_id' => (string) $challenge->id,
                 'dissent_text' => $dissentText,
-            ],
+            ] + ($findingLawId !== null ? ['finding_law_id' => $findingLawId] : []),
             'proposed_by_member_id' => (string) $proposer->id,
             'status' => ChamberVoteProposal::STATUS_OPEN,
         ]);
@@ -115,6 +125,22 @@ class JudiciaryOverrideService
 
         if ($challenge === null) {
             return ['result_type' => 'constitutional_challenges', 'result_id' => ''];
+        }
+
+        // Court chain lane (W-0688): a several-law finding is overruled per law.
+        $multi = app(MultiLawFindings::class);
+
+        if ($multi->isMultiLawChallenge($challenge)) {
+            $tally = $this->yesAndRequired($vote);
+            $multi->closeOverridden(
+                $challenge,
+                $vote,
+                $tally['yes'],
+                $tally['required'],
+                isset($payload['finding_law_id']) ? (string) $payload['finding_law_id'] : null,
+            );
+
+            return ['result_type' => 'constitutional_challenges', 'result_id' => (string) $challenge->id];
         }
 
         // Defensive: a vote that somehow closed adopted AFTER the window must

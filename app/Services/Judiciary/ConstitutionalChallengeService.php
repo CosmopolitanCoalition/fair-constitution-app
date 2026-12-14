@@ -350,6 +350,15 @@ class ConstitutionalChallengeService
             'finding_at' => now(),
         ])->save();
 
+        // Court chain lane (W-0688): a finding that names two or more laws
+        // records one row per law. A one-law finding writes no rows and runs
+        // exactly as before.
+        $namedLawIds = MultiLawFindings::normalizeIds($attrs['offending_law_ids'] ?? []);
+
+        if (count($namedLawIds) >= 2) {
+            app(MultiLawFindings::class)->attachLaws($fresh, $finding, $namedLawIds);
+        }
+
         $this->audit->append(
             module: 'judiciary',
             event: 'challenge.finding_issued',
@@ -381,6 +390,14 @@ class ConstitutionalChallengeService
      */
     public function recommendRemedy(ConstitutionalChallenge $challenge, array $attrs): RemedyRecommendation
     {
+        // Court chain lane (W-0688): a finding that names several laws gives
+        // each law its own recommendation and its own two windows.
+        $multi = app(MultiLawFindings::class);
+
+        if ($multi->isMultiLawChallenge($challenge)) {
+            return $multi->recommend($challenge, $attrs);
+        }
+
         $fresh = ConstitutionalChallenge::query()->whereKey($challenge->id)->lockForUpdate()->firstOrFail();
 
         if ($fresh->status !== ConstitutionalChallenge::STATUS_FINDING_ISSUED) {
@@ -396,37 +413,13 @@ class ConstitutionalChallengeService
             throw new ConstitutionalViolation(__('No remedy attaches to a finding of no contradiction.'), 'Art. IV §5');
         }
 
-        $kind = (string) ($attrs['remedy_kind'] ?? '');
-
-        if (! in_array($kind, [RemedyRecommendation::KIND_MODIFY, RemedyRecommendation::KIND_REMOVE], true)) {
-            throw new ConstitutionalViolation(__('A remedy modifies or removes the offending law (Art. IV §5.3).'), 'Art. IV §5');
-        }
-
-        $recommendedText = isset($attrs['recommended_text']) ? trim((string) $attrs['recommended_text']) : '';
-
-        if ($kind === RemedyRecommendation::KIND_MODIFY && $recommendedText === '') {
-            throw new ConstitutionalViolation(__('A modify remedy carries the proposed replacement text.'), 'Art. IV §5');
-        }
-
-        if ($kind === RemedyRecommendation::KIND_REMOVE && $recommendedText !== '') {
-            throw new ConstitutionalViolation(__('A remove remedy carries no replacement text (it repeals).'), 'Art. IV §5');
-        }
-
-        $rationale = trim((string) ($attrs['rationale_text'] ?? ''));
-
-        if ($rationale === '') {
-            throw new ConstitutionalViolation(__('A remedy records why it makes the law non-contradictory.'), 'Art. IV §5');
-        }
-
-        $timeframeDays = (int) ($attrs['remedy_timeframe_days'] ?? 0);
-        $vetoDays = (int) ($attrs['veto_window_days'] ?? 0);
-
-        if ($timeframeDays <= 0 || $vetoDays <= 0) {
-            throw new ConstitutionalViolation(
-                __('The judge-set remedy timeframe and veto window are both positive durations (Art. IV §5.3/§5.4).'),
-                'Art. IV §5'
-            );
-        }
+        [
+            'kind' => $kind,
+            'recommended_text' => $recommendedText,
+            'rationale' => $rationale,
+            'timeframe_days' => $timeframeDays,
+            'veto_days' => $vetoDays,
+        ] = $this->validatedRemedy($attrs);
 
         $issuedAt = CarbonImmutable::now('UTC');
         $remedyDueAt = $issuedAt->addDays($timeframeDays);
@@ -561,6 +554,15 @@ class ConstitutionalChallengeService
             return; // already resolved (remedied / overridden) or unknown
         }
 
+        // Court chain lane (W-0688): a several-law finding closes per law.
+        $multi = app(MultiLawFindings::class);
+
+        if ($multi->isMultiLawChallenge($challenge)) {
+            $multi->onRemedialEnactment($challenge, $bill, $law);
+
+            return;
+        }
+
         $recommendation = RemedyRecommendation::query()->find((string) $challenge->remedy_id);
 
         if ($recommendation === null) {
@@ -684,6 +686,55 @@ class ConstitutionalChallengeService
     // =========================================================================
     // Shared internals (consumed by JudicialRemedyService too)
     // =========================================================================
+
+    /**
+     * Validate the judge's remedy fields (Art. IV §5.3/§5.4). Shared by the
+     * one-law path and the per-law path of a finding that names several laws.
+     *
+     * @return array{kind:string, recommended_text:string, rationale:string, timeframe_days:int, veto_days:int}
+     */
+    public function validatedRemedy(array $attrs): array
+    {
+        $kind = (string) ($attrs['remedy_kind'] ?? '');
+
+        if (! in_array($kind, [RemedyRecommendation::KIND_MODIFY, RemedyRecommendation::KIND_REMOVE], true)) {
+            throw new ConstitutionalViolation(__('A remedy modifies or removes the offending law (Art. IV §5.3).'), 'Art. IV §5');
+        }
+
+        $recommendedText = isset($attrs['recommended_text']) ? trim((string) $attrs['recommended_text']) : '';
+
+        if ($kind === RemedyRecommendation::KIND_MODIFY && $recommendedText === '') {
+            throw new ConstitutionalViolation(__('A modify remedy carries the proposed replacement text.'), 'Art. IV §5');
+        }
+
+        if ($kind === RemedyRecommendation::KIND_REMOVE && $recommendedText !== '') {
+            throw new ConstitutionalViolation(__('A remove remedy carries no replacement text (it repeals).'), 'Art. IV §5');
+        }
+
+        $rationale = trim((string) ($attrs['rationale_text'] ?? ''));
+
+        if ($rationale === '') {
+            throw new ConstitutionalViolation(__('A remedy records why it makes the law non-contradictory.'), 'Art. IV §5');
+        }
+
+        $timeframeDays = (int) ($attrs['remedy_timeframe_days'] ?? 0);
+        $vetoDays = (int) ($attrs['veto_window_days'] ?? 0);
+
+        if ($timeframeDays <= 0 || $vetoDays <= 0) {
+            throw new ConstitutionalViolation(
+                __('The judge-set remedy timeframe and veto window are both positive durations (Art. IV §5.3/§5.4).'),
+                'Art. IV §5'
+            );
+        }
+
+        return [
+            'kind' => $kind,
+            'recommended_text' => $recommendedText,
+            'rationale' => $rationale,
+            'timeframe_days' => $timeframeDays,
+            'veto_days' => $vetoDays,
+        ];
+    }
 
     /** Cancel both armed timers on a recommendation (Path 1/2 resolve early). */
     public function cancelTimers(RemedyRecommendation $recommendation, ?string $reason = null): void

@@ -52,6 +52,9 @@ class JudicialAutoRemedyJob implements ShouldQueue
             return; // resolved before the sweep reached it — exactly the fire idempotency contract
         }
 
-        $remedies->applyRemedy($challenge);
+        // Court chain lane (W-0688): a per-law timer names its finding law.
+        $findingLawId = $timer?->payload['finding_law_id'] ?? null;
+
+        $remedies->applyRemedy($challenge, $findingLawId !== null ? (string) $findingLawId : null);
     }
 }

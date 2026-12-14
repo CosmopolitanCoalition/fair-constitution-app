@@ -53,7 +53,11 @@ class JudicialRemedyApplication implements FormHandler
 
         $seat = JudicialActor::seat($actor, (string) $challenge->judiciary_id, 'F-JDG-006');
 
-        $law = $this->remedies->applyRemedy($challenge);
+        // Court chain lane (W-0688): finding_law_id names one law of a several-law finding.
+        $law = $this->remedies->applyRemedy(
+            $challenge,
+            ! empty($payload['finding_law_id']) ? (string) $payload['finding_law_id'] : null,
+        );
 
         if ($law === null) {
             throw new ConstitutionalViolation(

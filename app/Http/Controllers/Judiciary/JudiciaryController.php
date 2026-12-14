@@ -73,6 +73,12 @@ class JudiciaryController extends Controller
             'conversion' => fn () => $this->conversionProps($judiciary),
             'term' => $this->termProps($judiciary),
             'can' => fn () => $this->can($request->user(), $judiciary),
+            // Court chain lane (W-0707): where appeals go, and a page of the courts whose appeals come here.
+            'appealChain' => function () use ($request, $judiciary) {
+                $chain = app(\App\Services\Judiciary\CourtChain::class);
+
+                return $chain->available() ? $chain->pageProps($judiciary, (int) $request->query('appeals_page', 1)) : null;
+            },
         ]);
     }
 

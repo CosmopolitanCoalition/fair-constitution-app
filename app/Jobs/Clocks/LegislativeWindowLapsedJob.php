@@ -51,6 +51,9 @@ class LegislativeWindowLapsedJob implements ShouldQueue
             return; // already resolved — the marker is moot
         }
 
+        // Court chain lane (W-0688): a per-law timer names its finding law.
+        $findingLawId = $timer?->payload['finding_law_id'] ?? null;
+
         $audit->append(
             module: 'judiciary',
             event: 'challenge.legislative_timeframe_lapsed',
@@ -58,7 +61,7 @@ class LegislativeWindowLapsedJob implements ShouldQueue
                 'challenge_id' => (string) $challenge->id,
                 'note' => 'The legislative remedy timeframe (CLK-12) expired; the judicial veto window '
                     .'(CLK-11) governs the auto-remedy. No transition (Art. IV §5.5).',
-            ],
+            ] + ($findingLawId !== null ? ['finding_law_id' => (string) $findingLawId] : []),
             ref: 'CLK-12',
             jurisdictionId: (string) $challenge->jurisdiction_id,
         );

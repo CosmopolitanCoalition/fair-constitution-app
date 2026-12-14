@@ -44,6 +44,8 @@ class RemedyRecommendation extends Model
         'clk12_timer_id',
         'record_id',
         'issued_at',
+        // Court chain lane (W-0688): the law this recommendation remedies when a finding names several laws.
+        'law_id',
     ];
 
     protected $casts = [

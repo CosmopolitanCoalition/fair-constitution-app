@@ -9,6 +9,7 @@ use App\Models\CourtCase;
 use App\Models\Judiciary;
 use App\Models\User;
 use App\Services\Judiciary\CaseService;
+use App\Services\Judiciary\CourtChain;
 
 /**
  * F-IND-027 — Appeal Filing (IO-2; operator ruling 2026-09-13,
@@ -115,10 +116,13 @@ class AppealFiling implements FormHandler
             throw new ConstitutionalViolation(__('The original case has no court of record to appeal from.'), 'Art. IV §4');
         }
 
-        // A parent that is not operating (dissolved, reverted, still forming)
-        // cannot hear anything; the appeal is heard by the same court en banc,
-        // the same as an apex court with no parent at all.
-        $parent = $court->parentJudiciary; // BelongsTo parent_judiciary_id (null → apex).
+        // Court chain lane (W-0707): the appeal goes to the court of the
+        // nearest ancestor jurisdiction with a seated court. CourtChain reads
+        // the stored parent_judiciary_id when that court is seated, else walks
+        // up the jurisdiction tree (bounded) and stores the link it finds.
+        // With no seated court above, the same court hears it en banc, as the
+        // operator ruling appeals-workflow-rules (B, 2026-09-13) says.
+        $parent = app(CourtChain::class)->appellateCourt($court);
         $enBanc = $parent === null || ! in_array((string) $parent->status, Judiciary::OPERATING_STATUSES, true);
         $appellateJudiciaryId = $enBanc ? (string) $court->id : (string) $parent->id;
 
@@ -142,6 +146,10 @@ class AppealFiling implements FormHandler
             'kind' => (string) $appeal->kind,
             'appellate_judiciary_id' => $appellateJudiciaryId,
             'en_banc' => $enBanc,
+            // Court chain lane (W-0707): a plain sentence for where the appeal went.
+            'heard_by' => $enBanc
+                ? __('No seated court is above this one, so the same court hears the appeal as a full bench.')
+                : __('The appeal goes to :court, the court of the jurisdiction above.', ['court' => (string) ($parent->court_name ?? $parent->id)]),
         ];
     }
 

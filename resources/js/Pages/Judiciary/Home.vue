@@ -42,6 +42,8 @@ import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import ConstituentConsentPanel from '@/Components/Legislature/ConstituentConsentPanel.vue';
 import JudicialConfirmations from '@/Components/Judiciary/JudicialConfirmations.vue';
 import JudicialNominations from '@/Components/Judiciary/JudicialNominations.vue';
+// Court chain lane (W-0707): where appeals go and where they come from.
+import CourtAppealChain from '@/Components/Judiciary/CourtAppealChain.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -76,6 +78,8 @@ const props = defineProps({
     /** { years, clk, civilLockstep, amendable }. */
     term: { type: Object, default: () => ({ years: 10, clk: 'CLK-09', civilLockstep: 'CLK-10', amendable: true }) },
     can: { type: Object, default: () => ({ proposeCreationBill: false, proposeConversionBill: false }) },
+    /** Court chain lane (W-0707): { goes_to, comes_from, page, has_more, has_previous } | null */
+    appealChain: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -144,6 +148,9 @@ const panelColumns = [
                 dual supermajorities · Art. IV §3
             </span>
         </p>
+
+        <!-- Court chain lane (W-0707): appeals go up the chain of courts. -->
+        <CourtAppealChain :chain="appealChain" />
 
         <!-- ===================================== how it sits =========== -->
         <Card as="section" :title="t('c_institutions.judiciary_home.sits_title', 'How this court sits')">
