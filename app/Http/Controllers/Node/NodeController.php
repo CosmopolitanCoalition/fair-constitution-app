@@ -67,6 +67,9 @@ class NodeController extends Controller
             'bundles' => NodeCatalog::bundles(),
             'external' => NodeCatalog::externalConnections(),
             'host' => $this->hostSize(),
+            // Lane bundles: the programs bundles run on the box, with health, measured figures and requests.
+            'programs' => app(\App\Services\Node\BundlePrograms::class)->listing(),
+            'can_programs' => \App\Support\DisplaySession::operator($request) && ! \App\Support\DisplaySession::isKiosk($request),
         ]);
     }
 

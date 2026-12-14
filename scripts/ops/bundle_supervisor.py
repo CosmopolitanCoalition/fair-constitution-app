@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""
+W-0526 - the host step for bundle programs. RUN THIS ON THE HOST, from the application folder.
+It needs the docker CLI. The web process never runs docker: the Tools to add page only records a
+request. This script carries the request out and writes the result back.
+
+It is the sibling of scripts/ops/infra_supervisor.py and uses the same shape (--once, a watch loop,
+--dry-run). It talks to the app only through `php artisan node:bundle-host` inside the app container:
+
+  claim   takes the oldest waiting request (start, stop or check a program) and gives its plan
+  report  closes the request with what the host did and saw
+  list    every program with its compose profile, services and data folders
+
+For each request:
+  start   docker compose --profile <profile> up -d <services>
+  stop    docker compose --profile <profile> stop <services>      (never rm, never -v: the data stays)
+  check   nothing is changed
+
+Then it reads, for each service: whether the container runs, its own health check, its memory and
+process count (docker inspect, docker stats), and the size of the program's data folders (du).
+That is reported back, so the page shows measured figures.
+
+With --report-every N (minutes) the watch loop also reports on every program on its own, so the
+page shows fresh health and figures without a request. Use it from a timer or a user service:
+
+  python3 scripts/ops/bundle_supervisor.py --once                  # one request, then exit
+  python3 scripts/ops/bundle_supervisor.py --report-every 60       # watch, and report every hour
+  python3 scripts/ops/bundle_supervisor.py --dry-run --once        # print what would run
+
+Guards: only the compose profiles in ALLOWED_PROFILES are ever started or stopped, and every name
+is checked against a plain pattern before it reaches a command line.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+POLL_SECONDS = 5
+# The only compose profiles this step starts or stops. The app's own list must stay inside this set.
+ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay"}
+NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
+FOLDER = re.compile(r"^storage/app/[a-z0-9_-]{1,40}$")
+
+
+def run(cmd: list[str], check: bool = False, timeout: int = 600) -> subprocess.CompletedProcess:
+    """Runs one command in the application folder and returns its result."""
+    return subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=timeout, check=check)
+
+
+def artisan(args: list[str], runner=run) -> str:
+    """Runs `php artisan` inside the app container and returns what it printed."""
+    r = runner(["docker", "compose", "exec", "-T", "app", "php", "artisan", *args])
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or r.stdout or "artisan failed").strip()[-300:])
+    return r.stdout.strip()
+
+
+def prefix() -> str:
+    """The container name prefix: from the environment, then from .env, then the default."""
+    value = os.environ.get("CONTAINER_PREFIX", "")
+    env = REPO_ROOT / ".env"
+    if not value and env.is_file():
+        for line in env.read_text(errors="replace").splitlines():
+            if line.startswith("CONTAINER_PREFIX="):
+                value = line.split("=", 1)[1].strip().strip('"').strip("'")
+    return value or "fc"
+
+
+def checked_plan(plan: dict) -> dict:
+    """Refuses a plan with a profile outside ALLOWED_PROFILES or a name of an unexpected shape."""
+    profile = str(plan.get("profile", ""))
+    if profile not in ALLOWED_PROFILES:
+        raise ValueError(f"the profile {profile!r} is not allowed on this host")
+    services = [str(s) for s in plan.get("services", [])]
+    if not services or not all(NAME.match(s) for s in services):
+        raise ValueError("the plan names no service, or a service of an unexpected shape")
+    folders = [str(f) for f in plan.get("folders", [])]
+    if not all(FOLDER.match(f) for f in folders):
+        raise ValueError("the plan names a folder of an unexpected shape")
+    return {**plan, "profile": profile, "services": services, "folders": folders}
+
+
+def compose_command(action: str, plan: dict) -> list[str] | None:
+    """The one docker compose command for a request. A check changes nothing."""
+    base = ["docker", "compose", "--profile", plan["profile"]]
+    if action == "start":
+        return base + ["up", "-d", *plan["services"]]
+    if action == "stop":
+        # stop, not down and not rm: the containers, volumes and data folders stay.
+        return base + ["stop", *plan["services"]]
+    if action == "check":
+        return None
+    raise ValueError(f"unknown action {action!r}")
+
+
+def observe(plan: dict, runner=run) -> dict:
+    """What the host sees now: each container's state, health, memory, processes, and the size of each data folder."""
+    p = prefix()
+    services = {}
+    for service in plan["services"]:
+        name = f"{p}_{service}"
+        r = runner(["docker", "inspect", "--format", "{{json .State}}", name])
+        if r.returncode != 0:
+            services[service] = {"running": False, "health": "missing"}
+            continue
+        try:
+            state = json.loads(r.stdout.strip() or "{}")
+        except ValueError:
+            state = {}
+        running = bool(state.get("Running"))
+        health = str((state.get("Health") or {}).get("Status") or "none")
+        seen = {"running": running, "health": health if health in {"healthy", "unhealthy", "starting"} else "none"}
+        if running:
+            s = runner(["docker", "stats", "--no-stream", "--format", "{{.MemUsage}}\t{{.PIDs}}", name])
+            if s.returncode == 0 and s.stdout.strip():
+                cells = s.stdout.strip().splitlines()[0].split("\t")
+                seen["memory"] = cells[0].strip()
+                if len(cells) > 1 and cells[1].strip().isdigit():
+                    seen["processes"] = int(cells[1].strip())
+        services[service] = seen
+    folders = {}
+    for folder in plan["folders"]:
+        path = REPO_ROOT / folder
+        if not path.is_dir():
+            continue
+        d = runner(["du", "-sb", str(path)])
+        if d.returncode == 0 and d.stdout.split():
+            first = d.stdout.split()[0]
+            if first.isdigit():
+                folders[folder] = int(first)
+    return {"services": services, "folders": folders}
+
+
+def report(state: dict, ok: bool, message: str, request_id: str | None = None, program: str | None = None, runner=run, dry_run: bool = False) -> None:
+    args = ["node:bundle-host", "report"]
+    args += [request_id] if request_id else [f"--program={program}"]
+    args += [f"--state={json.dumps(state, separators=(',', ':'))}", f"--message={message[:300]}"]
+    if not ok:
+        args.append("--failed")
+    if dry_run:
+        print("[dry-run] would report:", " ".join(args))
+        return
+    artisan(args, runner)
+
+
+def carry_out(plan: dict, runner=run, dry_run: bool = False) -> None:
+    """Carries out one claimed request and reports the result. A failure is reported, never raised."""
+    request_id = str(plan.get("id", ""))
+    action = str(plan.get("action", ""))
+    try:
+        plan = checked_plan(plan)
+        cmd = compose_command(action, plan)
+        if cmd is not None:
+            if dry_run:
+                print("[dry-run] would run:", " ".join(cmd))
+            else:
+                print("[..]", " ".join(cmd))
+                r = runner(cmd)
+                if r.returncode != 0:
+                    raise RuntimeError((r.stderr or r.stdout or "docker compose failed").strip()[-300:])
+        state = observe(plan, runner)
+        done = {"start": "Started.", "stop": "Stopped. The data is kept.", "check": "Checked."}[action]
+        report(state, True, done, request_id=request_id, runner=runner, dry_run=dry_run)
+        print(f"[ok] {plan['program']}: {done}")
+    except Exception as e:  # the request is closed as failed, so it never waits forever
+        print(f"[FAIL] {e}", file=sys.stderr)
+        try:
+            report({}, False, str(e), request_id=request_id, runner=runner, dry_run=dry_run)
+        except Exception as again:
+            print(f"[FAIL] the failure could not be reported: {again}", file=sys.stderr)
+
+
+def consume_one(runner=run, dry_run: bool = False) -> bool:
+    """Takes one waiting request and carries it out. False when nothing waits.
+    A dry run takes no request, because taking one marks it as being carried out. It prints the commands instead."""
+    if dry_run:
+        for plan in json.loads(artisan(["node:bundle-host", "list"], runner).splitlines()[-1]):
+            plan = checked_plan(plan)
+            for action in ("start", "stop"):
+                print(f"[dry-run] {plan['program']} {action}:", " ".join(compose_command(action, plan)))
+        return False
+    out = artisan(["node:bundle-host", "claim"], runner)
+    plan = json.loads(out.splitlines()[-1] if out else "{}")
+    if not plan:
+        return False
+    carry_out(plan, runner, dry_run)
+    return True
+
+
+def report_all(runner=run, dry_run: bool = False) -> None:
+    """Reports on every program whose containers exist on this host, without a request."""
+    plans = json.loads(artisan(["node:bundle-host", "list"], runner).splitlines()[-1])
+    for plan in plans:
+        try:
+            plan = checked_plan(plan)
+        except ValueError as e:
+            print(f"[skip] {plan.get('program')}: {e}", file=sys.stderr)
+            continue
+        state = observe(plan, runner)
+        if all(s.get("health") == "missing" for s in state["services"].values()):
+            continue  # never installed on this host: nothing to report
+        report(state, True, "Report from the host timer.", program=str(plan["program"]), runner=runner, dry_run=dry_run)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Host step for bundle programs (start, stop, check).")
+    ap.add_argument("--once", action="store_true", help="carry out one waiting request, then exit")
+    ap.add_argument("--dry-run", action="store_true", help="print the docker commands, run none, report nothing")
+    ap.add_argument("--report-every", type=float, default=0, help="minutes between reports on every program (0 = never)")
+    args = ap.parse_args()
+
+    print(f"[bundle-supervisor] repo={REPO_ROOT} dry_run={args.dry_run}")
+    if args.once:
+        if not consume_one(dry_run=args.dry_run):
+            print("[bundle-supervisor] nothing waits")
+        if args.report_every > 0:
+            report_all(dry_run=args.dry_run)
+        return 0
+
+    last_report = 0.0
+    print("[bundle-supervisor] watching for requests (Ctrl-C to stop)")
+    try:
+        while True:
+            try:
+                while consume_one(dry_run=args.dry_run):
+                    pass
+                if args.report_every > 0 and time.time() - last_report >= args.report_every * 60:
+                    report_all(dry_run=args.dry_run)
+                    last_report = time.time()
+            except Exception as e:  # one bad pass never ends the loop
+                print(f"[FAIL] {e}", file=sys.stderr)
+            time.sleep(POLL_SECONDS)
+    except KeyboardInterrupt:
+        print("\n[bundle-supervisor] stopped")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

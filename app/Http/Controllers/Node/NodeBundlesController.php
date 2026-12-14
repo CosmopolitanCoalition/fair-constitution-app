@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
+use App\Services\Node\BundlePrograms;
 use App\Services\Node\Bundles;
 use App\Support\DisplaySession;
 use Illuminate\Http\JsonResponse;
@@ -36,6 +37,14 @@ class NodeBundlesController extends Controller
             abort_if($data['action'] === 'remove', 422, 'For the whole node, choose to block the bundle or to leave it to each person.');
             $state = ['install' => 'installed', 'block' => 'blocked', 'open' => 'open'][$data['action']];
             $problem = $this->bundles->setNode($data['bundle'], $state, $userId);
+            // Lane bundles (W-0526): adding a bundle for everyone asks the host to start its programs.
+            // Blocking it asks the host to stop them. Their data stays. The host step carries the request out.
+            if ($problem === null && $state !== 'open') {
+                $programs = app(BundlePrograms::class);
+                foreach (BundlePrograms::forBundle($data['bundle']) as $programId) {
+                    $problem ??= $programs->ready() ? $programs->request($programId, $state === 'installed' ? 'start' : 'stop', $userId, 'bundle') : null;
+                }
+            }
         } else {
             abort_unless(in_array($data['action'], ['install', 'remove'], true), 422, 'Choose to add or to remove the bundle.');
             $problem = $data['action'] === 'install'
@@ -48,6 +57,8 @@ class NodeBundlesController extends Controller
             'sets' => $this->bundles->listing($userId),
             // After a removal the page says what stays on the node.
             'keeps' => $data['action'] === 'remove' ? $bundle['keeps'] : null,
+            // Lane bundles: the programs with any request the choice above filed.
+            'programs' => app(BundlePrograms::class)->listing(),
         ]);
     }
 

@@ -639,6 +639,9 @@ Route::middleware('auth')->prefix('node')->group(function () {
     // W-0526 - a person adds or removes a bundle, the node operator sets the node's choice, and the check says what works.
     Route::post('/bundles/set', [\App\Http\Controllers\Node\NodeBundlesController::class, 'set'])->middleware('throttle:30,1,jv-node-bundles-set')->name('node.bundles.set');
     Route::post('/bundles/check', [\App\Http\Controllers\Node\NodeBundlesController::class, 'check'])->middleware('throttle:12,1,jv-node-bundles-check')->name('node.bundles.check');
+    // Lane bundles (W-0526): the operator asks the host to start, stop or check a bundle program; anyone signed in checks its health.
+    Route::post('/bundles/programs/request', [\App\Http\Controllers\Node\BundleProgramsController::class, 'request'])->middleware('throttle:20,1,jv-bundles-programs-request')->name('node.bundles.programs.request');
+    Route::post('/bundles/programs/check', [\App\Http\Controllers\Node\BundleProgramsController::class, 'check'])->middleware('throttle:12,1,jv-bundles-programs-check')->name('node.bundles.programs.check');
     // W-0533 - the node operator switches a kit on or off for the whole node.
     Route::post('/kits', [\App\Http\Controllers\Node\NodeKitsController::class, 'set'])->middleware('throttle:30,1,jv-node-kits')->name('node.kits.set');
     // W-0494 - the node operator runs the Community kit as the simulation or as a real community.
