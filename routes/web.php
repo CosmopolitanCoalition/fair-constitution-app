@@ -949,6 +949,13 @@ Route::middleware('auth')->prefix('node/zone')->group(function () {
     Route::post('/relay/{id}/end', [$zr, 'end'])->whereUuid('id')->middleware('throttle:20,1,jv-node-zone-relay')->name('node.zone.relay.end');
 });
 
+// Lane parity-page (W-0632, W-0536): the home assistant parity page. Anyone signed in reads it; only the node operator sets a mark.
+Route::middleware('auth')->prefix('node/parity')->group(function () {
+    $pp = \App\Http\Controllers\Node\ParityController::class;
+    Route::get('/', [$pp, 'page'])->name('node.parity');
+    Route::post('/mark', [$pp, 'mark'])->middleware('throttle:60,1,pty-mark')->name('node.parity.mark');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against
