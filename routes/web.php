@@ -257,6 +257,14 @@ Route::middleware('auth')->prefix('organizations')->group(function () {
     Route::post('/{organization}/assets/{kind}/{id}/items', [$a, 'storeItem'])->whereUuid(['organization', 'id'])->whereIn('kind', ['calendar', 'task_list', 'media_library'])->middleware('throttle:60,1,jv-oas-item')->name('organizations.assets.items.store');
     Route::delete('/{organization}/assets/{kind}/{id}', [$a, 'destroy'])->whereUuid(['organization', 'id'])->whereIn('kind', ['calendar', 'task_list', 'note', 'file', 'media_library', 'event', 'task'])->name('organizations.assets.destroy');
 });
+// Lane body-homes (W-0624): the menu entries of a person's households and organizations, and the parts their home pages add.
+Route::middleware('auth')->group(function () {
+    $bh = \App\Http\Controllers\Bodies\BodyHomeController::class;
+    Route::get('/homes/menu', [$bh, 'menu'])->name('bodies.menu');
+    Route::get('/household/{id}/home', [$bh, 'household'])->whereUuid('id')->name('bodies.household');
+    Route::get('/organizations/mine', [$bh, 'organizations'])->name('bodies.organizations');
+    Route::get('/organizations/{organization}/members', [$bh, 'members'])->whereUuid('organization')->name('bodies.organization.members');
+});
 // Posts with a chosen audience (W-0541): the home feed, replies, reactions, circles, hide and report.
 Route::middleware('auth')->prefix('posts')->group(function () {
     $p = \App\Http\Controllers\Personal\PostsController::class;

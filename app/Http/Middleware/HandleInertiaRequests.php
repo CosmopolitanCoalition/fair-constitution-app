@@ -110,6 +110,14 @@ class HandleInertiaRequests extends Middleware
             'homeJurisdiction' => fn () => $this->jurisdictionProps($user),
             // W-0533 - the kits that are on, and the paths the menu hides for a kit that is off.
             'nodeKits' => fn () => app(\App\Services\Node\NodeKits::class)->shared(),
+            // Lane body-homes (W-0624): the person's households and organizations for the menu, kept in the cache per person.
+            'bodies' => function () use ($user) {
+                try {
+                    return $user ? app(\App\Services\Bodies\BodyMenu::class)->forPerson((string) $user->getKey()) : null;
+                } catch (\Throwable) {
+                    return null;
+                }
+            },
             // W-0494 - simulation or real community, and whether this page shows the simulation banner.
             'communityMode' => fn () => \App\Support\CommunityMode::shared($request->path()),
             'instance' => $shellInstance,

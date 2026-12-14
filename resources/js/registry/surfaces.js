@@ -208,6 +208,8 @@ const PAGE_ROWS = [
     { id: 'org-registry', label: 'Organizations', icon: 'building', href: '/organizations', area: 'organizations', contract: 'organizations/org-registry.html' },
     { id: 'co-determination', label: 'Worker seats on the board', icon: 'users', href: '/organizations/co-determination', area: 'organizations', contract: 'organizations/co-determination.html' },
     { id: 'transfers-conversions', label: 'Ownership changes', icon: 'refresh-cw', href: '/organizations/transfers-conversions', area: 'organizations', contract: 'organizations/transfers-conversions.html' },
+    /* Lane body-homes (W-0624): every organization the person belongs to. The menu's "more" link opens it. */
+    { id: 'org-mine', label: 'My organizations', icon: 'building', href: '/organizations/mine', area: 'organizations', labelKey: 'c_personal.bhm_org_mine' },
     /* Board elections and org economics are pages of ONE organization
        (/organizations/{organization}/board-elections and /economy). They have
        no row: a person opens them from the organization's own page. */
@@ -406,6 +408,15 @@ const TILE_MENU = [
     'workspace-devices', 'workspace-questions', 'workspace-services',
 ];
 
+/* Lane body-homes (W-0624): the bodies menu. One entry for each household and each organization
+   of the person comes from the shared page data `bodies`. Each kind is
+   [kind, page id of its home, how the id joins the address ('query' adds ?id=, 'path' adds /id),
+   page id of the "more" link, page id of the entry that starts the first one, or null]. */
+const BODY_MENU = [
+    ['household', 'household', 'query', 'household', 'household'],
+    ['organization', 'org-registry', 'path', 'org-mine', null],
+];
+
 /* ------------------------------------------------- what other code reads
    Everything below is worked out from the rows and the menu lists. */
 
@@ -504,6 +515,23 @@ export const WORKSPACE_TILES = TILE_MENU.map((page) => ({
     label: pageById(page).label,
     labelKey: pageById(page).labelKey,
 }));
+
+/** Lane body-homes (W-0624): the kinds of the bodies menu, with the addresses read from the rows. */
+export const BODY_NAV = BODY_MENU.map(([kind, page, joins, more, start]) => ({
+    kind,
+    page,
+    href: pageHref(page),
+    joins,
+    moreHref: pageHref(more),
+    startHref: start ? pageHref(start) : null,
+}));
+
+/** The address of the home page of one household or one organization. */
+export function bodyHref(kind, id) {
+    const body = BODY_NAV.find((b) => b.kind === kind);
+    if (!body || !id) return null;
+    return body.joins === 'query' ? body.href + '?id=' + encodeURIComponent(id) : body.href + '/' + encodeURIComponent(id);
+}
 
 /* ------------------------------------------------------------------ tour
    Tour-as-a-mode (operator-settled): entering any stop with ?step=N turns the

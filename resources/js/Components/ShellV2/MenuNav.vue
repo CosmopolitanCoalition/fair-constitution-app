@@ -20,7 +20,7 @@ import { useTour } from '@/composables/useTour.js';
 import { useAssistant } from '@/composables/useAssistant.js';
 import { kitAllows } from '@/lib/nodeKits.js';
 import { useDeviceMode } from '@/lib/deviceMode.js';
-import { MODE_CHOICES, choiceToMode, choiceValue, currentEntryId, menuEntries, menuForm } from '@/Layouts/shellMenu.js';
+import { MODE_CHOICES, bodyEntries, choiceToMode, choiceValue, currentEntryId, menuEntries, menuForm } from '@/Layouts/shellMenu.js';
 
 const props = defineProps({
     roles: { type: Array, default: () => [] },
@@ -51,6 +51,10 @@ const hostSections = computed(() => SITEMAP.filter(s => ['node', 'build-team'].i
 })));
 // Two pages of the full map that also show as shortcuts. Their addresses come from the registry.
 const shortcuts = ['legislatures', 'role-explorer'].map(pageById);
+// Lane body-homes (W-0624): one entry for each household and organization of the person, from the shared page data.
+const bodies = computed(() => (props.setupIncomplete ? [] : bodyEntries(page.props.bodies, page.props.nodeKits?.off_paths)));
+const bodyHere = item => (page.url || '') === item.href;
+const bodyLabel = item => (item.labelKey ? t(item.labelKey) : item.label);
 // Every page names the key of its own label (registry/surfaces.js).
 const label = item => t(item.labelKey ?? 'c_navigation.' + item.id, item.label);
 function target(item) {
@@ -121,6 +125,14 @@ function allowed(item) {
                     <small>{{ t('c_navigation.after_setup', 'Available after setup') }}</small>
                 </span>
             </template>
+        </div>
+        <!-- Lane body-homes (W-0624): the person's households and organizations, each opening its home page. -->
+        <div v-if="bodies.length" class="sidebar-section body-homes" data-menu="bodies">
+            <span class="sidebar-title">{{ t('c_personal.bhm_menu_title') }}</span>
+            <Link v-for="item in bodies" :key="item.id" class="sidebar-link" :href="item.href" :data-entry="item.id"
+                  :aria-current="bodyHere(item) ? 'page' : undefined">
+                <Icon :name="item.icon" size="sm" />{{ bodyLabel(item) }}
+            </Link>
         </div>
         <div class="sidebar-section">
             <button type="button" class="sidebar-link sidebar-link--btn" :aria-pressed="assistantOpen" aria-controls="assistant-input" @click="toggleAssistant">

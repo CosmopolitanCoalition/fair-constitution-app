@@ -16,7 +16,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-    AREAS, HOST_NAV, JARVIS_GROUPS, NODE_NAV, PAGES, PLAYER_NAV, SETTINGS_NAV, SITEMAP, WORKSPACE_TILES, pageById,
+    AREAS, BODY_NAV, HOST_NAV, JARVIS_GROUPS, NODE_NAV, PAGES, PLAYER_NAV, SETTINGS_NAV, SITEMAP, WORKSPACE_TILES, pageById,
 } from '../../resources/js/registry/surfaces.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -111,6 +111,8 @@ const NOT_PAGES = new Set([
     '/system/translations/progress', '/system/translations/packages',
     '/operator/operations/apply-status',
     '/dev/users', '/dev/playtest/state', '/dev/scenario/state',
+    // Lane body-homes (W-0624): the menu entries of households and organizations, as data.
+    '/homes/menu',
 ]);
 
 /* Two kinds of address are data by their place, so they need no line above:
@@ -283,6 +285,13 @@ test('rows that pointed at another row are gone, and My workspace opens the work
     assert.equal(pageById('election-board-console').href, '/board');
     assert.equal(PLAYER_NAV.find((item) => item.id === 'workspace').href, '/workspace');
     assert.equal(PLAYER_NAV.find((item) => item.id === 'my-node').href, '/node');
+    // Lane body-homes (W-0624): the bodies menu reads its addresses from the rows.
+    assert.equal(pageById('org-mine').href, '/organizations/mine');
+    assert.equal(pageById('org-mine').kit, 'organization');
+    assert.deepEqual(BODY_NAV.map((b) => [b.kind, b.href, b.moreHref, b.startHref]), [
+        ['household', pageById('household').href, pageById('household').href, pageById('household').href],
+        ['organization', pageById('org-registry').href, pageById('org-mine').href, null],
+    ]);
     // The two old election addresses still answer: they redirect to the board.
     const web = read('routes/web.php');
     assert.match(web, /Route::redirect\('\/elections\/board', '\/board'\)/);
