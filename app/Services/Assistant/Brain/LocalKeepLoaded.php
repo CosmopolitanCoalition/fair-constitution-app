@@ -55,12 +55,8 @@ class LocalKeepLoaded
     /** True when the keep-loaded call went out for this person now. */
     public function keep(string $userId): bool
     {
-        $c = rescue(fn () => $this->integrations->load($userId, 'local_model'), null, false);
-        $endpoint = (string) ($c['config']['endpoint'] ?? '');
-        $model = (string) ($c['config']['model'] ?? '');
-        if ($endpoint === '' || $model === '' || ! self::onOwnNetwork($endpoint)) {
-            return false;
-        }
+        // The cheap checks come first. The connection, and any key it holds, is opened only when a call is due,
+        // so a quiet household does not open its credential every minute.
         $row = $this->roster->setting($userId, BrainRoster::LOCAL);
         if ($row !== null && $row->paid) {
             return false;
@@ -73,6 +69,12 @@ class LocalKeepLoaded
         $interval = $this->interval($row);
         $last = Cache::get(self::lastKey($userId));
         if (is_int($last) && time() - $last < $interval) {
+            return false;
+        }
+        $c = rescue(fn () => $this->integrations->load($userId, 'local_model'), null, false);
+        $endpoint = (string) ($c['config']['endpoint'] ?? '');
+        $model = (string) ($c['config']['model'] ?? '');
+        if ($endpoint === '' || $model === '' || ! self::onOwnNetwork($endpoint)) {
             return false;
         }
         $base = self::serverBase($endpoint);

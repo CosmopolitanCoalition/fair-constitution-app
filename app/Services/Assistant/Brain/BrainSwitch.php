@@ -131,12 +131,15 @@ class BrainSwitch
      */
     private function since(object $pick, array $history, array $chat): array
     {
-        if (Schema::hasColumn('assistant_messages', 'seq')) {
-            $after = DB::table('assistant_messages')->where('conversation_id', $pick->conversation_id)->where('seq', '>', (int) $pick->since_seq)->count();
-            // The words of this turn are stored before the answer, so they are counted too.
-            $keep = max(0, $after - 1);
-            $history = $keep === 0 ? [] : array_slice($history, -$keep);
-        }
+        $seq = Schema::hasColumn('assistant_messages', 'seq');
+        // The one conversation stores the words of this turn before the answer, with a place: they are counted too, so one is taken off.
+        $placed = $seq ? DB::table('assistant_messages')->where('conversation_id', $pick->conversation_id)->where('seq', '>', (int) $pick->since_seq)->count() : 0;
+        // A saved chat (Conversations::turn), a box before its update and the coding agent's late answer store turns with no place,
+        // and a saved chat stores them after the answer. Those are counted by their time from the switch.
+        $unplaced = $pick->switched_at === null ? 0 : DB::table('assistant_messages')->where('conversation_id', $pick->conversation_id)
+            ->when($seq, fn ($q) => $q->whereNull('seq'))->where('created_at', '>=', $pick->switched_at)->count();
+        $keep = max(0, $placed - 1) + $unplaced;
+        $history = $keep === 0 ? [] : array_slice($history, -$keep);
         $brief = trim((string) ($pick->brief ?? ''));
         $chat['summary'] = $brief === '' ? null
             : 'A brief from '.$this->nameOf((string) $pick->user_id, (string) ($pick->brief_from ?? '')).", written when this conversation was switched to you. Read it first:\n".$brief;
