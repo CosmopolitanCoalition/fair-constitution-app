@@ -1,0 +1,336 @@
+<?php
+
+namespace App\Services\Publishing;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * Lane post-queue (W-0644). The rule set of each platform, as plain data, and the check of a post against it.
+ *
+ * The rule sets ship in config/outside_posts.php. The node operator changes a value on the publishing
+ * page. The change is kept in outside_platform_rules and wins over the file. Each value must be
+ * confirmed against the platform's own documentation by the node owner.
+ *
+ * The check names every problem at once, each as one plain sentence. It runs when a post is saved,
+ * when it is approved, and again in the sender just before it goes.
+ */
+class PlatformRules
+{
+    public const TABLE = 'outside_platform_rules';
+
+    /** The kinds of file a rule set can name. */
+    public const KINDS = ['image', 'video', 'audio', 'document'];
+
+    /** The values the node operator may change on the page. Every other key stays as the file has it. */
+    public const NUMBERS = ['text_max', 'text_max_with_files', 'files_min', 'files_max', 'total_mb', 'video_max_seconds'];
+
+    /** File endings of each kind. An ending not listed is "other". */
+    private const ENDINGS = [
+        'image' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'avif', 'bmp', 'tif', 'tiff'],
+        'video' => ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi', 'wmv', 'flv', 'mpeg', 'mpg', '3gp'],
+        'audio' => ['mp3', 'm4a', 'wav', 'ogg', 'oga', 'opus', 'flac', 'aac'],
+        'document' => ['pdf', 'txt', 'doc', 'docx', 'ppt', 'pptx', 'odt', 'odp', 'zip', 'csv'],
+    ];
+
+    /** @var array<string, array<string, mixed>>|null the operator's changes, read once per request */
+    private ?array $overrides = null;
+
+    /** @return list<string> the platforms that have a rule set */
+    public function platforms(): array
+    {
+        return array_values(array_filter(array_keys((array) config('outside_posts.platforms', [])), 'is_string'));
+    }
+
+    /**
+     * The rule set in force for one platform, or null when the node has none.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function for(string $platform): ?array
+    {
+        $base = config('outside_posts.platforms.'.$platform);
+        if (! is_array($base) || ! in_array($platform, $this->platforms(), true)) {
+            return null;
+        }
+        $over = $this->overrides()[$platform] ?? [];
+        foreach ($over as $key => $value) {
+            if ($key === 'max_mb' && is_array($value)) {
+                $base['max_mb'] = array_merge((array) ($base['max_mb'] ?? []), $value);
+            } else {
+                $base[$key] = $value;
+            }
+        }
+        $base['key'] = $platform;
+        $base['changed'] = $over !== [];
+
+        return $base;
+    }
+
+    /** The platform's name as people know it. */
+    public function name(string $platform): string
+    {
+        return (string) (config('outside_posts.platforms.'.$platform.'.name') ?? ucfirst($platform));
+    }
+
+    /** The kind of a file by its ending: image, video, audio, document or other. */
+    public static function kindOf(string $ext): string
+    {
+        $ext = strtolower($ext);
+        foreach (self::ENDINGS as $kind => $list) {
+            if (in_array($ext, $list, true)) {
+                return $kind;
+            }
+        }
+
+        return 'other';
+    }
+
+    /**
+     * Every problem of the post under the platform's rules, each as one plain sentence.
+     *
+     * @param  array<string, mixed>|null  $rules  the rule set, or null to read the platform's own
+     * @return list<string>
+     */
+    public function check(PostDraft $draft, ?array $rules = null): array
+    {
+        $rules ??= $this->for($draft->platform);
+        if ($rules === null) {
+            return ['This node has no rules for that platform, so the post cannot be checked.'];
+        }
+        $name = (string) ($rules['name'] ?? $draft->platform);
+        $out = [];
+        $files = $draft->attachments;
+        $count = count($files);
+
+        // The text.
+        $length = mb_strlen($draft->text);
+        if (! empty($rules['text_required']) && trim($draft->text) === '') {
+            $out[] = $name.' needs a text.';
+        }
+        $withFiles = $count > 0 && isset($rules['text_max_with_files']);
+        $max = $withFiles ? (int) $rules['text_max_with_files'] : (isset($rules['text_max']) ? (int) $rules['text_max'] : null);
+        if ($max !== null && $length > $max) {
+            $out[] = 'The text has '.$length.' characters. '.$name.' takes at most '.$max.($withFiles ? ' when the post carries files.' : '.');
+        }
+
+        // The number of files.
+        $min = (int) ($rules['files_min'] ?? 0);
+        $most = isset($rules['files_max']) ? (int) $rules['files_max'] : null;
+        if ($count < $min) {
+            $out[] = $name.' needs at least '.$min.' '.($min === 1 ? 'file' : 'files').'. This post has '.$count.'.';
+        }
+        if ($most !== null && $count > $most) {
+            $out[] = $most === 0
+                ? $name.' takes no files. This post has '.$count.'.'
+                : $name.' takes at most '.$most.' '.($most === 1 ? 'file' : 'files').'. This post has '.$count.'.';
+        }
+
+        // Each file: its kind, its format, its size and its length.
+        $kinds = array_values((array) ($rules['kinds'] ?? []));
+        $formats = array_map('strtolower', array_values((array) ($rules['formats'] ?? [])));
+        $sizes = (array) ($rules['max_mb'] ?? []);
+        $longest = isset($rules['video_max_seconds']) ? (int) $rules['video_max_seconds'] : null;
+        $perKind = [];
+        $total = 0;
+        foreach ($files as $f) {
+            $fileName = (string) ($f['name'] ?? 'file');
+            $ext = strtolower((string) ($f['ext'] ?? pathinfo($fileName, PATHINFO_EXTENSION)));
+            $kind = (string) ($f['kind'] ?? self::kindOf($ext));
+            $perKind[$kind] = ($perKind[$kind] ?? 0) + 1;
+            if ($most !== 0 && $kinds !== [] && ! in_array($kind, $kinds, true)) {
+                $out[] = $name.' does not take this kind of file: '.$this->kindWord($kind).' ('.$fileName.').';
+            } elseif ($most !== 0 && $formats !== [] && ! in_array($ext, $formats, true)) {
+                $out[] = $name.' does not take the file format '.($ext === '' ? '(none)' : '.'.$ext).' ('.$fileName.'). It takes: '.implode(', ', $formats).'.';
+            }
+            $bytes = isset($f['bytes']) && is_numeric($f['bytes']) ? (int) $f['bytes'] : null;
+            if ($bytes !== null) {
+                $total += $bytes;
+                $limit = isset($sizes[$kind]) && is_numeric($sizes[$kind]) ? (float) $sizes[$kind] : null;
+                if ($limit !== null && $bytes > $limit * 1048576) {
+                    $out[] = 'The file '.$fileName.' is '.self::megabytes($bytes).'. '.$name.' takes at most '.self::megabytes((int) ($limit * 1048576)).' for '.$this->kindWord($kind, true).'.';
+                }
+            }
+            $seconds = isset($f['seconds']) && is_numeric($f['seconds']) ? (float) $f['seconds'] : null;
+            if ($kind === 'video' && $longest !== null && $seconds !== null && $seconds > $longest) {
+                $out[] = 'The video '.$fileName.' is '.self::duration($seconds).' long. '.$name.' takes at most '.self::duration($longest).'.';
+            }
+        }
+        if (isset($rules['total_mb']) && is_numeric($rules['total_mb']) && $total > (float) $rules['total_mb'] * 1048576) {
+            $out[] = 'The files together are '.self::megabytes($total).'. '.$name.' takes at most '.self::megabytes((int) ((float) $rules['total_mb'] * 1048576)).' in one post.';
+        }
+        foreach ((array) ($rules['kind_max'] ?? []) as $kind => $n) {
+            if (($perKind[$kind] ?? 0) > (int) $n) {
+                $out[] = $name.' takes at most '.(int) $n.' '.$this->kindWord((string) $kind, false, (int) $n !== 1).' in one post.';
+            }
+        }
+        if (! empty($rules['one_kind']) && count(array_intersect(array_keys($perKind), self::KINDS)) > 1) {
+            $out[] = $name.' takes one kind of file in a post. This post mixes '.implode(' and ', array_map(fn ($k) => $this->kindWord((string) $k, false, true), array_keys($perKind))).'.';
+        }
+
+        // More values the platform needs.
+        foreach ((array) ($rules['fields'] ?? []) as $field) {
+            if (! is_array($field) || ! isset($field['key'])) {
+                continue;
+            }
+            $label = (string) ($field['label'] ?? $field['key']);
+            $value = trim((string) ($draft->fields[$field['key']] ?? ''));
+            if (! empty($field['required']) && $value === '') {
+                $out[] = $name.' needs a value for "'.$label.'".';
+            }
+            if (isset($field['max']) && mb_strlen($value) > (int) $field['max']) {
+                $out[] = 'The "'.$label.'" has '.mb_strlen($value).' characters. '.$name.' takes at most '.(int) $field['max'].'.';
+            }
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    /**
+     * The node operator changes the values of one platform. Only the keys in NUMBERS, "text_required",
+     * "kinds", "formats" and "max_mb" are taken. Returns null when saved, or one plain sentence.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public function change(string $platform, array $values, string $actorId): ?string
+    {
+        if ($this->for($platform) === null) {
+            return 'That platform is not known.';
+        }
+        if (! Schema::hasTable(self::TABLE)) {
+            return 'This node needs a database update before that can be saved.';
+        }
+        $clean = [];
+        foreach (self::NUMBERS as $key) {
+            if (! array_key_exists($key, $values)) {
+                continue;
+            }
+            $v = $values[$key];
+            if ($v === null || $v === '') {
+                continue;
+            }
+            if (! is_numeric($v) || (float) $v < 0 || (float) $v > 1e9) {
+                return 'Each limit is a whole number, 0 or more.';
+            }
+            $clean[$key] = (int) $v;
+        }
+        if (array_key_exists('text_required', $values)) {
+            $clean['text_required'] = (bool) $values['text_required'];
+        }
+        if (array_key_exists('kinds', $values)) {
+            $kinds = array_values(array_unique(array_filter((array) $values['kinds'], fn ($k) => in_array($k, self::KINDS, true))));
+            $clean['kinds'] = $kinds;
+        }
+        if (array_key_exists('formats', $values)) {
+            $list = is_array($values['formats']) ? $values['formats'] : preg_split('/[\s,]+/', (string) $values['formats']);
+            $formats = [];
+            foreach ((array) $list as $f) {
+                $f = strtolower(ltrim(trim((string) $f), '.'));
+                if ($f === '') {
+                    continue;
+                }
+                if (! preg_match('/^[a-z0-9]{1,8}$/', $f)) {
+                    return 'A file ending is letters and digits only, for example mp4.';
+                }
+                $formats[] = $f;
+            }
+            $clean['formats'] = array_values(array_unique($formats));
+        }
+        if (array_key_exists('max_mb', $values) && is_array($values['max_mb'])) {
+            $sizes = [];
+            foreach ($values['max_mb'] as $kind => $mb) {
+                if (! in_array($kind, self::KINDS, true) || $mb === null || $mb === '') {
+                    continue;
+                }
+                if (! is_numeric($mb) || (float) $mb < 0 || (float) $mb > 1e9) {
+                    return 'Each size is a number of megabytes, 0 or more.';
+                }
+                $sizes[$kind] = (float) $mb;
+            }
+            $clean['max_mb'] = $sizes;
+        }
+        $now = now();
+        $exists = DB::table(self::TABLE)->where('platform', $platform)->exists();
+        $exists
+            ? DB::table(self::TABLE)->where('platform', $platform)->update(['rules' => json_encode($clean), 'changed_by' => $actorId, 'updated_at' => $now])
+            : DB::table(self::TABLE)->insert(['id' => (string) Str::uuid(), 'platform' => $platform, 'rules' => json_encode($clean), 'changed_by' => $actorId, 'created_at' => $now, 'updated_at' => $now]);
+        $this->overrides = null;
+
+        return null;
+    }
+
+    /** Removes the operator's changes of one platform, so the values of the file apply again. */
+    public function reset(string $platform): void
+    {
+        if (Schema::hasTable(self::TABLE)) {
+            DB::table(self::TABLE)->where('platform', $platform)->delete();
+        }
+        $this->overrides = null;
+    }
+
+    /** A size in plain words, in megabytes or gigabytes. */
+    public static function megabytes(int $bytes): string
+    {
+        $mb = $bytes / 1048576;
+        if ($mb >= 1024) {
+            return rtrim(rtrim(number_format($mb / 1024, 1, '.', ''), '0'), '.').' GB';
+        }
+
+        return rtrim(rtrim(number_format($mb, 1, '.', ''), '0'), '.').' MB';
+    }
+
+    /** A length in plain words: hours, minutes and seconds. */
+    public static function duration(float $seconds): string
+    {
+        $s = (int) round($seconds);
+        $h = intdiv($s, 3600);
+        $m = intdiv($s % 3600, 60);
+        $r = $s % 60;
+        $parts = [];
+        if ($h > 0) {
+            $parts[] = $h.' '.($h === 1 ? 'hour' : 'hours');
+        }
+        if ($m > 0) {
+            $parts[] = $m.' '.($m === 1 ? 'minute' : 'minutes');
+        }
+        if ($r > 0 || $parts === []) {
+            $parts[] = $r.' '.($r === 1 ? 'second' : 'seconds');
+        }
+
+        return implode(' ', $parts);
+    }
+
+    /** The word for a kind of file: "a photo", "photos", "photo". */
+    private function kindWord(string $kind, bool $article = false, bool $plural = false): string
+    {
+        $words = ['image' => ['photo', 'photos'], 'video' => ['video', 'videos'], 'audio' => ['sound file', 'sound files'],
+            'document' => ['document', 'documents'], 'other' => ['other file', 'other files']];
+        $w = $words[$kind] ?? [$kind, $kind];
+        if ($plural) {
+            return $w[1];
+        }
+
+        return $article ? 'a '.$w[0] : $w[0];
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    private function overrides(): array
+    {
+        if ($this->overrides !== null) {
+            return $this->overrides;
+        }
+        $this->overrides = [];
+        if (! Schema::hasTable(self::TABLE)) {
+            return $this->overrides;
+        }
+        foreach (DB::table(self::TABLE)->limit(200)->get(['platform', 'rules']) as $row) {
+            $rules = json_decode((string) $row->rules, true);
+            if (is_array($rules)) {
+                $this->overrides[(string) $row->platform] = $rules;
+            }
+        }
+
+        return $this->overrides;
+    }
+}

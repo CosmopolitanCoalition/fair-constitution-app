@@ -273,3 +273,6 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('home_room_
 // Lane media-worker (W-0633): sends a step message a media job is owed, for example after a queue worker was killed. With the worker switched off this is one short read.
 Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('media_jobs') ? app(\App\Services\Media\Worker\MediaWorker::class)->kick() : 0)
     ->name('media-worker-kick')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Lane post-queue (W-0642): hands each approved outside post whose time has come to its own queued job. The sender checks the approval again. Nothing due means two small indexed queries.
+Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('outside_posts') ? app(\App\Services\Publishing\PostSender::class)->due() : 0)
+    ->name('outside-posts-due')->everyMinute()->withoutOverlapping(5)->onOneServer();
