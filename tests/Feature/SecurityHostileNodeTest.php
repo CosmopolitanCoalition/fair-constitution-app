@@ -117,6 +117,12 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/shared-ledger', 'pinned', 'One payment under a link with the economy grant. The entry id is the key: twice posts once. Throttled.'],
         ['GET', '/api/federation/shared-ledger', 'pinned', 'Shared entries and one balance, under a link with the economy grant. Bounded pages. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
+        // Lane media-copies (W-0754): post media copies. Each checks the link and the reader now. Throttled.
+        ['GET', '/api/federation/post-media/permit', 'pinned', 'A sealed yes for one reader of one file, checked now under the link. Throttled.'],
+        ['GET', '/api/federation/post-media/range', 'pinned', 'Bytes of one file for one reader, checked now under the link. Throttled.'],
+        ['GET', '/api/federation/post-media/check', 'pinned', 'Which kept files are still offered under the link. Throttled.'],
+        ['POST', '/api/federation/post-media/notice', 'pinned', 'Remove copies; only from the source node of the copies under an active link. Twice changes nothing. Throttled.'],
+        ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 
     private const JOIN_WIRE = '/api/federation/join-link';

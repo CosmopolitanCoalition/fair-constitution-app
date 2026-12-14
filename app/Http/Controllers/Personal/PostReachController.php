@@ -83,18 +83,17 @@ class PostReachController extends Controller
         return response()->json($this->state($r) + ['results' => array_values($results)]);
     }
 
-    /** One file of a post from a linked node, read from that node now. */
+    /**
+     * One file of a post from a linked node. Lane media-copies (W-0754): served from the copy store
+     * of this node, filled from the owner's node in ranges, with range support for the reader.
+     * PostMediaCopies passes the file through as before on a node without the copy store.
+     */
     public function linkedFile(Request $r, string $copy, string $file): Response
     {
-        $found = $this->reach->remoteFile($r->user(), $copy, $file);
+        $found = app(\App\Services\Feed\Copies\PostMediaCopies::class)->response($r->user(), $copy, $file, $r->header('Range'));
         abort_unless($found !== null, 404);
 
-        return response($found['body'], 200, [
-            'Content-Type' => $found['mime'],
-            'Content-Disposition' => 'inline; filename="'.HouseholdFiles::safeName($found['name']).'"',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store',
-        ]);
+        return $found;
     }
 
     /** Names a person on another node in one of this person's circles. */

@@ -544,6 +544,15 @@ Route::middleware('auth')->prefix('posts')->group(function () {
     Route::delete('/{post}/files/{file}', [$pr, 'removeFile'])->whereUuid(['post', 'file'])->name('posts.files.destroy');
 });
 
+// Lane media-copies (W-0754): which nodes hold a copy of your post media, "ask them to remove it now", and the copy store of this node.
+Route::middleware('auth')->prefix('settings/post-copies')->group(function () {
+    $mdc = \App\Http\Controllers\Personal\PostCopiesController::class;
+    Route::get('/', [$mdc, 'page'])->name('settings.post-copies');
+    Route::get('/data', [$mdc, 'data'])->middleware('throttle:60,1,jv-mdc-data')->name('settings.post-copies.data');
+    Route::put('/', [$mdc, 'save'])->middleware('throttle:20,1,jv-mdc-save')->name('settings.post-copies.save');
+    Route::post('/posts/{post}/remove', [$mdc, 'remove'])->whereUuid('post')->middleware('throttle:20,1,jv-mdc-remove')->name('settings.post-copies.remove');
+});
+
 // Shared display: the person picker, unlock by display PIN or passkey, guest mode, and the person's own display PIN.
 Route::middleware('auth')->prefix('display')->group(function () {
     $d = \App\Http\Controllers\Personal\DisplayController::class;
