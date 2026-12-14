@@ -171,7 +171,8 @@ final class InstitutionRoomTest extends TestCase
         // refuses a guest on a private board (test_private_board_page_rejects_guests_... above).
         $route = app('router')->getRoutes()->getByName('rooms.board');
         self::assertNotNull($route);
-        self::assertNotContains('auth', $route->gatherMiddleware());
+        // gatherMiddleware() still lists the group's 'auth'; withoutMiddleware() records it as excluded.
+        self::assertContains('auth', $route->excludedMiddleware());
     }
 
     public function test_organization_that_chose_public_meetings_opens_its_board_room_to_a_visitor_until_it_turns_private(): void

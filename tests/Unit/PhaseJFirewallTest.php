@@ -86,7 +86,8 @@ class PhaseJFirewallTest extends TestCase
         preg_match_all("/'(F-ORG-\d{3})'/", $src, $m);
         $forms = array_values(array_unique($m[1]));
         sort($forms);
-        $this->assertSame(11, count($forms), 'R-23 holds exactly the eleven F-ORG forms: '.implode(', ', $forms));
+        // Lane org-proceedings (W-0699) adds F-ORG-012/013/014, a member's own internal motion, meeting and dispute (R-01, no office).
+        $this->assertSame(14, count($forms), 'The F-ORG family holds exactly fourteen forms: '.implode(', ', $forms));
         $this->assertContains('F-ORG-002', $forms, 'the endorsement form (an Art. I right) stays registered');
         foreach ($forms as $id) {
             $this->assertStringStartsWith('F-ORG-', $id);

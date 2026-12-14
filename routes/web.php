@@ -400,8 +400,9 @@ Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\P
     ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.organization');
 Route::post('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actOrganization'])
     ->whereUuid('organization')->middleware(['auth', 'throttle:30,1,opr-act'])->name('proceedings.organization.act');
+// Every /household route needs sign-in (NodeSurfacePagesTest). A household that chose public shows its record to signed-in non-members.
 Route::get('/household/{household}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'household'])
-    ->whereUuid('household')->middleware('throttle:60,1,opr-read')->name('proceedings.household');
+    ->whereUuid('household')->middleware(['auth', 'throttle:60,1,opr-read'])->name('proceedings.household');
 Route::post('/household/{household}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actHousehold'])
     ->whereUuid('household')->middleware(['auth', 'throttle:30,1,opr-act'])->name('proceedings.household.act');
 // Posts with a chosen audience (W-0541): the home feed, replies, reactions, circles, hide and report.

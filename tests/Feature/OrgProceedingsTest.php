@@ -212,7 +212,7 @@ class OrgProceedingsTest extends TestCase
         $rooms = app(BoardRoomAccess::class);
 
         // The route lets a visitor reach the board room. The controller decides with isPublic.
-        $this->assertNotContains('auth', app('router')->getRoutes()->getByName('rooms.board')->gatherMiddleware());
+        $this->assertContains('auth', app('router')->getRoutes()->getByName('rooms.board')->excludedMiddleware());
         $this->assertFalse($rooms->isPublic($board), 'Private is the default.');
         $this->getJson("/organizations/$org/proceedings")->assertForbidden();
 
