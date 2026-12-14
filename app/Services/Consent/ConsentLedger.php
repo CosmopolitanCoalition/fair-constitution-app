@@ -815,6 +815,10 @@ class ConsentLedger
      */
     private function ownerOf(string $type, string $id): ?string
     {
+        // Lane linked-shares (W-0617): one calendar, note or file. Its row names its owner.
+        if (\App\Services\Mesh\LinkedItems::isType($type)) {
+            return \App\Services\Mesh\LinkedItems::ownerOf($type, $id);
+        }
         if ($type === 'kind') {
             return in_array($id, self::KINDS, true) ? ($id === 'members' ? 'target' : 'node') : null;
         }
@@ -838,6 +842,8 @@ class ConsentLedger
             'household', 'organization' => $partyType === $owner,
             'node' => $partyType === 'node',
             'target' => $partyType !== 'person',
+            // Lane linked-shares (W-0617): an item of another node is given by a person or a household.
+            'item' => in_array($partyType, ['person', 'household'], true),
             default => false,
         };
     }
@@ -983,6 +989,10 @@ class ConsentLedger
         if ($type === 'kind') {
             return $id;
         }
+        // Lane linked-shares (W-0617): one item needs the scope of its kind.
+        if (\App\Services\Mesh\LinkedItems::isType($type)) {
+            return \App\Services\Mesh\LinkedItems::scopeFor($type);
+        }
 
         return match ($id) {
             'calendar', 'household_calendar' => 'calendar',
@@ -1097,6 +1107,10 @@ class ConsentLedger
 
     private function storeName(string $type, string $id): ?string
     {
+        // Lane linked-shares (W-0617): one item is named by its own name.
+        if (\App\Services\Mesh\LinkedItems::isType($type)) {
+            return \App\Services\Mesh\LinkedItems::label($type, $id);
+        }
         if ($type !== 'store') {
             return null;
         }

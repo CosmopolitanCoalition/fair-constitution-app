@@ -19,6 +19,7 @@ import ItemLabels from '@/Components/Labels/ItemLabels.vue';
 import GroupingBar from '@/Components/Personal/GroupingBar.vue';
 import GroupingMove from '@/Components/Personal/GroupingMove.vue';
 import { isOneGrouping, moveToGrouping } from '@/lib/groupings';
+import LinkedShares from '@/Components/Sharing/LinkedShares.vue'; // lane linked-shares (W-0617): notes shared from linked nodes
 const folder = ref('all'), folders = ref([]);
 
 const { t, locale } = useI18n();
@@ -157,6 +158,9 @@ useSpoken('list', cmd => {
                 </li>
             </ul>
         </section>
+
+        <!-- lane linked-shares (W-0617): notes shared from linked nodes, marked and read-only -->
+        <LinkedShares :kinds="['note']" />
 
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
     </PageScaffold>

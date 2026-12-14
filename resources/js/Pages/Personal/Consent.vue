@@ -15,6 +15,7 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import LinkedShares from '@/Components/Sharing/LinkedShares.vue'; // lane linked-shares (W-0617): share one item with a linked node, and what linked nodes share with me
 
 const props = defineProps({ consent: Object });
 const { t } = useI18n();
@@ -170,6 +171,9 @@ async function history(g) {
                     <Btn variant="primary" type="submit" :disabled="busy || !canShare">{{ t('c_personal.cns_share') }}</Btn>
                 </form>
             </section>
+
+            <!-- lane linked-shares (W-0617): one calendar, note or file shared with a person on a linked node -->
+            <LinkedShares manage @shared="call('/list', 'GET')" />
         </template>
     </SettingsShell>
 </template>

@@ -13,6 +13,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import { useAccountNames } from '@/composables/useAccountNames.js';
 import Field from '@/Components/Ui/Field.vue';
 import { useOrgOwners } from '@/lib/orgAssetOwners.js'; // lane org-assets (W-0603): names the organization that owns a row
+import LinkedShares from '@/Components/Sharing/LinkedShares.vue'; // lane linked-shares (W-0617): calendars and events shared from linked nodes
 
 const { t, locale } = useI18n();
 const { accountName } = useAccountNames(); // lane many-accounts
@@ -172,6 +173,9 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                 <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.cal_avail_add') }}</Btn>
             </form>
         </section>
+
+        <!-- lane linked-shares (W-0617): calendars and events shared from linked nodes, marked and read-only -->
+        <LinkedShares :kinds="['calendar', 'event']" />
 
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>

@@ -712,6 +712,16 @@ Route::middleware('auth')->prefix('settings/sharing')->group(function () {
     Route::get('/{id}/history', [$cn, 'history'])->whereUuid('id')->middleware('throttle:60,1,jv-consent-data')->name('settings.sharing.history');
 });
 
+// Lane linked-shares (W-0617): share one calendar, note or file with a person on a linked node, and read what linked nodes share with me (marked, read-only).
+Route::middleware('auth')->group(function () {
+    $lsh = \App\Http\Controllers\Personal\LinkedSharesController::class;
+    Route::get('/settings/linked-shares', [$lsh, 'shareable'])->middleware('throttle:60,1,lsh-shareable')->name('settings.linked-shares');
+    Route::post('/settings/linked-shares', [$lsh, 'share'])->middleware('throttle:20,1,lsh-share')->name('settings.linked-shares.share');
+    Route::get('/workspace/linked-shares', [$lsh, 'index'])->middleware('throttle:60,1,lsh-list')->name('workspace.linked-shares');
+    Route::post('/workspace/linked-shares/refresh', [$lsh, 'refresh'])->middleware('throttle:10,1,lsh-refresh')->name('workspace.linked-shares.refresh');
+    Route::get('/workspace/linked-shares/files/{id}', [$lsh, 'file'])->whereUuid('id')->middleware('throttle:30,1,lsh-file')->name('workspace.linked-shares.file');
+});
+
 // Resource offers (W-0506, W-0507, W-0529): what this node offers, what a person uses from others, the community shares and the relationship chart. Anyone signed in reads. The service checks each action.
 Route::middleware('auth')->prefix('node/offers')->group(function () {
     $ro = \App\Http\Controllers\Node\ResourceOffersController::class;

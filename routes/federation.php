@@ -156,6 +156,12 @@ Route::post('/direct-message', [DirectMessageController::class, 'receive'])
 Route::post('/consent-entry', [\App\Http\Controllers\Federation\ConsentEntryController::class, 'receive'])
     ->middleware('federation.signed');
 
+// Lane linked-shares (W-0617) - a pinned peer reads what this node shares under one join link, or the bytes of one shared file. GET only. Each item passes GrantedRead at the time of the read.
+Route::get('/linked-shares', [\App\Http\Controllers\Federation\LinkedSharesController::class, 'read'])
+    ->middleware(['federation.signed', 'throttle:120,1,lsh-wire']);
+Route::get('/linked-shares/file', [\App\Http\Controllers\Federation\LinkedSharesController::class, 'file'])
+    ->middleware(['federation.signed', 'throttle:60,1,lsh-wire-file']);
+
 // Copies held for other boxes (W-0505) - a pinned peer sends a sealed part, a proof question, a read-back, a drop or a revoke.
 Route::post('/replication', [ReplicationController::class, 'receive'])
     ->middleware('federation.signed');
