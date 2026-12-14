@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import HouseholdKit from '@/Components/Household/HouseholdKit.vue'; // household-kit lane
+import HouseholdAges from '@/Components/Household/HouseholdAges.vue'; // powers-age lane (W-0716)
 import HouseholdAcross from '@/Components/Household/HouseholdAcross.vue'; // household-two-box lane
 import HouseholdRooms from '@/Components/HomeRooms/HouseholdRooms.vue'; // room-behaviour lane
 import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
@@ -268,6 +269,8 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             </form>
 
             <HouseholdFiles :household-id="h.id" />
+            <!-- powers-age lane (W-0716): birth dates and the minor mark from the age of majority. -->
+            <HouseholdAges :household-id="h.id" @state="state = $event" />
             <!-- Lane pay-connections (W-0750): the household's payment handles its members may see. -->
             <SupportHandles :owner-type="'household'" :owner-id="h.id" />
             <!-- household-kit lane: proposals, succession triggers and the organization toolkit. -->

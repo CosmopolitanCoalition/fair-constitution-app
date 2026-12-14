@@ -87,6 +87,9 @@ class SettingsController extends Controller
         'stipend_period_days',
         'issuance_rate_bps',
         'inflation_target_bps',
+        // powers-age lane (W-0716): the age of consent and majority (Art. V §5). Its bound and
+        // its act (F-LEG-047, encompassing jurisdictions only) come from AgeOfMajority.
+        \App\Services\Powers\AgeOfMajority::KEY,
     ];
 
     /** Display meta per key (clock annotations — mockup grammar). */
@@ -130,6 +133,8 @@ class SettingsController extends Controller
         'stipend_period_days'               => __('sweep period · dual-door'),
         'issuance_rate_bps'                 => __('basis points · Art. V §5 · dual-door'),
         'inflation_target_bps'              => __('basis points · Art. V §5 · dual-door'),
+        // powers-age lane (W-0716)
+        'age_of_majority'                   => __('years · default 18 · set only by an encompassing jurisdiction · never limits voting or standing for office'),
             ];
     }
 
@@ -187,6 +192,22 @@ class SettingsController extends Controller
 
         $value = $validated['value'];
 
+        // powers-age lane (W-0716): the age of majority is amended by its own act, F-LEG-047,
+        // which only an encompassing jurisdiction may file.
+        if ($validated['setting_key'] === \App\Services\Powers\AgeOfMajority::KEY) {
+            try {
+                $this->engine->file('F-LEG-047', $request->user(), [
+                    'legislature_id' => (string) $legislature->id,
+                    // Passed as given: the act refuses anything that is not a whole number in the bound.
+                    'value'          => $value,
+                ]);
+            } catch (ConstitutionalViolation $violation) {
+                return back()->withErrors(['constitution' => $violation->getMessage().' ('.$violation->citation.')']);
+            }
+
+            return back()->with('status', __('The age of majority act is filed (F-LEG-047). It takes effect only when the chamber adopts it.'));
+        }
+
         try {
             $this->engine->file('F-LEG-031', $request->user(), [
                 'jurisdiction_id' => (string) $legislature->jurisdiction_id,
@@ -217,7 +238,7 @@ class SettingsController extends Controller
      *
      * @return list<array<string, mixed>>
      */
-    private function register(string $jurisdictionId): array
+    public function register(string $jurisdictionId): array
     {
         // The jurisdiction chain, self-first, with each level's settings row.
         $chain = DB::select(
@@ -276,6 +297,13 @@ class SettingsController extends Controller
                 : null;
 
             $keyBounds = $bounds[$key] ?? null;
+
+            // powers-age lane (W-0716): the age of majority carries its own bound, and with no
+            // value anywhere in the chain it shows its default of 18.
+            if ($key === \App\Services\Powers\AgeOfMajority::KEY) {
+                $keyBounds = ['min' => \App\Services\Powers\AgeOfMajority::MIN, 'max' => \App\Services\Powers\AgeOfMajority::MAX, 'citation' => \App\Services\Powers\AgeOfMajority::CITATION];
+                $value ??= \App\Services\Powers\AgeOfMajority::DEFAULT;
+            }
 
             $register[] = [
                 'key'            => $key,

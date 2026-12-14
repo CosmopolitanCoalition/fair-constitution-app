@@ -37,6 +37,13 @@ Artisan::command('inspire', function () {
 // commands that run the sweep themselves are unaffected.
 Schedule::job(new EvaluateClocksJob)->everyMinute()->withoutOverlapping()->onOneServer()
     ->skip($worldFrozen);
+// powers-age lane (W-0715, W-0716): military resource allocations end on their last day, the way
+// emergency powers end at their limit. Household minor marks follow birthdays and the age of
+// majority once a day. Nothing due means one small indexed query. Frozen world time stops the
+// allocation sweep only; households are real people and keep their real dates.
+Schedule::command('powers:end-allocations')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer()
+    ->skip($worldFrozen);
+Schedule::command('household:age-marks')->dailyAt('00:20')->withoutOverlapping(30)->runInBackground()->onOneServer();
 Schedule::command('app:notifications')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
 // Connected Microsoft and Google accounts: calendar and contacts, copied every half hour. No account connected means one small query.
 // Tier 1 backup: the rows of real people, hourly, checked after each write.

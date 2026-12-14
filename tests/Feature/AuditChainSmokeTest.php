@@ -195,6 +195,12 @@ class AuditChainSmokeTest extends TestCase
         // + lane exec-articles (W-0714): F-LEG-040 Additional Article Act. One form.
         $this->assertCount(133, FormRegistry::FORMS);
         $this->assertCount(133, FormRegistry::ids());
+        // powers-age lane (W-0715, W-0716): + F-LEG-045 Declaration of War,
+        //   F-LEG-046 Military Resource Allocation and F-LEG-047 Age of
+        //   Consent and Majority Act (Art. V §5 reserved powers), so the
+        //   count rises by 3 deliberately.
+        $this->assertCount(132 + 3, FormRegistry::FORMS);
+        $this->assertCount(132 + 3, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

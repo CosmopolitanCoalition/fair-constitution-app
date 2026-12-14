@@ -252,6 +252,18 @@ class BillController extends Controller
     {
         $value = $request->input('value');
 
+        // powers-age lane (W-0716): the age of majority has its own bound and its own act (F-LEG-047).
+        if ((string) $request->input('setting_key', '') === \App\Services\Powers\AgeOfMajority::KEY) {
+            try {
+                \App\Services\Powers\AgeOfMajority::assertInBounds($value);
+                app(\App\Services\Powers\PowerRegistry::class)->assertMayUse('age_of_majority', (string) $legislature->jurisdiction_id, 'F-LEG-047');
+            } catch (ConstitutionalViolation $violation) {
+                return response()->json(['ok' => false, 'message' => $violation->getMessage(), 'citation' => $violation->citation]);
+            }
+
+            return response()->json(['ok' => true]);
+        }
+
         try {
             $this->validator->checkSettingChange([
                 'setting_key' => (string) $request->input('setting_key', ''),
@@ -497,6 +509,7 @@ class BillController extends Controller
         $bounds = ConstitutionalValidator::SETTING_BOUNDS;
 
         $settingKeys = collect(SettingsController::REGISTER_KEYS)
+            ->reject(fn (string $key) => $key === \App\Services\Powers\AgeOfMajority::KEY) // powers-age lane: amended by F-LEG-047, not by a setting bill
             ->map(fn (string $key) => [
                 'key'     => $key,
                 'current' => $this->settings->resolve($jid, $key),
