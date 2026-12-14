@@ -205,6 +205,9 @@ class FormRegistry
         'F-LEG-035' => ['name' => 'Judiciary Override Vote',                    'roles' => ['R-09']],
         'F-LEG-036' => ['name' => 'Vacancy Declaration',                        'roles' => ['R-09', 'R-10']],
         'F-LEG-039' => ['name' => 'Budget Act',                                 'roles' => ['R-09']],
+        // Lane middle-layer (W-0710): the closing of a dissolved middle layer, one bounded batch per
+        // filing. System-filed only (the closing job), so no role.
+        'F-LEG-046' => ['name' => 'Middle Layer Closing Step',                  'roles' => []],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -253,6 +256,9 @@ class FormRegistry
         'F-JDG-012' => ['name' => 'Deliberation Order',                         'roles' => ['R-19', 'R-20']],
         'F-JDG-013' => ['name' => 'Dismissal Order',                            'roles' => ['R-19', 'R-20']],
         'F-JDG-014' => ['name' => 'Motion or Evidence Ruling',                  'roles' => ['R-19', 'R-20']],
+        // Lane middle-layer (W-0710): a justice of a closed court moves a waiting case to a former
+        // child's court. The seat ended with the closing, so the handler checks the closing's record of it.
+        'F-JDG-021' => ['name' => 'Case Venue Order',                           'roles' => []],
 
         // ── F-ADV — Advocate Forms (4) ──────────────────────────────────────
         'F-ADV-001' => ['name' => 'Case Filing (on behalf of client)',          'roles' => ['R-21']],
@@ -497,6 +503,9 @@ class FormRegistry
         'F-JDG-012' => Handlers\DeliberationOrder::class,
         'F-JDG-013' => Handlers\DismissalOrder::class,
         'F-JDG-014' => Handlers\MotionEvidenceRuling::class,
+        // Lane middle-layer (W-0710): the closing of a dissolved middle layer.
+        'F-JDG-021' => Handlers\CaseVenueOrder::class,
+        'F-LEG-046' => Handlers\MiddleLayerClosingStep::class,
 
         // ── Phase E — challenge & law scope (PHASE_E_DESIGN_challenge_law §B/§D:
         // the Art. IV §5 machine — F-IND-016 absolute-right filing → F-JDG-004

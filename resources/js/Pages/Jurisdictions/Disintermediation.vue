@@ -147,6 +147,9 @@ const statusTone = (s) =>
                 <p class="citation">{{ t('c_jurisdictions.disintermediation.folded_citation', 'Acts are incorporated into the former constituents, then published.') }}</p>
             </template>
 
+            <!-- Lane middle-layer (W-0710): a merged process links to the closing of its layer. -->
+            <p v-if="p.status === 'merged'"><a :href="`/jurisdictions/disintermediation/${p.id}/closing`">{{ t('c_personal.mdl_open_closing') }}</a></p>
+
             <div v-if="door.seat" class="door-actions">
                 <h4>{{ t('c_jurisdictions.disintermediation.move_forward', 'Move this process forward') }}</h4>
                 <div v-if="p.viewer_is_encompassing" class="door-row">

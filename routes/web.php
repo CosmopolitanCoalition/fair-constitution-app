@@ -1738,6 +1738,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/jurisdictions/restoration/{restorationEvent}/abandon', [\App\Http\Controllers\Jurisdictions\LifecycleController::class, 'restorationAbandon'])
         ->whereUuid('restorationEvent')->name('jurisdictions.restoration.abandon');
 });
+// Lane middle-layer (W-0710): the closing of a dissolved middle layer. Anyone reads the page; a signed-in person may ask the job to continue; a justice files the venue order (F-JDG-021).
+Route::get('/jurisdictions/disintermediation/{process}/closing', [\App\Http\Controllers\Jurisdictions\LayerClosingController::class, 'show'])
+    ->whereUuid('process')->name('jurisdictions.disintermediation.closing');
+Route::middleware('auth')->group(function () {
+    Route::post('/jurisdictions/disintermediation/{process}/closing/continue', [\App\Http\Controllers\Jurisdictions\LayerClosingController::class, 'resume'])
+        ->whereUuid('process')->middleware('throttle:6,1,mdl-continue')->name('jurisdictions.disintermediation.closing.continue');
+    Route::post('/jurisdictions/disintermediation/closing-cases/{case}/venue', [\App\Http\Controllers\Jurisdictions\LayerClosingController::class, 'venue'])
+        ->whereUuid('case')->middleware('throttle:30,1,mdl-venue')->name('jurisdictions.disintermediation.closing.venue');
+});
 
 // A place's own page; the full-bleed map viewer moved to /map (operator 2026-09-10:
 // the breadcrumb and every jurisdiction link land on the place, not the map).
