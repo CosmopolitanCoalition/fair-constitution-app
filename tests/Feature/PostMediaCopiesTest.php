@@ -591,6 +591,7 @@ class PostMediaCopiesTest extends TestCase
 
         // The other node reads the file again. Then the owner makes the post smaller.
         $range($kim, 0, 24)->assertStatus(206);
+        $before = DB::table('feed_posts')->where('id', $post)->first();
         $this->actingAs($bo)->patchJson("/posts/$post", ['scope' => 'me'])->assertOk();
         // The slow check of the other node hears that the file is gone.
         $nonce = Str::random(32);
@@ -599,8 +600,10 @@ class PostMediaCopiesTest extends TestCase
         $this->assertSame([PostMediaWire::itemKey($post, $file)], PostMediaWire::open($check->json(), $identity->serverId(), $identity->publicKey(), $wire, $nonce)['gone']);
         $range($kim, 0, 9)->assertNotFound()->assertJsonPath('state', 'gone');
 
-        // Public again, read again, then deleted: the next run tells the other node.
-        $this->actingAs($bo)->patchJson("/posts/$post", ['scope' => 'public'])->assertOk();
+        // Public again, read again, then deleted: the next run tells the other node. The page only makes an
+        // audience smaller, and says so; the row is set back directly so the delete path has a copy to remove.
+        $this->actingAs($bo)->patchJson("/posts/$post", ['scope' => 'public'])->assertStatus(422);
+        DB::table('feed_posts')->where('id', $post)->update(['scope' => 'public', 'scope_ref' => null, 'author_display' => $before->author_display]);
         $range($kim, 0, 24)->assertStatus(206);
         $this->assertSame(1, DB::table('post_media_holders')->count());
         $notices = Http::recorded(fn (OutgoingRequest $r) => $r->url() === $oak['url'].PostMediaWire::NOTICE_PATH)->count();
