@@ -44,6 +44,8 @@ class AssistantTools
         'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap',
         // Lane voice-join: screen layouts, tiles, back, undo and the mode.
         'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode',
+        // Lane routine-pack (W-0677).
+        'rpk_routines',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -254,6 +256,8 @@ class AssistantTools
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => app(Network\NetworkTools::class)->run($userId, $permit->toolId, $args),
             // Lane voice-join: the screen acts of the spoken commands, run by the same code (DisplayActs).
             'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode' => app(\App\Services\Display\DisplayActs::class)->run($userId, $permit->toolId, $args),
+            // Lane routine-pack (W-0677): list the person's routines with how each one starts, or start one by its name.
+            'rpk_routines' => app(\App\Services\Routines\Pack\RoutineStarter::class)->tool($userId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         });
     }

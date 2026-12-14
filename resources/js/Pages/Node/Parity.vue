@@ -21,6 +21,8 @@ import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 
 const props = defineProps({
     ready: Boolean, can_mark: Boolean, groups: Array, rows: Array, package: Array, export: String, today: String,
+    // Lane routine-pack (W-0677): the flows of a feature package the person brought in.
+    flows: { type: Array, default: () => [] },
 });
 const { t } = useI18n();
 const state = ref({ ...props });
@@ -190,6 +192,39 @@ async function copy() {
                             <td v-for="part in ['service', 'tab', 'voice', 'routine']" :key="part">
                                 <span class="settings-pill">{{ p[part].exists ? t('c_personal.pty_exists_yes') : t('c_personal.pty_exists_no') }}</span>
                                 <p v-if="p[part].names.length" class="muted pty-note">{{ p[part].names.join(', ') }}</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Lane routine-pack (W-0677): each flow of a feature package, its routine, and whether it is covered. -->
+        <section class="app-setting-card" aria-labelledby="rpk-flows">
+            <h3 id="rpk-flows">{{ t('c_personal.rpk_parity_title') }}</h3>
+            <p class="muted">{{ t('c_personal.rpk_parity_note') }}</p>
+            <p v-if="!(state.flows || []).length" class="muted">{{ t('c_personal.rpk_parity_none') }}</p>
+            <div v-else class="pty-scroll">
+                <table class="pty-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ t('c_personal.rpk_parity_col_flow') }}</th>
+                            <th scope="col">{{ t('c_personal.rpk_parity_col_group') }}</th>
+                            <th scope="col">{{ t('c_personal.rpk_parity_col_routine') }}</th>
+                            <th scope="col">{{ t('c_personal.rpk_parity_col_covered') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="f in state.flows" :key="f.routine_id">
+                            <th scope="row">{{ f.name }}</th>
+                            <td>{{ f.group ? t(`c_personal.rpk_group_${f.group}`) : '' }}</td>
+                            <td>
+                                <a v-if="f.exists" :href="`/workspace/routines/editor?id=${f.routine_id}`">{{ t('c_personal.rpk_parity_open') }}</a>
+                                <span v-else>{{ t('c_personal.rpk_parity_gone') }}</span>
+                            </td>
+                            <td>
+                                <span class="settings-pill">{{ f.covered ? t('c_personal.rpk_parity_yes') : t('c_personal.rpk_parity_no') }}</span>
+                                <p v-if="f.exists && !f.covered" class="muted pty-note">{{ t('c_personal.rpk_parity_left', { open: f.open, marked: f.marked }) }}<template v-if="!f.ran"> {{ t('c_personal.rpk_parity_not_run') }}</template></p>
                             </td>
                         </tr>
                     </tbody>

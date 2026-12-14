@@ -1,0 +1,44 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Arrive home",
+  "phrase": "i am home",
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "hello",
+      "kind": "say",
+      "text": "Welcome home.",
+      "label": "Greeting"
+    },
+    {
+      "id": "mail",
+      "kind": "tool",
+      "tool": "inbox_summary",
+      "args": {},
+      "label": "Count the new mail"
+    },
+    {
+      "id": "todo",
+      "kind": "tool",
+      "tool": "tasks",
+      "args": {
+        "action": "list"
+      },
+      "label": "Read the open tasks"
+    },
+    {
+      "id": "music",
+      "kind": "tool",
+      "tool": "play",
+      "args": {
+        "what": "[[title]]",
+        "where": "[[room]]"
+      },
+      "label": "Play music"
+    }
+  ]
+}

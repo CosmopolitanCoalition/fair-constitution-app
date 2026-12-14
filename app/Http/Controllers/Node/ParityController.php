@@ -53,6 +53,8 @@ class ParityController extends Controller
             'package' => $this->list->groups(),
             'export' => $this->list->text($rows),
             'today' => now()->toDateString(),
+            // Lane routine-pack (W-0677): the flows of a feature package the person brought in, and whether each one is covered.
+            'flows' => app(\App\Services\Routines\Pack\PackParity::class)->flows((string) $r->user()->id),
         ];
     }
 }

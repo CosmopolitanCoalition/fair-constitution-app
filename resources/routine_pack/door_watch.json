@@ -1,0 +1,27 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Door watch",
+  "phrase": null,
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "watch",
+      "kind": "tool",
+      "tool": "wch_watches",
+      "args": {
+        "text": "tell me when the [[device]] opens"
+      },
+      "label": "Make the watch"
+    },
+    {
+      "id": "said",
+      "kind": "say",
+      "text": "I will tell you when it opens.",
+      "label": "Last line"
+    }
+  ]
+}

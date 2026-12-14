@@ -1,0 +1,38 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Media evening",
+  "phrase": "movie time",
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "sound",
+      "kind": "tool",
+      "tool": "volume",
+      "args": {
+        "where": "[[room]]",
+        "level": "[[level]]"
+      },
+      "label": "Set the volume"
+    },
+    {
+      "id": "screen",
+      "kind": "tool",
+      "tool": "show_page",
+      "args": {
+        "page": "media",
+        "device": "[[screen]]"
+      },
+      "label": "Open the media page"
+    },
+    {
+      "id": "bye",
+      "kind": "say",
+      "text": "Enjoy the evening.",
+      "label": "Last line"
+    }
+  ]
+}

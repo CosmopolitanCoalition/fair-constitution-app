@@ -825,6 +825,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'vcj_place' => ['tile' => ['type' => 'integer', 'description' => 'The tile number, from 1 to 8'], 'what' => ['type' => 'string', 'description' => 'What to show: a page such as calendar or tasks, a connected service by its name, or assistant']],
             'vcj_close' => ['tile' => ['type' => 'integer', 'description' => 'The tile number, from 1 to 8']],
             'vcj_mode' => ['mode' => ['type' => 'string', 'description' => 'The name of the mode, for example home, network, media or dictation']],
+            // Lane routine-pack (W-0677).
+            'rpk_routines' => ['action' => ['type' => 'string', 'enum' => ['list', 'start']], 'name' => ['type' => 'string', 'description' => 'The name of one of the person\'s routines, needed when the action is start']],
         ];
         // A guest turn has no person: the catalog gives the guest tools that the node and the household leave on.
         if ($this->guest !== null) {

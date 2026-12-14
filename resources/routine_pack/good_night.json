@@ -1,0 +1,39 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Good night",
+  "phrase": "good night",
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "hello",
+      "kind": "say",
+      "text": "Good night.",
+      "label": "Greeting"
+    },
+    {
+      "id": "due",
+      "kind": "tasks_due",
+      "label": "Tasks still due today"
+    },
+    {
+      "id": "quiet",
+      "kind": "tool",
+      "tool": "pause",
+      "args": {
+        "where": "[[room]]",
+        "stop": true
+      },
+      "label": "Stop the music"
+    },
+    {
+      "id": "bye",
+      "kind": "say",
+      "text": "Sleep well.",
+      "label": "Last line"
+    }
+  ]
+}

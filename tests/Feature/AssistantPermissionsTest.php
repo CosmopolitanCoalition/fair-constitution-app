@@ -59,6 +59,8 @@ class AssistantPermissionsTest extends TestCase
         'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap',
         // Lane voice-join: screen layouts, tiles, back, undo and the mode.
         'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode',
+        // Lane routine-pack (W-0677).
+        'rpk_routines',
     ];
 
     protected function setUp(): void

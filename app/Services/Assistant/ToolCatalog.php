@@ -77,6 +77,8 @@ class ToolCatalog
         'watches' => ['name' => 'Watches', 'note' => 'Tells you when something happens: a measure crosses a value, a device changes, a timer ends or an event starts.'],
         // Lane network-voice (W-0738).
         'network' => ['name' => 'Machines and network', 'note' => 'Reads the open Zabbix problems, acknowledges one after you approve it, graphs a measure and finds the access point of a device.'],
+        // Lane routine-pack (W-0677).
+        'routines' => ['name' => 'Routines', 'note' => 'Lists your routines with how each one starts, and starts one by its name.'],
     ];
 
     /**
@@ -163,6 +165,8 @@ class ToolCatalog
         ['id' => 'vcj_back', 'name' => 'Earlier layout', 'toolkit' => 'screens', 'does' => 'Return this screen to the layout before the last change.', 'reads' => 'The earlier layouts of this screen.', 'writes' => 'The layout of this screen.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
         ['id' => 'vcj_undo', 'name' => 'Undo the last action', 'toolkit' => 'screens', 'does' => 'Set back your last device, media or mode action on this screen, within a short time after it. A message, a post or a purchase cannot be undone.', 'reads' => 'Your last action on this screen.', 'writes' => 'The state your last action replaced.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
         ['id' => 'vcj_mode', 'name' => 'Change the mode', 'toolkit' => 'screens', 'does' => 'Change the assistant mode of this room screen, for example Home, Network, Media or Dictation. Give the name of the mode.', 'reads' => 'The modes you and your household have.', 'writes' => 'The mode of this room screen.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
+        // Lane routine-pack (W-0677). The logic is in App\Services\Routines\Pack\RoutineStarter. Each step of a started routine that changes something still asks first.
+        ['id' => 'rpk_routines', 'name' => 'Routines', 'toolkit' => 'routines', 'does' => 'List your routines and how each one starts: by button, at a time of day, by repeat or by its words. Or start one of your routines by its name. Give the action (list or start) and the name.', 'reads' => 'The names, times and words of your own routines.', 'writes' => 'One run of one of your routines. Each step of it that changes something asks you first.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
     ];
 
     /**
