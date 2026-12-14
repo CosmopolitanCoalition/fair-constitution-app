@@ -32458,8 +32458,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: operator ruling added: own node only, own domain and DNS, own analytics."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part B merged and on Defiant. A site per owner at /settings/sites: pages from eleven kinds of block, a menu, a theme, preview, publish. A signed-out visitor reads it at /site/<name>. The owner adds an own domain and the node shows the DNS record and checks it. The owner connects an analytics id. SitesTest passes (8 tests). Remains: You have not seen it on a screen. No real domain has been pointed at the node; a certificate for an owner domain needs the existing domain flow or the tunnel. The posts block is empty for a household, organization or community site. The offer of a domain to the community tree is recorded and nothing acts on it."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A site per owner at /settings/sites: pages from eleven kinds of block, a menu, a theme, preview, publish. A signed-out visitor reads it at /site/<name>. The owner adds an own domain and the node shows the DNS record and checks it. The owner connects an analytics id. SitesTest passes (8 tests).",
+      "remains": "You have not seen it on a screen. No real domain has been pointed at the node; a certificate for an owner domain needs the existing domain flow or the tunnel. The posts block is empty for a household, organization or community site. The offer of a domain to the community tree is recorded and nothing acts on it.",
+      "operator_step": "Open /settings/sites, build two pages and publish. Then open /site/<name> signed out."
     },
     {
       "id": "W-0749",
@@ -32485,8 +32493,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added on the operator's word of 2026-12-13 (websites on a node, kinds of post, the AT Protocol, the final plan for his boxes)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part B merged and on Defiant. Articles at /settings/articles with a title, a cover, blocks, drafts and an edited mark. A blog block for sites. Followers. New articles by mail to a confirmed address with an unsubscribe link. LongPostsTest passes (8 tests). Remains: You have not seen it on a screen. No mail has been sent through a real mail server. An article cannot go to a community audience; that needs your decision. If the mail line stops during a send, the remaining mail is not resumed."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Articles at /settings/articles with a title, a cover, blocks, drafts and an edited mark. A blog block for sites. Followers. New articles by mail to a confirmed address with an unsubscribe link. LongPostsTest passes (8 tests).",
+      "remains": "You have not seen it on a screen. No mail has been sent through a real mail server. An article cannot go to a community audience; that needs your decision. If the mail line stops during a send, the remaining mail is not resumed.",
+      "operator_step": "Open /settings/articles, write one article and publish it to the public."
     },
     {
       "id": "W-0750",
@@ -32516,8 +32532,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: rewritten after the operator's ruling: the app takes no money; owners connect their own providers."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part B merged and on Defiant. Payment handles with an audience, and Stripe and PayPal accounts with the owner's own key at /connections/payments. A pay button opens the provider's own checkout page. A signed notice from the provider records a payment report. No money passes through the node. PaymentConnectionsTest passes (4 tests). Remains: No real provider test account has been used; every address and field is unverified. Connection is by the owner's own key, not by an approval on the provider page, because that would make the node a middle party. Not built: PayPal recurring buttons, a paid subscription for writers, handles on a community page."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "Payment handles with an audience, and Stripe and PayPal accounts with the owner's own key at /connections/payments. A pay button opens the provider's own checkout page. A signed notice from the provider records a payment report. No money passes through the node. PaymentConnectionsTest passes (4 tests).",
+      "remains": "No real provider test account has been used; every address and field is unverified. Connection is by the owner's own key, not by an approval on the provider page, because that would make the node a middle party. Not built: PayPal recurring buttons, a paid subscription for writers, handles on a community page.",
+      "operator_step": "Add one payment handle. With a Stripe test account, enter its test key and make one pay button."
     },
     {
       "id": "W-0751",
@@ -32543,8 +32567,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added on the operator's word of 2026-12-13 (websites on a node, kinds of post, the AT Protocol, the final plan for his boxes)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part B merged and on Defiant. Each post has a kind. The posts page has views All, Short videos, Pictures, Text, Long videos and Live. The short video view shows one video at a time with swipe, arrow keys and remote keys. PostKindsTest passes (6 tests). Remains: You have not seen it on a phone and a TV. Older videos have no known length until the media programs run, so they show under Long videos. A live room in a public square shows only to its owner."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Each post has a kind. The posts page has views All, Short videos, Pictures, Text, Long videos and Live. The short video view shows one video at a time with swipe, arrow keys and remote keys. PostKindsTest passes (6 tests).",
+      "remains": "You have not seen it on a phone and a TV. Older videos have no known length until the media programs run, so they show under Long videos. A live room in a public square shows only to its owner.",
+      "operator_step": "Open /posts on the phone and switch to Short videos."
     },
     {
       "id": "W-0752",
@@ -32570,8 +32602,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added on the operator's word of 2026-12-13 (websites on a node, kinds of post, the AT Protocol, the final plan for his boxes)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 11 part B merged and on Defiant. The feed takes one source or several: places, organizations, circles, household, followed writers, public. The choice is kept per person and combines with the kind. A person who leaves an organization stops seeing its member posts at once. FeedSourcesTest passes (7 tests). Remains: You have not seen it on a screen. Posts copied from linked nodes are not filtered by source. The followed-writers source reads the older follow table and not the article followers."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "The feed takes one source or several: places, organizations, circles, household, followed writers, public. The choice is kept per person and combines with the kind. A person who leaves an organization stops seeing its member posts at once. FeedSourcesTest passes (7 tests).",
+      "remains": "You have not seen it on a screen. Posts copied from linked nodes are not filtered by source. The followed-writers source reads the older follow table and not the article followers.",
+      "operator_step": "Open /posts and pick one source, then two."
     },
     {
       "id": "W-0753",
