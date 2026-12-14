@@ -242,6 +242,10 @@ class AppNotificationService
         if ($delivery->category === 'calls') {
             return $this->callPayload($device, $context);
         }
+        // Lane timers (W-0623): the ring of a timer is worded and checked again by TimerNotice.
+        if ($delivery->category === 'reminders' && isset($context['timer_id'])) {
+            return app(\App\Services\Timers\TimerNotice::class)->payload($delivery, $device, $context);
+        }
         if ($delivery->category === 'reminders') {
             return $this->reminderPayload($delivery, $device, $context);
         }

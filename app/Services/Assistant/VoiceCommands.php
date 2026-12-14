@@ -26,6 +26,8 @@ class VoiceCommands
         'notes' => '/workspace/notes', 'tasks' => '/workspace/tasks', 'system' => '/node/health', 'health' => '/node/health',
         'devices' => '/workspace/devices', 'questions' => '/workspace/questions', 'routines' => '/workspace/routines',
         'settings' => '/connections/services', 'services' => '/connections/services',
+        // Lane timers (W-0623).
+        'timers' => '/workspace/timers', 'alarms' => '/workspace/timers',
     ];
 
     private const NUMBERS = ['zero' => 0, 'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8,
@@ -98,7 +100,9 @@ class VoiceCommands
     /** Spoken tasks, routines by name, and text messages. Each lives in its own class. */
     private function more(string $uid, string $t): ?string
     {
-        return app(SpokenTasks::class)->handle($uid, $t, $this->tz) ?? app(SpokenRoutines::class)->handle($uid, $t, $this->tz) ?? app(SpokenTexts::class)->handle($uid, $t);
+        // Lane timers (W-0623): timer and alarm commands come first, so "stop" silences a ringing timer before it reaches the player.
+        return app(\App\Services\Timers\SpokenTimers::class)->handle($uid, $t, $this->tz)
+            ?? app(SpokenTasks::class)->handle($uid, $t, $this->tz) ?? app(SpokenRoutines::class)->handle($uid, $t, $this->tz) ?? app(SpokenTexts::class)->handle($uid, $t);
     }
 
     private function navigate(string $uid, string $t): ?string

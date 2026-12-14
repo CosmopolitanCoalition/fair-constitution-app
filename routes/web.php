@@ -559,6 +559,15 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     // W-0590 change feed: what changed for the signed-in person since a sequence number (ids and kinds only).
     Route::get('/changes', [\App\Http\Controllers\Personal\ChangeFeedController::class, 'since'])->middleware('throttle:120,1,jv-chf-read')->name('workspace.changes');
 });
+// Lane timers (W-0623): the signed-in person's timers and alarms, the read every screen makes, and the ring choices.
+Route::middleware('auth')->prefix('workspace/timers')->group(function () {
+    $tmr = \App\Http\Controllers\Personal\TimersController::class;
+    Route::get('/', [$tmr, 'page'])->name('workspace.timers');
+    Route::get('/data', [$tmr, 'live'])->middleware('throttle:180,1,jv-tmr-live')->name('workspace.timers.data');
+    Route::post('/', [$tmr, 'start'])->middleware('throttle:30,1,jv-tmr-start')->name('workspace.timers.start');
+    Route::post('/settings', [$tmr, 'saveSettings'])->middleware('throttle:30,1,jv-tmr-settings')->name('workspace.timers.settings');
+    Route::post('/{id}', [$tmr, 'act'])->whereUuid('id')->middleware('throttle:60,1,jv-tmr-act')->name('workspace.timers.act');
+});
 // W-0605 note folders, contact books and media libraries of the signed-in person: the list, the saves and the move of one item.
 Route::middleware('auth')->prefix('workspace/groupings/{kind}')->where(['kind' => 'note_folder|contact_book|media_library'])->group(function () {
     $fld = \App\Http\Controllers\Personal\GroupingsController::class;

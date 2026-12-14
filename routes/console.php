@@ -52,6 +52,8 @@ Schedule::command('accounts:sync')->everyThirtyMinutes()->withoutOverlapping(20)
 Schedule::command('node:measure')->hourlyAt(20)->withoutOverlapping(30)->onOneServer();
 // Routines with a time of day start within the minute. Each is claimed for the day first, so it runs once. No routine with a time means one small query.
 Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Lane timers (W-0623): the backstop for timers and alarms. It sleeps until the next one is due, at most 5 seconds at a time, for most of the minute. No timer means one small query each pass.
+Schedule::command('timers:fire')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
 // Join requests, decisions and link endings that another node has not received yet are sent again. Nothing owed means two small queries.
 Schedule::command('links:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Consent ledger entries that another node has not received yet are sent again. Nothing owed means one small query.

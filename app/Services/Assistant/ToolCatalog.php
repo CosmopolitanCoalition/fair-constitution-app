@@ -67,6 +67,8 @@ class ToolCatalog
         'community' => ['name' => 'Community', 'note' => 'Reads the public record of the communities you live in.'],
         // Lane ballot-path (W-0602).
         'voting' => ['name' => 'Voting', 'note' => 'Carries your choices to a ballot. Nothing is cast before you approve the ballot card.'],
+        // Lane timers (W-0623).
+        'timers' => ['name' => 'Timers and alarms', 'note' => 'Sets, reads, pauses and cancels your own timers and alarms.'],
     ];
 
     /**
@@ -122,6 +124,8 @@ class ToolCatalog
         // Lane ballot-path (W-0602). These two make their own approval card, with the choices under a seal, so their class is W and not A.
         ['id' => 'blt_cast_ballot', 'name' => 'Cast my ballot', 'toolkit' => 'voting', 'does' => 'Prepare your ranked ballot for a race that is open to you. Give the names in your order of choice. You see the race and the full ranking on a ballot card, and the ballot is cast only after you approve that card.', 'reads' => 'The races open to you and the names on the ballot.', 'writes' => 'One ballot, cast as you, after you approve the ballot card. Your ranking is kept only under a seal on that card and is destroyed when the card is approved, refused or ten minutes old.', 'class' => 'W', 'min_surface' => 'S1', 'phrases' => ['Cast my ballot', 'Rank my ballot', 'Mark my ballot', 'Fill in my ballot'], 'store' => null, 'state' => 'built'],
         ['id' => 'blt_ballot_approve', 'name' => 'Approve on the open ballot', 'toolkit' => 'voting', 'does' => 'Prepare your approvals for the open ballot, the first phase of an election. Give the names you approve. You see the race and every name on a card, and the approvals are recorded only after you approve that card.', 'reads' => 'The races open to you and the names on the open ballot.', 'writes' => 'Your approvals, recorded as you, after you approve the card. Your choices are kept only under a seal on that card and are destroyed when the card is approved, refused or ten minutes old.', 'class' => 'W', 'min_surface' => 'S1', 'phrases' => ['On the open ballot approve', 'Open ballot approve', 'Approve on the open ballot'], 'store' => null, 'state' => 'built'],
+        // Lane timers (W-0623). SpokenTimers reads the person's words. The same words work by voice with no model.
+        ['id' => 'tmr_timers', 'name' => 'Timers and alarms', 'toolkit' => 'timers', 'does' => 'Start, read, pause, resume, add time to and cancel your own timers and alarms. Give the person\'s words in text, for example: set a ten minute timer, how long is left, cancel the eggs timer.', 'reads' => 'Your own timers and alarms.', 'writes' => 'Your own timers and alarms. Nothing of another person.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => ['Timer', 'Timers', 'Set an alarm', 'Wake me up at', 'How long is left', 'How much time is left', 'Time left', 'Snooze'], 'store' => null, 'state' => 'built'],
     ];
 
     /**

@@ -45,6 +45,8 @@ class AssistantPermissionsTest extends TestCase
         'rtn_new_laws',
         // Lane ballot-path (W-0602).
         'blt_cast_ballot', 'blt_ballot_approve',
+        // Lane timers (W-0623).
+        'tmr_timers',
     ];
 
     protected function setUp(): void
