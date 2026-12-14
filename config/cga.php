@@ -535,4 +535,16 @@ return [
     */
     'locked_area_idle_seconds' => (int) env('CGA_LOCKED_AREA_IDLE_SECONDS', 300),
 
+    /*
+    | W-0710 - the closing of a dissolved middle layer.
+    | batch: rows per batch (0 = follow the host's sweep chunk).
+    | slice_seconds: how long one queued job runs before it queues itself again.
+    | dispatch: queue the closing job when a dissolution passes.
+    */
+    'layer_closure' => [
+        'batch' => (int) env('CGA_LAYER_CLOSE_BATCH', 0),
+        'slice_seconds' => (float) env('CGA_LAYER_CLOSE_SLICE', 20),
+        'dispatch' => true,
+    ],
+
 ];

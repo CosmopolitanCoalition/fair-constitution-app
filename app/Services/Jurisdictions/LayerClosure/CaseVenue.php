@@ -104,8 +104,10 @@ class CaseVenue
         }
         $id = (string) $actor->getKey();
 
+        // Only a seat that was held (seated, or seated with a removal pending) when the court closed.
+        // A nominee whose seat ended before confirmation never sat on the court and may not order.
         return DB::table('layer_closure_marks')->where('subject_type', 'judicial_seat')->where('parent_id', $judiciaryId)
-            ->where('user_id', $id)->exists()
+            ->where('user_id', $id)->whereIn('previous_status', ['seated', 'removal_requested'])->exists()
             || DB::table('judicial_seats')->where('judiciary_id', $judiciaryId)->where('user_id', $id)
                 ->where('status', 'seated')->whereNull('deleted_at')->exists();
     }

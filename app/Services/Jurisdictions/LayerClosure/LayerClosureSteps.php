@@ -52,13 +52,10 @@ class LayerClosureSteps
      */
     public static function batchSize(): int
     {
+        // config/cga.php reads CGA_LAYER_CLOSE_BATCH, so the value also holds under a cached config.
         $set = (int) config('cga.layer_closure.batch', 0);
         if ($set > 0) {
             return $set;
-        }
-        $env = (int) env('CGA_LAYER_CLOSE_BATCH', 0);
-        if ($env > 0) {
-            return $env;
         }
 
         return max(10, intdiv(HostCapacity::sweepChunk(), 20));
@@ -240,7 +237,7 @@ class LayerClosureSteps
                 'target_jurisdiction_id' => $target,
                 'title' => Str::limit($this->titleOf($type, $row), 250, ''),
                 'source_status' => isset($row->status) ? Str::limit((string) $row->status, 24, '') : null,
-                'snapshot' => json_encode($this->snapshot($closure, $type, $row), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+                'snapshot' => json_encode($this->snapshot($closure, $type, $row), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR),
                 'copied_at' => $now,
                 'created_at' => $now,
                 'updated_at' => $now,

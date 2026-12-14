@@ -6,6 +6,7 @@ use App\Services\Jurisdictions\LayerClosure\LayerClosureRunner;
 use App\Services\Jurisdictions\LayerClosure\LayerClosures;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * jurisdictions:close-layer — lane middle-layer (W-0710).
@@ -32,6 +33,11 @@ class CloseLayerCommand extends Command
         }
 
         $process = $this->argument('process');
+        if ($process !== null && ! Str::isUuid((string) $process)) {
+            $this->error('The process id is not a valid id.');
+
+            return self::FAILURE;
+        }
         $ids = $process !== null
             ? array_filter([$closures->forProcess((string) $process)?->id])
             : DB::table('layer_closures')->where('status', LayerClosures::STATUS_RUNNING)->orderBy('created_at')->pluck('id')->all();

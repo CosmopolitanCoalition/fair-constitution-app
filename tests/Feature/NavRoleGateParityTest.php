@@ -390,6 +390,8 @@ class NavRoleGateParityTest extends TestCase
             'Pages/Judiciary/ConstitutionalChallenge.vue',
             'Pages/Judiciary/JurorView.vue',
             'Pages/Jurisdictions/Federation.vue',
+            // W-0710: the closing page posts Continue and the justices' venue order; its PHP feature test covers both routes.
+            'Pages/Jurisdictions/LayerClosing.vue',
             'Pages/Legislature/BillConversation.vue',
             'Pages/Legislature/BillDetail.vue',
             'Pages/Legislature/Bills.vue',

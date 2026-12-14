@@ -31,7 +31,8 @@ class RunLayerClosureJob implements ShouldQueue
 
     public function handle(LayerClosureRunner $runner): void
     {
-        $slice = (float) env('CGA_LAYER_CLOSE_SLICE', 20);
+        // config/cga.php reads CGA_LAYER_CLOSE_SLICE, so the value also holds under a cached config.
+        $slice = (float) config('cga.layer_closure.slice_seconds', 20);
         $result = $runner->advance($this->closureId, null, $slice > 0 ? $slice : 20.0, function (array $r): void {
             Log::info(sprintf('layer closing %s: %s %d/%d (%s)', $r['closure_id'], $r['step'], $r['done'], $r['total'], $r['state']));
         });
