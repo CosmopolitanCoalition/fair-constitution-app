@@ -154,12 +154,17 @@ class HouseholdRegisterTest extends TestCase
 
         $this->actingAs($b)->postJson("/household/$hid/rule", ['rule' => 'any_adult'])->assertStatus(422);
         $this->actingAs($a)->postJson("/household/$hid/rule", ['rule' => 'whoever_shouts'])->assertStatus(422);
-        foreach (Households::RULES as $rule) {
+        // The rule is enforced since the household kit (W-0493). "Adults together" comes last here:
+        // after it, a change of the rule needs every adult. HouseholdKitTest covers that path.
+        $order = array_merge(array_values(array_diff(Households::RULES, ['any_adult', 'adults_together'])), ['any_adult']);
+        foreach ($order as $rule) {
             $view = $this->actingAs($a)->postJson("/household/$hid/rule", ['rule' => $rule])->assertOk()->json();
             $this->assertSame($rule, $this->shown($view, $hid)['decision_rule']);
         }
         // Every member sees the rule.
         $this->assertSame('any_adult', $this->shown(app(Households::class)->view($b->id), $hid)['decision_rule']);
+        $view = $this->actingAs($a)->postJson("/household/$hid/rule", ['rule' => 'adults_together'])->assertOk()->json();
+        $this->assertSame('adults_together', $this->shown($view, $hid)['decision_rule']);
     }
 
     public function test_the_named_successor_becomes_head_when_the_head_leaves(): void
