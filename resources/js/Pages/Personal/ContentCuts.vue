@@ -13,6 +13,7 @@ import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { MWK_OPEN, mwkDuration } from '@/lib/mediaWorker';
 import { CROP_WORDS, CUT_SHAPES, SHORT_FRAMES, cutCropValue, cutFormatTime, cutKindFor, cutParseTime, cutRangeProblem } from '@/lib/cuts';
@@ -31,9 +32,13 @@ const cuts = computed(() => items.value.filter(i => i.kind === 'cut').slice().re
 const captionsOf = id => items.value.filter(i => (i.kind === 'captions' || i.kind === 'translated_captions') && i.source_item_id === id);
 const known = computed(() => new Set((props.kinds || []).map(k => k.kind)));
 const shapes = computed(() => CUT_SHAPES.filter(s => known.value.has(s.kind)));
+const limits = computed(() => props.limits || { short_max: 60, min: 0.5 });
+const shapeOptions = computed(() => shapes.value.map(s => ({
+    value: s.shape,
+    label: `${t(`c_personal.cut_shape_${s.shape}`)}. ${t(`c_personal.cut_shape_${s.shape}_hint`, { max: limits.value.short_max })}`,
+})));
 const cutJobs = computed(() => (p.value.jobs || []).filter(j => String(j.kind).startsWith('cut_')));
 const openJobs = computed(() => cutJobs.value.some(j => MWK_OPEN.includes(j.state)));
-const limits = computed(() => props.limits || { short_max: 60, min: 0.5 });
 
 const masterId = ref(masters.value[0]?.id || '');
 const master = computed(() => masters.value.find(m => m.id === masterId.value) || null);
@@ -171,11 +176,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
                     <fieldset class="stack">
                         <legend>{{ t('c_personal.cut_shape') }}</legend>
-                        <label v-for="s in shapes" :key="s.shape" class="cluster">
-                            <input v-model="shape" type="radio" name="cut-shape" :value="s.shape">
-                            <span>{{ t(`c_personal.cut_shape_${s.shape}`) }}</span>
-                            <span class="muted">{{ t(`c_personal.cut_shape_${s.shape}_hint`, { max: limits.short_max }) }}</span>
-                        </label>
+                        <RadioGroup v-model="shape" name="cut-shape" :label="t('c_personal.cut_shape')" :options="shapeOptions" />
                     </fieldset>
 
                     <Field v-if="shape === 'short'" :label="t('c_personal.cut_frame')">
