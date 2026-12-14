@@ -22,7 +22,7 @@
   "oauth": {
     "authorize": "{base_url}/oauth/authorize",
     "token": "{base_url}/oauth/token",
-    "scopes": "read write",
+    "scopes": "read:accounts write:statuses write:media",
     "pkce": false
   },
   "actions": [

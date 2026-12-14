@@ -20,7 +20,7 @@
   "oauth": {
     "authorize": "https://id.twitch.tv/oauth2/authorize",
     "token": "https://id.twitch.tv/oauth2/token",
-    "scopes": "user:read:email channel:read:stream_key channel:manage:broadcast",
+    "scopes": "user:read:email channel:read:stream_key channel:manage:broadcast user:write:chat",
     "pkce": false
   },
   "actions": [

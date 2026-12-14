@@ -10,6 +10,11 @@
       "key": "client_id",
       "label": "Client ID of your app",
       "required": true
+    },
+    {
+      "key": "ig_user_id",
+      "label": "Instagram account ID (leave empty to use the first account linked to your Pages)",
+      "required": false
     }
   ],
   "api": "https://graph.facebook.com/v21.0",
@@ -17,8 +22,15 @@
   "oauth": {
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",
-    "scopes": "pages_show_list,instagram_basic,instagram_content_publish",
-    "pkce": false
+    "scopes": "pages_show_list,pages_read_engagement,instagram_basic,instagram_content_publish",
+    "pkce": false,
+    "exchange": {
+      "url": "https://graph.facebook.com/v21.0/oauth/access_token",
+      "grant_type": "fb_exchange_token",
+      "token_param": "fb_exchange_token",
+      "secret_param": "client_secret",
+      "id_param": "client_id"
+    }
   },
   "actions": [
     {

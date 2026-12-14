@@ -43,6 +43,19 @@ return [
     // A platform lane adds its line here. A platform with no line keeps its drafts, and the node says
     // that it cannot send to that platform yet.
     'adapters' => [
+        // Lane platform-posts (W-0643): one sender per platform. Each is unverified against the real service until a test account is used.
+        'youtube' => \App\Services\Publishing\Platforms\YouTubeAdapter::class,
+        'facebook' => \App\Services\Publishing\Platforms\FacebookAdapter::class,
+        'instagram' => \App\Services\Publishing\Platforms\InstagramAdapter::class,
+        'threads' => \App\Services\Publishing\Platforms\ThreadsAdapter::class,
+        'x' => \App\Services\Publishing\Platforms\XAdapter::class,
+        'linkedin' => \App\Services\Publishing\Platforms\LinkedInAdapter::class,
+        'mastodon' => \App\Services\Publishing\Platforms\MastodonAdapter::class,
+        'tiktok' => \App\Services\Publishing\Platforms\TikTokAdapter::class,
+        'reddit' => \App\Services\Publishing\Platforms\RedditAdapter::class,
+        'discord' => \App\Services\Publishing\Platforms\DiscordAdapter::class,
+        'telegram' => \App\Services\Publishing\Platforms\TelegramAdapter::class,
+        'twitch' => \App\Services\Publishing\Platforms\TwitchAdapter::class,
     ],
 
     'platforms' => [
@@ -59,6 +72,8 @@ return [
             'video_max_seconds' => 43200,
             'fields' => [
                 ['key' => 'title', 'label' => 'Title', 'required' => true, 'max' => 100],
+                // Lane platform-posts (W-0643): who can see the video. Empty means private.
+                ['key' => 'visibility', 'label' => 'Who can see it: public, unlisted or private (empty means private)', 'required' => false, 'max' => 8],
             ],
         ],
         'facebook' => [
@@ -153,7 +168,10 @@ return [
             'formats' => ['mp4', 'webm', 'mov', 'jpg', 'jpeg', 'webp'],
             'max_mb' => ['video' => 4096, 'image' => 20],
             'video_max_seconds' => 600,
-            'fields' => [],
+            // Lane platform-posts (W-0643): who can see the video. Empty means private.
+            'fields' => [
+                ['key' => 'privacy', 'label' => 'Who can see it: public, friends, followers or private (empty means private)', 'required' => false, 'max' => 9],
+            ],
         ],
         'reddit' => [
             'name' => 'Reddit',
@@ -183,7 +201,10 @@ return [
             'formats' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'webm', 'mov', 'mp3', 'ogg', 'wav', 'm4a', 'pdf', 'txt', 'zip'],
             'max_mb' => ['image' => 10, 'video' => 10, 'audio' => 10, 'document' => 10],
             'total_mb' => 10,
-            'fields' => [],
+            // Lane platform-posts (W-0643): the channel a bot posts to. A webhook needs none.
+            'fields' => [
+                ['key' => 'channel', 'label' => 'Channel ID (only for a bot; a webhook needs none)', 'required' => false, 'max' => 24],
+            ],
         ],
         'telegram' => [
             'name' => 'Telegram',
@@ -211,7 +232,10 @@ return [
             'one_kind' => true,
             'formats' => [],
             'max_mb' => [],
-            'fields' => [],
+            // Lane platform-posts (W-0643): a new title for the channel, set before the message.
+            'fields' => [
+                ['key' => 'title', 'label' => 'New title of the channel (optional)', 'required' => false, 'max' => 140],
+            ],
         ],
     ],
 ];

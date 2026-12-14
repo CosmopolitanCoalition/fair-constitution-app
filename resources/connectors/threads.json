@@ -18,7 +18,13 @@
     "authorize": "https://threads.net/oauth/authorize",
     "token": "https://graph.threads.net/oauth/access_token",
     "scopes": "threads_basic,threads_content_publish",
-    "pkce": false
+    "pkce": false,
+    "exchange": {
+      "url": "https://graph.threads.net/access_token",
+      "grant_type": "th_exchange_token",
+      "token_param": "access_token",
+      "secret_param": "client_secret"
+    }
   },
   "actions": [
     {

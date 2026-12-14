@@ -1,0 +1,15 @@
+{
+  "id": "discord_hook",
+  "name": "Discord webhook",
+  "group": "messaging",
+  "does": "A webhook of one Discord channel: post messages and files to that channel.",
+  "docs": "https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks",
+  "secret": "Webhook address",
+  "fields": [],
+  "api": "{secret}",
+  "ping": "",
+  "auth": {
+    "type": "path"
+  },
+  "actions": []
+}

@@ -23,7 +23,14 @@
     "authorize": "https://www.facebook.com/v21.0/dialog/oauth",
     "token": "https://graph.facebook.com/v21.0/oauth/access_token",
     "scopes": "pages_show_list,pages_read_engagement,pages_manage_posts,publish_video",
-    "pkce": false
+    "pkce": false,
+    "exchange": {
+      "url": "https://graph.facebook.com/v21.0/oauth/access_token",
+      "grant_type": "fb_exchange_token",
+      "token_param": "fb_exchange_token",
+      "secret_param": "client_secret",
+      "id_param": "client_id"
+    }
   },
   "actions": [
     {
