@@ -602,17 +602,19 @@ class JoinLinks
      * Sends every message that another node has not received yet. `links:resend` calls this.
      * Returns how many were delivered.
      */
-    public function resend(int $limit = 200): int
+    public function resend(int $limit = 200, ?string $serverId = null): int
     {
         if (! $this->ready() || ! $this->federationOn()) {
             return 0;
         }
         $sent = 0;
         $this->unreachable = [];
-        foreach (DB::table('join_requests')->whereNotNull('owed')->orderBy('updated_at')->limit($limit)->pluck('id') as $id) {
+        // mesh-health lane (W-0619): a server id limits the run to the messages owed to that node.
+        $to = fn ($q) => $q->when($serverId !== null, fn ($q) => $q->where('peer_server_id', $serverId));
+        foreach ($to(DB::table('join_requests')->whereNotNull('owed'))->orderBy('updated_at')->limit($limit)->pluck('id') as $id) {
             $sent += $this->deliverRequestRow((string) $id) ? 1 : 0;
         }
-        foreach (DB::table('peer_links')->whereNotNull('owed')->orderBy('updated_at')->limit($limit)->pluck('id') as $id) {
+        foreach ($to(DB::table('peer_links')->whereNotNull('owed'))->orderBy('updated_at')->limit($limit)->pluck('id') as $id) {
             $sent += $this->deliverLinkRow((string) $id) ? 1 : 0;
         }
 

@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers\Node;
+
+use App\Http\Controllers\Controller;
+use App\Services\Mesh\MeshHealth;
+use App\Support\DisplaySession;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * W-0619 - the mesh health page. Anyone signed in reads each linked node, its last contacts, its
+ * last error and the deliveries that wait for it. Only the node operator presses Retry, for one
+ * node or for all.
+ */
+class MeshHealthController extends Controller
+{
+    public function __construct(private readonly MeshHealth $health) {}
+
+    public function page(Request $r): Response
+    {
+        return Inertia::render('Personal/MeshHealth', ['mesh' => $this->health->view(DisplaySession::operator($r))]);
+    }
+
+    public function data(Request $r): JsonResponse
+    {
+        return response()->json($this->health->view(DisplaySession::operator($r)));
+    }
+
+    /** Sends again everything that waits, for every node. */
+    public function retryAll(Request $r): JsonResponse
+    {
+        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this node can do this.');
+        $delivered = (int) $this->health->retry(null);
+
+        return response()->json(['delivered' => $delivered] + $this->health->view(true));
+    }
+
+    /** Sends again everything that waits for one node. $id is the row of a known node, or the server id of a node that is not known yet. */
+    public function retry(Request $r, string $id): JsonResponse
+    {
+        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this node can do this.');
+        $server = $this->health->serverOf($id) ?? ($this->health->waitsFor($id) ? $id : null);
+        abort_if($server === null, 404, 'This node was not found.');
+        $delivered = (int) $this->health->retry($server);
+
+        return response()->json(['delivered' => $delivered] + $this->health->view(true));
+    }
+}

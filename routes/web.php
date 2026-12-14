@@ -745,6 +745,15 @@ Route::middleware('auth')->prefix('settings/runs-where')->group(function () {
     Route::get('/communities/{id}', [$cp, 'community'])->whereUuid('id')->middleware('throttle:60,1,jv-runs-where-community')->name('settings.runs-where.community');
 });
 
+// mesh-health lane (W-0619): the mesh health page. Anyone signed in reads the linked nodes and the deliveries that wait; the node operator presses Retry for one node or for all.
+Route::middleware('auth')->prefix('settings/mesh-health')->group(function () {
+    $mh = \App\Http\Controllers\Node\MeshHealthController::class;
+    Route::get('/', [$mh, 'page'])->name('settings.mesh-health');
+    Route::get('/data', [$mh, 'data'])->middleware('throttle:60,1,jv-mesh-health-data')->name('settings.mesh-health.data');
+    Route::post('/retry', [$mh, 'retryAll'])->middleware('throttle:12,1,jv-mesh-health-retry')->name('settings.mesh-health.retry');
+    Route::post('/{id}/retry', [$mh, 'retry'])->whereUuid('id')->middleware('throttle:30,1,jv-mesh-health-retry-one')->name('settings.mesh-health.retry-one');
+});
+
 // Map data sources (W-0610, map-sources lane): the map data section of the "What runs where" page. Anyone signed in reads where the map comes from; the node operator asks for or stops a copy from a linked node.
 Route::middleware('auth')->prefix('settings/map-sources')->group(function () {
     $ms = \App\Http\Controllers\Node\MapSourcesController::class;
