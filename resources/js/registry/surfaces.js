@@ -75,6 +75,8 @@ const PAGE_ROWS = [
     // Lanes workout-model (W-0625) and workout-mode (W-0628): the workouts page and workout mode for the TV and the phone.
     { id: 'workspace-workouts', label: 'Workouts', icon: 'list-checks', href: '/workspace/workouts', area: 'workspace', labelKey: 'c_personal.wkm_title' },
     { id: 'workspace-workout-mode', label: 'Workout mode', icon: 'clock', href: '/workspace/workouts/live', area: 'workspace', labelKey: 'c_personal.wkt_title' },
+    // Lane text-translation (W-0637): the glossary of an owner that translation of captions and transcripts uses.
+    { id: 'workspace-content-glossary', label: 'Translation glossary', icon: 'file-text', href: '/workspace/content/glossary', area: 'workspace', labelKey: 'c_personal.ttr_glossary_title' },
     { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
     { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },
     { id: 'workspace-notes', label: 'Notes', icon: 'list-checks', href: '/workspace/notes', area: 'workspace' },

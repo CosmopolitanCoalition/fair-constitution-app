@@ -16,6 +16,7 @@
     {"id":"workspace-timers","href":"/workspace/timers","label":"Timers and alarms","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["timers and alarms","workspace timers","timers"]},
     {"id":"workspace-workouts","href":"/workspace/workouts","label":"Workouts","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["workouts","workspace workouts"]},
     {"id":"workspace-workout-mode","href":"/workspace/workouts/live","label":"Workout mode","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["workout mode","workspace workout mode"]},
+    {"id":"workspace-content-glossary","href":"/workspace/content/glossary","label":"Translation glossary","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["translation glossary","workspace content glossary","content glossary"]},
     {"id":"workspace-jarvis","href":"/workspace/jarvis","label":"Jarvis","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["assistant","chat with the assistant","jarvis","workspace jarvis"]},
     {"id":"workspace-questions","href":"/workspace/questions","label":"Questions","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["questions","workspace questions"]},
     {"id":"workspace-notes","href":"/workspace/notes","label":"Notes","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["notebook","journal","notes","workspace notes"]},

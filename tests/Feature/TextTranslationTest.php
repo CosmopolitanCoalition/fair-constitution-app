@@ -260,6 +260,8 @@ class TextTranslationTest extends TestCase
             ->assertJsonPath('page.rows.1.text', 'Abra la página del nodo');
         $this->patchJson("/workspace/content/$pid/translations/{$out->id}/lines", ['lines' => ['2' => '  ']])->assertStatus(422);
         $this->patchJson("/workspace/content/$pid/translations/{$out->id}/lines", ['lines' => ['9' => 'x']])->assertStatus(422);
+        // A line with a time mark would read as a time line and move the cues. It is refused.
+        $this->patchJson("/workspace/content/$pid/translations/{$out->id}/lines", ['lines' => ['2' => 'a --> b']])->assertStatus(422);
         $after = explode("\n", (string) file_get_contents($root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $out->path)));
         $this->assertCount(count($src), $after);
         $this->assertSame('00:00:03,000 --> 00:00:05,000', $after[5]);

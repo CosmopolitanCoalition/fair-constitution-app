@@ -110,7 +110,7 @@ class CaptionTranslations
             return ['problem' => $ownerKind === MediaOwnerFolder::PERSON ? 'The media folder of the owner is not connected on this node.' : 'The files folder of the organization cannot be used on this node.'] + $out;
         }
         $translated = $this->read($root, $item);
-        $sourceItem = $item->source_item_id !== null ? DB::table(ContentProjects::ITEMS)->where('id', $item->source_item_id)->where('project_id', $p->id)->first() : null;
+        $sourceItem = $item->source_item_id !== null ? DB::table(ContentProjects::ITEMS)->where('id', $item->source_item_id)->where('project_id', $p->id)->whereNull('deleted_at')->first() : null;
         $source = $sourceItem !== null ? $this->read($root, $sourceItem) : null;
         if ($translated === null) {
             return ['problem' => 'The translated file is no longer in the media folder.'] + $out;
@@ -243,9 +243,17 @@ class CaptionTranslations
             if ($one === '') {
                 return 'A line cannot be empty. Write its translation.';
             }
+            if ($text->format !== 'txt' && CaptionText::isTiming($one)) {
+                return 'A line of a caption file cannot hold the time mark -->.';
+            }
             $texts[(int) $n] = $one;
         }
         $content = $text->render($texts);
+        // The check: the times and the number of lines stay as they were.
+        $check = CaptionText::parse($content, $text->format);
+        if (count($check->lines) !== count($text->lines) || $check->units !== $text->units) {
+            return 'The lines could not be saved without changing the times. Check the lines, then try again.';
+        }
         $temp = $full.'.part';
         if (@file_put_contents($temp, $content) === false || ! @rename($temp, $full)) {
             @unlink($temp);

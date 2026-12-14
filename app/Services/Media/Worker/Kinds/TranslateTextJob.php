@@ -164,10 +164,10 @@ class TranslateTextJob implements MediaJobKind
         $terms = $this->glossary->termsFor((string) $ctx->job->owner_kind, (string) $ctx->job->owner_id, (string) $ctx->input['to']);
 
         $began = microtime(true);
-        $out = $this->ask($lines, $ctx, $terms, $llm);
+        $out = $this->ask($lines, $ctx, $terms, $llm, $text->format);
         if ($out === null) {
             // The batch is refused and asked once more.
-            $out = $this->ask($lines, $ctx, $terms, $llm);
+            $out = $this->ask($lines, $ctx, $terms, $llm, $text->format);
         }
         if ($out === null) {
             throw new MediaStepFailed('The model gave back a different number of lines twice, so the batch was refused. Start the job again to try once more.');
@@ -245,12 +245,13 @@ class TranslateTextJob implements MediaJobKind
     // ── Inside ───────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Asks the translator for one batch. Null when the answer has a different number of lines or an empty line.
+     * Asks the translator for one batch. Null when the answer has a different number of lines or an empty line,
+     * or, in a caption file, a line with a time mark ("-->"): such a line would read as a time line and move the cues.
      *
      * @param  list<string>  $lines
      * @return list<string>|null
      */
-    private function ask(array $lines, MediaStepContext $ctx, array $terms, array $llm): ?array
+    private function ask(array $lines, MediaStepContext $ctx, array $terms, array $llm, string $format): ?array
     {
         $out = $this->translator->translate($lines, $ctx->input['from'] ?? null, (string) $ctx->input['to'], $terms, $llm);
         if (! is_array($out) || count($out) !== count($lines)) {
@@ -259,7 +260,7 @@ class TranslateTextJob implements MediaJobKind
         $clean = [];
         foreach (array_values($out) as $line) {
             $one = CaptionText::oneLine((string) $line);
-            if ($one === '') {
+            if ($one === '' || ($format !== 'txt' && CaptionText::isTiming($one))) {
                 return null;
             }
             $clean[] = $one;
@@ -338,7 +339,8 @@ class TranslateTextJob implements MediaJobKind
 
     /**
      * The relative path and the full path of the translated file in the project folder. A file of
-     * another job with the same name is kept: this one then carries the short id of its job.
+     * another job with the same name is kept, and so is a file already in the folder under that name
+     * (for example one the owner took off the project): this one then carries the short id of its job.
      *
      * @return array{0: string, 1: string}
      */
@@ -350,6 +352,9 @@ class TranslateTextJob implements MediaJobKind
         $rel = $dir.$base.'.'.$to.'.'.$format;
         $taken = DB::table('media_project_items')->where('project_id', $ctx->job->project_id)->where('path', $rel)
             ->whereNull('deleted_at')->where(fn ($q) => $q->whereNull('job_id')->orWhere('job_id', '!=', $ctx->job->id))->exists();
+        if (! $taken && $ctx->file($rel) !== null) {
+            $taken = true;
+        }
         if ($taken) {
             $rel = $dir.$base.'.'.$to.' '.substr((string) $ctx->job->id, 0, 8).'.'.$format;
         }
