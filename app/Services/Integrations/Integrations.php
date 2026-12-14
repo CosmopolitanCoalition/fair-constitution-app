@@ -75,22 +75,48 @@ class Integrations
         return null;
     }
 
-    /** @return array{config: array<string, mixed>, secret: ?string, enabled: bool}|null */
-    public function load(string $userId, string $provider): ?array
+    /**
+     * The saved settings and the opened credential of one connection, for one named use.
+     * Lane connections-scopes (W-0509): with no use given, the use in force is read from ServiceUses
+     * (a page, the assistant or a routine). A stopped connection, a use the person switched off for this
+     * connection, and a use the credential's grant does not give, all return null. The last two are noted
+     * as a refusal, so the assistant says which permission is missing.
+     *
+     * @return array{config: array<string, mixed>, secret: ?string, enabled: bool}|null
+     */
+    public function load(string $userId, string $provider, ?string $use = null): ?array
     {
-        $row = DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->first();
+        $use ??= \App\Services\Credentials\ServiceUses::current();
+        // The assistant's own model and the media folder have one fixed use. Their credential opens as before, for
+        // "connect", whoever calls: a model key shared for "connect" keeps answering inside a tool, a voice command or a routine.
+        if (in_array(self::base($provider), \App\Services\Credentials\ServiceUses::FIXED, true)) {
+            $use = \App\Services\Credentials\ServiceUses::CONNECT;
+        }
+        $row =DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->first();
         if (! $row || ! $row->enabled) {
+            return null;
+        }
+        $config = json_decode((string) $row->config, true) ?: [];
+        if (! \App\Services\Credentials\ServiceUses::allows($config, $provider, $use)) {
+            \App\Services\Credentials\ServiceUses::refuse($provider, $use, 'connection');
+
             return null;
         }
         $secret = null;
         if ($row->secret_id) {
             // The credential may be the person's own, their organization's, or one granted to them.
-            // CredentialAccess decides at this moment and writes the use to the owner's log.
+            // CredentialAccess decides at this moment, for this named use, and writes the use to the owner's log.
+            $access = app(\App\Services\Credentials\CredentialAccess::class);
             $s = DB::table('user_secrets')->where('id', $row->secret_id)->first();
-            $secret = $s ? app(\App\Services\Credentials\CredentialAccess::class)->open($userId, $s, 'connect') : null;
+            $secret = $s ? $access->open($userId, $s, $use) : null;
+            if ($s && $secret === null && ! $access->mayUse($userId, $s, $use)) {
+                \App\Services\Credentials\ServiceUses::refuse($provider, $use, 'grant', $access->ownerLabel((string) $s->owner_type, (string) $s->owner_id));
+
+                return null;
+            }
         }
 
-        return ['config' => json_decode((string) $row->config, true) ?: [], 'secret' => $secret, 'enabled' => true];
+        return ['config' => $config, 'secret' => $secret, 'enabled' => true];
     }
 
     /** An address the server may call. Web addresses only. The cloud metadata range is refused. */
@@ -106,16 +132,16 @@ class Integrations
     }
 
     /** A client for one provider, or null when it is not connected. */
-    public function client(string $userId, string $provider): ?PendingRequest
+    public function client(string $userId, string $provider, ?string $use = null): ?PendingRequest
     {
-        $c = $this->load($userId, $provider);
+        $c = $this->load($userId, $provider, $use);
         if (! $c) {
             return null;
         }
         $cfg = $c['config'];
         $req = Http::timeout(10)->acceptJson();
         if ($oauth = OAuthAccounts::spec($provider, $cfg)) {
-            $token = app(OAuthAccounts::class)->accessToken($userId, $provider, $cfg, $c['secret']);
+            $token = app(OAuthAccounts::class)->accessToken($userId, $provider, $cfg, $c['secret'], $use);
 
             if ($token === null) {
                 return null;

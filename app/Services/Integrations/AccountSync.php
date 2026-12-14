@@ -29,8 +29,45 @@ class AccountSync
 
     public function __construct(private readonly Integrations $integrations) {}
 
-    /** @return array{ok: bool, message: string, events?: int, contacts?: int} */
+    /** Lane connections-scopes (W-0509): the answer of a copy the person stopped while it ran. */
+    public const STOPPED = 'Stopped. The copy ended and nothing more was saved.';
+
+    /**
+     * One copy of the account. Lane connections-scopes (W-0509): while it runs, a mark tells the connections
+     * page that a copy is running. The stop control never waits for the mark: it switches the connection
+     * off, and the copy checks the switch before it saves each part.
+     *
+     * @return array{ok: bool, message: string, events?: int, contacts?: int}
+     */
     public function run(string $userId, string $provider): array
+    {
+        \Illuminate\Support\Facades\Cache::put(self::runningKey($userId, $provider), true, 600);
+        try {
+            return $this->copy($userId, $provider);
+        } finally {
+            \Illuminate\Support\Facades\Cache::forget(self::runningKey($userId, $provider));
+        }
+    }
+
+    /** Is a copy of this account running now? */
+    public static function isRunning(string $userId, string $provider): bool
+    {
+        return (bool) \Illuminate\Support\Facades\Cache::get(self::runningKey($userId, $provider));
+    }
+
+    private static function runningKey(string $userId, string $provider): string
+    {
+        return 'account-sync-running:'.$userId.':'.$provider;
+    }
+
+    /** True when the person stopped or removed the connection after the copy began. */
+    private function stopped(string $userId, string $provider): bool
+    {
+        return ! (bool) DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->value('enabled');
+    }
+
+    /** @return array{ok: bool, message: string, events?: int, contacts?: int} */
+    private function copy(string $userId, string $provider): array
     {
         $kind = Integrations::base($provider);
         if (! in_array($kind, self::PROVIDERS, true)) {
@@ -48,6 +85,9 @@ class AccountSync
         } catch (\Throwable $e) {
             return ['ok' => false, 'message' => 'The provider did not answer or refused the request.'];
         }
+        if ($this->stopped($userId, $provider)) {
+            return ['ok' => false, 'message' => self::STOPPED];
+        }
         $this->storeEvents($userId, $provider, $events, $eventsWhole ? [$from, $to] : null);
         $this->storeContacts($userId, $provider, $contacts);
         // One feed row per kind for the whole copy: the person's open screens load their lists again (W-0590).
@@ -59,8 +99,15 @@ class AccountSync
         }
         // Mail is its own permission at the provider. An account connected before mail was asked for copies the rest and says so.
         $mail = null;
+        if ($this->stopped($userId, $provider)) {
+            return ['ok' => false, 'message' => self::STOPPED, 'events' => count($events), 'contacts' => count($contacts)];
+        }
         try {
             $mail = $kind === 'microsoft' ? $this->microsoftMail($client) : $this->googleMail($client);
+            // A stop pressed while the mail was read saves no mail.
+            if ($this->stopped($userId, $provider)) {
+                return ['ok' => false, 'message' => self::STOPPED, 'events' => count($events), 'contacts' => count($contacts)];
+            }
             $this->storeMail($userId, $provider, $mail);
         } catch (\Throwable) {
             // $mail stays null

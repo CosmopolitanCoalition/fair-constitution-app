@@ -485,6 +485,14 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     Route::get('/setup/{recipe}', [$srp, 'nodePage'])->where('recipe', '[a-z_]+')->name('connections.setup.node');
     Route::post('/setup/{recipe}/check', [$srp, 'nodeCheck'])->where('recipe', '[a-z_]+')->middleware('throttle:6,1,jv-srp-node-check')->name('connections.setup.node.check');
 });
+// Lane connections-scopes (W-0509): every outside service with its owner, scopes, uses and last use; stop has no throttle (escape hatch).
+Route::middleware('auth')->prefix('connections')->group(function () {
+    $cns = \App\Http\Controllers\Personal\ServiceScopesController::class;
+    Route::get('/scopes', [$cns, 'index'])->middleware('throttle:60,1,jv-cns-list')->name('connections.scopes');
+    Route::post('/services/{provider}/stop', [$cns, 'stop'])->name('connections.services.stop');
+    Route::post('/services/{provider}/start', [$cns, 'start'])->middleware('throttle:30,1,jv-cns-start')->name('connections.services.start');
+    Route::put('/services/{provider}/uses', [$cns, 'uses'])->middleware('throttle:30,1,jv-cns-uses')->name('connections.services.uses');
+});
 // Assistant keys: the order of a person's model sources, and shared model keys with limits (issue, see, end, use log).
 Route::middleware('auth')->prefix('assistant-keys')->group(function () {
     $k = \App\Http\Controllers\Personal\AssistantKeysController::class;

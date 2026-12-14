@@ -163,7 +163,11 @@ class ConnectionsController extends Controller
     public function grant(Request $request, string $id, CredentialAccess $access)
     {
         $row = $this->owned($request, $id, $access);
-        $d = $request->validate(['email' => 'nullable|string|email|max:255', 'organization_id' => 'nullable|uuid', 'days' => 'nullable|integer|min:1|max:3650']);
+        // Lane connections-scopes (W-0509): the owner names the uses the grant gives. Connect is always given, so the
+        // grantee can attach the credential. With no list the grant gives every named use.
+        $d = $request->validate(['email' => 'nullable|string|email|max:255', 'organization_id' => 'nullable|uuid', 'days' => 'nullable|integer|min:1|max:3650',
+            'uses' => 'nullable|array|max:5', 'uses.*' => 'string|in:'.implode(',', CredentialAccess::USES)]);
+        $uses = array_values(array_unique(array_merge(['connect'], $d['uses'] ?? CredentialAccess::USES)));
         app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
         [$type, $granteeId] = $this->party($d, 'share with');
         abort_if($type === $row->owner_type && $granteeId === (string) $row->owner_id, 422, 'The owner already has full use.');
@@ -179,7 +183,7 @@ class ConnectionsController extends Controller
         }
         $grantId = (string) Str::uuid();
         DB::table('credential_grants')->insert($where + [
-            'id' => $grantId, 'uses' => json_encode(CredentialAccess::USES), 'expires_at' => isset($d['days']) ? now()->addDays((int) $d['days']) : null,
+            'id' => $grantId, 'uses' => json_encode($uses), 'expires_at' => isset($d['days']) ? now()->addDays((int) $d['days']) : null,
             'granted_by' => $request->user()->id, 'created_at' => now(), 'updated_at' => now(),
         ]);
         $access->log($row, (string) $request->user()->id, 'grant', 'ok', $grantId, $type);

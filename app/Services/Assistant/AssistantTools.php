@@ -191,7 +191,9 @@ class AssistantTools
         // Lane locked-assistant (W-0608): the handlers below leave locked rows out of their queries with this view.
         $this->lock = $permit->locked ?? Locked\LockedView::sealed($userId);
 
-        return match ($permit->toolId) {
+        // Lane connections-scopes (W-0509): every outside service a handler reaches opens its credential through
+        // CredentialAccess with the named use "assistant_tools". A use the person did not give answers with the refusal.
+        return \App\Services\Credentials\ServiceUses::forTool(fn () => match ($permit->toolId) {
             'agenda' => $this->agenda($userId, (int) ($args['days'] ?? 7), $permit->households),
             'inbox_summary' => $this->inbox($userId),
             'tasks' => $this->tasks($userId, (string) ($args['action'] ?? 'list'), (string) ($args['title'] ?? ''), $permit->households),
@@ -225,7 +227,7 @@ class AssistantTools
             // Lane music-library (W-0621): find music, play it in a room, and control what plays there.
             'mus_find', 'mus_play', 'mus_control' => app(\App\Services\Music\MusicTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
-        };
+        });
     }
 
     /**
