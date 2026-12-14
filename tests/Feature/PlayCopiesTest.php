@@ -239,6 +239,21 @@ class PlayCopiesTest extends TestCase
         $this->assertSame(1, DB::table('media_jobs')->count());
     }
 
+    public function test_a_file_ending_the_stream_route_does_not_serve_plays_from_a_copy_even_when_the_probe_says_direct(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $root = $this->mediaFolder($ann);
+        // The fake probe answers MP4 with H.264 and AAC for this file, as a real 3GP file often holds.
+        file_put_contents($root.DIRECTORY_SEPARATOR.'phone.3gp', str_repeat("\x02", 64));
+        $this->workerOn();
+        $this->programs();
+
+        $this->actingAs($ann)->postJson('/workspace/media/play', ['path' => 'phone.3gp'])->assertOk()->assertJsonPath('mode', 'wait');
+        $this->assertSame(PlayCheck::DIRECT, DB::table('media_play_files')->where('path', 'phone.3gp')->value('verdict'));
+        $items = collect($this->getJson('/workspace/media/browse')->assertOk()->json('items'))->keyBy('name');
+        $this->assertSame('convert', $items['phone.3gp']['play']);
+    }
+
     public function test_with_the_worker_off_no_program_runs_and_the_page_says_the_file_needs_the_worker(): void
     {
         $ann = $this->person('ann@example.test');

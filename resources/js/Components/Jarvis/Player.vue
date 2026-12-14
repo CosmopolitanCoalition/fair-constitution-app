@@ -354,6 +354,11 @@ onMounted(() => {
     window.addEventListener('keydown', onKey);
     // Lane player-gaps (W-0730): play, pause, stop, previous, next and seek from the system media controls.
     unwireSession = wireMediaSession(navigator, { play: resume, pause, stop: closePlayer, previous: () => stepItem(-1), next: () => stepItem(1), seekBy: seek, seekTo });
+    // The player may mount with an item already open (a page with its own layout came before). The watch on the path does not run then.
+    if (player.item) {
+        showOnSession(navigator, window.MediaMetadata, player.item, path => mediaSrc({ path }));
+        if (player.item.kind === 'video' && !videoSrc.value) prepareVideo(player.item);
+    }
     document.addEventListener('fullscreenchange', onFullChange);
     window.addEventListener('pagehide', onLeave);
     document.addEventListener('visibilitychange', onHidden);

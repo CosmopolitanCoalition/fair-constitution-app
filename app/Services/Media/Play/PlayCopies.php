@@ -90,7 +90,9 @@ class PlayCopies
         }
 
         $row = $this->row(MediaOwnerFolder::PERSON, $userId, $rel, $root, $file);
-        if ($row->verdict !== PlayCheck::CONVERT) {
+        // A file ending the stream route does not serve (for example a 3GP file that holds H.264
+        // and AAC) always plays from a copy, whatever the probe found.
+        if ($row->verdict !== PlayCheck::CONVERT && ! PlayCheck::needsCopyByName($file)) {
             return $direct + ['facts' => $this->facts($row)];
         }
 
@@ -172,10 +174,12 @@ class PlayCopies
         foreach ($keys as $key => $i) {
             $r = $known[$key] ?? null;
             $path = (string) $items[$i]['path'];
-            if ($r !== null && $r->probed_at !== null) {
+            if (PlayCheck::needsCopyByName($path)) {
+                $items[$i]['play'] = PlayCheck::CONVERT;
+            } elseif ($r !== null && $r->probed_at !== null) {
                 $items[$i]['play'] = $r->verdict;
             } else {
-                $items[$i]['play'] = PlayCheck::needsCopyByName($path) ? PlayCheck::CONVERT : null;
+                $items[$i]['play'] = null;
             }
         }
 
