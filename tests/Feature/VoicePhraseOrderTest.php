@@ -296,7 +296,7 @@ class VoicePhraseOrderTest extends TestCase
             $this->assertContains($id, $ids);
             $this->assertContains($id, $handlers);
             $row = collect(ToolCatalog::all())->firstWhere('id', $id);
-            $this->assertSame('built', $row['state'], $id);
+            $this->assertSame('built', $row['status'], $id);
             $this->assertSame('screens', $row['toolkit'], $id);
         }
         // The schema of each tool the model may call, and the watches schema next to them.

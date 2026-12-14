@@ -219,7 +219,7 @@ class BoxFilesTest extends TestCase
         // A kind outside the list, a path with a dot-dot part and a guest never reach the box.
         $this->onDisplay($ann, $key, $h)->get('/display/box/drives/stream?id=sdb1&path=tools/run.sh')->assertStatus(415);
         $this->onDisplay($ann, $key, $h)->get('/display/box/drives/stream?id=sdb1&path=../etc/a.mp4')->assertStatus(422);
-        $this->onDisplay($ann, $key, $h, ['mode' => 'guest'])->get('/display/box/drives/stream?id=sdb1&path=Films/b.mp4')->assertForbidden();
+        $this->onDisplay($ann, $key, $h, ['mode' => 'guest'])->getJson('/display/box/drives/stream?id=sdb1&path=Films/b.mp4')->assertForbidden();
         Http::assertNothingSent();
 
         $res = $this->onDisplay($ann, $key, $h)->withHeaders(['Range' => 'bytes=2-'])->get('/display/box/drives/stream?id=sdb1&path=Films/b.mp4');
