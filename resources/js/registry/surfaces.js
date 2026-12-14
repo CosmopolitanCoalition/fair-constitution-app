@@ -79,9 +79,8 @@ const PAGE_ROWS = [
     { id: 'workspace-content', label: 'Content projects', icon: 'file-text', href: '/workspace/content', area: 'workspace', labelKey: 'c_personal.mwk_projects_title' },
     // Lane text-translation (W-0637): the glossary of an owner that translation of captions and transcripts uses.
     { id: 'workspace-content-glossary', label: 'Translation glossary', icon: 'file-text', href: '/workspace/content/glossary', area: 'workspace', labelKey: 'c_personal.ttr_glossary_title' },
-    // Lanes media-worker (W-0634) and content-board (W-0639): content projects and the content board.
-    { id: 'workspace-content', label: 'Content projects', icon: 'list-checks', href: '/workspace/content', area: 'workspace', labelKey: 'c_personal.mwk_projects_title' },
     { id: 'workspace-content-board', label: 'Content board', icon: 'list-checks', href: '/workspace/content/board', area: 'workspace', labelKey: 'c_personal.cbd_title' },
+    { id: 'workspace-media-details', label: 'Media details', icon: 'globe', href: '/workspace/media/details', area: 'workspace', labelKey: 'c_personal.mdt_title' },
     { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
     { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },
     { id: 'workspace-notes', label: 'Notes', icon: 'list-checks', href: '/workspace/notes', area: 'workspace' },
@@ -133,8 +132,6 @@ const PAGE_ROWS = [
     { id: 'node-parity', label: 'Home assistant parity', icon: 'list-checks', href: '/node/parity', area: 'mynode', labelKey: 'c_personal.pty_title' },
     // Lane media-worker (W-0633): the media worker of the node.
     { id: 'node-media-worker', label: 'Media worker', icon: 'play', href: '/node/media-worker', area: 'mynode', labelKey: 'c_personal.mwk_title' },
-    // Lane media-worker (W-0633): the media worker of this node.
-    { id: 'node-media-worker', label: 'Media worker', icon: 'sliders', href: '/node/media-worker', area: 'mynode', labelKey: 'c_personal.mwk_title' },
     { id: 'node-assistant', label: 'Assistant', icon: 'message-square', href: '/node/assistant', area: 'mynode' },
     { id: 'node-assistant-start', label: 'Meet your assistant', icon: 'message-square', href: '/node/assistant/start', area: 'mynode', labelKey: 'c_personal.prg_node_assistant_start', sitemap: false },
     { id: 'node-assistant-shared', label: 'Assistant for everyone', icon: 'users', href: '/node/assistant/shared', area: 'mynode', labelKey: 'c_personal.afl_nav' },
@@ -418,7 +415,7 @@ const JARVIS_MENU = [
     ['talk', [['workspace-jarvis', '✦'], ['workspace-voice', '●'], ['workspace-phone', '☎'], ['workspace-receptionist', '☏'],
         ['workspace-texts', '✉'], ['workspace-inbox', '✉'], ['workspace-contacts', '☺']]],
     ['plan', [['workspace-calendar', '▦'], ['workspace-tasks', '✓'], ['workspace-notes', '✎'], ['workspace-timers', '◷'], ['workspace-workouts', '◆']]],
-    ['media', [['workspace-media', '▶'], ['workspace-music', '♪']]],
+    ['media', [['workspace-media', '▶'], ['workspace-music', '♪'], ['workspace-content', '✂']]],
     ['system', [['node-health', '◔'], ['workspace-devices', '⌂'], ['workspace-pipelines', '⇄'], ['workspace-services', '⚙']]],
 ];
 

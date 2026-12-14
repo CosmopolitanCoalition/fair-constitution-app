@@ -120,6 +120,7 @@ const NOT_PAGES = new Set([
     '/workspace/workouts/state',
     // Fleet 9: data reads of the connections page and of the assistant drawer.
     '/connections/scopes', '/assistant-conversation/upkeep',
+    '/workspace/media/details/state',
     // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
     '/workspace/workouts/live/state',
     // Lane text-translation (W-0637): the terms of one glossary, a data read of the glossary page.
@@ -275,7 +276,6 @@ test('each menu is made from the rows', () => {
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17); // lane media-worker (W-0633) added /node/media-worker
     // Lane media-worker (W-0633): the media worker page is the seventeenth.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17);
     assert.equal(SETTINGS_NAV.length, 36);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
