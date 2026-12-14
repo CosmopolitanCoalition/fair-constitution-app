@@ -204,6 +204,11 @@ class AssistantService
             $pageTool = $best;
             $best = null;
         }
+        // Lane network-voice (W-0738): network words that no catalog phrase holds ("graph wan for the last day") are read from
+        // the start of the words, the same way the spoken commands read them.
+        if ($best === null && ($network = Network\NetworkTools::words(Network\NetworkTools::normal($message))) !== null) {
+            $best = ['tool' => $network[0], 'p' => ''];
+        }
         if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
         }
