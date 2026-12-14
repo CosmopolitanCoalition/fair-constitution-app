@@ -98,6 +98,10 @@ class SpokenTimers
             return $this->refused($uid) ?? $this->cancelAll($uid);
         }
         if (preg_match('/^(?:cancel|stop|delete|remove|clear|turn off|end) (?:the |my )?(.*?)(?:timer|alarm)s?$/', $t, $m)) {
+            // "turn off the smoke alarm" names a device when the person has no timer or alarm. The device commands take it.
+            if (str_starts_with($t, 'turn off ') && $this->timers->active($uid) === []) {
+                return null;
+            }
             return $this->refused($uid) ?? $this->act($uid, 'cancel', self::target($m[1]));
         }
 

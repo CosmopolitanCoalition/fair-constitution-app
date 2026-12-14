@@ -171,6 +171,10 @@ class Timers
         if ($seconds < 1) {
             return 'Say how much time to add.';
         }
+        // A timer the person cancelled or stopped is over. Only a timer that still counts, rings or rang to its limit takes more time.
+        if (in_array($t->status, ['cancelled', 'dismissed'], true)) {
+            return 'I found no such timer.';
+        }
         if ($t->status === 'paused') {
             $left = min(self::MAX_SECONDS, (int) $t->remaining_seconds + $seconds);
             DB::table(self::TABLE)->where('id', $t->id)->update(['remaining_seconds' => $left, 'duration_seconds' => (int) $t->duration_seconds + $seconds, 'updated_at' => now()]);
@@ -346,7 +350,8 @@ class Timers
         }
         try {
             // A ring that waits past the next ring is of no use, so it expires then. Quiet hours hold it past that, so it is not sent.
-            $this->outbox->toPerson((string) $t->user_id, 'reminders', 'timer:'.$t->id.':'.$count,
+            // The moment is part of the key. A timer that rang, got more time and rings again has the same ring numbers, and the outbox keeps one row for each key.
+            $this->outbox->toPerson((string) $t->user_id, 'reminders', 'timer:'.$t->id.':'.$count.':'.now()->getTimestamp(),
                 ['timer_id' => (string) $t->id, 'ring' => $count], now()->addSeconds(max(60, $s['repeat_seconds'])));
         } catch (\Throwable $e) {
             report($e);

@@ -284,6 +284,21 @@ class PersonTimersTest extends TestCase
         $this->postJson("/workspace/timers/$id", ['act' => 'resume'])->assertOk()->assertJsonPath('timer.status', 'running');
         $this->postJson("/workspace/timers/$id", ['act' => 'cancel'])->assertOk()->assertJsonPath('timer.status', 'cancelled');
         $this->getJson('/workspace/timers/data')->assertOk()->assertJsonPath('mine', []);
+        // A timer the person cancelled takes no more time.
+        $this->postJson("/workspace/timers/$id", ['act' => 'add', 'seconds' => 60])->assertStatus(422);
+
+        // A timer that rang and was snoozed rings on the phone again when the added time ends.
+        $this->phone($a);
+        $this->say($a, 'set a timer for 30 seconds');
+        $this->travel(31)->seconds();
+        $this->fire();
+        $this->assertCount(1, $this->sender->sent);
+        $this->assertStringStartsWith('Snoozed for 1 minute.', (string) $this->say($a, 'snooze for one minute'));
+        $this->assertSame('running', $this->timer($a)->status);
+        $this->travel(61)->seconds();
+        $this->fire();
+        $this->assertSame('ringing', $this->timer($a)->status);
+        $this->assertCount(2, $this->sender->sent, 'The ring after a snooze is a new notification.');
     }
 
     public function test_two_people_keep_their_own_timers_and_a_shared_display_shows_only_what_the_owner_chose(): void

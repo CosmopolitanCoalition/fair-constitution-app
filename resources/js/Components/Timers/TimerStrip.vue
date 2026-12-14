@@ -36,7 +36,8 @@ function take(j, sentAt) {
     mine.value = j.mine || [];
     room.value = j.room || [];
     // A room timer that stopped ringing no longer needs its silence mark.
-    silenced.value = silenced.value.filter(id => room.value.some(x => x.id === id && x.status === 'ringing'));
+    // The mark stays while the timer rings on this screen, also in the seconds before the node says it rings.
+    silenced.value = silenced.value.filter(id => room.value.some(x => x.id === id && isRinging(x, Date.now(), offset.value)));
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cga:timers', { detail: j }));
 }
 
