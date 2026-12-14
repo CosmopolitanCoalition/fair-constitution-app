@@ -3,6 +3,7 @@
 namespace App\Services\Dav;
 
 use App\Support\ApiKeys;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -58,8 +59,8 @@ final class AppPasswords
                 continue;
             }
             $out[] = ['id' => (string) $k->id, 'name' => (string) $k->name, 'prefix' => (string) $k->key_prefix,
-                'created_at' => $k->created_at !== null ? (string) $k->created_at : null,
-                'last_used_at' => $k->last_used_at !== null ? (string) $k->last_used_at : null];
+                'created_at' => self::iso($k->created_at),
+                'last_used_at' => self::iso($k->last_used_at)];
         }
 
         return $out;
@@ -85,6 +86,22 @@ final class AppPasswords
         $row = ApiKeys::find($presented);
 
         return $row !== null && self::onlyDav($row->scopes) ? $row : null;
+    }
+
+    /**
+     * A stored time as ISO 8601 in UTC, so every browser reads it. A stored "2027-01-05 10:00:00+00"
+     * is not a form that every browser's Date reads.
+     */
+    private static function iso(mixed $at): ?string
+    {
+        if ($at === null || $at === '') {
+            return null;
+        }
+        try {
+            return CarbonImmutable::parse((string) $at, 'UTC')->utc()->toIso8601String();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** True when the stored scopes are exactly ["dav"]. */

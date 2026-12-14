@@ -46,7 +46,12 @@ class AuthenticateDavPassword
         $user = $key !== null ? User::query()->find($key->user_id) : null;
         $nameOk = $user !== null && ($name === (string) $user->getKey() || ($user->email !== null && strcasecmp($name, (string) $user->email) === 0));
         if ($user === null || ! $nameOk || in_array((string) ($user->status ?? ''), ['closed', 'deceased'], true)) {
-            $this->limiter->hit('dav-fail:'.$address, 60);
+            // A request with no password at all is the first step of HTTP Basic: the app asks, gets
+            // the challenge, and sends again with the password. It is not a guess, so it does not count
+            // as a failed sign-in. Only a wrong password or a wrong name counts.
+            if ($password !== '' || $name !== '') {
+                $this->limiter->hit('dav-fail:'.$address, 60);
+            }
 
             return response('Sign in with your email address and an app password made on the calendar sync settings page.', 401, [
                 'WWW-Authenticate' => 'Basic realm="Calendar and contacts", charset="UTF-8"',

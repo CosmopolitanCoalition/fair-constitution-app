@@ -283,7 +283,8 @@ test('each menu is made from the rows', () => {
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
     assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 17); // lane media-worker (W-0633) added /node/media-worker
     // Lane media-worker (W-0633): the media worker page is the seventeenth.
-    assert.equal(SETTINGS_NAV.length, 38);
+    // Lane dav-sync (W-0680): Phone calendar sync is the thirty-ninth.
+    assert.equal(SETTINGS_NAV.length, 39);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });
 
