@@ -497,6 +497,21 @@ Route::middleware('auth')->prefix('display/box')->group(function () {
     Route::put('/guest-pairing', [$dbx, 'guestPairing'])->middleware('throttle:20,1,dbx-guest-pair')->name('display.box.guest_pairing');
 });
 
+// Lane box-files (W-0741): browse, play and copy the files of a USB drive of the display box, and pair a Bluetooth device with a PIN.
+Route::middleware('auth')->prefix('display/box')->group(function () {
+    $bxf = \App\Http\Controllers\Personal\BoxFilesController::class;
+    Route::get('/drives/page', [$bxf, 'page'])->middleware('throttle:120,1,bxf-page')->name('display.box.drives.page');
+    Route::get('/drives/stream', [$bxf, 'stream'])->middleware('throttle:900,1,bxf-stream')->name('display.box.drives.stream');
+    Route::get('/copies', [$bxf, 'copies'])->middleware('throttle:120,1,bxf-copies')->name('display.box.copies');
+    Route::post('/copies', [$bxf, 'copyStart'])->middleware('throttle:20,1,bxf-copy-start')->name('display.box.copies.start');
+    Route::post('/copies/{id}/stop', [$bxf, 'copyStop'])->whereUuid('id')->middleware('throttle:30,1,bxf-copy-stop')->name('display.box.copies.stop');
+    Route::post('/copies/{id}/resume', [$bxf, 'copyResume'])->whereUuid('id')->middleware('throttle:30,1,bxf-copy-resume')->name('display.box.copies.resume');
+    Route::post('/bluetooth/pin', [$bxf, 'pinStart'])->middleware('throttle:10,1,bxf-pin-start')->name('display.box.bluetooth.pin');
+    Route::get('/bluetooth/pin', [$bxf, 'pinState'])->middleware('throttle:240,1,bxf-pin-state')->name('display.box.bluetooth.pin.state');
+    Route::post('/bluetooth/pin/answer', [$bxf, 'pinAnswer'])->middleware('throttle:30,1,bxf-pin-answer')->name('display.box.bluetooth.pin.answer');
+    Route::post('/bluetooth/pin/stop', [$bxf, 'pinStop'])->middleware('throttle:30,1,bxf-pin-stop')->name('display.box.bluetooth.pin.stop');
+});
+
 // Lane people-at-screen (W-0538): each person's place on a display, who is speaking at it, and the person's own voice print.
 Route::middleware('auth')->group(function () {
     $pas = \App\Http\Controllers\Personal\PeopleAtScreenController::class;

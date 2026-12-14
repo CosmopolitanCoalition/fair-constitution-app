@@ -21,13 +21,21 @@ import os
 import re
 import subprocess
 
+import drive_files   # lane box-files (W-0741): paged folders, the copy list and the byte reads of a drive
+import pairing       # lane box-files (W-0741): the PIN pairing agent
+
 # A drive id is a kernel block name of a USB stick, a memory card or a disk: sdb1, mmcblk0p1, nvme0n1p2.
 DRIVE_ID = re.compile(r"^(sd[a-z]{1,2}[0-9]{0,3}|mmcblk[0-9]{1,2}(p[0-9]{1,3})?|nvme[0-9]{1,2}n[0-9]{1,2}(p[0-9]{1,3})?)$")
 # A Bluetooth device address: six pairs of hex digits joined by colons.
 BT_ADDRESS = re.compile(r"^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$")
 
-DEFAULTS = {"scan_seconds": 10, "list_entries": 500, "bt_devices": 40}
-LIMITS = {"scan_seconds": (3, 60), "list_entries": (20, 5000), "bt_devices": (5, 200)}
+DEFAULTS = {"scan_seconds": 10, "list_entries": 500, "bt_devices": 40,
+            # Lane box-files (W-0741): entries on one page of a folder, files in one copy, bytes in one stream answer,
+            # seconds a PIN pairing waits, and the network prefix of the node's own address beside the bind address.
+            "page_entries": 50, "copy_max_files": 5000, "stream_max_bytes": 8 * 1024 * 1024, "pair_seconds": 60, "local_prefix": 16}
+LIMITS = {"scan_seconds": (3, 60), "list_entries": (20, 5000), "bt_devices": (5, 200),
+          "page_entries": (10, 500), "copy_max_files": (10, 50000), "stream_max_bytes": (256 * 1024, 64 * 1024 * 1024),
+          "pair_seconds": (10, 180), "local_prefix": (8, 32)}
 
 # The kind of a Bluetooth device, read from the icon name BlueZ gives it.
 KINDS = [("audio-headset", "headset"), ("audio-headphones", "headset"), ("audio-card", "speaker"), ("audio", "speaker"),
@@ -40,8 +48,8 @@ AUDIO_KINDS = ("speaker", "headset")
 # so nobody ejects it, powers it off or reads the box's own files through it.
 MOUNT_ROOTS = ("/media/", "/run/media/", "/mnt/")
 
-DRIVE_ACTIONS = ("list", "mount", "eject", "files")
-BT_ACTIONS = ("list", "scan", "pair", "trust", "connect", "disconnect", "forget")
+DRIVE_ACTIONS = ("list", "mount", "eject", "files", "tree")
+BT_ACTIONS = ("list", "scan", "pair", "trust", "connect", "disconnect", "forget", "pin_pair", "pin_state", "pin_answer", "pin_stop")
 
 
 class Refused(Exception):
@@ -160,36 +168,59 @@ def eject(did):
     return {"id": d["id"], "ejected": True}
 
 
-def files(did, rel, conf):
-    """The entries of one folder on a mounted drive. The path never leaves the drive."""
+def mounted(did):
+    """The mount point of a mounted drive. Refused when the drive is not open."""
     d = _find(drive_id(did))
     if not d["mounted"] or not d["mountpoint"]:
         raise Refused(409, "Open the drive first.")
-    rel = rel if isinstance(rel, str) else ""
-    if len(rel) > 1000 or "\x00" in rel:
-        raise Refused(422, "That folder name is too long.")
-    base = os.path.realpath(d["mountpoint"])
-    target = os.path.realpath(os.path.join(base, rel.lstrip("/")))
-    if target != base and not target.startswith(base + os.sep):
-        raise Refused(422, "That folder is not on the drive.")
-    if not os.path.isdir(target):
-        raise Refused(404, "That folder is not on the drive.")
-    limit = bounded(conf, "list_entries")
-    entries, more = [], False
-    with os.scandir(target) as it:
-        for i, e in enumerate(it):
-            if i >= limit:
-                more = True
-                break
-            try:
-                is_dir = e.is_dir(follow_symlinks=False)
-                size = 0 if is_dir else e.stat(follow_symlinks=False).st_size
-            except OSError:
-                continue
-            entries.append({"name": e.name, "folder": is_dir, "size": size})
-    entries.sort(key=lambda x: (not x["folder"], x["name"].lower()))
-    path = os.path.relpath(target, base)
-    return {"id": d["id"], "path": "" if path == "." else path.replace(os.sep, "/"), "entries": entries, "more": more}
+    return d
+
+
+def _path_call(fn):
+    try:
+        return fn()
+    except drive_files.PathRefused as p:
+        raise Refused(p.code, p.message)
+
+
+def files(did, rel, conf, offset=0):
+    """One page of one folder on a mounted drive (lane box-files: paged). The path never leaves the drive."""
+    d = mounted(did)
+    try:
+        offset = max(0, int(offset or 0))
+    except (TypeError, ValueError):
+        offset = 0
+    out = _path_call(lambda: drive_files.page(d["mountpoint"], rel, offset, bounded(conf, "page_entries"), bounded(conf, "list_entries")))
+    return dict(out, id=d["id"])
+
+
+def tree(did, rel, conf):
+    """The files to copy at or under one path, with their sizes (lane box-files)."""
+    d = mounted(did)
+    out = _path_call(lambda: drive_files.tree(d["mountpoint"], rel, bounded(conf, "copy_max_files")))
+    return dict(out, id=d["id"], label=d["label"])
+
+
+def open_read(body, conf, range_header):
+    """The checks of one byte read (lane box-files). Returns (status, headers, block iterator)."""
+    level = check_caller(body, conf)
+    if level != "manager":
+        raise Refused(403, "Only the display's owner or a household officer opens the files of a drive.")
+    d = mounted(body.get("id"))
+
+    def go():
+        fd, size, name = drive_files.open_file(d["mountpoint"], body.get("path", ""))
+        try:
+            start, end, partial = drive_files.parse_range(range_header, size, bounded(conf, "stream_max_bytes"))
+        except drive_files.PathRefused:
+            os.close(fd)
+            raise
+        headers = {"Content-Type": drive_files.mime_of(name), "Content-Length": str(end - start + 1 if size else 0),
+                   "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff"}
+        if partial:
+            headers["Content-Range"] = "bytes %d-%d/%d" % (start, end, size)
+        return (206 if partial else 200), headers, drive_files.blocks(fd, start, end)
+    return _path_call(go)
 
 
 # --------------------------------------------------------------- bluetooth
@@ -238,6 +269,23 @@ def bt_act(action, address):
     return info(address)
 
 
+def pin(act, body, conf):
+    """The PIN pairing (lane box-files): start, read the state, answer, or stop."""
+    if act == "pin_pair":
+        return pairing.start(bt_address(body.get("address")), bounded(conf, "pair_seconds"))
+    s = pairing.find(body.get("session"))
+    if s is None:
+        raise Refused(404, "That pairing has ended. Start it again.")
+    if act == "pin_answer":
+        try:
+            return s.answer(body.get("answer"))
+        except ValueError:
+            raise Refused(422, "That answer does not fit the question.")
+    if act == "pin_stop":
+        s.stop()
+    return s.view()
+
+
 # ------------------------------------------------------------------ access
 
 def check_caller(body, conf):
@@ -274,7 +322,9 @@ def handle(kind, body, conf):
                 raise Refused(403, "Only the display's owner or a household officer opens a drive.")
             if act == "mount":
                 return 200, mount(body.get("id"), write=body.get("write") is True)
-            return 200, files(body.get("id"), body.get("path", ""), conf)
+            if act == "tree":
+                return 200, tree(body.get("id"), body.get("path", ""), conf)
+            return 200, files(body.get("id"), body.get("path", ""), conf, body.get("offset", 0))
         if kind == "bluetooth":
             if act not in BT_ACTIONS:
                 raise Refused(400, "Unknown action.")
@@ -284,6 +334,11 @@ def handle(kind, body, conf):
                 if not guest_pair:
                     raise Refused(403, "The household has not allowed guests to pair new devices.")
                 return 200, {"devices": bt_scan(conf)}
+            # Lane box-files (W-0741): a pairing with a PIN or a yes or no question runs in the pairing agent.
+            if act in ("pin_pair", "pin_state", "pin_answer", "pin_stop"):
+                if not guest_pair:
+                    raise Refused(403, "The household has not allowed guests to pair new devices.")
+                return 200, pin(act, body, conf)
             address = bt_address(body.get("address"))
             if act in ("pair", "trust"):
                 if not guest_pair:

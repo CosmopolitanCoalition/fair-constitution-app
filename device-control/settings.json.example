@@ -4,5 +4,10 @@
   "display_key": "the id of this display's device key, from the paired devices page",
   "scan_seconds": 10,
   "list_entries": 500,
-  "bt_devices": 40
+  "bt_devices": 40,
+  "page_entries": 50,
+  "copy_max_files": 5000,
+  "stream_max_bytes": 8388608,
+  "pair_seconds": 60,
+  "local_prefix": 16
 }

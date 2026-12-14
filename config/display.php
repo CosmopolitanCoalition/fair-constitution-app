@@ -29,4 +29,11 @@ return [
     'box_long_seconds' => (int) env('DISPLAY_BOX_LONG_SECONDS', 75),
     // How often a kiosk display asks for newly plugged-in drives, to show its notice.
     'drive_poll_seconds' => (int) env('DISPLAY_DRIVE_POLL_SECONDS', 10),
+    // Lane box-files (W-0741): a copy from a USB drive into the media folder. Bytes asked for in one read (the box
+    // gives at most its own stream_max_bytes), seconds one queued step runs before it hands on, the most files in
+    // one copy, and the free space kept back on the disk of the media folder.
+    'copy_chunk_bytes' => (int) env('DISPLAY_COPY_CHUNK_BYTES', 4 * 1024 * 1024),
+    'copy_step_seconds' => (int) env('DISPLAY_COPY_STEP_SECONDS', 20),
+    'copy_max_files' => (int) env('DISPLAY_COPY_MAX_FILES', 5000),
+    'copy_reserve_bytes' => (int) env('DISPLAY_COPY_RESERVE_BYTES', 256 * 1024 * 1024),
 ];

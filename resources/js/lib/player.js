@@ -16,7 +16,8 @@ export const player = reactive({
     // Where the next item starts, in seconds, when the person already chose to resume it: { path, at }, or null.
     startAt: null,
 });
-export const mediaSrc = it => `/workspace/media/stream?path=${encodeURIComponent(it.path)}`;
+// Lane box-files (W-0741): an item from a USB drive of the display box carries its own address (src), the box's stream.
+export const mediaSrc = it => it.src || `/workspace/media/stream?path=${encodeURIComponent(it.path)}`;
 
 export function playItem(item, siblings = [], startAt = null) {
     player.list = siblings.filter(i => !i.dir && i.kind !== 'image');
