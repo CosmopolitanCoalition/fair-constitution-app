@@ -195,10 +195,13 @@ class BallotSubmission implements FormHandler
 
         $unknown = array_diff($rankings, $rankable);
 
+        // Lane ballot-review (W-0689): the refusal names how many entries failed, never which.
+        // The message is recorded on the audit row of the voter and in the error log with the
+        // voter's id, so a candidacy id here would keep a part of the voter's ranking.
         if ($unknown !== []) {
             throw new ConstitutionalViolation(
                 'Rankings may only reference finalist or validated (write-in) candidacies of this race; '
-                . 'offending ids: ' . implode(', ', $unknown) . '.',
+                . count($unknown) . ' ' . (count($unknown) === 1 ? 'entry does' : 'entries do') . ' not.',
                 'CGA Forms Catalog (F-IND-007)'
             );
         }

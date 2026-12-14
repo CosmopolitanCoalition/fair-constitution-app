@@ -151,8 +151,9 @@ class HandleInertiaRequests extends Middleware
                 // redirect-back response, then gone — session flash is
                 // single-pull by construction. Never persisted anywhere
                 // voter-linked; no GET endpoint ever returns it again.
-                'receipt_hash' => fn () => $request->session()->get('receipt_hash'),
-                'receipt_salt' => fn () => $request->session()->get('receipt_salt'),
+                // Lane ballot-review (W-0689): the session holds the hash closed under the
+                // application key, and the salt is not flashed (ReceiptFlash).
+                'receipt_hash' => fn () => \App\Domain\Ballots\ReceiptFlash::hashFor($request),
             ],
         ]);
     }
