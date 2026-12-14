@@ -22,7 +22,17 @@ class CopyMapFromNodeJob implements ShouldQueue
     /** One try. A failed step is written on the request, and the operator asks again. */
     public int $tries = 1;
 
-    public function __construct(public readonly string $requestId) {}
+    /**
+     * No time limit. One step holds many signed pages, and the last step of a table rebuilds
+     * its indexes. The 60 second limit of the default queue would stop that step every time.
+     */
+    public int $timeout = 0;
+
+    public function __construct(public readonly string $requestId)
+    {
+        $this->onConnection('redis-long');
+        $this->onQueue('long-running');
+    }
 
     public function handle(MapSourceCopy $copy): void
     {

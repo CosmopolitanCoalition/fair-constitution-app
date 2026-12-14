@@ -51,20 +51,24 @@ class MapSources
     ) {}
 
     /**
-     * The state of this box. `state` is `present` (a map is loaded), `files` (map-data files sit
-     * in a folder this box reads, but no map is loaded) or `absent`.
+     * The state of this box. `state` is `present` (a map is loaded), `partial` (a copy from a
+     * linked node put map rows here and did not finish), `files` (map-data files sit in a folder
+     * this box reads, but no map is loaded) or `absent`. `resume_from` names the node of the
+     * copy that did not finish.
      *
-     * @return array{state: string, loaded: bool, accepted_at: string|null, places_estimate: int|null, files: array{boundaries: bool, population: bool}}
+     * @return array{state: string, loaded: bool, resume_from: string|null, accepted_at: string|null, places_estimate: int|null, files: array{boundaries: bool, population: bool}}
      */
     public function here(): array
     {
         $loaded = $this->loaded();
         $files = $this->files();
-        $state = $loaded ? 'present' : (($files['boundaries'] || $files['population']) ? 'files' : 'absent');
+        $resume = $loaded ? $this->resumeFrom() : null;
+        $state = $loaded ? ($resume !== null ? 'partial' : 'present') : (($files['boundaries'] || $files['population']) ? 'files' : 'absent');
 
         return [
             'state' => $state,
             'loaded' => $loaded,
+            'resume_from' => $resume,
             'accepted_at' => $this->acceptedAt(),
             'places_estimate' => $loaded ? $this->estimate() : null,
             'files' => $files,
@@ -147,7 +151,8 @@ class MapSources
 
             return [
                 'node' => $this->nodeName(),
-                'loaded' => $here['loaded'],
+                // A map that a copy left half done is not offered to another node.
+                'loaded' => $here['state'] === 'present',
                 'accepted' => $here['accepted_at'] !== null,
                 'places_estimate' => $here['places_estimate'],
             ];
@@ -189,6 +194,15 @@ class MapSources
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    /**
+     * The node a started copy did not finish from, or null. A map the operator accepted is
+     * whole, so it has no copy to resume.
+     */
+    public function resumeFrom(): ?string
+    {
+        return $this->acceptedAt() !== null ? null : MapSourceCopy::unfinishedFrom();
     }
 
     /** When the operator accepted the map of this box, or null. */

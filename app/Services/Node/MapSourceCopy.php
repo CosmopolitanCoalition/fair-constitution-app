@@ -22,7 +22,8 @@ use Illuminate\Support\Str;
  * saved cursor makes the copy resume after a stop. Nothing here runs unless the operator asks.
  *
  * The copy is refused when this box already holds a map, when the other node is not a trusted
- * node the operator is linked to, or when that node says it holds no map.
+ * node the operator is linked to, or when that node says it holds no map. A copy that started
+ * and did not finish is the one exception to the first refusal: it goes on from the same node.
  */
 class MapSourceCopy
 {
@@ -77,7 +78,11 @@ class MapSourceCopy
         }
         $sources = app(MapSources::class);
         if ($sources->loaded()) {
-            return $no('already_here');
+            // Map rows are on this box. Only the copy that put them here and did not finish may go on, from the same node.
+            $resume = $sources->resumeFrom();
+            if ($resume === null || strtolower($resume) !== strtolower($serverId)) {
+                return $no('already_here');
+            }
         }
 
         $node = null;
@@ -218,6 +223,24 @@ class MapSourceCopy
         }
         DB::table('map_source_requests')->where('id', $id)->whereIn('state', self::OPEN)
             ->update(['state' => self::FAILED, 'reason' => mb_substr($reason, 0, 60), 'finished_at' => now(), 'updated_at' => now()]);
+    }
+
+    /**
+     * The node of the latest copy that started and did not finish, or null. The first pages of
+     * a copy put map rows on this box, so a stopped or failed copy must be able to go on.
+     */
+    public static function unfinishedFrom(): ?string
+    {
+        if (! self::available()) {
+            return null;
+        }
+        try {
+            $row = DB::table('map_source_requests')->whereNotNull('started_at')->orderByDesc('started_at')->first();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $row === null || $row->state === self::DONE ? null : (string) $row->server_id;
     }
 
     /** @return array<string, mixed>|null the running request, or null */

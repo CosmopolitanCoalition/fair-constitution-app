@@ -41,7 +41,7 @@ test('every fixed word of the section has an English line', () => {
     for (const key of fixed) assert.equal(typeof words[key], 'string', `missing c_personal.${key}`);
     // The keys built from a state name.
     const built = {
-        msr_here_: ['present', 'files', 'absent'],
+        msr_here_: ['present', 'partial', 'files', 'absent'],
         msr_node_: ['holds', 'empty', 'silent'],
         msr_request_: ['requested', 'copying', 'done', 'failed', 'stopped'],
         msr_table_state_: ['open', 'complete', 'aborted', 'waiting'],

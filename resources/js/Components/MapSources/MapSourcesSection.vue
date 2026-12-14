@@ -76,6 +76,9 @@ async function stopCopy() {
     await loadState();
 }
 
+// A copy starts on a box with no map. A copy that did not finish goes on from the same node.
+const isResume = n => !!here.value?.resume_from && String(here.value.resume_from).toLowerCase() === String(n.server_id).toLowerCase();
+const canCopyFrom = n => canCopy.value && n.state === 'holds' && (!here.value.loaded || isResume(n));
 const pill = s => (s === 'present' || s === 'holds' ? 'settings-pill settings-pill--ok' : s === 'files' || s === 'empty' ? 'settings-pill' : 'settings-pill settings-pill--warn');
 const holders = computed(() => (nodes.value || []).filter(n => n.state === 'holds'));
 const tableRows = r => Object.entries(r.tables || {});
@@ -93,7 +96,7 @@ const tableRows = r => Object.entries(r.tables || {});
             <h4 id="msr-here">{{ t('c_personal.msr_step_here') }}</h4>
             <p><span :class="pill(here.state)">{{ t(`c_personal.msr_here_${here.state}`) }}</span></p>
             <p v-if="here.places_estimate" class="muted">{{ t('c_personal.msr_here_places', { n: here.places_estimate.toLocaleString() }) }}</p>
-            <p v-if="here.loaded" class="muted">{{ here.accepted_at ? t('c_personal.msr_here_accepted') : t('c_personal.msr_here_not_accepted') }}</p>
+            <p v-if="here.state === 'present'" class="muted">{{ here.accepted_at ? t('c_personal.msr_here_accepted') : t('c_personal.msr_here_not_accepted') }}</p>
             <p v-if="here.state === 'files'" class="muted">{{ t('c_personal.msr_here_files_next') }}</p>
 
             <h4 id="msr-linked">{{ t('c_personal.msr_step_linked') }}</h4>
@@ -110,8 +113,8 @@ const tableRows = r => Object.entries(r.tables || {});
                                 <span :class="pill(n.state)">{{ t(`c_personal.msr_node_${n.state}`) }}</span>
                                 <template v-if="n.places_estimate"><br><small class="muted">{{ t('c_personal.msr_here_places', { n: n.places_estimate.toLocaleString() }) }}</small></template>
                             </span>
-                            <Btn v-if="canCopy && n.state === 'holds' && !here.loaded" :disabled="!!running || busy !== ''" @click="copyFrom(n)">
-                                {{ t('c_personal.msr_copy') }}
+                            <Btn v-if="canCopyFrom(n)" :disabled="!!running || busy !== ''" @click="copyFrom(n)">
+                                {{ isResume(n) ? t('c_personal.msr_copy_resume') : t('c_personal.msr_copy') }}
                             </Btn>
                         </div>
                     </li>

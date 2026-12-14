@@ -3389,6 +3389,8 @@
   "msr_here_present": "This box holds a map.",
   "msr_here_files": "Map files are on this box. They are not loaded yet.",
   "msr_here_absent": "This box holds no map yet.",
+  "msr_here_partial": "Part of a map is on this box. The copy did not finish.",
+  "msr_copy_resume": "Go on with the copy from this node",
   "msr_here_places": "About {n} places.",
   "msr_here_accepted": "The node operator accepted this map.",
   "msr_here_not_accepted": "The node operator has not accepted this map yet. Check it in the setup wizard.",

@@ -360,6 +360,38 @@ class MapSourcesTest extends TestCase
         $this->postJson('/settings/map-sources/copy', ['server_id' => $oak['server_id']])->assertStatus(409)->assertJsonPath('reason', 'already_here');
     }
 
+    public function test_a_copy_that_did_not_finish_goes_on_from_the_same_node_only(): void
+    {
+        Queue::fake();
+        $op = $this->person('op@example.test', true);
+        $oak = $this->otherNode('Oak');
+        $elm = $this->otherNode('Elm');
+        $this->link($op, $oak);
+        $this->link($op, $elm);
+        $this->serveNodes();
+        // A copy from Oak started, put map rows on this box, and was stopped.
+        DB::table('map_source_requests')->insert(['id' => (string) Str::uuid(), 'server_id' => $oak['server_id'], 'node_name' => 'Oak', 'state' => 'stopped',
+            'rows_copied' => 2, 'steps' => 1, 'started_at' => now()->subMinutes(5), 'finished_at' => now()->subMinutes(4),
+            'created_at' => now()->subMinutes(6), 'updated_at' => now()->subMinutes(4)]);
+        $this->loadMap();
+
+        $this->actingAs($op)->getJson('/settings/map-sources/data')->assertOk()
+            ->assertJsonPath('here.state', 'partial')->assertJsonPath('here.loaded', true)->assertJsonPath('here.resume_from', $oak['server_id']);
+        // This node does not offer a half-copied map to another node.
+        $this->assertFalse(app(MapSources::class)->serve()['loaded']);
+
+        // Another node is refused. The same node goes on.
+        $this->postJson('/settings/map-sources/copy', ['server_id' => $elm['server_id']])->assertStatus(409)->assertJsonPath('reason', 'already_here');
+        $this->postJson('/settings/map-sources/copy', ['server_id' => $oak['server_id']])->assertOk()->assertJsonPath('request.state', 'requested');
+        Queue::assertPushed(CopyMapFromNodeJob::class, 1);
+        DB::table('map_source_requests')->where('state', 'requested')->update(['state' => 'failed']);
+
+        // A map the operator accepted has no copy to go on with.
+        DB::table('instance_settings')->update(['map_accepted_at' => now()]);
+        $this->getJson('/settings/map-sources/data')->assertOk()->assertJsonPath('here.state', 'present')->assertJsonPath('here.resume_from', null);
+        $this->postJson('/settings/map-sources/copy', ['server_id' => $oak['server_id']])->assertStatus(409)->assertJsonPath('reason', 'already_here');
+    }
+
     public function test_a_copy_runs_in_bounded_steps_through_the_foundation_transfer(): void
     {
         $oak = $this->otherNode('Oak');
