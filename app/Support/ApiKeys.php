@@ -15,6 +15,8 @@ class ApiKeys
         'calendar:read', 'calendar:write', 'tasks:read', 'tasks:write',
         'crm:read', 'crm:write', 'mail:read', 'mail:write', 'mail:send',
         'notes:read', 'notes:write', 'assistant:chat', 'services:use', 'assistant:voice', 'kiosk:login', 'approvals:request', 'receptionist:use',
+        // Lane dav-sync (W-0680): an app password for phone calendar and contact apps (App\Services\Dav\AppPasswords).
+        'dav',
     ];
 
     /** @return array{id:string,key:string} */

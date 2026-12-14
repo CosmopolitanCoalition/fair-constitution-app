@@ -204,6 +204,13 @@ Route::middleware('auth')->prefix('settings/domains')->group(function () {
     Route::post('/{id}/certificates', [$dc, 'certificate'])->whereUuid('id')->middleware('throttle:10,1,jv-domains-cert');
     Route::delete('/{id}', [$dc, 'removeDomain'])->whereUuid('id');
 });
+// Lane dav-sync (W-0680): calendar and contact sync with phone apps. The setup card and the person's app passwords.
+Route::middleware('auth')->prefix('settings/calendar-sync')->group(function () {
+    $dav = \App\Http\Controllers\Personal\DavSyncController::class;
+    Route::get('/', [$dav, 'show'])->name('settings.dav');
+    Route::post('/passwords', [$dav, 'store'])->middleware('throttle:10,1,dav-pw-make')->name('settings.dav.store');
+    Route::delete('/passwords/{id}', [$dav, 'revoke'])->whereUuid('id')->middleware('throttle:30,1,dav-pw-revoke')->name('settings.dav.revoke');
+});
 // Lane sites (W-0748): websites on a node. /site/<name> is the public front door, open signed out; /settings/sites is the editor.
 Route::middleware('throttle:120,1,sit-public')->prefix('site')->group(function () {
     $sp = \App\Http\Controllers\Sites\SitePublicController::class;

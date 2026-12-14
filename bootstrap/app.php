@@ -47,6 +47,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->middleware('throttle:600,1,api-v1')
                 ->group(__DIR__.'/../routes/personal.php');
 
+            // Lane dav-sync (W-0680): calendar and contact sync for phone and desktop apps.
+            // Stateless: no session, no CSRF. Every /dav address needs an app password.
+            Route::group([], __DIR__.'/../routes/dav.php');
+
             // The node's own stream server asks which broadcasts to carry and whether a sender or
             // reader may proceed. No session, no CSRF: the guard is the shared secret.
             Route::middleware('throttle:1200,1')->prefix('internal/broadcast')->group(function (): void {
