@@ -1091,6 +1091,8 @@ onBeforeUnmount(() => {
                 <p class="text-gray-400 text-sm mt-2">
                     <a href="/settings/runs-where#map-data" class="underline hover:text-gray-200">{{ t('c_personal.msr_setup_link', 'Another node may already hold the map. Open Settings, What runs where, Map data to copy it from a node you are linked to.') }}</a>
                 </p>
+                <!-- Lane setup-flow (W-0611): the ordered flow that checks, locks, then maps. -->
+                <p class="text-sm mt-2"><a href="/setup/flow" class="text-blue-300 hover:text-blue-200 underline">{{ t('c_personal.sfl_entry_link') }}</a></p>
             </header>
 
             <!-- Your map data (detected inventory at the REAL container path) -->
