@@ -753,6 +753,25 @@
           "rows": [
             "W-0640"
           ]
+        },
+        {
+          "n": 9,
+          "text": "Media gaps from the other boxes: formats the browser cannot play, details and art, playlist download, headset buttons, retro games.",
+          "rows": [
+            "W-0745",
+            "W-0727",
+            "W-0746",
+            "W-0730",
+            "W-0728"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Video library ingestion and the video manager.",
+          "rows": [
+            "W-0448",
+            "W-0449"
+          ]
         }
       ]
     },
@@ -820,78 +839,266 @@
     },
     {
       "id": "F12",
-      "name": "F12 Pilot gate and pilot wave",
-      "goal": "The gate before friends install, then one household, one organization and one small real community as pilots.",
+      "name": "F12 Voice and screen behaviour",
+      "goal": "The voice and screen rules from the Pi 5 design documents: sounds, modes, layouts, one notifier, watches, undo, and the network tools on screen.",
       "stage": "S4",
-      "needs": "Needs from the operator: three to five pilots and their machines; access to the pilot nodes for the desk.",
+      "needs": "Needs from the operator: nothing to start. A touch screen, a Zabbix account and a UniFi controller are needed to see the last four lanes work.",
       "lanes": [
         {
           "n": 1,
-          "text": "A short review of every node-to-node route before friends install.",
+          "text": "Short sounds in place of spoken confirmations.",
           "rows": [
-            "W-0648"
+            "W-0731"
           ]
         },
         {
           "n": 2,
-          "text": "Secret rotation finished; the public history scanned.",
+          "text": "Each brain has its own voice and passes a brief on a switch; the local model stays loaded.",
           "rows": [
-            "W-0489"
+            "W-0732",
+            "W-0744"
           ]
         },
         {
           "n": 3,
-          "text": "Installer proven on a blank Linux and Windows machine, including the smallest size.",
+          "text": "Assistant modes with a screen layout and words for each.",
           "rows": [
-            "W-0649",
-            "W-0453"
+            "W-0733"
           ]
         },
         {
           "n": 4,
-          "text": "Update and roll back a node from a page.",
+          "text": "Screen layouts by voice, and undo.",
           "rows": [
-            "W-0650"
+            "W-0734",
+            "W-0735"
           ]
         },
         {
           "n": 5,
-          "text": "Close an account and export a person's data.",
+          "text": "One notifier with priorities, quiet hours and presence.",
           "rows": [
-            "W-0651",
-            "W-0491"
+            "W-0736"
           ]
         },
         {
           "n": 6,
-          "text": "Pilot onboarding, one observed session each; each stumble filed the same day.",
+          "text": "Voice watches: tell me when.",
           "rows": [
-            "W-0652"
+            "W-0737"
           ]
         },
         {
           "n": 7,
-          "text": "One household pilot, one organization pilot, one small real community.",
+          "text": "Machine monitoring and network voice commands.",
           "rows": [
-            "W-0653"
+            "W-0724",
+            "W-0738"
           ]
         },
         {
           "n": 8,
-          "text": "Memory and disk measured on each pilot machine.",
+          "text": "UniFi setup, events and topology.",
           "rows": [
-            "W-0654",
-            "W-0514"
+            "W-0739"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Touch edge swipes, USB drives and Bluetooth pairing on a display box.",
+          "rows": [
+            "W-0740",
+            "W-0741"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "A wake word for the box name.",
+          "rows": [
+            "W-0743"
           ]
         }
       ]
     },
     {
       "id": "F13",
-      "name": "F13 Security run",
-      "goal": "An attack run against sign-in, permissions, the assistant, linked nodes, the containers, the backups and the installer.",
-      "stage": "S5",
-      "needs": "Needs from the operator: the go for the run; who plays the attacker.",
+      "name": "F13 Person, household and organization gaps",
+      "goal": "What the node plans promised for a person, a household and an organization and the code does not have yet.",
+      "stage": "S4",
+      "needs": "Needs from the operator: nothing to start. A phone is needed to see calendar sync and QR codes work.",
+      "lanes": [
+        {
+          "n": 1,
+          "text": "Routines in place of the outside workflow service.",
+          "rows": [
+            "W-0677"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Studies of outside programs, one row each.",
+          "rows": [
+            "W-0678"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Calendar and contacts sync to phone apps.",
+          "rows": [
+            "W-0680"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Household and organization contact lists; the household rule setting by setting.",
+          "rows": [
+            "W-0682",
+            "W-0719"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Organization staff task to grant use of credentials.",
+          "rows": [
+            "W-0720"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "QR codes on invite and pairing; short readable links.",
+          "rows": [
+            "W-0702",
+            "W-0698"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Translate button on messages; language package export and import.",
+          "rows": [
+            "W-0694",
+            "W-0446"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Learn text for the personal, household, node and device pages; assistant pages documented.",
+          "rows": [
+            "W-0708",
+            "W-0520"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Self-improvement lab and the coding agent as a brain.",
+          "rows": [
+            "W-0553",
+            "W-0564"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "name": "F14 Community engine gaps",
+      "goal": "What the founding documents and the institution plans ask for and the code does not have yet.",
+      "stage": "S4",
+      "needs": "Needs from the operator: answers to three questions (endorsing a bill, the committee split, subject courts). The map data row runs only on his word.",
+      "lanes": [
+        {
+          "n": 1,
+          "text": "Public finance: levies, tax filing, borrowing, grants.",
+          "rows": [
+            "W-0703"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Courts: review of an executive order, dissolution of an organization, dissolution of a court.",
+          "rows": [
+            "W-0684",
+            "W-0685",
+            "W-0687"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Courts: findings on several laws, appeals up the tree, subject courts.",
+          "rows": [
+            "W-0688",
+            "W-0707",
+            "W-0711"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Executive office alteration takes effect; additional articles; powers registry; age of majority.",
+          "rows": [
+            "W-0686",
+            "W-0714",
+            "W-0715",
+            "W-0716"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Closing a dissolved middle layer.",
+          "rows": [
+            "W-0710"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Session minutes; institution rooms; public or private organization meetings; proceedings inside an organization.",
+          "rows": [
+            "W-0692",
+            "W-0696",
+            "W-0697",
+            "W-0699"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Public records in the reader's languages; milestones.",
+          "rows": [
+            "W-0705",
+            "W-0706"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Settings reach child places; Type B of zero by amendment; next map by the census rule.",
+          "rows": [
+            "W-0709",
+            "W-0712",
+            "W-0717"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Atlas layers; map background choice; boot order on demand; one country re-import.",
+          "rows": [
+            "W-0693",
+            "W-0718",
+            "W-0721",
+            "W-0713"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Two questions for the operator.",
+          "rows": [
+            "W-0700",
+            "W-0701"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "name": "F15 Security run and fix pile",
+      "goal": "An attack run against sign-in, permissions, the assistant, linked nodes, the containers, the backups and the installer. Then the fix pile.",
+      "stage": "S4",
+      "needs": "Needs from the operator: the go for the run; who plays the attacker; a reviewer for the ballot scheme.",
       "lanes": [
         {
           "n": 1,
@@ -948,70 +1155,179 @@
           "rows": [
             "W-0662"
           ]
+        },
+        {
+          "n": 9,
+          "text": "Ballot scheme review.",
+          "rows": [
+            "W-0689"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "The fix pile.",
+          "rows": [
+            "W-0670",
+            "W-0671",
+            "W-0672",
+            "W-0673",
+            "W-0674",
+            "W-0675",
+            "W-0676"
+          ]
         }
       ]
     },
     {
-      "id": "F14",
-      "name": "F14 The operator's own box",
-      "goal": "The operator's own box runs Statecraft in place of the home assistant.",
+      "id": "F16",
+      "name": "F16 Install on the operator's boxes",
+      "goal": "A fresh node on Voyager beside the existing assistant with its data untouched, a light screen and satellite on the Pi 3, a light travel node on the Pi 5.",
       "stage": "S5",
-      "needs": "Needs from the operator: his order to start; his credentials entered by him on his box only.",
+      "needs": "Needs from the operator: his order to start; his credentials entered by him on his box only; a domain for mail.",
       "lanes": [
         {
           "n": 1,
-          "text": "A parity walk, row by row, with real services connected.",
+          "text": "Installer proven on a blank Linux and Windows machine; routes reviewed; secrets rotated.",
           "rows": [
-            "W-0663"
+            "W-0648",
+            "W-0489",
+            "W-0649",
+            "W-0453"
           ]
         },
         {
           "n": 2,
-          "text": "The gaps the walk finds.",
+          "text": "Light install for a Raspberry Pi: prebuilt images, a screen and satellite role.",
           "rows": [
-            "W-0664"
+            "W-0722",
+            "W-0726"
           ]
         },
         {
           "n": 3,
-          "text": "The ready gate declared with evidence.",
+          "text": "Install and removal check; update and roll back from a page.",
           "rows": [
-            "W-0540"
+            "W-0747",
+            "W-0650"
           ]
         },
         {
           "n": 4,
-          "text": "Import tools that run on the operator's box only and read local paths only.",
+          "text": "Close an account and export a person's data.",
           "rows": [
-            "W-0665"
+            "W-0651",
+            "W-0491"
           ]
         },
         {
           "n": 5,
-          "text": "A fresh install from the public code, life areas set up, accounts connected by the operator.",
+          "text": "Mail server on the node domain; password reset by mail.",
           "rows": [
-            "W-0666"
+            "W-0501",
+            "W-0683"
           ]
         },
         {
           "n": 6,
-          "text": "Home cut-over: each device moved only after it is seen working.",
+          "text": "The parity page with a section for each box; the parity walk and its gaps.",
           "rows": [
-            "W-0667"
+            "W-0725",
+            "W-0663",
+            "W-0664"
           ]
         },
         {
           "n": 7,
-          "text": "Sealed copies to a second node the operator owns; one restore drill.",
+          "text": "The ready gate; import tools that run on his box only.",
           "rows": [
-            "W-0668"
+            "W-0540",
+            "W-0665",
+            "W-0537"
           ]
         },
         {
           "n": 8,
-          "text": "A thirty-day watch.",
+          "text": "A fresh install from the public code, then the home cut-over and a thirty-day watch.",
           "rows": [
+            "W-0666",
+            "W-0667",
             "W-0669"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "name": "F17 Two boxes, then other households",
+      "goal": "Every part that needs a second node is seen working between two of the operator's boxes. Then the pilot households.",
+      "stage": "S6",
+      "needs": "Needs from the operator: two boxes ready to test together; then three to five pilots and their machines.",
+      "lanes": [
+        {
+          "n": 1,
+          "text": "Proof of the linked-node parts built in fleets 6 and 7.",
+          "rows": [
+            "W-0499",
+            "W-0500",
+            "W-0503",
+            "W-0505",
+            "W-0528",
+            "W-0546",
+            "W-0550",
+            "W-0559",
+            "W-0617",
+            "W-0618",
+            "W-0620"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Sealed copies to a second node; a node watches another node; folders shared on the home network.",
+          "rows": [
+            "W-0668",
+            "W-0742",
+            "W-0729"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "The travel box: a screen of the home node, or its own node that syncs back.",
+          "rows": [
+            "W-0723"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Credentials follow the owner to chosen nodes; the economy between nodes.",
+          "rows": [
+            "W-0681",
+            "W-0704"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Profile card with outside links and contact exchange.",
+          "rows": [
+            "W-0679"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Hand write authority to a community node; block a linked node; receipt for a carried filing.",
+          "rows": [
+            "W-0690",
+            "W-0691",
+            "W-0695"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Pilot onboarding; household, organization and community pilots; memory and disk on each.",
+          "rows": [
+            "W-0652",
+            "W-0653",
+            "W-0654",
+            "W-0514"
           ]
         }
       ]
@@ -18043,8 +18359,8 @@
     {
       "id": "W-0446",
       "title": "Export and import a language package from the translations board",
-      "phase": "P1",
-      "order": 165,
+      "phase": "F13",
+      "order": 167,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -18117,6 +18433,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: no fleet on the grand plan (phase P1 stays). Blocker: none (was none). Basis: Latest note: built and proven by tests. It names no outside part. No lane on the grand plan covers this row. Its phase stays."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from P1 to F13 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -18214,8 +18534,8 @@
     {
       "id": "W-0448",
       "title": "Video library ingestion: website download in Setup Step 2, local folder pull, media hosting",
-      "phase": "P1",
-      "order": 166,
+      "phase": "F10",
+      "order": 131,
       "kind": "build",
       "status": "open",
       "blocker": "operator_run",
@@ -18305,14 +18625,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6. Built: a resumable download in Setup Step 2 with per-file progress, halt that seizes, a size and checksum record per file, and media:check. Proof: MediaIngestTest (7 tests) and the card pin (4 tests). media:check on the demo box reports 0 of 61 films present. No download was run."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from P1 to F10 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0449",
       "title": "Video manager: upload a master, audio and caption tracks; assign films to surfaces for the Learning Drawer",
-      "phase": "P1",
-      "order": 167,
+      "phase": "F10",
+      "order": 132,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -18378,6 +18702,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 6. Built: /videos/manage lists every film with tracks and surfaces; upload in pieces with resume; type checked by content; assign to a surface; hide or remove. Proof: VideoManagerUploadTest (9 tests), VideoManagerControllerTest (6 tests), the upload pin (8 tests). The waiting-file folder is refused by the web server on the demo box (403). No film was uploaded."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from P1 to F10 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -18502,8 +18830,8 @@
     {
       "id": "W-0453",
       "title": "Setup archive bind check: an archive on its own data disk is reported as applied",
-      "phase": "F12",
-      "order": 139,
+      "phase": "F16",
+      "order": 221,
       "kind": "fix",
       "status": "open",
       "blocker": "device",
@@ -18563,6 +18891,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 5. Built: the check reads the mount table and recognises an archive on its own disk. Proof: BindMountCheckTest (11 tests). Not checked on a box with such a disk."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -19965,8 +20297,8 @@
     {
       "id": "W-0489",
       "title": "Rotate the credentials that appeared in session logs",
-      "phase": "F12",
-      "order": 138,
+      "phase": "F16",
+      "order": 219,
       "kind": "ops",
       "status": "open",
       "blocker": "operator_run",
@@ -20002,6 +20334,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F12 (was phase N5, order 71). Blocker: operator_run (was none). Basis: Latest note: the signing keys, the application key, old backup files on the box and the public history remain. Each is a run on the live box."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -20049,8 +20385,8 @@
     {
       "id": "W-0491",
       "title": "Household of one for every person",
-      "phase": "F12",
-      "order": 142,
+      "phase": "F16",
+      "order": 227,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -20130,6 +20466,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 2. Registration is one transaction. AccountClosure service and the account:close command pass a household to the named successor and end the person's sessions. The real engine, handlers and registry run in HouseholdRealRegistryTest on sqlite (7 tests); HouseholdEngineTest 8 tests. Finding: no training gate applies to F-IND-012, F-ORG-007 or F-ORG-001. Not proven: the Postgres audit path. No page closes an account. Open ruling: a closing head whose hand-over is refused leaves the closed account as agent."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -20605,8 +20945,8 @@
     {
       "id": "W-0499",
       "title": "Home box reach: relay for boxes behind a router",
-      "phase": "F6",
-      "order": 69,
+      "phase": "F17",
+      "order": 239,
       "kind": "build",
       "status": "open",
       "blocker": "second_node",
@@ -20670,14 +21010,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 4. Built: two linked nodes exchange public keys and an address plan and each writes a tunnel file. Private keys stay on their own box. The relay service is off by default. Not built: passing public traffic through the tunnel. No relay has run."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F6 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0500",
       "title": "Client finds its nearest box",
-      "phase": "F7",
-      "order": 83,
+      "phase": "F17",
+      "order": 240,
       "kind": "build",
       "status": "open",
       "blocker": "second_node",
@@ -20733,14 +21077,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. The shell shows which box serves the page and lets the person pick another. The pick is kept per device. Seen on Defiant's own display (\"Box: This box\"). whichBox pin passes (6 tests). Fix pile: on the display the indicator pushes the language list to a second header line. Waits for two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0501",
       "title": "Mail server on the node domain",
-      "phase": "N2",
-      "order": 168,
+      "phase": "F16",
+      "order": 228,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -20773,6 +21121,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: no fleet on the grand plan (phase N2 stays). Blocker: none (was none). Basis: Latest note: unblocked by the mail ruling. It names no outside part. No lane on the grand plan covers this row. Its phase stays."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from N2 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -20814,8 +21166,8 @@
     {
       "id": "W-0503",
       "title": "Consent ledger and signed grants between boxes",
-      "phase": "F7",
-      "order": 74,
+      "phase": "F17",
+      "order": 241,
       "kind": "build",
       "status": "open",
       "blocker": "second_node",
@@ -20875,6 +21227,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7. Data paths now ask the ledger: shared items, posts, messages, resource offers, subkeys. ConsentLedgerTest still passes. No entry has crossed two real nodes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -20948,8 +21304,8 @@
     {
       "id": "W-0505",
       "title": "Self-selecting replication: encrypted copies, proofs, repair, revoke",
-      "phase": "F7",
-      "order": 76,
+      "phase": "F17",
+      "order": 242,
       "kind": "build",
       "status": "open",
       "blocker": "second_node",
@@ -21009,6 +21365,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A copy can be read back: each part is checked, a preview shows what would change, the owner confirms, and existing rows are never overwritten without a choice. A key file lets the same person restore on a new node. CopyRestoreTest passes (5 tests). Not built: key escrow with other people. Open points: a large restore runs inside one web request; the old box keeps its copy active after a new box takes over. Waits for two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -21222,7 +21582,7 @@
       "id": "W-0509",
       "title": "Port the remaining Jarvis features: assistant chat and connectors",
       "phase": "F9",
-      "order": 114,
+      "order": 115,
       "kind": "feature",
       "status": "open",
       "blocker": "none",
@@ -21538,8 +21898,8 @@
     {
       "id": "W-0514",
       "title": "Measure the containers each node set needs",
-      "phase": "F12",
-      "order": 146,
+      "phase": "F17",
+      "order": 263,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -21593,6 +21953,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 5. Built: node:measure and a health page section. Ran on the demo box: app services 715 MB measured, database 451 GB on disk. The other containers need scripts/node-measure-host.sh run on the host. Proof: NodeMeasureTest (9 tests)."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -21947,7 +22311,7 @@
     {
       "id": "W-0520",
       "title": "Assistant surfaces and documentation, module by module",
-      "phase": "N4",
+      "phase": "F13",
       "order": 171,
       "kind": "content",
       "status": "open",
@@ -21977,6 +22341,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: no fleet on the grand plan (phase N4 stays). Blocker: none (was none). Basis: The latest note names no part. No lane on the grand plan covers this row. Its phase stays."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from N4 to F13 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -22493,8 +22861,8 @@
     {
       "id": "W-0528",
       "title": "Peer links from the Sharing page",
-      "phase": "F7",
-      "order": 75,
+      "phase": "F17",
+      "order": 243,
       "kind": "build",
       "status": "open",
       "blocker": "second_node",
@@ -22553,6 +22921,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7. Data now moves over a link under a grant (see W-0617). Waits for two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -22967,7 +23339,7 @@
       "id": "W-0536",
       "title": "Data-free feature package from Voyager: import into the demo",
       "phase": "F9",
-      "order": 115,
+      "order": 116,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -23001,8 +23373,8 @@
     {
       "id": "W-0537",
       "title": "Voyager signs in as a Defiant client",
-      "phase": "F14",
-      "order": 164,
+      "phase": "F16",
+      "order": 235,
       "kind": "build",
       "status": "open",
       "blocker": "operator_run",
@@ -23031,6 +23403,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F14 (was phase N4, order 119). Blocker: operator_run (was none). Basis: The latest note names no part. The done-when is a sign-in from the operator's own box, which starts on his order."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F14 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -23181,8 +23557,8 @@
     {
       "id": "W-0540",
       "title": "Defiant ready gate",
-      "phase": "F14",
-      "order": 158,
+      "phase": "F16",
+      "order": 233,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -23216,6 +23592,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: linked to fleet F14 (was phase N4, order 122). Blocker: operator_run (was none). Basis: The latest note names no part. The gate is declared after the operator's walk on his own box."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F14 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -23290,7 +23670,7 @@
       "id": "W-0542",
       "title": "Broadcast a live room from your own node",
       "phase": "F11",
-      "order": 130,
+      "order": 138,
       "kind": "feature",
       "status": "open",
       "blocker": "none",
@@ -23375,7 +23755,7 @@
       "id": "W-0543",
       "title": "Streaming provider connections",
       "phase": "F11",
-      "order": 131,
+      "order": 139,
       "kind": "feature",
       "status": "open",
       "blocker": "provider_account",
@@ -23470,7 +23850,7 @@
       "id": "W-0544",
       "title": "Repeater node: one stream in, many out",
       "phase": "F11",
-      "order": 132,
+      "order": 140,
       "kind": "feature",
       "status": "open",
       "blocker": "operator_run",
@@ -23561,7 +23941,7 @@
       "id": "W-0545",
       "title": "Co-hosts each broadcast the common room to their own feeds",
       "phase": "F11",
-      "order": 133,
+      "order": 141,
       "kind": "feature",
       "status": "open",
       "blocker": "operator_run",
@@ -23648,8 +24028,8 @@
     {
       "id": "W-0546",
       "title": "Messaging that replaces WhatsApp, Signal and Telegram",
-      "phase": "F7",
-      "order": 79,
+      "phase": "F17",
+      "order": 244,
       "kind": "feature",
       "status": "open",
       "blocker": "second_node",
@@ -23703,6 +24083,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A conversation with a person on a linked node is delivered over the signed channel, queued and retried. The page states which protection the conversation has. Block and report work across the link. MessagesAcrossNodesTest passes (3 tests, simulated second node). Behaviour change: a route to another node now also needs a ledger grant for messages. Waits for two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -23896,8 +24280,8 @@
     {
       "id": "W-0550",
       "title": "Node capability: what runs here and what comes from another node",
-      "phase": "F7",
-      "order": 89,
+      "phase": "F17",
+      "order": 245,
       "kind": "feature",
       "status": "open",
       "blocker": "second_node",
@@ -23955,6 +24339,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. A shared helper asks the capability map. Two pages use it (the places list and public records) and show data from a linked node, marked, or a plain message. WhichBoxPagesTest passes (6 tests). Behaviour change to confirm: on a box with the Community part off, those two pages no longer read local tables. Waits for two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -24125,7 +24513,7 @@
     {
       "id": "W-0553",
       "title": "Self-improvement lab, owner only",
-      "phase": "N4",
+      "phase": "F13",
       "order": 173,
       "kind": "feature",
       "status": "open",
@@ -24191,6 +24579,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: the owner records an idea or a fault, lists them, exports a file. Not built: stage, check and deploy a change."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from N4 to F13 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -24518,7 +24910,7 @@
       "id": "W-0558",
       "title": "Context awareness and memory (J-0019 to J-0023, J-0027 to J-0034)",
       "phase": "F9",
-      "order": 116,
+      "order": 117,
       "kind": "feature",
       "status": "open",
       "blocker": "none",
@@ -24601,8 +24993,8 @@
     {
       "id": "W-0559",
       "title": "Onboarding and setup for a fresh node (J-0126 to J-0133, J-0237)",
-      "phase": "F6",
-      "order": 59,
+      "phase": "F17",
+      "order": 246,
       "kind": "feature",
       "status": "open",
       "blocker": "second_node",
@@ -24659,6 +25051,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 5. Built: personal first run at /setup/personal (what the box is for, a check of the box, the owner account, name and language, a finish page). A box with no community skips every map and simulation step. Proof: PersonalFirstRunTest (7 tests); the set-up demo box is not redirected. Not run on a fresh box. The installer still asks for the map-data folder."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F6 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -24926,7 +25322,7 @@
     {
       "id": "W-0564",
       "title": "Coding agent as the assistant brain",
-      "phase": "N4",
+      "phase": "F13",
       "order": 174,
       "kind": "feature",
       "status": "open",
@@ -24987,6 +25383,10 @@
         {
           "date": "2026-12-12",
           "note": "Desk note 2026-12-12, fleet 3. Built: brain adapter, agent run by a queued job, owner only, off by default, folder list, time limit, run record. Proof: CodingAgentBrainTest (10 tests) with a faked process. No real agent was installed or run. The process is not sandboxed."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from N4 to F13 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -27588,8 +27988,8 @@
     {
       "id": "W-0617",
       "title": "Shared calendars, notes and files seen from a linked node",
-      "phase": "F7",
-      "order": 77,
+      "phase": "F17",
+      "order": 247,
       "kind": "verify",
       "status": "open",
       "blocker": "second_node",
@@ -27624,14 +28024,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. Both sides are built. A person shares one calendar, note or household file under a ledger grant. The other node reads it over the signed channel and shows it marked and read-only. The check runs at each read. LinkedSharesTest passes (3 tests, simulated second node). Not built: a person's own file store, write back. Open points: a whole-store grant on household notes also sends archived notes; copies stay when the source node stops trusting this node. Waits for two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0618",
       "title": "Household rules enforced across two boxes",
-      "phase": "F7",
-      "order": 84,
+      "phase": "F17",
+      "order": 248,
       "kind": "verify",
       "status": "open",
       "blocker": "second_node",
@@ -27665,6 +28069,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. Both sides are built. A household holds an adult whose home is a linked node. A proposal goes to that node, the signed answer returns, and the act passes only when every adult on both boxes agreed. HouseholdAcrossNodesTest passes (2 tests, simulated second node). Flags for the operator: one person who decides join requests can add a remote adult alone, and can end that member's link alone; a new join request is decided by the local adults only. Waits for two real boxes."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -27710,8 +28118,8 @@
     {
       "id": "W-0620",
       "title": "Two-node results recorded against each open work row",
-      "phase": "F7",
-      "order": 86,
+      "phase": "F17",
+      "order": 249,
       "kind": "verify",
       "status": "open",
       "blocker": "second_node",
@@ -27739,6 +28147,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk note 2026-12-13, fleet 7 merged and on Defiant. The tool is built: command mesh:two-node-check and page /settings/two-node-check. It runs a scripted check against a named linked node for every row that waits for a second node, removes its test rows, and exports a block for this work list. Four more steps cover shared items, household approval, messages and subkey relay. TwoNodeCheckTest and the four step tests pass (23 tests, simulated second node). The run itself waits for a second real box. Open point: a run from the page is one web request and can take minutes when the other node does not answer."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F7 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
@@ -28078,7 +28490,7 @@
       "id": "W-0632",
       "title": "Parity page: the home assistant's feature names with seen or not seen per row",
       "phase": "F9",
-      "order": 117,
+      "order": 114,
       "kind": "verify",
       "status": "open",
       "blocker": "none",
@@ -28337,7 +28749,7 @@
       "id": "W-0641",
       "title": "Organization-owned account connections",
       "phase": "F11",
-      "order": 126,
+      "order": 133,
       "kind": "build",
       "status": "open",
       "blocker": "provider_account",
@@ -28364,7 +28776,7 @@
       "id": "W-0642",
       "title": "A queue of outside posts with a publish time and an approval per item",
       "phase": "F11",
-      "order": 127,
+      "order": 134,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -28391,7 +28803,7 @@
       "id": "W-0643",
       "title": "Post and upload actions for every platform the Coalition uses today, in two groups",
       "phase": "F11",
-      "order": 128,
+      "order": 135,
       "kind": "build",
       "status": "open",
       "blocker": "provider_account",
@@ -28421,7 +28833,7 @@
       "id": "W-0644",
       "title": "A check before sending: length and format rules per platform",
       "phase": "F11",
-      "order": 129,
+      "order": 136,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -28450,7 +28862,7 @@
       "id": "W-0645",
       "title": "Scheduled streaming with saved targets",
       "phase": "F11",
-      "order": 134,
+      "order": 137,
       "kind": "build",
       "status": "open",
       "blocker": "provider_account",
@@ -28479,7 +28891,7 @@
       "id": "W-0646",
       "title": "Deck factory: a concept becomes a pitch deck with PDF export",
       "phase": "F11",
-      "order": 135,
+      "order": 142,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -28506,7 +28918,7 @@
       "id": "W-0647",
       "title": "Assistant tools: build a deck, draft posts, schedule a post",
       "phase": "F11",
-      "order": 136,
+      "order": 143,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -28535,8 +28947,8 @@
     {
       "id": "W-0648",
       "title": "Review of every node-to-node route before friends install",
-      "phase": "F12",
-      "order": 137,
+      "phase": "F16",
+      "order": 218,
       "kind": "verify",
       "status": "open",
       "blocker": "none",
@@ -28556,14 +28968,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F12, lane 1."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0649",
       "title": "Installer proven on a blank Linux and Windows machine, including the smallest size",
-      "phase": "F12",
-      "order": 140,
+      "phase": "F16",
+      "order": 220,
       "kind": "verify",
       "status": "open",
       "blocker": "device",
@@ -28585,14 +29001,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F12, lane 3."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0650",
       "title": "Update and roll back a node from a page",
-      "phase": "F12",
-      "order": 141,
+      "phase": "F16",
+      "order": 225,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -28612,14 +29032,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F12, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0651",
       "title": "Close an account and export a person's data",
-      "phase": "F12",
-      "order": 143,
+      "phase": "F16",
+      "order": 226,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -28641,14 +29065,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F12, lane 5."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0652",
       "title": "Pilot onboarding: one observed session each; each stumble filed the same day",
-      "phase": "F12",
-      "order": 144,
+      "phase": "F17",
+      "order": 260,
       "kind": "ops",
       "status": "open",
       "blocker": "device",
@@ -28670,14 +29098,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F12, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0653",
       "title": "Pilots: one household, one organization, one small real community",
-      "phase": "F12",
-      "order": 145,
+      "phase": "F17",
+      "order": 261,
       "kind": "ops",
       "status": "open",
       "blocker": "device",
@@ -28699,14 +29131,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F12, lane 7."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0654",
       "title": "Memory and disk measured on each pilot machine",
-      "phase": "F12",
-      "order": 147,
+      "phase": "F17",
+      "order": 262,
       "kind": "verify",
       "status": "open",
       "blocker": "device",
@@ -28728,14 +29164,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F12, lane 8."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F12 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0655",
       "title": "Security run: sign-in, sessions, pairing and PIN limits",
-      "phase": "F13",
-      "order": 148,
+      "phase": "F15",
+      "order": 202,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -28755,14 +29195,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F13, lane 1."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0656",
       "title": "Security run: every permission rail, including the locked folder",
-      "phase": "F13",
-      "order": 149,
+      "phase": "F15",
+      "order": 203,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -28784,14 +29228,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F13, lane 2."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0657",
       "title": "Security run: hidden instructions cannot make the assistant act without an approval",
-      "phase": "F13",
-      "order": 150,
+      "phase": "F15",
+      "order": 204,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -28811,14 +29259,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F13, lane 3."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0658",
       "title": "Security run: a hostile linked node",
-      "phase": "F13",
-      "order": 151,
+      "phase": "F15",
+      "order": 205,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -28840,14 +29292,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F13, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0659",
       "title": "Security run: containers, ports and the kiosk account",
-      "phase": "F13",
-      "order": 152,
+      "phase": "F15",
+      "order": 206,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -28867,14 +29323,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F13, lane 5."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0660",
       "title": "Security run: data at rest, backups and a full restore on a blank machine",
-      "phase": "F13",
-      "order": 153,
+      "phase": "F15",
+      "order": 207,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -28894,14 +29354,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F13, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0661",
       "title": "Security run: installer and package review",
-      "phase": "F13",
-      "order": 154,
+      "phase": "F15",
+      "order": 208,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -28921,14 +29385,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F13, lane 7."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0662",
       "title": "Security run: the full constitutional test suite and the audit chain",
-      "phase": "F13",
-      "order": 155,
+      "phase": "F15",
+      "order": 209,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -28948,14 +29416,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F13, lane 8."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0663",
       "title": "Own box: parity walk, row by row, with real services connected",
-      "phase": "F14",
-      "order": 156,
+      "phase": "F16",
+      "order": 231,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -28977,14 +29449,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F14, lane 1."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F14 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0664",
       "title": "Own box: close the gaps the walk finds",
-      "phase": "F14",
-      "order": 157,
+      "phase": "F16",
+      "order": 232,
       "kind": "fix",
       "status": "open",
       "blocker": "operator_run",
@@ -29006,14 +29482,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F14, lane 2."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F14 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0665",
       "title": "Import tools that run on the operator's box only and read local paths only",
-      "phase": "F14",
-      "order": 159,
+      "phase": "F16",
+      "order": 234,
       "kind": "build",
       "status": "open",
       "blocker": "operator_run",
@@ -29033,14 +29513,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F14, lane 4."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F14 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0666",
       "title": "Own box: a fresh install from the public code, accounts connected by the operator",
-      "phase": "F14",
-      "order": 160,
+      "phase": "F16",
+      "order": 236,
       "kind": "ops",
       "status": "open",
       "blocker": "operator_run",
@@ -29062,14 +29546,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F14, lane 5."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F14 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0667",
       "title": "Home cut-over: each device moved only after it is seen working",
-      "phase": "F14",
-      "order": 161,
+      "phase": "F16",
+      "order": 237,
       "kind": "ops",
       "status": "open",
       "blocker": "operator_run",
@@ -29091,14 +29579,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F14, lane 6."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F14 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0668",
       "title": "Sealed copies to a second node the operator owns; one restore drill",
-      "phase": "F14",
-      "order": 162,
+      "phase": "F17",
+      "order": 250,
       "kind": "ops",
       "status": "open",
       "blocker": "second_node",
@@ -29121,14 +29613,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F14, lane 7."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F14 to F17 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0669",
       "title": "Thirty-day watch",
-      "phase": "F14",
-      "order": 163,
+      "phase": "F16",
+      "order": 238,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -29150,14 +29646,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added from the grand plan, fleet F14, lane 8."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F14 to F16 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0670",
       "title": "Districts map page: finish the read cost work",
-      "phase": "F13",
-      "order": 175,
+      "phase": "F15",
+      "order": 211,
       "kind": "fix",
       "status": "open",
       "blocker": "none",
@@ -29177,14 +29677,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added to the fix pile on the operator's word."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0671",
       "title": "Database settings follow the disk type of the host",
-      "phase": "F13",
-      "order": 176,
+      "phase": "F15",
+      "order": 212,
       "kind": "fix",
       "status": "open",
       "blocker": "none",
@@ -29204,14 +29708,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added to the fix pile on the operator's word."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0672",
       "title": "A page stops its work when the browser has left",
-      "phase": "F13",
-      "order": 177,
+      "phase": "F15",
+      "order": 213,
       "kind": "fix",
       "status": "open",
       "blocker": "none",
@@ -29231,14 +29739,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added to the fix pile on the operator's word."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0673",
       "title": "Direct path on the home network and by VPN",
-      "phase": "F13",
-      "order": 178,
+      "phase": "F15",
+      "order": 214,
       "kind": "build",
       "status": "open",
       "blocker": "operator_run",
@@ -29258,14 +29770,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added to the fix pile on the operator's word."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0674",
       "title": "Crawlers: ask them to stay off the deep pages",
-      "phase": "F13",
-      "order": 179,
+      "phase": "F15",
+      "order": 215,
       "kind": "ops",
       "status": "open",
       "blocker": "operator_run",
@@ -29285,14 +29801,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added to the fix pile on the operator's word."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0675",
       "title": "Defiant: a solid-state disk for the database",
-      "phase": "F13",
-      "order": 180,
+      "phase": "F15",
+      "order": 216,
       "kind": "ops",
       "status": "open",
       "blocker": "operator_run",
@@ -29312,14 +29832,18 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added to the fix pile on the operator's word."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
         }
       ]
     },
     {
       "id": "W-0676",
       "title": "TodayFeedTest runs inside the memory of the app container",
-      "phase": "F13",
-      "order": 181,
+      "phase": "F15",
+      "order": 217,
       "kind": "debt",
       "status": "open",
       "blocker": "none",
@@ -29339,6 +29863,1927 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added to the fix pile on the operator's word."
+        },
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: moved from F13 to F15 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        }
+      ]
+    },
+    {
+      "id": "W-0677",
+      "title": "Rebuild the Voyager n8n flows (pods, devices, tools) as routines that the node runs itself",
+      "phase": "F13",
+      "order": 158,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "Planned: Read the Voyager n8n workflows (pods, devices, tools) from the export. Rebuild them as Statecraft workflow definitions that the in-house engine runs. Copy no credentials. State today: Partly built. The routines engine exists and W-0536 imports the workflow list, but no row turns the Voyager n8n flows into routines, and the node catalog still lists n8n as the runner of the tool catalog and pipelines. Size: medium.",
+      "done_when": "On a node with no n8n service, each pod, device and tool flow named in the Voyager feature package (W-0536) exists as a routine on /workspace/routines, runs by button and by time, and the tool catalog and the pipelines page work with n8n switched off. No credential is copied from Voyager.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "assistant-merge: JARVIS_MERGE_PLAN.md section 4, Phase 4 item 3",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0678",
+      "title": "Open-source feature studies: one row per project with source, licence, features and what was built",
+      "phase": "F13",
+      "order": 159,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: After the homebrew list, study open-source projects one feature at a time and build in-house versions. Each study is one work row with the source, licence, feature list and what was built. State today: Not built and not tracked. No study row and no licence record exist. Size: medium.",
+      "done_when": "work.json holds a parent row for the study process and at least one study row that names the project, its licence, the feature list taken, and the Statecraft files or pages built from it. The rubric page shows these rows.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "assistant-merge: JARVIS_MERGE_PLAN.md section 4, Phase 4 item 5 | also other-boxes: JARVIS_MERGE_PLAN.md phase 4 item 5",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0679",
+      "title": "Profile card with outside links, proofs and contact exchange",
+      "phase": "F17",
+      "order": 256,
+      "kind": "build",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Planned: Each person, household, organization and community gets a profile card served over HTTPS and WebFinger. It shows only the outside links whose audience matches the reader. Links can be proven by a back-link, a challenge code or account sign-in. Two nodes first compare which kinds of network each side will disclose, then exchange approved handles into the CRM. State today: not_built_not_tracked Size: large.",
+      "done_when": "Open /.well-known/webfinger?resource=acct:<person>@<node> and get a JSON reply that points to the person's profile card. Add an outside link with audience 'public' and one with audience 'household': a signed-out reader sees only the public one. Prove a link by a back-link or challenge code: it shows as proven. Between node A and node B, each side picks which network kinds it discloses; after both approve, the approved handles appear in each person's contacts.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "node-model: NODE_MESH_AND_DATA_SHARING.drawio page 6 (profile card, WebFinger row, contact exchange steps 1-4, public lines) and page 11 (link record, share between two people, publish to a profile, back-link / challenge code / account sign-in proofs, phone-number links private by default, import); NODE_PARADIGM.md section 11 bullets for pages 6 and 11",
+          "title": "Inventory 2026-12-13",
+          "wave": "F17"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0680",
+      "title": "Calendar and contacts sync to phone apps (CalDAV and CardDAV)",
+      "phase": "F13",
+      "order": 160,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Planned: Outside calendar and contact apps such as phones and desktop clients read the node's native calendar and CRM over CalDAV and CardDAV. Discovery goes through SRV records and .well-known. State today: partly_built_not_tracked Size: medium.",
+      "done_when": "On a phone, add an account in the phone's own calendar and contacts apps using only the node address and sign-in. The node's calendar events and CRM contacts appear on the phone. An event made on the phone appears in the node calendar. With the calendar service off, the exported zone has no _caldavs record.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "node-model: NODE_MESH_AND_DATA_SHARING.drawio page 6 protocol table (CalDAV and CardDAV row: SRV records and .well-known/caldav read the native calendar and CRM); NODE_PARADIGM.md section 11 page 6 bullet",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0681",
+      "title": "Owner credential key synced to the nodes the owner chooses",
+      "phase": "F17",
+      "order": 254,
+      "kind": "build",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Planned: A connection belongs to the account, not the box. The owner's wrapped data key is synced to the nodes the owner chooses, re-wrapped for each receiving node's public key over the signed peer channel. A node the owner did not choose never receives it. State today: not_built_not_tracked Size: medium.",
+      "done_when": "On node A connect an outside account. On node A choose node B as a home for your credentials. Sign in on node B: the same connection works without entering the secret again. Node C, not chosen, holds no wrapped key for you. Remove node B: its wrapped key is deleted and the connection stops working there.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "node-model: PACKAGES_AND_CREDENTIALS.md 'Ruling 2026-12-12' first bullet (account level, not box level) and 'Built 2026-12-12' Open list (sync of an owner key to other nodes); SECURITY_SWEEP_AND_CREDENTIALS_PLAN.md Phase 3 'Account-level reach'",
+          "title": "Inventory 2026-12-13",
+          "wave": "F17"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0682",
+      "title": "Household and organization contact lists",
+      "phase": "F13",
+      "order": 161,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: A household or organization keeps a contact list it owns as a group, like its shared calendar and files. State today: not_built_not_tracked Size: small.",
+      "done_when": "In a household, add a contact to the household contact list. A second household member sees and edits it. A person outside the household does not see it. The same works for an organization.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "node-model: NODE_PARADIGM.md section 2, Organization row ('Shared files and shared CRM do not'); drawio page 3 Organization node ('Shared files and CRM: no')",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0683",
+      "title": "Reset your own password by mail and confirm your address",
+      "phase": "F16",
+      "order": 229,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "Planned: After the operator's one-use reset link is built, a person resets their own password by mail, and the email address is confirmed. Both wait on the mail ruling. State today: not_built_not_tracked Size: small.",
+      "done_when": "After the node mail server works (W-0501): on the sign-in page choose 'forgot password', enter your address, receive a one-use link by mail and set a new password. A new address gets a confirmation mail; the address shows as confirmed only after the link is opened.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "node-model: SECURITY_SWEEP_AND_CREDENTIALS_PLAN.md defect 5 and Phase 2 ('Email reset follows the mail server ruling')",
+          "title": "Inventory 2026-12-13",
+          "wave": "F16"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0684",
+      "title": "Court review of an issued executive order",
+      "phase": "F14",
+      "order": 176,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Phase D reserved the order states under_review and struck and the field judicial_review_case_id. Phase E was to add the court path that reviews an issued executive order and strikes it. State today: partly built: order states and the review case field exist; no filing path, no case outcome writes them Size: medium.",
+      "done_when": "A resident files a challenge naming an issued executive order. A seated court hears it. A finding against the order sets the order to struck, and the order page shows the case link and the struck state.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "institutions-a-e: PHASE_D_DESIGN_executive.md E.5 'Judicial review of orders'; PHASE_D_DESIGN_frontend.md deferral 1; EXPLORE_registry.md WF-EXE-07 'judicially reviewable'",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0685",
+      "title": "Court-ordered dissolution of an organization",
+      "phase": "F14",
+      "order": 177,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: A court order from a case outcome would dissolve a private organization. This is in addition to the voluntary F-ORG-007 path. Phase E was to add the dissolution case kind and route it through an F-JDG-003 opinion. State today: not built; page still shows a Phase E placeholder Size: small.",
+      "done_when": "A court case against an organization ends in a dissolution order. The organization becomes dissolved, its board closes, and the organization's dissolution list shows the entry as judicial with the case link. The 'Phase E' placeholder text is gone.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "institutions-a-e: PHASE_D_DESIGN_organizations.md E.4 item 5; PHASE_D_DESIGN_frontend.md deferral 2; PHASE_E_DESIGN_frontend.md deferral 3; EXPLORE_registry.md WF-ORG-10",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0686",
+      "title": "Apply a passed executive office alteration to the office",
+      "phase": "F14",
+      "order": 182,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: An existing elected executive office can be changed by a supermajority of constituent jurisdictions. When the vote passes, the change applies to the office. State today: partly built: the multi-jurisdiction vote opens and passes; adoption applies nothing Size: small.",
+      "done_when": "Constituent legislatures pass an alteration of an elected executive office (for example a change of executive type or seat count). After the vote closes, the executive office shows the changed fields and the audit log records the change.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "institutions-a-e: PHASE_D_DESIGN_executive.md B.3 and E.5 'exec_office_alter full UX'; EXPLORE_registry.md WF-EXE-03",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0687",
+      "title": "Legislature act to dissolve a court",
+      "phase": "F14",
+      "order": 178,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Phase E added the proposal kind and the dissolved state. A dissolution flow was to follow: the court stops taking filings and the judges' terms close. State today: partly built: proposal kind and dissolved state declared; no proposal method, no adoption effect Size: small.",
+      "done_when": "A legislature member proposes dissolution of the jurisdiction's court. The chamber adopts it. The court shows dissolved, it refuses new filings, and its judges' terms show closed.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "institutions-a-e: PHASE_E_DESIGN_judiciary.md E.5 'judiciary_dissolution (F-LEG-022 against a whole court)'",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0688",
+      "title": "A constitutional finding that names several offending laws",
+      "phase": "F14",
+      "order": 179,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: A finding that names several offending laws arms one veto window and one remedy window for each law. Each law is then remedied on its own path. State today: partly built: table and relation reserved, single-law finding only Size: small.",
+      "done_when": "A court issues one finding naming two offending laws. Each law gets its own veto window and remedy window, and each can be remedied on its own path. The finding page lists both laws.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "institutions-a-e: PHASE_E_PLAN.md owner-ruling resolutions ('single-law spine for V1; finding_offending_laws reserved for the N-law fan-out'); PHASE_E_DESIGN_challenge_law.md section I",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0689",
+      "title": "Ballot scheme review before real community pilots",
+      "phase": "F15",
+      "order": 210,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "Planned: Before production, a cryptographer reviews the ballot scheme. The review covers receipt-freeness and coercion resistance, threshold custody of the ballot wrap key, a mixnet or homomorphic tally, end-to-end verifiability of the count, and the heap-order channel. State today: not built, not tracked Size: medium.",
+      "done_when": "A named reviewer reports on receipt-freeness and coercion, custody of the ballot wrap key, tally verifiability and the heap-order channel. Each finding is a work row, and the review is closed before a pilot with a real community holds a binding vote.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "institutions-a-e: PHASE_B_DESIGN_schema_lifecycle.md B.5 'Flag for a real cryptographer before production' | also recon-roadmap: BUILT_INVENTORY.md risk register item 2; DELTA_DELIVERABLES_MASTER.md D-20 item 2 (launch-checklist line); lane 2 audit addendum",
+          "title": "Inventory 2026-12-13",
+          "wave": "F15"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0690",
+      "title": "Hand a place's write authority to a community node by a governed vote",
+      "phase": "F17",
+      "order": 257,
+      "kind": "build",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Planned: A node asks for write authority over a jurisdiction subtree. That place's government (or the operator board before one is seated) votes. On a pass, authority flips and the sealed bundle of ballot keys and private rows is sent to the gaining node, which re-wraps the keys or refuses. State today: partly built, not tracked: the petition intake, the vote service, the key re-wrap on receipt and the CLI export flip exist. The grant path that runs from vote to flip to sealed-bundle delivery does not. Size: large.",
+      "done_when": "On node A, node B asks for write authority over one place. The place's seated legislature (or the operator board when none is seated) votes on a page. On a pass, authority moves to node B, node B receives the sealed election keys and re-wraps them, and node A shows the place as held by node B. On a fail or a refused re-wrap, nothing moves and both nodes show the reason.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "mesh-phase-g-k: PHASE_G_MASTER_PLAN.md Prong 2 and Track B (G5, G5a, G6); G-RIG-CAMPAIGN.md DEV prerequisite P1; MULTIBOX-CAMPAIGN-GK.md appendix row G5; G3c-gui-adoption.md 3.2 and 5.4; ELEVATION-SECURITY-INPUTS.md tier 2",
+          "title": "Inventory 2026-12-13",
+          "wave": "F17"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0691",
+      "title": "Block a linked node so its signed requests are refused",
+      "phase": "F17",
+      "order": 258,
+      "kind": "build",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Planned: Detect a poisoned or hijacked node, then quarantine and eject it. Rotate a node's identity key and the operator device and join keys, and re-pin them across the mesh. Form shared elevated secrets again by a threshold quorum, for example Shamir, so no single node holds them. Write disaster-recovery runbooks. State today: partly built, not tracked: ending a link and approving a new node key exist. Removing trust from a hostile node at the signature layer does not. Size: medium.",
+      "done_when": "On node A an operator opens the linked node B and presses Block. Node B's next signed request (sync, write, join link, consent entry) gets a refusal. The mesh health page shows B as blocked with who blocked it and when. Unblocking needs the same operator approval as a new key.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "mesh-phase-g-k: ELEVATION-SECURITY-INPUTS.md section 'NEW: a dedicated SECURITY / DR design round'",
+          "title": "Inventory 2026-12-13",
+          "wave": "F17"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0692",
+      "title": "Draft session minutes from the record and check that every act is published",
+      "phase": "F14",
+      "order": 187,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: When a session closes, a job builds the minutes from the session's votes, motions, attendance and outcomes. The Speaker can add an addendum. A read-only service compares governance events in the audit log with the published records and flags any act without a public record (Art. II section 2). State today: not built, not tracked: per-act records publish automatically, but the minutes are typed by hand and no completeness check exists. Size: small.",
+      "done_when": "Close a legislature session that held a motion, a vote and a roll call. The adjourn form opens with a draft that lists attendance, each motion, each vote count and each outcome, and the Speaker can add text before sealing. A record-check page for that legislature lists every governance event in the audit log and shows no event without a public record. Remove one record in a test and the page flags it.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "mesh-phase-g-k: IK-civic-org-powers-and-record.md section 3.2 Gap A and Gap C; deliverables table",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0693",
+      "title": "Atlas: opt-in person pixel, organization points and node points",
+      "phase": "F14",
+      "order": 196,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: The public Atlas map shows people who opt in, as one approximate nameless pixel, plus organization and node points. Opt-in is a person's choice on the page. State today: partly_built_not_tracked. The page, toggles and privacy text exist. The opt-in store, the organization and node positions do not. Size: medium.",
+      "done_when": "A signed-in person clicks 'Put yourself on the map' on /atlas. After reload, one nameless point appears at a coarse grid cell near their residence and the people count is 1. They click again to leave and the point is gone. An organization with an address and a linked peer node each show as one point on their layers.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "v3-screens: V3_SYNTHESIS_PLAN.md section 6 (Atlas row) and WIRING_PLAN.md phase 6 (opt-in people layer as a privacy-gated second slice)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0694",
+      "title": "Translate button on messages in rooms and direct conversations",
+      "phase": "F13",
+      "order": 166,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: A translate control in live rooms and conversations that calls the server translation route, with the privacy rail that never cloud-translates a private room. State today: partly_built_not_tracked. Server route and privacy gate exist. No client control. Size: small.",
+      "done_when": "In a public room, a message in Spanish shows a Translate control. Pressing it shows the message in the reader's language. In a private room the control does not send the text to a cloud service and says so.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "v3-screens: V3_SYNTHESIS_PLAN.md section 7 item 5 (translate control over the server-enforced TranslationGate; 'no client UI calls it')",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0695",
+      "title": "Show a receipt for a filing carried to another node and tell the person if it is refused",
+      "phase": "F17",
+      "order": 259,
+      "kind": "build",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Planned: When a write is carried to another node's home copy, the page shows 'Filed, carried to X's home node' with a reference and polls the outcome; a later rejection reaches the person as a notice. State today: partly_built_not_tracked. Forwarding and a status endpoint exist. No receipt on the page and no notice when the home node refuses. Size: small.",
+      "done_when": "With two linked nodes, a person files a form for a place the other node owns. The page shows 'Filed, carried to <node>' with a reference and updates to accepted or refused. When the other node refuses, the person gets a notice in their inbox with the reason.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "v3-screens: PHASE_4_DESIGN_peerage.md section 4 and section 5 flag 3 (minimal receipt now; async rejected-write receipts moved to the event feed)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F17"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0696",
+      "title": "Let an institution add, name and arrange its own standing rooms",
+      "phase": "F14",
+      "order": 188,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: An institution such as a court or legislature can add and arrange its own standing rooms (many courtrooms in one courthouse, committee rooms), and counts stop being formula-only once people govern. State today: not_built_not_tracked Size: medium.",
+      "done_when": "A court clerk or legislature officer opens the institution page, adds a second courtroom or a committee room with a name and category, and reorders the rooms. /rooms lists the new room under that institution. A person without that role cannot add a room.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "v3-screens: WIRING_PLAN.md settled decision 3 (management surfaces to create, organize and categorize standing rooms per institution are in scope) and V3_SYNTHESIS_PLAN.md section 10 ruling C3 (once a playerbase asserts governance, institution and room counts become manual and player-governed)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0697",
+      "title": "Organization setting: board and group meetings public or private",
+      "phase": "F14",
+      "order": 189,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Government proceedings are public. A private organization sets its own board, organization and group meeting visibility. State today: partly_built_not_tracked. Private default built; the organization's choice is not. Size: small.",
+      "done_when": "An organization officer sets 'Meetings are public' in the organization settings. A signed-out visitor can then open the board room and its record. When the officer sets it back to private, the visitor is refused and members still enter.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "v3-screens: V3_SYNTHESIS_PLAN.md section 10 ruling 1 (private organizations decide their own visibility)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0698",
+      "title": "Short readable links for shareable pages (elections, bills, cases, organizations, rooms, streams)",
+      "phase": "F13",
+      "order": 165,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Every shareable page (election, bill, case, organization, room, stream) uses a slug or a short base62 or Sqids id. State today: partly_built_not_tracked. Helper built, applied to support reports only. Size: medium.",
+      "done_when": "Open an election, a bill, a court case, an organization, a room and a broadcast. Each address bar shows a short id or slug, not a 36-character UUID. The old UUID link still opens the same page.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "v3-screens: WIRING_PLAN.md new architecture directives and MASTER_PLAN.md phase 1 (pretty URLs foundation, shareable public links for rooms, streams and pages, never raw UUIDs in URLs)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0699",
+      "title": "Organizations and households decide motions and hold recorded meetings with the existing engines",
+      "phase": "F14",
+      "order": 190,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Any organization or group can run its own proceedings with the built engines at any time: a vote on a motion, a committee session, a dispute case, without waiting on constitutional clocks. State today: not_built_not_tracked; partly touched by W-0615 for join decisions only. Size: medium.",
+      "done_when": "A member of an organization proposes a motion. Members vote under the organization's decision rule (majority, supermajority or unanimity). The result and the vote are recorded on the organization page. The same works for a household. A recorded meeting with an agenda can be held without a constitutional clock.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "recon-roadmap: TWO_INSTANCES_AND_THE_ROAD_TO_ALPHA.md section 'Empty Earth at scale' (self-organised quick play: a court case from scratch, hosting a debate, a committee session inside your own organisation, same mechanisms, no constitutional clock)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0700",
+      "title": "Ask the operator: may people and organizations publicly endorse a bill or law",
+      "phase": "F14",
+      "order": 200,
+      "kind": "feature",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: An organization or a person publicly endorses a policy, bill or law, the same way they can endorse a candidate. The audit noted it needs new schema because endorsements are candidate-only. State today: dropped_by_ruling_unrecorded: parked for the operator, never put in the rubric. Size: small.",
+      "done_when": "The rubric holds a question on policy endorsement with options, and the operator's answer is recorded in _ANS. If built, a person or an organization endorses a bill, the bill page lists public endorsements, and a withdrawal removes it.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "recon-roadmap: PHASE_LEDGER_A_TO_O.md (App_Flows concepts); BUILT_INVENTORY.md section 4; DELTA_DELIVERABLES_MASTER.md D-08 (operator-parked)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0701",
+      "title": "Ask the operator: does the seating law cover the committee split between the two chambers",
+      "phase": "F14",
+      "order": 201,
+      "kind": "feature",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: The operator words a scope line: the no-textbook-method law governs jurisdiction and legislature seat allocation, and committee splits within a chamber are a different layer. Neither side is changed without his word. State today: built_differently, unresolved by ruling Size: small.",
+      "done_when": "The rubric holds the question and the operator's answer is in _ANS. CLAUDE.md and CommitteeService.php then agree: either the law text names the committee split as a separate layer, or the code uses the method the operator names.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "recon-roadmap: REVIEW_ROUND_2.md section 5 item 9 (doctrine scope question for the operator)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0702",
+      "title": "Show invite and pairing links as QR codes",
+      "phase": "F13",
+      "order": 164,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Planned: The app hands out invite links as QR codes so a person with a phone can scan and join with no explanation. State today: not_built_not_tracked Size: small.",
+      "done_when": "The invite screen and the device pairing screen show a QR code. A phone camera scans it and opens the join or pairing page with the link filled in.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "recon-roadmap: TWO_INSTANCES_AND_THE_ROAD_TO_ALPHA.md section 'Poland is the deadline' (acceptance test: a stranger with a phone and a QR code reaches the app)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0703",
+      "title": "Public finance actions: enact levies and revenue, file taxes, authorise borrowing, award and pay grants",
+      "phase": "F14",
+      "order": 175,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: A legislature enacts revenue streams and levies by act, residents and organizations file taxes, borrowing is authorised by act, and treasury officers disburse. Grant applications become a form, and the executive awards, declines and disburses grants on the ledger. State today: partly_built_not_tracked Size: large.",
+      "done_when": "On one node, a legislature passes an act that creates a revenue stream with a levy; a resident files a tax return against it; an act authorises a borrowing; an executive member awards an open grant application and pays it. The Treasury page then shows the levy, the filing, the borrowing and the grant payment, each with a ledger entry and an audit sequence number, without demo seeding.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "economy-coalition-educ: economy/ECONOMY_ENGINE_PLAN.md sections 4.4, 4.5 and 8 (F-LEG-037 Revenue/Levy, F-LEG-039 Borrowing, F-TRE-001..003, F-IND-018 Tax Filing, F-IND-021 Grant Application); ECONOMY_AUDIT_PLAN S5; DESIGN_ROUND_2 section 4 prerequisites | also recon-roadmap: CGA_PHASE_G_AND_BEYOND_ROADMAP.md Phase L (revenue_streams, levies, tax_filings, borrowings; exit criterion: a budget funded by an enacted revenue stream); BUILT_INVENTORY.md section 3 Phases L+M | also recon-roadmap: BUILT_INVENTORY.md section 4 (Apply for Grants) and risk register item 1; ECONOMY_ENGINE_PLAN.md section ",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0704",
+      "title": "Share the economy between linked nodes with the account owner kept private",
+      "phase": "F17",
+      "order": 255,
+      "kind": "build",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Planned: The ledger, accounts, orders and receipts sync to peer nodes in plaintext by account id. The binding of an account to a person replicates sealed, so other nodes can verify balances but cannot learn who owns an account. State today: not_built_not_tracked Size: medium.",
+      "done_when": "Link two nodes. Pay from a wallet on node A to an account on node B. Both nodes show the same balances and the same ledger entry. On node B, the owner of the node A account cannot be read from any table or page; on node A the owner sees it.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "economy-coalition-educ: economy/ECONOMY_ENGINE_PLAN.md section 0 R1 and section 3 (pseudonymous accounts, sealed economic_account_bindings, readable only by the owner's authoritative instance); section 6.4",
+          "title": "Inventory 2026-12-13",
+          "wave": "F17"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0705",
+      "title": "Translate public records into the reader's chosen languages, or remove the promise",
+      "phase": "F14",
+      "order": 191,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Each public record is published with a pending translation map for every enabled language. A sweep fills a normalized translation memory, and the read path merges it, so the 'Records are translated per your selection' promise is true. State today: not_built_not_tracked Size: medium.",
+      "done_when": "Publish a public record in English on a node with two languages enabled. Within one sweep the record shows in the second language for a reader who chose it, with a 'machine translated' or 'reviewed' mark. If the operator rules it out, the registration and My record pages no longer say records are translated.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "economy-coalition-educ: i18n/TRANSLATION_SCALING_PLAN.md section 7 (WF-SYS-03, the pending map written at publish time, translation_memory, record_batch items) and section 10 step 10 | also recon-roadmap: CGA_PHASE_G_AND_BEYOND_ROADMAP.md Phase N (WF-SYS-03 is the only explicit translation mandate; exit criterion: public records carry translations); BUILT_INVENTORY.md section 3 Phase N and risk item 12; REVIEW_ROUND_2.md section 5 item 6 (records are immutable, translate at publish time)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0706",
+      "title": "Place milestones and economy achievements: award them and show them on the milestone wall",
+      "phase": "F14",
+      "order": 192,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Places earn public milestones (first resident, first election certified, first budget, first stipend run, reach milestones and so on), published with no user id and above the k-anonymity floor. Economy actions earn personal achievements once the economy screens exist. State today: partly_built_not_tracked Size: small.",
+      "done_when": "Certify the first election in a jurisdiction: the milestone ACH-JUR for that place appears on the public milestone wall with no user id. Run a stipend for a jurisdiction: its first-stipend milestone appears. File a tax return: the personal economy achievement is earned. No catalog entry still carries awaiting_ui = true for a page that exists.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "economy-coalition-educ: docs/plans/education/K2_ACHIEVEMENT_LIBRARY.md sections 5 and 6 (ACH-JUR-001..026, ACH-SYS-001..009) and Arc 13; K2_ACHIEVEMENT_WIRING.md 'Plane B, tracked follow-up' and 'awaiting_ui flags'; ruling achievement-wiring-scope ('the jurisdiction/system milestone plane is a tracked follow-up') | also rulings: gen_app_rubric.py _ANS 'achievement-wiring-scope' (ruled A, 2026-09-13: 'the jurisdiction/system milestone plane is a tracked follow-up')",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0707",
+      "title": "Link each court to the court of its parent jurisdiction so appeals go up",
+      "phase": "F14",
+      "order": 180,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Each court points to the court of its parent jurisdiction, so trial, appellate and supreme levels form a chain up the tree. The appeal ruling (appeals-workflow-rules = B) routes an appeal to the parent court. State today: partly_built_not_tracked Size: medium.",
+      "done_when": "Create a court in a child jurisdiction while its parent jurisdiction has a court. The child court's record names the parent court. File an appeal on a case in the child court: the appeal case opens in the parent court, not the same court en banc.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "economy-coalition-educ: simworld/SERVICE_SCALE_FORMULA.md section 4.3 (operator ruling Q4a: courtTiers = tree depth through judiciaries.parent_judiciary_id) and section 9 Q4 (provisioning may materialise court tiers)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0708",
+      "title": "Learn drawer text for the personal, household, node and device pages",
+      "phase": "F13",
+      "order": 168,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Every screen registers in config/cga/surfaces.php and carries authored Learn content, so the Learn drawer explains each page in plain words. State today: partly_built_not_tracked Size: medium.",
+      "done_when": "Open the Learn drawer on Calendar, Household, Node home, Sharing and Device settings. Each shows plain text written for that page, with how-to steps. A check lists every page row in registry/surfaces.js and fails when a page has no Learn entry.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "economy-coalition-educ: education/K2_ENGINE_PLAN.md and K2_CURRICULUM.md sections 8-9 (every surface carries a learn line and how-to steps with a citation, delivered by LearnFlyout from the surfaces registry); ruling learn-disclosure-auth-pages ('If there are front door pages that need education surfaces add them'); ruling gp-merge-pages",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0709",
+      "title": "Make parent setting changes reach child jurisdictions that have no setting of their own",
+      "phase": "F14",
+      "order": 193,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: A setting amended at the root or a parent applies to the descendants that have no setting of their own, as the setup wizard says. State today: not_built_not_tracked Size: small.",
+      "done_when": "Amend civic_stipend_floor at the planet root by legislative act. A child jurisdiction that never amended it resolves the new value, and its stipend run pays the new floor. A child that amended its own value keeps it.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "economy-coalition-educ: economy/ECONOMY_AUDIT_PLAN.md S4 and contradiction C3 (recommendation: make the columns nullable so SettingsResolver can walk up the tree)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0710",
+      "title": "Close a dissolved middle layer: copy its records, move open cases, close its court and chambers, resize its former children",
+      "phase": "F14",
+      "order": 186,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: When an intermediary dissolves, its chamber, executive and judicial records copy to each constituent with history, mirroring Acts (ruled A, 'Mirror'). The justices move each open case to a constituent. The court closes with the jurisdiction (ruled 'It all closes together'). The intermediary's chambers cease. A change of parent starts a sizing pass so Type B recomputes against the new parent. State today: Partly built, not tracked. Acts fold to constituents and children re-parent. The three ruled steps (mirror non-Act records, justices re-venue open cases, court closes with the jurisdiction) and the chamber close are absent. The same record step is absent for union. Size: medium.",
+      "done_when": "Pass a disintermediation on a test tree. The middle layer's legislature, executive and court show as closed and its judges' appointments end. Each former child holds a copy of the middle layer's committee, executive-order and court records with history. Each open case shows a venue order by its justices naming a former child. The former children's Type B seats recompute against the new parent. A union shows the same record copy in reverse.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "archive-aug-sep: docs/archive/2026-08/plans/scaling/INSTITUTION_SCALING_COURTS_ADDENDUM.md sections 1 (C6), 5 and 6 step 5; TYPE_B_MAPPER_PLAN.md section 7.3; rulings in gen_app_rubric.py _ANS lines 735-737 (scale-record-disposition A, scale-case-venue B, scale-judge-tenure B) | also rulings: gen_app_rubric.py _ANS 'scale-record-disposition' (A), 'scale-case-venue' (B), 'scale-judge-tenure' (B)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0711",
+      "title": "Decide and record: subject courts with their own district maps, or one court per jurisdiction",
+      "phase": "F14",
+      "order": 181,
+      "kind": "feature",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Operator ruling C2 (2026-08-04): each court, for example a court for one subject, may have its own district map built from the same geodata. The map list gets a scope (jurisdiction, institution that uses the map, purpose). That schema was to land now. Type A maps for courts were to be a registered option that is not built yet. State today: Not built and not tracked. The C2 ruling (2026-08-04) has no recorded drop. The bench rulings assume one court per jurisdiction, which conflicts with C2 and needs the operator's word. Size: medium.",
+      "done_when": "The rubric holds a resolved question on subject courts. If kept: a jurisdiction can create a second court for one subject, the uniqueness index allows it, and that court can carry its own district map with a purpose field. If dropped: the ruling names C2 as replaced.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "archive-aug-sep: docs/archive/2026-08/plans/scaling/INSTITUTION_SCALING_COURTS_ADDENDUM.md section 1 (C2, C3), section 3.3, section 6 step 3; TYPE_A_MAPPER_PLAN.md section 7",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0712",
+      "title": "Allow Type B seats per child of 0 through the constitutional amendment only",
+      "phase": "F14",
+      "order": 194,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Operator ruling C5: a jurisdiction may choose pure Type A representation, with no Type B seats, but only through the two-door amendment (setting_amendment). At 0 the ladder returns zero seats, no grouping flag is set, the race validator accepts that no Type B races exist, and existing chambers stay unchanged until the jurisdiction amends. State today: Not built, not tracked, no recorded drop. Size: small.",
+      "done_when": "On a test jurisdiction, a setting amendment for type_b_seats_per_child = 0 passes through the amendment process. The next sizing pass gives that legislature zero Type B seats, sets no grouping flag, and the race check accepts no Type B races. A plain settings edit to 0 is refused. Other jurisdictions keep their chambers.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "archive-aug-sep: INSTITUTION_SCALING_COURTS_ADDENDUM.md section 1 (C4, C5), section 4.2, section 6 step 1; TYPE_B_MAPPER_PLAN.md section 7.2",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0713",
+      "title": "Remove and re-import one country's map data before the geography lock",
+      "phase": "F14",
+      "order": 199,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "Planned: A command that removes one country's jurisdictions, settings and raster rows in chunks, runs VACUUM, and requeues that country's items, so one country can be re-ingested without a full reset. State today: Not built, not tracked. Map data is the operator's to change, so this is a decision for him: W-0611's lock step may make a per-country revert lawful only before the lock. Size: small.",
+      "done_when": "On a test box, before the geography lock, run the command for one country. Its jurisdictions, settings and raster rows are removed in chunks with progress, the other countries are unchanged, and the country's items are queued again. After the lock the command refuses.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "archive-aug-sep: docs/archive/2026-08/plans/etl/GEODATA_PULL_ENGINE_PLAN.md STATUS block ('still open'), section 5 tail, section 8 pins, section 9 step 5",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0714",
+      "title": "A jurisdiction adds or amends its own additional articles",
+      "phase": "F14",
+      "order": 183,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: A jurisdiction adds or amends its own additional articles. Approval needs a supermajority of constituent jurisdictions, or a legislature supermajority when there are no constituents. State today: partly_built_not_tracked: the vote kind is reserved. No process uses it. Size: medium.",
+      "done_when": "A legislature member proposes an additional article with text. With constituents, a multi-jurisdiction vote of kind additional_articles opens and passes only at a constituent supermajority. Without constituents, a legislature supermajority adopts it. The adopted article text appears on the jurisdiction's page with its version history.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "founding-docs: fair_constitution.md Art. VII (Approval Requirement for Amending Additional Articles); roles_forms_chart.md sheet 7 row 'Amend additional constitutional articles'",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0715",
+      "title": "Joint and reserved powers registry, with war declaration and term-limited military allocation",
+      "phase": "F14",
+      "order": 184,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: A registry of joint and reserved powers that says which level may use each one. Declaration of war by legislature supermajority, limited to encompassing jurisdictions. Military resource allocations that end after one legislative term. State today: not_built_not_tracked Size: medium.",
+      "done_when": "A powers page lists each joint and reserved power and the levels that may use it. A war declaration act is refused below the encompassing level and passes only at a legislature supermajority. A military resource allocation ends by itself at the end of the legislative term, the way emergency powers end at 90 days.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "founding-docs: fair_constitution.md Art. V section 5 (Declaration of War by supermajority; Allocation of Military Resources for at most one legislative term; Management of Mass-Destruction Weaponry; Oversight of Extra-Jurisdictional Trade); Art. V section 4 Mobilization of Defense Forces; architecture_plan.md section 4.1 'jurisdiction_powers: registry of joint and reserved powers with scope indicators'",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0716",
+      "title": "Age of majority and consent as an amendable setting",
+      "phase": "F14",
+      "order": 185,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: An amendable setting, default 18, set by encompassing jurisdictions, used for every purpose except voting and candidacy. State today: partly_built_not_tracked: child status exists as a household role. No lawful age setting stands behind it. Size: small.",
+      "done_when": "The settings register shows age of majority, default 18, amendable by an encompassing jurisdiction's act. A household member with a birth date under that age is marked a minor. Voting and candidacy for that person are not affected by the setting.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "founding-docs: fair_constitution.md Art. V section 5 (Setting Age of Consent and Majority; default 18; never limits voting or standing for office); architecture_plan.md sections 2 and 6.3 list age of majority as an amendable setting",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0717",
+      "title": "Pick the next district map by the census rule and apply it at the next term",
+      "phase": "F14",
+      "order": 195,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: The next district map is picked by a standing census rule: census year, then the map derived from it, then it takes effect at the next term. A legislative act only overrides that pick. Drafts become locked in and take effect at a term boundary. State today: partly built: manual draft-to-active flip only; no standing rule and no term-boundary effect Size: medium.",
+      "done_when": "Load a new census year for a legislature that has an active map. A derived draft map is marked as the next map without a manual flip. The current map stays active until the term ends. At the first election of the next term the races use the new map. A recorded legislative act can name a different map and that map is used instead.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "rulings: gen_app_rubric.py _ANS 'map-select-authority' (ruled D, 2026-08-04)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0718",
+      "title": "Setup choice for the map background: local file, web service, or both",
+      "phase": "F14",
+      "order": 197,
+      "kind": "build",
+      "status": "open",
+      "blocker": "provider_account",
+      "detail": "Planned: Setup gives the node operator three choices: install the Protomaps basemap locally, use a web-hosted tile service, or install locally and use the web service while the download runs. Until that is built, the map stays blank until the file arrives. State today: not built: local file or build-time URL only Size: small.",
+      "done_when": "On a fresh node, setup shows three choices for the map background. Choose the web service: the residency map shows a background with no local file present. Choose both: the map shows the web background while the local file downloads, then uses the local file. The choice can be changed later in settings without a rebuild.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "rulings: gen_app_rubric.py _ANS 'protomaps-online-fallback' (ruled D+, 2026-08-29)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0719",
+      "title": "Household: choose one or two people per setting, with no default rule",
+      "phase": "F13",
+      "order": 162,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: There is no default rule. For each setting, a household chooses whether one person or two people must act. How simple or how detailed the setup is stays the household's choice. Child accounts can be added. State today: built differently: one household-wide preset with a default; open row W-0493 does not require the per-setting rule Size: small.",
+      "done_when": "Create a new household. No decision rule is preset. For each household setting (membership, shared spaces, succession, joining a node) the household can set one person or two people. Set two people on membership: adding a member waits until a second adult approves. Set one person on shared spaces: one adult can change it alone.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "rulings: gen_app_rubric.py _ANS 'household-decision-rule' (ruled B, 2026-12-12)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0720",
+      "title": "Organization staff task to grant use of organization credentials",
+      "phase": "F13",
+      "order": 163,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Granting the use of a credential an organization owns is a permission inside the organization. The organization's permission structure delegates it as a role or task. State today: partly built: only the organization agent (or household head) can grant Size: small.",
+      "done_when": "In an organization, the agent grants a staff member the credentials task through staff delegation (F-ORG-011). That staff member, not the agent, can then grant another member use of an organization credential. After the task is revoked the staff member can no longer grant. Each grant and revoke shows in the organization's audit record.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "rulings: gen_app_rubric.py _ANS 'org-credential-granting' (ruled A, 2026-12-12)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F13"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0721",
+      "title": "Opening a place that waits to boot moves its boot to the front",
+      "phase": "F14",
+      "order": 198,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Planned: Opening a place whose boot is still pending moves that boot to the front of the work queue, like a streaming install. Ordered alongside an app-wide background job monitor. State today: not built; closed rows record it as missing Size: small.",
+      "done_when": "Start a subtree activation with many pending places. Open the page of a place deep in the queue. That place boots next, before places at shallower depth, and its page shows it as ready within one boot step.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "rulings: gen_app_rubric.py _ANS 'subtree-activation-shape' (ruled B+, 2026-08-29)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F14"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0722",
+      "title": "Light install for a Raspberry Pi: prebuilt ARM images and interface assets, no build on the box",
+      "phase": "F16",
+      "order": 222,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Planned: A Pi or small mini PC runs a node with the personal, household and talk parts, and without the simulation or the large queues. The community part stays installed but dormant where the hardware cannot carry it. A lighter Matrix server was meant to be the Pi default. State today: Service shape is tracked by W-0575, W-0526, W-0514 and W-0533. The missing piece is an install that needs no on-box build: prebuilt ARM images and built interface assets, plus a named smallest supported host. Size: large. Facts read 2026-12-13: the Pi 3 has about 900 MB of memory, no Docker, and Kodi owns the screen. It needs a role with no database and no map data: a screen and a voice satellite that use another node. The Pi 5 has 8 GB; ports 80, 443 and 8080 are in use there by other programs, and the interface must be built off the box.",
+      "done_when": "On a blank Raspberry Pi 3B (1 GB) and a Raspberry Pi 5, run the installer from the public code. It downloads prebuilt ARM images and built interface assets and builds nothing on the box. The node answers in a browser, the personal and household parts work, the community part shows as dormant, and the ETL and large queue containers are not running.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "other-boxes: NodeCatalog.php bundles note 'Fits a home server, not a Pi'; NODE_MESH_AND_DATA_SHARING.drawio cell c1022 'Raspberry Pi or small mini PC: individual and household, talk, a few light tools. No simulation, no large queues'; deploy.sh:319-323 (Dendrite for arm64/Pi deferred); _ANS gp-small-node (community part may be dormant on small hardware)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F16"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0723",
+      "title": "Decide and build the travel box shape: a screen of the home node, or its own node that syncs back after time away",
+      "phase": "F17",
+      "order": 253,
+      "kind": "feature",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Planned: Several boxes of one household or one person work together. A car or travel box runs Statecraft as its full front end with voice. The plans do not say whether a 'light version' is a paired screen and voice satellite of the home node or a node with its own copy of the person's data. State today: Not planned in detail and not tracked. The shape of a travel or car box is an open operator decision. Size: large.",
+      "done_when": "A rubric question records the operator's choice. Then: disconnect the car box from the home network, add a calendar event and a task on it, reconnect. Both items appear on the home node with no duplicate, and an edit made on both sides during the gap shows a clear result to the owner.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "other-boxes: Operator request (bedroom TV Pi, car Pi 5, multi-box same household); NODE_PARADIGM.md section 9 (Voyager = Individual node and Defiant's backup); NodeCatalog sharing paths 'lan / direct / relay / tree'; W-0549 done_when (car touchscreen runs Statecraft as the full front end)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F17"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0724",
+      "title": "Machine monitoring: Zabbix problems and UniFi device state become alerts and tasks on the node",
+      "phase": "F12",
+      "order": 152,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Planned: The node watches the home's machines and network. A Zabbix problem, for example a disk at 90 percent, becomes a task or alert in the household or organization. UniFi and syslog feed the same view. State today: Zabbix connection and voice open are built. Alert intake, UniFi and syslog are not built and not tracked. Size: medium.",
+      "done_when": "With the operator's Zabbix connected, fill a test disk past its trigger level. Within five minutes an alert appears on the node and a task is opened for the household or organization that owns the machine. A UniFi controller connected by the operator shows its devices with online or offline state on the same page.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "other-boxes: NodeCatalog.php line 102 (bundle 'monitoring', status planned: UniFi controller, Zabbix agent on every box, central syslog, 'connects: Tasks for the IT role'); NODE_MESH_AND_DATA_SHARING.drawio cells c1007, c1018, c1030, c1033 (Zabbix full-disk alert opens a task)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0725",
+      "title": "Inventory the features on Discovery and Vinculum and add them to the parity page",
+      "phase": "F16",
+      "order": 230,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "Planned: Vinculum gets its own touch-screen design after the cutover. The parity method (registry rows marked seen or not seen) is defined only for Voyager. State today: Not inventoried and not tracked. Size: medium.",
+      "done_when": "The parity page (W-0632) shows a section for Discovery and one for Vinculum. Each lists the feature names running on that box today, marked seen or not seen on the node, with no personal data copied. Vinculum's touch-screen layout has its own work row.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "prior plans",
+          "ref": "other-boxes: JARVIS_MERGE_PLAN.md:107 ('The Vinculum touch screen is a separate screen with its own design. It starts after cutover.'); W-0632 (parity page for the home assistant's registry)",
+          "title": "Inventory 2026-12-13",
+          "wave": "F16"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0726",
+      "title": "Voice satellite that sends its speech to the node",
+      "phase": "F16",
+      "order": 223,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): On discovery no speech model runs locally. Audio goes to the main box. The Pi only runs wake word detection. Where: start-satellite.sh (ESPHome satellite, no local STT/TTS). Size: medium.",
+      "done_when": "A Pi with no Docker and no speech model runs the voice loop after a documented install. It hears the wake word, the node turns the request into text, and the reply comes back as speech from the node. A device without the paired voice key gets a refusal.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "discovery survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F16"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0727",
+      "title": "Film, show and music details and art from online catalogues",
+      "phase": "F10",
+      "order": 127,
+      "kind": "build",
+      "status": "open",
+      "blocker": "provider_account",
+      "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): Kodi add-ons fetch posters, plot, cast and artist data from online catalogues (TMDb movies and TV, universal album and artist scrapers, fanart.tv, TMDb helper). Where: ~/.kodi/addons metadata.themoviedb.org.python, metadata.tvshows.themoviedb.org.python, metadata.album.universal, metadata.artists.universal, metadata.common.fanart.tv, plugin.video.themoviedb.helper. Size: medium.",
+      "done_when": "Add a film file with no art next to it. The media library then shows its poster, plot and cast from an online catalogue under the owner's own key. An album shows cover art and artist details. With no key set, the library works as before with local art only.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "discovery survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F10"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0728",
+      "title": "Retro games on the TV with a game pad and save states",
+      "phase": "F10",
+      "order": 130,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): Kodi game controller profile for an SNES-style pad and a save-states folder for retro games. Where: ~/.kodi/addons/game.controller.snes, ~/.kodi/userdata/Savestates (contents not read). The Pi 5 box has the same feature as an app with voice pause, reset, save and load. Size: large.",
+      "done_when": "On the TV screen, choose a retro game from the library. Play it with a USB or Bluetooth SNES-style pad. Save, quit, and load the save again.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "discovery survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F10"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0729",
+      "title": "Share node folders on the home network",
+      "phase": "F17",
+      "order": 252,
+      "kind": "build",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): smbd, nmbd and winbind share folders from this box on the LAN (share sections named system and mnt). Where: smbd.service, nmbd.service, winbind.service, /etc/samba/smb.conf section names. Size: medium.",
+      "done_when": "From a Windows PC on the same network, open the node's shared folder with a household member's own sign-in. Read and write a file. A person outside the household cannot open the share.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "discovery survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F17"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0730",
+      "title": "Headset play and pause buttons control the Statecraft player",
+      "phase": "F10",
+      "order": 129,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): Bluetooth service with mpris-proxy, so Bluetooth devices can send play and pause. Where: bluetooth.service, user mpris-proxy.service. Size: small.",
+      "done_when": "Pair a Bluetooth headset with the screen box. Press play and pause on the headset. The Statecraft media player pauses and resumes.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "discovery survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F10"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0731",
+      "title": "Voice: short sounds replace spoken confirmations",
+      "phase": "F12",
+      "order": 144,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): A small fixed set of sounds replaces spoken confirmations. For example, 'lights off' gets a done-chime and no sentence. Where: interaction-design.md section 1.",
+      "done_when": "Say 'lights off': a done sound plays and no sentence is spoken. An error, an acknowledgement, a notice and dictation start and end each play their own sound.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0732",
+      "title": "Assistant: each brain has its own voice and passes a short brief on switch",
+      "phase": "F12",
+      "order": 145,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Each brain speaks with its own Piper voice and says one line on switch. A 'carry' switch writes a short brief to a shared scratchpad that the next brain reads first. A brain offers escalation to a paid model and never takes it silently. Where: interaction-design.md section 3; runbook v4.1 (six pipelines with distinct voices).",
+      "done_when": "Say 'switch to local': the reply comes in a different voice and one line says the switch. After a carry switch the new brain answers a follow-up that needs the earlier context. A request beyond the local brain gets an offer to use the paid model, never a silent switch.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0733",
+      "title": "Assistant modes: Home, Network, Dictation, Developer, Comms, Media, Studio",
+      "phase": "F12",
+      "order": 147,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Home, Network Ops, Dictation, Developer, Comms, Media Center and Studio. Each mode is a screen layout, a router state and a primed vocabulary. Only a P1 alert may change the screen unasked. Where: interaction-design.md section 4.",
+      "done_when": "Say 'network mode': the screen changes to the network layout and network words are recognised first. Only a top-priority alert changes the screen without a request.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0734",
+      "title": "Screen layouts by voice: split, three, quad, six, eight tiles",
+      "phase": "F12",
+      "order": 148,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Single, split, vertical split, three, quad, six and eight screen layouts by voice. 'Put Zabbix on screen 2'. The assistant panel is a tile. Close and reflow. Where: hud/relay.py apply_layout, set_tile, close_tile; HA custom_sentences tiling.yaml and navigation.yaml.",
+      "done_when": "Say 'quad layout' then 'put Zabbix on screen 2': four tiles show and tile 2 holds Zabbix. 'Close screen 2' reflows the rest. The assistant panel is one tile.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0735",
+      "title": "Voice: 'undo that' reverts the last device, media or mode action",
+      "phase": "F12",
+      "order": 149,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): 'Back' restores the prior layout. 'Undo that' reverts the last reversible action (lights, media, mode). Where: interaction-design.md sections 5 and 8.",
+      "done_when": "Turn the lights off by voice, then say 'undo that': the lights come back on. Change the layout, then say 'back': the prior layout returns.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0736",
+      "title": "One notifier with priorities P1, P2, P3 and quiet, presence and flood rules",
+      "phase": "F12",
+      "order": 150,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): One choke point for every inbound signal: P1 interrupts and may move the screen, P2 announces once, P3 waits for a digest. Modifiers apply in order: quiet hours, presence (push to phone when nobody is home), dictation suppression and storm collapse (one summary for a correlated flood). Where: interaction-design.md section 7.",
+      "done_when": "A P1 test signal interrupts and may change the screen. A P2 is said once. P3 waits for the digest. During quiet hours or dictation P2 waits. With nobody home it goes to the phone. Twenty related signals give one summary.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0737",
+      "title": "Voice watches: 'tell me when ...', list and cancel",
+      "phase": "F12",
+      "order": 151,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): 'Tell me when the package comes' or 'tell me if WAN latency tops 80 ms' composes a temporary Home Assistant automation or Zabbix trigger. 'List my watches' and 'cancel' manage them. Where: interaction-design.md section 7.",
+      "done_when": "Say 'tell me if WAN latency tops 80 ms': a watch is created. 'List my watches' names it. Exceed the limit: the assistant says so. 'Cancel that watch' removes it.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0738",
+      "title": "Network voice: acknowledge problems, graph a metric, find a device's access point",
+      "phase": "F12",
+      "order": 153,
+      "kind": "build",
+      "status": "open",
+      "blocker": "provider_account",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Voice acknowledges Zabbix problems (also in Zabbix), graphs a metric for a time range and names the access point of a client. Where: interaction-design.md sections 4 and 7.",
+      "done_when": "With Zabbix connected, 'acknowledge the disk problem' shows as acknowledged in Zabbix. 'Graph WAN for the last day' shows a graph. 'Which AP is the phone on' names the access point.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0739",
+      "title": "UniFi: guided setup, network events into the notifier, topology on screen",
+      "phase": "F12",
+      "order": 154,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): The UniFi Network Application with Mongo runs on this box. Planned use: AP down, rogue client and WAN events into the notifier, plus topology on screen. Where: containers unifi-network and unifi-db, /srv/unifi/compose.yaml.",
+      "done_when": "Connect a UniFi controller in guided setup. An access point taken down produces an alert. The topology shows on the display.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0740",
+      "title": "Touch: edge swipes for the top and bottom bars, long-press to close an app",
+      "phase": "F12",
+      "order": 155,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Swipe from the top edge shows or hides the quick bar. Swipe from the bottom edge shows or hides the nav bar. Long-press an open-app icon gives a close menu. Where: ~/.local/bin/longpress-daemon, touch-gestures (lisgd), window-menu, lp-start.",
+      "done_when": "On the touch display a swipe from the top edge shows and hides the quick bar, from the bottom edge the nav bar. A long press on an open app gives a close menu.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0741",
+      "title": "Display box: USB drives mount with a notice; Bluetooth pairing screen",
+      "phase": "F12",
+      "order": 156,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): udiskie mounts USB drives with a notice. blueman gives a Bluetooth tray and manager, for example for a gamepad or speaker. Where: ~/.config/sway/config exec udiskie, blueman-applet; home-screen Bluetooth tile.",
+      "done_when": "Plug in a USB drive: a notice shows and its files open. Pair a gamepad or speaker from a Bluetooth screen on the display.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0742",
+      "title": "Another node or the router tells the owner when this box is down",
+      "phase": "F17",
+      "order": 251,
+      "kind": "build",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): A dumb outside check (router push or another box pinging the Pi) owns 'the Pi is down', because the Pi hosts both the assistant and the monitoring. Where: interaction-design.md section 7 footnote.",
+      "done_when": "Stop the assistant box. Within a set time the owner gets a notice on the phone from a second node or the router.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F17"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0743",
+      "title": "Wake word: a model trained on the box name, 'Hey Jarvis' kept as an alias",
+      "phase": "F12",
+      "order": 157,
+      "kind": "build",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Train an openWakeWord model for the box name. Keep 'Hey Jarvis' as a legacy alias. Where: plan-vinculum-rename.md.",
+      "done_when": "Say the box name: the chime plays. Say 'Hey Jarvis': it still works.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0744",
+      "title": "Local model stays loaded so voice replies are fast",
+      "phase": "F12",
+      "order": 146,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): A timer re-pins the local model in the laptop's Ollama every 4 minutes so voice replies stay fast. Where: scripts/ollama_keepwarm.sh, jarvis-ollama-keepwarm.timer.",
+      "done_when": "After 30 idle minutes, a spoken request to the local model answers without a model load delay.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "vinculum survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F12"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0745",
+      "title": "Media page: play files the browser cannot decode",
+      "phase": "F10",
+      "order": 126,
+      "kind": "build",
+      "status": "open",
+      "blocker": "device",
+      "detail": "Seen on the box voyager (read over SSH 2026-12-13, structure only): Hands such files to mpv full screen instead of the browser player. Where: surface_registry.py Media row, media_service.py.",
+      "done_when": "On the Defiant display, open an AVI file, a WMV file and a file with an AC3 sound track from the media page. Each one plays full screen with sound, by a hand-off to a local player or by a converted stream. A file that plays in the browser still uses the browser player.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "voyager survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F10"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0746",
+      "title": "Music library: scheduled download of public YouTube playlists",
+      "phase": "F10",
+      "order": 128,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Seen on the box voyager (read over SSH 2026-12-13, structure only): Timer at 03:30 runs yt-dlp over a list of public playlists, incremental by an archive file. Where: jarvis-music-download.service/.timer (music/sync_playlists.sh).",
+      "done_when": "A person adds a public YouTube playlist address on the music page. At the set night hour the node downloads new tracks as MP3 into that person's media folder, skips tracks it already has, and shows the run with progress and errors. The next library scan lists the new tracks.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "voyager survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F10"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        }
+      ]
+    },
+    {
+      "id": "W-0747",
+      "title": "Install and removal check for node bundles and host packages",
+      "phase": "F16",
+      "order": 224,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Seen on the box voyager (read over SSH 2026-12-13, structure only): Plan for two gates that question a package before install and before removal, with a score. Where: ~/jarvis-plan/INSTALL_AUDITOR_DESIGN.md, /srv/assistant/auditor (install_check.sh, removal_check.sh).",
+      "done_when": "Before a bundle or a host package is added, the node shows a check with a score: source, signature or checksum, permissions asked, ports opened, what depends on it. Before a removal it shows what breaks and what data stays. A person can stop at the check. A test with a package of known bad source shows a low score and is held until the owner confirms.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "other boxes",
+          "ref": "voyager survey",
+          "title": "Inventory 2026-12-13",
+          "wave": "F16"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-13",
+          "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
         }
       ]
     }
@@ -29381,17 +31826,26 @@
     },
     {
       "id": "S4",
-      "name": "Stage 4: Pilots",
+      "name": "Stage 4: Finish the single box",
       "fleets": [
-        "F12"
+        "F12",
+        "F13",
+        "F14",
+        "F15"
       ]
     },
     {
       "id": "S5",
-      "name": "Stage 5: Harden, own box",
+      "name": "Stage 5: The operator's own boxes",
       "fleets": [
-        "F13",
-        "F14"
+        "F16"
+      ]
+    },
+    {
+      "id": "S6",
+      "name": "Stage 6: Two boxes, then other households",
+      "fleets": [
+        "F17"
       ]
     }
   ]
