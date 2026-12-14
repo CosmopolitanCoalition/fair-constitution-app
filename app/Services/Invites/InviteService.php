@@ -305,9 +305,10 @@ class InviteService
     private function householdDestination(User $inviter, array $spec): array
     {
         $householdId = (string) ($spec['household_id'] ?? '');
-        $member = $householdId !== '' ? app(\App\Services\Household\Households::class)->membership((string) $inviter->getKey(), $householdId) : null;
-        if ($member?->role !== 'head') {
-            throw new InvalidArgumentException('Only the head of the household invites people.');
+        // The household preset decides who makes an invite link (HouseholdKit). Under the first preset that is the head.
+        $refusal = 'Only the head of the household invites people.';
+        if ($householdId === '' || app(\App\Services\Household\HouseholdKit::class)->refusal((string) $inviter->getKey(), $householdId, 'link', $refusal) !== null) {
+            throw new InvalidArgumentException($refusal);
         }
 
         return ['/household', (string) DB::table('households')->where('id', $householdId)->value('name')];
