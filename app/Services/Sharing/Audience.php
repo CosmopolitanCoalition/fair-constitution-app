@@ -48,7 +48,9 @@ class Audience
     public const RINGS = ['household', 'organization', 'people', 'community', 'public', 'relationship'];
 
     // Lane workout-model (W-0627): "program" is a workout program a person owns (App\Services\Workouts\WorkoutPrograms).
-    public const KINDS = ['calendar', 'event', 'task_list', 'note', 'contact', 'profile_field', 'file', 'data_class', 'program'];
+    public const KINDS = ['calendar', 'event', 'task_list', 'note', 'contact', 'profile_field', 'file', 'data_class', 'program',
+        // Lane media-worker (W-0634): a content project. A person or an organization owns it (App\Services\Media\Projects\ContentProjects).
+        'media_project'];
 
     /**
      * Lane audience-rings: the classes of a person's data. A ring set on a class opens every item
@@ -86,6 +88,8 @@ class Audience
         'file' => ['table' => 'household_files', 'soft' => true, 'household' => true, 'parent' => null],
         // Lane workout-model (W-0627): a workout program. Its owner opens it to a household or to named people.
         'program' => ['table' => 'workout_programs', 'soft' => true, 'household' => false, 'parent' => null],
+        // Lane media-worker (W-0634): a content project. user_id or organization_id names its owner.
+        'media_project' => ['table' => 'media_projects', 'soft' => true, 'household' => false, 'parent' => null],
     ];
 
     /** Rings that are never open for a kind. A contact card holds another person's details, so it is never published. */
