@@ -16,6 +16,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { MWK_OPEN, mwkDuration } from '@/lib/mediaWorker';
+// Lane raw-recording (W-0635): the products of each raw recording.
+import RawRecordingPanel from '@/Components/Media/RawRecordingPanel.vue';
 
 const props = defineProps({ project: Object, kinds: Array });
 const { t } = useI18n();
@@ -173,6 +175,9 @@ onBeforeUnmount(() => clearInterval(timer));
             </div>
             <p class="muted">{{ t('c_personal.mwk_remove_note') }}</p>
         </section>
+
+        <!-- Lane raw-recording (W-0635): prepare a recording and read its products. -->
+        <RawRecordingPanel :project="p" @changed="j => { p = j }" />
 
         <section class="app-setting-card" aria-labelledby="mwk-pjobs">
             <h3 id="mwk-pjobs">{{ t('c_personal.mwk_jobs_title') }}</h3>

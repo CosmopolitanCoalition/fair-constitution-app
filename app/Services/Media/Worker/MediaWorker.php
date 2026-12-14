@@ -272,6 +272,14 @@ class MediaWorker
         }
         if ($finished) {
             $this->folder->dropWork($root, $jobId);
+            // Lane raw-recording (W-0635): a kind with a next job in a plan queues it, now that its files are items of the project.
+            if ($kind instanceof MediaJobFollowUp) {
+                try {
+                    $kind->afterDone($row);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
             $this->kick();
 
             return 'done';
