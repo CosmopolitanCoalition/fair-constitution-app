@@ -18469,8 +18469,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from P1 to F13 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. A card on /system/translations exports a language package and imports a translated one as a queued job with a dry-run report, an operator confirmation and an audit entry. A person can request a language. LanguagePackLaneTest passes (11 tests). Remains: You have not seen the card. A requested language can be imported only after it is added to the app language list, which is a code change."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A card on /system/translations exports a language package and imports a translated one as a queued job with a dry-run report, an operator confirmation and an audit entry. A person can request a language. LanguagePackLaneTest passes (11 tests).",
+      "remains": "You have not seen the card. A requested language can be imported only after it is added to the app language list, which is a code change.",
+      "operator_step": "Open /system/translations as the operator and export one language."
     },
     {
       "id": "W-0447",
@@ -22472,8 +22480,15 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from N4 to F13 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. The Learn text of fleet 13 covers the assistant pages; the set-up guides are linked from the drawer. Remains: A document per assistant module is not written."
         }
-      ]
+      ],
+      "build": "partly",
+      "built_text": "The Learn text of fleet 13 covers the assistant pages; the set-up guides are linked from the drawer.",
+      "remains": "A document per assistant module is not written."
     },
     {
       "id": "W-0521",
@@ -24788,8 +24803,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from N4 to F13 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. An owner-only page /node/lab/changes. A change is made in a working copy, shown as a difference, tested, and goes live only on your approval, with a backup first and one-step rollback. Secrets and the environment file are never changed. ChangeLabTest passes (13 tests). Remains: It has not changed code on a real box. On Defiant the web program runs in a container and cannot reach the box tools, so staging does not work there yet. The page asks the box for its state every ten seconds while the lab is on. The front-end build is not part of the go-live step."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "An owner-only page /node/lab/changes. A change is made in a working copy, shown as a difference, tested, and goes live only on your approval, with a backup first and one-step rollback. Secrets and the environment file are never changed. ChangeLabTest passes (13 tests).",
+      "remains": "It has not changed code on a real box. On Defiant the web program runs in a container and cannot reach the box tools, so staging does not work there yet. The page asks the box for its state every ten seconds while the lab is on. The front-end build is not part of the go-live step.",
+      "operator_step": "Decide where the lab runs on a box, then switch it on at /node/lab/changes."
     },
     {
       "id": "W-0554",
@@ -25631,8 +25654,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: moved from N4 to F13 in the fleet reorder (single box first, the operator's own boxes next, two boxes last)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. The lab can pass a request to a coding agent program that works only in the working copy and returns a proposal for your approval. Remains: No agent program has run. The agent is not sandboxed: it runs as the box user in the working copy. A read-only box command asked by the agent runs with no card. The agent is not a choice in the assistant brain list."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "The lab can pass a request to a coding agent program that works only in the working copy and returns a proposal for your approval.",
+      "remains": "No agent program has run. The agent is not sandboxed: it runs as the box user in the working copy. A read-only box command asked by the agent runs with no card. The agent is not a choice in the assistant brain list.",
+      "operator_step": "Install a coding agent program on the box and name its command in the lab settings."
     },
     {
       "id": "W-0565",
@@ -30526,8 +30557,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: operator word: the outside workflow service is outmoded. Its flows and its editor go into Statecraft. See W-0755."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. A set of routine templates and an importer on the routines pages. The importer reads an exported flow file of the outside program, maps its steps to routine steps, removes addresses, contacts and keys, and gives a report of every step it could not map. An imported routine is saved switched off. RoutinePackTest passes (6 tests). Remains: No real flow of yours was imported: your flows stay on your box and I did not read them. Test steps written as code come in as marked steps that you finish by hand. The pipelines page with the outside program switched off was not checked."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A set of routine templates and an importer on the routines pages. The importer reads an exported flow file of the outside program, maps its steps to routine steps, removes addresses, contacts and keys, and gives a report of every step it could not map. An imported routine is saved switched off. RoutinePackTest passes (6 tests).",
+      "remains": "No real flow of yours was imported: your flows stay on your box and I did not read them. Test steps written as code come in as marked steps that you finish by hand. The pipelines page with the outside program switched off was not checked.",
+      "operator_step": "Export one flow from the outside program, bring it in on the routines page, and read the report."
     },
     {
       "id": "W-0678",
@@ -30607,8 +30646,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. A calendar and contact server on the node at /dav/ for phone and computer apps, with app passwords made at /settings/calendar-sync. Events and contacts go both ways. Shared household calendars are served by the same share rules; organization calendars are read-only. DavSyncTest passes (8 tests). Remains: No real phone or computer app has connected. The web server in front of the node has not been checked to pass the sync request kinds. Tasks are not served. A calendar cannot be made from the phone."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A calendar and contact server on the node at /dav/ for phone and computer apps, with app passwords made at /settings/calendar-sync. Events and contacts go both ways. Shared household calendars are served by the same share rules; organization calendars are read-only. DavSyncTest passes (8 tests).",
+      "remains": "No real phone or computer app has connected. The web server in front of the node has not been checked to pass the sync request kinds. Tasks are not served. A calendar cannot be made from the phone.",
+      "operator_step": "On /settings/calendar-sync make an app password and add the account on your phone."
     },
     {
       "id": "W-0681",
@@ -30661,8 +30708,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. A household and an organization each have a contact list. Members see it on the Contacts page as a source and can copy a contact to their own list. The assistant contact search reads the lists of the bodies a person belongs to. GroupContactsTest passes (5 tests). Remains: You have not used it. Notes and follow-ups stay personal and their forms fail on a group contact. Calls, texts and the receptionist by name still read personal contacts only. Group lists do not go to phone sync."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A household and an organization each have a contact list. Members see it on the Contacts page as a source and can copy a contact to their own list. The assistant contact search reads the lists of the bodies a person belongs to. GroupContactsTest passes (5 tests).",
+      "remains": "You have not used it. Notes and follow-ups stay personal and their forms fail on a group contact. Calls, texts and the receptionist by name still read personal contacts only. Group lists do not go to phone sync.",
+      "operator_step": "On the Contacts page choose your household as the source and add a contact."
     },
     {
       "id": "W-0683",
@@ -30985,8 +31040,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. A Translate control on messages in rooms and direct conversations. Private text is translated only by an engine on the node; with none the control says so and sends nothing out. A translation is kept so a second reader does not pay again. MessageTranslationTest passes (8 tests). Remains: No real translation engine is on the node, so the control translates nothing yet. The message dock and the live civic room have no control."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A Translate control on messages in rooms and direct conversations. Private text is translated only by an engine on the node; with none the control says so and sends nothing out. A translation is kept so a second reader does not pay again. MessageTranslationTest passes (8 tests).",
+      "remains": "No real translation engine is on the node, so the control translates nothing yet. The message dock and the live civic room have no control.",
+      "operator_step": "Connect a local translation engine or a local model, then select Translate on a message."
     },
     {
       "id": "W-0695",
@@ -31093,8 +31156,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. Elections, organizations and cases open at a short address with a random code; the long address redirects to it. A command gives codes to older rows in bounded batches. ShortLinksTest passes (8 tests). Remains: You have not opened one. The migration that added the code column took 4 minutes 56 seconds on Defiant. Older rows have no code until the backfill command runs; they open at the long address. Bills, rooms and streams have no short address yet."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Elections, organizations and cases open at a short address with a random code; the long address redirects to it. A command gives codes to older rows in bounded batches. ShortLinksTest passes (8 tests).",
+      "remains": "You have not opened one. The migration that added the code column took 4 minutes 56 seconds on Defiant. Older rows have no code until the backfill command runs; they open at the long address. Bills, rooms and streams have no short address yet.",
+      "operator_step": "Run the short link backfill command when the box is quiet, then open an election."
     },
     {
       "id": "W-0699",
@@ -31201,8 +31272,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. A QR code component made in the repository, with no outside library, on invite, pairing and share links. The encoder passes its 13 tests on the PC. Remains: No phone has scanned a code. Household invite links and the broadcast watch page have no code yet."
         }
-      ]
+      ],
+      "build": "built_outside",
+      "built_text": "A QR code component made in the repository, with no outside library, on invite, pairing and share links. The encoder passes its 13 tests on the PC.",
+      "remains": "No phone has scanned a code. Household invite links and the broadcast watch page have no code yet.",
+      "operator_step": "Open an invite link page and scan the code with a phone."
     },
     {
       "id": "W-0703",
@@ -31363,8 +31442,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. Learn text for the pages of the personal, settings, household, node and device areas, shown in the Learn drawer, with a pin that fails when a new page has none. The desk wrote the text for the three pages of this fleet. LearnTextTest passes (4 tests). Remains: You have not read it in the drawer. 38 community, legislature, executive, judiciary and setup pages have no Learn text; they are listed in the pin. Four standalone display and device pages have no drawer."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Learn text for the pages of the personal, settings, household, node and device areas, shown in the Learn drawer, with a pin that fails when a new page has none. The desk wrote the text for the three pages of this fleet. LearnTextTest passes (4 tests).",
+      "remains": "You have not read it in the drawer. 38 community, legislature, executive, judiciary and setup pages have no Learn text; they are listed in the pin. Four standalone display and device pages have no drawer.",
+      "operator_step": "Open a settings page and open the Learn drawer."
     },
     {
       "id": "W-0709",
@@ -31660,8 +31747,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. Each household setting takes its own rule: one adult, or two adults. No rule is set by default; the first use of a setting asks the adults to choose. A two-person act is saved as a request that a second adult confirms. HouseholdRulesTest passes (6 tests). Remains: You have not used it. The pages for domains, the household site and payment handles answer yes or no only, with no request form. A two-person request is not announced to adults on another node. One adult can save the same request more than once."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "Each household setting takes its own rule: one adult, or two adults. No rule is set by default; the first use of a setting asks the adults to choose. A two-person act is saved as a request that a second adult confirms. HouseholdRulesTest passes (6 tests).",
+      "remains": "You have not used it. The pages for domains, the household site and payment handles answer yes or no only, with no request form. A two-person request is not announced to adults on another node. One adult can save the same request more than once.",
+      "operator_step": "On the household page change a setting, choose the two-person rule, and confirm as a second adult."
     },
     {
       "id": "W-0720",
@@ -31687,8 +31782,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. An organization gives a staff member the task to grant use of the organization credentials. That member grants and withdraws use; the secret is never shown. Each use is recorded for the agent. OrgCredentialGrantsTest passes. Remains: You have not used it. A staff member with the task can replace or withdraw a grant the agent made. Grants are recorded in the credential record and not in the hash-chained audit log."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "An organization gives a staff member the task to grant use of the organization credentials. That member grants and withdraws use; the secret is never shown. Each use is recorded for the agent. OrgCredentialGrantsTest passes.",
+      "remains": "You have not used it. A staff member with the task can replace or withdraw a grant the agent made. Grants are recorded in the credential record and not in the hash-chained audit log.",
+      "operator_step": "On an organization give a staff member the credentials task, then grant a credential as that member."
     },
     {
       "id": "W-0721",
@@ -31803,6 +31906,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Open Zabbix problems become an alert and one task for the owner; a resolved problem closes the task. UniFi devices show online or offline at /machines with a tree. MonitoringTest passes (10 tests). Remains: No real Zabbix or UniFi service has been read; every field name is unverified. Syslog is not built. A signal for an organization goes to its keeper only."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 follow-up merged and on Defiant. A signal for a source owned by an organization or a household goes to its officers or adults."
         }
       ],
       "build": "built_outside",
@@ -32020,6 +32127,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Seven short sounds made by a script in the repository. A device, media or screen action that worked plays the done sound and says nothing. An error plays the error sound, then one sentence. Settings per person and per room at /settings/voice-sounds. VoiceSoundsTest passes (12 tests); the voice program tests pass (37). Remains: It has not been heard on a display box. The voice program on the display box runs older code until its service is restarted. The car bar voice button still reads every reply aloud."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 follow-up merged and on Defiant. The car bar voice button now plays the sound and speaks only when the node says so."
         }
       ],
       "build": "built_outside",
@@ -32090,6 +32201,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. Seven modes as data: Home, Network, Dictation, Developer, Comms, Media, Studio, editable at /settings/assistant-modes. Saying a mode name changes the layout and the primed words. Only a top-priority alert may change the screen unasked. AssistantModesTest passes (7 tests). Remains: You have not seen a mode change on a screen. Whether the speech program on the box uses the primed words is not verified. A request such as \"turn on dark mode\" is now answered with the list of modes."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 follow-up merged and on Defiant. A request that ends in \"mode\" and names no known mode goes on to the next handler. A room has one default mode. Layout, tile, back, undo and mode are assistant tools for the typed path too. VoicePhraseOrderTest passes (10 tests)."
         }
       ],
       "build": "built_operator",
@@ -32195,6 +32310,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. One notifier with priorities P1, P2, P3; quiet hours, presence, dictation hold and flood collapse; a digest; a record of every delivery; settings at /settings/notifier. NotifierTest passes (16 tests). Remains: You have not seen it on a screen. Older notices (timers, messages, calls, tasks, routines) still use their own paths; the follow-up moves them. Presence is set by hand on the page."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 follow-up merged and on Defiant. The older notices now go through the notifier: timer and alarm rings, new messages, incoming calls, task reminders, civic clock reminders, accepted invitations, Matrix room notices and unspoken routine results. Presence can follow a Home Assistant person or tracker entity. A live call holds a P2. NotifierJoinTest passes (13 tests). Changed behaviour: a timer ring now reaches the phone during quiet hours unless the person turns that off; an accepted invitation waits for the digest."
         }
       ],
       "build": "built_operator",
@@ -32230,6 +32349,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. \"Tell me when\" and \"tell me if\" make a watch that the node itself checks. \"List my watches\" and \"cancel that watch\" work. A list at /settings/watches. VoiceWatchesTest passes (9 tests). Remains: No watch has run against a real device or monitoring service. Only Home Assistant entities and Zabbix measures can be watched."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 follow-up merged and on Defiant. A one-shot watch is claimed before its signal, so the poll and an event check raise one signal."
         }
       ],
       "build": "built_outside",
@@ -32370,6 +32493,10 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 12 merged and on Defiant. A page /display/box and a box service: list, mount read-only and eject USB drives with a notice; scan, pair, connect and forget Bluetooth devices. A guest cannot pair. DisplayBoxTest passes (7 tests); the box service tests pass (10). Remains: The box service is not installed on any box. Only devices that pair with no PIN work. A drive shows as a list of folders; files do not open or play from it yet."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 12 follow-up merged and on Defiant. A mounted drive is browsed in pages; a picture, video or sound file plays through a range stream from the box service; a file or folder is copied to the media folder as a resumable job with a free-space check; a Bluetooth device with a PIN is paired through the display. BoxFilesTest passes (7 tests); the box service tests pass. Remains: the box service is not installed on any box, and nothing was tried on real hardware."
         }
       ],
       "build": "built_outside",
@@ -32831,8 +32958,16 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added on the operator's word of 2026-12-13 (websites on a node, kinds of post, the AT Protocol, the final plan for his boxes)."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 13 merged and on Defiant. A page /workspace/routines/editor shows a routine as a chart of steps and as a list. Step kinds: use a tool, test a value and go one of two ways, wait, ask, keep a value, send a notice, stop. Starts: time and days, every N minutes, a button, a spoken phrase, an inbound hook address. A changing tool waits for an approval card. A test run changes nothing. A routine is saved to a file and brought in from a file. Owners are a person, a household or an organization. WorkflowEditorTest passes (10 tests). Remains: You have not used the page. Boxes are placed by the page and cannot be dragged. A routine of a household or an organization starts by voice only for the person who saved it last. A start from a notifier signal or a watch is not built."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "built_text": "A page /workspace/routines/editor shows a routine as a chart of steps and as a list. Step kinds: use a tool, test a value and go one of two ways, wait, ask, keep a value, send a notice, stop. Starts: time and days, every N minutes, a button, a spoken phrase, an inbound hook address. A changing tool waits for an approval card. A test run changes nothing. A routine is saved to a file and brought in from a file. Owners are a person, a household or an organization. WorkflowEditorTest passes (10 tests).",
+      "remains": "You have not used the page. Boxes are placed by the page and cannot be dragged. A routine of a household or an organization starts by voice only for the person who saved it last. A start from a notifier signal or a watch is not built.",
+      "operator_step": "Open /workspace/routines/editor, make a routine with a test step, and select Test run."
     },
     {
       "id": "W-0756",
