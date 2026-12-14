@@ -162,6 +162,8 @@ onMounted(load);
         <!-- The running workout -->
         <section class="app-setting-card" aria-labelledby="wkm-now">
             <h2 id="wkm-now">{{ t('c_personal.wkm_now_title') }}</h2>
+            <!-- Lane workout-mode (W-0628): the big screen for the TV and the phone. -->
+            <p><a class="btn btn--primary" href="/workspace/workouts/live">{{ t('c_personal.wkt_open_mode') }}</a></p>
             <template v-if="st.running">
                 <p><strong>{{ st.running.day_name }}</strong><span v-if="st.running.program_name" class="muted"> · {{ st.running.program_name }}</span></p>
                 <p class="muted">{{ t('c_personal.wkm_started_at', { when: when(st.running.started_at) }) }}</p>
@@ -343,6 +345,8 @@ onMounted(load);
                     <div class="muted">{{ t('c_personal.wkm_muscles') }}: {{ x.muscles || t('c_personal.wkm_not_given') }} · {{ t('c_personal.wkm_equipment') }}: {{ x.equipment || t('c_personal.wkm_not_given') }} · {{ t(`c_personal.wkm_measure_${x.measure}`) }}</div>
                     <p v-if="x.description">{{ x.description }}</p>
                     <p v-if="safeLink(x.link)"><a :href="safeLink(x.link)" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{{ t('c_personal.wkm_open_video') }}</a></p>
+                    <!-- Lane workout-mode (W-0630): the person's progress on this exercise. -->
+                    <p><a :href="`/workspace/workouts/exercises/${x.id}`">{{ t('c_personal.wkt_progress_link') }}</a></p>
                     <form v-if="canChange" class="cluster" @submit.prevent="saveLink(x)">
                         <Field :label="t('c_personal.wkm_link')" :hint="t('c_personal.wkm_link_hint')">
                             <template #control="{ id, describedBy }"><input :id="id" type="url" class="field-input" maxlength="500" placeholder="https://"

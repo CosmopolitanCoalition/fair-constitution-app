@@ -100,8 +100,10 @@ class VoiceCommands
     /** Spoken tasks, routines by name, and text messages. Each lives in its own class. */
     private function more(string $uid, string $t): ?string
     {
-        // Lane timers (W-0623): timer and alarm commands come first, so "stop" silences a ringing timer before it reaches the player.
-        return app(\App\Services\Timers\SpokenTimers::class)->handle($uid, $t, $this->tz)
+        // Lane workout-mode (W-0629): "done", "next" and "pause" act on the speaker's live workout first. With none they go on.
+        // Lane timers (W-0623): timer and alarm commands come next, so "stop" silences a ringing timer before it reaches the player.
+        return (\App\Services\Workouts\SpokenWorkout::act($t) !== null ? app(\App\Services\Workouts\SpokenWorkout::class)->handle($uid, $t) : null)
+            ?? app(\App\Services\Timers\SpokenTimers::class)->handle($uid, $t, $this->tz)
             ?? app(SpokenTasks::class)->handle($uid, $t, $this->tz) ?? app(SpokenRoutines::class)->handle($uid, $t, $this->tz) ?? app(SpokenTexts::class)->handle($uid, $t);
     }
 

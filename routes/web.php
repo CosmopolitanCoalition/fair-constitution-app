@@ -714,6 +714,16 @@ Route::middleware('auth')->prefix('workspace/workouts')->group(function () {
     Route::post('/sessions/{id}/finish', [$wk, 'finishSession'])->whereUuid('id')->middleware('throttle:30,1,wkm-sess-finish')->name('workspace.workouts.sessions.finish');
     Route::delete('/sessions/{id}', [$wk, 'destroySession'])->whereUuid('id')->middleware('throttle:30,1,wkm-sess-delete')->name('workspace.workouts.sessions.destroy');
 });
+// Lane workout-mode (W-0628, W-0630): workout mode on the TV and the phone (one live workout, its steps) and the progress page of one exercise.
+Route::middleware('auth')->prefix('workspace/workouts')->group(function () {
+    $wm = \App\Http\Controllers\Personal\WorkoutModeController::class;
+    Route::get('/live', [$wm, 'page'])->name('workspace.workouts.live');
+    Route::get('/live/state', [$wm, 'state'])->middleware('throttle:240,1,wkt-live-state')->name('workspace.workouts.live.state');
+    Route::post('/live/start', [$wm, 'start'])->middleware('throttle:30,1,wkt-live-start')->name('workspace.workouts.live.start');
+    Route::post('/live/act', [$wm, 'act'])->middleware('throttle:240,1,wkt-live-act')->name('workspace.workouts.live.act');
+    Route::get('/exercises/{id}', [$wm, 'exercise'])->whereUuid('id')->name('workspace.workouts.exercise');
+    Route::get('/exercises/{id}/progress', [$wm, 'progress'])->whereUuid('id')->middleware('throttle:60,1,wkt-progress')->name('workspace.workouts.exercise.progress');
+});
 
 // Routines: a person's own named lists of steps. The page, the saves and the run button.
 Route::middleware('auth')->prefix('workspace/routines')->group(function () {
