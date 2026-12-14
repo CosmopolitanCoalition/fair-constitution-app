@@ -53,17 +53,19 @@ class Memories
 
     /**
      * Every memory of this person, opened. Pinned first, then newest first.
+     * With $withTurn the source turn of each memory is opened too (the page). Other reads leave it
+     * closed, so a model turn does not open a second sealed value for every stored memory.
      *
      * @return list<array{id: string, text: string, readable: bool, kind: string, source: string, status: string, pinned: bool, confidence: int, used_count: int, last_used_at: ?string, created_at: ?string, said: ?string}>
      */
-    public function all(string $uid, ?string $status = null): array
+    public function all(string $uid, ?string $status = null, bool $withTurn = false): array
     {
         $q = DB::table('assistant_memories')->where('user_id', $uid);
         if ($status !== null) {
             $q->where('status', $status);
         }
 
-        return $q->orderByDesc('pinned')->orderByDesc('created_at')->orderBy('id')->limit(self::MAX)->get()->map(fn ($r) => $this->present($r))->all();
+        return $q->orderByDesc('pinned')->orderByDesc('created_at')->orderBy('id')->limit(self::MAX)->get()->map(fn ($r) => $this->present($r, $withTurn))->all();
     }
 
     /**
@@ -313,11 +315,11 @@ class Memories
             return null;
         }
         $off = 'Memory is switched off. You can switch it on under Settings, Memory.';
-        if ($shared && $ask['act'] !== 'know') {
-            return MemoryRules::SHARED;
-        }
         switch ($ask['act']) {
             case 'remember':
+                if ($shared) {
+                    return MemoryRules::SHARED;
+                }
                 if (! $this->enabled($uid)) {
                     return $off;
                 }
@@ -341,6 +343,9 @@ class Memories
                 if (! $last) {
                     // Lane context-memory (W-0558): "forget that" with nothing waiting forgets the memory kept last, within the same time.
                     if (preg_match('/^(?:please\s+)?forget\s+(?:that|this)[.!?\s]*$/iu', trim($message))) {
+                        if ($shared) {
+                            return MemoryRules::SHARED;
+                        }
                         $newest = DB::table('assistant_memories')->where('user_id', $uid)->where('status', 'kept')
                             ->where('created_at', '>=', now()->subMinutes(self::ANSWER_MINUTES))->orderByDesc('created_at')->first();
                         if (! $newest) {
@@ -353,6 +358,9 @@ class Memories
 
                     // Nothing waits for an answer, so these words mean something else.
                     return null;
+                }
+                if ($shared) {
+                    return MemoryRules::SHARED;
                 }
                 if ($ask['act'] === 'decline') {
                     $this->delete($uid, (string) $last->id);
@@ -369,6 +377,9 @@ class Memories
                 if (KeywordRecall::words($ask['rest']) === []) {
                     // "Forget about it" names no subject. It is not a memory request.
                     return null;
+                }
+                if ($shared) {
+                    return MemoryRules::SHARED;
                 }
                 $gone = $this->forget($uid, $ask['rest']);
                 if ($gone['deleted'] !== []) {
@@ -455,7 +466,7 @@ class Memories
     }
 
     /** A stored row, opened for its owner. A row that cannot be opened shows no text and can still be deleted. */
-    private function present(object $row): array
+    private function present(object $row, bool $withTurn = false): array
     {
         $text = null;
         try {
@@ -471,7 +482,7 @@ class Memories
             'last_used_at' => $row->last_used_at ? (string) $row->last_used_at : null,
             'created_at' => $row->created_at ? (string) $row->created_at : null,
             // Lane context-memory (W-0558): the words the memory came from, when they were kept.
-            'said' => MemoryRules::openTurn($row),
+            'said' => $withTurn ? MemoryRules::openTurn($row) : null,
         ];
     }
 

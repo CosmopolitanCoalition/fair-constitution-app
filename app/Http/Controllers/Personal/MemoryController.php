@@ -127,7 +127,7 @@ class MemoryController extends Controller
     {
         return [
             'enabled' => $this->memories->enabled($this->uid($r)),
-            'memories' => $this->memories->all($this->uid($r)),
+            'memories' => $this->memories->all($this->uid($r), null, true),
             'limit' => Memories::MAX,
             'recall' => Memories::RECALL,
             // Lane context-memory (W-0558): the kinds kept without asking.
