@@ -166,7 +166,7 @@ class OutsidePostQueueTest extends TestCase
         return (string) $this->actingAs($u)->postJson('/workspace/posts', $body)->assertOk()->json('id');
     }
 
-    private function post(string $id): object
+    private function postRow(string $id): object
     {
         return DB::table('outside_posts')->where('id', $id)->first();
     }
@@ -192,8 +192,8 @@ class OutsidePostQueueTest extends TestCase
             'attachments' => [['source' => 'project', 'item_id' => $iid]], 'publish_at' => $at(2)]);
         $three = $this->draft($ann, ['platform' => 'mastodon', 'account_kind' => 'connection', 'account_ref' => 'mastodon', 'body' => 'Third post', 'publish_at' => $at(3)]);
         foreach ([$one, $two, $three] as $id) {
-            $this->assertSame('draft', $this->post($id)->state);
-            $this->assertSame([], json_decode($this->post($id)->problems, true));
+            $this->assertSame('draft', $this->postRow($id)->state);
+            $this->assertSame([], json_decode($this->postRow($id)->problems, true));
         }
 
         // The queue lists the three posts with their state.
@@ -204,8 +204,8 @@ class OutsidePostQueueTest extends TestCase
 
         // Only the second post is approved. The first is forced into "approved" with no approval: the sender must refuse it.
         $this->actingAs($ann)->postJson("/workspace/posts/$two/approve")->assertOk()->assertJsonPath('post.state', 'approved');
-        $this->assertSame($ann->id, $this->post($two)->approved_by);
-        $this->assertNotNull($this->post($two)->approved_at);
+        $this->assertSame($ann->id, $this->postRow($two)->approved_by);
+        $this->assertNotNull($this->postRow($two)->approved_at);
         DB::table('outside_posts')->where('id', $one)->update(['state' => 'approved']);
 
         // Before its time nothing goes out.
@@ -221,11 +221,11 @@ class OutsidePostQueueTest extends TestCase
         $this->assertSame(1, $this->mastodon->calls);
         $this->assertSame($two, $this->mastodon->sent[0]['id']);
         $this->assertSame(1, $this->mastodon->sent[0]['files']);
-        $sent = $this->post($two);
+        $sent = $this->postRow($two);
         $this->assertSame('sent', $sent->state);
         $this->assertSame('fake-1', $sent->outside_id);
-        $this->assertNotSame('sent', $this->post($one)->state);
-        $this->assertSame('draft', $this->post($three)->state);
+        $this->assertNotSame('sent', $this->postRow($one)->state);
+        $this->assertSame('draft', $this->postRow($three)->state);
         // The content project of the clip has its published mark.
         $this->assertNotNull(DB::table('media_projects')->where('id', $pid)->value('published_at'));
         $this->assertTrue(DB::table('outside_post_events')->where('post_id', $two)->where('act', 'approved')->where('actor_id', $ann->id)->exists());
@@ -248,7 +248,7 @@ class OutsidePostQueueTest extends TestCase
 
         // An edit removes the approval. The post waits again.
         $this->actingAs($ann)->patchJson("/workspace/posts/$id", ['body' => 'Hello again'])->assertOk()->assertJsonPath('post.state', 'waiting');
-        $row = $this->post($id);
+        $row = $this->postRow($id);
         $this->assertNull($row->approved_by);
         $this->assertNull($row->approved_at);
         $this->assertTrue(DB::table('outside_post_events')->where('post_id', $id)->where('act', 'approval_removed')->exists());
@@ -261,7 +261,7 @@ class OutsidePostQueueTest extends TestCase
         DB::table('outside_posts')->where('id', $id)->update(['body' => 'Something nobody approved']);
         $this->due();
         $this->assertSame(0, $this->mastodon->calls);
-        $row = $this->post($id);
+        $row = $this->postRow($id);
         $this->assertSame('waiting', $row->state);
         $this->assertNull($row->approved_by);
 
@@ -272,8 +272,8 @@ class OutsidePostQueueTest extends TestCase
         $this->actingAs($op)->postJson('/workspace/posts/rules/mastodon', ['rules' => ['text_max' => 5]])->assertOk();
         $this->due();
         $this->assertSame(0, $this->mastodon->calls);
-        $this->assertSame('failed', $this->post($id)->state);
-        $this->assertStringContainsString('The text has 11 characters. Mastodon takes at most 5.', (string) $this->post($id)->failure);
+        $this->assertSame('failed', $this->postRow($id)->state);
+        $this->assertStringContainsString('The text has 11 characters. Mastodon takes at most 5.', (string) $this->postRow($id)->failure);
         // Only the node operator changes the rules.
         $this->actingAs($ann)->postJson('/workspace/posts/rules/mastodon', ['rules' => ['text_max' => 900]])->assertForbidden();
     }
@@ -305,9 +305,9 @@ class OutsidePostQueueTest extends TestCase
         $this->assertContains('X does not take the file format .bmp (photo.bmp). It takes: jpg, jpeg, png, gif, webp, mp4, mov.', $both);
 
         // A problem is kept on the saved draft, and the draft cannot be approved.
-        $this->assertContains('The text has 300 characters. X takes at most 280.', json_decode($this->post($long)->problems, true));
-        $this->assertSame('draft', $this->post($long)->state);
-        $this->assertSame('draft', $this->post($png)->state);
+        $this->assertContains('The text has 300 characters. X takes at most 280.', json_decode($this->postRow($long)->problems, true));
+        $this->assertSame('draft', $this->postRow($long)->state);
+        $this->assertSame('draft', $this->postRow($png)->state);
         $this->travelTo(now()->addHours(2));
         $this->due();
         $this->assertSame(0, $this->x->calls);
@@ -338,8 +338,8 @@ class OutsidePostQueueTest extends TestCase
         $this->actingAs($bo)->postJson("/workspace/posts/$id/approve")->assertForbidden();
         $this->actingAs($cy)->postJson("/workspace/posts/$id/approve")->assertNotFound();
         $this->actingAs($cy)->getJson('/workspace/posts/data?owner='.$org)->assertNotFound();
-        $this->assertSame('waiting', $this->post($id)->state);
-        $this->assertNull($this->post($id)->approved_by);
+        $this->assertSame('waiting', $this->postRow($id)->state);
+        $this->assertNull($this->postRow($id)->approved_by);
         $this->travelTo(now()->addHours(2));
         $this->due();
         $this->assertSame(0, $this->mastodon->calls);
@@ -349,8 +349,8 @@ class OutsidePostQueueTest extends TestCase
         $this->due();
         $this->assertSame(1, $this->mastodon->calls);
         $this->assertSame($cred, $this->mastodon->sent[0]['account']);
-        $this->assertSame('sent', $this->post($id)->state);
-        $this->assertSame($ann->id, $this->post($id)->approved_by);
+        $this->assertSame('sent', $this->postRow($id)->state);
+        $this->assertSame($ann->id, $this->postRow($id)->approved_by);
     }
 
     public function test_a_failed_send_retries_up_to_the_limit_and_then_stops(): void
@@ -367,7 +367,7 @@ class OutsidePostQueueTest extends TestCase
         $this->travelTo(now()->addMinutes(2));
         $this->due();
         $this->assertSame(1, $this->mastodon->calls);
-        $row = $this->post($id);
+        $row = $this->postRow($id);
         $this->assertSame('approved', $row->state);
         $this->assertSame(1, (int) $row->attempts);
         $this->assertStringContainsString('Try 1 of 3', (string) $row->failure);
@@ -381,7 +381,7 @@ class OutsidePostQueueTest extends TestCase
         $this->travelTo(now()->addMinutes(11));
         $this->due();
         $this->assertSame(3, $this->mastodon->calls);
-        $row = $this->post($id);
+        $row = $this->postRow($id);
         $this->assertSame('failed', $row->state);
         $this->assertSame('The post did not go after 3 tries: The test platform did not answer.', $row->failure);
 

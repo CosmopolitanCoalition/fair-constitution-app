@@ -20,7 +20,10 @@ final class PostResult
     /** The platform took the post. $url is the public address of the post, when the platform gives one. */
     public static function sent(string $outsideId, ?string $url = null): self
     {
-        return new self(true, mb_substr($outsideId, 0, 200), $url !== null ? mb_substr($url, 0, 500) : null, null, false);
+        // The page shows the address as a link. Only a web address is kept, so a "javascript:" address never reaches it.
+        $url = $url !== null && preg_match('#^https?://#i', $url) && mb_strlen($url) <= 500 ? $url : null;
+
+        return new self(true, mb_substr($outsideId, 0, 200), $url, null, false);
     }
 
     /** The post did not go. The sentence is shown to the owner. It never holds a key, a token or an account name. */

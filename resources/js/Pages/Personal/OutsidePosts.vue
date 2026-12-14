@@ -373,14 +373,14 @@ async function resetRules(p) {
 
 <style scoped>
 .opq-bar { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: end; margin-bottom: 1rem; }
-.opq-files { border: 1px solid var(--border, rgba(127, 127, 127, 0.3)); border-radius: 0.4rem; padding: 0.75rem; display: grid; gap: 0.5rem; }
+.opq-files { border: 1px solid var(--border); border-radius: 0.4rem; padding: 0.75rem; display: grid; gap: 0.5rem; }
 .opq-items, .opq-posts, .opq-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .opq-day h4 { margin: 1rem 0 0.5rem; }
-.opq-post { padding: 0.6rem 0.75rem; border-radius: 0.4rem; background: var(--surface-1, rgba(127, 127, 127, 0.1)); display: grid; gap: 0.35rem; }
+.opq-post { padding: 0.6rem 0.75rem; border-radius: 0.4rem; background: var(--surface-2); display: grid; gap: 0.35rem; }
 .opq-post-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .opq-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-.opq-over { color: var(--danger, inherit); }
-.opq-state--failed { border-color: var(--danger, currentColor); }
-.opq-state--sent { border-color: var(--success, currentColor); }
+.opq-over { color: var(--danger); }
+.opq-state--failed { border-color: var(--danger); }
+.opq-state--sent { border-color: var(--status-success); }
 [data-device='tv'] .opq-post { font-size: 1.2rem; padding: 1rem; }
 </style>
