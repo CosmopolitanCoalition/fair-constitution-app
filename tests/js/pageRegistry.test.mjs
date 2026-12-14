@@ -118,6 +118,8 @@ const NOT_PAGES = new Set([
     '/workspace/music/state', '/workspace/music/search', '/workspace/music/queue',
     // Lane workout-model (W-0627): the state is a data read of the workouts page.
     '/workspace/workouts/state',
+    // Fleet 9: data reads of the connections page and of the assistant drawer.
+    '/connections/scopes', '/assistant-conversation/upkeep',
     // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
     '/workspace/workouts/live/state',
     '/node/health/measure', '/node/choices', '/node/links', '/node/connect', '/node/offers', '/reach-check',
@@ -269,7 +271,7 @@ test('each menu is made from the rows', () => {
         assert.equal(new Set(list).size, list.length);
     }
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 15);
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 16);
     assert.equal(SETTINGS_NAV.length, 36);
     assert.equal(SETTINGS_NAV.filter((item) => item.operator).length, 8);
 });

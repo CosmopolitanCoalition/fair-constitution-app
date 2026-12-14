@@ -87,7 +87,7 @@ async function copy() {
 </script>
 
 <template>
-    <NodeFrame page="" :title="t('c_personal.pty_title')">
+    <NodeFrame page="node-parity" :title="t('c_personal.pty_title')">
         <template #intro>{{ t('c_personal.pty_intro') }}</template>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>

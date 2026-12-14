@@ -71,8 +71,6 @@ const PAGE_ROWS = [
     { id: 'workspace-phone', label: 'Phone', icon: 'users', href: '/workspace/phone', area: 'workspace' },
     { id: 'workspace-media', label: 'Media', icon: 'globe', href: '/workspace/media', area: 'workspace' },
     { id: 'workspace-music', label: 'Music', icon: 'globe', href: '/workspace/music', area: 'workspace', labelKey: 'c_personal.mus_title' },
-    // Lane workout-model (W-0627): programs, the exercise list and the person's own sessions.
-    { id: 'workspace-workouts', label: 'Workouts', icon: 'globe', href: '/workspace/workouts', area: 'workspace', labelKey: 'c_personal.wkm_title' },
     { id: 'workspace-timers', label: 'Timers and alarms', icon: 'clock', href: '/workspace/timers', area: 'workspace', labelKey: 'c_personal.tmr_title' },
     // Lanes workout-model (W-0625) and workout-mode (W-0628): the workouts page and workout mode for the TV and the phone.
     { id: 'workspace-workouts', label: 'Workouts', icon: 'list-checks', href: '/workspace/workouts', area: 'workspace', labelKey: 'c_personal.wkm_title' },
@@ -125,6 +123,7 @@ const PAGE_ROWS = [
     { id: 'node-data', label: 'Datastores and permissions', icon: 'lock', href: '/node/data', area: 'mynode' },
     { id: 'node-sharing', label: 'Links and peers', icon: 'users', href: '/node/sharing', area: 'mynode' },
     { id: 'node-bundles', label: 'Tools to add', icon: 'plus', href: '/node/bundles', area: 'mynode' },
+    { id: 'node-parity', label: 'Home assistant parity', icon: 'list-checks', href: '/node/parity', area: 'mynode', labelKey: 'c_personal.pty_title' },
     { id: 'node-assistant', label: 'Assistant', icon: 'message-square', href: '/node/assistant', area: 'mynode' },
     { id: 'node-assistant-start', label: 'Meet your assistant', icon: 'message-square', href: '/node/assistant/start', area: 'mynode', labelKey: 'c_personal.prg_node_assistant_start', sitemap: false },
     { id: 'node-assistant-shared', label: 'Assistant for everyone', icon: 'users', href: '/node/assistant/shared', area: 'mynode', labelKey: 'c_personal.afl_nav' },
