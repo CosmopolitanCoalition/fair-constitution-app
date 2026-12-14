@@ -81,15 +81,9 @@ class AtlasController extends Controller
             'ctas' => $this->ctas($domains),
             'directory' => $this->directory(),
 
-            // The page's one mutating control. Until the opt-in write path
-            // exists the button renders honestly unavailable rather than
-            // pretending: opt-out is the default and nothing here fakes it.
-            'optIn' => [
-                'available' => false,
-                'on' => false,
-                'url' => null,
-                'note' => __('Putting yourself on the map is not wired up yet. When it is, you will appear as a single approximate, nameless pixel — and never before you ask.'),
-            ],
+            // Lane atlas-boot (W-0693): the page's one mutating control. A signed-in
+            // person puts one nameless point on the map and takes it off again.
+            'optIn' => app(\App\Services\Atlas\AtlasOptInState::class)->forViewer(Auth::id() === null ? null : (string) Auth::id()),
             'privacy' => [
                 'note' => __('Appearing on the map is opt-in. A person shows as a single pixel snapped to a coarse grid — an approximate place, never a real coordinate, never a name. Where you actually are is private, like a ballot.'),
                 'rails' => [
@@ -304,8 +298,8 @@ class AtlasController extends Controller
      * not be attempted.
      *
      * The planet itself is not a dot on its own map, so `adm_level = 0` never
-     * plots. People are opt-in only, and there is no opt-in store yet, so the
-     * people layer is legitimately empty — the default is off, not on.
+     * plots. People are opt-in only: the default is off, and the people layer
+     * holds merged cell counts from the opt-in store (lane atlas-boot).
      *
      * @return array<string,list<mixed>>
      */
@@ -330,16 +324,17 @@ class AtlasController extends Controller
             ->values()
             ->all();
 
+        // Lane atlas-boot (W-0693): organizations and nodes show only when their
+        // owner listed them, and people only as merged counts per coarse cell.
+        // Each read is a small capped table, never the people or the peers' internals.
+        $people = app(\App\Services\Atlas\AtlasPeople::class)->layer();
+
         return [
             'places' => $places,
-            // Organizations keep no coordinate of their own yet, and a peer node
-            // carries none at all (`federation_peers` has no geometry). Both
-            // layers therefore render honestly EMPTY rather than guessing a
-            // position — a made-up pin on a map about orientation would be the
-            // one thing this surface must not do. The toggles still show, at 0.
-            'orgs' => [],
-            'people' => [],
-            'nodes' => [],
+            'orgs' => app(\App\Services\Atlas\AtlasPoints::class)->organizations(),
+            'people' => $people['points'],
+            'peopleCount' => $people['people'],
+            'nodes' => app(\App\Services\Atlas\AtlasPoints::class)->nodes(),
         ];
     }
 

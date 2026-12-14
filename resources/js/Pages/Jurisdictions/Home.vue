@@ -24,6 +24,8 @@ import Card from '@/Components/Ui/Card.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Stat from '@/Components/Ui/Stat.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
+// Lane atlas-boot (W-0721): the notice of a place whose boot moved to the front.
+import BootFrontNotice from '@/Components/Map/BootFrontNotice.vue';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n({ useScope: 'global' });
@@ -47,6 +49,7 @@ const props = defineProps({
     children_preview: { type: Array, default: () => [] },
     tools: { type: Array, default: () => [] },
     map_href: { type: String, required: true },
+    boot: { type: Object, default: null },
 });
 
 const j = computed(() => props.jurisdiction);
@@ -104,6 +107,7 @@ const fmt = (n) => localeFmt.number(Number(n ?? 0));
             <JurisdictionRail :place="railPlace" :tools="tools" />
 
             <div class="stack place-body">
+                <BootFrontNotice v-if="boot && ['waiting', 'starting', 'review'].includes(boot.state)" :boot="boot" :place-id="String(j.id)" />
                 <Card as="section" :title="t('places.legislative_maps')" class="place-maps">
                     <p class="gloss">{{ legislature_id ? t('places.map_intro') : t('places.parent_map_hint') }}</p>
                     <div class="cluster">

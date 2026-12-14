@@ -175,7 +175,7 @@ class ReachDocument
         $now = now()->timestamp;
         $ttl = max(60, (int) config('cga.reach.document_ttl_seconds', 86400));
 
-        return [
+        $document = [
             'protocol' => self::PROTOCOL,
             'version' => self::VERSION,
             'server_id' => $this->identity->serverId(),
@@ -187,6 +187,13 @@ class ReachDocument
             'issued_at' => $now,
             'expires_at' => $now + $ttl,
         ];
+        // Lane atlas-boot (W-0693): a node its operator listed on the Atlas carries its coarse map point.
+        $mapPoint = app(\App\Services\Atlas\AtlasPoints::class)->ownNodePoint();
+        if ($mapPoint !== null) {
+            $document['map_point'] = $mapPoint;
+        }
+
+        return $document;
     }
 
     /**
@@ -327,7 +334,7 @@ class ReachDocument
             return $no('not_yet_valid');
         }
 
-        return ['document' => [
+        $opened = [
             'server_id' => $expectedServerId,
             'name' => self::normalizeName(is_string($doc['name'] ?? null) ? $doc['name'] : null),
             'addresses' => $this->cleanAddresses($doc['addresses'] ?? []),
@@ -335,7 +342,14 @@ class ReachDocument
             'peers' => $this->cleanPeers($doc['peers'] ?? []),
             'issued_at' => (int) ($doc['issued_at'] ?? 0),
             'expires_at' => (int) $doc['expires_at'],
-        ], 'reason' => null];
+        ];
+        // Lane atlas-boot (W-0693): keep a listed node's map point only when it is two numbers in range.
+        $mapPoint = \App\Services\Atlas\AtlasPoints::cleanPoint($doc['map_point'] ?? null);
+        if ($mapPoint !== null) {
+            $opened['map_point'] = $mapPoint;
+        }
+
+        return ['document' => $opened, 'reason' => null];
     }
 
     /**
@@ -392,6 +406,8 @@ class ReachDocument
                 'addresses' => $document['addresses'] ?? [],
                 'read_at' => now()->toIso8601String(),
                 'issued_at' => (int) ($document['issued_at'] ?? 0),
+                // Lane atlas-boot (W-0693): the peer's Atlas point, null when it did not list itself.
+                'map_point' => \App\Services\Atlas\AtlasPoints::cleanPoint($document['map_point'] ?? null),
             ];
             // W-0613 (first-run-links): the checked document names the address the peer answers
             // at now. The next delivery to the peer goes there. A document made before the one

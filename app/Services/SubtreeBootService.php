@@ -95,6 +95,11 @@ class SubtreeBootService
                     // Root (no parent row in the pile) or a parent that is done.
                     $q->whereNull('p.id')->orWhereIn('p.status', ['done', 'review']);
                 })
+                // Lane atlas-boot (W-0721): a place someone opened (boost_at stamped by
+                // BootFront) is taken first, the oldest stamp first, then depth and name.
+                ->when($this->hasBoost(), fn ($q) => $q
+                    ->orderByRaw('case when b.boost_at is null then 1 else 0 end')
+                    ->orderBy('b.boost_at'))
                 ->orderBy('b.depth')
                 ->orderBy('b.slug')
                 ->lockForUpdate()
@@ -131,6 +136,22 @@ class SubtreeBootService
                 'claim_token'     => $token,
             ];
         });
+    }
+
+    /** Lane atlas-boot (W-0721): true when the pile has the boost_at column. Read once per service. */
+    private ?bool $boost = null;
+
+    private function hasBoost(): bool
+    {
+        if ($this->boost === null) {
+            try {
+                $this->boost = \Illuminate\Support\Facades\Schema::hasColumn('subtree_boot_items', 'boost_at');
+            } catch (\Throwable) {
+                $this->boost = false;
+            }
+        }
+
+        return $this->boost;
     }
 
     /**
