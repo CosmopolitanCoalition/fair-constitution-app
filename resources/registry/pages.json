@@ -19,6 +19,7 @@
     {"id":"workspace-content","href":"/workspace/content","label":"Content projects","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["content projects","workspace content","content"]},
     {"id":"workspace-content-glossary","href":"/workspace/content/glossary","label":"Translation glossary","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["translation glossary","workspace content glossary","content glossary"]},
     {"id":"workspace-content-board","href":"/workspace/content/board","label":"Content board","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["content board","workspace content board"]},
+    {"id":"workspace-posts","href":"/workspace/posts","label":"Outside posts","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["outside posts","workspace posts"]},
     {"id":"workspace-media-details","href":"/workspace/media/details","label":"Media details","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["media details","workspace media details"]},
     {"id":"workspace-jarvis","href":"/workspace/jarvis","label":"Jarvis","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["assistant","chat with the assistant","jarvis","workspace jarvis"]},
     {"id":"workspace-questions","href":"/workspace/questions","label":"Questions","area":"workspace","kit":"individual","operator":false,"sandbox":false,"spoken":["questions","workspace questions"]},

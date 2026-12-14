@@ -80,6 +80,7 @@ const PAGE_ROWS = [
     // Lane text-translation (W-0637): the glossary of an owner that translation of captions and transcripts uses.
     { id: 'workspace-content-glossary', label: 'Translation glossary', icon: 'file-text', href: '/workspace/content/glossary', area: 'workspace', labelKey: 'c_personal.ttr_glossary_title' },
     { id: 'workspace-content-board', label: 'Content board', icon: 'list-checks', href: '/workspace/content/board', area: 'workspace', labelKey: 'c_personal.cbd_title' },
+    { id: 'workspace-posts', label: 'Outside posts', icon: 'list-checks', href: '/workspace/posts', area: 'workspace', labelKey: 'c_personal.opq_title' },
     { id: 'workspace-media-details', label: 'Media details', icon: 'globe', href: '/workspace/media/details', area: 'workspace', labelKey: 'c_personal.mdt_title' },
     { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
     { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },

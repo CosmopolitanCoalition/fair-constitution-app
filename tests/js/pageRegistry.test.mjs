@@ -132,6 +132,8 @@ const NOT_PAGES = new Set([
     '/dev/users', '/dev/playtest/state', '/dev/scenario/state',
     // Lane body-homes (W-0624): the menu entries of households and organizations, as data.
     '/homes/menu',
+    // Lane post-queue (W-0642): the content project files an outside post can carry, a data read of the outside posts page.
+    '/workspace/posts/files',
 ]);
 
 /* Two kinds of address are data by their place, so they need no line above:

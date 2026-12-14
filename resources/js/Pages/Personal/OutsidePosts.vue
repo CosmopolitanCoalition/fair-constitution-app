@@ -1,0 +1,386 @@
+<script setup>
+/**
+ * Lane post-queue (W-0642, W-0644). Outside posts.
+ *
+ * A post goes to one outside account of its owner: you, or an organization you belong to. It has
+ * a text, optional files, a time, and a state. Nothing goes out without an approval of that one
+ * post: yours, or for an organization an officer's. A change after the approval removes it.
+ * The check names every problem at once, by the rules of the platform. The queue is listed by day.
+ * The node operator changes the rules of a platform at the end of the page.
+ */
+import { computed, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
+import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import Btn from '@/Components/Ui/Btn.vue';
+import Field from '@/Components/Ui/Field.vue';
+import { csrfFetch } from '@/lib/csrf';
+import { opqByDay, opqDataUrl, opqIsoFromLocal, opqLocalInput, opqTextLeft } from '@/lib/outsidePosts.js';
+
+const props = defineProps({ queue: Object, owners: Array, is_operator: Boolean });
+const { t, locale } = useI18n();
+const queue = ref(props.queue || { posts: [], accounts: [], platforms: [] });
+const owner = ref(props.queue?.owner || 'me');
+const error = ref(''), notice = ref(''), busy = ref(false);
+const problems = ref([]);
+const editing = ref(null);
+const projectItems = ref([]);
+const pathInput = ref('');
+const blank = () => ({ account: '', body: '', fields: {}, attachments: [], publish_local: '' });
+const form = ref(blank());
+
+const ownerChoices = computed(() => (props.owners || []).map(o => ({ value: o.owner, label: o.owner === 'me' ? t('c_personal.opq_owner_me') : o.name })));
+const accounts = computed(() => queue.value.accounts || []);
+const platforms = computed(() => queue.value.platforms || []);
+const chosenAccount = computed(() => accounts.value.find(a => `${a.kind}:${a.ref}` === form.value.account) || null);
+const platform = computed(() => platforms.value.find(p => p.key === chosenAccount.value?.platform) || null);
+const rules = computed(() => platform.value?.rules || null);
+const textLeft = computed(() => opqTextLeft(form.value.body, rules.value, form.value.attachments.length));
+const days = computed(() => opqByDay(queue.value.posts));
+const accountLabel = p => accounts.value.find(a => a.kind === p.account_kind && a.ref === p.account_ref)?.label || p.platform_name;
+const timeText = iso => (iso ? new Date(iso).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' }) : t('c_personal.opq_no_time'));
+const dayText = day => (day ? new Date(`${day}T12:00:00`).toLocaleDateString(locale.value, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : t('c_personal.opq_no_time'));
+
+async function call(url, method = 'GET', body = null) {
+    const opts = { method, headers: { Accept: 'application/json' }, credentials: 'same-origin' };
+    if (body !== null) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    const r = method === 'GET' ? await fetch(url, opts) : await csrfFetch(url, opts);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+        problems.value = j.problems || [];
+        throw new Error(j.message || t('c_personal.opq_load_failed'));
+    }
+    return j;
+}
+
+async function load() {
+    try {
+        const j = await call(opqDataUrl(owner.value));
+        queue.value = j.queue || queue.value;
+        error.value = '';
+    } catch (e) { error.value = e.message; }
+}
+
+function chooseOwner() {
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+        const q = owner.value && owner.value !== 'me' ? `?owner=${encodeURIComponent(owner.value)}` : '';
+        window.history.replaceState(window.history.state, '', `/workspace/posts${q}`);
+    }
+    startNew();
+    projectItems.value = [];
+    load();
+}
+
+function payload() {
+    const a = chosenAccount.value;
+    return {
+        owner: owner.value,
+        platform: a?.platform || null,
+        account_kind: a?.kind || null,
+        account_ref: a?.ref || null,
+        body: form.value.body,
+        fields: form.value.fields,
+        attachments: form.value.attachments.map(f => (f.source === 'project' ? { source: 'project', item_id: f.item_id } : { source: 'folder', path: f.path })),
+        publish_at: opqIsoFromLocal(form.value.publish_local),
+    };
+}
+
+function startNew() {
+    editing.value = null;
+    form.value = blank();
+    problems.value = [];
+}
+
+function startEdit(p) {
+    editing.value = p.id;
+    form.value = {
+        account: p.account_kind && p.account_ref ? `${p.account_kind}:${p.account_ref}` : '',
+        body: p.body || '',
+        fields: { ...(p.fields || {}) },
+        attachments: (p.attachments || []).map(f => ({ ...f })),
+        publish_local: opqLocalInput(p.publish_at),
+    };
+    problems.value = p.problems || [];
+    if (typeof window !== 'undefined') window.scrollTo?.({ top: 0, behavior: 'smooth' });
+}
+
+async function save() {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const j = editing.value
+            ? await call(`/workspace/posts/${editing.value}`, 'PATCH', payload())
+            : await call('/workspace/posts', 'POST', payload());
+        const post = j.post || null;
+        problems.value = post?.problems || [];
+        if (post) editing.value = post.id;
+        notice.value = t('c_personal.opq_saved');
+        await load();
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+
+async function check() {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const j = await call('/workspace/posts/check', 'POST', payload());
+        problems.value = j.problems || [];
+        if (!problems.value.length) notice.value = t('c_personal.opq_check_ok');
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+
+async function act(p, what) {
+    busy.value = true; error.value = ''; notice.value = ''; problems.value = [];
+    try {
+        await call(`/workspace/posts/${p.id}/${what}`, 'POST', {});
+        notice.value = t(`c_personal.opq_done_${what}`);
+        if (editing.value === p.id) startNew();
+        await load();
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+
+async function loadItems() {
+    try {
+        const q = owner.value && owner.value !== 'me' ? `?owner=${encodeURIComponent(owner.value)}` : '';
+        const j = await call(`/workspace/posts/files${q}`);
+        projectItems.value = j.items || [];
+    } catch (e) { error.value = e.message; }
+}
+
+function addItem(item) {
+    if (form.value.attachments.some(f => f.item_id === item.item_id)) return;
+    form.value.attachments.push({ source: 'project', item_id: item.item_id, name: item.name, kind: item.kind });
+}
+
+function addPath() {
+    const path = pathInput.value.trim();
+    if (!path) return;
+    form.value.attachments.push({ source: 'folder', path, name: path.split('/').pop() });
+    pathInput.value = '';
+}
+
+function removeFile(i) { form.value.attachments.splice(i, 1); }
+
+// The platform rules. Only the node operator changes them.
+const ruleEdit = ref(null);
+const ruleForm = ref({});
+
+function editRules(p) {
+    ruleEdit.value = p.key;
+    const r = p.rules || {};
+    ruleForm.value = {
+        text_max: r.text_max ?? '', files_max: r.files_max ?? '', video_max_seconds: r.video_max_seconds ?? '',
+        formats: (r.formats || []).join(', '), image_mb: r.max_mb?.image ?? '', video_mb: r.max_mb?.video ?? '',
+    };
+}
+
+async function saveRules() {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const f = ruleForm.value;
+        const j = await call(`/workspace/posts/rules/${ruleEdit.value}`, 'POST', { rules: {
+            text_max: f.text_max, files_max: f.files_max, video_max_seconds: f.video_max_seconds, formats: f.formats,
+            max_mb: { image: f.image_mb, video: f.video_mb },
+        } });
+        queue.value = { ...queue.value, platforms: j.platforms || queue.value.platforms };
+        ruleEdit.value = null;
+        notice.value = t('c_personal.opq_rules_saved');
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+
+async function resetRules(p) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const j = await call(`/workspace/posts/rules/${p.key}`, 'DELETE');
+        queue.value = { ...queue.value, platforms: j.platforms || queue.value.platforms };
+        notice.value = t('c_personal.opq_rules_saved');
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+</script>
+
+<template>
+    <PageScaffold :title="t('c_personal.opq_title')">
+        <template #intro>{{ t('c_personal.opq_intro') }}</template>
+        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <p v-if="queue.ready === false" role="status" class="settings-notice">{{ t('c_personal.opq_not_ready') }}</p>
+
+        <div class="opq-bar">
+            <Field v-if="ownerChoices.length > 1" :label="t('c_personal.opq_owner')">
+                <template #control="{ id, describedBy }">
+                    <select :id="id" v-model="owner" class="field-input" :aria-describedby="describedBy" @change="chooseOwner">
+                        <option v-for="o in ownerChoices" :key="o.value" :value="o.value">{{ o.label }}</option>
+                    </select>
+                </template>
+            </Field>
+            <p v-if="!queue.can_approve" class="muted">{{ t('c_personal.opq_approve_officers') }}</p>
+        </div>
+
+        <section class="app-setting-card" aria-labelledby="opq-form">
+            <h3 id="opq-form">{{ editing ? t('c_personal.opq_edit_title') : t('c_personal.opq_new_title') }}</h3>
+            <p v-if="!accounts.length" class="muted">
+                {{ t('c_personal.opq_no_accounts') }}
+                <Link href="/connections">{{ t('c_personal.opq_connections_link') }}</Link>
+            </p>
+            <form class="stack" @submit.prevent="save">
+                <Field :label="t('c_personal.opq_account')">
+                    <template #control="{ id, describedBy }">
+                        <select :id="id" v-model="form.account" class="field-input" :aria-describedby="describedBy">
+                            <option value="">{{ t('c_personal.opq_account_none') }}</option>
+                            <option v-for="a in accounts" :key="`${a.kind}:${a.ref}`" :value="`${a.kind}:${a.ref}`">{{ a.label }}</option>
+                        </select>
+                    </template>
+                </Field>
+                <p v-if="platform && !platform.has_sender" class="muted">{{ t('c_personal.opq_no_sender', { name: platform.name }) }}</p>
+                <Field v-for="f in (rules?.fields || [])" :key="f.key" :label="f.label">
+                    <template #control="{ id, describedBy }">
+                        <input :id="id" v-model="form.fields[f.key]" class="field-input" type="text" :maxlength="2000" autocomplete="off" :aria-describedby="describedBy">
+                    </template>
+                </Field>
+                <Field :label="t('c_personal.opq_text')">
+                    <template #control="{ id, describedBy }">
+                        <textarea :id="id" v-model="form.body" class="field-input" rows="6" :aria-describedby="describedBy" />
+                    </template>
+                </Field>
+                <p v-if="textLeft !== null" :class="textLeft < 0 ? 'opq-over' : 'muted'" aria-live="polite">
+                    {{ textLeft < 0 ? t('c_personal.opq_text_over', { n: -textLeft }) : t('c_personal.opq_text_left', { n: textLeft }) }}
+                </p>
+                <Field :label="t('c_personal.opq_time')" :hint="t('c_personal.opq_time_hint')">
+                    <template #control="{ id, describedBy }">
+                        <input :id="id" v-model="form.publish_local" class="field-input" type="datetime-local" :aria-describedby="describedBy">
+                    </template>
+                </Field>
+
+                <fieldset class="opq-files">
+                    <legend>{{ t('c_personal.opq_files') }}</legend>
+                    <p v-if="!form.attachments.length" class="muted">{{ t('c_personal.opq_files_none') }}</p>
+                    <ul v-else>
+                        <li v-for="(f, i) in form.attachments" :key="`${f.source}:${f.item_id || f.path}`">
+                            {{ f.name || f.path }}
+                            <span v-if="f.kind" class="muted"> {{ t(`c_personal.opq_kind_${f.kind}`) }}</span>
+                            <Btn variant="ghost" @click="removeFile(i)">{{ t('c_personal.opq_file_remove') }}</Btn>
+                        </li>
+                    </ul>
+                    <div class="cluster">
+                        <Btn variant="ghost" @click="loadItems">{{ t('c_personal.opq_file_from_project') }}</Btn>
+                    </div>
+                    <ul v-if="projectItems.length" class="opq-items">
+                        <li v-for="item in projectItems" :key="item.item_id">
+                            <Btn variant="ghost" @click="addItem(item)">{{ t('c_personal.opq_file_add', { name: item.name, project: item.project_name }) }}</Btn>
+                        </li>
+                    </ul>
+                    <Field :label="t('c_personal.opq_file_path')" :hint="t('c_personal.opq_file_path_hint')">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" v-model="pathInput" class="field-input" type="text" maxlength="1000" autocomplete="off" :aria-describedby="describedBy">
+                        </template>
+                    </Field>
+                    <div class="cluster">
+                        <Btn variant="ghost" @click="addPath">{{ t('c_personal.opq_file_add_path') }}</Btn>
+                    </div>
+                </fieldset>
+
+                <div v-if="problems.length" role="alert" class="settings-notice settings-notice--error">
+                    <p>{{ t('c_personal.opq_problems_h', { n: problems.length }) }}</p>
+                    <ul>
+                        <li v-for="(p, i) in problems" :key="i">{{ p }}</li>
+                    </ul>
+                </div>
+                <div class="cluster">
+                    <Btn type="submit" variant="primary" :disabled="busy || queue.ready === false">{{ editing ? t('c_personal.opq_save') : t('c_personal.opq_save_new') }}</Btn>
+                    <Btn variant="ghost" :disabled="busy" @click="check">{{ t('c_personal.opq_check') }}</Btn>
+                    <Btn v-if="editing" variant="ghost" :disabled="busy" @click="startNew">{{ t('c_personal.opq_cancel_edit') }}</Btn>
+                </div>
+            </form>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="opq-queue">
+            <h3 id="opq-queue">{{ t('c_personal.opq_queue_title') }}</h3>
+            <div class="cluster">
+                <Btn variant="ghost" :disabled="busy" @click="load">{{ t('c_personal.opq_refresh') }}</Btn>
+            </div>
+            <p v-if="!days.length" class="muted">{{ t('c_personal.opq_no_posts') }}</p>
+            <section v-for="g in days" :key="g.day || 'none'" class="opq-day" :aria-label="dayText(g.day)">
+                <h4>{{ dayText(g.day) }}</h4>
+                <ul class="opq-posts">
+                    <li v-for="p in g.posts" :key="p.id" class="opq-post">
+                        <div class="opq-post-head">
+                            <span class="settings-pill" :class="`opq-state--${p.state}`">{{ t(`c_personal.opq_state_${p.state}`) }}</span>
+                            <strong>{{ accountLabel(p) }}</strong>
+                            <span class="muted">{{ timeText(p.publish_at) }}</span>
+                        </div>
+                        <p class="opq-body">{{ p.body }}</p>
+                        <p v-if="p.attachments.length" class="muted">{{ t('c_personal.opq_file_count', { n: p.attachments.length }) }}</p>
+                        <p v-if="p.approved_at" class="muted">
+                            {{ t('c_personal.opq_approved_by', { name: p.approved_by_name || t('c_personal.opq_someone'), time: timeText(p.approved_at) }) }}
+                        </p>
+                        <p v-if="p.state === 'sent' && p.outside_url"><a :href="p.outside_url" rel="noopener noreferrer" target="_blank">{{ t('c_personal.opq_sent_view') }}</a></p>
+                        <p v-if="p.failure" class="opq-over">{{ p.failure }}</p>
+                        <ul v-if="p.problems.length && p.state !== 'approved'" class="opq-over">
+                            <li v-for="(x, i) in p.problems" :key="i">{{ x }}</li>
+                        </ul>
+                        <p v-if="!p.has_sender && p.state !== 'sent'" class="muted">{{ t('c_personal.opq_no_sender', { name: p.platform_name }) }}</p>
+                        <div class="cluster">
+                            <Btn v-if="p.can_edit" variant="ghost" :disabled="busy" @click="startEdit(p)">{{ t('c_personal.opq_edit') }}</Btn>
+                            <Btn v-if="p.state === 'draft' && !queue.can_approve" variant="ghost" :disabled="busy" @click="act(p, 'ask')">{{ t('c_personal.opq_ask') }}</Btn>
+                            <Btn v-if="p.can_approve" variant="primary" :disabled="busy" @click="act(p, 'approve')">{{ t('c_personal.opq_approve') }}</Btn>
+                            <Btn v-if="p.can_edit" variant="ghost" :disabled="busy" @click="act(p, 'cancel')">{{ t('c_personal.opq_cancel') }}</Btn>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="opq-rules">
+            <h3 id="opq-rules">{{ t('c_personal.opq_rules_title') }}</h3>
+            <p class="muted">{{ t('c_personal.opq_rules_intro') }}</p>
+            <ul class="opq-rules">
+                <li v-for="p in platforms" :key="p.key">
+                    <strong>{{ p.name }}</strong>
+                    <span class="muted"> {{ p.has_sender ? t('c_personal.opq_rules_sender_yes') : t('c_personal.opq_rules_sender_no') }}</span>
+                    <span v-if="p.rules.changed" class="settings-pill">{{ t('c_personal.opq_rules_changed') }}</span>
+                    <p class="muted">{{ t('c_personal.opq_rules_line', { text: p.rules.text_max ?? '-', files: p.rules.files_max ?? '-', formats: (p.rules.formats || []).join(', ') || '-' }) }}</p>
+                    <div v-if="is_operator" class="cluster">
+                        <Btn variant="ghost" :disabled="busy" @click="editRules(p)">{{ t('c_personal.opq_rules_edit') }}</Btn>
+                        <Btn v-if="p.rules.changed" variant="ghost" :disabled="busy" @click="resetRules(p)">{{ t('c_personal.opq_rules_reset') }}</Btn>
+                    </div>
+                    <form v-if="is_operator && ruleEdit === p.key" class="stack" @submit.prevent="saveRules">
+                        <Field :label="t('c_personal.opq_rules_text_max')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.text_max" class="field-input" type="number" min="0" :aria-describedby="describedBy"></template>
+                        </Field>
+                        <Field :label="t('c_personal.opq_rules_files_max')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.files_max" class="field-input" type="number" min="0" :aria-describedby="describedBy"></template>
+                        </Field>
+                        <Field :label="t('c_personal.opq_rules_formats')" :hint="t('c_personal.opq_rules_formats_hint')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.formats" class="field-input" type="text" autocomplete="off" :aria-describedby="describedBy"></template>
+                        </Field>
+                        <Field :label="t('c_personal.opq_rules_image_mb')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.image_mb" class="field-input" type="number" min="0" step="any" :aria-describedby="describedBy"></template>
+                        </Field>
+                        <Field :label="t('c_personal.opq_rules_video_mb')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.video_mb" class="field-input" type="number" min="0" step="any" :aria-describedby="describedBy"></template>
+                        </Field>
+                        <Field :label="t('c_personal.opq_rules_video_seconds')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="ruleForm.video_max_seconds" class="field-input" type="number" min="0" :aria-describedby="describedBy"></template>
+                        </Field>
+                        <div class="cluster">
+                            <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.opq_rules_save') }}</Btn>
+                            <Btn variant="ghost" :disabled="busy" @click="ruleEdit = null">{{ t('c_personal.opq_cancel_edit') }}</Btn>
+                        </div>
+                    </form>
+                </li>
+            </ul>
+        </section>
+    </PageScaffold>
+</template>
+
+<style scoped>
+.opq-bar { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: end; margin-bottom: 1rem; }
+.opq-files { border: 1px solid var(--border); border-radius: 0.4rem; padding: 0.75rem; display: grid; gap: 0.5rem; }
+.opq-items, .opq-posts, .opq-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.opq-day h4 { margin: 1rem 0 0.5rem; }
+.opq-post { padding: 0.6rem 0.75rem; border-radius: 0.4rem; background: var(--surface-2); display: grid; gap: 0.35rem; }
+.opq-post-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.opq-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.opq-over { color: var(--danger); }
+.opq-state--failed { border-color: var(--danger); }
+.opq-state--sent { border-color: var(--status-success); }
+[data-device='tv'] .opq-post { font-size: 1.2rem; padding: 1rem; }
+</style>

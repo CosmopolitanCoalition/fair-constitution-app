@@ -1109,6 +1109,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/media/play/copy/{id}', [$plg, 'copy'])->whereUuid('id')->name('workspace.media.play.copy');
 });
 
+// Lane post-queue (W-0642, W-0644): the queue of outside posts of a person or an organization, the approval of each post, and the platform rules (the node operator changes them).
+Route::middleware('auth')->group(function () {
+    $opq = \App\Http\Controllers\Personal\OutsidePostsController::class;
+    Route::get('/workspace/posts', [$opq, 'page'])->name('workspace.posts');
+    Route::get('/workspace/posts/data', [$opq, 'data'])->middleware('throttle:120,1,opq-read')->name('workspace.posts.data');
+    Route::get('/workspace/posts/files', [$opq, 'files'])->middleware('throttle:60,1,opq-files')->name('workspace.posts.files');
+    Route::post('/workspace/posts', [$opq, 'store'])->middleware('throttle:60,1,opq-save')->name('workspace.posts.store');
+    Route::post('/workspace/posts/check', [$opq, 'check'])->middleware('throttle:120,1,opq-check')->name('workspace.posts.check');
+    Route::patch('/workspace/posts/{id}', [$opq, 'update'])->whereUuid('id')->middleware('throttle:60,1,opq-save')->name('workspace.posts.update');
+    Route::post('/workspace/posts/{id}/ask', [$opq, 'ask'])->whereUuid('id')->middleware('throttle:60,1,opq-act')->name('workspace.posts.ask');
+    Route::post('/workspace/posts/{id}/approve', [$opq, 'approve'])->whereUuid('id')->middleware('throttle:60,1,opq-act')->name('workspace.posts.approve');
+    Route::post('/workspace/posts/{id}/cancel', [$opq, 'cancel'])->whereUuid('id')->middleware('throttle:60,1,opq-act')->name('workspace.posts.cancel');
+    Route::post('/workspace/posts/rules/{platform}', [$opq, 'rules'])->where('platform', '[a-z][a-z0-9_]{0,23}')->middleware('throttle:30,1,opq-rules')->name('workspace.posts.rules');
+    Route::delete('/workspace/posts/rules/{platform}', [$opq, 'resetRules'])->where('platform', '[a-z][a-z0-9_]{0,23}')->middleware('throttle:30,1,opq-rules')->name('workspace.posts.rules.reset');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against
