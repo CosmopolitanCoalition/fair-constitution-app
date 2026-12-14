@@ -190,6 +190,8 @@ class MyRecordController extends Controller
             ],
             'localeOptions'   => self::locales(),
             'languageOptions' => RegisteredUserController::languages(),
+            // Lane record-translation (W-0705): whether this node translates public records, for the languages hint.
+            'recordTranslation' => app(\App\Services\RecordTranslation\RecordTranslations::class)->promise(),
         ]);
     }
 

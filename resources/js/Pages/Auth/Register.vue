@@ -35,8 +35,12 @@ const props = defineProps({
     intendedUrl: { type: String, default: null },
     invitePreview: { type: Object, default: null },
     providers: { type: Array, default: () => [] },
+    // Lane record-translation (W-0705): whether this node translates public records.
+    recordTranslation: { type: Object, default: null },
 });
 const { t } = useI18n();
+// Lane record-translation (W-0705): the languages hint says only what this node does.
+const langHint = computed(() => (props.recordTranslation?.active ? t('c_personal.rtr_promise_active') : t('c_personal.rtr_promise_none')));
 
 const continuationLabel = computed(() => props.invitePreview?.label || (props.intendedUrl ? t('c_front.register.headed', 'where you were headed') : null));
 const inviterName = computed(() => props.invitePreview?.inviter || null);
@@ -193,7 +197,7 @@ function submit() {
                     <Field
                         :label="t('c_front.register.lang_label', 'Languages')"
                         :error="form.errors.languages"
-                        :hint="t('c_front.register.lang_hint', 'Records are translated per your selection.')"
+                        :hint="langHint"
                     >
                         <template #control="{ id, invalid, describedBy }">
                             <select

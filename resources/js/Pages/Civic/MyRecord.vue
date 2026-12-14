@@ -63,9 +63,13 @@ const props = defineProps({
     achievements: { type: Array, default: () => [] },
     /** Server-validated ?tab= (invalid values already fell back). */
     tab: { type: String, default: 'overview' },
+    // Lane record-translation (W-0705): whether this node translates public records.
+    recordTranslation: { type: Object, default: null },
 });
 
 const { t } = useI18n({ useScope: 'global' });
+// Lane record-translation (W-0705): the languages hint says only what this node does.
+const langHint = computed(() => (props.recordTranslation?.active ? t('c_personal.rtr_promise_active') : t('c_personal.rtr_promise_none')));
 const page = usePage();
 const flash = computed(() => page.props.flash?.status ?? null);
 const errors = computed(() => page.props.errors ?? {});
@@ -781,7 +785,7 @@ const associationRows = computed(() =>
 
                 <Field
                     :label="t('c_civic.my_record.languages_label', 'Languages')"
-                    :hint="t('c_civic.my_record.languages_hint', 'Records are translated per your selection.')"
+                    :hint="langHint"
                     :error="settingsForm.errors.languages"
                 >
                     <template #control="{ id, invalid, describedBy }">

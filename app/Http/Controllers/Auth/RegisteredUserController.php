@@ -56,6 +56,8 @@ class RegisteredUserController extends Controller
 
         return Inertia::render('Auth/Register', $this->continuationProps($request) + [
             'providers' => \App\Http\Controllers\Auth\ExternalSignInController::offered(true),
+            // Lane record-translation (W-0705): whether this node translates public records, for the languages hint.
+            'recordTranslation' => app(\App\Services\RecordTranslation\RecordTranslations::class)->promise(),
         ]);
     }
 

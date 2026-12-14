@@ -275,7 +275,8 @@ function dateOf(iso) {
                         :title="record.translations.locales.map((l) => `${l.code}: ${l.quality}`).join(' · ')">
                         {{ t('c_system.public_records.languages_count', '{done}/{total} languages', { named: { done: record.translations.done, total: record.translations.total } }) }}
                     </StatusBadge>
-                    <StatusBadge v-else tone="neutral" :title="t('c_system.public_records.mt_pipeline', 'machine translation pipeline · Planned · Phase F')">{{ t('c_system.public_records.original', 'original') }}</StatusBadge>
+                    <!-- Lane record-translation (W-0705): the full record, in the reader's language where this node translates it. -->
+                    <Link v-else-if="record.seq !== null" class="form-chip" :href="`/records/${record.seq}`">{{ t('c_personal.rtr_read_link') }}</Link>
                     <Link
                         v-if="record.audit_seq !== null"
                         class="form-chip"
