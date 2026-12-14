@@ -13,10 +13,10 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import ConversationUpkeepSettings from '@/Components/Assistant/ConversationUpkeepSettings.vue'; // Lane convo-upkeep (W-0631)
 
-const props = defineProps({ enabled: Boolean, memories: Array, kinds: Array, limit: Number, recall: Number });
+const props = defineProps({ enabled: Boolean, memories: Array, kinds: Array, limit: Number, recall: Number, auto: Array });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
-const state = ref({ enabled: props.enabled, memories: props.memories || [] });
+const state = ref({ enabled: props.enabled, memories: props.memories || [], auto: props.auto || [] });
 const busy = ref(false), error = ref(''), notice = ref('');
 const fresh = ref({ text: '', kind: '' });
 const editing = ref(null); // the memory being edited: { id, text, kind }
@@ -41,6 +41,9 @@ const pin = m => call(`/${m.id}`, 'PATCH', { pinned: !m.pinned });
 const startEdit = m => { editing.value = { id: m.id, text: m.text, kind: m.kind }; };
 const saveEdit = () => call(`/${editing.value.id}`, 'PATCH', { text: editing.value.text, kind: editing.value.kind }, t('c_personal.mem_saved')).then(() => { if (!error.value) editing.value = null; });
 const clearAll = () => { if (window.confirm(t('c_personal.mem_clear_ask'))) call('/clear', 'POST', null, t('c_personal.mem_cleared')); };
+// Lane context-memory (W-0558): the kinds the assistant keeps without asking.
+const autoOn = k => (state.value.auto || []).includes(k);
+const setAuto = (k, on) => call('/auto', 'POST', { kinds: props.kinds.filter(x => x === k ? on : autoOn(x)) }, t('c_personal.cxm_auto_saved'));
 const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getTime()) ? localeFmt.date(d) : ''; };
 </script>
 
@@ -56,12 +59,28 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
             <Btn variant="secondary" :disabled="busy" @click="setOn(!state.enabled)">{{ state.enabled ? t('c_personal.mem_turn_off') : t('c_personal.mem_turn_on') }}</Btn>
         </section>
 
+        <!-- Lane context-memory (W-0558): kinds kept without asking. -->
+        <section class="app-setting-card" aria-labelledby="cxm-auto">
+            <h3 id="cxm-auto">{{ t('c_personal.cxm_auto_title') }}</h3>
+            <p class="muted">{{ t('c_personal.cxm_auto_note') }}</p>
+            <ul class="settings-list">
+                <li v-for="k in kinds" :key="k">
+                    <label class="cluster">
+                        <input type="checkbox" :checked="autoOn(k)" :disabled="busy || !state.enabled" @change="setAuto(k, $event.target.checked)">
+                        <span>{{ t(`c_personal.mem_kind_${k}`) }}</span>
+                    </label>
+                </li>
+            </ul>
+            <p class="muted">{{ t('c_personal.cxm_never_kept') }}</p>
+        </section>
+
         <section v-if="proposed.length" class="app-setting-card settings-tile--open" aria-labelledby="mem-proposed">
             <h3 id="mem-proposed">{{ t('c_personal.mem_proposed_title') }}</h3>
             <p class="muted">{{ t('c_personal.mem_proposed_note') }}</p>
             <ul class="settings-list">
                 <li v-for="m in proposed" :key="m.id" class="cluster" style="justify-content: space-between">
-                    <span><strong>{{ m.text }}</strong> <span class="muted">· {{ t(`c_personal.mem_kind_${m.kind}`) }} · {{ t('c_personal.mem_sure', { n: m.confidence }) }}</span></span>
+                    <span><strong>{{ m.text }}</strong> <span class="muted">· {{ t(`c_personal.mem_kind_${m.kind}`) }} · {{ t('c_personal.mem_sure', { n: m.confidence }) }}</span>
+                        <br v-if="m.said"><span v-if="m.said" class="muted">{{ t('c_personal.cxm_from_turn', { said: m.said, day: day(m.created_at) }) }}</span></span>
                     <span class="cluster">
                         <Btn variant="primary" :disabled="busy || !state.enabled" @click="confirm(m)">{{ t('c_personal.mem_keep') }}</Btn>
                         <Btn variant="ghost" :disabled="busy" @click="remove(m)">{{ t('c_personal.mem_discard') }}</Btn>
@@ -91,6 +110,7 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
                             <strong v-if="m.readable">{{ m.text }}</strong><em v-else>{{ t('c_personal.mem_unreadable') }}</em>
                             <span v-if="m.pinned" class="settings-pill">{{ t('c_personal.mem_pinned') }}</span>
                             <br><span class="muted">{{ t(`c_personal.mem_kind_${m.kind}`) }} · {{ m.source === 'owner' ? t('c_personal.mem_source_owner') : t('c_personal.mem_source_assistant') }} · {{ m.last_used_at ? t('c_personal.mem_last_used', { day: day(m.last_used_at) }) : t('c_personal.mem_never_used') }}</span>
+                            <br><span class="muted">{{ m.said ? t('c_personal.cxm_from_turn', { said: m.said, day: day(m.created_at) }) : t('c_personal.cxm_added_on', { day: day(m.created_at) }) }}</span>
                         </span>
                         <span class="cluster">
                             <Btn variant="ghost" :disabled="busy" :pressed="!!m.pinned" @click="pin(m)">{{ m.pinned ? t('c_personal.mem_unpin') : t('c_personal.mem_pin') }}</Btn>

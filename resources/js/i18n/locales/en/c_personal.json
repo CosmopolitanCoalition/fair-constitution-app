@@ -5117,5 +5117,11 @@
   "cvu_first_cut": "This note has {chars} characters. Only the first {cap} are sent.",
   "cvu_first_fits": "This note has {chars} characters. All of it is sent. The cap is {cap}.",
   "cvu_you": "You",
-  "cvu_assistant": "Assistant"
+  "cvu_assistant": "Assistant",
+  "cxm_auto_title": "Keep without asking",
+  "cxm_auto_note": "Pick the kinds of memory the assistant may keep at once. For every other kind it asks you first. You can still edit or delete each memory here.",
+  "cxm_auto_saved": "Saved.",
+  "cxm_never_kept": "Nothing is kept from a guest, from a shared display, from the text of a page, or from your locked items.",
+  "cxm_from_turn": "From what you said on {day}: \"{said}\"",
+  "cxm_added_on": "Added on {day}."
 }

@@ -163,6 +163,8 @@ Route::middleware('auth')->prefix('settings/memory')->group(function () {
     Route::post('/{id}/confirm', [$m, 'confirm'])->whereUuid('id');
     Route::delete('/{id}', [$m, 'destroy'])->whereUuid('id');
 });
+// Lane context-memory (W-0558): the kinds of memory the assistant keeps without asking.
+Route::post('/settings/memory/auto', [\App\Http\Controllers\Personal\MemoryController::class, 'auto'])->middleware(['auth', 'throttle:30,1,cxm-auto'])->name('settings.memory.auto');
 // Nearest box (W-0500): the signed "where to reach me" document of this node, and the page where a person sees and picks their boxes.
 Route::get('/.well-known/cga-reach', [\App\Http\Controllers\Node\ReachController::class, 'wellKnown'])->middleware('throttle:120,1')->name('reach.well-known');
 Route::middleware('auth')->prefix('settings/boxes')->group(function () {
