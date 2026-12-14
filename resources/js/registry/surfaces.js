@@ -114,6 +114,8 @@ const PAGE_ROWS = [
     { id: 'assistant-keys', label: 'Assistant keys', icon: 'lock', href: '/assistant-keys', area: 'settings', labelKey: 'c_personal.aks_nav' },
     { id: 'settings-interfaces', label: 'Apps and devices', icon: 'sliders', href: '/settings/interfaces', area: 'settings', labelKey: 'c_personal.ifc_nav' },
     { id: 'settings-notifications', label: 'Notifications', icon: 'flag', href: '/settings/notifications', area: 'settings', labelKey: 'c_personal.phn_nav' },
+    // Lane notifier (W-0736): quiet hours, digest times, channels per priority and the record of the one notifier.
+    { id: 'settings-notifier', label: 'Notifier', icon: 'flag', href: '/settings/notifier', area: 'settings', labelKey: 'c_personal.ntf_nav' },
     { id: 'settings-sound', label: 'Sound and speakers', icon: 'play', href: '/settings/sound', area: 'settings', labelKey: 'c_personal.mdp_nav' },
     { id: 'device-settings', label: 'This device', icon: 'sliders', href: '/system/app', area: 'settings', labelKey: 'c_personal.set_nav_app' },
     { id: 'settings-boxes', label: 'My boxes', icon: 'building', href: '/settings/boxes', area: 'settings', labelKey: 'c_personal.nbx_nav' },
@@ -367,6 +369,7 @@ const SETTINGS_MENU = [
     ['assistant-keys', 'assistant-keys', 'aks_nav'],
     ['interfaces', 'settings-interfaces', 'ifc_nav'],
     ['notifications', 'settings-notifications', 'phn_nav'],
+    ['notifier', 'settings-notifier', 'ntf_nav'],
     ['sound', 'settings-sound', 'mdp_nav'],
     ['app', 'device-settings', 'set_nav_app'],
     ['boxes', 'settings-boxes', 'nbx_nav'],

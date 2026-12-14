@@ -3,34 +3,36 @@
 namespace App\Services\Notifier;
 
 /**
- * Lane notifier (W-0736): may a P1 signal take the whole screen of this person?
+ * Lane notifier (W-0736): may a signal take the whole screen of this person?
  *
- * The assistant modes lane owns the rule. When its class is on this node, its mayTakeScreen()
- * answers. Until then this local check of the same name answers: the screen is taken unless the
- * person is dictating or in a live call, so a P1 then shows as a banner.
+ * The assistant modes lane owns the rule (W-0733, App\Services\Display\ScreenGuard). When that
+ * class is on this node, its static mayTakeScreen($priority) answers for the priority. This local
+ * check of the same name adds what only the notifier knows: the screen is not taken while the
+ * person dictates or is in a live call, so a P1 then shows as a banner. Without the modes lane
+ * only a P1 may take the screen.
  */
 class ScreenTake
 {
-    /** The classes of the modes lane that may hold the rule, first match wins. */
-    private const MODE_CLASSES = [
-        'App\\Services\\Assistant\\AssistantModes',
-        'App\\Services\\Assistant\\Modes\\AssistantModes',
-        'App\\Services\\Display\\ScreenModes',
-    ];
+    /** The class of the modes lane that holds the rule. */
+    public const GUARD = 'App\\Services\\Display\\ScreenGuard';
 
     public function __construct(private readonly NotifierBusy $busy) {}
 
-    public function mayTakeScreen(string $userId): bool
+    public function mayTakeScreen(string $userId, int $priority = 1): bool
     {
-        foreach (self::MODE_CLASSES as $class) {
-            if (class_exists($class) && method_exists($class, 'mayTakeScreen')) {
-                try {
-                    return (bool) app($class)->mayTakeScreen($userId);
-                } catch (\Throwable) {
-                    // A rule of another shape: the local check below answers.
-                    break;
+        if (class_exists(self::GUARD) && method_exists(self::GUARD, 'mayTakeScreen')) {
+            try {
+                if (! (bool) call_user_func([self::GUARD, 'mayTakeScreen'], $priority)) {
+                    return false;
+                }
+            } catch (\Throwable) {
+                // A rule of another shape: the local check below answers.
+                if ($priority !== 1) {
+                    return false;
                 }
             }
+        } elseif ($priority !== 1) {
+            return false;
         }
 
         return $this->busy->busy($userId) === null;

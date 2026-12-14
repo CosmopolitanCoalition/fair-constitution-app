@@ -160,7 +160,7 @@ class Notifier
 
                 return;
             }
-            $take = (int) $signal->priority === 1 && $signal->kind === 'signal' && $this->screen->mayTakeScreen($userId);
+            $take = (int) $signal->priority === 1 && $signal->kind === 'signal' && $this->screen->mayTakeScreen($userId, 1);
             $steps[] = ['rule' => 'screen', 'outcome' => $take ? 'takes_screen' : 'banner'];
             $level = (int) $signal->priority === 1 ? 'urgent' : ((int) $signal->priority === 2 && $signal->kind === 'signal' ? 'warning' : 'info');
             $alert = app(DisplayAlerts::class)->toPerson($userId, (string) $signal->title, (string) ($signal->body ?? ''), $level, $take ? 'full' : 'banner', 'notifier');
