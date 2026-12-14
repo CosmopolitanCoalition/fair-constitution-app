@@ -268,6 +268,12 @@ class MediaWorker
             return true;
         });
         if (! $recorded) {
+            // A person cancelled the job while this step ran. cancel() left the work folder to the
+            // step in progress, so the step removes it now.
+            if (DB::table(self::TABLE)->where('id', $jobId)->value('state') === 'cancelled') {
+                $this->folder->dropWork($root, $jobId);
+            }
+
             return 'superseded';
         }
         if ($finished) {
@@ -317,7 +323,8 @@ class MediaWorker
     /** Marks the job failed when this claim still holds it, and lets the next job take the place. */
     private function fail(object $row, int $claim, string $message, string $tail = ''): string
     {
-        DB::table(self::TABLE)->where('id', $row->id)->where('attempts', $claim)->update([
+        // A job a person cancelled while the step ran stays cancelled.
+        DB::table(self::TABLE)->where('id', $row->id)->where('attempts', $claim)->whereIn('state', ['running', 'paused'])->update([
             'state' => 'failed', 'error' => mb_substr($message, 0, 500), 'output_tail' => $tail === '' ? null : mb_substr($tail, -4000),
             'lease_until' => null, 'finished_at' => now(), 'updated_at' => now(),
         ]);

@@ -129,7 +129,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <div class="stack">
                 <Field :label="t('c_personal.mwk_upload')" :hint="t('c_personal.mwk_upload_hint')">
                     <template #control="{ id, describedBy }">
-                        <input :id="id" ref="fileInput" type="file" accept="audio/*,video/*" :aria-describedby="describedBy">
+                        <input :id="id" ref="fileInput" class="field-input" type="file" accept="audio/*,video/*" :aria-describedby="describedBy">
                     </template>
                 </Field>
                 <div class="cluster">
