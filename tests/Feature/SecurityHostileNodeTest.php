@@ -104,6 +104,9 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/reach-notice', 'pinned', 'Signed reach document; the address moves only where SelfAddress::mayMove allows.'],
         ['POST', '/api/federation/household-vote', 'pinned', 'Household proposals for members of this node. Throttled.'],
         ['POST', '/api/federation/resource-offer', 'pinned', 'Offers under a link. Twice changes nothing. Throttled.'],
+        // Lane shared-economy (W-0704): payments and the shared ledger read. SharedEconomyTest covers each refusal.
+        ['POST', '/api/federation/shared-ledger', 'pinned', 'One payment under a link with the economy grant. The entry id is the key: twice posts once. Throttled.'],
+        ['GET', '/api/federation/shared-ledger', 'pinned', 'Shared entries and one balance, under a link with the economy grant. Bounded pages. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 

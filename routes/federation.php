@@ -192,3 +192,8 @@ Route::post('/household-vote', [\App\Http\Controllers\Federation\HouseholdVoteCo
 // resource-offers lane (W-0506) - a pinned peer delivers a resource offer, the answer to one, a withdrawal or an end. A message that arrives twice changes nothing.
 Route::post('/resource-offer', [\App\Http\Controllers\Federation\ResourceOfferController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:60,1,jv-rof-wire']);
+// Lane shared-economy (W-0704) - a pinned peer sends one payment to an account here (POST), or reads the entries this node shares with it and the balance of this node's account in one of them (GET). The link, the consent grant and the account rules are checked in SharedLedger. A payment that arrives twice is posted once.
+Route::post('/shared-ledger', [\App\Http\Controllers\Federation\SharedLedgerController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,sec-wire']);
+Route::get('/shared-ledger', [\App\Http\Controllers\Federation\SharedLedgerController::class, 'read'])
+    ->middleware(['federation.signed', 'throttle:120,1,sec-wire-read']);

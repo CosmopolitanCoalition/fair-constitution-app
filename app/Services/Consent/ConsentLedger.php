@@ -41,7 +41,8 @@ class ConsentLedger
     public const VERBS = ['read', 'call', 'sync', 'moderate'];
 
     /** Kinds of data that are not a datastore. Each is also a link scope of the same name. */
-    public const KINDS = ['members', 'storage', 'compute'];
+    // Lane shared-economy (W-0704): 'economy' is the grant a node gives a linked node to pay into its accounts and read the shared entries.
+    public const KINDS = ['members', 'storage', 'compute', 'economy'];
 
     public const PARTY_TYPES = ['person', 'household', 'organization', 'node'];
 

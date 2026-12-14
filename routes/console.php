@@ -299,3 +299,5 @@ Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Servic
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane milestones (W-0706): nightly repair of place milestones and personal economy achievements from the small institutional tables and the economy records. Bounded batches, a saved cursor, idempotent awards.
 Schedule::command('milestones:sweep')->dailyAt('01:40')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
+// Lane shared-economy (W-0704): payments to a linked node that wait for its answer are sent again. Nothing held means one small indexed read.
+Schedule::command('economy:linked-resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
