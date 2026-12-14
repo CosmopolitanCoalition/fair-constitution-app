@@ -132,6 +132,8 @@ const PAGE_ROWS = [
     { id: 'node-parity', label: 'Home assistant parity', icon: 'list-checks', href: '/node/parity', area: 'mynode', labelKey: 'c_personal.pty_title' },
     // Lane media-worker (W-0633): the media worker of the node.
     { id: 'node-media-worker', label: 'Media worker', icon: 'play', href: '/node/media-worker', area: 'mynode', labelKey: 'c_personal.mwk_title' },
+    // Lane monitoring (W-0724, W-0739): Zabbix problems, UniFi devices and the topology tree.
+    { id: 'machines', label: 'Machines and network', icon: 'sliders', href: '/machines', area: 'mynode', labelKey: 'c_personal.mon_title' },
     { id: 'node-assistant', label: 'Assistant', icon: 'message-square', href: '/node/assistant', area: 'mynode' },
     { id: 'node-assistant-start', label: 'Meet your assistant', icon: 'message-square', href: '/node/assistant/start', area: 'mynode', labelKey: 'c_personal.prg_node_assistant_start', sitemap: false },
     { id: 'node-assistant-shared', label: 'Assistant for everyone', icon: 'users', href: '/node/assistant/shared', area: 'mynode', labelKey: 'c_personal.afl_nav' },

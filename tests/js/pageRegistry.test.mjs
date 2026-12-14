@@ -130,6 +130,8 @@ const NOT_PAGES = new Set([
     '/system/translations/progress', '/system/translations/packages',
     '/operator/operations/apply-status',
     '/dev/users', '/dev/playtest/state', '/dev/scenario/state',
+    // Lane monitoring (W-0724, W-0739): the state of the Machines and network page, as data.
+    '/machines/data',
     // Lane body-homes (W-0624): the menu entries of households and organizations, as data.
     '/homes/menu',
 ]);
