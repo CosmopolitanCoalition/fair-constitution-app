@@ -44,7 +44,8 @@ class MediaController extends Controller
             }
             $isDir = is_dir($full);
             $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-            if (! $isDir && ! in_array($ext, self::PLAYABLE, true)) {
+            // Lane player-gaps (W-0745): a video the browser cannot decode (AVI, WMV and others) is listed too. It plays from a copy.
+            if (! $isDir && ! in_array($ext, self::PLAYABLE, true) && ! in_array($ext, \App\Services\Media\Play\PlayCheck::CONVERT_EXT, true)) {
                 continue;
             }
             $base = $dir.DIRECTORY_SEPARATOR.pathinfo($name, PATHINFO_FILENAME);
@@ -55,6 +56,8 @@ class MediaController extends Controller
         usort($items, fn ($a, $b) => [$b['dir'], strtolower($a['name'])] <=> [$a['dir'], strtolower($b['name'])]);
         // folders-books lane (W-0605): one library, the items with no library, or all. No value changes nothing.
         $items = app(\App\Services\Personal\Groupings::class)->mediaFilter((string) $r->user()->id, is_string($r->query('library')) ? $r->query('library') : null, $items);
+        // Lane player-gaps (W-0745): each video carries "play": convert when it needs a copy, direct when a probe found it playable, null when not known.
+        $items = app(\App\Services\Media\Play\PlayCopies::class)->markListing((string) $r->user()->id, array_values($items));
 
         return ['path' => $rel, 'items' => $items];
     }

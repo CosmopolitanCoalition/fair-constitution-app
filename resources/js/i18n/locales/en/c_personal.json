@@ -5521,5 +5521,13 @@
   "cbd_items": "Items: {n}",
   "cbd_no_job": "No job in progress.",
   "cbd_job_failed": "The job stopped with an error. Open the project to start it again.",
-  "cbd_load_failed": "The board could not be loaded. Try again."
+  "cbd_load_failed": "The board could not be loaded. Try again.",
+  "plg_making_copy": "The browser cannot play this file as it is. The media worker of this node is making a copy that it can play.",
+  "plg_queued": "The copy waits for a free place in the media worker.",
+  "plg_progress": "Step {done} of {total}.",
+  "plg_left": "About {time} left.",
+  "plg_needs_worker": "This file needs the media worker. The browser cannot play it as it is, and the media worker of this node is switched off. The node operator can switch it on.",
+  "plg_failed": "The copy of this file could not be made.",
+  "plg_try_again": "Try again",
+  "plg_copy_mark": "Plays from a copy"
 }

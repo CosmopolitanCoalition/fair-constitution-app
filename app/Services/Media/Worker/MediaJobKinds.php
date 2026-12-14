@@ -29,6 +29,8 @@ class MediaJobKinds
         'cut_short' => Kinds\ShortCutJob::class,
         // Lane text-translation (W-0637): a caption file or a transcript translated into one language, a batch of lines per step.
         'translate_text' => Kinds\TranslateTextJob::class,
+        // Lane player-gaps (W-0745): a browser-playable copy of a library file the browser cannot decode.
+        'play_copy' => Kinds\PlayCopyJob::class,
     ];
 
     /** @var array<string, class-string<MediaJobKind>> */
