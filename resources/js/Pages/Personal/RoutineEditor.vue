@@ -194,7 +194,8 @@ async function call(path, method = 'GET', data) {
         const r = await csrfFetch(`/workspace/routines${path}`, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined }, t);
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
-        if (j.routines) list.value = j.routines;
+        // Only the editor's own routes send the editor's list. The decide route of the routines page sends another shape.
+        if (j.routines && path.startsWith('/flow')) list.value = j.routines;
         return j;
     } catch (e) { error.value = e.message; return null; } finally { busy.value = false; }
 }

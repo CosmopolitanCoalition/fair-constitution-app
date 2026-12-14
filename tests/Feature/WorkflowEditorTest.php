@@ -285,6 +285,8 @@ class WorkflowEditorTest extends TestCase
 
     public function test_the_step_and_time_bounds_stop_a_loop(): void
     {
+        // Each run gets its own second, so the newest run is read without a tie.
+        Carbon::setTestNow('2027-03-01 09:00:00');
         $a = $this->person('a@example.test');
         $loop = [
             ['id' => 'one', 'kind' => 'set', 'name' => 'n', 'value' => 1],
@@ -300,6 +302,7 @@ class WorkflowEditorTest extends TestCase
         $this->assertSame(10, DB::table('routine_step_runs')->where('routine_run_id', $run->id)->whereIn('outcome', ['ran'])->count());
         $this->assertSame(1, DB::table('routine_step_runs')->where('routine_run_id', $run->id)->where('outcome', 'limit')->count());
 
+        Carbon::setTestNow('2027-03-01 09:01:00');
         config(['routines.max_steps_per_run' => 100, 'routines.routine_seconds' => 0]);
         $said = (string) $this->actingAs($a)->postJson("/workspace/routines/flow/$id/run")->assertOk()->json('said');
         $this->assertStringContainsString('ran out of time', $said);

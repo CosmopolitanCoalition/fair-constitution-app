@@ -127,7 +127,7 @@ final class ToolStep extends BaseStep
         if ($state === 'approved' && $a !== null) {
             // Another screen may have run the approved tool already. Its answer is on the request.
             $text = trim((string) ($a->result ?? ''));
-            $lost = $text === '' ? app(RoutineTools::class)->lost($userId, (string) ($step['tool'] ?? '')) : null;
+            $lost = $text === '' ? app(RoutineTools::class)->lost($userId, (string) ($step['tool'] ?? ''), $run->householdId) : null;
             if ($lost !== null) {
                 // The owner lost the tool between the request and the approval. The step is skipped.
                 return ['outcome' => 'skipped', 'reason' => $lost['reason'], 'said' => $lost['text']];

@@ -347,9 +347,10 @@ class RoutineTools
      *
      * @return array{reason: string, text: string}|null
      */
-    public function lost(string $userId, string $toolId): ?array
+    public function lost(string $userId, string $toolId, ?string $householdId = null): ?array
     {
-        $d = $this->access->call($userId, $toolId, 'routine');
+        // W-0755: a household routine is checked with the household's tool switches too.
+        $d = $this->access->call($userId, $toolId, 'routine', $householdId);
 
         return $d['allowed'] ? null : ['reason' => (string) $d['reason'], 'text' => 'The step '.self::name($toolId).' was skipped. '.$d['text']];
     }
