@@ -1,7 +1,9 @@
 """What the loop hears and says, sent to Statecraft so the screen can show it.
 One background sender keeps only the newest state. A failure is ignored: the screen is an extra.
 The newest state is sent again every 30 seconds, so the screen can tell a loop that stopped
-from a loop that is quiet. The repeat never carries the seconds of an approval window again."""
+from a loop that is quiet. The repeat is marked as a repeat ("beat") and carries only the state:
+never the words, and never the seconds of an approval window again. So the words panel of the
+screen does not come back every 30 seconds."""
 import json
 import threading
 import urllib.request
@@ -29,7 +31,7 @@ def _run():
         if body is None:
             continue
         if not fresh:
-            body = {k: v for k, v in body.items() if k != "window"}
+            body = dict({k: v for k, v in body.items() if k not in ("window", "heard", "reply")}, beat=True)
         try:
             post("presence", body)
         except Exception:

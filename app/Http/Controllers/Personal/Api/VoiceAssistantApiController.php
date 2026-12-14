@@ -22,11 +22,14 @@ class VoiceAssistantApiController extends Controller
     {
         // Lane voice-loop (W-0551): the loop also reports its microphone, a failure code and the seconds it waits for a yes or no.
         $d = $request->validate(['state' => 'required|in:'.implode(',', VoiceLoopState::STATES), 'heard' => 'nullable|string|max:4000', 'reply' => 'nullable|string|max:2000',
-            'mic' => 'nullable|in:open,closed,none', 'fault' => 'nullable|in:'.implode(',', array_keys(VoiceFailures::SENTENCES)), 'window' => 'nullable|integer|min:0|max:60']);
+            'mic' => 'nullable|in:open,closed,none', 'fault' => 'nullable|in:'.implode(',', array_keys(VoiceFailures::SENTENCES)), 'window' => 'nullable|integer|min:0|max:60', 'beat' => 'nullable|boolean']);
         $uid = (string) $request->user()->id;
         app(VoiceLoopState::class)->put($uid, $d['state'], $d['mic'] ?? null, $d['fault'] ?? null, isset($d['window']) ? (int) $d['window'] : null);
         // The words panel knows the older states: waiting for a yes or no is listening, and a failure shows its sentence as the reply.
-        $approvals->setPresence($uid, ['waiting' => 'listening', 'error' => 'idle'][$d['state']] ?? $d['state'], $d['heard'] ?? null, $d['reply'] ?? null);
+        // The loop repeats its state every 30 seconds. A repeat is not news: the words panel keeps its age and stays hidden.
+        if (empty($d['beat'])) {
+            $approvals->setPresence($uid, ['waiting' => 'listening', 'error' => 'idle'][$d['state']] ?? $d['state'], $d['heard'] ?? null, $d['reply'] ?? null);
+        }
 
         return response()->json(['ok' => true]);
     }

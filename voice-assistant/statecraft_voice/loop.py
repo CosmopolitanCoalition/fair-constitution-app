@@ -460,7 +460,7 @@ def wait_speech_end(mic, det, show=True):
     mic.drain()
     det.reset()
     t0 = time.time()
-    if show:
+    if show and audio.speaking():   # nothing is said after a request that was not heard: the screen never shows speaking then
         publish("speaking")
     while time.time() - t0 < 120:
         c = mic.get(0.3)

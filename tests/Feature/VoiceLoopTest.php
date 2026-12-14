@@ -245,6 +245,8 @@ class VoiceLoopTest extends TestCase
         $ann = $this->person('ann@example.test');
         [$h] = $this->voiceKey($ann);
         $voice = fn () => $this->actingAs($ann)->getJson('/workspace/overlay')->assertOk()->json('voice');
+        // The clock stands still between the steps, so the seconds left are exact.
+        $this->travelTo(now());
 
         // No loop has reported yet.
         $this->assertSame('none', $voice()['state']);
@@ -286,6 +288,21 @@ class VoiceLoopTest extends TestCase
 
         $this->postJson('/api/v1/assistant/presence', ['state' => 'listening', 'fault' => 'not_a_code'], $h)->assertStatus(422);
         $this->postJson('/api/v1/assistant/presence', ['state' => 'listening', 'mic' => 'maybe'], $h)->assertStatus(422);
+    }
+
+    public function test_a_repeat_of_the_state_keeps_the_loop_live_and_leaves_the_words_panel_alone(): void
+    {
+        $ann = $this->person('ann@example.test');
+        [$h] = $this->voiceKey($ann);
+        $this->postJson('/api/v1/assistant/presence', ['state' => 'speaking', 'heard' => 'what time is it', 'reply' => 'It is noon.'], $h)->assertOk();
+        $before = app(Approvals::class)->presence((string) $ann->id);
+
+        $this->travel(60)->seconds();
+        $this->postJson('/api/v1/assistant/presence', ['state' => 'idle', 'beat' => true], $h)->assertOk();
+        $v = $this->actingAs($ann)->getJson('/workspace/overlay')->assertOk()->json('voice');
+        $this->assertSame(['idle', 'closed', true], [$v['state'], $v['mic'], $v['live']]);
+        $after = app(Approvals::class)->presence((string) $ann->id);
+        $this->assertSame([$before['state'], $before['at'], $before['reply']], [$after['state'], $after['at'], $after['reply']]);
     }
 
     /** Writes a test phrase list and its WAV files. The audio bytes carry the phrase id, so the fake can tell them apart. */
