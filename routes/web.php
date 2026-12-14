@@ -813,6 +813,16 @@ Route::middleware('auth')->prefix('settings/mesh-health')->group(function () {
     Route::post('/{id}/retry', [$mh, 'retry'])->whereUuid('id')->middleware('throttle:30,1,jv-mesh-health-retry-one')->name('settings.mesh-health.retry-one');
 });
 
+// Lane two-node-check (W-0620): the two-node check page. Anyone signed in reads the results and the export block; only the node owner runs the check or removes left test rows.
+Route::middleware('auth')->prefix('settings/two-node-check')->group(function () {
+    $tn = \App\Http\Controllers\Node\TwoNodeCheckController::class;
+    Route::get('/', [$tn, 'page'])->name('settings.two-node-check');
+    Route::get('/data', [$tn, 'data'])->middleware('throttle:60,1,jv-two-node-check-data')->name('settings.two-node-check.data');
+    Route::get('/export', [$tn, 'export'])->middleware('throttle:60,1,jv-two-node-check-export')->name('settings.two-node-check.export');
+    Route::post('/run', [$tn, 'run'])->middleware('throttle:6,1,jv-two-node-check-run')->name('settings.two-node-check.run');
+    Route::post('/cleanup', [$tn, 'cleanup'])->middleware('throttle:10,1,jv-two-node-check-cleanup')->name('settings.two-node-check.cleanup');
+});
+
 // Map data sources (W-0610, map-sources lane): the map data section of the "What runs where" page. Anyone signed in reads where the map comes from; the node operator asks for or stops a copy from a linked node.
 Route::middleware('auth')->prefix('settings/map-sources')->group(function () {
     $ms = \App\Http\Controllers\Node\MapSourcesController::class;
