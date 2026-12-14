@@ -1,0 +1,28 @@
+{
+  "id": "unifi",
+  "name": "UniFi network controller",
+  "group": "infra",
+  "does": "Watches your UniFi network: which devices are online or offline, how they connect, and whether the internet line is up. Read only. See it on the Machines and network page.",
+  "docs": "https://help.ui.com/",
+  "secret": "UniFi API key (read only)",
+  "fields": [
+    {
+      "key": "base_url",
+      "label": "Address of the controller (for example https://192.168.1.1)",
+      "required": true
+    },
+    {
+      "key": "site",
+      "label": "Site name (leave empty for default)",
+      "required": false
+    }
+  ],
+  "api": "{base_url}",
+  "ping": "/proxy/network/integration/v1/sites",
+  "tls": "lan",
+  "auth": {
+    "type": "header",
+    "name": "X-API-KEY"
+  },
+  "actions": []
+}

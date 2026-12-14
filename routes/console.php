@@ -275,3 +275,5 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Schema::hasTable('media_jobs
     ->name('media-worker-kick')->everyMinute()->withoutOverlapping(5)->onOneServer();
 // Lane notifier (W-0736): held signals, flood summaries and digests that are due are sent. Nothing held means one small indexed read.
 Schedule::command('notifier:release')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
+// Lane monitoring (W-0724, W-0739): reads open Zabbix problems and UniFi device state from the connections people made. Each connection is read once per poll_seconds, in bounded pages.
+Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();

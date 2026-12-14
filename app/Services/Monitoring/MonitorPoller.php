@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Services\Monitoring;
+
+use App\Services\Credentials\ServiceUses;
+use App\Services\Integrations\Integrations;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
+
+/**
+ * Lane monitoring (W-0724, W-0739): the scheduled read of every Zabbix and UniFi connection.
+ *
+ * One pass reads at most the "batch" setting of connections, each one only when its last read is
+ * older than the "poll_seconds" setting. Each read uses the keeper's own connection through
+ * Integrations::client, under the "connect" use, and reads in pages of "page_size", at most
+ * "max_pages" pages of each kind. A read that fails is recorded on the source with a plain sentence.
+ */
+class MonitorPoller
+{
+    public function __construct(
+        private readonly Integrations $integrations,
+        private readonly MonitorSources $sources,
+        private readonly MonitorProblems $problems,
+        private readonly NetworkState $network,
+        private readonly ZabbixAdapter $zabbix,
+        private readonly UniFiAdapter $unifi,
+    ) {}
+
+    /** One scheduler pass. Returns the number of sources read. */
+    public function pass(): int
+    {
+        if (! MonitorSources::ready() || ! Schema::hasTable('user_integrations')) {
+            return 0;
+        }
+        $batch = max(1, (int) config('monitoring.batch', 50));
+        // New connections get their source row. Connections are rows people made themselves, a small
+        // table, and only monitoring keys that have no source yet are read.
+        $fresh = DB::table('user_integrations as i')->where('i.enabled', true)
+            ->where(fn ($q) => $q->whereIn('i.provider', MonitorSources::KINDS)->orWhere('i.provider', 'like', 'zabbix.%')->orWhere('i.provider', 'like', 'unifi.%'))
+            ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('monitor_sources as s')->whereColumn('s.user_id', 'i.user_id')->whereColumn('s.provider', 'i.provider'))
+            ->orderBy('i.id')->limit($batch)->get(['i.user_id', 'i.provider', 'i.secret_id']);
+        foreach ($fresh as $row) {
+            $this->sources->ensure($row);
+        }
+        // The sources never read come first, then the ones read longest ago, up to the batch.
+        $due = now()->subSeconds(max(10, (int) config('monitoring.poll_seconds', 120)));
+        $sources = DB::table('monitor_sources')->whereNull('polled_at')->orderBy('created_at')->limit($batch)->get();
+        if ($sources->count() < $batch) {
+            $sources = $sources->concat(DB::table('monitor_sources')->where('polled_at', '<=', $due)->orderBy('polled_at')->limit($batch - $sources->count())->get());
+        }
+        foreach ($sources as $source) {
+            $this->poll($source);
+        }
+
+        return $sources->count();
+    }
+
+    /** Reads one source now. Returns null when it worked, or the plain sentence of what failed. */
+    public function poll(object $source): ?string
+    {
+        DB::table('monitor_sources')->where('id', $source->id)->update(['polled_at' => now(), 'updated_at' => now()]);
+        $failed = null;
+        try {
+            $client = ServiceUses::within(ServiceUses::CONNECT, fn () => $this->integrations->client((string) $source->user_id, (string) $source->provider));
+            if ($client === null) {
+                $failed = 'The connection is off, or its key cannot be opened.';
+            } elseif ($source->kind === 'zabbix') {
+                $this->readZabbix($source, $client);
+            } else {
+                $failed = $this->readUniFi($source, $client);
+            }
+        } catch (Throwable $e) {
+            // Only the adapters' own sentences are shown. Any other error is named in general words, so no address or key leaks.
+            $failed = $e instanceof MonitorReadFailed ? mb_substr($e->getMessage(), 0, 200) : 'The service did not answer.';
+        }
+        DB::table('monitor_sources')->where('id', $source->id)->update([
+            'last_status' => $failed === null ? 'ok' : 'failed', 'last_message' => $failed ?? 'Read.', 'updated_at' => now(),
+        ]);
+
+        return $failed;
+    }
+
+    private function readZabbix(object $source, PendingRequest $client): void
+    {
+        $size = max(1, (int) config('monitoring.page_size', 100));
+        $pages = max(1, (int) config('monitoring.max_pages', 10));
+        $open = $this->zabbix->openProblems($client, $size, $pages);
+        foreach ($open['items'] as $p) {
+            $this->problems->seen($source, $p);
+        }
+        // The problems the node holds open are asked about by id, a page at a time.
+        $ids = DB::table('monitor_problems')->where('source_id', $source->id)->where('status', 'open')->orderBy('opened_at')
+            ->limit($size * $pages)->pluck('external_id')->map(fn ($v) => (string) $v)->all();
+        foreach (array_chunk($ids, $size) as $chunk) {
+            $still = $this->zabbix->stillOpen($client, $chunk);
+            foreach (array_diff($chunk, $still) as $ended) {
+                $this->problems->ended($source, $ended);
+            }
+        }
+    }
+
+    private function readUniFi(object $source, PendingRequest $client): ?string
+    {
+        $size = max(1, (int) config('monitoring.page_size', 100));
+        $pages = max(1, (int) config('monitoring.max_pages', 10));
+        $config = json_decode((string) DB::table('user_integrations')->where('user_id', $source->user_id)->where('provider', $source->provider)->value('config'), true) ?: [];
+        $siteName = trim((string) ($config['site'] ?? '')) ?: 'default';
+        $siteId = $this->unifi->siteId($client, $siteName);
+        if ($siteId === null) {
+            return 'The UniFi controller has no site named '.mb_substr($siteName, 0, 40).'.';
+        }
+        $devices = $this->unifi->devices($client, $siteId, $size, $pages);
+        $this->network->devices($source, $devices['items']);
+        $this->network->wan($source, $this->unifi->wanUp($client, $siteName));
+        if (MonitorSources::networks($source) !== []) {
+            $this->network->clients($source, $this->unifi->clients($client, $siteId, $size, $pages));
+        }
+
+        return null;
+    }
+}
