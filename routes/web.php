@@ -379,6 +379,15 @@ Route::middleware('auth')->prefix('outside')->group(function () {
     Route::delete('/channels/{id}', [$oc, 'removeChannel'])->whereUuid('id')->middleware('throttle:20,1,olc-channel-remove')->name('outside.channels.remove');
 });
 
+// Lane twilio-calls (W-0622) - phone numbers on the page People outside the mesh: a person's Twilio numbers, the rules for incoming calls, and voicemail for the owner only.
+Route::middleware('auth')->prefix('outside/phone')->group(function () {
+    $pn = \App\Http\Controllers\Personal\PhoneNumbersController::class;
+    Route::post('/numbers', [$pn, 'save'])->middleware('throttle:20,1,twl-save')->name('outside.phone.save');
+    Route::delete('/numbers/{id}', [$pn, 'remove'])->whereUuid('id')->middleware('throttle:20,1,twl-remove')->name('outside.phone.remove');
+    Route::post('/numbers/{id}/routes', [$pn, 'routes'])->whereUuid('id')->middleware('throttle:30,1,twl-routes')->name('outside.phone.routes');
+    Route::get('/voicemail/{id}', [$pn, 'voicemail'])->whereUuid('id')->middleware('throttle:60,1,twl-voicemail')->name('outside.phone.voicemail');
+});
+
 Route::middleware('auth')->prefix('connections')->group(function () {
     $c = \App\Http\Controllers\Personal\ConnectionsController::class;
     Route::get('/', [$c, 'show'])->name('connections');

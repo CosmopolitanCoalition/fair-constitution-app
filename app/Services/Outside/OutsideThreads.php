@@ -30,6 +30,8 @@ class OutsideThreads
         private readonly EmailChannel $email,
         private readonly TelephoneChannel $telephone,
         private readonly CredentialAccess $access,
+        // Lane twilio-calls (W-0622): a telephone channel whose settings say "twilio" is served by this adapter.
+        private readonly TwilioChannel $twilio,
     ) {}
 
     /**
@@ -63,8 +65,13 @@ class OutsideThreads
         ])->values();
     }
 
-    public function adapter(string $kind): ChannelAdapter
+    /** The adapter of a channel kind. A telephone channel set up for Twilio is served by the Twilio adapter. */
+    public function adapter(string $kind, ?object $channel = null): ChannelAdapter
     {
+        if ($kind === 'telephone' && TwilioChannel::is($channel)) {
+            return $this->twilio;
+        }
+
         return match ($kind) {
             'email' => $this->email,
             'telephone' => $this->telephone,
@@ -103,11 +110,12 @@ class OutsideThreads
         return $rows->map(fn ($c) => [
             'id' => (string) $c->id, 'kind' => (string) $c->kind, 'label' => (string) $c->label, 'account' => $c->account,
             'enabled' => (bool) $c->enabled,
-            'settings' => $c->kind === 'telephone' ? TelephoneChannel::config($c) : null,
+            'adapter' => TwilioChannel::is($c) ? 'twilio' : (string) $c->kind,
+            'settings' => $c->kind === 'telephone' ? (TwilioChannel::is($c) ? TwilioChannel::shown($c) : TelephoneChannel::config($c)) : null,
             'secret_id' => $c->secret_id, 'credential' => $c->secret_id ? ($names[$c->secret_id] ?? null) : null,
             'signing_secret_id' => $c->signing_secret_id, 'signing_credential' => $c->signing_secret_id ? ($names[$c->signing_secret_id] ?? null) : null,
-            'hook_url' => $c->hook_token ? url('/api/v1/outside/hook/'.$c->hook_token) : null,
-        ] + $this->adapter((string) $c->kind)->describe($c))->values();
+            'hook_url' => $c->hook_token ? (TwilioChannel::is($c) ? TwilioChannel::hook($c, 'sms') : url('/api/v1/outside/hook/'.$c->hook_token)) : null,
+        ] + $this->adapter((string) $c->kind, $c)->describe($c))->values();
     }
 
     /**
@@ -135,7 +143,9 @@ class OutsideThreads
             $existing ??= DB::table('outside_channels')->where('user_id', $uid)->where('kind', 'email')->where('account', $account)->first();
             $row += ['account' => $account, 'label' => mb_substr(trim((string) ($d['label'] ?? '')) ?: $account, 0, 80)];
         } else {
-            $settings = TelephoneChannel::settings((array) ($d['config'] ?? []));
+            $config = (array) ($d['config'] ?? []);
+            $credential = empty($d['secret_id']) ? null : DB::table('user_secrets')->where('id', $d['secret_id'])->first();
+            $settings = ($config['adapter'] ?? '') === 'twilio' ? TwilioChannel::settings($config, $credential) : TelephoneChannel::settings($config);
             if (is_string($settings)) {
                 return $settings;
             }
@@ -327,7 +337,7 @@ class OutsideThreads
                 'id' => $id, 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channel->id, 'direction' => 'out', 'kind' => 'message',
                 'body' => $body, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
             ]);
-            $extra = $this->adapter((string) $thread->channel_kind)->hold($channel, $thread, DB::table('outside_messages')->where('id', $id)->first());
+            $extra = $this->adapter((string) $thread->channel_kind, $channel)->hold($channel, $thread, DB::table('outside_messages')->where('id', $id)->first());
             if ($extra !== []) {
                 DB::table('outside_messages')->where('id', $id)->update($extra);
             }
@@ -356,7 +366,7 @@ class OutsideThreads
         $channel = $thread ? $this->channelFor($thread, $message->channel_id) : null;
         try {
             $result = $channel
-                ? $this->adapter((string) $thread->channel_kind)->send($channel, $thread, $message)
+                ? $this->adapter((string) $thread->channel_kind, $channel)->send($channel, $thread, $message)
                 : ['state' => 'failed', 'error' => 'Set up this channel first.'];
         } catch (\Throwable $e) {
             // The message was claimed as "approved". Without this it would stay there and could not be sent again.
@@ -393,8 +403,9 @@ class OutsideThreads
     }
 
     /**
-     * Asks for a voice call on a telephone thread. No call is placed: the adapter's answer is kept
-     * on the thread, so the person sees that a telephone service is needed.
+     * Asks for a voice call on a telephone thread. The adapter's answer is kept on the thread. A Twilio
+     * number places the call (state "calling"). The generic adapter places none and says that a
+     * telephone service is needed.
      */
     public function askCall(string $uid, string $threadId): object|string
     {
@@ -406,11 +417,14 @@ class OutsideThreads
             return 'A call needs a telephone number.';
         }
         $channel = $this->channelFor($thread);
-        $state = $channel ? (string) ($this->telephone->call($channel, $thread)['state'] ?? 'needs_service') : 'needs_service';
+        $result = $channel ? $this->adapter('telephone', $channel)->call($channel, $thread) : ['state' => 'needs_service'];
+        $state = (string) ($result['state'] ?? 'needs_service');
         $id = (string) Str::uuid();
         DB::table('outside_messages')->insert([
             'id' => $id, 'thread_id' => $thread->id, 'user_id' => $uid, 'channel_id' => $channel->id ?? null, 'direction' => 'out', 'kind' => 'call',
-            'body' => '', 'status' => mb_substr($state, 0, 16), 'created_at' => now(), 'updated_at' => now(),
+            // Lane twilio-calls: a placed call keeps the provider's id, so its final state can be written later.
+            'body' => mb_substr((string) ($result['note'] ?? ''), 0, 500), 'external_id' => empty($result['external_id']) ? null : (string) $result['external_id'],
+            'status' => mb_substr($state, 0, 16), 'created_at' => now(), 'updated_at' => now(),
         ]);
 
         return DB::table('outside_messages')->where('id', $id)->first();
@@ -426,7 +440,7 @@ class OutsideThreads
     }
 
     /** The contact card of an outside address, or null. Read from this person's own contacts only. */
-    private function contact(string $uid, string $kind, string $address): ?object
+    public function contact(string $uid, string $kind, string $address): ?object
     {
         if (! Schema::hasTable('crm_contacts')) {
             return null;
