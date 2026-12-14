@@ -9,7 +9,7 @@ use App\Services\Jurisdictions\LayerClosure\LayerClosureSteps;
 use Illuminate\Support\Str;
 
 /**
- * F-LEG-046 — Middle Layer Closing Step (lane middle-layer, W-0710; Art. V §8).
+ * F-LEG-048 — Middle Layer Closing Step (lane middle-layer, W-0710; Art. V §8).
  *
  * System-filed only. After a disintermediation passes, the closing job files this form once per
  * batch. One filing runs one bounded batch of one step: close the legislature, the executive or the

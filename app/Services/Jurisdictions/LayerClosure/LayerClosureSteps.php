@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 /**
  * Lane middle-layer (W-0710): one bounded batch of one closing step.
  *
- * The F-LEG-046 handler calls runBatch() inside the engine transaction, so a batch and its audit
+ * The F-LEG-048 handler calls runBatch() inside the engine transaction, so a batch and its audit
  * entry commit together. A stop mid-batch loses that batch only. The step row keeps a cursor (the
  * last source id done) and every write is checked against what already exists, so a resumed step
  * never closes, ends or copies the same thing twice.

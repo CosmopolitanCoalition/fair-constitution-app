@@ -445,7 +445,7 @@ class MiddleLayerClosingTest extends TestCase
         $this->assertSame(['waiting'], DB::table('layer_closure_cases')->where('closure_id', $closure)->pluck('state')->all());
         $this->assertSame($this->ids['open'], DB::table('layer_closure_cases')->where('closure_id', $closure)->value('case_id'));
         $this->assertSame('waiting', DB::table('layer_closure_steps')->where('closure_id', $closure)->where('kind', 'list_cases')->value('state'));
-        $this->assertGreaterThan(0, DB::table('audit_log')->where('ref', 'F-LEG-046')->where('rejected', false)->count(), 'Each batch is a recorded act.');
+        $this->assertGreaterThan(0, DB::table('audit_log')->where('ref', 'F-LEG-048')->where('rejected', false)->count(), 'Each batch is a recorded act.');
     }
 
     public function test_an_open_case_moves_only_by_a_justices_order(): void

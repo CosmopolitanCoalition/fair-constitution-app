@@ -92,7 +92,7 @@
             "F-LEG-035",
             "F-LEG-036",
             "F-LEG-039",
-            "F-LEG-046",
+            "F-LEG-048",
             "F-SPK-001",
             "F-SPK-002",
             "F-SPK-003",
@@ -209,7 +209,7 @@
             "F-LEG-035",
             "F-LEG-036",
             "F-LEG-039",
-            "F-LEG-046",
+            "F-LEG-048",
             "F-SPK-001",
             "F-SPK-002",
             "F-SPK-003",
@@ -777,7 +777,7 @@
             "tool": null
         },
         {
-            "id": "F-LEG-046",
+            "id": "F-LEG-048",
             "name": "Middle Layer Closing Step",
             "via": "none",
             "tool": null

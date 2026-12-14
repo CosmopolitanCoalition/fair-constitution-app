@@ -25,7 +25,7 @@ use Illuminate\Support\Str;
 class ClosedLayerGate
 {
     /** The forms of the closing itself. */
-    public const OWN_FORMS = ['F-LEG-046', 'F-JDG-021'];
+    public const OWN_FORMS = ['F-LEG-048', 'F-JDG-021'];
 
     /** Ballots and candidacy forms. Nothing may gate them. */
     public const NEVER_GATED = ['F-IND-007', 'F-IND-008', 'F-IND-011', 'F-CAN-001', 'F-CAN-002', 'F-CAN-003', 'F-ELB-002'];

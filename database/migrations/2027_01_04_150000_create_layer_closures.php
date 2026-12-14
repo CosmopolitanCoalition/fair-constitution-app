@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * - layer_closures: one row per passed process. Its state is running, waiting or done.
  * - layer_closure_steps: one step per institution and per former child, with a count, a state and
- *   a resume cursor. Each batch of a step is one engine filing (F-LEG-046).
+ *   a resume cursor. Each batch of a step is one engine filing (F-LEG-048).
  * - layer_closure_marks: what the closing closed. A legislature, an executive, a court, or a judge's
  *   seat whose appointment ended. Each mark holds the date and the status the row had before.
  * - layer_record_copies: one copy of one record of the closed layer for one former child. A copy is

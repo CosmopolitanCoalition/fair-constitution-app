@@ -207,7 +207,7 @@ class FormRegistry
         'F-LEG-039' => ['name' => 'Budget Act',                                 'roles' => ['R-09']],
         // Lane middle-layer (W-0710): the closing of a dissolved middle layer, one bounded batch per
         // filing. System-filed only (the closing job), so no role.
-        'F-LEG-046' => ['name' => 'Middle Layer Closing Step',                  'roles' => []],
+        'F-LEG-048' => ['name' => 'Middle Layer Closing Step',                  'roles' => []],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -505,7 +505,7 @@ class FormRegistry
         'F-JDG-014' => Handlers\MotionEvidenceRuling::class,
         // Lane middle-layer (W-0710): the closing of a dissolved middle layer.
         'F-JDG-021' => Handlers\CaseVenueOrder::class,
-        'F-LEG-046' => Handlers\MiddleLayerClosingStep::class,
+        'F-LEG-048' => Handlers\MiddleLayerClosingStep::class,
 
         // ── Phase E — challenge & law scope (PHASE_E_DESIGN_challenge_law §B/§D:
         // the Art. IV §5 machine — F-IND-016 absolute-right filing → F-JDG-004

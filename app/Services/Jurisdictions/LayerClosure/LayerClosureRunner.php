@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Lane middle-layer (W-0710): drives a closing forward, one batch at a time.
  *
- * Each batch is one system filing of F-LEG-046 through the ConstitutionalEngine, so each batch
+ * Each batch is one system filing of F-LEG-048 through the ConstitutionalEngine, so each batch
  * commits with its own audit entry. advance() stops after a number of batches or seconds, or when
  * only steps that wait for a person are left. Calling it again resumes from the step cursors.
  */
@@ -46,7 +46,7 @@ class LayerClosureRunner
                 break;
             }
 
-            $result = $this->engine->file('F-LEG-046', null, [
+            $result = $this->engine->file('F-LEG-048', null, [
                 'closure_id' => $closureId,
                 'step_key' => (string) $step->step_key,
                 'jurisdiction_id' => (string) $closure->intermediary_jurisdiction_id,
