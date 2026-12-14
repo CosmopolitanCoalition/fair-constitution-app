@@ -54,8 +54,9 @@ class JurisdictionActivateParityTest extends TestCase
     public function test_the_api_activate_legislature_door_is_operator_gated(): void
     {
         // The recursive subtree boot (operator ruling 2026-08-08) is an
-        // operator act. Its door carries no auth middleware; the controller
-        // refuses anyone but the operator before any read (guest 403).
+        // operator act. Its door needs a session (auth middleware, guest 401,
+        // lane sec-rails W-0656); the controller then refuses anyone but the
+        // operator before any read (403).
         $route = Route::getRoutes()->getByName('jurisdictions.activate-legislature');
         $this->assertNotNull($route, 'the activate-legislature door must exist');
         $this->assertSame(['POST'], $route->methods(), 'a write door');

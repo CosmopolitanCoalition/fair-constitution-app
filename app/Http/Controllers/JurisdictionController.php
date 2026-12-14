@@ -486,6 +486,8 @@ class JurisdictionController extends Controller
      */
     public function exportMaps(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse|JsonResponse
     {
+        // Lane sec-rails (W-0656): an export copies whole tables off the node, so only the operator starts one.
+        abort_unless((bool) $request->user()?->is_operator, 403);
         $skipRasters = $request->boolean('skip_rasters');
         $async = $request->boolean('async');
 
@@ -642,6 +644,8 @@ class JurisdictionController extends Controller
      */
     public function exportMapsList(Request $request): JsonResponse
     {
+        // Lane sec-rails (W-0656): the list names the archives the download serves, so it is the operator's too.
+        abort_unless((bool) $request->user()?->is_operator, 403);
         $dir = storage_path('app/exports');
         if (! is_dir($dir)) {
             return response()->json(['exports' => []]);
@@ -692,6 +696,8 @@ class JurisdictionController extends Controller
      */
     public function exportMapsDownload(Request $request, string $filename): \Symfony\Component\HttpFoundation\BinaryFileResponse|JsonResponse
     {
+        // Lane sec-rails (W-0656): an archive holds copies of whole tables. Only the operator downloads one.
+        abort_unless((bool) $request->user()?->is_operator, 403);
         $dir = storage_path('app/exports');
         // Disallow `..`, slashes, or any non-tarball pattern.
         if (! preg_match('/^[A-Za-z0-9._-]+\.tar\.gz$/', $filename)) {
