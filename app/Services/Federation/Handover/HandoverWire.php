@@ -215,6 +215,12 @@ class HandoverWire
             || ! InstanceIdentityService::verify((string) $peer->public_key, $this->partition->signingPayload($manifest), $signature)) {
             return $this->refused($server, 'refused_entry', 'place manifest signature does not match', 422, 'invalid');
         }
+        // The manifest may name only the asked place and the places inside it in this node's copy.
+        // The flip and its revert set the holder of every listed place, so a place outside the
+        // asked one is refused before any key is opened.
+        if (! $this->insideAskedPlace((string) $row->jurisdiction_id, $manifest['descendant_ids'] ?? null)) {
+            return $this->refused($server, 'refused_entry', 'place manifest names places outside the asked place', 422, 'invalid');
+        }
 
         try {
             $this->bundles->openAndApply($sealed, $server, null);
@@ -368,6 +374,11 @@ class HandoverWire
         if ($ok && $state === 'held') {
             return $this->confirm((string) $row->id);
         }
+        // The operator may have undone the handover while the transfer was out. That row keeps
+        // its own state and the cancel it owes.
+        if ($this->handovers->row((string) $row->id)?->status !== 'sending') {
+            return false;
+        }
         if ($state === 'failed') {
             $why = mb_substr(trim((string) ($body['reason'] ?? '')), 0, 300);
             $this->handovers->end((string) $row->id, 'failed', __(':node could not take the place. Nothing moved. :reason', ['node' => $row->peer_name, 'reason' => $why]), null);
@@ -466,6 +477,40 @@ class HandoverWire
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * True when every listed place is the asked place or a place inside it in this node's copy.
+     * A listed id this node does not hold is ignored by the flip, so it passes. The ids must be
+     * uuid strings and must include the asked place. The read of the outside ids is chunked.
+     */
+    private function insideAskedPlace(string $rootId, mixed $listed): bool
+    {
+        if (! is_array($listed) || $listed === []) {
+            return false;
+        }
+        $ids = [];
+        foreach ($listed as $id) {
+            if (! is_string($id) || ! Str::isUuid($id)) {
+                return false;
+            }
+            $ids[strtolower($id)] = true;
+        }
+        if (! isset($ids[strtolower($rootId)])) {
+            return false;
+        }
+        $inside = [];
+        foreach ($this->partition->descendants($rootId) as $id) {
+            $inside[strtolower($id)] = true;
+        }
+        $outside = array_keys(array_diff_key($ids, $inside));
+        foreach (array_chunk($outside, 1000) as $chunk) {
+            if (DB::table('jurisdictions')->whereIn('id', $chunk)->exists()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     private function rowBy(string $side, string $server, string $wire): ?object
     {

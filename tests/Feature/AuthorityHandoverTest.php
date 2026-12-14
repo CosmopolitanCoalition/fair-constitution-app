@@ -724,6 +724,16 @@ class AuthorityHandoverTest extends TestCase
         $this->deliver($oak, $forged)->assertStatus(422)->assertJsonPath('state', 'invalid');
         $this->assertSame($oak['server_id'], $this->holderOf($place));
 
+        // A signed manifest that names a place outside the asked one is refused before any key is opened.
+        $wide = ['root_jurisdiction_id' => $place, 'descendant_ids' => [$place, $inside, $this->region], 'descendant_count' => 3, 'checkpoint_audit_seq' => 0];
+        $grab = $transfer;
+        $grab['manifest'] = $wide;
+        $grab['signature'] = sodium_bin2base64(sodium_crypto_sign_detached(app(PartitionExportService::class)->signingPayload($wide), $oak['secret']), SODIUM_BASE64_VARIANT_ORIGINAL);
+        $this->deliver($oak, $grab)->assertStatus(422)->assertJsonPath('state', 'invalid');
+        $this->assertSame($oak['server_id'], $this->holderOf($place));
+        $this->assertNull($this->holderOf($this->region));
+        $this->assertSame(0, DB::table('operational_partition_exports')->count());
+
         $this->deliver($oak, $transfer)->assertOk()->assertJsonPath('state', 'held');
         $this->deliver($oak, $transfer)->assertOk()->assertJsonPath('state', 'held');
 

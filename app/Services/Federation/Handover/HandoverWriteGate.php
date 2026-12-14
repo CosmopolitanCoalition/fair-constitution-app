@@ -39,12 +39,25 @@ class HandoverWriteGate
 
     private const CITATION = 'One node holds write authority over a place at a time (W-0690)';
 
+    /** True once the handover table was found. A box before its update has none. */
+    private ?bool $tableReady = null;
+
+    /** The gate bound to the running app, made once per app (the ClosedLayerGate pattern). */
+    public static function instance(): self
+    {
+        if (! app()->bound(self::class)) {
+            app()->instance(self::class, new self);
+        }
+
+        return app(self::class);
+    }
+
     /** Throws when the filing names a place this node is handing over or has handed over. */
     public static function assertOpen(string $canonicalFormId, array $payload, bool $byPerson): void
     {
         $refusal = null;
         try {
-            $refusal = (new self)->refusal($canonicalFormId, $payload, $byPerson);
+            $refusal = self::instance()->refusal($canonicalFormId, $payload, $byPerson);
         } catch (\Throwable) {
             // A fault while reading never blocks a filing. The handover rows are the record.
             $refusal = null;
@@ -62,7 +75,11 @@ class HandoverWriteGate
             || in_array($canonicalFormId, ConstitutionalValidator::RIGHTS_AUTOMATIC_FORMS, true)) {
             return null;
         }
-        if (! Schema::hasTable(AuthorityHandovers::TABLE)) {
+        // Only a found table is kept, so a long-running worker sees the table once the update lands.
+        if ($this->tableReady !== true) {
+            $this->tableReady = Schema::hasTable(AuthorityHandovers::TABLE) ? true : null;
+        }
+        if ($this->tableReady !== true) {
             return null;
         }
         $statuses = $byPerson ? ['sending', 'confirmed'] : ['sending'];
