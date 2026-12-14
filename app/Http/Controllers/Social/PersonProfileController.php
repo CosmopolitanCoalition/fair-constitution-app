@@ -175,7 +175,8 @@ class PersonProfileController extends Controller
             'publications' => fn () => $history->publications($request, (string) $subject->id),
             'officeHistory' => fn () => $history->offices($request, (string) $subject->id),
             // null = the subject has not chosen to show them (distinct from []).
-            'achievements' => fn () => ($isSelf || $isPublicProfile) ? $this->journeys->achievementsFor($subject) : null,
+            // Lane milestones (W-0706): economy achievements join the list for the person, and for others only the ones the person chose to show.
+            'achievements' => fn () => ($isSelf || $isPublicProfile) ? app(\App\Services\Milestones\EconomyAchievements::class)->mergeForProfile($this->journeys->achievementsFor($subject), (string) $subject->id, $isSelf) : null,
         ]);
     }
 

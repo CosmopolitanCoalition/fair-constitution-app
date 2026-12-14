@@ -44,6 +44,10 @@ class AchievementsController extends Controller
             foreach ($this->journeys->achievementsFor($viewer) as $row) {
                 $earned[$row['award_key']] = ['earned_at' => $row['earned_at']];
             }
+            // Lane milestones (W-0706): the viewer's own economy achievements (private, this node only).
+            foreach (app(\App\Services\Milestones\EconomyAchievements::class)->mine((string) $viewer->id) as $row) {
+                $earned[$row['award_key']] = ['earned_at' => $row['earned_at']];
+            }
         }
 
         return Inertia::render('Social/Achievements', [

@@ -71,7 +71,18 @@ class ElectionResultsCertification implements FormHandler
             app(\App\Services\AchievementService::class)->awardSelf($actor, 'ACH-ELB-003');
         }
 
-        return DB::transaction(fn () => $this->certifyWithinTransaction($actor, $payload));
+        $result = DB::transaction(fn () => $this->certifyWithinTransaction($actor, $payload));
+
+        // Lane milestones (W-0706): the place's first certified election and first seated
+        // legislature. A savepoint keeps a milestone failure from undoing the certification.
+        try {
+            DB::transaction(fn () => app(\App\Services\Milestones\PlaceMilestones::class)
+                ->afterCertification((string) ($result['election_id'] ?? '')));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $result;
     }
 
     private function certifyWithinTransaction(?User $actor, array $payload): array
