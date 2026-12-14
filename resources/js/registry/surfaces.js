@@ -75,6 +75,8 @@ const PAGE_ROWS = [
     // Lanes workout-model (W-0625) and workout-mode (W-0628): the workouts page and workout mode for the TV and the phone.
     { id: 'workspace-workouts', label: 'Workouts', icon: 'list-checks', href: '/workspace/workouts', area: 'workspace', labelKey: 'c_personal.wkm_title' },
     { id: 'workspace-workout-mode', label: 'Workout mode', icon: 'clock', href: '/workspace/workouts/live', area: 'workspace', labelKey: 'c_personal.wkt_title' },
+    // Lane media-worker (W-0634): content projects of a person and of their organizations.
+    { id: 'workspace-content', label: 'Content projects', icon: 'file-text', href: '/workspace/content', area: 'workspace', labelKey: 'c_personal.mwk_projects_title' },
     { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
     { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },
     { id: 'workspace-notes', label: 'Notes', icon: 'list-checks', href: '/workspace/notes', area: 'workspace' },
@@ -124,6 +126,8 @@ const PAGE_ROWS = [
     { id: 'node-sharing', label: 'Links and peers', icon: 'users', href: '/node/sharing', area: 'mynode' },
     { id: 'node-bundles', label: 'Tools to add', icon: 'plus', href: '/node/bundles', area: 'mynode' },
     { id: 'node-parity', label: 'Home assistant parity', icon: 'list-checks', href: '/node/parity', area: 'mynode', labelKey: 'c_personal.pty_title' },
+    // Lane media-worker (W-0633): the media worker of the node.
+    { id: 'node-media-worker', label: 'Media worker', icon: 'play', href: '/node/media-worker', area: 'mynode', labelKey: 'c_personal.mwk_title' },
     { id: 'node-assistant', label: 'Assistant', icon: 'message-square', href: '/node/assistant', area: 'mynode' },
     { id: 'node-assistant-start', label: 'Meet your assistant', icon: 'message-square', href: '/node/assistant/start', area: 'mynode', labelKey: 'c_personal.prg_node_assistant_start', sitemap: false },
     { id: 'node-assistant-shared', label: 'Assistant for everyone', icon: 'users', href: '/node/assistant/shared', area: 'mynode', labelKey: 'c_personal.afl_nav' },
