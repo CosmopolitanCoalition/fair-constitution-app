@@ -22,13 +22,13 @@ class MediaJobKinds
         'rec_audio' => Kinds\AudioJob::class,
         'rec_captions' => Kinds\CaptionsJob::class,
         'rec_thumbs' => Kinds\ThumbnailsJob::class,
-    ];
-
         // Lane cuts-formats (W-0636): cuts of a master, each with its captions cut to the same range.
         'cut_clip' => Kinds\ClipCutJob::class,
         'cut_vertical' => Kinds\VerticalCutJob::class,
         'cut_square' => Kinds\SquareCutJob::class,
         'cut_short' => Kinds\ShortCutJob::class,
+        // Lane text-translation (W-0637): a caption file or a transcript translated into one language, a batch of lines per step.
+        'translate_text' => Kinds\TranslateTextJob::class,
     ];
 
     /** @var array<string, class-string<MediaJobKind>> */

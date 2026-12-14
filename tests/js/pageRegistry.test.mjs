@@ -122,6 +122,8 @@ const NOT_PAGES = new Set([
     '/connections/scopes', '/assistant-conversation/upkeep',
     // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
     '/workspace/workouts/live/state',
+    // Lane text-translation (W-0637): the terms of one glossary, a data read of the glossary page.
+    '/workspace/content/glossary/terms',
     '/node/health/measure', '/node/choices', '/node/links', '/node/connect', '/node/offers', '/reach-check',
     '/federation/cluster/sync-progress', '/civic/jurisdictions/search',
     '/system/translations/progress', '/system/translations/packages',

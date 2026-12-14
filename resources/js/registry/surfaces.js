@@ -77,6 +77,8 @@ const PAGE_ROWS = [
     { id: 'workspace-workout-mode', label: 'Workout mode', icon: 'clock', href: '/workspace/workouts/live', area: 'workspace', labelKey: 'c_personal.wkt_title' },
     // Lane media-worker (W-0634): content projects of a person and of their organizations.
     { id: 'workspace-content', label: 'Content projects', icon: 'file-text', href: '/workspace/content', area: 'workspace', labelKey: 'c_personal.mwk_projects_title' },
+    // Lane text-translation (W-0637): the glossary of an owner that translation of captions and transcripts uses.
+    { id: 'workspace-content-glossary', label: 'Translation glossary', icon: 'file-text', href: '/workspace/content/glossary', area: 'workspace', labelKey: 'c_personal.ttr_glossary_title' },
     { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
     { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },
     { id: 'workspace-notes', label: 'Notes', icon: 'list-checks', href: '/workspace/notes', area: 'workspace' },

@@ -1047,6 +1047,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/content/{id}/items/{item}/captions.vtt', [$cc, 'captions'])->whereUuid('id')->whereUuid('item')->middleware('throttle:240,1,cut-captions')->name('workspace.content.items.captions');
 });
 
+// Lane text-translation (W-0637): translation of caption files and transcripts of a content project, the page beside the source, and the glossary of an owner.
+Route::middleware('auth')->group(function () {
+    $tr = \App\Http\Controllers\Personal\ContentTranslationController::class;
+    Route::get('/workspace/content/glossary', [$tr, 'glossaryPage'])->name('workspace.content.glossary');
+    Route::get('/workspace/content/glossary/terms', [$tr, 'glossaryList'])->middleware('throttle:120,1,ttr-gread')->name('workspace.content.glossary.terms');
+    Route::post('/workspace/content/glossary/terms', [$tr, 'glossaryAdd'])->middleware('throttle:60,1,ttr-gsave')->name('workspace.content.glossary.add');
+    Route::delete('/workspace/content/glossary/terms/{term}', [$tr, 'glossaryRemove'])->whereUuid('term')->middleware('throttle:60,1,ttr-gsave')->name('workspace.content.glossary.remove');
+    Route::get('/workspace/content/{id}/translations', [$tr, 'overview'])->whereUuid('id')->middleware('throttle:120,1,ttr-read')->name('workspace.content.translations');
+    Route::post('/workspace/content/{id}/translations', [$tr, 'queue'])->whereUuid('id')->middleware('throttle:30,1,ttr-queue')->name('workspace.content.translations.queue');
+    Route::post('/workspace/content/{id}/captions/upload', [$tr, 'upload'])->whereUuid('id')->middleware('throttle:20,1,ttr-upload')->name('workspace.content.captions.upload');
+    Route::get('/workspace/content/{id}/translations/{item}', [$tr, 'show'])->whereUuid('id')->whereUuid('item')->name('workspace.content.translation');
+    Route::get('/workspace/content/{id}/translations/{item}/data', [$tr, 'data'])->whereUuid('id')->whereUuid('item')->middleware('throttle:120,1,ttr-read')->name('workspace.content.translation.data');
+    Route::patch('/workspace/content/{id}/translations/{item}/lines', [$tr, 'saveLines'])->whereUuid('id')->whereUuid('item')->middleware('throttle:60,1,ttr-lines')->name('workspace.content.translation.lines');
+    Route::post('/workspace/content/{id}/translations/{item}/review', [$tr, 'review'])->whereUuid('id')->whereUuid('item')->middleware('throttle:30,1,ttr-review')->name('workspace.content.translation.review');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

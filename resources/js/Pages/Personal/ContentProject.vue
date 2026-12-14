@@ -18,6 +18,8 @@ import { csrfFetch } from '@/lib/csrf';
 import { MWK_OPEN, mwkDuration } from '@/lib/mediaWorker';
 // Lane raw-recording (W-0635): the products of each raw recording.
 import RawRecordingPanel from '@/Components/Media/RawRecordingPanel.vue';
+// Lane text-translation (W-0637): translation of caption files and transcripts of the project.
+import TranslatePanel from '@/Components/Media/TranslatePanel.vue';
 
 const props = defineProps({ project: Object, kinds: Array });
 const { t } = useI18n();
@@ -181,6 +183,8 @@ onBeforeUnmount(() => clearInterval(timer));
 
         <!-- Lane raw-recording (W-0635): prepare a recording and read its products. -->
         <RawRecordingPanel :project="p" @changed="j => { p = j }" />
+        <!-- Lane text-translation (W-0637): caption files, transcripts and their translations. -->
+        <TranslatePanel :project-id="p.id" :active="p.status === 'active'" :refresh="(p.jobs || []).filter(j => j.state === 'done').length" @queued="reload" />
 
         <section class="app-setting-card" aria-labelledby="mwk-pjobs">
             <h3 id="mwk-pjobs">{{ t('c_personal.mwk_jobs_title') }}</h3>
