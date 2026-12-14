@@ -389,9 +389,13 @@ class NavRoleGateParityTest extends TestCase
             'Pages/Judiciary/CaseDocket.vue',
             'Pages/Judiciary/ConstitutionalChallenge.vue',
             'Pages/Judiciary/JurorView.vue',
+            // W-0714: the articles page posts a proposal; ExecArticlesTest covers the route and the refusals.
+            'Pages/Jurisdictions/Articles.vue',
             'Pages/Jurisdictions/Federation.vue',
             // W-0710: the closing page posts Continue and the justices' venue order; its PHP feature test covers both routes.
             'Pages/Jurisdictions/LayerClosing.vue',
+            // W-0715: the powers page posts a war act and an allocation; PowersAndAgeOfMajorityTest covers both.
+            'Pages/Jurisdictions/Powers.vue',
             'Pages/Legislature/BillConversation.vue',
             'Pages/Legislature/BillDetail.vue',
             'Pages/Legislature/Bills.vue',
