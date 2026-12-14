@@ -56,6 +56,12 @@ class TaxReturns
     public function file(User $actor, array $p): array
     {
         $levy = $this->levy((string) ($p['levy_id'] ?? ''));
+        // The place the return was filed at must be the place that enacted the levy, so the audit
+        // row and the return name the same jurisdiction.
+        $place = trim((string) ($p['jurisdiction_id'] ?? ''));
+        if ($place !== '' && $place !== (string) $levy->jurisdiction_id) {
+            throw new ConstitutionalViolation(__('This levy belongs to another place.'), self::CITATION);
+        }
         $period = $this->period((string) ($p['period'] ?? ''), $levy);
         [$ownerType, $ownerId, $filerKind] = $this->filer($actor, $p, $levy);
         $declared = $this->declared($p);
