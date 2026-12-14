@@ -307,6 +307,9 @@ class MessageTranslationTest extends TestCase
         $this->assertTrue(MessageTranslateEngines::onNode('http://box.home.arpa'));
         $this->assertFalse(MessageTranslateEngines::onNode('https://api.example.test/v1'));
         $this->assertFalse(MessageTranslateEngines::onNode('http://8.8.8.8/v1'));
+        // A public IPv4 address written inside IPv6 is still public.
+        $this->assertFalse(MessageTranslateEngines::onNode('http://[::ffff:8.8.8.8]/v1'));
+        $this->assertTrue(MessageTranslateEngines::onNode('http://[::ffff:192.168.1.2]/v1'));
     }
 
     public function test_an_end_to_end_encrypted_conversation_is_never_translated_on_the_server(): void
@@ -347,6 +350,12 @@ class MessageTranslationTest extends TestCase
         $this->assertFalse($ask()['kept']);
         $this->assertSame(1, $kept());
         $this->assertNotSame($before, DB::table('message_translations')->where('message_key', '$es4')->value('source_hash'));
+
+        // The same event id named under another room the reader can read is not found there,
+        // and the translation kept for its own room stays.
+        $this->room('!other:node.test', true);
+        $this->actingAs($reader)->postJson('/message-translation', ['kind' => 'room', 'source' => '!other:node.test', 'message' => '$es4'])->assertNotFound();
+        $this->assertSame(1, $kept());
 
         // A removal (redaction) removes it.
         app(MessageTranslations::class)->matrixEvent(['type' => 'm.room.redaction', 'redacts' => '$es4', 'content' => []]);

@@ -12,7 +12,7 @@
  * when the browser has a translation engine of its own, and the control is not shown otherwise.
  * The translated text is shown as plain text, never as markup.
  */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import { baseLanguage, detectLanguage, languageName, shouldOffer } from '@/lib/messageLanguage.js';
@@ -85,9 +85,11 @@ async function toggleAlways(event) {
     }
 }
 
-onMounted(async () => {
-    if (encrypted.value && detected.value) browserOk.value = await browserCanTranslate(detected.value, reader.value);
-});
+// The status loads after mount: an encrypted conversation may be known only then. Ask the browser
+// engine whenever the encryption, the language or the reader's language becomes known.
+watch(() => [encrypted.value, detected.value, reader.value], async ([enc, from, to]) => {
+    browserOk.value = enc && from ? await browserCanTranslate(from, to) : false;
+}, { immediate: true });
 watch(() => [offered.value, usable.value, always.value], ([o, u, a]) => {
     if (o && u && a && !shown.value && !busy.value && !error.value) go();
 }, { immediate: true });

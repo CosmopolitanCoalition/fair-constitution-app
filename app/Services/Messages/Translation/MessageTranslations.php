@@ -4,6 +4,7 @@ namespace App\Services\Messages\Translation;
 
 use App\Models\MatrixRoom;
 use App\Models\User;
+use App\Services\Integrations\Integrations;
 use App\Services\Matrix\Translation\TranslationGate;
 use App\Services\Media\Translation\CaptionTranslator;
 use App\Support\SecretVault;
@@ -90,7 +91,12 @@ class MessageTranslations
         $engine = $pick['engine'];
         $text = $this->sources->text($me, $kind, $source, $messageKey, $place);
         if ($text === null) {
-            $this->forget($kind, $messageKey);
+            // Only the kept rows of this conversation or room. A message key named from another
+            // place must not remove the translations kept for that place.
+            if ($messageKey !== '' && $this->ready()) {
+                DB::table('message_translations')->where('source_kind', $kind)->where('source_id', mb_substr($source, 0, 255))
+                    ->where('message_key', $messageKey)->delete();
+            }
 
             return ['missing' => true];
         }
@@ -256,7 +262,8 @@ class MessageTranslations
     private function viaModel(string $text, string $target, array $llm): ?string
     {
         $endpoint = rtrim((string) $llm['endpoint'], '/');
-        if ($endpoint === '') {
+        // The same address rule as every other model call: web addresses only, no cloud metadata range.
+        if ($endpoint === '' || ! Integrations::safeUrl($endpoint)) {
             return null;
         }
         $body = [

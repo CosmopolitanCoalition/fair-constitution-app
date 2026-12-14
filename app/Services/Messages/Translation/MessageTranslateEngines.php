@@ -85,6 +85,14 @@ class MessageTranslateEngines
         if ($host === '') {
             return false;
         }
+        if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            // An IPv4 address written inside IPv6 (::ffff:a.b.c.d) is judged as the IPv4 address.
+            // PHP counts the whole mapped range as reserved, which would pass a public address.
+            $bin = @inet_pton($host);
+            if (is_string($bin) && strlen($bin) === 16 && str_starts_with($bin, str_repeat("\0", 10)."\xff\xff")) {
+                $host = (string) inet_ntop(substr($bin, 12));
+            }
+        }
         if (filter_var($host, FILTER_VALIDATE_IP)) {
             // A private or reserved address is not on the public internet.
             return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
