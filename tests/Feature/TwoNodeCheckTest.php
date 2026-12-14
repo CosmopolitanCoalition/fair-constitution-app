@@ -364,7 +364,7 @@ class TwoNodeCheckTest extends TestCase
         $this->artisan('mesh:two-node-check', ['node' => 'Elder node'])->expectsOutputToContain('Linked nodes: Oak node')->assertExitCode(1);
         // The person who confirmed the link runs the check when no person is named.
         $this->artisan('mesh:two-node-check', ['node' => 'oak node', '--export' => true])
-            ->expectsOutputToContain('Elm node with Oak node')
+            ->expectsOutputToContain('Two-node check: Elm node with Oak node')
             ->expectsOutputToContain('CGA WORK - operator changes')
             ->assertExitCode(0);
         $this->assertSame(1, DB::table('two_node_runs')->where('by_user_id', $owner->id)->count());
