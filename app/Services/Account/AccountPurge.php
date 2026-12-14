@@ -1,0 +1,211 @@
+<?php
+
+namespace App\Services\Account;
+
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/**
+ * Lane account-close-export (W-0651): removes a closed account's private rows after the waiting period.
+ *
+ * Only the person's private rows are removed: their notes, contacts, calendars, tasks, mail,
+ * routines, labels, timers, assistant history, keys, connections and their export archives. A row
+ * the person shared with a household that still exists stays with the household. A household of one
+ * that closed with the account has its rows removed here, after the same waiting period.
+ *
+ * Never removed: the person's public acts (filings, public votes, posts, the audit log), the
+ * conversations other people are in, and the account row with the person's name, which the public
+ * record names.
+ *
+ * The work is bounded and resumable. Rows go in batches by id, each batch commits, and the table
+ * reached is stored on the closure row. A stopped run continues there.
+ */
+class AccountPurge
+{
+    public function __construct(private readonly DataExport $exports) {}
+
+    public function ready(): bool
+    {
+        return Schema::hasTable('account_closures');
+    }
+
+    /**
+     * Removes the private rows of closed accounts whose waiting period ended, until the time is up.
+     *
+     * @param  callable(string): void|null  $progress  a line for each table finished
+     * @return array{accounts: int, rows: int, finished: int}
+     */
+    public function work(float $seconds = 30.0, ?callable $progress = null): array
+    {
+        $out = ['accounts' => 0, 'rows' => 0, 'finished' => 0];
+        if (! $this->ready()) {
+            return $out;
+        }
+        $until = microtime(true) + max(1.0, $seconds);
+        $due = DB::table('account_closures')->whereNull('purged_at')->whereNull('reopened_at')->where('purge_after', '<=', now())
+            ->orderBy('purge_after')->limit(50)->get();
+        foreach ($due as $closure) {
+            if (microtime(true) >= $until) {
+                break;
+            }
+            $out['accounts']++;
+            [$rows, $finished] = $this->purgeOne($closure, $until, $progress);
+            $out['rows'] += $rows;
+            $out['finished'] += $finished ? 1 : 0;
+        }
+
+        return $out;
+    }
+
+    /**
+     * The tables of private rows, in an order that removes children before parents.
+     * Each entry: table, then a filter that selects the person's private rows in it.
+     *
+     * @return list<array{0: string, 1: callable(Builder, string, list<string>): void}>
+     */
+    private function plan(): array
+    {
+        $own = fn (Builder $q, string $uid) => $q->where('user_id', $uid);
+        // A row with a household stays while that household exists.
+        $private = function (Builder $q, string $uid, array $dead, string $table) {
+            $q->where('user_id', $uid);
+            if (Schema::hasColumn($table, 'household_id')) {
+                $q->where(fn ($w) => $w->whereNull('household_id')->orWhereIn('household_id', $dead === [] ? ['00000000-0000-0000-0000-000000000000'] : $dead));
+            }
+        };
+
+        return [
+            ['personal_notes', $private],
+            ['personal_events', function (Builder $q, string $uid, array $dead) use ($private) {
+                $q->where('user_id', $uid)->whereIn('calendar_id', function ($s) use ($uid, $dead, $private) {
+                    $s->from('personal_calendars')->select('id');
+                    $private($s, $uid, $dead, 'personal_calendars');
+                });
+            }],
+            ['personal_calendars', $private],
+            ['availability_rules', $own],
+            ['personal_tasks', function (Builder $q, string $uid, array $dead) use ($private) {
+                $q->where('user_id', $uid)->where(fn ($w) => $w->whereNull('project_id')->orWhereIn('project_id', function ($s) use ($uid, $dead, $private) {
+                    $s->from('task_projects')->select('id');
+                    $private($s, $uid, $dead, 'task_projects');
+                }));
+            }],
+            ['task_projects', $private],
+            ['crm_notes', $own],
+            ['crm_followups', $own],
+            ['crm_contacts', $private],
+            ['mail_messages', $own],
+            ['mail_drafts', $own],
+            ['routine_runs', $own],
+            ['routines', function (Builder $q, string $uid) {
+                $q->where('user_id', $uid);
+                if (Schema::hasColumn('routines', 'owner_kind')) {
+                    $q->where('owner_kind', 'person');
+                }
+            }],
+            ['labels', fn (Builder $q, string $uid) => $q->where('owner_type', 'user')->where('owner_id', $uid)],
+            ['person_timers', $own],
+            ['timer_settings', $own],
+            ['assistant_messages', $own],
+            ['assistant_questions', $own],
+            ['assistant_conversations', $own],
+            ['assistant_memories', $own],
+            ['assistant_memory_settings', $own],
+            ['media_library_items', $own],
+            ['user_integrations', $own],
+            ['user_secrets', function (Builder $q, string $uid) {
+                $q->where('user_id', $uid);
+                if (Schema::hasColumn('user_secrets', 'owner_id')) {
+                    // A credential the person holds for an organization or a household stays with that owner.
+                    $q->where('owner_type', 'user')->where('owner_id', $uid);
+                }
+            }],
+            ['api_keys', $own],
+            ['user_passkeys', $own],
+            ['user_identities', $own],
+            ['user_two_factor', $own],
+            ['device_pairings', $own],
+            ['user_sessions', $own],
+            ['web_push_subscriptions', $own],
+            ['notification_settings', $own],
+            ['household_files', $private],
+        ];
+    }
+
+    /** @return array{0: int, 1: bool} rows removed, and whether the account is finished */
+    private function purgeOne(object $closure, float $until, ?callable $progress): array
+    {
+        $uid = (string) $closure->user_id;
+        $state = json_decode((string) $closure->purge_state, true) ?: ['t' => 0, 'rows' => 0];
+        $plan = $this->plan();
+        $dead = $this->deadHouseholds($uid);
+        $batch = max(1, (int) config('account.close.purge_batch', 500));
+        $removed = 0;
+        while ((int) $state['t'] < count($plan)) {
+            [$table, $filter] = $plan[(int) $state['t']];
+            if (Schema::hasTable($table) && Schema::hasColumn($table, $table === 'labels' ? 'owner_id' : 'user_id')) {
+                do {
+                    if (microtime(true) >= $until) {
+                        $this->saveState((string) $closure->id, $state);
+
+                        return [$removed, false];
+                    }
+                    $q = DB::table($table);
+                    $filter($q, $uid, $dead, $table);
+                    if (Schema::hasColumn($table, 'id')) {
+                        $ids = $q->orderBy('id')->limit($batch)->pluck('id')->all();
+                        if ($table === 'household_files' && $ids !== []) {
+                            $this->dropHouseholdFiles($ids);
+                        }
+                        $n = $ids === [] ? 0 : DB::table($table)->whereIn('id', $ids)->delete();
+                    } else {
+                        // A settings table keyed by the person holds one row for the person.
+                        $n = $q->delete();
+                        $ids = [];
+                    }
+                    $removed += $n;
+                    $state['rows'] = (int) $state['rows'] + $n;
+                } while (count($ids) === $batch);
+            }
+            $state['t'] = (int) $state['t'] + 1;
+            $this->saveState((string) $closure->id, $state);
+            $progress && $progress(sprintf('%s: %s done, %d rows removed so far', $uid, $table, (int) $state['rows']));
+        }
+
+        $this->exports->removeAll($uid);
+        // The account row stays, with the name the public record shows. It can never sign in again.
+        DB::table('users')->where('id', $uid)->update(['password' => Hash::make(Str::random(40)), 'remember_token' => Str::random(60), 'updated_at' => now()]);
+        DB::table('account_closures')->where('id', $closure->id)->update(['purged_at' => now(), 'updated_at' => now()]);
+
+        return [$removed, true];
+    }
+
+    /** Households the person was in that closed. Their rows are removed with the person's. */
+    private function deadHouseholds(string $uid): array
+    {
+        if (! Schema::hasTable('households') || ! Schema::hasTable('household_members')) {
+            return [];
+        }
+
+        return DB::table('households')->whereNotNull('deleted_at')
+            ->whereIn('id', DB::table('household_members')->where('user_id', $uid)->select('household_id'))
+            ->limit(500)->pluck('id')->map(fn ($v) => (string) $v)->all();
+    }
+
+    private function dropHouseholdFiles(array $ids): void
+    {
+        $disk = (string) config('household.files.disk', 'local');
+        foreach (DB::table('household_files')->whereIn('id', $ids)->pluck('path') as $path) {
+            rescue(fn () => Storage::disk($disk)->delete((string) $path), null, false);
+        }
+    }
+
+    private function saveState(string $id, array $state): void
+    {
+        DB::table('account_closures')->where('id', $id)->update(['purge_state' => json_encode($state), 'updated_at' => now()]);
+    }
+}
