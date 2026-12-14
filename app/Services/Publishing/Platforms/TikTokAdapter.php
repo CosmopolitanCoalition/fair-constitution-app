@@ -94,11 +94,14 @@ class TikTokAdapter extends HttpPlatformAdapter
         }
 
         $total = self::size($path);
-        if ($total < self::API['piece_min']) {
+        $piece = self::chunkBytes(self::API['piece_min'], self::API['piece_max']);
+        if ($total < self::API['piece_min'] || $total <= $piece) {
+            // A file that fits in one piece goes whole, with the piece size equal to the file size.
+            // TikTok counts the pieces as the size divided by the piece size, rounded down, so a piece
+            // larger than the file would give a count of zero.
             $piece = max(1, $total);
             $count = 1;
         } else {
-            $piece = self::chunkBytes(self::API['piece_min'], self::API['piece_max']);
             $count = max(1, intdiv($total, $piece));
         }
         $r = $this->authed($credential, $token, fn (string $t) => $this->client()->withToken($t)->asJson()->post(self::API['base'].self::API['init'], [
