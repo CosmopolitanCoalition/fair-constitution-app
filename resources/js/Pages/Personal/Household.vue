@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import HouseholdFiles from '@/Components/Household/HouseholdFiles.vue';
 import HouseholdKit from '@/Components/Household/HouseholdKit.vue'; // household-kit lane
+import HouseholdAcross from '@/Components/Household/HouseholdAcross.vue'; // household-two-box lane
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -239,6 +240,9 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             <!-- household-kit lane: proposals, succession triggers and the organization toolkit. -->
             <HouseholdKit :household="h" @changed="v => (state = v)" />
         </section>
+
+        <!-- household-two-box lane (W-0618): proposals from households on other nodes, and members who live on other nodes. -->
+        <HouseholdAcross :households="state.households" />
 
         <section class="app-setting-card">
             <h3>{{ t('c_personal.hh_another') }}</h3>

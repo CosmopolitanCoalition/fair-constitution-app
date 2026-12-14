@@ -240,6 +240,13 @@ Route::middleware('auth')->prefix('household/{id}/kit')->group(function () {
     Route::post('/succession/{trigger}/cancel', [$k, 'cancel'])->whereUuid(['id', 'trigger'])->name('household.kit.succession.cancel');
     Route::post('/succession/{trigger}/hand-over', [$k, 'handOver'])->whereUuid(['id', 'trigger'])->middleware('throttle:20,1,jv-hkt-succession')->name('household.kit.succession.hand-over');
 });
+// household-two-box lane (W-0618): proposals of households on other nodes for this person, and members who live on other nodes.
+Route::middleware('auth')->prefix('household')->group(function () {
+    $x = \App\Http\Controllers\Personal\HouseholdAcrossController::class;
+    Route::get('/across', [$x, 'show'])->name('household.across.show');
+    Route::post('/across/votes/{vote}/answer', [$x, 'answer'])->whereUuid('vote')->middleware('throttle:30,1,jv-htb-answer')->name('household.across.answer');
+    Route::post('/{id}/across/members', [$x, 'admit'])->whereUuid('id')->middleware('throttle:20,1,jv-htb-admit')->name('household.across.admit');
+});
 // Organization assets (W-0603): members read the calendars, task lists, notes, files and media libraries an organization owns; an officer adds and removes.
 Route::middleware('auth')->prefix('organizations')->group(function () {
     $a = \App\Http\Controllers\Organizations\OrgAssetsController::class;

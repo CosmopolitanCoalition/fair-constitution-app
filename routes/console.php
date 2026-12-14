@@ -257,3 +257,5 @@ Schedule::call(fn () => app(\App\Services\Drafts\Drafts::class)->removeOld())
 
 // W-0602: a ballot card of the assistant waits ten minutes. Past that time its sealed choices are destroyed.
 Schedule::command('assistant:ballot-cards-sweep')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// household-two-box lane (W-0618): household proposals, answers and results that another node has not received yet are sent again. Nothing owed means two small queries.
+Schedule::command('household:across-resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();

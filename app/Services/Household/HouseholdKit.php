@@ -106,15 +106,21 @@ class HouseholdKit
         if ($problem = $this->refusal($byId, $householdId, $act, $refusal)) {
             return $problem;
         }
-        if ($this->preset($householdId) !== 'adults_together' || array_values(array_diff($this->adults($householdId), [$byId])) === []) {
+        // household-two-box lane (W-0618): an adult on another node also counts, so a lone local adult still makes a proposal.
+        $across = app(HouseholdAcross::class);
+        if ($this->preset($householdId) !== 'adults_together'
+            || (array_values(array_diff($this->adults($householdId), [$byId])) === [] && ! $across->hasRemoteAdults($householdId))) {
             return null;
         }
         if (! Schema::hasTable('household_proposals')) {
             return 'Every adult must agree to this, and this node cannot save proposals yet.';
         }
-        DB::table('household_proposals')->insert(['id' => (string) Str::uuid(), 'household_id' => $householdId, 'act' => $act,
+        $proposalId = (string) Str::uuid();
+        DB::table('household_proposals')->insert(['id' => $proposalId, 'household_id' => $householdId, 'act' => $act,
             'payload' => json_encode($payload), 'proposed_by' => $byId, 'agreed' => json_encode([$byId]), 'status' => 'open',
             'created_at' => now(), 'updated_at' => now()]);
+        // household-two-box lane (W-0618): the proposal goes to the node of each adult who lives on another node.
+        $across->announce($proposalId);
 
         return 'Every adult must agree to this. It is saved as a proposal. The other adults agree to it on the household page.';
     }
@@ -132,17 +138,44 @@ class HouseholdKit
         }
         $agreed = array_values(array_unique(array_merge((array) json_decode((string) $p->agreed, true), [$byId])));
         DB::table('household_proposals')->where('id', $p->id)->update(['agreed' => json_encode($agreed), 'updated_at' => now()]);
+
+        return $this->complete($householdId, (string) $p->id, $byId);
+    }
+
+    /**
+     * household-two-box lane (W-0618): runs the act when every adult agreed: every local adult in
+     * the agreed list and every adult on another node in its signed answers. Returns null while it
+     * still waits or when the act ran. $lastId is the local adult who agreed last, or null when the
+     * last yes came from another node.
+     */
+    public function complete(string $householdId, string $proposalId, ?string $lastId): ?string
+    {
+        $p = $this->openProposal($householdId, $proposalId);
+        if (! $p) {
+            return 'That proposal is not open.';
+        }
+        $adults = $this->adults($householdId);
+        $agreed = array_map('strval', (array) json_decode((string) $p->agreed, true));
         if (array_diff($adults, $agreed) !== []) {
             return null;
         }
+        $across = app(HouseholdAcross::class);
+        if (! $across->everyRemoteAdultAgreed($householdId, (string) $p->id)) {
+            return null;
+        }
+        // When the last yes came from another node, the act runs in the name of the local adult who agreed last.
+        $local = array_values(array_intersect($agreed, $adults));
+        $lastId ??= $local !== [] ? $local[count($local) - 1] : (string) $p->proposed_by;
         // Only one request closes the proposal. A second request that arrives at the same time finds it closed, so the act runs once.
-        if (DB::table('household_proposals')->where('id', $p->id)->where('status', 'open')->update(['status' => 'done', 'decided_by' => $byId, 'decided_at' => now(), 'updated_at' => now()]) !== 1) {
+        if (DB::table('household_proposals')->where('id', $p->id)->where('status', 'open')->update(['status' => 'done', 'decided_by' => $lastId, 'decided_at' => now(), 'updated_at' => now()]) !== 1) {
             return 'That proposal is not open.';
         }
-        $problem = $this->execute($p, $byId);
+        $problem = $this->execute($p, $lastId);
         if ($problem !== null) {
             DB::table('household_proposals')->where('id', $p->id)->update(['status' => 'failed', 'note' => mb_substr($problem, 0, 255), 'updated_at' => now()]);
         }
+        // Both boxes hold the same result: every member on another node who was told of the proposal is told how it ended.
+        $across->closed((string) $p->id);
 
         return $problem;
     }
@@ -158,6 +191,8 @@ class HouseholdKit
             return 'Only an adult of the household says no to a proposal.';
         }
         DB::table('household_proposals')->where('id', $p->id)->update(['status' => 'refused', 'decided_by' => $byId, 'decided_at' => now(), 'updated_at' => now()]);
+        // household-two-box lane (W-0618): members on other nodes are told that the proposal closed.
+        app(HouseholdAcross::class)->closed((string) $p->id);
 
         return null;
     }
