@@ -93,7 +93,7 @@ class VoiceLoopTest extends TestCase
         return (string) app(Approvals::class)->create($u->id, ['kind' => 'tool', 'title' => 'Run: Add a task', 'risk' => $risk])->id;
     }
 
-    private function status(string $id): string
+    private function approvalStatus(string $id): string
     {
         return (string) DB::table('assistant_approvals')->where('id', $id)->value('status');
     }
@@ -107,7 +107,7 @@ class VoiceLoopTest extends TestCase
 
         $this->postJson('/api/v1/assistant/voice', ['message' => 'Yes.', 'session' => 'sess-one', 'wakeless' => true], $h)
             ->assertOk()->assertJson(['mode' => 'decision', 'speech' => 'Approved.', 'follow' => false]);
-        $this->assertSame('approved', $this->status($id));
+        $this->assertSame('approved', $this->approvalStatus($id));
         $this->assertSame('voice', DB::table('assistant_approvals')->where('id', $id)->value('decided_via'));
 
         // One answer closes the window: a second yes without the wake word runs nothing.
@@ -124,13 +124,13 @@ class VoiceLoopTest extends TestCase
         $id = $this->approval($ann);
         $window->open($ann->id, 'sess-one', $keyId, $id, 'That needs your approval.');
         $this->postJson('/api/v1/assistant/voice', ['message' => 'no', 'session' => 'sess-one', 'wakeless' => true], $h)->assertOk()->assertJson(['speech' => 'Rejected.']);
-        $this->assertSame('rejected', $this->status($id));
+        $this->assertSame('rejected', $this->approvalStatus($id));
 
         $high = $this->approval($ann, 'high');
         $window->open($ann->id, 'sess-two', $keyId, $high, 'That needs your approval.');
         $this->postJson('/api/v1/assistant/voice', ['message' => 'yes please', 'session' => 'sess-two', 'wakeless' => true], $h)
             ->assertOk()->assertJson(['speech' => 'That one is high risk. Approve it on the screen.']);
-        $this->assertSame('pending', $this->status($high));
+        $this->assertSame('pending', $this->approvalStatus($high));
     }
 
     public function test_words_from_another_session_another_key_or_after_the_window_are_ignored(): void
@@ -145,12 +145,12 @@ class VoiceLoopTest extends TestCase
         $this->postJson('/api/v1/assistant/voice', ['message' => 'yes', 'session' => 'sess-one', 'wakeless' => true], $other)->assertOk()->assertJson(['mode' => 'ignored']);
         // Other words inside the window are not an answer.
         $this->postJson('/api/v1/assistant/voice', ['message' => 'what is the weather', 'session' => 'sess-one', 'wakeless' => true], $h)->assertOk()->assertJson(['mode' => 'ignored']);
-        $this->assertSame('pending', $this->status($id));
+        $this->assertSame('pending', $this->approvalStatus($id));
 
         // "That needs your approval." is given six seconds to be said. Eight more seconds to answer, then the window is shut.
         $this->travel(15)->seconds();
         $this->postJson('/api/v1/assistant/voice', ['message' => 'yes', 'session' => 'sess-one', 'wakeless' => true], $h)->assertOk()->assertJson(['mode' => 'ignored']);
-        $this->assertSame('pending', $this->status($id));
+        $this->assertSame('pending', $this->approvalStatus($id));
     }
 
     public function test_words_without_the_wake_word_and_no_window_run_nothing_and_keep_nothing(): void
@@ -177,7 +177,7 @@ class VoiceLoopTest extends TestCase
             ->assertOk()->assertJson(['approval_window' => 8, 'follow' => false, 'fault' => null]);
         $this->postJson('/api/v1/assistant/voice', ['message' => 'no', 'session' => 'sess-two', 'wakeless' => true], $h)->assertOk()->assertJson(['mode' => 'ignored']);
         $this->postJson('/api/v1/assistant/voice', ['message' => 'no', 'session' => 'sess-one', 'wakeless' => true], $h)->assertOk()->assertJson(['speech' => 'Rejected.']);
-        $this->assertSame('rejected', $this->status($id));
+        $this->assertSame('rejected', $this->approvalStatus($id));
     }
 
     public function test_an_approval_question_without_a_session_opens_no_window(): void
