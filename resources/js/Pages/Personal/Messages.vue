@@ -18,6 +18,9 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane translate-button (W-0694): the translate control under a message, and the privacy line.
+import TranslateControl from '@/Components/Messages/TranslateControl.vue';
+import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 
 const props = defineProps({ list: Object, blocks: Array, reports: Array, groups: Object, new_encryption: Object, file_max_mb: Number, open: String });
 const { t } = useI18n();
@@ -308,6 +311,7 @@ onBeforeUnmount(() => clearInterval(timer));
             </form>
 
             <template v-if="current.encryption.readable_here">
+                <TranslateNote :key="`trb-${current.id}`" kind="dm" :source="current.id" />
                 <Btn v-if="earlier !== null" variant="secondary" :disabled="busy" @click="olderMessages">{{ t('c_personal.dmx_earlier') }}</Btn>
                 <div ref="thread" class="dmx-thread" role="log" aria-live="polite" :aria-label="t('c_personal.dmx_thread_label')">
                     <p v-if="!messages.length" class="muted">{{ t('c_personal.dmx_thread_empty') }}</p>
@@ -325,6 +329,7 @@ onBeforeUnmount(() => clearInterval(timer));
                             <Btn v-if="!m.mine" variant="secondary" :disabled="busy" @click="startCall(false)">{{ t('c_personal.dmx_call_join') }}</Btn>
                         </p>
                         <p v-if="m.body" style="white-space: pre-wrap; overflow-wrap: anywhere">{{ m.body }}</p>
+                        <TranslateControl v-if="m.body && !m.mine" kind="dm" :source="current.id" :message="m.id" :text="m.body" />
                         <p v-if="m.file"><a :href="m.file.url" download>{{ m.file.name }}</a> <span class="muted">{{ size(m.file.bytes) }}</span></p>
                         <div class="cluster">
                             <Btn variant="ghost" :disabled="busy" @click="replyTo = m">{{ t('c_personal.dmx_reply') }}</Btn>

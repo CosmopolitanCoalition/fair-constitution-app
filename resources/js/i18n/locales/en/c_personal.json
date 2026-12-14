@@ -6251,5 +6251,20 @@
   "fsr_quiet": "Nothing new from {name} in the last {days} days.",
   "fsr_empty": "No posts from the sources you chose.",
   "sit_nav_hint": "Build a public site from blocks, and use your own domain.",
-  "lpo_title_hint": "Write articles, and see who follows you."
+  "lpo_title_hint": "Write articles, and see who follows you.",
+  "trb_translate": "Translate from {language}",
+  "trb_working": "Translating...",
+  "trb_show_original": "Show original",
+  "trb_always": "Always translate {language} here",
+  "trb_machine": "Machine translated",
+  "trb_engine_node": "by this node",
+  "trb_engine_own": "by your model connection",
+  "trb_engine_local": "by your local model",
+  "trb_engine_browser": "in this browser",
+  "trb_failed": "The translation did not work. Try again later.",
+  "trb_private_none": "Translation is not available for private messages on this node.",
+  "trb_public_none": "To translate, add your own model under Connections.",
+  "trb_rule_private": "Private messages are translated only on this node or by your own local model. They are never sent to an outside service.",
+  "trb_rule_public": "Messages in this public room can be translated with your own model connection.",
+  "trb_rule_e2ee": "This conversation is end-to-end encrypted. It is translated only in your browser, and only if your browser can translate. The node never sees the text."
 }
