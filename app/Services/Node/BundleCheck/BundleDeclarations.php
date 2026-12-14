@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Services\Node\BundleCheck;
+
+use App\Services\Node\BundlePrograms;
+use App\Services\Node\Bundles;
+
+/**
+ * Lane bundle-check (W-0747). The declarations of the programs in this project's own catalogue.
+ *
+ * Each program of BundlePrograms::PROGRAMS has one declaration here. It repeats what its service in
+ * docker-compose.yml says: the default image, the published ports, the volumes, the names of its
+ * settings, its extra rights and the account it runs as. "needs" names the services it calls.
+ * "data" names the places where it keeps data. A test checks each image against docker-compose.yml.
+ *
+ * A bundle of Bundles::CATALOG is checked through the programs it uses. A bundle with no program
+ * adds only pages, tools and connections inside this app.
+ */
+class BundleDeclarations
+{
+    public const PROGRAMS = [
+        'stream_server' => [
+            'kind' => 'container',
+            'image' => 'bluenviron/mediamtx:latest-ffmpeg',
+            'ports' => ['1935:1935'],
+            'volumes' => ['./docker/mediamtx/mediamtx.yml:/config/mediamtx.yml:ro', './docker/mediamtx:/scripts:ro', './storage/app/broadcast:/pipes'],
+            'environment' => ['STREAM_SERVER_SECRET', 'STREAM_SERVER_APP'],
+            'needs' => ['nginx'],
+            'data' => ['./storage/app/broadcast'],
+        ],
+        'call_server' => [
+            'kind' => 'container',
+            'image' => 'livekit/livekit-server:latest',
+            'ports' => ['7880:7880', '7881:7881', '7882:7882/udp'],
+            'volumes' => ['./docker/livekit/livekit.yaml:/etc/livekit.yaml:ro'],
+            'environment' => [],
+            'needs' => [],
+            'data' => [],
+        ],
+        'tunnel' => [
+            'kind' => 'container',
+            'image' => 'cloudflare/cloudflared:latest',
+            'user' => '0:0',
+            'ports' => [],
+            'volumes' => ['./storage/app/tunnel:/run/tunnel:ro'],
+            'environment' => ['TUNNEL_TOKEN_FILE'],
+            'needs' => ['nginx'],
+            'data' => ['./storage/app/tunnel'],
+        ],
+        'relay' => [
+            'kind' => 'container',
+            'image' => 'lscr.io/linuxserver/wireguard:latest',
+            'cap_add' => ['NET_ADMIN'],
+            'ports' => ['51820:51820/udp'],
+            'volumes' => ['./storage/app/relay:/config/wg_confs'],
+            'environment' => [],
+            'needs' => [],
+            'data' => ['./storage/app/relay'],
+        ],
+    ];
+
+    /**
+     * The declaration of one catalogue program, with its id, name and origin, or null.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function program(string $programId): ?array
+    {
+        $program = BundlePrograms::find($programId);
+        if ($program === null || ! isset(self::PROGRAMS[$programId])) {
+            return null;
+        }
+
+        return ['id' => $programId, 'name' => (string) $program['name'], 'origin' => 'catalogue'] + self::PROGRAMS[$programId];
+    }
+
+    /**
+     * Who uses one program: the bundles that run it, and the other catalogue programs that need it.
+     *
+     * @return list<string> names
+     */
+    public static function dependentsOf(string $programId): array
+    {
+        $out = [];
+        $program = BundlePrograms::find($programId);
+        foreach ((array) ($program['bundles'] ?? []) as $bundleId) {
+            $bundle = Bundles::find((string) $bundleId);
+            if ($bundle !== null) {
+                $out[] = 'the bundle '.$bundle['name'];
+            }
+        }
+        $services = (array) ($program['services'] ?? []);
+        foreach (self::PROGRAMS as $otherId => $other) {
+            if ($otherId === $programId) {
+                continue;
+            }
+            if (in_array($programId, $other['needs'], true) || array_intersect($services, $other['needs']) !== []) {
+                $out[] = 'the program '.BundlePrograms::PROGRAMS[$otherId]['name'];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Every dependent of every catalogue program, by program id. The check reads it from the box facts.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function dependents(): array
+    {
+        $out = [];
+        foreach (array_keys(self::PROGRAMS) as $id) {
+            $out[$id] = self::dependentsOf($id);
+        }
+
+        return $out;
+    }
+}

@@ -28,6 +28,9 @@ class BundleProgramsController extends Controller
             'action' => ['required', 'string', 'in:start,stop,check'],
         ]);
         abort_if(BundlePrograms::find($data['program']) === null, 404);
+        // Lane bundle-check (W-0747): a start waits while the program's install check holds it and the operator has not confirmed it.
+        abort_if($data['action'] === 'start' && ! app(\App\Services\Node\BundleCheck\BundleChecks::class)->cleared($data['program']), 409,
+            'The install check holds this program. Open its check, read the findings and confirm it first.');
         $problem = $this->programs->request($data['program'], $data['action'], (string) $request->user()->id);
         abort_if($problem !== null, 422, (string) $problem);
 

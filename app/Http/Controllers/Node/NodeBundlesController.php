@@ -30,6 +30,8 @@ class NodeBundlesController extends Controller
         $userId = (string) $request->user()->id;
         $bundle = Bundles::find($data['bundle']);
         abort_if($bundle === null, 404);
+        // Lane bundle-check (W-0747): the names of the programs whose start the install check holds.
+        $held = [];
 
         if ($data['scope'] === 'node') {
             // Only an operator who signed in fully chooses for the whole node.
@@ -42,6 +44,12 @@ class NodeBundlesController extends Controller
             if ($problem === null && $state !== 'open') {
                 $programs = app(BundlePrograms::class);
                 foreach (BundlePrograms::forBundle($data['bundle']) as $programId) {
+                    // Lane bundle-check (W-0747): a program its install check holds is not started until the operator confirms the check.
+                    if ($state === 'installed' && ! app(\App\Services\Node\BundleCheck\BundleChecks::class)->cleared($programId)) {
+                        $held[] = (string) BundlePrograms::PROGRAMS[$programId]['name'];
+
+                        continue;
+                    }
                     $problem ??= $programs->ready() ? $programs->request($programId, $state === 'installed' ? 'start' : 'stop', $userId, 'bundle') : null;
                 }
             }
@@ -59,6 +67,8 @@ class NodeBundlesController extends Controller
             'keeps' => $data['action'] === 'remove' ? $bundle['keeps'] : null,
             // Lane bundles: the programs with any request the choice above filed.
             'programs' => app(BundlePrograms::class)->listing(),
+            // Lane bundle-check (W-0747): programs not started because their check holds them.
+            'held' => $held,
         ]);
     }
 

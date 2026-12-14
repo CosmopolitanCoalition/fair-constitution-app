@@ -1176,6 +1176,11 @@ Route::middleware('auth')->prefix('node')->group(function () {
     // Lane bundles (W-0526): the operator asks the host to start, stop or check a bundle program; anyone signed in checks its health.
     Route::post('/bundles/programs/request', [\App\Http\Controllers\Node\BundleProgramsController::class, 'request'])->middleware('throttle:20,1,jv-bundles-programs-request')->name('node.bundles.programs.request');
     Route::post('/bundles/programs/check', [\App\Http\Controllers\Node\BundleProgramsController::class, 'check'])->middleware('throttle:12,1,jv-bundles-programs-check')->name('node.bundles.programs.check');
+    // Lane bundle-check (W-0747): the check before an install or a removal, the decision on it, and the separate removal of the data.
+    Route::post('/bundles/checks/install', [\App\Http\Controllers\Node\BundleCheckController::class, 'install'])->middleware('throttle:30,1,jv-bck-install')->name('node.bundles.checks.install');
+    Route::post('/bundles/checks/remove', [\App\Http\Controllers\Node\BundleCheckController::class, 'removal'])->middleware('throttle:30,1,jv-bck-remove')->name('node.bundles.checks.remove');
+    Route::post('/bundles/checks/{id}/decide', [\App\Http\Controllers\Node\BundleCheckController::class, 'decide'])->whereUuid('id')->middleware('throttle:30,1,jv-bck-decide')->name('node.bundles.checks.decide');
+    Route::post('/bundles/checks/{id}/remove-data', [\App\Http\Controllers\Node\BundleCheckController::class, 'removeData'])->whereUuid('id')->middleware('throttle:10,1,jv-bck-remove-data')->name('node.bundles.checks.remove-data');
     // W-0533 - the node operator switches a kit on or off for the whole node.
     Route::post('/kits', [\App\Http\Controllers\Node\NodeKitsController::class, 'set'])->middleware('throttle:30,1,jv-node-kits')->name('node.kits.set');
     // W-0494 - the node operator runs the Community kit as the simulation or as a real community.
