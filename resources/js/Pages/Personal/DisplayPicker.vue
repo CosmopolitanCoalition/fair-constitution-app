@@ -18,6 +18,9 @@ import { remoteKeys } from '@/lib/remoteKeys';
 import { pinKey } from '@/lib/displayIdle';
 import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+// Lane people-at-screen (W-0538): the question of who is speaking, and the person named in the address opens first.
+import SpeakerPrompt from '@/Components/Display/SpeakerPrompt.vue';
+const unlockFor = id => { const p = (props.people || []).find(x => x.user_id === id); if (p && !busy.value) pick(p); };
 
 defineOptions({ layout: null });
 const props = defineProps({ kiosk: Boolean, mode: String, limited: Boolean, me: String, people: Array });
@@ -100,6 +103,9 @@ onMounted(() => {
     if (!props.kiosk) return;
     window.addEventListener('keydown', remoteKeys);
     focusFirst(tiles);
+    // Lane people-at-screen (W-0538): "/display?who=<id>" opens that person's PIN or passkey at once.
+    const who = new URLSearchParams(window.location.search).get('who');
+    if (who) unlockFor(who);
 });
 onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
 </script>
@@ -109,6 +115,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', remoteKeys));
     <main id="main" class="gst-page" @keydown="onKey">
         <!-- A locked display shows only the alerts raised for guests. The node decides. -->
         <DisplayAlerts />
+        <SpeakerPrompt v-if="kiosk" :people="people" @unlock="unlockFor" /><!-- Lane people-at-screen (W-0538) -->
         <header>
             <h1>{{ t('c_personal.gst_title') }}</h1>
             <p v-if="!kiosk" class="page-intro">{{ t('c_personal.gst_not_display') }}</p>

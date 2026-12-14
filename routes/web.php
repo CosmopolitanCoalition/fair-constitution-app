@@ -340,6 +340,19 @@ Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/shell/devices/act', [$s, 'deviceAct'])->middleware('throttle:60,1,jv-scp-device-act')->name('display.shell.devices.act');
 });
 
+// Lane people-at-screen (W-0538): each person's place on a display, who is speaking at it, and the person's own voice print.
+Route::middleware('auth')->group(function () {
+    $pas = \App\Http\Controllers\Personal\PeopleAtScreenController::class;
+    Route::get('/display/place', [$pas, 'place'])->middleware('throttle:60,1,pas-place')->name('display.place');
+    Route::put('/display/place', [$pas, 'savePlace'])->middleware('throttle:120,1,pas-place-save')->name('display.place.save');
+    Route::get('/display/speaker', [$pas, 'speaker'])->middleware('throttle:120,1,pas-speaker')->name('display.speaker');
+    Route::post('/display/speaker/answer', [$pas, 'answer'])->middleware('throttle:30,1,pas-speaker-answer')->name('display.speaker.answer');
+    Route::get('/settings/voice-print', [$pas, 'page'])->name('settings.voice-print');
+    Route::get('/settings/voice-print/data', [$pas, 'printData'])->middleware('throttle:60,1,pas-print-data')->name('settings.voice-print.data');
+    Route::post('/settings/voice-print/start', [$pas, 'start'])->middleware('throttle:10,1,pas-print-start')->name('settings.voice-print.start');
+    Route::delete('/settings/voice-print', [$pas, 'delete'])->middleware('throttle:20,1,pas-print-delete')->name('settings.voice-print.delete');
+});
+
 // Send to screen (W-0591): a screen takes its next act, once. The same call marks a paired screen as online.
 Route::middleware('auth')->prefix('display')->group(function () {
     Route::post('/acts/take', [\App\Http\Controllers\Device\ScreenActController::class, 'take'])->middleware('throttle:120,1,jv-sts-take')->name('display.acts.take');

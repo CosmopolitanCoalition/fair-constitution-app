@@ -30,6 +30,7 @@ import urllib.request
 from datetime import datetime
 
 from . import apps, audio, failures, listening, screen, wyoming
+from . import apps, audio, screen, speaker, wyoming
 from .config import STATE_DIR, api_key, asset, settings
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
@@ -41,6 +42,8 @@ SESSION = {"id": ""}          # one listening session: from the wake word until 
 LAST = {"stt_failed": False}  # speech to text failed in the last request
 HISTORY = collections.deque(maxlen=8)
 MISS = "I did not catch that. Please say it again."
+LAST = {"pcm": b""}       # the audio of the newest request, in memory only, for the speaker print (W-0538)
+LEARN = re.compile(r"^(learn my voice|learn who i am|teach you my voice|enrol my voice|enroll my voice)$")
 
 JUNK = re.compile(r"^(thank you|thanks|bye|you|okay|ok|um|uh|hmm|yeah)[.! ]*$", re.I)
 CANCEL = re.compile(r"^(stop|stop it|stop that|stop talking|stop reading|be quiet|quiet|hush|never ?mind|cancel|cancel that|enough|that is enough|thats enough|ok stop|okay stop|thanks|thank you|that is all|thats all)$")
@@ -241,6 +244,7 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
         phrases.add(bytes(buf[seg:]))
     text = clean(phrases.finish())
     LAST["stt_failed"] = phrases.failed > 0 and not text
+    LAST["pcm"] = bytes(buf)
     log("speech to text finished %.1f s after you stopped" % (time.time() - t_stop))
     return text, True, secs
 
@@ -436,6 +440,13 @@ def turn(mic, first, window=0):
         return done
     reply = None if window else local_intent(norm)
     ans = {"speech": reply, "follow": False, "window": 0, "fault": None, "ignored": False}
+        return False
+    if LEARN.match(norm):
+        learn_voice(mic)
+        return False
+    ask_who()
+    reply = local_intent(norm)
+    asked = False
     if reply is None:
         t_rt = time.time()
         ans = route(text, wakeless=bool(window))
@@ -457,6 +468,45 @@ def turn(mic, first, window=0):
 def wait_speech_end(mic, det, show=True):
     """While the answer is read: only the wake word is heard. Returns 'wake' if it interrupts, else 'done'.
     The screen shows speaking with the microphone closed, unless a failure is on it."""
+def learn_voice(mic):
+    """The enrolment the person started on their settings page. Each phrase is recorded and turned into a print here."""
+    def speak(text):
+        say(text)
+        while quiet_zone():
+            time.sleep(0.2)
+        mic.drain()
+
+    def listen():
+        LAST["pcm"] = b""
+        record(mic, 8.0, 1000, max_s=12)
+        return LAST["pcm"]
+
+    end = speaker.enrol(speak, listen)
+    LAST["pcm"] = b""
+    publish("idle")
+    say(end)
+
+
+def ask_who():
+    """Proposes who spoke. When the match is weak the screen asks, and the loop waits a few seconds for a tap.
+    The request still goes on as the key's owner, as before: a voice match changes no sign-in."""
+    if speaker.encoder() is None:
+        return
+    answer = speaker.propose(LAST["pcm"], "open")
+    LAST["pcm"] = b""
+    if not answer or answer.get("ask") != "who":
+        return
+    if answer.get("say"):
+        say(answer["say"])
+    t0 = time.time()
+    while time.time() - t0 < float(settings()["speaker_wait_s"]):
+        if speaker.answered():
+            return
+        time.sleep(1.0)
+
+
+def wait_speech_end(mic, det):
+    """While the answer is read: only the wake word is heard. Returns 'wake' if it interrupts, else 'done'."""
     mic.drain()
     det.reset()
     t0 = time.time()

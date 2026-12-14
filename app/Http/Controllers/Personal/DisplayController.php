@@ -205,8 +205,10 @@ class DisplayController extends Controller
         $user = User::query()->find($userId);
         abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 422, 'That account is not available.');
         $this->display->become($r, $user, $household, $by);
+        // Lane people-at-screen (W-0538): the display opens on the person's own place there, or on the start page.
+        $to = app(\App\Services\Display\DisplayPlaces::class)->pathFor((string) $user->id, DisplaySession::key($r));
 
-        return response()->json(['redirect' => '/workspace']);
+        return response()->json(['redirect' => $to]);
     }
 
     /** @return array{kiosk: bool, mode: ?string, limited: bool, me: string, people: list<array<string, mixed>>} */
