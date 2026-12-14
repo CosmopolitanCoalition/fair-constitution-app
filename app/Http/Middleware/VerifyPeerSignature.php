@@ -7,6 +7,7 @@ use App\Models\InstanceSettings;
 use App\Services\AuditService;
 use App\Services\Federation\FederationClient;
 use App\Services\Federation\InstanceIdentityService;
+use App\Services\Mesh\PeerContact;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -90,6 +91,8 @@ class VerifyPeerSignature
         }
 
         $request->attributes->set('peer', $peer);
+        // mesh-health lane (W-0619): the time of the last signed message from this node, for the mesh health page.
+        PeerContact::received($peer);
 
         return $next($request);
     }

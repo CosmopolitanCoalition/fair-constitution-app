@@ -2,6 +2,7 @@
 
 namespace App\Services\Federation;
 
+use App\Services\Mesh\PeerContact;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
@@ -92,10 +93,15 @@ class FederationClient
             $request = $request->withOptions(['proxy' => $proxy]);
         }
 
-        if ($method === 'GET') {
-            return $request->get($url);
+        // mesh-health lane (W-0619): the answer or the failure of the other node is noted on its row for the mesh health page.
+        try {
+            $response = $method === 'GET' ? $request->get($url) : $request->withBody($body, 'application/json')->post($url);
+        } catch (\Throwable $e) {
+            PeerContact::failed($baseUrl, $e);
+            throw $e;
         }
+        PeerContact::answered($baseUrl, $response);
 
-        return $request->withBody($body, 'application/json')->post($url);
+        return $response;
     }
 }
