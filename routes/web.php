@@ -909,6 +909,13 @@ Route::post('/api/setup/wizard/step5/complete', [SetupController::class, 'comple
 Route::post('/api/setup/wizard/step6/complete', [SetupController::class, 'completeStep6'])
     ->middleware('auth')->name('api.setup.step6.complete');
 
+// Lane setup-flow (W-0611): setup as one flow. Review and lock the geography, then generate the district maps. Reads are public; acts are operator-only in the controller.
+Route::get('/setup/flow', [\App\Http\Controllers\Setup\SetupFlowController::class, 'page'])->name('setup.flow');
+Route::get('/api/setup/flow', [\App\Http\Controllers\Setup\SetupFlowController::class, 'state'])->middleware('throttle:120,1,sfl-state')->name('api.setup.flow');
+Route::post('/api/setup/flow/lock', [\App\Http\Controllers\Setup\SetupFlowController::class, 'lock'])->middleware(['auth', 'throttle:20,1,sfl-lock'])->name('api.setup.flow.lock');
+Route::post('/api/setup/flow/lift', [\App\Http\Controllers\Setup\SetupFlowController::class, 'lift'])->middleware(['auth', 'throttle:20,1,sfl-lift'])->name('api.setup.flow.lift');
+Route::post('/api/setup/flow/generate', [\App\Http\Controllers\Setup\SetupFlowController::class, 'generate'])->middleware(['auth', 'throttle:20,1,sfl-generate'])->name('api.setup.flow.generate');
+
 // Step 2 manual data review — surfaces post-ETL discrepancies BEFORE the user
 // clicks Continue (which fires apportionment). Reviewing after districting
 // would be too late: apportionment + districts already use the populations.
