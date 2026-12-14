@@ -15,6 +15,11 @@ class MediaJobKinds
     public const KINDS = [
         // Lane media-worker (W-0633): a master from a recording, made piece by piece.
         'master' => Kinds\MasterJob::class,
+        // Lane cuts-formats (W-0636): cuts of a master, each with its captions cut to the same range.
+        'cut_clip' => Kinds\ClipCutJob::class,
+        'cut_vertical' => Kinds\VerticalCutJob::class,
+        'cut_square' => Kinds\SquareCutJob::class,
+        'cut_short' => Kinds\ShortCutJob::class,
     ];
 
     /** @var array<string, class-string<MediaJobKind>> */
