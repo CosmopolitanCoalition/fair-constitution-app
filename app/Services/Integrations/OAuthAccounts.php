@@ -52,7 +52,9 @@ class OAuthAccounts
 
     public function connected(array $config): bool
     {
-        return ! empty($config['_token_id']) && DB::table('user_secrets')->where('id', $config['_token_id'])->exists();
+        // Lane credential-homes (W-0681): a stored account may be a copy held for its owner on this node.
+        return ! empty($config['_token_id']) && (DB::table('user_secrets')->where('id', $config['_token_id'])->exists()
+            || app(\App\Services\Credentials\Homes\HeldCredentials::class)->holds((string) $config['_token_id']));
     }
 
     /** The provider address to send the person to, or null when the service is not saved yet. */
@@ -118,6 +120,10 @@ class OAuthAccounts
     public function accessToken(string $userId, string $provider, array $config, ?string $clientSecret, ?string $use = null, ?string $refused = null): ?string
     {
         $row = empty($config['_token_id']) ? null : DB::table('user_secrets')->where('id', $config['_token_id'])->first();
+        // Lane credential-homes (W-0681): on a home, the stored account is a copy held for its owner.
+        if ($row === null && ! empty($config['_token_id'])) {
+            $row = app(\App\Services\Credentials\Homes\HeldCredentials::class)->row((string) $config['_token_id']);
+        }
         // Lane connections-scopes (W-0509): the token row opens for the named use the connection was loaded for,
         // or else the use in force (a page, the assistant or a routine).
         $tokens = $row ? json_decode((string) $this->access->open($userId, $row, $use ?? \App\Services\Credentials\ServiceUses::current()), true) : null;
@@ -128,12 +134,22 @@ class OAuthAccounts
         if ((int) ($tokens['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time() && ! $stale($tokens)) {
             return (string) $tokens['access_token'];
         }
+        // Lane credential-homes (W-0681): one node renews each stored account. A held copy is renewed by the node the
+        // owner named, or asked from the origin. The origin asks the home the owner named, when it is not this node.
+        if (($row->home_copy ?? false) === true) {
+            return app(\App\Services\Credentials\Homes\HeldCredentials::class)->renewedAccessToken($row, $userId, $provider, $config, $clientSecret, $use ?? \App\Services\Credentials\ServiceUses::current());
+        }
+        $homes = app(\App\Services\Credentials\Homes\CredentialHomes::class);
+        if ($homes->authorityOf((string) $row->id) !== null) {
+            return $homes->accessTokenFromAuthority($row, $userId, $use ?? \App\Services\Credentials\ServiceUses::current());
+        }
         $spec = self::spec($provider, $config);
         if (! $spec || empty($tokens['refresh_token'])) {
             return null;
         }
+        $renewed = false;
         // One renewal at a time for a credential. A second caller waits and reads the renewed token.
-        return Cache::lock('oauth-renew:'.$row->id, 20)->block(15, function () use ($row, $tokens, $spec, $config, $clientSecret, $userId, $stale) {
+        $token = Cache::lock('oauth-renew:'.$row->id, 20)->block(15, function () use ($row, $tokens, $spec, $config, $clientSecret, $userId, $stale, &$renewed) {
             $fresh = DB::table('user_secrets')->where('id', $row->id)->first();
             $now = $fresh ? json_decode((string) CredentialVault::open($fresh), true) : null;
             if (is_array($now) && (int) ($now['expires_at'] ?? 0) - self::RENEW_BEFORE_SECONDS > time() && ! $stale($now)) {
@@ -151,9 +167,16 @@ class OAuthAccounts
                 + ['expires_at' => date('c', $payload['expires_at']), 'updated_at' => now()] + self::scopeDetails($payload)
             );
             $this->access->log($row, $userId, 'renew', 'ok');
+            $renewed = true;
 
             return (string) $payload['access_token'];
         });
+        // Lane credential-homes (W-0681): the renewed token goes to every home that holds it, so they do not fall out of step.
+        if ($renewed) {
+            $homes->afterChange((string) $row->id);
+        }
+
+        return $token;
     }
 
     /** Remove the stored tokens of a connection. */

@@ -127,6 +127,8 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
         <section class="app-setting-card" aria-labelledby="secrets-title">
             <h2 id="secrets-title">{{ t('c_personal.secrets_title') }}</h2>
             <p>{{ t('c_personal.secrets_body') }} <a href="/connections/security">{{ t('c_personal.sec_link') }}</a></p>
+            <!-- Lane credential-homes (W-0681): the owner chooses the linked nodes that keep a copy of these credentials. -->
+            <p><a href="/connections/homes">{{ t('c_personal.crh_link') }}</a></p>
             <Field v-if="twoFactorOn" :label="t('c_personal.cred_code')"><template #control="{ id }"><input :id="id" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" class="field-input"></template></Field>
             <form @submit.prevent="saveSecret">
                 <Field :label="t('c_personal.secret_name')"><template #control="{ id }"><input :id="id" v-model="secretForm.name" required maxlength="80" class="field-input"></template></Field>

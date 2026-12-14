@@ -114,6 +114,16 @@ class Integrations
 
                 return null;
             }
+        } elseif (is_string($config['_held_secret'] ?? null)) {
+            // Lane credential-homes (W-0681): a connection made on this node from a copy held for its owner. The copy opens the same way.
+            $access = app(\App\Services\Credentials\CredentialAccess::class);
+            $s = app(\App\Services\Credentials\Homes\HeldCredentials::class)->row($config['_held_secret']);
+            $secret = $s ? $access->open($userId, $s, $use) : null;
+            if ($s && $secret === null && ! $access->mayUse($userId, $s, $use)) {
+                \App\Services\Credentials\ServiceUses::refuse($provider, $use, 'grant', $access->ownerLabel((string) $s->owner_type, (string) $s->owner_id));
+
+                return null;
+            }
         }
 
         return ['config' => $config, 'secret' => $secret, 'enabled' => true];

@@ -72,6 +72,48 @@ class CredentialVault
         return self::enc(self::nodeKey(), $plainKey, $ownerType.':'.$ownerId);
     }
 
+    // ── Lane credential-homes (W-0681): the owner key travels to the homes the owner chose ──────────
+
+    /** The plain owner key of this owner on this node. It is made when the owner has none. */
+    public static function plainOwnerKey(string $ownerType, string $ownerId): string
+    {
+        return self::ownerKey($ownerType, $ownerId);
+    }
+
+    /** The secret of a sealed row, opened with an owner key given by the caller (a home opens its copy this way). */
+    public static function openWithOwnerKey(object $row, string $ownerKey): ?string
+    {
+        $sealed = (string) ($row->ciphertext ?? '');
+        if (strlen($ownerKey) !== 32 || ! str_starts_with($sealed, 'v2.') || empty($row->wrapped_key)) {
+            return null;
+        }
+        $dataKey = self::dec($ownerKey, (string) $row->wrapped_key, (string) $row->id);
+        if ($dataKey === null || strlen($dataKey) !== 32) {
+            return null;
+        }
+
+        return self::dec($dataKey, substr($sealed, 3), (string) $row->id);
+    }
+
+    /**
+     * Seals a secret under an owner key given by the caller. A home that renews a token seals the new
+     * one this way, so the origin and the other homes open it with the same owner key.
+     *
+     * @return array{ciphertext: string, wrapped_key: string}
+     */
+    public static function sealWithOwnerKey(string $ownerKey, string $credentialId, string $plain): array
+    {
+        if (strlen($ownerKey) !== 32) {
+            throw new \RuntimeException('The owner key is not valid.');
+        }
+        $dataKey = random_bytes(32);
+
+        return [
+            'ciphertext' => 'v2.'.self::enc($dataKey, $plain, $credentialId),
+            'wrapped_key' => self::enc($ownerKey, $dataKey, $credentialId),
+        ];
+    }
+
     private static function dataKey(object $row): ?string
     {
         if (! str_starts_with((string) $row->ciphertext, 'v2.') || empty($row->wrapped_key) || empty($row->owner_id)) {
