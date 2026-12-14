@@ -120,7 +120,7 @@ const NOT_PAGES = new Set([
     '/workspace/workouts/state',
     // Fleet 9: data reads of the connections page and of the assistant drawer.
     '/connections/scopes', '/assistant-conversation/upkeep',
-    '/workspace/media/details/state',
+    '/workspace/media/details/state', '/broadcasts/schedules',
     // Lane workout-mode (W-0628): the state of the live workout is a data read of the workout mode page.
     '/workspace/workouts/live/state',
     // Lane text-translation (W-0637): the terms of one glossary, a data read of the glossary page.
