@@ -91,7 +91,13 @@ class ResourceOffersController extends Controller
 
     public function end(Request $r, string $id): JsonResponse
     {
-        return $this->answer($r, $this->offers->end($r->user(), $id));
+        $error = $this->offers->end($r->user(), $id);
+        // resource-offers lane (W-0506): a use made by a linked node ends on that node too.
+        if ($error === null) {
+            app(\App\Services\Node\ResourceOfferWire::class)->afterUseEnded($id);
+        }
+
+        return $this->answer($r, $error);
     }
 
     /** The fresh lists after a change, or the sentence that says why nothing changed. */

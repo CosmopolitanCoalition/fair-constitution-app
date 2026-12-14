@@ -151,6 +151,23 @@ class ResourceOfferWire
         }
     }
 
+    /**
+     * Called after a use was ended on this node (ResourceOffers::end). When the use was made
+     * through the wire, the offer is withdrawn from the node that took it.
+     */
+    public function afterUseEnded(string $useId): void
+    {
+        if (! $this->ready() || ! Str::isUuid($useId)) {
+            return;
+        }
+        $row = DB::table(self::TABLE)->where('direction', 'out')->where('use_id', $useId)->where('status', 'taken')->first();
+        if ($row === null || DB::table(ResourceOffers::USES)->where('id', $useId)->where('status', 'ended')->doesntExist()) {
+            return;
+        }
+        DB::table(self::TABLE)->where('id', $row->id)->where('status', 'taken')->update(['status' => 'withdrawn', 'owed' => 'withdraw', 'updated_at' => now()]);
+        $this->deliver((string) $row->id);
+    }
+
     // ── Either side ends ─────────────────────────────────────────────────────────────────────
 
     /**
@@ -257,6 +274,11 @@ class ResourceOfferWire
         }
         $known = DB::table(self::TABLE)->where('direction', 'in')->where('peer_server_id', $server)->where('wire_id', $wire)->exists();
         if (! $known) {
+            // One link leaves a bounded list of open offers here. The sender tries again later.
+            $open = DB::table(self::TABLE)->where('direction', 'in')->where('link_id', $link->id)->where('status', 'offered')->count();
+            if ($open >= self::LIST_LIMIT) {
+                return [429, ['state' => 'busy']];
+            }
             try {
                 DB::table(self::TABLE)->insert([
                     'id' => (string) Str::uuid(), 'wire_id' => $wire, 'direction' => 'in', 'offer_id' => null, 'link_id' => $link->id,
@@ -392,7 +414,7 @@ class ResourceOfferWire
             $result = match (true) {
                 $ok && $state === 'taken' => ['status' => 'taken', 'taken' => (int) $row->taken],
                 $ok && $state === 'declined' => ['status' => 'declined', 'taken' => 0],
-                in_array($state, ['refused', 'conflict', 'not_found', 'no_link'], true) => ['status' => 'refused', 'taken' => 0],
+                in_array($state, ['refused', 'conflict', 'not_found', 'no_link', 'invalid'], true) => ['status' => 'refused', 'taken' => 0],
                 default => null,
             };
             if ($result === null) {
