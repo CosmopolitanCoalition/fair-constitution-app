@@ -354,5 +354,7 @@ class ProjectFilesTest extends TestCase
         // The node operator reads the text as the program wrote it.
         $this->actingAs($agent)->getJson("/workspace/content/$pid/data")->assertOk()->assertJsonPath('project.jobs.0.output_tail', $tail);
         $this->assertSame('a.mp4 and b.mp4', MediaJobText::stripPaths('/x/a.mp4 and C:\\y\\b.mp4'));
+        // A path right after a colon, and a file address, lose their folders too. A web address stays.
+        $this->assertSame('input:a.mp4 q.mp4 https://example.com/a/b', MediaJobText::stripPaths('input:/srv/a.mp4 file:///srv/q.mp4 https://example.com/a/b'));
     }
 }

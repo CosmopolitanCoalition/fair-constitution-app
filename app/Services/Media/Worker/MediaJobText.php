@@ -40,9 +40,16 @@ final class MediaJobText
             fn (array $m) => self::lastPart($m[0]),
             $text,
         );
-        // A Unix path: a slash that starts a word, not the slash inside "kbits/s", "16/9" or a web address.
+        // A file address (file:/srv/... or file:///srv/...).
         $text = (string) preg_replace_callback(
-            '#(?<![\w.:/~\\\\-])/[^\s\'"<>|]+#u',
+            '~\bfile:/+[^\s\'"<>|]*~iu',
+            fn (array $m) => self::lastPart($m[0]),
+            $text,
+        );
+        // A Unix path: a slash that starts a word, not the slash inside "kbits/s", "16/9" or a web
+        // address ("https://"). A path right after a colon ("input:/srv/a.mp4") is a path too.
+        $text = (string) preg_replace_callback(
+            '#(?<![\w.~\\\\/-])/(?!/)[^\s\'"<>|]+#u',
             fn (array $m) => self::lastPart($m[0]),
             $text,
         );
