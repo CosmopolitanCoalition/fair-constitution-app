@@ -37,6 +37,7 @@ import BoardStrip from '@/Components/Organizations/BoardStrip.vue';
 import OwnershipPanel from '@/Components/Organizations/OwnershipPanel.vue';
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import OrgAssetsSection from '@/Components/Organizations/OrgAssetsSection.vue'; // lane org-assets (W-0603)
+import OrgMembers from '@/Components/Bodies/OrgMembers.vue'; // lane body-homes (W-0624)
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import SelectionIdentity from '@/Components/Ui/SelectionIdentity.vue';
 
@@ -791,6 +792,8 @@ const documentColumns = [
         <!-- ============================================ documents ======= -->
         <!-- Lane org-assets (W-0603): the calendars, task lists, notes, files and media libraries the organization owns. -->
         <OrgAssetsSection v-if="$page.props.auth?.user" :key="organization.id" :organization-id="organization.id" />
+        <!-- Lane body-homes (W-0624): the members, for a person who belongs to the organization. -->
+        <OrgMembers v-if="$page.props.auth?.user" :key="'members-' + organization.id" :organization-id="organization.id" />
 
         <Card as="section" :title="t('c_institutions.org_detail.documents_title', 'Document packages')">
             <DataTable v-if="documents.length" :columns="documentColumns" :rows="documents" row-key="key" :caption="t('c_institutions.org_detail.documents_caption', 'Internal document packages')">

@@ -15,7 +15,7 @@
  */
 import { DEVICE_MODES } from '../lib/deviceMode.js';
 import { kitAllows } from '../lib/nodeKits.js';
-import { PLAYER_NAV } from '../registry/surfaces.js';
+import { BODY_NAV, PLAYER_NAV, bodyHref } from '../registry/surfaces.js';
 
 /** The form of the menu in each device mode. */
 export const MENU_FORMS = {
@@ -62,6 +62,36 @@ export function menuEntries({ offPaths = [], carPages = null } = {}) {
         glyph: null,
         icon: item.icon,
     }));
+}
+
+/**
+ * Lane body-homes (W-0624): the entries of the person's households and organizations.
+ * `bodies` is the shared page data (HandleInertiaRequests 'bodies'). Each household and each
+ * organization is one entry that opens its home page. A kind with more than the menu shows ends
+ * with a "more" entry. A person with no household gets one entry that starts one. A kind that is
+ * switched off on this node has no entries. A guest (no `bodies`) has no entries.
+ * @param {object|null} bodies
+ * @param {string[]} offPaths
+ */
+export function bodyEntries(bodies, offPaths = []) {
+    if (!bodies || typeof bodies !== 'object') return [];
+    const out = [];
+    for (const body of BODY_NAV) {
+        if (!kitAllows(body.href, offPaths)) continue;
+        const rows = Array.isArray(bodies[body.kind + 's']) ? bodies[body.kind + 's'] : [];
+        for (const row of rows) {
+            if (!row || !row.id) continue;
+            out.push({ id: body.kind + ':' + row.id, kind: body.kind, href: bodyHref(body.kind, row.id), label: String(row.name || ''), labelKey: null,
+                icon: body.kind === 'household' ? 'home' : 'building' });
+        }
+        if (rows.length && bodies[body.kind + 's_more']) {
+            out.push({ id: body.kind + ':more', kind: body.kind, href: body.moreHref, label: '', labelKey: 'c_personal.bhm_more_' + body.kind, icon: 'list-checks' });
+        }
+        if (!rows.length && body.startHref) {
+            out.push({ id: body.kind + ':start', kind: body.kind, href: body.startHref, label: '', labelKey: 'c_personal.bhm_start_' + body.kind, icon: 'plus' });
+        }
+    }
+    return out;
 }
 
 /**

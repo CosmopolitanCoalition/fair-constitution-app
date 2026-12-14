@@ -17,6 +17,15 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+// Lane body-homes (W-0624): the menu opens this page with ?id= of one household. The page is then the home of
+// that household: only that household, with its coming events, open tasks and notes added.
+import { usePage } from '@inertiajs/vue3';
+import BodyAgenda from '@/Components/Bodies/BodyAgenda.vue';
+import { pageHref } from '@/registry/surfaces.js';
+const bodyPage = usePage();
+const focusId = new URLSearchParams(String(bodyPage.url || '').split('?')[1] || '').get('id');
+const allHouseholdsHref = pageHref('household');
+const shownHouseholds = () => (focusId ? (state.value.households || []).filter(h => h.id === focusId) : state.value.households);
 
 const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array });
 const { t } = useI18n();
@@ -98,8 +107,14 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
             </div>
         </section>
 
-        <section v-for="h in state.households" :key="h.id" class="app-setting-card" :aria-labelledby="`hh-${h.id}`">
+        <!-- Lane body-homes (W-0624): the home of one household, opened from the menu. -->
+        <p v-if="focusId" class="cluster">
+            <span v-if="!shownHouseholds().length" class="muted">{{ t('c_personal.bhm_not_yours') }}</span>
+            <Link :href="allHouseholdsHref">{{ t('c_personal.bhm_all_households') }}</Link>
+        </p>
+        <section v-for="h in shownHouseholds()" :key="h.id" class="app-setting-card" :aria-labelledby="`hh-${h.id}`">
             <h3 :id="`hh-${h.id}`">{{ h.name }} <span class="settings-pill">{{ t(`c_personal.hh_role_${h.my_role}`) }}</span></h3>
+            <BodyAgenda v-if="focusId" :src="`/household/${h.id}/home`" />
 
             <h4>{{ t('c_personal.hh_people') }}</h4>
             <ul class="settings-list">
