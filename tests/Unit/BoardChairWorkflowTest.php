@@ -279,6 +279,14 @@ final class BoardChairWorkflowTest extends TestCase
     public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void
     {
         BoardSeat::whereKey($this->id(11))->update(['holder_user_id' => $this->id(100)]);
+
+        // Lane public-finance (W-0703) adds five forms: F-TRE-005..008 and F-IND-018.
+        self::assertCount(132 + 5, FormRegistry::FORMS); // + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
+    }
+
+    public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void
+    {
+        BoardSeat::whereKey($this->id(11))->update(['holder_user_id' => $this->id(100)]);
         $vote = $this->open();
         $this->refused(fn () => $this->cast($vote, 0, [12])); // require unambiguous seat
         $this->refused(fn () => $this->file(0, ['action' => 'cast', 'vote_id' => $vote->id,

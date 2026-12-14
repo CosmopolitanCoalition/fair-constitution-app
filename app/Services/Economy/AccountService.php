@@ -199,6 +199,48 @@ class AccountService
         });
     }
 
+    // ── Lane public-finance (W-0703) ──────────────────────────────────────
+    /**
+     * Pay from an account into a treasury: a tax payment, or a lender's draw.
+     * The mirror of creditFromTreasury. One balanced posting; the account may
+     * not go below zero. Returns the ledger entry group.
+     */
+    public function debitToTreasury(
+        string $fromAccountId,
+        string $treasuryAccountId,
+        string $currencyId,
+        string $amount,
+        string $kind,
+        ?string $refType = null,
+        ?string $refId = null,
+    ): string {
+        $this->assertSufficient($fromAccountId, $amount);
+
+        return DB::transaction(function () use ($fromAccountId, $treasuryAccountId, $currencyId, $amount, $kind, $refType, $refId) {
+            $entryGroup = $this->ledger->post($kind, [
+                [
+                    'account_type' => 'economic_accounts',
+                    'account_id'   => $fromAccountId,
+                    'currency_id'  => $currencyId,
+                    'direction'    => LedgerService::DIRECTION_DEBIT,
+                    'amount'       => $amount,
+                ],
+                [
+                    'account_type' => 'treasury_accounts',
+                    'account_id'   => $treasuryAccountId,
+                    'currency_id'  => $currencyId,
+                    'direction'    => LedgerService::DIRECTION_CREDIT,
+                    'amount'       => $amount,
+                ],
+            ], $refType, $refId);
+
+            $this->applyBalance($fromAccountId, '-' . $amount);
+
+            return $entryGroup;
+        });
+    }
+    // ── End lane public-finance ───────────────────────────────────────────
+
     /**
      * BATCH credit from ONE treasury to many accounts (2026-09-07). Same money
      * as creditFromTreasury per recipient, but the whole set is ONE ledger post

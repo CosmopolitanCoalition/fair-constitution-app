@@ -332,6 +332,12 @@ class BillService
         } else {
             $bill->forceFill(['status' => Bill::STATUS_FAILED, 'failed_at' => now()])->save();
         }
+
+        // Lane public-finance (W-0703): a revenue or borrowing schedule riding this bill takes
+        // effect only on enactment and lapses when the bill fails. A bill with no schedule is left alone.
+        if (\App\Services\PublicFinance\FinanceActSchedules::ready()) {
+            app(\App\Services\PublicFinance\FinanceActSchedules::class)->onBillResolved($bill->refresh(), $law ?? null);
+        }
     }
 
     // =========================================================================
