@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Services\Media\Worker;
+
+/**
+ * Lane media-worker (W-0633). Every kind of media job. The one list.
+ *
+ * A lane adds its kind with ONE line at the end of KINDS, after a comment that names the lane.
+ * The key is the kind id stored in media_jobs.kind (lower case, at most 40 characters).
+ * A test may add a kind for itself with extend(); that lasts for the life of the process.
+ */
+class MediaJobKinds
+{
+    /** @var array<string, class-string<MediaJobKind>> */
+    public const KINDS = [
+        // Lane media-worker (W-0633): a master from a recording, made piece by piece.
+        'master' => Kinds\MasterJob::class,
+    ];
+
+    /** @var array<string, class-string<MediaJobKind>> */
+    private static array $extra = [];
+
+    /** @return array<string, class-string<MediaJobKind>> */
+    public static function all(): array
+    {
+        return self::KINDS + self::$extra;
+    }
+
+    public static function exists(string $kind): bool
+    {
+        return isset(self::all()[$kind]);
+    }
+
+    /** The kind object, made by the container, or null for an unknown kind. */
+    public static function make(string $kind): ?MediaJobKind
+    {
+        $class = self::all()[$kind] ?? null;
+        if ($class === null) {
+            return null;
+        }
+        $made = app($class);
+
+        return $made instanceof MediaJobKind ? $made : null;
+    }
+
+    /**
+     * Adds a kind for this process. For tests.
+     *
+     * @param  class-string<MediaJobKind>  $class
+     */
+    public static function extend(string $kind, string $class): void
+    {
+        self::$extra[$kind] = $class;
+    }
+
+    /** Removes the kinds extend() added. */
+    public static function forget(): void
+    {
+        self::$extra = [];
+    }
+
+    /**
+     * Every kind with its plain name and the programs it needs.
+     *
+     * @return list<array{kind: string, label: string, programs: list<string>}>
+     */
+    public static function listing(): array
+    {
+        $out = [];
+        foreach (array_keys(self::all()) as $kind) {
+            $made = self::make($kind);
+            if ($made !== null) {
+                $out[] = ['kind' => $kind, 'label' => $made->label(), 'programs' => $made->programs()];
+            }
+        }
+
+        return $out;
+    }
+}
