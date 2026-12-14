@@ -1,0 +1,38 @@
+{
+  "id": "tmdb",
+  "name": "TMDB film and show details",
+  "group": "infra",
+  "does": "Details and art for the films and shows in your media library: title, year, plot, people, poster and backdrop. You use your own free key from TMDB.",
+  "docs": "https://developer.themoviedb.org/docs/getting-started",
+  "secret": "API Read Access Token",
+  "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+  "attribution_link": "https://www.themoviedb.org/",
+  "fields": [
+    {
+      "key": "language",
+      "label": "Language of the details (for example en-US). Leave empty for English.",
+      "required": false
+    }
+  ],
+  "api": "https://api.themoviedb.org/3",
+  "ping": "/configuration",
+  "auth": {
+    "type": "bearer"
+  },
+  "media_details": {
+    "kinds": [
+      "film",
+      "show"
+    ],
+    "art_base": "https://image.tmdb.org/t/p/"
+  },
+  "actions": [
+    {
+      "id": "configuration",
+      "name": "Picture settings",
+      "method": "GET",
+      "path": "/configuration",
+      "params": []
+    }
+  ]
+}
