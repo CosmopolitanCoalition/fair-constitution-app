@@ -4,8 +4,9 @@
  * A person adds or removes a bundle for themselves. The node operator adds it for everyone,
  * blocks it, or leaves the choice to each person. The node comes first.
  * The check says, bundle by bundle, what works and what is missing.
- * The lower part lists the self-hosted programs and outside services for reading only:
- * this page does not start or stop a program on the box.
+ * The programs part lists the programs bundles run on the box. The operator asks the box to
+ * start, stop or check one; this page never runs them itself, a step on the box does.
+ * The last part lists other self-hosted programs and outside services for reading only.
  */
 import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -16,7 +17,7 @@ import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 
-const props = defineProps({ sets: Array, can_node: Boolean, bundles: Array, external: Array, host: Object });
+const props = defineProps({ sets: Array, can_node: Boolean, bundles: Array, external: Array, host: Object, programs: Array, can_programs: Boolean });
 const { t } = useI18n();
 const sets = ref(props.sets);
 // The result of the last check of each bundle, by bundle id.
@@ -39,6 +40,7 @@ async function act(b, action) {
     try {
         const j = await post('/node/bundles/set', { bundle: b.id, scope: scope.value, action });
         sets.value = j.sets;
+        if (j.programs) programs.value = j.programs;
         notice.value = action === 'remove'
             ? t('c_personal.bnd_removed', { name: b.name }) + ' ' + (j.keeps || '')
             : action === 'install' ? t('c_personal.bnd_added', { name: b.name }) : t('c_personal.bnd_saved');
@@ -68,6 +70,38 @@ const stateLine = b => {
 };
 const nodeLine = b => t(`c_personal.bnd_node_${b.node}`);
 const toolWhy = x => x.on ? t('c_personal.bnd_tool_on') : t(`c_personal.bnd_tool_${x.by === 'not-built' ? 'not_built' : x.by}`);
+
+// Lane bundles (W-0526): the programs bundles run on the box. The operator asks the box to start,
+// stop or check one. A step on the box carries out the request. Everyone can check a program.
+const programs = ref(props.programs || []);
+// The result of the last live check of each program, by program id.
+const programChecks = ref({});
+const mb = bytes => Math.round((bytes || 0) / 1048576);
+const when = iso => iso ? new Date(iso).toLocaleString() : '';
+const programTone = s => ({ running: 'success', stopped: 'neutral', unhealthy: 'warning' })[s] || 'neutral';
+const programsOf = b => programs.value.filter(p => p.bundles.some(x => x.id === b.id));
+// The newest health of one program: the live check when there is one, else the last host report.
+const healthOf = p => programChecks.value[p.id] || p.health;
+
+async function askProgram(p, action) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const j = await post('/node/bundles/programs/request', { program: p.id, action });
+        programs.value = j.programs;
+        notice.value = t('c_personal.bnd_prog_requested');
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+
+async function checkProgram(p) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const j = await post('/node/bundles/programs/check', { program: p.id });
+        programs.value = j.programs;
+        const next = { ...programChecks.value };
+        for (const c of j.checks) next[c.id] = c;
+        programChecks.value = next;
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
 </script>
 
 <template>
@@ -108,6 +142,9 @@ const toolWhy = x => x.on ? t('c_personal.bnd_tool_on') : t(`c_personal.bnd_tool
                 <Btn variant="secondary" :disabled="busy || b.node === 'blocked'" @click="act(b, 'block')">{{ t('c_personal.bnd_node_block') }}</Btn>
             </p>
             <p class="muted">{{ t('c_personal.bnd_keeps') }} {{ b.keeps }}</p>
+            <p v-for="p in programsOf(b)" :key="'uses-' + p.id" class="muted">
+                {{ t('c_personal.bnd_prog_uses', { name: p.name, state: healthOf(p).lines.join(' ') }) }}
+            </p>
 
             <template v-if="b.tools.length">
                 <h3>{{ t('c_personal.bnd_tools') }}</h3>
@@ -163,13 +200,57 @@ const toolWhy = x => x.on ? t('c_personal.bnd_tool_on') : t(`c_personal.bnd_tool
             </section>
         </article>
 
-        <section class="app-setting-card" aria-labelledby="bnd-programs">
-            <h2 id="bnd-programs">{{ t('c_personal.bnd_programs') }}</h2>
-            <p>{{ t('c_personal.bnd_programs_note') }}</p>
+        <!-- Lane bundles (W-0526): the programs bundles run on the box, with health, measured figures and requests. -->
+        <section v-if="programs.length" class="app-setting-card" aria-labelledby="bnd-prog">
+            <h2 id="bnd-prog">{{ t('c_personal.bnd_prog_title') }}</h2>
+            <p>{{ t('c_personal.bnd_prog_intro') }}</p>
+            <p class="muted">{{ can_programs ? t('c_personal.bnd_prog_host_step') : t('c_personal.bnd_prog_operator_only') }}</p>
             <p v-if="host.memory_mb !== null || host.disk_free_gb !== null" class="muted">
                 <template v-if="host.memory_mb !== null">{{ t('c_personal.bnd_host_memory', { n: host.memory_mb }) }} </template>
                 <template v-if="host.disk_free_gb !== null">{{ t('c_personal.bnd_host_disk', { n: host.disk_free_gb }) }}</template>
             </p>
+            <article v-for="p in programs" :key="p.id" class="bnd-prog" :aria-labelledby="'bnd-prog-' + p.id">
+                <h3 :id="'bnd-prog-' + p.id">
+                    {{ p.name }}
+                    <StatusBadge :tone="programTone(healthOf(p).state)">{{ t(`c_personal.bnd_prog_state_${healthOf(p).state}`) }}</StatusBadge>
+                    <StatusBadge v-if="healthOf(p).waiting" tone="warning">{{ t(`c_personal.bnd_prog_status_${healthOf(p).waiting.status}`) }}</StatusBadge>
+                </h3>
+                <p>{{ p.note }}</p>
+                <p v-if="p.bundles.length" class="muted">{{ t('c_personal.bnd_prog_used_by', { names: p.bundles.map(x => x.name).join(', ') }) }}</p>
+                <ul role="status">
+                    <li v-for="(line, i) in healthOf(p).lines" :key="'h' + i">{{ line }}</li>
+                    <li v-if="healthOf(p).reported_at" class="muted">{{ t('c_personal.bnd_prog_reported_at', { when: when(healthOf(p).reported_at) }) }}</li>
+                </ul>
+                <p class="muted">
+                    <template v-if="p.figures.memory_kind === 'measured'">{{ t('c_personal.bnd_prog_memory_measured', { n: mb(p.figures.memory_bytes) }) }} {{ t('c_personal.bnd_prog_measured_at', { when: when(p.figures.memory_at) }) }}</template>
+                    <template v-else>{{ t('c_personal.bnd_prog_memory_estimate', { n: mb(p.figures.memory_bytes) }) }}</template>
+                    <template v-if="p.folders.length">
+                        {{ p.figures.disk_kind === 'measured' ? t('c_personal.bnd_prog_disk_measured', { n: mb(p.figures.disk_bytes) }) : t('c_personal.bnd_prog_disk_none') }}
+                    </template>
+                </p>
+                <p class="bnd-actions">
+                    <template v-if="can_programs">
+                        <Btn variant="secondary" :disabled="busy" @click="askProgram(p, 'start')">{{ t('c_personal.bnd_prog_start') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="askProgram(p, 'stop')">{{ t('c_personal.bnd_prog_stop') }}</Btn>
+                        <Btn variant="secondary" :disabled="busy" @click="askProgram(p, 'check')">{{ t('c_personal.bnd_prog_ask') }}</Btn>
+                    </template>
+                    <Btn variant="secondary" :disabled="busy" @click="checkProgram(p)">{{ t('c_personal.bnd_prog_check') }}</Btn>
+                </p>
+                <template v-if="p.requests.length">
+                    <h4>{{ t('c_personal.bnd_prog_history') }}</h4>
+                    <ul>
+                        <li v-for="r in p.requests" :key="r.id">
+                            {{ t(`c_personal.bnd_prog_action_${r.action}`) }}: {{ t(`c_personal.bnd_prog_status_${r.status}`) }}
+                            <span class="muted">{{ when(r.finished_at || r.requested_at) }}<template v-if="r.message">. {{ r.message }}</template></span>
+                        </li>
+                    </ul>
+                </template>
+            </article>
+        </section>
+
+        <section class="app-setting-card" aria-labelledby="bnd-programs">
+            <h2 id="bnd-programs">{{ t('c_personal.bnd_programs') }}</h2>
+            <p>{{ t('c_personal.bnd_programs_note') }}</p>
             <ul>
                 <li v-for="p in bundles" :key="p.id">
                     <strong>{{ p.name }}</strong> <StatusBadge :tone="tone(p.status)">{{ p.status }}</StatusBadge>
@@ -192,4 +273,5 @@ const toolWhy = x => x.on ? t('c_personal.bnd_tool_on') : t(`c_personal.bnd_tool
 
 <style scoped>
 .bnd-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.bnd-prog { margin-top: 1rem; }
 </style>
