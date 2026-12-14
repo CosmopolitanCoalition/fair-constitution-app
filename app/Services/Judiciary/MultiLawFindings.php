@@ -16,6 +16,7 @@ use App\Services\PublicRecordService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * A constitutional finding that names several offending laws (W-0688, court
@@ -204,6 +205,11 @@ class MultiLawFindings
                 }
 
                 $seen[$lawId] = true;
+
+                // A malformed id never reaches the uuid column.
+                if (! Str::isUuid($lawId)) {
+                    throw new ConstitutionalViolation(__('This law is not named in the finding.'), 'Art. IV §5');
+                }
 
                 $row = FindingOffendingLaw::query()
                     ->where('finding_id', (string) $finding->id)
@@ -715,6 +721,11 @@ class MultiLawFindings
      */
     private function rowsFor(ConstitutionalChallenge $challenge, ?string $findingLawId, array $states): array
     {
+        // A malformed id names no row (and never reaches the uuid column).
+        if ($findingLawId !== null && ! Str::isUuid($findingLawId)) {
+            return [];
+        }
+
         $query = FindingOffendingLaw::query()
             ->where('finding_id', (string) $challenge->finding_id)
             ->where(function ($q) use ($states) {

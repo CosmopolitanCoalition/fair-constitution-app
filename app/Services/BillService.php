@@ -138,7 +138,8 @@ class BillService
             'status' => Bill::STATUS_INTRODUCED,
             'current_version_no' => 1,
             'introduced_at' => now(),
-        ] + (! empty($payload['targets_finding_law_id']) && ! empty($payload['targets_challenge_id'])
+        ] + (is_string($payload['targets_finding_law_id'] ?? null) && \Illuminate\Support\Str::isUuid($payload['targets_finding_law_id'])
+            && ! empty($payload['targets_challenge_id'])
             // Court chain lane (W-0688): the one named law of a several-law finding this bill remedies.
             ? ['targets_finding_law_id' => (string) $payload['targets_finding_law_id']]
             : []));

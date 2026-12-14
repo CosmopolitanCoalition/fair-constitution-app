@@ -78,6 +78,13 @@ class ConstitutionalFinding implements FormHandler
         $namedLawIds = \App\Services\Judiciary\MultiLawFindings::normalizeIds($payload['offending_law_ids'] ?? []);
 
         if (count($namedLawIds) >= 2) {
+            // A malformed id is refused here, before it reaches a uuid column.
+            foreach ($namedLawIds as $lawId) {
+                if (! \Illuminate\Support\Str::isUuid($lawId)) {
+                    throw new ConstitutionalViolation(__('A finding names only laws that exist (Art. IV §5.2).'), 'Art. IV §5');
+                }
+            }
+
             $offendingLawId = $namedLawIds[0];
         } else {
             $namedLawIds = [];

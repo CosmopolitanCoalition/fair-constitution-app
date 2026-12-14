@@ -56,7 +56,7 @@ class JudicialRemedyApplication implements FormHandler
         // Court chain lane (W-0688): finding_law_id names one law of a several-law finding.
         $law = $this->remedies->applyRemedy(
             $challenge,
-            ! empty($payload['finding_law_id']) ? (string) $payload['finding_law_id'] : null,
+            is_string($payload['finding_law_id'] ?? null) && $payload['finding_law_id'] !== '' ? $payload['finding_law_id'] : null,
         );
 
         if ($law === null) {

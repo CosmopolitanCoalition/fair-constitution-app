@@ -58,7 +58,7 @@ class RemedyRecommendation implements FormHandler
             'remedy_timeframe_days' => (int) ($payload['remedy_timeframe_days'] ?? 0),
             'veto_window_days' => (int) ($payload['veto_window_days'] ?? 0),
             // Court chain lane (W-0688): the law of a several-law finding, or a list of per-law remedies.
-            'law_id' => ! empty($payload['law_id']) ? (string) $payload['law_id'] : null,
+            'law_id' => is_string($payload['law_id'] ?? null) && $payload['law_id'] !== '' ? $payload['law_id'] : null,
             'remedies' => is_array($payload['remedies'] ?? null) ? array_values($payload['remedies']) : null,
         ]);
 
