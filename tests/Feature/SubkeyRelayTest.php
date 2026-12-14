@@ -223,13 +223,13 @@ class SubkeyRelayTest extends TestCase
     /** @return list<OutRequest> the outgoing calls to the model service */
     private function modelCalls(): array
     {
-        return array_values(array_map(fn ($pair) => $pair[0], array_filter(Http::recorded(), fn ($pair) => $pair[0]->url() === self::MODEL_URL)));
+        return Http::recorded(fn (OutRequest $request) => $request->url() === self::MODEL_URL)->map(fn ($pair) => $pair[0])->values()->all();
     }
 
     /** @return list<OutRequest> the outgoing calls to another node's relay path */
     private function relayCalls(string $baseUrl): array
     {
-        return array_values(array_map(fn ($pair) => $pair[0], array_filter(Http::recorded(), fn ($pair) => $pair[0]->url() === $baseUrl.SubkeyRelay::PATH)));
+        return Http::recorded(fn (OutRequest $request) => $request->url() === $baseUrl.SubkeyRelay::PATH)->map(fn ($pair) => $pair[0])->values()->all();
     }
 
     private function fakeIssuerSide(): void
@@ -401,8 +401,17 @@ class SubkeyRelayTest extends TestCase
         $this->fromNode($elm, ['op' => 'notice', 'subkey' => $wire, 'state' => 'live', 'label' => '<b>Elm model</b>', 'model' => 'shared-model', 'issuer' => 'Elm household',
             'limits' => ['requests_per_day' => 5, 'tokens_per_day' => 'lots'], 'used' => $used(0, 0), 'expires_at' => null])->assertOk();
         $copy = DB::table('assistant_peer_subkeys')->first();
-        $this->assertSame([$elm['server_id'], $wire, 'Elm model', 'live'], [(string) $copy->peer_server_id, (string) $copy->wire_id, (string) $copy->label, (string) $copy->status]);
+        $this->assertSame([$elm['server_id'], $wire, 'Elm model', 'offered'], [(string) $copy->peer_server_id, (string) $copy->wire_id, (string) $copy->label, (string) $copy->status]);
         $this->assertSame(['requests_per_day' => 5, 'requests_per_month' => null, 'tokens_per_day' => null, 'tokens_per_month' => null], json_decode((string) $copy->limits, true));
+
+        // The share is an offer. Until the operator accepts it, no request leaves this node.
+        $before = app(AssistantService::class)->reply((string) $op->id, self::PROMPT, [], []);
+        $this->assertNotSame('model', $before['mode']);
+        $this->assertCount(0, $this->relayCalls($elm['url']));
+        $this->actingAs($bo)->postJson("/assistant-keys/peer-subkeys/{$copy->id}/accept")->assertStatus(422);
+        app('auth')->forgetGuards();
+        $this->actingAs($op)->postJson("/assistant-keys/peer-subkeys/{$copy->id}/accept")->assertOk()->assertJsonPath('node_keys.received.0.state', 'live');
+        app('auth')->forgetGuards();
 
         // The operator's assistant uses the share. The call goes to the holder, signed, with no key.
         $reply = app(AssistantService::class)->reply((string) $op->id, self::PROMPT, [], []);
@@ -456,9 +465,13 @@ class SubkeyRelayTest extends TestCase
         $this->fromNode($elm, ['op' => 'notice', 'subkey' => $wire, 'state' => 'live', 'label' => 'Elm model', 'model' => 'shared-model', 'limits' => ['requests_per_month' => 100]])->assertOk();
         $id = (string) DB::table('assistant_peer_subkeys')->value('id');
 
-        // Anyone signed in reads the list. Only the operator stops it.
-        $this->actingAs($bo)->getJson('/assistant-keys/list')->assertOk()->assertJsonPath('node_keys.received.0.label', 'Elm model')->assertJsonPath('node_keys.operator', false);
+        // Anyone signed in reads the list. Only the operator accepts it or stops it.
+        $this->actingAs($bo)->getJson('/assistant-keys/list')->assertOk()->assertJsonPath('node_keys.received.0.label', 'Elm model')
+            ->assertJsonPath('node_keys.received.0.state', 'offered')->assertJsonPath('node_keys.operator', false);
         $this->actingAs($bo)->postJson("/assistant-keys/peer-subkeys/$id/release")->assertStatus(422);
+        app('auth')->forgetGuards();
+        $this->actingAs($op)->postJson("/assistant-keys/peer-subkeys/$id/accept")->assertOk()->assertJsonPath('node_keys.received.0.state', 'live');
+        $this->assertCount(1, app(SubkeyRelay::class)->heldBy((string) $op->id));
         app('auth')->forgetGuards();
         $this->actingAs($op)->postJson("/assistant-keys/peer-subkeys/$id/release")->assertOk()->assertJsonPath('node_keys.received.0.state', 'ended');
         $sent = $this->relayCalls($elm['url']);

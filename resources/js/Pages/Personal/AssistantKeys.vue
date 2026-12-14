@@ -111,6 +111,8 @@ async function shareWithNode() {
     if (ok) { form.value = { ...blank(), as: f.as }; nodeForm.value = { link_id: '' }; }
 }
 const tellAgain = s => call(`/node-subkeys/${s.id}/tell`, 'POST', null, t('c_personal.sbk_told'));
+const useNodeKey = p => call(`/peer-subkeys/${p.id}/accept`, 'POST', null, t('c_personal.sbk_accepted'));
+const nodeKeyState = p => (p.state === 'offered' ? t('c_personal.sbk_state_offered') : t(`c_personal.aks_state_${p.state}`));
 const stopNodeKey = p => call(`/peer-subkeys/${p.id}/release`, 'POST', null, t('c_personal.sbk_stopped'));
 const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.id] === false;
 </script>
@@ -257,9 +259,13 @@ const notTold = s => s.to_node && nodeKeys.value.told && nodeKeys.value.told[s.i
                     <div class="cluster" style="justify-content: space-between">
                         <span>
                             <strong>{{ p.label }}</strong> <span class="muted">· {{ t('c_personal.sbk_from_node', { name: p.issuer, node: p.node }) }} · {{ p.model }}</span>
-                            <span class="settings-pill">{{ t(`c_personal.aks_state_${p.state}`) }}</span>
+                            <span class="settings-pill">{{ nodeKeyState(p) }}</span>
                         </span>
-                        <Btn v-if="p.state === 'live' && nodeKeys.operator" variant="ghost" :disabled="busy" @click="stopNodeKey(p)">{{ t('c_personal.aks_stop_using') }}</Btn>
+                        <span v-if="nodeKeys.operator" class="cluster">
+                            <Btn v-if="p.state === 'offered'" variant="primary" :disabled="busy" @click="useNodeKey(p)">{{ t('c_personal.sbk_use') }}</Btn>
+                            <Btn v-if="p.state === 'offered'" variant="ghost" :disabled="busy" @click="stopNodeKey(p)">{{ t('c_personal.sbk_decline') }}</Btn>
+                            <Btn v-if="p.state === 'live'" variant="ghost" :disabled="busy" @click="stopNodeKey(p)">{{ t('c_personal.aks_stop_using') }}</Btn>
+                        </span>
                     </div>
                     <p v-for="line in usage(p)" :key="line" class="muted">{{ line }}</p>
                     <p v-if="p.expires_at" class="muted">{{ t('c_personal.aks_ends_on', { day: day(p.expires_at) }) }}</p>

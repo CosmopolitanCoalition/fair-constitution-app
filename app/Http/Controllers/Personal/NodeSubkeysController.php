@@ -46,6 +46,15 @@ class NodeSubkeysController extends Controller
         return response()->json($this->state($r));
     }
 
+    /** The operator of this node accepts a key that another node offers. */
+    public function accept(Request $r, string $id)
+    {
+        $problem = $this->relay->accept($r->user(), $id);
+        abort_if($problem !== null, 422, (string) $problem);
+
+        return response()->json($this->state($r));
+    }
+
     /** The operator of this node stops using a key that another node shares. */
     public function release(Request $r, string $id)
     {

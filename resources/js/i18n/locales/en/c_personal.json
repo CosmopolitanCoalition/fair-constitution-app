@@ -3743,7 +3743,11 @@
     "sbk_tell_again": "Tell the node again",
     "sbk_told": "The node was told.",
     "sbk_received_title": "Keys other nodes share with this node",
-    "sbk_received_body": "The operator of this node can use these keys. Each request goes to the node that holds the key. That node checks the limits and counts the request.",
+    "sbk_received_body": "The operator of this node can use these keys. A new key is an offer. Nothing is sent until the operator chooses to use it. Then each request of the operator's assistant goes to the node that holds the key. That node checks the limits and counts the request.",
+    "sbk_state_offered": "Offered",
+    "sbk_use": "Use this key",
+    "sbk_decline": "Do not use",
+    "sbk_accepted": "This node now uses that key.",
     "sbk_from_node": "from {name} on {node}",
     "sbk_stopped": "This node no longer uses that key.",
     "sbk_counts_note": "The counts come from the node that holds the key. They show the last counts it sent."

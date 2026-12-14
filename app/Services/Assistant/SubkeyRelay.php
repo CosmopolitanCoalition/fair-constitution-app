@@ -39,6 +39,8 @@ use Illuminate\Support\Str;
  * No text of a request or an answer is stored on either node. The use log holds times and
  * counts only (AssistantKeyset). The receiving node keeps a marked copy of what the issuing node
  * said about the share (its name, model, limits and counts) with the issuing node as its source.
+ * A share that arrives is an offer. No request leaves this node for it until the operator of this
+ * node accepts it on the Assistant keys page.
  *
  * Methods that change something return null when they succeed, or one plain sentence that says
  * why they did not.
@@ -62,6 +64,9 @@ class SubkeyRelay
     private const MAX_TOOLS = 100;
 
     private const MAX_TOOL_CALLS = 20;
+
+    /** The most shares one other node can place on this node. */
+    private const MAX_FROM_ONE_NODE = 50;
 
     /** The states an answer of the issuing node can carry. Any other value counts as an error. */
     private const STATES = ['ok', 'ended', 'not_found', 'no_grant', 'no_link', 'limit', 'invalid', 'model_error', 'unreachable', 'not_ready'];
@@ -471,7 +476,8 @@ class SubkeyRelay
     /**
      * Takes what the issuing node says about a share. It is kept as a marked copy with that node
      * as its source. It never changes a row of this node or a row of another node. An ended share
-     * stays ended.
+     * stays ended. A new share is kept as an offer: the operator of this node accepts it before
+     * any request goes to that node.
      */
     private function takeNotice(FederationPeer $peer, string $id, array $body): array
     {
@@ -500,8 +506,11 @@ class SubkeyRelay
             $fields['used'] = json_encode($used);
         }
         if ($row === null) {
+            if (DB::table('assistant_peer_subkeys')->where('peer_server_id', $server)->count() >= self::MAX_FROM_ONE_NODE) {
+                return [429, ['state' => 'limit']];
+            }
             DB::table('assistant_peer_subkeys')->insert($fields + [
-                'id' => (string) Str::uuid(), 'peer_server_id' => $server, 'wire_id' => $id, 'status' => 'live', 'created_at' => now(),
+                'id' => (string) Str::uuid(), 'peer_server_id' => $server, 'wire_id' => $id, 'status' => 'offered', 'created_at' => now(),
             ]);
 
             return [200, ['state' => 'ok']];
@@ -606,7 +615,34 @@ class SubkeyRelay
         };
     }
 
-    /** The operator of this node stops using a share from another node. That node is told. */
+    /**
+     * The operator of this node accepts a share that another node offers. From then on the
+     * operator's assistant may send requests to that node.
+     */
+    public function accept(User $by, string $id): ?string
+    {
+        if (! ($by->is_operator ?? false)) {
+            return 'Only the operator of this node can accept a key that another node shares.';
+        }
+        $row = $this->ready() && Str::isUuid($id) ? DB::table('assistant_peer_subkeys')->where('id', $id)->first() : null;
+        if ($row === null) {
+            return 'That shared key is not on this node.';
+        }
+        if ($row->status === 'live') {
+            return null;
+        }
+        if ($row->status !== 'offered' || ($row->expires_at !== null && now()->greaterThan($row->expires_at))) {
+            return 'That shared key has ended.';
+        }
+        if (! $this->linkWith((string) $row->peer_server_id)) {
+            return 'The link with that node does not cover computing now.';
+        }
+        DB::table('assistant_peer_subkeys')->where('id', $row->id)->where('status', 'offered')->update(['status' => 'live', 'updated_at' => now()]);
+
+        return null;
+    }
+
+    /** The operator of this node stops using a share from another node, or says no to an offer. That node is told. */
     public function release(User $by, string $id): ?string
     {
         if (! ($by->is_operator ?? false)) {
@@ -616,7 +652,7 @@ class SubkeyRelay
         if ($row === null) {
             return 'That shared key is not on this node.';
         }
-        if ($row->status === 'live') {
+        if ($row->status !== 'ended') {
             DB::table('assistant_peer_subkeys')->where('id', $row->id)->update(['status' => 'ended', 'ended_at' => now(), 'updated_at' => now()]);
         }
         $peer = FederationPeer::query()->where('server_id', (string) $row->peer_server_id)->first();
@@ -663,7 +699,7 @@ class SubkeyRelay
             $out['received'][] = [
                 'id' => (string) $p->id, 'label' => (string) $p->label, 'model' => (string) $p->model, 'issuer' => (string) $p->issuer,
                 'node' => (string) ($names[(string) $p->peer_server_id] ?? 'Another node'),
-                'state' => $p->status === 'live' && ($p->expires_at === null || now()->lessThan($p->expires_at)) ? 'live' : 'ended',
+                'state' => in_array($p->status, ['live', 'offered'], true) && ($p->expires_at === null || now()->lessThan($p->expires_at)) ? (string) $p->status : 'ended',
                 'limits' => self::cleanLimits($limits), 'used' => self::cleanUsed($used), 'expires_at' => $p->expires_at,
             ];
         }

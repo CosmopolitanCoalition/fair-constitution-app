@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * On the receiving node, assistant_peer_subkeys holds a marked copy of what the issuing node
  * said about a key it shares: its name, its model, its limits and the last counts. The key
- * itself never arrives. No text of any request or answer is kept on either node.
+ * itself never arrives. A share arrives as an offer and is used after the operator accepts it. No text of any request or answer is kept on either node.
  */
 return new class extends Migration
 {
@@ -51,7 +51,7 @@ return new class extends Migration
                 $t->string('issuer', 160); // who shares it, as that node names them
                 $t->json('limits'); // requests and tokens per day and per month, as that node set them
                 $t->json('used')->nullable(); // the last counts that node sent: requests and tokens today and this month
-                $t->string('status', 8)->default('live'); // live | ended
+                $t->string('status', 8)->default('offered'); // offered | live | ended. The operator of this node accepts an offer.
                 $t->timestampTz('expires_at')->nullable();
                 $t->timestampTz('ended_at')->nullable();
                 $t->timestampsTz();
