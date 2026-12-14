@@ -40,7 +40,8 @@ class ModelBrain implements AssistantBrain
 
         $tools = $turn['tools'];
         $keys = app(AssistantKeyset::class);
-        $usage = ['in' => 0, 'out' => 0];
+        // Lane convo-upkeep (W-0631): estimated is true when any call of the turn gave no count of its own.
+        $usage = ['in' => 0, 'out' => 0, 'estimated' => false];
         $lastTool = null;
         $denied = null;
         $approval = null;
@@ -80,6 +81,7 @@ class ModelBrain implements AssistantBrain
             // The model's own count when it gives one. Otherwise an estimate: four characters a token.
             $in = (int) ($res->json('usage.prompt_tokens') ?? intdiv(max(0, strlen((string) json_encode($messages)) - $pictureChars), 4));
             $out = (int) ($res->json('usage.completion_tokens') ?? intdiv(strlen((string) json_encode($msg)), 4));
+            $usage['estimated'] = $usage['estimated'] || $res->json('usage.prompt_tokens') === null || $res->json('usage.completion_tokens') === null;
             $usage['in'] += $in;
             $usage['out'] += $out;
             $keys->record($this->llm, $in, $out);

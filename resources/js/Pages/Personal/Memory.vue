@@ -11,6 +11,7 @@ import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import ConversationUpkeepSettings from '@/Components/Assistant/ConversationUpkeepSettings.vue'; // Lane convo-upkeep (W-0631)
 
 const props = defineProps({ enabled: Boolean, memories: Array, kinds: Array, limit: Number, recall: Number });
 const { t } = useI18n();
@@ -115,5 +116,8 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
                 <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.mem_add') }}</Btn>
             </form>
         </section>
+
+        <!-- Lane convo-upkeep (W-0631): when older turns fold into a summary, and the guide note read first. -->
+        <ConversationUpkeepSettings />
     </SettingsShell>
 </template>

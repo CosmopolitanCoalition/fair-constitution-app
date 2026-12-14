@@ -508,6 +508,15 @@ Route::middleware('auth')->prefix('assistant-conversation')->group(function () {
     Route::post('/new', [$oc, 'fresh'])->middleware('throttle:20,1,jv-ocv-new')->name('assistant-conversation.new');
     Route::delete('/{id}', [$oc, 'destroy'])->whereUuid('id')->middleware('throttle:20,1,jv-ocv-delete')->name('assistant-conversation.destroy');
 });
+// Lane convo-upkeep (W-0631): the conversation meter, the summaries of older turns (open, delete), a fold on request, and the person's upkeep settings.
+Route::middleware('auth')->prefix('assistant-conversation')->group(function () {
+    $cu = \App\Http\Controllers\Node\ConversationUpkeepController::class;
+    Route::get('/upkeep', [$cu, 'show'])->middleware('throttle:60,1,jv-cvu-read')->name('assistant-conversation.upkeep');
+    Route::post('/upkeep/fold', [$cu, 'fold'])->middleware('throttle:10,1,jv-cvu-fold')->name('assistant-conversation.upkeep.fold');
+    Route::post('/upkeep/settings', [$cu, 'settings'])->middleware('throttle:30,1,jv-cvu-save')->name('assistant-conversation.upkeep.settings');
+    Route::get('/summaries/{id}', [$cu, 'open'])->whereUuid('id')->middleware('throttle:60,1,jv-cvu-open')->name('assistant-conversation.summaries.open');
+    Route::delete('/summaries/{id}', [$cu, 'destroy'])->whereUuid('id')->middleware('throttle:20,1,jv-cvu-delete')->name('assistant-conversation.summaries.destroy');
+});
 // W-0602 - the assistant's ballot cards: the person reads the waiting cards with every choice, then approves or refuses one. Read with POST, so no choice rides in an address.
 Route::middleware('auth')->prefix('assistant-ballot-cards')->group(function () {
     $bc = \App\Http\Controllers\Personal\BallotCardController::class;

@@ -8,6 +8,7 @@ import { captureDisplay, capturePage, displayCaptureSupported, wantsPicture } fr
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import BallotCards from '@/Components/Assistant/BallotCards.vue';
+import ConversationMeter from '@/Components/Assistant/ConversationMeter.vue'; // Lane convo-upkeep (W-0631)
 
 const { t } = useI18n();
 const page = usePage();
@@ -172,6 +173,8 @@ function onKey(e) { if (e.key === 'Escape') close(); }
             </template>
         </div>
         <p v-if="canPicture" class="muted drawer-pictured">{{ t('c_personal.ocv_kept_note') }}</p>
+        <!-- Lane convo-upkeep (W-0631): the size of this conversation against its limit, the tokens used, and the summaries of older turns. -->
+        <ConversationMeter v-if="canPicture" />
         <p v-if="problem" class="field-error" role="alert">{{ problem }}</p>
     </aside>
 </template>
