@@ -30,6 +30,14 @@ RECORD=${CGA_PG_SETTINGS_FILE:-/etc/postgresql/cga-host-settings.conf}
 
 say() { echo "cga-pg-settings: $*"; }
 
+# Only a postgres server start is measured and takes the derived arguments.
+# Any other command (a shell, pg_dump, a one-off tool) runs unchanged and
+# prints nothing extra, so its standard output stays clean.
+case "${1:-}" in
+  postgres|-*) : ;;
+  *) exec docker-entrypoint.sh "$@" ;;
+esac
+
 # --- Memory ------------------------------------------------------------------
 host_mb=0
 if [ -r /proc/meminfo ]; then
@@ -73,6 +81,8 @@ case "${quota:-}${period:-}" in
 esac
 
 # --- Disk type ---------------------------------------------------------------
+# The last of several mounts on the same path is the visible one, so a tie
+# on length takes the later line.
 # Prints 1 (spinning), 0 (solid-state) or ? (unknown) for one sysfs block dir.
 # A subshell body keeps the recursion's variables apart.
 rotational_of() (
@@ -98,7 +108,7 @@ rotational_of() (
 disk=unknown
 dev=$(awk -v p="$PGDATA/" '
   { mp = $5; m = (mp == "/") ? "/" : mp "/";
-    if (index(p, m) == 1 && length(m) > best) { best = length(m); dev = $3 } }
+    if (index(p, m) == 1 && length(m) >= best) { best = length(m); dev = $3 } }
   END { print dev }' /proc/self/mountinfo 2>/dev/null)
 if [ -n "$dev" ] && [ -d "/sys/dev/block/$dev" ]; then
   case "$(rotational_of "/sys/dev/block/$dev")" in
@@ -124,13 +134,8 @@ else
 fi
 printf '%s\n' "$settings" | while IFS= read -r line; do say "$line"; done
 
-# Only a postgres server start takes the derived arguments; any other command
-# (a shell, a one-off tool) runs unchanged.
-case "${1:-}" in
-  postgres) shift ;;
-  -*) : ;;
-  *) exec docker-entrypoint.sh "$@" ;;
-esac
+# A postgres start: drop the leading "postgres"; it is added back at the exec.
+[ "${1:-}" = "postgres" ] && shift
 
 # Put the derived "-c" arguments first and the compose arguments after them.
 rest=$#

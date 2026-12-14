@@ -36,7 +36,14 @@ class PostgresHostSettingsTest extends TestCase
      */
     private function shell(array $command, array $env = []): array
     {
-        $proc = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->repo(), array_merge(getenv(), $env));
+        // An inherited PG_* or CGA_PG_* value (a box .env loaded into this
+        // process) would act as a pin and move the derived values.
+        $inherited = array_filter(
+            getenv(),
+            fn ($key) => ! str_starts_with((string) $key, 'PG_') && ! str_starts_with((string) $key, 'CGA_PG_'),
+            ARRAY_FILTER_USE_KEY,
+        );
+        $proc = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->repo(), array_merge($inherited, $env));
         $this->assertIsResource($proc);
         $out = (string) stream_get_contents($pipes[1]);
         $err = (string) stream_get_contents($pipes[2]);

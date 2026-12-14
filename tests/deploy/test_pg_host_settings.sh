@@ -28,11 +28,19 @@ DERIVE="$REPO/docker/postgres/derive-settings.sh"
 START="$REPO/docker/postgres/start.sh"
 [ -f "$DERIVE" ] || { echo "FATAL: $DERIVE not found" >&2; exit 2; }
 
+# Hermetic: a PG_* or CGA_PG_* value exported by the calling shell (an
+# installed box, or a PHP process that loaded .env) would act as a pin.
+for v in $(env | sed -n 's/^\(PG_[A-Za-z0-9_]*\)=.*/\1/p; s/^\(CGA_PG_[A-Za-z0-9_]*\)=.*/\1/p'); do
+  unset "$v"
+done
+
 FAILS=0
 fail() { echo "  FAIL: $1" >&2; FAILS=$((FAILS + 1)); }
 ok() { echo "  ok: $1"; }
 
-# derive OUT_VAR ARGS... : the settings as "name=value" lines.
+# derive ARGS... : the settings as "name=value" lines. A pin is exported in
+# the calling subshell, because an assignment in front of a function call is
+# not passed to its child processes by every POSIX shell.
 derive() {
   sh "$DERIVE" "$@" | sed -n "s/^\([a-z_]*\) = '\([^']*\)'.*/\1=\2/p"
 }
@@ -112,17 +120,17 @@ expect "unknown memory sized for 1 GB" "$(val "$Z" shared_buffers)" "56MB"
 expect "unknown cores counted as 1" "$(val "$Z" autovacuum_vacuum_cost_limit)" "200"
 
 echo "== O1 pinned values win =="
-O=$(PG_SHARED_BUFFERS=300MB PG_RANDOM_PAGE_COST=2.5 derive --host-mb 8192 --cores 4 --disk hdd)
+O=$(export PG_SHARED_BUFFERS=300MB PG_RANDOM_PAGE_COST=2.5; derive --host-mb 8192 --cores 4 --disk hdd)
 expect "pinned shared_buffers" "$(val "$O" shared_buffers)" "300MB"
 expect "pinned random_page_cost" "$(val "$O" random_page_cost)" "2.5"
 expect "unpinned value still derived" "$(val "$O" work_mem)" "56MB"
-OD=$(PG_DISK_TYPE=ssd derive --host-mb 8192 --cores 4 --disk hdd)
+OD=$(export PG_DISK_TYPE=ssd; derive --host-mb 8192 --cores 4 --disk hdd)
 expect "pinned disk type ssd" "$(val "$OD" random_page_cost)" "1.1"
-OE=$(PG_MAX_CONNECTIONS= derive --host-mb 8192 --cores 4 --disk hdd)
+OE=$(export PG_MAX_CONNECTIONS=; derive --host-mb 8192 --cores 4 --disk hdd)
 expect "an empty pin is no pin" "$(val "$OE" max_connections)" "178"
 
 echo "== O2 a pinned value with other characters is refused =="
-X=$(PG_WORK_MEM="8MB' shared_buffers='9GB" derive --host-mb 8192 --cores 4 --disk hdd)
+X=$(export PG_WORK_MEM="8MB' shared_buffers='9GB"; derive --host-mb 8192 --cores 4 --disk hdd)
 expect "refused pin falls back to derived work_mem" "$(val "$X" work_mem)" "56MB"
 expect "refused pin adds no setting" "$(printf '%s\n' "$X" | grep -c '^shared_buffers=')" "1"
 if sh "$DERIVE" --host-mb 8192 --cores 4 --disk hdd 2>/dev/null | grep -q "^# .*refused"; then
