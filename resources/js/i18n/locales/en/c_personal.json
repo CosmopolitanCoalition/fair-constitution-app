@@ -4461,7 +4461,7 @@
   "srp_mail_imap_f_port": "Leave this empty for port 993, the protected port. Port 143 works only when the server offers a protected connection on it.",
   "srp_mail_imap_f_username": "The user name for the mailbox. Most providers use your full mail address.",
   "srp_mail_imap_f_secret": "The password of the mailbox, or the app password your provider made for it.",
-  "srp_mail_imap_done": "The mailbox credential is checked and stored in your vault. Tools on this node that read mail can use it.",
+  "srp_mail_imap_done": "The mailbox credential is checked and stored in your vault. No mail was read by the check. No tool on this node reads mail with it yet.",
   "srp_mail_smtp_name": "Mailbox for sending mail (SMTP)",
   "srp_mail_smtp_need": "You need a mailbox that allows sending by SMTP, and its server name, user name and password. Some providers ask for an app password instead of your main password.",
   "srp_mail_smtp_values_t": "Find the server values",
@@ -4472,5 +4472,5 @@
   "srp_mail_smtp_f_port": "Leave this empty for port 465, the protected port. Port 587 works when the server offers a protected connection on it.",
   "srp_mail_smtp_f_username": "The user name for the mailbox. Most providers use your full mail address.",
   "srp_mail_smtp_f_secret": "The password of the mailbox, or the app password your provider made for it.",
-  "srp_mail_smtp_done": "The mailbox credential is checked and stored in your vault. No mail was sent by the check. Tools on this node that send mail can use it."
+  "srp_mail_smtp_done": "The mailbox credential is checked and stored in your vault. No mail was sent by the check. No tool on this node sends mail with it yet."
 }
