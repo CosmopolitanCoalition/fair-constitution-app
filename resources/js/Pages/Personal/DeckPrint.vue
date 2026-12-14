@@ -10,6 +10,7 @@
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import Btn from '@/Components/Ui/Btn.vue';
 import DeckSlide from '@/Components/Media/DeckSlide.vue';
 
 defineOptions({ layout: null });
@@ -30,7 +31,7 @@ function exportPdf() {
             <p>{{ t('c_personal.dck_print_intro') }}</p>
             <p>{{ t('c_personal.dck_print_how') }}</p>
             <p class="dck-print__actions">
-                <button type="button" class="btn btn--primary" @click="exportPdf">{{ t('c_personal.dck_export_pdf') }}</button>
+                <Btn variant="primary" @click="exportPdf">{{ t('c_personal.dck_export_pdf') }}</Btn>
                 <Link :href="back">{{ t('c_personal.dck_back_to_deck') }}</Link>
             </p>
             <p>{{ t('c_personal.dck_slide_count', { n: slides.length }) }}</p>
@@ -42,7 +43,9 @@ function exportPdf() {
 </template>
 
 <style>
-@page { size: 297mm 167mm; margin: 0; }
+/* A named page: the landscape size applies to the slides only, and never leaks to the print of
+   another page after the person leaves this one (the style stays loaded in the app). */
+@page dck-slide { size: 297mm 167mm; margin: 0; }
 .dck-print { max-width: 60rem; margin: 0 auto; padding: 1rem; }
 .dck-print__bar { margin-bottom: 1.5rem; }
 .dck-print__actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
@@ -52,6 +55,7 @@ function exportPdf() {
     .dck-print { max-width: none; margin: 0; padding: 0; }
     .dck-print__bar { display: none !important; }
     .dck-print__page {
+        page: dck-slide;
         width: 297mm; height: 167mm; margin: 0; overflow: hidden;
         break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid;
         -webkit-print-color-adjust: exact; print-color-adjust: exact;

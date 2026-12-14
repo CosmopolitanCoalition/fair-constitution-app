@@ -120,11 +120,11 @@ function pick(entry) {
                 <h3 id="dck-slides">{{ t('c_personal.dck_slides_title') }}</h3>
                 <ol class="dck-list">
                     <li v-for="(s, i) in d.slides" :key="s.id" :class="{ 'dck-list__on': s.id === chosenId }">
-                        <button type="button" class="dck-list__pick" :aria-pressed="s.id === chosenId" @click="chosenId = s.id">
+                        <Btn variant="ghost" class="dck-list__pick" :pressed="s.id === chosenId" @click="chosenId = s.id">
                             <span>{{ t('c_personal.dck_slide_n', { n: i + 1 }) }}</span>
                             <span class="muted"> {{ t(`c_personal.dck_layout_${s.layout}`) }}</span>
                             <span class="dck-list__heading">{{ s.heading }}</span>
-                        </button>
+                        </Btn>
                         <div v-if="canEdit" class="cluster">
                             <Btn variant="ghost" size="sm" :disabled="busy || i === 0" @click="move(s, -1)">{{ t('c_personal.dck_move_up') }}</Btn>
                             <Btn variant="ghost" size="sm" :disabled="busy || i === d.slides.length - 1" @click="move(s, 1)">{{ t('c_personal.dck_move_down') }}</Btn>
@@ -210,7 +210,7 @@ function pick(entry) {
 .dck-list { padding-left: 0; list-style: none; display: grid; gap: 0.5rem; }
 .dck-list li { border: 1px solid var(--gov-border, #cccccc); border-radius: var(--radius-sm, 4px); padding: 0.5rem; }
 .dck-list__on { border-color: var(--gov-primary, #1d4ed8) !important; }
-.dck-list__pick { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; min-height: var(--target-min, 2.75rem); }
+.dck-list__pick { display: block; width: 100%; height: auto; text-align: left; white-space: normal; min-height: var(--target-min, 2.75rem); }
 .dck-list__pick:focus-visible { outline: 3px solid var(--gov-focus, #ffbf47); }
 .dck-list__heading { display: block; font-weight: 600; }
 .dck-notes { white-space: pre-line; }
