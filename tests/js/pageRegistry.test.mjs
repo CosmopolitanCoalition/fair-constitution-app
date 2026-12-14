@@ -77,6 +77,8 @@ const NOT_PAGES = new Set([
     '/node/assistant/tools', '/node/assistant/surfaces',
     // Data reads of fleet 3: the person's one conversation and the change feed. No page of their own.
     '/assistant-conversation', '/workspace/changes',
+    // Data read of fleet 5: the organization assets a person may see. No page of its own.
+    '/organizations/assets/mine',
     // A file sent as it is, not a page of the app.
     '/workspace/rubric', '/node/lab/export',
     // Data reads a page makes in the background. Each answers with data, not with a page.

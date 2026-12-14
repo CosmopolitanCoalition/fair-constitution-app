@@ -125,10 +125,9 @@ const dropRule = id => saveRules(rules.value.filter(r => r.id !== id));
                         <li v-for="e in dayEvents(d)" :key="e.id" :data-assistant-item="assistantItem('event', e.id)">
                             <strong>{{ when(e) }}</strong> {{ e.title }}
                             <span v-if="e.location" class="muted"> · {{ e.location }}</span>
+                            <span v-if="e.external_source && e.user_id === me" class="muted"> · {{ t('c_personal.mac_from', { account: accountName(e.external_source) }) }}</span>
                             <span v-if="eventOrg(e)" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(eventOrg(e)) || t('c_personal.oas_an_org') }) }}</span>
                             <Btn v-if="!eventOrg(e)" variant="secondary" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</Btn>
-                            <span v-if="e.external_source && e.user_id === me" class="muted"> · {{ t('c_personal.mac_from', { account: accountName(e.external_source) }) }}</span>
-                            <Btn variant="secondary" :disabled="busy" @click="cancel(e.id)">{{ t('c_personal.cal_cancel') }}</Btn>
                             <WhoCanSee v-if="e.user_id === me" kind="event" :id="e.id" />
                         </li>
                     </ul>

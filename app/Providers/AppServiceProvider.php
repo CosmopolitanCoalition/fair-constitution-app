@@ -39,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
 
         // W-0608 - what the assistant asks about a person's locked area. The default reads the table locked_items
         // when it exists. The part that owns the lock binds its own answer here. The turn mark lives for one request.
-        $this->app->bindIf(\App\Contracts\LockedItems::class, \App\Services\Assistant\Locked\TableLockedItems::class);
+        $this->app->bindIf(\App\Contracts\LockedItems::class, \App\Services\Assistant\Locked\AreaLockedItems::class);
         $this->app->scoped(\App\Services\Assistant\Locked\LockedTurn::class);
 
         // W-0519 - the node-level model key. The assistant asks this interface; a keyset can take it over.

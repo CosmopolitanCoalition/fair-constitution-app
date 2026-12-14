@@ -42,8 +42,9 @@ let shown = '', asked = 0;
 async function list(q) {
     const n = ++asked;
     // Lane labels-projects (W-0604): the chosen label goes to the server with the search words.
-    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}${labelId.value ? `&label_id=${labelId.value}` : ''}`)).data;
-    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}${book.value !== 'all' ? `&grouping=${book.value}` : ''}`)).data; // folders-books lane: one book or all
+    const label = labelId.value ? `&label_id=${labelId.value}` : '';
+    const grouping = book.value !== 'all' ? `&grouping=${book.value}` : ''; // folders-books lane: one book or all
+    const rows = (await wapi(`/contacts?q=${encodeURIComponent(q)}${label}${grouping}`)).data;
     if (n === asked) { contacts.value = rows; shown = q; }
 }
 const load = () => list(query.value);

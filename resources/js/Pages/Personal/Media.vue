@@ -9,7 +9,6 @@ import Btn from '@/Components/Ui/Btn.vue';
 import LabelFilter from '@/Components/Labels/LabelFilter.vue';
 import ItemLabels from '@/Components/Labels/ItemLabels.vue';
 // folders-books lane (W-0605): the library the list shows, and the person's libraries.
-import { watch } from 'vue';
 import GroupingBar from '@/Components/Personal/GroupingBar.vue';
 import GroupingMove from '@/Components/Personal/GroupingMove.vue';
 const library = ref('all'), libraries = ref([]);
@@ -23,8 +22,9 @@ watch(labelId, () => load(''));
 async function load(p = '') {
     try {
         // Lane labels-projects (W-0604): with a label chosen, the server lists the files under that label.
-        const r = await fetch(labelId.value ? `/workspace/media/browse?label_id=${labelId.value}` : `/workspace/media/browse?path=${encodeURIComponent(p)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-        const r = await fetch(`/workspace/media/browse?path=${encodeURIComponent(p)}&library=${encodeURIComponent(library.value)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        // folders-books lane (W-0605): the same request carries the library the list shows.
+        const lib = `&library=${encodeURIComponent(library.value)}`;
+        const r = await fetch((labelId.value ? `/workspace/media/browse?label_id=${encodeURIComponent(labelId.value)}` : `/workspace/media/browse?path=${encodeURIComponent(p)}`) + lib, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `Request failed (${r.status})`);
         const out = await r.json();
         path.value = out.path; items.value = out.items; error.value = '';

@@ -122,7 +122,6 @@ useSpoken('list', cmd => {
                     <span v-if="task.due_at" :class="{ 'field-error': overdue(task) }"> · {{ t('c_personal.tasks_due_on', { date: due(task) }) }}</span>
                     <span v-if="taskOrg(task)" class="settings-pill">{{ t('c_personal.oas_owned_by', { name: orgOwner.name(taskOrg(task)) || t('c_personal.oas_an_org') }) }}</span>
                     <Btn v-else variant="secondary" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
-                    <Btn variant="secondary" :disabled="busy" @click="remove(task.id)">{{ t('c_personal.ws_remove') }}</Btn>
                     <ItemLabels kind="task" :item-key="task.id" @changed="labelId && refresh()" />
                 </li>
             </ul>

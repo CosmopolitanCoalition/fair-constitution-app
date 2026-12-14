@@ -73,6 +73,7 @@ const PAGE_ROWS = [
     { id: 'workspace-jarvis', label: 'Jarvis', icon: 'message-square', href: '/workspace/jarvis', area: 'workspace' },
     { id: 'workspace-questions', label: 'Questions', icon: 'list-checks', href: '/workspace/questions', area: 'workspace' },
     { id: 'workspace-notes', label: 'Notes', icon: 'list-checks', href: '/workspace/notes', area: 'workspace' },
+    { id: 'workspace-labels', label: 'Labels, tags and projects', icon: 'list-checks', href: '/labels', area: 'workspace', labelKey: 'c_personal.lbl_title' },
     { id: 'workspace-inbox', label: 'Inbox', icon: 'message-square', href: '/workspace/inbox', area: 'workspace' },
     { id: 'workspace-receptionist', label: 'Receptionist', icon: 'users', href: '/workspace/receptionist', area: 'workspace' },
     { id: 'workspace-routines', label: 'Routines', icon: 'clock', href: '/workspace/routines', area: 'workspace', labelKey: 'c_personal.prg_routines' },

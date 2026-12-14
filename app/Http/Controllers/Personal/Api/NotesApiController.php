@@ -43,7 +43,6 @@ class NotesApiController extends Controller
         // folders-books lane (W-0605): one folder, the notes with no folder, or all when nothing is asked.
         $q = app(\App\Services\Personal\Groupings::class)->scope($q, (string) $r->user()->id, 'note_folder', $d['grouping'] ?? null);
 
-        return ['data' => $q->orderByDesc('pinned')->orderByDesc('updated_at')->limit($d['limit'] ?? 200)->get()];
         return ['data' => $q->orderByDesc('pinned')->orderByDesc('updated_at')->limit($d['limit'] ?? 200)->get(), 'locked_area' => $lockedArea];
     }
 
