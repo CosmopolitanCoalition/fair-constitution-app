@@ -1,0 +1,168 @@
+/* Lane learn-text (W-0708): Learn text for the pages of the page registry that have no authored
+   K-2 entry (registry/education.js). The personal workspace, the settings area, the household,
+   the node pages and the device pages.
+
+   One row is one page, named by its id in the page registry (registry/surfaces.js). The text
+   lives in the English catalogue resources/js/i18n/locales/en/c_personal.json under lrn_<id>_*,
+   with the dashes of the id written as underscores:
+     lrn_<id>_learn          what the page is for
+     lrn_<id>_s<n>_do        step n: what to do
+     lrn_<id>_s<n>_detail    step n: how, in one or two sentences
+     lrn_<id>_not            what a person cannot do on the page, and where to go instead
+   A row holds:
+     controls  for each step, the catalogue key of the button or field label the step names.
+               The key is one the page itself uses. tests/js/learnCoverage.test.mjs checks that
+               the page uses the key and that the step text holds its English words.
+     go        the pages to go to instead, by registry id
+     guide     the slug of the assistant set-up guide for this page (lib/assistantSetup.js), if any
+
+   The Learn drawer (Components/ShellV2/LearnFlyout.vue) shows the authored K-2 entry of the
+   page's surface first. When there is none, it finds the page row by the address and shows the
+   row here. scripts/learn/learn_coverage.mjs lists every page and whether it has Learn text. */
+
+/** The Learn text rows, by page id. */
+export const PAGE_LEARN = {
+    'workspace-home': { controls: ['c_personal.home_now', 'c_personal.ohm_tiles', 'c_personal.ohm_community_more'], go: ['workspace-calendar', 'workspace-tasks'] },
+    'workspace-voice': { controls: ['c_personal.voice_short', 'c_personal.voice_read', 'c_personal.say_title'], go: ['workspace-jarvis'] },
+    'workspace-calendar': { controls: ['c_personal.cal_add', 'c_personal.ws_next', 'c_personal.cal_avail_add'], go: ['workspace-services'] },
+    'workspace-tasks': { controls: ['c_personal.tasks_save', 'c_personal.tasks_show', 'c_personal.tasks_project_add'], go: ['workspace-timers', 'workspace-routines'] },
+    'workspace-contacts': { controls: ['c_personal.crm_save', 'c_personal.crm_search_go', 'c_personal.crm_followup_add'], go: ['workspace-messages'] },
+    'workspace-pipelines': { controls: ['c_personal.pl_show', 'c_personal.svc_refresh', 'c_personal.svc_goto'], go: ['workspace-routines'] },
+    'workspace-devices': { controls: ['c_personal.dev_on', 'c_personal.dev_vol_up', 'c_personal.svc_goto'], go: ['workspace-services'] },
+    'workspace-texts': { controls: ['c_personal.tx_new', 'c_personal.tx_reply', 'c_personal.notes_search'], go: ['workspace-services', 'workspace-messages'] },
+    'workspace-messages': { controls: ['c_personal.dmx_start', 'c_personal.dmx_group_make', 'c_personal.dmx_list'], go: ['workspace-contacts'] },
+    'workspace-phone': { controls: ['c_personal.ph_call', 'c_personal.ph_answer', 'c_personal.ph_hangup'], go: ['workspace-services'] },
+    'workspace-media': { controls: ['c_personal.md_up', 'c_personal.mdt_open', 'c_personal.svc_goto'], go: ['workspace-music', 'workspace-media-details'] },
+    'workspace-music': { controls: ['c_personal.mus_search_go', 'c_personal.mus_make_list', 'c_personal.mus_where'], go: ['settings-sound'] },
+    'workspace-timers': { controls: ['c_personal.tmr_start', 'c_personal.tmr_set_alarm', 'c_personal.tmr_show_room'], go: ['workspace-calendar'] },
+    'workspace-workouts': { controls: ['c_personal.wkm_new_program', 'c_personal.wkm_start_free', 'c_personal.wkt_open_mode'], go: ['workspace-workout-mode'] },
+    'workspace-workout-mode': { controls: ['c_personal.wkt_set_done', 'c_personal.wkt_next', 'c_personal.wkt_end'], go: ['workspace-workouts'] },
+    'workspace-content': { controls: ['c_personal.mwk_make', 'c_personal.mwk_show_archived', 'c_personal.cbd_open_board'], go: ['workspace-content-board'] },
+    'workspace-content-glossary': { controls: ['c_personal.ttr_glossary_owner', 'c_personal.ttr_term_save', 'c_personal.ttr_term_remove'], go: ['workspace-content'] },
+    'workspace-content-board': { controls: ['c_personal.cbd_owner', 'c_personal.cbd_all_projects', 'c_personal.cbd_job_failed'], go: ['workspace-content'] },
+    'workspace-posts': { controls: ['c_personal.opq_save_new', 'c_personal.opq_check', 'c_personal.opq_approve'], go: ['workspace-connections'] },
+    'workspace-media-details': { controls: ['c_personal.mdt_start', 'c_personal.mdt_wrong', 'c_personal.mdt_add_key'], go: ['workspace-media', 'workspace-services'] },
+    'workspace-jarvis': { controls: ['c_personal.jarvis_send', 'c_personal.jarvis_new', 'c_personal.jarvis_chat_settings'], go: ['settings-tools', 'workspace-questions'] },
+    'workspace-questions': { controls: ['c_personal.q_send', 'c_personal.q_defer', 'c_personal.q_save'], go: ['workspace-jarvis', 'workspace-notes'] },
+    'workspace-notes': { controls: ['c_personal.notes_save', 'c_personal.notes_pin', 'c_personal.lck_lock_note'], go: ['settings-locked-area'] },
+    'workspace-labels': { controls: ['c_personal.lbl_save', 'c_personal.lbl_change', 'c_personal.lbl_restore'], go: ['workspace-notes', 'workspace-tasks'] },
+    'workspace-inbox': { controls: ['c_personal.mail_only_unread', 'c_personal.mail_save_draft', 'c_personal.mail_ask'], go: ['workspace-labels'] },
+    'workspace-receptionist': { controls: ['c_personal.rcp_on', 'c_personal.rcp_add', 'c_personal.rcp_notice'], go: ['workspace-calendar', 'workspace-connections'] },
+    'workspace-routines': { controls: ['c_personal.vrt_save', 'c_personal.vrt_run', 'c_personal.rtn_approve'], go: ['settings-tools'] },
+    'workspace-screen-pictures': { controls: ['c_personal.shr_page_download', 'c_personal.shr_page_delete'], go: ['workspace-jarvis'] },
+    'posts': { controls: ['c_personal.cpo_post', 'c_personal.cpo_feed', 'c_personal.cpo_take_down'], go: ['settings-audience'] },
+    'outside': { controls: ['c_personal.olc_hold', 'c_personal.olc_send', 'c_personal.olc_channels'], go: ['workspace-connections', 'workspace-contacts'] },
+    'share-in': { controls: ['c_personal.phn_share_note_button', 'c_personal.phn_share_message_send'], go: ['workspace-messages', 'workspace-notes'] },
+    'settings-home': { controls: ['c_personal.set_title'], go: ['settings-audience', 'household'] },
+    'household': { controls: ['c_personal.hh_send_invite', 'c_personal.hro_link_make', 'c_personal.hh_add'], go: ['residency', 'settings-audience'] },
+    'settings-audience': { controls: ['c_personal.aud_classes_title', 'c_personal.aur_fields_title', 'c_personal.aud_busy_show'], go: ['workspace-calendar', 'workspace-notes'] },
+    'settings-locked-area': { controls: ['c_personal.lck_methods', 'c_personal.lck_unlock', 'c_personal.lck_release'], go: ['workspace-notes', 'workspace-security'] },
+    'settings-join-approval': { controls: ['c_personal.jap_set_open', 'c_personal.jap_set_approve', 'c_personal.jap_history_title'], go: ['node-sharing'] },
+    'settings-mesh-health': { controls: ['c_personal.mhl_all_title', 'c_personal.mhl_retry_one'], go: ['node-sharing'] },
+    'settings-two-node-check': { controls: ['c_personal.tnc_run', 'c_personal.tnc_latest_title', 'c_personal.tnc_copy'], go: ['node-sharing'] },
+    'settings-sites': { controls: ['c_personal.sit_make', 'c_personal.sit_edit'], go: ['settings-articles', 'settings-domains'] },
+    'settings-articles': { controls: ['c_personal.lpo_start', 'c_personal.lpo_save', 'c_personal.lpo_publish'], go: ['posts'] },
+    'settings-relationships': { controls: ['c_personal.rrl_tie_send', 'c_personal.rrl_tie_approve', 'c_personal.rrl_tie_rename'], go: ['settings-audience', 'household'] },
+    'settings-voice-print': { controls: ['c_personal.pas_print_start', 'c_personal.pas_print_refresh', 'c_personal.pas_print_delete'], go: ['settings-sound'] },
+    'settings-tools': { controls: ['c_personal.tcs_who_label', 'c_personal.tcs_asks', 'c_personal.apm_refusals'], go: ['assistant-keys', 'settings-memory'] },
+    'settings-memory': { controls: ['c_personal.mem_turn_off', 'c_personal.mem_keep', 'c_personal.mem_save'], go: ['settings-tools'] },
+    'workspace-security': { controls: ['c_personal.sec_turn_on', 'c_personal.sec_pk_add', 'c_personal.gst_pin_title'], go: ['workspace-connections', 'settings-locked-area'] },
+    'workspace-services': { controls: ['c_personal.svc_find', 'c_personal.srp_start', 'c_personal.svc_test'], go: ['workspace-connections', 'settings-interfaces'] },
+    'workspace-payments': { controls: ['c_personal.pay_holder', 'c_personal.pay_handle_add', 'c_personal.pay_providers_title'], go: ['workspace-connections'] },
+    'workspace-connections': { controls: ['c_personal.create_key', 'c_personal.save_secret', 'c_personal.cred_stop'], go: ['workspace-services', 'workspace-security'] },
+    'assistant-keys': { controls: ['c_personal.aks_save_order', 'c_personal.aks_stop_using', 'c_personal.aks_share_title'], go: ['settings-tools', 'node-assistant'] },
+    'settings-interfaces': { controls: ['c_personal.ifc_pair_approve', 'c_personal.ifc_install_button', 'c_personal.ifc_key_create'], go: ['settings-notifications', 'device-pair'], guide: 'assistant-app' },
+    'settings-notifications': { controls: ['c_personal.phn_here_turn_on', 'c_personal.phn_what_title', 'c_personal.phn_quiet_on'], go: ['settings-interfaces', 'device-settings'], guide: 'assistant-phone' },
+    'settings-sound': { controls: ['c_personal.mdp_output', 'c_personal.mdp_audio', 'c_personal.mdp_cap_on'], go: ['workspace-services', 'settings-voice-print'], guide: 'assistant-speaker' },
+    'device-settings': { controls: ['c_app.install_button', 'c_app.location_enable', 'c_app.on_this_device'], go: ['settings-notifications', 'settings-interfaces'] },
+    'settings-boxes': { controls: ['c_personal.nbx_use_this', 'c_personal.nbx_measure', 'c_personal.nbx_find_go'], go: ['node-zone', 'settings-domains'] },
+    'settings-sharing': { controls: ['c_personal.cns_share', 'c_personal.cns_withdraw', 'c_personal.cns_history'], go: ['node-sharing', 'settings-copies'] },
+    'settings-copies': { controls: ['c_personal.rep_start_go', 'c_personal.rep_check', 'c_personal.rep_stop'], go: ['settings-sharing', 'node-backups'] },
+    'settings-domains': { controls: ['c_personal.adr_address_add', 'c_personal.adr_check', 'c_personal.adr_cert_ask'], go: ['settings-boxes', 'node-zone'] },
+    'settings-runs-where': { controls: ['c_personal.ncp_comm_title', 'c_personal.ncp_features_title', 'c_personal.ncp_comm_none_join'], go: ['node-home', 'node-sharing'] },
+    'node-home': { controls: ['c_node.home.kits', 'c_personal.cmo_title', 'c_node.home.go'], go: ['node-health', 'node-sharing'] },
+    'node-people': { controls: ['c_personal.people_search', 'c_personal.people_reset', 'c_personal.people_next'], go: ['settings-join-approval', 'household'] },
+    'node-health': { controls: ['c_personal.health_load', 'c_personal.nms_title', 'c_personal.bkd_health_open'], go: ['node-backups', 'node-commands'] },
+    'node-backups': { controls: ['c_personal.bkd_last_backup', 'c_personal.bkd_save', 'c_personal.bkd_check_now'], go: ['settings-copies', 'node-health'] },
+    'node-data': { controls: ['c_node.data.filter', 'c_node.data.audience', 'c_node.data.assistant'], go: ['settings-sharing', 'settings-tools'] },
+    'node-sharing': { controls: ['c_personal.jrq_send', 'c_personal.jrq_approve', 'c_personal.cnn_connect'], go: ['settings-sharing', 'settings-join-approval'] },
+    'node-bundles': { controls: ['c_personal.bnd_who_label', 'c_personal.bnd_add', 'c_personal.bnd_check'], go: ['settings-tools', 'workspace-services'] },
+    'node-parity': { controls: ['c_personal.pty_filter_not_seen', 'c_personal.pty_save', 'c_personal.pty_copy'], go: ['node-bundles'] },
+    'node-media-worker': { controls: ['c_personal.mwk_turn_on', 'c_personal.mwk_programs_title', 'c_personal.mwk_jobs_title'], go: ['workspace-content'] },
+    'node-assistant': { controls: ['c_node.assistant.open', 'c_node.assistant.brain', 'c_node.assistant.edit'], go: ['assistant-keys', 'node-data'], guide: 'assistant-app' },
+    'node-assistant-start': { controls: ['c_personal.afl_try_send', 'c_personal.afl_own_title', 'c_personal.afl_finish'], go: ['workspace-home', 'assistant-keys'] },
+    'node-assistant-shared': { controls: ['c_personal.afl_set_title', 'c_personal.afl_daily', 'c_personal.afl_open_start'], go: ['node-assistant-start', 'assistant-keys'] },
+    'node-assistant-agent': { controls: ['c_personal.cab_save', 'c_personal.cab_enabled', 'c_personal.cab_every_turn'], go: ['node-commands', 'node-lab'] },
+    'node-commands': { controls: ['c_personal.acl_run', 'c_personal.acl_approve', 'c_personal.acl_show_result'], go: ['node-health', 'node-lab'] },
+    'node-lab': { controls: ['c_personal.acl_lab_save', 'c_personal.acl_lab_status', 'c_personal.acl_lab_export'], go: ['settings-tools', 'node-commands'] },
+    'node-reach': { controls: ['c_personal.tun_save', 'c_personal.tun_step3_title', 'c_personal.tun_check_now'], go: ['node-zone', 'settings-domains'] },
+    'node-zone': { controls: ['c_personal.znr_save', 'c_personal.znr_children_title', 'c_personal.znr_relay_end'], go: ['settings-boxes', 'node-reach'] },
+    'display-picker': { controls: ['c_personal.gst_unlock', 'c_personal.gst_guest', 'c_personal.gst_other_person'], go: ['workspace-security', 'household'], guide: 'assistant-tv' },
+    'display-home': { controls: ['c_personal.scp_launcher_title', 'c_personal.scp_group_add', 'c_personal.scp_alert_full'], go: ['settings-tools', 'settings-interfaces'], guide: 'assistant-tv' },
+    'display-guest': { controls: ['c_personal.gst_ask_send', 'c_personal.gst_leave'], go: ['display-picker'], guide: 'assistant-tv' },
+    'broadcast-send': { controls: ['c_personal.pbr_start', 'c_personal.pbr_paste_title', 'c_personal.pbr_running_title'], go: ['workspace-services'] },
+    'device-pair': { controls: ['c_personal.dvs_pair_step_2', 'c_personal.dvs_pair_step_3', 'c_personal.dvs_pair_again'], go: ['settings-interfaces'], guide: 'assistant-tv' },
+    'device-car': { controls: ['c_personal.dvs_car_lead', 'c_personal.dvs_car_send'], go: ['settings-interfaces'], guide: 'assistant-app' },
+    'settings-notifier': { controls: ['c_personal.ntf_save', 'c_personal.ntf_presence_mark_home', 'c_personal.ntf_record_refresh'], go: ['settings-watches', 'settings-notifications'] },
+    'settings-watches': { controls: ['c_personal.wch_new_save', 'c_personal.wch_cancel', 'c_personal.wch_refresh'], go: ['settings-notifier'] },
+    'settings-voice-sounds': { controls: ['c_personal.vsn_save', 'c_personal.vsn_save_room', 'c_personal.vsn_refresh'], go: ['household', 'settings-sound'] },
+    'settings-assistant-voices': { controls: ['c_personal.bvc_voice_label', 'c_personal.bvc_name_label'], go: ['assistant-keys', 'settings-sound'] },
+    'settings-assistant-modes': { controls: ['c_personal.amd_use_here', 'c_personal.amd_add', 'c_personal.amd_edit'], go: ['display-screens'] },
+    'machines': { controls: ['c_personal.mon_read_now', 'c_personal.mon_save', 'c_personal.mon_client_mark'], go: ['workspace-services', 'settings-notifier'] },
+    'machines-graph': { controls: ['c_personal.nvc_none_title'], go: ['machines'] },
+    'display-screens': { controls: ['c_personal.lay_layouts', 'c_personal.lay_back', 'c_personal.lay_undo'], go: ['settings-assistant-modes', 'display-home'] },
+    'display-box': { controls: ['c_personal.dbx_save', 'c_personal.dbx_drive_eject', 'c_personal.dbx_bt_scan'], go: ['settings-interfaces', 'household'] },
+};
+
+/** The catalogue key part of a page id: dashes become underscores. */
+export function learnSlug(id) {
+    return String(id).replace(/-/g, '_');
+}
+
+/** The Learn text of one page as catalogue keys (with the c_personal. prefix), or null. */
+export function pageLearnKeys(id) {
+    const row = PAGE_LEARN[id];
+    if (!row) return null;
+    const base = 'c_personal.lrn_' + learnSlug(id);
+    return {
+        learn: base + '_learn',
+        steps: row.controls.map((control, i) => ({
+            do: `${base}_s${i + 1}_do`,
+            detail: `${base}_s${i + 1}_detail`,
+            control,
+        })),
+        not: base + '_not',
+        go: row.go,
+        guide: row.guide ?? null,
+    };
+}
+
+/** Every catalogue key of every row, without the c_personal. prefix. */
+export function pageLearnCatalogueKeys() {
+    return Object.keys(PAGE_LEARN).flatMap((id) => {
+        const keys = pageLearnKeys(id);
+        return [keys.learn, keys.not, ...keys.steps.flatMap((s) => [s.do, s.detail])]
+            .map((key) => key.replace(/^c_personal\./, ''));
+    });
+}
+
+/** The path part of an address: no query, no anchor, no closing slash. */
+function pathOf(href) {
+    const path = String(href || '').split(/[?#]/)[0];
+    return path.length > 1 ? path.replace(/\/+$/, '') : path;
+}
+
+/**
+ * The page row for an Inertia address, from a list of registry pages. A row whose address has a
+ * query (/civic/record?tab=settings) wins over a row of the same path when the query matches.
+ */
+export function pageForUrl(url, pages) {
+    const path = pathOf(url);
+    const query = new URLSearchParams(String(url || '').split('#')[0].split('?')[1] || '');
+    const same = pages.filter((p) => p.href && p.href.startsWith('/') && pathOf(p.href) === path);
+    const withQuery = same.find((p) => {
+        const want = new URLSearchParams(p.href.split('?')[1] || '');
+        return [...want.keys()].length > 0 && [...want].every(([k, v]) => query.get(k) === v);
+    });
+    return withQuery ?? same.find((p) => !p.href.includes('?')) ?? null;
+}
