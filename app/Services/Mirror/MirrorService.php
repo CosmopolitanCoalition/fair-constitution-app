@@ -235,7 +235,7 @@ class MirrorService
             'public_key' => $this->identity->publicKey(),
             'key' => $plaintextKey,
             'nonce' => $nonce,
-            'url' => config('cga.federation_self_url'),
+            'url' => \App\Services\Node\SelfAddress::url(), // first-run-links (W-0613): the saved outside address first
             // RULED §10 item 4 — the adoption exchange carries our declared
             // class and mode (the body is signature-verified, so this is a
             // signed declaration, same trust grade as the handshake). Without
@@ -264,7 +264,7 @@ class MirrorService
         $response = $this->client->post($hostUrl, '/api/federation/adopt', array_merge([
             'public_key' => $this->identity->publicKey(),
             'nonce' => bin2hex(random_bytes(16)),
-            'url' => config('cga.federation_self_url'),
+            'url' => \App\Services\Node\SelfAddress::url(), // first-run-links (W-0613): the saved outside address first
             // Same signed declaration as the keyed path (ruling §10 item 4).
             'instance_class' => InstanceClass::current(),
             'game_mode' => GameMode::current(),

@@ -57,7 +57,7 @@ class FederationDiscoveryService
     {
         $settings = InstanceSettings::current();
 
-        $selfUrl = (string) config('cga.federation_self_url');
+        $selfUrl = (string) \App\Services\Node\SelfAddress::url(); // first-run-links (W-0613): the saved outside address first
         $endpoints = $this->transports->selfEndpoints();
         // Fall back to the single self URL when no transport rows are registered yet.
         if ($endpoints === [] && $selfUrl !== '') {

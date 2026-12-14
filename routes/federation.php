@@ -162,3 +162,7 @@ Route::get('/node-read', [\App\Http\Controllers\Federation\NodeReadController::c
 // Relay for a box behind a router (W-0499) - a pinned peer asks for a relay over an approved link, or says that a relay ended.
 Route::post('/relay', [\App\Http\Controllers\Federation\RelayController::class, 'receive'])
     ->middleware('federation.signed');
+
+// first-run-links (W-0613) - a pinned peer posts its signed reach document after its outside address changed. This node keeps it and sends the next delivery to the new address.
+Route::post('/reach-notice', [\App\Http\Controllers\Federation\ReachNoticeController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:30,1,jv-frl-reach-notice']);

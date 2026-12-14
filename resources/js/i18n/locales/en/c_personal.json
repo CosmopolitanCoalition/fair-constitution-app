@@ -3588,5 +3588,12 @@
   "sfl_locked_msg": "The places are locked.",
   "sfl_lifted_msg": "The lock is open. The places can change again.",
   "sfl_failed": "That did not work. Try again.",
-  "sfl_entry_link": "Go to the step by step map setup: check the places, lock them, then make the district maps."
+  "sfl_entry_link": "Go to the step by step map setup: check the places, lock them, then make the district maps.",
+  "frl_link_name": "Name other nodes see",
+  "frl_link_name_note": "Use letters, numbers and hyphens. Other nodes find this box by this name. We made a name from the name of this machine. You can change it.",
+  "frl_finish_links": "Links to other nodes",
+  "frl_finish_name": "Other nodes see this box as {name}.",
+  "frl_finish_links_note": "Links turn on when you finish. This box can then ask to join other nodes, and other nodes can ask to join it. Nothing is shared until a request is approved.",
+  "frl_stated_address": "Other nodes are told to reach this node at {address}.",
+  "frl_stated_none": "Other nodes are not given an address for this node yet. Save an address above."
 }

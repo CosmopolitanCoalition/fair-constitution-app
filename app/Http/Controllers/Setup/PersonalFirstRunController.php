@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Identity\OperatorIdentityService;
 use App\Services\Node\FirstRun;
 use App\Services\Node\FirstRunCheck;
+use App\Services\Node\FirstRunLinks;
 use App\Services\Node\NodeProfileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -86,6 +87,8 @@ class PersonalFirstRunController extends Controller
             'check' => $step === 'check' ? app(FirstRunCheck::class)->report() : null,
             'locales' => $step === 'profile' ? $this->locales() : [],
             'kits_on' => $step === 'finish' ? $this->profile->read()['hosted'] : [],
+            // first-run-links (W-0612): the name other nodes see, with a default made from the host name.
+            'links' => $this->linkProps($request, $settings),
         ]);
     }
 
@@ -185,7 +188,18 @@ class PersonalFirstRunController extends Controller
             'node_name' => ['required', 'string', 'max:120'],
             'timezone' => ['required', 'timezone'],
             'locale' => ['required', Rule::in(SetLocale::supported())],
+            'link_name' => ['nullable', 'string', 'max:255'],
         ]);
+
+        // first-run-links (W-0612): the name other nodes see. An empty field takes the default.
+        try {
+            app(FirstRunLinks::class)->saveName($data['link_name'] ?? null, $request->getHost(), trim($data['node_name']), (string) $request->user()->id);
+        } catch (\InvalidArgumentException) {
+            return response()->json([
+                'message' => __('Use letters, numbers and hyphens. Put a dot between places.'),
+                'errors' => ['link_name' => [__('Use letters, numbers and hyphens. Put a dot between places.')]],
+            ], 422);
+        }
 
         $user = $request->user();
         $user->timezone = $data['timezone'];
@@ -209,9 +223,16 @@ class PersonalFirstRunController extends Controller
             return response()->json(['error' => __('Give the node a name first.')], 422);
         }
 
-        $this->firstRun->finish($settings);
+        // first-run-links (W-0612): the node key exists, the node has its link name and links are on.
+        // A box that cannot make its node key still finishes setup. Links can be turned on later.
+        try {
+            $links = app(FirstRunLinks::class)->turnOn($request->getHost(), (string) $settings->instance_name, (string) $request->user()->id);
+        } catch (\Throwable) {
+            $links = ['name' => null, 'links_on' => false];
+        }
+        $this->firstRun->finish($settings->refresh());
 
-        return response()->json(['ok' => true, 'next' => '/']);
+        return response()->json(['ok' => true, 'next' => '/', 'links' => $links]);
     }
 
     /**
@@ -228,6 +249,28 @@ class PersonalFirstRunController extends Controller
         }
 
         return $settings;
+    }
+
+    /**
+     * first-run-links (W-0612). The link step of the profile and finish pages: whether this box can
+     * hold a link name, the saved name or a default, and whether links are on.
+     *
+     * @return array{available: bool, name: string|null, saved: bool, on: bool}
+     */
+    private function linkProps(Request $request, InstanceSettings $settings): array
+    {
+        if (! FirstRunLinks::available()) {
+            return ['available' => false, 'name' => null, 'saved' => false, 'on' => false];
+        }
+        $saved = app(FirstRunLinks::class)->current();
+        $typed = $settings->instance_name === 'Unnamed Instance' ? null : $settings->instance_name;
+
+        return [
+            'available' => true,
+            'name' => $saved ?? FirstRunLinks::defaultName($request->getHost(), $typed),
+            'saved' => $saved !== null,
+            'on' => (bool) $settings->federation_enabled,
+        ];
     }
 
     /** True when an account exists and this request is not the node owner's. */
