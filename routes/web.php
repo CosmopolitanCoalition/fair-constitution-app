@@ -1029,6 +1029,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/content/{id}/jobs', [$cp, 'queue'])->whereUuid('id')->middleware('throttle:30,1,mwk-queue')->name('workspace.content.jobs');
 });
 
+// Lane content-board (W-0639): the content board of a person or of an organization the person belongs to. Read only.
+Route::middleware('auth')->group(function () {
+    Route::get('/workspace/content/board', [\App\Http\Controllers\Personal\ContentBoardController::class, 'page'])->name('workspace.content.board');
+    Route::get('/workspace/content/board/data', [\App\Http\Controllers\Personal\ContentBoardController::class, 'data'])->middleware('throttle:120,1,cbd-read')->name('workspace.content.board.data');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

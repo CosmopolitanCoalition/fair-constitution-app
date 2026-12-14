@@ -37,6 +37,7 @@ class ContentProjectsController extends Controller
         if (isset($out['error'])) {
             return response()->json(['message' => $out['error']], 422);
         }
+        $this->boardTouched($out['id'], 'added');
 
         return response()->json(['id' => $out['id']] + $this->projects->listing($r->user()));
     }
@@ -113,6 +114,7 @@ class ContentProjectsController extends Controller
         if (isset($out['error'])) {
             return response()->json(['message' => $out['error']], 422);
         }
+        $this->boardTouched($id);
 
         return response()->json(['job_id' => $out['id'], 'project' => $this->projects->view($r->user(), $id)]);
     }
@@ -124,6 +126,8 @@ class ContentProjectsController extends Controller
         if ($problem !== null) {
             return response()->json(['message' => $problem], 422);
         }
+        // Lane content-board (W-0639): the open content boards load again.
+        app(\App\Services\Media\Board\ContentBoardFeed::class)->jobMoved($job);
 
         return response()->json(['done' => true]);
     }
@@ -134,7 +138,14 @@ class ContentProjectsController extends Controller
         if ($problem !== null) {
             return response()->json(['message' => $problem], 422);
         }
+        $this->boardTouched($id);
 
         return response()->json(['project' => $this->projects->view($r->user(), $id)]);
+    }
+
+    /** Lane content-board (W-0639): tells the open content boards of the people who see the project to load again. */
+    private function boardTouched(string $id, string $act = 'changed'): void
+    {
+        app(\App\Services\Media\Board\ContentBoardFeed::class)->touched($id, $act);
     }
 }

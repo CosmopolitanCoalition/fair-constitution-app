@@ -88,6 +88,8 @@ function toggleArchived() { showArchived.value = !showArchived.value; load(); }
         <section class="app-setting-card" aria-labelledby="mwk-list">
             <h3 id="mwk-list">{{ showArchived ? t('c_personal.mwk_archived_title') : t('c_personal.mwk_list_title') }}</h3>
             <div class="cluster">
+                <!-- Lane content-board (W-0639): the projects by stage, on every device. -->
+                <Link href="/workspace/content/board">{{ t('c_personal.cbd_open_board') }}</Link>
                 <Btn variant="ghost" @click="toggleArchived">{{ showArchived ? t('c_personal.mwk_show_active') : t('c_personal.mwk_show_archived') }}</Btn>
             </div>
             <p v-if="!st.projects.length" class="muted">{{ t('c_personal.mwk_no_projects') }}</p>

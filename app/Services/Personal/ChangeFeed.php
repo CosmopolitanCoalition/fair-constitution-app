@@ -17,7 +17,9 @@ class ChangeFeed
 {
     /** The only item kinds the feed accepts. */
     // Lane workout-mode (W-0628): "workout" is a person's live workout session, so the TV and the phone follow each other.
-    public const KINDS = ['task', 'note', 'event', 'contact', 'workout'];
+    public const KINDS = ['task', 'note', 'event', 'contact', 'workout',
+        // Lane content-board (W-0639): "media_project" is a content project, so every open content board loads again.
+        'media_project'];
 
     /** The only acts the feed accepts. "synced" means many items of one kind changed at once. */
     public const ACTS = ['added', 'changed', 'removed', 'synced'];

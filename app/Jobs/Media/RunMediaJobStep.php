@@ -42,6 +42,10 @@ class RunMediaJobStep implements ShouldQueue
 
     public function handle(MediaWorker $worker): void
     {
-        $worker->step($this->jobId, $this->ticket);
+        $result = $worker->step($this->jobId, $this->ticket);
+        // Lane content-board (W-0639): a step that moved the job tells the open content boards. A plain step is spaced out per project.
+        if (in_array($result, ['stepped', 'done', 'failed', 'stopped'], true)) {
+            app(\App\Services\Media\Board\ContentBoardFeed::class)->jobMoved($this->jobId, $result === 'stepped');
+        }
     }
 }

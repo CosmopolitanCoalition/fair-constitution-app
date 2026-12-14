@@ -192,7 +192,8 @@ class ChangeFeedTest extends TestCase
         $this->assertFalse($feed->record(null, 'task', (string) Str::uuid(), 'added'));
         $this->assertSame(0, DB::table('person_change_feed')->count());
         // Lane workout-mode (W-0628): the live workout session is the fifth kind.
-        $this->assertSame(['task', 'note', 'event', 'contact', 'workout'], ChangeFeed::KINDS);
+        // Lane content-board (W-0639): a content project is the sixth kind.
+        $this->assertSame(['task', 'note', 'event', 'contact', 'workout', 'media_project'], ChangeFeed::KINDS);
 
         // No file of the credential and key stores names the feed.
         $files = array_merge(glob(app_path('Services/Credentials/*.php')) ?: [], [
