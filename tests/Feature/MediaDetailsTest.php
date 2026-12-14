@@ -58,6 +58,8 @@ class MediaDetailsTest extends TestCase
         config(['media_details.delay_ms' => 0, 'assistant.endpoint' => null, 'assistant.model' => null]);
         Cache::flush();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // The page test renders the root view. A test box has no built front end.
+        $this->withoutVite();
     }
 
     protected function tearDown(): void
@@ -423,6 +425,40 @@ class MediaDetailsTest extends TestCase
         $searched = array_map(fn ($c) => $c[2], $fake->of('search'));
         $this->assertSame(['Other Road', 'Quiet Harbor', 'Quiet Harbor', 'The Long Road'], $searched, 'Only the waiting item was asked twice.');
         $this->assertCount(3, $fake->of('details'));
+    }
+
+    public function test_episodes_in_the_top_folder_make_one_show_and_an_older_step_chain_ends(): void
+    {
+        $fake = $this->fakeCatalogue();
+        $ann = $this->person('ann@example.test');
+        $this->library($ann, [
+            'Night.Watch.S01E01.mkv' => str_repeat("\x00", 64),
+            'Night.Watch.S01E02.mkv' => str_repeat("\x00", 64),
+        ]);
+        $uid = (string) $ann->id;
+
+        Bus::fake();
+        $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertOk();
+        $first = null;
+        Bus::assertDispatched(\App\Jobs\Media\LookUpMediaDetailsJob::class, function ($job) use (&$first) {
+            $first = $job;
+
+            return true;
+        });
+        // A second Start makes a new chain. A step job of the first chain then does nothing.
+        $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertOk();
+        $first->handle(app(MediaDetails::class));
+        $this->assertSame(0, DB::table('media_details')->where('user_id', $uid)->count());
+        $this->assertSame([], $fake->calls);
+
+        $details = app(MediaDetails::class);
+        while ($details->step($uid)['more']) {
+            // one step at a time
+        }
+        $this->assertSame(1, DB::table('media_details')->where('user_id', $uid)->where('kind', 'show')->count());
+        $show = $this->item($ann, 'show', 'Night.Watch.S01E01.mkv');
+        $this->assertSame(['Night Watch', 'matched'], [(string) $show->query_title, (string) $show->state]);
+        $this->assertCount(1, $fake->of('search'));
     }
 
     public function test_details_of_a_private_library_are_not_readable_by_a_stranger(): void

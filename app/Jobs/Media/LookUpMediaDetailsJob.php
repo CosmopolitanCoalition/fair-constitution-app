@@ -30,10 +30,14 @@ class LookUpMediaDetailsJob implements ShouldQueue
 
     public int $timeout = 300;
 
-    public function __construct(public string $userId) {}
+    /** The mark Start gave this chain. A job of an older chain ends, so Start never runs two chains at once. */
+    public function __construct(public string $userId, public ?string $chain = null) {}
 
     public function handle(MediaDetails $details): void
     {
+        if (! $details->currentChain($this->userId, $this->chain)) {
+            return;
+        }
         $out = $details->step($this->userId);
         if (! $out['more']) {
             return;
@@ -43,7 +47,7 @@ class LookUpMediaDetailsJob implements ShouldQueue
             if ($wait > 0) {
                 usleep($wait * 1000);
             }
-            self::dispatch($this->userId);
+            self::dispatch($this->userId, $this->chain);
 
             return;
         }
@@ -52,12 +56,16 @@ class LookUpMediaDetailsJob implements ShouldQueue
         if (config('queue.default') === 'sync') {
             return;
         }
-        self::dispatch($this->userId)->delay(now()->addSeconds((int) ceil($wait / 1000)));
+        self::dispatch($this->userId, $this->chain)->delay(now()->addSeconds((int) ceil($wait / 1000)));
     }
 
     /** The last try failed. The run is marked as stopped. The person starts it again from the page. */
     public function failed(?\Throwable $e): void
     {
-        app(MediaDetails::class)->halt($this->userId, 'stopped', 'The lookup stopped before the end. Press Start to go on.');
+        $details = app(MediaDetails::class);
+        if (! $details->currentChain($this->userId, $this->chain)) {
+            return;
+        }
+        $details->halt($this->userId, 'stopped', 'The lookup stopped before the end. Press Start to go on.');
     }
 }

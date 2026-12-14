@@ -74,13 +74,13 @@ class MediaDetails
     /** Milliseconds between two catalogue calls. MEDIA_DETAILS_DELAY_MS sets it. */
     public static function delayMs(): int
     {
-        return max(0, (int) config('media_details.delay_ms', env('MEDIA_DETAILS_DELAY_MS', 500)));
+        return max(0, (int) config('media_details.delay_ms', 500));
     }
 
     /** The folder entries one finding step reads. It follows the memory the worker may use, like the music scan. */
     public static function chunkSize(): int
     {
-        $set = (int) config('media_details.chunk', env('MEDIA_DETAILS_CHUNK', 0));
+        $set = (int) config('media_details.chunk', 0);
 
         return $set > 0 ? $set : MusicLibrary::chunkSize();
     }
@@ -91,7 +91,7 @@ class MediaDetails
      */
     public static function artMaxBytes(): int
     {
-        $set = (int) config('media_details.art_max_bytes', env('MEDIA_DETAILS_ART_MAX_BYTES', 0));
+        $set = (int) config('media_details.art_max_bytes', 0);
         if ($set > 0) {
             return $set;
         }
@@ -292,9 +292,29 @@ class MediaDetails
                 DB::table(self::RUNS)->insert($fresh + ['user_id' => $userId, 'created_at' => $now]);
             }
         }
-        LookUpMediaDetailsJob::dispatch($userId);
+        // Start takes over: a new chain gets a new mark, and a step job of an older chain (a delayed
+        // job after a wait, or one queued before a stop) ends when it sees that the mark changed.
+        $chain = (string) Str::uuid();
+        Cache::put(self::chainKey($userId), $chain, now()->addDays(30));
+        LookUpMediaDetailsJob::dispatch($userId, $chain);
 
         return null;
+    }
+
+    private static function chainKey(string $userId): string
+    {
+        return 'mdt:chain:'.$userId;
+    }
+
+    /** Is this chain of step jobs still the one Start made last? A chain with no mark, or a lost mark, goes on. */
+    public function currentChain(string $userId, ?string $chain): bool
+    {
+        if ($chain === null) {
+            return true;
+        }
+        $now = Cache::get(self::chainKey($userId));
+
+        return $now === null || $now === $chain;
     }
 
     /** Stops the run after the step that runs now. Returns null when it stopped, else why not. */
@@ -480,10 +500,20 @@ class MediaDetails
             if ($parts !== [] && NameCleaner::isSeasonFolder((string) end($parts))) {
                 array_pop($parts);
             }
-            [$path, $name] = $parts === [] ? [$rel, NameCleaner::showName($base)] : [implode('/', $parts), (string) end($parts)];
-            $p = NameCleaner::parse($name);
+            if ($parts === []) {
+                // Episodes in the top folder have no show folder. They make one show per show name,
+                // not one per episode file. The first episode found carries the row and its art.
+                $p = NameCleaner::parse(NameCleaner::showName($base));
+                $words = implode(' ', MusicLibrary::words($p['title']));
+                if ($words === '') {
+                    return false;
+                }
 
-            return $this->note($userId, $root, 'show', $path, $p['title'], $p['year'], null);
+                return $this->note($userId, $root, 'show', $rel, $p['title'], $p['year'], null, 'show:#top:'.$words);
+            }
+            $p = NameCleaner::parse((string) end($parts));
+
+            return $this->note($userId, $root, 'show', implode('/', $parts), $p['title'], $p['year'], null);
         }
         $p = NameCleaner::parse($base);
         if ($dirRel !== '') {
@@ -510,9 +540,9 @@ class MediaDetails
     }
 
     /** Keeps a new item as pending. An item that is known keeps its row and its state. */
-    private function note(string $userId, string $root, string $kind, string $path, string $title, ?int $year, ?string $artist): bool
+    private function note(string $userId, string $root, string $kind, string $path, string $title, ?int $year, ?string $artist, ?string $keySource = null): bool
     {
-        $key = hash('sha256', $kind.':'.$path);
+        $key = hash('sha256', $keySource ?? $kind.':'.$path);
         if (DB::table(self::TABLE)->where('user_id', $userId)->where('item_key', $key)->exists()) {
             return false;
         }
