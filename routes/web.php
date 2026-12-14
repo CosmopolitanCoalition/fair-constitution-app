@@ -1841,6 +1841,16 @@ Route::middleware('auth')->group(function () {
 // Public read; the earned overlay is the signed-in viewer's own ledger rows.
 Route::get('/achievements', [\App\Http\Controllers\Social\AchievementsController::class, 'index'])->name('achievements.index');
 
+// Lane milestones (W-0706): the public milestone wall of a place and of its child places (open to visitors), and a person's own economy achievements with the choice to show one on the profile.
+Route::get('/jurisdictions/{slug}/milestones', [\App\Http\Controllers\Social\PlaceMilestonesController::class, 'page'])->name('milestones.place');
+Route::get('/jurisdictions/{slug}/milestones/data', [\App\Http\Controllers\Social\PlaceMilestonesController::class, 'data'])->middleware('throttle:60,1,mls-wall')->name('milestones.place.data');
+Route::middleware('auth')->group(function () {
+    $mls = \App\Http\Controllers\Personal\EconomyAchievementsController::class;
+    Route::get('/settings/economy-achievements', [$mls, 'page'])->name('settings.economy-achievements');
+    Route::get('/settings/economy-achievements/data', [$mls, 'data'])->middleware('throttle:60,1,mls-eco-data')->name('settings.economy-achievements.data');
+    Route::put('/settings/economy-achievements/{key}', [$mls, 'display'])->where('key', 'ACH-ECO-[0-9]{3}')->middleware('throttle:30,1,mls-eco-save')->name('settings.economy-achievements.display');
+});
+
 // ── Learn — the graded education plane (K-2, ruling A5) ─────────────────────────────────
 // READING IS OPEN TO EVERYONE, guests included (§5.0.2: no role gate exists or can be
 // asked for). The CHECK is authed (a pass files F-EDU-001 on the record) and throttled

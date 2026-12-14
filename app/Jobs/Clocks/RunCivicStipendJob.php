@@ -63,6 +63,12 @@ class RunCivicStipendJob implements ShouldQueue
                 $seen++;
                 if ($this->payJurisdiction($jurisdictionId, $periodDays)) {
                     $paid++;
+                    // Lane milestones (W-0706): the place's first stipend run. A failure here never stops the pass.
+                    try {
+                        app(\App\Services\Milestones\PlaceMilestones::class)->afterStipendRun($jurisdictionId);
+                    } catch (\Throwable $e) {
+                        report($e);
+                    }
                 }
             }
 

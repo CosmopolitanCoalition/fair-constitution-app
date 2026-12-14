@@ -128,6 +128,8 @@ const PAGE_ROWS = [
     { id: 'settings-assistant-voices', label: 'Assistant voices', icon: 'users', href: '/settings/assistant-voices', area: 'settings', labelKey: 'c_personal.bvc_title' },
     { id: 'settings-assistant-modes', label: 'Assistant modes', icon: 'list-checks', href: '/settings/assistant-modes', area: 'settings', labelKey: 'c_personal.amd_title' },
     { id: 'settings-watches', label: 'Watches', icon: 'flag', href: '/settings/watches', area: 'settings', labelKey: 'c_personal.wch_title' },
+    // Lane milestones (W-0706): the person's own economy achievements, private unless shown on the profile.
+    { id: 'settings-economy-achievements', label: 'Economy achievements', icon: 'award', href: '/settings/economy-achievements', area: 'settings', labelKey: 'c_personal.mls_eco_title' },
     { id: 'settings-sound', label: 'Sound and speakers', icon: 'play', href: '/settings/sound', area: 'settings', labelKey: 'c_personal.mdp_nav' },
     { id: 'device-settings', label: 'This device', icon: 'sliders', href: '/system/app', area: 'settings', labelKey: 'c_personal.set_nav_app' },
     { id: 'settings-boxes', label: 'My boxes', icon: 'building', href: '/settings/boxes', area: 'settings', labelKey: 'c_personal.nbx_nav' },
@@ -394,6 +396,7 @@ const SETTINGS_MENU = [
     ['notifications', 'settings-notifications', 'phn_nav'],
     ['notifier', 'settings-notifier', 'ntf_nav'],
     ['watches', 'settings-watches', 'wch_title'],
+    ['economy-achievements', 'settings-economy-achievements', 'mls_eco_title'],
     ['voice-sounds', 'settings-voice-sounds', 'vsn_title'],
     ['assistant-voices', 'settings-assistant-voices', 'bvc_title'],
     ['assistant-modes', 'settings-assistant-modes', 'amd_title'],
