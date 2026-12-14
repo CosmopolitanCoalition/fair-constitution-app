@@ -394,6 +394,8 @@ class NavRoleGateParityTest extends TestCase
             'Pages/Jurisdictions/Federation.vue',
             // W-0710: the closing page posts Continue and the justices' venue order; its PHP feature test covers both routes.
             'Pages/Jurisdictions/LayerClosing.vue',
+            // W-0690: the handover page files the request, the vote and the board decision; AuthorityHandoverTest covers them.
+            'Pages/Jurisdictions/Handover.vue',
             // W-0715: the powers page posts a war act and an allocation; PowersAndAgeOfMajorityTest covers both.
             'Pages/Jurisdictions/Powers.vue',
             'Pages/Legislature/BillConversation.vue',
