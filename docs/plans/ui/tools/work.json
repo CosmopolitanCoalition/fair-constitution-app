@@ -31733,9 +31733,9 @@
       "id": "W-0728",
       "title": "Retro games on the TV with a game pad and save states",
       "phase": "F10",
-      "order": 130,
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "moot",
       "blocker": "device",
       "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): Kodi game controller profile for an SNES-style pad and a save-states folder for retro games. Where: ~/.kodi/addons/game.controller.snes, ~/.kodi/userdata/Savestates (contents not read). The Pi 5 box has the same feature as an app with voice pause, reset, save and load. Size: large.",
       "done_when": "On the TV screen, choose a retro game from the library. Play it with a USB or Bluetooth SNES-style pad. Save, quit, and load the save again.",
@@ -31753,6 +31753,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: closed as not needed on the operator's word: \"do not integrate the YouTube playlist downloading stuff. don't need to incorporate the retro games in either.\""
         }
       ]
     },
@@ -32219,9 +32223,9 @@
       "id": "W-0746",
       "title": "Music library: scheduled download of public YouTube playlists",
       "phase": "F10",
-      "order": 128,
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "moot",
       "blocker": "none",
       "detail": "Seen on the box voyager (read over SSH 2026-12-13, structure only): Timer at 03:30 runs yt-dlp over a list of public playlists, incremental by an archive file. Where: jarvis-music-download.service/.timer (music/sync_playlists.sh).",
       "done_when": "A person adds a public YouTube playlist address on the music page. At the set night hour the node downloads new tracks as MP3 into that person's media folder, skips tracks it already has, and shows the run with progress and errors. The next library scan lists the new tracks.",
@@ -32239,6 +32243,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: closed as not needed on the operator's word: \"do not integrate the YouTube playlist downloading stuff. don't need to incorporate the retro games in either.\""
         }
       ]
     },
