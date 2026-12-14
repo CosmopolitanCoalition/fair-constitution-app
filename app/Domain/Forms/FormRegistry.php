@@ -205,6 +205,10 @@ class FormRegistry
         'F-LEG-035' => ['name' => 'Judiciary Override Vote',                    'roles' => ['R-09']],
         'F-LEG-036' => ['name' => 'Vacancy Declaration',                        'roles' => ['R-09', 'R-10']],
         'F-LEG-039' => ['name' => 'Budget Act',                                 'roles' => ['R-09']],
+        // powers-age lane (W-0715, W-0716): reserved powers of encompassing jurisdictions (Art. V §5).
+        'F-LEG-045' => ['name' => 'Declaration of War',                         'roles' => ['R-09']],
+        'F-LEG-046' => ['name' => 'Military Resource Allocation',               'roles' => ['R-09']],
+        'F-LEG-047' => ['name' => 'Age of Consent and Majority Act',            'roles' => ['R-09']],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -459,6 +463,10 @@ class FormRegistry
         'F-LEG-037' => Handlers\JudicialNominationProposal::class,
         'F-LEG-038' => Handlers\JudicialCommitteeDesignation::class,
         'F-LEG-039' => Handlers\BudgetAct::class,
+        // powers-age lane (W-0715, W-0716): war declaration, military allocation, age of majority.
+        'F-LEG-045' => Handlers\WarDeclaration::class,
+        'F-LEG-046' => Handlers\MilitaryResourceAllocation::class,
+        'F-LEG-047' => Handlers\AgeOfMajorityAct::class,
         'F-LEG-018' => Handlers\JudiciaryConversionAct::class,
 
         // ── Phase E — cases / juries / advocates scope

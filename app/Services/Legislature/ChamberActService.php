@@ -597,6 +597,11 @@ class ChamberActService
                 $vote,
             ),
 
+            // powers-age lane (W-0715, W-0716): F-LEG-045 records a declaration of war and
+            // F-LEG-047 writes the age of majority, each only on an adopted vote.
+            \App\Services\Powers\ReservedPowerActs::KIND_WAR,
+            \App\Services\Powers\ReservedPowerActs::KIND_AGE => app(\App\Services\Powers\ReservedPowerActs::class)->adopt($proposal, $vote),
+
             default => throw new ConstitutionalViolation(
                 __('Unknown proposal kind [:proposal_kind].', ['proposal_kind' => $proposal->proposal_kind]),
                 'WF-SYS-04'

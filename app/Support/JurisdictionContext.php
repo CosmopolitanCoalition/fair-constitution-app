@@ -126,6 +126,8 @@ final class JurisdictionContext
         $tools[] = $link('terms', 'Its government', 'Term schedules', '/system/term-sync?'.http_build_query(
             array_filter(['jurisdiction' => $slug, 'legislature' => $legId], fn ($value) => $value !== null)
         ), null, 'clock');
+        // powers-age lane (W-0715): the joint and reserved powers this place may use.
+        $tools[] = $link('powers', 'Its government', 'Powers', "/jurisdictions/{$slug}/powers", null, 'shield');
         if (! $isLeaf) {
             $tools[] = $legId !== null
                 ? $link('panels', 'Its government', 'Panels', "/legislatures/{$legId}/panels", 'equal seats per constituent', 'building')

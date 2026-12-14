@@ -321,6 +321,15 @@ Route::middleware('auth')->prefix('household')->group(function () {
     Route::post('/{id}/rule', [$h, 'rule'])->whereUuid('id');
     Route::post('/{id}/successor', [$h, 'successor'])->whereUuid('id');
 });
+// powers-age lane (W-0715, W-0716): the powers page of a place (public), the reserved-power acts a serving member files, and household birth dates.
+Route::get('/jurisdictions/{slug}/powers', [\App\Http\Controllers\Jurisdictions\PowersController::class, 'show'])->name('jurisdictions.powers');
+Route::middleware('auth')->group(function () {
+    Route::post('/legislatures/{legislature}/powers/{act}', [\App\Http\Controllers\Jurisdictions\PowersController::class, 'file'])
+        ->whereUuid('legislature')->whereIn('act', ['war', 'allocation', 'age'])->middleware('throttle:20,1,pwa-file')->name('legislatures.powers.file');
+    Route::get('/household/{id}/ages', [\App\Http\Controllers\Personal\HouseholdAgeController::class, 'show'])->whereUuid('id')->name('household.ages.show');
+    Route::post('/household/{id}/ages/{user}', [\App\Http\Controllers\Personal\HouseholdAgeController::class, 'update'])
+        ->whereUuid(['id', 'user'])->middleware('throttle:30,1,pwa-age-save')->name('household.ages.update');
+});
 // Household invite links: the head makes and cancels a one-time link for a person with no account yet.
 Route::middleware('auth')->prefix('household/{id}/links')->group(function () {
     $h = \App\Http\Controllers\Personal\HouseholdController::class;

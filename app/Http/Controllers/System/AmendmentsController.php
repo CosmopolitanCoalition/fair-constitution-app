@@ -76,10 +76,16 @@ class AmendmentsController extends Controller
             ->map(function (string $key) use ($settings, $latestByKey, $bounds): array {
                 $keyBounds = $bounds[$key] ?? null;
                 $change = $latestByKey->get($key);
+                $value = $settings?->{$key};
+                // powers-age lane (W-0716): the age of majority has its own bound and a default of 18.
+                if ($key === \App\Services\Powers\AgeOfMajority::KEY) {
+                    $keyBounds = ['min' => \App\Services\Powers\AgeOfMajority::MIN, 'max' => \App\Services\Powers\AgeOfMajority::MAX, 'citation' => \App\Services\Powers\AgeOfMajority::CITATION];
+                    $value ??= \App\Services\Powers\AgeOfMajority::DEFAULT;
+                }
 
                 return [
                     'key'        => $key,
-                    'value'      => $settings?->{$key},
+                    'value'      => $value,
                     'bounds'     => $keyBounds !== null
                         ? array_intersect_key($keyBounds, array_flip(['min', 'max', 'allowed']))
                         : null,

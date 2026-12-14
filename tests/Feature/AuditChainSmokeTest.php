@@ -175,8 +175,12 @@ class AuditChainSmokeTest extends TestCase
         //   a coarse task bucket to a named person; the delegate derives R-31
         //   and holds no constitutional office. Grant and revoke are audited
         //   acts, so the count rises to 131 deliberately.
-        $this->assertCount(132, FormRegistry::FORMS);
-        $this->assertCount(132, FormRegistry::ids());
+        // powers-age lane (W-0715, W-0716): + F-LEG-045 Declaration of War,
+        //   F-LEG-046 Military Resource Allocation and F-LEG-047 Age of
+        //   Consent and Majority Act (Art. V §5 reserved powers), so the
+        //   count rises by 3 deliberately.
+        $this->assertCount(132 + 3, FormRegistry::FORMS);
+        $this->assertCount(132 + 3, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void
