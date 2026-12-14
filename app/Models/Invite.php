@@ -24,6 +24,8 @@ class Invite extends Model
     public const KIND_SPACE = 'space';
     /** A one-time link the head of a household makes for a person with no account yet. */
     public const KIND_HOUSEHOLD = 'household';
+    /** relationship-roles lane (W-0492): a one-time link a person makes for one email address, to start a tie with a named relationship. */
+    public const KIND_PERSON = 'person';
 
     protected $fillable = [
         'id',

@@ -728,6 +728,23 @@ Route::middleware('auth')->prefix('settings/join-approval')->group(function () {
     Route::post('/', [$ja, 'save'])->middleware('throttle:30,1,jv-join-approval-save')->name('settings.join-approval.save');
 });
 
+// relationship-roles lane (W-0492): the Relationships page. Invite a person and name the relationship, answer, rename or end a tie, own words, household word rules.
+Route::middleware('auth')->prefix('settings/relationships')->group(function () {
+    $rl = \App\Http\Controllers\Personal\RelationshipsController::class;
+    Route::get('/', [$rl, 'page'])->name('settings.relationships');
+    Route::get('/data', [$rl, 'data'])->middleware('throttle:60,1,jv-rrl-data')->name('settings.relationships.data');
+    Route::post('/invite', [$rl, 'invite'])->middleware('throttle:20,1,jv-rrl-invite')->name('settings.relationships.invite');
+    Route::post('/words', [$rl, 'addWord'])->middleware('throttle:30,1,jv-rrl-words')->name('settings.relationships.words.store');
+    Route::post('/words/remove', [$rl, 'removeWord'])->middleware('throttle:30,1,jv-rrl-words')->name('settings.relationships.words.remove');
+    Route::post('/requests/{id}/answer', [$rl, 'answer'])->whereUuid('id')->middleware('throttle:30,1,jv-rrl-answer')->name('settings.relationships.answer');
+    Route::post('/requests/{id}/withdraw', [$rl, 'withdraw'])->whereUuid('id')->middleware('throttle:30,1,jv-rrl-answer')->name('settings.relationships.withdraw');
+    Route::post('/ties/{id}/name', [$rl, 'rename'])->whereUuid('id')->middleware('throttle:30,1,jv-rrl-name')->name('settings.relationships.rename');
+    Route::delete('/ties/{id}', [$rl, 'end'])->whereUuid('id')->middleware('throttle:30,1,jv-rrl-end')->name('settings.relationships.end');
+    Route::delete('/links/{id}', [$rl, 'cancelLink'])->whereUuid('id')->middleware('throttle:30,1,jv-rrl-end')->name('settings.relationships.links.destroy');
+    Route::post('/households/{id}/rules', [$rl, 'householdRule'])->whereUuid('id')->middleware('throttle:30,1,jv-rrl-rules')->name('settings.relationships.rules');
+    Route::post('/organizations/{id}/members/{user}', [$rl, 'memberWord'])->whereUuid(['id', 'user'])->middleware('throttle:30,1,jv-rrl-org')->name('settings.relationships.org-member');
+});
+
 // Consent ledger (W-0503): the page "What I share and what is shared with me", and the share, change, withdraw, give back and history actions.
 Route::middleware('auth')->prefix('settings/sharing')->group(function () {
     $cn = \App\Http\Controllers\Personal\ConsentController::class;

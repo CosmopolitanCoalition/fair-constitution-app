@@ -79,6 +79,10 @@ class HouseholdKit
         if (! $member) {
             return $refusal;
         }
+        // relationship-roles lane (W-0492): a household rule can refuse an act to members named with a word. A head is never refused by it.
+        if ($member->role !== 'head' && ($why = app(\App\Services\Relationships\Ties::class)->refuses($householdId, $byId, $act)) !== null) {
+            return $why;
+        }
         $preset = $this->preset($householdId);
         if ($preset === 'head_decides' || ($preset === 'any_adult' && in_array($act, self::KEEPER_UNDER_ANY, true))) {
             if ($member->role !== 'head') {

@@ -93,7 +93,8 @@ class Households
             return $row->status === 'active' ? 'That person is already a member.' : 'That person is already invited.';
         }
         $relationship = $this->relationshipOrNull($relationship);
-        if ($relationship !== null && ! in_array($relationship, self::RELATIONSHIPS, true)) {
+        // relationship-roles lane (W-0492): the list is the starting words plus the inviter's own words (Ties).
+        if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {
             return 'Choose one of the listed relationships.';
         }
         [$role, $minor] = $this->shape(in_array($role, ['adult', 'child', 'guest'], true) ? $role : 'adult', $minor);
@@ -182,7 +183,7 @@ class Households
         [$role, $minor] = $this->shape($role, $minor);
         $relationship = $this->relationshipOrNull($relationship);
         // A relationship written in free words before the list existed stays until the head changes it.
-        if ($relationship !== null && ! in_array($relationship, self::RELATIONSHIPS, true) && $relationship !== $target->relationship) {
+        if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship) && $relationship !== $target->relationship) { // relationship-roles lane (W-0492)
             return 'Choose one of the listed relationships.';
         }
         if ($target->role === 'head' && $role !== 'head') {
@@ -517,7 +518,7 @@ class Households
         $mine = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
             ->where('m.user_id', $userId)->whereIn('m.status', ['active', 'invited'])->orderBy('h.created_at')->get(['h.id', 'h.name', 'h.organization_id', 'm.role', 'm.status', 'm.invited_by']);
         $names = fn ($ids) => DB::table('users')->whereIn('id', $ids)->get(['id', 'name', 'display_name', 'email'])->keyBy('id');
-        $out = ['home_id' => $home->id, 'households' => [], 'invitations' => [], 'rules' => self::RULES, 'relationships' => self::RELATIONSHIPS];
+        $out = ['home_id' => $home->id, 'households' => [], 'invitations' => [], 'rules' => self::RULES, 'relationships' => app(\App\Services\Relationships\Ties::class)->words($userId)]; // relationship-roles lane (W-0492)
         $rows = DB::table('households')->whereIn('id', $mine->pluck('id'))->get()->keyBy('id');
         $registered = $mine->where('status', 'active')->pluck('organization_id')->filter()->map(fn ($v) => (string) $v)->values()->all();
         $registrations = $registered ? app(HouseholdRegistrar::class)->describe($registered) : [];
@@ -589,7 +590,8 @@ class Households
             return 'That person already has an account on this node. Invite them with their email address instead.';
         }
         $relationship = $this->relationshipOrNull($relationship);
-        if ($relationship !== null && ! in_array($relationship, self::RELATIONSHIPS, true)) {
+        // relationship-roles lane (W-0492): the list is the starting words plus the inviter's own words (Ties).
+        if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {
             return 'Choose one of the listed relationships.';
         }
         if (DB::table('household_link_invites')->where('household_id', $householdId)->where('email', $email)->where('status', 'pending')->where('expires_at', '>', now())->exists()) {

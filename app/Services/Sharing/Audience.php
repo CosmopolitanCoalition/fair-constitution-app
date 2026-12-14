@@ -44,7 +44,8 @@ use Illuminate\Support\Str;
  */
 class Audience
 {
-    public const RINGS = ['household', 'organization', 'people', 'community', 'public'];
+    // relationship-roles lane (W-0492): "relationship" opens an item to the people the owner names with one word (Ties).
+    public const RINGS = ['household', 'organization', 'people', 'community', 'public', 'relationship'];
 
     public const KINDS = ['calendar', 'event', 'task_list', 'note', 'contact', 'profile_field', 'file', 'data_class'];
 
@@ -165,11 +166,16 @@ class Audience
         }
         $orgs = $only === null ? $this->orgsOf($viewerId) : [];
         $linked = $only === null ? $this->linkedTargets($viewerId, 'household') : [];
-        $match = function ($w) use ($households, $linked, $orgs, $viewerId, $only) {
+        // relationship-roles lane (W-0492): the people who name this person now. opens() still checks the word.
+        $namers = $only === null ? $this->namers($viewerId) : [];
+        $match = function ($w) use ($households, $linked, $orgs, $viewerId, $only, $namers) {
             $w->where(fn ($q) => $q->where('ring', 'household')->whereIn('ring_id', array_merge($households, $linked)));
             if ($only === null) {
                 $w->orWhere(fn ($q) => $q->where('ring', 'organization')->whereIn('ring_id', $orgs))
                     ->orWhere(fn ($q) => $q->where('ring', 'people')->where('ring_id', $viewerId));
+                if ($namers !== []) {
+                    $w->orWhere(fn ($q) => $q->where('ring', 'relationship')->whereIn('owner_user_id', $namers));
+                }
             }
         };
         $rows = DB::table('item_audiences')->where('kind', $kind)->where('owner_user_id', '!=', $viewerId)
@@ -235,10 +241,13 @@ class Audience
         }
         $households = $this->memberOf($viewerId);
         $orgs = $this->orgsOf($viewerId);
+        // relationship-roles lane (W-0492): the people who name this person now.
+        $namers = $this->namers($viewerId);
         $rows = DB::table('item_audiences')->where('kind', 'data_class')->where('owner_user_id', '!=', $viewerId)
             ->where(fn ($w) => $w->where(fn ($q) => $q->where('ring', 'household')->whereIn('ring_id', $households))
                 ->orWhere(fn ($q) => $q->where('ring', 'organization')->whereIn('ring_id', $orgs))
-                ->orWhere(fn ($q) => $q->where('ring', 'people')->where('ring_id', $viewerId)))
+                ->orWhere(fn ($q) => $q->where('ring', 'people')->where('ring_id', $viewerId))
+                ->orWhere(fn ($q) => $q->where('ring', 'relationship')->whereIn('owner_user_id', $namers)))
             ->limit(self::LIST_LIMIT)->get();
         $out = [];
         foreach ($rows as $row) {
@@ -275,8 +284,13 @@ class Audience
             return self::CLOSED[$kind] ?? [];
         }
         $class = $id === null ? '' : (string) substr($id, (int) strpos($id, ':') + 1);
+        $open = self::CLASSES[$class]['rings'] ?? [];
+        // relationship-roles lane (W-0492): a class open to named people is open to a relationship word too.
+        if (in_array('people', $open, true)) {
+            $open[] = 'relationship';
+        }
 
-        return array_values(array_diff(self::RINGS, self::CLASSES[$class]['rings'] ?? []));
+        return array_values(array_diff(self::RINGS, $open));
     }
 
     /**
@@ -370,7 +384,9 @@ class Audience
         }
 
         return DB::table('item_audiences')->where('kind', $kind)->where('item_id', $id)->orderBy('created_at')->limit(self::MAX_PEOPLE + 20)->get()
-            ->map(fn ($r) => ['ring' => (string) $r->ring, 'ring_id' => $r->ring_id !== null ? (string) $r->ring_id : null, 'guests' => (bool) $r->guests])->all();
+            ->map(fn ($r) => ['ring' => (string) $r->ring, 'ring_id' => $r->ring_id !== null ? (string) $r->ring_id : null, 'guests' => (bool) $r->guests]
+                // relationship-roles lane (W-0492): the word of a relationship ring.
+                + ((string) $r->ring === 'relationship' ? ['word' => (string) ($r->ring_word ?? '')] : []))->all();
     }
 
     /**
@@ -420,6 +436,8 @@ class Audience
             'people' => in_array('people', $closed, true) ? [] : array_values(array_map(fn ($p) => ['id' => $p['id'], 'name' => $p['name']], $this->nameable($ownerId))),
             'community' => ! in_array('community', $closed, true) && $this->communityOn(),
             'public' => ! in_array('public', $closed, true),
+            // relationship-roles lane (W-0492): the words the owner can open the item to.
+            'relationships' => in_array('relationship', $closed, true) || ! $this->has('item_audiences', 'ring_word') ? [] : app(\App\Services\Relationships\Ties::class)->words($ownerId),
         ];
     }
 
@@ -472,9 +490,19 @@ class Audience
                 $row['link_id'] = $nameable[$ringId]['link_id'];
             } elseif ($name === 'community' && ! $this->communityOn()) {
                 return 'This node does not host a community.';
+            } elseif ($name === 'relationship') {
+                // relationship-roles lane (W-0492): one word from the owner's list. Who it names is read at each look.
+                $word = \App\Services\Relationships\Ties::clean(is_array($ring) && isset($ring['word']) && is_string($ring['word']) ? $ring['word'] : null);
+                if (! $this->has('item_audiences', 'ring_word')) {
+                    return 'Sharing by relationship is not set up on this node yet.';
+                }
+                if ($word === null || ! app(\App\Services\Relationships\Ties::class)->known($ownerId, $word)) {
+                    return 'Choose a relationship word from your list.';
+                }
+                $row['ring_word'] = $word;
             }
             // The same ring named twice is kept once.
-            $rows[$name.':'.($row['ring_id'] ?? '')] = $row;
+            $rows[$name.':'.($row['ring_id'] ?? ($row['ring_word'] ?? ''))] = $row;
         }
         if (count($rows) > self::MAX_PEOPLE + 20) {
             return 'That is too many choices for one item.';
@@ -577,6 +605,8 @@ class Audience
             'organization' => in_array($target, $this->orgsOf($owner), true)
                 && (in_array($target, $this->orgsOf($viewerId), true) || $this->linked($viewerId, 'organization', $target, $scope)),
             'community' => $this->communityOn() && $this->inCommunity($viewerId, $scope),
+            // relationship-roles lane (W-0492): the owner names the viewer with the word now. A word from a person link counts while the link allows the scope.
+            'relationship' => ($row->ring_word ?? null) !== null && app(\App\Services\Relationships\Ties::class)->is($owner, $viewerId, (string) $row->ring_word, $scope),
             default => false,
         };
     }
@@ -801,6 +831,25 @@ class Audience
         }
 
         return $out;
+    }
+
+    /**
+     * relationship-roles lane (W-0492): the ids of the people who name this person with a word now.
+     *
+     * @return list<string>
+     */
+    private function namers(string $viewerId): array
+    {
+        $key = 'namers:'.$viewerId;
+        if (! isset($this->memo[$key])) {
+            try {
+                $this->memo[$key] = $this->has('item_audiences', 'ring_word') ? array_map('strval', array_keys(app(\App\Services\Relationships\Ties::class)->namers($viewerId))) : [];
+            } catch (\Throwable) {
+                $this->memo[$key] = [];
+            }
+        }
+
+        return $this->memo[$key];
     }
 
     /** @return list<array{id: string, name: string}> */

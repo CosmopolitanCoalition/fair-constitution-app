@@ -17,9 +17,10 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { wordLabel } from '@/lib/relationshipWords'; // relationship-roles lane (W-0492)
 
 const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array });
-const { t } = useI18n();
+const { t, te } = useI18n(); // relationship-roles lane (W-0492): te reads whether a word has a label
 const localeFmt = useLocaleFormat();
 const state = ref({ households: props.households, invitations: props.invitations, rules: props.rules });
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -46,7 +47,7 @@ const sendInvite = h => call(`/${h.id}/invite`, 'POST', inviteOf(h.id), t('c_per
 const addSpace = h => call(`/${h.id}/spaces`, 'POST', spaceOf(h.id), t('c_personal.hh_space_added')).then(() => { if (!error.value) space.value[h.id].name = ''; });
 // Relationship roles, the under-18 mark, and invite links for people who have no account yet.
 const RELATIONSHIPS = props.relationships || [];
-const relName = r => (RELATIONSHIPS.includes(r) ? t(`c_personal.hro_rel_${r}`) : r);
+const relName = r => wordLabel(t, te, r); // relationship-roles lane (W-0492): a word a person added shows as written.
 // The child role means under 18 and the adult role means an adult. Any other role keeps the mark.
 const minorFor = (m, role) => (role === 'child' ? true : role === 'adult' ? false : m.is_minor);
 const setRole = (h, m, role) => call(`/${h.id}/members/${m.user_id}`, 'POST', { role, relationship: m.relationship, minor: minorFor(m, role) });
@@ -115,7 +116,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                             <select class="select" :value="m.relationship || ''" :disabled="busy" :aria-label="t('c_personal.hro_rel_of', { name: m.name })" @change="setRelationship(h, m, $event.target.value)">
                                 <option value="">{{ t('c_personal.hro_rel_none') }}</option>
                                 <option v-if="m.relationship && !RELATIONSHIPS.includes(m.relationship)" :value="m.relationship">{{ m.relationship }}</option>
-                                <option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option>
+                                <option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option>
                             </select>
                             <CheckboxField :model-value="m.is_minor" :disabled="busy" @change="setMinor(h, m, $event.target.checked)">{{ t('c_personal.hro_minor') }}</CheckboxField>
                         </template>
@@ -136,7 +137,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                     <select :id="id" v-model="inviteOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
                 </template></Field>
                 <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
-                    <select :id="id" v-model="inviteOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option></select>
+                    <select :id="id" v-model="inviteOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
                 </template></Field>
                 <CheckboxField v-model="inviteOf(h.id).minor">{{ t('c_personal.hro_minor') }}</CheckboxField>
                 <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.hh_send_invite') }}</Btn>
@@ -152,7 +153,7 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
                         <select :id="id" v-model="linkOf(h.id).role" class="select"><option v-for="role in ROLES" :key="role" :value="role">{{ t(`c_personal.hh_role_${role}`) }} · {{ t(`c_personal.hh_role_${role}_does`) }}</option></select>
                     </template></Field>
                     <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
-                        <select :id="id" v-model="linkOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ t(`c_personal.hro_rel_${r}`) }}</option></select>
+                        <select :id="id" v-model="linkOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
                     </template></Field>
                     <CheckboxField v-model="linkOf(h.id).minor">{{ t('c_personal.hro_minor') }}</CheckboxField>
                     <p class="muted">{{ t('c_personal.hro_minor_note') }}</p>

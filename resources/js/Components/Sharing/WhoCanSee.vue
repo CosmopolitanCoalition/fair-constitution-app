@@ -9,26 +9,28 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
+import { wordLabel } from '@/lib/relationshipWords'; // relationship-roles lane (W-0492)
 
 const props = defineProps({
     kind: { type: String, required: true },
     id: { type: String, required: true },
 });
 const emit = defineEmits(['saved']);
-const { t } = useI18n();
+const { t, te } = useI18n();
 
 const view = ref(null); // what the server said: fixed, household, options
-const picked = ref({ households: {}, guests: {}, organizations: {}, people: {}, community: false, public: false });
+const picked = ref({ households: {}, guests: {}, organizations: {}, people: {}, relationships: {}, community: false, public: false });
 const busy = ref(false), error = ref(''), notice = ref('');
 const uid = `aur-${Math.random().toString(36).slice(2, 9)}`;
 
 function fill(data) {
     view.value = data;
-    const p = { households: {}, guests: {}, organizations: {}, people: {}, community: false, public: false };
+    const p = { households: {}, guests: {}, organizations: {}, people: {}, relationships: {}, community: false, public: false };
     for (const r of data.rings) {
         if (r.ring === 'household') { p.households[r.ring_id] = true; p.guests[r.ring_id] = !!r.guests; }
         else if (r.ring === 'organization') p.organizations[r.ring_id] = true;
         else if (r.ring === 'people') p.people[r.ring_id] = true;
+        else if (r.ring === 'relationship') p.relationships[r.word] = true; // relationship-roles lane (W-0492)
         else if (r.ring === 'community') p.community = true;
         else if (r.ring === 'public') p.public = true;
     }
@@ -52,6 +54,7 @@ const rings = computed(() => {
     for (const [id, on] of Object.entries(p.households)) if (on) out.push({ ring: 'household', ring_id: id, guests: !!p.guests[id] });
     for (const [id, on] of Object.entries(p.organizations)) if (on) out.push({ ring: 'organization', ring_id: id });
     for (const [id, on] of Object.entries(p.people)) if (on) out.push({ ring: 'people', ring_id: id });
+    for (const [word, on] of Object.entries(p.relationships)) if (on) out.push({ ring: 'relationship', word }); // relationship-roles lane (W-0492)
     if (p.community) out.push({ ring: 'community' });
     if (p.public) out.push({ ring: 'public' });
     return out;
@@ -71,11 +74,11 @@ async function save() {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 function onlyMe() {
-    picked.value = { households: {}, guests: {}, organizations: {}, people: {}, community: false, public: false };
+    picked.value = { households: {}, guests: {}, organizations: {}, people: {}, relationships: {}, community: false, public: false };
 }
 const nothingToPick = computed(() => {
     const o = view.value?.options;
-    return !!o && !o.households.length && !o.organizations.length && !o.people.length && !o.community && !o.public;
+    return !!o && !o.households.length && !o.organizations.length && !o.people.length && !(o.relationships || []).length && !o.community && !o.public;
 });
 </script>
 
@@ -103,6 +106,11 @@ const nothingToPick = computed(() => {
                 <fieldset v-if="view.options.people.length">
                     <legend>{{ t('c_personal.aur_people') }}</legend>
                     <label v-for="p in view.options.people" :key="p.id"><input v-model="picked.people[p.id]" type="checkbox"> {{ p.name }}</label>
+                </fieldset>
+                <!-- relationship-roles lane (W-0492): everyone the owner names with a word, read at each look. -->
+                <fieldset v-if="(view.options.relationships || []).length">
+                    <legend>{{ t('c_personal.rrl_tie_aur_legend') }}</legend>
+                    <label v-for="w in view.options.relationships" :key="w"><input v-model="picked.relationships[w]" type="checkbox"> {{ wordLabel(t, te, w) }}</label>
                 </fieldset>
                 <fieldset v-if="view.options.community || view.options.public">
                     <legend>{{ t('c_personal.aur_wider') }}</legend>

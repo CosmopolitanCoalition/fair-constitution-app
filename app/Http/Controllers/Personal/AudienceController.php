@@ -73,6 +73,8 @@ class AudienceController extends Controller
             'rings.*.ring' => 'required|in:'.implode(',', Audience::RINGS),
             'rings.*.ring_id' => 'nullable|uuid',
             'rings.*.guests' => 'nullable|boolean',
+            // relationship-roles lane (W-0492): the word of a relationship ring.
+            'rings.*.word' => 'nullable|string|max:60',
         ]);
         $this->ownDevice($r);
         $uid = (string) $r->user()->id;
