@@ -6665,5 +6665,9 @@
   "dbx_app_close": "Close",
   "dbx_app_cancel": "Cancel",
   "dbx_quick_hidden": "The top bar is hidden. Swipe down from the top edge to show it.",
-  "dbx_nav_hidden": "The bottom bar is hidden. Swipe up from the bottom edge to show it."
+  "dbx_nav_hidden": "The bottom bar is hidden. Swipe up from the bottom edge to show it.",
+  "vsn_title_hint": "Short sounds in place of spoken confirmations, and the wake words of each box.",
+  "bvc_title_hint": "The voice of each model the assistant uses.",
+  "amd_title_hint": "Screen layouts and primed words for each assistant mode.",
+  "wch_title_hint": "The things you asked the assistant to tell you about."
 }

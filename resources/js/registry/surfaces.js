@@ -122,6 +122,11 @@ const PAGE_ROWS = [
     { id: 'settings-notifications', label: 'Notifications', icon: 'flag', href: '/settings/notifications', area: 'settings', labelKey: 'c_personal.phn_nav' },
     // Lane notifier (W-0736): quiet hours, digest times, channels per priority and the record of the one notifier.
     { id: 'settings-notifier', label: 'Notifier', icon: 'flag', href: '/settings/notifier', area: 'settings', labelKey: 'c_personal.ntf_nav' },
+    // Fleet 12: voice sounds (W-0731), a voice per brain (W-0732), assistant modes (W-0733) and watches (W-0737).
+    { id: 'settings-voice-sounds', label: 'Voice sounds', icon: 'sliders', href: '/settings/voice-sounds', area: 'settings', labelKey: 'c_personal.vsn_title' },
+    { id: 'settings-assistant-voices', label: 'Assistant voices', icon: 'users', href: '/settings/assistant-voices', area: 'settings', labelKey: 'c_personal.bvc_title' },
+    { id: 'settings-assistant-modes', label: 'Assistant modes', icon: 'list-checks', href: '/settings/assistant-modes', area: 'settings', labelKey: 'c_personal.amd_title' },
+    { id: 'settings-watches', label: 'Watches', icon: 'flag', href: '/settings/watches', area: 'settings', labelKey: 'c_personal.wch_title' },
     { id: 'settings-sound', label: 'Sound and speakers', icon: 'play', href: '/settings/sound', area: 'settings', labelKey: 'c_personal.mdp_nav' },
     { id: 'device-settings', label: 'This device', icon: 'sliders', href: '/system/app', area: 'settings', labelKey: 'c_personal.set_nav_app' },
     { id: 'settings-boxes', label: 'My boxes', icon: 'building', href: '/settings/boxes', area: 'settings', labelKey: 'c_personal.nbx_nav' },
@@ -142,6 +147,7 @@ const PAGE_ROWS = [
     { id: 'node-media-worker', label: 'Media worker', icon: 'play', href: '/node/media-worker', area: 'mynode', labelKey: 'c_personal.mwk_title' },
     // Lane monitoring (W-0724, W-0739): Zabbix problems, UniFi devices and the topology tree.
     { id: 'machines', label: 'Machines and network', icon: 'sliders', href: '/machines', area: 'mynode', labelKey: 'c_personal.mon_title' },
+    { id: 'machines-graph', label: 'Graph', icon: 'sliders', href: '/machines/graph', area: 'mynode', labelKey: 'c_personal.nvc_title' },
     { id: 'node-assistant', label: 'Assistant', icon: 'message-square', href: '/node/assistant', area: 'mynode' },
     { id: 'node-assistant-start', label: 'Meet your assistant', icon: 'message-square', href: '/node/assistant/start', area: 'mynode', labelKey: 'c_personal.prg_node_assistant_start', sitemap: false },
     { id: 'node-assistant-shared', label: 'Assistant for everyone', icon: 'users', href: '/node/assistant/shared', area: 'mynode', labelKey: 'c_personal.afl_nav' },
@@ -156,6 +162,7 @@ const PAGE_ROWS = [
     { id: 'display-guest', label: 'Guest display', icon: 'user', href: '/display/guest', area: 'screens', labelKey: 'c_personal.prg_display_guest' },
     // Lane layouts-undo (W-0734): the screens of a display, a layout of tiles.
     { id: 'display-screens', label: 'Screens', icon: 'home', href: '/display/screens', area: 'screens', labelKey: 'c_personal.lay_title' },
+    { id: 'display-box', label: 'Display box', icon: 'sliders', href: '/display/box', area: 'screens', labelKey: 'c_personal.dbx_title' },
     { id: 'broadcast-send', label: 'Send a stream from another tool', icon: 'play', href: '/broadcasts/send', area: 'screens', labelKey: 'c_personal.prg_broadcast_send' },
     /* Pages a screen or a car opens by itself. A person does not pick them from a menu. */
     { id: 'device-pair', label: 'Connect this screen', icon: 'plus', href: '/pair', area: 'screens', labelKey: 'c_personal.prg_device_pair', sitemap: false },
@@ -382,6 +389,10 @@ const SETTINGS_MENU = [
     ['interfaces', 'settings-interfaces', 'ifc_nav'],
     ['notifications', 'settings-notifications', 'phn_nav'],
     ['notifier', 'settings-notifier', 'ntf_nav'],
+    ['watches', 'settings-watches', 'wch_title'],
+    ['voice-sounds', 'settings-voice-sounds', 'vsn_title'],
+    ['assistant-voices', 'settings-assistant-voices', 'bvc_title'],
+    ['assistant-modes', 'settings-assistant-modes', 'amd_title'],
     ['sound', 'settings-sound', 'mdp_nav'],
     ['app', 'device-settings', 'set_nav_app'],
     ['boxes', 'settings-boxes', 'nbx_nav'],
@@ -431,7 +442,7 @@ const JARVIS_MENU = [
         ['workspace-texts', '✉'], ['workspace-inbox', '✉'], ['workspace-contacts', '☺']]],
     ['plan', [['workspace-calendar', '▦'], ['workspace-tasks', '✓'], ['workspace-notes', '✎'], ['workspace-timers', '◷'], ['workspace-workouts', '◆']]],
     ['media', [['workspace-media', '▶'], ['workspace-music', '♪'], ['workspace-content', '✂']]],
-    ['system', [['node-health', '◔'], ['workspace-devices', '⌂'], ['workspace-pipelines', '⇄'], ['workspace-services', '⚙']]],
+    ['system', [['node-health', '◔'], ['workspace-devices', '⌂'], ['workspace-pipelines', '⇄'], ['workspace-services', '⚙'], ['machines', '▤'], ['display-screens', '▣'], ['display-box', '⏏']]],
 ];
 
 /* The tiles on the workspace home page. */
