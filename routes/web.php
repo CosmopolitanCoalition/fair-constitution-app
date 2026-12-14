@@ -1039,6 +1039,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/content/{id}/takes/{takes}', [$rr, 'accept'])->whereUuid('id')->whereUuid('takes')->middleware('throttle:30,1,rrc-accept')->name('workspace.content.takes.accept');
 });
 
+// Lane cuts-formats (W-0636): the cut page of a content project, and its files and caption files for the player. Read through the project's audience; cuts are queued on the project's job route.
+Route::middleware('auth')->group(function () {
+    $cc = \App\Http\Controllers\Personal\ContentCutsController::class;
+    Route::get('/workspace/content/{id}/cuts', [$cc, 'page'])->whereUuid('id')->name('workspace.content.cuts');
+    Route::get('/workspace/content/{id}/items/{item}/file', [$cc, 'file'])->whereUuid('id')->whereUuid('item')->middleware('throttle:600,1,cut-file')->name('workspace.content.items.file');
+    Route::get('/workspace/content/{id}/items/{item}/captions.vtt', [$cc, 'captions'])->whereUuid('id')->whereUuid('item')->middleware('throttle:240,1,cut-captions')->name('workspace.content.items.captions');
+});
+
 // Coverage instruments (design contracts: mockups/v3/shared/coverage.html,
 // coverage-ops.html). "For the build team" QA — public read (surface names +
 // route paths only, no user data). They cross-check the JS nav registry against

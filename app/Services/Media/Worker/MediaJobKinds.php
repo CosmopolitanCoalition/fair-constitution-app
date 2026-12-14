@@ -24,6 +24,13 @@ class MediaJobKinds
         'rec_thumbs' => Kinds\ThumbnailsJob::class,
     ];
 
+        // Lane cuts-formats (W-0636): cuts of a master, each with its captions cut to the same range.
+        'cut_clip' => Kinds\ClipCutJob::class,
+        'cut_vertical' => Kinds\VerticalCutJob::class,
+        'cut_square' => Kinds\SquareCutJob::class,
+        'cut_short' => Kinds\ShortCutJob::class,
+    ];
+
     /** @var array<string, class-string<MediaJobKind>> */
     private static array $extra = [];
 

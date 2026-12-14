@@ -104,6 +104,8 @@ onBeforeUnmount(() => clearInterval(timer));
     <PageScaffold :title="p.name">
         <template #intro>{{ t('c_personal.mwk_project_intro') }}</template>
         <p><Link href="/workspace/content">{{ t('c_personal.mwk_back_to_list') }}</Link></p>
+        <!-- Lane cuts-formats (W-0636): the cut page of the project. -->
+        <p><Link :href="`${base}/cuts`">{{ t('c_personal.cut_open_page') }}</Link></p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
         <p v-if="!p.has_folder" role="status" class="settings-notice">{{ p.owner_kind === 'person' ? t('c_personal.mwk_no_folder_person') : t('c_personal.mwk_no_folder_org') }}</p>
