@@ -298,6 +298,7 @@ class CommitteeController extends Controller
                 'by_kind'     => $committee->type_a_seats !== null
                     ? ['type_a' => (int) $committee->type_a_seats, 'type_b' => (int) $committee->type_b_seats]
                     : null,
+                'split_basis' => $this->splitBasis($committee),
                 'legislature' => [
                     'id'   => (string) $legislature->id,
                     'name' => ($legislature->jurisdiction?->name ?? '') . ' legislature',
@@ -535,6 +536,7 @@ class CommitteeController extends Controller
             'by_kind' => $committee->type_a_seats !== null
                 ? ['type_a' => (int) $committee->type_a_seats, 'type_b' => (int) $committee->type_b_seats]
                 : null,
+            'split_basis' => $this->splitBasis($committee),
             'created_by' => $creationVote !== null ? [
                 'vote_id' => (string) $creationVote->id,
                 'summary' => $this->voteSummaryLine($creationVote),
@@ -620,6 +622,22 @@ class CommitteeController extends Controller
                     : __(':p committee seat(s) ÷ :m serving member(s) = :base placement(s) each', ['p' => $p, 'm' => $m, 'base' => $base]))
                 : '—',
         ];
+    }
+
+    /**
+     * Lane committee-ratio: the two chamber counts a committee's split came
+     * from, or null for a one-chamber committee or an older row that did not
+     * record them.
+     *
+     * @return array{type_a: int, type_b: int}|null
+     */
+    private function splitBasis(Committee $committee): ?array
+    {
+        if ($committee->type_a_seats === null || $committee->split_basis_a === null || $committee->split_basis_b === null) {
+            return null;
+        }
+
+        return ['type_a' => (int) $committee->split_basis_a, 'type_b' => (int) $committee->split_basis_b];
     }
 
     private function myPreferences(?LegislatureMember $viewer, $prefRows): ?array

@@ -9715,5 +9715,8 @@
   "cen_subject_law": "Law",
   "cen_subject_referendum": "Referendum",
   "cen_subject_petition": "Petition",
-  "cen_subject_chamber_vote": "Chamber vote"
+  "cen_subject_chamber_vote": "Chamber vote",
+  "cmr_hint_seats": "In a two-chamber legislature, the committee seats are split between district members and panel members in the same proportion as the two chambers. Each share is rounded to the nearest whole seat. An exact half goes to the district side.",
+  "cmr_split_line": "This committee has {a} district members and {b} panel members. The split comes from the two chambers: {ca} district members and {cb} panel members.",
+  "cmr_split_line_unrecorded": "This committee has {a} district members and {b} panel members. The chamber counts for this split were not recorded."
 }

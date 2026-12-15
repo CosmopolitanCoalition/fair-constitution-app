@@ -178,6 +178,13 @@ function submitReport() {
                 </h2>
             </template>
 
+            <!-- Lane committee-ratio: the split and the two chamber counts it came from. -->
+            <p v-if="committee.by_kind" class="cc-small">
+                {{ committee.split_basis
+                    ? t('c_personal.cmr_split_line', { a: committee.by_kind.type_a, b: committee.by_kind.type_b, ca: committee.split_basis.type_a, cb: committee.split_basis.type_b })
+                    : t('c_personal.cmr_split_line_unrecorded', { a: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}
+            </p>
+
             <template v-if="committee.members.length">
                 <!-- compact seat strip — the flat .seat-dot family -->
                 <div class="cluster" aria-hidden="true" style="margin-block-end: var(--space-2)">

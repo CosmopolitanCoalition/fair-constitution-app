@@ -15,7 +15,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * via F-LEG-011 whole-house RCV.
  *
  * Bicameral kind split (Art. V §3 mirror): `type_a_seats`/`type_b_seats`
- * NULL = unicameral chamber (unsplit seats).
+ * NULL = unicameral chamber (unsplit seats). CommitteeService::kindSplit is
+ * the one method that computes the split. `split_basis_a`/`split_basis_b`
+ * hold the two chamber counts the split came from (NULL on older rows).
  */
 class Committee extends Model
 {
@@ -33,6 +35,9 @@ class Committee extends Model
         'seats',
         'type_a_seats',
         'type_b_seats',
+        // Lane committee-ratio: the two chamber counts the split came from.
+        'split_basis_a',
+        'split_basis_b',
         'created_by_vote_id',
         'created_by_law_id',
         'chair_member_id',
@@ -44,6 +49,8 @@ class Committee extends Model
         'seats'        => 'integer',
         'type_a_seats' => 'integer',
         'type_b_seats' => 'integer',
+        'split_basis_a' => 'integer',
+        'split_basis_b' => 'integer',
     ];
 
     public function legislature(): BelongsTo

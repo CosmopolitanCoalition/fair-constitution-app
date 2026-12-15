@@ -20,6 +20,7 @@ use App\Services\PublicRecordService;
 use App\Services\RoleService;
 use App\Services\VoteCountingService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -27,11 +28,11 @@ use Illuminate\Support\Str;
  * mirror), creation-on-adoption, chair/alternate whole-house RCV
  * (F-LEG-011), vacancy refill eligibility (WF-LEG-13).
  *
- * Bicameral committees mirror the chamber-kind ratio by largest-remainder
- * apportionment of `seats` over serving type_a : type_b, with each kind
- * ≥ 1 whenever seats ≥ 2 (per-kind dual agreement must never be vacuous
- * at committee stage — q-ledger #q7). San Marino (32a:9b), 5 seats →
- * 4a + 1b.
+ * Bicameral committees hold district and panel members in the same
+ * proportion as the two chambers hold serving members (kindSplit, the
+ * seat law, ruling committee-split-law 2026-12-14). San Marino (32a:9b),
+ * 5 seats → 4a + 1b. ConstitutionalValidator::assertCommitteeKindSplit
+ * still refuses a split that leaves one side empty at 2+ seats.
  *
  * Chair ballots are whole-house RCV chamber votes (votable = the
  * committee row); the engine auto-closes at full participation and its
@@ -133,8 +134,25 @@ class CommitteeService
     // =========================================================================
 
     /**
-     * Largest-remainder apportionment of committee seats over the serving
-     * kind ratio, floored at 1 per kind whenever seats ≥ 2.
+     * THE committee seat split of a two-chamber legislature (operator ruling
+     * committee-split-law, 2026-12-14). This is the one method that splits
+     * committee seats between district members (Type A) and panel members
+     * (Type B). Every caller reads it.
+     *
+     * The rule is the seat law, with no textbook method:
+     *  - The district side's share is its serving members over the sum of
+     *    both sides' serving members, times the committee seats.
+     *  - That share rounds to the nearest whole seat.
+     *  - The panel side gets the committee seats minus the district side, so
+     *    the two numbers always sum to the committee size exactly.
+     *  - Tie rule: an exact half rounds up, so the odd seat goes to the
+     *    district side.
+     *  - No floor is added. A side whose share rounds to zero gets zero.
+     *
+     * Integer arithmetic only: round(seats × a ÷ (a + b)) with half up is
+     * floor((2 × seats × a + (a + b)) ÷ (2 × (a + b))).
+     *
+     * A chamber ratio of 2 to 1 and a committee of 9 give 6 and 3.
      *
      * @return array{type_a: int, type_b: int}
      */
@@ -142,44 +160,33 @@ class CommitteeService
     {
         $total = $servingA + $servingB;
 
-        if ($seats < 1 || $servingA < 1 || $servingB < 1) {
+        if ($seats < 1 || $servingA < 0 || $servingB < 0 || $total < 1) {
             throw new ConstitutionalViolation(
-                __('Committee kind split requires seats ≥ 1 and serving members of both kinds.'),
+                __('A committee split needs at least one seat and at least one serving member.'),
                 'Art. V §3'
             );
         }
 
-        $quotaA = $seats * $servingA / $total;
-        $quotaB = $seats * $servingB / $total;
+        $a = intdiv(2 * $seats * $servingA + $total, 2 * $total);
+        $a = max(0, min($seats, $a));
 
-        $a = (int) floor($quotaA);
-        $b = (int) floor($quotaB);
+        return ['type_a' => $a, 'type_b' => $seats - $a];
+    }
 
-        if ($a + $b < $seats) {
-            // Exactly one seat remains (two bins): largest remainder takes
-            // it; ties resolve to the larger kind, then type_a (deterministic).
-            $remainderA = $quotaA - $a;
-            $remainderB = $quotaB - $b;
-
-            if ($remainderA > $remainderB || ($remainderA === $remainderB && $servingA >= $servingB)) {
-                $a++;
-            } else {
-                $b++;
-            }
+    /**
+     * The two chamber counts a committee split came from, as committee row
+     * columns. Returns an empty array when the committees table has no such
+     * columns (an older test fixture), so the row still writes.
+     *
+     * @return array<string, int>
+     */
+    public static function splitBasisColumns(int $servingA, int $servingB): array
+    {
+        if (! Schema::hasColumn('committees', 'split_basis_a')) {
+            return [];
         }
 
-        // Each kind ≥ 1 whenever the committee has 2+ seats (Art. V §3).
-        if ($seats >= 2) {
-            if ($a === 0) {
-                $a = 1;
-                $b = $seats - 1;
-            } elseif ($b === 0) {
-                $b = 1;
-                $a = $seats - 1;
-            }
-        }
-
-        return ['type_a' => $a, 'type_b' => $b];
+        return ['split_basis_a' => $servingA, 'split_basis_b' => $servingB];
     }
 
     // =========================================================================
@@ -209,6 +216,8 @@ class CommitteeService
 
         $bicameral = (int) $legislature->type_b_seats > 0;
         $split     = null;
+        $servingA  = null;
+        $servingB  = null;
 
         if ($bicameral) {
             [$servingA, $servingB] = $this->servingByKind($legislature);
@@ -221,11 +230,14 @@ class CommitteeService
             'legislature_id'        => $legislature->id,
             'proposal_kind'         => ChamberVoteProposal::KIND_COMMITTEE_CREATION,
             'payload'               => [
-                'name'         => $name,
-                'purpose'      => $purpose,
-                'seats'        => $seats,
-                'type_a_seats' => $split['type_a'] ?? null,
-                'type_b_seats' => $split['type_b'] ?? null,
+                'name'          => $name,
+                'purpose'       => $purpose,
+                'seats'         => $seats,
+                'type_a_seats'  => $split['type_a'] ?? null,
+                'type_b_seats'  => $split['type_b'] ?? null,
+                // The two chamber counts the split came from (shown on the page).
+                'split_basis_a' => $servingA,
+                'split_basis_b' => $servingB,
             ],
             'proposed_by_member_id' => $proposer->id,
             'status'                => ChamberVoteProposal::STATUS_OPEN,
@@ -277,9 +289,13 @@ class CommitteeService
 
         $bicameral = (int) $legislature->type_b_seats > 0;
         $split     = null;
+        $basis     = [];
         if ($bicameral) {
-            $split = self::kindSplit($seats, max(1, (int) $legislature->type_a_seats), max(1, (int) $legislature->type_b_seats));
+            $typeA = max(1, (int) $legislature->type_a_seats);
+            $typeB = max(1, (int) $legislature->type_b_seats);
+            $split = self::kindSplit($seats, $typeA, $typeB);
             ConstitutionalValidator::assertCommitteeKindSplit($seats, $split['type_a'], $split['type_b'], true);
+            $basis = self::splitBasisColumns($typeA, $typeB);
         }
 
         $committee = Committee::create([
@@ -291,7 +307,7 @@ class CommitteeService
             'type_b_seats'       => $split['type_b'] ?? null,
             'created_by_vote_id' => null,
             'status'             => Committee::STATUS_CREATED,
-        ]);
+        ] + $basis);
 
         $this->records->publish(
             kind: 'act',
@@ -342,8 +358,10 @@ class CommitteeService
         $bicameral      = (int) $legislature->type_b_seats > 0;
         $typeA          = max(1, (int) $legislature->type_a_seats);
         $typeB          = max(1, (int) $legislature->type_b_seats);
+        // Read once per batch so every inserted row carries the same keys.
+        $basis          = $bicameral ? self::splitBasisColumns($typeA, $typeB) : [];
 
-        return DB::transaction(function () use ($specs, $legislature, $legislatureId, $jurisdictionId, $bicameral, $typeA, $typeB) {
+        return DB::transaction(function () use ($specs, $legislature, $legislatureId, $jurisdictionId, $bicameral, $typeA, $typeB, $basis) {
             $now = now();
 
             $committeeRows = [];
@@ -380,7 +398,7 @@ class CommitteeService
                     'status'             => Committee::STATUS_CREATED,
                     'created_at'         => $now,
                     'updated_at'         => $now,
-                ];
+                ] + $basis;
 
                 $recordId = (string) Str::uuid7();
                 $title = sprintf('Committee created at founding: %s (%d seats)', $name, $seats);
@@ -447,6 +465,11 @@ class CommitteeService
     {
         $payload = (array) $proposal->payload;
 
+        // The chamber counts the proposal's split came from, when it has them.
+        $basis = isset($payload['split_basis_a'], $payload['split_basis_b'])
+            ? self::splitBasisColumns((int) $payload['split_basis_a'], (int) $payload['split_basis_b'])
+            : [];
+
         $committee = Committee::create([
             'legislature_id'     => $proposal->legislature_id,
             'name'               => (string) $payload['name'],
@@ -456,7 +479,7 @@ class CommitteeService
             'type_b_seats'       => $payload['type_b_seats'] ?? null,
             'created_by_vote_id' => $proposal->vote_id,
             'status'             => Committee::STATUS_CREATED,
-        ]);
+        ] + $basis);
 
         $legislature = $proposal->legislature()->firstOrFail();
 
