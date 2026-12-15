@@ -584,6 +584,14 @@ seats across all committees = the number of placements to fill.
    This preserves the proportional representation produced by the STV election
    while making committee assignment independent of any party/faction layer.
 
+**The seat law covers the committee split (operator ruling 2026-12-14, rubric `committee-split-law`).**
+A committee of a two-chamber legislature holds district members (Type A) and panel members
+(Type B) in the same proportion as the two chambers hold serving members. A chamber ratio of
+2 to 1 gives a committee ratio of 2 to 1. One method owns the split: each side's share is its
+serving members over the sum, rounded to nearest, and the two numbers sum to the committee
+size exactly. An exact half goes to the district side. The dual agreement of the two chambers
+in a vote is unchanged.
+
 ### Executive Types (Article III)
 - **Committee**: 5+ via PR-STV, equal voting power (UK model)
 - **Individual**: Single winner via RCV, top 4 runners-up as automatic advisors (US model)
