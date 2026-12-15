@@ -17,10 +17,25 @@ final class LightInstall
     /** The sentence every dormant community page shows. */
     public const SENTENCE = 'Hosting a community is dormant on this box. This box has little memory, so only your own tools and your household run here.';
 
-    /** True on a box the light installer set up. */
+    /** Lane satellite-node (travel-box-shape): the sentence on a satellite node. */
+    public const SATELLITE_SENTENCE = 'Hosting a community is dormant on this box. It is a satellite node: it runs your own tools and gets the rest from your main node.';
+
+    /** True on a box the light installer set up, and on a satellite node (lane satellite-node). */
     public static function active(): bool
     {
+        return self::lightProfile() || \App\Services\Satellite\NodeKind::isSatellite();
+    }
+
+    /** True on a box the light installer set up. */
+    public static function lightProfile(): bool
+    {
         return strtolower(trim((string) config('light_install.profile', 'full'))) === 'light';
+    }
+
+    /** The dormant sentence of this box: the light install one, or the satellite one (lane satellite-node). */
+    public static function sentence(): string
+    {
+        return ! self::lightProfile() && \App\Services\Satellite\NodeKind::isSatellite() ? self::SATELLITE_SENTENCE : self::SENTENCE;
     }
 
     /** The memory in whole GB the full install needs, rounded up, or null when the installer did not say. */
@@ -41,10 +56,19 @@ final class LightInstall
     {
         $dormant = self::active();
         $version = trim((string) config('light_install.version', ''));
+        // Lane satellite-node: a satellite wakes the community part by becoming a full node on its node page.
+        if ($dormant && ! self::lightProfile()) {
+            return [
+                'dormant' => true, 'sentence' => self::SATELLITE_SENTENCE, 'sentence_key' => 'sat_dormant_sentence', 'wake_gb' => null,
+                'version' => $version === '' ? null : $version,
+                'steps' => [['id' => 'sat_step_full', 'command' => null, 'href' => '/node/kind']],
+            ];
+        }
 
         return [
             'dormant' => $dormant,
             'sentence' => $dormant ? self::SENTENCE : '',
+            'sentence_key' => 'lin_sentence',
             'wake_gb' => self::wakeGb(),
             'version' => $version === '' ? null : $version,
             'steps' => $dormant ? [

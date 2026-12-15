@@ -21,7 +21,9 @@ class MeshHealthController extends Controller
 
     public function page(Request $r): Response
     {
-        return Inertia::render('Personal/MeshHealth', ['mesh' => $this->health->view(DisplaySession::operator($r))]);
+        return Inertia::render('Personal/MeshHealth', ['mesh' => $this->health->view(DisplaySession::operator($r)),
+            // Lane satellite-node (travel-box-shape): this node and the person's own boxes, each with its kind.
+            'own_nodes' => rescue(fn () => app(\App\Services\Satellite\OwnBox::class)->nodes($r->user()), [], false)]);
     }
 
     public function data(Request $r): JsonResponse

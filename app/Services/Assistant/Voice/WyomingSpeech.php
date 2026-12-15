@@ -46,11 +46,25 @@ class WyomingSpeech implements Synthesizer, Transcriber
 
     public function synthesize(string $text): array
     {
+        return $this->synthesizeVoice($text, null);
+    }
+
+    /**
+     * Lane satellite-node (W-0726): says the text with a named voice, or with the service's own voice when the name is null.
+     *
+     * @return array{pcm: string, rate: int, width: int, channels: int}
+     */
+    public function synthesizeVoice(string $text, ?string $voice): array
+    {
         $s = $this->open((string) config('assistant.voice.piper_host'), (int) config('assistant.voice.piper_port'));
         $pcm = '';
         $format = null;
         try {
-            $this->send($s, 'synthesize', ['text' => $text]);
+            $data = ['text' => $text];
+            if ($voice !== null && $voice !== '') {
+                $data['voice'] = ['name' => $voice];
+            }
+            $this->send($s, 'synthesize', $data);
             while (true) {
                 [$type, $data, $payload] = $this->read($s);
                 if ($type === null || $type === 'audio-stop') {

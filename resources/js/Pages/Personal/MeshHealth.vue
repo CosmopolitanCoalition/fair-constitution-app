@@ -7,6 +7,7 @@
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Link } from '@inertiajs/vue3'; // lane satellite-node
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -14,7 +15,8 @@ import NodeBlockPanel from '@/Components/Mesh/NodeBlockPanel.vue'; // lane node-
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
-const props = defineProps({ mesh: Object });
+// Lane satellite-node: own_nodes is this node and your own boxes, each with its kind.
+const props = defineProps({ mesh: Object, own_nodes: { type: Array, default: () => [] } });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const state = ref(props.mesh);
@@ -62,6 +64,20 @@ onBeforeUnmount(() => clearInterval(timer));
                 <Btn variant="primary" :disabled="busy" @click="retry(null)">{{ t('c_personal.mhl_retry_all') }}</Btn>
             </template>
             <p v-else class="muted">{{ t('c_personal.mhl_operator_only') }}</p>
+        </section>
+
+        <!-- Lane satellite-node (travel-box-shape): your own nodes, full or satellite. -->
+        <section v-if="own_nodes.length" class="app-setting-card" aria-labelledby="sat-own-nodes">
+            <h3 id="sat-own-nodes">{{ t('c_personal.sat_nodes_title') }}</h3>
+            <ul>
+                <li v-for="o in own_nodes" :key="o.link_id || 'here'">
+                    <strong>{{ o.name }}</strong>
+                    <StatusBadge :tone="o.kind === 'satellite' ? 'info' : 'success'">{{ o.kind === 'satellite' ? t('c_personal.sat_kind_satellite') : t('c_personal.sat_kind_full') }}</StatusBadge>
+                    <span v-if="o.here" class="muted"> {{ t('c_personal.sat_this_box') }}</span>
+                    <span v-if="!o.active" class="muted"> {{ t('c_personal.sat_link_ended') }}</span>
+                </li>
+            </ul>
+            <p><Link href="/node/kind">{{ t('c_personal.sat_open_kind') }}</Link></p>
         </section>
 
         <p v-if="state.ready && state.nodes.length === 0" class="muted">{{ t('c_personal.mhl_no_nodes') }}</p>

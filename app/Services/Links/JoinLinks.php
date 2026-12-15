@@ -75,8 +75,9 @@ class JoinLinks
      * goes to that node.
      *
      * @param  list<string>  $scopes
+     * @param  bool  $ownBox  lane satellite-node: the request asks the person's main node to take this box as the person's own box
      */
-    public function send(User $by, string $kind, ?string $peerId, string $targetRef, array $scopes, ?string $message): ?string
+    public function send(User $by, string $kind, ?string $peerId, string $targetRef, array $scopes, ?string $message, bool $ownBox = false): ?string
     {
         if (! $this->ready()) {
             return 'This node is not ready for join requests yet.';
@@ -97,7 +98,7 @@ class JoinLinks
 
         return $peerId === null || $peerId === ''
             ? $this->sendLocal($by, $kind, $targetRef, $scopes, $message)
-            : $this->sendRemote($by, $kind, $peerId, $targetRef, $scopes, $message);
+            : $this->sendRemote($by, $kind, $peerId, $targetRef, $scopes, $message, $ownBox);
     }
 
     private function sendLocal(User $by, string $kind, string $targetRef, array $scopes, ?string $message): ?string
@@ -142,7 +143,7 @@ class JoinLinks
         return null;
     }
 
-    private function sendRemote(User $by, string $kind, string $peerId, string $targetRef, array $scopes, ?string $message): ?string
+    private function sendRemote(User $by, string $kind, string $peerId, string $targetRef, array $scopes, ?string $message, bool $ownBox = false): ?string
     {
         if (! $this->federationOn()) {
             return 'Links to other nodes are switched off on this node.';
@@ -178,6 +179,10 @@ class JoinLinks
             'created_at' => now(), 'updated_at' => now(),
         ]);
         $this->record($id, 'sent', $by, null, ['kind' => $kind, 'scopes' => $scopes, 'to_server_id' => $server]);
+        // Lane satellite-node (W-0723): a request for the person's own box carries that mark before it is sent.
+        if ($ownBox && $kind === 'person') {
+            app(\App\Services\Satellite\OwnBox::class)->stampRequest($id);
+        }
         $this->deliverRequestRow($id);
 
         // The other node may have answered that it holds no such target.
@@ -263,6 +268,10 @@ class JoinLinks
         }
         if ($remote) {
             $this->deliverRequestRow((string) $row->id);
+        }
+        // Lane satellite-node (W-0723): one approval of an own box sets own-sync, media streaming and the voice relay.
+        if ($approve) {
+            app(\App\Services\Satellite\OwnBox::class)->afterApproval($by, $row);
         }
 
         return null;
@@ -512,6 +521,8 @@ class JoinLinks
             return [200, ['state' => 'pending']];
         }
         $this->record($wire, 'received', null, $server, ['kind' => $kind, 'scopes' => $scopes, 'requester_name' => $who]);
+        // Lane satellite-node (W-0723): a request from a box of the same person keeps its own-box mark.
+        app(\App\Services\Satellite\OwnBox::class)->markIncoming($newId, $body);
         // join-approval lane (W-0615): a body set to accept with no approval accepts the request at once and tells the other node.
         if (app(JoinApproval::class)->acceptIfOpen($newId, true)) {
             return [200, ['state' => 'approved']];
@@ -557,6 +568,10 @@ class JoinLinks
         });
         if ($done) {
             $this->record($wire, $approve ? 'approved' : 'refused', null, $server, ['scopes' => $granted, 'decided_by_name' => $by]);
+            // Lane satellite-node (W-0723): the main node took this box as the person's own box.
+            if ($approve) {
+                app(\App\Services\Satellite\OwnBox::class)->afterRemoteDecision($row, $body);
+            }
         }
 
         return [200, ['state' => $approve ? 'approved' : 'refused']];
@@ -649,6 +664,8 @@ class JoinLinks
         if ($payload === null) {
             return false;
         }
+        // Lane satellite-node (W-0723): a request or decision about an own box carries its mark and the node kind.
+        $payload += app(\App\Services\Satellite\OwnBox::class)->wire($row);
         $answer = $this->tell((string) $row->peer_server_id, $payload);
         if ($answer === null) {
             return $this->later('join_requests', $id);

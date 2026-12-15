@@ -227,6 +227,9 @@ Route::post('/node-copy', [\App\Http\Controllers\Federation\NodeCopyController::
 // Lane home-shares (W-0723) - another node of the same person sends its changed calendar or task items under a person link and a sync grant, and gets this node's changed items back. A message that arrives twice changes nothing.
 Route::post('/own-sync', [\App\Http\Controllers\Federation\OwnSyncController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:120,1,jv-hsh-own-sync']);
+// Lane satellite-node (W-0726) - a satellite node of the same person sends a spoken request or asks for the speech of an answer, under its own-box link and the grant to call the assistant.
+Route::post('/voice-relay', [\App\Http\Controllers\Federation\VoiceRelayController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,sat-voice-relay']);
 // authority-handover lane (W-0690) - a pinned peer asks for one place, or the holder answers, sends the place and its sealed election keys, or undoes the handover. A message that arrives twice changes nothing.
 Route::post('/authority-handover', [\App\Http\Controllers\Federation\AuthorityHandoverController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,ahv-wire']);

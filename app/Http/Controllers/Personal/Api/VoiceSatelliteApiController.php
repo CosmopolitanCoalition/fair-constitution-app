@@ -69,6 +69,13 @@ class VoiceSatelliteApiController extends Controller
         ]);
         $audio = $this->satellite->take($this->keyId($request), $data['utterance']);
         abort_if($audio === null, 410, 'The audio of this request is gone. Say it again.');
+        // Lane satellite-node (W-0726): a satellite node that cannot process speech sends it to the person's main node.
+        if (\App\Services\Satellite\VoiceRelay::sendsToMain()) {
+            $answer = app(\App\Services\Satellite\VoiceRelay::class)->turn($request->user(), $audio, array_intersect_key($data, array_flip(['session', 'tz', 'history', 'wakeless'])));
+            unset($audio);
+
+            return response()->json($answer + ['heard' => '']);
+        }
         try {
             $heard = $this->satellite->transcribe($audio['pcm'], $audio['rate']);
         } catch (\Throwable $e) {
@@ -105,9 +112,19 @@ class VoiceSatelliteApiController extends Controller
     {
         $this->device($request);
         $b = $this->satellite->bounds();
-        $d = $request->validate(['text' => ['required', 'string', 'max:'.$b['speak_max_chars']]]);
+        // Lane satellite-node (W-0726): the board may name the voice of the brain that answered.
+        $d = $request->validate(['text' => ['required', 'string', 'max:'.$b['speak_max_chars']], 'voice' => ['nullable', 'string', 'regex:'.\App\Services\Satellite\VoiceRelay::VOICE_NAME]]);
+        $voice = isset($d['voice']) && $d['voice'] !== '' ? (string) $d['voice'] : null;
+        if (\App\Services\Satellite\VoiceRelay::sendsToMain()) {
+            $wav = app(\App\Services\Satellite\VoiceRelay::class)->speak($request->user(), trim($d['text']), $voice);
+            if ($wav === null) {
+                return response(json_encode(['fault' => 'node_down', 'message' => VoiceFailures::sentence('node_down')]), 503, ['Content-Type' => 'application/json']);
+            }
+
+            return response($wav, 200, ['Content-Type' => 'audio/wav', 'Cache-Control' => 'no-store']);
+        }
         try {
-            $wav = $this->satellite->speak(trim($d['text']));
+            $wav = $this->satellite->speak(trim($d['text']), $voice);
         } catch (\Throwable $e) {
             report($e);
 

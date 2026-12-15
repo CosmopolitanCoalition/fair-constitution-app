@@ -85,6 +85,10 @@ class OwnSync
         if ($link->status !== 'active') {
             return 'This link has ended. Ask for a new link first.';
         }
+        // Lane satellite-node (W-0723): own-sync runs only between two nodes of the same person.
+        if (! \App\Services\Satellite\OwnBox::ready() || ! \App\Services\Satellite\OwnBox::isOwnBox($link)) {
+            return 'This link is not to your own box. Join your box to your main node as your own box first.';
+        }
         $peer = FederationPeer::query()->where('server_id', $link->peer_server_id)->first();
         if ($peer === null || ! $peer->isTrusted() || (string) $peer->url === '') {
             return 'This node cannot reach your other node now.';
@@ -176,6 +180,10 @@ class OwnSync
         $owner = $link !== null ? $this->ownerOf($link) : null;
         if ($link === null || $owner === null || $link->status !== 'active') {
             return [403, ['state' => 'no_link']];
+        }
+        // Lane satellite-node (W-0723): only a link between two nodes of the same person carries a sync.
+        if (! \App\Services\Satellite\OwnBox::ready() || ! \App\Services\Satellite\OwnBox::isOwnBox($link)) {
+            return [403, ['state' => 'not_own_box']];
         }
         if (! $this->stores->has($store) || ! app(JoinLinks::class)->allows((string) $link->id, OwnSyncStores::STORES[$store]['scope'])) {
             return [403, ['state' => 'not_covered']];
@@ -277,7 +285,11 @@ class OwnSync
             return [];
         }
         $me = (string) $by->id;
-        $rows = DB::table('peer_links')->where('kind', 'person')->whereIn('direction', self::DIRECTIONS)
+        // Lane satellite-node (W-0723): only the links to the person's own boxes are listed.
+        if (! \App\Services\Satellite\OwnBox::ready()) {
+            return [];
+        }
+        $rows = DB::table('peer_links')->where('kind', 'person')->where('own_box', true)->whereIn('direction', self::DIRECTIONS)
             ->where(fn ($q) => $q->where(fn ($w) => $w->where('direction', 'outgoing')->where('requester_user_id', $me))
                 ->orWhere(fn ($w) => $w->where('direction', 'incoming')->where('target_id', $me)))
             ->orderByDesc('created_at')->limit(50)->get();

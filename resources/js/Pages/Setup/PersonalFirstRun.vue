@@ -33,6 +33,8 @@ const props = defineProps({
     kits_on: { type: Array, default: () => [] },
     // first-run-links (W-0612): the name other nodes see, and whether links are on.
     links: { type: Object, default: () => ({ available: false, name: null, saved: false, on: false }) },
+    // Lane satellite-node (travel-box-shape): full or satellite.
+    node_kind: { type: String, default: 'full' },
 })
 
 const busy = ref(false)
@@ -72,7 +74,9 @@ const justMe = computed(() => uses.value.length === 0)
 function toggleUse(kit) {
     uses.value = uses.value.includes(kit) ? uses.value.filter(k => k !== kit) : [...uses.value, kit]
 }
-const savePurpose = () => send('purpose', { uses: uses.value, community: community.value })
+// Lane satellite-node (travel-box-shape): a satellite node is a light box of yours that gets the rest from your main node. It hosts no community.
+const satellite = ref(props.node_kind === 'satellite')
+const savePurpose = () => send('purpose', { uses: uses.value, community: satellite.value ? false : community.value, node_kind: satellite.value ? 'satellite' : 'full' })
 
 // Step 2 - the check. Sizes are shown in gigabytes with one decimal.
 const gb = bytes => (bytes == null ? t('c_personal.fno_unknown') : t('c_personal.fno_gb', { n: number(bytes / 1073741824, { maximumFractionDigits: 1 }) }))
@@ -151,7 +155,17 @@ const nextSteps = [
                 </button>
             </div>
 
+            <!-- Lane satellite-node: a light box of yours, for example in a car or behind a TV. -->
             <label class="flex items-start gap-3 mt-6 bg-gray-900 border rounded-xl p-5 cursor-pointer"
+                :class="satellite ? 'border-sky-600' : 'border-gray-800'">
+                <input v-model="satellite" type="checkbox" class="mt-1" />
+                <span>
+                    <span class="block text-white font-semibold">{{ t('c_personal.sat_first_run_label') }}</span>
+                    <span class="block text-gray-400 text-sm">{{ t('c_personal.sat_first_run_note') }}</span>
+                </span>
+            </label>
+
+            <label v-if="!satellite" class="flex items-start gap-3 mt-6 bg-gray-900 border rounded-xl p-5 cursor-pointer"
                 :class="community ? 'border-sky-600' : 'border-gray-800'">
                 <input v-model="community" type="checkbox" class="mt-1" />
                 <span>
@@ -159,7 +173,7 @@ const nextSteps = [
                     <span class="block text-gray-400 text-sm">{{ t('c_personal.fno_use_community_note') }}</span>
                 </span>
             </label>
-            <p class="text-gray-500 text-sm mt-3">{{ community ? t('c_personal.fno_path_community') : t('c_personal.fno_path_personal') }}</p>
+            <p class="text-gray-500 text-sm mt-3">{{ community && !satellite ? t('c_personal.fno_path_community') : t('c_personal.fno_path_personal') }}</p>
 
             <button type="button" :disabled="busy" @click="savePurpose"
                 class="mt-6 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-md">

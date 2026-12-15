@@ -124,6 +124,8 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/node-copy', 'pinned', 'Sealed chunks this node cannot open, under a link that allows storage, in the space the operator set. Throttled.'],
         // Lane home-shares (W-0723): calendar and task sync between two nodes of one person.
         ['POST', '/api/federation/own-sync', 'pinned', 'Person link and sync grant for the exact store. Bounded items. Twice changes nothing. Throttled.'],
+        // Lane satellite-node (W-0726): the voice relay of a satellite node of the same person.
+        ['POST', '/api/federation/voice-relay', 'pinned', 'Own-box person link and the grant to call the assistant. Bounded audio and text. Throttled.'],
         // lane authority-handover (W-0690)
         ['POST', '/api/federation/authority-handover', 'pinned', 'One place under a community link. Twice changes nothing. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],

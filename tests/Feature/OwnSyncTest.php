@@ -104,10 +104,10 @@ class OwnSyncTest extends TestCase
         $scopes = json_encode(['calendar', 'datastore']);
         DB::table('peer_links')->insert(['id' => $this->linkA, 'wire_id' => $this->wire, 'join_request_id' => (string) Str::uuid(), 'direction' => 'incoming', 'kind' => 'person',
             'target_id' => $this->annA->id, 'target_label' => 'Ann', 'requester_user_id' => null, 'requester_name' => 'Ann', 'peer_server_id' => $this->b['server_id'],
-            'peer_name' => 'Car box', 'scopes' => $scopes, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+            'peer_name' => 'Car box', 'scopes' => $scopes, 'status' => 'active', 'own_box' => true, 'created_at' => now(), 'updated_at' => now()]);
         $this->onB(fn () => DB::table('peer_links')->insert(['id' => $this->linkB, 'wire_id' => $this->wire, 'join_request_id' => (string) Str::uuid(), 'direction' => 'outgoing',
             'kind' => 'person', 'target_id' => null, 'target_label' => 'ann@home.example.test', 'requester_user_id' => $this->annB, 'requester_name' => 'Ann',
-            'peer_server_id' => $this->aServer, 'peer_name' => 'Home box', 'scopes' => $scopes, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]));
+            'peer_server_id' => $this->aServer, 'peer_name' => 'Home box', 'scopes' => $scopes, 'status' => 'active', 'own_box' => true, 'created_at' => now(), 'updated_at' => now()]));
 
         // Node B runs the same code with its own identity and its own client.
         $identity = new class($this->b['server_id'], $this->b['public'], $this->b['secret']) extends InstanceIdentityService
@@ -240,11 +240,13 @@ class OwnSyncTest extends TestCase
         }
         $migrations = ['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households',
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_26_120000_peer_contact_times', '2027_01_07_170000_create_folder_shares_and_own_sync'];
+        // Lane satellite-node (W-0723): own-sync runs only over an own-box link; the column comes from this lane's migration.
+        $after = ['2027_01_08_130000_satellite_node'];
         if ($isA) {
             $migrations = array_merge($migrations, ['2026_12_14_100000_household_decision_rule_and_successor', '2026_12_15_110000_household_relationship_roles_and_link_invites',
                 '2026_12_18_110000_create_consent_ledger', '2026_12_25_160000_join_approval', '2027_01_05_130000_create_peer_refusals']);
         }
-        foreach ($migrations as $m) {
+        foreach (array_merge($migrations, $after) as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
     }
