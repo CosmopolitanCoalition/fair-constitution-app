@@ -44,6 +44,7 @@ import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane p
 import GroupContactLink from '@/Components/Personal/GroupContactLink.vue'; // lane place-links: the organization's contact list
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import SelectionIdentity from '@/Components/Ui/SelectionIdentity.vue';
+import CivicEndorsementsGiven from '@/Components/Civic/CivicEndorsementsGiven.vue'; // lane civic-endorse (W-0700)
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -679,6 +680,8 @@ const documentColumns = [
             <p v-else class="gloss">{{ t('c_institutions.org_detail.no_endorsements', 'No endorsements granted yet.') }}</p>
             <p v-if="endorseNotice" role="status">{{ endorseNotice }}</p>
             <p v-if="endorseError" role="alert">{{ endorseError }}</p>
+            <!-- Lane civic-endorse (W-0700): the bills, laws and votes this organization endorses. -->
+            <CivicEndorsementsGiven endorser-type="organization" :endorser-id="organization.id" />
         </Card>
 
         <!-- ============================================ job board ======= -->

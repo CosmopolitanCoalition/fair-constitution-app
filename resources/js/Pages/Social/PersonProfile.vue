@@ -39,6 +39,7 @@ import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import OfficeHistory from '@/Components/Social/OfficeHistory.vue';
 import CandidacyEndorsements from '@/Components/Social/CandidacyEndorsements.vue';
 import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
+import CivicEndorsementsGiven from '@/Components/Civic/CivicEndorsementsGiven.vue'; // lane civic-endorse (W-0700)
 
 defineOptions({ layout: AppShellV2 });
 
@@ -515,6 +516,8 @@ function submitWithdrawEndorsement() {
                     <HistoryPager :pages="endorsementsGiven.pages" :first="endorsementsGiven.pages.first" :only="['endorsementsGiven']"
                         cursor-key="endorsement_given_cursor" :label="t('c_gap_civic_social.person_profile.endorsements_given_pages', 'Endorsements given pages')" />
                 </template>
+                <!-- Lane civic-endorse (W-0700): the bills, laws and votes this person endorses. -->
+                <CivicEndorsementsGiven endorser-type="user" :endorser-id="person.id" />
 
                 <p class="citation" style="margin-block-start: var(--space-2)">
                     {{ t('c_gap_civic_social.person_profile.participation_public', 'Participation is public; ballot choices are secret. The record can only ever be added to — never quietly edited · Art. II §2') }}

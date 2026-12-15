@@ -25,6 +25,7 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
+import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue'; // lane civic-endorse (W-0700)
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -275,6 +276,8 @@ const ORIGIN_LABELS = {
                         </span>
                         <a v-if="item.election" :href="item.election.href" class="citation">{{ item.election.label }} →</a>
                     </div>
+                    <!-- Lane civic-endorse (W-0700): public endorsements of this question. -->
+                    <CivicEndorsements kind="referendum" :subject-id="item.id" collapsed />
                 </Card>
             </div>
             <p v-else class="cc-small gloss">{{ t('c_legislature_pages_b.referendums.nothing_queued', 'Nothing queued — a delegated or petition-validated question rides the next jurisdiction-wide ballot.') }}</p>
@@ -362,6 +365,8 @@ const ORIGIN_LABELS = {
                             @click="submitModify(row)"
                         >{{ t('c_legislature_pages_b.referendums.file_modification', 'File modification vote (F-LEG-034)') }}</Btn>
                     </div>
+                    <!-- Lane civic-endorse (W-0700): public endorsements of this question. -->
+                    <CivicEndorsements kind="referendum" :subject-id="row.id" collapsed />
                 </div>
             </div>
             <p v-else class="cc-small gloss">{{ t('c_legislature_pages_b.referendums.no_resolved', 'No questions have resolved yet.') }}</p>
