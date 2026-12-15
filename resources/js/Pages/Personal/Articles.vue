@@ -44,7 +44,11 @@ async function create() {
 
 /* The article being edited: a copy, saved with "Save". */
 const editing = ref(null);
-function open(article) { editing.value = copy(article); }
+function open(article) {
+    editing.value = copy(article);
+    // Lane age-and-article: the community select shows the community a publish goes to.
+    communityChoice.value = state.value.audiences?.communities?.[0]?.id || '';
+}
 async function pick(id) { const j = await request(`/settings/articles/${id}`); if (j) open(j); }
 const base = computed(() => (editing.value ? `/settings/articles/${editing.value.id}` : ''));
 const isOrg = computed(() => editing.value?.writer?.type === 'organization');
@@ -103,7 +107,7 @@ const communities = computed(() => state.value.audiences?.communities || []);
 const scopeLabel = (s) => t(s === 'community' ? 'c_personal.aaa_art_scope_community' : `c_personal.lpo_scope_${s}`);
 async function publishToCommunity() {
     notice.value = '';
-    const ref_ = communityChoice.value || communities.value[0]?.id;
+    const ref_ = communityChoice.value;
     if (!ref_ || !window.confirm(t('c_personal.aaa_art_confirm'))) return;
     const j = await request(`${base.value}/publish`, 'POST', { scope: 'community', scope_ref: ref_, confirm_fixed: true });
     if (j) { open(j); notice.value = t('c_personal.aaa_art_published_community'); await reload(); }
