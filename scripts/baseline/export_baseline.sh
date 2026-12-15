@@ -16,7 +16,7 @@ say "EXPORT start: $(wc -l < "$SPEC") tables, snapshot $SNAP, $LANES lanes"
 one() {
   local n=$1 t=$2 q=$4 s0 rows bytes rc
   s0=$(date +%s)
-  docker exec -e PGOPTIONS="-c statement_timeout=0" fc_postgres psql -U fc_user -d "$SRC" -v ON_ERROR_STOP=1 -q -c "BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY; SET TRANSACTION SNAPSHOT '$SNAP'; COPY ($q) TO STDOUT; COMMIT;" \
+  docker exec -e PGOPTIONS="-c statement_timeout=0 -c enable_nestloop=off -c enable_mergejoin=off -c enable_indexscan=off -c enable_indexonlyscan=off -c enable_bitmapscan=off -c work_mem=256MB" fc_postgres psql -U fc_user -d "$SRC" -v ON_ERROR_STOP=1 -q -c "BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY; SET TRANSACTION SNAPSHOT '$SNAP'; COPY ($q) TO STDOUT; COMMIT;" \
     | tee >(wc -l > "$B/done/$t.rows") | zstd -3 -T2 -q > "$OUT/${n}_$t.copy.zst.part"; rc=$?
   if [ $rc -eq 0 ]; then
     mv "$OUT/${n}_$t.copy.zst.part" "$OUT/${n}_$t.copy.zst"; sleep 1
