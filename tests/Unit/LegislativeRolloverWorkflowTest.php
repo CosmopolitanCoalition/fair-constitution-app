@@ -81,6 +81,10 @@ final class LegislativeRolloverWorkflowTest extends TestCase
         $referendums->shouldReceive('releaseShields')->andReturn(0);
         $this->app->instance(AuditService::class, $audit);
         $this->app->instance(SettingsResolver::class, $settings);
+        // The meeting clock armed at certification has its own tests; the clock registry is not in this fixture.
+        $sessions = Mockery::mock(\App\Services\SessionService::class);
+        $sessions->shouldReceive('armInitialMeetingClock')->andReturnNull();
+        $this->app->instance(\App\Services\SessionService::class, $sessions);
         $this->app->instance(ReferendumService::class, $referendums);
         $this->service = new CertificationService($audit, new ClockService($audit, $settings), $settings, $lifecycle, app(RoleService::class));
         $this->seedOutgoing();
