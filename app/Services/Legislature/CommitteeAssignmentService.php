@@ -9,6 +9,7 @@ use App\Models\CommitteeSeat;
 use App\Models\Legislature;
 use App\Models\LegislatureMember;
 use App\Services\AuditService;
+use App\Services\ConstitutionalValidator;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -327,17 +328,26 @@ class CommitteeAssignmentService
 
         $bicameral = (int) $legislature->type_b_seats > 0;
 
+        $memberRows = LegislatureMember::query()
+            ->where('legislature_id', $legislature->id)
+            ->current()
+            ->get();
+
+        if ($bicameral) {
+            $this->resplitUnseated(
+                $legislature,
+                $committees,
+                $memberRows->filter(fn (LegislatureMember $m) => $m->seatKind() === 'type_a')->count(),
+                $memberRows->filter(fn (LegislatureMember $m) => $m->seatKind() === 'type_b')->count(),
+            );
+        }
+
         $committeeInput = [];
         foreach ($committees as $committee) {
             $committeeInput[(string) $committee->id] = $bicameral
                 ? ['type_a' => (int) $committee->type_a_seats, 'type_b' => (int) $committee->type_b_seats]
                 : ['all' => (int) $committee->seats];
         }
-
-        $memberRows = LegislatureMember::query()
-            ->where('legislature_id', $legislature->id)
-            ->current()
-            ->get();
 
         $memberInput = [];
         foreach ($memberRows as $member) {
@@ -414,6 +424,41 @@ class CommitteeAssignmentService
                 'exhaustion'     => $result['exhaustion'],
             ];
         });
+    }
+
+    /**
+     * Lane committee-ratio (ruling committee-split-law, 2026-12-14): before a
+     * committee is assigned, its split between district and panel members is
+     * computed again from the two chambers' serving members, by the one
+     * method CommitteeService::kindSplit. Only a committee that is `created`
+     * and holds no live seat is touched. A seated committee keeps its split
+     * and its members. A one-chamber legislature is not touched.
+     *
+     * @param  iterable<int, Committee>  $committees
+     */
+    public function resplitUnseated(Legislature $legislature, iterable $committees, int $servingA, int $servingB): void
+    {
+        if ((int) $legislature->type_b_seats <= 0 || $servingA + $servingB < 1) {
+            return;
+        }
+
+        foreach ($committees as $committee) {
+            if ($committee->status !== Committee::STATUS_CREATED) {
+                continue;
+            }
+            if (CommitteeSeat::query()->where('committee_id', $committee->id)->live()->exists()) {
+                continue;
+            }
+
+            $seats = (int) $committee->seats;
+            $split = CommitteeService::kindSplit($seats, $servingA, $servingB);
+            ConstitutionalValidator::assertCommitteeKindSplit($seats, $split['type_a'], $split['type_b'], true);
+
+            $committee->forceFill([
+                'type_a_seats' => $split['type_a'],
+                'type_b_seats' => $split['type_b'],
+            ] + CommitteeService::splitBasisColumns($servingA, $servingB))->save();
+        }
     }
 
     /**

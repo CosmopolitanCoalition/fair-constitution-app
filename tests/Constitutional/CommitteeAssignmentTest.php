@@ -17,8 +17,9 @@ use PHPUnit\Framework\TestCase;
  *    losers' next preference honored within the same pass;
  *  - extras (P mod M) go to the highest shares;
  *  - bicameral kind-ratio mirroring (Art. V §3): per-kind partitions +
- *    the largest-remainder kind split (San Marino 32a:9b, 5 seats →
- *    4a+1b), each kind ≥ 1 at seats ≥ 2;
+ *    the seat-law kind split (ruling committee-split-law 2026-12-14:
+ *    nearest rounding, exact half to the district side, no floor; San
+ *    Marino 32a:9b, 5 seats → 4a+1b);
  *  - exhaustion guard: an exhausted list places on the most-open
  *    committee with rank NULL;
  *  - determinism: identical input → identical output, byte for byte.
@@ -247,12 +248,12 @@ class CommitteeAssignmentTest extends TestCase
         $this->assertSame(['type_a' => 4, 'type_b' => 1], CommitteeService::kindSplit(5, 32, 9));
     }
 
-    public function test_kind_split_floors_each_kind_at_one_when_seats_at_least_two(): void
+    public function test_kind_split_adds_no_floor_when_a_share_rounds_to_zero(): void
     {
-        // 2 seats over 40:1 — largest remainder would give 2a + 0b; the
-        // Art. V §3 floor forces 1a + 1b (per-kind dual agreement must
-        // never be vacuous at committee stage, q7).
-        $this->assertSame(['type_a' => 1, 'type_b' => 1], CommitteeService::kindSplit(2, 40, 1));
+        // 2 seats over 40:1. The panel share is 2 × 1/41, which rounds to 0.
+        // Ruling committee-split-law (2026-12-14): the seat law adds no floor.
+        // The PROTECTED validator decides whether such a committee may exist.
+        $this->assertSame(['type_a' => 2, 'type_b' => 0], CommitteeService::kindSplit(2, 40, 1));
     }
 
     public function test_kind_split_totals_always_match_seats(): void
@@ -261,11 +262,6 @@ class CommitteeAssignmentTest extends TestCase
             $split = CommitteeService::kindSplit($seats, $a, $b);
 
             $this->assertSame($seats, $split['type_a'] + $split['type_b'], "split of {$seats} over {$a}:{$b}");
-
-            if ($seats >= 2) {
-                $this->assertGreaterThanOrEqual(1, $split['type_a']);
-                $this->assertGreaterThanOrEqual(1, $split['type_b']);
-            }
         }
     }
 }

@@ -219,7 +219,7 @@ const STATUS_TONES = { created: 'info', seated: 'success', dissolved: 'neutral' 
             <Field
                 :label="t('c_legislature_pages.committees.field_seats', 'Seats')"
                 :hint="bicameral
-                    ? t('c_legislature_pages.committees.hint_seats_bicameral', 'Bicameral committees mirror the chamber-kind ratio — largest remainder over serving type A : type B, each kind ≥ 1 at 2+ seats · Art. V §3.')
+                    ? t('c_personal.cmr_hint_seats')
                     : t('c_legislature_pages.committees.hint_seats', 'The committee exists only when the supermajority vote adopts (Art. II §4).')"
                 :error="createForm.errors.seats"
                 required
@@ -372,6 +372,13 @@ const STATUS_TONES = { created: 'info', seated: 'success', dissolved: 'neutral' 
                             {{ t('c_legislature_pages.committees.reg_bills', { n: committee.bills_count }) }}
                         </span>
                     </div>
+
+                    <!-- Lane committee-ratio: the split and the two chamber counts it came from. -->
+                    <p v-if="committee.by_kind" class="cc-small">
+                        {{ committee.split_basis
+                            ? t('c_personal.cmr_split_line', { a: committee.by_kind.type_a, b: committee.by_kind.type_b, ca: committee.split_basis.type_a, cb: committee.split_basis.type_b })
+                            : t('c_personal.cmr_split_line_unrecorded', { a: committee.by_kind.type_a, b: committee.by_kind.type_b }) }}
+                    </p>
 
                     <p v-if="committee.purpose" class="cc-small">{{ committee.purpose }}</p>
 

@@ -11,10 +11,11 @@ use App\Services\Legislature\CommitteeService;
  * F-LEG-009 — Committee Creation Act (chamber ops §C.2).
  *
  * Opens a SUPERMAJORITY chamber vote (vote_type committee_create) on a
- * proposal `{name, purpose, seats}`. Bicameral chambers mirror the
- * chamber-kind ratio (Art. V §3 — largest remainder over serving a:b,
- * each kind ≥ 1 at seats ≥ 2; PROTECTED kind-split rule). The committee
- * row is created only on adoption (vote-engine dispatch).
+ * proposal `{name, purpose, seats}`. Bicameral chambers split the seats
+ * between district and panel members in the chambers' own proportion
+ * (CommitteeService::kindSplit, the seat law, ruling committee-split-law
+ * 2026-12-14), checked by the PROTECTED ConstitutionalValidator. The
+ * committee row is created only on adoption (vote-engine dispatch).
  */
 class CommitteeCreationAct implements FormHandler
 {
