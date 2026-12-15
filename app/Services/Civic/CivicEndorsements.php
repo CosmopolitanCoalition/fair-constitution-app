@@ -516,7 +516,9 @@ class CivicEndorsements
             }
         }
         $page =$query->orderByDesc('endorsed_at')->orderByDesc('id')
-            ->cursorPaginate(self::PAGE_SIZE, ['*'], 'cursor', $position);
+            // The position is given here and never read from the request by the paginator: with no position the
+            // paginator would decode the raw 'cursor' of the address itself, and a bad one would fault there.
+            ->cursorPaginate(self::PAGE_SIZE, ['*'], '_civic_endorsements_position', $position);
 
         return [
             'items' => $page->items(),

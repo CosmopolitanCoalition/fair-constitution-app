@@ -71,6 +71,8 @@ final class LegislativeRolloverWorkflowTest extends TestCase
         $audit->shouldReceive('append')->andReturn(new \App\Models\AuditEntry);
         $settings = Mockery::mock(SettingsResolver::class);
         $settings->shouldReceive('resolveInt')->with('place', 'election_interval_months', 60)->andReturn(48);
+        // Certification opens the first session of the new term, which reads the meeting interval.
+        $settings->shouldReceive('resolveInt')->with('place', 'max_days_between_meetings', 90)->andReturn(90);
         $lifecycle = Mockery::mock(ElectionLifecycleService::class);
         $lifecycle->shouldReceive('armNextGeneralElection')->andReturn(new ClockTimer);
         $lifecycle->shouldReceive('openSuccessor')->andReturn((new Election)->forceFill(['id' => 'successor']));
