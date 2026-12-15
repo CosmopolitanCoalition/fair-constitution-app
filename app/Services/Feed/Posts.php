@@ -154,6 +154,10 @@ class Posts
         if (! $row) {
             return self::MISSING;
         }
+        // Lane age-and-article: an article published to a community keeps its audience.
+        if (\App\Services\Articles\CommunityArticles::isFixed($row)) {
+            return ['problem' => \App\Services\Articles\CommunityArticles::FIXED];
+        }
         if (! in_array($scope, self::SCOPES, true)) {
             return ['problem' => 'Choose who reads this post.'];
         }
@@ -191,6 +195,10 @@ class Posts
         }
         if (! $mine) {
             return self::MISSING;
+        }
+        // Lane age-and-article: an article published to a community is not taken back.
+        if (\App\Services\Articles\CommunityArticles::isFixed($row)) {
+            return ['problem' => \App\Services\Articles\CommunityArticles::FIXED];
         }
         DB::table('feed_posts')->where(fn ($w) => $w->where('id', $postId)->orWhere('parent_id', $postId))
             ->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]);

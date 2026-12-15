@@ -76,6 +76,10 @@ class PostMedia
         if (! $post) {
             return self::MISSING;
         }
+        // Lane age-and-article: the files of an article published to a community do not change.
+        if (\App\Services\Articles\CommunityArticles::isFixed($post)) {
+            return ['problem' => \App\Services\Articles\CommunityArticles::FIXED];
+        }
         $name = HouseholdFiles::safeName((string) $file->getClientOriginalName());
         $type = self::typeOf($name);
         if ($type === null) {
@@ -133,6 +137,9 @@ class PostMedia
         $row = $mine ? $this->find($postId, $fileId) : null;
         if (! $row) {
             return self::MISSING;
+        }
+        if (\App\Services\Articles\CommunityArticles::fixedId($postId)) { // Lane age-and-article: a fixed article keeps its files.
+            return ['problem' => \App\Services\Articles\CommunityArticles::FIXED];
         }
         DB::table('feed_post_files')->where('id', $row->id)->update(['deleted_at' => now(), 'updated_at' => now()]);
         Storage::disk($this->disk())->delete((string) $row->path);

@@ -9718,5 +9718,14 @@
   "cen_subject_chamber_vote": "Chamber vote",
   "cmr_hint_seats": "In a two-chamber legislature, the committee seats are split between district members and panel members in the same proportion as the two chambers. Each share is rounded to the nearest whole seat. An exact half goes to the district side.",
   "cmr_split_line": "This committee has {a} district members and {b} panel members. The split comes from the two chambers: {ca} district members and {cb} panel members.",
-  "cmr_split_line_unrecorded": "This committee has {a} district members and {b} panel members. The chamber counts for this split were not recorded."
+  "cmr_split_line_unrecorded": "This committee has {a} district members and {b} panel members. The chamber counts for this split were not recorded.",
+  "aaa_age_rule": "The default age is {years}. A place that holds other places can change it by an act of its legislature. The law sets no lowest or highest age. The age is a whole number of years.",
+  "aaa_art_scope_community": "A community you belong to",
+  "aaa_art_warn": "An article published to a community is public speech there. After you publish it, you cannot edit it, unpublish it or delete it.",
+  "aaa_art_confirm": "Publish this article to the community? After this you cannot edit it, unpublish it or delete it.",
+  "aaa_art_fixed": "This article was published to a community. You cannot edit it, unpublish it or delete it.",
+  "aaa_art_view": "View",
+  "aaa_art_f_community": "Community",
+  "aaa_art_to_community": "Publish to a community",
+  "aaa_art_published_community": "The article is published to the community. It shows in the public square of the community."
 }

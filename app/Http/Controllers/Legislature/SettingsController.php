@@ -322,7 +322,8 @@ class SettingsController extends Controller
             // powers-age lane (W-0716): the age of majority carries its own bound, and with no
             // value anywhere in the chain it shows its default of 18.
             if ($key === \App\Services\Powers\AgeOfMajority::KEY) {
-                $keyBounds = ['min' => \App\Services\Powers\AgeOfMajority::MIN, 'max' => \App\Services\Powers\AgeOfMajority::MAX, 'citation' => \App\Services\Powers\AgeOfMajority::CITATION];
+                // age-and-article lane (ruling 2026-12-14): no fixed bound, so the register shows no range.
+                $keyBounds = ['citation' => \App\Services\Powers\AgeOfMajority::CITATION];
                 $value ??= \App\Services\Powers\AgeOfMajority::DEFAULT;
             }
 
@@ -330,7 +331,7 @@ class SettingsController extends Controller
                 'key'            => $key,
                 'value'          => $value,
                 'meta'           => $this->meta()[$key] ?? null,
-                'bounds'         => $keyBounds !== null
+                'bounds'         => $keyBounds !== null && array_intersect_key($keyBounds, array_flip(['min', 'max', 'allowed'])) !== []
                     ? array_intersect_key($keyBounds, array_flip(['min', 'max', 'allowed']))
                     : null,
                 'basis'          => $keyBounds['citation'] ?? 'Art. VII',

@@ -13,8 +13,9 @@ use App\Services\Powers\ReservedPowerActs;
  *
  * Art. V §5: "Encompassing Jurisdictions can set a fixed and uniform universal age of consent
  * and majority for all purposes except for voting or standing for office". A serving member
- * proposes a value. The filing is refused below the encompassing level and outside the bound
- * (AgeOfMajority::MIN to MAX). Otherwise it opens a chamber vote; the value is written only
+ * proposes a value. The filing is refused below the encompassing level, and when the value is
+ * not a whole number of years that the column can hold (no fixed policy bound, ruling
+ * 2026-12-14). Otherwise it opens a chamber vote; the value is written only
  * when the vote is adopted in every chamber lane (ReservedPowerActs::adopt). The setting
  * register shows it with the other amendable settings.
  */

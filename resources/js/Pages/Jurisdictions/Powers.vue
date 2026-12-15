@@ -66,6 +66,8 @@ const fileAct = (act, form) => form.post(`/legislatures/${props.legislature.id}/
             <p>{{ t('c_personal.pwa_age_value', { years: age_of_majority.value }) }}</p>
             <p class="muted">{{ age_of_majority.set_here ? t('c_personal.pwa_age_set_here') : t('c_personal.pwa_age_inherited', { years: age_of_majority.default }) }}</p>
             <p class="muted">{{ t('c_personal.pwa_age_never_votes') }}</p>
+            <!-- age-and-article lane (ruling 2026-12-14): the default and who changes it. -->
+            <p class="muted">{{ t('c_personal.aaa_age_rule', { years: age_of_majority.default }) }}</p>
         </Card>
 
         <Card v-for="group in [{ id: 'reserved', rows: reserved }, { id: 'joint', rows: joint }]" :key="group.id" as="section" :title="t(`c_personal.pwa_group_${group.id}`)">
@@ -138,9 +140,10 @@ const fileAct = (act, form) => form.post(`/legislatures/${props.legislature.id}/
             </div>
 
             <div v-if="open === 'age'" class="stack" style="gap: var(--space-2)">
-                <p class="muted">{{ t('c_personal.pwa_age_bounds', { min: age_of_majority.min, max: age_of_majority.max }) }}</p>
+                <!-- age-and-article lane: no fixed bound (ruling 2026-12-14). -->
+                <p class="muted">{{ t('c_personal.aaa_age_rule', { years: age_of_majority.default }) }}</p>
                 <label class="field-label" for="pwa-age-value">{{ t('c_personal.pwa_age_new') }}</label>
-                <input id="pwa-age-value" v-model.number="age.value" type="number" class="field-input" :min="age_of_majority.min" :max="age_of_majority.max" style="inline-size: 8rem" />
+                <input id="pwa-age-value" v-model.number="age.value" type="number" class="field-input" :min="age_of_majority.min" :max="age_of_majority.max" step="1" style="inline-size: 8rem" />
                 <Btn variant="primary" :disabled="age.processing" @click="fileAct('age', age)">{{ t('c_personal.pwa_file') }}</Btn>
             </div>
         </Card>

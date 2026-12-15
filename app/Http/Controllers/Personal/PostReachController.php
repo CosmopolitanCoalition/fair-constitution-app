@@ -49,7 +49,11 @@ class PostReachController extends Controller
     public function removeFile(Request $r, string $post, string $file): JsonResponse
     {
         $uid = (string) $r->user()->id;
-        abort_if(! empty($this->media->remove($uid, $post, $file)['missing']), 404);
+        $result = $this->media->remove($uid, $post, $file);
+        abort_if(! empty($result['missing']), 404);
+        if (isset($result['problem'])) { // Lane age-and-article: a fixed article keeps its files.
+            return response()->json(['message' => $result['problem']], 422);
+        }
 
         return response()->json($this->posts->thread($uid, $post));
     }
