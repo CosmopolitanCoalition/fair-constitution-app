@@ -1365,6 +1365,70 @@
       ]
     },
     {
+      "id": "F19",
+      "name": "F19 Fresh node setup flow",
+      "goal": "A blank box reaches a set up person, household, community and outside connections through one guided flow. Every later person gets the person part. A guest joins a call with no account. A rehearsal mode walks the flow with no effect.",
+      "stage": "S6",
+      "needs": "Needs from the operator: answers to the seven setup flow questions; later a blank Linux machine for the proof.",
+      "lanes": [
+        {
+          "n": 1,
+          "text": "Rehearsal mode and the one step list.",
+          "rows": [
+            "W-0766",
+            "W-0767",
+            "W-0768",
+            "W-0769"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Install and the first-run spine.",
+          "rows": [
+            "W-0770",
+            "W-0771",
+            "W-0772",
+            "W-0773",
+            "W-0774",
+            "W-0775",
+            "W-0776",
+            "W-0777"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Later person, community data, joining, merged pages.",
+          "rows": [
+            "W-0778",
+            "W-0779",
+            "W-0780",
+            "W-0781"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Guest calls.",
+          "rows": [
+            "W-0782",
+            "W-0783",
+            "W-0784",
+            "W-0785",
+            "W-0786"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Money, community walk, person records, texts.",
+          "rows": [
+            "W-0787",
+            "W-0788",
+            "W-0789",
+            "W-0790"
+          ]
+        }
+      ]
+    },
+    {
       "id": "done",
       "name": "Done and moot",
       "goal": "Closed work, kept for the archive."
@@ -33739,6 +33803,681 @@
           "note": "Desk 2026-12-14: filed from the ballot scheme review of fleet 15 (finding D9). Not built."
         }
       ]
+    },
+    {
+      "id": "W-0766",
+      "title": "Setup flow 1: One step list for the whole flow",
+      "phase": "F19",
+      "order": 282,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "One step list for the whole flow: id, stage, page part, who is asked (box, every person, household head, community host, call host, guest), box kinds, device filter, required or offered, repeat rule, sample answers per variant. A parity test between the PHP and JS copies. Why: The rehearsal, the Finish card, the box-or-person split and the later-person filter all read this one list. Everything else is tuned against it. Size: medium. Files: new resources/js/registry/setupSteps.js; new config/cga/setup_steps.php; new tests/Feature/SetupStepsParityTest.php (model: tests/Feature/JourneyRegistryParityTest.php)",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 1",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0767",
+      "title": "Setup flow 2: Rehearsal core",
+      "phase": "F19",
+      "order": 283,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Rehearsal core: route group /setup/rehearsal, owner gate, a page per step with sample props, a 'not built yet' card for steps with no page, one check address that validates and writes nothing, the top bar, the step reducer (next, back, jump, reset), and the zero-write test. Why: It is the tool that tunes the rest. Verified: a finished box redirects every setup page to / (SetupController.php:74-76, PersonalFirstRunController.php:49-51), so no first-run page can be looked at today. The 'not built yet' card lets the owner judge words and order before the pages are coded. Size: medium. Files: routes/web.php; new app/Http/Controllers/Setup/RehearsalController.php; new app/Services/Setup/Rehearsal/SampleAnswers.php; new resources/js/Pages/Setup/Rehearsal.vue; new resources/js/Components/Setup/RehearsalBar.vue; new resources/js/lib/setupRehearsal.js; new tests/js/setupRehearsal.test.mjs; new tests/Feature/SetupRehearsalTest.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 2",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0768",
+      "title": "Setup flow 3: Step pages take all data as props and save through one helper; validation rules move into shared rule sets use",
+      "phase": "F19",
+      "order": 284,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Step pages take all data as props and save through one helper; validation rules move into shared rule sets used by the real address and the check address. Applied to the existing first-run page now and to each new page as it is built. Why: The rehearsal shows the real page only if the page reads nothing from the browser or a global. This rule binds every later item. Size: medium. Files: new resources/js/lib/setupSubmit.js; new app/Http/Requests/Setup/*; resources/js/Pages/Setup/PersonalFirstRun.vue; app/Http/Controllers/Setup/PersonalFirstRunController.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 3",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0769",
+      "title": "Setup flow 4: Rehearsal tools",
+      "phase": "F19",
+      "order": 285,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Rehearsal tools: variant and layout overrides (secure address, device layout, box kind, light install, online state, role, model key), the fast clock for long tasks, the notes drawer with 'Copy feedback', the desk script that reads a pasted block, the all-steps page, the screenshot script with a contact sheet. Why: Verified: the secure-address check reads the browser directly and the layout choice writes localStorage. Both would make the rehearsal change or misreport the real device. Size: medium. Files: resources/js/lib/installedApp.js (line 25); resources/js/lib/deviceMode.js (lines 83-90); new resources/js/lib/rehearsalClock.js; new tests/js/rehearsalClock.test.mjs; new resources/js/Components/Setup/RehearsalNotes.vue; new docs/plans/ui/tools/apply_setup_feedback.py; new resources/js/Pages/Setup/RehearsalSheet.vue; new tests/browser/setupRehearsal.mjs",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 4",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0770",
+      "title": "Setup flow 5: Make the full installers work on a blank machine",
+      "phase": "F19",
+      "order": 286,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Make the full installers work on a blank machine: Docker install question on Linux and Pi plus a Docker guide row, random DB_PASSWORD, key:generate when APP_KEY is empty, LAN addresses printed beside localhost, a light branch for get-started.ps1, light-install prints /setup. The terminal text sits in one file the step list reads. Why: From final.json item 1. The VM test cannot begin until this lands. The rehearsal does not need it, so it follows the rehearsal. Size: small. Files: get-started.sh, get-started.ps1, deploy.sh, scripts/install/light-install.sh, a Learn guide row",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 5",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0771",
+      "title": "Setup flow 6: Install the host program runner and the device-control service as optional boot units; the runner also runs ma",
+      "phase": "F19",
+      "order": 287,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Install the host program runner and the device-control service as optional boot units; the runner also runs matrix:setup for the S7.4 chat and calls row. Why: From final.json item 2. Tunnel start, server programs and the update check wait forever without them. Calls, and so guest calls, stay off until matrix:setup runs. Size: medium. Files: get-started.sh, scripts/ops/bundle_supervisor.py, device-control/statecraft-device.service, app/Console/Commands/MatrixSetupCommand.php, app/Services/Node/BundlePrograms.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 6",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0772",
+      "title": "Setup flow 7: Every kit on at first run; split box kind from presets; merge the check page into the kind page; read LightIns",
+      "phase": "F19",
+      "order": 288,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Every kit on at first run; split box kind from presets; merge the check page into the kind page; read LightInstall and NodeKind there and store the S3.4 answer for satellite and light boxes. Make FirstRun::choose safe to call twice. Why: From final.json item 3. Verified: choose writes only the ticked kits and rewrites kits and setup_mode on each call (FirstRun.php:122-140), which breaks 'Run this stage again'. Size: small. Files: app/Services/Node/FirstRun.php, PersonalFirstRunController.php, resources/js/Pages/Setup/PersonalFirstRun.vue",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 7",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0773",
+      "title": "Setup flow 8: First-run spine pages",
+      "phase": "F19",
+      "order": 289,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "First-run spine pages: language first, one page with an account half and a box half, node key on at that page, personal finish to /workspace, one account form on every path (owner, /register, the in-call panel), instance name asked once, passkey link only at a secure address. Why: From final.json item 4. The account half is person step P2 and is reused by every later person and by a call guest who registers. Size: medium. Files: FirstRun.php STEPS, PersonalFirstRunController, FirstRunLinks.php, SetupController (operator profile, Step 0), Register.vue:82",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 8",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0774",
+      "title": "Setup flow 9: Server progress and the Finish card",
+      "phase": "F19",
+      "order": 290,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Server progress and the Finish card: setup_progress table (box rows and person rows), a state probe per step, GET /api/setup/steps, the card on /workspace and the 'Setup' tile on Settings home, the second completion stamp for the community part, setup lock entries for node and settings. Two journeys ('set-up-your-node', 'get-started') hold only the medals. Why: From final.json item 5, changed. Verified: a completed journey cannot be unticked (JourneyService.php:95-96), so the journey cannot be the store for steps that are run again. Size: medium. Files: new migration (real-dated); new app/Services/Setup/SetupProgress.php; new app/Http/Controllers/Setup/SetupStepsController.php; routes/web.php; resources/js/Pages/Personal/Home.vue; config/cga/journeys.php; resources/js/registry/journeys.js; RedirectIfSetupIncomplete.php; SetupController",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 9",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0775",
+      "title": "Setup flow 10: Run a stage again",
+      "phase": "F19",
+      "order": 291,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Run a stage again: /setup/stage/{id} stays open after setup; repeat rule per step (yes, set once, long task); each save safe to call twice; a long task shows Resume or 'Check for newer data' and never starts a second copy. Why: Both setup controllers close on a finished box today. A real person must be able to repeat a stage, not only rehearse it. Size: medium. Files: routes/web.php; app/Http/Controllers/SetupController.php:74-76; app/Http/Controllers/Setup/PersonalFirstRunController.php:49-51; Settings home tile",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 10",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0776",
+      "title": "Setup flow 11: Assistant get-to-know step",
+      "phase": "F19",
+      "order": 292,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Assistant get-to-know step: fix offersFirstStep, send the owner there, a no-model question script that writes memories, guide notes and quiet hours, translated examples, the seven help tiles kept as a memory and as step state, a 'Finish getting started' bar on an invite landing page, fewer questions for a child. Why: From final.json item 6, extended. Verified: the step is never offered on a fresh box, and an invite destination replaces it (redirect()->intended). Size: medium. Files: app/Services/Assistant/NodeAssistant.php:248, NodeAssistantController.php, AssistantStart.vue, Memories.php, new interview service, app/Http/Controllers/Auth/RegisteredUserController.php:105-112",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 11",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0777",
+      "title": "Setup flow 12: Stable box address for handed-out links",
+      "phase": "F19",
+      "order": 293,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Stable box address for handed-out links: invite links, guest links and QR codes from the reach or LAN address, with a note when the page is at localhost; reach writes the self URL. Why: From final.json item 9, moved earlier. Household links, organization links and guest links all depend on it. Size: small. Files: app/Services/Household/Households.php:749, InviteService, PublicAccess.php, a new box-address helper",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 12",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0778",
+      "title": "Setup flow 13: The later-person flow",
+      "phase": "F19",
+      "order": 294,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The later-person flow: the 'who is asked' filter on the step list, P7 cards ordered by the help tiles, operator-only recipes hidden from other people, Bluesky hidden, the owner shown on each saved card, the cover page names the community and the registration mode, a sign-up from the cover page goes to 'Find your home' first, invite kind 'organization', a notice when an existing account is invited, the child role filter with a head switch, the QR hand-off on a shared screen, the 'house guest', 'screen guest', 'call guest' wording. Why: The owner order: every person who joins any box walks the person steps. Verified: no organization invite kind exists, and the cover page names no community. Size: large. Files: resources/js/lib/setupRecipes.json; app/Services/Integrations/SetupRecipes.php; resources/js/Pages/Personal/ServiceSetup.vue, Services.vue; resources/js/Pages/Home.vue; routes/web.php:115; app/Support/RegistrationGate.php; app/Models/Invite.php; app/Services/Invites/InviteService.php; app/Services/Organizations/OrgMembershipService.php; app/Services/Household/Households.php; Auth/Concerns/RedeemsPendingInvite.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 13",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0779",
+      "title": "Setup flow 14: Prebuilt community data without people",
+      "phase": "F19",
+      "order": 295,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Prebuilt community data without people: export set, published bundle with a measured size, chunked resumable download and import; linked-box copy extended and stamped through MapAcceptanceService; Step 0 and Step 1 recorded silently before stage 4; SetupController::step and SetupLadder accept a personal box with the community stamp; Steps 2 to 4 refused on light and satellite boxes; 'Not now' on S3.4 and S4.1; real community mode as the fresh-box default; Downloads card that takes its data source as a prop. Why: From final.json item 7. Stages 4 and 8 have no source without it. Size: large. Files: MapDataExportService.php, MapDataImportService.php, MapSourceCopy.php, CopyMapFromNodeJob.php, FoundationServeService.php, SetupController, app/Support/SetupLadder.php, MapAcceptanceService, app/Support/CommunityMode.php, Step3_Districts.vue",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 14",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0780",
+      "title": "Setup flow 15: Household, organization and community joining in the flow",
+      "phase": "F19",
+      "order": 296,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Household, organization and community joining in the flow: same-box household approval writes a member, connect plus join request in one guided page, organization start-or-join card with the money tiles, satellite pairing inside the flow, community search page over front door, directory and LAN sweep, tree name suggestion, plain text for the 'Payments between the two boxes' switch. Why: From final.json item 8, with the payments switch and the money tiles added. Size: large. Files: JoinLinks.php, Households.php, NodeConnect.php, OrganizationController, SatelliteController, OwnBox.php, FederationDiscoveryService.php, config/cga.php, NearestNodeService, ZoneData.php, ReachDocument.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 15",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0781",
+      "title": "Setup flow 16: Merged pages for stages 5 to 7",
+      "phase": "F19",
+      "order": 297,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Merged pages for stages 5 to 7: Connect page (no-account cards, secure-address marks on install, notifications and passkeys, display PIN step, token cards, provider-app page), defaults page reading live values with the guest line and the money line, registration mode control, features panel, folders network field, chat and calls row, opt-in network scan. Why: From final.json item 10. The same pages serve the owner and, filtered, every later person. Size: large. Files: Integrations.php, ConnectorTemplates, ServiceSetup.vue, installedApp.js, DisplayController, SecurityController, RegistrationGate.php, SettingsController, Bundles.php, BundlePrograms.php, config/folders.php, new discovery service",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 16",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0782",
+      "title": "Setup flow 17: Guest seat core",
+      "phase": "F19",
+      "order": 298,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Guest seat core: the guest seat table and model, invite kind 'guest_call' with mint rules per room type and the admit switch, the guest call service and session helper (join, state, admit, refuse, remove, stop, sweep, link to a new account), public and host routes with throttles, the guest pass (one room, 15 minutes, publish right as a parameter). Why: Verified: every call pass is made for a signed-in user and always grants publish (LiveKitTokenService.php:40-99). No invite kind admits a person with no account (Invite.php:21-28). Size: large. Files: new real-dated migration; new app/Models/GuestCallSeat.php; app/Models/Invite.php; app/Services/Invites/InviteService.php; app/Http/Controllers/Invites/InviteController.php; new app/Services/Rooms/GuestCalls.php; new app/Support/GuestCallSession.php; new app/Http/Controllers/Rooms/GuestCallController.php, GuestHostController.php; app/Services/Matrix/LiveKitTokenService.php; routes/web.php; routes/console.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 17",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0783",
+      "title": "Setup flow 18: Call server admin calls",
+      "phase": "F19",
+      "order": 299,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Call server admin calls: remove a participant and mute a track. Why: Verified: no code removes a person from a live call (no match in app, resources/js or config). A host cannot remove a guest without it, so guest calls must not ship before it. Size: medium. Files: new app/Services/Rooms/LiveKitRoomAdmin.php; config/matrix.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 18",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0784",
+      "title": "Setup flow 19: Guest client",
+      "phase": "F19",
+      "order": 300,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Guest client: the join page with the name field and device check, the waiting state, the call client accepting a guest pass, the guest bar and the 'This needs an account' lines, the host panel (link, QR, life, admit switch, waiting list, Remove, Stop new guests, Remove all), guest names in the roster and chat, guest hand and chat on the existing floor, the after-call page, the S7.4a card. Why: The person-facing half of guest calls. The roster word 'guest' for a signed-in person with no seat becomes 'visitor' (RoomParticipantRoster.php:79). Size: large. Files: resources/js/Pages/Invite/Landing.vue; new Invite/GuestJoin.vue, Invite/GuestAfter.vue; resources/js/lib/callSession.js; resources/js/composables/useVoiceRoom.js; resources/js/Components/Civic/Room/*; new GuestHostPanel.vue; resources/js/Pages/Rooms/Institution.vue; Legislature/LiveCivicRoom.vue; Civic/PrivateRoom.vue; app/Services/Rooms/PublicRoomNames.php, RoomParticipantRoster.php, RoomFloorService.php; LiveRoomController.php; InstitutionRoomController.php; app/Services/Matrix/MatrixClientService.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 19",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0785",
+      "title": "Setup flow 20: Register during the call with the seat kept (inline panel, name filled in, invite recorded), and the 'Join as ",
+      "phase": "F19",
+      "order": 301,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Register during the call with the seat kept (inline panel, name filled in, invite recorded), and the 'Join as a guest' and 'Sign in' buttons on public room pages behind a box setting that is off until the owner decides. Why: The owner order: the offer to register is prominent and never required. Size: medium. Files: app/Http/Controllers/Auth/RegisteredUserController.php; new resources/js/Components/Civic/Room/GuestRegisterPanel.vue; resources/js/Pages/Auth/Register.vue; resources/js/Pages/Rooms/Institution.vue line 70; Legislature/LiveCivicRoom.vue lines 155-159",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 20",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0786",
+      "title": "Setup flow 21: Guest pins",
+      "phase": "F19",
+      "order": 302,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Guest pins: a guest session cannot vote, file a form, open a second room, enter a private room without Admit, or rejoin after Remove; a guest pass is one room and expires; registration keeps the seat; an encrypted room takes no guest. Why: The limits of a guest are the whole safety case. They are pinned before the feature is offered. Size: medium. Files: new tests/Feature/Rooms/GuestCallTest.php (sqlite fixture connection)",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 21",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0787",
+      "title": "Setup flow 22: Money and the market",
+      "phase": "F19",
+      "order": 303,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Money and the market: the P10 page with four cards and three wallet states (ready, waiting for a confirmed home with days left, no community money on this box), payment handles moved into the flow, the pay line for a linked box, the Finish card for an organization that reads its money tiles. Why: Verified: a wallet opens only with a currency at the root place and an active residency there (ResidentWalletService.php:13-35), so the card needs a state for each missing part. Size: medium. Files: new page under resources/js/Pages/Personal; app/Http/Controllers/Personal/PaymentsController.php; app/Services/Economy/ResidentWalletService.php; OrganizationController.php; OrgEconomyController.php; resources/js/registry/pageLearn.js",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 22",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0788",
+      "title": "Setup flow 23: Stage 8 host steps and community walk",
+      "phase": "F19",
+      "order": 304,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Stage 8 host steps and community walk: founding roles and channels moved into S8.3, residency rule and check-in days shown at S8.4 with a Finish card row, tour subset from the person's place, walk progress on the server, Learn tracks seeded, Learn rows for setup pages, a link that opens the Learn drawer, the guest invite on walk page 2. Why: From final.json item 11. Walk progress now lives in setup_progress. Size: medium. Files: SetupController::establishFoundingRoles, OperatorSetup.vue parts, ResidencyController, ResidencyService, surfaces.js TOUR, useTour.js, TourBar.vue, education:seed or bundle, pageLearn.js, tests/js/learnCoverage.test.mjs, CmdBar.vue",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 23",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0789",
+      "title": "Setup flow 24: A household member with no email",
+      "phase": "F19",
+      "order": 305,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "A household member with no email: the owned, claimable person record, added by the head by name and claimed later by link. Why: Ruling 2026-10-16. Verified in maps.json: no such record exists and a child needs an email account today. It is large and nothing else waits on it, so it comes late. Size: large. Files: app/Services/Household/Households.php; new person record tables (real-dated migration); app/Http/Controllers/Personal/HouseholdController.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 24",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
+    },
+    {
+      "id": "W-0790",
+      "title": "Setup flow 25: Translation keys for 76 languages, a Learn text row and a registry id for every new page (rehearsal, stage pag",
+      "phase": "F19",
+      "order": 306,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Translation keys for 76 languages, a Learn text row and a registry id for every new page (rehearsal, stage page, guest join, guest after, money, cover page), and sample answers in the rehearsal for each step added by items 13 to 24. Why: The standing rule for every page. The rehearsal stays complete only if each new step adds its sample row. Size: small. Files: resources/js/i18n locale sources; resources/js/registry/pageLearn.js; resources/js/registry/surfaces.js; tests/js/learnCoverage.test.mjs; app/Services/Setup/Rehearsal/SampleAnswers.php",
+      "done_when": "The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "setup flow design",
+          "ref": "docs/architecture/FRESH_NODE_SETUP_FLOW.md build list item 25",
+          "title": "Design 2026-12-14",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: added from the fresh node setup flow design that the operator ordered."
+        }
+      ]
     }
   ],
   "stages": [
@@ -33798,7 +34537,8 @@
       "id": "S6",
       "name": "Stage 6: Two boxes, then other households",
       "fleets": [
-        "F17"
+        "F17",
+        "F19"
       ]
     }
   ]
