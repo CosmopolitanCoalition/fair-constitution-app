@@ -31509,7 +31509,7 @@
     },
     {
       "id": "W-0700",
-      "title": "Ask the operator: may people and organizations publicly endorse a bill or law",
+      "title": "Public endorsement of a bill, a law, a referendum, a petition and a chamber vote",
       "phase": "F14",
       "order": 207,
       "kind": "feature",
@@ -31531,12 +31531,19 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 18 merged and on Defiant. People and organizations endorse a bill, a law, a referendum, a petition and an open chamber vote. No form was added. The test file passes on Defiant (7 tests). Remains: A law has no page of its own, so its endorsements show on the page of the bill it came from. Only the agent of an organization can endorse for it. Board decisions of organizations cannot be endorsed. The assistant cannot endorse a bill yet. You have not walked it."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "remains": "A law has no page of its own, so its endorsements show on the page of the bill it came from. Only the agent of an organization can endorse for it. Board decisions of organizations cannot be endorsed. The assistant cannot endorse a bill yet. You have not walked it.",
+      "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw."
     },
     {
       "id": "W-0701",
-      "title": "Ask the operator: does the seating law cover the committee split between the two chambers",
+      "title": "Committee seats keep the proportion of the two chambers",
       "phase": "F14",
       "order": 208,
       "kind": "feature",
@@ -31558,8 +31565,15 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 18 merged and on Defiant. One method owns the committee split by the seat law: each chamber share of serving members, nearest rounding, exact sum, a half to the district side. The split law test passes on Defiant (8 tests). Remains: An older check still requires one seat for each chamber on a committee of 2 or more, so a small committee where one chamber rounds to no seat is refused. That waits for your answer to the rubric question committee-zero-side. Existing committees keep their seats until the next assignment run. You have not walked it."
         }
-      ]
+      ],
+      "build": "built_operator",
+      "remains": "An older check still requires one seat for each chamber on a committee of 2 or more, so a small committee where one chamber rounds to no seat is refused. That waits for your answer to the rubric question committee-zero-side. Existing committees keep their seats until the next assignment run. You have not walked it.",
+      "operator_step": "Open the committees page of a two-chamber legislature and read the line that states the split and the two chamber counts."
     },
     {
       "id": "W-0702",
@@ -31878,7 +31892,7 @@
     },
     {
       "id": "W-0711",
-      "title": "Decide and record: subject courts with their own district maps, or one court per jurisdiction",
+      "title": "Subject courts with their own maps; a map as a general feature (waits for the family work)",
       "phase": "F14",
       "order": 188,
       "kind": "feature",
@@ -31900,6 +31914,10 @@
         {
           "date": "2026-12-13",
           "note": "Desk 2026-12-13: added by the inventory of prior plans and of the other boxes. Checked against the code and the work list by a second reader."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14: ruling subject-courts = keep the ruling. Built after the single-node and family work. A map is a general feature for legislatures, courts, municipal areas and organizations. The row stays open and waits."
         }
       ]
     },
@@ -32055,12 +32073,16 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 14 merged and on Defiant. The age of majority is a setting, default 18, changed by an act of an encompassing place (F-LEG-047). A household member under that age is marked a minor. Voting and candidacy do not read it; a test pins that. PowersAndAgeOfMajorityTest passes. Remains: The bound of 16 to 21 was chosen by the desk; your answer in the rubric sets the final bound. You have not walked it."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 18 merged and on Defiant. The 16 to 21 bound is removed. The default is 18 and an act of the place changes it. Nothing gates on this age. The test file passes on Defiant (11 tests). Remains: You have not walked it."
         }
       ],
       "build": "built_operator",
       "built_text": "The age of majority is a setting, default 18, changed by an act of an encompassing place (F-LEG-047). A household member under that age is marked a minor. Voting and candidacy do not read it; a test pins that. PowersAndAgeOfMajorityTest passes.",
-      "remains": "The bound of 16 to 21 was chosen by the desk; your answer in the rubric sets the final bound. You have not walked it.",
-      "operator_step": "Answer the rubric question on the age bound."
+      "remains": "You have not walked it.",
+      "operator_step": "Open the powers page of a place and read the age of majority line. It states the default of 18 and no range."
     },
     {
       "id": "W-0717",
@@ -32296,12 +32318,16 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 17 merged and on Defiant. Proven with a simulated second node that holds a real key pair; no second box was used. The rubric question \"travel-box-shape\" is open. The part both answers need is built: the same calendar event or task changed on two nodes of one person merges with no duplicate; different fields merge; the same field changed on both keeps both values and shows the owner a card to choose. Page /settings/own-sync. Remains: Sync runs only when the person presses Sync now. Calendar app copies on a phone are not updated by it. It accepts any person link with a sync grant, not only a link to the same person."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 18 merged and on Defiant, after the ruling travel-box-shape = a node of its own (satellite). A node has a kind, full or satellite. A satellite keeps sign-in, messages, media, calendar and task copies, voice and the display, and leaves the community part dormant. A satellite joins its main node as the same person by one approval, catches up by itself on a schedule, and sends voice to the main node when its hardware is small. Own-sync accepts only a link to the same person. The test file passes on Defiant (8 tests)."
         }
       ],
       "build": "built_outside",
       "built_text": "The rubric question \"travel-box-shape\" is open. The part both answers need is built: the same calendar event or task changed on two nodes of one person merges with no duplicate; different fields merge; the same field changed on both keeps both values and shows the owner a card to choose. Page /settings/own-sync.",
-      "remains": "Sync runs only when the person presses Sync now. Calendar app copies on a phone are not updated by it. It accepts any person link with a sync grant, not only a link to the same person.",
-      "operator_step": "Answer the rubric question on the shape of the travel box."
+      "remains": "A satellite does not copy notes yet, only calendar and tasks. Media from the main node is a read grant only; no player streams across nodes yet. A join that is accepted automatically sets no grants. Sync starts only from the satellite. Only two real boxes can prove the network, the car out of reach and back, and the voice engines on a small board.",
+      "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box."
     },
     {
       "id": "W-0724",
@@ -33217,11 +33243,15 @@
         {
           "date": "2026-12-14",
           "note": "Desk 2026-12-14, fleet 11 part B merged and on Defiant. Articles at /settings/articles with a title, a cover, blocks, drafts and an edited mark. A blog block for sites. Followers. New articles by mail to a confirmed address with an unsubscribe link. LongPostsTest passes (8 tests). Remains: You have not seen it on a screen. No mail has been sent through a real mail server. An article cannot go to a community audience; that needs your decision. If the mail line stops during a send, the remaining mail is not resumed."
+        },
+        {
+          "date": "2026-12-14",
+          "note": "Desk 2026-12-14, fleet 18 merged and on Defiant. A person may publish an article to a community they belong to. The page asks for a confirmation, and after that the article cannot be edited, unpublished or deleted. The test file passes on Defiant (5 tests)."
         }
       ],
       "build": "built_operator",
       "built_text": "Articles at /settings/articles with a title, a cover, blocks, drafts and an edited mark. A blog block for sites. Followers. New articles by mail to a confirmed address with an unsubscribe link. LongPostsTest passes (8 tests).",
-      "remains": "You have not seen it on a screen. No mail has been sent through a real mail server. An article cannot go to a community audience; that needs your decision. If the mail line stops during a send, the remaining mail is not resumed.",
+      "remains": "You have not seen it on a screen. No mail has been sent through a real mail server. An article of an organization cannot go to a community. If the mail line stops during a send, the remaining mail is not resumed.",
       "operator_step": "Open /settings/articles, write one article and publish it to the public."
     },
     {
