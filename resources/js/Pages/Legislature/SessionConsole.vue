@@ -33,6 +33,7 @@ import AgendaStrip from '@/Components/Legislature/AgendaStrip.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import RankList from '@/Components/Electoral/RankList.vue';
+import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue'; // lane civic-endorse (W-0700)
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -520,6 +521,8 @@ function adjourn() {
                                 <summary class="citation" style="cursor: pointer">{{ t('c_legislature_workspace.session_console.published_casts', { n: motion.casts.length }, 'Published casts ({n})') }}</summary>
                                 <VoteCastList :casts="motion.casts" :group-by-kind="bicameral" />
                             </details>
+                            <!-- Lane civic-endorse (W-0700): public endorsements of this vote. They change no count. -->
+                            <CivicEndorsements kind="chamber_vote" :subject-id="motion.vote.vote_id" collapsed />
                         </template>
                     </div>
                 </div>

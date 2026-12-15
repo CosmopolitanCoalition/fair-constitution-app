@@ -2327,6 +2327,11 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('candidacy')->name('candidates.endorsement.store');          // F-IND-025
     Route::post('/candidates/{candidacy}/endorsement/withdraw', [CandidacyController::class, 'withdrawEndorsement'])
         ->whereUuid('candidacy')->name('candidates.endorsement.withdraw');       // F-IND-026
+    // Lane civic-endorse (W-0700): public endorsements of a bill, a law, a referendum, a petition or a chamber vote. Anyone reads; F-IND-025/026 write.
+    Route::get('/civic-endorsements/given/{type}/{id}', [\App\Http\Controllers\Civic\CivicEndorsementController::class, 'given'])->where('type', 'user|organization')->whereUuid('id')->withoutMiddleware('auth')->middleware('throttle:120,1,cen-given')->name('civic-endorsements.given');
+    Route::get('/civic-endorsements/{kind}/{id}', [\App\Http\Controllers\Civic\CivicEndorsementController::class, 'index'])->where('kind', 'bill|law|referendum|petition|chamber_vote')->whereUuid('id')->withoutMiddleware('auth')->middleware('throttle:120,1,cen-list')->name('civic-endorsements.index');
+    Route::post('/civic-endorsements/{kind}/{id}', [\App\Http\Controllers\Civic\CivicEndorsementController::class, 'store'])->where('kind', 'bill|law|referendum|petition|chamber_vote')->whereUuid('id')->middleware('throttle:30,1,cen-endorse')->name('civic-endorsements.store');
+    Route::post('/civic-endorsements/{kind}/{id}/withdraw', [\App\Http\Controllers\Civic\CivicEndorsementController::class, 'withdraw'])->where('kind', 'bill|law|referendum|petition|chamber_vote')->whereUuid('id')->middleware('throttle:30,1,cen-withdraw')->name('civic-endorsements.withdraw');
 
     // FE-B4 — OpenBallot + approve/revoke (engine actions, no F-ID — design §C)
     Route::get('/elections/{election}/open-ballot', [ApprovalController::class, 'show'])

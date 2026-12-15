@@ -8,6 +8,7 @@ use App\Domain\Forms\Support\RaceFootprint;
 use App\Models\Candidacy;
 use App\Models\Endorsement;
 use App\Models\User;
+use App\Services\Civic\CivicEndorsements;
 
 /**
  * F-IND-025 — Individual Endorsement (R-04).
@@ -59,6 +60,12 @@ class IndividualEndorsement implements FormHandler
                 'An individual endorsement is a resident\'s own act; it has no system-filed form.',
                 'CGA Forms Catalog (F-IND-025)'
             );
+        }
+
+        // Lane civic-endorse (W-0700): a payload that names a subject_type endorses a bill, a law,
+        // a referendum, a petition or a chamber vote. CivicEndorsements holds those rules.
+        if (isset($payload['subject_type']) && ! isset($payload['candidacy_id'])) {
+            return app(CivicEndorsements::class)->endorse($actor, $payload);
         }
 
         $candidacy = Candidacy::query()->findOrFail($payload['candidacy_id'] ?? null);

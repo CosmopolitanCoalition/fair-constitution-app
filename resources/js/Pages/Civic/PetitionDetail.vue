@@ -23,6 +23,7 @@ import Card from '@/Components/Ui/Card.vue';
 import LifecycleTracker from '@/Components/Ui/LifecycleTracker.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import SignatureMeter from '@/Components/Civic/SignatureMeter.vue';
+import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue'; // lane civic-endorse (W-0700)
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -202,6 +203,11 @@ function toggleSignature() {
                 <Link :href="ballot.href">{{ ballot.label }}</Link>
                 {{ t('c_civic.petition_detail.ballot_after', 'at the threshold matching the act type (WF-ELE-07) — absent voters count exactly like a no.') }}
             </p>
+        </Card>
+
+        <!-- Lane civic-endorse (W-0700): public endorsements of this petition. -->
+        <Card as="section">
+            <CivicEndorsements kind="petition" :subject-id="petition.id" />
         </Card>
 
         <template #about>

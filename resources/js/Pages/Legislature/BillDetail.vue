@@ -32,6 +32,7 @@ import BillWorkspaceNav from '@/Components/Legislature/BillWorkspaceNav.vue';
 import ConstituentConsentPanel from '@/Components/Legislature/ConstituentConsentPanel.vue';
 import VoteCastList from '@/Components/Legislature/VoteCastList.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
+import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue'; // lane civic-endorse (W-0700)
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -319,6 +320,11 @@ function chairReferToFloor() {
                 {{ t('c_bill.bill_detail.about_lead', 'Entity state machine: Bill —') }} {{ machine.join(' → ') }}{{ t('c_bill.bill_detail.about_rest', '. In a bicameral chamber the committee and floor cards each render the dual per-kind tally natively — a failure in either kind, at either stage, fails the act (Art. V §3 · ledger #q7).') }}
             </p>
         </template>
+
+        <!-- Lane civic-endorse (W-0700): public endorsements of this bill, and of the law it became. -->
+        <Card as="section">
+            <CivicEndorsements kind="bill" :subject-id="bill.id" />
+        </Card>
 
         <!-- W-0598: the item in front, so the assistant knows what "this" means on this page. It shows nothing. -->
         <ThisItemInFront item-kind="bill" :item-id="bill.id" :item-title="bill.title" />

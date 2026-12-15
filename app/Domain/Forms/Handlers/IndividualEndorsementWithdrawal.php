@@ -7,6 +7,7 @@ use App\Domain\Forms\Contracts\FormHandler;
 use App\Models\Candidacy;
 use App\Models\Endorsement;
 use App\Models\User;
+use App\Services\Civic\CivicEndorsements;
 
 /**
  * F-IND-026 — Individual Endorsement Withdrawal (R-04).
@@ -50,6 +51,12 @@ class IndividualEndorsementWithdrawal implements FormHandler
                 'An individual endorsement withdrawal is a resident\'s own act; it has no system-filed form.',
                 'CGA Forms Catalog (F-IND-026)'
             );
+        }
+
+        // Lane civic-endorse (W-0700): a payload that names a subject_type withdraws an endorsement
+        // of a bill, a law, a referendum, a petition or a chamber vote.
+        if (isset($payload['subject_type']) && ! isset($payload['candidacy_id'])) {
+            return app(CivicEndorsements::class)->withdraw($actor, $payload);
         }
 
         $candidacy = Candidacy::query()->findOrFail($payload['candidacy_id'] ?? null);
