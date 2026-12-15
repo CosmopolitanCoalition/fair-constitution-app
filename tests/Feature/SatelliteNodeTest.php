@@ -357,11 +357,17 @@ class SatelliteNodeTest extends TestCase
         $this->assertSame(NodeKind::FULL, NodeKind::current());
         $this->assertTrue($kits->on('community'));
 
-        // Only the owner of the node changes the kind.
+        // Operator correction 2026-12-14: the kind is chosen at the first setup. The kind page has no
+        // switch, and no route changes the kind after the first run, for the owner or anyone else.
         $guest = $this->person('guest@example.test');
-        $this->actingAs($guest)->postJson('/node/kind', ['kind' => 'satellite'])->assertForbidden();
-        $this->actingAs($this->annA)->postJson('/node/kind', ['kind' => 'satellite'])->assertOk()
-            ->assertJsonPath('state.node.kind', 'satellite')->assertJsonPath('state.node.kits', ['individual', 'household']);
+        $this->actingAs($guest)->postJson('/node/kind', ['kind' => 'satellite'])->assertStatus(405);
+        $this->actingAs($this->annA)->postJson('/node/kind', ['kind' => 'satellite'])->assertStatus(405);
+        $this->assertSame(NodeKind::FULL, NodeKind::current(), 'The refused request changed nothing.');
+
+        // The first-run step sets the kind through the one service.
+        $this->assertSame(['individual', 'household'], app(NodeKind::class)->set(NodeKind::SATELLITE, (string) $this->annA->id)['kits']);
+        $this->actingAs($this->annA)->getJson('/node/kind/data')->assertOk()
+            ->assertJsonPath('node.kind', 'satellite')->assertJsonPath('node.kits', ['individual', 'household']);
 
         $kits->forget();
         $this->assertSame(NodeKind::SATELLITE, NodeKind::current());
@@ -393,8 +399,8 @@ class SatelliteNodeTest extends TestCase
             ->assertInertia(fn (Assert $p) => $p->component('Node/Kind')->where('state.node.kind', 'satellite')
                 ->where('state.node.runs', NodeKind::RUNS)->where('state.node.from_main', NodeKind::FROM_MAIN)->where('state.can_change', true));
 
-        // Back to full: the kits it had come back and nothing stays dormant.
-        $this->actingAs($this->annA)->postJson('/node/kind', ['kind' => 'full'])->assertOk()->assertJsonPath('state.node.kind', 'full');
+        // Back to full through the service (a new first-run choice): the kits it had come back and nothing stays dormant.
+        $this->assertSame('full', app(NodeKind::class)->set(NodeKind::FULL, (string) $this->annA->id)['kind']);
         $kits->forget();
         $this->assertTrue($kits->on('community'));
         $this->assertTrue($kits->on('organization'));
@@ -411,7 +417,7 @@ class SatelliteNodeTest extends TestCase
         $this->assertSame(VoiceRelay::HERE, VoiceRelay::effective());
 
         // Choosing full on a full node saves no profile and switches no kit.
-        $this->actingAs($this->annA)->postJson('/node/kind', ['kind' => 'full'])->assertOk();
+        app(NodeKind::class)->set(NodeKind::FULL, (string) $this->annA->id);
         $kits->forget();
         $this->assertFalse($kits->state()['saved']);
         foreach (NodeKits::SWITCHABLE as $kit) {
@@ -571,7 +577,7 @@ class SatelliteNodeTest extends TestCase
 
         // The setting: a full node always processes speech itself; a satellite follows the owner's choice.
         $this->assertSame(VoiceRelay::HERE, VoiceRelay::effective());
-        $this->actingAs($this->annA)->postJson('/node/kind', ['kind' => 'satellite'])->assertOk();
+        app(NodeKind::class)->set(NodeKind::SATELLITE, (string) $this->annA->id);
         $this->actingAs($this->annA)->postJson('/node/kind/voice', ['choice' => 'main'])->assertOk()->assertJsonPath('state.voice.effective', 'main');
         $this->assertTrue(VoiceRelay::sendsToMain());
         $this->actingAs($this->annA)->postJson('/node/kind/voice', ['choice' => 'here'])->assertOk()->assertJsonPath('state.voice.effective', 'here');

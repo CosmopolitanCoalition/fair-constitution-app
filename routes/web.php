@@ -1292,12 +1292,12 @@ Route::middleware('auth')->prefix('node/links')->group(function () {
     Route::post('/{id}/end', [$jl, 'end'])->whereUuid('id')->middleware('throttle:30,1,jv-node-links-end')->name('node.links.end');
 });
 
-// Lane satellite-node (W-0722, W-0723, W-0726): the kind of this node (full or satellite), joining a box to its main node as the person's own box, the catch-up and the voice setting. Anyone signed in reads; the owner sets the kind and the voice.
+// Lane satellite-node (W-0722, W-0723, W-0726): the kind of this node (full or satellite), joining a box to its main node as the person's own box, the catch-up and the voice setting. Anyone signed in reads; the owner sets the voice.
+// Operator correction 2026-12-14: the kind is chosen at the first setup (PersonalFirstRunController). No route changes it after.
 Route::middleware('auth')->prefix('node/kind')->group(function () {
     $sat = \App\Http\Controllers\Node\SatelliteController::class;
     Route::get('/', [$sat, 'page'])->name('node.kind');
     Route::get('/data', [$sat, 'data'])->middleware('throttle:60,1,sat-kind-data')->name('node.kind.data');
-    Route::post('/', [$sat, 'setKind'])->middleware('throttle:20,1,sat-kind-set')->name('node.kind.set');
     Route::post('/join', [$sat, 'join'])->middleware('throttle:10,1,sat-kind-join')->name('node.kind.join');
     Route::post('/voice', [$sat, 'voice'])->middleware('throttle:20,1,sat-kind-voice')->name('node.kind.voice');
 });
@@ -2844,6 +2844,9 @@ Route::middleware('auth')->group(function () {
     // ── FE-D4 — Actions (order-rejection exit surface) ──────────────────────
     Route::get('/executives/{executive}/actions', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'index'])
         ->whereUuid('executive')->name('executive.actions')->withoutMiddleware('auth'); // public read (Art. II §2)
+    // The grant form's applicant search: signed-in, 2+ characters, prefix match on the name index, 20 rows at most.
+    Route::get('/executives/{executive}/organization-lookup', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'organizationLookup'])
+        ->whereUuid('executive')->middleware('throttle:60,1,exe-org-lookup')->name('executive.organization-lookup');
     Route::post('/executives/{executive}/orders', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'storeOrder'])
         ->whereUuid('executive')->name('executive.orders.store');                  // F-EXE-005
     Route::post('/executives/{executive}/policy-proposals', [\App\Http\Controllers\Executive\ExecutiveActionController::class, 'storeProposal'])

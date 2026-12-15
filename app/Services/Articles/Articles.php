@@ -37,8 +37,8 @@ class Articles
 
     /**
      * The audiences an article is published to. Lane age-and-article (ruling 2026-12-14): a
-     * community the person belongs to is a choice too. Such an article is fixed after the publish
-     * (CommunityArticles).
+     * community is a choice too, for a person's article and for an organization's article. Such
+     * an article is fixed after the publish (CommunityArticles).
      */
     public const SCOPES = ['public', 'household', 'organization', 'circle', 'community'];
 
@@ -231,6 +231,8 @@ class Articles
             'published' => $published,
             // Lane age-and-article: an article published to a community cannot be changed.
             'fixed' => CommunityArticles::isFixed($row),
+            // The communities this article may go to: the person's, or the organization's registered place.
+            'communities' => collect(app(CommunityArticles::class)->offered($row))->map(fn ($name, $id) => ['id' => (string) $id, 'name' => $name])->values()->all(),
             'published_at' => $this->iso($row->published_at),
             'edited_at' => $this->iso($row->edited_at),
             'writer' => ['type' => (string) $row->writer_type, 'id' => (string) $row->writer_id, 'label' => $this->writerName((string) $row->writer_type, (string) $row->writer_id)],
@@ -464,7 +466,7 @@ class Articles
             throw new ArticleRefused('Choose who reads this article.');
         }
         $ref = $scope === 'public' ? null : ($ref !== null && Str::isUuid($ref) ? strtolower($ref) : null);
-        // Lane age-and-article: a community is for a person's own article, in a community they belong to.
+        // Lane age-and-article: a community offered for this article (CommunityArticles::offered).
         if ($scope === CommunityArticles::SCOPE) {
             return [$scope, app(CommunityArticles::class)->checkAudience($row, $ref)];
         }
@@ -472,7 +474,7 @@ class Articles
             if ($scope === 'public' || ($scope === 'organization' && $ref === (string) $row->writer_id)) {
                 return [$scope, $ref];
             }
-            throw new ArticleRefused('An article of an organization is for everyone or for the organization.');
+            throw new ArticleRefused('An article of an organization is for everyone, for the organization or for its community.');
         }
         if (! $this->posts->mayPostTo((string) $row->author_id, $scope, $ref)) {
             throw new ArticleRefused('You cannot write for that audience.');

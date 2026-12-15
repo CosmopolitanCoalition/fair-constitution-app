@@ -18,6 +18,7 @@ use App\Models\PolicyProposal;
 use App\Models\PublicRecord;
 use App\Services\Executive\GrantService;
 use App\Support\SurfaceMeta;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -96,7 +97,9 @@ class ExecutiveActionController extends Controller
             'appropriations' => $this->appropriationRows($executive),
             'applications' => $this->applicationRows($executive),
             'grantForm' => [
-                'orgOptions' => $this->orgOptions($executive),
+                // The applicant is found by name with a search-as-you-type lookup, never a preloaded list.
+                'lookupUrl' => '/executives/'.$executive->id.'/organization-lookup',
+                'minChars' => \App\Support\GrantApplicantLookup::MIN_CHARS,
             ],
             'can' => [
                 'issueOrder' => $canCompose,
@@ -542,20 +545,20 @@ class ExecutiveActionController extends Controller
     }
 
     /**
-     * Organizations registered in this executive's jurisdiction chain that
-     * may apply (the registry — name/id only).
-     *
-     * @return list<array{id: string, name: string}>
+     * GET /executives/{executive}/organization-lookup?q= — the grant form's
+     * applicant search. Organizations registered in this executive's place,
+     * inside it or above it, by name prefix. The page no longer loads a list
+     * of the register (a name sort over the whole table timed out).
      */
-    private function orgOptions(Executive $executive): array
+    public function organizationLookup(Request $request, Executive $executive, \App\Support\GrantApplicantLookup $lookup): JsonResponse
     {
-        return Organization::query()
-            ->whereNot('type', Organization::TYPE_COMMON_GOOD_CORP)
-            ->orderBy('name')
-            ->limit(200)
-            ->get(['id', 'name'])
-            ->map(fn (Organization $org) => ['id' => (string) $org->id, 'name' => $org->name])
-            ->all();
+        $values = $request->validate([
+            'q' => ['required', 'string', 'min:'.\App\Support\GrantApplicantLookup::MIN_CHARS, 'max:120'],
+        ]);
+
+        return response()->json([
+            'organizations' => $lookup->search((string) $executive->jurisdiction_id, $values['q']),
+        ]);
     }
 
     /** Acts anchor on their enacting bill; direct adoptions on public records. */

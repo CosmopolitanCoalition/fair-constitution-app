@@ -52,6 +52,8 @@ const props = defineProps({
 });
 
 const page = usePage();
+/* The feed is a deferred prop: the page paints first, the feed arrives in a second request. */
+const feedLoaded = computed(() => page.props.feed !== undefined);
 const roles = computed(() => page.props.auth?.roles ?? []);
 const flash = computed(() => page.props.flash?.status ?? null);
 
@@ -200,7 +202,8 @@ const recordDate = (iso) => {
         <section aria-labelledby="now-h" class="stack" style="gap: var(--space-2)">
             <h2 id="now-h">{{ t('c_civic.home.live_here', 'Live in your places') }}</h2>
 
-            <template v-if="feed.rows.length">
+            <p v-if="!feedLoaded" class="gloss" role="status">{{ t('c_civic.home.feed_loading') }}</p>
+            <template v-else-if="feed.rows.length">
                 <div
                     v-for="row in feed.rows"
                     :key="row.id"
@@ -234,7 +237,8 @@ const recordDate = (iso) => {
         <!-- ──────────────────────────────────────────── Community calendar -->
         <Card as="section" :title="t('c_civic.home.calendar_title', 'Community calendar')">
             <p class="gloss">{{ t('c_civic.home.calendar_lede', "What's coming up in the places you belong to.") }}</p>
-            <p v-if="calendarDays.length === 0" class="gloss">
+            <p v-if="!feedLoaded" class="gloss">{{ t('c_civic.home.feed_loading') }}</p>
+            <p v-else-if="calendarDays.length === 0" class="gloss">
                 {{ t('c_civic.home.calendar_empty', 'Nothing on the calendar yet — scheduled sessions and election dates appear here the moment they are set.') }}
             </p>
             <div v-for="bucket in calendarDays" :key="bucket.day" class="cal-day">
@@ -260,7 +264,8 @@ const recordDate = (iso) => {
 
         <!-- ─────────────────────────────────────────────────── On the record -->
         <Card as="section" :title="t('c_civic.home.record_title', 'On the record')">
-            <p v-if="feed.record.length === 0" class="gloss">
+            <p v-if="!feedLoaded" class="gloss">{{ t('c_civic.home.feed_loading') }}</p>
+            <p v-else-if="feed.record.length === 0" class="gloss">
                 {{ t('c_civic.home.record_empty', 'No public-record entries in your places yet — every act, vote, and minute publishes here the moment it happens.') }}
             </p>
             <ul v-else class="stack" style="gap: var(--space-2); list-style: none; margin: 0; padding: 0">

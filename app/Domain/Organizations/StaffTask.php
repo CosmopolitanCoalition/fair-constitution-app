@@ -31,6 +31,9 @@ final class StaffTask
     /** Lane post-org-join (W-0641, W-0642, W-0645): approve the organization's outside posts, schedule its broadcasts and manage its decks. */
     public const PUBLISHING = 'publishing';
 
+    /** Lane civic-endorse (W-0700, operator correction 2026-12-14): endorse a bill, a law, a referendum, a petition or a chamber vote for the organization, and withdraw it. */
+    public const ENDORSEMENTS = 'endorsements';
+
     /** @var list<string> the fixed, allowlisted buckets a grant may name. */
     public const BUCKETS = [
         self::PROFILE,
@@ -41,6 +44,7 @@ final class StaffTask
         self::SHARES,
         self::CREDENTIALS, // lane org-accounts (W-0641)
         self::PUBLISHING, // lane post-org-join
+        self::ENDORSEMENTS, // lane civic-endorse
     ];
 
     /**

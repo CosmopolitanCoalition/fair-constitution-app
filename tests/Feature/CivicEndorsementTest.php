@@ -5,9 +5,12 @@ namespace Tests\Feature;
 use App\Domain\Engine\Contracts\ResolvesRoles;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Domain\Organizations\StaffTask;
 use App\Models\AuditEntry;
+use App\Models\OrgStaffGrant;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\Civic\CivicEndorsements;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -30,7 +33,7 @@ class CivicEndorsementTest extends TestCase
     {
         parent::setUp();
         foreach (['civic_endorsements', 'chamber_vote_tallies', 'chamber_votes', 'petitions', 'referendum_questions', 'laws', 'bills', 'legislatures',
-            'residency_confirmations', 'organizations', 'social_profiles', 'instance_settings', 'audit_log', 'users'] as $table) {
+            'residency_confirmations', 'org_staff_grants', 'organizations', 'social_profiles', 'instance_settings', 'audit_log', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('users', function ($t) {
@@ -45,7 +48,7 @@ class CivicEndorsementTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households',
+        foreach (['2026_09_13_190000_org_staff_grants', '2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households',
             '2027_01_08_100000_create_civic_endorsements'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
@@ -269,18 +272,60 @@ class CivicEndorsementTest extends TestCase
             ->assertJsonPath('viewer.person.resident', false)->assertJsonPath('viewer.person.can_endorse', false);
     }
 
-    public function test_an_organization_endorses_through_its_agent_and_is_refused_through_another_person(): void
+    /** A staff grant of one task bucket for one organization (F-ORG-011), written as the delegation service writes it. */
+    private function grant(string $org, User $to, string $task, User $by): string
     {
-        // The agent lives elsewhere. An organization needs the acting right, not residency of the place.
+        $id = (string) Str::uuid();
+        DB::table('org_staff_grants')->insert(['id' => $id, 'organization_id' => $org, 'grantee_user_id' => $to->id, 'task' => $task,
+            'status' => OrgStaffGrant::STATUS_ACTIVE, 'granted_by_user_id' => $by->id, 'granted_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+
+        return $id;
+    }
+
+    public function test_an_organization_endorses_through_an_authorized_person_only(): void
+    {
+        // Operator correction 2026-12-14: "Only someone authorized." The agent, or a person the organization
+        // granted the endorsements task. Nobody else. An organization needs the acting right, not residency.
         $agent = $this->person('Cy', $this->otherPlace);
         $member = $this->person('Di', $this->place);
+        $staff = $this->person('Ed', $this->otherPlace);
+        $former = $this->person('Fay', $this->otherPlace);
         $org = $this->organization($agent);
+        $this->assertTrue(StaffTask::isBucket(StaffTask::ENDORSEMENTS), 'F-ORG-011 can grant the endorsements task.');
+        $this->assertSame(StaffTask::ENDORSEMENTS, CivicEndorsements::ACTING_TASK);
         $petition = (string) Str::uuid();
         DB::table('petitions')->insert(['id' => $petition, 'jurisdiction_id' => $this->place, 'title' => 'More parks', 'status' => 'gathering',
             'created_at' => now(), 'updated_at' => now()]);
 
+        // A person with no grant is refused. A grant of another task does not authorize an endorsement.
+        $this->grant($org, $member, StaffTask::PROFILE, $agent);
         $this->actingAs($member)->postJson("/civic-endorsements/petition/$petition", ['organization_id' => $org])->assertStatus(422);
+        $this->actingAs($member)->getJson("/civic-endorsements/petition/$petition")->assertOk()->assertJsonPath('viewer.organizations', []);
         $this->assertSame(0, DB::table('civic_endorsements')->count());
+
+        // A revoked grant is refused.
+        $revoked = $this->grant($org, $former, StaffTask::ENDORSEMENTS, $agent);
+        DB::table('org_staff_grants')->where('id', $revoked)->update(['status' => 'revoked', 'revoked_at' => now(), 'revoked_by_user_id' => $agent->id]);
+        $this->actingAs($former)->postJson("/civic-endorsements/petition/$petition", ['organization_id' => $org])->assertStatus(422);
+        $this->actingAs($former)->getJson("/civic-endorsements/petition/$petition")->assertOk()->assertJsonPath('viewer.organizations', []);
+        $this->assertSame(0, DB::table('civic_endorsements')->count());
+
+        // A person who works for the organization still endorses in their own name, as any resident does.
+        $this->actingAs($member)->postJson("/civic-endorsements/petition/$petition")->assertOk();
+        $this->assertSame('user', DB::table('civic_endorsements')->sole()->endorser_type);
+        DB::table('civic_endorsements')->delete();
+
+        // A person granted the endorsements task endorses for the organization. The organization is offered to them.
+        $this->grant($org, $staff, StaffTask::ENDORSEMENTS, $agent);
+        $bill = $this->bill();
+        $this->actingAs($staff)->getJson("/civic-endorsements/bill/$bill")->assertOk()
+            ->assertJsonPath('viewer.organizations.0.id', $org)->assertJsonPath('viewer.organizations.0.can_endorse', true);
+        $this->actingAs($staff)->postJson("/civic-endorsements/bill/$bill", ['organization_id' => $org])->assertOk();
+        $byStaff = DB::table('civic_endorsements')->sole();
+        $this->assertSame('organization', $byStaff->endorser_type);
+        $this->assertSame($org, $byStaff->endorser_id);
+        $this->assertSame((string) $staff->id, $byStaff->acted_by_user_id);
+        DB::table('civic_endorsements')->delete();
 
         $this->actingAs($agent)->getJson("/civic-endorsements/petition/$petition")->assertOk()
             ->assertJsonPath('viewer.organizations.0.id', $org)->assertJsonPath('viewer.organizations.0.can_endorse', true);

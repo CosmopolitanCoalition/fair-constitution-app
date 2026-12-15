@@ -6,7 +6,8 @@
  * runs your own tools and gets the rest from your main node. The page shows the kind and what
  * it means, your nodes with their kinds, the step that joins this box to your main node as your
  * own box, the catch-up with the main node, and where this box turns speech into text.
- * Anyone signed in reads the page. The node owner changes the kind and the voice setting.
+ * Anyone signed in reads the page. The node owner changes the voice setting. The kind is read
+ * only: it is chosen at the first setup (operator correction 2026-12-14).
  */
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -36,14 +37,6 @@ async function call(path, body) {
 }
 
 const kind = computed(() => state.value.node?.kind || 'full');
-const kindOptions = computed(() => [
-    { value: 'full', label: t('c_personal.sat_kind_full'), disabled: !state.value.can_change || busy.value },
-    { value: 'satellite', label: t('c_personal.sat_kind_satellite'), disabled: !state.value.can_change || busy.value },
-]);
-async function setKind(value) {
-    if (value === kind.value) return;
-    if (await call('/node/kind', { kind: value })) notice.value = t('c_personal.sat_kind_saved');
-}
 async function join() {
     if (!mainPeer.value) { error.value = t('c_personal.sat_join_choose'); return; }
     if (await call('/node/kind/join', { peer: mainPeer.value })) notice.value = t('c_personal.sat_join_sent');
@@ -86,8 +79,7 @@ const storeName = (s) => (s === 'calendar' ? t('c_personal.sat_store_calendar') 
             </p>
             <p>{{ kind === 'satellite' ? t('c_personal.sat_kind_satellite_note') : t('c_personal.sat_kind_full_note') }}</p>
             <p v-if="!state.node?.available" class="warn">{{ t('c_personal.sat_not_ready') }}</p>
-            <p v-if="!state.can_change" class="muted">{{ t('c_personal.sat_only_owner') }}</p>
-            <RadioGroup :model-value="kind" name="node-kind" :label="t('c_personal.sat_kind_title')" :options="kindOptions" @update:model-value="setKind" />
+            <p class="muted">{{ t('c_personal.sat_kind_fixed') }}</p>
         </section>
 
         <section class="app-setting-card" aria-labelledby="sat-what">
@@ -164,6 +156,7 @@ const storeName = (s) => (s === 'calendar' ? t('c_personal.sat_store_calendar') 
         <section class="app-setting-card" aria-labelledby="sat-voice">
             <h2 id="sat-voice">{{ t('c_personal.sat_voice_title') }}</h2>
             <p>{{ t('c_personal.sat_voice_intro') }}</p>
+            <p v-if="!state.can_change" class="muted">{{ t('c_personal.sat_only_owner') }}</p>
             <p class="muted">{{ t('c_personal.sat_voice_host', { mb: voice.host?.memory_mb ?? '-', cores: voice.host?.cores ?? '-' }) }}</p>
             <p class="muted">{{ voice.auto_would === 'main' ? t('c_personal.sat_voice_auto_main') : t('c_personal.sat_voice_auto_here') }}</p>
             <RadioGroup :model-value="voice.choice" name="sat-voice" :label="t('c_personal.sat_voice_title')" :options="voiceOptions" @update:model-value="setVoice" />

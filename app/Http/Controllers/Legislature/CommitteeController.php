@@ -59,6 +59,12 @@ class CommitteeController extends Controller
 {
     use ResolvesChamber;
 
+    /** The most names of members without preferences the register lists. */
+    public const PENDING_NAMES = 50;
+
+    /** The most ids one users or members read carries. */
+    public const NAME_CHUNK = 300;
+
     public function __construct(
         private readonly ConstitutionalEngine $engine,
         private readonly PublicRecordService $records,
@@ -92,22 +98,42 @@ class CommitteeController extends Controller
             $recheckNotes[$note['committee_id']][] = $note['note'];
         }
 
+        // READ COST (2027-01-09, the 22-second committees page): a planet chamber
+        // seats 1,999 members. The serving roster is read with narrow columns and
+        // no user join; names are read only for the rows the page shows, at most
+        // NAME_CHUNK ids per users read.
         $serving = LegislatureMember::query()
             ->where('legislature_id', $legislature->id)
             ->current()
-            ->with('user:id,name,display_name')
-            ->get();
+            ->orderBy('seat_no')
+            ->get(['id', 'user_id', 'seat_no']);
 
         $prefRows = CommitteePreference::query()
             ->where('legislature_id', $legislature->id)
             ->get()
             ->keyBy(fn (CommitteePreference $row) => (string) $row->member_id);
 
+        $pending = $serving->filter(fn (LegislatureMember $m) => ! $prefRows->has((string) $m->id))->values();
+        $pendingShown = $pending->take(self::PENDING_NAMES);
+        $pendingNames = $this->memberNames($pendingShown);
+
+        // Every live seat of every committee, one read, names once per member.
+        $seatsByCommittee = $this->liveSeats($committees);
+        $billCounts = $committees->isEmpty() ? collect() : Bill::query()
+            ->whereIn('committee_id', $committees->modelKeys())
+            ->groupBy('committee_id')
+            ->selectRaw('committee_id, count(*) as total')
+            ->pluck('total', 'committee_id');
+
         return Inertia::render('Legislature/Committees', [
             'surface'     => SurfaceMeta::for('legislature/committees'),
             'legislature' => $summary,
             'committees'  => $committees
-                ->map(fn (Committee $committee) => $this->committeeRow($committee, $viewer, $recheckNotes))
+                ->map(fn (Committee $committee) => $this->committeeRow(
+                    $committee, $viewer, $recheckNotes,
+                    $seatsByCommittee[(string) $committee->id] ?? collect(),
+                    (int) ($billCounts[(string) $committee->id] ?? 0),
+                ))
                 ->all(),
             'pendingProposals' => $this->pendingCreationProposals($legislature, $viewer),
             'allocation'       => $this->allocation($committees, $summary),
@@ -115,13 +141,14 @@ class CommitteeController extends Controller
             'preferencesState' => [
                 'submitted' => $prefRows->count(),
                 'serving'   => $serving->count(),
-                'pending'   => $serving
-                    ->filter(fn (LegislatureMember $m) => ! $prefRows->has((string) $m->id))
-                    ->map(fn (LegislatureMember $m) => $this->memberDisplayName($m))
+                // The first PENDING_NAMES names; pending_count is the whole number.
+                'pending'   => $pendingShown
+                    ->map(fn (LegislatureMember $m) => $pendingNames[(string) $m->id] ?? __('Unknown member'))
                     ->values()
                     ->all(),
+                'pending_count' => $pending->count(),
             ],
-            'assignment'  => $this->assignmentSnapshot($legislature, $serving),
+            'assignment'  => $this->assignmentSnapshot($legislature),
             'seatMachine' => config('cga.state_machines.committee_seat', []),
             'can'         => [
                 'create'            => $viewer !== null,
@@ -507,14 +534,8 @@ class CommitteeController extends Controller
     // =========================================================================
 
     /** One committees-register row (B.5). */
-    private function committeeRow(Committee $committee, ?LegislatureMember $viewer, array $recheckNotes): array
+    private function committeeRow(Committee $committee, ?LegislatureMember $viewer, array $recheckNotes, $seats, int $billsCount): array
     {
-        $seats = CommitteeSeat::query()
-            ->where('committee_id', $committee->id)
-            ->live()
-            ->with('member.user:id,name,display_name')
-            ->get();
-
         $creationVote = $committee->created_by_vote_id !== null
             ? ChamberVote::query()->with('tallies')->find($committee->created_by_vote_id)
             : null;
@@ -545,11 +566,11 @@ class CommitteeController extends Controller
             'chair'     => $committee->chair !== null ? ['name' => $this->memberDisplayName($committee->chair)] : null,
             'alternate' => $committee->alternate !== null ? ['name' => $this->memberDisplayName($committee->alternate)] : null,
             'members'   => $seats->map(fn (CommitteeSeat $seat) => [
-                'name'      => $this->memberDisplayName($seat->member),
+                'name'      => $seat->getAttribute('member_name'),
                 'seat_kind' => $seat->seat_kind,
                 'status'    => $seat->status,
             ])->values()->all(),
-            'bills_count' => Bill::query()->where('committee_id', $committee->id)->count(),
+            'bills_count' => $billsCount,
             'notes'       => $recheckNotes[(string) $committee->id] ?? [],
             'href'        => "/committees/{$committee->id}",
             'chair_ballot' => $chairBallot !== null ? [
@@ -562,11 +583,64 @@ class CommitteeController extends Controller
                 'cast_url'   => "/votes/{$chairBallot->id}/cast",
                 'candidates' => $seats->map(fn (CommitteeSeat $seat) => [
                     'id'   => (string) $seat->member_id,
-                    'name' => $this->memberDisplayName($seat->member),
+                    'name' => $seat->getAttribute('member_name'),
                 ])->values()->all(),
             ] : null,
             'open_ballot_url' => "/committees/{$committee->id}/chair-ballot",
         ];
+    }
+
+    /**
+     * Every live seat of these committees in one read, grouped by committee.
+     * Each seat carries `member_name`, read once per member in NAME_CHUNK
+     * batches (no per-committee seat read, no per-seat user eager load).
+     *
+     * @return array<string, \Illuminate\Support\Collection<int, CommitteeSeat>>
+     */
+    private function liveSeats($committees): array
+    {
+        if ($committees->isEmpty()) {
+            return [];
+        }
+
+        $seats = CommitteeSeat::query()
+            ->whereIn('committee_id', $committees->modelKeys())
+            ->live()
+            ->with('member:id,user_id')
+            ->get();
+
+        $names = $this->memberNames($seats->pluck('member')->filter()->unique('id')->values());
+        foreach ($seats as $seat) {
+            $seat->setAttribute('member_name', $names[(string) $seat->member_id] ?? __('Unknown member'));
+        }
+
+        return $seats->groupBy(fn (CommitteeSeat $seat) => (string) $seat->committee_id)->all();
+    }
+
+    /**
+     * Display names keyed by member id, NAME_CHUNK user ids per read.
+     *
+     * @param  \Illuminate\Support\Collection<int, LegislatureMember>  $members  rows carrying id and user_id
+     * @return array<string, string>
+     */
+    private function memberNames($members): array
+    {
+        $byUser = [];
+        foreach ($members as $member) {
+            $byUser[(string) $member->user_id][] = (string) $member->id;
+        }
+
+        $out = [];
+        foreach (array_chunk(array_keys($byUser), self::NAME_CHUNK) as $chunk) {
+            foreach (DB::table('users')->whereIn('id', $chunk)->whereNull('deleted_at')->get(['id', 'name', 'display_name']) as $user) {
+                $name = $user->display_name ?:($user->name ?? __('Unknown member'));
+                foreach ($byUser[(string) $user->id] as $memberId) {
+                    $out[$memberId] = $name;
+                }
+            }
+        }
+
+        return $out;
     }
 
     /** Open F-LEG-009 creation proposals with their live supermajority votes. */
@@ -660,11 +734,14 @@ class CommitteeController extends Controller
      * displays both contenders' normalized shares (q-ledger #q2
      * transparency).
      */
-    private function assignmentSnapshot(Legislature $legislature, $serving): ?array
+    private function assignmentSnapshot(Legislature $legislature): ?array
     {
         $entry = AuditEntry::query()
             ->where('module', 'legislature')
             ->where('event', 'committee.assignment_run')
+            // The run is filed with the legislature's jurisdiction (assign() sets it),
+            // so the indexed jurisdiction column narrows the read before the payload test.
+            ->where('jurisdiction_id', (string) $legislature->jurisdiction_id)
             ->where('rejected', false)
             ->where('payload->legislature_id', (string) $legislature->id)
             ->orderByDesc('seq')
@@ -676,9 +753,17 @@ class CommitteeController extends Controller
 
         $payload = (array) $entry->payload;
 
-        $names = $serving->mapWithKeys(fn (LegislatureMember $m) => [
-            (string) $m->id => $this->memberDisplayName($m),
-        ]);
+        // Names for the members the tie-break table shows, never the whole chamber.
+        $contestIds = [];
+        foreach ((array) ($payload['contests'] ?? []) as $contest) {
+            foreach (array_merge((array) ($contest['winners'] ?? []), (array) ($contest['losers'] ?? [])) as $id) {
+                $contestIds[(string) $id] = true;
+            }
+        }
+        $names = [];
+        foreach (array_chunk(array_keys($contestIds), self::NAME_CHUNK) as $chunk) {
+            $names += $this->memberNames(LegislatureMember::query()->whereIn('id', $chunk)->get(['id', 'user_id']));
+        }
 
         $committeeNames = Committee::query()
             ->whereIn('id', array_keys((array) ($payload['committees'] ?? [])))

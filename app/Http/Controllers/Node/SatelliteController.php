@@ -18,8 +18,9 @@ use InvalidArgumentException;
  *
  * Anyone signed in reads it: the kind of this node, what a satellite runs and what it gets from
  * the main node, the person's own nodes with their kinds, the join step, the catch-up and the
- * voice setting. The node owner changes the kind and the voice setting. A person asks their own
- * main node to take this box as their own box.
+ * voice setting. The node owner changes the voice setting. A person asks their own main node to
+ * take this box as their own box. The kind is read only here: it is chosen at the first setup
+ * (operator correction 2026-12-14).
  */
 class SatelliteController extends Controller
 {
@@ -37,20 +38,6 @@ class SatelliteController extends Controller
     public function data(Request $r): JsonResponse
     {
         return response()->json($this->view($r));
-    }
-
-    /** The node owner sets the kind of this node. */
-    public function setKind(Request $r): JsonResponse
-    {
-        abort_unless((bool) $r->user()->is_operator, 403, 'Only the owner of this node can change its kind.');
-        $d = $r->validate(['kind' => ['required', 'string', 'in:full,satellite']]);
-        try {
-            $this->kind->set($d['kind'], (string) $r->user()->id);
-        } catch (InvalidArgumentException $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
-        }
-
-        return response()->json(['state' => $this->view($r)]);
     }
 
     /** The person asks their main node to take this box as their own box. */

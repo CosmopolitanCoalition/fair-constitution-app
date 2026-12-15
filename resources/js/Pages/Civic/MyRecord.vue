@@ -54,6 +54,8 @@ const props = defineProps({
     languageOptions: { type: Array, default: () => [] },
     /** RepresentativesResolver rows — most-local jurisdiction first. */
     representatives: { type: Array, default: () => [] },
+    /** Chambers above you whose district could not be resolved: {legislature_id, members, href, jurisdiction}. */
+    representativeChambers: { type: Array, default: () => [] },
     /** OfficesHeldResolver rows — seats this user holds. The Office tab renders
         only when > 0; the same rows drive the office panel on the public /people
         profile, so the two views cannot disagree. */
@@ -602,11 +604,11 @@ const associationRows = computed(() =>
                     {{ t('c_civic.my_record.reps_gloss', 'Seats are elected in multi-winner rounds, so several people represent you at once — every one of them answers to you, including the ones you didn\'t rank.') }}
                 </p>
 
-                <p v-if="representatives.length === 0" class="gloss">
+                <p v-if="representatives.length === 0 && representativeChambers.length === 0" class="gloss">
                     {{ t('c_civic.my_record.no_reps', 'No representatives seated yet — they appear here the moment a legislature is seated for a place you live.') }}
                 </p>
 
-                <div v-else class="role-grid" style="margin-block-start: var(--space-3)">
+                <div v-if="representatives.length" class="role-grid" style="margin-block-start: var(--space-3)">
                     <div v-for="rep in representatives" :key="rep.member_id" class="role-card">
                         <span class="profile-avatar profile-avatar--sm" aria-hidden="true">
                             {{ repInitials(rep.name) }}
@@ -628,6 +630,20 @@ const associationRows = computed(() =>
                         </span>
                     </div>
                 </div>
+
+                <!-- Chambers whose district for your place is not resolved: a count and a link, never the roster. -->
+                <ul v-if="representativeChambers.length" class="stack" style="margin-block-start: var(--space-3)">
+                    <li v-for="chamber in representativeChambers" :key="chamber.legislature_id" class="cc-small">
+                        <AdmChip
+                            v-if="chamber.jurisdiction.adm_level !== null"
+                            :level="chamber.jurisdiction.adm_level"
+                            :label="chamber.jurisdiction.name"
+                        />
+                        <span v-else>{{ chamber.jurisdiction.name ?? '—' }}</span>
+                        {{ t('c_civic.my_record.reps_chamber_count', { count: chamber.members }) }}
+                        <Link :href="chamber.href">{{ t('c_civic.my_record.reps_chamber_link') }}</Link>
+                    </li>
+                </ul>
 
                 <p class="citation" style="margin-block-start: var(--space-3)">
                     {{ t('c_civic.my_record.multiwinner', 'Multi-winner seats answer to every resident · Art. II §2') }}

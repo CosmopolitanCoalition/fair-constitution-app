@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\TranslationVerification;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -112,6 +113,22 @@ class TranslationReviewService
      */
     public const GLOSSARY_NAMESPACE = '_glossary';
 
+    /** How long a matrix row is reused while its files and verdicts are unchanged. */
+    private const ROW_CACHE_SECONDS = 86400;
+
+    /** The folder the i18n paths are read under. A test points it at a fake catalogue set. */
+    private readonly string $root;
+
+    public function __construct(?string $root = null)
+    {
+        $this->root = rtrim($root ?? base_path(), '/\\');
+    }
+
+    private function path(string $relative): string
+    {
+        return $this->root . '/' . $relative;
+    }
+
     /**
      * The review queue for one locale: the machine's proposal, the English
      * beside it, and where each string sits in the lifecycle.
@@ -124,6 +141,11 @@ class TranslationReviewService
      */
     public function queue(string $locale, ?string $modality = null, int $limit = 50): array
     {
+        // Counts only: one namespace file of the language at a time, no rows kept.
+        if ($limit <= 0) {
+            return ['items' => []] + $this->summary($locale);
+        }
+
         $source  = $this->catalog('en');
         $target  = $this->catalog($locale);
         $meta    = $this->meta($locale);
@@ -220,6 +242,54 @@ class TranslationReviewService
     }
 
     /**
+     * The whole-corpus counts of one language, the same numbers queue()
+     * counts, without building a single queue row.
+     *
+     * MEMORY (2027-01-09, the /system/translations 500): the language is read
+     * one namespace file at a time (its catalogue file and its meta file), the
+     * file is counted, and it is released before the next. Only the English
+     * source stays in memory. 76 languages never sit in memory together.
+     *
+     * @return array{counts: array<string,int>, by_modality: array<string, array<string,int>>}
+     */
+    public function summary(string $locale): array
+    {
+        $source   = $this->catalog('en');
+        $srcMeta  = $this->meta('en');
+        $verdicts = $this->verdictsFor($locale);
+        $zero     = ['none' => 0, 'ai_draft' => 0, 'in_review' => 0, 'verified' => 0, 'quarantined' => 0];
+        $counts   = $zero;
+        $byMod    = [];
+
+        foreach ($source as $ns => $keys) {
+            $mod = $this->modalityOf($ns);
+            $byMod[$mod] ??= $zero;
+
+            $target = $this->readFile($this->path(self::LOCALES_DIR . "/{$locale}/{$ns}.json")) ?? [];
+            $meta   = $this->readFile($this->path(self::META_DIR . "/{$locale}/{$ns}.json")) ?? [];
+
+            foreach ($keys as $key => $english) {
+                if (! is_string($english)) {
+                    continue;
+                }
+
+                $hash = $srcMeta[$ns][$key]['source_hash'] ?? hash('sha256', $english);
+                $state = $this->state($target[$key] ?? null, $this->agreeingFor($verdicts, $ns, (string) $key, $hash));
+                $counts[$state]++;
+                $byMod[$mod][$state]++;
+                if (($meta[$key]['status'] ?? null) === 'review') {
+                    $counts['quarantined']++;
+                    $byMod[$mod]['quarantined']++;
+                }
+            }
+
+            unset($target, $meta);
+        }
+
+        return ['counts' => $counts, 'by_modality' => $byMod];
+    }
+
+    /**
      * One language's row of the matrix: a cell per kind of content.
      *
      * @return array{code: string, cells: array<string, array<string,mixed>>,
@@ -288,21 +358,65 @@ class TranslationReviewService
      */
     public function matrix(array $locales): array
     {
+        // One grouped read: each language's verdict count and latest verdict time.
+        $marks = [];
+        foreach (TranslationVerification::query()
+            ->whereIn('locale', $locales)
+            ->groupBy('locale')
+            ->selectRaw('locale, count(*) as n, max(verified_at) as last_at')
+            ->get() as $mark) {
+            $marks[(string) $mark->locale] = $mark->n . '@' . $mark->last_at;
+        }
+
         $rows = [];
         foreach ($locales as $locale) {
-            $q = $this->queue($locale, null, 0);
-            $row = $this->row($locale, $q);
-            $row['quarantined'] = $q['counts']['quarantined'] ?? 0;
-
-            // Once per locale — terms() reads the glossary AND queries the
-            // verdicts, so calling it twice to get two counts costs double.
-            $terms = $this->terms($locale);
-            $row['terms']       = count(array_filter($terms, fn (array $t): bool => $t['settled']));
-            $row['terms_total'] = count($terms);
-            $rows[] = $row;
+            // The row is reused while the language's files, the English source,
+            // the glossary and the language's verdicts are unchanged.
+            $key = 'translations.matrix.row.v1.' . $locale . '.' . sha1(
+                $this->filesMark($locale) . '|' . ($marks[$locale] ?? '0@')
+            );
+            $rows[] = Cache::remember($key, self::ROW_CACHE_SECONDS, fn (): array => $this->matrixRow($locale));
         }
 
         return $rows;
+    }
+
+    /** One language's matrix row, counted one namespace file at a time. */
+    private function matrixRow(string $locale): array
+    {
+        $q = $this->queue($locale, null, 0);
+        $row = $this->row($locale, $q);
+        $row['quarantined'] = $q['counts']['quarantined'] ?? 0;
+
+        // Once per locale — terms() reads the glossary AND queries the
+        // verdicts, so calling it twice to get two counts costs double.
+        $terms = $this->terms($locale);
+        $row['terms']       = count(array_filter($terms, fn (array $t): bool => $t['settled']));
+        $row['terms_total'] = count($terms);
+
+        return $row;
+    }
+
+    /**
+     * The modification time and size of every file a language's row reads:
+     * the English source and meta, the language's catalogue and meta, and the
+     * glossary. A file stat only, never a read.
+     */
+    private function filesMark(string $locale): string
+    {
+        $files = [$this->path(self::GLOSSARY)];
+        foreach ([self::LOCALES_DIR . '/en', self::META_DIR . '/en', self::LOCALES_DIR . "/{$locale}", self::META_DIR . "/{$locale}"] as $dir) {
+            foreach (glob($this->path($dir) . '/*.json') ?: [] as $file) {
+                $files[] = $file;
+            }
+        }
+
+        $parts = [];
+        foreach ($files as $file) {
+            $parts[] = $file . ':' . (@filemtime($file) ?: 0) . ':' . (@filesize($file) ?: 0);
+        }
+
+        return implode(',', $parts);
     }
 
     /**
@@ -319,7 +433,7 @@ class TranslationReviewService
      */
     public function terms(string $locale): array
     {
-        $glossary = $this->json(base_path(self::GLOSSARY)) ?? [];
+        $glossary = $this->json($this->path(self::GLOSSARY)) ?? [];
         $verdicts = $this->verdictsFor($locale);
         $me       = (string) (auth()->id() ?? '');
         $out      = [];
@@ -453,7 +567,7 @@ class TranslationReviewService
         $verdicts = $this->verdictsFor($locale);
 
         if ($namespace === self::GLOSSARY_NAMESPACE) {
-            $glossary = $this->json(base_path(self::GLOSSARY)) ?? [];
+            $glossary = $this->json($this->path(self::GLOSSARY)) ?? [];
             $entry    = $glossary[$key] ?? null;
             if (! is_array($entry)) {
                 return null;
@@ -626,55 +740,68 @@ class TranslationReviewService
     /** @return array<string, array<string, string>> namespace => key => message */
     private function catalog(string $locale): array
     {
-        return $this->readTree(base_path(self::LOCALES_DIR . "/{$locale}"));
+        return $this->readTree($this->path(self::LOCALES_DIR . "/{$locale}"), $locale === 'en');
     }
 
     /** @return array<string, array<string, array<string, mixed>>> */
     private function meta(string $locale): array
     {
-        return $this->readTree(base_path(self::META_DIR . "/{$locale}"));
+        return $this->readTree($this->path(self::META_DIR . "/{$locale}"), $locale === 'en');
     }
 
     /**
-     * Read a locale's JSON tree once per request.
+     * Read a locale's JSON tree.
      *
-     * The matrix walks every locale and each walk needs the English source
-     * again; without the memo that is 33 files re-parsed per language for no
-     * new information.
+     * Only the English source is kept for the rest of the request: every
+     * language's walk needs it again. Another language's tree is returned
+     * and never memoised, so a request that walks many languages holds one
+     * at a time (2027-01-09: 76 memoised trees exhausted the memory limit).
      *
      * @var array<string, array>
      */
     private array $trees = [];
 
-    private function readTree(string $dir): array
+    private function readTree(string $dir, bool $keep = false): array
     {
         if (array_key_exists($dir, $this->trees)) {
             return $this->trees[$dir];
         }
-        if (! is_dir($dir)) {
-            return $this->trees[$dir] = [];
-        }
         $out = [];
-        foreach (glob($dir . '/*.json') ?: [] as $file) {
-            $out[basename($file, '.json')] = $this->json($file) ?? [];
+        if (is_dir($dir)) {
+            foreach (glob($dir . '/*.json') ?: [] as $file) {
+                $out[basename($file, '.json')] = $this->readFile($file) ?? [];
+            }
         }
 
-        return $this->trees[$dir] = $out;
+        return $keep ? ($this->trees[$dir] = $out) : $out;
     }
 
-    /** @var array<string, array|null> */
-    private array $files = [];
+    /** The glossary is the one file memoised: every language's term list reads it. */
+    private ?array $glossary = null;
+
+    private bool $glossaryRead = false;
 
     private function json(string $path): ?array
     {
-        if (array_key_exists($path, $this->files)) {
-            return $this->files[$path];
+        if ($path !== $this->path(self::GLOSSARY)) {
+            return $this->readFile($path);
         }
+        if (! $this->glossaryRead) {
+            $this->glossary = $this->readFile($path);
+            $this->glossaryRead = true;
+        }
+
+        return $this->glossary;
+    }
+
+    /** Decode one JSON file, no memo. */
+    private function readFile(string $path): ?array
+    {
         if (! is_file($path)) {
-            return $this->files[$path] = null;
+            return null;
         }
         $decoded = json_decode((string) file_get_contents($path), true);
 
-        return $this->files[$path] = (is_array($decoded) ? $decoded : null);
+        return is_array($decoded) ? $decoded : null;
     }
 }

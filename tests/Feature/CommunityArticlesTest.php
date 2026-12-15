@@ -39,7 +39,7 @@ class CommunityArticlesTest extends TestCase
         parent::setUp();
         foreach (['article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
             'feed_reports', 'feed_hides', 'feed_reactions', 'feed_posts', 'feed_circle_members', 'feed_circles',
-            'site_hosts', 'site_files', 'site_pages', 'sites', 'user_integrations', 'org_staff_grants', 'org_memberships', 'organizations', 'users'] as $table) {
+            'site_hosts', 'site_files', 'site_pages', 'sites', 'user_integrations', 'org_staff_grants', 'org_memberships', 'organizations', 'jurisdictions', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('users', function ($t) {
@@ -61,6 +61,15 @@ class CommunityArticlesTest extends TestCase
             $t->string('status')->default('active');
             $t->uuid('agent_user_id')->nullable();
             $t->uuid('parent_organization_id')->nullable();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        // The registered place of an organization is a jurisdiction: the community its articles may go to.
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->uuid('parent_id')->nullable();
             $t->timestampsTz();
             $t->softDeletesTz();
         });
@@ -278,6 +287,53 @@ class CommunityArticlesTest extends TestCase
         $this->actingAs($ann)->postJson("/settings/articles/{$h['id']}/publish", ['scope' => 'community', 'scope_ref' => $this->town, 'confirm_fixed' => true])
             ->assertStatus(422);
         $this->assertCount(2, $this->gate->filed);
+    }
+
+    public function test_an_organization_article_goes_to_the_community_of_its_registered_place_by_an_authorized_person(): void
+    {
+        // Operator correction 2026-12-14: an organization's article may go to a community too, published by a
+        // person authorized to act for the organization. The same warning and the same fixed rule apply.
+        $agent = $this->person('agent@example.test');
+        $staff = $this->person('staff@example.test');
+        $stranger = $this->person('stranger@example.test');
+        DB::table('jurisdictions')->insert([['id' => $this->town, 'name' => 'Riverside'], ['id' => $this->other, 'name' => 'Hilltop']]);
+        $org = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $org, 'name' => 'River Trust', 'status' => 'active', 'agent_user_id' => $agent->id,
+            'jurisdiction_id' => $this->town, 'created_at' => now(), 'updated_at' => now()]);
+
+        // The community offered is the organization's registered place. Nobody here belongs to a community as a person.
+        $a = $this->actingAs($agent)->postJson('/settings/articles', ['writer_type' => 'organization', 'writer_id' => $org, 'title' => 'Town cleanup'])->assertOk()->json();
+        $a = $this->actingAs($agent)->putJson("/settings/articles/{$a['id']}", [
+            'summary' => 'Join us on Saturday.',
+            'blocks' => [['kind' => 'text', 'data' => ['source' => 'Bring gloves.']]],
+            'scope' => 'community', 'scope_ref' => $this->town,
+        ])->assertOk()->assertJsonPath('scope', 'community')->assertJsonPath('communities.0.id', $this->town)->json();
+        $this->assertCount(1, $a['communities']);
+        // Another community is refused.
+        $this->actingAs($agent)->putJson("/settings/articles/{$a['id']}", ['scope' => 'community', 'scope_ref' => $this->other])->assertStatus(422);
+
+        // A person not authorized for the organization does not reach the article.
+        $this->actingAs($stranger)->postJson("/settings/articles/{$a['id']}/publish", ['confirm_fixed' => true])->assertStatus(404);
+        $this->assertSame([], $this->gate->filed);
+
+        // A person the organization granted the profile task publishes it, after the same confirmation.
+        DB::table('org_staff_grants')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'grantee_user_id' => $staff->id,
+            'task' => 'profile', 'status' => 'active', 'granted_by_user_id' => $agent->id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($staff)->postJson("/settings/articles/{$a['id']}/publish")->assertStatus(422)
+            ->assertJsonPath('message', CommunityArticles::CONFIRM_FIRST);
+        $this->assertSame([], $this->gate->filed);
+        $this->actingAs($staff)->postJson("/settings/articles/{$a['id']}/publish", ['confirm_fixed' => true])->assertOk()
+            ->assertJsonPath('published', true)->assertJsonPath('fixed', true)->assertJsonPath('scope', 'community');
+
+        // It is filed in the town's public square and carries the organization's name.
+        $this->assertCount(1, $this->gate->filed);
+        $this->assertSame($this->town, $this->gate->filed[0][0]);
+        $row = DB::table('feed_posts')->where('id', $a['id'])->first();
+        $this->assertSame('River Trust', (string) $row->author_display);
+        $this->assertSame($this->town, (string) $row->community_fixed_ref);
+
+        // Fixed after the publish, as a person's article.
+        $this->assertRefusesChanges($agent, $a['id']);
     }
 
     public function test_a_refusal_of_the_community_door_leaves_the_article_unchanged(): void

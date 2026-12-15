@@ -156,10 +156,15 @@ class MyRecordController extends Controller
         $tab = $request->query('tab');
         $tab = in_array($tab, self::TABS, true) ? $tab : 'overview';
 
+        // The person's own district members per chamber; a chamber whose unit
+        // cannot be resolved comes back as a count and a link, never a roster.
+        $represented = $this->representatives->resolve($user);
+
         return Inertia::render('Civic/MyRecord', [
             'surface'         => SurfaceMeta::for('civic/my-record'),
             'tab'             => $tab,
-            'representatives' => $this->representatives->forUser($user),
+            'representatives' => $represented['members'],
+            'representativeChambers' => $represented['chambers'],
             // Same resolver the public /people profile uses, so a seat-holder's
             // own Office tab and their public office panel cannot disagree. The
             // Vue renders the tab only when this is non-empty.

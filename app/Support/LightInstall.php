@@ -56,7 +56,7 @@ final class LightInstall
     {
         $dormant = self::active();
         $version = trim((string) config('light_install.version', ''));
-        // Lane satellite-node: a satellite wakes the community part by becoming a full node on its node page.
+        // Lane satellite-node: a satellite hosts no community. The kind is chosen at the first setup; the step links to the read-only kind page.
         if ($dormant && ! self::lightProfile()) {
             return [
                 'dormant' => true, 'sentence' => self::SATELLITE_SENTENCE, 'sentence_key' => 'sat_dormant_sentence', 'wake_gb' => null,

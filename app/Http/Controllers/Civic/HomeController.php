@@ -97,6 +97,8 @@ class HomeController extends Controller
                 \App\Models\Petition::STATUS_INVALIDATED,
             ])
             ->with('jurisdiction:id,name')
+            // One grouped count for the five rows (was one count per row).
+            ->withCount(['signatures as live_signatures_count' => fn ($q) => $q->whereNull('revoked_at')])
             ->orderByDesc('created_at')
             ->limit(5)
             ->get()
@@ -105,7 +107,7 @@ class HomeController extends Controller
                 'title'           => $petition->title,
                 'jurisdiction'    => $petition->jurisdiction?->name,
                 'state'           => $petition->status,
-                'signatures'      => $petition->liveSignatureCount(),
+                'signatures'      => (int) $petition->live_signatures_count,
                 'threshold_count' => (int) $petition->threshold_count,
                 'href'            => "/civic/petitions/{$petition->id}",
             ])
@@ -116,7 +118,11 @@ class HomeController extends Controller
             // Phase 3b — the live "today" feed (civic/today.html contract):
             // {rows, total, calendar, record}, scoped by the SAME association
             // sweep as the lists below.
-            'feed'         => $this->feed->forUser($user, $associationIds),
+            // READ COST (2027-01-09, the 11-second /civic): the feed reads seven
+            // tables across every place above the person (the planet included).
+            // It is a deferred prop: the page paints first, then Inertia asks for
+            // the feed in a second request.
+            'feed'         => Inertia::defer(fn () => $this->feed->forUser($user, $associationIds)),
             'claim'        => $claimProps,
             'machine'      => self::claimMachine(),
             'associations' => $associations,

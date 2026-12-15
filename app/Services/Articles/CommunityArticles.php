@@ -28,8 +28,11 @@ use Illuminate\Support\Str;
  * an organization, a circle) moves to the community, so the people of the community can read the
  * article the square links to. An article to any other audience stays editable.
  *
- * Only a person writes to a community. An organization's article stays for everyone or for the
- * organization. The person must confirm before the publish, because it cannot be undone.
+ * An organization's article may go to a community too (operator correction 2026-12-14). A person
+ * who may write the organization's articles publishes it: the agent, or a person the organization
+ * granted the profile task (Articles::mayWrite, OrgDelegationService::mayPerform). The community
+ * offered is the one of the organization's registered place (organizations.jurisdiction_id).
+ * The person must confirm before the publish, because it cannot be undone.
  */
 class CommunityArticles
 {
@@ -94,17 +97,47 @@ class CommunityArticles
     }
 
     /**
+     * The communities this article may go to, id => name. A person's article: the communities the
+     * person belongs to. An organization's article: the community of its registered place.
+     *
+     * @return array<string, string>
+     */
+    public function offered(object $row): array
+    {
+        if ((string) $row->writer_type === 'organization') {
+            return $this->organizationCommunities((string) $row->writer_id);
+        }
+
+        return array_change_key_case($this->scopes()->communities((string) $row->author_id), CASE_LOWER);
+    }
+
+    /**
+     * The community of an organization: its registered place. One read by primary key.
+     *
+     * @return array<string, string>
+     */
+    public function organizationCommunities(string $orgId): array
+    {
+        if (! Str::isUuid($orgId) || ! Schema::hasTable('jurisdictions') || ! Schema::hasColumn('organizations', 'jurisdiction_id')) {
+            return [];
+        }
+        $place = DB::table('organizations as o')->join('jurisdictions as j', 'j.id', '=', 'o.jurisdiction_id')
+            ->where('o.id', strtolower($orgId))->whereNull('o.deleted_at')->whereNull('j.deleted_at')->first(['j.id', 'j.name']);
+
+        return $place !== null ? [strtolower((string) $place->id) => (string) $place->name] : [];
+    }
+
+    /**
      * Checks that this article may go to this community. Answers the community id.
-     * The checks: a person's own article, a community the person belongs to.
+     * The check: a community offered for this article (offered()).
      */
     public function checkAudience(object $row, ?string $communityId): string
     {
-        if ((string) $row->writer_type !== 'user') {
-            throw new ArticleRefused('An article of an organization is for everyone or for the organization.');
-        }
         $ref = $communityId !== null && Str::isUuid($communityId) ? strtolower($communityId) : '';
-        if ($ref === '' || ! $this->belongs((string) $row->author_id, $ref)) {
-            throw new ArticleRefused('You can publish only to a community you belong to.');
+        if ($ref === '' || ! array_key_exists($ref, $this->offered($row))) {
+            throw new ArticleRefused((string) $row->writer_type === 'organization'
+                ? 'An article of an organization goes only to the community of its registered place.'
+                : 'You can publish only to a community you belong to.');
         }
 
         return $ref;
@@ -121,7 +154,13 @@ class CommunityArticles
         }
         self::assertChangeable($row);
         $ref = $this->checkAudience($row, $communityId);
-        if ((string) $row->author_id !== (string) $by->getKey()) {
+        // A person publishes their own article. An organization's article is published by a person
+        // who may write for the organization: the same right as its other articles.
+        $org = (string) $row->writer_type === 'organization';
+        $allowed = $org
+            ? app(Articles::class)->mayWrite($by, 'organization', (string) $row->writer_id)
+            : (string) $row->author_id === (string) $by->getKey();
+        if (! $allowed) {
             throw new ArticleRefused('That article was not found.');
         }
         $blocks = json_decode((string) ($row->blocks ?? ''), true) ?: [];
@@ -142,7 +181,11 @@ class CommunityArticles
         $public = (string) $row->scope === 'public';
         $scope = $public ? 'public' : self::SCOPE;
         $scopeRef = $public ? null : $ref;
-        $display = $public ? $row->author_display : ($civic['author_display'] ?? null);
+        $display = match (true) {
+            $org => app(Articles::class)->writerName('organization', (string) $row->writer_id),
+            $public => $row->author_display,
+            default => $civic['author_display'] ?? null,
+        };
         DB::transaction(function () use ($row, $ref, $civic, $display, $scope, $scopeRef) {
             DB::table('feed_posts')->where('id', $row->id)->update([
                 'scope' => $scope, 'scope_ref' => $scopeRef, 'article_scope' => $scope, 'article_ref' => $scopeRef,

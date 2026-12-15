@@ -16,7 +16,7 @@ const localeFmt = useLocaleFormat();
  * (preflight) and the grant arithmetic (GrantService FOR UPDATE). This
  * page renders rows and opens form doors; it computes nothing.
  */
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -51,8 +51,8 @@ const props = defineProps({
     investigations: { type: Array, default: () => [] },
     appropriations: { type: Array, default: () => [] },
     applications: { type: Array, default: () => [] },
-    /** { orgOptions:[{id,name}] }. */
-    grantForm: { type: Object, default: () => ({ orgOptions: [] }) },
+    /** { lookupUrl, minChars } — the applicant is found by name, never from a preloaded list. */
+    grantForm: { type: Object, default: () => ({ lookupUrl: null, minChars: 2 }) },
     can: { type: Object, default: () => ({}) },
 });
 
@@ -162,6 +162,46 @@ const applicationColumns = [
 const APPLICATION_TONE = { submitted: 'info', awarded: 'success', declined: 'danger', withdrawn: 'neutral' };
 
 const grantApply = useForm({ appropriation_id: '', applicant_org_id: '', amount: '', purpose: '' });
+
+/* The applicant search: a name prefix, at least minChars characters, at most
+   20 answers from the server. Only the newest answer is shown. */
+const orgQuery = ref('');
+const orgResults = ref([]);
+const orgSearching = ref(false);
+const orgSearchFailed = ref(false);
+const orgMinChars = computed(() => props.grantForm.minChars ?? 2);
+let orgTimer = null;
+let orgSeq = 0;
+function searchOrganizations() {
+    clearTimeout(orgTimer);
+    const q = orgQuery.value.trim();
+    if (q.length < orgMinChars.value || !props.grantForm.lookupUrl) {
+        orgResults.value = [];
+        orgSearching.value = false;
+        return;
+    }
+    orgTimer = setTimeout(async () => {
+        const seq = ++orgSeq;
+        orgSearching.value = true;
+        orgSearchFailed.value = false;
+        try {
+            const res = await fetch(`${props.grantForm.lookupUrl}?q=${encodeURIComponent(q)}`, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+            if (!res.ok) throw new Error(String(res.status));
+            const data = await res.json();
+            if (seq !== orgSeq) return;
+            orgResults.value = data.organizations ?? [];
+            if (!orgResults.value.some((o) => o.id === grantApply.applicant_org_id)) grantApply.applicant_org_id = '';
+        } catch {
+            if (seq === orgSeq) orgSearchFailed.value = true;
+        } finally {
+            if (seq === orgSeq) orgSearching.value = false;
+        }
+    }, 300);
+}
+onBeforeUnmount(() => clearTimeout(orgTimer));
 function submitApplication() {
     if (!grantApply.appropriation_id) return;
     grantApply.post(`/appropriations/${grantApply.appropriation_id}/applications`, {
@@ -489,11 +529,32 @@ function money(n) {
                                 </select>
                             </template>
                         </Field>
+                        <Field
+                            :label="t('c_institutions.actions.organization_search_label')"
+                            :hint="t('c_institutions.actions.organization_search_hint', { count: orgMinChars })"
+                        >
+                            <template #control="{ id, describedBy }">
+                                <input
+                                    :id="id"
+                                    v-model="orgQuery"
+                                    type="search"
+                                    class="field-input"
+                                    autocomplete="off"
+                                    :aria-describedby="describedBy"
+                                    @input="searchOrganizations"
+                                />
+                            </template>
+                        </Field>
+                        <p v-if="orgSearching" class="gloss" role="status">{{ t('c_institutions.actions.organization_searching') }}</p>
+                        <p v-else-if="orgSearchFailed" class="gloss" role="status">{{ t('c_institutions.actions.organization_search_failed') }}</p>
+                        <p v-else-if="orgQuery.trim().length >= orgMinChars && orgResults.length === 0" class="gloss" role="status">
+                            {{ t('c_institutions.actions.organization_none_found') }}
+                        </p>
                         <Field :label="t('c_institutions.actions.organization_label', 'Organization')" :error="grantApply.errors.applicant_org_id">
                             <template #control="{ id, describedBy }">
-                                <select :id="id" v-model="grantApply.applicant_org_id" class="select" :aria-describedby="describedBy">
+                                <select :id="id" v-model="grantApply.applicant_org_id" class="select" :aria-describedby="describedBy" :disabled="orgResults.length === 0">
                                     <option value="">{{ t('c_institutions.actions.select_organization', '— select an organization —') }}</option>
-                                    <option v-for="o in grantForm.orgOptions" :key="o.id" :value="o.id">{{ o.name }}</option>
+                                    <option v-for="o in orgResults" :key="o.id" :value="o.id">{{ o.name }}</option>
                                 </select>
                             </template>
                         </Field>

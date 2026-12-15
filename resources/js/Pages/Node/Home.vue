@@ -52,22 +52,6 @@ async function setMode(mode) {
         modeBusy.value = false;
     }
 }
-/* Lane satellite-node (travel-box-shape): the owner chooses full or satellite. The kits follow, then the page is read again. */
-const kindBusy = ref(false), kindError = ref('');
-async function setNodeKind(kind) {
-    if (kind === props.node_kind) return;
-    kindBusy.value = true; kindError.value = '';
-    try {
-        const r = await csrfFetch('/node/kind', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ kind }) });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.message || '');
-        router.reload();
-    } catch (e) {
-        kindError.value = e.message || t('c_personal.sat_failed');
-    } finally {
-        kindBusy.value = false;
-    }
-}
 const reach = useNodeChoices('reach', { value: 'tunnel' });
 const REACH = [
     ['own', 'Own router and equipment'],
@@ -99,15 +83,12 @@ const cards = [
             </dl>
         </section>
 
-        <!-- Lane satellite-node (travel-box-shape): the kind of this node. A satellite runs your own tools and gets the rest from your main node. -->
+        <!-- Lane satellite-node (travel-box-shape): the kind of this node, read only. It is chosen at the first setup (operator correction 2026-12-14). -->
         <section class="app-setting-card" aria-labelledby="node-kind">
             <h2 id="node-kind">{{ t('c_personal.sat_kind_title') }}</h2>
+            <p><StatusBadge :tone="node_kind === 'satellite' ? 'info' : 'success'">{{ node_kind === 'satellite' ? t('c_personal.sat_kind_satellite') : t('c_personal.sat_kind_full') }}</StatusBadge></p>
             <p>{{ node_kind === 'satellite' ? t('c_personal.sat_kind_satellite_note') : t('c_personal.sat_kind_full_note') }}</p>
-            <p v-if="!can_switch" class="muted">{{ t('c_personal.sat_only_owner') }}</p>
-            <p v-if="kindError" role="alert">{{ kindError }}</p>
-            <RadioGroup :model-value="node_kind" name="node-kind" :label="t('c_personal.sat_kind_title')"
-                :options="[{ value: 'full', label: t('c_personal.sat_kind_full'), disabled: !can_switch || kindBusy }, { value: 'satellite', label: t('c_personal.sat_kind_satellite'), disabled: !can_switch || kindBusy }]"
-                @update:model-value="setNodeKind" />
+            <p class="muted">{{ t('c_personal.sat_kind_fixed') }}</p>
             <p><Link href="/node/kind">{{ t('c_personal.sat_open_kind') }}</Link></p>
         </section>
 

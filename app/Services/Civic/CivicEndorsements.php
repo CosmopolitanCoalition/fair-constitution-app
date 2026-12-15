@@ -3,14 +3,17 @@
 namespace App\Services\Civic;
 
 use App\Domain\Engine\ConstitutionalViolation;
+use App\Domain\Organizations\StaffTask;
 use App\Http\Presenters\CandidacyPanel;
 use App\Models\CivicEndorsement;
 use App\Models\Endorsement;
 use App\Models\Organization;
+use App\Models\OrgStaffGrant;
 use App\Models\User;
 use App\Services\Organizations\OrgDelegationService;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -24,8 +27,10 @@ use Illuminate\Support\Str;
  * The rights follow the candidate endorsement:
  *  - a person must be a resident of the place of the subject (an active residency association
  *    with its jurisdiction, Art. I);
- *  - an organization acts through its agent. The check is OrgDelegationService::mayPerform with a
- *    task that is not a delegable bucket, so only the agent passes, as for a candidate.
+ *  - an organization acts through a person it authorized: its agent, or a person it granted the
+ *    endorsements task through staff delegation (F-ORG-011). The check is
+ *    OrgDelegationService::mayPerform with StaffTask::ENDORSEMENTS (operator correction 2026-12-14).
+ *    A person who works for the organization still endorses in their own name as any person does.
  *
  * An endorsement is public speech and never a vote. Nothing here reads or writes a tally, a
  * quorum, a cast or a ballot. Every list is paged by keyset, 20 rows a page.
@@ -39,8 +44,8 @@ class CivicEndorsements
     /** At most this many organizations of one viewer are offered as an endorser on one page. */
     public const VIEWER_ORGANIZATIONS = 20;
 
-    /** The task passed to the one acting-right check. It is not a delegable bucket, so only the agent passes. */
-    public const ACTING_TASK = 'civic_endorsement';
+    /** The task passed to the one acting-right check: the agent, or a person granted this bucket. */
+    public const ACTING_TASK = StaffTask::ENDORSEMENTS;
 
     public function __construct(private readonly OrgDelegationService $delegation) {}
 
@@ -212,7 +217,7 @@ class CivicEndorsements
             ->exists();
     }
 
-    /** May this person act for this organization in a civic endorsement. Only the agent may. */
+    /** May this person act for this organization in a civic endorsement: the agent, or a person granted the endorsements task. */
     public function mayActFor(User $actor, string $organizationId): bool
     {
         return $this->delegation->mayPerform($organizationId, $actor, self::ACTING_TASK);
@@ -344,7 +349,7 @@ class CivicEndorsements
             }
             if (! $this->mayActFor($actor, $organizationId)) {
                 throw new ConstitutionalViolation(
-                    __('Only the agent of this organization may endorse for it.'),
+                    __('Only a person this organization authorized may endorse for it.'),
                     'CGA Forms Catalog (R-23)'
                 );
             }
@@ -443,7 +448,16 @@ class CivicEndorsements
         $viewerId = (string) $viewer->getKey();
         $pairs = array_merge([['kind' => $subject['kind'], 'id' => $subject['id']]], $subject['carried']);
 
-        $orgs = DB::table('organizations')->where('agent_user_id', $viewerId)->whereNull('deleted_at')
+        // The organizations the viewer may endorse for: as its agent, or by an active endorsements grant.
+        $orgs = DB::table('organizations')->whereNull('deleted_at')
+            ->where(function ($q) use ($viewerId) {
+                $q->where('agent_user_id', $viewerId);
+                if (Schema::hasTable('org_staff_grants')) {
+                    $q->orWhereIn('id', DB::table('org_staff_grants')->where('grantee_user_id', $viewerId)
+                        ->where('task', self::ACTING_TASK)->where('status', OrgStaffGrant::STATUS_ACTIVE)->whereNull('deleted_at')
+                        ->select('organization_id'));
+                }
+            })
             ->orderBy('name')->limit(self::VIEWER_ORGANIZATIONS)->get(['id', 'name', 'status']);
 
         $endorserIds = array_merge([$viewerId], $orgs->pluck('id')->map(fn ($v) => (string) $v)->all());

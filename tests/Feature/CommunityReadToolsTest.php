@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tests\Concerns\RepresentationTables;
 use Tests\TestCase;
 
 /**
@@ -42,6 +43,8 @@ use Tests\TestCase;
  */
 class CommunityReadToolsTest extends TestCase
 {
+    use RepresentationTables;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -111,9 +114,12 @@ class CommunityReadToolsTest extends TestCase
             $t->string('status')->default('seated');
             $t->boolean('is_speaker')->default(false);
             $t->date('term_ends_on')->nullable();
+            $t->uuid('district_id')->nullable();
+            $t->uuid('elected_in_race_id')->nullable();
             $t->timestamps();
             $t->softDeletes();
         });
+        $this->makeRepresentationTables();
         Schema::create('bills', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('legislature_id')->index();

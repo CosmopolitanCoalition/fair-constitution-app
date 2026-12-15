@@ -31,9 +31,17 @@ final class MyRepresentatives
         if ($user === null || $this->places->of($userId) === []) {
             return PersonPlaces::missing('who represents you');
         }
-        $rows = $this->resolver->forUser($user);
+        $resolved = $this->resolver->resolve($user);
+        $rows = $resolved['members'];
+        // Chambers where the person's district is not resolved: a count, never a roster.
+        $unresolved = array_map(fn (array $c) => '- '.((string) ($c['jurisdiction']['name'] ?? 'A chamber above you')).': '.$c['members']
+            .' members, your district is not resolved. Page: '.$c['href'], $resolved['chambers']);
         if ($rows === []) {
-            return ['text' => 'No representative is seated for the places you live in yet. Page: '.self::PAGE, 'data' => ['chambers' => [], 'href' => self::PAGE]];
+            $text = $unresolved === []
+                ? 'No representative is seated for the places you live in yet. Page: '.self::PAGE
+                : "Your district is not resolved in these chambers:\n".implode("\n", $unresolved)."\nPage: ".self::PAGE;
+
+            return ['text' => $text, 'data' => ['chambers' => [], 'unresolved' => $resolved['chambers'], 'href' => self::PAGE]];
         }
 
         // The resolver gives the most local place first. The groups keep that order.
@@ -62,8 +70,11 @@ final class MyRepresentatives
         if ($left > 0) {
             $lines[] = 'The page lists the chambers of your other places.';
         }
+        foreach (array_slice($unresolved, 0, self::PLACE_CAP) as $line) {
+            $lines[] = $line;
+        }
 
         return ['text' => "Your representatives:\n".implode("\n", $lines)."\nPage: ".self::PAGE,
-            'data' => ['chambers' => array_values($groups), 'href' => self::PAGE]];
+            'data' => ['chambers' => array_values($groups), 'unresolved' => $resolved['chambers'], 'href' => self::PAGE]];
     }
 }

@@ -233,15 +233,13 @@ class TodayFeedTest extends TestCase
         $this->onLivePg(function () {
             $user = $this->aUser('Home Visitor');
 
+            // The feed is deferred (2027-01-09): the first response paints without it.
             $this->actingAs($user)
                 ->get('/civic')
                 ->assertOk()
                 ->assertInertia(fn (Assert $page) => $page
                     ->component('Civic/Home')
-                    ->has('feed.rows')
-                    ->has('feed.total')
-                    ->has('feed.calendar')
-                    ->has('feed.record')
+                    ->missing('feed')
                     // The pre-3b props stay wired (other consumers + tests).
                     ->has('claim')
                     ->has('machine')
@@ -249,6 +247,18 @@ class TodayFeedTest extends TestCase
                     ->has('stats')
                     ->has('elections')
                     ->has('petitions'));
+
+            // The page's second request carries the feed.
+            $this->actingAs($user)
+                ->withHeaders([
+                    'X-Inertia' => 'true',
+                    'X-Inertia-Version' => (string) \Inertia\Inertia::getVersion(),
+                    'X-Inertia-Partial-Component' => 'Civic/Home',
+                    'X-Inertia-Partial-Data' => 'feed',
+                ])
+                ->get('/civic')
+                ->assertOk()
+                ->assertJsonStructure(['props' => ['feed' => ['rows', 'total', 'calendar', 'record']]]);
         });
     }
 

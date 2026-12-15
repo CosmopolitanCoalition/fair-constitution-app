@@ -47,19 +47,21 @@ const editing = ref(null);
 function open(article) {
     editing.value = copy(article);
     // Lane age-and-article: the community select shows the community a publish goes to.
-    communityChoice.value = state.value.audiences?.communities?.[0]?.id || '';
+    communityChoice.value = article.communities?.[0]?.id || '';
 }
 async function pick(id) { const j = await request(`/settings/articles/${id}`); if (j) open(j); }
 const base = computed(() => (editing.value ? `/settings/articles/${editing.value.id}` : ''));
 const isOrg = computed(() => editing.value?.writer?.type === 'organization');
 // Lane age-and-article: a published article reaches a community only through Publish to a community.
-const scopeChoices = computed(() => (isOrg.value ? ['public', 'organization']
-    : (editing.value?.scopes || []).filter((s) => s !== 'community' || !editing.value.published || editing.value.scope === 'community')));
+const scopeChoices = computed(() => (isOrg.value ? ['public', 'organization', 'community'] : (editing.value?.scopes || []))
+    .filter((s) => s !== 'community' || !editing.value.published || editing.value.scope === 'community'));
 const refChoices = computed(() => {
     const a = state.value.audiences || {};
     const scope = editing.value?.scope;
+    // The communities offered for this article: the person's, or the organization's registered place.
+    if (scope === 'community') return editing.value?.communities || [];
     if (isOrg.value) return scope === 'organization' ? [{ id: editing.value.writer.id, name: editing.value.writer.label }] : [];
-    return { household: a.households, organization: a.organizations, circle: a.circles, community: a.communities }[scope] || [];
+    return { household: a.households, organization: a.organizations, circle: a.circles }[scope] || [];
 });
 function setScope(scope) {
     editing.value.scope = scope;
@@ -101,9 +103,9 @@ async function saveQuiet() {
     return !!j;
 }
 /* Lane age-and-article (ruling 2026-12-14): an article already published elsewhere goes to a
-   community the person belongs to. From then it cannot be edited or unpublished. */
+   community offered for it. From then it cannot be edited or unpublished. */
 const communityChoice = ref('');
-const communities = computed(() => state.value.audiences?.communities || []);
+const communities = computed(() => editing.value?.communities || []);
 const scopeLabel = (s) => t(s === 'community' ? 'c_personal.aaa_art_scope_community' : `c_personal.lpo_scope_${s}`);
 async function publishToCommunity() {
     notice.value = '';
@@ -274,8 +276,8 @@ const writerKey = (w) => `${w.type}:${w.id}`;
                     <Btn v-else variant="secondary" :disabled="busy" @click="unpublish">{{ t('c_personal.lpo_unpublish') }}</Btn>
                     <Btn variant="danger" :disabled="busy" @click="removeArticle">{{ t('c_personal.lpo_remove') }}</Btn>
                 </div>
-                <!-- Lane age-and-article: a published article of a person may also go to a community, once. -->
-                <div v-if="editing.published && !editing.fixed && !isOrg && communities.length" class="stack">
+                <!-- Lane age-and-article: a published article may also go to a community, once. -->
+                <div v-if="editing.published && !editing.fixed && communities.length" class="stack">
                     <p class="settings-notice">{{ t('c_personal.aaa_art_warn') }}</p>
                     <Field id="lpo-e-community" :label="t('c_personal.aaa_art_f_community')"><template #control="{ id }"><select :id="id" v-model="communityChoice" class="select">
                         <option v-for="g in communities" :key="g.id" :value="g.id">{{ g.name }}</option>
