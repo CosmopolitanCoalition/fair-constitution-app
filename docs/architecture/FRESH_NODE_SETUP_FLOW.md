@@ -6,7 +6,17 @@ The owner ordered this design on 2026-12-14: a first-run flow from the view of t
 
 The same content as a page with a diagram: https://claude.ai/artifact/9d7z6bnYQ7qdkQ1unispsP
 
-The work rows are in the rubric Work tab, phase F19. The open questions are in the rubric Questions tab, ids `sf-*`.
+The work rows are in the rubric Work tab, phase F19. The seven questions, ids `sf-*` in the rubric, are answered; see below.
+
+## Answers of 2026-12-14
+
+1. **When a person's box joins a community box, where does that person live in the community?** The box is where it physically is: by geolocation where possible, by a declared address otherwise. A person may live elsewhere than the box and declares residency through the residency system that exists. The usual case is the physical location.
+2. **When the first resident is confirmed, should the place wake up at once?** The place activates at once with a minimum government: a council of the people of the community. Full institutions, elections and the automatic clocks start as the population passes thresholds that scale. Flag from the code: today a place stays dormant until a set number of confirmed residents exists (app/Services/ActivationService.php thresholdFor), then a bootstrap board forms. The small-population council form must be checked against that code before the build.
+3. **Who may make an account on a new box by default?** The owner of the box chooses at setup. A community host agrees to the rules of the community, or sets the defaults where none exist. The owner may let other people register a household or a user name, or connect to sync when their own box is out of reach or they have none.
+4. **On a new box, should a declared home be confirmed at once?** A household on a box is that household at once (the local form). The formal form in a community exists when the household is linked to an organization the community recognizes. Local user and federated user; local household and federated household.
+5. **In a formal public meeting (chamber, court, committee, public board), when may a call guest speak?** The question misread the order. A person who opens an invite link joins the call with no registration. No rule on guest speech was asked for.
+6. **May a person with no account and no invitation link join the call of a public meeting?** Civic meetings are public: yes, already settled. For other meetings the one who holds the meeting decides, and a community may set its own rule.
+7. **Who should own a connection that the whole home uses?** A setting, not a ruling. The person who made the connection owns it and chooses how to share it. The household sets its own rules. The same permission model serves every level.
 
 ## Rules the flow keeps
 
