@@ -89,6 +89,8 @@ class PersonalFirstRunController extends Controller
             'kits_on' => $step === 'finish' ? $this->profile->read()['hosted'] : [],
             // first-run-links (W-0612): the name other nodes see, with a default made from the host name.
             'links' => $this->linkProps($request, $settings),
+            // Lane satellite-node (travel-box-shape): the kind chosen on the first page.
+            'node_kind' => \App\Services\Satellite\NodeKind::current(),
         ]);
     }
 
@@ -105,10 +107,24 @@ class PersonalFirstRunController extends Controller
             'uses' => ['present', 'array'],
             'uses.*' => [Rule::in(FirstRun::USES)],
             'community' => ['required', 'boolean'],
+            // Lane satellite-node (travel-box-shape): a full node, or a satellite node of a main node. A satellite hosts no community.
+            'node_kind' => ['nullable', 'string', 'in:full,satellite'],
         ]);
 
         $user = $request->user();
-        $settings = $this->firstRun->choose($data['uses'], (bool) $data['community'], $user?->id === null ? null : (string) $user->id);
+        $satellite = ($data['node_kind'] ?? null) === \App\Services\Satellite\NodeKind::SATELLITE;
+        $actor = $user?->id === null ? null : (string) $user->id;
+        $setKind = isset($data['node_kind']) && \App\Services\Satellite\NodeKind::available();
+        // A full node: the kind is set first, so the kits chosen on this step win over the kits a satellite kept.
+        if ($setKind && ! $satellite) {
+            app(\App\Services\Satellite\NodeKind::class)->set($data['node_kind'], $actor);
+        }
+        $settings = $this->firstRun->choose($data['uses'], $satellite ? false : (bool) $data['community'], $actor);
+        // A satellite: the kind is set last, so its kits are the kits of a satellite.
+        if ($setKind && $satellite) {
+            app(\App\Services\Satellite\NodeKind::class)->set($data['node_kind'], $actor);
+            $settings->refresh();
+        }
         // An operator account made before this step is the node owner.
         if ($user !== null && $settings->first_run_owner_id === null) {
             $this->firstRun->claimOwner((string) $user->id);

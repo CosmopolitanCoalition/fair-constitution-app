@@ -83,7 +83,7 @@ const NOT_PAGES = new Set([
     '/settings/join-approval/data',
     // Data reads of fleet 7. Each feeds a section of an existing page.
     '/household/across', '/posts/linked', '/settings/linked-shares', '/workspace/linked-shares',
-    '/node/offers/wire', '/settings/copies/restores', '/settings/mesh-health/data',
+    '/node/offers/wire', '/settings/copies/restores', '/settings/mesh-health/data', '/node/kind/data',
     '/settings/two-node-check/data', '/settings/two-node-check/export',
     // Data reads of fleet 8.
     '/settings/interfaces/devices', '/display/place', '/display/speaker', '/settings/voice-print/data', '/settings/relationships/data',
@@ -302,7 +302,7 @@ test('each menu is made from the rows', () => {
         assert.equal(new Set(list).size, list.length);
     }
     // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 20); // lane media-worker (W-0633) added /node/media-worker
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 21); // lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.

@@ -169,11 +169,14 @@ class SatelliteVoice
         return trim($stt->transcribe($pcm, $rate, 2, 1));
     }
 
-    /** The bytes of a WAV file that says the text, made with the node's engine. Throws when the engine does not answer. */
-    public function speak(string $text): string
+    /**
+     * The bytes of a WAV file that says the text, made with the node's engine. Throws when the engine does not answer.
+     * Lane satellite-node (W-0726): with a voice name, the engine speaks with that voice, the voice of the brain that answered.
+     */
+    public function speak(string $text, ?string $voice = null): string
     {
         $tts = app()->bound(Synthesizer::class) ? app(Synthesizer::class) : new WyomingSpeech;
-        $out = $tts->synthesize($text);
+        $out = $voice !== null && $voice !== '' && method_exists($tts, 'synthesizeVoice') ? $tts->synthesizeVoice($text, $voice) : $tts->synthesize($text);
 
         return WavFile::bytes((string) $out['pcm'], (int) $out['rate'], (int) $out['width'], (int) $out['channels']);
     }

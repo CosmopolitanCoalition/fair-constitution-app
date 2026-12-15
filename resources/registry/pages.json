@@ -97,6 +97,7 @@
     {"id":"node-commands","href":"/node/commands","label":"Maintenance","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["maintenance","node commands","commands"]},
     {"id":"node-lab","href":"/node/lab","label":"Assistant lab","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["assistant lab","node lab","lab"]},
     {"id":"node-community-dormant","href":"/node/community-dormant","label":"Hosting a community on this box","area":"mynode","kit":"individual","operator":false,"sandbox":false,"spoken":["hosting a community on this box","node community dormant","community dormant"]},
+    {"id":"node-kind","href":"/node/kind","label":"Box kind and main node","area":"mynode","kit":"individual","operator":false,"sandbox":false,"spoken":["box kind and main node","node kind","kind"]},
     {"id":"node-update","href":"/node/update","label":"Update","area":"mynode","kit":"individual","operator":false,"sandbox":false,"spoken":["update","node update"]},
     {"id":"node-change-lab","href":"/node/lab/changes","label":"Change lab","area":"mynode","kit":"individual","operator":false,"sandbox":false,"spoken":["change lab","node change lab"]},
     {"id":"node-reach","href":"/node/reach","label":"Reach from outside","area":"mynode","kit":"individual","operator":true,"sandbox":false,"spoken":["reach from outside","node reach"]},

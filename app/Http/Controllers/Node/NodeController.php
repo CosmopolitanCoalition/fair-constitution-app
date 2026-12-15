@@ -28,6 +28,8 @@ class NodeController extends Controller
             'can_switch' => (bool) $request->user()->is_operator,
             // W-0494 - how the Community kit runs: the simulation or a real community.
             'community' => \App\Support\CommunityMode::shared('/node'),
+            // Lane satellite-node (travel-box-shape): full or satellite. The owner changes it here and on /node/kind.
+            'node_kind' => \App\Services\Satellite\NodeKind::current(),
         ]);
     }
 

@@ -17,9 +17,13 @@ const props = defineProps({
     wake_gb: { type: Number, default: null },
     version: { type: String, default: null },
     steps: { type: Array, default: () => [] },
+    // Lane satellite-node: the text key of the sentence, so a satellite node shows its own sentence.
+    sentence_key: { type: String, default: 'lin_sentence' },
 });
 const { t } = useI18n();
-const stepText = s => t('c_personal.lin_step_' + s.id, { gb: props.wake_gb || t('c_personal.lin_more') });
+// Lane satellite-node: a step of a satellite node has its own text key (sat_step_*).
+const stepText = s => t('c_personal.' + (s.id.startsWith('sat_') ? s.id : 'lin_step_' + s.id), { gb: props.wake_gb || t('c_personal.lin_more') });
+const stepLink = s => (s.id.startsWith('sat_') ? t('c_personal.sat_open_kind') : t('c_personal.lin_open_backups'));
 </script>
 
 <template>
@@ -28,7 +32,7 @@ const stepText = s => t('c_personal.lin_step_' + s.id, { gb: props.wake_gb || t(
 
         <section v-if="dormant" class="app-setting-card" role="status" aria-labelledby="lin-dormant">
             <h3 id="lin-dormant">{{ t('c_personal.lin_dormant_title') }}</h3>
-            <p><strong>{{ t('c_personal.lin_sentence', sentence) }}</strong></p>
+            <p><strong>{{ t('c_personal.' + sentence_key, sentence) }}</strong></p>
             <p>{{ t('c_personal.lin_reading_open') }}</p>
             <p v-if="version" class="muted">{{ t('c_personal.lin_version', { version }) }}</p>
         </section>
@@ -40,7 +44,7 @@ const stepText = s => t('c_personal.lin_step_' + s.id, { gb: props.wake_gb || t(
                 <li v-for="s in steps" :key="s.id">
                     {{ stepText(s) }}
                     <code v-if="s.command">{{ s.command }}</code>
-                    <Link v-if="s.href" :href="s.href">{{ t('c_personal.lin_open_backups') }}</Link>
+                    <Link v-if="s.href" :href="s.href">{{ stepLink(s) }}</Link>
                 </li>
             </ol>
         </section>

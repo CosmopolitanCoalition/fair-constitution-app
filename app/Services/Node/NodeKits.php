@@ -248,7 +248,8 @@ class NodeKits
         foreach ($rows as $i => $row) {
             $rows[$i]['dormant'] = $row['id'] === 'community' && \App\Support\LightInstall::active();
             if ($rows[$i]['dormant']) {
-                $rows[$i]['note'] = \App\Support\LightInstall::SENTENCE;
+                // Lane satellite-node: a satellite node says why with its own sentence.
+                $rows[$i]['note'] = \App\Support\LightInstall::sentence();
                 $rows[$i]['wake_href'] = '/node/community-dormant';
                 // The light stack has no chat or voice container, so their start steps do not apply here.
                 $rows[$i]['services'] = [];

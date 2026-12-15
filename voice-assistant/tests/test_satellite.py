@@ -26,6 +26,7 @@ class FakeNode(BaseHTTPRequestHandler):
     pieces = []
     turns = []
     spoken = []
+    voices = []
     headers_seen = []
     answer = {"mode": "command", "speech": "It is ten past four.", "heard": "what time is it", "follow": False,
               "approval_window": 0, "confirm": {"sound": None, "say": True, "text": "It is ten past four."}}
@@ -61,6 +62,7 @@ class FakeNode(BaseHTTPRequestHandler):
             return self._send(200, FakeNode.answer)
         if self.path.endswith("/satellite/speak"):
             FakeNode.spoken.append(json.loads(body)["text"])
+            FakeNode.voices.append(json.loads(body).get("voice"))
             return self._send(200, WAV, "audio/wav")
         self._send(404, {})
 
@@ -68,6 +70,7 @@ class FakeNode(BaseHTTPRequestHandler):
 class SatelliteTest(unittest.TestCase):
     def setUp(self):
         FakeNode.pieces, FakeNode.turns, FakeNode.spoken, FakeNode.headers_seen = [], [], [], []
+        FakeNode.voices = []
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), FakeNode)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.tmp = tempfile.mkdtemp(prefix="sat-test-")
@@ -140,6 +143,23 @@ class SatelliteTest(unittest.TestCase):
         sounds.deliver(sound, said, lambda name: played.append(("sound", name)), lambda t: played.append(("wav", satellite.speech(t))))
         self.assertEqual(FakeNode.spoken, ["It is ten past four."])
         self.assertEqual(played, [("wav", WAV)])
+
+    def test_the_reply_is_spoken_in_the_voice_the_node_names(self):
+        # Lane satellite-node (W-0726): the node names the voice of the brain that answered; the box asks for the speech in it.
+        FakeNode.answer = dict(FakeNode.answer, voice="en_GB-alba-medium")
+        try:
+            ans = satellite.ask(b"\x00\x01" * 2000, "sess-v")
+        finally:
+            FakeNode.answer = {k: v for k, v in FakeNode.answer.items() if k != "voice"}
+        self.assertEqual(ans["voice"], "en_GB-alba-medium")
+        self.assertEqual(satellite.speech("It is ten past four.", ans["voice"]), WAV)
+        self.assertEqual(FakeNode.voices, ["en_GB-alba-medium"])
+        # A name that is not a plain voice name is not passed on.
+        FakeNode.answer = dict(FakeNode.answer, voice="../etc")
+        try:
+            self.assertIsNone(satellite.ask(b"\x00\x01" * 2000, "sess-w")["voice"])
+        finally:
+            FakeNode.answer = {k: v for k, v in FakeNode.answer.items() if k != "voice"}
 
     def test_the_failure_sentences_are_kept_once_and_the_folder_does_not_grow(self):
         satellite.hello()

@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\Schedule;
 // employers or jurisdictions finds nothing new and only holds the disk. $enginesOff: the
 // run engines (autoscale, provision, sim, geodata) have no run to advance on a serving box.
 // Both default to running; CGA_CLOCKS_FROZEN and CGA_ENGINE_PUMPS=false turn them off.
-$worldFrozen = fn () => (bool) config('cga.clocks_frozen');
-$enginesOff = fn () => ! config('cga.engine_pumps');
+// Lane satellite-node (travel-box-shape): a satellite node keeps the community engine dormant, so both skip there too.
+$worldFrozen = fn () => (bool) config('cga.clocks_frozen') || \App\Services\Satellite\NodeKind::isSatellite();
+$enginesOff = fn () => ! config('cga.engine_pumps') || \App\Services\Satellite\NodeKind::isSatellite();
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -63,6 +64,8 @@ Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->run
 Schedule::command('timers:fire')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
 // Join requests, decisions and link endings that another node has not received yet are sent again. Nothing owed means two small queries.
 Schedule::command('links:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Lane satellite-node (W-0723): an own box catches up with its main node by itself; each link waits its own time, longer after each failed try.
+Schedule::command('own-sync:catch-up')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Consent ledger entries that another node has not received yet are sent again. Nothing owed means one small query.
 Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // resource-offers lane (W-0506): offers, answers and endings that a linked node has not received yet are sent again. Nothing owed means one small query.

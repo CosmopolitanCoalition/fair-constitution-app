@@ -1,0 +1,647 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\AuditEntry;
+use App\Models\FederationPeer;
+use App\Models\User;
+use App\Services\AuditService;
+use App\Services\Assistant\Voice\Synthesizer;
+use App\Services\Assistant\Voice\Transcriber;
+use App\Services\Consent\ConsentLedger;
+use App\Services\Federation\FederationClient;
+use App\Services\Federation\InstanceIdentityService;
+use App\Services\Federation\PeerSignatureV2;
+use App\Services\Links\JoinLinks;
+use App\Services\Node\NodeKits;
+use App\Services\OwnSync\OwnSync;
+use App\Services\OwnSync\OwnSyncStores;
+use App\Services\Satellite\CatchUp;
+use App\Services\Satellite\NodeKind;
+use App\Services\Satellite\OwnBox;
+use App\Services\Satellite\VoiceRelay;
+use App\Support\LightInstall;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request as OutgoingRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+/**
+ * Lane satellite-node (W-0722, W-0723, W-0726, ruling travel-box-shape 2026-12-14).
+ *
+ * Node A (the main node) is this app on the sqlite fixture connection. Node B (the satellite, the
+ * box in the car) is a second in-memory sqlite database with the same tables, its own server id
+ * and a real Ed25519 key pair. B runs the same JoinLinks, OwnSync, CatchUp and VoiceRelay code
+ * and signs each request with its key through the real FederationClient. The HTTP layer is
+ * faked: a request to A's address is handed to this app as the signed request it is. A message
+ * from A to B is kept, and a join-link message is handed to B's JoinLinks by the test.
+ *
+ * What only two real boxes can prove: the network between them, a real car leaving and coming
+ * back in reach, the speech engines on a real board, and the main node's assistant answering a
+ * relayed request with a model.
+ */
+class SatelliteNodeTest extends TestCase
+{
+    private const A_URL = 'https://home.example.test';
+
+    private const B_URL = 'https://car.example.test';
+
+    private const EMAIL = 'ann@example.test';
+
+    private array $b = [];
+
+    private string $a = 'sqlite';
+
+    private string $aServer = '';
+
+    private User $annA;
+
+    private string $annB = '';
+
+    private FederationClient $bClient;
+
+    private JoinLinks $bLinks;
+
+    private OwnSync $bSync;
+
+    /** Join-link messages A sent to B, in order. */
+    private array $toB = [];
+
+    /** True while A is out of reach. */
+    private bool $aDown = false;
+
+    /** How many requests reached A. */
+    private int $aCalls = 0;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (! function_exists('sodium_crypto_sign_keypair')) {
+            $this->markTestSkipped('ext-sodium is needed to sign as another node.');
+        }
+        $this->a = DB::getDefaultConnection();
+        config(['database.connections.node_b' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true]]);
+        $this->schema();
+        $this->onB(fn () => $this->schema());
+
+        $this->mock(AuditService::class, function ($m) {
+            $m->shouldReceive('append')->andReturnUsing(fn () => new AuditEntry);
+        });
+        $this->withoutVite();
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+
+        DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Home box', 'map_mode' => 'physical_earth', 'time_mode' => 'real',
+            'federation_enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $this->aServer = app(InstanceIdentityService::class)->serverId();
+        $aPublic = app(InstanceIdentityService::class)->publicKey();
+
+        $pair = sodium_crypto_sign_keypair();
+        $this->b = ['server_id' => (string) Str::uuid(), 'secret' => sodium_crypto_sign_secretkey($pair),
+            'public' => sodium_bin2base64(sodium_crypto_sign_publickey($pair), SODIUM_BASE64_VARIANT_ORIGINAL)];
+        $this->onB(fn () => DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Car box', 'map_mode' => 'physical_earth',
+            'time_mode' => 'real', 'server_id' => $this->b['server_id'], 'federation_enabled' => true, 'node_kind' => NodeKind::SATELLITE,
+            'created_at' => now(), 'updated_at' => now()]));
+
+        // Each node knows the other as a trusted node (the step on /node/connect).
+        DB::table('federation_peers')->insert(['id' => (string) Str::uuid(), 'server_id' => $this->b['server_id'], 'name' => 'Car box', 'url' => self::B_URL,
+            'public_key' => $this->b['public'], 'status' => 'trust_established', 'relation' => 'sovereign', 'created_at' => now(), 'updated_at' => now()]);
+        $this->onB(fn () => DB::table('federation_peers')->insert(['id' => (string) Str::uuid(), 'server_id' => $this->aServer, 'name' => 'Home box', 'url' => self::A_URL,
+            'public_key' => $aPublic, 'status' => 'trust_established', 'relation' => 'sovereign', 'created_at' => now(), 'updated_at' => now()]));
+
+        // Ann signs in on each node as herself, with the same email address.
+        $this->annA = $this->person(self::EMAIL, true);
+        $this->annB = $this->onB(fn () => (string) $this->person(self::EMAIL, true)->id);
+
+        $identity = new class($this->b['server_id'], $this->b['public'], $this->b['secret']) extends InstanceIdentityService
+        {
+            public function __construct(private readonly string $sid, private readonly string $pub, private readonly string $sec) {}
+
+            public function serverId(): string
+            {
+                return $this->sid;
+            }
+
+            public function publicKey(): string
+            {
+                return $this->pub;
+            }
+
+            public function sign(string $message): string
+            {
+                return sodium_bin2base64(sodium_crypto_sign_detached($message, $this->sec), SODIUM_BASE64_VARIANT_ORIGINAL);
+            }
+        };
+        $this->bClient = new FederationClient($identity);
+        $this->bLinks = new JoinLinks($this->bClient);
+        $this->bSync = new OwnSync(new OwnSyncStores, $this->bClient, $identity);
+
+        Http::fake(function (OutgoingRequest $req) {
+            if (str_starts_with($req->url(), self::B_URL)) {
+                $body = json_decode($req->body(), true);
+                if (str_ends_with($req->url(), JoinLinks::WIRE_PATH) && is_array($body)) {
+                    $this->toB[] = $body;
+                }
+
+                return Http::response(['state' => 'ok'], 200);
+            }
+            if (! str_starts_with($req->url(), self::A_URL)) {
+                return Http::response(['state' => 'ok'], 200);
+            }
+            if ($this->aDown) {
+                throw new ConnectionException('The main node is out of reach.');
+            }
+            $this->aCalls++;
+            $server = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
+            foreach (['X-Federation-Server-Id', 'X-Federation-Timestamp', 'X-Federation-Signature', PeerSignatureV2::NONCE_HEADER, PeerSignatureV2::AUDIENCE_HEADER] as $h) {
+                if ($req->hasHeader($h)) {
+                    $server['HTTP_'.strtoupper(str_replace('-', '_', $h))] = (string) $req->header($h)[0];
+                }
+            }
+            $before = DB::getDefaultConnection();
+            DB::setDefaultConnection($this->a);
+            try {
+                $res = $this->call($req->method(), substr($req->url(), strlen(self::A_URL)), server: $server, content: $req->body());
+            } finally {
+                DB::setDefaultConnection($before);
+            }
+
+            return Http::response($res->getContent(), $res->getStatusCode(), ['Content-Type' => 'application/json']);
+        });
+    }
+
+    protected function tearDown(): void
+    {
+        DB::setDefaultConnection($this->a);
+        DB::purge('node_b');
+        parent::tearDown();
+    }
+
+    // ── The two nodes ────────────────────────────────────────────────────────────────────────
+
+    private function schema(): void
+    {
+        Schema::dropIfExists('users');
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->uuid('home_server_id')->nullable();
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach (['organizations', 'org_staff_grants', 'instance_settings', 'federation_peers'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->uuid('agent_user_id')->nullable();
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('org_staff_grants', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('grantee_user_id');
+            $t->string('task');
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('instance_settings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('instance_name')->nullable();
+            $t->string('map_mode')->nullable();
+            $t->string('time_mode')->nullable();
+            $t->integer('setup_step_completed')->default(0);
+            $t->uuid('server_id')->nullable();
+            $t->text('public_key')->nullable();
+            $t->text('private_key_encrypted')->nullable();
+            $t->timestampTz('signing_key_generated_at')->nullable();
+            $t->boolean('federation_enabled')->default(false);
+            $t->text('hosted_node_types')->nullable();
+            $t->text('node_scopes')->nullable();
+            $t->timestampTz('setup_completed_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('federation_peers', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('server_id');
+            $t->string('name')->nullable();
+            $t->string('url')->nullable();
+            $t->text('public_key')->nullable();
+            $t->string('status')->default('discovered');
+            $t->string('relation')->nullable();
+            $t->text('metadata')->nullable();
+            $t->timestampTz('last_heartbeat_at')->nullable();
+            $t->timestampTz('trust_established_at')->nullable();
+            $t->bigInteger('last_synced_seq')->nullable();
+            $t->bigInteger('peer_head_seq')->nullable();
+            $t->string('constitutional_version')->nullable();
+            $t->string('app_release')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach (['peer_refusals', 'join_approval_settings', 'consent_grants', 'consent_entries', 'join_link_events', 'peer_links', 'join_requests',
+            'own_sync_peers', 'own_sync_conflicts', 'own_sync_fields', 'folder_share_settings', 'folder_share_logins'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        // The same order as OwnSyncTest. Both nodes get every table, so each side runs the full join and grant code.
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households',
+            '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_26_120000_peer_contact_times', '2027_01_07_170000_create_folder_shares_and_own_sync',
+            '2026_12_14_100000_household_decision_rule_and_successor', '2026_12_15_110000_household_relationship_roles_and_link_invites',
+            '2026_12_18_110000_create_consent_ledger', '2026_12_25_160000_join_approval', '2027_01_05_130000_create_peer_refusals',
+            '2027_01_08_130000_satellite_node'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+    }
+
+    /** Runs a step as node B: its database is the default connection while the step runs. */
+    private function onB(callable $step): mixed
+    {
+        $before = DB::getDefaultConnection();
+        DB::setDefaultConnection('node_b');
+        app(NodeKits::class)->forget();
+        try {
+            return $step();
+        } finally {
+            DB::setDefaultConnection($before);
+            app(NodeKits::class)->forget();
+            \App\Support\CommunityMode::flush();
+        }
+    }
+
+    private function person(string $email, bool $operator = false): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => ucfirst(strtok($email, '@')), 'email' => $email, 'password' => Hash::make('pw'),
+            'is_operator' => $operator, 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    private function peerIdOnB(): string
+    {
+        return $this->onB(fn () => (string) DB::table('federation_peers')->where('server_id', $this->aServer)->value('id'));
+    }
+
+    /** Hands every join-link message A sent to B to B's JoinLinks, as A's signed message would arrive. */
+    private function deliverToB(): void
+    {
+        $messages = $this->toB;
+        $this->toB = [];
+        foreach ($messages as $body) {
+            $this->onB(function () use ($body) {
+                $peer = FederationPeer::query()->where('server_id', $this->aServer)->firstOrFail();
+                $this->bLinks->receive($peer, $body);
+            });
+        }
+    }
+
+    /**
+     * The whole join: Ann asks on B, approves on A, and B hears the approval.
+     *
+     * @return array{0: string, 1: string} the link id on A and the link id on B
+     */
+    private function join(): array
+    {
+        $problem = $this->onB(fn () => (new OwnBox($this->bLinks))->ask(User::query()->findOrFail($this->annB), $this->peerIdOnB()));
+        $this->assertNull($problem, (string) $problem);
+        $request = DB::table('join_requests')->where('direction', 'incoming')->where('status', 'pending')->first();
+        $this->assertNotNull($request, 'The request reached the main node.');
+        $this->actingAs($this->annA)->postJson("/node/links/requests/{$request->id}/decide", ['approve' => true])->assertOk();
+        app('auth')->forgetGuards();
+        $this->deliverToB();
+
+        $linkA = (string) DB::table('peer_links')->where('join_request_id', $request->id)->value('id');
+        $linkB = (string) $this->onB(fn () => DB::table('peer_links')->where('direction', 'outgoing')->where('status', 'active')->value('id'));
+
+        return [$linkA, $linkB];
+    }
+
+    private function addEvent(string $userId, string $title): string
+    {
+        $cal = DB::table('personal_calendars')->where('user_id', $userId)->value('id');
+        if ($cal === null) {
+            $cal = (string) Str::uuid();
+            DB::table('personal_calendars')->insert(['id' => $cal, 'user_id' => $userId, 'name' => 'Calendar', 'source' => 'native', 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $id = (string) Str::uuid();
+        DB::table('personal_events')->insert(['id' => $id, 'user_id' => $userId, 'calendar_id' => $cal, 'title' => $title,
+            'starts_at' => '2027-02-01 09:00:00', 'ends_at' => '2027-02-01 10:00:00', 'all_day' => false, 'status' => 'confirmed', 'created_at' => now(), 'updated_at' => now()]);
+
+        return $id;
+    }
+
+    // ── (a) The kind of the node ─────────────────────────────────────────────────────────────
+
+    public function test_a_satellite_profile_turns_the_community_part_dormant_and_keeps_sign_in_messages_media_and_voice(): void
+    {
+        $kits = app(NodeKits::class);
+        $this->assertSame(NodeKind::FULL, NodeKind::current());
+        $this->assertTrue($kits->on('community'));
+
+        // Only the owner of the node changes the kind.
+        $guest = $this->person('guest@example.test');
+        $this->actingAs($guest)->postJson('/node/kind', ['kind' => 'satellite'])->assertForbidden();
+        $this->actingAs($this->annA)->postJson('/node/kind', ['kind' => 'satellite'])->assertOk()
+            ->assertJsonPath('state.node.kind', 'satellite')->assertJsonPath('state.node.kits', ['individual', 'household']);
+
+        $kits->forget();
+        $this->assertSame(NodeKind::SATELLITE, NodeKind::current());
+        // The community part is dormant through the existing switches: the kit is off and the dormant page says so.
+        $this->assertFalse($kits->on('community'));
+        $this->assertFalse($kits->on('organization'));
+        $this->assertTrue($kits->on('household'));
+        $this->assertTrue(LightInstall::active());
+        $rows = collect($kits->rows())->keyBy('id');
+        $this->assertTrue($rows['community']['dormant']);
+        $this->assertSame(LightInstall::SATELLITE_SENTENCE, $rows['community']['note']);
+        $this->assertSame('/node/community-dormant', $rows['community']['wake_href']);
+        $this->actingAs($this->annA)->get('/node/community-dormant')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->component('Node/CommunityDormant')->where('dormant', true)
+                ->where('sentence_key', 'sat_dormant_sentence')->where('steps.0.href', '/node/kind'));
+        $this->assertNull(\App\Support\CommunityMode::current(), 'No community runs here.');
+
+        // Sign-in, messages and calls, the media player, the calendar, tasks and notes, and the voice path stay open.
+        foreach (['/workspace/messages', '/workspace/media', '/workspace/calendar', '/workspace/tasks', '/workspace/notes', '/workspace/voice', '/node/kind', '/settings/own-sync'] as $path) {
+            $this->assertNull($kits->blocks($path), "$path stays open on a satellite.");
+        }
+        $this->assertSame('organization', $kits->blocks('/organizations'));
+        foreach (['calendar', 'tasks', 'assistant_memory', 'media_library', 'messages'] as $store) {
+            $this->assertTrue($kits->storeOn($store), "$store stays on.");
+        }
+
+        // The page lists what a satellite runs and what it gets from the main node.
+        $this->actingAs($this->annA)->get('/node/kind')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->component('Node/Kind')->where('state.node.kind', 'satellite')
+                ->where('state.node.runs', NodeKind::RUNS)->where('state.node.from_main', NodeKind::FROM_MAIN)->where('state.can_change', true));
+
+        // Back to full: the kits it had come back and nothing stays dormant.
+        $this->actingAs($this->annA)->postJson('/node/kind', ['kind' => 'full'])->assertOk()->assertJsonPath('state.node.kind', 'full');
+        $kits->forget();
+        $this->assertTrue($kits->on('community'));
+        $this->assertTrue($kits->on('organization'));
+        $this->assertFalse(LightInstall::active());
+    }
+
+    public function test_a_full_node_is_unchanged(): void
+    {
+        $kits = app(NodeKits::class);
+        $this->assertSame(NodeKind::FULL, NodeKind::current());
+        $this->assertFalse($kits->state()['saved'], 'A node with no choice has no saved profile.');
+        $this->assertFalse(LightInstall::active());
+        $this->assertFalse(collect($kits->rows())->keyBy('id')['community']['dormant']);
+        $this->assertSame(VoiceRelay::HERE, VoiceRelay::effective());
+
+        // Choosing full on a full node saves no profile and switches no kit.
+        $this->actingAs($this->annA)->postJson('/node/kind', ['kind' => 'full'])->assertOk();
+        $kits->forget();
+        $this->assertFalse($kits->state()['saved']);
+        foreach (NodeKits::SWITCHABLE as $kit) {
+            $this->assertTrue($kits->on($kit));
+        }
+        $this->actingAs($this->annA)->get('/node')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/Home')->where('node_kind', 'full'));
+    }
+
+    // ── (b) Join my main node ────────────────────────────────────────────────────────────────
+
+    public function test_the_join_as_own_box_sets_the_three_grants_by_one_approval(): void
+    {
+        [$linkA, $linkB] = $this->join();
+
+        // The main node: the link is the own box of the same person, a satellite.
+        $a = DB::table('peer_links')->where('id', $linkA)->first();
+        $this->assertTrue((bool) $a->own_box);
+        $this->assertSame('satellite', $a->node_kind);
+        $this->assertSame((string) $this->annA->id, (string) $a->target_id);
+
+        // One approval wrote own-sync (calendar and tasks), media streaming and the voice relay.
+        $grants = DB::table('consent_grants')->where('link_id', $linkA)->where('status', 'active')->orderBy('what_id')->pluck('what_id')->all();
+        $this->assertSame(['assistant_memory', 'calendar', 'media_library', 'tasks'], $grants);
+        $ledger = app(ConsentLedger::class);
+        $satellite = ConsentLedger::party('person', null, $this->b['server_id']);
+        $owner = ConsentLedger::person((string) $this->annA->id);
+        $this->assertTrue($ledger->allowed($satellite, 'calendar', 'sync', $owner));
+        $this->assertTrue($ledger->allowed($satellite, 'tasks', 'sync', $owner));
+        $this->assertTrue($ledger->allowed($satellite, 'media_library', 'read', $owner));
+        $this->assertTrue($ledger->allowed($satellite, 'assistant_memory', 'call', $owner));
+
+        // The satellite: its link knows the main node is a full node.
+        $b = $this->onB(fn () => DB::table('peer_links')->where('id', $linkB)->first());
+        $this->assertTrue((bool) $b->own_box);
+        $this->assertSame('full', $b->node_kind);
+
+        // Own-sync works at once, with no second step.
+        $event = $this->onB(fn () => $this->addEvent($this->annB, 'Dentist'));
+        $result = $this->onB(fn () => $this->bSync->run(User::query()->findOrFail($this->annB), $linkB));
+        $this->assertIsArray($result, is_string($result) ? $result : '');
+        $this->assertSame('Dentist', DB::table('personal_events')->where('id', $event)->value('title'));
+
+        // (e) Both pages show the person's nodes with their kinds.
+        $nodes = (new OwnBox(app(JoinLinks::class)))->nodes($this->annA);
+        $this->assertSame([[true, 'full'], [false, 'satellite']], array_map(fn ($n) => [$n['here'], $n['kind']], $nodes));
+        $this->actingAs($this->annA)->getJson('/node/kind/data')->assertOk()->assertJsonPath('nodes.1.kind', 'satellite');
+        app('auth')->forgetGuards();
+        $onB = $this->onB(fn () => (new OwnBox($this->bLinks))->nodes(User::query()->findOrFail($this->annB)));
+        $this->assertSame([[true, 'satellite'], [false, 'full']], array_map(fn ($n) => [$n['here'], $n['kind']], $onB));
+    }
+
+    public function test_a_request_that_names_another_person_is_not_an_own_box(): void
+    {
+        // Bo on B asks Ann's node with Ann's address, but Bo's own address is not Ann's.
+        $bo = $this->onB(fn () => $this->person('bo@example.test'));
+        $this->onB(fn () => $this->bLinks->send($bo, 'person', $this->peerIdOnB(), self::EMAIL, OwnBox::SCOPES, null, true));
+        $request = DB::table('join_requests')->where('direction', 'incoming')->first();
+        $this->assertNotNull($request);
+        $this->assertFalse((bool) $request->own_box, 'The main node keeps the mark only for the same address.');
+        $this->actingAs($this->annA)->postJson("/node/links/requests/{$request->id}/decide", ['approve' => true])->assertOk();
+        $link = DB::table('peer_links')->where('join_request_id', $request->id)->first();
+        $this->assertFalse((bool) $link->own_box);
+        $this->assertSame(0, DB::table('consent_grants')->where('link_id', $link->id)->count(), 'No grant is written for a link to another person.');
+    }
+
+    public function test_a_link_to_another_person_is_refused_for_own_sync(): void
+    {
+        // A person link between two people (no own-box mark), with the sync grant given by hand.
+        $wire = (string) Str::uuid();
+        $linkA = (string) Str::uuid();
+        $linkB = (string) Str::uuid();
+        $scopes = json_encode(['calendar', 'datastore']);
+        DB::table('peer_links')->insert(['id' => $linkA, 'wire_id' => $wire, 'join_request_id' => (string) Str::uuid(), 'direction' => 'incoming', 'kind' => 'person',
+            'target_id' => $this->annA->id, 'target_label' => 'Ann', 'requester_user_id' => null, 'requester_name' => 'Bo', 'peer_server_id' => $this->b['server_id'],
+            'peer_name' => 'Car box', 'scopes' => $scopes, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($this->annA)->postJson("/settings/own-sync/{$linkA}/allow", ['store' => 'calendar'])->assertOk();
+        app('auth')->forgetGuards();
+        // The page lists no such link.
+        $this->actingAs($this->annA)->getJson('/settings/own-sync/data')->assertOk()->assertJsonCount(0, 'links');
+        app('auth')->forgetGuards();
+
+        // Started from the main node: refused before anything is sent.
+        $this->assertStringContainsString('not to your own box', (string) app(OwnSync::class)->run($this->annA, $linkA));
+
+        // A box that marks its own side as an own box is still refused by the main node.
+        $this->onB(fn () => DB::table('peer_links')->insert(['id' => $linkB, 'wire_id' => $wire, 'join_request_id' => (string) Str::uuid(), 'direction' => 'outgoing',
+            'kind' => 'person', 'target_id' => null, 'target_label' => self::EMAIL, 'requester_user_id' => $this->annB, 'requester_name' => 'Bo',
+            'peer_server_id' => $this->aServer, 'peer_name' => 'Home box', 'scopes' => $scopes, 'status' => 'active', 'own_box' => true, 'created_at' => now(), 'updated_at' => now()]));
+        $event = $this->onB(fn () => $this->addEvent($this->annB, 'Private'));
+        $this->assertSame('Your other node refused the sync. Check the link on both nodes.', $this->onB(fn () => $this->bSync->run(User::query()->findOrFail($this->annB), $linkB)));
+        $this->assertNull(DB::table('personal_events')->where('id', $event)->value('title'));
+    }
+
+    // ── (c) The catch-up ─────────────────────────────────────────────────────────────────────
+
+    public function test_the_scheduled_catch_up_runs_after_the_main_node_returns_and_backs_off_while_it_is_away(): void
+    {
+        config(['satellite.catch_up.every_s' => 300, 'satellite.catch_up.backoff_base_s' => 60, 'satellite.catch_up.backoff_max_s' => 3600]);
+        [, $linkB] = $this->join();
+        $catchUp = new CatchUp($this->bSync);
+        $state = fn () => $this->onB(fn () => DB::table('own_sync_peers')->where('link_id', $linkB)->first());
+
+        // The car leaves. Ann adds an event in the car.
+        $this->aDown = true;
+        $event = $this->onB(fn () => $this->addEvent($this->annB, 'Tyres'));
+        $this->assertSame(['synced' => 0, 'failed' => 1, 'waiting' => 0], $this->onB(fn () => $catchUp->tick()));
+        $this->assertSame(1, (int) $state()->fail_count);
+
+        // Before the wait is over nothing is tried.
+        $calls = $this->aCalls;
+        $this->travel(30)->seconds();
+        $this->assertSame(['synced' => 0, 'failed' => 0, 'waiting' => 1], $this->onB(fn () => $catchUp->tick()));
+        // After it, one try fails again and the wait doubles.
+        $this->travel(31)->seconds();
+        $this->assertSame(['synced' => 0, 'failed' => 1, 'waiting' => 0], $this->onB(fn () => $catchUp->tick()));
+        $this->assertSame(2, (int) $state()->fail_count);
+        $this->assertSame(120, CatchUp::delayAfter(2));
+        $this->travel(60)->seconds();
+        $this->assertSame(['synced' => 0, 'failed' => 0, 'waiting' => 1], $this->onB(fn () => $catchUp->tick()));
+        $this->assertSame($calls, $this->aCalls, 'No request left the car while it waited.');
+
+        // The page shows what waits.
+        $status = $this->onB(fn () => app(CatchUp::class)->status(User::query()->findOrFail($this->annB)));
+        $this->assertSame(1, $status['waiting']['calendar']);
+        $this->assertSame(2, $status['fail_count']);
+
+        // The car is home again: the next due tick syncs with no button, and the wait goes back to normal.
+        $this->aDown = false;
+        $this->travel(61)->seconds();
+        $this->assertSame(['synced' => 1, 'failed' => 0, 'waiting' => 0], $this->onB(fn () => $catchUp->tick()));
+        $this->assertSame('Tyres', DB::table('personal_events')->where('id', $event)->value('title'));
+        $after = $state();
+        $this->assertSame(0, (int) $after->fail_count);
+        $this->assertNotNull($after->last_ok_at);
+        $this->assertSame(300, CatchUp::delayAfter(0));
+        $this->assertSame(['synced' => 0, 'failed' => 0, 'waiting' => 1], $this->onB(fn () => $catchUp->tick()));
+        // The wait never passes the longest wait.
+        $this->assertSame(3600, CatchUp::delayAfter(30));
+    }
+
+    // ── (d) Voice ────────────────────────────────────────────────────────────────────────────
+
+    public function test_the_voice_choice_follows_the_host_numbers_given_to_it(): void
+    {
+        config(['satellite.voice.memory_share' => 0.25, 'satellite.voice.appetite_mb' => 1000, 'satellite.voice.min_cores' => 4]);
+        // A small board with 1 GB sends its speech to the main node.
+        $this->assertSame(VoiceRelay::MAIN, VoiceRelay::decide(1024, 4));
+        // A board with 8 GB and 4 cores processes speech itself.
+        $this->assertSame(VoiceRelay::HERE, VoiceRelay::decide(8192, 4));
+        $this->assertSame(VoiceRelay::HERE, VoiceRelay::decide(4096, 4));
+        // Too few cores: the main node.
+        $this->assertSame(VoiceRelay::MAIN, VoiceRelay::decide(8192, 2));
+        // A larger appetite moves the bound with it.
+        config(['satellite.voice.appetite_mb' => 3000]);
+        $this->assertSame(VoiceRelay::MAIN, VoiceRelay::decide(8192, 4));
+        $this->assertSame(VoiceRelay::HERE, VoiceRelay::decide(16384, 4));
+
+        // The setting: a full node always processes speech itself; a satellite follows the owner's choice.
+        $this->assertSame(VoiceRelay::HERE, VoiceRelay::effective());
+        $this->actingAs($this->annA)->postJson('/node/kind', ['kind' => 'satellite'])->assertOk();
+        $this->actingAs($this->annA)->postJson('/node/kind/voice', ['choice' => 'main'])->assertOk()->assertJsonPath('state.voice.effective', 'main');
+        $this->assertTrue(VoiceRelay::sendsToMain());
+        $this->actingAs($this->annA)->postJson('/node/kind/voice', ['choice' => 'here'])->assertOk()->assertJsonPath('state.voice.effective', 'here');
+        $this->actingAs($this->annA)->postJson('/node/kind/voice', ['choice' => 'loud'])->assertStatus(422);
+        $guest = $this->person('guest@example.test');
+        $this->actingAs($guest)->postJson('/node/kind/voice', ['choice' => 'main'])->assertForbidden();
+    }
+
+    public function test_the_voice_relay_sends_speech_to_the_main_node_and_the_reply_uses_the_named_voice(): void
+    {
+        $heard = new class implements Transcriber
+        {
+            public array $got = [];
+
+            public function name(): string
+            {
+                return 'fake';
+            }
+
+            public function transcribe(string $pcm, int $rate, int $width, int $channels): string
+            {
+                $this->got[] = [strlen($pcm), $rate];
+
+                return '';
+            }
+        };
+        $spoke = new class implements Synthesizer
+        {
+            public array $voices = [];
+
+            public function synthesize(string $text): array
+            {
+                return $this->synthesizeVoice($text, null);
+            }
+
+            public function synthesizeVoice(string $text, ?string $voice): array
+            {
+                $this->voices[] = $voice;
+
+                return ['pcm' => str_repeat("\x00\x01", 800), 'rate' => 16000, 'width' => 2, 'channels' => 1];
+            }
+        };
+        app()->instance(Transcriber::class, $heard);
+        app()->instance(Synthesizer::class, $spoke);
+        $relay = new VoiceRelay($this->bClient);
+        $annB = fn () => User::query()->findOrFail($this->annB);
+
+        // Before the join there is no main node to send to.
+        $this->assertNull($this->onB(fn () => $relay->speak($annB(), 'Hello', 'en_GB-alba-medium')));
+
+        $this->join();
+        // The main node makes the speech in the voice the answer named.
+        $wav = $this->onB(fn () => $relay->speak($annB(), 'It is ten past four.', 'en_GB-alba-medium'));
+        $this->assertIsString($wav);
+        $this->assertStringStartsWith('RIFF', $wav);
+        $this->assertSame(['en_GB-alba-medium'], $spoke->voices);
+
+        // A spoken request goes to the main node, which turns it into text. Silence is ignored there.
+        $answer = $this->onB(fn () => $relay->turn($annB(), ['pcm' => str_repeat("\x00\x00", 1600), 'rate' => 16000], ['session' => 'car-1']));
+        $this->assertSame('ignored', $answer['mode']);
+        $this->assertSame([[3200, 16000]], $heard->got);
+
+        // With the main node away, the box says it cannot reach the node.
+        $this->aDown = true;
+        $answer = $this->onB(fn () => $relay->turn($annB(), ['pcm' => str_repeat("\x00\x00", 1600), 'rate' => 16000], []));
+        $this->assertSame('node_down', $answer['fault']);
+
+        // The grant is the check: withdrawn, the main node refuses the relay.
+        $this->aDown = false;
+        DB::table('consent_grants')->where('what_id', 'assistant_memory')->update(['status' => 'withdrawn']);
+        $this->assertNull($this->onB(fn () => $relay->speak($annB(), 'Hello', null)));
+    }
+}

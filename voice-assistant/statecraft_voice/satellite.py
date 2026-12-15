@@ -28,6 +28,7 @@ This module needs only the standard library. Playback is given by the loop (audi
 """
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -203,7 +204,10 @@ def speech(text, voice=None):
     if kept is not None:
         return kept
     try:
-        raw, ctype = _call("/speak", json.dumps({"text": text}).encode())
+        body = {"text": text}
+        if isinstance(voice, str) and voice:   # lane satellite-node (W-0726): the voice of the brain that answered, made by the node
+            body["voice"] = voice
+        raw, ctype = _call("/speak", json.dumps(body).encode())
         mark_up()
         return raw if raw.startswith(b"RIFF") else None
     except urllib.error.HTTPError as e:
@@ -297,7 +301,13 @@ def ask(pcm, session="", wakeless=False, history=None, tz=""):
     code = j.get("fault") if j.get("fault") in failures.SENTENCES else None
     return {"speech": (j.get("speech") or "").strip(), "follow": bool(j.get("follow")), "window": int(j.get("approval_window") or 0),
             "fault": code, "ignored": False, "confirm": j.get("confirm") if isinstance(j.get("confirm"), dict) else None,
-            "voice": None, "heard": heard, "open": j.get("open")}
+            "voice": _voice_of(j), "heard": heard, "open": j.get("open")}
+
+
+def _voice_of(answer):
+    """The voice of the brain that answered, as the node names it, or None. The node makes the speech in that voice."""
+    v = answer.get("voice") if isinstance(answer, dict) else None
+    return v if isinstance(v, str) and re.fullmatch(r"[A-Za-z0-9_.\-]{1,120}", v) else None
 
 
 class NoWords:

@@ -113,6 +113,7 @@ export const PAGE_LEARN = {
     'settings-my-data': { controls: ['c_personal.ace_start', 'c_personal.ace_get_link', 'c_personal.ace_close_button'], go: ['household', 'workspace-connections'] },
     'node-update': { controls: ['c_personal.nup_check', 'c_personal.nup_rollback'], go: ['node-backups', 'node-change-lab'] },
     'node-community-dormant': { controls: ['c_personal.lin_open_backups'], go: ['node-backups', 'node-update'] },
+    'node-kind': { controls: ['c_personal.sat_join_ask', 'c_personal.sat_sync_now', 'c_personal.sat_voice_title'], go: ['settings-mesh-health', 'settings-own-sync'] },
     'settings-mail': { controls: ['c_personal.nml_confirm_send', 'c_personal.nml_key_make', 'c_personal.nml_check'], go: ['workspace-inbox', 'node-bundles'] },
     'settings-import': { controls: ['c_personal.imp_copy'], go: ['workspace-notes', 'workspace-media'] },
     'settings-profile-card': { controls: ['c_personal.pfc_add', 'c_personal.pfc_check', 'c_personal.pfc_ex_ask'], go: ['settings-sharing', 'workspace-contacts'] },

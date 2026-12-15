@@ -1292,6 +1292,16 @@ Route::middleware('auth')->prefix('node/links')->group(function () {
     Route::post('/{id}/end', [$jl, 'end'])->whereUuid('id')->middleware('throttle:30,1,jv-node-links-end')->name('node.links.end');
 });
 
+// Lane satellite-node (W-0722, W-0723, W-0726): the kind of this node (full or satellite), joining a box to its main node as the person's own box, the catch-up and the voice setting. Anyone signed in reads; the owner sets the kind and the voice.
+Route::middleware('auth')->prefix('node/kind')->group(function () {
+    $sat = \App\Http\Controllers\Node\SatelliteController::class;
+    Route::get('/', [$sat, 'page'])->name('node.kind');
+    Route::get('/data', [$sat, 'data'])->middleware('throttle:60,1,sat-kind-data')->name('node.kind.data');
+    Route::post('/', [$sat, 'setKind'])->middleware('throttle:20,1,sat-kind-set')->name('node.kind.set');
+    Route::post('/join', [$sat, 'join'])->middleware('throttle:10,1,sat-kind-join')->name('node.kind.join');
+    Route::post('/voice', [$sat, 'voice'])->middleware('throttle:20,1,sat-kind-voice')->name('node.kind.voice');
+});
+
 // Lane connect-node (W-0614): connect to another node. Anyone signed in reads the list. The owner switches links on, enters an address, confirms or refuses after comparing the numbers, and sends again.
 Route::middleware('auth')->prefix('node/connect')->group(function () {
     $cn = \App\Http\Controllers\Node\ConnectNodeController::class;
