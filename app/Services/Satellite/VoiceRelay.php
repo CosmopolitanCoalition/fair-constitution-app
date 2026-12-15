@@ -47,7 +47,7 @@ class VoiceRelay
     public const CHOICES = [self::AUTO, self::HERE, self::MAIN];
 
     /** A voice name the speech engine may take: letters, digits, dot, dash and underscore. */
-    public const VOICE_NAME = '/^[A-Za-z0-9_.\-]{1,120}$/';
+    public const VOICE_NAME = '/^[A-Za-z0-9_.\-]{1,120}\z/';
 
     public function __construct(private readonly FederationClient $client) {}
 

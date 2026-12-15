@@ -175,6 +175,8 @@ const PAGE_ROWS = [
     { id: 'node-commands', label: 'Maintenance', icon: 'sliders', href: '/node/commands', area: 'mynode', labelKey: 'c_personal.acl_nav_commands' },
     { id: 'node-lab', label: 'Assistant lab', icon: 'check', href: '/node/lab', area: 'mynode', labelKey: 'c_personal.acl_nav_lab' },
     { id: 'node-community-dormant', label: 'Hosting a community on this box', icon: 'info', href: '/node/community-dormant', area: 'mynode', labelKey: 'c_personal.lin_title' },
+    // Lane satellite-node (W-0722, W-0723, W-0726): full or satellite, and joining this box to its main node.
+    { id: 'node-kind', label: 'Box kind and main node', icon: 'sliders', href: '/node/kind', area: 'mynode', labelKey: 'c_personal.sat_nav' },
     { id: 'node-update', label: 'Update', icon: 'sliders', href: '/node/update', area: 'mynode', labelKey: 'c_personal.nup_nav' },
     { id: 'node-change-lab', label: 'Change lab', icon: 'sliders', href: '/node/lab/changes', area: 'mynode', labelKey: 'c_personal.lab_nav' },
     { id: 'node-reach', label: 'Reach from outside', icon: 'globe', href: '/node/reach', area: 'mynode', labelKey: 'c_personal.tun_nav' },

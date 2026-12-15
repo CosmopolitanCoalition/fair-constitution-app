@@ -113,9 +113,16 @@ class PersonalFirstRunController extends Controller
 
         $user = $request->user();
         $satellite = ($data['node_kind'] ?? null) === \App\Services\Satellite\NodeKind::SATELLITE;
-        $settings = $this->firstRun->choose($data['uses'], $satellite ? false : (bool) $data['community'], $user?->id === null ? null : (string) $user->id);
-        if (isset($data['node_kind']) && \App\Services\Satellite\NodeKind::available()) {
-            app(\App\Services\Satellite\NodeKind::class)->set($data['node_kind'], $user?->id === null ? null : (string) $user->id);
+        $actor = $user?->id === null ? null : (string) $user->id;
+        $setKind = isset($data['node_kind']) && \App\Services\Satellite\NodeKind::available();
+        // A full node: the kind is set first, so the kits chosen on this step win over the kits a satellite kept.
+        if ($setKind && ! $satellite) {
+            app(\App\Services\Satellite\NodeKind::class)->set($data['node_kind'], $actor);
+        }
+        $settings = $this->firstRun->choose($data['uses'], $satellite ? false : (bool) $data['community'], $actor);
+        // A satellite: the kind is set last, so its kits are the kits of a satellite.
+        if ($setKind && $satellite) {
+            app(\App\Services\Satellite\NodeKind::class)->set($data['node_kind'], $actor);
             $settings->refresh();
         }
         // An operator account made before this step is the node owner.

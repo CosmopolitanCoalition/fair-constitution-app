@@ -76,20 +76,20 @@ class CatchUp
         }
         $now ??= now();
         $b = self::bounds();
-        $links = DB::table('peer_links')->where('kind', 'person')->where('direction', 'outgoing')->where('own_box', true)->where('status', 'active')
-            ->whereNotNull('requester_user_id')->orderBy('created_at')->limit($b['links'])->get();
+        $own = fn () => DB::table('peer_links as l')->leftJoin('own_sync_peers as p', 'p.link_id', '=', 'l.id')
+            ->where('l.kind', 'person')->where('l.direction', 'outgoing')->where('l.own_box', true)->where('l.status', 'active')
+            ->whereNotNull('l.requester_user_id');
+        // Only the links that are due are read, so a link that waits never holds a due link out of the bounded tick.
+        // The longest waiting link goes first.
+        $links = $own()->where(fn ($q) => $q->whereNull('p.next_try_at')->orWhere('p.next_try_at', '<=', $now))
+            ->orderByRaw('p.next_try_at is not null')->orderBy('p.next_try_at')->orderBy('l.created_at')
+            ->limit($b['links'])->select('l.*')->get();
+        $out['waiting'] = $own()->where('p.next_try_at', '>', $now)->count();
         foreach ($links as $link) {
             $state = DB::table('own_sync_peers')->where('link_id', $link->id)->first();
-            if ($state !== null && $state->next_try_at !== null && $now->lt(\Illuminate\Support\Carbon::parse($state->next_try_at))) {
-                $out['waiting']++;
-
-                continue;
-            }
             $user = User::query()->find($link->requester_user_id);
-            if ($user === null) {
-                continue;
-            }
-            $result = $this->sync->run($user, (string) $link->id);
+            // A link whose person is gone counts as a failed try, so it waits its turn and never fills the tick.
+            $result = $user === null ? 'The person of this link is not on this node.' : $this->sync->run($user, (string) $link->id);
             $fails = is_array($result) ? 0 : (int) ($state->fail_count ?? 0) + 1;
             // The sync wrote its state row. The next try and the count of failures are kept beside it.
             $values = ['fail_count' => $fails, 'next_try_at' => $now->copy()->addSeconds(self::delayAfter($fails)), 'updated_at' => now()];
