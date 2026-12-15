@@ -501,8 +501,21 @@ class CivicEndorsements
     /** One keyset page, newest first. A bad cursor reads the first page. */
     private function page($query, ?string $cursor): array
     {
-        $position = $cursor !== null && $cursor !== '' && strlen($cursor) <= 2048 ? Cursor::fromEncoded($cursor) : null;
-        $page = $query->orderByDesc('endorsed_at')->orderByDesc('id')
+        $position = null;
+        if ($cursor !== null && $cursor !== '' && strlen($cursor) <= 2048) {
+            // A cursor is text from the address. One that does not decode to both keys reads the first page, never a fault.
+            try {
+                $position = Cursor::fromEncoded($cursor);
+                $parts = $position?->toArray() ?? [];
+                if (! array_key_exists('endorsed_at', $parts) || ! array_key_exists('id', $parts)
+                    || ! is_scalar($parts['endorsed_at']) || ! is_scalar($parts['id'])) {
+                    $position = null;
+                }
+            } catch (\Throwable) {
+                $position = null;
+            }
+        }
+        $page =$query->orderByDesc('endorsed_at')->orderByDesc('id')
             ->cursorPaginate(self::PAGE_SIZE, ['*'], 'cursor', $position);
 
         return [

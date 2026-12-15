@@ -354,6 +354,11 @@ class CivicEndorsementTest extends TestCase
         $this->assertSame('Person4', $second->json('list.rows.0.name'));
         $this->assertNull($second->json('list.next'));
         $this->assertNotNull($second->json('list.previous'));
+
+        // A cursor that does not decode to a position reads the first page, never a fault.
+        foreach (['not-a-cursor', rtrim(strtr(base64_encode('{}'), '+/', '-_'), '='), rtrim(strtr(base64_encode('1'), '+/', '-_'), '=')] as $bad) {
+            $this->getJson("/civic-endorsements/bill/$bill?cursor=".urlencode($bad))->assertOk()->assertJsonPath('list.rows.0.name', 'Person24');
+        }
     }
 
     public function test_a_chamber_vote_is_unchanged_by_endorsements(): void
