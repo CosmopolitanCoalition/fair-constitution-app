@@ -37,7 +37,7 @@ final class LegislativeRolloverWorkflowTest extends TestCase
         $this->travelTo(now()->setDate(2026, 9, 13)->startOfDay());
 
         $tables = [
-            'legislatures' => 'jurisdiction_id status speaker_id term_starts_on term_ends_on term_number total_seats type_a_seats type_b_seats',
+            'legislatures' => 'jurisdiction_id status speaker_id term_starts_on term_ends_on term_number total_seats type_a_seats type_b_seats next_meeting_due_by last_meeting_at',
             'legislature_members' => 'legislature_id user_id status is_speaker seat_type seat_no vote_share_norm term_id district_id elected_in_race_id election_id seated_on seated_at term_ends_on home_jurisdiction_id',
             'terms' => 'legislature_id jurisdiction_id status term_class starts_on ends_on office_kind office_type office_id holder_user_id source_election_id',
             'clock_timers' => 'clock_id jurisdiction_id subject_type subject_id state payload armed_at fires_at',
