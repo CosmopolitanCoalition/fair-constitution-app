@@ -1,0 +1,1451 @@
+{
+ "tables": [
+  {
+   "table": "audit_log",
+   "class": "SEED",
+   "reason": "One hash chain. Prebuild and simulation entries are interleaved, so a filtered copy breaks the chain. The genesis row ships in the schema baseline. Export no rows.",
+   "evidence": "database/schema/pgsql-schema.sql:4948-4949; app/Services/AuditService.php:35,176; app/Jobs/SimWorkerJob.php",
+   "doubt": ""
+  },
+  {
+   "table": "public_records",
+   "class": "LEAVE_OUT",
+   "reason": "Published record of acts. Almost all rows come from simulation filings. No kept table has a foreign key to it.",
+   "evidence": "fks.tsv; app/Services/EnactmentService.php:451-470; app/Services/Demo/Stages/CivicsStage.php",
+   "doubt": ""
+  },
+  {
+   "table": "vote_casts",
+   "class": "LEAVE_OUT",
+   "reason": "Votes cast by simulated members.",
+   "evidence": "app/Services/Demo/Stages/GovernanceStage.php; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "tabulation_rounds",
+   "class": "LEAVE_OUT",
+   "reason": "Count rounds of simulated elections.",
+   "evidence": "app/Services/TabulationRecorder.php:159-166",
+   "doubt": ""
+  },
+  {
+   "table": "ledger_entries",
+   "class": "LEAVE_OUT",
+   "reason": "Money postings. The prebuild writes none. All rows are simulation.",
+   "evidence": "app/Services/Provision/FoundingTreasuryService.php:72-90; app/Services/Demo/SimEconomyService.php",
+   "doubt": ""
+  },
+  {
+   "table": "residency_confirmations",
+   "class": "LEAVE_OUT",
+   "reason": "One row per simulated person per ancestor.",
+   "evidence": "app/Services/Demo/Stages/IdentityStage.php",
+   "doubt": ""
+  },
+  {
+   "table": "worldpop_rasters",
+   "class": "KEEP_ALL",
+   "reason": "Population raster tiles from the Step 2 import. Map data. No person column.",
+   "evidence": "scripts/etl/import_worldpop.py; cols.tsv",
+   "doubt": "",
+   "where": "",
+   "reset_columns": []
+  },
+  {
+   "table": "sim_items",
+   "class": "LEAVE_OUT",
+   "reason": "Simulation run bookkeeping.",
+   "evidence": "app/Jobs/SimWorkerJob.php",
+   "doubt": ""
+  },
+  {
+   "table": "jurisdictions",
+   "class": "KEEP_ALL",
+   "reason": "Step 2 map data: boundaries, geometry, population, parent links. No simulation stage writes it. Soft-deleted rows stay because parent_id and merged_into_id point at them.",
+   "evidence": "scripts/etl/db.py; app/Services/Geodata/GeodataRemediationService.php; app/Services/Federation/AuthorityFlipService.php:81-175; fks.tsv",
+   "doubt": "lifecycle_status can be set by union or disintermediation services. Not measured whether any row has a non-default value. map_id points at jurisdiction_maps, which has 0 rows (tables.tsv).",
+   "where": "",
+   "reset_columns": [
+    {
+     "column": "authoritative_server_id",
+     "to": "NULL",
+     "why": "Federation state of this box. NULL means the restoring node is authoritative."
+    },
+    {
+     "column": "authoritative_server_url",
+     "to": "NULL",
+     "why": "Peer address of this box."
+    },
+    {
+     "column": "last_synced_at",
+     "to": "NULL",
+     "why": "Sync time of this box."
+    }
+   ]
+  },
+  {
+   "table": "clock_timers",
+   "class": "LEAVE_OUT",
+   "reason": "Timers with absolute times from the demo run. The scheduler would fire them on the new node.",
+   "evidence": "app/Services/ElectionLifecycleService.php:242,1252; routes/console.php:39",
+   "doubt": ""
+  },
+  {
+   "table": "users",
+   "class": "LEAVE_OUT",
+   "reason": "Simulated persons and the real accounts of this box.",
+   "evidence": "app/Services/Demo/PersonaFactory.php:224-227; app/Support/RealPeople.php",
+   "doubt": ""
+  },
+  {
+   "table": "terms",
+   "class": "LEAVE_OUT",
+   "reason": "Office terms held by persons. holder_user_id is NOT NULL.",
+   "evidence": "cols.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "district_subdivisions",
+   "class": "KEEP_ROWS",
+   "reason": "Line-split pieces of leaf giants and hand-drawn pieces. Step 3 map data. Kept for the kept maps only. Soft-deleted rows on kept maps stay because parent_subdivision_id can point at them.",
+   "evidence": "app/Services/Districting/LeafGiantResolver.php; app/Domain/Forms/Handlers/ManualDistrictDraw.php:72,348-375; fks.tsv (map_id -> legislature_district_maps c; parent_subdivision_id self c)",
+   "doubt": "label on a hand-drawn piece is text typed by a person. It cannot be reset: unique index (map_id, label). See owner_review.",
+   "where": "map_id IN (SELECT m.id FROM legislature_district_maps m WHERE m.deleted_at IS NULL AND m.name NOT LIKE 'Initial Map (bootstrap)%' AND (m.status = 'active' OR m.name = 'Founding Map'))",
+   "reset_columns": []
+  },
+  {
+   "table": "chamber_votes",
+   "class": "LEAVE_OUT",
+   "reason": "Votes held by simulated chambers.",
+   "evidence": "app/Services/Demo/Stages/GovernanceStage.php",
+   "doubt": ""
+  },
+  {
+   "table": "legislature_members",
+   "class": "LEAVE_OUT",
+   "reason": "Seated simulated people. user_id is NOT NULL.",
+   "evidence": "app/Services/CertificationService.php:1072; cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "candidacies",
+   "class": "LEAVE_OUT",
+   "reason": "Simulated candidates.",
+   "evidence": "app/Services/Demo/SimCandidateField.php",
+   "doubt": ""
+  },
+  {
+   "table": "achievements",
+   "class": "LEAVE_OUT",
+   "reason": "Awards earned by persons.",
+   "evidence": "app/Services/AchievementService.php:169; cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "law_versions",
+   "class": "LEAVE_OUT",
+   "reason": "The owner's list leaves out laws. Child of laws (FK cascade). The founding charter versions are made again when the node runs the Step 4 unit lane.",
+   "evidence": "fks.tsv (law_id -> laws c); app/Services/EnactmentService.php:404-414",
+   "doubt": ""
+  },
+  {
+   "table": "economic_accounts",
+   "class": "LEAVE_OUT",
+   "reason": "Wallets of simulated people.",
+   "evidence": "app/Services/Demo/SimEconomyService.php:135-205",
+   "doubt": ""
+  },
+  {
+   "table": "appointments",
+   "class": "LEAVE_OUT",
+   "reason": "Every row names a nominee person.",
+   "evidence": "cols.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "economic_account_bindings",
+   "class": "LEAVE_OUT",
+   "reason": "Wallet bindings of simulated people.",
+   "evidence": "app/Services/Demo/SimEconomyService.php:135-205",
+   "doubt": ""
+  },
+  {
+   "table": "approval_standings",
+   "class": "LEAVE_OUT",
+   "reason": "Approval counts per candidacy. Parents are left out.",
+   "evidence": "fks.tsv; app/Services/ElectionLifecycleService.php",
+   "doubt": ""
+  },
+  {
+   "table": "laws",
+   "class": "LEAVE_OUT",
+   "reason": "The owner's list leaves out laws. The founding department charters are system acts, but they ship only with the departments, which are also left out. The Step 4 unit lane on the node enacts them again.",
+   "evidence": "app/Services/EnactmentService.php:386-402; app/Services/Provision/LegislatureUnitProcessor.php:220-288; fks.tsv (departments.charter_law_id -> laws r, not null)",
+   "doubt": ""
+  },
+  {
+   "table": "board_seats",
+   "class": "LEAVE_OUT",
+   "reason": "Organization board seats are simulation. The governor seats of founding departments are made only by the charter step, so they go with the departments. The node charters again and gets vacant seats.",
+   "evidence": "app/Services/Executive/DepartmentService.php:369-379,458; app/Services/Executive/BoardGovernorService.php:129-143",
+   "doubt": ""
+  },
+  {
+   "table": "race_results",
+   "class": "LEAVE_OUT",
+   "reason": "Count results per candidacy.",
+   "evidence": "app/Services/TabulationRecorder.php:335-339; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "organizations",
+   "class": "LEAVE_OUT",
+   "reason": "Every row is simulation output. No prebuild path writes organizations.",
+   "evidence": "app/Services/Demo/Stages/CivicsStage.php:295-395; app/Services/Organizations/CoalitionSeedService.php",
+   "doubt": ""
+  },
+  {
+   "table": "education_progress",
+   "class": "LEAVE_OUT",
+   "reason": "Training state per person.",
+   "evidence": "app/Services/Demo/Stages/TrainingStage.php; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "chamber_vote_proposals",
+   "class": "LEAVE_OUT",
+   "reason": "Proposals by simulated members.",
+   "evidence": "app/Services/Demo/Stages/GovernanceStage.php:299-457",
+   "doubt": ""
+  },
+  {
+   "table": "ubi_receipts",
+   "class": "LEAVE_OUT",
+   "reason": "Payments to simulated accounts.",
+   "evidence": "app/Services/Demo/SimEconomyService.php:218-290",
+   "doubt": ""
+  },
+  {
+   "table": "judicial_seats",
+   "class": "LEAVE_OUT",
+   "reason": "Judge seats do not exist at prebuild. The bench size is in judiciaries.min_judges.",
+   "evidence": "app/Services/Judiciary/JudiciaryFormationService.php:179-184",
+   "doubt": ""
+  },
+  {
+   "table": "judicial_nominations",
+   "class": "LEAVE_OUT",
+   "reason": "Nominations of simulated people.",
+   "evidence": "app/Services/Demo/Stages/JudiciaryStage.php",
+   "doubt": ""
+  },
+  {
+   "table": "departments",
+   "class": "LEAVE_OUT",
+   "reason": "Founding departments need their charter laws (NOT NULL, ON DELETE RESTRICT), and the owner's list leaves out laws. Their reports carry demo dates and their seats were filled by the simulation. The Step 4 unit lane on the node charters them again to the same target, with vacant seats and fresh dates.",
+   "evidence": "app/Services/Provision/LegislatureUnitProcessor.php:220-288; app/Services/Executive/DepartmentService.php:320-467,925-943; fks.tsv",
+   "doubt": "Owner choice. See owner_review."
+  },
+  {
+   "table": "chamber_vote_tallies",
+   "class": "LEAVE_OUT",
+   "reason": "Counts of simulated chamber votes.",
+   "evidence": "fks.tsv (vote_id -> chamber_votes c)",
+   "doubt": ""
+  },
+  {
+   "table": "election_races",
+   "class": "LEAVE_OUT",
+   "reason": "Children of elections. Made again when the node schedules its first election.",
+   "evidence": "app/Services/ElectionLifecycleService.php:210",
+   "doubt": ""
+  },
+  {
+   "table": "boards",
+   "class": "LEAVE_OUT",
+   "reason": "Organization boards are simulation. Founding department boards go with the departments and are made again by the charter step.",
+   "evidence": "app/Services/Executive/DepartmentService.php:358-367,457",
+   "doubt": ""
+  },
+  {
+   "table": "sim_repair_receipts",
+   "class": "LEAVE_OUT",
+   "reason": "Simulation repair bookkeeping.",
+   "evidence": "app/Services/Demo/SimRepairService.php",
+   "doubt": ""
+  },
+  {
+   "table": "executive_members",
+   "class": "LEAVE_OUT",
+   "reason": "Persons seated on executives.",
+   "evidence": "app/Services/CertificationService.php:472; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "org_workers",
+   "class": "LEAVE_OUT",
+   "reason": "Simulated workers of simulated organizations.",
+   "evidence": "app/Services/Demo/SimBoardService.php:190",
+   "doubt": ""
+  },
+  {
+   "table": "apportionment_ledger",
+   "class": "KEEP_ALL",
+   "reason": "Step 3 apportionment result per legislature: head seats, scope count, drawn seats, drift, map status. Written only by the autoscale engine.",
+   "evidence": "app/Support/AutoscaleEnumeration.php:178-298,763; app/Console/Commands/AutoscalePumpCommand.php:340-396",
+   "doubt": "reason can hold text from a failed run. The engine reads reason ('adopted:%'), so it is not reset to NULL on all rows. See open_points. map_id has no foreign key and may name a map that does not ship.",
+   "where": "",
+   "reset_columns": [
+    {
+     "column": "claim_token",
+     "to": "NULL",
+     "why": "Worker claim of this box's run."
+    }
+   ]
+  },
+  {
+   "table": "department_reports",
+   "class": "LEAVE_OUT",
+   "reason": "Goes with the departments. Kept rows would turn overdue on the first night (demo due dates). The charter step on the node seeds a fresh report.",
+   "evidence": "app/Services/Executive/DepartmentService.php:381-393,925-943; routes/console.php:211",
+   "doubt": ""
+  },
+  {
+   "table": "bills",
+   "class": "LEAVE_OUT",
+   "reason": "Bills by simulated members.",
+   "evidence": "app/Services/Demo/Stages/CivicsStage.php:506-579",
+   "doubt": ""
+  },
+  {
+   "table": "provision_ledger",
+   "class": "LEAVE_OUT",
+   "reason": "Step 4 run state of this box. The node builds its own ledger: one row per legislature, ON CONFLICT DO NOTHING.",
+   "evidence": "app/Services/Provision/ProvisionRunControl.php:100-138",
+   "doubt": ""
+  },
+  {
+   "table": "bill_versions",
+   "class": "LEAVE_OUT",
+   "reason": "Child of bills.",
+   "evidence": "fks.tsv (bill_id -> bills c)",
+   "doubt": ""
+  },
+  {
+   "table": "elections",
+   "class": "LEAVE_OUT",
+   "reason": "The simulation ran and certified them. Rows carry past dates and a ballot key wrapped under this box's key. The Step 4 seat step on the node schedules new ones.",
+   "evidence": "app/Services/Provision/LegislatureUnitProcessor.php:126-171; app/Domain/Ballots/BallotBox.php:243",
+   "doubt": ""
+  },
+  {
+   "table": "tabulations",
+   "class": "LEAVE_OUT",
+   "reason": "Counts over simulated ballots.",
+   "evidence": "app/Services/Demo/Stages/CountingStage.php:64-161",
+   "doubt": ""
+  },
+  {
+   "table": "jurisdiction_cohorts",
+   "class": "LEAVE_OUT",
+   "reason": "Simulation cohorts keyed by run id and seed.",
+   "evidence": "app/Services/Demo/Stages/CohortStage.php:66-82",
+   "doubt": ""
+  },
+  {
+   "table": "geojson_cache",
+   "class": "LEAVE_OUT",
+   "reason": "Derived cache. It also holds snapshot rows and a warm marker of this box. It rebuilds on demand.",
+   "evidence": "app/Services/GeojsonDurableCache.php:125-202; app/Support/DurableSnapshot.php:97-139",
+   "doubt": ""
+  },
+  {
+   "table": "committees",
+   "class": "LEAVE_OUT",
+   "reason": "Founding committees are system acts with a clear marker, but their seat split was fixed before the simulation lowered some chamber sizes. The Step 4 unit lane on the node makes them again from the shipped chamber sizes.",
+   "evidence": "app/Services/Provision/LegislatureUnitProcessor.php:174-217; app/Services/Legislature/CommitteeService.php:342-455; app/Services/Demo/SimPopulationCeiling.php:109-115,153-163",
+   "doubt": "Owner choice. See owner_review."
+  },
+  {
+   "table": "legislature_district_maps",
+   "class": "KEEP_ROWS",
+   "reason": "Step 3 district plans. Kept: every live active map, and every engine 'Founding Map'. Left out: soft-deleted maps, hand-made drafts and archives, and activation bootstrap maps.",
+   "evidence": "app/Support/AutoscaleEnumeration.php:777-800 (name 'Founding Map'); app/Http/Controllers/LegislatureController.php:3781-3794,5945-5950; app/Services/InitialDistrictMapService.php:149-165",
+   "doubt": "name on an active hand-made map is text typed by a person. It is kept, because engine code looks maps up by name. See owner_review.",
+   "where": "deleted_at IS NULL AND name NOT LIKE 'Initial Map (bootstrap)%' AND (status = 'active' OR name = 'Founding Map')",
+   "reset_columns": [
+    {
+     "column": "description",
+     "to": "NULL",
+     "why": "Free text. A hand-made map carries text typed by a person. Engine text is boilerplate."
+    }
+   ]
+  },
+  {
+   "table": "legislature_districts",
+   "class": "KEEP_ROWS",
+   "reason": "Step 3 drawn districts on the kept maps. The simulation only reads this table.",
+   "evidence": "app/Services/DistrictingService.php; app/Services/Autoscale/SinglesBatchProcessor.php; fks.tsv (map_id -> legislature_district_maps)",
+   "doubt": "Rows with map_id NULL are dropped. Not measured whether any exist.",
+   "where": "deleted_at IS NULL AND map_id IN (SELECT m.id FROM legislature_district_maps m WHERE m.deleted_at IS NULL AND m.name NOT LIKE 'Initial Map (bootstrap)%' AND (m.status = 'active' OR m.name = 'Founding Map'))",
+   "reset_columns": []
+  },
+  {
+   "table": "apportionment_ledger_scopes",
+   "class": "KEEP_ALL",
+   "reason": "Step 3 scope rows with stamped seat budgets. Written only by the autoscale engine.",
+   "evidence": "app/Support/AutoscaleEnumeration.php; app/Services/Autoscale/SweepScopeProcessor.php:315-385,757-761; app/Services/Autoscale/MapQualityStats.php:137-139",
+   "doubt": "reason on failed or retried rows holds an exception message of this box (SweepScopeProcessor.php:374,380). It is not reset on all rows because the engine reads 'adopted:%'. See open_points.",
+   "where": "",
+   "reset_columns": [
+    {
+     "column": "claim_token",
+     "to": "NULL",
+     "why": "Worker claim of this box's run."
+    }
+   ]
+  },
+  {
+   "table": "cgc_ip_register",
+   "class": "LEAVE_OUT",
+   "reason": "Register of simulated organizations.",
+   "evidence": "app/Services/Demo/Stages/CivicsStage.php:363-395; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "legislature_district_jurisdictions",
+   "class": "KEEP_ROWS",
+   "reason": "Members of each kept district. district_id is NOT NULL with a foreign key, so the filter is the same as the districts filter.",
+   "evidence": "fks.tsv (district_id -> legislature_districts c, not null); app/Services/Demo/SimCandidateField.php:129 (read only)",
+   "doubt": "",
+   "where": "district_id IN (SELECT d.id FROM legislature_districts d WHERE d.deleted_at IS NULL AND d.map_id IN (SELECT m.id FROM legislature_district_maps m WHERE m.deleted_at IS NULL AND m.name NOT LIKE 'Initial Map (bootstrap)%' AND (m.status = 'active' OR m.name = 'Founding Map')))",
+   "reset_columns": []
+  },
+  {
+   "table": "issuance_events",
+   "class": "LEAVE_OUT",
+   "reason": "Money minting by the simulation.",
+   "evidence": "app/Services/Demo/SimEconomyService.php:114",
+   "doubt": ""
+  },
+  {
+   "table": "treasury_accounts",
+   "class": "LEAVE_OUT",
+   "reason": "Money accounts in a currency row that may be the simulation's. The Step 4 shell lane on the node opens one treasury per place again, at balance 0, in the node's own founding currency.",
+   "evidence": "app/Services/InstitutionProvisionService.php:321-326,497-502; app/Services/Provision/FoundingTreasuryService.php:44-90",
+   "doubt": ""
+  },
+  {
+   "table": "social_spaces",
+   "class": "KEEP_ROWS",
+   "reason": "Step 4 makes two public spaces per place. Other rows are simulation or user data.",
+   "evidence": "app/Services/InstitutionProvisionService.php:313-316,487-493; database/schema/pgsql-schema.sql:10509",
+   "doubt": "",
+   "where": "space_type IN ('public_square','halls') AND is_private = false AND owner_user_id IS NULL AND owner_org_id IS NULL AND deleted_at IS NULL",
+   "reset_columns": [
+    {
+     "column": "status",
+     "to": "'open'",
+     "why": "Prebuild value."
+    },
+    {
+     "column": "short_code",
+     "to": "NULL",
+     "why": "Share-link code made on this box. The node issues its own."
+    }
+   ]
+  },
+  {
+   "table": "jurisdiction_adjacency",
+   "class": "KEEP_ALL",
+   "reason": "Derived adjacency of sibling jurisdictions. Map data. No person column.",
+   "evidence": "app/Services/Autoscale/AdjacencyPrecompute.php",
+   "doubt": "",
+   "where": "",
+   "reset_columns": []
+  },
+  {
+   "table": "constitutional_settings",
+   "class": "KEEP_ALL",
+   "reason": "One row per jurisdiction from the import, plus the root values from Setup Step 1. The owner lists these rows as kept. setting_changes and multi_jurisdiction_votes hold 0 rows, so no recorded amendment exists.",
+   "evidence": "scripts/etl/db.py:334; app/Http/Controllers/SetupController.php:1036-1092; tables.tsv (setting_changes 0, multi_jurisdiction_votes 0); fks.tsv",
+   "doubt": "The root row carries the demo owner's Step 1 choices (currency name, stipend values). The node's own Step 1 can overwrite them.",
+   "where": "",
+   "reset_columns": [
+    {
+     "column": "last_amended_by_act_id",
+     "to": "NULL",
+     "why": "Foreign key to laws, which are left out."
+    },
+    {
+     "column": "last_amended_at",
+     "to": "NULL",
+     "why": "Amendment record."
+    },
+    {
+     "column": "last_amendment_route",
+     "to": "NULL",
+     "why": "Amendment record."
+    },
+    {
+     "column": "last_amendment_process_id",
+     "to": "NULL",
+     "why": "Points at a record that is left out."
+    }
+   ]
+  },
+  {
+   "table": "executives",
+   "class": "KEEP_ROWS",
+   "reason": "The inert executive shell. Step 4 inserts type committee, term 1, status forming. The simulation only updates the row.",
+   "evidence": "app/Services/InstitutionProvisionService.php:298-299,435-439; app/Services/Executive/ExecutiveFormationService.php:167-174; app/Services/CertificationService.php:472-478",
+   "doubt": "launch:assert-clean requires executives to be empty. See owner_review.",
+   "where": "deleted_at IS NULL",
+   "reset_columns": [
+    {
+     "column": "type",
+     "to": "'committee'",
+     "why": "Prebuild value."
+    },
+    {
+     "column": "term_number",
+     "to": "1",
+     "why": "Prebuild value."
+    },
+    {
+     "column": "term_starts_on",
+     "to": "NULL",
+     "why": "Simulated term."
+    },
+    {
+     "column": "term_ends_on",
+     "to": "NULL",
+     "why": "Simulated term."
+    },
+    {
+     "column": "status",
+     "to": "'forming'",
+     "why": "Prebuild state."
+    },
+    {
+     "column": "parent_executive_id",
+     "to": "NULL",
+     "why": "Not set by the prebuild."
+    },
+    {
+     "column": "source_legislature_id",
+     "to": "NULL",
+     "why": "Set by the simulated delegation."
+    },
+    {
+     "column": "delegation_law_id",
+     "to": "NULL",
+     "why": "Foreign key to a law that is left out."
+    },
+    {
+     "column": "delegated_scope",
+     "to": "NULL",
+     "why": "Set by the simulated delegation."
+    },
+    {
+     "column": "conversion_process_id",
+     "to": "NULL",
+     "why": "Simulated conversion."
+    },
+    {
+     "column": "conversion_law_id",
+     "to": "NULL",
+     "why": "Foreign key to a law that is left out."
+    },
+    {
+     "column": "converted_at",
+     "to": "NULL",
+     "why": "Simulated conversion."
+    },
+    {
+     "column": "delegated_member_count",
+     "to": "NULL",
+     "why": "Set by the simulated delegation."
+    }
+   ]
+  },
+  {
+   "table": "election_certifications",
+   "class": "LEAVE_OUT",
+   "reason": "Certification of simulated counts.",
+   "evidence": "fks.tsv; app/Services/Demo/Stages/SeatingStage.php:110",
+   "doubt": ""
+  },
+  {
+   "table": "judiciaries",
+   "class": "KEEP_ROWS",
+   "reason": "The inert court shell: Superior Court, appointed, bench size by the bench law, term 10, status forming. No judge seats ship.",
+   "evidence": "app/Services/InstitutionProvisionService.php:300-301,444-462; app/Services/Judiciary/JudiciaryFormationService.php:195-202",
+   "doubt": "launch:assert-clean requires judiciaries to be empty. See owner_review.",
+   "where": "deleted_at IS NULL",
+   "reset_columns": [
+    {
+     "column": "status",
+     "to": "'forming'",
+     "why": "Prebuild state."
+    },
+    {
+     "column": "type",
+     "to": "'appointed'",
+     "why": "Default type."
+    },
+    {
+     "column": "court_name",
+     "to": "'Superior Court'",
+     "why": "Prebuild value."
+    },
+    {
+     "column": "creation_law_id",
+     "to": "NULL",
+     "why": "Foreign key to a law that is left out."
+    },
+    {
+     "column": "nomination_mode",
+     "to": "NULL",
+     "why": "Set by the simulated creation act."
+    },
+    {
+     "column": "judge_count",
+     "to": "NULL",
+     "why": "Set by the simulated creation act."
+    },
+    {
+     "column": "source_legislature_id",
+     "to": "NULL",
+     "why": "Set by the simulated creation act."
+    },
+    {
+     "column": "judicial_committee_id",
+     "to": "NULL",
+     "why": "Points at a committee that is left out."
+    },
+    {
+     "column": "judicial_committee_vote_id",
+     "to": "NULL",
+     "why": "Points at a vote that is left out."
+    },
+    {
+     "column": "conversion_process_id",
+     "to": "NULL",
+     "why": "Simulated conversion."
+    },
+    {
+     "column": "conversion_law_id",
+     "to": "NULL",
+     "why": "Foreign key to a law that is left out."
+    },
+    {
+     "column": "converted_at",
+     "to": "NULL",
+     "why": "Simulated conversion."
+    },
+    {
+     "column": "dissolved_at",
+     "to": "NULL",
+     "why": "Simulated dissolution."
+    },
+    {
+     "column": "dissolution_law_id",
+     "to": "NULL",
+     "why": "Law that is left out."
+    },
+    {
+     "column": "parent_judiciary_id",
+     "to": "NULL",
+     "why": "Not set by the prebuild."
+    }
+   ]
+  },
+  {
+   "table": "jurisdiction_activations",
+   "class": "LEAVE_OUT",
+   "reason": "Written only when simulated residents cross a threshold. The prebuild never writes it.",
+   "evidence": "app/Services/InstitutionProvisionService.php:41-43; app/Jobs/Clocks/EvaluateCriticalPopulationJob.php:180",
+   "doubt": ""
+  },
+  {
+   "table": "org_ownership_stakes",
+   "class": "LEAVE_OUT",
+   "reason": "Stakes in simulated organizations.",
+   "evidence": "fks.tsv; app/Services/Demo/Stages/CivicsStage.php:295-301",
+   "doubt": ""
+  },
+  {
+   "table": "legislatures",
+   "class": "KEEP_ALL",
+   "reason": "The inert legislature shell. One row per sized place, seats counted. The simulation updates term and meeting columns, which reset to the prebuild values. All rows ship because parent_legislature_id and the kept children point at them.",
+   "evidence": "app/Support/AutoscaleEnumeration.php:51-76; app/Services/CertificationService.php:1297-1314; app/Services/Legislature/SpeakerService.php:229; app/Services/Demo/SimPopulationCeiling.php:115,163",
+   "doubt": "The simulation lowered total_seats, type_b_seats and quorum_required on some rows. The values ship as they are and agree with the shipped panels and groupings. See owner_review. The status reset also sets a dissolved row, if any exists, to forming. Not measured.",
+   "where": "",
+   "reset_columns": [
+    {
+     "column": "status",
+     "to": "'forming'",
+     "why": "Certification moved it to active."
+    },
+    {
+     "column": "term_number",
+     "to": "1",
+     "why": "Prebuild value."
+    },
+    {
+     "column": "term_starts_on",
+     "to": "NULL",
+     "why": "Simulated term."
+    },
+    {
+     "column": "term_ends_on",
+     "to": "NULL",
+     "why": "Simulated term."
+    },
+    {
+     "column": "speaker_id",
+     "to": "NULL",
+     "why": "Points at a simulated member."
+    },
+    {
+     "column": "last_met_on",
+     "to": "NULL",
+     "why": "Simulated sessions."
+    },
+    {
+     "column": "next_meeting_due_by",
+     "to": "NULL",
+     "why": "Simulated meeting clock."
+    }
+   ]
+  },
+  {
+   "table": "ubi_disbursements",
+   "class": "LEAVE_OUT",
+   "reason": "Payment runs over simulated residents.",
+   "evidence": "app/Services/Demo/SimEconomyService.php:218-290",
+   "doubt": ""
+  },
+  {
+   "table": "election_boards",
+   "class": "KEEP_ROWS",
+   "reason": "The bootstrap board per place that is still active. A bootstrap board that the simulation retired is left out, and the Step 4 shell lane on the node makes a new one (its test is: no active board). This keeps the one-active unique index safe with no reset.",
+   "evidence": "app/Services/InstitutionProvisionService.php:302-304,465-472; app/Support/AutoscaleEnumeration.php:847-905; database/schema/pgsql-schema.sql:8990",
+   "doubt": "",
+   "where": "is_bootstrap = true AND created_by_act_id IS NULL AND status = 'active' AND retired_at IS NULL AND deleted_at IS NULL",
+   "reset_columns": []
+  },
+  {
+   "table": "legislature_type_b_panel_jurisdictions",
+   "class": "KEEP_ROWS",
+   "reason": "Member jurisdictions of each kept panel. panel_id and grouping_id are NOT NULL with foreign keys, so the filter follows the panels filter.",
+   "evidence": "fks.tsv; app/Services/Legislature/TypeBDistrictMapper.php",
+   "doubt": "",
+   "where": "panel_id IN (SELECT p.id FROM legislature_type_b_panels p WHERE p.deleted_at IS NULL AND p.grouping_id IN (SELECT g.id FROM legislature_type_b_groupings g WHERE g.status = 'active' AND g.deleted_at IS NULL))",
+   "reset_columns": []
+  },
+  {
+   "table": "election_board_members",
+   "class": "KEEP_ROWS",
+   "reason": "The system member (no person) of each kept bootstrap board.",
+   "evidence": "app/Services/InstitutionProvisionService.php:305-310,474-482; fks.tsv",
+   "doubt": "",
+   "where": "user_id IS NULL AND appointment_id IS NULL AND deleted_at IS NULL AND election_board_id IN (SELECT b.id FROM election_boards b WHERE b.is_bootstrap = true AND b.created_by_act_id IS NULL AND b.status = 'active' AND b.retired_at IS NULL AND b.deleted_at IS NULL)",
+   "reset_columns": [
+    {
+     "column": "status",
+     "to": "'seated'",
+     "why": "Prebuild state."
+    },
+    {
+     "column": "term_starts_on",
+     "to": "NULL",
+     "why": "The prebuild sets no term."
+    },
+    {
+     "column": "term_ends_on",
+     "to": "NULL",
+     "why": "The prebuild sets no term."
+    }
+   ]
+  },
+  {
+   "table": "jurisdiction_centroids",
+   "class": "KEEP_ALL",
+   "reason": "Derived geometry cache. Map data.",
+   "evidence": "app/Services/Autoscale/AdjacencyPrecompute.php",
+   "doubt": "",
+   "where": "",
+   "reset_columns": []
+  },
+  {
+   "table": "jurisdiction_resident_counts",
+   "class": "LEAVE_OUT",
+   "reason": "Counts of simulated residents. residents:recount rebuilds it.",
+   "evidence": "app/Console/Commands/ResidentsRecountCommand.php",
+   "doubt": ""
+  },
+  {
+   "table": "jurisdiction_simplified",
+   "class": "KEEP_ALL",
+   "reason": "Derived simplified geometry. Map data. Partial on this box (363 rows), safe to ship.",
+   "evidence": "app/Services/Autoscale/AdjacencyPrecompute.php",
+   "doubt": "",
+   "where": "",
+   "reset_columns": []
+  },
+  {
+   "table": "legislature_type_b_panels",
+   "class": "KEEP_ROWS",
+   "reason": "Type B panels of the kept groupings, with seat counts. member_count counts jurisdictions, not people.",
+   "evidence": "app/Services/Legislature/TypeBDistrictMapper.php:1482-1539; app/Services/Demo/SimPopulationCeiling.php:109,153-154",
+   "doubt": "The simulation lowered seats and set bonus_seats to 0 on some panels. The values ship as they are. See owner_review.",
+   "where": "deleted_at IS NULL AND grouping_id IN (SELECT g.id FROM legislature_type_b_groupings g WHERE g.status = 'active' AND g.deleted_at IS NULL)",
+   "reset_columns": []
+  },
+  {
+   "table": "geoboundary_metadata",
+   "class": "KEEP_ALL",
+   "reason": "One row per source boundary file with source and license. The public data set must carry this attribution.",
+   "evidence": "scripts/etl/import_geoboundaries.py; app/Services/MapDataExportService.php:95",
+   "doubt": "",
+   "where": "",
+   "reset_columns": []
+  },
+  {
+   "table": "failed_jobs",
+   "class": "LEAVE_OUT",
+   "reason": "Queue failures of this box.",
+   "evidence": "database/schema/pgsql-schema.sql",
+   "doubt": ""
+  },
+  {
+   "table": "district_shape_stats",
+   "class": "KEEP_ROWS",
+   "reason": "Shape cache keyed by a hash of member ids. Three numbers per shape, no person data. Rows with kept = false are draft shapes.",
+   "evidence": "app/Services/DistrictingService.php:95-140",
+   "doubt": "",
+   "where": "kept = true",
+   "reset_columns": []
+  },
+  {
+   "table": "provision_timings",
+   "class": "LEAVE_OUT",
+   "reason": "Step 4 timing bookkeeping of this box.",
+   "evidence": "app/Support/ProvisionTimer.php",
+   "doubt": ""
+  },
+  {
+   "table": "vacancies",
+   "class": "LEAVE_OUT",
+   "reason": "Vacancies of seats held by simulated people.",
+   "evidence": "app/Services/VacancyService.php; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "sim_timings",
+   "class": "LEAVE_OUT",
+   "reason": "Simulation timing counters.",
+   "evidence": "app/Jobs/SimWorkerJob.php",
+   "doubt": ""
+  },
+  {
+   "table": "legislature_type_b_groupings",
+   "class": "KEEP_ROWS",
+   "reason": "The active Type B grouping per legislature. Draft, archived and soft-deleted groupings are left out: a person can make and name them in the Type B mapper.",
+   "evidence": "app/Services/Legislature/TypeBDistrictMapper.php:1467,1624; app/Http/Controllers/Legislature/TypeBMapController.php:447-472,496-498,528-538,1036-1037; database/migrations/2026_07_29_150000_type_b_district_grouping.php:78",
+   "doubt": "The simulation lowered seats_total on some rows. The values ship as they are. See owner_review.",
+   "where": "status = 'active' AND deleted_at IS NULL",
+   "reset_columns": [
+    {
+     "column": "name",
+     "to": "NULL",
+     "why": "Free text typed by a person. The page builds a default name."
+    }
+   ]
+  },
+  {
+   "table": "spatial_ref_sys",
+   "class": "SEED",
+   "reason": "PostGIS reference table. Every install has it.",
+   "evidence": "database/schema/pgsql-schema.sql:6216",
+   "doubt": ""
+  },
+  {
+   "table": "matrix_rooms",
+   "class": "LEAVE_OUT",
+   "reason": "Room ids on this box's chat server.",
+   "evidence": "app/Services/Matrix/MatrixRoomProvisioner.php",
+   "doubt": ""
+  },
+  {
+   "table": "jurisdiction_adjacency_parents",
+   "class": "KEEP_ALL",
+   "reason": "Completion ledger of the adjacency precompute. It gates whether districting reads jurisdiction_adjacency, so it ships with that table.",
+   "evidence": "app/Services/Autoscale/AdjacencyPrecompute.php:39-58,146-168",
+   "doubt": "",
+   "where": "",
+   "reset_columns": [
+    {
+     "column": "claim_token",
+     "to": "NULL",
+     "why": "Lane claim of this box."
+    },
+    {
+     "column": "error",
+     "to": "NULL",
+     "why": "Exception message of this box's run (AdjacencyPrecompute.php:164)."
+    }
+   ]
+  },
+  {
+   "table": "district_page_store",
+   "class": "LEAVE_OUT",
+   "reason": "Derived page cache. The resets make every entry stale.",
+   "evidence": "app/Support/DistrictsPageStore.php",
+   "doubt": ""
+  },
+  {
+   "table": "media_pull_items",
+   "class": "LEAVE_OUT",
+   "reason": "Media download queue of this box.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "geodata_items",
+   "class": "LEAVE_OUT",
+   "reason": "Step 2 run bookkeeping of this box.",
+   "evidence": "scripts/etl/supervisor.py; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "geodata_flags",
+   "class": "LEAVE_OUT",
+   "reason": "Step 2 quality flags and their handling on this box. resolved_by names this box's operator.",
+   "evidence": "app/Services/Geodata/GeodataFlagService.php",
+   "doubt": "The flags describe the map data and could help a node operator. Left out as the safe default."
+  },
+  {
+   "table": "sim_runs",
+   "class": "LEAVE_OUT",
+   "reason": "Simulation run records.",
+   "evidence": "app/Console/Commands/SimStartCommand.php",
+   "doubt": ""
+  },
+  {
+   "table": "social_subforums",
+   "class": "LEAVE_OUT",
+   "reason": "Made after the prebuild from simulated activity. The node makes them again on first use.",
+   "evidence": "app/Services/Social/SubforumReconciler.php:28-50",
+   "doubt": ""
+  },
+  {
+   "table": "geodata_runs",
+   "class": "LEAVE_OUT",
+   "reason": "Step 2 run record of this box: data path, database fingerprint, the owner's id.",
+   "evidence": "scripts/etl/supervisor.py; app/Services/Setup/SetupFlow.php:183",
+   "doubt": ""
+  },
+  {
+   "table": "node_measure_samples",
+   "class": "LEAVE_OUT",
+   "reason": "Memory and disk samples of this box.",
+   "evidence": "app/Services/Node/NodeMeasure.php",
+   "doubt": ""
+  },
+  {
+   "table": "migrations",
+   "class": "SEED",
+   "reason": "Every install writes its own rows from the schema dump and migrate.",
+   "evidence": "database/schema/pgsql-schema.sql; database/migrations",
+   "doubt": ""
+  },
+  {
+   "table": "room_broadcasts",
+   "class": "LEAVE_OUT",
+   "reason": "Live stream session of a user on this box.",
+   "evidence": "cols.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "dock_states",
+   "class": "LEAVE_OUT",
+   "reason": "Interface state of real accounts.",
+   "evidence": "cols.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "user_sessions",
+   "class": "LEAVE_OUT",
+   "reason": "Sign-in sessions of this box.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "autoscale_runs",
+   "class": "LEAVE_OUT",
+   "reason": "Step 3 run record of this box: the owner's id, database fingerprint, error text, dials. Not map data. Setup has a second test for Step 3 (the root holds an active map), and Step 4 start only refuses a run in progress.",
+   "evidence": "app/Http/Controllers/SetupController.php:2883-2890; app/Services/Provision/ProvisionRunControl.php:71-74; app/Services/Setup/SetupFlow.php:226-233",
+   "doubt": "The setup page shows no map run status on the node. See owner_review."
+  },
+  {
+   "table": "household_setting_rules",
+   "class": "LEAVE_OUT",
+   "reason": "Rules of real households on this box.",
+   "evidence": "app/Services/Household/HouseholdRules.php",
+   "doubt": ""
+  },
+  {
+   "table": "oidc_signing_keys",
+   "class": "LEAVE_OUT",
+   "reason": "Signing keys of this node. Secret.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "world_builds",
+   "class": "LEAVE_OUT",
+   "reason": "Step 3 build record of this box. Run state.",
+   "evidence": "app/Jobs/WorldBuildJob.php; app/Http/Controllers/SetupController.php:3095",
+   "doubt": ""
+  },
+  {
+   "table": "instance_settings",
+   "class": "LEAVE_OUT",
+   "reason": "Node identity and keys. The node keeps its own row from the schema dump.",
+   "evidence": "database/schema/pgsql-schema.sql; cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "clocks",
+   "class": "SEED",
+   "reason": "22 reference rows from the schema baseline and two migrations. Already on every node.",
+   "evidence": "database/schema/pgsql-schema.sql:5117; database/migrations/2026_08_08_220000*; database/migrations/2026_09_14_120000*",
+   "doubt": ""
+  },
+  {
+   "table": "peer_links",
+   "class": "LEAVE_OUT",
+   "reason": "Mesh links of this box.",
+   "evidence": "app/Services/Federation",
+   "doubt": ""
+  },
+  {
+   "table": "sim_statistics_maintenance",
+   "class": "LEAVE_OUT",
+   "reason": "Simulation maintenance state.",
+   "evidence": "app/Services/Demo/SimulationStatisticsMaintenance.php",
+   "doubt": ""
+  },
+  {
+   "table": "committee_meetings",
+   "class": "LEAVE_OUT",
+   "reason": "Meetings called by members. 0 rows.",
+   "evidence": "nonempty.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "cosmic_addresses",
+   "class": "SEED",
+   "reason": "10 reference rows ride inside the schema dump. Every install has them.",
+   "evidence": "database/schema/pgsql-schema.sql:5237",
+   "doubt": "Row contents on the demo box were not compared with the dump."
+  },
+  {
+   "table": "invites",
+   "class": "LEAVE_OUT",
+   "reason": "Invite links made by users of this box.",
+   "evidence": "cols.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "legislature_sessions",
+   "class": "LEAVE_OUT",
+   "reason": "Sessions called by members. 0 rows.",
+   "evidence": "cols.tsv; nonempty.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "operator_accounts",
+   "class": "LEAVE_OUT",
+   "reason": "Operator login of this box. Secret.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "petitions",
+   "class": "LEAVE_OUT",
+   "reason": "Petitions by people. 0 rows.",
+   "evidence": "nonempty.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "residency_claims",
+   "class": "LEAVE_OUT",
+   "reason": "Residency claims of persons. 0 rows.",
+   "evidence": "cols.tsv; nonempty.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "social_threads",
+   "class": "LEAVE_OUT",
+   "reason": "Threads by people. 0 rows.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "social_posts",
+   "class": "LEAVE_OUT",
+   "reason": "Posts by people. 0 rows.",
+   "evidence": "nonempty.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "social_memberships",
+   "class": "LEAVE_OUT",
+   "reason": "Person memberships. 0 rows.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "currencies",
+   "class": "LEAVE_OUT",
+   "reason": "One row. It may be the simulation's currency, and its name comes from the demo owner's Step 1. Step 4 on the node founds the currency from the node's own root settings.",
+   "evidence": "app/Services/Provision/FoundingTreasuryService.php:44-69; app/Services/Demo/SimEconomyService.php:88-108",
+   "doubt": ""
+  },
+  {
+   "table": "api_keys",
+   "class": "LEAVE_OUT",
+   "reason": "Secrets of users of this box.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "personal_events",
+   "class": "LEAVE_OUT",
+   "reason": "Personal calendar data.",
+   "evidence": "fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "availability_rules",
+   "class": "LEAVE_OUT",
+   "reason": "Personal calendar data.",
+   "evidence": "nonempty.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "personal_calendars",
+   "class": "LEAVE_OUT",
+   "reason": "Personal calendar data.",
+   "evidence": "cols.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "education_questions",
+   "class": "LEAVE_OUT",
+   "reason": "Not seed data: the migration only creates the table and the schema dump holds no rows. The rows come from education:seed. Not map data. The node runs education:seed itself.",
+   "evidence": "database/migrations/2026_07_29_190000_education_engine_tables.php:95-115; app/Console/Commands/EducationSeedCommand.php:63; database/schema/pgsql-schema.sql (no COPY rows)",
+   "doubt": ""
+  },
+  {
+   "table": "education_tracks",
+   "class": "LEAVE_OUT",
+   "reason": "Learning catalog from the code. Not map data. The node publishes its own.",
+   "evidence": "app/Services/Education/EducationCatalogService.php:27-50",
+   "doubt": ""
+  },
+  {
+   "table": "personal_tasks",
+   "class": "LEAVE_OUT",
+   "reason": "Personal task data.",
+   "evidence": "fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "education_modules",
+   "class": "LEAVE_OUT",
+   "reason": "Learning catalog from the code. Not map data. The node publishes its own.",
+   "evidence": "app/Services/Education/EducationCatalogService.php:90-180",
+   "doubt": ""
+  },
+  {
+   "table": "world_stats",
+   "class": "LEAVE_OUT",
+   "reason": "Statistics computed from simulated people and this box's mesh. The snapshot job rebuilds it.",
+   "evidence": "app/Services/WorldStatsService.php:60-108",
+   "doubt": ""
+  },
+  {
+   "table": "mail_messages",
+   "class": "LEAVE_OUT",
+   "reason": "Mail of real accounts.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "address_ids",
+   "class": "LEAVE_OUT",
+   "reason": "Owned addresses of people and organizations on this box.",
+   "evidence": "app/Services/Address/AddressBook.php",
+   "doubt": ""
+  },
+  {
+   "table": "instance_capabilities",
+   "class": "LEAVE_OUT",
+   "reason": "Capability grants of this node.",
+   "evidence": "app/Models/InstanceCapability.php",
+   "doubt": ""
+  },
+  {
+   "table": "matrix_identities",
+   "class": "LEAVE_OUT",
+   "reason": "Chat identities of people. 0 rows.",
+   "evidence": "nonempty.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "provision_runs",
+   "class": "LEAVE_OUT",
+   "reason": "Step 4 run record of this box. The node starts its own run.",
+   "evidence": "app/Services/Provision/ProvisionRunControl.php:62-86",
+   "doubt": ""
+  },
+  {
+   "table": "user_media_prefs",
+   "class": "LEAVE_OUT",
+   "reason": "Per-user preferences. 0 rows.",
+   "evidence": "nonempty.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "achievement_sweep_cursors",
+   "class": "LEAVE_OUT",
+   "reason": "Cursors of sweeps over simulated people.",
+   "evidence": "app/Services/Achievements/AchievementStateSweep.php",
+   "doubt": ""
+  },
+  {
+   "table": "media_pulls",
+   "class": "LEAVE_OUT",
+   "reason": "Media import runs of this box.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "node_choices",
+   "class": "LEAVE_OUT",
+   "reason": "Setup choices of this node.",
+   "evidence": "nonempty.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "assistant_approvals",
+   "class": "LEAVE_OUT",
+   "reason": "Assistant approvals of a user.",
+   "evidence": "cols.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "personal_notes",
+   "class": "LEAVE_OUT",
+   "reason": "Personal notes.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "credential_owner_keys",
+   "class": "LEAVE_OUT",
+   "reason": "Wrapped keys. Secret.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "household_members",
+   "class": "LEAVE_OUT",
+   "reason": "Real people in households.",
+   "evidence": "fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "households",
+   "class": "LEAVE_OUT",
+   "reason": "Real households.",
+   "evidence": "app/Services/Household/HouseholdRules.php",
+   "doubt": ""
+  },
+  {
+   "table": "web_push_keys",
+   "class": "LEAVE_OUT",
+   "reason": "Push key pair of this node. Secret.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "notification_settings",
+   "class": "LEAVE_OUT",
+   "reason": "Per-user settings.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "assistant_memories",
+   "class": "LEAVE_OUT",
+   "reason": "Assistant memory of users.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "admin_command_runs",
+   "class": "LEAVE_OUT",
+   "reason": "Owner command history of this box.",
+   "evidence": "fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "assistant_messages",
+   "class": "LEAVE_OUT",
+   "reason": "Assistant conversation data.",
+   "evidence": "nonempty.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "continue_records",
+   "class": "LEAVE_OUT",
+   "reason": "Per-user, per-device records.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "join_link_events",
+   "class": "LEAVE_OUT",
+   "reason": "Join link log of this node.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "join_approval_settings",
+   "class": "LEAVE_OUT",
+   "reason": "Join policy of this node.",
+   "evidence": "app/Services/Links/JoinApproval.php",
+   "doubt": ""
+  },
+  {
+   "table": "federation_peers",
+   "class": "LEAVE_OUT",
+   "reason": "Peers of this box. 0 rows.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "display_places",
+   "class": "LEAVE_OUT",
+   "reason": "Display places of this box.",
+   "evidence": "nonempty.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "assistant_conversations",
+   "class": "LEAVE_OUT",
+   "reason": "Assistant conversations of users.",
+   "evidence": "cols.tsv; fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "crm_contacts",
+   "class": "LEAVE_OUT",
+   "reason": "Contact records of real people.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "page_stop_events",
+   "class": "LEAVE_OUT",
+   "reason": "Page timing records of this box.",
+   "evidence": "cols.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "household_homes",
+   "class": "LEAVE_OUT",
+   "reason": "A user's chosen household.",
+   "evidence": "fks.tsv",
+   "doubt": ""
+  },
+  {
+   "table": "join_requests",
+   "class": "LEAVE_OUT",
+   "reason": "Join requests to this box.",
+   "evidence": "nonempty.tsv",
+   "doubt": ""
+  }
+ ],
+ "load_order_notes": [
+  "The target is a fresh node after plain php artisan migrate. It already holds the SEED rows (audit_log genesis, migrations, spatial_ref_sys, clocks, cosmic_addresses). The export carries no rows for those five tables.",
+  "Load order by foreign key (fks.tsv): 1 jurisdictions. 2 geoboundary_metadata, worldpop_rasters, constitutional_settings, jurisdiction_centroids, jurisdiction_simplified, jurisdiction_adjacency, jurisdiction_adjacency_parents. 3 legislatures. 4 executives, judiciaries, election_boards, social_spaces. 5 election_board_members. 6 legislature_district_maps. 7 district_subdivisions. 8 legislature_districts. 9 legislature_district_jurisdictions. 10 legislature_type_b_groupings. 11 legislature_type_b_panels. 12 legislature_type_b_panel_jurisdictions. 13 apportionment_ledger, apportionment_ledger_scopes, district_shape_stats.",
+  "Three tables point at themselves: jurisdictions (parent_id, merged_into_id), legislatures (parent_legislature_id), district_subdivisions (parent_subdivision_id). Load each of them in one transaction with the constraints deferred, or load with triggers off and validate after. All rows of jurisdictions and legislatures ship, so no self reference dangles. For district_subdivisions all rows of a kept map ship, soft-deleted ones included, for the same reason.",
+  "Apply the resets in the export SELECT, not as an UPDATE on the demo database. The demo database stays unchanged.",
+  "Export in bounded chunks by primary key (the ETL paradigm). The large tables are worldpop_rasters (10.7 GB), jurisdictions (7 GB) and district_subdivisions (6.1 GB). For the KEEP_ROWS tables that follow a parent, fetch the kept parent ids first as a roster, then export the children in batches of parent ids. Do not run one whole-table join.",
+  "The three map filters must stay the same text in legislature_district_maps, district_subdivisions, legislature_districts and legislature_district_jurisdictions. The same rule binds the grouping filter in the three Type B tables and the board filter in election_board_members.",
+  "After the load: run ANALYZE on the loaded tables. Compare the row count of each table with the count in the export manifest. A table whose count differs is a failed load.",
+  "After the load the node runs Step 4. The shell lane fills only what is missing (the tests are NOT EXISTS per place, app/Services/InstitutionProvisionService.php:296-326): it makes the founding currency, one treasury per place, and a bootstrap board where the kept set has none. The unit lane then schedules the first election per chamber and makes the founding committees and departments (app/Services/Provision/LegislatureUnitProcessor.php:55-122). Step 4 start needs no autoscale_runs row (app/Services/Provision/ProvisionRunControl.php:65-74).",
+  "The existing export tool (app/Services/MapDataExportService.php, maps:export) dumps whole tables and its default list includes people tables. It cannot apply these row filters and resets. A new export path is needed."
+ ],
+ "audit_genesis": "Today: the genesis entry is a data row inside the schema dump (database/schema/pgsql-schema.sql:4948-4949: seq 1, module system, event genesis, prev_hash 64 zeros). Plain php artisan migrate loads it. AuditService::append refuses to write when it is missing (app/Services/AuditService.php:176, 299). So every fresh node starts its own chain at seq 1 with the same genesis row. No audit rows are exported. The import path writes no audit entry today: app/Services/MapDataImportService.php has no call to AuditService. To add: after the baseline loads and the row counts match, the loader calls AuditService::append once (signature at app/Services/AuditService.php:235: module, event, payload, ref, actorId, jurisdictionId). Suggested values: module 'jurisdictions', event 'map_baseline.imported', ref 'WF-JUR-01', payload with the baseline id, its schema_version, the sha256 of the archive, and the table list with row counts. This becomes seq 2, the first entry after genesis, and it hashes onto the node's own chain. The entry must be written before Step 4 starts, because Step 4 appends 'provision.started', 'currency.founded', 'institutions_provisioned' and 'legislature_founded' (app/Services/Provision/ProvisionRunControl.php:79-84; ShellBatchProcessor.php:60-73; LegislatureUnitProcessor.php:109-114; FoundingTreasuryService.php:57-68). The append must be idempotent: a second import of the same archive hash writes no second entry.",
+ "owner_review": [
+  {
+   "table": "departments, boards, board_seats, department_reports, laws, law_versions",
+   "question": "The setup made founding departments for each place. Each one is tied to a founding charter law, and you said to leave out laws. Should the baseline carry the founding departments with their charter laws, or should each new node make them again?",
+   "default_taken": "Left out. The new node makes them again in Step 4, with empty governor seats and fresh report dates."
+  },
+  {
+   "table": "committees",
+   "question": "The setup also made founding committees for each legislature, with no members. Their seat split was fixed before the simulation lowered some chamber sizes. Should the baseline carry them?",
+   "default_taken": "Left out. The new node makes them again in Step 4 from the shipped chamber sizes."
+  },
+  {
+   "table": "treasury_accounts, currencies",
+   "question": "Each place has an empty public treasury in one currency. The currency name comes from the demo setup, or from the simulation if it ran first. Should the baseline carry the treasuries and that currency?",
+   "default_taken": "Left out. The new node founds its own currency from its own settings and opens the treasuries at zero in Step 4."
+  },
+  {
+   "table": "legislatures, legislature_type_b_panels, legislature_type_b_groupings",
+   "question": "The simulation lowered the Type B seat count in some places where the population cannot supply enough different representatives (your ruling of 2026-09-20). The old numbers exist only in the audit log, which is not shipped. Keep the lowered numbers, or restore the old ones before the audit log is dropped?",
+   "default_taken": "The lowered numbers ship. The three tables agree with each other as they are."
+  },
+  {
+   "table": "executives, judiciaries",
+   "question": "The launch check (launch:assert-clean) requires zero executives and zero judiciaries. A node loaded with the empty shells fails that check as written. Should the check change, or the baseline?",
+   "default_taken": "The shells ship, as your order says. The check is not changed here."
+  },
+  {
+   "table": "legislature_district_maps, district_subdivisions",
+   "question": "A map you made by hand and set active ships with the name you typed. A hand-drawn district piece ships with its label. Hand-made drafts and archived maps do not ship. Is that correct?",
+   "default_taken": "Active maps and all engine 'Founding Map' rows ship. Map descriptions are blanked. Names and piece labels are kept because the engine looks maps up by name and labels must stay unique."
+  },
+  {
+   "table": "autoscale_runs, world_builds, geodata_runs",
+   "question": "The run records of the map steps are left out because they name your account and this box. The setup page on a new node then shows no map run. Should the loader mark the map steps done on the node?",
+   "default_taken": "Left out. Setup still accepts Step 3 because the root holds an active map."
+  },
+  {
+   "table": "geodata_flags",
+   "question": "The data-quality flags describe problems in the map data and how you handled them on this box. Should a new node operator see them?",
+   "default_taken": "Left out."
+  }
+ ],
+ "open_points": [
+  "Rule reading: 'a table with any doubt is LEAVE_OUT' was applied to doubt about whether rows belong in a public baseline or are safe on a new node. Tables the order names as kept stay kept, with the remaining doubt written in the row.",
+  "apportionment_ledger.reason and apportionment_ledger_scopes.reason can hold an exception message of this box on failed or retried rows (app/Services/Autoscale/SweepScopeProcessor.php:374,380; app/Console/Commands/AutoscalePumpCommand.php:340,378). A reset to NULL on all rows is wrong: the engine reads reason LIKE 'adopted:%' (SweepScopeProcessor.php:757-761) and writes fixed notes there. The exporter needs one conditional scrub that a literal reset cannot express: set reason to NULL where the row status is failed, or the text starts with 'transient', or the text contains 'SQLSTATE'. Content on the demo box was not measured.",
+  "apportionment_ledger.map_id has no foreign key. It can name a map that does not ship (a soft-deleted map). Not measured. The loader should count such rows and report them.",
+  "Not measured on the demo box (no query was run): how many maps are hand-made and active; whether any district has map_id NULL; whether any scope or ledger row is in a running or failed state; whether any legislature is dissolved; whether any jurisdiction has a non-default lifecycle_status; whether the cosmic_addresses rows equal the dump.",
+  "legislature_district_jurisdictions.subdivision_id must point at a kept subdivision. This holds when a piece and its district are on the same map. The loader must validate the foreign key and report failures.",
+  "instance_settings is not shipped. The loader must decide which setup stamps it sets on the node (map_accepted_at, apportionment_completed_at, setup_step_completed). That is loader work, not exported rows.",
+  "The education catalog (tracks, modules, questions) is not on a fresh node until education:seed runs. The loader must not assume the rows exist.",
+  "Founding maps of legislatures in review state ship as drafts with the districts drawn so far. The ledger rows say which legislatures are in review.",
+  "The Step 4 run on the new node is part of the baseline plan: elections, committees, departments, treasuries and the currency exist only after it. Starting it is the node operator's act."
+ ]
+}
