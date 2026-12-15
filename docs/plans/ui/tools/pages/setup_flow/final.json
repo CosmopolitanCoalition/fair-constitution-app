@@ -1,0 +1,877 @@
+{
+ "title": "Fresh node first run: one merged flow (Statecraft)",
+ "principles": [
+  "Keep the owner's order, stages 1 to 8. Where a dependency forbids a step at its stage, the step moves and says why. Only one step moves: picking a home place moves from stage 3 to stage 8, because it needs the map data that stage 4 brings.",
+  "Required means the box cannot work without it. Five things qualify: a working install, a language, the box kind, an owner account and a box name. Every other step is offered. Each offered step has a Skip button, and each community step has a 'Not now' choice. Skipped and parked steps stay on one 'Finish setting up' card on /workspace.",
+  "Every node starts with every part. Verified: FirstRun::choose (app/Services/Node/FirstRun.php:122-126) writes only individual, the ticked uses and community. It must write all kits. A preset only says which tools are shown first.",
+  "The box kind (full or satellite) is asked once and never changed. A light install or a satellite never enters the map building wizard. Its answer for where community tools run comes from the kind page; it reads community tools from a linked box.",
+  "The assistant is the guide. It works with no model key through the phrase router. Each answer becomes a memory only after the person taps Keep.",
+  "Long work never blocks. The map download and the map background download start at stage 4 and run in the background. A Downloads card shows progress, elapsed time, an estimate, Halt and Resume, on a Pi and on a large host. Stage 8 waits for it.",
+  "Setup ends in two parts. The personal part ends after stage 1 (the person reaches /workspace). The community part ends at stage 8, or waits on the card until a data file or a linked box exists. Today one flag, setup_completed_at, ends everything and /setup then redirects to /.",
+  "Joining is by request and approval: a box, a household, an organization or a community. A search result joins nothing by itself. A community link gives shared scopes, not residency on the other box.",
+  "No second factor is forced. Passkeys are offered. Nothing asks for an age. Statecraft takes no money. No Bluesky card is shown. Home Assistant, UniFi and Zabbix stay outside services; Home Assistant is the default for devices and direct control is allowed.",
+  "Credentials, domains and certificates are owned assets. Each saved connection shows its owner.",
+  "One job per page, and pages that do one job are merged: the owner account and the operator account become one page; the box name is asked once; the hardware check joins the box-kind page; all defaults go on one page. Each choice has one home: a step in the flow or a line in not_in_setup, never both.",
+  "A phone needs a secure address. The default box serves plain HTTP on port 8080 (docker/nginx/default.conf). Phone install, notifications and passkeys need a secure context (resources/js/lib/installedApp.js:25), so they open only after S5.1 gives a secure address, and their cards say why until then.",
+  "Links that the box hands out (invite links, QR codes, pairing addresses) use a stable box address: the S5.1 reach address, otherwise a LAN address. Never localhost.",
+  "The map data is real and stays. A fresh node holds places, district maps, panels and empty offices from the 2023 data. It never holds simulated people. Step 5 Simulate is never offered.",
+  "Plain words for a phone or a TV: large targets, one choice per screen, translation keys for 76 languages, a Learn text row and a registry id for each new page, and a 'Stuck?' link to /support/report?ref=<step id>.",
+  "Progress is kept on the server as one journey ('set-up-your-node'). It survives a closed tab and resumes on another device. Today tour state is in sessionStorage only."
+ ],
+ "stages": [
+  {
+   "id": "S0",
+   "title": "Before the browser: install the box",
+   "purpose": "Get a blank Linux machine to a working /setup page with no hand edits, and tell the person an address that other devices in the home can open.",
+   "steps": [
+    {
+     "id": "S0.0",
+     "title": "Get Docker",
+     "person_sees": "On Linux and Pi: the script finds no Docker and asks one Y/n question: 'Docker is needed. Install it now from Docker's signed package source?' Yes installs Docker Engine and Compose v2, then the script goes on. No prints the Learn guide address and stops with 'Run this script again when Docker is installed.' On Windows and macOS: the script prints the guide for Docker Desktop and stops.",
+     "kind": "required",
+     "choices": [
+      "install now (Linux, Pi)",
+      "follow the guide, then run the script again"
+     ],
+     "teaches": "The box runs its parts in containers. Docker runs them.",
+     "uses_existing": "get-started.sh:188-190 (fail \"Docker is not installed.\" with links to Docker Desktop and Docker Engine), get-started.ps1",
+     "to_build": "Today the script stops at once when Docker is missing. Add the Y/n install from the signed package source on Linux and Pi. Add a Learn guide row for Docker install on Windows and macOS, and print its address when the script stops.",
+     "changeable_later_at": "not applicable"
+    },
+    {
+     "id": "S0.1",
+     "title": "Run the install script",
+     "person_sees": "A terminal. One command (get-started.sh on Linux, macOS and Pi; get-started.ps1 on Windows). Five numbered steps, at most two Y/n questions (earlyoom, boot unit). At the end: the address on this machine (http://localhost:PORT/setup) and the addresses for other devices in the home (http://<lan-ip>:PORT/setup, one per network). A box with a screen also opens the browser. A small host gets the light set by itself.",
+     "kind": "required",
+     "choices": [
+      "get-started.sh",
+      "get-started.ps1",
+      "--light / --full / --dry-run"
+     ],
+     "teaches": "A node is one box that you own. The home-network address is how phones, TVs and other computers in your home reach it.",
+     "uses_existing": "get-started.sh, get-started.ps1, scripts/install/light-install.sh, scripts/install/light_lib.sh cga_install_mode, docker-compose.yml, docker-compose.light.yml, app/Support/LightInstall.php",
+     "to_build": "Verified defect: get-started.sh, get-started.ps1 and deploy.sh never write DB_PASSWORD, and docker-compose.yml:206 refuses to start without it. Only light-install.sh:138-143 writes one. The full scripts must write a random DB_PASSWORD and run key:generate when APP_KEY is empty. Verified: get-started.sh:913 sets URL to http://localhost:$PORT/setup and prints only that; on a headless VM, a Pi 3B or any box with no screen, no other device can use it. Print the LAN addresses beside it, in both scripts and in light-install.sh. get-started.ps1 needs the light branch. light-install.sh must print /setup, not the root address. The installer must offer scripts/ops/bundle_supervisor.py and the device-control service as boot units, or stage 5 tunnel start, stage 7 programs and the update check wait forever.",
+     "changeable_later_at": "get-started.sh --rederive, --full, --install-boot-unit"
+    },
+    {
+     "id": "S0.2",
+     "title": "Database fallback",
+     "person_sees": "Only when the script did not prepare the database: one button 'Prepare the database', then Continue.",
+     "kind": "required (fallback only)",
+     "teaches": "",
+     "uses_existing": "/setup/bootstrap, SetupController::needsBootstrap, runMigrations, resources/js/Pages/Setup/Bootstrap.vue",
+     "to_build": "A Learn text row for setup-bootstrap (it is on the pinned no-text list in tests/js/learnCoverage.test.mjs)."
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "title": "Stage 1: Who you are",
+   "purpose": "The person comes online like a standard operating system setup, and the assistant gets to know them. Dependency order inside the stage: language before any text, box kind before the account (it sets the path), account before memory, box name before any link to another box.",
+   "steps": [
+    {
+     "id": "S1.1",
+     "title": "Language",
+     "person_sees": "A large list of 76 languages, the browser language preselected. Large tiles that a TV remote can reach.",
+     "kind": "required",
+     "choices": [
+      "76 languages"
+     ],
+     "teaches": "Every page follows this choice. The header select changes it on any page.",
+     "uses_existing": "resources/js/i18n/index.js, locales.generated.js, POST /locale (LocaleController), app/Http/Middleware/SetLocale.php",
+     "to_build": "A language page as the first screen of /setup (today language sits in the profile step). Carry the choice into the owner's users.locale. Fix Register.vue:82, which starts at ['en'] and ignores the header choice.",
+     "changeable_later_at": "header language select; /civic/record?tab=settings"
+    },
+    {
+     "id": "S1.2",
+     "title": "What kind of box is this",
+     "person_sees": "Two cards. 'Main box for me and my home' (full). 'Small helper box for a box I already have' (satellite: a Pi 3B, a car box, a room speaker). Under them one line of the hardware check, with Details. A note: the kind cannot change after this page. On a light install or a satellite: 'Community hosting sleeps on this box. Community tools come from a linked box.' That answer is stored here, and S3.4 is not shown on these boxes.",
+     "kind": "required",
+     "choices": [
+      "full",
+      "satellite"
+     ],
+     "teaches": "Every box has every part. The kind only decides where the heavy work runs.",
+     "uses_existing": "/setup/personal/purpose, POST /api/setup/personal/purpose, PersonalFirstRunController, FirstRun.php, app/Services/Satellite/NodeKind.php, app/Services/Node/FirstRunCheck.php (/setup/personal/check), PersonalFirstRun.vue",
+     "to_build": "Split the kind from the purpose ticks. Remove the household, organization and community ticks: FirstRun::choose writes every kit on. Fold the check page into this page. Read LightInstall::active() and suggest satellite on small memory (no code reads them here today). On a satellite or light box, store 'read from a linked box' as the S3.4 answer. A satellite also types the main box address here, for S2.5.",
+     "deeper_branch": "Details: full hardware report (cores, memory, disks, services, can-run rows).",
+     "changeable_later_at": "never (kind is set at setup only, routes/web.php:1296); /node/kind reads it"
+    },
+    {
+     "id": "S1.3",
+     "title": "Your account and your box",
+     "person_sees": "Your name, email, password twice. Box name, prefilled from the host name. Time zone guessed from the browser. A 'More' fold holds the link name other boxes see. When the page is open at a secure address: a small link 'Add a passkey now'. Otherwise one line: 'Passkeys come after the box has a secure address (stage 5).'",
+     "kind": "required",
+     "teaches": "This account owns the box. Other people get their own accounts later. A second factor is offered, never forced.",
+     "uses_existing": "/setup/personal/owner and ::owner (users.is_operator, operator_accounts, first_run_owner_id, 409 on a race; Auth::login at PersonalFirstRunController.php:184 fires the Login event, and HouseholdOfOneServiceProvider makes the household of one), /setup/personal/profile and ::saveProfile, app/Services/Node/FirstRunLinks.php, ReachDocument tree_name, app/Services/Auth/Passkeys.php",
+     "to_build": "Merge the owner and profile pages into one page. Use this one account form on every path; drop the account claim on /setup/operator and the second instance-name field on Step 0. Switch the node key and links on here (FirstRunLinks::turnOn runs at finish today), because stage 2 and stage 3 links need the key. Show the passkey link only in a secure context.",
+     "deeper_branch": "/connections/security: authenticator second factor, passkeys.",
+     "changeable_later_at": "/connections/security (password, passkey); /settings/boxes (box and link name); /people (profile)"
+    },
+    {
+     "id": "S1.4",
+     "title": "Finish the personal part and go home",
+     "person_sees": "'Your box is ready.' One button opens /workspace. The home shows the 'Finish setting up' card with stages 1.5 to 8 listed and their state.",
+     "kind": "required",
+     "teaches": "Everything else can be done now or later from this card.",
+     "uses_existing": "FirstRun::finish, app/Support/HomePage.php, resources/js/Pages/Personal/Home.vue, ContinueCard.vue",
+     "to_build": "A server-side checklist (the journey 'set-up-your-node' in config/cga/journeys.php and resources/js/registry/journeys.js) that feeds a 'Finish setting up' card on /workspace and a tile on Settings home. Replace the four fixed next-step links in PersonalFirstRun.vue:110-115. Split the completion flag: the personal part sets setup_completed_at, and a separate community stamp keeps the map and founding pages reachable. Allow 'node' and 'settings' paths the setup lock needs, or end the lock here (RedirectIfSetupIncomplete::ALLOW lacks both, verified).",
+     "changeable_later_at": "/workspace card; Settings home tile"
+    },
+    {
+     "id": "S1.5",
+     "title": "Meet your assistant: getting to know you",
+     "person_sees": "The assistant drawer opens as a page. 'Hi. I can help without an AI model. Here is what I can do now.' Then one question per screen, each with Skip: what should I call you, who lives with you (optional), what do you want help with (calendar, tasks, home, media, community), when does your day start, when should I be quiet. Each answer shows 'I will remember: ...' with Keep or Skip. Last screen: 'Ask me: what do you know about me.' The answer lists the kept memories. A line says memory is on and can be turned off.",
+     "kind": "offered (first item on the card; each answer skippable)",
+     "choices": [
+      "Keep / Skip per answer",
+      "memory on / off",
+      "try an example request"
+     ],
+     "teaches": "The assistant works with no outside account. It keeps only what you keep. Memory is on by default and you can read and delete it.",
+     "uses_existing": "/node/assistant/start (AssistantStart.vue, NodeAssistantController), Components/Node/AssistantDrawer.vue, useAssistant.js, AssistantService phrase router (remember that, forget that, what do you know), app/Services/Assistant/Memories.php, Memory/MemoryRules.php, /settings/memory, /settings/notifier (quiet hours), /workspace/notes guide section",
+     "to_build": "A get-to-know script that writes memories, guide notes and notifier quiet hours with no model (no such code exists). Send the owner here from S1.4 (only RegisteredUserController redirects today). Verified defect: NodeAssistant::offersFirstStep() (line 248) returns false with no settings row, while summary() (line 206) reports enabled true for the same missing row; make both read 'offered'. Make the three example buttons translation keys. No age or birth date question.",
+     "deeper_branch": "Give the assistant a brain: three cards 'Keep the built-in phrases', 'Add a key I have', 'Use a model server on my network'; the owner also sees 'Share one model with everyone on this box'. Uses setupRecipes.json recipes model and local_model, /assistant-keys, /node/assistant/shared. No model container ships. Saving the shared model page must also create the settings row.",
+     "changeable_later_at": "/settings/memory; /workspace/notes; /settings/notifier; /assistant-keys; /node/assistant/shared"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Stage 2: Household and organizations",
+   "purpose": "Keep and name a household, start one, join one on this box, or join one that lives on another box. Then start or join an organization. Dependencies: the account (S1.3). A household or organization on another box needs the node key (S1.3), the two boxes connected, and reach (S5.1) when the other box is not on the home network.",
+   "steps": [
+    {
+     "id": "S2.1",
+     "title": "Your household",
+     "person_sees": "'You already have a household of one.' A name field. Three cards: 'Keep this one and name it' (default), 'I was invited to a household on this box', 'My household lives on another box'.",
+     "kind": "offered",
+     "choices": [
+      "keep and name",
+      "join on this box",
+      "join on another box"
+     ],
+     "teaches": "Everyone always has a household. A household is a kind of organization. A person can belong to more than one.",
+     "uses_existing": "The household of one already exists from the owner step: Auth::login (PersonalFirstRunController.php:184) fires Login, and HouseholdOfOneServiceProvider.php:23-28 calls HomeHousehold::atSignIn. Households::create and rename, PATCH /household/{id}, POST /household/home/keep|leave, Household.vue parts",
+     "to_build": "A household chooser page in the flow built from Household.vue parts.",
+     "changeable_later_at": "/household"
+    },
+    {
+     "id": "S2.2",
+     "title": "Bring in the people who live here",
+     "person_sees": "Add a person: name, email, role (adult, child, guest), a relationship word. The page shows a link and a QR code to pass on, built from the box's home-network or reach address. When the page is open at localhost, a line says: 'This link uses your home-network address so phones can open it.' No mail is sent. A person who already has an account here gets an invitation on /household. Under it: 'Who may make an account on this box.' Today the default is open: anyone who can reach the box. The choices are only people I invite, open, closed.",
+     "kind": "offered",
+     "choices": [
+      "invite link",
+      "invite an existing account",
+      "registration: invite only / open / closed"
+     ],
+     "teaches": "People join by invitation and acceptance. Each person has their own account and private space. Nothing is gated on age; a minor mark is the household's own rule.",
+     "uses_existing": "POST /household/{id}/links (Households::linkInvite, household_link_invites), POST /household/{id}/invite, /i/{code}, InviteService KIND_HOUSEHOLD, /settings/relationships, app/Support/RegistrationGate.php, config/cga.php:182 (registration default 'open')",
+     "to_build": "Verified: Households.php:749 builds the link with url('/i/'...), and no forceRootUrl exists in app/, so a page opened at localhost gives a localhost link. Build invite links and QR codes from the S5.1 reach address, otherwise a LAN address. A QR view of the link. A page control for the registration mode (today only config cga.registration). The stored default for a fresh node waits on question 6. A notice to an existing account when it is invited (today it shows only on /household). A person with no email of their own (an owned, claimable person) does not exist; state 'each person needs an email for now'.",
+     "deeper_branch": "Household rules (head_decides, any_adult, adults_together), setting rules, succession, ages, files, rooms; /settings/join-approval (approve or open, default approve).",
+     "changeable_later_at": "/household; /settings/relationships; /settings/join-approval"
+    },
+    {
+     "id": "S2.3",
+     "title": "Join a household on this box",
+     "person_sees": "Waiting invitations with Accept and Refuse, or 'Open the link you were given'.",
+     "kind": "offered (mostly a later person's branch)",
+     "teaches": "Accepting an invitation is the join.",
+     "uses_existing": "POST /household/{id}/respond, /i/{code} (Households::joinByLink)",
+     "to_build": "Approving a same-box household join request (/node/links/requests, kind household) makes only a peer_links row. It must also add a household_members row (only Households.php lines 43, 101, 720 write members today).",
+     "changeable_later_at": "/household"
+    },
+    {
+     "id": "S2.4",
+     "title": "Join a household that lives on another box",
+     "person_sees": "1) Type the other box's address. 2) Both owners compare six groups of digits. 3) 'Ask to join', with the head's email. 4) 'Waiting for an adult there to approve.' A status line per step and 'Finish later'.",
+     "kind": "deeper branch",
+     "teaches": "Boxes link only when both owners agree. A member from another box takes part through votes and shared copies, with no sign-in on that box.",
+     "uses_existing": "/node/connect (NodeConnect, fingerprint), /node/links/requests (JoinLinks kind household, scope members), /household/across (HouseholdAcross), LinkedShareServe, /settings/sharing",
+     "to_build": "One guided page that chains connect and the join request; the /node/connect handshake sends no join block today (only FederationPeerHandshakeCommand does). Allow the connect routes during the flow. When the other box is away from the home network, S5.1 reach comes first: the step says so and parks on the card.",
+     "changeable_later_at": "/node/sharing; /household (across section)"
+    },
+    {
+     "id": "S2.5",
+     "title": "Satellite: pair with your main box",
+     "person_sees": "Satellite only. Connect to the main box address from S1.2, compare digits, then 'Make this my own box'. One approval sets calendar and task sync, media and the voice relay. A line: use the same email on both boxes.",
+     "kind": "required on a satellite (can finish later)",
+     "choices": [
+      "voice relay on / off"
+     ],
+     "teaches": "A helper box does the light work here and leaves the rest to the main box.",
+     "uses_existing": "/node/kind, POST /node/kind/join, /node/kind/voice, SatelliteController, app/Services/Satellite/OwnBox.php, VoiceRelay.php, NodeConnect, Pages/Device/Car.vue for the car box",
+     "to_build": "Run the pairing inside the flow. Today it runs only after setup and needs the uuid of a peer that is already linked.",
+     "changeable_later_at": "/node/kind"
+    },
+    {
+     "id": "S2.6",
+     "title": "Shared calendar",
+     "person_sees": "'Make a shared calendar for the household?' Yes or Skip.",
+     "kind": "offered",
+     "teaches": "Household spaces are shared by every member except guests.",
+     "uses_existing": "POST /household/{id}/spaces (kind calendar), /workspace/calendar",
+     "to_build": "Journey step tick.",
+     "changeable_later_at": "/household"
+    },
+    {
+     "id": "S2.7",
+     "title": "Start or join an organization",
+     "person_sees": "Three cards with Skip: 'Start an organization' (a name and a type), 'I was invited to one on this box', 'It lives on another box' (address, compare digits, ask to join). A line: an organization is a club, a business, a nonprofit or a group of friends.",
+     "kind": "offered",
+     "choices": [
+      "start one",
+      "join on this box",
+      "join on another box"
+     ],
+     "teaches": "An organization is the same kind of thing as a household, with its own members, rules and shared spaces. Joining is request and approval.",
+     "uses_existing": "/organizations, /organizations/mine, OrganizationController, app/Services/Links/JoinLinks.php (KINDS line 40 and NODE_KINDS line 47 include organization), /node/links/requests, /node/connect, /settings/join-approval",
+     "to_build": "A card in the flow built from the organization pages. Today only the operator sends organization requests to another box (JoinLinks NODE_KINDS); the first-run owner is the operator, so the flow may send it. A later person's request needs that rule opened or a note on the card.",
+     "changeable_later_at": "/organizations; /node/links"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Stage 3: Community",
+   "purpose": "Teach what the community part is, find and join community boxes, and decide where the community tools run. Dependency: the node key (S1.3). Picking a home place moves to S8.4, because it needs the map data from stage 4.",
+   "steps": [
+    {
+     "id": "S3.1",
+     "title": "What the community part is",
+     "person_sees": "One page with a picture of the place tree, planet to neighbourhood. 'This box uses the real places from the 2023 data, with seats, district maps, panels and offices. No one lives in them yet. People here are always real. A place wakes when its residents arrive.' A line: the district map tree is the base of the box name tree.",
+     "kind": "required (reading, one page)",
+     "teaches": "Nested places, district maps (Type A) and panels (Type B), empty offices, no simulated people. This box counts only real people.",
+     "uses_existing": "resources/js/lib/ownerGuide.js, /jurisdictions, Jurisdictions/Bootstrap.vue, app/Support/CommunityMode.php, POST /node/community-mode",
+     "to_build": "Verified: CommunityMode::current (app/Support/CommunityMode.php:65-71) returns simulation unless node_scopes says real. A fresh box with no simulated people defaults to real, so the simulation banner never shows. This is the one place the flow sets the mode; no confirm step follows.",
+     "deeper_branch": "/learn?guide=new-owner; tour stops for places.",
+     "changeable_later_at": "/node (community mode)"
+    },
+    {
+     "id": "S3.2",
+     "title": "Find community boxes",
+     "person_sees": "'Communities near you': a search box and a list with name, address and who runs it, each with 'Ask to join'. 'Look on my home network' (asks first). 'Know an address? Type it.'",
+     "kind": "offered",
+     "teaches": "A community can live on another box. You find it, then ask.",
+     "uses_existing": "app/Services/Federation/FederationDiscoveryService.php (front door, opt-in LAN sweep), DirectoryService, NearestNodeService, GET /api/mesh/nearest, /node/connect",
+     "to_build": "No search exists. Discovery runs only from /api/setup/discover when setup_mode is join (SetupController.php:470). config cga.federation_known_entry_points is undefined, so known_federations is always empty. /api/mesh/nearest has no caller in resources/js and a fresh box has no directory entries. Build one search page over the front door, the directory and the LAN sweep, usable on every path. Until built, the step offers only a typed address.",
+     "changeable_later_at": "/node/sharing"
+    },
+    {
+     "id": "S3.3",
+     "title": "Ask to join a community box",
+     "person_sees": "Compare digits, choose what to share (members, calendar, messages and others), send. Status: waiting, approved or refused. Plain text: 'Approval gives a link. You still live in places on your own box until the community says otherwise.'",
+     "kind": "offered",
+     "teaches": "Joining is request and approval. A link gives scopes, not residency or an account on the other box.",
+     "uses_existing": "/node/connect, /node/links/requests (JoinLinks kind community, SCOPES), /settings/join-approval on the other box, /settings/runs-where (CommunityReads, RemoteRead), /civic/carried-filings",
+     "to_build": "JoinLinks::resolve gives no place for kind community (JoinLinks.php:874). What a community link means for residency waits on the owner (question 1). Today only the operator may send community requests; the first-run owner is the operator, so the flow may send it.",
+     "changeable_later_at": "/node/sharing; /node/links"
+    },
+    {
+     "id": "S3.4",
+     "title": "Where the community tools run (full box only)",
+     "person_sees": "Shown only on a full box. Three cards: 'Host the community tools here' (default when the box has room), 'Read them from a linked box' (the S3.3 link named, shown when a link exists), 'Not now' (the community part waits on the Finish card). A satellite or light box never sees this page; S1.2 set its answer.",
+     "kind": "required on a full box for the community part (with Not now)",
+     "choices": [
+      "host here",
+      "read from a linked box",
+      "not now"
+     ],
+     "teaches": "Each box shows what runs here, on a linked box, or nowhere. The community part can wait until you have a data file or a linked box.",
+     "uses_existing": "app/Services/Node/NodeCapability.php, /settings/runs-where, /node/community-dormant (LightInstallController)",
+     "to_build": "This choice sets what stage 4 offers. Today a light box can choose to host and enter a wizard that needs the etl and horizon services, which docker-compose.light.yml does not run. 'Not now' parks the community part on the card with no end date.",
+     "changeable_later_at": "/settings/runs-where; get-started.sh --full"
+    },
+    {
+     "id": "S3.5",
+     "title": "Your name in the tree",
+     "person_sees": "Shown after a community link exists. 'Your box name in the community tree', for example home.<your-place>.<root>, with an edit field.",
+     "kind": "offered",
+     "teaches": "The district and place tree is the pattern for names in the mesh.",
+     "uses_existing": "ReachDocument treeName()/setTreeName(), app/Services/Node/ZoneData.php",
+     "to_build": "A name suggestion from the place tree and the district maps. ZoneData and ReachDocument read no jurisdictions today. The zone stays data and files; no DNS server starts.",
+     "changeable_later_at": "/settings/boxes"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "Stage 4: Download the community tools and maps",
+   "purpose": "Get the prebuilt community data and the map background onto the box. Start the long tasks and continue the flow. Dependency: S3.4 chose 'host here'. A box that reads from a linked box, or parked the community part, goes to S4.2 only.",
+   "steps": [
+    {
+     "id": "S4.1",
+     "title": "Get the community data",
+     "person_sees": "Cards with sizes and a recommendation for this host. A) Download the prebuilt community data (scope per question 2). B) Copy from a linked box (shown when S3.3 made a link to a box that holds maps). C) Restore a file from another box or a USB disk. D) Build it on this box from the raw sources (deeper; hours; needs a big computer). E) Not now: the community part waits on the Finish card until a file or a linked box exists. An offline box sees C, B over the home network, and Not now.",
+     "kind": "required on a full box that hosts (with Not now)",
+     "choices": [
+      "prebuilt download",
+      "copy from linked box",
+      "restore a file",
+      "build here",
+      "not now"
+     ],
+     "teaches": "The map data is real and stays. It is built once from the 2023 sources and holds no people.",
+     "uses_existing": "MapDataImportService (POST /api/import/jurisdictions, ImportBackupPanel.vue; lines 164-178 and 344-361 already call MapAcceptanceService::accept with mode manual, which stamps map_accepted_at and advances setup_step_completed), MapDataExportService, MapSourceCopy and CopyMapFromNodeJob, /settings/runs-where map section (MapSources), Steps 2 to 4 (SetupController startMapData, startGeodataPull, MapAcceptanceService eager mode, autoscale districting, ShellBatchProcessor, InstitutionProvisionService with user_id NULL board members)",
+     "to_build": "No prebuilt bundle exists. Build a 'without people' export set in MapDataExportService: add district_subdivisions, legislature_type_b_groupings, legislature_type_b_panels, legislature_type_b_panel_jurisdictions, election_boards, election_board_members, social_spaces, treasury_accounts; drop legislature_members, residency_confirmations, endorsements. Publish it with a measured size (no size is measured in code). Make the download and import chunked and resumable. If a prebuilt bundle should record an activation mode other than manual, change the mode passed to MapAcceptanceService. Extend the linked-box copy past the five foundation tables and stamp acceptance there (MapSourceCopy, CopyMapFromNodeJob and FoundationDrainService have no MapAcceptanceService call). Before any of A to D: record Step 0 silently (Earth, the S1.3 box name; saveCosmicAddress sets cosmic_address_id) and Step 1 with the stored defaults ('Keep the defaults'), because SetupLadder::reachable (app/Support/SetupLadder.php:72-79) opens a step only when every earlier step that applies is done. Accept setup_mode 'personal' (or the new community stamp) in SetupController::step, which today redirects a personal box to /setup (about line 138), and in SetupLadder. Refuse Steps 2 to 4 on a light box or satellite, and fix population mode blocking at Step 3. Never offer Step 5.",
+     "deeper_branch": "Build here: /setup/step/2 sources and pull engine, review and accept in eager mode, /setup/step/3 districts, /setup/step/4 offices, /setup/flow.",
+     "changeable_later_at": "/settings/runs-where#map-data"
+    },
+    {
+     "id": "S4.2",
+     "title": "Map background",
+     "person_sees": "Four cards: 'A file on this box (works offline)', 'A web map service' (you type its address and credit), 'Both', 'None (plain ground)'. File sizes: a city sample, a region of about 0.5 to 1 GB, or the whole planet.",
+     "kind": "offered",
+     "choices": [
+      "local file",
+      "web service",
+      "both",
+      "none"
+     ],
+     "teaches": "Self-hosted map pictures work offline. A web service needs internet and an address you type. No address ships as a default.",
+     "uses_existing": "app/Services/Atlas/AtlasSettings.php, Components/Map/BasemapChoiceForm.vue, PUT /settings/map/background, /api/maps/latest-pmtiles, scripts/setup/fetch_protomaps.sh, PROTOMAPS_DIR",
+     "to_build": "A page action that fetches a region or planet file with progress and resume (today shell only). One planet size: the code says about 100 GB (Step2_MapData.vue:1454, download_datasets.py) and about 135 GB (fetch_protomaps.sh, protomapsBasemap.js).",
+     "changeable_later_at": "/settings/map"
+    },
+    {
+     "id": "S4.3",
+     "title": "Long tasks keep running",
+     "person_sees": "A 'Downloads' card at the top of every page and on the Finish card: each task with progress, elapsed time, an estimate, Halt and Resume. 'You can go on. Stage 8 waits for this.'",
+     "kind": "required (infrastructure)",
+     "teaches": "Big work runs in pieces and continues after a restart.",
+     "uses_existing": "GeodataRun pull progress and control, Step 3 halt/resume/revert, Step 4 halt/resume/rollback, map copy cursor and stop, video library pull, backup import job",
+     "to_build": "One progress card reachable outside /setup. Add the bundle download and the map file fetch. Lane count from host cores (one lane on a Pi), per the lane law.",
+     "changeable_later_at": "/settings/runs-where"
+    },
+    {
+     "id": "S4.4",
+     "title": "Teaching films",
+     "person_sees": "'Films about the constitution, about 54.8 GB: stream from the website, copy to this box, or skip.'",
+     "kind": "deeper branch",
+     "teaches": "",
+     "uses_existing": "MediaLibrarySetupController (/api/setup/wizard/step2/media*), /videos, config/cga/media.php",
+     "to_build": "A place outside Step 2 to choose it.",
+     "changeable_later_at": "to build: a settings place (today only Step 2)"
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "Stage 5: Connect services and social media",
+   "purpose": "Pages of outside connections, simplest first. Dependency: reach first, because a secure address, sign-in with Microsoft or Google, outside sign-in providers, Twilio and phones away from home all need it. Home Assistant, Zabbix and UniFi move to stage 7, where the owner put the device and network offer.",
+   "steps": [
+    {
+     "id": "S5.1",
+     "title": "Reach from outside the home",
+     "person_sees": "'Should phones and other boxes reach this box away from home?' Not now (default), Cloudflare Tunnel (recommended), Relay through a linked box, My own address. A Check button. A list of what needs it: phone install, notifications and passkeys (they need a secure address), sign-in with outside accounts, texts and calls.",
+     "kind": "offered",
+     "choices": [
+      "not now",
+      "tunnel",
+      "relay",
+      "own address"
+     ],
+     "teaches": "Inside the home, pages work over the home network. Phone install, notifications and passkeys need a secure address. Away from home needs reach.",
+     "uses_existing": "/node/reach (PublicAccess METHODS, PublicAccessController), /reach-check, recipe public_access, BundlePrograms tunnel/relay",
+     "to_build": "Start the tunnel from the page. PublicAccess says the operator runs host commands today; it needs the S0.1 host runner. Write the reach address as the self URL (FEDERATION_SELF_URL), which /setup/operator writes today (SetupController::saveOperatorProfile). The only TLS configs (docker/nginx/tls-proxy.conf, tls-demo.conf) use a fixed wildcard.worldofstatecraft.org certificate; a home box with no tunnel has no secure address.",
+     "changeable_later_at": "/node/reach"
+    },
+    {
+     "id": "S5.2",
+     "title": "Page 1: no outside account needed",
+     "person_sees": "Cards: Calendar and contacts on your phone (make an app password). Find addresses (public lookup service, no key). Pair a TV, tablet, speaker or car screen (code from /pair). Install the app on this phone and allow notifications: open when the page is at a secure address, otherwise greyed with 'Needs a secure address. Set it up in Reach.'",
+     "kind": "offered",
+     "teaches": "Calendar sync, address lookup and pairing work at home with nothing from outside. Phone install and notifications need a secure address.",
+     "uses_existing": "/settings/interfaces install and pairing (manifest.webmanifest, sw.js, installedApp.js:25 registers the service worker only when window.isSecureContext), /settings/notifications (WebPushService makes VAPID keys), /settings/calendar-sync (DavSyncController, /.well-known/caldav), recipe geocoder (AddressLookup), /pair (DevicePairController)",
+     "to_build": "One merged 'Connect' page that lists these recipe cards and opens ServiceSetup.vue in place. Grey the install and notification card outside a secure context, with the reason and a link to S5.1.",
+     "deeper_branch": "/learn?guide=assistant-tv | assistant-speaker | assistant-phone; scripts/install-kiosk-display.sh; voice-assistant/install-satellite.sh.",
+     "changeable_later_at": "/settings/interfaces; /settings/notifications; /settings/calendar-sync"
+    },
+    {
+     "id": "S5.2a",
+     "title": "Shared screen: who is using it",
+     "person_sees": "Shown after a TV or tablet is paired. 'Set your display PIN' (one field). 'May guests use this screen?' Yes or No. A line: each person on this screen picks their name and types their own PIN.",
+     "kind": "offered",
+     "choices": [
+      "set PIN / skip",
+      "guests yes / no"
+     ],
+     "teaches": "A shared screen asks who is using it. Each person unlocks their own view with a PIN or a passkey.",
+     "uses_existing": "PUT/DELETE /display/pin (routes/web.php:579-580, DisplayController setPin and clearPin), /display (DisplayPicker.vue), /display/guest (DisplayGuest.vue), app/Support/DisplaySession.php",
+     "to_build": "The step in the flow after the pairing card. A display PIN needs a household with members; a household of one sees only the PIN field.",
+     "changeable_later_at": "/display; /display/pin"
+    },
+    {
+     "id": "S5.3",
+     "title": "Page 2: accounts that need only a token",
+     "person_sees": "Cards with the guided recipe: Telegram, Discord webhook or bot, stream keys (YouTube, Twitch, Facebook, RTMP), TMDB, n8n, Cloudflare, Twilio texts and calls (paid, needs reach). Each card says what it needs and shows the owner when saved. No Bluesky card.",
+     "kind": "offered",
+     "teaches": "A credential belongs to you. You choose its uses and can stop it at once.",
+     "uses_existing": "/connections/services/{provider}/setup (ServiceSetup.vue, SetupRecipes, SetupCheck), resources/connectors/*.json, Integrations::catalog, /connections/scopes (ServiceScopes stop control), StreamTargets, TwilioNumbers, TmdbProvider",
+     "to_build": "A short first-run filter of the catalogue. Hide the Bluesky template (it exists in resources/connectors). Leave Stripe and PayPal out of the flow.",
+     "changeable_later_at": "/connections/services; /connections/scopes"
+    },
+    {
+     "id": "S5.4",
+     "title": "Accounts that need an app made at the provider",
+     "person_sees": "A short page: 'These need an app you make at the provider.' Microsoft and Google (copy calendar, contacts, inbox, read only), Mastodon (an app made on your Mastodon server), and posting accounts (YouTube, Facebook, Instagram, Threads, X, LinkedIn, TikTok, Reddit, Twitch). Each card has its recipe and the callback address.",
+     "kind": "deeper branch",
+     "teaches": "The copies are read only.",
+     "uses_existing": "OAuthAccounts.php, AccountSync.php, resources/connectors/mastodon.json (base_url, client_id, client secret, oauth block), config/outside_posts.php adapters, /workspace/posts",
+     "to_build": "Needs S5.1 reach. OAuthAccounts reads the client id only from the person's own config; no node-wide app exists (question 4). The Mastodon access-token form exists only for organization accounts (OrgKeyServices.php:28-30 mastodon_token).",
+     "deeper_branch": "Owner only: 'Sign in with an outside provider' (OIDC single sign-on). Issuer, client id, client secret from the vault, scopes, allow registration. It needs the same app registration and reach. Uses PUT/DELETE /connections/security/providers (routes/web.php:792-793), ExternalSignInController, OidcClient.",
+     "changeable_later_at": "/connections/services/{provider}/setup; /connections/security"
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "title": "Stage 6: Defaults you should know",
+   "purpose": "One page that states the live defaults in plain words with a Change link beside each.",
+   "steps": [
+    {
+     "id": "S6.1",
+     "title": "Your defaults",
+     "person_sees": "Only you see what you make. Nothing is shared without a link you approve. Other boxes cannot find your profile card. The assistant remembers (memory on). All notification kinds on; quiet hours off, or the hours from S1.5; message previews off. Digests at 08:00 and 18:00. Theme follows the device. Language is your S1.1 choice. Join requests need your approval. A second factor is offered, not required. Backups stay on this box: people hourly, files nightly. Owner only: who may make an account on this box (today open, unless changed in S2.2).",
+     "kind": "offered (one page, reading)",
+     "teaches": "The privacy model: owner only first, sharing by approved link.",
+     "uses_existing": "/settings/audience, /settings/sharing, /settings/profile-card (ProfileCard.php:56-78), /settings/memory (Memories.php:38-43), /settings/notifications (NotificationSettings.php:19-24), /settings/notifier (config/notifier.php), PUT /settings/theme (ThemeChoice), /settings/join-approval, /node/backups (config/backup.php), config/cga.php:182 registration, Settings home state pills",
+     "to_build": "The page reads live values, not fixed text. The registration line needs the page control from S2.2 for its Change link. Move the theme choice out of /connections/security (Security.vue:180). Text size, contrast and reduced motion do not exist; state 'not built'.",
+     "changeable_later_at": "each linked settings page; /settings"
+    },
+    {
+     "id": "S6.2",
+     "title": "Box defaults (owner only)",
+     "person_sees": "Daily release check on or off. A second place for backups (folder, rsync, S3) or none.",
+     "kind": "offered",
+     "teaches": "Local backups only protect against a bad change, not a lost disk.",
+     "uses_existing": "/node/update (NodeUpdateController, device-control), /node/backups (BackupsController, BackupDelivery)",
+     "to_build": "The update check needs the device-control host service installed (S0.1).",
+     "changeable_later_at": "/node/update; /node/backups"
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "title": "Stage 7: What features do you want",
+   "purpose": "One panel. Which tools show first, which devices and networks to bring in, which server programs run. Dependencies: the host program runner for programs; reach for some.",
+   "steps": [
+    {
+     "id": "S7.1",
+     "title": "Tools to show first",
+     "person_sees": "Tiles: mail and calendar, tasks and notes, home and media, streaming, voice, phone and texts, node care, organizations, node mail, folders. Each shows measured memory and disk on this box. A Pi sees red tiles where the host is short. A line: 'Every tool is already on the box. This only says which tools are active.'",
+     "kind": "offered",
+     "choices": [
+      "per tile on / off",
+      "preset buttons"
+     ],
+     "teaches": "Presets only say which tools are active. Pages and data stay.",
+     "uses_existing": "app/Services/Node/Bundles.php CATALOG, /node/bundles, POST /node/bundles/set, /node/bundles/check, NodeMeasure (node:measure)",
+     "to_build": "The panel in the flow. Do not show NodeCatalog::bundles() figures (programs not in docker-compose).",
+     "changeable_later_at": "/node/bundles; /settings/tools"
+    },
+    {
+     "id": "S7.2",
+     "title": "Scan the network and bring in Home Assistant",
+     "person_sees": "'Look for Home Assistant and devices on my home network?' Yes or Not now. Results: Home Assistant first (paste its token), then TVs, speakers and lights with Connect. 'Add a device by address' stays for anything not found.",
+     "kind": "offered",
+     "teaches": "Home Assistant stays an outside service and is the default way in. Direct control of a device is allowed.",
+     "uses_existing": "recipe home_assistant (+ /connections/services/home_assistant/entities), resources/connectors device templates (Hue, Kodi, Roku, Sonos, Shelly, Tasmota, WLED, LG, Denon, MusicCast, UPnP), DeviceActions.php",
+     "to_build": "Network discovery does not exist (no mDNS, SSDP or zeroconf code). Build an opt-in, bounded scan (mDNS, SSDP, a probe of port 8123) that fits a Pi 3B and fills the recipe fields. Until built: typed addresses.",
+     "changeable_later_at": "/connections/services"
+    },
+    {
+     "id": "S7.3",
+     "title": "Network and device monitoring",
+     "person_sees": "'Connect Zabbix' (address and token), 'Connect UniFi' (controller, site, read-only key). Skip.",
+     "kind": "offered",
+     "teaches": "Both stay outside services. Statecraft reads them.",
+     "uses_existing": "/machines (MachinesController), resources/connectors/unifi.json, MonitorPushController",
+     "to_build": "",
+     "changeable_later_at": "/machines"
+    },
+    {
+     "id": "S7.4",
+     "title": "Server tools",
+     "person_sees": "Switches with memory shown: file share for the home (asks the home network range), website at /site/your-name, media folder and media worker (job count shown), stream server, chat and calls. Each says 'ready to start' or 'running'. Chat and calls: 'Messages, the public commons and calls stay off until this runs.'",
+     "kind": "offered",
+     "teaches": "Each program uses memory. The box starts only what you switch on.",
+     "uses_existing": "BundlePrograms (stream_server, call_server, tunnel, relay, file_share), POST /node/bundles/programs/request, /settings/folders (ShareConfig), /settings/sites, /workspace/media, /node/media-worker (MediaWorkerSwitch, MediaWorkerSizing); chat and calls: docker-compose.yml:273 matrix and :320 mas, artisan matrix:setup (MatrixSetupCommand: the matched appservice, MAS, Synapse and LiveKit secret bundle), SetupCheck chat_server and call_server checks (SetupCheck.php:33), setupRecipes.json chat_server recipe",
+     "to_build": "A page field for FOLDERS_BIND_ADDRESS and FOLDERS_HOME_NETWORK (defaults reach nothing). bundle_supervisor.py installed (S0.1), or requests wait forever. Add the tlsproxy profile to BundlePrograms for own host names. Chat and calls row: run matrix:setup through the S0.1 host runner, then the chat_server and call_server checks. get-started.sh and get-started.ps1 never run matrix:setup (only deploy.sh:483 does), and chatServer() answers not_saved until matrix.synapse_url is set.",
+     "deeper_branch": "Room voice box (docker-compose.voice-assistant.yml; no installer adds it), kiosk install.",
+     "changeable_later_at": "/node/bundles; /settings/folders; /node/media-worker; /connections/setup/chat_server"
+    },
+    {
+     "id": "S7.4a",
+     "title": "Your first call, and a guest link",
+     "person_sees": "Shown after the chat and calls row of S7.4 reports running. 'Calls work now. Try one.' One button opens a household room. In the room a panel 'Invite a guest' shows a short link and a QR code. One line: 'People who open this link join without an account.' At a plain home address a second line: 'On a phone, a guest can listen and chat. Microphone and camera need a secure address (Reach).' Skip.",
+     "kind": "offered",
+     "choices": [
+      "open a room now",
+      "show the guest link",
+      "skip"
+     ],
+     "teaches": "A room has seats, chat and a call. A guest needs no account and can do nothing but take part in that one call.",
+     "uses_existing": "S7.4 chat_server and call_server checks (app/Services/Integrations/SetupCheck.php); POST /household/{id}/spaces; resources/js/Pages/Civic/PrivateRoom.vue; the /i/{code} short link (app/Http/Controllers/Invites/InviteController.php)",
+     "to_build": "The step card. It depends on stage G (guest seat, guest link kind, host panel). Until stage G lands the card shows only 'open a room now'. The link uses the stable box address (build item 12).",
+     "deeper_branch": "Stage G in full.",
+     "changeable_later_at": "any room page; /settings (defaults line about guests)"
+    },
+    {
+     "id": "S7.5",
+     "title": "A first routine",
+     "person_sees": "'Want a morning brief?' Pick a time (prefilled from S1.5). A daily digest is offered too.",
+     "kind": "offered",
+     "teaches": "Routines run steps by time, button or words.",
+     "uses_existing": "/workspace/routines templates morning_brief, daily_digest (RoutinePack)",
+     "to_build": "Typed drawer text cannot start routines or make watches with no model; only the voice API calls VoiceCommands. Route drawer text through VoiceCommands.",
+     "changeable_later_at": "/workspace/routines"
+    }
+   ]
+  },
+  {
+   "id": "S8",
+   "title": "Stage 8: Turn on the community and walk its tools",
+   "purpose": "Use the maps from stage 4. Set the founding rules and roles, say where you live, and walk the community pages. Dependencies: the stage 4 tasks are done (or a linked box serves the community), the scheduler runs, clocks are not frozen.",
+   "steps": [
+    {
+     "id": "S8.1",
+     "title": "Community data ready",
+     "person_sees": "When done: place count, district maps, panels and offices, 'No people yet. This box counts only real people.' While running: the Downloads card and 'Come back here when it is done.' When parked (Not now at S3.4 or S4.1): 'The community part waits until you have a data file or a linked box', with links back to S4.1. The Finish card brings the person back.",
+     "kind": "required (for the community part)",
+     "teaches": "",
+     "uses_existing": "step3Summary, WorldReadiness, Step 6 review, CommunityMode (real, set by default in S3.1)",
+     "to_build": "A resume point after the personal part (the community stamp from S1.4).",
+     "changeable_later_at": "/settings/runs-where"
+    },
+    {
+     "id": "S8.2",
+     "title": "Founding rules",
+     "person_sees": "Read first: districts of 5 to 9 seats, STV, 2/3 supermajority, 90 days between meetings and the rest; hard rules shown locked. A line: the defaults were kept at S4.1. One button 'Keep the defaults'. 'Change before launch' opens the editor.",
+     "kind": "deeper branch (host only)",
+     "teaches": "Hard rules never change. Amendable settings change later only by legislative act.",
+     "uses_existing": "/setup/step/1, SetupController::saveConstants, currentConstitutionalDefaults, pending_constitutional_defaults",
+     "to_build": "Step 1 is recorded with defaults at S4.1; this page edits the stored values until the community stamp is set. Game mode is production; sandbox and Step 5 stay out. Ask the instance name nowhere here (asked in S1.3).",
+     "changeable_later_at": "after launch only by legislative act (/legislatures/{id}/settings)"
+    },
+    {
+     "id": "S8.3",
+     "title": "Founding roles and channels",
+     "person_sees": "Host only. A role card for the owner, and the capability channels with a switch each (or 'All'). Each channel says what it needs to work, for example a secure address or chat and calls from S7.4. Skip keeps the owner as operator with no extra role.",
+     "kind": "deeper branch (host only)",
+     "teaches": "Roles say who runs which part of the community host. A channel works only when its service runs.",
+     "uses_existing": "SetupController::establishFoundingRoles (about line 4870), POST /api/setup/operator/roles/establish (routes/web.php:1716), the role and channel parts of OperatorSetup.vue, /operator/roles (MeshConsoleController::roles, MeshRolesController)",
+     "to_build": "Move the role card and the channels out of /setup/operator into this step. The instance name comes from S1.3, and the self URL is written by S5.1 reach, so saveOperatorProfile is not asked here.",
+     "changeable_later_at": "/operator/roles"
+    },
+    {
+     "id": "S8.4",
+     "title": "Say where you live (moved from stage 3)",
+     "person_sees": "'Find your home': address or 'Use my location'. The chain of places shows. 'Declare this as my home.' Before the button: the confirmation rule on this box. With instant residency off (the default): 'Your home is confirmed after you check in from home over 30 days. The Finish card shows the days left.' With it on: 'You are confirmed at once.' Then: 'When enough residents are confirmed, your place wakes up and a real first election is scheduled.'",
+     "kind": "offered",
+     "teaches": "Residency is the only requirement to vote or stand. One declared home puts you in every place above it.",
+     "uses_existing": "/civic/residency (ResidencyController, ResidencyService thresholdDays at about lines 454-488; config/cga.php:309 residency_instant default false; residency_confirmation_days default 30), /civic/jurisdictions/search, POST /civic/pings, ActivationService, EvaluateCriticalPopulationJob (CLK-06), geocoder recipe",
+     "to_build": "Embed the residency panel. Read the live rule (instant or the window in days) and show it. A Finish card row tracks the check-in days until confirmation. Whether a fresh node turns instant residency on waits on question 8. Residency stays local to this box's places. A light box sets CGA_CLOCKS_FROZEN=true and a satellite skips clocks; those boxes declare on the community box, which waits on question 1.",
+     "deeper_branch": "/journeys/become-a-resident; register the household with the community (/household/{id}/register, needs this residency).",
+     "changeable_later_at": "/civic/residency; /civic/relocation"
+    },
+    {
+     "id": "S8.4a",
+     "title": "Money and the market (person step P10)",
+     "person_sees": "One page, four cards. (1) 'Get paid in the outside world': add a payment handle (Zelle, Cash App, PayPal.Me, Venmo, a payment link, a bank note) and pick who sees it. A line: 'Statecraft takes no money. Payments go straight to you.' (2) 'Your community wallet': Open wallet. Or 'Opens when your home is confirmed', with the days left. Or 'This box has no community money yet.' (3) 'Look at the market': offers, work, help requests, the exchange. Readable now. (4) 'Agreements': make an agreement with another resident. A link, not a card: 'Take card payments'. When a link to another box has payments switched on: 'Pay someone on <box name>'.",
+     "kind": "offered",
+     "choices": [
+      "add a handle",
+      "open wallet",
+      "look only",
+      "skip"
+     ],
+     "teaches": "Outside money goes straight to you. Community money needs a confirmed home. The market is public to read.",
+     "uses_existing": "/connections/payments and app/Services/Payments/PaymentHandles.php:24 (six handle kinds, verified); POST /economy/wallet/open (app/Http/Controllers/Economy/EconomyActionController.php:41); app/Services/Economy/ResidentWalletService.php (wallet needs a currency at the root place AND an active residency there, verified lines 13-35); public read pages routes/web.php:2551-2592; /economy/linked",
+     "to_build": "The page and its Learn row. The wallet card needs three states: ready, waiting for residency with days left, no currency on this box. Payment handles leave not_in_setup. Stripe and PayPal accounts stay out of the flow.",
+     "deeper_branch": "Register a thing you own, list an offer, joint ledgers, share trade: /economy.",
+     "changeable_later_at": "/connections/payments; /economy"
+    },
+    {
+     "id": "S8.5",
+     "title": "Host for other boxes",
+     "person_sees": "'Let other boxes join your community?' Approve each (default) or open.",
+     "kind": "deeper branch (host only)",
+     "teaches": "Other boxes become children in your name tree once you approve them.",
+     "uses_existing": "/settings/join-approval (JoinApproval)",
+     "to_build": "",
+     "changeable_later_at": "/settings/join-approval"
+    },
+    {
+     "id": "S8.6",
+     "title": "Walk the community tools",
+     "person_sees": "Three short pages from tour stops, starting from the person's own place: (1) your place, its districts, panel and the wake-up tracker; (2) the election board, candidacy, ranked ballots, the chamber; (3) courts, organizations, petitions, public finance. Back and Next on each, 'Go deeper' to a journey or Learn track. 'Finish' goes to /workspace. The journey ends with an achievement.",
+     "kind": "offered",
+     "teaches": "How chambers, elections, courts and organizations fit together.",
+     "uses_existing": "surfaces.js TOUR, TourBar.vue, useTour.js (?step=N), JourneyService, /jurisdictions/{slug}, /jurisdictions/bootstrap, /board, /elections, /legislatures/{id}, /judiciary, /organizations, /civic/petitions, /public-finance/{jurisdiction}, LearnFlyout",
+     "to_build": "A 'community walk' tour subset from the person's place. Tour progress on the server. Learn tracks are empty on a fresh box: seed them in the bundle or at install, not only with education:seed. A link form that opens the Learn drawer. Learn rows for setup-wizard, setup-mode, setup-operator, setup-join, setup-flow, setup-personal, launchpad, front-door, tour-index.",
+     "deeper_branch": "/journeys (14 arcs), /learn tracks, /explore, /videos.",
+     "changeable_later_at": "/tour; /journeys; /learn"
+    }
+   ]
+  },
+  {
+   "id": "S9",
+   "title": "A later person on a box that is already set up",
+   "purpose": "The same flow for the second person and later, with owner steps hidden.",
+   "steps": [
+    {
+     "id": "S9.1",
+     "title": "Arrive by invite or registration",
+     "person_sees": "The invite link or /register: language, name, email, password, time zone.",
+     "kind": "required",
+     "teaches": "",
+     "uses_existing": "/register, RegisteredUserController, /i/{code}, RedeemsPendingInvite",
+     "to_build": "Default the language to the session choice (Register.vue:82)."
+    },
+    {
+     "id": "S9.2",
+     "title": "Their own parts",
+     "person_sees": "S1.5 assistant, S2 household (invitations already accepted are skipped), S2.7 organizations, S8.4 residency, their own S5 connections (phone install, notifications and passkeys only at a secure address), S5.2a display PIN, S6.1 defaults. No box, reach, program, map or founding steps.",
+     "kind": "required (each step skippable)",
+     "teaches": "",
+     "uses_existing": "/node/assistant/start, /household, /organizations, /civic/residency, /connections, /display/pin, /settings",
+     "to_build": "The same journey with owner steps filtered out, and a server flag that marks it done."
+    }
+   ]
+  }
+ ],
+ "build_list": [
+  {
+   "order": 1,
+   "item": "Make the full installers work on a blank machine: Docker install question on Linux and Pi plus a Docker guide row, random DB_PASSWORD, key:generate when APP_KEY is empty, LAN addresses printed beside localhost, a light branch for get-started.ps1, light-install prints /setup",
+   "size": "small",
+   "files": "get-started.sh, get-started.ps1, deploy.sh, scripts/install/light-install.sh, a Learn guide row",
+   "why": "Verified: get-started.sh:188-190 stops with no Docker; docker-compose.yml:206 refuses to start without DB_PASSWORD and no full script writes it; get-started.sh:913 prints only a localhost address, a dead end on a headless box. The VM test cannot begin until this lands."
+  },
+  {
+   "order": 2,
+   "item": "Install the host program runner and the device-control service as optional boot units; the runner also runs matrix:setup for the S7.4 chat and calls row",
+   "size": "medium",
+   "files": "get-started.sh, scripts/ops/bundle_supervisor.py, device-control/statecraft-device.service, app/Console/Commands/MatrixSetupCommand.php, app/Services/Node/BundlePrograms.php",
+   "why": "Tunnel start, server programs and the update check wait forever without them. Messages and calls stay off until matrix:setup runs, and only deploy.sh runs it today."
+  },
+  {
+   "order": 3,
+   "item": "Every kit on at first run; split box kind from presets; merge the check page into the kind page; read LightInstall and NodeKind there and store the S3.4 answer for satellite and light boxes",
+   "size": "small",
+   "files": "app/Services/Node/FirstRun.php, PersonalFirstRunController.php, resources/js/Pages/Setup/PersonalFirstRun.vue",
+   "why": "Verified: FirstRun::choose writes only the ticked kits, against the ruling that every node starts with every part. Existing boxes keep their saved kits."
+  },
+  {
+   "order": 4,
+   "item": "First-run spine pages: language first, one merged account-and-box page, node key on at that page, personal finish to /workspace, one account form on every path, instance name asked once, passkey link only in a secure context",
+   "size": "medium",
+   "files": "FirstRun.php STEPS, PersonalFirstRunController, FirstRunLinks.php, SetupController (operator profile, Step 0), Register.vue:82",
+   "why": "These are the five required screens. Stage 2 and 3 links need the node key before finish."
+  },
+  {
+   "order": 5,
+   "item": "Server journey 'set-up-your-node', the Finish setting up card on /workspace and Settings home, a second completion stamp for the community part, and setup lock entries for node and settings",
+   "size": "medium",
+   "files": "config/cga/journeys.php, resources/js/registry/journeys.js, JourneyService, Personal/Home.vue, RedirectIfSetupIncomplete.php, SetupController",
+   "why": "Every offered and parked step resumes from one place, and stages 4 and 8 stay reachable after the personal part. Verified: the lock ALLOW list has no node or settings."
+  },
+  {
+   "order": 6,
+   "item": "Assistant get-to-know step: fix offersFirstStep, send the owner there, a no-model question script that writes memories, guide notes and quiet hours, translated examples",
+   "size": "medium",
+   "files": "app/Services/Assistant/NodeAssistant.php:248, NodeAssistantController.php, AssistantStart.vue, Memories.php, new interview service",
+   "why": "The owner's order starts from the assistant getting to know the person. Verified: the step is never offered on a fresh box today."
+  },
+  {
+   "order": 7,
+   "item": "Prebuilt community data without people: export set, published bundle with a measured size, chunked resumable download and import; linked-box copy extended and stamped through MapAcceptanceService; Step 0 and Step 1 recorded silently before stage 4; SetupController::step and SetupLadder accept a personal box with the community stamp; Steps 2 to 4 refused on light and satellite boxes; 'Not now' on S3.4 and S4.1; real community mode as the fresh-box default; Downloads progress card",
+   "size": "large",
+   "files": "MapDataExportService.php, MapDataImportService.php, MapSourceCopy.php, CopyMapFromNodeJob.php, FoundationServeService.php, SetupController (step, saveCosmicAddress, saveConstants), app/Support/SetupLadder.php, MapAcceptanceService, app/Support/CommunityMode.php, Step3_Districts.vue",
+   "why": "Stages 4 and 8 have no source without it. Verified: SetupController::step redirects a personal box, SetupLadder::reachable needs earlier steps done, and CommunityMode defaults to simulation. The bundle import already stamps acceptance."
+  },
+  {
+   "order": 8,
+   "item": "Household, organization and community joining in the flow: same-box household approval writes a member, connect plus join request in one guided page, organization start-or-join card, satellite pairing inside the flow, community search page over front door, directory and LAN sweep, tree name suggestion from the place tree",
+   "size": "large",
+   "files": "JoinLinks.php, Households.php, NodeConnect.php, OrganizationController, SatelliteController, OwnBox.php, FederationDiscoveryService.php, config/cga.php, NearestNodeService, ZoneData.php, ReachDocument.php",
+   "why": "Stages 2 and 3 cannot finish across boxes today, and no community search exists."
+  },
+  {
+   "order": 9,
+   "item": "Stable box address for handed-out links: invite links and QR codes from the reach or LAN address, with a warning when the page is at localhost; reach writes the self URL",
+   "size": "small",
+   "files": "app/Services/Household/Households.php:749, InviteService, PublicAccess.php, a new box-address helper",
+   "why": "Verified: invite links use url() with the current request host and no forceRootUrl exists, so an owner at localhost hands out a link no phone can open."
+  },
+  {
+   "order": 10,
+   "item": "Merged pages for stages 5 to 7: Connect page (no-account cards, secure-context marks on install, notifications and passkeys, display PIN step, token cards, Bluesky hidden, Mastodon and outside sign-in providers on the provider-app page), defaults page reading live values including registration mode, registration mode control, features panel from Bundles, folders network field, chat and calls row, opt-in network scan",
+   "size": "large",
+   "files": "Integrations.php, ConnectorTemplates, ServiceSetup.vue, installedApp.js, DisplayController, SecurityController, RegistrationGate.php, SettingsController, Bundles.php, BundlePrograms.php, config/folders.php, new discovery service",
+   "why": "These are the owner's stages 5, 6 and 7. The network scan is new code and must fit a Pi 3B."
+  },
+  {
+   "order": 11,
+   "item": "Stage 8 host steps and community walk: founding roles and channels moved into S8.3, residency rule and check-in days shown at S8.4 with a Finish card row, tour subset from the person's place, server tour progress, Learn tracks seeded, Learn rows for setup pages, a link that opens the Learn drawer",
+   "size": "medium",
+   "files": "SetupController::establishFoundingRoles, OperatorSetup.vue parts, ResidencyController, ResidencyService, surfaces.js TOUR, useTour.js, TourBar.vue, education:seed or bundle, pageLearn.js, tests/js/learnCoverage.test.mjs, CmdBar.vue",
+   "why": "Stage 8 sets up the host and walks the tools. Verified: instant residency is off by default, so a declared home waits 30 days with no explanation today; the tour has no state on the server and /learn is empty on a fresh box."
+  }
+ ],
+ "questions": [
+  {
+   "q": "When a person's box joins a community box, where does that person live in the community?",
+   "detail": "Today an approved community join gives only a shared link. The person still declares a home only in places on their own box, because each box with the prebuilt map holds every place itself. A small box or helper box then has no way to live in the community's places.",
+   "options": [
+    "Each box keeps its own places; a join only shares things",
+    "Approval hands the matching places to the community box, so people declare there",
+    "People on small and helper boxes declare on the community box; full boxes keep their own"
+   ],
+   "rec": "People on small and helper boxes declare on the community box; full boxes keep their own"
+  },
+  {
+   "q": "How should the prebuilt community map data be offered?",
+   "detail": "No ready download exists. It must be made without people and published somewhere with a stated size. A whole-world download may be too large for small boxes and slow connections.",
+   "options": [
+    "Whole world only",
+    "Whole world, or chosen countries",
+    "Chosen countries only, starting from where the person lives"
+   ],
+   "rec": "Whole world, or chosen countries"
+  },
+  {
+   "q": "Where should the search for community boxes look?",
+   "detail": "No search exists. The code has one public front door address, a list of boxes that sign directory entries, and a home network sweep that asks first. A public list shows which boxes host communities.",
+   "options": [
+    "Only the home network and typed addresses",
+    "The public front door list plus the home network",
+    "Only boxes already linked to boxes you know"
+   ],
+   "rec": "The public front door list plus the home network"
+  },
+  {
+   "q": "Should this box offer one shared sign-in app for Microsoft and Google?",
+   "detail": "Today each person must make their own app at Microsoft or Google before connecting a calendar. Most people will stop there. A shared app made once by the box owner would let everyone on the box connect with one tap. It also needs the box to be reachable from outside.",
+   "options": [
+    "Each person makes their own app",
+    "The owner makes one app for everyone on the box",
+    "Both: the owner's app by default, own app allowed"
+   ],
+   "rec": "Both: the owner's app by default, own app allowed"
+  },
+  {
+   "q": "When the first resident is confirmed, should the place wake up at once?",
+   "detail": "Today one confirmed resident wakes a place. It then gets a legislature, an election board and a real first election date. On a new home box, the owner alone would start a real election in their neighbourhood.",
+   "options": [
+    "Wake at once with one resident, with a clear warning",
+    "Wait until a set number of residents",
+    "Ask the owner on the founding rules page"
+   ],
+   "rec": "Wake at once with one resident, with a clear warning"
+  },
+  {
+   "q": "Who may make an account on a new box by default?",
+   "detail": "Today the default is open: anyone who can reach the box can make an account. The setting lives only in a config file and no page sets it. The flow will show it in the household step and on the defaults page. An owner who skips the household step keeps the default.",
+   "options": [
+    "Only people I invite",
+    "Anyone who can reach the box (today)",
+    "Nobody until I change it"
+   ],
+   "rec": "Only people I invite"
+  },
+  {
+   "q": "How many questions should the assistant ask in the getting-to-know step?",
+   "detail": "With no AI model the assistant follows a fixed list. Each answer is kept only when the person taps Keep. More questions teach more, but make the first run longer.",
+   "options": [
+    "Three: name, what you want help with, quiet hours",
+    "Five: add who lives with you and when your day starts",
+    "One open page where the person writes what they want kept"
+   ],
+   "rec": "Five: add who lives with you and when your day starts"
+  },
+  {
+   "q": "On a new box, should a declared home be confirmed at once?",
+   "detail": "Today a new box confirms a home only after the person checks in from home over 30 days. Until then the person cannot vote or stand, and the place cannot wake. Turning on instant confirmation lets the owner see the community work on the first day, but anyone could claim any home.",
+   "options": [
+    "Wait the 30 days, and show the days left on the Finish card",
+    "Confirm at once on every new box",
+    "Ask the owner on the founding rules page"
+   ],
+   "rec": "Ask the owner on the founding rules page"
+  }
+ ],
+ "variants": [
+  {
+   "who": "First person on a full home node",
+   "difference": "Walks S0 to S8. Chooses at S3.4 to host here, read from a linked box, or not now. Downloads or copies the community data at S4.1, or parks it. Sees owner steps: reach, programs, chat and calls, box defaults, founding rules, founding roles and channels, host for other boxes."
+  },
+  {
+   "who": "Later person on a box that is already set up",
+   "difference": "Arrives by invite link or /register. Takes S1.1, account, S1.5, S2 (accepted invitations skipped), S2.7, S8.4, own S5 connections, the S5.2a display PIN and S6.1. No box kind, reach, programs, map or founding steps. On a phone at a plain HTTP address, install, notifications and passkeys stay greyed until the owner sets up reach."
+  },
+  {
+   "who": "Satellite (Pi 3B helper, Pi 5 car box)",
+   "difference": "Picks satellite at S1.2 and types the main box address. S1.2 stores 'read from a linked box'; S3.4 is not shown. S2.5 pairing is required. Stage 4 offers only the map background. S8.4 declares on the main or community box (question 1). The installer prints the LAN address because the box has no screen. The car box pairs with the car layout and needs reach away from home."
+  },
+  {
+   "who": "Small board on a light install",
+   "difference": "Install picks the light set by itself. S1.2 stores 'read from a linked box'; S3.4 is not shown. Community hosting sleeps (the dormant page explains it). Stage 4 offers only the background and a countries-only download if question 2 allows it. Clocks are frozen, so places do not wake here. The Downloads card runs one lane."
+  },
+  {
+   "who": "Large host",
+   "difference": "Same steps. The Downloads card runs more lanes, derived from host cores. 'Build here' (Steps 2 to 4) is offered as a deeper branch."
+  },
+  {
+   "who": "Offline box",
+   "difference": "S0.0 cannot install Docker; the guide covers a copied package. S3.4 and S4.1 offer 'Not now', so the community part waits on the Finish card until a file or a linked box exists. S4.1 offers restoring a file or copying from a box on the home network. S4.2 offers a local file or none. Stage 5 shows only page 1, with install and notifications greyed (no secure address). Community search offers only the home network."
+  }
+ ],
+ "not_in_setup": [
+  "Step 5 Simulate and sandbox mode: developer and demo only, never on a fresh node (/setup/step/5).",
+  "Join as a read-only mirror: /setup/join; it copies a host, it does not join a community.",
+  "Authority hand-over of places: artisan federation:flip:export only, no page.",
+  "Federation console: /operator/federation.",
+  "Start scripts for other boxes (deploy package): GET /api/setup/deploy-package, on /setup/operator today.",
+  "Payments and pay buttons: /connections/payments.",
+  "Node mail server, domains and certificates: /settings/mail, /settings/domains.",
+  "Credential copies on linked boxes: /connections/homes.",
+  "Organization outside accounts: /organizations/{id}/accounts.",
+  "Node care, mesh health and two-node check: /settings/node-care, /settings/mesh-health, /settings/two-node-check.",
+  "Resource offers: /node/offers.",
+  "Import tools (shell only): /settings/import.",
+  "Change lab and coding agent brain: /node/lab/changes, /node/assistant/agent.",
+  "Maintenance commands and parity page: /node/commands, /node/parity.",
+  "Assistant modes, voices and tool switches: /settings/assistant-modes, /settings/assistant-voices, /settings/tools.",
+  "Voice print, wake words, voice sounds: /settings/voice-print, /settings/voice-sounds.",
+  "Display box drives and Bluetooth: /display/box.",
+  "Watches: /settings/watches.",
+  "Locked area, my data export, close account, sessions: /settings/locked-area, /settings/my-data, /connections/security.",
+  "Outside inbox and phone numbers: /outside, /outside/phone/numbers.",
+  "DNS zone file export and relays: /node/zone."
+ ],
+ "vm_test_plan": [
+  "Make a blank Debian or Ubuntu virtual machine with 4 cores, 8 GB memory and 60 GB disk, with no Docker. Take a snapshot.",
+  "Run get-started.sh with no flags. Check that it asks to install Docker, and that Yes installs Docker Engine and Compose v2 and continues. Restore the snapshot, answer No, and check it prints the guide address and stops cleanly.",
+  "With Docker installed, run get-started.sh. Expect no hand edit of .env. Check that .env holds a non-empty DB_PASSWORD and APP_KEY, every service reports up, and the script prints both http://localhost:PORT/setup and a http://<lan-ip>:PORT/setup address. Today this fails at docker-compose.yml:206; that failure is the first fix to prove.",
+  "From a second machine on the same network, open the printed LAN /setup address. Do the rest of the test from there.",
+  "Restore the snapshot and run get-started.sh --light. Check that the light set starts six services and the script prints a /setup address.",
+  "On the full install, check the order: language, box kind with the hardware line, account and box page, finish. Pick a language other than English and check that every later page and the stored user locale follow it.",
+  "Pick 'full'. After finish, check that household, organization and community pages all open (no 403), and that /workspace shows the Finish setting up card. Close the tab, sign in from a second browser, and check the card keeps its state.",
+  "Open the assistant step. With no model key, answer the questions and tap Keep on two. Ask 'what do you know about me' and check the two memories. Check /settings/memory and /settings/notifier quiet hours.",
+  "Household: check the household of one exists. Name it. Open the household page at localhost on the VM and make an invite link; check the link uses the LAN address and the page shows the localhost note. Open the link on a phone or the second machine, register a second account, and check the person is a member with the chosen role. Send a same-box join request and approve it; check a member row exists.",
+  "Check the registration line on the defaults page shows open when the household step was skipped. Change it and reload.",
+  "Organization card: start an organization and check it appears on /organizations/mine.",
+  "Community: check the simulation banner does not show on /civic. On the light VM, check S3.4 is not shown, 'read from a linked box' is stored, and the map wizard refuses.",
+  "On the full VM pick 'Not now' at S3.4. Check the Finish card holds the community part and nothing loops. Then return and pick 'Host here'.",
+  "Stage 4: start the prebuilt download for one small country. Check Step 0 and Step 1 were recorded with defaults and that the import stamps map acceptance. Halt it, restart the containers, resume it. Check the Downloads card shows elapsed time and an estimate, and that the flow moves on while it runs.",
+  "Stage 5: leave reach at 'Not now'. On the second machine at the plain LAN address, check the install and notification card is greyed with its reason. Pair the second machine as a display, set a display PIN, and check the picker on /display. Connect the public address lookup. Check that no Bluesky card is listed and that Mastodon is on the provider-app page.",
+  "Stage 6: check each default line matches the live setting by changing one on its page and reloading the defaults page.",
+  "Stage 7: switch on the file share with the VM's network range. Check the program request reaches the host runner and the share answers on port 445 from the host. Switch on chat and calls; check matrix:setup ran and the chat_server and call_server checks pass.",
+  "Stage 8: after the download ends, check S8.1 says the box counts only real people. Keep the founding rules, set a role card, then declare a home in the downloaded country. With instant residency off, check the page shows the 30-day window and the Finish card shows the days left. Restore a snapshot with CGA_RESIDENCY_INSTANT on, declare again, wait one clock minute and check the place shows an election board and a first election date.",
+  "Walk the three community pages with Back and Next. Check the journey shows done and an achievement appears.",
+  "Repeat steps 6 to 9 with a second VM picked as satellite, pairing with the first VM by address and digits. Check S3.4 is not shown and stage 4 offers only the map background."
+ ]
+}

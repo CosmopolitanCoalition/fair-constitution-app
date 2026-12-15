@@ -1,0 +1,764 @@
+[
+ {
+  "id": "W-0494",
+  "path": "/node",
+  "params": [],
+  "needs": "operator",
+  "where": "Main menu, My node. The section Community mode.",
+  "do": "Pick Simulation, then open Community from the main menu: a banner says This is a simulation. Pick Real community and open the same page: the banner is gone and simulated people are left out of lists.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0533",
+  "path": "/node",
+  "params": [],
+  "needs": "operator",
+  "where": "Main menu, My node. The section Kits on this box.",
+  "do": "Untick one kit, for example Household. Its menu entries go away and its pages say Switched off. Tick it again and they come back. Individual cannot be unticked.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0574",
+  "path": "/videos",
+  "params": [],
+  "needs": "none",
+  "where": "Main menu, Learn and help, Video library.",
+  "do": "The video list shows in under one second. Then open Messages in the chat dock at the bottom: it answers at once. The node reach document at /.well-known/cga-reach also answers in under one second.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0575",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "",
+  "no_page": "Runs on the host: a clean install and the job scheduler, watched for ten minutes. Nearest pages: My node shows every kit on, and /simworld shows whether a simulation runs."
+ },
+ {
+  "id": "W-0579",
+  "path": "/settings/tools",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Assistant tools.",
+  "do": "Open /node/assistant/tools: it sends you to Assistant tools. Open /node/assistant/surfaces: it sends you to Apps and devices. No page should hold only explanation.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0549",
+  "path": "/pair",
+  "params": [],
+  "needs": "none",
+  "where": "Open the address /pair on the new screen. It is not in a menu.",
+  "do": "The screen shows a short code. On your phone open Settings, Apps and devices, type the code under Pair a device and press Pair this device. The screen opens by itself. On the car screen the same code opens the car page /car.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0555",
+  "path": "/display/home",
+  "params": [],
+  "needs": "signed-in",
+  "where": "On the room display, open Display home.",
+  "do": "Press Apps to open the app launcher. Make a group under My tab groups. Type in a text box: the On-screen keyboard opens. Send an alert with Send alert and see it under Alerts. Use the Devices panel to switch a device.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0582",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Open the site in the TV browser. Or in the main menu set Layout of this screen to TV.",
+  "do": "Move through the page with the arrow keys only. Enter opens an item and Back closes it. Select a text box: the on-screen keyboard opens and you can type.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0583",
+  "path": "/connections/security",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Sign-in and security. The section Light or dark.",
+  "do": "Pick Light, Dark or Same as this device. Sign out and in again, and sign in on a second device: the choice stays. Then open each menu page in Light and check it is readable.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0584",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace. Then each page in the screen bar and the tiles.",
+  "do": "Open each personal page and press its buttons and fields. All buttons and fields look and act the same. Nothing should look out of place.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0585",
+  "path": "/node",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My node, and Settings home with each item in its list.",
+  "do": "Open each node page and each Settings page. Every button and field looks the same. The node pages share one frame with a menu that marks the page you are on.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0586",
+  "path": "/connections/security",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Sign-in and security. The section Light or dark.",
+  "do": "Pick Light and walk the pages, then pick Dark and walk them again. Each page is readable in both. No colour stays fixed when the theme changes.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0587",
+  "path": "/legislatures/{legislature_id}/districts",
+  "params": [
+   {
+    "name": "legislature_id",
+    "table": "legislatures",
+    "hint": "any legislature that has a district map"
+   }
+  ],
+  "needs": "none",
+  "where": "Main menu, Places, Legislatures and districts, then a legislature, then its district map.",
+  "do": "In the main menu set Layout of this screen to Phone, then Tablet, then TV. Each time only a map and a list show, with no editor. On Desktop the district editors show again.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0518",
+  "path": "/assistant-keys",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Assistant keys. The section Which model answers first.",
+  "do": "First store a model key under Settings, Keys and vault (/connections). The address /workspace/connections does not exist. Then set the order, press Save the order, open Assistant from the menu and ask a question: a real answer comes back.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0523",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "The Assistant button in the main menu opens the drawer on any page.",
+  "do": "With a model connected, type a question such as What is on today and press Send. A real answer comes back, not a placeholder.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0524",
+  "path": "/workspace/tasks",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Tasks. Then the Assistant button in the main menu.",
+  "do": "Open one task and open Assistant. Type Send a message to a named person: an approval card with Approve and Reject shows in the drawer. Press Speak and talk: your words appear in the box. Where the browser has no speech, Speak is hidden and you type.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0588",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "The Assistant button in the main menu.",
+  "do": "Type a question on a computer. Ask a spoken follow-up at the room display. Open Assistant on a phone: both turns show in one conversation, in order, marked spoken or typed.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0589",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace. The Continue card near the top.",
+  "do": "On one device open a note and start an edit. Sign in on a second device and open My workspace. A Continue card offers the same page, with Open and Dismiss.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0590",
+  "path": "/workspace/tasks",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Tasks.",
+  "do": "Sign in as the same person on two screens and open Tasks on both. Add a task on one. It appears on the other within a few seconds, with no reload.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0591",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "The Assistant button in the main menu. Pair the TV first in Settings, Apps and devices.",
+  "do": "Say or type: show my calendar on the TV. The TV opens the calendar. Then say: show my calendar. The device you asked from opens it. The page /workspace/devices (Home and TV) is for device control, not pairing.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0592",
+  "path": "/messages",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Messages.",
+  "do": "Start a message and leave it unsent. On a second device open Messages: the text is there with This is the text you started earlier. A ballot ranking or a key value typed on one device is never on the second.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0593",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Sign in. The page that opens is the home page.",
+  "do": "After sign-in on a phone, a computer and the TV, the same home page opens. Open / while signed in: it sends you to /workspace. Today at /civic still opens as its own page.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0594",
+  "path": "/workspace/media",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Media.",
+  "do": "Play a film to the middle and stop. Open it on a second device: it offers Resume from the time you stopped. Dismiss an alert on Display home on one device: it is gone on the other.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0517",
+  "path": "/settings/memory",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Memory.",
+  "do": "Under Add a memory type a note and press Add. It shows under What the assistant remembers. Use Edit and Delete on it. Ask the assistant about it and it recalls the note.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0522",
+  "path": "/settings/tools",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Assistant tools. The section Shared stores you manage, for a household head or an organization officer.",
+  "do": "Under After a person leaves pick Their access ends at once, They can still read what was there when they left, or Sealed until you release it. Save the rules. Remove a member and check what their assistant can still read.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0525",
+  "path": "/settings/tools",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Assistant tools.",
+  "do": "Under Set the switches for pick My own assistant, a household display, or Everyone on this node. Switch a tool off, reload: the switch stays off and the assistant no longer uses that tool.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0552",
+  "path": "/node/commands",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings, Maintenance. It is in the operator part of the Settings list.",
+  "do": "An action marked Reads only runs with Run now. An action marked Changes something waits under Approve this action until you press Approve and run. Each run shows under Record.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0557",
+  "path": "/workspace/routines",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Routines.",
+  "do": "Under Make a routine add steps with Add a step and press Save the routine. Run it with Run now, or set a time under Start by itself. Say a task command to the assistant, such as Add a task buy milk.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0566",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "The Assistant button in the main menu. Connect a model that reads pictures first, in Settings, Connected accounts.",
+  "do": "Press Show my screen in the drawer, then Share my screen or Share only this page. The assistant describes what is on the screen. A picture you chose to keep is under Kept screen pictures.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0596",
+  "path": "/civic",
+  "params": [],
+  "needs": "resident",
+  "where": "Main menu, Today. Then the Assistant button in the main menu.",
+  "do": "Type: What can I file. The list matches your roles. Then type File the form with a form name from that list. An approval card shows every field. Approve it and find the filing under Public records.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0597",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "The Assistant button in the main menu, on a phone, a computer and the TV.",
+  "do": "Type or say: Open my tasks. The Tasks page opens on each device. Switch a kit off on My node, then ask for one of its pages: the assistant says that part is switched off.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0598",
+  "path": "/elections/{election}",
+  "params": [
+   {
+    "name": "election",
+    "table": "elections",
+    "hint": "any election of a place with data"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Main menu, the place's elections, then one election. Then the Assistant button.",
+  "do": "With a model connected, ask: What is this? The assistant names the election. Ask for an act on it, such as save this to my notes: the approval card names that election. Repeat on a race, bill, petition, case, organization and place.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0599",
+  "path": "/civic",
+  "params": [],
+  "needs": "resident",
+  "where": "Main menu, Today. Then the Assistant button in the main menu.",
+  "do": "Ask in turn: Which elections are open. Who represents me. Bill status. Next meeting. My cases. My balance. Each answer matches its own page, for example the wallet at /economy/wallet.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0600",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "The Assistant button in the main menu.",
+  "do": "Ask in turn: Invite a person to my household. Send a message to a person. Write a post. Change my setting. Turn on a device. Each act shows an approval card. Press Approve and check that it happened.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0601",
+  "path": "/workspace/routines",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Routines.",
+  "do": "Make a routine with one step Use a tool of the assistant for a personal tool and one for a community read tool. Run it with Run now and by a time under Start by itself. A step that changes something waits under This routine waits for you until you press Approve this step.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0602",
+  "path": "/elections/{election}/ranked-ballot",
+  "params": [
+   {
+    "name": "election",
+    "table": "elections",
+    "hint": "an election in its ranked ballot phase where the signed-in person lives"
+   }
+  ],
+  "needs": "resident",
+  "where": "Main menu, the place's elections, an election in its ranked phase. Then the Assistant button.",
+  "do": "Type: Cast my ballot, then your ranking with names in order. A ballot card shows the race and every choice. Approve it: the ballot is cast with that ranking. The ranking is not kept in the conversation.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0504",
+  "path": "/settings/audience",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Who sees what.",
+  "do": "Under Your kinds of things pick who sees Notes, Tasks, Calendar details, Free and busy times and Contacts. The choices are a household, an organization, people you choose, the community and everyone. Save. Nothing is shared until you choose.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0527",
+  "path": "/connections/services",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Connected accounts.",
+  "do": "Pick one service and press Guided setup. Follow its steps with a real account, put the key in the vault, then press Check. The service shows Connected.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0568",
+  "path": "/connections/services",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Connected accounts. Then My workspace, Inbox.",
+  "do": "Press Connect account for Microsoft or Google and sign in with a real account. Open Inbox at /workspace/inbox: the newest mail shows. Write a draft reply.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0603",
+  "path": "/organizations/{organization}",
+  "params": [
+   {
+    "name": "organization",
+    "table": "organizations",
+    "hint": "an organization the signed-in person is an officer of"
+   }
+  ],
+  "needs": "officer of an organization",
+  "where": "Main menu, Organizations, then the organization. The section What this organization owns.",
+  "do": "Add a calendar, a task list, a note, a file and a media library with Add. Sign in as a member: they show. Sign in as a person who left: they are gone. A sub-organization shows its own set.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0604",
+  "path": "/labels",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Labels, tags and projects.",
+  "do": "Make a label with Make a new one. Use Add a label on a note, a contact, a task, a mail and a film. In each list use Show only and pick the label: only labelled items show. A project page shows all five kinds together.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0605",
+  "path": "/workspace/notes",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Notes. Also Contacts and Media.",
+  "do": "Use Change this list to make two folders. Use Move to on a note. Switch Folder between one folder and All. Do the same with Contact book on Contacts and Library on Media.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0606",
+  "path": "/connections/services",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Connected accounts.",
+  "do": "Connect one test account of a provider. Under Add another account give a name and press Add account, then sign in with the second account. Mail, calendar and contacts show which account each item came from. Remove this account on one: the other still works.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0607",
+  "path": "/settings/locked-area",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Locked area. Lock an item with Lock on the Notes page.",
+  "do": "Lock a note on Notes. Under Ways to unlock set a PIN with Set the PIN. Unlock with each way the device offers. Leave it idle: it closes. On a shared TV it says the locked area never opens there. Locking a whole folder is not built yet.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0608",
+  "path": "/workspace/notes",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Notes. Then the room display and the shared TV.",
+  "do": "Put a known word in a note and press Lock. Ask the room display and the shared TV about that word: no answer uses it. Unlock on your own device and ask again: the answer may use it.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0609",
+  "path": "/settings/locked-area",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Locked area. Then the shared TV, the guest display, search and notifications.",
+  "do": "Lock an item. Check by hand that it does not show on the shared TV, on the Guest display at /display/guest, in search, in a notification or in an assistant answer. The automated leak test set runs on the host.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0493",
+  "path": "/household",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Household.",
+  "do": "Under How this household decides pick a rule. Under When the head cannot go on name a successor. Under Files press Add a file. Under Business tools tick This household runs a business. Each one shows on the page.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0511",
+  "path": "/node/backups",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings, Backups. It is in the operator part of the Settings list.",
+  "do": "Restart the scheduler on the box first. Under Second place for backups pick the second box and press Save the second place. Wait for one hourly delivery: it shows on the page.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0513",
+  "path": "/node/backups",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings, Backups. The section Whole database.",
+  "do": "Read the state of the whole database backup. It has never run. The operator picks one of the four options after a trial on the small chat database.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0519",
+  "path": "/node/assistant/shared",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings, Assistant for everyone. Then a new account opens Meet your assistant.",
+  "do": "Under The node's model enter the provider key and press Save. Create a new account and sign in: Meet your assistant at /node/assistant/start greets you. Use Try one request and press Ask.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0526",
+  "path": "/node/bundles",
+  "params": [],
+  "needs": "operator",
+  "where": "Main menu, My node, Tools to add.",
+  "do": "Press Add this bundle on one bundle. Under Programs this node runs press Start, then Check now: health, memory and disk show as measured. Press Remove this bundle: it stops and its data stays.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0539",
+  "path": "/node/reach",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings, Reach from outside. It is in the operator part of the Settings list.",
+  "do": "Follow Step 1 to Step 4. Make the tunnel in your Cloudflare account, paste the Tunnel token and press Save. Start the tunnel on the box. Open the node from a phone away from home: it asks you to sign in.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0610",
+  "path": "/settings/runs-where",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, What runs where. The section Map data.",
+  "do": "The section lists three sources in order: 1. This box, 2. A node you are linked to, then the official public sources. With a linked node that holds a map, ask for the copy from that node. The first run at /setup/personal does not ask for a map folder.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0611",
+  "path": "/setup/flow",
+  "params": [],
+  "needs": "operator",
+  "where": "Open the address /setup/flow. It is not in a menu.",
+  "do": "Under Check the places review the geography. Press Lock the places. Press Make the district maps and watch the progress until the maps show. After the lock no control changes the places.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0612",
+  "path": "/setup/personal",
+  "params": [],
+  "needs": "none",
+  "where": "On a fresh node the first run opens by itself.",
+  "do": "Finish the first run. In Name other nodes see keep or change the name. Then open /.well-known/cga-reach on that node: it shows the chosen name.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0613",
+  "path": "/node/reach",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings, Reach from outside.",
+  "do": "Under Step 2. Save the address and the token here save the outside address. Open /.well-known/cga-reach: it gives that address. A linked second node sends its next delivery to it.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0614",
+  "path": "/node/sharing",
+  "params": [],
+  "needs": "operator",
+  "where": "Main menu, My node, Links and peers. The section Connect to another node.",
+  "do": "Press Switch on links to other nodes if asked. Under Address of the other node enter the second machine and press Connect. Compare The numbers to compare on both screens, press The numbers match on both. The link shows as approved on both.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0615",
+  "path": "/settings/join-approval",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Who may join.",
+  "do": "From the second machine ask to join a household with Ask to join on Links and peers. Approve it under the household's rule on Links and peers. Then set Accept at once for that household: the next node joins with no approval.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0616",
+  "path": "/learn/guides",
+  "params": [],
+  "needs": "none",
+  "where": "Main menu, Learn and help, then the guide Your own node: a guide for a new owner.",
+  "do": "Give the guide and a fresh computer to a person new to the project. They install a node and link it to the demo box with the guide only. File each step they could not do.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0497",
+  "path": "/node/zone",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings, Names of this box. It is in the operator part of the Settings list.",
+  "do": "Read What the list says. Under Give the list to a name server copy the file for your own name server. With a domain and a name server serving it, look up a household name.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0498",
+  "path": "/settings/domains",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Addresses and domains.",
+  "do": "Under Add a domain enter a domain and press Add the domain. Add the TXT record shown and press Check. Under Boxes that host this domain press Allow this box. A certificate is not requested yet.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0506",
+  "path": "/node/sharing",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My node, Links and peers. The sections What this node offers and Relationships.",
+  "do": "Under Make a new offer set storage, compute or bandwidth with limits and press Make the offer. Read What this node uses from others and the Relationships chart. Under Community resources and limits set the community targets.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0530",
+  "path": "/assistant-keys",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Assistant keys. The section Share a key.",
+  "do": "As a body that owns a real model key, fill in the key and limits and press Share the key. Under Share a key with another node press Share with this node. From the second node send one question through it: only counts show.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0541",
+  "path": "/posts",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Posts.",
+  "do": "Under Write a post pick a choice in Who reads this and press Post. Do this for each choice. Check on the household node and the community node who sees each post.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0548",
+  "path": "/settings/notifications",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Notifications. Install first with Install the app on Apps and devices.",
+  "do": "On the phone install the app, then press Turn on notifications here. From another account send a message and place a call: the phone shows a notification for each.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0619",
+  "path": "/settings/mesh-health",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings, Mesh health.",
+  "do": "Each linked node shows with its last contact. Stop the second box: deliveries show under Messages that wait. Start it again and press Retry this node or Retry all: they are delivered.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0492",
+  "path": "/settings/relationships",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Relationships.",
+  "do": "Under Invite a person enter an email, pick or type the relationship and press Send invite. When they say yes, the relationship shows under Your ties and on their membership.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0510",
+  "path": "/settings/interfaces",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Apps and devices.",
+  "do": "Under Pair a device type the short code shown on a real speaker or screen, press Find the device, then Pair this device. It shows under Paired devices. Press Remove: it leaves the list.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0532",
+  "path": "/settings/interfaces",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Apps and devices. The sections Pair a device and Ways to reach your assistant.",
+  "do": "Pair a screen and a speaker and pick What the device may do. Read Ways to reach your assistant. Ask to show a page: it opens on one screen only.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0538",
+  "path": "/settings/voice-print",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Your voice. Then the room display at /display.",
+  "do": "Press Teach my voice and follow the room speaker. Speak at the display: it knows you, or asks who you are. Pick the guest on the display: the guest sees nothing private.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0547",
+  "path": "/outside",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, People outside the mesh.",
+  "do": "Store the Twilio credential under Keys and vault, then add a number under Phone numbers. Reach a person by email and by text from the same list. Replies wait for approval.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0551",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "",
+  "no_page": "Voice only. The voice program runs on the host and the operator copies and restarts it there. Nearest page: Box health at /node/health shows Speech accuracy."
+ },
+ {
+  "id": "W-0554",
+  "path": "/workspace/media",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Media. Also Settings, Sound and speakers.",
+  "do": "Play a film, pick the Sound language and press Full screen. On Sound and speakers pick the Sonos under Sound plays on. Ask by voice for music: it plays on the Sonos.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0556",
+  "path": "/workspace/inbox",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Inbox. Also Texts at /workspace/texts.",
+  "do": "Connect a mailbox and a Twilio account first. Ask the assistant to read your mail: it reads it aloud. Dictate a text reply and send it with the button.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0560",
+  "path": "/household",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Household. The section Rooms.",
+  "do": "Press Add room for two rooms. Pair a screen and a microphone in each on Apps and devices and put each in its room. Speak in each room: the answer shows on that room's screen.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0561",
+  "path": "/connections/services",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Connected accounts. The Guided setup button on each service.",
+  "do": "A new person picks a service and presses Guided setup. They follow the steps with their own account and press Check. Note each step where they needed help.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0562",
+  "path": "/household",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Household. The section Rooms.",
+  "do": "With a real TV and Sonos in a room, say the wake word. The TV gets quieter while the assistant listens and returns after. Set Rules for this room and press Save.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0563",
+  "path": "/household",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, Household. The section Rooms.",
+  "do": "Put two microphones in one home. Say the wake word so both hear it. Only one answer comes.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0621",
+  "path": "/workspace/music",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Music.",
+  "do": "Under Find music search a track. Under Playlists press Make playlist and add the track. Add the kitchen under Rooms. Say: Play my playlist in the kitchen. The kitchen speaker plays it.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0622",
+  "path": "/outside",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings, People outside the mesh. The section Phone numbers.",
+  "do": "Store the Twilio credential under Keys and vault. Press Add a Twilio number. Call and text from a conversation, and receive both. Under Call rules press Add a rule with Forward to another number and call again: the call follows it.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0623",
+  "path": "/workspace/timers",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Main menu, My workspace, Timers and alarms.",
+  "do": "Say or type: set a ten minute timer. It counts down on the TV and on your phone and rings on both. A timer of a second person is separate. You can also use Start a timer on the page.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0624",
+  "path": "/household",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Open the main menu. The household entry and one entry per organization are listed there.",
+  "do": "Open the household entry: it opens /household with its calendar, tasks, files and members. Open each organization entry: it opens that organization's page. My organizations at /organizations/mine lists all of them.",
+  "no_page": ""
+ }
+]

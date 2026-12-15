@@ -1,0 +1,67 @@
+[
+ {
+  "id": "W-0700",
+  "title": "Public endorsement of a bill, a law, a referendum, a petition and a chamber vote",
+  "st": "new",
+  "u": "/legislatures/9297cde0-e042-4b30-9442-4a2a12576c96/bills",
+  "note": "",
+  "needs": "",
+  "where": "Open any bill from the list. The Endorsements section is on the bill page.",
+  "do": "Press Endorse. Your name shows in the list. Press Withdraw and it leaves the list. The same section is on a petition page, and inside each referendum question and each vote of a session.",
+  "no": "",
+  "rem": "A law has no page of its own, so its endorsements show on the page of the bill it came from. Only the agent of an organization can endorse for it. Board decisions of organizations cannot be endorsed. The assistant cannot endorse a bill yet. You have not walked it.",
+  "area": "Community"
+ },
+ {
+  "id": "W-0701",
+  "title": "Committee seats keep the proportion of the two chambers",
+  "st": "new",
+  "u": "/legislatures/9297cde0-e042-4b30-9442-4a2a12576c96/committees",
+  "note": "",
+  "needs": "",
+  "where": "The committees page of the North Carolina legislature.",
+  "do": "Read the line on a committee that states its split between district members and panel members, and the two chamber counts it came from. Committees made before today say the counts were not recorded.",
+  "no": "",
+  "rem": "An older check still requires one seat for each chamber on a committee of 2 or more, so a small committee where one chamber rounds to no seat is refused. That waits for your answer to the rubric question committee-zero-side. Existing committees keep their seats until the next assignment run. You have not walked it.",
+  "area": "Community"
+ },
+ {
+  "id": "W-0716",
+  "title": "Age of majority and consent as an amendable setting",
+  "st": "new",
+  "u": "/jurisdictions/usa-2-north-carolina/powers",
+  "note": "",
+  "needs": "",
+  "where": "The age of majority part of the powers page.",
+  "do": "It states the default of 18 and that an act of the place changes it. No range of 16 to 21 shows.",
+  "no": "",
+  "rem": "You have not walked it.",
+  "area": "Community"
+ },
+ {
+  "id": "W-0749",
+  "title": "An article published to a community",
+  "st": "new",
+  "u": "/settings/articles",
+  "note": "",
+  "needs": "",
+  "where": "Write or open an article, then choose a community as the audience.",
+  "do": "The page warns that the article cannot be edited or unpublished after. Confirm. The edit and unpublish controls are gone for it, and it shows in the public square of that community. Use a test article.",
+  "no": "",
+  "rem": "You have not seen it on a screen. No mail has been sent through a real mail server. An article of an organization cannot go to a community. If the mail line stops during a send, the remaining mail is not resumed.",
+  "area": "Settings"
+ },
+ {
+  "id": "W-0723",
+  "title": "Box kind: full node or satellite node",
+  "st": "new",
+  "u": "/node/kind",
+  "note": "",
+  "needs": "",
+  "where": "My node, then Box kind and main node.",
+  "do": "The page shows that this box is a full node and lists what a satellite runs. Do not switch Defiant to satellite. The join and the catch-up need a second box.",
+  "no": "",
+  "rem": "A satellite does not copy notes yet, only calendar and tasks. Media from the main node is a read grant only; no player streams across nodes yet. A join that is accepted automatically sets no grants. Sync starts only from the satellite. Only two real boxes can prove the network, the car out of reach and back, and the voice engines on a small board.",
+  "area": "This node"
+ }
+]

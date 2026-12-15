@@ -1,0 +1,1540 @@
+[
+ {
+  "topic": "guest-calls",
+  "exists_today": [
+   "A person with no account can READ public rooms. These GET routes drop the auth gate: /rooms, /rooms/chamber/{id}, /rooms/court/{id}, /rooms/board/{id}, /rooms/committee/{id}, /rooms/institution/{type}/{id} (E:\\fair-constitution-app\\routes\\web.php lines 2677-2722). They see the seating, the last 30 chat messages, the speaking queue and the record link (app/Http/Controllers/Rooms/InstitutionRoomController.php page(), LiveRoomController.php committee()).",
+   "A person with no account can NOT join any call. Every token route needs a signed-in user: /civic/matrix/call-token, /civic/matrix/voice-reach, /civic/matrix/private-call-token (routes/web.php 3073-3090, inside the auth group) and /rooms/board/{id}/call-token (BoardRoomAccess::assertMayJoin). The page hides the call: Rooms/Institution.vue line 70 shows 'Sign in to join its voice and video conversation'; Legislature/LiveCivicRoom.vue line 109 mounts the call only when voice.myUserId is set, and line 159 says 'Sign in to join the hearing's call'.",
+   "A person with no account can NOT chat or raise a hand. The POST handlers refuse a null user: InstitutionRoomController::postDiscussion (abort_unless user, 403), LiveRoomController::messages and raiseHand (403), RoomParticipantController::participants (403). RoomFloorService::view sets canRequest only when a viewer exists.",
+   "A private board room refuses a person with no account outright (BoardRoomAccess::allows needs a seated holder; InstitutionRoomController::board calls assertMayJoin when the board is not public). A private group room (/civic/rooms/{space}) is inside the auth group; a signed-in non-member sees a locked stub (PrivateRoomController::show).",
+   "A person with no account can watch a broadcast of a room at /live/{id} (routes/web.php 739, public). This is one-way video. It is not a seat in the call.",
+   "The share link exists but it is a sign-up door. GET /i/{token} is public (InviteController::land). For a guest it renders Invite/Landing.vue with three buttons: 'Sign up & join', 'Log in', 'Look around first'. For a private room the text says 'Create an account and you're in'. Invite kinds are call, commons, proceeding, space, household, person (app/Models/Invite.php 21-28). No kind admits a person with no account.",
+   "Tokens are already narrow. LiveKitTokenService::mintJwt signs one room, roomJoin, canPublish and canSubscribe, no admin and no recording right, default 1 hour, ceiling 6 hours. mintAccessToken(identity, room, ttl) mints for an identity that the caller already authorized. The identity is always a Matrix handle of a user row (matrix_identities.user_id is NOT NULL in database/schema/pgsql-schema.sql).",
+   "The roster already has the word guest. RoomParticipantRoster::forInstitution returns role 'guest' for a connected handle that holds no office, and Rooms/Institution.vue line 47 adds unknown handles with role 'guest'. Today that means a signed-in person with no seat.",
+   "No code removes a person from a live call. No LiveKit server call (remove participant, mute) exists in app/ or resources/js. MatrixClientService has kick() for the text room only. The speaking queue (LiveFloorService) is cache state keyed by handle, with a 200-entry cap and a 6 hour life.",
+   "The shared display guest mode is a session flag, not a user row (app/Support/DisplaySession.php: display.mode = 'guest'; DisplayController guest, guestData, leaveGuest). A guest there reads what the household shares and saves nothing. This is the pattern to copy for a guest in a call."
+  ],
+  "design": [
+   {
+    "step": "1. The host shares a guest link",
+    "person_sees": "In a live room the host taps 'Invite a guest'. The panel shows a short link and a QR code. One line reads: 'People who open this link join without an account.' The host picks how long the link works (this call only, 24 hours, 7 days) and may switch on 'I admit each guest'. For a private room that switch is always on and cannot be turned off. The host can cancel the link at any time.",
+    "choices": [
+     "this call only",
+     "24 hours",
+     "7 days",
+     "admit each guest: on or off (always on for a private room)"
+    ],
+    "uses_existing": "The /i/{code} short link, the per-address miss lockout, expires_at, max_uses and revoked_at on invites (InviteController::land, InviteService::mint, app/Models/Invite.php). The reach address rule from the setup design (links never use localhost).",
+    "to_build": "A new invite kind 'guest_call' in Invite and InviteService::resolveDestination. Who may mint: for a public room any signed-in person who may join it (PublicVoiceRoomAccess::assertMayJoin); for a private group room a member (the same check as spaceDestination); for a private board a seated member (BoardRoomAccess::allows). An 'Invite a guest' panel component used by Rooms/Institution.vue, Legislature/LiveCivicRoom.vue and Civic/PrivateRoom.vue."
+   },
+   {
+    "step": "2. The guest opens the link: the join page",
+    "person_sees": "One page, no shell. Heading: the room name and who invited them. One large line: 'No account needed.' One field: 'Your name'. One large button: 'Join the call'. Below it, small: 'Want an account? You can make one now or after the call.' with a 'Create an account' link. A microphone and camera check with both off at the start. A short line states what a guest may do and may not do. For a recorded public proceeding a line states: 'This meeting is public and may be recorded. Your name is shown as a guest.'",
+    "choices": [
+     "Join the call (name only)",
+     "Create an account first",
+     "Log in"
+    ],
+    "uses_existing": "Invite/Landing.vue as the page to extend (it already receives invite and preview). The /continue route and url.intended carry the destination across sign-up.",
+    "to_build": "A guest branch in InviteController::land for kind guest_call that renders the join form in place of the sign-up buttons. POST /i/{token}/guest (public, throttled) that validates the name (1 to 40 characters, no links), creates a guest seat row and writes its id into the session (keys guest_call.*, the DisplaySession pattern). No users row is made. New page resources/js/Pages/Invite/GuestJoin.vue, or a section of Landing.vue. Translation keys for 76 languages."
+   },
+   {
+    "step": "3. Waiting for the host (when admit is on)",
+    "person_sees": "'The host will let you in.' with the room name. The page checks every few seconds. If the host refuses: 'The host did not admit you.' with the offer to make an account. The host sees a 'Waiting' list with each guest name and two buttons: Admit, Refuse.",
+    "choices": [
+     "host: Admit",
+     "host: Refuse"
+    ],
+    "uses_existing": "The poll-first pattern of the room pages (useLiveRoom re-requests props; no push).",
+    "to_build": "Seat states waiting, admitted, refused, removed, left. GET /guest-call/seat (state for the guest). POST /rooms/guests/{seat}/admit and /refuse for the host. The host is: the presider of a public body room (RoomFloorService::access presider), the owner of a private group room (SocialSpace owner_user_id), the chair of a board, or the person who made the link."
+   },
+   {
+    "step": "4. In the call: what a guest may do",
+    "person_sees": "The same room page, with a 'Guest' tag next to their name. Hear and see: yes. Speak and camera: yes. Text chat: yes, shown as 'Name (guest)'. Raise hand: yes. A bar at the top stays visible: 'You are a guest. No account needed. Create an account to vote, file forms and keep your history.' In a formal public proceeding the microphone opens when the presider recognizes the raised hand, if the owner picks that rule (question 2).",
+    "uses_existing": "LiveKitTokenService::mintAccessToken for the join grant. LiveFloorService::raiseHand takes any handle string, so a guest handle works with no change. RoomParticipantRoster already labels an unknown handle 'guest'. MatrixClientService::sendMessage for chat.",
+    "to_build": "LiveKitTokenService::mintGuest(identity, displayName, room, canPublish, ttl): identity '@g-<random>:<server>' (it passes the roster handle pattern), the typed name plus a guest mark in the name claim, metadata kind=guest. POST /guest-call/token, /guest-call/hand, /guest-call/message, each gated on the session seat being admitted and bound to that one room. Chat is sent by the node's own Matrix sender with the guest name in the body, because a guest has no Matrix identity row. The call components (resources/js/lib/callSession.js, composables/useVoiceRoom.js, Components/Civic/Room) must accept a guest token url in place of myMxid and myUserId."
+   },
+   {
+    "step": "5. What a guest may not do",
+    "person_sees": "Vote, cast, testify, file any form, send a direct message, start a broadcast, invite others and open other pages that need an account all show one plain line: 'This needs an account.' with the 'Create an account' link. A guest link opens one room only. A private room never opens without the host's Admit.",
+    "uses_existing": "All form and vote routes already need a user (the auth group; ConstitutionalEngine role gates). Testimony stays residency-gated (HallsController::fileTestimony, MatrixCommonsController::fileTestimony). Broadcast start needs a user (routes/web.php 707).",
+    "to_build": "No new gate on forms. The guest session is not a login, so every existing gate holds. A pin test that a guest session gets 401 or 403 on a vote, a form, a private room it was not admitted to and a second room."
+   },
+   {
+    "step": "6. Host controls during the call",
+    "person_sees": "Next to each guest: 'Remove'. One switch for the room: 'Stop new guests'. One button: 'Remove all guests'. A removed guest sees: 'The host ended your visit.' The same link does not let that browser back in.",
+    "choices": [
+     "Remove one guest",
+     "Stop new guests",
+     "Remove all guests",
+     "Cancel the link"
+    ],
+    "uses_existing": "Invite revoked_at closes the link. LiveFloorService::lowerHand clears the hand.",
+    "to_build": "app/Services/Rooms/LiveKitRoomAdmin.php: a server call to the LiveKit room service (remove participant, mute a track), signed with a short admin grant from the same key. Nothing like it exists today, and a LiveKit token only limits the moment of joining, so removal must be a server call. Routes POST /rooms/guests/{seat}/remove, /rooms/guests/stop, /rooms/guests/remove-all. Host controls in the room components."
+   },
+   {
+    "step": "7. How the guest token is limited and expires",
+    "person_sees": "Nothing extra. If the visit runs past its time the page asks for a fresh pass silently while the seat is still admitted. When the meeting closes or the link is cancelled the guest sees: 'This call has ended.'",
+    "uses_existing": "The 60 second floor and 6 hour ceiling in LiveKitTokenService. The room validity checks (validRoom, validMeetingRoom: public, not encrypted, not tombstoned).",
+    "to_build": "Guest tokens: one room, join only, no admin, no recording, life 15 minutes, renewed by the page from the session seat. The seat ends when the invite expires or is cancelled, when the host removes it, or when the proceeding closes (CommitteeMeeting status, Legislature dissolved, CourtCase terminal). A scheduled sweep marks old seats 'left'. Encrypted rooms never take a guest."
+   },
+   {
+    "step": "8. Abuse limits",
+    "person_sees": "A person who tries too often sees: 'Too many tries. Wait a few minutes.' A full room shows: 'This call has no more guest places.'",
+    "uses_existing": "throttle middleware and the invite miss lockout (20 misses in 600 seconds per address). SecretTries records wrong codes for the operator. HostCapacity for sizes derived from the host.",
+    "to_build": "Throttle on the join, token, hand and message routes. One seat per browser session per link. A cap on guests per room derived from the host (HostCapacity), which the operator may lower. Chat rate limit per seat and a 2,000 character cap. Name filter (length, no links, no name equal to a seated officer's public name). Each seat stores a salted hash of the address for the lockout, not the address. Guests get no screen share at first. The operator page lists live guest seats."
+   },
+   {
+    "step": "9. What the record shows",
+    "person_sees": "In a public proceeding the seating and the recording show 'Name (guest)'. The official record (votes, sealed testimony, minutes) holds no guest act, because a guest files nothing. The minutes may state a count: 'Guests present: 3'. Guest chat stays in the informal discussion, marked guest.",
+    "uses_existing": "The durable record is the audit chain and public_records, written only by forms (LiveRoomController::recordRows). The floor queue is cache only and is not a record (LiveFloorService).",
+    "to_build": "The guest label in PublicRoomNames::forHandles (resolve '@g-' handles from the seat table, name plus guest mark, never an account name). An optional guest count in the draft minutes (SessionMinutesController)."
+   },
+   {
+    "step": "10. A guest registers during the call and keeps the seat",
+    "person_sees": "The guest taps 'Create an account' in the top bar. The form opens in a panel over the call. The call keeps running. After sign-up the tag 'Guest' goes away, the name stays in the same place, a raised hand stays in the queue, and the page says: 'You have an account now. You are still in the call.' Vote and form buttons appear only if the person's role allows them. After the call ends the guest sees one last page: 'Thanks for joining. Want an account?' with Yes and No thanks.",
+    "uses_existing": "Auth/Register already adapts its name field when an invite is in flight. InviteService::consume records the invite against the new user. MatrixIdentityProvisioner::ensureFor makes the person's own handle.",
+    "to_build": "On registration with a live guest seat: write user_id on the seat and keep the session seat. The call identity stays the guest handle until the call ends, so the media connection never drops. PublicRoomNames and RoomParticipantRoster resolve that handle to the new account from the seat row. On the next call the person joins under their own handle. An inline register panel component for the room pages, with the typed guest name prefilled. An after-call page."
+   }
+  ],
+  "to_build": [
+   {
+    "item": "Guest seat table and model: id, invite_id, room (matrix_room_id plus entity type and id), display name, guest handle, state, admitted_by, address hash, user_id (null until the guest registers), expires_at. A real-dated migration.",
+    "size": "S",
+    "files": "database/migrations/2026_12_xx_create_guest_call_seats.php, app/Models/GuestCallSeat.php"
+   },
+   {
+    "item": "Invite kind guest_call: mint rules per room type, the admit switch, the forced admit for private rooms, link life choices.",
+    "size": "S",
+    "files": "app/Models/Invite.php, app/Services/Invites/InviteService.php, app/Http/Controllers/Invites/InviteController.php"
+   },
+   {
+    "item": "Guest call service and session helper: join, state, admit, refuse, remove, stop new guests, expiry sweep, link to a new account.",
+    "size": "M",
+    "files": "app/Services/Rooms/GuestCalls.php, app/Support/GuestCallSession.php, routes/console.php (sweep)"
+   },
+   {
+    "item": "Guest routes and controller: public POST /i/{token}/guest, GET /guest-call/seat, POST /guest-call/token, /guest-call/hand, /guest-call/message; host routes under auth for admit, refuse, remove, stop, remove-all. All throttled.",
+    "size": "M",
+    "files": "app/Http/Controllers/Rooms/GuestCallController.php, app/Http/Controllers/Rooms/GuestHostController.php, routes/web.php"
+   },
+   {
+    "item": "Guest token mint: one room, 15 minute life, guest name and mark, publish right as a parameter.",
+    "size": "S",
+    "files": "app/Services/Matrix/LiveKitTokenService.php"
+   },
+   {
+    "item": "LiveKit room admin calls (remove participant, mute). None exist today.",
+    "size": "M",
+    "files": "app/Services/Rooms/LiveKitRoomAdmin.php, config/matrix.php"
+   },
+   {
+    "item": "Guest names in the roster and chat: resolve guest handles from the seat table; resolve to the account after registration.",
+    "size": "S",
+    "files": "app/Services/Rooms/PublicRoomNames.php, app/Services/Rooms/RoomParticipantRoster.php"
+   },
+   {
+    "item": "Guest hand and chat on the existing floor and discussion: accept an admitted guest seat in place of a user.",
+    "size": "S",
+    "files": "app/Services/Rooms/RoomFloorService.php, app/Http/Controllers/Rooms/LiveRoomController.php, app/Http/Controllers/Rooms/InstitutionRoomController.php, app/Services/Matrix/MatrixClientService.php (send as the node with a guest label)"
+   },
+   {
+    "item": "Join page: name field, the 'No account needed' line, device check, waiting state, account offer, after-call page.",
+    "size": "M",
+    "files": "resources/js/Pages/Invite/Landing.vue, resources/js/Pages/Invite/GuestJoin.vue, resources/js/Pages/Invite/GuestAfter.vue"
+   },
+   {
+    "item": "Call client accepts a guest: token from /guest-call/token, no myMxid or myUserId needed, guest bar, disabled actions with 'This needs an account'.",
+    "size": "M",
+    "files": "resources/js/lib/callSession.js, resources/js/composables/useVoiceRoom.js, resources/js/Components/Civic/Room/*, resources/js/Pages/Rooms/Institution.vue, resources/js/Pages/Legislature/LiveCivicRoom.vue, resources/js/Pages/Civic/PrivateRoom.vue"
+   },
+   {
+    "item": "Host panel: Invite a guest (link, QR, life, admit switch), Waiting list, Remove, Stop new guests, Remove all.",
+    "size": "M",
+    "files": "resources/js/Components/Civic/Room/GuestHostPanel.vue (new), the three room pages above"
+   },
+   {
+    "item": "Register during the call: inline register panel, seat kept, name prefilled, invite consumed.",
+    "size": "M",
+    "files": "app/Http/Controllers/Auth/RegisteredUserController.php (or the register handler in routes/auth.php), resources/js/Components/Civic/Room/GuestRegisterPanel.vue (new), resources/js/Pages/Auth/Register.vue"
+   },
+   {
+    "item": "Replace the 'Sign in to join' lines on public room pages with two choices: 'Join as a guest' and 'Sign in'. This is for a person who arrives with no link, if the owner allows it for public rooms.",
+    "size": "S",
+    "files": "resources/js/Pages/Rooms/Institution.vue line 70, resources/js/Pages/Legislature/LiveCivicRoom.vue lines 155-159"
+   },
+   {
+    "item": "Pins: a guest session cannot vote, file a form, open a second room, enter a private room without Admit, or rejoin after Remove; a guest token is one room and expires; registration keeps the seat.",
+    "size": "M",
+    "files": "tests/Feature/Rooms/GuestCallTest.php (new)"
+   },
+   {
+    "item": "Translation keys for 76 languages, a Learn text row and a registry id for the join page.",
+    "size": "S",
+    "files": "lang/*, resources/js locale catalogues"
+   }
+  ],
+  "questions": [
+   {
+    "q": "In a formal public meeting (chamber, court, committee, public board), when may a guest speak?",
+    "detail": "Today any signed-in person who joins a public room call can turn on a microphone at once (LiveKitTokenService grants canPublish to every token). A guest is a person nobody knows. In a private or group call the host admits each guest, so this question is only about formal public meetings. Rubric: Defiant /workspace/rubric.",
+    "options": [
+     "A. A guest hears, chats and raises a hand. The microphone and camera open when the presiding officer recognizes the hand. [desk rec]",
+     "B. A guest may turn on microphone and camera at once, the same as a signed-in visitor. The host can remove them.",
+     "C. Guests in formal public meetings only listen and chat. Speaking needs an account."
+    ],
+    "rec": "A"
+   },
+   {
+    "q": "What name does a recorded public meeting show for a guest?",
+    "detail": "A guest types any name. A recording or broadcast of a public meeting keeps what is on screen. The official record (votes, testimony) never holds a guest act either way. Rubric: Defiant /workspace/rubric.",
+    "options": [
+     "A. The typed name with a 'guest' mark, for example 'Maria (guest)'. [desk rec]",
+     "B. A number only, for example 'Guest 3'. The typed name is shown to the host alone.",
+     "C. The typed name in private and group calls; a number only in formal public meetings."
+    ],
+    "rec": "A"
+   }
+  ]
+ },
+ {
+  "topic": "every-person: the box part and the person part of setup, the full inventory of outside connections, and where the market is introduced. All paths are under E:\\fair-constitution-app. Design read: C:\\Users\\Joseph Sileo\\AppData\\Local\\Temp\\claude\\s\\801618702115\\scratchpad\\setup\\final.json and maps.json.",
+  "exists_today": [
+   "Registration: /register files F-IND-001 and asks name, email, password, terms, languages, time zone (app/Http/Controllers/Auth/RegisteredUserController.php:66-90). It lands on /workspace, or on /node/assistant/start when the operator switched the assistant step on (same file :105-112; app/Services/Assistant/NodeAssistant.php:248-253). An invite destination wins over both (redirect()->intended).",
+   "Registration mode is open, invite or closed, read from config only (app/Support/RegistrationGate.php, config/cga.php). No page sets it.",
+   "Every person gets a household of one at each sign-in (app/Providers/HouseholdOfOneServiceProvider.php, app/Services/Household/HomeHousehold.php).",
+   "Invite kinds are call, commons, proceeding, space, household and person (app/Models/Invite.php:21-28). No organization invite kind exists. A person joins an organization by applying: POST /organizations/{organization}/memberships, decided at .../memberships/{membership}/decision (routes/web.php:2886-2888, app/Services/Organizations/OrgMembershipService.php:39).",
+   "A household head adds a person in two ways: invite an existing account by email, or make a one-time link /i/{code} that goes through /register (app/Services/Household/Households.php invite, linkInvite, joinByLink). A person with no account of their own does not exist in code. A child needs an email account.",
+   "The public page of a box is / (guest cover page 'Home', routes/web.php:115-119), plus /launchpad, /tour and /explore. Economy and community read pages are public: /economy, /economy/market, /economy/work, /economy/help, /economy/exchange, /economy/agreements (routes/web.php:2550-2592, withoutMiddleware('auth')).",
+   "Connected services: 12 built-in services (app/Services/Integrations/Integrations.php:18-46) and 40 template files (resources/connectors/*.json). resources/js/lib/setupRecipes.json holds 52 service recipes and 7 node recipes (public_access, call_server, stream_server, chat_server, web_push, mail_imap, mail_smtp).",
+   "15 services use OAuth with the person's own client id: microsoft, google, discord, facebook, instagram, linkedin, mastodon, pinterest, reddit, restream, threads, tiktok, twitch, x, youtube. No shared app exists on the node (maps.json gap, app/Services/Integrations/OAuthAccounts.php).",
+   "Post senders exist for 12 platforms: youtube, facebook, instagram, threads, x, linkedin, mastodon, tiktok, reddit, discord, telegram, twitch (config/outside_posts.php adapters). The file says each sender is unverified against the real service. Bluesky and Pinterest have a template and no sender.",
+   "An organization can hold outside accounts: sign-in services, and 8 key services: Discord webhook, Discord bot, Telegram bot, Mastodon access token, RTMP, YouTube, Twitch and Facebook stream keys (app/Services/Organizations/OrgKeyServices.php:17-44, /organizations/{organization}/accounts).",
+   "Owner kinds for assets are user, household, organization, community (app/Services/Credentials/AssetOwners.php:21). A household can own only domains, certificates and payment accounts. The general vault form takes a person or an organization only (maps.json, ConnectionsController::storeSecret).",
+   "Payments: handle kinds payment_link, zelle, cash_app, paypal_me, venmo, bank_note (app/Services/Payments/PaymentHandles.php:24). Provider accounts are stripe and paypal only (routes/web.php:843). Public pay pages at /pay/{button} and /pay/support/{type}/{id} for user, household, organization, community (routes/web.php:850-857). The money goes to the owner's own provider account. Statecraft holds none.",
+   "Model sources: 'model' (OpenAI-compatible endpoint and key) and 'local_model' (Ollama-style endpoint, no key) (Integrations.php:41-45). Key kinds self_hosted, own_key, subkey; subkey issuers operator, household, organization (app/Services/Assistant/AssistantKeyset.php:31-33).",
+   "Certificates: the only issuer is NoAcmeIssuer. A certificate request is saved and waits (app/Services/Credentials/Domains/NoAcmeIssuer.php). Domain proof is a DNS TXT lookup (app/Services/Credentials/Domains/DnsTxtLookup.php).",
+   "Import tools are shell commands only: notes, contacts (.vcf), calendar (.ics), tasks, media, chat (.jsonl), routines (.json). The page /settings/import shows the lines and starts nothing (app/Services/Import/ImportTools.php:17-25, routes/web.php:1474).",
+   "Flow import: POST /workspace/routines/pack/import maps a package flow or the export file of an outside workflow program to a routine. Code steps, outside calls and machine commands are not mapped and become marked steps (app/Services/Routines/Pack/FlowMapper.php:11-41, routes/web.php:1166-1173). The n8n connection itself is read only (Integrations.php:36).",
+   "Market: MarketplaceService has list, order and settle. One settlement moves money, moves the thing and writes a commercial agreement (app/Services/Economy/MarketplaceService.php:11-45, 51, 106, 139).",
+   "A wallet opens only after confirmed residency in the root place and when a currency exists (app/Services/Economy/ResidentWalletService.php:13-35; EconomyActionController::openWallet :41-50).",
+   "Linked economy: /economy/linked pays an account on a linked node as one ledger entry both nodes hold. It needs an active link with the 'economy' scope and a consent grant (app/Services/Economy/Mesh/SharedLedger.php:18-47, routes/web.php:2011-2020, JoinLinks::SCOPES :44).",
+   "No network discovery, no reader for a personal IMAP mailbox, and Microsoft and Google copies are read only (maps.json gaps, verified there with file lines)."
+  ],
+  "design": [
+   {
+    "step": "SPLIT A. The BOX part (asked once, of the first owner only)",
+    "person_sees": "S0 install. S1.2 box kind and hardware check. The box name and link name on S1.3. S2.5 satellite pairing. S3.2 to S3.5 community boxes, where community tools run, name in the tree. S4 community data and map background. S5.1 reach from outside. The operator cards of S5: address lookup, node model for everyone, outside sign-in providers, node mail, domain for the box. S6.2 box defaults. S7.1 tools shown first, S7.3 Zabbix and UniFi, S7.4 server tools. S8.1 to S8.3 and S8.5 founding rules, roles, host for other boxes. Who may make an account.",
+    "uses_existing": "final.json stages S0 to S8; app/Services/Node/FirstRun.php; /node/reach; /node/assistant/shared; /connections/security providers; /settings/mail; /settings/join-approval",
+    "to_build": "Mark each step in the journey 'set-up-your-node' as box or person. One flag on the step decides who sees it."
+   },
+   {
+    "step": "SPLIT B. The PERSON part (asked of every person on every node): one journey 'get-started', steps P1 to P10",
+    "person_sees": "P1 Language (S1.1). P2 Account: name, email, password, time zone (the account half of S1.3). P3 Getting to know you by the assistant (S1.5). P4 Household (S2.1 to S2.3, S2.6). P5 Organizations (S2.7). P6 Home place and community (S8.4). P7 Outside connections, three pages (S5.2, S5.3, S5.4) plus Home Assistant and devices by address (S7.2). P8 Your defaults (S6.1). P9 Phone and devices: install the app, notifications, passkey, calendar on the phone, pair a screen, display PIN (S5.2, S5.2a). P10 Money and the market. Every step after P2 has Skip. The 'Finish setting up' card on /workspace holds what is left.",
+    "choices": [
+     "Skip on every step after P2",
+     "Finish later from the card"
+    ],
+    "uses_existing": "/register, /node/assistant/start, /household, /organizations, /civic/residency, /connections/services/{provider}/setup, /settings, /settings/interfaces, /settings/calendar-sync, /display/pin, /economy",
+    "to_build": "The owner walks the same P steps. The owner's flow is the box steps placed between them in the order of final.json. One code path, two audiences."
+   },
+   {
+    "step": "P3 drives P7: the answers choose the connection cards",
+    "person_sees": "The question 'What do you want help with' has tiles: calendar and mail, home and devices, films and music, posts and streams, phone and texts, work and money. P7 then shows the matching cards first and folds the others under 'More'. Example: 'home and devices' puts Home Assistant and 'Add a device by address' first. 'posts and streams' puts stream keys, Telegram and Discord first.",
+    "choices": [
+     "six help tiles, any number"
+    ],
+    "uses_existing": "app/Services/Assistant/Memories.php, resources/js/lib/setupRecipes.json groups (devices, social, messaging, infra)",
+    "to_build": "A small map from help tile to recipe ids. Store the tiles as one kept memory and as journey state."
+   },
+   {
+    "step": "P7 for a later person: only what a person can own",
+    "person_sees": "Page 1, no outside account: calendar and contacts on your phone, pair a screen, install and notifications (greyed with the reason at a plain address). Page 2, token only: your own model key or local model (shown with 'This box already gives you an assistant' when the owner shared one), Home Assistant, devices by address, Telegram, Discord, stream keys, TMDB, n8n, Twilio texts. Page 3, app at the provider: Microsoft, Google, Mastodon and the posting accounts. Each saved card shows 'Owner: you'. Operator cards (reach, address lookup, node model, sign-in providers, node mail) are not shown. No Bluesky card.",
+    "uses_existing": "ServiceSetup.vue, SetupRecipes, SetupCheck, /connections/scopes, /assistant-keys, AssistantKeyset subkeys",
+    "to_build": "Hide operator-only recipes for a person who is not the operator. Show the owner name on each card."
+   },
+   {
+    "step": "PATH 1. A person invited by link (/i/{code})",
+    "person_sees": "1) The link opens a page that names who invited them and to what. 2) P1 language. 3) P2 account on /register. 4) They land where the link pointed (the household page, the space, the call), not on the home page. 5) A bar there says 'Finish getting started' and opens P3. 6) P4 shows 'You are in the household <name>' and skips the join cards. 7) P5 to P10 with Skip. On a phone at a plain address P9 install is greyed with its reason.",
+    "uses_existing": "app/Services/Invites/InviteService.php (destination per kind, :268-277), RedeemsPendingInvite, RegisteredUserController :96-112",
+    "to_build": "Today an invite destination wins and the assistant step is lost (redirect()->intended). The journey bar on the destination page fixes this without changing the landing."
+   },
+   {
+    "step": "PATH 2. A household member added by the head",
+    "person_sees": "The head types name, email, role (adult, child, guest) and a relationship word, then passes on a link or QR code. The member opens it and follows PATH 1. A member who already has an account here sees the invitation on /household with Accept and Refuse, then a card for the steps they have not done. A child sees P1, P2, P3 with fewer questions, P4 as read only, P8 and P9. P5, P7 page 3 and P10 are hidden for the role child. A household's shared model subkey, shared calendar and payment handles appear already set, marked 'Owner: household'.",
+    "choices": [
+     "Accept",
+     "Refuse"
+    ],
+    "uses_existing": "Households::linkInvite, invite, respond; household roles; AssistantKeyset issuer 'household'; POST /household/{id}/spaces",
+    "to_build": "A member without an email account does not exist in code (maps.json gap). The 2026-10-16 ruling says persons are owned, claimable objects: build that record so a head can add a child with no email, and the child claims it later. No notice is sent for an invitation to an existing account: add one."
+   },
+   {
+    "step": "PATH 3. A member of an organization",
+    "person_sees": "A person with an account opens the organization page and taps 'Ask to join'. An officer decides. After approval the P5 step shows the organization with its tools: shared calendars and task lists, the organization's outside accounts (read list and use log), its posts queue when the person is an officer, dues, job postings. A person with no account gets no organization link today: they register first (PATH 4 or a household or person invite), then ask to join. An organization on another box: the two box owners connect, then 'Ask to join' goes as a join request.",
+    "uses_existing": "OrgMembershipService::apply, routes/web.php:2886-2888, /organizations/{organization}/accounts, /organizations/{organization}/economy, JoinLinks kind organization (operator only, JoinLinks.php:47,151)",
+    "to_build": "An invite kind 'organization' so an officer can hand out a link or QR code that registers the person and files the membership request in one pass. Size small: Invite model, InviteService destination, one button on the organization page."
+   },
+   {
+    "step": "PATH 4. A resident who signs up from the public page of a community node",
+    "person_sees": "1) The cover page shows the community name, the places it hosts and 'Join'. 2) P1 language, P2 account. If registration is 'invite' or 'closed' the page says so and shows how to ask. 3) P6 comes first for this path: 'Find your home', the chain of places, 'Declare this as my home', and the confirmation rule of this box with the days left. 4) P3 getting to know you. 5) P10 market: read pages now, wallet when the home is confirmed. 6) P4 household of one with 'Bring in the people who live with you', P5, P7 (person cards only), P8, P9. No box steps.",
+    "uses_existing": "routes/web.php:115-119 (guest cover), /register, RegistrationGate, /civic/residency, ResidencyService, /economy",
+    "to_build": "The cover page 'Home' does not name the community or the registration mode. Add both, and carry 'intended = /civic/residency' for a sign-up that starts there."
+   },
+   {
+    "step": "P10. Money and the market (new step, after P6)",
+    "person_sees": "One page, four cards. (1) 'Get paid in the outside world': add a payment handle (Zelle, Cash App, PayPal.Me, Venmo, a payment link, a bank note) and pick who sees it. A line: 'Statecraft takes no money. Payments go straight to you.' (2) 'Your community wallet': Open wallet, or 'Opens when your home is confirmed' with the days left. (3) 'Look at the market': links to offers, work, help requests and the exchange, readable now. (4) 'Agreements': make an agreement with another resident. Stripe and PayPal accounts are a link 'Take card payments', not a card.",
+    "choices": [
+     "Add a handle",
+     "Open wallet",
+     "Look only",
+     "Skip"
+    ],
+    "uses_existing": "/connections/payments (PaymentHandles), POST /economy/wallet/open, /economy/market, /economy/work, /economy/help, /economy/exchange, /economy/resident-agreements",
+    "to_build": "The page itself and its Learn row. Final.json lists payments under not_in_setup: move handles into P10 and keep Stripe and PayPal accounts out of the flow."
+   },
+   {
+    "step": "Market for an organization (inside P5 'Start an organization')",
+    "person_sees": "After the name and type: 'What will this organization do with money?' Tiles: collect dues, post jobs, sell goods or services, issue shares, take payments from outside, none yet. Each tile opens its page later from the organization's Finish card: the economy panel, job postings, market listing, share issue, payment handles and provider account in the organization's name.",
+    "choices": [
+     "dues",
+     "jobs",
+     "sell",
+     "shares",
+     "outside payments",
+     "none yet"
+    ],
+    "uses_existing": "/organizations/{organization}/economy, POST /organizations/{organization}/shares, /dues, POST /economy/work/organizations/{organization}/postings, /connections/payments (organization agent), /organizations/{organization}/accounts",
+    "to_build": "A Finish card for an organization, reading the tiles."
+   },
+   {
+    "step": "Linked economy between boxes (inside S3.3 and P6)",
+    "person_sees": "On 'Ask to join a community box' the share list has a switch 'Payments between the two boxes'. When a link with that switch exists, the wallet card in P10 shows 'Pay someone on <box name>' and 'Make an address so they can pay you'.",
+    "choices": [
+     "on",
+     "off (default)"
+    ],
+    "uses_existing": "JoinLinks::SCOPES 'economy', /economy/linked, SharedLedger, SharedAccounts, ConsentLedger",
+    "to_build": "Plain text for the switch and the P10 line. No new engine code."
+   }
+  ],
+  "inventory": [
+   {
+    "group": "sign-in",
+    "name": "Passkey",
+    "what_it_gives": "Sign in with the device, no password",
+    "person_brings": "A device with a passkey; a secure address",
+    "owner_kinds": "person",
+    "route": "/connections/security",
+    "state": "works alone",
+    "in_first_run": "P9, only at a secure address"
+   },
+   {
+    "group": "sign-in",
+    "name": "Authenticator second factor (TOTP)",
+    "what_it_gives": "A second step at sign-in with recovery codes",
+    "person_brings": "An authenticator app",
+    "owner_kinds": "person",
+    "route": "/connections/security",
+    "state": "works alone",
+    "in_first_run": "P8 line only, never forced"
+   },
+   {
+    "group": "sign-in",
+    "name": "Outside sign-in provider (OIDC)",
+    "what_it_gives": "A 'Sign in with ...' button on login and register",
+    "person_brings": "Issuer address, client id and secret from the provider",
+    "owner_kinds": "node (operator)",
+    "route": "/connections/security providers, /auth/{slug}/redirect",
+    "state": "needs outside part",
+    "in_first_run": "box part, S5.4"
+   },
+   {
+    "group": "accounts",
+    "name": "Microsoft account",
+    "what_it_gives": "Copy of calendar, contacts and newest inbox mail, read only",
+    "person_brings": "A Microsoft account and an app registration (client id, tenant, secret)",
+    "owner_kinds": "person; organization on its accounts page",
+    "route": "/connections/services/microsoft/setup",
+    "state": "needs outside part; no shared app",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "accounts",
+    "name": "Google account",
+    "what_it_gives": "Copy of calendar, contacts and Gmail inbox, read only",
+    "person_brings": "A Google account and an OAuth client (id, secret)",
+    "owner_kinds": "person; organization on its accounts page",
+    "route": "/connections/services/google/setup",
+    "state": "needs outside part; no shared app",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "accounts",
+    "name": "Microsoft app (client credentials)",
+    "what_it_gives": "Service calls to Microsoft with an app identity",
+    "person_brings": "Tenant, client id, scope, secret",
+    "owner_kinds": "person",
+    "route": "/connections/services/microsoft_app/setup",
+    "state": "needs outside part",
+    "in_first_run": "no, under More"
+   },
+   {
+    "group": "mail",
+    "name": "Node mail",
+    "what_it_gives": "A mail address on the box, password reset mail, address confirmation",
+    "person_brings": "Owner: a domain, DNS records, inbound reach. Person: nothing",
+    "owner_kinds": "node; the domain may belong to a person, household, organization or community",
+    "route": "/settings/mail",
+    "state": "partly built, needs outside part",
+    "in_first_run": "box part, after reach; not for a later person"
+   },
+   {
+    "group": "mail",
+    "name": "IMAP mailbox credential",
+    "what_it_gives": "A stored credential and a one-time sign-in check. No code reads the mailbox",
+    "person_brings": "Mail server, user, password",
+    "owner_kinds": "person, organization (vault)",
+    "route": "/connections/setup/mail_imap",
+    "state": "check only",
+    "in_first_run": "no"
+   },
+   {
+    "group": "mail",
+    "name": "SMTP credential",
+    "what_it_gives": "A stored credential and a one-time sign-in check. No code sends with it",
+    "person_brings": "Mail server, user, password",
+    "owner_kinds": "person, organization (vault)",
+    "route": "/connections/setup/mail_smtp",
+    "state": "check only",
+    "in_first_run": "no"
+   },
+   {
+    "group": "mail",
+    "name": "Outside inbox, email channel",
+    "what_it_gives": "One inbox for copied mail; replies wait for approval",
+    "person_brings": "A Microsoft or Google copy, or mail pushed through the mail API",
+    "owner_kinds": "person",
+    "route": "/outside, /outside/channels",
+    "state": "needs outside part",
+    "in_first_run": "no, linked from the Microsoft and Google cards"
+   },
+   {
+    "group": "calendar and contacts",
+    "name": "Calendar and contact sync to a phone (CalDAV, CardDAV)",
+    "what_it_gives": "The box calendar and contacts inside the phone's own apps",
+    "person_brings": "An app password made on the page; a public address when away from home",
+    "owner_kinds": "person",
+    "route": "/settings/calendar-sync, /dav",
+    "state": "works alone",
+    "in_first_run": "P7 page 1 and P9"
+   },
+   {
+    "group": "phone and texts",
+    "name": "Twilio texts ('texts')",
+    "what_it_gives": "Read and send texts on the person's Twilio numbers",
+    "person_brings": "Paid Twilio account: Account SID, number, auth token; a public address",
+    "owner_kinds": "person",
+    "route": "/connections/services/texts/setup",
+    "state": "needs outside part",
+    "in_first_run": "P7 page 2, marked paid and 'needs reach'"
+   },
+   {
+    "group": "phone and texts",
+    "name": "Twilio numbers, calls and voicemail",
+    "what_it_gives": "Ring devices, a greeting, call rules, voicemail",
+    "person_brings": "A Twilio number; webhook addresses pasted at Twilio",
+    "owner_kinds": "person",
+    "route": "/outside/phone/numbers",
+    "state": "needs outside part",
+    "in_first_run": "no, linked from the texts card"
+   },
+   {
+    "group": "phone and texts",
+    "name": "Softphone service ('phone')",
+    "what_it_gives": "Dial and hang up through a softphone service the person runs",
+    "person_brings": "Service address, SIP domain, token",
+    "owner_kinds": "person",
+    "route": "/connections/services/phone/setup",
+    "state": "needs outside part",
+    "in_first_run": "no"
+   },
+   {
+    "group": "phone and texts",
+    "name": "Telephone channel (any HTTP SMS provider)",
+    "what_it_gives": "Texts in the outside inbox from another provider",
+    "person_brings": "Provider address, field names, auth, webhook signature",
+    "owner_kinds": "person",
+    "route": "/outside/channels",
+    "state": "needs outside part",
+    "in_first_run": "no"
+   },
+   {
+    "group": "messaging",
+    "name": "Telegram bot",
+    "what_it_gives": "Messages and posts through a bot",
+    "person_brings": "Bot token from BotFather",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/telegram/setup",
+    "state": "token only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "messaging",
+    "name": "Discord webhook",
+    "what_it_gives": "Posts to one Discord channel",
+    "person_brings": "Webhook address",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/discord_hook/setup",
+    "state": "token only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "messaging",
+    "name": "Discord bot",
+    "what_it_gives": "Posts to a Discord channel through a bot",
+    "person_brings": "Bot token",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/discord_bot/setup",
+    "state": "token only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "messaging",
+    "name": "WhatsApp Business",
+    "what_it_gives": "One template action through the WhatsApp Business API",
+    "person_brings": "Phone number id, access token",
+    "owner_kinds": "person",
+    "route": "/connections/services/whatsapp/setup",
+    "state": "needs outside part; no post sender",
+    "in_first_run": "no, under More"
+   },
+   {
+    "group": "social posts",
+    "name": "YouTube (sign-in)",
+    "what_it_gives": "Upload a video; stream target by API",
+    "person_brings": "Google OAuth client id and secret",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/youtube/setup, /workspace/posts",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "Facebook Pages",
+    "what_it_gives": "Post to a page; stream target",
+    "person_brings": "Meta app id and secret, page id",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/facebook/setup",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "Instagram",
+    "what_it_gives": "Post pictures and video",
+    "person_brings": "Meta app id and secret, Instagram user id",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/instagram/setup",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "Threads",
+    "what_it_gives": "Post text and media",
+    "person_brings": "Threads app id and secret",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/threads/setup",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "X",
+    "what_it_gives": "Post text and media",
+    "person_brings": "X app client id (secret optional)",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/x/setup",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "LinkedIn",
+    "what_it_gives": "Post to a profile",
+    "person_brings": "LinkedIn app id and secret",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/linkedin/setup",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "Mastodon",
+    "what_it_gives": "Post to an account on the person's server",
+    "person_brings": "Server address, an application made there (id, secret). An organization may use an access token",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/mastodon/setup",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "TikTok",
+    "what_it_gives": "Post video",
+    "person_brings": "TikTok app id and secret",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/tiktok/setup",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "Reddit",
+    "what_it_gives": "Post to a subreddit",
+    "person_brings": "Reddit app id and secret",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/reddit/setup",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "Discord account (sign-in)",
+    "what_it_gives": "A signed-in Discord identity",
+    "person_brings": "Discord application id and secret",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/discord/setup",
+    "state": "needs outside part",
+    "in_first_run": "no, the webhook card comes first"
+   },
+   {
+    "group": "social posts",
+    "name": "Twitch (sign-in)",
+    "what_it_gives": "Post; stream target by API",
+    "person_brings": "Twitch app id and secret",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/twitch/setup",
+    "state": "sender built, unverified",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "social posts",
+    "name": "Pinterest",
+    "what_it_gives": "Template with one action. No post sender",
+    "person_brings": "Pinterest app id and secret",
+    "owner_kinds": "person",
+    "route": "/connections/services/pinterest/setup",
+    "state": "template only",
+    "in_first_run": "no"
+   },
+   {
+    "group": "social posts",
+    "name": "Bluesky",
+    "what_it_gives": "Template only. No post sender",
+    "person_brings": "Handle and app password",
+    "owner_kinds": "person",
+    "route": "/connections/services/bluesky/setup",
+    "state": "template only",
+    "in_first_run": "never shown (owner order)"
+   },
+   {
+    "group": "streams",
+    "name": "YouTube Live stream key",
+    "what_it_gives": "Send a live room to YouTube",
+    "person_brings": "Stream key from YouTube Studio; the stream server program",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/youtube_key/setup, /broadcasts",
+    "state": "key only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "streams",
+    "name": "Twitch stream key",
+    "what_it_gives": "Send a live room to Twitch",
+    "person_brings": "Primary stream key",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/twitch_key/setup",
+    "state": "key only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "streams",
+    "name": "Facebook Live stream key",
+    "what_it_gives": "Send a live room to Facebook",
+    "person_brings": "Stream key from Live Producer",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/facebook_key/setup",
+    "state": "key only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "streams",
+    "name": "RTMP target",
+    "what_it_gives": "Send a live room to any RTMP server",
+    "person_brings": "Server address and stream key",
+    "owner_kinds": "person, organization",
+    "route": "/connections/services/rtmp/setup",
+    "state": "key only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "streams",
+    "name": "Restream",
+    "what_it_gives": "One target that sends to many platforms",
+    "person_brings": "Restream app id and secret",
+    "owner_kinds": "person",
+    "route": "/connections/services/restream/setup",
+    "state": "needs outside part",
+    "in_first_run": "P7 page 3"
+   },
+   {
+    "group": "streams",
+    "name": "OBS Studio",
+    "what_it_gives": "A link to OBS on the home network by WebSocket",
+    "person_brings": "Host, port, password if set",
+    "owner_kinds": "person",
+    "route": "/connections/services/obs/setup",
+    "state": "needs outside part",
+    "in_first_run": "no, under More"
+   },
+   {
+    "group": "assistant model",
+    "name": "Own model key ('model')",
+    "what_it_gives": "Free-form answers from a model the person pays for",
+    "person_brings": "Endpoint, model name, API key (OpenAI-compatible)",
+    "owner_kinds": "person; subkeys issued to a person, household or organization",
+    "route": "/connections/services/model/setup, /assistant-keys",
+    "state": "token only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "assistant model",
+    "name": "Local model ('local_model')",
+    "what_it_gives": "Answers from a model on the home network, no key",
+    "person_brings": "Endpoint and model name (Ollama style)",
+    "owner_kinds": "person",
+    "route": "/connections/services/local_model/setup",
+    "state": "needs a model server",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "assistant model",
+    "name": "Node shared model",
+    "what_it_gives": "An assistant with a model for every person, with a daily limit",
+    "person_brings": "Owner: endpoint, name, key. Person: nothing",
+    "owner_kinds": "node (operator)",
+    "route": "/node/assistant/shared",
+    "state": "needs outside part",
+    "in_first_run": "box part, before P3 for later people"
+   },
+   {
+    "group": "assistant model",
+    "name": "Model key shared with another box",
+    "what_it_gives": "A subkey given to or taken from a linked box",
+    "person_brings": "A linked box",
+    "owner_kinds": "node",
+    "route": "/assistant-keys node-subkeys, peer-subkeys",
+    "state": "needs a second box",
+    "in_first_run": "no"
+   },
+   {
+    "group": "media",
+    "name": "Media library ('media')",
+    "what_it_gives": "Browse and play files from a folder on the box",
+    "person_brings": "A folder path on the box",
+    "owner_kinds": "person",
+    "route": "/connections/services/media/setup, /workspace/media",
+    "state": "works alone",
+    "in_first_run": "S7.4 server tools (owner); P7 page 1 for a later person"
+   },
+   {
+    "group": "media",
+    "name": "TMDB",
+    "what_it_gives": "Film and show details and art on media pages",
+    "person_brings": "Free TMDB account, API read token, language",
+    "owner_kinds": "person",
+    "route": "/connections/services/tmdb/setup",
+    "state": "token only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "home and devices",
+    "name": "Home Assistant",
+    "what_it_gives": "Lights, climate, locks, TV, presence for the notifier",
+    "person_brings": "Address and a long-lived token",
+    "owner_kinds": "person",
+    "route": "/connections/services/home_assistant/setup",
+    "state": "token only",
+    "in_first_run": "S7.2 for the owner; P7 page 2 for a later person"
+   },
+   {
+    "group": "home and devices",
+    "name": "Philips Hue bridge",
+    "what_it_gives": "Light control by voice and routine",
+    "person_brings": "Bridge address, application key, group id",
+    "owner_kinds": "person",
+    "route": "/connections/services/hue/setup",
+    "state": "typed address, no discovery",
+    "in_first_run": "S7.2 / P7 'Add a device by address'"
+   },
+   {
+    "group": "home and devices",
+    "name": "Kodi",
+    "what_it_gives": "Play, pause, volume, library actions",
+    "person_brings": "Address, port, user, web password",
+    "owner_kinds": "person",
+    "route": "/connections/services/kodi/setup",
+    "state": "typed address",
+    "in_first_run": "S7.2 / P7"
+   },
+   {
+    "group": "home and devices",
+    "name": "LG television (webOS)",
+    "what_it_gives": "Power, inputs, volume, apps",
+    "person_brings": "TV address; the TV gives the pairing key",
+    "owner_kinds": "person",
+    "route": "/connections/services/lg_webos/setup",
+    "state": "typed address",
+    "in_first_run": "S7.2 / P7"
+   },
+   {
+    "group": "home and devices",
+    "name": "Roku",
+    "what_it_gives": "Remote keys and app launch",
+    "person_brings": "Device address",
+    "owner_kinds": "person",
+    "route": "/connections/services/roku/setup",
+    "state": "typed address",
+    "in_first_run": "S7.2 / P7"
+   },
+   {
+    "group": "home and devices",
+    "name": "Sonos",
+    "what_it_gives": "Play, pause, volume",
+    "person_brings": "Speaker address",
+    "owner_kinds": "person",
+    "route": "/connections/services/sonos/setup",
+    "state": "typed address",
+    "in_first_run": "S7.2 / P7"
+   },
+   {
+    "group": "home and devices",
+    "name": "Denon or Marantz receiver",
+    "what_it_gives": "Power, volume, input",
+    "person_brings": "Address and port",
+    "owner_kinds": "person",
+    "route": "/connections/services/denon/setup",
+    "state": "typed address",
+    "in_first_run": "S7.2 / P7"
+   },
+   {
+    "group": "home and devices",
+    "name": "Yamaha MusicCast",
+    "what_it_gives": "Power, volume, input, playback",
+    "person_brings": "Address",
+    "owner_kinds": "person",
+    "route": "/connections/services/musiccast/setup",
+    "state": "typed address",
+    "in_first_run": "S7.2 / P7"
+   },
+   {
+    "group": "home and devices",
+    "name": "UPnP speaker or TV",
+    "what_it_gives": "Playback and volume on a network renderer",
+    "person_brings": "Address, port and the description paths",
+    "owner_kinds": "person",
+    "route": "/connections/services/upnp_renderer/setup",
+    "state": "typed address",
+    "in_first_run": "under More"
+   },
+   {
+    "group": "home and devices",
+    "name": "Shelly switch or plug",
+    "what_it_gives": "On, off, toggle",
+    "person_brings": "Address and channel",
+    "owner_kinds": "person",
+    "route": "/connections/services/shelly/setup",
+    "state": "typed address",
+    "in_first_run": "S7.2 / P7"
+   },
+   {
+    "group": "home and devices",
+    "name": "Tasmota switch or plug",
+    "what_it_gives": "On, off, toggle",
+    "person_brings": "Address",
+    "owner_kinds": "person",
+    "route": "/connections/services/tasmota/setup",
+    "state": "typed address",
+    "in_first_run": "S7.2 / P7"
+   },
+   {
+    "group": "home and devices",
+    "name": "WLED light strip",
+    "what_it_gives": "On, off, brightness, preset",
+    "person_brings": "Address",
+    "owner_kinds": "person",
+    "route": "/connections/services/wled/setup",
+    "state": "typed address",
+    "in_first_run": "S7.2 / P7"
+   },
+   {
+    "group": "home and devices",
+    "name": "Screen, speaker or car pairing",
+    "what_it_gives": "A TV, tablet, speaker or car screen signed in to the box",
+    "person_brings": "The device and the code from /pair",
+    "owner_kinds": "person, household (shared display)",
+    "route": "/pair, /settings/interfaces, /display/pin",
+    "state": "works alone",
+    "in_first_run": "P9"
+   },
+   {
+    "group": "home and devices",
+    "name": "Web push notifications",
+    "what_it_gives": "Notices on the phone or browser",
+    "person_brings": "Browser permission; a secure address",
+    "owner_kinds": "person",
+    "route": "/connections/setup/web_push, /settings/notifications",
+    "state": "works alone at a secure address",
+    "in_first_run": "P9"
+   },
+   {
+    "group": "network and machines",
+    "name": "UniFi controller",
+    "what_it_gives": "Devices, clients and network map",
+    "person_brings": "Controller address, site, read-only API key",
+    "owner_kinds": "person",
+    "route": "/connections/services/unifi/setup, /machines",
+    "state": "token only",
+    "in_first_run": "box part, S7.3"
+   },
+   {
+    "group": "network and machines",
+    "name": "Zabbix",
+    "what_it_gives": "Machine problems, graphs, push of problems",
+    "person_brings": "Address and API token",
+    "owner_kinds": "person",
+    "route": "/connections/services/zabbix/setup, /machines",
+    "state": "token only",
+    "in_first_run": "box part, S7.3"
+   },
+   {
+    "group": "reach and domains",
+    "name": "Cloudflare Tunnel (reach)",
+    "what_it_gives": "A secure public address for the box",
+    "person_brings": "Cloudflare account, a domain, a tunnel token",
+    "owner_kinds": "node (operator)",
+    "route": "/node/reach, /connections/setup/public_access",
+    "state": "needs outside part and the host runner",
+    "in_first_run": "box part, S5.1"
+   },
+   {
+    "group": "reach and domains",
+    "name": "Relay through a linked box",
+    "what_it_gives": "A public address through another box",
+    "person_brings": "A linked box that relays",
+    "owner_kinds": "node",
+    "route": "/node/reach",
+    "state": "needs a second box",
+    "in_first_run": "box part, S5.1"
+   },
+   {
+    "group": "reach and domains",
+    "name": "Own public address",
+    "what_it_gives": "Reach by the owner's own address",
+    "person_brings": "A public IP or name and a certificate",
+    "owner_kinds": "node",
+    "route": "/node/reach",
+    "state": "needs outside part",
+    "in_first_run": "box part, S5.1"
+   },
+   {
+    "group": "reach and domains",
+    "name": "Cloudflare API ('cloudflare')",
+    "what_it_gives": "Read of the domain zone at Cloudflare",
+    "person_brings": "Domain name and API token",
+    "owner_kinds": "person",
+    "route": "/connections/services/cloudflare/setup",
+    "state": "token only",
+    "in_first_run": "P7 page 2 under More; S5.3 for the owner"
+   },
+   {
+    "group": "reach and domains",
+    "name": "Own domain (any registrar, proof by DNS TXT)",
+    "what_it_gives": "Mesh addresses, mail domain, boxes that host the name",
+    "person_brings": "A domain and access to its DNS records",
+    "owner_kinds": "person, household, organization, community",
+    "route": "/settings/domains",
+    "state": "works; no registrar or DNS provider API",
+    "in_first_run": "no; linked from the reach and mail cards"
+   },
+   {
+    "group": "reach and domains",
+    "name": "Certificates (ACME)",
+    "what_it_gives": "A certificate for an owned domain",
+    "person_brings": "A domain",
+    "owner_kinds": "person, household, organization, community",
+    "route": "/settings/domains/{id}/certificates",
+    "state": "not built: the request is saved and waits (NoAcmeIssuer)",
+    "in_first_run": "no"
+   },
+   {
+    "group": "reach and domains",
+    "name": "Address lookup (Nominatim)",
+    "what_it_gives": "Find a home point from a typed address",
+    "person_brings": "Nothing for the public service",
+    "owner_kinds": "node (operator)",
+    "route": "/connections/services/geocoder/setup",
+    "state": "works with a public service",
+    "in_first_run": "box part, S5.2; P6 uses it"
+   },
+   {
+    "group": "automation",
+    "name": "n8n",
+    "what_it_gives": "List of workflows and recent runs, read only. Mail pushed in through the mail API",
+    "person_brings": "n8n address and API key",
+    "owner_kinds": "person",
+    "route": "/connections/services/n8n/setup",
+    "state": "token only",
+    "in_first_run": "P7 page 2"
+   },
+   {
+    "group": "automation",
+    "name": "Flow import (n8n export file or package flow)",
+    "what_it_gives": "An outside flow turned into a routine, with a report of steps not mapped",
+    "person_brings": "An export file",
+    "owner_kinds": "person",
+    "route": "POST /workspace/routines/pack/import",
+    "state": "works alone; code and outside-call steps are not mapped",
+    "in_first_run": "no; linked from the n8n card and S7.5"
+   },
+   {
+    "group": "automation",
+    "name": "Web service by password or header",
+    "what_it_gives": "A checked link to any HTTP service",
+    "person_brings": "Address and a password or header value",
+    "owner_kinds": "person",
+    "route": "/connections/services/http_basic|http_header/setup",
+    "state": "token only",
+    "in_first_run": "no, under More"
+   },
+   {
+    "group": "automation",
+    "name": "API keys and credential vault",
+    "what_it_gives": "Keys for outside tools to call the box; a sealed store of typed credentials with owner, grants and transfer",
+    "person_brings": "Nothing",
+    "owner_kinds": "person, organization",
+    "route": "/connections",
+    "state": "works alone",
+    "in_first_run": "no"
+   },
+   {
+    "group": "automation",
+    "name": "Site analytics (Google Analytics)",
+    "what_it_gives": "Visit counts on the person's site",
+    "person_brings": "A measurement id",
+    "owner_kinds": "person",
+    "route": "/connections/services/site_analytics/setup",
+    "state": "needs outside part",
+    "in_first_run": "no"
+   },
+   {
+    "group": "import",
+    "name": "Import tools (notes, contacts, calendar, tasks, media, chat, routines)",
+    "what_it_gives": "Old data brought in from files (.md, .vcf, .ics, .jsonl, .json)",
+    "person_brings": "The files and shell access to the box",
+    "owner_kinds": "person (run by the box owner)",
+    "route": "/settings/import (shows the command lines)",
+    "state": "shell only",
+    "in_first_run": "no; one link 'Bring your old data' on the Finish card"
+   },
+   {
+    "group": "linked boxes",
+    "name": "Homes for my credentials",
+    "what_it_gives": "Sealed copies of connections on linked boxes where the same account lives",
+    "person_brings": "A linked box with the same account",
+    "owner_kinds": "person",
+    "route": "/connections/homes",
+    "state": "needs a second box",
+    "in_first_run": "no; offered after a person link exists"
+   },
+   {
+    "group": "payments",
+    "name": "Payment handles (payment link, Zelle, Cash App, PayPal.Me, Venmo, bank note)",
+    "what_it_gives": "A way for others to pay the owner outside Statecraft, with an audience",
+    "person_brings": "The handle text",
+    "owner_kinds": "person, household (head), organization (agent), community (operator)",
+    "route": "/connections/payments, /pay/support/{type}/{id}",
+    "state": "works alone",
+    "in_first_run": "P10"
+   },
+   {
+    "group": "payments",
+    "name": "Stripe account",
+    "what_it_gives": "Pay buttons and public pay pages; money goes to the owner's Stripe account",
+    "person_brings": "Stripe secret key and webhook signing secret; a public address",
+    "owner_kinds": "person, household, organization, community",
+    "route": "PUT /connections/payments/accounts/stripe, /pay/{button}",
+    "state": "needs outside part",
+    "in_first_run": "no; link from P10"
+   },
+   {
+    "group": "payments",
+    "name": "PayPal account",
+    "what_it_gives": "Pay buttons through the owner's PayPal app",
+    "person_brings": "Client id, secret, webhook id, mode; a public address",
+    "owner_kinds": "person, household, organization, community",
+    "route": "PUT /connections/payments/accounts/paypal",
+    "state": "needs outside part",
+    "in_first_run": "no; link from P10"
+   },
+   {
+    "group": "marketplace",
+    "name": "Economy home and public read pages",
+    "what_it_gives": "Offers, work, help, the exchange, agreements, treasury, units and stipend, readable with no account",
+    "person_brings": "Nothing",
+    "owner_kinds": "person, organization",
+    "route": "/economy, /economy/market, /economy/treasury, /economy/units, /economy/stipend",
+    "state": "built; empty on a fresh box",
+    "in_first_run": "P10 'Look at the market'; PATH 4 cover page link"
+   },
+   {
+    "group": "marketplace",
+    "name": "Wallet",
+    "what_it_gives": "An account in the community currency",
+    "person_brings": "A confirmed home in the root place; a currency on the box",
+    "owner_kinds": "person",
+    "route": "/economy/wallet, POST /economy/wallet/open",
+    "state": "built; waits for residency",
+    "in_first_run": "P10, with the days left"
+   },
+   {
+    "group": "marketplace",
+    "name": "Transfer",
+    "what_it_gives": "Send an amount to another account (F-IND-023)",
+    "person_brings": "A wallet",
+    "owner_kinds": "person, organization",
+    "route": "POST /economy/transfer",
+    "state": "built",
+    "in_first_run": "no"
+   },
+   {
+    "group": "marketplace",
+    "name": "Register a thing you own",
+    "what_it_gives": "An asset record with history, needed to sell goods",
+    "person_brings": "A wallet",
+    "owner_kinds": "person, organization",
+    "route": "POST /economy/assets",
+    "state": "built",
+    "in_first_run": "no; Go deeper from P10"
+   },
+   {
+    "group": "marketplace",
+    "name": "Listings (offers)",
+    "what_it_gives": "Offer goods or services on the open market",
+    "person_brings": "A wallet; an asset for goods",
+    "owner_kinds": "person, organization",
+    "route": "POST /economy/market, /economy/market/{listing}",
+    "state": "built",
+    "in_first_run": "P10 link; organization tile 'sell'"
+   },
+   {
+    "group": "marketplace",
+    "name": "Orders and settlement",
+    "what_it_gives": "Buy a listing; money, the thing and a commercial agreement move together",
+    "person_brings": "A wallet with a balance",
+    "owner_kinds": "person, organization",
+    "route": "POST /economy/market/{listing}/order, /economy/orders/{order}/settle",
+    "state": "built",
+    "in_first_run": "no"
+   },
+   {
+    "group": "marketplace",
+    "name": "Work postings and applications",
+    "what_it_gives": "An organization posts a job; a person applies, gets an offer, accepts (F-IND-019)",
+    "person_brings": "An account; an organization to post",
+    "owner_kinds": "organization posts, person applies",
+    "route": "/economy/work, /economy/requests/{posting}/apply",
+    "state": "built",
+    "in_first_run": "P10 link; organization tile 'jobs'"
+   },
+   {
+    "group": "marketplace",
+    "name": "Help requests",
+    "what_it_gives": "Ask for help or answer a request",
+    "person_brings": "An account",
+    "owner_kinds": "person",
+    "route": "/economy/help",
+    "state": "built",
+    "in_first_run": "P10 link"
+   },
+   {
+    "group": "marketplace",
+    "name": "Resident agreements and redlines",
+    "what_it_gives": "An agreement between people with clause changes and signatures (F-IND-020)",
+    "person_brings": "An account; the other party",
+    "owner_kinds": "person",
+    "route": "/economy/resident-agreements, /economy/redlines",
+    "state": "built",
+    "in_first_run": "P10 card 4"
+   },
+   {
+    "group": "marketplace",
+    "name": "Commercial agreements register",
+    "what_it_gives": "The record of every sale agreement",
+    "person_brings": "Nothing to read",
+    "owner_kinds": "person, organization",
+    "route": "/economy/agreements",
+    "state": "built",
+    "in_first_run": "no"
+   },
+   {
+    "group": "marketplace",
+    "name": "Share issue",
+    "what_it_gives": "An organization issues shares and sees its holders (F-ORG-008)",
+    "person_brings": "An organization and the right role",
+    "owner_kinds": "organization",
+    "route": "/organizations/{organization}/economy, POST .../shares",
+    "state": "built",
+    "in_first_run": "organization tile 'shares'"
+   },
+   {
+    "group": "marketplace",
+    "name": "Share trade on the exchange",
+    "what_it_gives": "A holder offers shares; another buys (F-IND-021)",
+    "person_brings": "Shares and a wallet",
+    "owner_kinds": "person, organization",
+    "route": "/economy/exchange, POST /economy/shares/offer|{offer}/buy|cancel",
+    "state": "built",
+    "in_first_run": "no"
+   },
+   {
+    "group": "marketplace",
+    "name": "Membership dues",
+    "what_it_gives": "A member pays dues to an organization",
+    "person_brings": "A wallet and a membership",
+    "owner_kinds": "organization sets, person pays",
+    "route": "POST /organizations/{organization}/dues",
+    "state": "built",
+    "in_first_run": "organization tile 'dues'"
+   },
+   {
+    "group": "marketplace",
+    "name": "Joint ledgers",
+    "what_it_gives": "A shared account where movements need approval",
+    "person_brings": "Wallets of the parties",
+    "owner_kinds": "person, household members, organization",
+    "route": "/economy/joint-ledgers",
+    "state": "built",
+    "in_first_run": "no"
+   },
+   {
+    "group": "marketplace",
+    "name": "Public finance of a place",
+    "what_it_gives": "Budget lines, programmes to apply to, returns, borrowing",
+    "person_brings": "Residency for the forms",
+    "owner_kinds": "community",
+    "route": "/public-finance/{jurisdiction}",
+    "state": "built",
+    "in_first_run": "S8.6 walk, page 3"
+   },
+   {
+    "group": "marketplace",
+    "name": "Linked economy between boxes",
+    "what_it_gives": "Pay an account on a linked box; both boxes hold the same entry",
+    "person_brings": "A link with the payments switch on, a consent grant, a wallet",
+    "owner_kinds": "person; the link is made by the box owners",
+    "route": "/economy/linked",
+    "state": "built; needs a second box",
+    "in_first_run": "switch at S3.3; line in P10 when a link exists"
+   }
+  ],
+  "to_build": [
+   {
+    "item": "Split the setup journey in two: box steps (operator only) and person steps P1 to P10 (every person). One 'Finish setting up' card reads the person journey for everybody.",
+    "size": "medium",
+    "files": "config/cga/journeys.php, resources/js/registry/journeys.js, app/Services/Node/FirstRun.php, resources/js/Pages/Personal/Home.vue"
+   },
+   {
+    "item": "Keep the getting-to-know step when an invite destination wins: a bar on the landing page that opens P3. Fix offersFirstStep so the step does not depend on a node model.",
+    "size": "small",
+    "files": "app/Http/Controllers/Auth/RegisteredUserController.php:105-112, app/Services/Assistant/NodeAssistant.php:248, app/Http/Controllers/Auth/Concerns/RedeemsPendingInvite.php"
+   },
+   {
+    "item": "Help tiles in P3 that order the P7 connection cards. Hide operator-only recipes from a person who is not the operator. Hide Bluesky. Show the owner on each saved card.",
+    "size": "small",
+    "files": "resources/js/lib/setupRecipes.json, resources/js/Pages/Personal/ServiceSetup.vue, Services.vue, app/Services/Integrations/SetupRecipes.php"
+   },
+   {
+    "item": "Organization invite link: an invite kind 'organization' that registers the person and files the membership request.",
+    "size": "small",
+    "files": "app/Models/Invite.php, app/Services/Invites/InviteService.php, app/Services/Organizations/OrgMembershipService.php"
+   },
+   {
+    "item": "A household member with no email account (owned, claimable person record, ruling 2026-10-16), plus a notice when an existing account is invited.",
+    "size": "large",
+    "files": "app/Services/Household/Households.php, new person record tables, app/Http/Controllers/Personal/HouseholdController.php"
+   },
+   {
+    "item": "Public cover page names the community and the registration mode, and a sign-up that starts there goes to 'Find your home' first.",
+    "size": "small",
+    "files": "resources/js/Pages/Home.vue, routes/web.php:115, app/Support/RegistrationGate.php"
+   },
+   {
+    "item": "P10 page 'Money and the market' with four cards, a Learn row, and the days-left line for the wallet.",
+    "size": "medium",
+    "files": "new page under resources/js/Pages/Personal, app/Http/Controllers/Personal/PaymentsController.php, app/Services/Economy/ResidentWalletService.php, resources/js/lib/pageLearn.js"
+   },
+   {
+    "item": "Money tiles on 'Start an organization' and a Finish card for the organization.",
+    "size": "small",
+    "files": "app/Http/Controllers/Organizations/OrganizationController.php, OrgEconomyController.php, organization pages"
+   },
+   {
+    "item": "Plain text for the 'Payments between the two boxes' switch at the join request, and the pay line in P10.",
+    "size": "small",
+    "files": "resources/js/Components/Node (join links), app/Services/Links/JoinLinks.php SCOPES"
+   },
+   {
+    "item": "Role child: hide P5, P7 page 3 and P10; fewer P3 questions.",
+    "size": "small",
+    "files": "journey step rules, app/Services/Household/Households.php roles"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who should own a connection that the whole home uses?",
+    "detail": "Today the Home Assistant link, the TV and speaker links and a media account belong to the one person who typed them. If that person leaves or closes the account, the home loses them. A household can already own a domain and a payment account, but not these.",
+    "options": [
+     "Keep them with the person who set them up",
+     "Let the household own them, so every adult in the home can use and repair them",
+     "The person owns them and shares them with the household by one switch"
+    ],
+    "rec": "Let the household own them, so every adult in the home can use and repair them"
+   },
+   {
+    "q": "When a person who already uses one box joins a second box, should the second box ask the getting-to-know questions again?",
+    "detail": "The owner order says every person who joins any box goes through the person steps. A person with an account on two linked boxes would answer the same questions twice and connect the same outside accounts twice. The copy of connections to a linked box already exists. A copy of the answers does not.",
+    "options": [
+     "Ask again on every box",
+     "Offer 'Bring my answers and connections from my other box' first, then ask only what is missing",
+     "Ask nothing on the second box"
+    ],
+    "rec": "Offer 'Bring my answers and connections from my other box' first, then ask only what is missing"
+   }
+  ]
+ },
+ {
+  "topic": "rehearsal",
+  "exists_today": [
+   "No rehearsal mode for setup exists. No file in app, routes, config or resources/js holds the word. The only match is a conference demo script, scripts/demo/d1_rehearsal.mjs, which is not about setup.",
+   "A finished box cannot open setup again. SetupController::index redirects to / when setup is complete (app/Http/Controllers/SetupController.php:72-76). PersonalFirstRunController::page does the same (app/Http/Controllers/Setup/PersonalFirstRunController.php:49-51). So today nobody can look at a first-run page on a box that is set up.",
+   "Demo mode cannot carry a setup rehearsal. It is a box-level fact (instance_class = scale_demo), with no per-person switch (app/Support/DemoMode.php:8-10, 80-85). It captures only writes made inside a constitutional filing (app/Services/Demo/DemoSessionService.php:15-33). The tables setup writes are on the never-captured list: users, instance_settings, sessions, federation_peers (DemoMode::CAPTURE_EXCLUDED, DemoMode.php:59-77). A setup run on a demo box would stay.",
+   "Demo mode is still the right model to copy for the idea: real motions, one closing purge, a banner (resources/js/Components/ShellV2/DemoSessionBanner.vue, resources/js/composables/useDemoMode.js).",
+   "Dev pages are local only. The /dev routes are registered only when the environment is local and cga.impersonation is on (routes/web.php:3190-3192). The clock controls also need sandbox mode (app/Http/Middleware/DevTimeControlsEnabled.php:62-80). A rehearsal that must run on any set-up box cannot live under /dev.",
+   "ScenarioPresetService queues real seeders that write real records (app/Services/Dev/ScenarioPresetService.php:13-30). Useful pattern: one run at a time, state in cache, a state endpoint. Not usable to try setup without effect.",
+   "Setup position today is derived from stamps on the one settings row. FirstRun::step reads first_run.purpose_at, profile_at and first_run_owner_id (app/Services/Node/FirstRun.php:85-100). FirstRun::reachable refuses a page ahead of the current one (FirstRun.php:103-115). The community wizard uses the counter setup_step_completed (app/Support/SetupLadder.php:22-26). Both resume after a closed tab. Neither can repeat a step after it is done.",
+   "GET /api/setup/state returns the settings summary, the ladder and a complete flag (SetupController.php:217-224, serializeSettings at 5049-5082). It is public and read only. It has no per-step list for the new flow.",
+   "One flag ends everything: FirstRun::finish sets setup_completed_at (FirstRun.php:163-178) and InstanceSettings::isSetupComplete reads only that (app/Models/InstanceSettings.php:136-138).",
+   "Tour state is in the browser only: sessionStorage keys cga:tour-on and cga:tour-step (resources/js/composables/useTour.js:37-38, 46-70). The decisions are in a pure reducer with a plain node test (resources/js/composables/tourMode.js, tests/js/tourMode.test.mjs). A ?step=N address pins a stop. This is the pattern for jump to any step.",
+   "Journey progress is on the server per person (app/Services/JourneyService.php, table journey_progress, routes/web.php:3102-3110). A finished journey freezes: unmarkStep throws after completed_at (JourneyService.php:95-96) and a permanent achievement is written. The journey 'set-up-your-node' named in final.json does not exist yet (0 matches in config/cga/journeys.php and resources/js/registry/journeys.js).",
+   "A person's place already follows them between devices: /api/continue-here (routes/web.php:163-165, resources/js/composables/useContinue.js).",
+   "Device layout can be set by hand: setDeviceMode with modes phone, tablet, desktop, tv, car, kept in localStorage (resources/js/lib/deviceMode.js:17-18, 83-90).",
+   "The feedback copy pattern lives in the rubric page: answers and notes saved in localStorage, an Export button that builds a text block, and a Copy button (docs/plans/ui/tools/gen_app_rubric.py:1120-1125, 1286, 1302-1317; applied by docs/plans/ui/tools/apply_work_changes.py). The page is served at /workspace/rubric (routes/web.php:999). No 'Copy feedback' text for a walk list is in the repository.",
+   "Screenshot scripts exist: Playwright scripts save pictures to storage/framework/testing (tests/browser/installedApp.mjs:80, jurisdictionMobile.mjs:90-107, supportReport.mjs:49).",
+   "Tests that drive setup: tests/Feature/PersonalFirstRunTest.php (sqlite fixture with a small users and instance_settings table), SetupFlowTest.php, SetupJoinAsyncTest.php, SetupWindowOperatorGateTest.php, MapSourcesFirstRunTest.php, tests/Constitutional/SetupLadderTest.php, tests/js/a11ySetupWizard.test.mjs.",
+   "Guided setups of outside services already use a data file of steps with common step kinds (resources/js/lib/setupRecipes.js:8-12, setupRecipes.json). This is the pattern for one step list that both the real flow and the rehearsal read.",
+   "The secure-address rule is read straight from the browser (resources/js/lib/installedApp.js:25). No input exists to pretend a page is secure or not secure."
+  ],
+  "design": [
+   {
+    "step": "R0. One step list that both flows read",
+    "person_sees": "Nothing new on screen. Every setup step in final.json (S0.0 to S9.2) gets one row in a step list: id, stage, title key, page part, who sees it (owner, later person), which box kinds see it, box-level or person-level, required or offered, and a set of sample answers per variant.",
+    "uses_existing": "The recipe pattern (resources/js/lib/setupRecipes.js, setupRecipes.json); FirstRun::STEPS (app/Services/Node/FirstRun.php:30); the registry files in resources/js/registry",
+    "to_build": "resources/js/registry/setupSteps.js and config/cga/setup_steps.php with a parity test like tests/Feature/JourneyRegistryParityTest.php. Each step page takes all its data as props and sends all its saves through one helper (resources/js/lib/setupSubmit.js). This is the base of the whole design: the rehearsal swaps the props and the helper, and the page itself is the real page."
+   },
+   {
+    "step": "R1. Start a rehearsal on a box that is already set up",
+    "person_sees": "On Settings home, a tile 'Rehearse setup' (owner only). It opens /setup/rehearsal. A fixed bar at the top of every rehearsal page says 'Rehearsal. Nothing is saved.' The bar holds the step picker, the variant picker, the clock speed, Notes, Reset and Exit.",
+    "choices": [
+     "open from Settings home",
+     "open by address /setup/rehearsal/S1.2?variant=satellite&device=phone"
+    ],
+    "uses_existing": "The banner pattern of resources/js/Components/ShellV2/DemoSessionBanner.vue; the setup prefix is already let through by the setup lock (app/Http/Middleware/RedirectIfSetupIncomplete.php:49)",
+    "to_build": "A new route group /setup/rehearsal/{step?} with its own controller. It must not pass through SetupController::index or PersonalFirstRunController::page, because both redirect to / on a finished box. Gate: signed-in owner (users.is_operator). Also works on a box still in setup, for the designer on a fresh VM. New files: app/Http/Controllers/Setup/RehearsalController.php, resources/js/Pages/Setup/Rehearsal.vue, resources/js/Components/Setup/RehearsalBar.vue."
+   },
+   {
+    "step": "R2. Every step renders with sample answers and writes nothing",
+    "person_sees": "The real page of the step, filled with realistic sample answers: a sample name and email, a box name, a sample household of four, two sample community boxes in the search result, sample download sizes, sample devices from the network scan. Buttons work. Wrong input shows the real error text. Continue goes to the next step. Nothing on the box changes.",
+    "choices": [
+     "sample answers filled",
+     "blank form",
+     "error state",
+     "waiting state"
+    ],
+    "uses_existing": "The same Vue pages as the real flow (resources/js/Pages/Setup/PersonalFirstRun.vue and the pages built from final.json build items 3 to 11)",
+    "to_build": "RehearsalController renders the page part named in the step list with props from a fixture file (app/Services/Setup/Rehearsal/SampleAnswers.php). In rehearsal, setupSubmit.js sends every save to one endpoint, POST /api/setup/rehearsal/check/{step}. That endpoint runs the same validation rules as the real endpoint and returns the sample result. It opens no write to the database. The validation rules move into shared rule sets (app/Http/Requests/Setup/*) so the real endpoint and the check endpoint cannot drift. A test asserts zero insert, update and delete statements over every rehearsal route. Steps with no page (S0.0, S0.1 in the terminal) show the exact terminal text as a picture of a terminal, per variant."
+   },
+   {
+    "step": "R3. Jump to any step",
+    "person_sees": "A step picker in the bar: stages 0 to 9 with their steps. Back and Next. The address holds the step id, so a link opens the same step for another person. An 'All steps' page shows every step of the chosen variant in order on one long page, for a quick read of the whole flow.",
+    "uses_existing": "The pure reducer pattern and ?step address of the tour (resources/js/composables/tourMode.js, useTour.js)",
+    "to_build": "resources/js/lib/setupRehearsal.js: a pure reducer (step list + variant -> visible steps, next, back), with a plain node test tests/js/setupRehearsal.test.mjs. The real flow uses the same reducer for its order, so the order shown in rehearsal is the order a real person gets. Page resources/js/Pages/Setup/RehearsalSheet.vue for 'All steps'."
+   },
+   {
+    "step": "R4. Switch the variant",
+    "person_sees": "A variant picker with seven entries: first owner on a full box, later person, satellite, small board (light install), offline box, phone, TV. The first five change which steps exist and what they say. Phone and TV change the layout. Two more switches: 'secure address yes or no' and 'model key yes or no'. Steps that the variant does not get are greyed in the picker with the reason.",
+    "choices": [
+     "first owner on a full box",
+     "later person",
+     "satellite",
+     "small board",
+     "offline",
+     "phone",
+     "TV",
+     "large host"
+    ],
+    "uses_existing": "The variants list in final.json; app/Services/Satellite/NodeKind.php; app/Support/LightInstall.php; resources/js/lib/deviceMode.js (modes phone, tv, car)",
+    "to_build": "Each real page must read box kind, light install, online state, secure address and role from props, never straight from the browser or a global. Today installedApp.js:25 reads window.isSecureContext directly; it needs one function that rehearsal can override. deviceMode.js needs an override that lasts for the rehearsal only; setDeviceMode writes localStorage and would change the person's real layout (deviceMode.js:83-90)."
+   },
+   {
+    "step": "R5. Fake long downloads with a fast clock",
+    "person_sees": "On S4.1, S4.2 and the Downloads card (S4.3), a sample task runs: progress, elapsed time, estimate, Halt and Resume. A speed control: real time, 60 times, 600 times, and 'jump to' start, half, almost done, done. A state picker: running, halted, connection lost, disk full, needs review, done. Stage 8 unlocks when the fake task is done.",
+    "choices": [
+     "1x",
+     "60x",
+     "600x",
+     "jump to a state"
+    ],
+    "uses_existing": "The shape of the real progress answers (SetupController::geodataPullProgress at app/Http/Controllers/SetupController.php:1703, mapDataProgress, step4Progress; MapSourceCopy)",
+    "to_build": "resources/js/lib/rehearsalClock.js: a pure function from elapsed seconds and speed to the same answer shape the real Downloads card polls. The Downloads card takes its data source as a prop: the real poll or the fake clock. No job, no queue, no server timer. Sample totals come from the measured size of the real bundle when final.json build item 7 lands; until then the fixture states that the size is a sample."
+   },
+   {
+    "step": "R6. Reset in one press",
+    "person_sees": "A Reset button in the bar. One press returns to step S1.1 with the default variant, clears the typed sample answers and stops the fake clock. Notes are kept. A second control, 'Clear notes', asks once.",
+    "uses_existing": "The escape-hatch law in CLAUDE.md: Reset is never refused by the state it clears",
+    "to_build": "All rehearsal state lives in the browser under one key prefix (setup-rehearsal:*). Reset removes those keys. Because the server holds nothing, there is nothing to purge and no reset can fail half way."
+   },
+   {
+    "step": "R7. Notes per step and one feedback block for the desk",
+    "person_sees": "A Notes drawer on every step: a verdict (good, change, broken, question) and a free text box. A count of notes shows in the bar. 'Copy feedback' builds one text block and copies it. The block is also shown on the page for a hand copy. Each line holds the step id, the step title, the variant, the device, the state shown, the verdict and the note.",
+    "choices": [
+     "good",
+     "change",
+     "broken",
+     "question"
+    ],
+    "uses_existing": "The rubric page pattern: notes in localStorage, Export builds a block, Copy puts it on the clipboard (docs/plans/ui/tools/gen_app_rubric.py:1120-1125, 1302-1317)",
+    "to_build": "resources/js/Components/Setup/RehearsalNotes.vue and the block builder in setupRehearsal.js. Block header: 'STATECRAFT SETUP REHEARSAL - feedback', the date, the commit of the build. A desk script docs/plans/ui/tools/apply_setup_feedback.py reads a pasted block and files each line against the step id, like apply_work_changes.py does for work rows."
+   },
+   {
+    "step": "R8. Screenshots per step",
+    "person_sees": "Each step has a stable address with the variant, the device, the state and 'freeze' (clock stopped, no animation). The desk runs one script and gets one picture per step, per variant, per device, named by step id. A contact sheet page lists the pictures in flow order.",
+    "uses_existing": "The Playwright scripts that save to storage/framework/testing (tests/browser/installedApp.mjs:80, jurisdictionMobile.mjs:90-107); the standing rule that browsers run on the host, not in Docker",
+    "to_build": "tests/browser/setupRehearsal.mjs: reads the step list, walks step by variant by device (phone 375 wide, desktop, TV 1920 wide), saves storage/framework/testing/setup/<variant>/<device>/<step>.png and an index.html contact sheet. It is one bounded unit per picture and can resume from the last saved file."
+   },
+   {
+    "step": "R9. The real flow resumes anywhere",
+    "person_sees": "The 'Finish setting up' card on /workspace lists stages 1.5 to 8 with a state each: done, skipped, parked, running, not started. 'Continue' opens the first step that is not done. The same card shows on a second device after sign-in.",
+    "uses_existing": "FirstRun stamps (app/Services/Node/FirstRun.php:85-100); SetupLadder counter; /api/continue-here; final.json S1.4 and build item 5",
+    "to_build": "A table setup_progress: scope (box or person), subject id, step id, state, a short answer summary with no secrets, run count, done at, done by. Box-level steps (kind, reach, community data, box defaults, programs, founding) hold one row for the box. Person-level steps (language, assistant, household, own connections, own defaults, home place, community walk) hold one row per person. Each step also has a probe that reads real state (a household exists, map_accepted_at is set, a reach address exists). The probe wins over the stored tick, so a step done on a Settings page shows as done. GET /api/setup/steps returns the list for the signed-in person. Service app/Services/Setup/SetupProgress.php."
+   },
+   {
+    "step": "R10. Run this stage again, for a real person",
+    "person_sees": "Every stage row on the card and on a Settings tile 'Setup' has 'Run this stage again'. It opens the same pages, filled with the current real values. Saving changes only what the person changes. Three kinds of step behave differently. A normal step saves again. A step that is set once (box kind, the owner account, founding rules after founding) shows the value, says it cannot change here and links to the page that owns it. A long task shows 'Resume' when it stopped and 'Check for newer data' when it is done; it never starts a second copy.",
+    "choices": [
+     "run a stage again",
+     "open one step",
+     "skip",
+     "not now"
+    ],
+    "uses_existing": "The Settings pages named in each step's changeable_later_at in final.json; NodeKind is fixed after setup (routes/web.php:1296); halt and resume controls of the map steps (routes/web.php:1729-1739, 1769-1803)",
+    "to_build": "Route /setup/stage/{id} that stays open after setup is complete. Each step row in the step list declares repeat: yes, set once, or long task. Each save endpoint must be safe to call twice with the same answers. FirstRun::claimOwner already is (FirstRun.php:142-148); FirstRun::choose is not, because it rewrites the hosted kits (FirstRun.php:122-126). Progress must not use journey completion as its store: a completed journey freezes and cannot be unticked (app/Services/JourneyService.php:95-96). Keep the journey only for the medal, and keep run history in setup_progress."
+   }
+  ],
+  "to_build": [
+   {
+    "item": "One step list for the whole flow (id, stage, page part, who sees it, box kinds, box or person level, repeat rule, sample answers per variant), with a parity test between the PHP and JS copies",
+    "size": "medium",
+    "files": "new resources/js/registry/setupSteps.js; new config/cga/setup_steps.php; new tests/Feature/SetupStepsParityTest.php (model: tests/Feature/JourneyRegistryParityTest.php)"
+   },
+   {
+    "item": "Step pages take all data as props and send all saves through one helper, so the rehearsal can swap both",
+    "size": "medium",
+    "files": "new resources/js/lib/setupSubmit.js; resources/js/Pages/Setup/PersonalFirstRun.vue; the new pages of final.json build items 3 to 11; new app/Http/Requests/Setup/* for shared validation rules; app/Http/Controllers/Setup/PersonalFirstRunController.php"
+   },
+   {
+    "item": "Rehearsal entry and pages: route group /setup/rehearsal, owner gate, renders any step with fixture props, check endpoint that validates and writes nothing, top bar, Settings home tile",
+    "size": "medium",
+    "files": "routes/web.php (beside line 1654); new app/Http/Controllers/Setup/RehearsalController.php; new app/Services/Setup/Rehearsal/SampleAnswers.php; new resources/js/Pages/Setup/Rehearsal.vue; new resources/js/Components/Setup/RehearsalBar.vue; Settings home page tile"
+   },
+   {
+    "item": "Rehearsal reducer: visible steps per variant, next, back, jump, reset; the real flow uses the same order function",
+    "size": "small",
+    "files": "new resources/js/lib/setupRehearsal.js; new tests/js/setupRehearsal.test.mjs (model: resources/js/composables/tourMode.js and tests/js/tourMode.test.mjs)"
+   },
+   {
+    "item": "Variant inputs made overridable: secure address, device layout, box kind, light install, online state, role, model key",
+    "size": "small",
+    "files": "resources/js/lib/installedApp.js (line 25 reads window.isSecureContext directly); resources/js/lib/deviceMode.js (session-only override beside setDeviceMode); pages that read NodeKind or LightInstall props"
+   },
+   {
+    "item": "Fast clock for long tasks: a pure function that returns the real progress answer shape at 1x, 60x and 600x, with states halted, connection lost, disk full, review, done; the Downloads card takes its data source as a prop",
+    "size": "small",
+    "files": "new resources/js/lib/rehearsalClock.js; new tests/js/rehearsalClock.test.mjs; the Downloads card of final.json S4.3"
+   },
+   {
+    "item": "Notes drawer per step and the Copy feedback block; a desk script that reads a pasted block",
+    "size": "small",
+    "files": "new resources/js/Components/Setup/RehearsalNotes.vue; resources/js/lib/setupRehearsal.js; new docs/plans/ui/tools/apply_setup_feedback.py (model: docs/plans/ui/tools/apply_work_changes.py and gen_app_rubric.py:1302-1317)"
+   },
+   {
+    "item": "All-steps page for one variant, and the screenshot script with a contact sheet",
+    "size": "small",
+    "files": "new resources/js/Pages/Setup/RehearsalSheet.vue; new tests/browser/setupRehearsal.mjs (model: tests/browser/jurisdictionMobile.mjs)"
+   },
+   {
+    "item": "Zero-write proof: a test that opens every rehearsal route and the check endpoint for every step and variant, and fails on any insert, update or delete",
+    "size": "small",
+    "files": "new tests/Feature/SetupRehearsalTest.php (fixture model: tests/Feature/PersonalFirstRunTest.php)"
+   },
+   {
+    "item": "Server progress for the real flow: setup_progress table, state probes per step, GET /api/setup/steps, the Finish setting up card reads it",
+    "size": "medium",
+    "files": "new migration (real-dated); new app/Services/Setup/SetupProgress.php; new app/Http/Controllers/Setup/SetupStepsController.php; routes/web.php; resources/js/Pages/Personal/Home.vue; app/Http/Controllers/SetupController.php (state, line 217)"
+   },
+   {
+    "item": "Run a stage again: /setup/stage/{id} stays open after setup, repeat rule per step (yes, set once, long task), save endpoints made safe to call twice",
+    "size": "medium",
+    "files": "routes/web.php; app/Http/Controllers/SetupController.php:72-76 and app/Http/Controllers/Setup/PersonalFirstRunController.php:49-51 (both close setup on a finished box); app/Services/Node/FirstRun.php:122-126 (choose rewrites the kits); Settings home tile"
+   },
+   {
+    "item": "Translation keys, a Learn text row and a registry id for the rehearsal pages and the stage page",
+    "size": "small",
+    "files": "resources/js/i18n locale sources; resources/js/registry/pageLearn.js; resources/js/registry/surfaces.js; tests/js/learnCoverage.test.mjs"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who can open the setup rehearsal?",
+    "detail": "The rehearsal shows every setup page with sample answers and saves nothing. It is safe on any box. It could also help a new owner look at setup before doing a stage again. It adds one tile to Settings.",
+    "options": [
+     "The owner of any box, from Settings",
+     "Only boxes where a design switch is turned on",
+     "Only your own boxes for now, opened by address with no tile"
+    ],
+    "rec": "The owner of any box, from Settings"
+   },
+   {
+    "q": "Should the rehearsal use sample pages only, or also a practice person who really does the steps?",
+    "detail": "Sample pages save nothing and reset at once, but steps such as the assistant talk and the network scan show prepared answers, not live ones. A practice person would run those steps for real in a separate area that is deleted on reset. That is closer to the truth and is a much larger build.",
+    "options": [
+     "Sample pages only",
+     "Sample pages now, a practice person later for the assistant and scan steps",
+     "Practice person from the start"
+    ],
+    "rec": "Sample pages now, a practice person later for the assistant and scan steps"
+   }
+  ]
+ }
+]

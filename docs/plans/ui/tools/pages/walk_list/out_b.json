@@ -1,0 +1,677 @@
+[
+ {
+  "id": "W-0509",
+  "path": "/connections",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Connections. Scroll to Outside services and what they may do.",
+  "do": "Open one service and read the list What in Statecraft may use it. Each use shows on or off. The page Connected services at /connections/services sets the service up.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0536",
+  "path": null,
+  "params": [],
+  "needs": "signed-in",
+  "where": "",
+  "do": "",
+  "no_page": "Not built. The home assistant must write the feature package first. Nearest pages: /node/parity (Feature groups on this node) and /workspace/routines."
+ },
+ {
+  "id": "W-0558",
+  "path": "/settings/memory",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Memory.",
+  "do": "Read what the assistant keeps about you and edit one entry. Under Keep without asking, pick the kinds it may keep at once and press Save. Open the Assistant from the menu: it says which page you are on.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0625",
+  "path": "/workspace/workouts",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Workouts.",
+  "do": "Press New program, add a day with Add a day, add an exercise with Add an exercise, then Save. Press Start and the day name. The workout shows under Workout now.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0626",
+  "path": "/workspace/workouts",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Workouts. Scroll to Exercises.",
+  "do": "Use Find an exercise. Each entry shows Muscles and Equipment. Paste an https address in Video address, press Save the link, then Open the video.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0627",
+  "path": "/workspace/workouts",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Workouts. Section Programs.",
+  "do": "Open a program and press Save to a file. On a second account choose the file under Program file and press Read the file. In your program open Who can see this, pick A household and press Save.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0628",
+  "path": "/workspace/workouts/live",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Workout mode.",
+  "do": "On the TV press Start and a day name. Open the same page on the phone: it shows the same workout. Press Set done with the remote: Rest time left counts down on both screens.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0629",
+  "path": "/workspace/workouts/live",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Workout mode, on the display with the room microphone.",
+  "do": "After the voice service restart, start a workout and say done, next and pause to the room microphone. Each acts on screen. With no workout running the same words do nothing.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0630",
+  "path": "/workspace/workouts/exercises/{id}",
+  "params": [
+   {
+    "name": "id",
+    "table": "workout_exercises",
+    "hint": "an exercise you used in a finished workout"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Workouts page, Exercises list, the Progress link under an exercise.",
+  "do": "Finish one workout first. Then open Progress for an exercise you did. A list and a chart show weight and repetitions by date.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0631",
+  "path": "/workspace",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Assistant. The drawer opens on the side of any page.",
+  "do": "Hold a long conversation. The drawer shows how much of the limit is used. Press Fold older turns now: older turns become a summary you can open.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0632",
+  "path": "/node/parity",
+  "params": [],
+  "needs": "operator",
+  "where": "Menu, My node, Home assistant parity.",
+  "do": "Each feature is a row with Seen or Not seen. On one row press Set the mark, choose Seen and the day, then Save the mark.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0448",
+  "path": "/setup/step/2",
+  "params": [],
+  "needs": "operator",
+  "where": "Setup Step 2, the card Video library (Coalition films).",
+  "do": "Press Download and watch the progress card count the films. Then open /videos and play one film.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0449",
+  "path": "/videos/manage",
+  "params": [],
+  "needs": "operator",
+  "where": "Open the address directly. Section Upload a film.",
+  "do": "Choose a master film, audio and caption files, then press Upload film. On the film press Assign to surfaces, pick a page and press Save assignments. That page's Learn drawer opens the film.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0633",
+  "path": "/node/media-worker",
+  "params": [],
+  "needs": "operator",
+  "where": "Menu, My node, Media worker.",
+  "do": "Press Switch the worker on. In a content project press Make a master to queue a job. Watch steps, elapsed time and time left. Switch the worker off mid job, then on: the job goes on.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0634",
+  "path": "/workspace/content",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Content projects. Section New project.",
+  "do": "Make one project as yourself with Make the project. Make a second one with an organization as the owner. A member of that organization sees the second project.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0635",
+  "path": "/workspace/content/{id}",
+  "params": [
+   {
+    "name": "id",
+    "table": "media_projects",
+    "hint": "a content project you own or one of an organization you belong to"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Content projects, open a project, section Add a recording.",
+  "do": "Add a raw recording, then press Prepare this recording. Each step shows: Transcript, Lines said again, Trimmed master, Audio file, Caption file, Thumbnails.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0636",
+  "path": "/workspace/content/{id}/cuts",
+  "params": [
+   {
+    "name": "id",
+    "table": "media_projects",
+    "hint": "a content project you own or one of an organization you belong to"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Open a content project and press Make cuts: clips, vertical and square variants, shorts.",
+  "do": "Under Make a cut choose the master and a time range, then press Queue the cut. Make a vertical, a square and a short cut. Each plays with its captions under Cuts.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0637",
+  "path": "/workspace/content/{id}",
+  "params": [
+   {
+    "name": "id",
+    "table": "media_projects",
+    "hint": "a content project you own or one of an organization you belong to"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Open a content project with captions. Section Start a translation.",
+  "do": "Pick the caption file and a language and press Translate. Add a term on /workspace/content/glossary with Add a term, then translate again: the term is used.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0639",
+  "path": "/workspace/content/board",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Content board.",
+  "do": "Open the page on a phone, a desktop and the TV. Each project shows its stage: Recording, Cut, Captions, Translated or Published, and the job in work.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0640",
+  "path": "/workspace/content/{id}",
+  "params": [
+   {
+    "name": "id",
+    "table": "media_projects",
+    "hint": "a content project you own or one of an organization you belong to"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Open a content project, then Menu, Assistant to open the drawer.",
+  "do": "Type: make a vertical clip of the first minute. Then: translate the captions to Spanish. Then: where is my video. The first two show an approval card. The third gives the status.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0727",
+  "path": "/workspace/media/details",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Media details.",
+  "do": "Press Add the key and enter your own catalogue key in Connected services. Come back and press Start under The lookup. A film then shows its poster, plot and cast in the media library.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0730",
+  "path": "/workspace/media",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Media, on the display box.",
+  "do": "Pair the headset on /display/box under Bluetooth. Play a film, then press pause and play on the headset. The player pauses and goes on.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0745",
+  "path": "/workspace/media",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Media, on the Defiant display.",
+  "do": "Open an AVI file, a WMV file and a file with AC3 sound. Each one plays full screen with sound. A file the browser cannot play shows Plays from a copy.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0542",
+  "path": "/civic/rooms/{space}",
+  "params": [
+   {
+    "name": "space",
+    "table": "social_spaces",
+    "hint": "a private room you are a member of"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Menu, Rooms and the square, Private rooms and messages, open a room, Join room.",
+  "do": "Press Broadcast this room, choose where it goes and the shape, then Go live. Change Picture and Sound off in the broadcast. Press Stop broadcast to end.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0543",
+  "path": "/connections/services",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Connected services. Find the streaming service.",
+  "do": "Enter the stream address and key for one provider and press Save. In a room press Broadcast this room, tick that account and press Go live.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0544",
+  "path": "/broadcasts/send",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Screens and broadcasts, Send a stream from another tool.",
+  "do": "Under Start a new stream press Start. Copy the server address and the stream key into the streaming program and start it. The stream shows as live.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0545",
+  "path": "/civic/rooms/{space}",
+  "params": [
+   {
+    "name": "space",
+    "table": "social_spaces",
+    "hint": "a private room you are a member of"
+   }
+  ],
+  "needs": "signed-in, plus a second person in the same room",
+  "where": "Open a private room both of you belong to, then Join room.",
+  "do": "Each person presses Broadcast this room and Go live to their own accounts. The room shows who is live. The host can press End it on the other broadcast.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0641",
+  "path": "/organizations/{organization}",
+  "params": [
+   {
+    "name": "organization",
+    "table": "organizations",
+    "hint": "an organization where you are an officer or the agent"
+   }
+  ],
+  "needs": "officer of an organization",
+  "where": "Organization page, section Outside accounts of the organization.",
+  "do": "Press Choose a service, enter the app registration, then Add and sign in with a test account. A second officer sees and uses it. Your own connections stay separate.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0642",
+  "path": "/workspace/posts",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Outside posts.",
+  "do": "Under New post write three posts, each with an Account to post to and a Publish time, and press Save the draft. Press Ask for approval, then Approve on one. Only the approved post goes out.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0643",
+  "path": "/workspace/posts",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Outside posts. Register the app first in Connected services.",
+  "do": "In Connected services save the developer registration for one platform and sign in a test account. Then write a post here, approve it and check that it appears on the platform.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0644",
+  "path": "/workspace/posts",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Outside posts. Section New post.",
+  "do": "Write a post longer than one platform allows and press Check. The check names the problem and nothing is sent.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0645",
+  "path": "/civic/rooms/{space}",
+  "params": [
+   {
+    "name": "space",
+    "table": "social_spaces",
+    "hint": "a private room you are a member of"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Open a private room, Join room, then Schedule a broadcast.",
+  "do": "Give a title, a start and end time a few minutes ahead, tick two accounts and press Save the schedule. Stay in the call. At the start time the broadcast starts by itself.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0646",
+  "path": "/workspace/content/{id}",
+  "params": [
+   {
+    "name": "id",
+    "table": "media_projects",
+    "hint": "a content project you own or one of an organization you belong to"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Open a content project, section Pitch decks.",
+  "do": "Under Build from a concept type a few lines and press Build the deck. Open the deck, change one slide and press Save the slide. Press Export PDF and choose Save as PDF.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0647",
+  "path": "/workspace/content",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Assistant, on the Content projects page.",
+  "do": "Type: build a deck about community gardens. Then: draft posts for and the name of a project. Then ask to schedule one post for a set time. Each shows an approval card. Nothing goes out before you approve.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0748",
+  "path": "/settings/sites",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, My site.",
+  "do": "Enter a title and press Make the site. Add two pages with Add the page and press Publish. Sign out and open /site/ plus the site name: the site shows.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0749",
+  "path": "/settings/articles",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Articles.",
+  "do": "Type a title and press Start the article. Write it, set it to public and press Publish. The article opens at its own address and shows in followers' feeds.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0750",
+  "path": "/connections/payments",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Payments.",
+  "do": "Add one handle with Add handle. Under Payment provider choose Test mode, enter the Stripe test key and press Connect. Then press Add pay button and open its page.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0751",
+  "path": "/posts",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Posts.",
+  "do": "On the phone switch between All, Short videos, Pictures, Text, Long videos and Live. In Short videos one video fills the screen. Swipe or use the arrow keys to move on.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0752",
+  "path": "/posts",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Posts. The Sources row at the top.",
+  "do": "Pick one source, then a second. The feed shows only posts from those sources. With none picked you see every source.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0724",
+  "path": "/machines",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My node, Machines and network.",
+  "do": "Press Connect Zabbix and finish the guided setup. Come back: open problems show under Problems, each with a task.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0731",
+  "path": "/settings/voice-sounds",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Voice sounds. Speak at the display box.",
+  "do": "After the voice service restart, say: lights off. A done sound plays and no sentence is spoken. Use Play on this page to hear each sound.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0732",
+  "path": "/settings/assistant-voices",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Assistant voices. Speak at the display box.",
+  "do": "Pick a voice for each brain and press Save. Say: switch to local. The answer comes in the other voice with one line about the switch.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0733",
+  "path": "/settings/assistant-modes",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Assistant modes.",
+  "do": "Say or type: network mode. The screen changes to the network layout. On this page press Change on one mode, edit it and press Save.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0734",
+  "path": "/display/screens",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Screens and broadcasts, Screens. Open it on the display.",
+  "do": "Say: quad layout. Four tiles show. Say: put Zabbix on screen 2. Tile 2 shows Zabbix. The Layouts buttons do the same by touch.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0735",
+  "path": "/display/screens",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Screens and broadcasts, Screens, on the display with a real light.",
+  "do": "Turn a light off by voice, then say: undo that. The light comes back on. Change the layout, then press Back to the last layout or say back.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0736",
+  "path": "/settings/notifier",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Notifier.",
+  "do": "Under Quiet hours tick Use quiet hours, set From and Until and press Save. Under Send a test send each level. What happened to your alerts shows each result.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0737",
+  "path": "/settings/watches",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Watches. Home Assistant must be connected.",
+  "do": "Say: tell me when the front door opens. Or type it under New watch and press Make the watch. It shows under Your watches. Say: cancel that watch.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0738",
+  "path": "/machines",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My node, Machines and network. Zabbix must be connected.",
+  "do": "Ask the assistant: what problems are open. Then: graph WAN for the last day. The graph opens on /machines/graph. Then: which AP is the phone on.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0739",
+  "path": "/machines",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My node, Machines and network.",
+  "do": "Press Connect UniFi and enter a read-only key. Come back: devices show online or offline, and How the devices connect shows the tree.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0740",
+  "path": "/display/box",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Screens and broadcasts, Display box. Use the touch display.",
+  "do": "Swipe down from the top edge: the top bar shows or hides. Swipe up from the bottom edge for the bottom bar. Press and hold an open app for the close menu.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0741",
+  "path": "/display/box",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Screens and broadcasts, Display box. Open it on the display box.",
+  "do": "Plug in a USB drive: it shows under USB drives with its folders. Under Bluetooth press Look for devices, pick a gamepad or speaker and press Connect.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0743",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "",
+  "no_page": "Runs on the host: the wake word model is trained with the guide in the voice program folder and copied to the box. Nearest page: /settings/voice-sounds."
+ },
+ {
+  "id": "W-0744",
+  "path": "/settings/assistant-voices",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Assistant voices.",
+  "do": "Set Keep the local model loaded and press Save. Use voice once, wait 30 minutes and ask again. The answer comes with no load delay.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0446",
+  "path": "/system/translations",
+  "params": [],
+  "needs": "operator",
+  "where": "Open the address directly. Card Language packages.",
+  "do": "Under Export English strings choose a language in Export for and press Export, then download the zip. To import, choose the Package file and the language. Read the check report, then press Confirm import.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0520",
+  "path": null,
+  "params": [],
+  "needs": "none",
+  "where": "",
+  "do": "",
+  "no_page": "Not built: the setup document for each assistant module is not written. Nearest page: /node/assistant."
+ },
+ {
+  "id": "W-0553",
+  "path": "/node/lab/changes",
+  "params": [],
+  "needs": "operator",
+  "where": "Menu, My node, Change lab.",
+  "do": "Press Switch the change lab on. A proposed change shows under Proposed changes with its record. Approve it to deploy, or roll back the last one.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0564",
+  "path": "/node/assistant/agent",
+  "params": [],
+  "needs": "operator",
+  "where": "Menu, My node, Coding agent.",
+  "do": "Under Settings type the command that starts the coding agent program, set On and press Save. Runs then show under Runs.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0677",
+  "path": "/workspace/routines",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Routines. Section Bring in flows from a feature package.",
+  "do": "Choose the exported flow file under Package file and press Bring in the flows. Read the Import report. The flow is now a routine, switched off.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0680",
+  "path": "/settings/calendar-sync",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Phone calendar sync.",
+  "do": "Press Make an app password and copy it once. On the phone add an account with the Full address and that password. Node events and contacts show on the phone.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0682",
+  "path": "/workspace/contacts",
+  "params": [],
+  "needs": "signed-in, member of a household",
+  "where": "Menu, My workspace, Contacts. The Which list choice.",
+  "do": "Choose your household under Which list and add a contact. A second household member sees and edits it. A person outside the household does not see it.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0694",
+  "path": "/messages",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Messages. Open a conversation.",
+  "do": "Under a message from another person press Translate from and the language. The text shows in your language. In a private room it never goes to a cloud service and says so.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0698",
+  "path": "/elections/{election}",
+  "params": [
+   {
+    "name": "election",
+    "table": "elections",
+    "hint": "any election; open it from the election list"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Open any election from the elections list.",
+  "do": "The box operator runs the short link fill first. The address bar shows a short code, not a long id. The old long link opens the same page. Organizations and court cases work the same way.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0702",
+  "path": "/civic/rooms",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Rooms and the square, Private rooms and messages.",
+  "do": "Press Invite a friend. A QR code shows with the link and its end time. Scan it with a phone: the join page opens. The pairing screen /pair also shows a code.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0708",
+  "path": "/household",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, Settings, Household. Press Learn in the top bar.",
+  "do": "The Learn drawer shows plain text for this page with how-to steps. Do the same on Calendar, This node, Sharing and This device.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0719",
+  "path": "/household",
+  "params": [],
+  "needs": "signed-in, adult in a household with two adults",
+  "where": "Menu, Settings, Household. Section Who decides.",
+  "do": "Set Two people for one setting. Change that setting with the request button. A second adult signs in and confirms it under Waiting for a second person.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0720",
+  "path": "/organizations/{organization}",
+  "params": [
+   {
+    "name": "organization",
+    "table": "organizations",
+    "hint": "an organization where you are an officer or the agent"
+   }
+  ],
+  "needs": "officer of an organization (the agent)",
+  "where": "Organization page, card Staff delegation, then Who may use the organization's credentials.",
+  "do": "As the agent grant a staff member the task Outside accounts and credentials. Sign in as that member and press Give use for another member. Revoke the task: the member can no longer grant.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0755",
+  "path": "/workspace/routines/editor",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Menu, My workspace, Workflow editor.",
+  "do": "Press New routine, set What starts it, add two steps and a test, then Save. Press Test run: each step shows its result on the chart. Then Run now.",
+  "no_page": ""
+ }
+]

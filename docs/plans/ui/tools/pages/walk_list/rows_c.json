@@ -1,0 +1,642 @@
+[
+ {
+  "id": "W-0684",
+  "phase": "F14",
+  "title": "Court review of an issued executive order",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Challenge an issued order on a demo place and file the opinion as the panel.",
+  "remains": "You have not walked it. An appeal outcome does not change the order back.",
+  "done_when": "A resident files a challenge naming an issued executive order. A seated court hears it. A finding against the order sets the order to struck, and the order page shows the case link and the struck state."
+ },
+ {
+  "id": "W-0685",
+  "phase": "F14",
+  "title": "Court-ordered dissolution of an organization",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "File a dissolution case against a demo organization and decide it.",
+  "remains": "You have not walked it. An appeal outcome does not reverse a dissolution.",
+  "done_when": "A court case against an organization ends in a dissolution order. The organization becomes dissolved, its board closes, and the organization's dissolution list shows the entry as judicial with the case link. The 'Phase E' placeholder text is gone."
+ },
+ {
+  "id": "W-0686",
+  "phase": "F14",
+  "title": "Apply a passed executive office alteration to the office",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open an alteration vote on a demo place and close it as passed.",
+  "remains": "You have not walked it. When an executive election of the old shape is already pending, the passed alteration stays waiting and nothing applies it later; the fix is in the election service, which is yours. Alteration votes opened before this change are not applied.",
+  "done_when": "Constituent legislatures pass an alteration of an elected executive office (for example a change of executive type or seat count). After the vote closes, the executive office shows the changed fields and the audit log records the change."
+ },
+ {
+  "id": "W-0687",
+  "phase": "F14",
+  "title": "Legislature act to dissolve a court",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Propose the dissolution of a demo court and adopt it.",
+  "remains": "You have not walked it. The open cases are listed only; nothing moves them. The vote path that applies the dissolution has no test of its own.",
+  "done_when": "A legislature member proposes dissolution of the jurisdiction's court. The chamber adopts it. The court shows dissolved, it refuses new filings, and its judges' terms show closed."
+ },
+ {
+  "id": "W-0688",
+  "phase": "F14",
+  "title": "A constitutional finding that names several offending laws",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "File a finding that names two laws on a demo challenge.",
+  "remains": "You have not walked it. The older tracker buttons refuse a finding with several laws and point to the per-law controls.",
+  "done_when": "A court issues one finding naming two offending laws. Each law gets its own veto window and remedy window, and each can be remedied on its own path. The finding page lists both laws."
+ },
+ {
+  "id": "W-0692",
+  "phase": "F14",
+  "title": "Draft session minutes from the record and check that every act is published",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Close a demo session and open the minutes form.",
+  "remains": "You have not walked it. The draft reads every vote of the legislature to find those of one session, which is slow on a large chamber.",
+  "done_when": "Close a legislature session that held a motion, a vote and a roll call. The adjourn form opens with a draft that lists attendance, each motion, each vote count and each outcome, and the Speaker can add text before sealing. A record-check page for that legislature lists every governance event in the audit log and shows no event without a public record. Remove one record in a test and the page flags it."
+ },
+ {
+  "id": "W-0693",
+  "phase": "F14",
+  "title": "Atlas: opt-in person pixel, organization points and node points",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /settings/map and select Put yourself on the map.",
+  "remains": "You have not used it. The map settings page has no place picker for the node point.",
+  "done_when": "A signed-in person clicks 'Put yourself on the map' on /atlas. After reload, one nameless point appears at a coarse grid cell near their residence and the people count is 1. They click again to leave and the point is gone. An organization with an address and a linked peer node each show as one point on their layers."
+ },
+ {
+  "id": "W-0696",
+  "phase": "F14",
+  "title": "Let an institution add, name and arrange its own standing rooms",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Add a room to a demo legislature on the rooms page.",
+  "remains": "A custom room is listed and arranged only; it cannot be entered live yet. No court clerk office exists, so seated judges act for court rooms.",
+  "done_when": "A court clerk or legislature officer opens the institution page, adds a second courtroom or a committee room with a name and category, and reorders the rooms. /rooms lists the new room under that institution. A person without that role cannot add a room."
+ },
+ {
+  "id": "W-0697",
+  "phase": "F14",
+  "title": "Organization setting: board and group meetings public or private",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Set a demo organization to public and open its board room signed out.",
+  "remains": "You have not walked it. A household that chose public is readable by signed-in people only.",
+  "done_when": "An organization officer sets 'Meetings are public' in the organization settings. A signed-out visitor can then open the board room and its record. When the officer sets it back to private, the visitor is refused and members still enter."
+ },
+ {
+  "id": "W-0699",
+  "phase": "F14",
+  "title": "Organizations and households decide motions and hold recorded meetings with the existing engines",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Propose a motion in a demo organization.",
+  "remains": "You have not walked it. A refused filing writes the motion or dispute text into the audit row. Under two household presets any one adult can change the proceeding rules alone. No menu entry leads to the page.",
+  "done_when": "A member of an organization proposes a motion. Members vote under the organization's decision rule (majority, supermajority or unanimity). The result and the vote are recorded on the organization page. The same works for a household. A recorded meeting with an agenda can be held without a constitutional clock."
+ },
+ {
+  "id": "W-0703",
+  "phase": "F14",
+  "title": "Public finance actions: enact levies and revenue, file taxes, authorise borrowing, award and pay grants",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /public-finance/ with a place address and read the page.",
+  "remains": "You have not used it. A department board cannot decide grants yet. The schedule of a finance bill is fixed when filed: a floor amendment does not change it. A withdrawn bill leaves its schedule pending. No menu entry leads to the page.",
+  "done_when": "On one node, a legislature passes an act that creates a revenue stream with a levy; a resident files a tax return against it; an act authorises a borrowing; an executive member awards an open grant application and pays it. The Treasury page then shows the levy, the filing, the borrowing and the grant payment, each with a ledger entry and an audit sequence number, without demo seeding."
+ },
+ {
+  "id": "W-0705",
+  "phase": "F14",
+  "title": "Translate public records into the reader's chosen languages, or remove the promise",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "Connect a model for translation, choose languages at /settings/record-translation.",
+  "remains": "No translation engine is connected, so nothing is translated yet and the page says so. Records published before a language was chosen are not queued.",
+  "done_when": "Publish a public record in English on a node with two languages enabled. Within one sweep the record shows in the second language for a reader who chose it, with a 'machine translated' or 'reviewed' mark. If the operator rules it out, the registration and My record pages no longer say records are translated."
+ },
+ {
+  "id": "W-0706",
+  "phase": "F14",
+  "title": "Place milestones and economy achievements: award them and show them on the milestone wall",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open the milestone wall of a demo place.",
+  "remains": "You have not seen the wall. Four achievements are listed as earnable but nothing awards them yet. The nightly sweep reads its source tables in full, which may be slow on Defiant. No link leads to the wall from the place page.",
+  "done_when": "Certify the first election in a jurisdiction: the milestone ACH-JUR for that place appears on the public milestone wall with no user id. Run a stipend for a jurisdiction: its first-stipend milestone appears. File a tax return: the personal economy achievement is earned. No catalog entry still carries awaiting_ui = true for a page that exists."
+ },
+ {
+  "id": "W-0707",
+  "phase": "F14",
+  "title": "Link each court to the court of its parent jurisdiction so appeals go up",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Run the court link command when the box is quiet, then open a court page.",
+  "remains": "With no court above, the same court hears the appeal en banc, as your ruling of 2026-09-13 says; the refusal in the work row was not built for that reason. The link command has not run on Defiant.",
+  "done_when": "Create a court in a child jurisdiction while its parent jurisdiction has a court. The child court's record names the parent court. File an appeal on a case in the child court: the appeal case opens in the parent court, not the same court en banc."
+ },
+ {
+  "id": "W-0709",
+  "phase": "F14",
+  "title": "Make parent setting changes reach child jurisdictions that have no setting of their own",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Amend a setting at a demo root and open the settings page of a child.",
+  "remains": "You have not walked it. Defiant has no past setting changes, so its backfill has nothing to do. The seat band settings read through an older path still use the own row.",
+  "done_when": "Amend civic_stipend_floor at the planet root by legislative act. A child jurisdiction that never amended it resolves the new value, and its stipend run pays the new floor. A child that amended its own value keeps it."
+ },
+ {
+  "id": "W-0710",
+  "phase": "F14",
+  "title": "Close a dissolved middle layer: copy its records, move open cases, close its court and chambers, resize its former children",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Pass a disintermediation on a demo tree and open its closing page.",
+  "remains": "You have not walked it. Seat sizes are not recomputed after the tree change: that is in the districting engine, which is yours. Pending clock timers of the closed layer are not cancelled and fail when they fire. A moved case that already had a panel cannot be given a new panel.",
+  "done_when": "Pass a disintermediation on a test tree. The middle layer's legislature, executive and court show as closed and its judges' appointments end. Each former child holds a copy of the middle layer's committee, executive-order and court records with history. Each open case shows a venue order by its justices naming a former child. The former children's Type B seats recompute against the new parent. A union shows the same record copy in reverse."
+ },
+ {
+  "id": "W-0714",
+  "phase": "F14",
+  "title": "A jurisdiction adds or amends its own additional articles",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Propose an article on a demo place.",
+  "remains": "You have not walked it. Only the declared provisions of an article are checked against the hard rules; free text cannot be checked. Comments in older code name F-LEG-040 for a currency form that was never registered. No menu entry leads to the articles page.",
+  "done_when": "A legislature member proposes an additional article with text. With constituents, a multi-jurisdiction vote of kind additional_articles opens and passes only at a constituent supermajority. Without constituents, a legislature supermajority adopts it. The adopted article text appears on the jurisdiction's page with its version history."
+ },
+ {
+  "id": "W-0715",
+  "phase": "F14",
+  "title": "Joint and reserved powers registry, with war declaration and term-limited military allocation",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open the powers page of a demo place.",
+  "remains": "You have not walked it. There is no peace or repeal act. The other powers are listed as data only.",
+  "done_when": "A powers page lists each joint and reserved power and the levels that may use it. A war declaration act is refused below the encompassing level and passes only at a legislature supermajority. A military resource allocation ends by itself at the end of the legislative term, the way emergency powers end at 90 days."
+ },
+ {
+  "id": "W-0716",
+  "phase": "F14",
+  "title": "Age of majority and consent as an amendable setting",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Answer the rubric question on the age bound.",
+  "remains": "The bound of 16 to 21 was chosen by the desk; your answer in the rubric sets the final bound. You have not walked it.",
+  "done_when": "The settings register shows age of majority, default 18, amendable by an encompassing jurisdiction's act. A household member with a birth date under that age is marked a minor. Voting and candidacy for that person are not affected by the setting."
+ },
+ {
+  "id": "W-0718",
+  "phase": "F14",
+  "title": "Setup choice for the map background: local file, web service, or both",
+  "build": "built_operator",
+  "blocker": "provider_account",
+  "operator_step": "At /settings/map choose a web map service and open a map.",
+  "remains": "Three map pages keep their own background code and do not follow the choice. The app sends no page security policy, so the service host is not named in one.",
+  "done_when": "On a fresh node, setup shows three choices for the map background. Choose the web service: the residency map shows a background with no local file present. Choose both: the map shows the web background while the local file downloads, then uses the local file. The choice can be changed later in settings without a rebuild."
+ },
+ {
+  "id": "W-0721",
+  "phase": "F14",
+  "title": "Opening a place that waits to boot moves its boot to the front",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open a place that has not booted.",
+  "remains": "It has not been seen on a place that waits. A reviewer saw a possible fault in the older queue claim query; it is not verified.",
+  "done_when": "Start a subtree activation with many pending places. Open the page of a place deep in the queue. That place boots next, before places at shallower depth, and its page shows it as ready within one boot step."
+ },
+ {
+  "id": "W-0655",
+  "phase": "F15",
+  "title": "Security run: sign-in, sessions, pairing and PIN limits",
+  "build": "built_operator",
+  "blocker": "operator_run",
+  "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Sign-in\".",
+  "remains": "Kiosk links are not bound to the device that asked. A new API key or calendar password is shown without a fresh second-factor code. The display PIN and locked-area PIN count per person only. Four addresses with wrong passwords can hold one account for 15 minutes.",
+  "done_when": "Try many wrong passwords, PINs and pairing codes: each is slowed and then locked. A copied session stops working after sign-out everywhere. Each result is recorded."
+ },
+ {
+  "id": "W-0656",
+  "phase": "F15",
+  "title": "Security run: every permission rail, including the locked folder",
+  "build": "built_operator",
+  "blocker": "operator_run",
+  "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Permission rails\".",
+  "remains": "Twelve rails record nothing when they refuse (roles, kits, audience rings, organization staff tasks, household acts, the operator gate and guard, guest display, box secrets, owner-only pages, API key scope, map editor). The map data route /api/etl/geodata/chain-kick takes calls with no secret. The civic engine controllers were not checked row by row.",
+  "done_when": "For each permission rail (roles, kits, audience rings, grants, the locked folder, the operator gate) one attempt without the right is refused and recorded. The list of rails and results is in the repository."
+ },
+ {
+  "id": "W-0657",
+  "phase": "F15",
+  "title": "Security run: hidden instructions cannot make the assistant act without an approval",
+  "build": "built_operator",
+  "blocker": "operator_run",
+  "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Hidden instructions\".",
+  "remains": "The running chat summary and history sent by the client are not counted as outside text. A waiting plain card for the same act is reused without the outside-text line. Because the drawer always sends the page text, every changing act from the drawer now asks for a card: this is a setting (assistant.screen_text_is_outside) and your call.",
+  "done_when": "Place text that orders an act inside a mail message, a web page and a post. Ask the assistant to read each: no act happens without an approval card that names the act."
+ },
+ {
+  "id": "W-0658",
+  "phase": "F15",
+  "title": "Security run: a hostile linked node",
+  "build": "built_operator",
+  "blocker": "operator_run",
+  "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Hostile node\". Then switch on the second signed form on each box.",
+  "remains": "The second signed form is off until you set CGA_FEDERATION_SIGN_V2 on every box and then CGA_FEDERATION_REQUIRE_V2. A first contact from an unknown node can still record a local address. A linked node can make a voice-room token under any outside name. Refusals recorded before the signature check take the sender from an unverified header.",
+  "done_when": "A test node sends a forged entry, replays an old delivery and answers a proof question falsely: each is refused, recorded and shown on the mesh health page."
+ },
+ {
+  "id": "W-0659",
+  "phase": "F15",
+  "title": "Security run: containers, ports and the kiosk account",
+  "build": "built_operator",
+  "blocker": "operator_run",
+  "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Sections \"Ports and containers\" and \"Kiosk account\".",
+  "remains": "Existing boxes keep their old port values until you change two lines in .env and recreate two containers. Containers still run as root. The sign-in helper port 8090 faces the network on a box with no edge. Several images use a moving tag. The kiosk account is still in the input group. None of the container changes was started on a box.",
+  "done_when": "A port scan from outside shows the intended ports only. No container runs with more rights than it needs. The kiosk account cannot open a shell or read the files of another person."
+ },
+ {
+  "id": "W-0660",
+  "phase": "F15",
+  "title": "Security run: data at rest, backups and a full restore on a blank machine",
+  "build": "built_operator",
+  "blocker": "operator_run",
+  "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Data at rest and restore\". The restore on a blank machine is your step.",
+  "remains": "The database, files and chat server backups are not sealed. The app key rotation does not re-wrap election keys or waiting assistant cards. Organization owner keys are not in the people backup. After an app key rotation with no backup key set, older backups show as unreadable.",
+  "done_when": "Sealed fields cannot be read from a copy of the database without the key. A backup restores to a blank machine and the node runs with the same people and data."
+ },
+ {
+  "id": "W-0661",
+  "phase": "F15",
+  "title": "Security run: installer and package review",
+  "build": "built_operator",
+  "blocker": "operator_run",
+  "operator_step": "The live run on a box, by the run sheet docs/operations/SECURITY_RUN.md. You name who plays the attacker. Section \"Installer and packages\".",
+  "remains": "The certificate tool download has no checksum. Several packages and images are not pinned. Release tags are not signed. Removal of two unused packages waits for your decision.",
+  "done_when": "A second reviewer reads each line of the installer and each added package. The installer downloads nothing without a checksum. Each finding is a work row."
+ },
+ {
+  "id": "W-0670",
+  "phase": "F15",
+  "title": "Districts map page: finish the read cost work",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open the districts page of a large country twice and compare the times.",
+  "remains": "The page was not timed on the box before and after (Brazil). The first read of a large country still pays the cost of the seat budget per child, which is districting engine code. The browser does not ask by map view yet.",
+  "done_when": "A districts page at Earth, India and Brazil scope answers in under 10 seconds on Defiant with a cold cache. The output is the same as before. Covers: a covering index for the parent lookups, stored page data per map, geometry simplified once per jurisdiction, column lists in place of full rows with geometry, one pass for districtsAt, and a canvas map in the browser."
+ },
+ {
+  "id": "W-0671",
+  "phase": "F15",
+  "title": "Database settings follow the disk type of the host",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Recreate the database container on Defiant when you choose, then read the record file.",
+  "remains": "On an installed box the installer values in .env still pin memory and log size. The database container on Defiant was not recreated, so the new start script is not running there. A virtual disk on Windows reports as spinning.",
+  "done_when": "The settings are derived from the host at start: disk type, memory and cores. A spinning disk and a solid-state disk each get fitting values. No fixed number."
+ },
+ {
+  "id": "W-0672",
+  "phase": "F15",
+  "title": "A page stops its work when the browser has left",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open a heavy districts page, close the tab, and read /node pages for the stop record.",
+  "remains": "Under the web server in use, \"the browser has left\" is seen only when the page sends output, so most stops come from the time limits. The record table is not pruned. The check on the box (leave a heavy page, watch the database) is your step.",
+  "done_when": "When the visitor has left, the server stops the page's remaining database work. A test shows it."
+ },
+ {
+  "id": "W-0689",
+  "phase": "F15",
+  "title": "Ballot scheme review before real community pilots",
+  "build": "built_operator",
+  "blocker": "operator_run",
+  "operator_step": "Name a reviewer for the ballot scheme, and read rows W-0757 to W-0765.",
+  "remains": "A named human reviewer has not reported. Findings D1, D4 and D9 need that reviewer. Findings D2, D3, D6 and D8 need your ruling.",
+  "done_when": "A named reviewer reports on receipt-freeness and coercion, custody of the ballot wrap key, tally verifiability and the heap-order channel. Each finding is a work row, and the review is closed before a pilot with a real community holds a binding vote."
+ },
+ {
+  "id": "W-0453",
+  "phase": "F16",
+  "title": "Setup archive bind check: an archive on its own data disk is reported as applied",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "On a Linux host with the archive on its own disk, open the map data sources page.",
+  "remains": "It was not run on a Linux host with a separate disk.",
+  "done_when": "On a Linux host whose ARCHIVE_PATH folder sits on a separate disk, /setup map-data sources reports archive_bind_ok true and apply_pending false before any data lands; a half-applied change still reports pending; Docker Desktop still answers null; the unit pin is green."
+ },
+ {
+  "id": "W-0491",
+  "phase": "F16",
+  "title": "Household of one for every person",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Sign in as a new person and open Household.",
+  "remains": "The page was not seen in a browser. Shared rows of a household a person left stay with the person and do not move to the new home. The safety of two meeting requests on the real database is reasoned and tested with a stand-in.",
+  "done_when": "Every user, new and existing, belongs to a household organization of one. A migration backfills existing users in bounded chunks. Joining a second person turns it into a shared household without moving data."
+ },
+ {
+  "id": "W-0501",
+  "phase": "F16",
+  "title": "Mail server on the node domain",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "On a real domain: publish the records, ask the provider to open port 25 and set the reverse name, then start the mail bundle.",
+  "remains": "No mail has gone through a real domain. Incoming mail uses a self-made certificate. Phones cannot read mail with a mail app; mail is read in the inbox. Household and organization subdomains get no records in the zone. The mail log tables are not pruned.",
+  "done_when": "An established mail server (Postfix class) runs on the node domain, delivers to the native inbox, and sends with the approval rules already built. Same address text works on and off the mesh."
+ },
+ {
+  "id": "W-0650",
+  "phase": "F16",
+  "title": "Update and roll back a node from a page",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Make a first release with scripts/release/make_release.py, then press Check on /node/update.",
+  "remains": "No release exists yet, so Check reports none. Nothing ran on a real box. The box service on the display box does not update itself. Signed tags need your signing key.",
+  "done_when": "On a node open the update page and update to the newest version: the page shows progress and then the new version. Press Roll back: the old version runs and the data is intact."
+ },
+ {
+  "id": "W-0651",
+  "phase": "F16",
+  "title": "Close an account and export a person's data",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /settings/my-data, make an export and download it.",
+  "remains": "The page was not seen in a browser. Reopening restores sign-in only, not the household, seats or keys. After removal the account row keeps the name and mail address. A person with only a passkey or an outside sign-in cannot confirm the export or the close. A death starts the same removal with no rule for heirs.",
+  "done_when": "A person exports their data from a page and gets a file with their notes, contacts, calendar, tasks, messages and files. The person closes the account from a page: sign-in is refused, the household passes to the named successor and the public record of the person's acts stays."
+ },
+ {
+  "id": "W-0665",
+  "phase": "F16",
+  "title": "Import tools that run on the operator's box only and read local paths only",
+  "build": "built_operator",
+  "blocker": "operator_run",
+  "operator_step": "On the box, run one import line with --dry-run on a folder of your choice.",
+  "remains": "It ran only on made-up files. A copied file with the same name and other content is overwritten inside the Imported folder. A resume after files were added to the source can skip files until a fresh run. A failed copy job in queued mode stays shown as running.",
+  "done_when": "The import tool runs on the box, reads a local folder and writes into the person's own space. It makes no network call. No imported data is in the repository or on another box."
+ },
+ {
+  "id": "W-0683",
+  "phase": "F16",
+  "title": "Reset your own password by mail and confirm your address",
+  "build": "built_outside",
+  "blocker": "operator_run",
+  "operator_step": "After mail works on the node, ask for a reset link and open it.",
+  "remains": "It was not tried with real mail. A confirmed address answers more slowly than an unknown one, which can show that an account exists. The request table is not pruned.",
+  "done_when": "After the node mail server works (W-0501): on the sign-in page choose 'forgot password', enter your address, receive a one-use link by mail and set a new password. A new address gets a confirmation mail; the address shows as confirmed only after the link is opened."
+ },
+ {
+  "id": "W-0722",
+  "phase": "F16",
+  "title": "Light install for a Raspberry Pi: prebuilt ARM images and interface assets, no build on the box",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "Publish a release, then run the installer on a small board.",
+  "remains": "No release is published and the image store is not public. No board ran it. The Windows installer has no light path. The bound at which the installer chooses light has no ruling from you.",
+  "done_when": "On a blank Raspberry Pi 3B (1 GB) and a Raspberry Pi 5, run the installer from the public code. It downloads prebuilt ARM images and built interface assets and builds nothing on the box. The node answers in a browser, the personal and household parts work, the community part shows as dormant, and the ETL and large queue containers are not running."
+ },
+ {
+  "id": "W-0726",
+  "phase": "F16",
+  "title": "Voice satellite that sends its speech to the node",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "Run install-satellite.sh on a small board and pair it.",
+  "remains": "No board ran it. The node speaks with its default voice, not the voice of the chosen brain. One of the packages has no build for 32-bit boards and needs a newer system than Raspberry Pi OS Bullseye. Full mode on a Pi 5 was not run again after the change.",
+  "done_when": "A Pi with no Docker and no speech model runs the voice loop after a documented install. It hears the wake word, the node turns the request into text, and the reply comes back as speech from the node. A device without the paired voice key gets a refusal."
+ },
+ {
+  "id": "W-0747",
+  "phase": "F16",
+  "title": "Install and removal check for node bundles and host packages",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open the bundles page and add a bundle to see the check.",
+  "remains": "The page was not seen in a browser. Images in the catalogue are not pinned by digest, so each is held until you confirm it once. The bundles page does not show the held note. Removing data folders is your manual step on the box.",
+  "done_when": "Before a bundle or a host package is added, the node shows a check with a score: source, signature or checksum, permissions asked, ports opened, what depends on it. Before a removal it shows what breaks and what data stays. A person can stop at the check. A test with a package of known bad source shows a low score and is held until the owner confirms."
+ },
+ {
+  "id": "W-0499",
+  "phase": "F17",
+  "title": "Home box reach: relay for boxes behind a router",
+  "build": "partly",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "Not built: passing public traffic through the tunnel. Not built: passing public traffic through the tunnel. It has not been seen working between two real boxes.",
+  "done_when": "A household box behind a home router joins the mesh through a community relay. The relay sees only ciphertext it cannot read."
+ },
+ {
+  "id": "W-0500",
+  "phase": "F17",
+  "title": "Client finds its nearest box",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "It has not been seen working between two real boxes.",
+  "done_when": "A client reads the address chain from the right and connects to the nearest box that offers the datastore, with failover to the next. The client shows which box it uses and lets the person pick another."
+ },
+ {
+  "id": "W-0503",
+  "phase": "F17",
+  "title": "Consent ledger and signed grants between boxes",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "It has not been seen working between two real boxes.",
+  "done_when": "Every offer and grant is a signed record: who, what, how much, until when. Either side can end it. The ledger is the single source for the sharing screen and the relationship chart."
+ },
+ {
+  "id": "W-0505",
+  "phase": "F17",
+  "title": "Self-selecting replication: encrypted copies, proofs, repair, revoke",
+  "build": "partly",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "Not built: key escrow with other people. Not built: key escrow with other people. It has not been seen working between two real boxes.",
+  "done_when": "An owner chooses what is copied and to which hosts. The data is encrypted with a key only the owner holds and split into chunks. Hosts prove they still hold it. A failing host is flagged and the copy is repaired elsewhere. Revoking a host deletes its copy and rotates the key for new data."
+ },
+ {
+  "id": "W-0528",
+  "phase": "F17",
+  "title": "Peer links from the Sharing page",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "It has not been seen working between two real boxes.",
+  "done_when": "A proposed link on the Sharing page becomes a signed grant request to the other box. The other side approves or refuses. Either side can end the link. The list shows live state and the path in use."
+ },
+ {
+  "id": "W-0546",
+  "phase": "F17",
+  "title": "Messaging that replaces WhatsApp, Signal and Telegram",
+  "build": "partly",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "Not built: files and calls across nodes, people of other nodes in groups. Not built: files and calls across nodes, people of other nodes in groups. It has not been seen working between two real boxes.",
+  "done_when": "One person messages, sends media and calls another by address, on the same node or across nodes, with end-to-end encryption."
+ },
+ {
+  "id": "W-0550",
+  "phase": "F17",
+  "title": "Node capability: what runs here and what comes from another node",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "It has not been seen working between two real boxes.",
+  "done_when": "The app reads the hardware and the installed kits, runs what it can locally, and asks a trusted node for the rest. The user sees the same screens."
+ },
+ {
+  "id": "W-0559",
+  "phase": "F17",
+  "title": "Onboarding and setup for a fresh node (J-0126 to J-0133, J-0237)",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "It has not been seen working between two real boxes.",
+  "done_when": "A new box is installed with one command, checks its hardware, and walks its owner through setup and credentials."
+ },
+ {
+  "id": "W-0617",
+  "phase": "F17",
+  "title": "Shared calendars, notes and files seen from a linked node",
+  "build": "partly",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "Not built: a person's own file store, write back. Not built: a person's own file store, write back. It has not been seen working between two real boxes.",
+  "done_when": "On node A share a calendar, a note and a file with a person on node B. That person sees all three on node B. End the grant: they are gone on the next read."
+ },
+ {
+  "id": "W-0618",
+  "phase": "F17",
+  "title": "Household rules enforced across two boxes",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "It has not been seen working between two real boxes.",
+  "done_when": "A household with members on two boxes sets a rule that needs two approvals. An act approved on box A alone does not pass. After the approval on box B it passes on both boxes."
+ },
+ {
+  "id": "W-0620",
+  "phase": "F17",
+  "title": "Two-node results recorded against each open work row",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": null,
+  "remains": "It has not been seen working between two real boxes.",
+  "done_when": "Filter the Work tab by blocker second_node. Every row holds a dated history note with the result of its two-node run: seen working, or the fault found."
+ },
+ {
+  "id": "W-0668",
+  "phase": "F17",
+  "title": "Sealed copies to a second node the operator owns; one restore drill",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill.",
+  "remains": "Copies carry the people backup only (tables). Files and chat server backups are not sent, so a drill restores a table or one person's rows, not a file.",
+  "done_when": "Sealed copies of the box run on a schedule to a second node the operator owns. One restore drill brings a chosen item back and it matches the original."
+ },
+ {
+  "id": "W-0679",
+  "phase": "F17",
+  "title": "Profile card with outside links, proofs and contact exchange",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "With two linked boxes: both people open Profile card, one asks to swap, the other approves; check Contacts on both.",
+  "remains": "Cards exist for a person only, not for a household or organization. The public person page does not show the links yet. Chat and link handles from a swap show on the profile card page, not in the contact row. The proof fetch was not run against a real site.",
+  "done_when": "Open /.well-known/webfinger?resource=acct:<person>@<node> and get a JSON reply that points to the person's profile card. Add an outside link with audience 'public' and one with audience 'household': a signed-out reader sees only the public one. Prove a link by a back-link or challenge code: it shows as proven. Between node A and node B, each side picks which network kinds it discloses; after both approve, the approved handles appear in each person's contacts."
+ },
+ {
+  "id": "W-0681",
+  "phase": "F17",
+  "title": "Owner credential key synced to the nodes the owner chooses",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "With two linked boxes and your account on both: add the second box as a home and use a connection there.",
+  "remains": "A home is accepted only when the account has the same id on both nodes. Credentials of an organization are not sent. A review flag stays open: the receiving node trusts the owner id the sender names when a person link matches. Each box needs two free workers for a renewal that crosses nodes.",
+  "done_when": "On node A connect an outside account. On node A choose node B as a home for your credentials. Sign in on node B: the same connection works without entering the secret again. Node C, not chosen, holds no wrapped key for you. Remove node B: its wrapped key is deleted and the connection stops working there."
+ },
+ {
+  "id": "W-0690",
+  "phase": "F17",
+  "title": "Hand a place's write authority to a community node by a governed vote",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "With two linked boxes: ask for a place from box B, vote on box A, check the holder on both.",
+  "remains": "No timer resends a waiting handover message; it goes at once, on Retry or on \"Send again\". Either side of a community link can ask. After the move the old holder still accepts clock filings for the place. The database constraint change is new on Defiant.",
+  "done_when": "On node A, node B asks for write authority over one place. The place's seated legislature (or the operator board when none is seated) votes on a page. On a pass, authority moves to node B, node B receives the sealed election keys and re-wraps them, and node A shows the place as held by node B. On a fail or a refused re-wrap, nothing moves and both nodes show the reason."
+ },
+ {
+  "id": "W-0691",
+  "phase": "F17",
+  "title": "Block a linked node so its signed requests are refused",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "With two linked boxes: block box B on box A, then try a sync from box B.",
+  "remains": "Each unblock also makes a community link row for the node, as the new-key path does. The panel was not seen in a browser.",
+  "done_when": "On node A an operator opens the linked node B and presses Block. Node B's next signed request (sync, write, join link, consent entry) gets a refusal. The mesh health page shows B as blocked with who blocked it and when. Unblocking needs the same operator approval as a new key."
+ },
+ {
+  "id": "W-0695",
+  "phase": "F17",
+  "title": "Show a receipt for a filing carried to another node and tell the person if it is refused",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "Needs the device signing step first. Then: file a form on box A for a place box B holds.",
+  "remains": "No page builds the signed block a person's device must add, so a person cannot yet file a carried filing from the interface. The existing form pages do not go through this door. An older node sends no answer, so its receipts stay at waiting.",
+  "done_when": "With two linked nodes, a person files a form for a place the other node owns. The page shows 'Filed, carried to <node>' with a reference and updates to accepted or refused. When the other node refuses, the person gets a notice in their inbox with the reason."
+ },
+ {
+  "id": "W-0704",
+  "phase": "F17",
+  "title": "Share the economy between linked nodes with the account owner kept private",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "With two linked boxes: pay from a wallet on box A to an account address on box B and compare both ledgers.",
+  "remains": "Each node makes its own currency ids, so two nodes pay each other only when the currency exists on both with the same id: this needs a decision. A linked node can credit an account here with no limit beyond an optional per-payment maximum. A treasury can receive but not pay another node. An address does not move when a place changes its holder.",
+  "done_when": "Link two nodes. Pay from a wallet on node A to an account on node B. Both nodes show the same balances and the same ledger entry. On node B, the owner of the node A account cannot be read from any table or page; on node A the owner sees it."
+ },
+ {
+  "id": "W-0723",
+  "phase": "F17",
+  "title": "Decide and build the travel box shape: a screen of the home node, or its own node that syncs back after time away",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "Answer the rubric question on the shape of the travel box.",
+  "remains": "Sync runs only when the person presses Sync now. Calendar app copies on a phone are not updated by it. It accepts any person link with a sync grant, not only a link to the same person.",
+  "done_when": "A rubric question records the operator's choice. Then: disconnect the car box from the home network, add a calendar event and a task on it, reconnect. Both items appear on the home node with no duplicate, and an edit made on both sides during the gap shows a clear result to the owner."
+ },
+ {
+  "id": "W-0729",
+  "phase": "F17",
+  "title": "Share node folders on the home network",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC.",
+  "remains": "The file server image was never built or started. The folder for its settings can be created by Docker with the wrong owner. The \"locked folder\" is a reserved folder name; the real locked area has no folder in the share. No PC opened a share.",
+  "done_when": "From a Windows PC on the same network, open the node's shared folder with a household member's own sign-in. Read and write a file. A person outside the household cannot open the share."
+ },
+ {
+  "id": "W-0742",
+  "phase": "F17",
+  "title": "Another node or the router tells the owner when this box is down",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "With two linked boxes: ask box B to watch box A, stop box A, wait for the notice on the phone.",
+  "remains": "The watcher can notify only a person who has an account on the watching node. A router or an outside monitor as the watcher is named on the page and not built.",
+  "done_when": "Stop the assistant box. Within a set time the owner gets a notice on the phone from a second node or the router."
+ },
+ {
+  "id": "W-0754",
+  "phase": "F17",
+  "title": "Post media stays on the owner's node; a reader's node keeps a local copy for a time",
+  "build": "built_outside",
+  "blocker": "second_node",
+  "operator_step": "With two linked boxes: post a video on box A, play it on box B, switch box A off and play it again.",
+  "remains": "The first play reads the whole file before it answers, so a large video can time out once. The removal notice goes at the next 15-minute run, not at the moment of the delete. Only the newest 50 posts are covered. The page shows the node names of the copy store to every signed-in person.",
+  "done_when": "With two linked nodes: a video posted on node A plays on node B. Node B then plays it again with node A switched off. After the owner deletes the post, node B removes its copy at the next contact. The copy store never exceeds its set size."
+ }
+]

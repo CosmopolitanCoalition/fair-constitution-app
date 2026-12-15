@@ -1,0 +1,672 @@
+[
+ {
+  "id": "W-0509",
+  "phase": "F9",
+  "title": "Port the remaining Jarvis features: assistant chat and connectors",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /connections/services and read the uses on one connection.",
+  "remains": "You have not seen it on a screen. Shares made before today give connect only, so the owner must share again for the assistant to use them. A household cannot own a credential yet. The pipeline builder is now row W-0755.",
+  "done_when": "The assistant chat and the connectors to outside services work in Statecraft through the per-user vault and scoped keys. Each outside service is shown in /connections with its scopes."
+ },
+ {
+  "id": "W-0536",
+  "phase": "F9",
+  "title": "Data-free feature package from Voyager: import into the demo",
+  "build": "partly",
+  "blocker": "none",
+  "operator_step": null,
+  "remains": "The import of a feature package written by the home assistant is not built. No such file exists here; the other side writes it.",
+  "done_when": "Statecraft imports the Voyager feature package (service, tab, voice intent, workflow list) with no Voyager credentials, media, transcripts or memory."
+ },
+ {
+  "id": "W-0558",
+  "phase": "F9",
+  "title": "Context awareness and memory (J-0019 to J-0023, J-0027 to J-0034)",
+  "build": "partly",
+  "blocker": "none",
+  "operator_step": null,
+  "remains": "The room voice loop is not treated as a shared display, so a spoken remember in a room is kept for the owner of that device. With keep-without-asking on, a proposal that starts in a tool result can be kept at once.",
+  "done_when": "The assistant knows the current screen and recent navigation, and keeps a durable memory that the user can edit."
+ },
+ {
+  "id": "W-0625",
+  "phase": "F9",
+  "title": "Workout data model: exercises, programs, days, sessions, sets",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /workspace/workouts, write a program with one day and start it.",
+  "remains": "You have not seen it on a screen.",
+  "done_when": "Run the migration and the test set: a program has days, a day has exercises and a session records sets. Deleting a program keeps the past sessions."
+ },
+ {
+  "id": "W-0626",
+  "phase": "F9",
+  "title": "Exercise library as plain facts with a link field a person fills",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /workspace/workouts, find an exercise and add a link to it.",
+  "remains": "You have not seen it on a screen.",
+  "done_when": "Open the exercise list: each entry has a name, the muscles and the equipment as plain facts, and an empty link field. Paste a public video address: it opens from the entry."
+ },
+ {
+  "id": "W-0627",
+  "phase": "F9",
+  "title": "Programs page: write, import, export, share with a household",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /workspace/workouts, export a program, import it on a second account, and share one with the household.",
+  "remains": "You have not seen it on a screen. Programs do not refresh on other open screens until reload.",
+  "done_when": "Write a program by hand. Export it to a file and import the file on a second account. Share the program with a household: a member sees it and can start it."
+ },
+ {
+  "id": "W-0628",
+  "phase": "F9",
+  "title": "Workout mode on TV and phone: one live session, large rest countdown, remote keys",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "Start a program on the phone, open workout mode on the TV and step through one day with the remote.",
+  "remains": "It has not run on the TV with a remote. While a workout runs, the left and right keys do not move between buttons.",
+  "done_when": "Start a session on the TV. The phone shows the same session. Finish a set with the remote: a large rest countdown runs on both screens. A second session cannot start while one is live."
+ },
+ {
+  "id": "W-0629",
+  "phase": "F9",
+  "title": "Voice: \"done\", \"next\" and \"pause\" work only during a session",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "After the voice service is restarted: start a workout and say done, next and pause.",
+  "remains": "It has not been spoken to the room microphone. The voice service on Defiant still runs older code and needs a copy and a restart. The typed assistant does not take these words.",
+  "done_when": "During a session say \"done\", \"next\" and \"pause\": each acts. With no session the same words do nothing."
+ },
+ {
+  "id": "W-0630",
+  "phase": "F9",
+  "title": "Progress history per exercise",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Finish one workout, then open an exercise from /workspace/workouts and read its history.",
+  "remains": "You have not seen it on a screen. History is private; there is no way yet to show it to the household.",
+  "done_when": "After three sessions open an exercise: a list and a chart show weight and repetitions by date."
+ },
+ {
+  "id": "W-0631",
+  "phase": "F9",
+  "title": "Conversation upkeep: compaction, a usage meter, an always-first guide",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open the assistant drawer, read the meter, and press the fold button.",
+  "remains": "You have not seen it on a screen. The size of the model is one setting for the whole node, not one per model connection.",
+  "done_when": "Hold a long conversation in the drawer: older turns fold into a summary and later answers still use them. The drawer shows the usage of the conversation. A guide note marked always-first is sent first on every turn."
+ },
+ {
+  "id": "W-0632",
+  "phase": "F9",
+  "title": "Parity page: the home assistant's feature names with seen or not seen per row",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /node/parity as operator and mark one feature as seen.",
+  "remains": "You have not seen it on a screen. Only the newest mark per feature is kept. The sections for the two small boxes are a later row.",
+  "done_when": "Open the parity page: each feature name from the home assistant's registry is a row marked seen or not seen with a date. No row holds personal data."
+ },
+ {
+  "id": "W-0448",
+  "phase": "F10",
+  "title": "Video library ingestion: website download in Setup Step 2, local folder pull, media hosting",
+  "build": "built_outside",
+  "blocker": "operator_run",
+  "operator_step": "Start the film download in Setup Step 2 on the box, then play one film.",
+  "remains": "The download of the 61 films has not run on a box. The library check reports 0 of 61 films on Defiant.",
+  "done_when": "On a fresh box the operator downloads the 61 films (video, audio, captions) from the public website inside Setup Step 2 with a resumable, halt-able progress card; the app serves them at /media and the player plays them with no .env edit; on box E the library comes from a local folder through the artisan pull or MEDIA_DIR; pins cover the transfer (resume, short read, folder copy), the operator gate and the controls."
+ },
+ {
+  "id": "W-0449",
+  "phase": "F10",
+  "title": "Video manager: upload a master, audio and caption tracks; assign films to surfaces for the Learning Drawer",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /videos/manage as operator, upload one film and assign it to a page.",
+  "remains": "No real film has been uploaded and checked in your browser.",
+  "done_when": "/videos/manage lists every film (registry and uploaded) with availability, track counts and assigned surfaces; an operator or R-23 holder uploads a silent master, audio files and caption files that land under MEDIA_DIR with the canonical names and appear in the library and the player; a film can be assigned to any registered surface and the lesson page and the Learn drawer open that film; reading stays open; pins cover the gate, the upload, the filename language resolution and the assignment."
+ },
+ {
+  "id": "W-0633",
+  "phase": "F10",
+  "title": "Media worker that starts only when switched on; bounded, resumable jobs with progress",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "After the media programs are added to the containers: open /node/media-worker, switch it on, queue a master and stop it once in the middle.",
+  "remains": "No real job has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run.",
+  "done_when": "With the worker off no media process runs. Switch it on and queue a job: progress shows in steps with elapsed time and time left. Stop the worker in the middle of a job and start it: the job resumes and loses one step at most."
+ },
+ {
+  "id": "W-0634",
+  "phase": "F10",
+  "title": "Content projects owned by a person or an organization",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /workspace/content, make a project as yourself and one for an organization.",
+  "remains": "You have not seen it on a screen.",
+  "done_when": "Create a content project as a person and as an organization. Members of the organization see its project. The files of a project stay with its owner."
+ },
+ {
+  "id": "W-0635",
+  "phase": "F10",
+  "title": "Raw recording in: transcript, last take, trim, master, audio, captions, thumbnails",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": null,
+  "remains": "No real recording has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. A speech-to-text program and its model must be installed by the node owner.",
+  "done_when": "Put one raw recording into a project. The worker returns a transcript, the last take of each repeated line, a trimmed master, an audio file, a caption file and thumbnails."
+ },
+ {
+  "id": "W-0636",
+  "phase": "F10",
+  "title": "Cuts and formats: clips, vertical and square variants, shorts",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": null,
+  "remains": "No real cut has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run.",
+  "done_when": "From one master make a clip by time range, a vertical variant, a square variant and a short under one minute. Each plays and holds its captions."
+ },
+ {
+  "id": "W-0637",
+  "phase": "F10",
+  "title": "Text translation with one owner and a glossary per owner",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "Connect a model, open a project with captions and translate them to one language.",
+  "remains": "The model call has not run against a real model. An organization uses the model connection of the officer who starts the job.",
+  "done_when": "Translate a caption file to one language. Add a glossary term and translate again: the term is used. The glossary of another owner is not used."
+ },
+ {
+  "id": "W-0639",
+  "phase": "F10",
+  "title": "A content board on every device",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /workspace/content/board on the phone and on the TV.",
+  "remains": "You have not seen it on a phone, a desktop and a TV. Nothing sets the published stage until fleet 11.",
+  "done_when": "Open the content board on a phone, a desktop and a TV: each project shows its stage (recording, cut, captions, translated, published) and the job in progress."
+ },
+ {
+  "id": "W-0640",
+  "phase": "F10",
+  "title": "Assistant tools for cuts, translation and status",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "On a project page ask: make a vertical clip of the first minute. Then ask: where is my video.",
+  "remains": "You have not asked the assistant on a screen. A short asked for by voice always uses the upright frame.",
+  "done_when": "Ask \"make a vertical clip of the first minute\", \"translate the captions to Spanish\" and \"where is my video\". The first two start the job after an approval card. The third gives the status."
+ },
+ {
+  "id": "W-0727",
+  "phase": "F10",
+  "title": "Film, show and music details and art from online catalogues",
+  "build": "built_outside",
+  "blocker": "provider_account",
+  "operator_step": "Enter your own catalogue key in the connections area, then start the details run.",
+  "remains": "It has not run against the real catalogue. Album cover art and artist details have no provider yet.",
+  "done_when": "Add a film file with no art next to it. The media library then shows its poster, plot and cast from an online catalogue under the owner's own key. An album shows cover art and artist details. With no key set, the library works as before with local art only."
+ },
+ {
+  "id": "W-0730",
+  "phase": "F10",
+  "title": "Headset play and pause buttons control the Statecraft player",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "Pair a headset with the screen box, play a film and press pause on the headset.",
+  "remains": "It has not been tried with a headset.",
+  "done_when": "Pair a Bluetooth headset with the screen box. Press play and pause on the headset. The Statecraft media player pauses and resumes."
+ },
+ {
+  "id": "W-0745",
+  "phase": "F10",
+  "title": "Media page: play files the browser cannot decode",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": null,
+  "remains": "No real file has been converted on Defiant. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. The film plays only after the whole copy is made.",
+  "done_when": "On the Defiant display, open an AVI file, a WMV file and a file with an AC3 sound track from the media page. Each one plays full screen with sound, by a hand-off to a local player or by a converted stream. A file that plays in the browser still uses the browser player."
+ },
+ {
+  "id": "W-0542",
+  "phase": "F11",
+  "title": "Broadcast a live room from your own node",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Start a broadcast from a live room and switch scenes.",
+  "remains": "The canvas has not been seen in a browser with a live room.",
+  "done_when": "A person in a live room starts and stops a broadcast of the room and screen share, in horizontal or vertical framing, with scene and mute controls."
+ },
+ {
+  "id": "W-0543",
+  "phase": "F11",
+  "title": "Streaming provider connections",
+  "build": "built_outside",
+  "blocker": "provider_account",
+  "operator_step": "Enter one stream key on the stream targets page and start a test broadcast.",
+  "remains": "No provider has received a stream. Each provider waits for your account and stream key.",
+  "done_when": "Each provider has an address and key held in the credential store. Each is tested alone, then several at once."
+ },
+ {
+  "id": "W-0544",
+  "phase": "F11",
+  "title": "Repeater node: one stream in, many out",
+  "build": "built_outside",
+  "blocker": "operator_run",
+  "operator_step": "Send a stream from a streaming program to the address the page shows.",
+  "remains": "It has not run with a streaming program or with several providers at once.",
+  "done_when": "A node with the repeater kit takes one stream from a permitted node and sends it to several providers."
+ },
+ {
+  "id": "W-0545",
+  "phase": "F11",
+  "title": "Co-hosts each broadcast the common room to their own feeds",
+  "build": "built_outside",
+  "blocker": "operator_run",
+  "operator_step": "With a second person in a room, each start a broadcast.",
+  "remains": "It has not run with two live people. The host refusal has not been tried.",
+  "done_when": "Two developers in one room each broadcast it from their own node to their own accounts. The room shows who is live, and the host can refuse."
+ },
+ {
+  "id": "W-0641",
+  "phase": "F11",
+  "title": "Organization-owned account connections",
+  "build": "built_outside",
+  "blocker": "provider_account",
+  "operator_step": "Enter a developer registration for one service, then connect a test account on an organization page.",
+  "remains": "No real account has been connected. If the officer who added the account is deleted as a user, the stored secret goes too.",
+  "done_when": "As an officer connect an outside test account in the name of the organization. A second officer can use it. A person who leaves the organization cannot. The person's own connections are separate."
+ },
+ {
+  "id": "W-0642",
+  "phase": "F11",
+  "title": "A queue of outside posts with a publish time and an approval per item",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /workspace/posts and draft three posts with times.",
+  "remains": "You have not seen it on a screen.",
+  "done_when": "Draft three posts with publish times. Each waits for an approval. An approved post goes out at its time. A post with no approval does not go out."
+ },
+ {
+  "id": "W-0643",
+  "phase": "F11",
+  "title": "Post and upload actions for every platform the Coalition uses today, in two groups",
+  "build": "built_outside",
+  "blocker": "provider_account",
+  "operator_step": "Register an app with one platform, enter it on the node, connect a test account and send one test post.",
+  "remains": "No sender has reached a real service; every address and field is unverified. Each platform needs your developer registration and a test account. Not built: TikTok photo posts, Reddit galleries and video, LinkedIn organization pages. Instagram and Threads need the node reachable from the internet.",
+  "done_when": "For each platform on the Coalition website's list: publish one test post or upload from the queue with a test account and see it on the platform. The first group ships first. The second group follows."
+ },
+ {
+  "id": "W-0644",
+  "phase": "F11",
+  "title": "A check before sending: length and format rules per platform",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Write a post that is too long for one platform and see the problem named.",
+  "remains": "The rule values come from general knowledge and must be checked against each platform. Video length is checked only for content project items.",
+  "done_when": "Write a post that is too long for one platform and attach a file in a format a second platform refuses: the check names both problems before sending and nothing is sent."
+ },
+ {
+  "id": "W-0645",
+  "phase": "F11",
+  "title": "Scheduled streaming with saved targets",
+  "build": "built_outside",
+  "blocker": "provider_account",
+  "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room.",
+  "remains": "No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. The broadcast does not read an organization stream key yet.",
+  "done_when": "Save two stream targets. Schedule a broadcast of a room to both for a set time. At that time the stream starts on both. It stops at the end time."
+ },
+ {
+  "id": "W-0646",
+  "phase": "F11",
+  "title": "Deck factory: a concept becomes a pitch deck with PDF export",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open a content project, build a deck from a few lines and export the PDF.",
+  "remains": "You have not seen it on a screen. The PDF comes from the browser print dialog; no direct file.",
+  "done_when": "Enter a concept of a few lines: a deck with a title, a problem, an answer and an ask is built. Edit one slide. Export a PDF: it opens with the same slides."
+ },
+ {
+  "id": "W-0647",
+  "phase": "F11",
+  "title": "Assistant tools: build a deck, draft posts, schedule a post",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Ask the assistant: build a deck about <a concept>. Then: draft posts for <a project>.",
+  "remains": "You have not asked the assistant on a screen. A draft made by the assistant holds no file; you add it on the posts page. Phrases such as \"in 2 hours\" are not read.",
+  "done_when": "Ask the assistant to build a deck from a note, to draft posts for a video and to schedule one post for a time. Each makes a draft and an approval card. Nothing is published without the approval."
+ },
+ {
+  "id": "W-0748",
+  "phase": "F11",
+  "title": "Websites on a node: a page builder and a public front door",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /settings/sites, build two pages and publish. Then open /site/<name> signed out.",
+  "remains": "You have not seen it on a screen. No real domain has been pointed at the node; a certificate for an owner domain needs the existing domain flow or the tunnel. The posts block is empty for a household, organization or community site. The offer of a domain to the community tree is recorded and nothing acts on it.",
+  "done_when": "A person makes a site with two pages and a menu from blocks, with no code. A signed-out visitor opens it at the site address. An organization does the same for its own site. The owner's own domain opens the same site. The owner connects an analytics account in the connections area and the site then loads that owner's analytics tag and no other."
+ },
+ {
+  "id": "W-0749",
+  "phase": "F11",
+  "title": "Long posts: articles, a blog page and a newsletter",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /settings/articles, write one article and publish it to the public.",
+  "remains": "You have not seen it on a screen. No mail has been sent through a real mail server. An article cannot go to a community audience; that needs your decision. If the mail line stops during a send, the remaining mail is not resumed.",
+  "done_when": "A person writes an article and publishes it. It shows on the site blog page and in followers' feeds. A reader who chose mail gets it by mail. The writer sees the list of followers."
+ },
+ {
+  "id": "W-0750",
+  "phase": "F11",
+  "title": "Payment connections: a person or a body connects its own payment provider and shows its payment handles",
+  "build": "built_outside",
+  "blocker": "provider_account",
+  "operator_step": "Add one payment handle. With a Stripe test account, enter its test key and make one pay button.",
+  "remains": "No real provider test account has been used; every address and field is unverified. Connection is by the owner's own key, not by an approval on the provider page, because that would make the node a middle party. Not built: PayPal recurring buttons, a paid subscription for writers, handles on a community page.",
+  "done_when": "A person connects a test payment provider account in the connections area by an approval on the provider's page. A pay button on that person's site opens the provider's payment page, and a test payment shows as received. A payment handle added in the same area shows on the profile for the audience the person chose. No money passes through the node."
+ },
+ {
+  "id": "W-0751",
+  "phase": "F11",
+  "title": "Kinds of post: short video scroll, picture set, short text, long video",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /posts on the phone and switch to Short videos.",
+  "remains": "You have not seen it on a phone and a TV. Older videos have no known length until the media programs run, so they show under Long videos. A live room in a public square shows only to its owner.",
+  "done_when": "On the posts page a person switches between All, Short videos, Pictures, Text and Live. The short video view shows one video at a time and moves to the next on a swipe or a key. Each view shows only posts the person may see."
+ },
+ {
+  "id": "W-0752",
+  "phase": "F11",
+  "title": "Feed by source: places, organizations, friends, family",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /posts and pick one source, then two.",
+  "remains": "You have not seen it on a screen. Posts copied from linked nodes are not filtered by source. The followed-writers source reads the older follow table and not the article followers.",
+  "done_when": "A person picks one source or several. The feed shows only posts from those sources. A person who leaves an organization stops seeing its member posts."
+ },
+ {
+  "id": "W-0724",
+  "phase": "F12",
+  "title": "Machine monitoring: Zabbix problems and UniFi device state become alerts and tasks on the node",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "Connect your Zabbix in the connections area, then open /machines.",
+  "remains": "No real Zabbix or UniFi service has been read; every field name is unverified. Syslog is not built. A signal for an organization goes to its keeper only.",
+  "done_when": "With the operator's Zabbix connected, fill a test disk past its trigger level. Within five minutes an alert appears on the node and a task is opened for the household or organization that owns the machine. A UniFi controller connected by the operator shows its devices with online or offline state on the same page."
+ },
+ {
+  "id": "W-0731",
+  "phase": "F12",
+  "title": "Voice: short sounds replace spoken confirmations",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "Restart the voice service on the display box, then say: lights off.",
+  "remains": "It has not been heard on a display box. The voice program on the display box runs older code until its service is restarted. The car bar voice button still reads every reply aloud.",
+  "done_when": "Say 'lights off': a done sound plays and no sentence is spoken. An error, an acknowledgement, a notice and dictation start and end each play their own sound."
+ },
+ {
+  "id": "W-0732",
+  "phase": "F12",
+  "title": "Assistant: each brain has its own voice and passes a short brief on switch",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "Install a second voice on the display box, then say: switch to local.",
+  "remains": "It has not been heard with two real voices on a box. The voice program on the display box runs older code until its service is restarted.",
+  "done_when": "Say 'switch to local': the reply comes in a different voice and one line says the switch. After a carry switch the new brain answers a follow-up that needs the earlier context. A request beyond the local brain gets an offer to use the paid model, never a silent switch."
+ },
+ {
+  "id": "W-0733",
+  "phase": "F12",
+  "title": "Assistant modes: Home, Network, Dictation, Developer, Comms, Media, Studio",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Say: network mode. Then edit one mode on the settings page.",
+  "remains": "You have not seen a mode change on a screen. Whether the speech program on the box uses the primed words is not verified. A request such as \"turn on dark mode\" is now answered with the list of modes.",
+  "done_when": "Say 'network mode': the screen changes to the network layout and network words are recognised first. Only a top-priority alert changes the screen without a request."
+ },
+ {
+  "id": "W-0734",
+  "phase": "F12",
+  "title": "Screen layouts by voice: split, three, quad, six, eight tiles",
+  "build": "built_operator",
+  "blocker": "device",
+  "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2.",
+  "remains": "You have not seen it on the display. An outside service page may refuse to show inside a tile; the page then gives an open link.",
+  "done_when": "Say 'quad layout' then 'put Zabbix on screen 2': four tiles show and tile 2 holds Zabbix. 'Close screen 2' reflows the rest. The assistant panel is one tile."
+ },
+ {
+  "id": "W-0735",
+  "phase": "F12",
+  "title": "Voice: 'undo that' reverts the last device, media or mode action",
+  "build": "built_operator",
+  "blocker": "device",
+  "operator_step": "Turn a light off by voice, then say: undo that.",
+  "remains": "It has not been tried with a real device. Undo does not reach media on the screen player, the speakers, TV volume or directly connected devices.",
+  "done_when": "Turn the lights off by voice, then say 'undo that': the lights come back on. Change the layout, then say 'back': the prior layout returns."
+ },
+ {
+  "id": "W-0736",
+  "phase": "F12",
+  "title": "One notifier with priorities P1, P2, P3 and quiet, presence and flood rules",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /settings/notifier and set quiet hours.",
+  "remains": "You have not seen it on a screen. Older notices (timers, messages, calls, tasks, routines) still use their own paths; the follow-up moves them. Presence is set by hand on the page.",
+  "done_when": "A P1 test signal interrupts and may change the screen. A P2 is said once. P3 waits for the digest. During quiet hours or dictation P2 waits. With nobody home it goes to the phone. Twenty related signals give one summary."
+ },
+ {
+  "id": "W-0737",
+  "phase": "F12",
+  "title": "Voice watches: 'tell me when ...', list and cancel",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "With Home Assistant connected say: tell me when the front door opens.",
+  "remains": "No watch has run against a real device or monitoring service. Only Home Assistant entities and Zabbix measures can be watched.",
+  "done_when": "Say 'tell me if WAN latency tops 80 ms': a watch is created. 'List my watches' names it. Exceed the limit: the assistant says so. 'Cancel that watch' removes it."
+ },
+ {
+  "id": "W-0738",
+  "phase": "F12",
+  "title": "Network voice: acknowledge problems, graph a metric, find a device's access point",
+  "build": "built_outside",
+  "blocker": "provider_account",
+  "operator_step": "With Zabbix connected say: what problems are open.",
+  "remains": "No real service has been used; the Zabbix and UniFi field names are unverified.",
+  "done_when": "With Zabbix connected, 'acknowledge the disk problem' shows as acknowledged in Zabbix. 'Graph WAN for the last day' shows a graph. 'Which AP is the phone on' names the access point."
+ },
+ {
+  "id": "W-0739",
+  "phase": "F12",
+  "title": "UniFi: guided setup, network events into the notifier, topology on screen",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "Connect your UniFi controller with a read-only key, then open /machines.",
+  "remains": "No real controller has been read. The uplink field of the controller list is unverified, so the tree may be flat.",
+  "done_when": "Connect a UniFi controller in guided setup. An access point taken down produces an alert. The topology shows on the display."
+ },
+ {
+  "id": "W-0740",
+  "phase": "F12",
+  "title": "Touch: edge swipes for the top and bottom bars, long-press to close an app",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "On the touch display swipe down from the top edge.",
+  "remains": "It has not been tried on a touch screen.",
+  "done_when": "On the touch display a swipe from the top edge shows and hides the quick bar, from the bottom edge the nav bar. A long press on an open app gives a close menu."
+ },
+ {
+  "id": "W-0741",
+  "phase": "F12",
+  "title": "Display box: USB drives mount with a notice; Bluetooth pairing screen",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "Install the device-control service on the display box with its unit file, then plug in a USB drive.",
+  "remains": "The box service is not installed on any box. Only devices that pair with no PIN work. A drive shows as a list of folders; files do not open or play from it yet.",
+  "done_when": "Plug in a USB drive: a notice shows and its files open. Pair a gamepad or speaker from a Bluetooth screen on the display."
+ },
+ {
+  "id": "W-0743",
+  "phase": "F12",
+  "title": "Wake word: a model trained on the box name, 'Hey Jarvis' kept as an alias",
+  "build": "built_outside",
+  "blocker": "operator_run",
+  "operator_step": "Train a wake word model with the guide in the voice-assistant folder and place the file on the box.",
+  "remains": "No model for a box name exists; training is your step. Hey Jarvis keeps working as the alias.",
+  "done_when": "Say the box name: the chime plays. Say 'Hey Jarvis': it still works."
+ },
+ {
+  "id": "W-0744",
+  "phase": "F12",
+  "title": "Local model stays loaded so voice replies are fast",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again.",
+  "remains": "It has not run against a real local model server.",
+  "done_when": "After 30 idle minutes, a spoken request to the local model answers without a model load delay."
+ },
+ {
+  "id": "W-0446",
+  "phase": "F13",
+  "title": "Export and import a language package from the translations board",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /system/translations as the operator and export one language.",
+  "remains": "You have not seen the card. A requested language can be imported only after it is added to the app language list, which is a code change.",
+  "done_when": "From the translations board the operator can export a language package and import a translated one; the dry-run report shows before any write; pins cover the operator gate, the job and a round trip on a fixture locale."
+ },
+ {
+  "id": "W-0520",
+  "phase": "F13",
+  "title": "Assistant surfaces and documentation, module by module",
+  "build": "partly",
+  "blocker": "none",
+  "operator_step": null,
+  "remains": "A document per assistant module is not written.",
+  "done_when": "The app chat with browser speech to text and voice capture, the TV, the speaker and satellites, and phone channels each have a documented setup. Documentation ships with each module as it is built."
+ },
+ {
+  "id": "W-0553",
+  "phase": "F13",
+  "title": "Self-improvement lab, owner only",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "Decide where the lab runs on a box, then switch it on at /node/lab/changes.",
+  "remains": "It has not changed code on a real box. On Defiant the web program runs in a container and cannot reach the box tools, so staging does not work there yet. The page asks the box for its state every ten seconds while the lab is on. The front-end build is not part of the go-live step.",
+  "done_when": "The assistant stages a change, checks it, and deploys it only after the owner approves, with backup and rollback."
+ },
+ {
+  "id": "W-0564",
+  "phase": "F13",
+  "title": "Coding agent as the assistant brain",
+  "build": "built_outside",
+  "blocker": "provider_account",
+  "operator_step": "Install a coding agent program on the box and name its command in the lab settings.",
+  "remains": "No agent program has run. The agent is not sandboxed: it runs as the box user in the working copy. A read-only box command asked by the agent runs with no card. The agent is not a choice in the assistant brain list.",
+  "done_when": "With a coding agent signed in on the box, a spoken request can act on the screen and run approved commands."
+ },
+ {
+  "id": "W-0677",
+  "phase": "F13",
+  "title": "Rebuild the Voyager n8n flows (pods, devices, tools) as routines that the node runs itself",
+  "build": "built_outside",
+  "blocker": "operator_run",
+  "operator_step": "Export one flow from the outside program, bring it in on the routines page, and read the report.",
+  "remains": "No real flow of yours was imported: your flows stay on your box and I did not read them. Test steps written as code come in as marked steps that you finish by hand. The pipelines page with the outside program switched off was not checked.",
+  "done_when": "On a node with no n8n service, each pod, device and tool flow named in the Voyager feature package (W-0536) exists as a routine on /workspace/routines, runs by button and by time, and the tool catalog and the pipelines page work with n8n switched off. No credential is copied from Voyager."
+ },
+ {
+  "id": "W-0680",
+  "phase": "F13",
+  "title": "Calendar and contacts sync to phone apps (CalDAV and CardDAV)",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "On /settings/calendar-sync make an app password and add the account on your phone.",
+  "remains": "No real phone or computer app has connected. The web server in front of the node has not been checked to pass the sync request kinds. Tasks are not served. A calendar cannot be made from the phone.",
+  "done_when": "On a phone, add an account in the phone's own calendar and contacts apps using only the node address and sign-in. The node's calendar events and CRM contacts appear on the phone. An event made on the phone appears in the node calendar. With the calendar service off, the exported zone has no _caldavs record."
+ },
+ {
+  "id": "W-0682",
+  "phase": "F13",
+  "title": "Household and organization contact lists",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "On the Contacts page choose your household as the source and add a contact.",
+  "remains": "You have not used it. Notes and follow-ups stay personal and their forms fail on a group contact. Calls, texts and the receptionist by name still read personal contacts only. Group lists do not go to phone sync.",
+  "done_when": "In a household, add a contact to the household contact list. A second household member sees and edits it. A person outside the household does not see it. The same works for an organization."
+ },
+ {
+  "id": "W-0694",
+  "phase": "F13",
+  "title": "Translate button on messages in rooms and direct conversations",
+  "build": "built_outside",
+  "blocker": "none",
+  "operator_step": "Connect a local translation engine or a local model, then select Translate on a message.",
+  "remains": "No real translation engine is on the node, so the control translates nothing yet. The message dock and the live civic room have no control.",
+  "done_when": "In a public room, a message in Spanish shows a Translate control. Pressing it shows the message in the reader's language. In a private room the control does not send the text to a cloud service and says so."
+ },
+ {
+  "id": "W-0698",
+  "phase": "F13",
+  "title": "Short readable links for shareable pages (elections, bills, cases, organizations, rooms, streams)",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Run the short link backfill command when the box is quiet, then open an election.",
+  "remains": "You have not opened one. The migration that added the code column took 4 minutes 56 seconds on Defiant. Older rows have no code until the backfill command runs; they open at the long address. Bills, rooms and streams have no short address yet.",
+  "done_when": "Open an election, a bill, a court case, an organization, a room and a broadcast. Each address bar shows a short id or slug, not a 36-character UUID. The old UUID link still opens the same page."
+ },
+ {
+  "id": "W-0702",
+  "phase": "F13",
+  "title": "Show invite and pairing links as QR codes",
+  "build": "built_outside",
+  "blocker": "device",
+  "operator_step": "Open an invite link page and scan the code with a phone.",
+  "remains": "No phone has scanned a code. Household invite links and the broadcast watch page have no code yet.",
+  "done_when": "The invite screen and the device pairing screen show a QR code. A phone camera scans it and opens the join or pairing page with the link filled in."
+ },
+ {
+  "id": "W-0708",
+  "phase": "F13",
+  "title": "Learn drawer text for the personal, household, node and device pages",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open a settings page and open the Learn drawer.",
+  "remains": "You have not read it in the drawer. 38 community, legislature, executive, judiciary and setup pages have no Learn text; they are listed in the pin. Four standalone display and device pages have no drawer.",
+  "done_when": "Open the Learn drawer on Calendar, Household, Node home, Sharing and Device settings. Each shows plain text written for that page, with how-to steps. A check lists every page row in registry/surfaces.js and fails when a page has no Learn entry."
+ },
+ {
+  "id": "W-0719",
+  "phase": "F13",
+  "title": "Household: choose one or two people per setting, with no default rule",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "On the household page change a setting, choose the two-person rule, and confirm as a second adult.",
+  "remains": "You have not used it. The pages for domains, the household site and payment handles answer yes or no only, with no request form. A two-person request is not announced to adults on another node. One adult can save the same request more than once.",
+  "done_when": "Create a new household. No decision rule is preset. For each household setting (membership, shared spaces, succession, joining a node) the household can set one person or two people. Set two people on membership: adding a member waits until a second adult approves. Set one person on shared spaces: one adult can change it alone."
+ },
+ {
+  "id": "W-0720",
+  "phase": "F13",
+  "title": "Organization staff task to grant use of organization credentials",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "On an organization give a staff member the credentials task, then grant a credential as that member.",
+  "remains": "You have not used it. A staff member with the task can replace or withdraw a grant the agent made. Grants are recorded in the credential record and not in the hash-chained audit log.",
+  "done_when": "In an organization, the agent grants a staff member the credentials task through staff delegation (F-ORG-011). That staff member, not the agent, can then grant another member use of an organization credential. After the task is revoked the staff member can no longer grant. Each grant and revoke shows in the organization's audit record."
+ },
+ {
+  "id": "W-0755",
+  "phase": "F13",
+  "title": "Workflow editor on the node",
+  "build": "built_operator",
+  "blocker": "none",
+  "operator_step": "Open /workspace/routines/editor, make a routine with a test step, and select Test run.",
+  "remains": "You have not used the page. Boxes are placed by the page and cannot be dragged. A routine of a household or an organization starts by voice only for the person who saved it last. A start from a notifier signal or a watch is not built.",
+  "done_when": "A person builds a routine with a trigger, two steps and one branch in the editor, saves it, runs it and sees each step's result on the chart."
+ }
+]

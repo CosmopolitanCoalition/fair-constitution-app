@@ -1,0 +1,1106 @@
+{
+ "added_stages": [
+  {
+   "id": "G",
+   "title": "Guest calls: join a call with no account",
+   "purpose": "A person with a link joins one call with a typed name only. Registration is offered, never required. This stage stands alone: it runs on any set-up box at any time. It is first met at S7.4a and again in the S8.6 walk. Verified today: no person without an account can join any call, chat or raise a hand; every call pass is made for a signed-in user (app/Services/Matrix/LiveKitTokenService.php:40-99, routes/web.php:2697, 3073, 3088, 3095).",
+   "steps": [
+    {
+     "id": "G1",
+     "title": "The host shares a guest link",
+     "person_sees": "In a live room the host taps 'Invite a guest'. The panel shows a short link and a QR code. 'People who open this link join without an account.' The host picks how long the link works: this call only, 24 hours, 7 days. A switch 'I admit each guest'. In a private room the switch is on and locked. 'Cancel link' works at any time.",
+     "kind": "offered",
+     "choices": [
+      "this call only",
+      "24 hours",
+      "7 days",
+      "admit each guest on or off (locked on in a private room)",
+      "cancel link"
+     ],
+     "teaches": "A guest link opens one room. It gives no account.",
+     "uses_existing": "app/Models/Invite.php (kinds call, commons, proceeding, space, household, person at lines 21-28, verified; expires_at, max_uses, revoked_at); app/Services/Invites/InviteService.php::mint and resolveDestination (line 269); the miss lockout, 20 misses in 600 seconds (InviteController.php:34-35, verified)",
+     "to_build": "Invite kind 'guest_call'. Who may make one: any signed-in person who may join a public room; a member of a private group room; a seated member of a private board. A host panel component used by Rooms/Institution.vue, Legislature/LiveCivicRoom.vue and Civic/PrivateRoom.vue. The link uses the stable box address, never localhost.",
+     "changeable_later_at": "the room's host panel"
+    },
+    {
+     "id": "G2",
+     "title": "The guest opens the link: the join page",
+     "person_sees": "One page with no menu. The room name and who invited them. One large line: 'No account needed.' One field: 'Your name'. One large button: 'Join the call'. A microphone and camera check, both off at the start. Small text below: 'Want an account? You can make one now or after the call.' A short list of what a guest may and may not do. In a recorded public meeting: 'This meeting is public and may be recorded. Your name is shown as a guest.' At a plain address on a phone: 'You can listen and chat here. Microphone and camera need a secure address.'",
+     "kind": "required (for the guest; name only)",
+     "choices": [
+      "join the call",
+      "create an account first",
+      "log in"
+     ],
+     "teaches": "An account is offered and never required for a call.",
+     "uses_existing": "resources/js/Pages/Invite/Landing.vue (today it shows 'Sign up & join', 'Log in', 'Look around first'); the session-flag pattern of app/Support/DisplaySession.php (a guest there is a session mode, no user row)",
+     "to_build": "A guest branch in InviteController::land. POST /i/{token}/guest (public, throttled): name of 1 to 40 characters, no links, not the name of a seated officer. It makes a guest seat row and stores its id in the session. No users row. Page Invite/GuestJoin.vue. Translation keys for 76 languages, a Learn row, a registry id."
+    },
+    {
+     "id": "G3",
+     "title": "Waiting for the host",
+     "person_sees": "Guest: 'The host will let you in.' The page checks every few seconds. On refusal: 'The host did not admit you.' with the account offer. Host: a 'Waiting' list with each name and two buttons, Admit and Refuse.",
+     "kind": "required when 'I admit each guest' is on",
+     "choices": [
+      "Admit",
+      "Refuse"
+     ],
+     "teaches": "A private room never opens without the host.",
+     "uses_existing": "The poll pattern of the room pages (resources/js/composables/useLiveRoom)",
+     "to_build": "Seat states waiting, admitted, refused, removed, left. GET /guest-call/seat. POST /rooms/guests/{seat}/admit and /refuse. The host is the presider of a public body room, the owner of a private group room, the chair of a board, or the person who made the link."
+    },
+    {
+     "id": "G4",
+     "title": "In the call: what a guest may do",
+     "person_sees": "The same room page with a 'Guest' tag beside the name. Hear and see: yes. Speak and camera: yes (in a formal public meeting, after the presider recognizes the raised hand; question 5). Chat: yes, shown as 'Name (guest)'. Raise hand: yes. A bar stays at the top: 'You are a guest. No account needed. Create an account to vote, file forms and keep your history.'",
+     "kind": "offered",
+     "teaches": "A guest takes part in the talk. The record belongs to people with accounts.",
+     "uses_existing": "LiveKitTokenService::mintAccessToken (line 68); LiveFloorService::raiseHand takes any handle string (app/Services/Rooms/LiveFloorService.php:42, queue cap 200 at line 49); RoomParticipantRoster.php:79 already labels an unknown handle 'guest'",
+     "to_build": "A guest pass: one room, 15 minutes, renewed by the page, publish right as a parameter. Today every pass grants publish (LiveKitTokenService.php:97, verified), so the 'hand first' rule needs that parameter. POST /guest-call/token, /hand, /message, each bound to the admitted seat and its one room. Chat is sent by the node's own sender with the guest name in the text, because matrix_identities.user_id is NOT NULL (database/schema/pgsql-schema.sql:3196, verified). The call client must accept a guest pass in place of a signed-in handle."
+    },
+    {
+     "id": "G5",
+     "title": "What a guest may not do",
+     "person_sees": "Vote, cast, testify, file any form, send a direct message, start a broadcast, invite others and open other pages all show one line: 'This needs an account.' with 'Create an account'. A guest link opens one room only.",
+     "kind": "required (fixed limits)",
+     "teaches": "Voting and filing need an account. Nothing else is asked of a guest.",
+     "uses_existing": "Every form and vote route already needs a signed-in user. A guest session is not a sign-in, so each existing gate holds.",
+     "to_build": "No new gate. A pin test: a guest session gets a refusal on a vote, a form, a second room, a private room without Admit, and a rejoin after Remove."
+    },
+    {
+     "id": "G6",
+     "title": "Host controls during the call",
+     "person_sees": "Beside each guest: 'Remove'. One switch: 'Stop new guests'. One button: 'Remove all guests'. A removed guest sees: 'The host ended your visit.' The same link does not let that browser back in.",
+     "kind": "offered (host)",
+     "choices": [
+      "remove one guest",
+      "stop new guests",
+      "remove all guests",
+      "cancel the link"
+     ],
+     "teaches": "The host is in charge of who is in the room.",
+     "uses_existing": "Invite revoked_at; LiveFloorService::lowerHand (line 58)",
+     "to_build": "A server call to the call server that removes a participant and mutes a track. Verified: no such call exists in app, resources/js or config; MatrixClientService::kick (line 193) covers the text room only. A pass only limits the moment of joining, so removal must be a server call. Routes /rooms/guests/{seat}/remove, /rooms/guests/stop, /rooms/guests/remove-all. These controls follow the escape-hatch law: Remove and Cancel are never refused by the state they clear."
+    },
+    {
+     "id": "G7",
+     "title": "How a visit ends",
+     "person_sees": "Nothing extra during the call. When the meeting closes or the link is cancelled: 'This call has ended.' Then one page: 'Thanks for joining. Want an account?' Yes or No thanks.",
+     "kind": "required (fixed limits)",
+     "teaches": "A visit ends with the call.",
+     "uses_existing": "The 60 second floor and 6 hour ceiling of LiveKitTokenService (lines 23-25, 49)",
+     "to_build": "The seat ends when the link expires or is cancelled, when the host removes it, or when the proceeding closes. A scheduled sweep marks old seats 'left' in bounded batches. Encrypted rooms never take a guest. Page Invite/GuestAfter.vue."
+    },
+    {
+     "id": "G8",
+     "title": "Limits against misuse",
+     "person_sees": "Too many tries: 'Too many tries. Wait a few minutes.' A full room: 'This call has no more guest places.'",
+     "kind": "required (fixed limits)",
+     "teaches": "",
+     "uses_existing": "throttle middleware; the invite miss lockout; HostCapacity for sizes derived from the host",
+     "to_build": "Throttle on join, pass, hand and message. One seat per browser session per link. A guest cap per room derived from the host, which the owner may lower. Chat rate limit and a 2,000 character cap. A salted hash of the address on the seat, never the address. No screen share for guests at first. The owner's node page lists live guest seats."
+    },
+    {
+     "id": "G9",
+     "title": "What the record shows",
+     "person_sees": "Seating and any recording show 'Name (guest)'. Votes, sealed testimony and minutes hold no guest act. The minutes may state 'Guests present: 3'. Guest chat stays in the informal discussion, marked guest.",
+     "kind": "required (fixed limits)",
+     "teaches": "The official record is written only by forms.",
+     "uses_existing": "The audit chain and public_records are written only by forms; the floor queue is cache only",
+     "to_build": "Guest names in app/Services/Rooms/PublicRoomNames.php from the seat table. An optional guest count in draft minutes. A word fix: today the roster word 'guest' means a signed-in person with no seat (RoomParticipantRoster.php:79, Rooms/Institution.vue:47). Show that person as 'visitor' so 'guest' means only a person with no account."
+    },
+    {
+     "id": "G10",
+     "title": "A guest makes an account during the call and keeps the seat",
+     "person_sees": "The guest taps 'Create an account' in the top bar. The form opens in a panel over the call. The call keeps running. After sign-up the 'Guest' tag goes away, the name stays in place, a raised hand stays in the queue. 'You have an account now. You are still in the call.' After the call the person gets the 'Finish getting started' card (S9.10).",
+     "kind": "offered",
+     "choices": [
+      "create an account now",
+      "after the call",
+      "no thanks"
+     ],
+     "teaches": "An account adds voting, filing and history. It takes nothing away.",
+     "uses_existing": "Auth/Register.vue adapts its name field when an invite is in flight; InviteService::consume; MatrixIdentityProvisioner::ensureFor",
+     "to_build": "On registration with a live seat: write user_id on the seat and keep the session seat. The call identity stays the guest handle until the call ends, so the media never drops. An inline register panel with the typed name filled in. Registration mode still applies: on a box set to 'only people I invite' or 'nobody', the bar says how to ask and offers no form (app/Support/RegistrationGate.php)."
+    },
+    {
+     "id": "G11",
+     "title": "Walk in to a public meeting with no link",
+     "person_sees": "On a public room page, where the text now reads 'Sign in to join its voice and video conversation': two buttons, 'Join as a guest' and 'Sign in'. Shown only when the owner allows it (question 6).",
+     "kind": "offered (off until the owner decides)",
+     "choices": [
+      "join as a guest",
+      "sign in"
+     ],
+     "teaches": "Public meetings are open to hear. The owner decides if a stranger may also take a seat in the call.",
+     "uses_existing": "Public read of rooms (routes/web.php:2678-2722, verified); resources/js/Pages/Rooms/Institution.vue line 70; Legislature/LiveCivicRoom.vue lines 155-159; the one-way broadcast at /live/{id} (routes/web.php:739)",
+     "to_build": "A box setting and the two buttons. Admit-each-guest by the presider applies. Default until the answer: off; a person with no link watches the page or the broadcast."
+    }
+   ]
+  },
+  {
+   "id": "R",
+   "title": "Rehearsal: walk the whole setup flow with no effect",
+   "purpose": "The owner and the designer walk every setup step, on any box, in any variant, and nothing is saved. It is the tool that tunes the words, order and layout of every other stage, so it is built first. Verified: no rehearsal code exists (no match for the word in app, routes, config or resources/js), a finished box redirects every setup page to / (app/Http/Controllers/SetupController.php:74-76; Setup/PersonalFirstRunController.php:49-51), and demo mode cannot carry it (app/Support/DemoMode.php excludes users, instance_settings and sessions from capture).",
+   "steps": [
+    {
+     "id": "R0",
+     "title": "One step list that the real flow and the rehearsal both read",
+     "person_sees": "Nothing new on screen. Every step (S0.0 to S9.x, S7.4a, S8.4a, G1 to G11) has one row: id, stage, title, page part, who is asked (box, every person, household head, community host, call host, guest), which box kinds see it, required or offered, repeat rule (yes, set once, long task) and sample answers per variant.",
+     "kind": "required (infrastructure)",
+     "teaches": "",
+     "uses_existing": "The recipe file pattern (resources/js/lib/setupRecipes.js, setupRecipes.json: 52 service and 7 node recipes, verified); FirstRun::STEPS (app/Services/Node/FirstRun.php); the registry files in resources/js/registry",
+     "to_build": "resources/js/registry/setupSteps.js and config/cga/setup_steps.php with a parity test. Each step page takes all data as props and sends every save through one helper. The 'who is asked' column of this list is the one flag that hides box steps from a later person."
+    },
+    {
+     "id": "R1",
+     "title": "Start a rehearsal",
+     "person_sees": "On Settings home, a tile 'Rehearse setup' (owner only). It opens /setup/rehearsal. A fixed bar on every rehearsal page: 'Rehearsal. Nothing is saved.' The bar holds the step picker, the variant picker, the clock speed, Notes, Reset and Exit. An address such as /setup/rehearsal/S1.2?variant=satellite&device=phone opens one step for another reader.",
+     "kind": "offered (owner)",
+     "choices": [
+      "open from Settings home",
+      "open by address"
+     ],
+     "teaches": "",
+     "uses_existing": "The banner pattern of resources/js/Components/ShellV2/DemoSessionBanner.vue",
+     "to_build": "A route group /setup/rehearsal/{step?} with its own controller. It must not pass through SetupController::index or PersonalFirstRunController::page. Gate: an owner who signed in fully (DisplaySession::operator, app/Support/DisplaySession.php:63; a display opened by PIN is never the owner). It also works on a box still in setup. It cannot live under /dev: those routes exist only in the local environment (routes/web.php:3192)."
+    },
+    {
+     "id": "R2",
+     "title": "Every step shows with sample answers and writes nothing",
+     "person_sees": "The real page of the step, filled with sample answers: a sample name and email, a box name, a household of four, two community boxes in a search result, sample download sizes, sample devices from a scan, a sample guest waiting to be admitted. Buttons work. Wrong input shows the real error text. A step that has no page yet shows a plain card with its title, text and choices from the step list, marked 'Not built yet'. Terminal steps (S0.0, S0.1) show the exact terminal text.",
+     "kind": "offered",
+     "choices": [
+      "sample answers filled",
+      "blank form",
+      "error state",
+      "waiting state"
+     ],
+     "teaches": "",
+     "uses_existing": "The same Vue pages as the real flow",
+     "to_build": "The controller renders the page part with props from a sample file. In rehearsal the save helper sends every save to one check address that runs the same validation rules as the real one and opens no write. The rules move into shared rule sets so the two cannot drift. A test fails on any insert, update or delete over every rehearsal route. The 'not built yet' card lets the owner tune words before a page is coded."
+    },
+    {
+     "id": "R3",
+     "title": "Jump to any step",
+     "person_sees": "A step picker with the stages and their steps. Back and Next. The address holds the step id. An 'All steps' page shows every step of the chosen variant in order on one long page.",
+     "kind": "offered",
+     "teaches": "",
+     "uses_existing": "The pure reducer and ?step address of the tour (resources/js/composables/tourMode.js, useTour.js; tests/js/tourMode.test.mjs)",
+     "to_build": "A pure reducer (step list plus variant gives visible steps, next, back) with a plain node test. The real flow uses the same reducer for its order."
+    },
+    {
+     "id": "R4",
+     "title": "Switch the variant",
+     "person_sees": "A variant picker: first owner on a full box, satellite, small board, large host, offline box; then each kind of later person from S9 (invited by link, household adult, child, house guest, organization member, resident from the public page, call guest, person from another box). A layout picker: phone, tablet, desktop, TV, car. Two switches: secure address yes or no, model key yes or no. Steps the variant does not get are greyed with the reason.",
+     "kind": "offered",
+     "choices": [
+      "box variants",
+      "later-person variants",
+      "layouts",
+      "secure address",
+      "model key"
+     ],
+     "teaches": "",
+     "uses_existing": "final.json variants; app/Services/Satellite/NodeKind.php; app/Support/LightInstall.php; resources/js/lib/deviceMode.js",
+     "to_build": "Each page reads box kind, light install, online state, secure address and role from props. Verified: installedApp.js:25 reads window.isSecureContext directly and setDeviceMode writes localStorage (deviceMode.js:83-90), which would change the person's real layout. Both need an override that lasts for the rehearsal only."
+    },
+    {
+     "id": "R5",
+     "title": "Long downloads with a fast clock",
+     "person_sees": "On S4.1, S4.2 and the Downloads card a sample task runs with progress, elapsed time, estimate, Halt and Resume. Speed: real time, 60 times, 600 times, and jump to start, half, almost done, done. A state picker: running, halted, connection lost, disk full, needs review, done. Stage 8 opens when the sample task is done. The card states that the sizes are samples.",
+     "kind": "offered",
+     "choices": [
+      "1x",
+      "60x",
+      "600x",
+      "jump to a state"
+     ],
+     "teaches": "",
+     "uses_existing": "The answer shape of the real progress reads (SetupController geodataPullProgress, mapDataProgress, step4Progress)",
+     "to_build": "A pure function from elapsed seconds and speed to the same answer shape the Downloads card polls. The card takes its data source as a prop. No job, no queue, no server timer."
+    },
+    {
+     "id": "R6",
+     "title": "Reset in one press",
+     "person_sees": "Reset returns to the first step with the default variant, clears typed sample answers and stops the sample clock. Notes are kept. 'Clear notes' asks once.",
+     "kind": "offered",
+     "teaches": "",
+     "uses_existing": "The escape-hatch law (CLAUDE.md): Reset is never refused by the state it clears",
+     "to_build": "All rehearsal state lives in the browser under one key prefix. Reset removes those keys. The server holds nothing, so no reset can fail half way."
+    },
+    {
+     "id": "R7",
+     "title": "Notes per step and one feedback block",
+     "person_sees": "A Notes drawer on every step: a verdict (good, change, broken, question) and a text box. A note count in the bar. 'Copy feedback' builds one text block and copies it. The block is also shown for a hand copy. Each line holds the step id, title, variant, layout, state shown, verdict and note.",
+     "kind": "offered",
+     "choices": [
+      "good",
+      "change",
+      "broken",
+      "question"
+     ],
+     "teaches": "",
+     "uses_existing": "The rubric page pattern: notes in the browser, Export builds a block, Copy (docs/plans/ui/tools/gen_app_rubric.py; served at /workspace/rubric, routes/web.php:999)",
+     "to_build": "A notes component, the block builder, and a desk script that reads a pasted block and files each line against its step id (model: docs/plans/ui/tools/apply_work_changes.py)."
+    },
+    {
+     "id": "R8",
+     "title": "Pictures of every step",
+     "person_sees": "Each step has a stable address with variant, layout, state and 'freeze'. The desk runs one script and gets one picture per step, variant and layout, named by step id. A contact sheet lists them in flow order.",
+     "kind": "deeper branch (desk)",
+     "teaches": "",
+     "uses_existing": "The Playwright scripts that save to storage/framework/testing (tests/browser/installedApp.mjs, jurisdictionMobile.mjs); browsers run on the host",
+     "to_build": "tests/browser/setupRehearsal.mjs. One bounded unit per picture. It resumes from the last saved file."
+    },
+    {
+     "id": "R9",
+     "title": "The real flow resumes anywhere",
+     "person_sees": "The 'Finish setting up' card on /workspace lists each stage with a state: done, skipped, parked, running, not started. 'Continue' opens the first step not done. The same card shows on a second device after sign-in. An owner sees box rows and own rows. A later person sees own rows only.",
+     "kind": "required (infrastructure)",
+     "teaches": "",
+     "uses_existing": "FirstRun stamps (app/Services/Node/FirstRun.php); app/Support/SetupLadder.php; /api/continue-here; final.json S1.4 and build item 5",
+     "to_build": "A table setup_progress: scope (box or person), subject, step id, state, a short answer summary with no secrets, run count, done at, done by. One row per box for box steps. One row per person for person steps. Each step also has a probe that reads real state, and the probe wins over the stored tick. GET /api/setup/steps. This replaces the journey as the store: a completed journey freezes and cannot be unticked (app/Services/JourneyService.php:95-96, verified). The journeys stay only as two medals."
+    },
+    {
+     "id": "R10",
+     "title": "Run a stage again, for real",
+     "person_sees": "Every stage row on the card and on a Settings tile 'Setup' has 'Run this stage again'. It opens the same pages with the current real values. Saving changes only what the person changes. A step that is set once (box kind, owner account, founding rules after founding) shows the value, says it cannot change here and links to the page that owns it. A long task shows 'Resume' when stopped and 'Check for newer data' when done. It never starts a second copy.",
+     "kind": "offered",
+     "choices": [
+      "run a stage again",
+      "open one step",
+      "skip",
+      "not now"
+     ],
+     "teaches": "",
+     "uses_existing": "The changeable_later_at page of each step; halt and resume controls of the map steps",
+     "to_build": "Route /setup/stage/{id} that stays open after setup. Each save must be safe to call twice. Verified: FirstRun::claimOwner is (it writes only when the field is empty); FirstRun::choose is not (it rewrites the hosted kits and setup_mode on every call, FirstRun.php:122-140)."
+    }
+   ]
+  },
+  {
+   "id": "S9",
+   "title": "Every later person: the person part of setup on a box that is already set up",
+   "purpose": "Every person who joins any box walks the person steps P1 to P10. The owner walked the same steps with the box steps between them. One code path, one step list, one flag per step. This stage replaces S9.1 and S9.2 in full and covers each kind of later person.",
+   "steps": [
+    {
+     "id": "S9.1",
+     "title": "Arrive: five doors",
+     "person_sees": "(1) An invite link /i/{code} to a household, a space, a call or a person. (2) An organization link (new). (3) The public cover page of the box, with 'Join'. (4) /register typed directly. (5) A guest link to a call (stage G), with no account. On doors 1 to 4, when the box is set to 'only people I invite' or 'nobody', the page says so and shows how to ask.",
+     "kind": "required",
+     "choices": [
+      "invite link",
+      "organization link",
+      "public page",
+      "register",
+      "guest link"
+     ],
+     "teaches": "Joining is by invitation or by asking. A call needs no account.",
+     "uses_existing": "/register (app/Http/Controllers/Auth/RegisteredUserController.php); /i/{code}; RedeemsPendingInvite; app/Support/RegistrationGate.php (mode from config/cga.php:182, default open, verified); the guest cover page (routes/web.php:115-119)",
+     "to_build": "The cover page names the community and the registration mode. Default the language to the session choice (Register.vue:82). Note: while the box itself is still in setup, /register is closed by the setup lock (RedirectIfSetupIncomplete ALLOW has no 'register'), so no later person exists before S1.4."
+    },
+    {
+     "id": "S9.2",
+     "title": "The person steps P1 to P10",
+     "person_sees": "P1 Language (S1.1). P2 Account: name, email, password, time zone (the account half of S1.3). P3 Getting to know you (S1.5). P4 Household (S2.1 to S2.3, S2.6). P5 Organizations (S2.7). P6 Home place and community (S8.4). P7 Your connections, three pages (S5.2, S5.3, S5.4, plus Home Assistant and devices by address from S7.2). P8 Your defaults (S6.1). P9 Phone and devices: install, notifications, passkey, calendar on the phone, pair a screen, display PIN (S5.2, S5.2a). P10 Money and the market (S8.4a). P1 and P2 are required. Every later step has Skip. The 'Finish getting started' card on /workspace holds what is left. No box kind, reach, programs, map, box defaults or founding steps. A person the owner has made an operator also sees the box rows.",
+     "kind": "required (P1, P2); offered (P3 to P10)",
+     "choices": [
+      "Skip on every step after P2",
+      "finish later from the card"
+     ],
+     "teaches": "The box was set up once. Each person sets up only their own part.",
+     "uses_existing": "/node/assistant/start, /household, /organizations, /civic/residency, /connections/services/{provider}/setup, /settings, /settings/interfaces, /settings/calendar-sync, /display/pin, /economy",
+     "to_build": "The step list filter by 'who is asked'. Per-person rows in setup_progress. P7 hides operator-only cards (reach, address lookup, node model, sign-in providers, node mail) and Bluesky. Each saved card shows 'Owner: you'. A model card reads 'This box already gives you an assistant' when the owner shared one."
+    },
+    {
+     "id": "S9.3",
+     "title": "A person invited by link",
+     "person_sees": "1) The link page names who invited them and to what. 2) P1. 3) P2 on /register. 4) They land where the link pointed (the household page, the space, the call), not on the home page. 5) A bar there: 'Finish getting started'. It opens P3. 6) P4 reads 'You are in the household <name>' and skips the join cards. 7) P5 to P10 with Skip. On a phone at a plain address the install card of P9 is greyed with its reason.",
+     "kind": "required (P1, P2); offered (rest)",
+     "teaches": "",
+     "uses_existing": "InviteService destination per kind (app/Services/Invites/InviteService.php:269-277); RegisteredUserController.php:105-112",
+     "to_build": "Verified: redirect()->intended sends the person to the invite destination and the assistant step is lost (RegisteredUserController.php:112). The bar on the destination page fixes this with no change to the landing. Also verified: offersFirstStep returns false with no settings row (app/Services/Assistant/NodeAssistant.php:248-253)."
+    },
+    {
+     "id": "S9.4",
+     "title": "An adult the household head adds",
+     "person_sees": "The head types name, email, role and a relationship word, then passes on a link or QR code. The member follows S9.3. A member who already has an account here sees the invitation on /household with Accept and Refuse, gets a notice, and then sees only the steps they have not done. Things the household shares appear already set and marked 'Owner: household': the shared calendar, a shared model key, payment handles.",
+     "kind": "offered",
+     "choices": [
+      "Accept",
+      "Refuse"
+     ],
+     "teaches": "Accepting is the join. Shared things belong to the household.",
+     "uses_existing": "Households::linkInvite, invite, respond (app/Services/Household/Households.php); roles head, adult, child, guest (line 26, verified); AssistantKeyset issuer 'household'",
+     "to_build": "A notice when an existing account is invited (none is sent today). P steps are never asked twice on the same box: the probe marks done steps."
+    },
+    {
+     "id": "S9.5",
+     "title": "A child, or a person with no email",
+     "person_sees": "Today: a child needs an email account and follows S9.4. A child sees P1, P2, P3 with fewer questions, P4 as read only, P8 and P9. By default P5, page 3 of P7 and P10 are hidden for the role child; the head can switch each on. Nothing asks for an age. When the owned person record is built: the head adds a child with a name only. The child appears in the household. The child claims the record later with a link from the head and then walks P1 to P3.",
+     "kind": "offered",
+     "teaches": "The child mark is the household's own rule.",
+     "uses_existing": "Household role child and the minor mark (Households.php:179-181, 760-761)",
+     "to_build": "The owned, claimable person record (ruling 2026-10-16; no code exists). The role filter on steps with a head switch per hidden step. Voting and candidacy are never hidden by this filter: residency is the only requirement."
+    },
+    {
+     "id": "S9.6",
+     "title": "A house guest (household role 'guest')",
+     "person_sees": "A person the head adds with the role guest. P1, P2, a short P3, P8, P9. P4 reads 'You are a guest of the household <name>. You can read what it shares.' The page text says 'house guest' so it is not confused with a call guest.",
+     "kind": "offered",
+     "teaches": "A house guest reads shared spaces and adds nothing to them.",
+     "uses_existing": "Households.php:61 and :538 (a guest is left out of writable spaces, verified)",
+     "to_build": "Wording only. Three things use the word guest in code: the household role, the shared-screen guest mode (app/Support/DisplaySession.php) and the call guest of stage G. On screen: 'house guest', 'screen guest', 'call guest'."
+    },
+    {
+     "id": "S9.7",
+     "title": "A member of an organization",
+     "person_sees": "With an account: open the organization page, tap 'Ask to join'; an officer decides. With an organization link (new): the link registers the person (P1, P2) and files the request in one pass. After approval P5 shows the organization and its tools: shared calendars and task lists, its outside accounts (list and use log), its posts queue for an officer, dues, job postings. An organization on another box: 'The two box owners connect first.' The card says who to ask.",
+     "kind": "offered",
+     "choices": [
+      "ask to join",
+      "open an organization link"
+     ],
+     "teaches": "An organization approves its own members.",
+     "uses_existing": "POST /organizations/{organization}/memberships and .../decision (routes/web.php:2886-2889, verified); app/Services/Organizations/OrgMembershipService.php; /organizations/{organization}/accounts",
+     "to_build": "Invite kind 'organization' (none exists; verified no match in Invite.php or InviteService.php). A request to an organization on another box may be sent only by the box owner today (app/Services/Links/JoinLinks.php:47 and :151, verified); the card says so until that rule is opened."
+    },
+    {
+     "id": "S9.8",
+     "title": "A resident who signs up from the public page of a community box",
+     "person_sees": "1) The cover page shows the community name, the places it hosts and 'Join'. 2) P1, P2. 3) P6 comes first on this path: 'Find your home', the chain of places, 'Declare this as my home', the confirmation rule of this box and the days left. 4) P3. 5) P10: read pages now, wallet when the home is confirmed. 6) P4 household of one with 'Bring in the people who live with you', P5, P7 person cards, P8, P9.",
+     "kind": "required (P1, P2); offered (rest)",
+     "teaches": "Residency is the only requirement to vote or stand.",
+     "uses_existing": "/civic/residency (ResidencyController, ResidencyService); public economy read pages; RegistrationGate",
+     "to_build": "Carry 'go to Find your home' through a sign-up that starts on the cover page. The cover page today is the welcome page 'Home' and names no community (routes/web.php:115-119)."
+    },
+    {
+     "id": "S9.9",
+     "title": "A person whose account lives on another box",
+     "person_sees": "A member admitted from a linked box has no sign-in here. They see nothing of this flow. On their own box, P4 shows 'You are a member of <household> on <box name>' with its votes and shared copies. A person who makes a second account on this box walks P1 to P10 again with Skip on each step. Later: 'Bring my answers and connections from my other box'.",
+     "kind": "offered",
+     "teaches": "A link between boxes shares things. It makes no account.",
+     "uses_existing": "household_remote_members and /household/across; /connections/homes (sealed copies of connections on linked boxes)",
+     "to_build": "Nothing now. The 'bring my answers' offer waits for the two-box work, which is last in the rollout order. The copy of connections exists. A copy of the answers does not."
+    },
+    {
+     "id": "S9.10",
+     "title": "A call guest who makes an account",
+     "person_sees": "From G10. The account form opens over the call (P2, with the typed name filled in). The person stays in the call. After the call: P1 if the page language was never chosen, then the 'Finish getting started' card with P3 to P10. The home place step is listed first when the call was a public meeting.",
+     "kind": "offered",
+     "teaches": "",
+     "uses_existing": "Stage G; InviteService::consume",
+     "to_build": "The seat keeps the person in the call across sign-up. The invite is recorded against the new account."
+    },
+    {
+     "id": "S9.11",
+     "title": "First sign-in on a shared screen, a satellite or a car box",
+     "person_sees": "On a TV or tablet: pick your name, type your display PIN. A new person sees a QR code: 'Finish getting started on your phone.' The TV shows P1 and P3 only; the rest is on the phone or a computer. On a satellite the account is the same email as on the main box; the person steps are done on the main box.",
+     "kind": "offered",
+     "teaches": "Shared screens show less. Private setup is done on your own device.",
+     "uses_existing": "/display, /display/pin, app/Support/DisplaySession.php (a PIN session is limited); /pair; /api/continue-here",
+     "to_build": "The QR hand-off card. The device filter in the step list (which steps a TV shows)."
+    },
+    {
+     "id": "S9.12",
+     "title": "Done, and done again",
+     "person_sees": "When P1 to P10 are each done or skipped, the card closes and a medal appears. 'Setup' on Settings home reopens any step ('Run this stage again', R10). Skipped steps stay listed there.",
+     "kind": "required (infrastructure)",
+     "teaches": "",
+     "uses_existing": "JourneyService for the medal only",
+     "to_build": "Per-person state in setup_progress. A journey 'get-started' (person) and a journey 'set-up-your-node' (box, owner) hold only the medals. Neither exists yet (0 matches in config/cga/journeys.php and resources/js/registry/journeys.js, verified)."
+    }
+   ]
+  }
+ ],
+ "changed_steps": [
+  {
+   "id": "principles",
+   "change": "Principle 17 changes. Progress is kept in a new setup_progress table with one row per box step and one row per person step. The journey is not the store: a completed journey cannot be unticked (app/Services/JourneyService.php:95-96). Two journeys hold only medals: 'set-up-your-node' (box) and 'get-started' (person). Add three principles. (a) Setup has a box part, asked once of the first owner, and a person part, asked of every person on every box. (b) A call needs no account; a guest link opens one room and nothing else. (c) Every step page takes its data as props and saves through one helper, so the rehearsal shows the real page."
+  },
+  {
+   "id": "S0.1",
+   "change": "The exact terminal text per variant is kept in one file that the step list reads, so the rehearsal (R2) shows the real text."
+  },
+  {
+   "id": "S1.1",
+   "change": "This is person step P1. The same page serves the owner and every later person. Marked person-level in the step list."
+  },
+  {
+   "id": "S1.2",
+   "change": "Box-level, set once. 'Run this stage again' shows the value read only. The page reads box kind, light install and memory from props. FirstRun::choose must be safe to call twice (today it rewrites the kits and setup_mode on each call, FirstRun.php:122-140)."
+  },
+  {
+   "id": "S1.3",
+   "change": "One page, two halves. The account half (name, email, password, time zone) is person step P2 and is the same form as /register. The box half (box name, link name) is box-level and is asked once."
+  },
+  {
+   "id": "S1.4",
+   "change": "The card reads setup_progress through GET /api/setup/steps, not the journey. An owner sees box rows and own rows; a later person sees own rows. Each row has a state (done, skipped, parked, running, not started) and 'Run this stage again'. Settings home gets two tiles: 'Setup' and 'Rehearse setup' (owner only)."
+  },
+  {
+   "id": "S1.5",
+   "change": "This is person step P3. The question 'What do you want help with' uses seven tiles: calendar and mail, home and devices, films and music, posts and streams, phone and texts, work and money, my community. The tiles are kept as one memory and as step state, and they order the P7 connection cards. A person who lands on an invite destination reaches this step from a bar on that page. A child gets fewer questions. The count of questions is no longer an owner question: default five, each with Skip, tuned in the rehearsal."
+  },
+  {
+   "id": "S2.1",
+   "change": "Person step P4. A person who arrived by a household link sees 'You are in the household <name>' and no join cards."
+  },
+  {
+   "id": "S2.2",
+   "change": "Asked of the household head. The 'who may make an account' control is box-level and shown to the owner only. Add one line under it: 'A guest link to a call works without an account and is separate from this.' The role word guest reads 'house guest'. When the owned person record is built, 'each person needs an email for now' is replaced by 'Add a child by name'."
+  },
+  {
+   "id": "S2.3",
+   "change": "A notice is sent when an existing account is invited. Steps already done on this box are not asked again."
+  },
+  {
+   "id": "S2.7",
+   "change": "Person step P5. After name and type, 'Start an organization' asks 'What will this organization do with money?' with tiles: collect dues, post jobs, sell goods or services, issue shares, take payments from outside, none yet. Each tile opens later from a Finish card for the organization. An officer gets an 'Invite by link' button (new invite kind 'organization')."
+  },
+  {
+   "id": "S3.3",
+   "change": "The share list gets a switch 'Payments between the two boxes', default off. It uses the existing 'economy' scope (app/Services/Links/JoinLinks.php:44, verified). No new engine code."
+  },
+  {
+   "id": "S3.2",
+   "change": "Owner question 3 is dropped with a default: the search looks at the public front door list, the home network (asks first) and a typed address. A box appears in a public list only when its owner publishes it."
+  },
+  {
+   "id": "S4.1",
+   "change": "Owner question 2 is dropped with a default: the whole world or chosen countries. The sizes shown come from the measured bundle. In the rehearsal the sizes are marked as samples."
+  },
+  {
+   "id": "S4.3",
+   "change": "The Downloads card takes its data source as a prop: the real poll or the rehearsal clock (R5)."
+  },
+  {
+   "id": "S5.1",
+   "change": "Box-level. Add to the list of what needs a secure address: microphone and camera for a call guest on a phone. Guest links and QR codes use this address when it exists."
+  },
+  {
+   "id": "S5.2",
+   "change": "Split. 'Find addresses' is box-level (the owner connects the lookup service once). The other cards are person steps (P7 page 1 and P9). A later person sees no lookup card. The secure-address check is read through one function that the rehearsal can override (installedApp.js:25 reads the browser directly today)."
+  },
+  {
+   "id": "S5.2a",
+   "change": "The display PIN is per person (P9). 'May guests use this screen' is asked of the household head. The text reads 'screen guest'."
+  },
+  {
+   "id": "S5.3",
+   "change": "P7 page 2. Cards are ordered by the S1.5 help tiles; the rest fold under 'More'. Operator-only cards are hidden from a person who is not the owner. Own model key and local model cards sit here for a later person, with 'This box already gives you an assistant' when the owner shared one. Cloudflare moves under 'More' for a later person."
+  },
+  {
+   "id": "S5.4",
+   "change": "P7 page 3 for the account cards. The outside sign-in provider branch is box-level. Hidden by default for the household role child. Owner question 4 is dropped with a default: the owner may make one shared app for the box, and each person may still use their own."
+  },
+  {
+   "id": "S6.1",
+   "change": "P8. Add two lines. 'People with a guest link can join a call without an account. They cannot vote, file forms or send messages.' and 'Statecraft takes no money. Payments go straight to you.' The registration line stays owner only."
+  },
+  {
+   "id": "S7.2",
+   "change": "The owner meets it here; a later person meets it in P7 page 2. Who owns a connection that the whole home uses waits on question 7. Until the answer, the person who typed it owns it and the card says so."
+  },
+  {
+   "id": "S7.4",
+   "change": "When the chat and calls row reports running, the flow offers S7.4a (first call and a guest link)."
+  },
+  {
+   "id": "S8.4",
+   "change": "Person step P6. For a person who signs up from the public cover page it comes straight after the account. The page adds one line: 'Your community wallet opens when your home is confirmed.' S8.4a follows it."
+  },
+  {
+   "id": "S8.6",
+   "change": "Page 2 (the chamber) shows the room with 'Invite a guest' and, when the owner allows it, 'Join as a guest'. Page 3 links to the market read pages and to S8.4a. Tour progress is kept in setup_progress with the other steps."
+  },
+  {
+   "id": "S9.1",
+   "change": "Replaced in full by the new S9.1 (five doors, registration mode shown, guest link as a door)."
+  },
+  {
+   "id": "S9.2",
+   "change": "Replaced in full by the new S9.2 to S9.12 (person steps P1 to P10 and each kind of later person)."
+  },
+  {
+   "id": "variants",
+   "change": "'Later person' becomes eight variants: invited by link, household adult, child, house guest, organization member, resident from the public page, call guest, person from another box. Add 'TV or shared screen' as a layout. The rehearsal variant picker (R4) lists all of them."
+  },
+  {
+   "id": "not_in_setup",
+   "change": "'Payments and pay buttons' is split. Payment handles move into S8.4a (P10). Stripe and PayPal accounts and pay buttons stay out, reached by the link 'Take card payments'. 'Organization outside accounts' stays out but is listed on the organization's Finish card. Add: guest screen share; a practice person for the rehearsal; 'Bring my answers from my other box'."
+  },
+  {
+   "id": "vm_test_plan",
+   "change": "Add steps. (1) After install, open /setup/rehearsal on the fresh VM and walk every step in the 'first owner' variant before the real run; check the database row counts do not change. (2) After stage 7, make a guest link, open it on the second machine with no account, join with a name, raise a hand, chat; check that a vote and a second room are refused; remove the guest and check the link does not let that browser back in. (3) Register from inside the call and check the seat is kept. (4) Register a second account by household link and check the card shows only person steps. (5) Run stage 6 again from the card and check values are unchanged. (6) Run the screenshot script and check one picture per step."
+  },
+  {
+   "id": "questions",
+   "change": "Five questions are dropped because each has a safe default that the rehearsal can tune: how the map data is offered, where the community search looks, the shared Microsoft and Google app, the number of assistant questions, and the name shown for a call guest (default: the typed name with a 'guest' mark). Two rehearsal questions are settled by default: the owner of any box may open it from Settings, and it uses sample pages only for now. The second-box question takes the default 'ask again with Skip' until the two-box work."
+  }
+ ],
+ "box_vs_person": [
+  {
+   "step_id": "S0.0",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S0.1",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S0.2",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S1.1",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S1.2",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S1.3",
+   "asked_of": "split: account half every person; box name and link name box (first owner once)"
+  },
+  {
+   "step_id": "S1.4",
+   "asked_of": "split: the finish page box (first owner once); the card every person"
+  },
+  {
+   "step_id": "S1.5",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S2.1",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S2.2",
+   "asked_of": "household head; the registration mode control box (first owner once)"
+  },
+  {
+   "step_id": "S2.3",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S2.4",
+   "asked_of": "every person (the box connection itself is made by the box owner)"
+  },
+  {
+   "step_id": "S2.5",
+   "asked_of": "box (first owner once), satellite only"
+  },
+  {
+   "step_id": "S2.6",
+   "asked_of": "household head"
+  },
+  {
+   "step_id": "S2.7",
+   "asked_of": "every person (a request to another box: box owner only today)"
+  },
+  {
+   "step_id": "S3.1",
+   "asked_of": "every person (reading); the community mode is set once for the box"
+  },
+  {
+   "step_id": "S3.2",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S3.3",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S3.4",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S3.5",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S4.1",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S4.2",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S4.3",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S4.4",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S5.1",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S5.2",
+   "asked_of": "every person; the address lookup card box (first owner once)"
+  },
+  {
+   "step_id": "S5.2a",
+   "asked_of": "every person (own PIN); household head (screen guests yes or no)"
+  },
+  {
+   "step_id": "S5.3",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S5.4",
+   "asked_of": "every person; the outside sign-in provider branch box (first owner once)"
+  },
+  {
+   "step_id": "S6.1",
+   "asked_of": "every person; the registration line box (first owner once)"
+  },
+  {
+   "step_id": "S6.2",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S7.1",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S7.2",
+   "asked_of": "every person (the owner here, a later person in P7); owner kind waits on question 7"
+  },
+  {
+   "step_id": "S7.3",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S7.4",
+   "asked_of": "box (first owner once)"
+  },
+  {
+   "step_id": "S7.4a",
+   "asked_of": "every person (first shown to the owner; any person who hosts a call later)"
+  },
+  {
+   "step_id": "S7.5",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S8.1",
+   "asked_of": "host of a community"
+  },
+  {
+   "step_id": "S8.2",
+   "asked_of": "host of a community"
+  },
+  {
+   "step_id": "S8.3",
+   "asked_of": "host of a community"
+  },
+  {
+   "step_id": "S8.4",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S8.4a",
+   "asked_of": "every person (hidden by default for the household role child)"
+  },
+  {
+   "step_id": "S8.5",
+   "asked_of": "host of a community"
+  },
+  {
+   "step_id": "S8.6",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "G1",
+   "asked_of": "every person who hosts a call"
+  },
+  {
+   "step_id": "G2",
+   "asked_of": "call guest (no account)"
+  },
+  {
+   "step_id": "G3",
+   "asked_of": "call guest waits; every person who hosts a call decides"
+  },
+  {
+   "step_id": "G4",
+   "asked_of": "call guest (no account)"
+  },
+  {
+   "step_id": "G5",
+   "asked_of": "call guest (no account); fixed limits, nothing asked"
+  },
+  {
+   "step_id": "G6",
+   "asked_of": "every person who hosts a call"
+  },
+  {
+   "step_id": "G7",
+   "asked_of": "call guest (no account)"
+  },
+  {
+   "step_id": "G8",
+   "asked_of": "box (first owner once) for the guest cap; nothing asked of others"
+  },
+  {
+   "step_id": "G9",
+   "asked_of": "nobody; a fixed rule of the record"
+  },
+  {
+   "step_id": "G10",
+   "asked_of": "call guest (no account), offered"
+  },
+  {
+   "step_id": "G11",
+   "asked_of": "host of a community (the switch); call guest (the button)"
+  },
+  {
+   "step_id": "R0",
+   "asked_of": "nobody; infrastructure"
+  },
+  {
+   "step_id": "R1",
+   "asked_of": "box owner, any time, repeatable"
+  },
+  {
+   "step_id": "R2",
+   "asked_of": "box owner, any time, repeatable"
+  },
+  {
+   "step_id": "R3",
+   "asked_of": "box owner, any time, repeatable"
+  },
+  {
+   "step_id": "R4",
+   "asked_of": "box owner, any time, repeatable"
+  },
+  {
+   "step_id": "R5",
+   "asked_of": "box owner, any time, repeatable"
+  },
+  {
+   "step_id": "R6",
+   "asked_of": "box owner, any time, repeatable"
+  },
+  {
+   "step_id": "R7",
+   "asked_of": "box owner, any time, repeatable"
+  },
+  {
+   "step_id": "R8",
+   "asked_of": "nobody; a desk script"
+  },
+  {
+   "step_id": "R9",
+   "asked_of": "every person (own rows); box (first owner once) for box rows"
+  },
+  {
+   "step_id": "R10",
+   "asked_of": "every person for person stages; box owner for box stages"
+  },
+  {
+   "step_id": "S9.1",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S9.2",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S9.3",
+   "asked_of": "every person (invited by link)"
+  },
+  {
+   "step_id": "S9.4",
+   "asked_of": "household head adds; every person accepts"
+  },
+  {
+   "step_id": "S9.5",
+   "asked_of": "household head adds and sets what a child sees; every person (the child) later"
+  },
+  {
+   "step_id": "S9.6",
+   "asked_of": "household head adds; every person (the house guest)"
+  },
+  {
+   "step_id": "S9.7",
+   "asked_of": "every person; an officer of the organization decides"
+  },
+  {
+   "step_id": "S9.8",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S9.9",
+   "asked_of": "every person, on their own box"
+  },
+  {
+   "step_id": "S9.10",
+   "asked_of": "every person (a former call guest)"
+  },
+  {
+   "step_id": "S9.11",
+   "asked_of": "every person"
+  },
+  {
+   "step_id": "S9.12",
+   "asked_of": "every person"
+  }
+ ],
+ "build_list": [
+  {
+   "order": 1,
+   "item": "NEW. One step list for the whole flow: id, stage, page part, who is asked (box, every person, household head, community host, call host, guest), box kinds, device filter, required or offered, repeat rule, sample answers per variant. A parity test between the PHP and JS copies.",
+   "size": "medium",
+   "files": "new resources/js/registry/setupSteps.js; new config/cga/setup_steps.php; new tests/Feature/SetupStepsParityTest.php (model: tests/Feature/JourneyRegistryParityTest.php)",
+   "why": "The rehearsal, the Finish card, the box-or-person split and the later-person filter all read this one list. Everything else is tuned against it."
+  },
+  {
+   "order": 2,
+   "item": "NEW. Rehearsal core: route group /setup/rehearsal, owner gate, a page per step with sample props, a 'not built yet' card for steps with no page, one check address that validates and writes nothing, the top bar, the step reducer (next, back, jump, reset), and the zero-write test.",
+   "size": "medium",
+   "files": "routes/web.php; new app/Http/Controllers/Setup/RehearsalController.php; new app/Services/Setup/Rehearsal/SampleAnswers.php; new resources/js/Pages/Setup/Rehearsal.vue; new resources/js/Components/Setup/RehearsalBar.vue; new resources/js/lib/setupRehearsal.js; new tests/js/setupRehearsal.test.mjs; new tests/Feature/SetupRehearsalTest.php",
+   "why": "It is the tool that tunes the rest. Verified: a finished box redirects every setup page to / (SetupController.php:74-76, PersonalFirstRunController.php:49-51), so no first-run page can be looked at today. The 'not built yet' card lets the owner judge words and order before the pages are coded."
+  },
+  {
+   "order": 3,
+   "item": "NEW. Step pages take all data as props and save through one helper; validation rules move into shared rule sets used by the real address and the check address. Applied to the existing first-run page now and to each new page as it is built.",
+   "size": "medium",
+   "files": "new resources/js/lib/setupSubmit.js; new app/Http/Requests/Setup/*; resources/js/Pages/Setup/PersonalFirstRun.vue; app/Http/Controllers/Setup/PersonalFirstRunController.php",
+   "why": "The rehearsal shows the real page only if the page reads nothing from the browser or a global. This rule binds every later item."
+  },
+  {
+   "order": 4,
+   "item": "NEW. Rehearsal tools: variant and layout overrides (secure address, device layout, box kind, light install, online state, role, model key), the fast clock for long tasks, the notes drawer with 'Copy feedback', the desk script that reads a pasted block, the all-steps page, the screenshot script with a contact sheet.",
+   "size": "medium",
+   "files": "resources/js/lib/installedApp.js (line 25); resources/js/lib/deviceMode.js (lines 83-90); new resources/js/lib/rehearsalClock.js; new tests/js/rehearsalClock.test.mjs; new resources/js/Components/Setup/RehearsalNotes.vue; new docs/plans/ui/tools/apply_setup_feedback.py; new resources/js/Pages/Setup/RehearsalSheet.vue; new tests/browser/setupRehearsal.mjs",
+   "why": "Verified: the secure-address check reads the browser directly and the layout choice writes localStorage. Both would make the rehearsal change or misreport the real device."
+  },
+  {
+   "order": 5,
+   "item": "Make the full installers work on a blank machine: Docker install question on Linux and Pi plus a Docker guide row, random DB_PASSWORD, key:generate when APP_KEY is empty, LAN addresses printed beside localhost, a light branch for get-started.ps1, light-install prints /setup. The terminal text sits in one file the step list reads.",
+   "size": "small",
+   "files": "get-started.sh, get-started.ps1, deploy.sh, scripts/install/light-install.sh, a Learn guide row",
+   "why": "From final.json item 1. The VM test cannot begin until this lands. The rehearsal does not need it, so it follows the rehearsal."
+  },
+  {
+   "order": 6,
+   "item": "Install the host program runner and the device-control service as optional boot units; the runner also runs matrix:setup for the S7.4 chat and calls row.",
+   "size": "medium",
+   "files": "get-started.sh, scripts/ops/bundle_supervisor.py, device-control/statecraft-device.service, app/Console/Commands/MatrixSetupCommand.php, app/Services/Node/BundlePrograms.php",
+   "why": "From final.json item 2. Tunnel start, server programs and the update check wait forever without them. Calls, and so guest calls, stay off until matrix:setup runs."
+  },
+  {
+   "order": 7,
+   "item": "Every kit on at first run; split box kind from presets; merge the check page into the kind page; read LightInstall and NodeKind there and store the S3.4 answer for satellite and light boxes. Make FirstRun::choose safe to call twice.",
+   "size": "small",
+   "files": "app/Services/Node/FirstRun.php, PersonalFirstRunController.php, resources/js/Pages/Setup/PersonalFirstRun.vue",
+   "why": "From final.json item 3. Verified: choose writes only the ticked kits and rewrites kits and setup_mode on each call (FirstRun.php:122-140), which breaks 'Run this stage again'."
+  },
+  {
+   "order": 8,
+   "item": "First-run spine pages: language first, one page with an account half and a box half, node key on at that page, personal finish to /workspace, one account form on every path (owner, /register, the in-call panel), instance name asked once, passkey link only at a secure address.",
+   "size": "medium",
+   "files": "FirstRun.php STEPS, PersonalFirstRunController, FirstRunLinks.php, SetupController (operator profile, Step 0), Register.vue:82",
+   "why": "From final.json item 4. The account half is person step P2 and is reused by every later person and by a call guest who registers."
+  },
+  {
+   "order": 9,
+   "item": "Server progress and the Finish card: setup_progress table (box rows and person rows), a state probe per step, GET /api/setup/steps, the card on /workspace and the 'Setup' tile on Settings home, the second completion stamp for the community part, setup lock entries for node and settings. Two journeys ('set-up-your-node', 'get-started') hold only the medals.",
+   "size": "medium",
+   "files": "new migration (real-dated); new app/Services/Setup/SetupProgress.php; new app/Http/Controllers/Setup/SetupStepsController.php; routes/web.php; resources/js/Pages/Personal/Home.vue; config/cga/journeys.php; resources/js/registry/journeys.js; RedirectIfSetupIncomplete.php; SetupController",
+   "why": "From final.json item 5, changed. Verified: a completed journey cannot be unticked (JourneyService.php:95-96), so the journey cannot be the store for steps that are run again."
+  },
+  {
+   "order": 10,
+   "item": "NEW. Run a stage again: /setup/stage/{id} stays open after setup; repeat rule per step (yes, set once, long task); each save safe to call twice; a long task shows Resume or 'Check for newer data' and never starts a second copy.",
+   "size": "medium",
+   "files": "routes/web.php; app/Http/Controllers/SetupController.php:74-76; app/Http/Controllers/Setup/PersonalFirstRunController.php:49-51; Settings home tile",
+   "why": "Both setup controllers close on a finished box today. A real person must be able to repeat a stage, not only rehearse it."
+  },
+  {
+   "order": 11,
+   "item": "Assistant get-to-know step: fix offersFirstStep, send the owner there, a no-model question script that writes memories, guide notes and quiet hours, translated examples, the seven help tiles kept as a memory and as step state, a 'Finish getting started' bar on an invite landing page, fewer questions for a child.",
+   "size": "medium",
+   "files": "app/Services/Assistant/NodeAssistant.php:248, NodeAssistantController.php, AssistantStart.vue, Memories.php, new interview service, app/Http/Controllers/Auth/RegisteredUserController.php:105-112",
+   "why": "From final.json item 6, extended. Verified: the step is never offered on a fresh box, and an invite destination replaces it (redirect()->intended)."
+  },
+  {
+   "order": 12,
+   "item": "Stable box address for handed-out links: invite links, guest links and QR codes from the reach or LAN address, with a note when the page is at localhost; reach writes the self URL.",
+   "size": "small",
+   "files": "app/Services/Household/Households.php:749, InviteService, PublicAccess.php, a new box-address helper",
+   "why": "From final.json item 9, moved earlier. Household links, organization links and guest links all depend on it."
+  },
+  {
+   "order": 13,
+   "item": "NEW. The later-person flow: the 'who is asked' filter on the step list, P7 cards ordered by the help tiles, operator-only recipes hidden from other people, Bluesky hidden, the owner shown on each saved card, the cover page names the community and the registration mode, a sign-up from the cover page goes to 'Find your home' first, invite kind 'organization', a notice when an existing account is invited, the child role filter with a head switch, the QR hand-off on a shared screen, the 'house guest', 'screen guest', 'call guest' wording.",
+   "size": "large",
+   "files": "resources/js/lib/setupRecipes.json; app/Services/Integrations/SetupRecipes.php; resources/js/Pages/Personal/ServiceSetup.vue, Services.vue; resources/js/Pages/Home.vue; routes/web.php:115; app/Support/RegistrationGate.php; app/Models/Invite.php; app/Services/Invites/InviteService.php; app/Services/Organizations/OrgMembershipService.php; app/Services/Household/Households.php; Auth/Concerns/RedeemsPendingInvite.php",
+   "why": "The owner order: every person who joins any box walks the person steps. Verified: no organization invite kind exists, and the cover page names no community."
+  },
+  {
+   "order": 14,
+   "item": "Prebuilt community data without people: export set, published bundle with a measured size, chunked resumable download and import; linked-box copy extended and stamped through MapAcceptanceService; Step 0 and Step 1 recorded silently before stage 4; SetupController::step and SetupLadder accept a personal box with the community stamp; Steps 2 to 4 refused on light and satellite boxes; 'Not now' on S3.4 and S4.1; real community mode as the fresh-box default; Downloads card that takes its data source as a prop.",
+   "size": "large",
+   "files": "MapDataExportService.php, MapDataImportService.php, MapSourceCopy.php, CopyMapFromNodeJob.php, FoundationServeService.php, SetupController, app/Support/SetupLadder.php, MapAcceptanceService, app/Support/CommunityMode.php, Step3_Districts.vue",
+   "why": "From final.json item 7. Stages 4 and 8 have no source without it."
+  },
+  {
+   "order": 15,
+   "item": "Household, organization and community joining in the flow: same-box household approval writes a member, connect plus join request in one guided page, organization start-or-join card with the money tiles, satellite pairing inside the flow, community search page over front door, directory and LAN sweep, tree name suggestion, plain text for the 'Payments between the two boxes' switch.",
+   "size": "large",
+   "files": "JoinLinks.php, Households.php, NodeConnect.php, OrganizationController, SatelliteController, OwnBox.php, FederationDiscoveryService.php, config/cga.php, NearestNodeService, ZoneData.php, ReachDocument.php",
+   "why": "From final.json item 8, with the payments switch and the money tiles added."
+  },
+  {
+   "order": 16,
+   "item": "Merged pages for stages 5 to 7: Connect page (no-account cards, secure-address marks on install, notifications and passkeys, display PIN step, token cards, provider-app page), defaults page reading live values with the guest line and the money line, registration mode control, features panel, folders network field, chat and calls row, opt-in network scan.",
+   "size": "large",
+   "files": "Integrations.php, ConnectorTemplates, ServiceSetup.vue, installedApp.js, DisplayController, SecurityController, RegistrationGate.php, SettingsController, Bundles.php, BundlePrograms.php, config/folders.php, new discovery service",
+   "why": "From final.json item 10. The same pages serve the owner and, filtered, every later person."
+  },
+  {
+   "order": 17,
+   "item": "NEW. Guest seat core: the guest seat table and model, invite kind 'guest_call' with mint rules per room type and the admit switch, the guest call service and session helper (join, state, admit, refuse, remove, stop, sweep, link to a new account), public and host routes with throttles, the guest pass (one room, 15 minutes, publish right as a parameter).",
+   "size": "large",
+   "files": "new real-dated migration; new app/Models/GuestCallSeat.php; app/Models/Invite.php; app/Services/Invites/InviteService.php; app/Http/Controllers/Invites/InviteController.php; new app/Services/Rooms/GuestCalls.php; new app/Support/GuestCallSession.php; new app/Http/Controllers/Rooms/GuestCallController.php, GuestHostController.php; app/Services/Matrix/LiveKitTokenService.php; routes/web.php; routes/console.php",
+   "why": "Verified: every call pass is made for a signed-in user and always grants publish (LiveKitTokenService.php:40-99). No invite kind admits a person with no account (Invite.php:21-28)."
+  },
+  {
+   "order": 18,
+   "item": "NEW. Call server admin calls: remove a participant and mute a track.",
+   "size": "medium",
+   "files": "new app/Services/Rooms/LiveKitRoomAdmin.php; config/matrix.php",
+   "why": "Verified: no code removes a person from a live call (no match in app, resources/js or config). A host cannot remove a guest without it, so guest calls must not ship before it."
+  },
+  {
+   "order": 19,
+   "item": "NEW. Guest client: the join page with the name field and device check, the waiting state, the call client accepting a guest pass, the guest bar and the 'This needs an account' lines, the host panel (link, QR, life, admit switch, waiting list, Remove, Stop new guests, Remove all), guest names in the roster and chat, guest hand and chat on the existing floor, the after-call page, the S7.4a card.",
+   "size": "large",
+   "files": "resources/js/Pages/Invite/Landing.vue; new Invite/GuestJoin.vue, Invite/GuestAfter.vue; resources/js/lib/callSession.js; resources/js/composables/useVoiceRoom.js; resources/js/Components/Civic/Room/*; new GuestHostPanel.vue; resources/js/Pages/Rooms/Institution.vue; Legislature/LiveCivicRoom.vue; Civic/PrivateRoom.vue; app/Services/Rooms/PublicRoomNames.php, RoomParticipantRoster.php, RoomFloorService.php; LiveRoomController.php; InstitutionRoomController.php; app/Services/Matrix/MatrixClientService.php",
+   "why": "The person-facing half of guest calls. The roster word 'guest' for a signed-in person with no seat becomes 'visitor' (RoomParticipantRoster.php:79)."
+  },
+  {
+   "order": 20,
+   "item": "NEW. Register during the call with the seat kept (inline panel, name filled in, invite recorded), and the 'Join as a guest' and 'Sign in' buttons on public room pages behind a box setting that is off until the owner decides.",
+   "size": "medium",
+   "files": "app/Http/Controllers/Auth/RegisteredUserController.php; new resources/js/Components/Civic/Room/GuestRegisterPanel.vue; resources/js/Pages/Auth/Register.vue; resources/js/Pages/Rooms/Institution.vue line 70; Legislature/LiveCivicRoom.vue lines 155-159",
+   "why": "The owner order: the offer to register is prominent and never required."
+  },
+  {
+   "order": 21,
+   "item": "NEW. Guest pins: a guest session cannot vote, file a form, open a second room, enter a private room without Admit, or rejoin after Remove; a guest pass is one room and expires; registration keeps the seat; an encrypted room takes no guest.",
+   "size": "medium",
+   "files": "new tests/Feature/Rooms/GuestCallTest.php (sqlite fixture connection)",
+   "why": "The limits of a guest are the whole safety case. They are pinned before the feature is offered."
+  },
+  {
+   "order": 22,
+   "item": "NEW. Money and the market: the P10 page with four cards and three wallet states (ready, waiting for a confirmed home with days left, no community money on this box), payment handles moved into the flow, the pay line for a linked box, the Finish card for an organization that reads its money tiles.",
+   "size": "medium",
+   "files": "new page under resources/js/Pages/Personal; app/Http/Controllers/Personal/PaymentsController.php; app/Services/Economy/ResidentWalletService.php; OrganizationController.php; OrgEconomyController.php; resources/js/registry/pageLearn.js",
+   "why": "Verified: a wallet opens only with a currency at the root place and an active residency there (ResidentWalletService.php:13-35), so the card needs a state for each missing part."
+  },
+  {
+   "order": 23,
+   "item": "Stage 8 host steps and community walk: founding roles and channels moved into S8.3, residency rule and check-in days shown at S8.4 with a Finish card row, tour subset from the person's place, walk progress on the server, Learn tracks seeded, Learn rows for setup pages, a link that opens the Learn drawer, the guest invite on walk page 2.",
+   "size": "medium",
+   "files": "SetupController::establishFoundingRoles, OperatorSetup.vue parts, ResidencyController, ResidencyService, surfaces.js TOUR, useTour.js, TourBar.vue, education:seed or bundle, pageLearn.js, tests/js/learnCoverage.test.mjs, CmdBar.vue",
+   "why": "From final.json item 11. Walk progress now lives in setup_progress."
+  },
+  {
+   "order": 24,
+   "item": "NEW. A household member with no email: the owned, claimable person record, added by the head by name and claimed later by link.",
+   "size": "large",
+   "files": "app/Services/Household/Households.php; new person record tables (real-dated migration); app/Http/Controllers/Personal/HouseholdController.php",
+   "why": "Ruling 2026-10-16. Verified in maps.json: no such record exists and a child needs an email account today. It is large and nothing else waits on it, so it comes late."
+  },
+  {
+   "order": 25,
+   "item": "NEW. Translation keys for 76 languages, a Learn text row and a registry id for every new page (rehearsal, stage page, guest join, guest after, money, cover page), and sample answers in the rehearsal for each step added by items 13 to 24.",
+   "size": "small",
+   "files": "resources/js/i18n locale sources; resources/js/registry/pageLearn.js; resources/js/registry/surfaces.js; tests/js/learnCoverage.test.mjs; app/Services/Setup/Rehearsal/SampleAnswers.php",
+   "why": "The standing rule for every page. The rehearsal stays complete only if each new step adds its sample row."
+  }
+ ],
+ "questions": [
+  {
+   "q": "When a person's box joins a community box, where does that person live in the community?",
+   "detail": "Today an approved community join gives only a shared link. The person still declares a home only in places on their own box, because each box with the prebuilt map holds every place itself. A small box or helper box then has no way to live in the community's places. Rubric: /workspace/rubric on Defiant.",
+   "options": [
+    "Each box keeps its own places; a join only shares things",
+    "Approval hands the matching places to the community box, so people declare there",
+    "People on small and helper boxes declare on the community box; full boxes keep their own [desk rec]"
+   ],
+   "rec": "People on small and helper boxes declare on the community box; full boxes keep their own"
+  },
+  {
+   "q": "When the first resident is confirmed, should the place wake up at once?",
+   "detail": "Today one confirmed resident wakes a place. It then gets a legislature, an election board and a real first election date. On a new home box, the owner alone would start a real election in their neighbourhood. Rubric: /workspace/rubric on Defiant.",
+   "options": [
+    "Wake at once with one resident, with a clear warning [desk rec]",
+    "Wait until a set number of residents",
+    "Ask the owner on the founding rules page"
+   ],
+   "rec": "Wake at once with one resident, with a clear warning"
+  },
+  {
+   "q": "Who may make an account on a new box by default?",
+   "detail": "Today the default is open: anyone who can reach the box can make an account. No page sets it. The flow will show it in the household step and on the defaults page. An owner who skips the household step keeps the default. This also decides what a call guest sees: on a box that takes only invited people, a guest can still join the call but is not offered the account form. Rubric: /workspace/rubric on Defiant.",
+   "options": [
+    "Only people I invite [desk rec]",
+    "Anyone who can reach the box (today)",
+    "Nobody until I change it"
+   ],
+   "rec": "Only people I invite"
+  },
+  {
+   "q": "On a new box, should a declared home be confirmed at once?",
+   "detail": "Today a new box confirms a home only after the person checks in from home over 30 days. Until then the person cannot vote or stand, the place cannot wake, and the community wallet stays closed. Instant confirmation lets the owner see the community work on the first day, but anyone could claim any home. Rubric: /workspace/rubric on Defiant.",
+   "options": [
+    "Wait the 30 days, and show the days left on the Finish card",
+    "Confirm at once on every new box",
+    "Ask the owner on the founding rules page [desk rec]"
+   ],
+   "rec": "Ask the owner on the founding rules page"
+  },
+  {
+   "q": "In a formal public meeting (chamber, court, committee, public board), when may a call guest speak?",
+   "detail": "A call guest is a person with no account who typed a name. In a private or household call the host admits each guest, so this is only about formal public meetings. Today any signed-in person who joins a public meeting call can turn on a microphone at once. The host can remove a guest in every option. Rubric: /workspace/rubric on Defiant.",
+   "options": [
+    "A guest hears, chats and raises a hand. The microphone and camera open when the presiding officer recognizes the hand [desk rec]",
+    "A guest may turn on microphone and camera at once, the same as a signed-in visitor",
+    "Guests in formal public meetings only listen and chat. Speaking needs an account"
+   ],
+   "rec": "A guest hears, chats and raises a hand. The microphone and camera open when the presiding officer recognizes the hand"
+  },
+  {
+   "q": "May a person with no account and no invitation link join the call of a public meeting?",
+   "detail": "Today a person with no account can read a public meeting page and watch its broadcast, but cannot join the call. A guest link from a host will let a named person in. This question is about a stranger who finds the page with no link. Letting them in makes public meetings easy to attend. It also lets anyone on the internet take a place in the call of a box that is reachable from outside. Rubric: /workspace/rubric on Defiant.",
+   "options": [
+    "No. A stranger watches the page or the broadcast. Joining the call needs a guest link or an account [desk rec]",
+    "Yes, and the presiding officer admits each one",
+    "Each community host decides with one switch, off at the start"
+   ],
+   "rec": "No. A stranger watches the page or the broadcast. Joining the call needs a guest link or an account"
+  },
+  {
+   "q": "Who should own a connection that the whole home uses?",
+   "detail": "Today the link to the home's devices, the TV and speaker links and a media account belong to the one person who typed them. If that person leaves or closes the account, the home loses them. A household can already own a domain and a payment account, but not these. Rubric: /workspace/rubric on Defiant.",
+   "options": [
+    "Keep them with the person who set them up",
+    "Let the household own them, so every adult in the home can use and repair them [desk rec]",
+    "The person owns them and shares them with the household by one switch"
+   ],
+   "rec": "Let the household own them, so every adult in the home can use and repair them"
+  }
+ ]
+}

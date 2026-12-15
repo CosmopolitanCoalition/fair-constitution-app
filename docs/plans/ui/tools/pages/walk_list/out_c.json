@@ -1,0 +1,709 @@
+[
+ {
+  "id": "W-0684",
+  "path": "/executives/{executive}/actions",
+  "params": [
+   {
+    "name": "executive",
+    "table": "executives",
+    "hint": "the executive of a demo place that has an issued order and a seated court"
+   }
+  ],
+  "needs": "resident",
+  "where": "On the executive page, open the list of orders. Each issued order has the button.",
+  "do": "Press Ask the court to review this order, fill in the title and Why the order is wrong, then press File the challenge. As a judge on the panel, open the case page, record the verdict For the petitioner and press Publish opinion with kind Majority. The order then shows struck with the date and the case link.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0685",
+  "path": "/organizations/transfers-conversions?org={organization}",
+  "params": [
+   {
+    "name": "organization",
+    "table": "organizations",
+    "hint": "a demo organization in a place with a seated court"
+   }
+  ],
+  "needs": "resident",
+  "where": "Organization page, then Ownership changes in the organization menu.",
+  "do": "Under Ask the court to dissolve this organization, fill in the title and Why the court should dissolve it, then press File the case. As a panel judge, open the case, record the verdict For the petitioner and press Publish opinion. The dissolution list on this page then shows By court order with the case link.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0686",
+  "path": "/executives/{executive}",
+  "params": [
+   {
+    "name": "executive",
+    "table": "executives",
+    "hint": "an elected executive of a demo place that has constituent places"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Executive page, card Changes to this office.",
+  "do": "Under Propose a change, choose the new shape and press Send to the constituent legislatures. In each constituent legislature press Open the vote in my legislature and pass it. After the vote closes, the card shows the change and its effect date.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0687",
+  "path": "/legislatures/{legislature}/institution-acts?action=dissolve-court",
+  "params": [
+   {
+    "name": "legislature",
+    "table": "legislatures",
+    "hint": "the legislature of a demo place that has a court"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Legislature institution acts page, action Dissolve the court.",
+  "do": "As a serving member, choose Dissolve the court, write Why the court is dissolved and file it. Pass the chamber vote. The court page then shows This court is dissolved, the judges whose terms closed and the open cases.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0688",
+  "path": "/constitutional-challenges/{challenge}",
+  "params": [
+   {
+    "name": "challenge",
+    "table": "constitutional_challenges",
+    "hint": "a demo challenge whose court case is heard by a seated panel"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "A place's courts menu, Challenge a law, then open one challenge.",
+  "do": "As a panel judge, under Record a finding that names several laws pick two laws and press Record the finding. The list Laws named in the finding then shows each law with its own Time to fix it ends and Time to overrule ends.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0692",
+  "path": "/legislatures/{legislature}/session",
+  "params": [
+   {
+    "name": "legislature",
+    "table": "legislatures",
+    "hint": "a demo legislature with an open session that held a motion and a vote"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "A place's chamber, then Run a session (Speaker).",
+  "do": "As the Speaker, open Adjourn & seal the minutes. The box Draft minutes from the record lists attendance, motions, vote counts and outcomes. Add an Addendum from the Speaker and press Adjourn & publish minutes. Then open the same page with ?session={session id} to see the Record check.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0693",
+  "path": "/settings/map",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Map.",
+  "do": "Press Put yourself on the map. The page says You are on the map now. Press Open the Atlas to see one nameless point; press Take me off the map to remove it.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0696",
+  "path": "/rooms/institution/{type}/{institution}",
+  "params": [
+   {
+    "name": "type",
+    "table": "none",
+    "hint": "the fixed word legislature or judiciary"
+   },
+   {
+    "name": "institution",
+    "table": "legislatures or judiciaries",
+    "hint": "a demo legislature where you are an officer, or a court where you are a seated judge"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Live rooms page, then See or arrange these rooms under the institution. A court page also has Standing rooms.",
+  "do": "Under Add a room, enter a Name and a Kind of room, then press Add room. Use Up and Down to change the order. The Live rooms page lists the new room under that institution.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0697",
+  "path": "/organizations/{organization}/proceedings",
+  "params": [
+   {
+    "name": "organization",
+    "table": "organizations",
+    "hint": "a demo organization where you are an officer"
+   }
+  ],
+  "needs": "officer of an organization",
+  "where": "Organization page, link Motions, meetings and disputes.",
+  "do": "Tick Meetings are public and press Save. Sign out and open the board room of the organization: it opens. Set it back to private: the board room refuses a signed-out visitor.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0699",
+  "path": "/organizations/{organization}/proceedings",
+  "params": [
+   {
+    "name": "organization",
+    "table": "organizations",
+    "hint": "a demo organization where you are a member"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "Organization page, link Motions, meetings and disputes. A household has the same link on the Household page.",
+  "do": "Write Your motion and press Propose the motion. Members vote Yes, No or Abstain. Press Close the vote now: the motion shows Passed or Did not pass with the counts. Open a meeting holds an agenda.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0703",
+  "path": "/public-finance/{jurisdiction}",
+  "params": [
+   {
+    "name": "jurisdiction",
+    "table": "jurisdictions",
+    "hint": "a demo place, by its short name or its id"
+   }
+  ],
+  "needs": "none",
+  "where": "No menu entry. Type the address with the place short name.",
+  "do": "Read the page Public money of the place: revenue streams, budget lines, borrowings, awarded grants and public money movements. A serving member can press Introduce the bill under Propose a finance act; a resident can use File a tax return.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0705",
+  "path": "/settings/record-translation",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings menu, then Record translation.",
+  "do": "Choose the record languages and press Save. With no translation engine connected, the page says so and nothing is translated.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0706",
+  "path": "/jurisdictions/{slug}/milestones",
+  "params": [
+   {
+    "name": "slug",
+    "table": "jurisdictions",
+    "hint": "a demo place that has certified an election (the short name in the place address)"
+   }
+  ],
+  "needs": "none",
+  "where": "No link from the place page. Type the address.",
+  "do": "Read Milestones of the place: each milestone shows Reached on a date and never a person. Your own economy achievements are under Settings, Economy achievements.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0707",
+  "path": "/judiciaries/{judiciary}",
+  "params": [
+   {
+    "name": "judiciary",
+    "table": "judiciaries",
+    "hint": "the court of a demo child place whose parent place has a court"
+   }
+  ],
+  "needs": "none",
+  "where": "Open the child place's court from its place page.",
+  "do": "Read the Appeals part: Appeals go to names the parent court, and Appeals come from lists courts below. The command that links existing courts runs on the box first.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0709",
+  "path": "/legislatures/{legislature}/settings",
+  "params": [
+   {
+    "name": "legislature",
+    "table": "legislatures",
+    "hint": "the legislature of a demo child place that never amended the setting"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "A place's chamber, then The chamber's rules, on the child place.",
+  "do": "Each setting shows Own setting, From the parent place name, or Default value. After the root amends a setting, the child shows From the root name with the new value.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0710",
+  "path": "/jurisdictions/disintermediation/{process}/closing",
+  "params": [
+   {
+    "name": "process",
+    "table": "disintermediation_processes",
+    "hint": "a passed demo disintermediation"
+   }
+  ],
+  "needs": "none",
+  "where": "Places & their processes menu, Remove a middle layer, then the closing link.",
+  "do": "Read Where the closing stands and the Steps table. Check What closed, Records each former part received and Open cases. A justice of the closed court uses Move the case on each open case.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0714",
+  "path": "/jurisdictions/{slug}/articles",
+  "params": [
+   {
+    "name": "slug",
+    "table": "jurisdictions",
+    "hint": "a demo place (the short name in the place address)"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "No menu entry. Type the address with the place short name.",
+  "do": "As a serving member, write the article under Propose and press Send for the vote. With constituent places, each legislature uses Open the vote in my legislature. An adopted article shows its text and version history.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0715",
+  "path": "/jurisdictions/{slug}/powers",
+  "params": [
+   {
+    "name": "slug",
+    "table": "jurisdictions",
+    "hint": "a demo place that contains other places (the short name in the place address)"
+   }
+  ],
+  "needs": "none",
+  "where": "No menu entry. Type the address with the place short name.",
+  "do": "Read Powers of the place: reserved and joint powers with This place May use or May not use. A serving member can use Declare war or Allocate military resources under File an act.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0716",
+  "path": "/jurisdictions/{slug}/powers",
+  "params": [
+   {
+    "name": "slug",
+    "table": "jurisdictions",
+    "hint": "a demo place (the short name in the place address)"
+   }
+  ],
+  "needs": "none",
+  "where": "No menu entry. Type the address with the place short name.",
+  "do": "Read Age of consent and majority: the age, and whether it is set here or taken from above. A serving member can use Change the age of majority. Birth dates of household members are on the Household page.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0718",
+  "path": "/settings/map",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings menu, then Map, part Map background.",
+  "do": "Choose A web map service, enter the Address of the web map service and the Credit text, then press Save the map background. Open a residency map: the background shows.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0721",
+  "path": "/jurisdictions/{slug}",
+  "params": [
+   {
+    "name": "slug",
+    "table": "jurisdictions",
+    "hint": "a place that has not booted yet (the short name in the place address)"
+   }
+  ],
+  "needs": "none",
+  "where": "Places & their processes menu, Places, then the place.",
+  "do": "Open a place that waits to boot. The page says This place is starting now and then This place is ready.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0655",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Follow the run sheet steps and record each result.",
+  "no_page": "Live security run on a box with a named attacker. Follow the run sheet docs/operations/SECURITY_RUN.md, section Sign-in. Nearest page: Connections, sign-in security at /connections/security."
+ },
+ {
+  "id": "W-0656",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Follow the run sheet steps and record each result.",
+  "no_page": "Live security run on a box with a named attacker. Follow the run sheet docs/operations/SECURITY_RUN.md, section Permission rails. No single page shows the rails."
+ },
+ {
+  "id": "W-0657",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Follow the run sheet steps and record each result.",
+  "no_page": "Live security run with a named attacker, through the assistant drawer on any page. Follow the run sheet docs/operations/SECURITY_RUN.md, section Hidden instructions."
+ },
+ {
+  "id": "W-0658",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Follow the run sheet steps and record each result.",
+  "no_page": "Live run with a second test node. Follow the run sheet docs/operations/SECURITY_RUN.md, section Hostile node. Nearest page: Mesh health at /settings/mesh-health."
+ },
+ {
+  "id": "W-0659",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Follow the run sheet steps and record each result.",
+  "no_page": "Runs on the host: port scan, container rights and the display account. Follow the run sheet docs/operations/SECURITY_RUN.md, section Ports and containers, and section Kiosk account. No page."
+ },
+ {
+  "id": "W-0660",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Follow the run sheet steps and record each result.",
+  "no_page": "Runs on the host and a blank machine. Follow the run sheet docs/operations/SECURITY_RUN.md, section Data at rest and restore. Nearest page: Backups at /node/backups."
+ },
+ {
+  "id": "W-0661",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Follow the run sheet steps and record each result.",
+  "no_page": "A reading review of the installer and packages, not a page. Follow the run sheet docs/operations/SECURITY_RUN.md, section Installer and packages. Nearest page: Tools to add at /node/bundles."
+ },
+ {
+  "id": "W-0670",
+  "path": "/legislatures/{legislature_id}/districts",
+  "params": [
+   {
+    "name": "legislature_id",
+    "table": "jurisdictions",
+    "hint": "the short name of a large country such as Brazil or India, or a legislature id"
+   }
+  ],
+  "needs": "none",
+  "where": "Places & their processes menu, Legislatures & districts, then the country.",
+  "do": "Open the page once with a cold cache and time it. Open it again and compare. The goal is under 10 seconds.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0671",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Recreate the database container on the box, then read its record file.",
+  "no_page": "Runs on the host when the database container starts. Nearest page: the node health page at /node/health."
+ },
+ {
+  "id": "W-0672",
+  "path": "/legislatures/{legislature_id}/districts",
+  "params": [
+   {
+    "name": "legislature_id",
+    "table": "jurisdictions",
+    "hint": "the short name of a large country, or a legislature id"
+   }
+  ],
+  "needs": "none",
+  "where": "Places & their processes menu, Legislatures & districts, then a large country.",
+  "do": "Open the page and close the tab before it loads. Watch the database on the box: the work stops. No page lists the stop records; they are only in the database.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0689",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Name a reviewer and read rows W-0757 to W-0765 in the Work tab.",
+  "no_page": "A review by a named person, not a page. The findings are work rows W-0757 to W-0765."
+ },
+ {
+  "id": "W-0453",
+  "path": "/setup/step/2",
+  "params": [],
+  "needs": "operator",
+  "where": "Setup wizard, step 2, map data.",
+  "do": "On a Linux host with the archive on its own disk, open the map data step. It must not show Your folder isn't loaded yet.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0491",
+  "path": "/household",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Household.",
+  "do": "Sign in as a new person and open Household. It shows a household with Just you. After joining another household, choose Keep my own household or Leave my own household.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0501",
+  "path": "/settings/mail",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings menu, then Mail on this node.",
+  "do": "Read the steps for the domain records, port 25 and the reverse name. Press Make the signing key, then Start the mail program. The page shows the state.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0650",
+  "path": "/node/update",
+  "params": [],
+  "needs": "operator",
+  "where": "My node menu, then Update.",
+  "do": "Press Check for a new version. With no release made, it reports none. After a release, press Update, then Roll back; each asks for your password again.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0651",
+  "path": "/settings/my-data",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then My data.",
+  "do": "Press Make my export, then Download my data. Under Close my account, the button Close my account signs you out and refuses sign-in.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0665",
+  "path": "/settings/import",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings menu, then Bring your data in.",
+  "do": "The page shows the import lines and the last runs. It starts nothing. Press Copy the line, run it on the box with --dry-run, then press Show the newest.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0683",
+  "path": "/forgot",
+  "params": [],
+  "needs": "none",
+  "where": "Sign-in page, link Forgot your password?",
+  "do": "Signed out, enter your address and press Send the link. Open the link in the mail and set a new password. Works only after node mail works.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0722",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Publish a release, then run the installer on a Raspberry Pi.",
+  "no_page": "Needs a Raspberry Pi board and a published release; the install runs on the board. Nearest page on that board: /node/community-dormant."
+ },
+ {
+  "id": "W-0726",
+  "path": null,
+  "params": [],
+  "needs": "operator",
+  "where": "",
+  "do": "Run the satellite install on a small board and pair it.",
+  "no_page": "Voice only, on a small board. Nearest page: Settings, Apps and devices at /settings/interfaces, which marks a paired board."
+ },
+ {
+  "id": "W-0747",
+  "path": "/node/bundles",
+  "params": [],
+  "needs": "operator",
+  "where": "My node menu, then Tools to add.",
+  "do": "Pick a bundle and press Check before adding. The check shows a score, the source, permissions and ports. Press Stop here or Go on and add it.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0499",
+  "path": "/node/zone",
+  "params": [],
+  "needs": "operator",
+  "where": "My node menu, then Names of this box.",
+  "do": "Needs a second box. Press Ask for a relay on the home box behind a router. The relay list shows the relay in use.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0500",
+  "path": "/settings/boxes",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then My boxes.",
+  "do": "Needs a second box. The page lists your boxes and the one in use. Press Use this box on another, or Choose for me.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0503",
+  "path": "/settings/sharing",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Sharing.",
+  "do": "Needs a second box. Under Share something, choose a person and press Share. The other side approves. Press Stop using this to end it and Show the history to see the record.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0505",
+  "path": "/settings/copies",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Copies on other boxes.",
+  "do": "Needs a second box. Press Start the copy for a trusted box. Use Check now to see the proof and Stop this copy to revoke it.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0528",
+  "path": "/node/sharing",
+  "params": [],
+  "needs": "signed-in",
+  "where": "My node menu, then Links and peers.",
+  "do": "Needs a second box. Under Ask to join, press Send the request. On the other box press Approve or Refuse. Either side can press End this link.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0546",
+  "path": "/messages",
+  "params": [],
+  "needs": "signed-in",
+  "where": "My workspace menu, then Messages.",
+  "do": "Needs a second box for the cross-node part. Press Start a conversation and enter a person by address. Send a message, a picture, and press Start a call.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0550",
+  "path": "/settings/runs-where",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then What runs where.",
+  "do": "Needs a second box. Read which parts run here and which come from a linked node. Press Check again after a change.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0559",
+  "path": "/setup/personal",
+  "params": [],
+  "needs": "none",
+  "where": "Opens on a fresh box before any account exists.",
+  "do": "Needs a fresh second box. Walk the first run: purpose, Check, Make my account, Name this box, then the finish page.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0617",
+  "path": "/settings/sharing",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Sharing, part Share one thing with a linked node.",
+  "do": "Needs a second box. On box A choose a calendar, a note or a file and press Share. On box B the person sees them in Calendar, Notes and Sharing. End the grant: they are gone on the next read.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0618",
+  "path": "/household",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Household.",
+  "do": "Needs a second box. Read Household members on other nodes and Proposals from households on other nodes. An act approved on one box waits until the adult on the other box agrees.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0620",
+  "path": "/settings/two-node-check",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings menu, then Two-node check.",
+  "do": "Needs a second box. Press Run the check. Then press Copy the block and paste it to the desk for the Work tab.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0668",
+  "path": "/settings/node-care",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings menu, then Watch and copies.",
+  "do": "Needs a second box you own. Choose the Copy home and press Use this copy home. After the first copy, run one Restore drill.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0679",
+  "path": "/settings/profile-card",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Profile card.",
+  "do": "Press Add the link to add an outside link with an audience. Needs a second box for the swap: under Swap contact details press Ask to swap, the other person presses Approve and share, then check Contacts on both.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0681",
+  "path": "/connections/homes",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Homes for my credentials.",
+  "do": "Needs a second box with your account. Choose a node and press Make this node a home; it asks for your password again. Use the same connection on that node. Press Remove this home to end it.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0690",
+  "path": "/jurisdictions/{slug}/handover",
+  "params": [
+   {
+    "name": "slug",
+    "table": "jurisdictions",
+    "hint": "a place held by box A (the short name in the place address)"
+   }
+  ],
+  "needs": "signed-in",
+  "where": "No menu entry. Type the address with the place short name.",
+  "do": "Needs a second box. On box B press Ask for this place, then Send the request. On box A press Open the chamber vote, or the board votes Yes, hand it over. Both pages show who holds the place.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0691",
+  "path": "/settings/mesh-health",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings menu, then Mesh health.",
+  "do": "Needs a second box. On box A press Block this node on box B, give a reason and your password, then Block now. A sync from box B is refused. The page shows Blocked by name and date.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0695",
+  "path": "/civic/record",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Me & my account menu, My profile, part Filings carried to other nodes.",
+  "do": "Needs a second box and the device signing step, which no page builds yet. A carried filing shows Filed, carried to the node, with a reference, then Accepted or Refused.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0704",
+  "path": "/economy/linked",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Market menu, then Payments between linked nodes.",
+  "do": "Needs a second box. On box B press Make my account address and copy it. On box A choose the Linked node, paste the Account address, enter the Amount and press Pay. Press Show both balances to compare.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0723",
+  "path": "/settings/own-sync",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Your other nodes.",
+  "do": "Needs a second box of yours. Press Allow sync, then Sync now after time away. Where both sides changed an item, choose Keep this node's value or take the other node's value.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0729",
+  "path": "/settings/folders",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Home folders.",
+  "do": "Press Make a share password and copy it. The folders bundle must run on the box. From a Windows PC on the same network, open the share address with your name and that password.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0742",
+  "path": "/settings/node-care",
+  "params": [],
+  "needs": "operator",
+  "where": "Settings menu, then Watch and copies.",
+  "do": "Needs a second box. Under Ask a node to watch this node press Send the ask; box B presses Approve. Stop box A and wait for the notice on your phone.",
+  "no_page": ""
+ },
+ {
+  "id": "W-0754",
+  "path": "/settings/post-copies",
+  "params": [],
+  "needs": "signed-in",
+  "where": "Settings menu, then Copies of post media.",
+  "do": "Needs a second box. Post a video on box A and play it on box B, then again with box A off. This page lists which nodes hold a copy and has Ask them to remove it now.",
+  "no_page": ""
+ }
+]
