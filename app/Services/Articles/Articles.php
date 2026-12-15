@@ -35,13 +35,17 @@ class Articles
     /** The block kinds an article body uses, from the site block registry. */
     public const KINDS = ['heading', 'text', 'picture', 'pictures', 'quote', 'divider'];
 
-    /** The audiences an article is published to. A community article is not offered. */
-    public const SCOPES = ['public', 'household', 'organization', 'circle'];
+    /**
+     * The audiences an article is published to. Lane age-and-article (ruling 2026-12-14): a
+     * community the person belongs to is a choice too. Such an article is fixed after the publish
+     * (CommunityArticles).
+     */
+    public const SCOPES = ['public', 'household', 'organization', 'circle', 'community'];
 
     public const WRITER_TYPES = ['user', 'organization'];
 
     /** How wide each audience is. A published article only moves to a lower number. */
-    private const WIDTH = ['circle' => 1, 'household' => 1, 'organization' => 1, 'public' => 3];
+    private const WIDTH = ['circle' => 1, 'household' => 1, 'organization' => 1, 'community' => 2, 'public' => 3];
 
     /** Articles a blog page shows at most. */
     public const MAX_PAGE = 20;
@@ -193,7 +197,7 @@ class Articles
                 }
             })
             ->orderByDesc('updated_at')->limit(self::MAX_LIST)
-            ->get(['id', 'title', 'article_slug', 'scope', 'writer_type', 'writer_id', 'published_at', 'edited_at', 'updated_at']);
+            ->get(array_merge(['id', 'title', 'article_slug', 'scope', 'writer_type', 'writer_id', 'published_at', 'edited_at', 'updated_at'], CommunityArticles::columns()));
 
         return $rows->map(fn ($r) => [
             'id' => (string) $r->id,
@@ -201,6 +205,7 @@ class Articles
             'address' => '/articles/'.$r->article_slug,
             'published' => (string) $r->scope !== 'me',
             'edited' => $r->edited_at !== null,
+            'fixed' => CommunityArticles::isFixed((object) ((array) $r + ['kind' => 'article', 'parent_id' => null])), // Lane age-and-article: published to a community.
             'writer' => ['type' => (string) $r->writer_type, 'id' => (string) $r->writer_id],
             'changed_at' => $this->iso($r->updated_at),
         ])->values()->all();
@@ -224,6 +229,8 @@ class Articles
             'scope' => $published ? (string) $row->scope : (string) ($row->article_scope ?? 'public'),
             'scope_ref' => $published ? ($row->scope_ref !== null ? (string) $row->scope_ref : null) : ($row->article_ref !== null ? (string) $row->article_ref : null),
             'published' => $published,
+            // Lane age-and-article: an article published to a community cannot be changed.
+            'fixed' => CommunityArticles::isFixed($row),
             'published_at' => $this->iso($row->published_at),
             'edited_at' => $this->iso($row->edited_at),
             'writer' => ['type' => (string) $row->writer_type, 'id' => (string) $row->writer_id, 'label' => $this->writerName((string) $row->writer_type, (string) $row->writer_id)],
@@ -237,7 +244,13 @@ class Articles
     /** Saves the title, the summary, the cover, the blocks or the audience. Only the keys sent change. */
     public function save(User $by, object $row, array $d): void
     {
+        // Lane age-and-article: a fixed article is never changed. A published article goes to a
+        // community only through the publish with its confirmation.
+        CommunityArticles::assertChangeable($row);
         $published = (string) $row->scope !== 'me';
+        if ($published && ($d['scope'] ?? null) === CommunityArticles::SCOPE) {
+            throw new ArticleRefused('To send this article to a community, choose Publish to a community.');
+        }
         $update = [];
         if (array_key_exists('title', $d)) {
             $update['title'] = $this->title((string) $d['title']);
@@ -295,10 +308,14 @@ class Articles
     }
 
     /** Publishes the draft to the audience it waits for. Returns the article as it is now. */
-    public function publish(User $by, object $row): object
+    public function publish(User $by, object $row, bool $confirmFixed = false): object
     {
         if ((string) $row->scope !== 'me') {
             return $row;
+        }
+        // Lane age-and-article: a draft that waits for a community goes through the community door.
+        if ((string) ($row->article_scope ?? '') === CommunityArticles::SCOPE) {
+            return app(CommunityArticles::class)->publish($by, $row, $row->article_ref !== null ? (string) $row->article_ref : null, $confirmFixed);
         }
         $blocks = json_decode((string) ($row->blocks ?? ''), true) ?: [];
         if ($blocks === [] && trim((string) ($row->summary ?? '')) === '') {
@@ -321,6 +338,7 @@ class Articles
     /** Takes the article back to a draft. Its audience waits for the next publish. */
     public function unpublish(User $by, object $row): void
     {
+        CommunityArticles::assertChangeable($row); // Lane age-and-article: a fixed article stays published.
         if ((string) $row->scope === 'me') {
             return;
         }
@@ -336,6 +354,7 @@ class Articles
     /** Deletes the article with its replies and its pictures. */
     public function remove(User $by, object $row): void
     {
+        CommunityArticles::assertChangeable($row); // Lane age-and-article: public speech in a community is not taken back.
         DB::table('feed_posts')->where(fn ($w) => $w->where('id', $row->id)->orWhere('parent_id', $row->id))
             ->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]);
         app(PostMedia::class)->forget((string) $row->id);
@@ -445,6 +464,10 @@ class Articles
             throw new ArticleRefused('Choose who reads this article.');
         }
         $ref = $scope === 'public' ? null : ($ref !== null && Str::isUuid($ref) ? strtolower($ref) : null);
+        // Lane age-and-article: a community is for a person's own article, in a community they belong to.
+        if ($scope === CommunityArticles::SCOPE) {
+            return [$scope, app(CommunityArticles::class)->checkAudience($row, $ref)];
+        }
         if ((string) $row->writer_type === 'organization') {
             if ($scope === 'public' || ($scope === 'organization' && $ref === (string) $row->writer_id)) {
                 return [$scope, $ref];

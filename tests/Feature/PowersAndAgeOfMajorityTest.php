@@ -593,17 +593,20 @@ class PowersAndAgeOfMajorityTest extends TestCase
 
         $this->assertNotNull($row, 'The age of majority is on the register.');
         $this->assertSame(18, $row['value']);
-        $this->assertSame(['min' => 16, 'max' => 21], $row['bounds']);
+        // Lane age-and-article (ruling 2026-12-14): no fixed bound, so the register shows no range.
+        $this->assertNull($row['bounds']);
         $this->assertSame(AgeOfMajority::CITATION, $row['basis']);
         $this->assertNull($row['inherited_from']);
         $this->assertSame(18, app(AgeOfMajority::class)->forJurisdiction($this->town));
     }
 
-    public function test_an_act_changes_the_age_within_bounds_and_outside_them_it_is_refused(): void
+    public function test_an_act_changes_the_age_and_only_a_value_that_is_not_whole_years_is_refused(): void
     {
         [$legislature, $member] = $this->chamber($this->region);
 
-        foreach ([15, 22, '17.5'] as $outside) {
+        // Lane age-and-article (ruling 2026-12-14): only the technical check stands. A value that is
+        // not a whole number of years, a negative value and a value the column cannot hold are refused.
+        foreach ([-1, '-1', '17.5', 'abc', '', 40000, '99999999999999999999'] as $outside) {
             $this->expectViolation(fn () => $this->engine()->file('F-LEG-047', $member, ['legislature_id' => $legislature, 'value' => $outside]));
         }
         // Only an encompassing jurisdiction sets it.
@@ -611,7 +614,7 @@ class PowersAndAgeOfMajorityTest extends TestCase
         $this->expectViolation(fn () => $this->engine()->file('F-LEG-047', $townMember, ['legislature_id' => $townLegislature, 'value' => 17]));
         $this->assertSame([], self::$opened);
 
-        // Within bounds: a vote opens, and nothing changes until it is adopted.
+        // A whole number of years: a vote opens, and nothing changes until it is adopted.
         $filed = $this->engine()->file('F-LEG-047', $member, ['legislature_id' => $legislature, 'value' => 17]);
         $this->assertSame([['type' => 'procedural_motion', 'votable' => (string) $filed->recorded['proposal_id']]], self::$opened);
         $this->assertSame(18, app(AgeOfMajority::class)->forJurisdiction($this->town));
@@ -671,8 +674,8 @@ class PowersAndAgeOfMajorityTest extends TestCase
 
     public function test_voting_and_candidacy_ignore_the_age(): void
     {
-        // A resident of ten, marked a minor in a household, with the age of majority at its maximum.
-        DB::table('constitutional_settings')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->root, 'age_of_majority' => AgeOfMajority::MAX, 'created_at' => now(), 'updated_at' => now()]);
+        // A resident of ten, marked a minor in a household, with the age of majority set high, at 30.
+        DB::table('constitutional_settings')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->root, 'age_of_majority' => 30, 'created_at' => now(), 'updated_at' => now()]);
         $head = $this->person('Parent');
         $child = $this->person('Child');
         $this->livesIn($head, $this->town);
@@ -682,7 +685,7 @@ class PowersAndAgeOfMajorityTest extends TestCase
         DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $household, 'user_id' => $head->id, 'role' => 'head', 'status' => 'active', 'is_minor' => false, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $household, 'user_id' => $child->id, 'role' => 'child', 'status' => 'active', 'is_minor' => true,
             'birth_date' => now()->subYears(10)->toDateString(), 'created_at' => now(), 'updated_at' => now()]);
-        $this->assertSame(21, app(AgeOfMajority::class)->forUser($child->id));
+        $this->assertSame(30, app(AgeOfMajority::class)->forUser($child->id));
 
         // Candidacy: accepted.
         $approval = (string) Str::uuid();
@@ -707,6 +710,38 @@ class PowersAndAgeOfMajorityTest extends TestCase
                 $this->assertStringNotContainsString($needle, $source, "$class reads $needle.");
             }
         }
+    }
+
+    /** Lane age-and-article (W-0716, ruling 2026-12-14): there is no fixed lower or upper bound. */
+    public function test_the_age_has_no_fixed_bound_and_the_seated_government_sets_it(): void
+    {
+        [$legislature, $member] = $this->chamber($this->region);
+
+        // Values the old bound of 16 to 21 refused now open a vote, and an adopted vote applies them.
+        foreach ([12, 15, 22, 25] as $years) {
+            $filed = $this->engine()->file('F-LEG-047', $member, ['legislature_id' => $legislature, 'value' => $years]);
+            $this->assertSame($years, $filed->recorded['proposed_value']);
+        }
+        $this->assertCount(4, self::$opened);
+        $this->assertSame(18, app(AgeOfMajority::class)->forJurisdiction($this->region), 'The default is 18 until an act is adopted.');
+
+        $filed = $this->engine()->file('F-LEG-047', $member, ['legislature_id' => $legislature, 'value' => '25']);
+        $this->close((string) $filed->recorded['proposal_id'], ChamberVote::OUTCOME_ADOPTED);
+        app(SettingsResolver::class)->flush();
+        $this->assertSame(25, app(AgeOfMajority::class)->forJurisdiction($this->region));
+
+        // The pure check: only whole years from 0 to the column limit pass.
+        $this->assertSame(0, AgeOfMajority::assertInBounds(0));
+        $this->assertSame(AgeOfMajority::MAX, AgeOfMajority::assertInBounds((string) AgeOfMajority::MAX));
+        $this->expectViolation(fn () => AgeOfMajority::assertInBounds(AgeOfMajority::MAX + 1));
+
+        // The page states the default and that an act of the place changes it, with no range.
+        $page = (string) file_get_contents(resource_path('js/Pages/Jurisdictions/Powers.vue'));
+        $this->assertStringContainsString('aaa_age_rule', $page);
+        $this->assertStringNotContainsString('pwa_age_bounds', $page);
+        $en = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_personal.json')), true);
+        $this->assertStringContainsString('The default age is {years}.', $en['aaa_age_rule']);
+        $this->assertStringContainsString('no lowest or highest age', $en['aaa_age_rule']);
     }
 
     public function test_the_three_acts_are_registered_forms_for_a_serving_member(): void

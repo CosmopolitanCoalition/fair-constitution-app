@@ -16,8 +16,10 @@ use Illuminate\Support\Str;
  * ancestor that sets it, then the default of 18. Only an encompassing jurisdiction sets it, by
  * the act F-LEG-047, so a leaf place always inherits it.
  *
- * The bounds 16 to 21 are this lane's own setting bound. The validator's bounds list holds no
- * bound for this key, so the act checks it here. The operator may change the bound.
+ * age-and-article lane (operator ruling 2026-12-14, age-majority-bound): there is no fixed lower
+ * or upper bound. The default is 18 and the seated governments change it by a valid act. The
+ * only check is technical: the value is a whole number of years, not negative, that the
+ * smallint column can hold (MIN to MAX below).
  *
  * Voting and standing for office never read this value (Art. I, Art. V §5).
  */
@@ -27,11 +29,13 @@ class AgeOfMajority
 
     public const DEFAULT = 18;
 
-    public const MIN = 16;
+    /** The lowest value the column takes: no negative age. Not a policy bound. */
+    public const MIN = 0;
 
-    public const MAX = 21;
+    /** The highest value a smallint column holds. Not a policy bound. */
+    public const MAX = 32767;
 
-    public const CITATION = 'Art. V §5 · bound as implemented';
+    public const CITATION = 'Art. V §5';
 
     private ?bool $column = null;
 
@@ -79,18 +83,24 @@ class AgeOfMajority
         return $this->byUser[$userId] = $place !== null ? $this->forJurisdiction($place) : self::DEFAULT;
     }
 
-    /** Refuse a value outside the bound. */
+    /**
+     * Refuse a value that is not a whole number of years the column can hold. There is no policy
+     * bound: any whole number from 0 up to the column limit is accepted (ruling 2026-12-14).
+     */
     public static function assertInBounds(mixed $value): int
     {
-        if (! is_int($value) && ! (is_string($value) && ctype_digit($value))) {
-            throw new ConstitutionalViolation(__('The age of majority is a whole number of years.'), self::CITATION);
+        if (! is_int($value) && ! (is_string($value) && $value !== '' && ctype_digit($value))) {
+            throw new ConstitutionalViolation(__('The age of majority is a whole number of years, 0 or more.'), self::CITATION);
+        }
+        if (is_string($value) && strlen(ltrim($value, '0')) > 5) {
+            throw new ConstitutionalViolation(__('That number of years is too large to store.'), self::CITATION);
         }
         $years = (int) $value;
-        if ($years < self::MIN || $years > self::MAX) {
-            throw new ConstitutionalViolation(
-                __('The age of majority must be from :min to :max years. :value is outside that range.', ['min' => self::MIN, 'max' => self::MAX, 'value' => $years]),
-                self::CITATION
-            );
+        if ($years < self::MIN) {
+            throw new ConstitutionalViolation(__('The age of majority is a whole number of years, 0 or more.'), self::CITATION);
+        }
+        if ($years > self::MAX) {
+            throw new ConstitutionalViolation(__('That number of years is too large to store.'), self::CITATION);
         }
 
         return $years;

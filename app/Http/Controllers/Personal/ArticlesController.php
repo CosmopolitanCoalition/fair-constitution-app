@@ -8,6 +8,7 @@ use App\Services\Articles\ArticleFollowers;
 use App\Services\Articles\ArticleMail;
 use App\Services\Articles\ArticleRefused;
 use App\Services\Articles\Articles;
+use App\Services\Articles\CommunityArticles;
 use App\Services\Feed\Posts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -75,9 +76,16 @@ class ArticlesController extends Controller
 
     public function publish(Request $request, string $id): JsonResponse
     {
-        return $this->attempt(function () use ($request, $id) {
+        // Lane age-and-article (ruling 2026-12-14): a publish to a community carries the person's
+        // confirmation. scope=community also sends an article already published elsewhere.
+        $d = $request->validate(['scope' => 'sometimes|nullable|string|in:community', 'scope_ref' => 'sometimes|nullable|uuid', 'confirm_fixed' => 'sometimes|boolean']);
+
+        return $this->attempt(function () use ($request, $id, $d) {
             $by = $request->user();
-            $row = $this->articles->publish($by, $this->articles->find($by, $id));
+            $found = $this->articles->find($by, $id);
+            $row = ($d['scope'] ?? null) === CommunityArticles::SCOPE
+                ? app(CommunityArticles::class)->publish($by, $found, $d['scope_ref'] ?? null, (bool) ($d['confirm_fixed'] ?? false))
+                : $this->articles->publish($by, $found, (bool) ($d['confirm_fixed'] ?? false));
             $mailed = $this->mail->afterPublish($row);
 
             return $this->articles->view($by, $this->articles->find($by, $id)) + ['mail_queued' => $mailed];
@@ -152,8 +160,8 @@ class ArticlesController extends Controller
 
     private function listView(User $by): array
     {
+        // Lane age-and-article: the communities the person belongs to are an audience of an article too.
         $audiences = $this->posts->audiences((string) $by->getKey());
-        unset($audiences['communities']);
 
         return [
             'ready' => $this->articles->ready(),

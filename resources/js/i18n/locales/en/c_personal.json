@@ -7431,7 +7431,7 @@
   "lrn_settings_articles_s2_do": "Write and Save.",
   "lrn_settings_articles_s2_detail": "Fill in the summary and the blocks. Choose who reads it. A draft is read by you only.",
   "lrn_settings_articles_s3_do": "Select Publish.",
-  "lrn_settings_articles_s3_detail": "The article then reaches the audience you chose. Select Unpublish to take it back.",
+  "lrn_settings_articles_s3_detail": "The article then reaches the audience you chose. Select Unpublish to take it back. An article published to a community cannot be edited or unpublished.",
   "lrn_settings_articles_not": "A change after the first publish is marked edited for readers. For short posts, use Posts.",
   "lrn_settings_relationships_learn": "This page links you with other people. You say what each person is to you. Your words can decide who sees your things.",
   "lrn_settings_relationships_s1_do": "Invite a person.",
@@ -8444,7 +8444,6 @@
   "pwa_alloc_purpose": "What the money is for",
   "pwa_alloc_amount": "Amount",
   "pwa_alloc_ends": "Last day",
-  "pwa_age_bounds": "The age must be from {min} to {max}.",
   "pwa_age_new": "New age in years",
   "pwa_file": "File",
   "pwa_hh_title": "Birth dates",
@@ -9684,5 +9683,14 @@
   "lrn_economy_linked_learn": "This page pays an account on a linked node and shows what you were paid from one. Both nodes keep the same entry.",
   "lrn_economy_linked_s1_do": "Pay an account on another node.",
   "lrn_economy_linked_s1_detail": "Enter the account address and the amount, then select Pay. The amount is held until the other node confirms.",
-  "lrn_economy_linked_not": "The address of an account does not show who owns it. To see your work and pay here, open My work and hiring."
+  "lrn_economy_linked_not": "The address of an account does not show who owns it. To see your work and pay here, open My work and hiring.",
+  "aaa_age_rule": "The default age is {years}. A place that holds other places can change it by an act of its legislature. The law sets no lowest or highest age. The age is a whole number of years.",
+  "aaa_art_scope_community": "A community you belong to",
+  "aaa_art_warn": "An article published to a community is public speech there. After you publish it, you cannot edit it, unpublish it or delete it.",
+  "aaa_art_confirm": "Publish this article to the community? After this you cannot edit it, unpublish it or delete it.",
+  "aaa_art_fixed": "This article was published to a community. You cannot edit it, unpublish it or delete it.",
+  "aaa_art_view": "View",
+  "aaa_art_f_community": "Community",
+  "aaa_art_to_community": "Publish to a community",
+  "aaa_art_published_community": "The article is published to the community. It shows in the public square of the community."
 }

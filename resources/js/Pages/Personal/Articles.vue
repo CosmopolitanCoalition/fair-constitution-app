@@ -48,12 +48,14 @@ function open(article) { editing.value = copy(article); }
 async function pick(id) { const j = await request(`/settings/articles/${id}`); if (j) open(j); }
 const base = computed(() => (editing.value ? `/settings/articles/${editing.value.id}` : ''));
 const isOrg = computed(() => editing.value?.writer?.type === 'organization');
-const scopeChoices = computed(() => (isOrg.value ? ['public', 'organization'] : editing.value?.scopes || []));
+// Lane age-and-article: a published article reaches a community only through Publish to a community.
+const scopeChoices = computed(() => (isOrg.value ? ['public', 'organization']
+    : (editing.value?.scopes || []).filter((s) => s !== 'community' || !editing.value.published || editing.value.scope === 'community')));
 const refChoices = computed(() => {
     const a = state.value.audiences || {};
     const scope = editing.value?.scope;
     if (isOrg.value) return scope === 'organization' ? [{ id: editing.value.writer.id, name: editing.value.writer.label }] : [];
-    return { household: a.households, organization: a.organizations, circle: a.circles }[scope] || [];
+    return { household: a.households, organization: a.organizations, circle: a.circles, community: a.communities }[scope] || [];
 });
 function setScope(scope) {
     editing.value.scope = scope;
@@ -79,8 +81,11 @@ async function save() {
 }
 async function publish() {
     notice.value = '';
+    // Lane age-and-article: a publish to a community is asked for again, because it cannot be undone.
+    const toCommunity = editing.value.scope === 'community';
+    if (toCommunity && !window.confirm(t('c_personal.aaa_art_confirm'))) return;
     if (!(await saveQuiet())) return;
-    const j = await request(`${base.value}/publish`, 'POST');
+    const j = await request(`${base.value}/publish`, 'POST', toCommunity ? { confirm_fixed: true } : null);
     if (j) { open(j); notice.value = t(j.mail_queued ? 'c_personal.lpo_published_mail' : 'c_personal.lpo_published'); await reload(); }
 }
 async function saveQuiet() {
@@ -90,6 +95,18 @@ async function saveQuiet() {
     const j = await request(base.value, 'PUT', data);
     if (j) open(j);
     return !!j;
+}
+/* Lane age-and-article (ruling 2026-12-14): an article already published elsewhere goes to a
+   community the person belongs to. From then it cannot be edited or unpublished. */
+const communityChoice = ref('');
+const communities = computed(() => state.value.audiences?.communities || []);
+const scopeLabel = (s) => t(s === 'community' ? 'c_personal.aaa_art_scope_community' : `c_personal.lpo_scope_${s}`);
+async function publishToCommunity() {
+    notice.value = '';
+    const ref_ = communityChoice.value || communities.value[0]?.id;
+    if (!ref_ || !window.confirm(t('c_personal.aaa_art_confirm'))) return;
+    const j = await request(`${base.value}/publish`, 'POST', { scope: 'community', scope_ref: ref_, confirm_fixed: true });
+    if (j) { open(j); notice.value = t('c_personal.aaa_art_published_community'); await reload(); }
 }
 async function unpublish() {
     if (!window.confirm(t('c_personal.lpo_unpublish_confirm'))) return;
@@ -175,7 +192,7 @@ const writerKey = (w) => `${w.type}:${w.id}`;
                         </span>
                         <span class="cluster">
                             <Btn as="a" size="sm" variant="ghost" :href="a.address" target="_blank" rel="noopener">{{ t('c_personal.lpo_open_page') }}</Btn>
-                            <Btn size="sm" variant="secondary" :disabled="busy" @click="pick(a.id)">{{ t('c_personal.lpo_edit') }}</Btn>
+                            <Btn size="sm" variant="secondary" :disabled="busy" @click="pick(a.id)">{{ t(a.fixed ? 'c_personal.aaa_art_view' : 'c_personal.lpo_edit') }}</Btn>
                         </span>
                     </li>
                 </ul>
@@ -189,6 +206,9 @@ const writerKey = (w) => `${w.type}:${w.id}`;
                 <p class="muted">{{ t('c_personal.lpo_writer_is', { name: editing.writer.label }) }}</p>
                 <p>{{ t('c_personal.lpo_address_is') }} <a :href="editing.address" target="_blank" rel="noopener">{{ editing.address }}</a></p>
                 <p v-if="editing.edited_at" class="muted">{{ t('c_personal.lpo_edited_note') }}</p>
+                <!-- Lane age-and-article: an article published to a community is read only. -->
+                <p v-if="editing.fixed" role="status" class="settings-notice">{{ t('c_personal.aaa_art_fixed') }}</p>
+                <fieldset :disabled="editing.fixed" style="border: 0; padding: 0; margin: 0; min-inline-size: 0">
 
                 <Field id="lpo-e-title" :label="t('c_personal.lpo_f_title')"><template #control="{ id }"><input :id="id" v-model="editing.title" type="text" maxlength="160" required class="field-input"></template></Field>
                 <Field id="lpo-e-summary" :label="t('c_personal.lpo_f_summary')" :hint="t('c_personal.lpo_summary_hint')"><template #control="{ id }"><textarea :id="id" v-model="editing.summary" rows="2" maxlength="400" class="field-input"></textarea></template></Field>
@@ -197,12 +217,13 @@ const writerKey = (w) => `${w.type}:${w.id}`;
                     <legend>{{ t('c_personal.lpo_f_audience') }}</legend>
                     <p class="muted">{{ t(editing.published ? 'c_personal.lpo_audience_published' : 'c_personal.lpo_audience_draft') }}</p>
                     <Field id="lpo-e-scope" :label="t('c_personal.lpo_f_who')"><template #control="{ id }"><select :id="id" :value="editing.scope" class="select" @change="setScope($event.target.value)">
-                        <option v-for="s in scopeChoices" :key="s" :value="s">{{ t(`c_personal.lpo_scope_${s}`) }}</option>
+                        <option v-for="s in scopeChoices" :key="s" :value="s">{{ scopeLabel(s) }}</option>
                     </select></template></Field>
                     <Field v-if="editing.scope !== 'public'" id="lpo-e-ref" :label="t('c_personal.lpo_f_which')"><template #control="{ id }"><select :id="id" v-model="editing.scope_ref" class="select">
                         <option v-for="g in refChoices" :key="g.id" :value="g.id">{{ g.name }}</option>
                     </select></template></Field>
                     <p v-if="editing.scope !== 'public' && refChoices.length === 0" class="muted">{{ t('c_personal.lpo_no_groups') }}</p>
+                    <p v-if="editing.scope === 'community' && !editing.fixed" class="settings-notice">{{ t('c_personal.aaa_art_warn') }}</p>
                 </fieldset>
 
                 <h4>{{ t('c_personal.lpo_pictures_title') }}</h4>
@@ -241,12 +262,21 @@ const writerKey = (w) => `${w.type}:${w.id}`;
                     </select></template></Field>
                     <Btn variant="secondary" :disabled="editing.blocks.length >= editing.limits.blocks" @click="addBlock">{{ t('c_personal.lpo_block_add') }}</Btn>
                 </div>
+                </fieldset>
 
-                <div class="cluster">
+                <div v-if="!editing.fixed" class="cluster">
                     <Btn variant="primary" :disabled="busy" @click="save">{{ t('c_personal.lpo_save') }}</Btn>
                     <Btn v-if="!editing.published" variant="primary" :disabled="busy" @click="publish">{{ t('c_personal.lpo_publish') }}</Btn>
                     <Btn v-else variant="secondary" :disabled="busy" @click="unpublish">{{ t('c_personal.lpo_unpublish') }}</Btn>
                     <Btn variant="danger" :disabled="busy" @click="removeArticle">{{ t('c_personal.lpo_remove') }}</Btn>
+                </div>
+                <!-- Lane age-and-article: a published article of a person may also go to a community, once. -->
+                <div v-if="editing.published && !editing.fixed && !isOrg && communities.length" class="stack">
+                    <p class="settings-notice">{{ t('c_personal.aaa_art_warn') }}</p>
+                    <Field id="lpo-e-community" :label="t('c_personal.aaa_art_f_community')"><template #control="{ id }"><select :id="id" v-model="communityChoice" class="select">
+                        <option v-for="g in communities" :key="g.id" :value="g.id">{{ g.name }}</option>
+                    </select></template></Field>
+                    <Btn variant="secondary" :disabled="busy" @click="publishToCommunity">{{ t('c_personal.aaa_art_to_community') }}</Btn>
                 </div>
                 <p class="muted">{{ t(state.mail_available ? 'c_personal.lpo_mail_on' : 'c_personal.lpo_mail_off') }}</p>
             </section>
