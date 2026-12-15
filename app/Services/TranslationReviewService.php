@@ -114,7 +114,7 @@ class TranslationReviewService
     public const GLOSSARY_NAMESPACE = '_glossary';
 
     /** How long a matrix row is reused while its files and verdicts are unchanged. */
-    private const ROW_CACHE_SECONDS = 86400;
+    private const ROW_CACHE_SECONDS = 2592000; // 30 days. The key changes when a catalogue file changes, so a long life is safe.
 
     /** The folder the i18n paths are read under. A test points it at a fake catalogue set. */
     private readonly string $root;

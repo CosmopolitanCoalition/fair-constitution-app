@@ -325,3 +325,14 @@ Schedule::call(fn () => \App\Services\Mesh\FilingAnswers::ready() ? app(\App\Ser
 Schedule::command('economy:linked-resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane home-shares (W-0729): writes the home file share settings from the people and households of the node and scans the shared folders. No share sign-in means two small reads.
 Schedule::command('folders:generate')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+
+// The translations board reads every language catalogue for its matrix. On a slow disk the first read takes
+// minutes, so the scheduler keeps the kept rows warm: a row is read again only when its files changed.
+Schedule::call(function (): void {
+    $registry = config('locales.locales', []);
+    $dirs = glob(base_path('resources/js/i18n/locales').'/*', GLOB_ONLYDIR) ?: [];
+    $codes = array_values(array_intersect(array_keys($registry), array_map('basename', $dirs)));
+    foreach (array_chunk($codes, 8) as $some) {
+        app(\App\Services\TranslationReviewService::class)->matrix($some);
+    }
+})->name('translations-matrix-warm')->everyThirtyMinutes()->withoutOverlapping(30)->onOneServer();
