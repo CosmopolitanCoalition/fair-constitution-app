@@ -44,7 +44,7 @@
   "host_approve_note": "Vês cada pedido e dizes sim ou não.",
   "host_intro": "Deixar outras caixas juntar-se à sua comunidade?",
   "host_open": "Abertura",
-  "host_open_note": "Qualquer caixa pode juntar-se. Podes remover uma caixa mais tarde.",
+  "host_open_note": "A sua escolha está guardada. Por agora cada caixa ainda espera o seu sim.",
   "host_queue": "Veja os pedidos",
   "host_title": "Host para outras caixas",
   "host_waiting": "Pedidos em espera: {count}",
@@ -107,5 +107,14 @@
   "walk_place_yours": "Abertura {place}",
   "walk_room": "As reuniões acontecem em salas. Pode convidar um convidado para uma chamada.",
   "walk_room_link": "Abre os quartos .",
-  "walk_title": "Caminhar pelas ferramentas comunitárias"
+  "walk_title": "Caminhar pelas ferramentas comunitárias",
+  "roles_locked": "Ative isto na consola do operador.",
+  "roles_locked_note": "A sua configuração pessoal está concluída. Os canais que afetam outras caixas precisam agora de aprovação. Peça-os na consola do operador.",
+  "rules_edit_intro": "Altere os valores abaixo. Aplicam-se a toda a comunidade.",
+  "rules_save": "Guardar as regras",
+  "rules_field_election_interval_months": "Meses entre eleições",
+  "rules_field_residency_confirmation_days": "Dias de registos para confirmar uma casa",
+  "rules_field_initiative_petition_threshold_pct": "Percentagem das pessoas de que uma petição precisa",
+  "rules_field_type_b_seats_per_child": "Lugares no painel para cada local abaixo",
+  "rules_field_judiciary_is_elected": "Os juízes são eleitos"
 }

@@ -3,11 +3,16 @@
 namespace App\Services\Setup\Steps;
 
 use App\Models\User;
+use App\Services\ConstitutionalDefaults;
+use App\Services\ConstitutionalValidator;
+use App\Services\Settings\SettingReach;
 use App\Support\DisplaySession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Setup flow S8.2 (W-0788): the founding rules. Host step, deeper branch.
@@ -18,15 +23,16 @@ use Illuminate\Validation\Rule;
  * 5 judges at least per race, 10 years for an appointment. The amendable values come from the
  * settings row of the root place, the defaults stored at S4.1, or the code defaults.
  *
- * 'Keep the defaults' records the step. 'Change before launch' opens the editor of the stored
- * values (/setup/step/1). Both stay open until the community stamp is set; then the rules change
- * only by an act of a legislature, and the step reads done.
+ * 'Keep the defaults' records the step. 'Change before launch' opens the editor on this page: the
+ * amendable values become fields, and the save writes them to the settings row of the root place,
+ * inside the bounds of ConstitutionalValidator::SETTING_BOUNDS. The old wizard editor
+ * (/setup/step/1) is not used: a box on the personal first run is redirected away from it.
+ * Both stay open until the community stamp is set; then the rules change only by an act of a
+ * legislature, and the step reads done.
  */
 class S8_2 extends BaseStepPage
 {
     public const CHOICES = ['keep', 'change'];
-
-    public const EDITOR_URL = '/setup/step/1';
 
     /** The hard rules: never amendable. Values for the text only. */
     public const HARD = [
@@ -76,16 +82,58 @@ class S8_2 extends BaseStepPage
 
     public function rules(Request $request, array $ctx): array
     {
-        return ['choice' => ['required', 'string', Rule::in(self::CHOICES)]];
+        $rules = [
+            'choice' => ['required', 'string', Rule::in(self::CHOICES)],
+            'values' => ['nullable', 'array', 'required_if:choice,change'],
+        ];
+        foreach (self::AMENDABLE as $key => $default) {
+            if (is_bool($default)) {
+                $rules['values.'.$key] = ['sometimes', 'boolean'];
+
+                continue;
+            }
+            $bounds = ConstitutionalValidator::SETTING_BOUNDS[$key] ?? ['min' => 1];
+            $rule = ['sometimes', is_int($default) ? 'integer' : 'numeric', 'min:'.$bounds['min']];
+            if (isset($bounds['max'])) {
+                $rule[] = 'max:'.$bounds['max'];
+            }
+            $rules['values.'.$key] = $rule;
+        }
+
+        return $rules;
     }
 
     public function save(Request $request, array $data, array $ctx): array
     {
-        $change = $data['choice'] === 'change' && ! $this->communityDone();
+        if ($data['choice'] === 'keep') {
+            return ['next' => null, 'summary' => __('Defaults kept'), 'reload' => false];
+        }
+        if ($this->communityDone()) {
+            throw ValidationException::withMessages(['choice' => __('The community is open. The rules now change only by an act of a legislature.')]);
+        }
+        $root = $this->rootId();
+        if ($root === null) {
+            throw ValidationException::withMessages(['values' => __('Load the community data first. The rules are stored on its top place.')]);
+        }
+        $before = $this->stored();
+        $changes = [];
+        foreach ((array) ($data['values'] ?? []) as $key => $value) {
+            if (! array_key_exists($key, self::AMENDABLE) || ! Schema::hasColumn('constitutional_settings', $key)) {
+                continue;
+            }
+            $value = is_bool(self::AMENDABLE[$key]) ? (bool) $value : $value + 0;
+            if ($value != $before[$key]) {
+                $changes[$key] = $value;
+            }
+        }
+        if ($changes === []) {
+            return ['next' => null, 'summary' => __('Defaults kept'), 'reload' => false];
+        }
+        $this->write($root, $changes);
 
         return [
-            'next' => $change ? self::EDITOR_URL : null,
-            'summary' => $change ? __('Rules changed before launch') : __('Defaults kept'),
+            'next' => null,
+            'summary' => trans_choice(':count rule changed before launch|:count rules changed before launch', count($changes), ['count' => count($changes)]),
             'reload' => false,
         ];
     }
@@ -125,6 +173,37 @@ class S8_2 extends BaseStepPage
         return $out;
     }
 
+    /** The root place (level 0), or null before the community data is loaded. */
+    private function rootId(): ?string
+    {
+        $id = rescue(function () {
+            if (! Schema::hasTable('jurisdictions') || ! Schema::hasTable('constitutional_settings')) {
+                return null;
+            }
+
+            return DB::table('jurisdictions')->where('adm_level', 0)->whereNull('deleted_at')->orderBy('created_at')->value('id');
+        }, null, false);
+
+        return $id === null ? null : (string) $id;
+    }
+
+    /** Writes the changed values to the settings row of the root place, as the founding editor does. */
+    private function write(string $root, array $changes): void
+    {
+        $now = now();
+        $existing = DB::table('constitutional_settings')->where('jurisdiction_id', $root)->value('id');
+        if ($existing !== null) {
+            DB::table('constitutional_settings')->where('id', $existing)->update($changes + ['updated_at' => $now]);
+        } else {
+            DB::table('constitutional_settings')->insert($changes + [
+                'id' => (string) Str::uuid(), 'jurisdiction_id' => $root, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+        }
+        // Every inherited value below the root reads again.
+        rescue(fn () => SettingReach::bump($root), null, false);
+        rescue(fn () => ConstitutionalDefaults::flush(), null, false);
+    }
+
     private function communityDone(): bool
     {
         return (bool) rescue(function () {
@@ -152,7 +231,6 @@ class S8_2 extends BaseStepPage
             'hard' => $hard,
             'amendable' => $amendable,
             'editable' => $editable,
-            'editor_url' => self::EDITOR_URL,
         ];
     }
 }

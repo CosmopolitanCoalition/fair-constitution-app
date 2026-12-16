@@ -87,7 +87,7 @@
     "host_approve": "Approve each box",
     "host_approve_note": "You see each request and say yes or no.",
     "host_open": "Open",
-    "host_open_note": "Any box may join. You can remove a box later.",
+    "host_open_note": "Your choice is saved. For now each box still waits for your yes.",
     "host_waiting": "Requests waiting: {count}",
     "host_queue": "See the requests",
     "walk_title": "Walk the community tools",
@@ -107,5 +107,14 @@
     "walk_next": "Next",
     "walk_deeper": "Go deeper",
     "walk_finish": "Finish",
-    "walk_open": "Open this page"
+    "walk_open": "Open this page",
+    "roles_locked": "Turn this on in the operator console.",
+    "roles_locked_note": "Your personal setup is done. Channels that affect other boxes now need approval. Ask for them in the operator console.",
+    "rules_edit_intro": "Change the values below. They apply to the whole community.",
+    "rules_save": "Save the rules",
+    "rules_field_election_interval_months": "Months between elections",
+    "rules_field_residency_confirmation_days": "Days of check-ins to confirm a home",
+    "rules_field_initiative_petition_threshold_pct": "Percent of the people a petition needs",
+    "rules_field_type_b_seats_per_child": "Panel seats for each place below",
+    "rules_field_judiciary_is_elected": "Judges are elected"
 }

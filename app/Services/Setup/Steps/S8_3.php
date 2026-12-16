@@ -9,6 +9,7 @@ use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\MeshGateService;
 use App\Services\Identity\MeshRoleGrantService;
 use App\Support\DisplaySession;
+use App\Support\FoundingContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -26,7 +27,14 @@ use Illuminate\Validation\ValidationException;
  * The save follows the same service path as SetupController::establishFoundingRoles
  * (POST /api/setup/operator/roles/establish): a governed channel goes through
  * MeshRoleGrantService::selfGrantFounding, a self-asserted one through
- * CapabilityService::registerSelf. A channel that fails is reported, the others stay on.
+ * CapabilityService::registerSelf.
+ *
+ * A governed channel self-grants only while FoundingContext::isFounding() is true. That check
+ * reads setup_completed_at, which the personal part sets (FirstRun::finish). So after the
+ * personal part the page marks each governed channel 'locked' with a link to the operator
+ * console, 'All' turns on only the channels that can turn on here, and a 'some' that names a
+ * locked channel is refused. A channel that fails anyway is named in the error on the page;
+ * the channels that turned on stay on.
  * The instance name comes from S1.3 and the self address from S5.1: nothing of the operator
  * profile is asked here.
  */
@@ -53,7 +61,7 @@ class S8_3 extends BaseStepPage
     {
         $user = $request->user();
 
-        return $this->shape((string) ($user?->display_name ?: $user?->name ?: ''), $this->channels(), $this->open());
+        return $this->shape((string) ($user?->display_name ?: $user?->name ?: ''), $this->channels($this->governedOpen()), $this->open());
     }
 
     public function sample(array $ctx): array
@@ -68,6 +76,7 @@ class S8_3 extends BaseStepPage
                 'governed' => $governed,
                 'established' => false,
                 'needs_setup' => in_array($cap, ['broker.dns', 'broker.tls', 'matrix.homeserver', 'voice.sfu'], true),
+                'locked' => false,
             ];
         }
 
@@ -91,12 +100,22 @@ class S8_3 extends BaseStepPage
         if (! $this->open()) {
             throw ValidationException::withMessages(['mode' => __('Roles are set here only before the community opens. Use the operator console.')]);
         }
-        $wanted = $data['mode'] === 'all'
-            ? InstanceCapability::CHANNELS
-            : array_values(array_unique(array_map('strval', (array) ($data['capabilities'] ?? []))));
+        $governedOpen = $this->governedOpen();
+        $already = $this->onAlready();
+        $available = fn (string $cap) => $governedOpen || ! InstanceCapability::isGoverned($cap);
+        if ($data['mode'] === 'all') {
+            $wanted = array_values(array_filter(InstanceCapability::CHANNELS, $available));
+        } else {
+            // A channel that is on already needs nothing here.
+            $wanted = array_values(array_diff(array_unique(array_map('strval', (array) ($data['capabilities'] ?? []))), $already));
+            $locked = array_values(array_filter($wanted, fn (string $cap) => ! $available($cap)));
+            if ($locked !== []) {
+                throw ValidationException::withMessages(['capabilities' => __('These channels turn on only in the operator console now: :list', ['list' => $this->labels($locked)])]);
+            }
+        }
 
         app(InstanceIdentityService::class)->ensureIdentity();
-        $on = 0;
+        $turned = [];
         $failed = [];
         foreach ($wanted as $cap) {
             try {
@@ -105,18 +124,23 @@ class S8_3 extends BaseStepPage
                 } else {
                     app(CapabilityService::class)->registerSelf($cap);
                 }
-                $on++;
+                $turned[] = $cap;
             } catch (\Throwable $e) {
+                report($e);
                 $failed[] = $cap;
             }
         }
-        if ($on === 0 && $failed !== []) {
-            throw ValidationException::withMessages(['capabilities' => __('No channel could be turned on: :list', ['list' => implode(', ', $failed)])]);
+        if ($failed !== []) {
+            // The page shows this error. The channels that turned on stay on.
+            throw ValidationException::withMessages(['capabilities' => $turned === []
+                ? __('No channel could be turned on: :list', ['list' => $this->labels($failed)])
+                : __('These channels did not turn on: :list. The others are on.', ['list' => $this->labels($failed)])]);
         }
+        $on = count(array_unique(array_merge($already, $turned)));
 
         return [
             'next' => null,
-            'summary' => __(':on of :all channels on', ['on' => $on, 'all' => count($wanted)]),
+            'summary' => __(':on of :all channels on', ['on' => $on, 'all' => count(InstanceCapability::CHANNELS)]),
             'reload' => false,
         ];
     }
@@ -132,10 +156,35 @@ class S8_3 extends BaseStepPage
         }, false, false) ? 'done' : null;
     }
 
-    /** The channels with their state. An empty list when the mesh tables cannot be read. */
-    private function channels(): array
+    /** True while a governed channel can self-grant here (the check of selfGrantFounding). */
+    private function governedOpen(): bool
+    {
+        return FoundingContext::isFounding();
+    }
+
+    /** The channels this box has on now. */
+    private function onAlready(): array
     {
         return (array) rescue(function () {
+            if (! Schema::hasTable('instance_capabilities')) {
+                return [];
+            }
+
+            return DB::table('instance_capabilities')->where('is_self', true)->where('enabled', true)->whereNull('deleted_at')
+                ->pluck('capability')->map(fn ($c) => (string) $c)->all();
+        }, [], false);
+    }
+
+    /** The channel names for an error, from the channel config. */
+    private function labels(array $caps): string
+    {
+        return implode(', ', array_map(fn (string $cap) => (string) (config('mesh_channels.'.$cap.'.label') ?? $cap), $caps));
+    }
+
+    /** The channels with their state. An empty list when the mesh tables cannot be read. */
+    private function channels(bool $governedOpen): array
+    {
+        return (array) rescue(function () use ($governedOpen) {
             $out = [];
             foreach (app(MeshGateService::class)->channels() as $c) {
                 $established = ($c['state'] ?? null) === MeshGateService::STATE_ESTABLISHED;
@@ -146,6 +195,8 @@ class S8_3 extends BaseStepPage
                     'governed' => InstanceCapability::isGoverned((string) $c['capability']),
                     'established' => $established,
                     'needs_setup' => ! (bool) ($c['ready'] ?? false),
+                    // A governed channel that is not on and cannot self-grant here.
+                    'locked' => ! $established && ! $governedOpen && InstanceCapability::isGoverned((string) $c['capability']),
                 ];
             }
 

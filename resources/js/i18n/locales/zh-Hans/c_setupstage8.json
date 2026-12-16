@@ -44,7 +44,7 @@
   "host_approve_note": "你看到每一个请求,然后说是或是.",
   "host_intro": "让其他盒子加入你的社区?",
   "host_open": "开放",
-  "host_open_note": "任何盒子都可以加入. 你可以稍后取出一个盒子.",
+  "host_open_note": "你的选择已保存。目前每个盒子仍需等待你的同意。",
   "host_queue": "查看请求",
   "host_title": "其他框的主机",
   "host_waiting": "要求等待: {count}",
@@ -80,6 +80,7 @@
   "rules_closed": "社区是开放的. 现在只有立法机关的法案才能改变规则.",
   "rules_hard": "永远不会改变的规则",
   "rules_keep": "保存默认文件",
+  "rules_intro": "先阅读规则。锁定的规则是宪法的一部分，在这里永远不会改变。",
   "rules_kept": "当社区数据加载时,默认数据被保存.",
   "rules_locked": "锁定",
   "rules_no": "没有",
@@ -106,5 +107,14 @@
   "walk_place_yours": "开放 {place}",
   "walk_room": "会议发生在房间里. 你可以邀请一个客人来打电话.",
   "walk_room_link": "打开房间",
-  "walk_title": "走在社区工具上"
+  "walk_title": "走在社区工具上",
+  "roles_locked": "请在运营者控制台中开启。",
+  "roles_locked_note": "你的个人设置已完成。影响其他盒子的通道现在需要批准。请在运营者控制台中申请。",
+  "rules_edit_intro": "修改下面的数值。它们适用于整个社区。",
+  "rules_save": "保存规则",
+  "rules_field_election_interval_months": "两次选举之间的月数",
+  "rules_field_residency_confirmation_days": "确认住所所需的签到天数",
+  "rules_field_initiative_petition_threshold_pct": "请愿所需的人口百分比",
+  "rules_field_type_b_seats_per_child": "下级每个地方的小组席位",
+  "rules_field_judiciary_is_elected": "法官由选举产生"
 }

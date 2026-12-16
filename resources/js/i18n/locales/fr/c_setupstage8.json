@@ -44,7 +44,7 @@
   "host_approve_note": "Vous voyez chaque demande et dites oui ou non.",
   "host_intro": "Laissez d'autres boîtes rejoindre votre communauté ?",
   "host_open": "Ouvert",
-  "host_open_note": "N'importe quelle boîte peut se joindre. Vous pouvez retirer une boîte plus tard.",
+  "host_open_note": "Votre choix est enregistré. Pour l'instant, chaque boîte attend encore votre accord.",
   "host_queue": "Voir les demandes",
   "host_title": "Hôte pour les autres boîtes",
   "host_waiting": "Demande en attente: {count}",
@@ -107,5 +107,14 @@
   "walk_place_yours": "Ouverture {place}",
   "walk_room": "Les réunions se déroulent dans les chambres. Vous pouvez inviter un invité à un appel.",
   "walk_room_link": "Ouvrez les chambres.",
-  "walk_title": "Parcourez les outils de la communauté"
+  "walk_title": "Parcourez les outils de la communauté",
+  "roles_locked": "Activez ceci dans la console de l'opérateur.",
+  "roles_locked_note": "Votre configuration personnelle est terminée. Les canaux qui touchent d'autres boîtes demandent maintenant une approbation. Demandez-les dans la console de l'opérateur.",
+  "rules_edit_intro": "Modifiez les valeurs ci-dessous. Elles valent pour toute la communauté.",
+  "rules_save": "Enregistrer les règles",
+  "rules_field_election_interval_months": "Mois entre les élections",
+  "rules_field_residency_confirmation_days": "Jours de pointage pour confirmer un domicile",
+  "rules_field_initiative_petition_threshold_pct": "Pourcentage de la population qu'une pétition demande",
+  "rules_field_type_b_seats_per_child": "Sièges du panel pour chaque lieu en dessous",
+  "rules_field_judiciary_is_elected": "Les juges sont élus"
 }

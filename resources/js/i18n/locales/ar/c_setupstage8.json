@@ -44,7 +44,7 @@
   "host_approve_note": "ترى كل طلب وتقول نعم أو لا",
   "host_intro": "دع صناديق أخرى تنضم إلى مجتمعك؟",
   "host_open": "مفتوحة",
-  "host_open_note": "أي صناديق يمكن أن تنضم. يمكنك إزالة الصندوق لاحقاً",
+  "host_open_note": "تم حفظ اختيارك. حاليا ما زال كل صندوق ينتظر موافقتك.",
   "host_queue": "انظر الطلبات",
   "host_title": "المضيف للصناديق الأخرى",
   "host_waiting": "الطلبات في انتظار: {count}",
@@ -107,5 +107,14 @@
   "walk_place_yours": "مفتوح {place}",
   "walk_room": "الاجتماعات تحدث في الغرف يمكنك دعوة ضيف إلى مكالمة.",
   "walk_room_link": "افتح الغرف",
-  "walk_title": "المشي على أدوات المجتمع"
+  "walk_title": "المشي على أدوات المجتمع",
+  "roles_locked": "شغّل هذا من وحدة تحكم المشغل.",
+  "roles_locked_note": "اكتمل إعدادك الشخصي. القنوات التي تؤثر على صناديق أخرى تحتاج الآن إلى موافقة. اطلبها من وحدة تحكم المشغل.",
+  "rules_edit_intro": "غيّر القيم أدناه. تنطبق على المجتمع كله.",
+  "rules_save": "حفظ القواعد",
+  "rules_field_election_interval_months": "الأشهر بين الانتخابات",
+  "rules_field_residency_confirmation_days": "أيام تسجيل الحضور لتأكيد المنزل",
+  "rules_field_initiative_petition_threshold_pct": "نسبة الناس التي تحتاجها العريضة",
+  "rules_field_type_b_seats_per_child": "مقاعد اللجنة لكل مكان أدناه",
+  "rules_field_judiciary_is_elected": "القضاة منتخبون"
 }

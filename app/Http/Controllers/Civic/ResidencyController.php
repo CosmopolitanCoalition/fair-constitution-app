@@ -140,6 +140,8 @@ class ResidencyController extends Controller
 
         return response()->json([
             'found'        => true,
+            // The check-in window of this place (setup step S8.4 shows it before the declare).
+            'rule'         => $this->residency->rule((string) $found->id),
             'jurisdiction' => [
                 'id'        => (string) $found->id,
                 'name'      => $found->name,

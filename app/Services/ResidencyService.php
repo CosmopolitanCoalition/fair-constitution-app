@@ -461,21 +461,34 @@ class ResidencyService implements ResidencyHandlerDelegate
             return 0;
         }
 
+        return $this->windowFor((string) $claim->jurisdiction_id);
+    }
+
+    /**
+     * The confirmation window of a place: own constitutional_settings row → planet (adm 0) row →
+     * code default. A null place reads the planet row: the rule of the box before any claim.
+     */
+    private function windowFor(?string $jurisdictionId): int
+    {
         // Lane settings-reach (W-0709): a place that never amended the window reads
         // its nearest amending ancestor, not the import default on its own row.
+        $planetId = fn () => DB::table('jurisdictions')->where('adm_level', 0)->whereNull('deleted_at')->orderBy('created_at')->value('id');
         if (\App\Services\Settings\SettingReach::active()) {
-            $reached = app(\App\Services\Settings\SettingReach::class)
-                ->resolve((string) $claim->jurisdiction_id, 'residency_confirmation_days');
+            $place = $jurisdictionId ?? $planetId();
+            $reached = $place === null ? null : app(\App\Services\Settings\SettingReach::class)
+                ->resolve((string) $place, 'residency_confirmation_days');
 
             return $reached !== null ? (int) $reached : self::DEFAULT_THRESHOLD_DAYS;
         }
 
-        $own = DB::table('constitutional_settings')
-            ->where('jurisdiction_id', $claim->jurisdiction_id)
-            ->value('residency_confirmation_days');
+        if ($jurisdictionId !== null) {
+            $own = DB::table('constitutional_settings')
+                ->where('jurisdiction_id', $jurisdictionId)
+                ->value('residency_confirmation_days');
 
-        if ($own !== null) {
-            return (int) $own;
+            if ($own !== null) {
+                return (int) $own;
+            }
         }
 
         $planet = DB::table('constitutional_settings as cs')
@@ -491,16 +504,21 @@ class ResidencyService implements ResidencyHandlerDelegate
     /**
      * Setup flow S8.4 (W-0788): the confirmation rule of this box, before any claim exists.
      * instant: true when CGA_RESIDENCY_INSTANT is on (a home is confirmed at once).
-     * days: the check-in window in days a new claim starts from (0 when instant). The window of
-     * a real claim is thresholdDays(), read per place once the claim exists.
+     * days: the stored check-in window (0 when instant), read the way thresholdDays() reads it:
+     * the given place, else the planet row, else the code default. Without a place this is the
+     * window of the root place, the value S8.2 shows and edits. A place that amended its own
+     * window gives its own value once the claim exists.
      *
      * @return array{instant: bool, days: int}
      */
-    public function rule(): array
+    public function rule(?string $jurisdictionId = null): array
     {
         $instant = (bool) config('cga.residency_instant', false);
+        if ($instant) {
+            return ['instant' => true, 'days' => 0];
+        }
 
-        return ['instant' => $instant, 'days' => $instant ? 0 : self::DEFAULT_THRESHOLD_DAYS];
+        return ['instant' => false, 'days' => (int) rescue(fn () => $this->windowFor($jurisdictionId), self::DEFAULT_THRESHOLD_DAYS, false)];
     }
 
     /**

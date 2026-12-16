@@ -9,6 +9,7 @@ use App\Support\DisplaySession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Setup flow S8.1 (W-0788): the community data is ready. Host step, a resume point after the
@@ -59,13 +60,17 @@ class S8_1 extends BaseStepPage
     public function save(Request $request, array $data, array $ctx): array
     {
         $counts = $this->counts();
-        if ($counts['places'] > 0 && $this->learnTracks() === 0 && Schema::hasTable('education_tracks')) {
+        if ($counts['places'] === 0) {
+            // Recorded only with the data in place: the record closes the step (see probe).
+            throw ValidationException::withMessages(['data' => __('The community data is not loaded yet.')]);
+        }
+        if ($this->learnTracks() === 0 && Schema::hasTable('education_tracks')) {
             app(EducationCatalogService::class)->publish();
         }
 
         return [
             'next' => null,
-            'summary' => $counts['places'] > 0 ? __(':count places', ['count' => $counts['places']]) : __('Waiting for the community data'),
+            'summary' => __(':count places', ['count' => $counts['places']]),
             'reload' => false,
         ];
     }
@@ -76,7 +81,10 @@ class S8_1 extends BaseStepPage
             return null;
         }
         if (DB::table('jurisdictions')->exists()) {
-            return 'done';
+            // The data alone does not close the step: the save seeds the Learn tracks. Until a
+            // box has tracks the stored state rules, so the stage card and the Finish card send
+            // the owner here to open the community.
+            return ! Schema::hasTable('education_tracks') || $this->learnTracks() > 0 ? 'done' : null;
         }
 
         return $this->waiting($user) === 'running' ? 'running' : 'not_started';

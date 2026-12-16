@@ -38,7 +38,6 @@ const props = defineProps({
     hard: { type: Array, default: () => [] },
     amendable: { type: Array, default: () => [] },
     editable: { type: Boolean, default: true },
-    editor_url: { type: String, default: '/setup/step/1' },
     // S8.3 roles
     owner: { type: String, default: '' },
     channels: { type: Array, default: () => [] },
@@ -78,15 +77,27 @@ const ruleText = (rule) => {
     return t('c_setupstage8.rule_' + rule.id, { value: rule.value })
 }
 const keepRules = () => send({ choice: 'keep' })
-const changeRules = () => send({ choice: 'change' }, { to: props.editor_url })
+// 'Change before launch' opens the editor here: each amendable value becomes a field.
+const editing = ref(false)
+const draft = ref({})
+function changeRules() {
+    draft.value = Object.fromEntries(props.amendable.map((rule) => [rule.id, rule.value]))
+    editing.value = true
+}
+const saveRules = async () => {
+    const result = await send({ choice: 'change', values: { ...draft.value } })
+    if (result?.ok) editing.value = false
+}
 
 // S8.3 roles
 const chosen = ref(props.channels.filter((c) => c.established).map((c) => c.capability))
 const toggle = (cap) => {
+    if (props.channels.find((c) => c.capability === cap)?.locked) return
     chosen.value = chosen.value.includes(cap) ? chosen.value.filter((c) => c !== cap) : [...chosen.value, cap]
 }
 const saveAll = () => send({ mode: 'all' })
 const saveSome = () => send({ mode: 'some', capabilities: chosen.value })
+const anyLocked = computed(() => props.channels.some((c) => c.locked))
 const skipRoles = () => send({ mode: 'skip' })
 
 // S8.4 home
@@ -97,6 +108,9 @@ const query = ref('')
 const address = ref('')
 const consent = ref(false)
 const lookError = ref('')
+// The window of the found place, when the server gave one; else the rule of the box.
+const placeRule = ref(null)
+const shownRule = computed(() => placeRule.value ?? props.rule)
 async function locate(lat, lng) {
     lookError.value = ''
     const res = await csrfFetch(props.urls.locate, {
@@ -113,6 +127,7 @@ async function locate(lat, lng) {
     }
     found.value = body.jurisdiction
     chain.value = body.chain ?? []
+    placeRule.value = body.rule ?? null
 }
 function useLocation() {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -147,6 +162,7 @@ async function search() {
     if (!results.value.length) lookError.value = t('c_setupstage8.home_no_place')
 }
 function pick(row) {
+    placeRule.value = null
     found.value = row
     chain.value = [row]
     results.value = []
@@ -228,7 +244,19 @@ onMounted(() => {
             <ul class="mb-6 text-gray-300">
                 <li v-for="rule in amendable" :key="rule.id">{{ ruleText(rule) }}</li>
             </ul>
-            <div v-if="editable" class="flex flex-wrap gap-3">
+            <form v-if="editable && editing" class="mb-6 grid gap-3" @submit.prevent="saveRules">
+                <p class="text-gray-400">{{ t('c_setupstage8.rules_edit_intro') }}</p>
+                <label v-for="rule in amendable" :key="rule.id" class="grid gap-1 text-gray-300">
+                    <span>{{ t('c_setupstage8.rules_field_' + rule.id) }}</span>
+                    <input v-if="typeof rule.value === 'boolean'" v-model="draft[rule.id]" type="checkbox" class="justify-self-start">
+                    <input v-else v-model.number="draft[rule.id]" type="number" :step="rule.id === 'initiative_petition_threshold_pct' ? '0.01' : '1'" class="input">
+                </label>
+                <div class="flex flex-wrap gap-3">
+                    <button type="submit" class="btn btn--primary" :disabled="busy">{{ busy ? t('c_setupstage8.saving') : t('c_setupstage8.rules_save') }}</button>
+                    <button type="button" class="btn btn--ghost" :disabled="busy" @click="editing = false">{{ t('c_setupstage8.back') }}</button>
+                </div>
+            </form>
+            <div v-else-if="editable" class="flex flex-wrap gap-3">
                 <button type="button" class="btn btn--primary" :disabled="busy" @click="keepRules">{{ t('c_setupstage8.rules_keep') }}</button>
                 <button type="button" class="btn btn--ghost" :disabled="busy" @click="changeRules">{{ t('c_setupstage8.rules_change') }}</button>
             </div>
@@ -247,17 +275,22 @@ onMounted(() => {
                 <ul class="mb-6 grid gap-3">
                     <li v-for="c in channels" :key="c.capability" class="rounded border border-gray-800 p-3">
                         <label class="flex items-start gap-3">
-                            <input type="checkbox" :checked="chosen.includes(c.capability)" :disabled="busy" @change="toggle(c.capability)">
+                            <input type="checkbox" :checked="chosen.includes(c.capability)" :disabled="busy || c.locked" @change="toggle(c.capability)">
                             <span>
                                 <strong class="text-white">{{ c.label }}</strong>
                                 <span v-if="c.established" class="ml-2 text-emerald-300 text-sm">{{ t('c_setupstage8.roles_on') }}</span>
                                 <span class="block text-gray-400 text-sm">{{ c.what }}</span>
                                 <span v-if="c.needs_setup" class="block text-amber-300 text-sm">{{ t('c_setupstage8.roles_needs_setup') }}</span>
-                                <span v-if="c.governed" class="block text-gray-500 text-sm">{{ t('c_setupstage8.roles_governed') }}</span>
+                                <span v-if="c.locked" class="block text-amber-300 text-sm">{{ t('c_setupstage8.roles_locked') }}</span>
+                                <span v-else-if="c.governed" class="block text-gray-500 text-sm">{{ t('c_setupstage8.roles_governed') }}</span>
                             </span>
                         </label>
                     </li>
                 </ul>
+                <p v-if="anyLocked" class="mb-4 text-gray-400">
+                    {{ t('c_setupstage8.roles_locked_note') }}
+                    <Link :href="console_href" class="text-emerald-300 underline">{{ t('c_setupstage8.roles_console') }}</Link>
+                </p>
                 <div class="flex flex-wrap gap-3">
                     <button type="button" class="btn btn--primary" :disabled="busy" @click="saveAll">{{ t('c_setupstage8.roles_all') }}</button>
                     <button type="button" class="btn btn--ghost" :disabled="busy || !chosen.length" @click="saveSome">{{ t('c_setupstage8.roles_save') }}</button>
@@ -309,7 +342,7 @@ onMounted(() => {
                         <li v-for="row in chain" :key="row.id">{{ row.name }}</li>
                     </ol>
                 </div>
-                <p class="text-gray-300 mb-2">{{ rule.instant ? t('c_setupstage8.home_rule_instant') : t('c_setupstage8.home_rule_window', { days: rule.days }) }}</p>
+                <p class="text-gray-300 mb-2">{{ shownRule.instant ? t('c_setupstage8.home_rule_instant') : t('c_setupstage8.home_rule_window', { days: shownRule.days }) }}</p>
                 <p class="text-gray-400 mb-2">{{ t('c_setupstage8.home_wake') }}</p>
                 <p class="text-gray-400 mb-4">{{ t('c_setupstage8.home_wallet') }}</p>
                 <label class="flex items-start gap-3 mb-4 text-gray-300">
