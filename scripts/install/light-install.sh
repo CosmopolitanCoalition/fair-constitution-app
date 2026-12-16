@@ -118,6 +118,13 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# The release is checked before any setting is written, so a missing release leaves .env
+# as it was (found on the first blank Debian machine, 2026-12-16).
+if [ "$DRY" != "1" ] && [ -z "${CGA_VERSION:-}" ] && [ -z "$(get_env CGA_VERSION 2>/dev/null | tr -d '[:space:]')" ]; then
+  _rel="${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}"
+  curl -fsSL --retry 3 -o /dev/null "$_rel/latest/download/VERSION" \
+    || fail "No release could be read from $_rel. Nothing was changed. Set CGA_VERSION, or run:  ./get-started.sh --full"
+fi
 step "Write the light settings to .env."
 if [ ! -f "$ENV_FILE" ]; then
   act "create .env from the defaults" cp "$APP_DIR/.env.example" "$ENV_FILE"

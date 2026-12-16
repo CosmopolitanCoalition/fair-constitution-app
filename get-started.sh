@@ -834,6 +834,19 @@ fi
 # Light install (light-install lane, W-0722): a small board takes the prebuilt
 # image and interface files and builds nothing. The light installer does the
 # rest of the steps itself.
+# The light install needs a published release. A first install that chose light by itself
+# and finds no release (HTTP 404) takes the full install, built on this computer
+# (four-box plan W-0793, found on the first blank Debian machine, 2026-12-16).
+if [ -z "$INSTALL_KIND" ] && [ "$(choose_install_kind)" = "light" ] \
+   && [ -z "${CGA_VERSION:-}" ] && [ -z "$(get_env CGA_VERSION | tr -d '[:space:]')" ] \
+   && command -v curl >/dev/null 2>&1; then
+  rel_code="$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "${CGA_RELEASE_BASE:-https://github.com/$REPO/releases}/latest/download/VERSION" 2>/dev/null || true)"
+  if [ "$rel_code" = "404" ]; then
+    say "      This computer is below the full set's planned memory, and no prebuilt release is published yet."
+    say "      It gets the full install, built here. The first start takes longer."
+    INSTALL_KIND=full
+  fi
+fi
 if [ "$(choose_install_kind)" = "light" ]; then
   say "[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here."
   configure_map_data "$FIRST_RUN"
