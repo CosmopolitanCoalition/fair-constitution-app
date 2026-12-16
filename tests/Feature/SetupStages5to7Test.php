@@ -470,6 +470,7 @@ class SetupStages5to7Test extends TestCase
 
         // A person on their own device is not a shared screen: no guest button rule applies there.
         $own = $this->request($head);
+        $own->session()->forget(['kiosk', 'display.mode']);
         $own->session()->put('display.household', $home);
         $this->assertTrue($controller->people($own)['guests_allowed']);
     }
