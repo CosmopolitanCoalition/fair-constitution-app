@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Lane learn-text (W-0520): writes the set-up guides of the assistant as documents.
 //
-//   node scripts/learn/write_setup_docs.mjs           writes docs/guides/assistant/<id>.md
+//   node scripts/learn/write_setup_docs.mjs           writes docs/guides/assistant/<id>.md (or the guide's `doc`)
 //   node scripts/learn/write_setup_docs.mjs --check   exits 1 when a file differs from the text in the app
 //
 // The text of each guide lives in the English catalogue (c_personal.json, keys lrn_g_*), and the
@@ -46,9 +46,9 @@ export function setupDoc(guide) {
     return out.join('\n');
 }
 
-/** The path of the document of one guide, from the root of the repository. */
+/** The path of the document of one guide, from the root of the repository. A guide may name its own (`doc`). */
 export function setupDocPath(guide) {
-    return `${DOCS_DIR}/${guide.id}.md`;
+    return guide.doc ?? `${DOCS_DIR}/${guide.id}.md`;
 }
 
 const invoked = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;

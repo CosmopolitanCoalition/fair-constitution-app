@@ -15,6 +15,8 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
+// Setup flow S8.6 (W-0788): a page link opens the Learn drawer (Components/ShellV2/LearnLink.vue).
+import { LEARN_OPEN_EVENT } from '@/lib/learnDrawer.js';
 
 const { t } = useI18n();
 import MenuNav from '@/Components/ShellV2/MenuNav.vue';
@@ -61,7 +63,16 @@ function onDocClick(ev) {
         if (d.open && !d.contains(ev.target)) d.removeAttribute('open');
     }
 }
+/* A LearnLink asked for the drawer: open it, close the others, and say it opened. */
+function onLearnOpen(ev) {
+    const learn = rootEl.value?.querySelector('#cmd-learn');
+    if (!learn) return;
+    for (const d of flies()) if (d !== learn && d.open) d.removeAttribute('open');
+    learn.open = true;
+    if (ev?.detail && typeof ev.detail === 'object') ev.detail.opened = true;
+}
 onMounted(() => {
+    document.addEventListener(LEARN_OPEN_EVENT, onLearnOpen);
     stopNavigation = router.on('navigate', () => {
         for (const flyout of flies()) flyout.removeAttribute('open');
     });
@@ -70,6 +81,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
     stopNavigation?.();
+    document.removeEventListener(LEARN_OPEN_EVENT, onLearnOpen);
     document.removeEventListener('keydown', onKeydown);
     document.removeEventListener('click', onDocClick);
 });

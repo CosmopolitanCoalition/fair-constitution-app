@@ -1,0 +1,394 @@
+{
+  "bar_all": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_back": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_freeze": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_hidden": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_label": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_layout": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_model": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_next": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_note": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_notes": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_one": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_online": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_reset": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_secure": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_speed": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_state": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_step": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_steps": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "bar_variant": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_asked": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_choices": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_kind": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_lines": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_no_lines": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_not_built": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_repeat": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "card_terminal": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "clk_elapsed": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "clk_eta": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "clk_halt": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "clk_jump": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "clk_progress": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "clk_resume": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "clk_sizes": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "clk_task": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "dev_any": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "dev_car": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "dev_desktop": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "dev_phone": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "dev_tablet": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "dev_tv": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "jump_almost": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "jump_done": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "jump_half": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "jump_start": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "last_step": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "loading": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "missing_page": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_block": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_clear": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_clear_ask": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_close": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_copied": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_copy": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_copy_failed": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_none": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_save": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_saved": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_text": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "nt_verdict": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rsn_asked": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rsn_box_kind": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rsn_device": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rsn_fallback": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rsn_light": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rsn_online": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rsn_rehearsal_only": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "rsn_role": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "sheet_title": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "speed_1": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "speed_60": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "speed_600": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "st_connection_lost": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "st_disk_full": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "st_done": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "st_halted": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "st_needs_review": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "st_none": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "st_running": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "step_hidden": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_call_guest": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_child": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_house_guest": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_household_adult": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_invited": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_large_host": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_light": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_offline": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_org_member": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_other_box": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_owner_full": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_resident_public": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "var_satellite": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "vd_broken": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "vd_change": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "vd_good": {
+    "status": "machine",
+    "provider": "nllb"
+  },
+  "vd_question": {
+    "status": "machine",
+    "provider": "nllb"
+  }
+}

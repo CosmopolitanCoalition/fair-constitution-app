@@ -1,0 +1,6 @@
+{
+  "note_lan": "Este enlace utiliza su dirección de la red doméstica para que los teléfonos puedan abrirlo.",
+  "note_localhost_only": "Este enlace sólo funciona en este ordenador. Abra esta página desde la dirección de la red doméstica, o configure Reach.",
+  "qr_label": "Código QR del enlace doméstico",
+  "qr_summary": "Muestre el enlace como código QR"
+}

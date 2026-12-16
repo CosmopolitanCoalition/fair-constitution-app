@@ -1,0 +1,6 @@
+{
+  "note_lan": "Ce lien utilise votre adresse réseau afin que les téléphones puissent l'ouvrir.",
+  "note_localhost_only": "Ce lien fonctionne uniquement sur cet ordinateur. Ouvrez cette page à partir de l'adresse du réseau domestique ou configurez Reach.",
+  "qr_label": "Code QR du lien ménager",
+  "qr_summary": "Afficher le lien sous forme de code QR"
+}

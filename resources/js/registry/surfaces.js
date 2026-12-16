@@ -343,6 +343,12 @@ const PAGE_ROWS = [
     { id: 'setup-personal', label: 'First run for one person', icon: 'user', href: '/setup/personal', area: 'node', labelKey: 'c_personal.prg_setup_personal', sitemap: false },
     /* Setup flow wave V1 (W-0767): walk every setup step with sample answers. Nothing is saved. */
     { id: 'setup-rehearsal', label: 'Rehearse setup', icon: 'sliders', href: '/setup/rehearsal', area: 'node', labelKey: 'c_personal.srh_title', sitemap: false },
+    /* Setup flow wave V2 (W-0790): every setup step with its state, and the page of one stage. */
+    { id: 'setup-stage', label: 'Every setup step', icon: 'list-checks', href: '/setup/stage/all', area: 'node', labelKey: 'c_personal.prg_setup_stage', sitemap: false },
+    /* Setup flow S8.6 (W-0788): the community walk, three pages from your own place. */
+    { id: 'setup-walk', label: 'Walk the community tools', icon: 'map', href: '/setup/walk/S8.6', area: 'node', labelKey: 'c_personal.prg_setup_walk', sitemap: false },
+    /* Setup flow S8.4 (W-0788): say where you live, the setup step. */
+    { id: 'setup-home', label: 'Say where you live', icon: 'map-pin', href: '/setup/walk/S8.4', area: 'node', labelKey: 'c_personal.prg_setup_home', sitemap: false },
     { id: 'operator-login', label: 'Operator sign-in', icon: 'lock', href: '/operator/login', area: 'node', labelKey: 'c_personal.prg_operator_login', sitemap: false },
     { id: 'operator-home', label: 'Host overview', icon: 'sliders', href: '/operator', area: 'node', contract: 'operator/operator-home.html' },
     { id: 'operator-roles', label: 'Roles & channels', icon: 'users', href: '/operator/roles', area: 'node', contract: 'operator/roles.html' },
@@ -728,6 +734,16 @@ export const FIRST_VISIT = [
     '/journeys',
     '/system/audit-chain',
     '/support/report',
+];
+
+/* The community walk (setup flow S8.6, W-0788): three short pages from the tour stops, named by
+   href like FIRST_VISIT. The page starts from the person's own place. `journey` is the 'Go
+   deeper' journey of the page (config/cga/journeys.php). Only hrefs present as TOUR stops show
+   (composables/tourMode.js walkPages). tests/js/tourMode.test.mjs pins that every href is a stop. */
+export const COMMUNITY_WALK = [
+    { key: 'place', journey: 'become-a-resident', stops: ['/jurisdictions', '/legislatures', '/jurisdictions/bootstrap'] },
+    { key: 'elections', journey: 'election', stops: ['/elections', '/elections/candidacy', '/elections/ranked-ballot', '/elections/results'] },
+    { key: 'courts', journey: 'court-case', stops: ['/judiciary/docket', '/organizations', '/civic/petitions', '/economy/treasury'] },
 ];
 
 /* -------------------------------------------------- the Learn drawer text
