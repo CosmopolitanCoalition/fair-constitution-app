@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
 use App\Services\Assistant\NodeAssistant;
+use App\Services\Setup\Steps\S1_5;
 use App\Support\DisplaySession;
+use App\Support\SetupContext;
+use App\Support\SetupRun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,16 +26,16 @@ class NodeAssistantController extends Controller
 {
     public function __construct(private readonly NodeAssistant $node) {}
 
-    /** The first-login step. */
+    /**
+     * The first-login step. Setup flow S1.5 (W-0776): this address shows the same page as the
+     * setup step /setup/walk/S1.5, with the same props, and saves through the same step address.
+     */
     public function start(Request $r)
     {
-        $id = (string) $r->user()->id;
+        $ctx = SetupContext::real($r);
 
-        return Inertia::render('Node/AssistantStart', [
-            'status' => $this->node->statusFor($id),
-            'finished' => $this->node->firstStepDone($id),
-            // Requests that work with no model: the assistant runs them by phrase.
-            'examples' => ['What is on today', 'Add a task buy milk', 'Brief me'],
+        return Inertia::render('Node/AssistantStart', S1_5::pageProps((string) $r->user()->id, $ctx['role'] ?? null) + [
+            'setup' => SetupRun::props(SetupRun::REAL, 'S1.5', $ctx),
         ]);
     }
 

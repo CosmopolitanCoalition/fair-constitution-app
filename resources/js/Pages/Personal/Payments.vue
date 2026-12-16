@@ -7,6 +7,11 @@
  * handles and choose who sees each one, connect their own payment provider, define pay buttons, and
  * read the payment reports. Money goes from the payer straight to the holder's own provider account.
  * The key fields are plain text fields. A key is sent once and is never shown again.
+ *
+ * Setup flow S8.4a, person step P10 (W-0787): with the prop `setup` this page is the part 'money',
+ * one page with four cards: get paid in the outside world (the payment handles below), the
+ * community wallet in one of three states, the market, and agreements. 'Take card payments' links
+ * to the full page. The step saves through useSetupSubmit; in the rehearsal nothing is saved.
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -17,9 +22,24 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { useSetupSubmit } from '@/composables/useSetupSubmit';
+import { Link } from '@inertiajs/vue3';
 
-const props = defineProps({ holders: Array, view: Object });
+const props = defineProps({
+    holders: Array,
+    view: Object,
+    // S8.4a: { wallet, wallet_href, home_href, market, agreements_href, card_payments_href, pay_lines }
+    money: { type: Object, default: null },
+    // App\Support\SetupRun::props, present when this page is setup step S8.4a.
+    setup: { type: Object, default: null },
+});
 const { t } = useI18n();
+const inSetup = computed(() => !!props.setup && !!props.money);
+const rehearsal = computed(() => props.setup?.mode === 'rehearsal');
+const step = useSetupSubmit(() => props.setup, t);
+const wallet = computed(() => props.money?.wallet ?? null);
+const openWallet = () => step.send({ open_wallet: true });
+const goOn = () => step.send({});
 const localeFmt = useLocaleFormat();
 const state = ref(props.view);
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -30,6 +50,7 @@ const owner = () => ({ owner_type: holder.value.type, owner_id: holder.value.id 
 const day = iso => { const d = new Date(iso); return !iso || Number.isNaN(d.getTime()) ? '' : localeFmt.date(d); };
 
 async function call(path, method, data, done) {
+    if (rehearsal.value) return false; // the rehearsal saves nothing
     busy.value = true; error.value = ''; notice.value = '';
     try {
         const r = await csrfFetch(`/connections/payments${path}`, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ ...owner(), ...(data || {}) }) }, t);
@@ -97,13 +118,14 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
 </script>
 
 <template>
-    <SettingsShell current="services" :title="t('c_personal.pay_title')">
-        <template #intro>{{ t('c_personal.pay_intro') }}</template>
+    <SettingsShell current="services" :title="inSetup ? t('c_setuppersonal.money_title') : t('c_personal.pay_title')">
+        <template #intro>{{ inSetup ? t('c_setuppersonal.money_intro') : t('c_personal.pay_intro') }}</template>
         <p class="settings-notice">{{ t('c_personal.pay_straight_note') }}</p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <p v-if="step.error.value" role="alert" class="settings-notice settings-notice--error">{{ step.error.value }}</p>
 
-        <Field v-if="holders.length > 1" :label="t('c_personal.pay_holder')">
+        <Field v-if="!inSetup && holders.length > 1" :label="t('c_personal.pay_holder')">
             <template #control="{ id }">
                 <select :id="id" v-model="picked" class="field-input" :disabled="busy" @change="pick">
                     <option v-for="h in holders" :key="holderKey(h)" :value="holderKey(h)">{{ h.label }} ({{ t(`c_personal.pay_holder_${h.type}`) }})</option>
@@ -113,7 +135,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
 
         <!-- Payment handles -->
         <section class="app-setting-card" aria-labelledby="pay-handles">
-            <h2 id="pay-handles">{{ t('c_personal.pay_handles_title') }}</h2>
+            <h2 id="pay-handles">{{ inSetup ? t('c_setuppersonal.money_outside_title') : t('c_personal.pay_handles_title') }}</h2>
             <p>{{ t('c_personal.pay_handles_body') }}</p>
             <ul v-if="state.handles.length">
                 <li v-for="h in state.handles" :key="h.id">
@@ -155,8 +177,53 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
             </form>
         </section>
 
+        <!-- S8.4a cards 2 to 4: the community wallet, the market, agreements. -->
+        <template v-if="inSetup">
+            <section class="app-setting-card" aria-labelledby="money-wallet">
+                <h2 id="money-wallet">{{ t('c_setuppersonal.money_wallet_title') }}</h2>
+                <template v-if="wallet.state === 'ready'">
+                    <p v-if="wallet.open">{{ t('c_setuppersonal.money_wallet_open') }}</p>
+                    <p v-else>{{ t('c_setuppersonal.money_wallet_ready') }}</p>
+                    <div class="cluster">
+                        <Link v-if="wallet.open" :href="money.wallet_href" class="btn btn--ghost">{{ t('c_setuppersonal.money_wallet_see') }}</Link>
+                        <Btn v-else variant="primary" :disabled="step.busy.value" @click="openWallet">{{ t('c_setuppersonal.money_wallet_open_button') }}</Btn>
+                    </div>
+                </template>
+                <template v-else-if="wallet.state === 'waiting'">
+                    <p>{{ t('c_setuppersonal.money_wallet_waiting') }}</p>
+                    <p v-if="wallet.days_left !== null">{{ t('c_setuppersonal.money_wallet_days_left', { n: wallet.days_left }, wallet.days_left) }}</p>
+                    <p v-else><Link :href="money.home_href">{{ t('c_setuppersonal.money_wallet_find_home') }}</Link></p>
+                </template>
+                <p v-else>{{ t('c_setuppersonal.money_wallet_none') }}</p>
+            </section>
+
+            <section class="app-setting-card" aria-labelledby="money-market">
+                <h2 id="money-market">{{ t('c_setuppersonal.money_market_title') }}</h2>
+                <p>{{ t('c_setuppersonal.money_market_body') }}</p>
+                <ul>
+                    <li v-for="m in money.market" :key="m.href"><Link :href="m.href">{{ t(m.key) }}</Link></li>
+                </ul>
+            </section>
+
+            <section class="app-setting-card" aria-labelledby="money-agreements">
+                <h2 id="money-agreements">{{ t('c_setuppersonal.money_agreements_title') }}</h2>
+                <p>{{ t('c_setuppersonal.money_agreements_body') }}</p>
+                <p><Link :href="money.agreements_href">{{ t('c_setuppersonal.money_agreements_link') }}</Link></p>
+            </section>
+
+            <ul v-if="money.pay_lines.length" class="stack">
+                <li v-for="line in money.pay_lines" :key="line.node"><Link :href="line.href">{{ t('c_setuppersonal.money_pay_on', { box: line.node }) }}</Link></li>
+            </ul>
+            <p><Link :href="money.card_payments_href">{{ t('c_setuppersonal.money_card_payments') }}</Link></p>
+
+            <div class="cluster">
+                <Link v-if="setup.back_url" :href="setup.back_url" class="btn btn--ghost">{{ t('c_setuppersonal.money_back') }}</Link>
+                <Btn variant="primary" :disabled="step.busy.value" @click="goOn">{{ t('c_setuppersonal.money_continue') }}</Btn>
+            </div>
+        </template>
+
         <!-- The payment provider -->
-        <section class="app-setting-card" aria-labelledby="pay-providers">
+        <section v-if="!inSetup" class="app-setting-card" aria-labelledby="pay-providers">
             <h2 id="pay-providers">{{ t('c_personal.pay_providers_title') }}</h2>
             <p>{{ t('c_personal.pay_providers_body') }}</p>
             <div v-for="p in state.providers" :key="p.id" class="stack">
@@ -196,7 +263,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
         </section>
 
         <!-- Pay buttons -->
-        <section class="app-setting-card" aria-labelledby="pay-buttons">
+        <section v-if="!inSetup" class="app-setting-card" aria-labelledby="pay-buttons">
             <h2 id="pay-buttons">{{ t('c_personal.pay_buttons_title') }}</h2>
             <p>{{ t('c_personal.pay_buttons_body') }}</p>
             <ul v-if="state.buttons.length">
@@ -245,7 +312,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
         </section>
 
         <!-- Payment reports: only the people who manage the holder read them. -->
-        <section class="app-setting-card" aria-labelledby="pay-reports">
+        <section v-if="!inSetup" class="app-setting-card" aria-labelledby="pay-reports">
             <h2 id="pay-reports">{{ t('c_personal.pay_reports_title') }}</h2>
             <p>{{ t('c_personal.pay_reports_body') }}</p>
             <table v-if="state.reports.length" class="data-table">

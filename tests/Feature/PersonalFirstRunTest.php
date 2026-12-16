@@ -422,4 +422,26 @@ class PersonalFirstRunTest extends TestCase
         $this->assertFalse($allowed->invoke(new RedirectIfSetupIncomplete, $other));
         $this->assertStringContainsString('href="/connections/security"', (string) file_get_contents(resource_path('js/Pages/Setup/PersonalFirstRun.vue')));
     }
+
+    public function test_an_unnamed_box_offers_a_name_made_from_its_address(): void
+    {
+        // Wave V2 (W-0773): the box half of the account page is never empty on an unnamed box.
+        $this->postJson('/api/setup/step/S1.1', ['locale' => 'en'])->assertOk();
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertOk();
+        $this->get('http://home.example.test/setup/personal/account')->assertOk()->assertInertia(fn (Assert $p) => $p
+            ->where('has_owner', false)->where('owner', null)
+            ->where('node_name', \App\Services\Node\FirstRunLinks::defaultName('home.example.test'))
+            ->where('node_name', 'home'));
+    }
+
+    public function test_the_passkey_line_shows_only_when_a_person_is_signed_in(): void
+    {
+        // Wave V2 (W-0773): no account exists before the owner form, so no passkey line shows there.
+        $page = (string) file_get_contents(resource_path('js/Pages/Setup/PersonalFirstRun.vue'));
+        $at = strpos($page, 'frs_passkey_add');
+        $this->assertNotFalse($at);
+        $guard = strrpos(substr($page, 0, $at), '<template v-if="owner">');
+        $this->assertNotFalse($guard, 'the passkey line sits inside the signed-in guard');
+        $this->assertFalse(strpos(substr($page, $guard, $at - $guard), '</template>'), 'no template closes between the guard and the line');
+    }
 }

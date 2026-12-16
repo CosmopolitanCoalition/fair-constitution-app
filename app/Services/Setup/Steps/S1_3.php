@@ -57,7 +57,8 @@ class S1_3 extends BaseStepPage
                 'email' => (string) $user->email,
                 'timezone' => (string) ($user->timezone ?? 'UTC'),
             ],
-            'node_name' => $named ? (string) $settings->instance_name : null,
+            // An unnamed box offers a name made from its address, so the box half is never empty.
+            'node_name' => $named ? (string) $settings->instance_name : FirstRunLinks::defaultName($request->getHost()),
             'links' => $this->linkProps($request, $named ? (string) $settings->instance_name : null),
         ];
     }
