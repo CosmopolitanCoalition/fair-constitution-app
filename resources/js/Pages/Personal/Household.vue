@@ -35,7 +35,9 @@ const focusId = new URLSearchParams(String(bodyPage.url || '').split('?')[1] || 
 const allHouseholdsHref = pageHref('household');
 const shownHouseholds = () => (focusId ? (state.value.households || []).filter(h => h.id === focusId) : state.value.households);
 
-const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array, home_choice: { type: Object, default: null } });
+const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array, home_choice: { type: Object, default: null },
+    // Lane people (W-0789): the box owner offers a person record to an account. The person accepts on /household.
+    box_owner: { type: Boolean, default: false } });
 const { t, te } = useI18n(); // relationship-roles lane (W-0492): te reads whether a word has a label
 // Lane address (W-0777): the note code the server sends beside a link, as a text key. Empty when no note.
 const boxAddressNoteKey = n => (n === 'lan' ? 'c_boxaddress.note_lan' : n === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : '');
@@ -112,6 +114,27 @@ const create = () => call('', 'POST', { name: newName.value }).then(() => { if (
 const keepHome = () => call('/home/keep', 'POST', null, t('c_personal.hoo_kept'));
 const leaveHome = () => call('/home/leave', 'POST', null, t('c_personal.hoo_left'));
 const joinedNames = c => (c.joined || []).map(j => j.name).join(', ');
+
+// Lane people (W-0789): a person with no email, added by name. The head passes a claim link on later.
+const person = ref({}); // household id -> { name, role, relationship }
+const personOf = id => (person.value[id] ??= { name: '', role: 'child', relationship: '' });
+const addPerson = h => call(`/${h.id}/people`, 'POST', personOf(h.id), t('c_setuppeople.hp_added')).then(() => { if (!error.value) person.value[h.id] = { name: '', role: 'child', relationship: '' }; });
+const removePerson = (h, p) => call(`/${h.id}/people/${p.id}`, 'DELETE', null, t('c_setuppeople.hp_removed'));
+const claim = ref(null); // the claim link the server gave once: { record_id, url, note, days }
+async function makeClaimLink(h, p) {
+    claim.value = null;
+    await call(`/${h.id}/people/${p.id}/link`, 'POST', null, null);
+    if (!error.value && state.value.claim) {
+        claim.value = state.value.claim;
+        notice.value = t('c_setuppeople.hp_link_made', { days: claim.value.days });
+    }
+}
+const ownerEmail = ref({}); // record id -> email
+const ownerClaim = (h, p) => call(`/${h.id}/people/${p.id}/claim`, 'POST', { email: ownerEmail.value[p.id] || '' }, t('c_setuppeople.hp_owner_done'));
+const PERSON_ROLES = ['child', 'adult', 'guest'];
+// Lane people (W-0778, S9.5): the head switches a setup step on for the children of the household.
+const stepName = id => (te(`c_setuppeople.hp_step_${id.replace('.', '_')}`) ? t(`c_setuppeople.hp_step_${id.replace('.', '_')}`) : id);
+const setShown = (h, step, shown) => call(`/${h.id}/setup-shown`, 'POST', { step, shown }, t('c_setuppeople.hp_shown_saved'));
 </script>
 
 <template>
@@ -179,6 +202,59 @@ const joinedNames = c => (c.joined || []).map(j => j.name).join(', ');
                     </span>
                 </li>
             </ul>
+
+            <!-- Lane people (W-0778, S9.6): the household role guest reads as 'house guest'. -->
+            <p v-if="h.my_role === 'guest'" class="muted">{{ t('c_setuppeople.house_guest_line', { name: h.name }) }}</p>
+
+            <!-- Lane people (W-0789): people the head added by name, with no email and no sign-in. -->
+            <template v-if="h.people && (h.people.length || h.my_role === 'head')">
+                <h4>{{ t('c_setuppeople.hp_title') }}</h4>
+                <p class="muted">{{ t('c_setuppeople.hp_rights') }}</p>
+                <ul v-if="h.people.length" class="settings-list">
+                    <li v-for="p in h.people" :key="p.id">
+                        <p><strong>{{ p.name }}</strong> <span class="muted">· {{ t(`c_setuppeople.hp_role_${p.role}`) }}<template v-if="p.relationship"> · {{ relName(p.relationship) }}</template></span>
+                            <span v-if="p.status === 'claimed'" class="settings-pill">{{ t('c_setuppeople.hp_claimed', { name: p.claimed_name || '' }) }}</span>
+                            <span v-else-if="p.status === 'offered'" class="settings-pill">{{ t('c_setuppeople.hp_offered', { name: p.claimed_name || '' }) }}</span>
+                            <span v-else-if="p.has_link" class="settings-pill">{{ t('c_setuppeople.hp_link_open') }}</span></p>
+                        <template v-if="p.status === 'unclaimed'">
+                            <div v-if="h.my_role === 'head'" class="cluster">
+                                <Btn variant="secondary" :disabled="busy" @click="makeClaimLink(h, p)">{{ t('c_setuppeople.hp_link_make') }}</Btn>
+                                <Btn variant="ghost" :disabled="busy" @click="removePerson(h, p)">{{ t('c_setuppeople.hp_remove') }}</Btn>
+                            </div>
+                            <template v-if="claim && claim.record_id === p.id">
+                                <Field :label="t('c_setuppeople.hp_link_label')"><template #control="{ id }"><input :id="id" type="text" readonly :value="claim.url" @focus="$event.target.select()" class="field-input"></template></Field>
+                                <p v-if="boxAddressNoteKey(claim.note)" class="muted">{{ t(boxAddressNoteKey(claim.note)) }}</p>
+                                <details class="hh-link-qr">
+                                    <summary>{{ t('c_boxaddress.qr_summary') }}</summary>
+                                    <QrCode :value="claim.url" :show-text="false" :label="t('c_setuppeople.hp_link_qr')" />
+                                </details>
+                            </template>
+                            <form v-if="box_owner && h.my_role === 'head'" class="cluster" @submit.prevent="ownerClaim(h, p)">
+                                <Field :label="t('c_setuppeople.hp_owner_email')" :hint="t('c_setuppeople.hp_owner_note')"><template #control="{ id }"><input :id="id" v-model="ownerEmail[p.id]" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
+                                <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_setuppeople.hp_owner_claim') }}</Btn>
+                            </form>
+                        </template>
+                    </li>
+                </ul>
+                <form v-if="h.my_role === 'head'" @submit.prevent="addPerson(h)">
+                    <p class="muted">{{ t('c_setuppeople.hp_note') }}</p>
+                    <Field :label="t('c_setuppeople.hp_name')"><template #control="{ id }"><input :id="id" v-model="personOf(h.id).name" required maxlength="120" autocomplete="off" class="field-input"></template></Field>
+                    <Field :label="t('c_personal.hh_role')"><template #control="{ id }">
+                        <select :id="id" v-model="personOf(h.id).role" class="select"><option v-for="role in PERSON_ROLES" :key="role" :value="role">{{ t(`c_setuppeople.hp_role_${role}`) }}</option></select>
+                    </template></Field>
+                    <Field :label="t('c_personal.hh_relationship')"><template #control="{ id }">
+                        <select :id="id" v-model="personOf(h.id).relationship" class="select"><option value="">{{ t('c_personal.hro_rel_none') }}</option><option v-for="r in RELATIONSHIPS" :key="r" :value="r">{{ relName(r) }}</option></select>
+                    </template></Field>
+                    <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_setuppeople.hp_add') }}</Btn>
+                </form>
+            </template>
+
+            <!-- Lane people (W-0778, S9.5): the setup steps kept from a child by default. The head switches each one on. -->
+            <template v-if="h.my_role === 'head' && h.setup_switchable && h.setup_switchable.length">
+                <h4>{{ t('c_setuppeople.hp_shown_title') }}</h4>
+                <p class="muted">{{ t('c_setuppeople.hp_shown_note') }}</p>
+                <CheckboxField v-for="step in h.setup_switchable" :key="step" :model-value="(h.setup_shown || []).includes(step)" :disabled="busy" @change="setShown(h, step, $event.target.checked)">{{ stepName(step) }}</CheckboxField>
+            </template>
 
             <form v-if="mayAct(h)" @submit.prevent="sendInvite(h)">
                 <h4>{{ t('c_personal.hh_invite') }}</h4>

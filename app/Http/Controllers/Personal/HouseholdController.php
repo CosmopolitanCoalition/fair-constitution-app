@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Personal;
 use App\Http\Controllers\Controller;
 use App\Services\Household\HouseholdRegistrar;
 use App\Services\Household\Households;
+use App\Support\DisplaySession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -16,7 +17,8 @@ class HouseholdController extends Controller
 
     public function show(Request $r)
     {
-        return Inertia::render('Personal/Household', $this->households->view((string) $r->user()->id));
+        // Lane people (W-0789): the box owner offers a person record to an account; the page shows that control to the box owner only.
+        return Inertia::render('Personal/Household', $this->households->view((string) $r->user()->id) + ['box_owner' => DisplaySession::operator($r)]);
     }
 
     /** The person's households, for pages that offer "share with". */
@@ -128,6 +130,75 @@ class HouseholdController extends Controller
         $d = $r->validate(['user_id' => 'nullable|uuid']);
 
         return $this->done($r, $this->households->setSuccessor((string) $r->user()->id, $id, $d['user_id'] ?? null));
+    }
+
+    // ── Lane people (W-0778, W-0789). The routes are in routes/setup_v2/people.php. ──
+
+    /** W-0789: the head adds a person with a name only: no email, no sign-in. */
+    public function addPerson(Request $r, string $id)
+    {
+        $d = $r->validate(['name' => 'required|string|max:120', 'role' => 'required|in:adult,child,guest', 'relationship' => 'nullable|string|max:60']);
+
+        return $this->done($r, $this->households->addPerson((string) $r->user()->id, $id, $d['name'], $d['role'], $d['relationship'] ?? null));
+    }
+
+    /** W-0789: the head removes a person record nobody has claimed. */
+    public function removePerson(Request $r, string $id, string $record)
+    {
+        return $this->done($r, $this->households->removePerson((string) $r->user()->id, $id, $record));
+    }
+
+    /** W-0789: the head makes a one-time link for the person of a record. The answer carries the link once. */
+    public function claimLink(Request $r, string $id, string $record)
+    {
+        [$problem, $url] = $this->households->claimLink((string) $r->user()->id, $id, $record, $r);
+        if ($problem !== null) {
+            return $this->done($r, $problem);
+        }
+
+        return response()->json($this->households->view((string) $r->user()->id) + ['claim' => ['record_id' => $record, 'url' => $url,
+            'note' => \App\Services\Node\BoxAddress::note($r), 'days' => Households::CLAIM_DAYS]]);
+    }
+
+    /** W-0789: the box owner, as head of the household, offers a person record to an account on this box. The person accepts on /household. */
+    public function claimForAccount(Request $r, string $id, string $record)
+    {
+        abort_unless(DisplaySession::operator($r), 403);
+        $d = $r->validate(['email' => 'required|email|max:255']);
+
+        return $this->done($r, $this->households->claimForAccount((string) $r->user()->id, $id, $record, $d['email']));
+    }
+
+    /**
+     * GET /household/claim/{code}: the person opens the claim link. Signed in, the record becomes
+     * this account at once. Not signed in, the link waits in the session like an invite link, and
+     * the record is claimed right after the account is made (RedeemsPendingInvite).
+     */
+    public function claimLanding(Request $r, string $code)
+    {
+        $invite = app(\App\Services\Invites\InviteService::class)->resolve($code);
+        $record = $invite !== null ? $this->households->recordForInvite((string) $invite->getKey()) : null;
+        if ($record === null) {
+            return redirect('/')->with('status', __('This link is used or has ended. Ask the head of the household for a new one.'));
+        }
+        $user = $r->user();
+        if ($user !== null) {
+            $this->households->claimByInvite((string) $invite->getKey(), (string) $user->id);
+
+            return redirect('/household');
+        }
+        $r->session()->put('url.intended', '/household');
+        $r->session()->put('pending_invite', (string) $invite->getKey());
+
+        return redirect('/register');
+    }
+
+    /** S9.5: the head switches a step on, or back off, for the children of the household. */
+    public function setupShown(Request $r, string $id)
+    {
+        $d = $r->validate(['step' => 'required|string|max:16', 'shown' => 'required|boolean']);
+
+        return $this->done($r, $this->households->setShown((string) $r->user()->id, $id, $d['step'], (bool) $d['shown']));
     }
 
     private function done(Request $r, ?string $problem)

@@ -232,4 +232,19 @@ class SetupFlowTest extends TestCase
         $this->actingAs($op)->postJson('/api/setup/flow/lock', [])->assertStatus(409);
         $this->assertSame(0, DB::table('geography_lock_events')->count());
     }
+
+    /**
+     * Lane people (W-0778): the step reducer reads a partial context the same way as the JS twin
+     * (tests/js/setupFlow.test.mjs). A missing box_kind is a full box; a missing shown list is none.
+     */
+    public function test_the_step_reducer_reads_a_partial_context_with_the_defaults(): void
+    {
+        $partial = ['role' => 'head'];
+        $this->assertSame(\App\Support\SetupSteps::visible(\App\Support\SetupContext::forVariant('invited')), \App\Support\SetupSteps::visible($partial));
+        $this->assertNull(\App\Support\SetupSteps::hiddenReason('S1.1', $partial));
+        $this->assertSame('box_kind', \App\Support\SetupSteps::hiddenReason('S2.5', ['role' => 'owner']));
+        $this->assertSame('role', \App\Support\SetupSteps::hiddenReason('S2.7', ['role' => 'child']));
+        $this->assertNull(\App\Support\SetupSteps::hiddenReason('S2.7', ['role' => 'child', 'shown' => ['S2.7']]));
+        $this->assertSame('S1.3', \App\Support\SetupSteps::next('S1.1', $partial));
+    }
 }
