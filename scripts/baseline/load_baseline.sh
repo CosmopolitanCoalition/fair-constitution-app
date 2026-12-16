@@ -41,6 +41,32 @@ while IFS=$'\t' read -r n t c q; do
   pre=$(PG "select count(*) from public.\"$t\"" </dev/null); [ "$pre" = 0 ] || say "NOTE $t holds $pre rows before the load"
 done < "$OUT/baseline_spec.tsv"
 
+# Load posture (measured 2026-12-16 on a spinning disk: under an 800 MB container cap the load
+# waited on index page reads and fell to 3 MB/s). For the time of the load the database
+# container takes 75% of the memory that is free now, and the journal checkpoints are spaced
+# out. Both are put back at the end, and at the start of the next run if this one is stopped.
+POSTURE=$L/posture
+restore_posture() {
+  [ -f "$POSTURE" ] || return 0
+  PG "alter system reset max_wal_size" postgres >/dev/null 2>&1; PG "alter system reset checkpoint_timeout" postgres >/dev/null 2>&1
+  PG "alter system reset full_page_writes" postgres >/dev/null 2>&1; PG "select pg_reload_conf()" postgres >/dev/null 2>&1
+  old=$(cat "$POSTURE"); [ "${old:-0}" -gt 0 ] 2>/dev/null && docker update --memory "$old" --memory-swap "$old" fc_postgres >/dev/null 2>&1
+  rm -f "$POSTURE"; say "POSTURE restored: database memory cap $(( ${old:-0} / 1048576 )) MB, journal settings reset"
+}
+restore_posture
+cur=$(docker inspect -f '{{.HostConfig.Memory}}' fc_postgres 2>/dev/null || echo 0)
+avail=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
+want=$(( avail * 75 / 100 ))
+if [ "${cur:-0}" -gt 0 ] && [ "$want" -gt $(( cur / 1048576 )) ]; then
+  echo "$cur" > "$POSTURE"
+  docker update --memory "${want}m" --memory-swap "${want}m" fc_postgres >/dev/null && say "POSTURE: database memory cap $(( cur / 1048576 )) MB -> ${want} MB for the load"
+else
+  echo 0 > "$POSTURE"
+fi
+PG "alter system set max_wal_size='16GB'" postgres >/dev/null; PG "alter system set checkpoint_timeout='30min'" postgres >/dev/null
+PG "alter system set full_page_writes=off" postgres >/dev/null; PG "select pg_reload_conf()" postgres >/dev/null
+trap restore_posture EXIT
+
 say "LOAD start: $(wc -l < "$OUT/baseline_spec.tsv") tables into $TARGET"
 while IFS=$'\t' read -r n t c q <&3; do
   [ -f "$L/$t.loaded" ] && continue
