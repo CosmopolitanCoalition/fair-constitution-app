@@ -245,3 +245,43 @@ test('the film copy shows with the numbers the server measured', async () => {
         app.unmount();
     }
 });
+
+test('a halted film copy has Resume and a running one has Halt, for an operator only', async () => {
+    const halted = { can_control_films: true, films: { status: 'halted', bytes_done: GIB, bytes_total: 4 * GIB, elapsed_seconds: 90, eta_seconds: null, error: null } };
+    let mounted = await mountCard({ data: halted, live: false, clock });
+    try {
+        const text = textOf(mounted.rootEl);
+        assert.match(text, /c_setupdata\.dl_state_halted/);
+        assert.match(text, /c_setupdata\.dl_resume/);
+        assert.doesNotMatch(text, /c_setupdata\.dl_halt/);
+    } finally {
+        mounted.app.unmount();
+    }
+
+    const running = { can_control_films: true, films: { ...halted.films, status: 'running', eta_seconds: 270 } };
+    mounted = await mountCard({ data: running, live: false, clock });
+    try {
+        const text = textOf(mounted.rootEl);
+        assert.match(text, /c_setupdata\.dl_halt/);
+        assert.doesNotMatch(text, /c_setupdata\.dl_resume/);
+    } finally {
+        mounted.app.unmount();
+    }
+
+    // A person who is not an operator sees the numbers and no buttons.
+    mounted = await mountCard({ data: { ...halted, can_control_films: false }, live: false, clock });
+    try {
+        const text = textOf(mounted.rootEl);
+        assert.doesNotMatch(text, /c_setupdata\.dl_resume/);
+        assert.doesNotMatch(text, /c_setupdata\.dl_halt/);
+    } finally {
+        mounted.app.unmount();
+    }
+
+    const { mod } = await loadCard();
+    const { controlFor } = mod.namespace;
+    // The map download has no control on the card (lane mapserve owns it).
+    const baseline = controlFor({ kind: 'baseline', running: true, state: 'fetching' }, true, true);
+    assert.equal(baseline.halt, false);
+    assert.equal(baseline.resume, false);
+});

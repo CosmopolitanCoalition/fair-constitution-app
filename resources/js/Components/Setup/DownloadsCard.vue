@@ -113,6 +113,17 @@ export function downloadsFromTasks(tasks) {
     }));
 }
 
+/**
+ * Which buttons a row shows (design S4.3: Halt and Resume on each task). The map copy needs the
+ * copy permission of the map sources state; the film copy needs an operator (can_control_films).
+ */
+export function controlFor(row, canCopy, canFilms) {
+    if (row.sample) return { halt: row.running, resume: row.state === 'halted' };
+    if (row.kind === 'copy') return { halt: canCopy && row.running, resume: canCopy && ['stopped', 'failed'].includes(row.state) };
+    if (row.kind === 'films') return { halt: canFilms && row.running, resume: canFilms && row.state === 'halted' };
+    return { halt: false, resume: false };
+}
+
 /** The copy reasons the card names in words (MapSourceCopy and CopyMapFromNodeJob). */
 export const COPY_REASONS = ['not_trusted', 'page_invalid', 'step_failed', 'stopped_by_operator', 'not_accepted'];
 
@@ -212,8 +223,24 @@ const unitText = (row) => (row.unit === 'bytes' ? '' : t('c_setupdata.dl_unit_' 
 const percent = (row) => (row.total ? Math.min(100, Math.round((row.done / row.total) * 100)) : null);
 const stateText = (row) => t('c_setupdata.dl_state_' + row.state);
 
+/** The film copy has one control address: action 'halt' or 'resume' (MediaPullPlanner owns both). */
+async function filmsControl(row, action) {
+    busy.value = row.id;
+    try {
+        await csrfFetch('/api/setup/wizard/step2/media/control', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action }),
+        }, t);
+        await load();
+    } finally {
+        busy.value = '';
+    }
+}
+
 async function halt(row) {
     if (row.sample) { emit('halt', row); return; }
+    if (row.kind === 'films') { await filmsControl(row, 'halt'); return; }
     busy.value = row.id;
     try {
         await csrfFetch('/settings/map-sources/copy/' + encodeURIComponent(row.request_id) + '/stop', { method: 'POST' }, t);
@@ -225,6 +252,7 @@ async function halt(row) {
 
 async function resume(row) {
     if (row.sample) { emit('resume', row); return; }
+    if (row.kind === 'films') { await filmsControl(row, 'resume'); return; }
     busy.value = row.id;
     try {
         await csrfFetch('/settings/map-sources/copy', {
@@ -238,8 +266,9 @@ async function resume(row) {
     }
 }
 
-const canHalt = (row) => (row.sample || (row.kind === 'copy' && canCopy.value)) && row.running;
-const canResume = (row) => (row.sample ? row.state === 'halted' : row.kind === 'copy' && canCopy.value && ['stopped', 'failed'].includes(row.state));
+const canFilms = computed(() => Boolean(answer.value?.can_control_films));
+const canHalt = (row) => controlFor(row, canCopy.value, canFilms.value).halt;
+const canResume = (row) => controlFor(row, canCopy.value, canFilms.value).resume;
 </script>
 
 <template>

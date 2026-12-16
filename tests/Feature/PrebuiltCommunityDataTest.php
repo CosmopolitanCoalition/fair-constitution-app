@@ -434,7 +434,11 @@ class PrebuiltCommunityDataTest extends TestCase
         $this->actingAs($owner)->get('/setup/operator')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->component('Setup/OperatorSetup')
             ->where('has_founder', true)
-            ->where('owner_from_first_run', true));
+            ->where('owner_from_first_run', true)
+            // The personal part set setup_completed_at, so founding is closed. The page hides the
+            // role buttons on this prop, because the roles endpoint refuses here.
+            ->where('founding', false));
+        $this->postJson('/api/setup/operator/roles/establish', [])->assertStatus(409);
         // The founder endpoint refuses a second account.
         $this->postJson('/api/setup/bootstrap/create-founder', [
             'name' => 'Second', 'email' => 'second@example.test', 'password' => 'a-long-test-phrase', 'password_confirmation' => 'a-long-test-phrase',

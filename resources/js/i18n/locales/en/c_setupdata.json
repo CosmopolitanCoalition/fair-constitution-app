@@ -105,5 +105,7 @@
   "films_copy_note": "The copy runs in the background and shows on the Downloads card.",
   "films_skip": "Skip",
   "films_skip_note": "You can choose later.",
-  "op_owner_made": "Your account was made at the account step of setup. It is not made again here."
+  "op_owner_made": "Your account was made at the account step of setup. It is not made again here.",
+  "op_roles_closed": "This box finished its own setup, so roles are no longer turned on here. Turn roles on from the operator console.",
+  "op_roles_closed_link": "Open the operator console"
 }

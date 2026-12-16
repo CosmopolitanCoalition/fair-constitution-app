@@ -91,6 +91,9 @@ class S4_3 extends BaseStepPage
     {
         $state = (array) rescue(fn () => app(MapSources::class)->state($user), [], false);
         $state['films'] = self::films();
+        // The film copy has its own Halt and Resume (POST /api/setup/wizard/step2/media/control,
+        // operator only). The card shows the two buttons only to an operator.
+        $state['can_control_films'] = (bool) ($user?->is_operator ?? false);
 
         return $state;
     }

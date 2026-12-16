@@ -15,8 +15,8 @@ use Illuminate\Validation\Rule;
  *
  * 'Films about the constitution, about 54.8 GB: stream from the website, copy to this box, or
  * skip.' The answer is first_run.films. 'copy' starts the existing film copy from the website
- * (MediaPullPlanner, the same run the wizard Step 2 starts), unless one already runs: a copy is
- * never started twice. The copy shows on the Downloads card.
+ * (MediaPullPlanner, the same run the wizard Step 2 starts). A halted copy resumes instead, and a
+ * running copy is left alone: a copy is never started twice. The copy shows on the Downloads card.
  *
  * Probe: 'running' while the film copy runs, 'done' once a choice is saved, else 'not_started'.
  */
@@ -82,7 +82,17 @@ class S4_4 extends BaseStepPage
         $choice = (string) $data['choice'];
         if ($choice === 'copy') {
             $planner = app(MediaPullPlanner::class);
-            if ($planner->activePull() === null) {
+            $active = $planner->activePull();
+            if ($active !== null && $active->status === 'halted') {
+                // A halted copy resumes. A copy is never started twice.
+                try {
+                    $planner->resume($active);
+                } catch (\Throwable $e) {
+                    report($e);
+
+                    throw new HttpResponseException(response()->json(['error' => __('The film copy could not start. Try again later.')], 422));
+                }
+            } elseif ($active === null) {
                 try {
                     $pull = $planner->create(
                         source: 'web',

@@ -245,7 +245,8 @@ class SetupStage4StepsTest extends TestCase
 
         // The Downloads card reads the copy from the one address it polls.
         $this->getJson('/api/setup/data/downloads')->assertOk()->assertJsonPath('requests.0.state', 'copying')
-            ->assertJsonPath('requests.0.node_name', 'Oak')->assertJsonPath('films', null);
+            ->assertJsonPath('requests.0.node_name', 'Oak')->assertJsonPath('films', null)
+            ->assertJsonPath('can_control_films', true);
 
         DB::table('map_source_requests')->where('id', $id)->update(['state' => 'done', 'finished_at' => now()]);
         DB::table('jurisdictions')->insert(['id' => (string) Str::uuid(), 'name' => 'Norway', 'adm_level' => 1, 'created_at' => now(), 'updated_at' => now()]);
@@ -339,5 +340,21 @@ class SetupStage4StepsTest extends TestCase
 
         $this->postJson('/api/setup/step/S4.4', ['choice' => 'stream'])->assertOk();
         $this->assertSame('done', SetupSteps::handler('S4.4')->probe(null));
+    }
+
+    public function test_copy_resumes_a_halted_film_copy_and_starts_no_new_one(): void
+    {
+        $this->owner();
+        $pull = new MediaPull;
+        $pull->forceFill(['id' => (string) Str::uuid(), 'status' => 'halted']);
+        $planner = \Mockery::mock(MediaPullPlanner::class);
+        $planner->shouldReceive('activePull')->andReturn($pull);
+        $planner->shouldReceive('resume')->once()->with($pull)->andReturn(1);
+        $planner->shouldReceive('create')->never();
+        $planner->shouldReceive('dispatchPending')->never();
+        $this->app->instance(MediaPullPlanner::class, $planner);
+
+        $this->postJson('/api/setup/step/S4.4', ['choice' => 'copy'])->assertOk();
+        $this->assertSame('copy', $this->record()['films']['choice']);
     }
 }
