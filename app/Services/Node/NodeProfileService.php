@@ -42,7 +42,8 @@ class NodeProfileService
             $row = (array) (($scopes ?? [])[$kit] ?? []);
             $entry = ['scope' => trim((string) ($row['scope'] ?? ''))];
             if ($kit === 'community') {
-                $entry['mode'] = in_array($row['mode'] ?? null, self::COMMUNITY_MODES, true) ? $row['mode'] : 'simulation';
+                // W-0779: no saved mode takes the default of CommunityMode (real on a fresh box).
+                $entry['mode'] = in_array($row['mode'] ?? null, self::COMMUNITY_MODES, true) ? $row['mode'] : \App\Support\CommunityMode::defaultMode();
             }
             $out[$kit] = $entry;
         }

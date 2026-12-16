@@ -1,0 +1,255 @@
+<script setup>
+/*
+ * Setup flow stage 4 (W-0779): where the community tools run and the community data.
+ * Five parts, one per step:
+ *   where       S3.4  host here, read from a linked box, or not now
+ *   data        S4.1  download, copy from a linked box, restore a file, build here, or not now
+ *   background  S4.2  a file on this box, a web map service, both, or none
+ *   downloads   S4.3  the Downloads card: long tasks keep running
+ *   films       S4.4  teaching films: stream, copy to this box, or skip
+ *
+ * Prop contract (W-0768): all data arrives through defineProps; the part comes from
+ * props.setup.part; every save goes through useSetupSubmit, so the rehearsal shows this page with
+ * sample props and saves nothing. In the rehearsal the Downloads card runs the sample clock.
+ */
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import AppShellV2 from '@/Layouts/AppShellV2.vue'
+import DownloadsCard from '@/Components/Setup/DownloadsCard.vue'
+import ImportBackupPanel from '@/Components/Setup/ImportBackupPanel.vue'
+import { useSetupSubmit } from '@/composables/useSetupSubmit'
+import { taskAt } from '@/lib/rehearsalClock'
+
+const { t } = useI18n()
+
+defineOptions({
+    layout: (h, page) => h(AppShellV2, { variant: 'wide' }, () => page),
+})
+
+const props = defineProps({
+    // App\Support\SetupRun::props: mode, step, part, save_url, next_url, back_url, context, locked.
+    setup: { type: Object, required: true },
+    choice: { type: String, default: null },
+    // S3.4
+    linked: { type: Array, default: () => [] },
+    room: { type: String, default: null },
+    recommended: { type: String, default: null },
+    // S4.1
+    scope: { type: String, default: 'world' },
+    countries: { type: Array, default: () => [] },
+    here: { type: Object, default: null },
+    baseline: { type: Object, default: null },
+    copy: { type: Object, default: null },
+    download_bytes: { type: Number, default: null },
+    sizes_are_samples: { type: Boolean, default: false },
+    build_url: { type: String, default: '/setup/step/2' },
+    // S4.1 and S4.3: the first answer of the Downloads card.
+    downloads: { type: Object, default: null },
+    // S4.2
+    size: { type: String, default: null },
+    sizes: { type: Array, default: () => ['city', 'region', 'planet'] },
+    web_url: { type: String, default: null },
+    attribution: { type: String, default: null },
+    // S4.4
+    films: { type: Object, default: null },
+    library_present: { type: Boolean, default: false },
+})
+
+const part = computed(() => props.setup?.part || 'where')
+const rehearsal = computed(() => props.setup?.mode === 'rehearsal')
+const { busy, error, errors, send } = useSetupSubmit(() => props.setup, t)
+
+// The rehearsal clock of the Downloads card (design R5): seconds since the page opened.
+const elapsed = ref(0)
+let ticker = null
+onMounted(() => {
+    if (rehearsal.value && typeof setInterval === 'function') ticker = setInterval(() => { elapsed.value += 1 }, 1000)
+})
+onBeforeUnmount(() => { if (ticker) clearInterval(ticker) })
+const sampleTasks = computed(() => (rehearsal.value ? [taskAt({ elapsedSeconds: elapsed.value })] : null))
+
+const gb = (bytes) => (bytes == null ? null : (bytes / 1073741824).toFixed(1))
+
+// S3.4 - where the community tools run.
+const tools = ref(props.choice || props.recommended || 'host')
+const toolCards = computed(() => [
+    { id: 'host', shown: true },
+    { id: 'linked', shown: props.linked.length > 0 },
+    { id: 'later', shown: true },
+].filter((c) => c.shown))
+const saveWhere = () => send({ community_tools: tools.value })
+
+// S4.1 - the community data.
+const data = ref(props.choice || props.recommended || 'download')
+const dataScope = ref(props.scope || 'world')
+const countryText = ref((props.countries || []).join(' '))
+const serverId = ref(props.linked[0]?.server_id || '')
+const online = computed(() => props.setup?.context?.online !== false)
+const dataCards = computed(() => [
+    { id: 'download', shown: online.value },
+    { id: 'copy', shown: props.linked.length > 0 },
+    { id: 'restore', shown: true },
+    { id: 'build', shown: online.value },
+    { id: 'later', shown: true },
+].filter((c) => c.shown))
+const countryList = computed(() => countryText.value.toUpperCase().split(/[^A-Z]+/).filter((c) => c.length === 3))
+function saveData() {
+    const body = { choice: data.value }
+    if (data.value === 'download') {
+        body.scope = dataScope.value
+        if (dataScope.value === 'countries') body.countries = countryList.value
+    }
+    if (data.value === 'copy') body.server_id = serverId.value
+    return send(body)
+}
+
+// S4.2 - the map background.
+const background = ref(props.choice || 'file')
+const fileSize = ref(props.size || 'region')
+const tileUrl = ref(props.web_url || '')
+const credit = ref(props.attribution || '')
+const needsService = computed(() => background.value === 'service' || background.value === 'both')
+const needsFile = computed(() => background.value === 'file' || background.value === 'both')
+function saveBackground() {
+    const body = { choice: background.value }
+    if (needsFile.value) body.size = fileSize.value
+    if (needsService.value) Object.assign(body, { web_url: tileUrl.value.trim(), attribution: credit.value.trim() })
+    return send(body)
+}
+
+// S4.3 - the Downloads card. One button goes on; the tasks keep running.
+const goOn = () => send({})
+
+// S4.4 - teaching films.
+const filmChoice = ref(props.choice || 'stream')
+const saveFilms = () => send({ choice: filmChoice.value })
+
+const cardClass = (on) => (on ? 'border-emerald-600 bg-emerald-950/30' : 'border-gray-800 bg-gray-900')
+</script>
+
+<template>
+    <div class="max-w-3xl mx-auto px-6 py-12 w-full space-y-6">
+        <div v-if="error" role="alert" class="text-red-400">{{ error }}</div>
+
+        <!-- S3.4 Where the community tools run -->
+        <section v-if="part === 'where'" data-part="where">
+            <h1 class="text-2xl font-semibold text-white mb-2">{{ t('c_setupdata.where_title') }}</h1>
+            <p class="text-gray-400 mb-6">{{ t('c_setupdata.where_intro') }}</p>
+            <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.where_title')">
+                <button v-for="c in toolCards" :key="c.id" type="button" role="radio" :data-card="c.id"
+                    :aria-checked="tools === c.id ? 'true' : 'false'" @click="tools = c.id"
+                    class="text-left border rounded-xl px-4 py-3" :class="cardClass(tools === c.id)">
+                    <span class="block text-lg text-gray-100">{{ t('c_setupdata.where_' + c.id) }}</span>
+                    <span class="block text-sm text-gray-400">{{ t('c_setupdata.where_' + c.id + '_note', { box: linked[0]?.name || '' }) }}</span>
+                    <span v-if="recommended === c.id" class="block text-xs text-emerald-300 mt-1">{{ t('c_setupdata.recommended') }}</span>
+                </button>
+            </div>
+            <p v-if="room === 'no'" class="text-sm text-amber-300 mt-3">{{ t('c_setupdata.where_small') }}</p>
+            <button type="button" :disabled="busy" @click="saveWhere" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+        </section>
+
+        <!-- S4.1 Get the community data -->
+        <section v-else-if="part === 'data'" data-part="data">
+            <h1 class="text-2xl font-semibold text-white mb-2">{{ t('c_setupdata.data_title') }}</h1>
+            <p class="text-gray-400 mb-2">{{ t('c_setupdata.data_intro') }}</p>
+            <p v-if="here?.loaded" class="text-sm text-emerald-300 mb-4">{{ t('c_setupdata.data_here') }}</p>
+            <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.data_title')">
+                <button v-for="c in dataCards" :key="c.id" type="button" role="radio" :data-card="c.id"
+                    :aria-checked="data === c.id ? 'true' : 'false'" @click="data = c.id"
+                    class="text-left border rounded-xl px-4 py-3" :class="cardClass(data === c.id)">
+                    <span class="block text-lg text-gray-100">{{ t('c_setupdata.data_' + c.id) }}</span>
+                    <span class="block text-sm text-gray-400">{{ t('c_setupdata.data_' + c.id + '_note') }}</span>
+                    <span v-if="c.id === 'download'" class="block text-xs text-gray-500 mt-1">
+                        {{ download_bytes != null ? t('c_setupdata.data_size', { gb: gb(download_bytes) }) : t('c_setupdata.data_size_unknown') }}
+                        <template v-if="sizes_are_samples"> {{ t('c_setupdata.sample_sizes') }}</template>
+                    </span>
+                    <span v-if="recommended === c.id" class="block text-xs text-emerald-300 mt-1">{{ t('c_setupdata.recommended') }}</span>
+                </button>
+            </div>
+
+            <div v-if="data === 'download'" class="mt-4 space-y-2">
+                <label class="block text-sm text-gray-300"><input v-model="dataScope" type="radio" value="world" /> {{ t('c_setupdata.scope_world') }}</label>
+                <label class="block text-sm text-gray-300"><input v-model="dataScope" type="radio" value="countries" /> {{ t('c_setupdata.scope_countries') }}</label>
+                <label v-if="dataScope === 'countries'" class="block text-sm text-gray-300">
+                    {{ t('c_setupdata.scope_countries_field') }}
+                    <input v-model="countryText" type="text" class="mt-1 w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100" />
+                    <span v-if="errors.countries" class="block text-red-400">{{ errors.countries[0] }}</span>
+                </label>
+            </div>
+            <label v-if="data === 'copy'" class="block mt-4 text-sm text-gray-300">
+                {{ t('c_setupdata.copy_from') }}
+                <select v-model="serverId" class="mt-1 w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100">
+                    <option v-for="n in linked" :key="n.server_id" :value="n.server_id">{{ n.name }}</option>
+                </select>
+            </label>
+            <div v-if="data === 'restore'" class="mt-4">
+                <p v-if="rehearsal" class="text-sm text-gray-400">{{ t('c_setupdata.restore_rehearsal') }}</p>
+                <ImportBackupPanel v-else :title="t('c_setupdata.restore_title')" :disabled="busy" />
+            </div>
+            <p v-if="data === 'build'" class="mt-4 text-sm text-gray-400">{{ t('c_setupdata.build_detail') }}</p>
+            <p v-if="data === 'later'" class="mt-4 text-sm text-gray-400">{{ t('c_setupdata.later_detail') }}</p>
+
+            <button type="button" :disabled="busy" @click="saveData" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+            <div class="mt-8">
+                <DownloadsCard :data="downloads" :tasks="sampleTasks" />
+            </div>
+        </section>
+
+        <!-- S4.2 Map background -->
+        <section v-else-if="part === 'background'" data-part="background">
+            <h1 class="text-2xl font-semibold text-white mb-2">{{ t('c_setupdata.bg_title') }}</h1>
+            <p class="text-gray-400 mb-6">{{ t('c_setupdata.bg_intro') }}</p>
+            <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.bg_title')">
+                <button v-for="c in ['file', 'service', 'both', 'none']" :key="c" type="button" role="radio" :data-card="c"
+                    :aria-checked="background === c ? 'true' : 'false'" @click="background = c"
+                    class="text-left border rounded-xl px-4 py-3" :class="cardClass(background === c)">
+                    <span class="block text-lg text-gray-100">{{ t('c_setupdata.bg_' + c) }}</span>
+                    <span class="block text-sm text-gray-400">{{ t('c_setupdata.bg_' + c + '_note') }}</span>
+                </button>
+            </div>
+            <fieldset v-if="needsFile" class="mt-4 space-y-1">
+                <legend class="text-sm text-gray-300">{{ t('c_setupdata.bg_size') }}</legend>
+                <label v-for="s in sizes" :key="s" class="block text-sm text-gray-300"><input v-model="fileSize" type="radio" :value="s" /> {{ t('c_setupdata.bg_size_' + s) }}</label>
+                <p class="text-xs text-gray-500">{{ t('c_setupdata.bg_file_how') }}</p>
+            </fieldset>
+            <div v-if="needsService" class="mt-4 space-y-3">
+                <label class="block text-sm text-gray-300">{{ t('c_setupdata.bg_url') }}
+                    <input v-model="tileUrl" type="url" class="mt-1 w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100" />
+                    <span v-if="errors.web_url" class="block text-red-400">{{ errors.web_url[0] }}</span>
+                </label>
+                <label class="block text-sm text-gray-300">{{ t('c_setupdata.bg_credit') }}
+                    <input v-model="credit" type="text" class="mt-1 w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100" />
+                    <span v-if="errors.attribution" class="block text-red-400">{{ errors.attribution[0] }}</span>
+                </label>
+            </div>
+            <button type="button" :disabled="busy" @click="saveBackground" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+        </section>
+
+        <!-- S4.3 Long tasks keep running -->
+        <section v-else-if="part === 'downloads'" data-part="downloads">
+            <h1 class="text-2xl font-semibold text-white mb-2">{{ t('c_setupdata.dl_page_title') }}</h1>
+            <p class="text-gray-400 mb-6">{{ t('c_setupdata.dl_page_intro') }}</p>
+            <DownloadsCard :data="downloads" :tasks="sampleTasks" />
+            <button type="button" :disabled="busy" @click="goOn" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+        </section>
+
+        <!-- S4.4 Teaching films -->
+        <section v-else-if="part === 'films'" data-part="films">
+            <h1 class="text-2xl font-semibold text-white mb-2">{{ t('c_setupdata.films_title') }}</h1>
+            <p class="text-gray-400 mb-6">{{ t('c_setupdata.films_intro') }}</p>
+            <p v-if="library_present" class="text-sm text-emerald-300 mb-4">{{ t('c_setupdata.films_here') }}</p>
+            <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.films_title')">
+                <button v-for="c in ['stream', 'copy', 'skip']" :key="c" type="button" role="radio" :data-card="c"
+                    :aria-checked="filmChoice === c ? 'true' : 'false'" @click="filmChoice = c"
+                    class="text-left border rounded-xl px-4 py-3" :class="cardClass(filmChoice === c)">
+                    <span class="block text-lg text-gray-100">{{ t('c_setupdata.films_' + c) }}</span>
+                    <span class="block text-sm text-gray-400">{{ t('c_setupdata.films_' + c + '_note') }}</span>
+                </button>
+            </div>
+            <button type="button" :disabled="busy" @click="saveFilms" class="mt-6 px-5 py-2 bg-emerald-600 text-white rounded-md">{{ t('c_setupdata.continue') }}</button>
+            <div v-if="films" class="mt-8">
+                <DownloadsCard :data="{ films }" :tasks="sampleTasks" />
+            </div>
+        </section>
+    </div>
+</template>

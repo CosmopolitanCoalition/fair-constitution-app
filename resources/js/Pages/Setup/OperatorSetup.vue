@@ -41,10 +41,13 @@ const props = defineProps({
     channels:    { type: Array, default: () => [] },
     founding:    { type: Boolean, default: true },
     self_url:    { type: String, default: null },
+    // W-0779: S1.3 of the personal first run made the owner account. The page shows it claimed
+    // and never offers to make an account again.
+    owner_from_first_run: { type: Boolean, default: false },
 })
 
 const page = usePage()
-const hasFounder = ref(props.has_founder)
+const hasFounder = ref(props.has_founder || props.owner_from_first_run)
 const isJoin = computed(() => props.settings?.setup_mode === 'join')
 
 // ── 1. Founder account ──────────────────────────────────────────────────────
@@ -263,6 +266,8 @@ const chooseRole = (role) => establishRoles(role.channels)
 
 // ── Continue ────────────────────────────────────────────────────────────────
 function continueNext() {
+    // W-0779: a personal box goes back to its home page, where the Finish setting up card leads on.
+    if (props.owner_from_first_run) return router.visit('/workspace')
     router.visit(isJoin.value ? '/setup/join' : '/setup/step/0')
 }
 </script>
@@ -312,6 +317,7 @@ function continueNext() {
                     <p class="text-gray-500 text-xs" v-html="t('c_setup.operator_setup.path_b_body', 'Already an operator elsewhere on the mesh? You can recognise yourself across boxes by <strong>device-key possession</strong> — a key your identity already trusts signs a one-time proof; no password is ever replayed between boxes. On this box: claim the account above first, then link the mesh identity from <a href=&quot;/operator/identity&quot; class=&quot;text-blue-400 hover:text-blue-300 underline&quot;>Identity → devices</a> — only the Ed25519 public key enrols; the secret never leaves your device.')"></p>
                 </div>
             </template>
+            <p v-else-if="owner_from_first_run" class="text-gray-400 text-sm" data-owner-from-first-run>{{ t('c_setupdata.op_owner_made') }}</p>
             <p v-else class="text-gray-400 text-sm" v-html="t('c_setup.operator_setup.account_claimed', 'Account claimed. Linking a mesh identity by device key lives on <a href=&quot;/operator/identity&quot; class=&quot;text-blue-400 hover:text-blue-300 underline&quot;>the Identity page</a>.')"></p>
         </section>
 

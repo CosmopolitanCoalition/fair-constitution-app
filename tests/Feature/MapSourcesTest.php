@@ -413,6 +413,10 @@ class MapSourcesTest extends TestCase
             return $cursor;
         });
         $this->app->instance(FoundationDrainService::class, $drain);
+        // W-0779: a finished copy ends with the map acceptance; PrebuiltCommunityDataTest pins it.
+        $accept = \Mockery::mock(\App\Services\Setup\MapAcceptanceService::class);
+        $accept->shouldReceive('accept')->andReturn(new \App\Services\Setup\MapAcceptanceResult(\App\Services\Setup\MapAcceptanceResult::ACCEPTED));
+        $this->app->instance(\App\Services\Setup\MapAcceptanceService::class, $accept);
         config(['cga.map_sources.pages_per_step' => 3]);
         $copy = app(MapSourceCopy::class);
 

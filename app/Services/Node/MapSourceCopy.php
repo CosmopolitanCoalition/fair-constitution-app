@@ -8,6 +8,9 @@ use App\Models\FoundationSyncCursor;
 use App\Models\User;
 use App\Services\Federation\FoundationDrainService;
 use App\Services\Federation\FoundationServeService;
+use App\Services\Setup\MapAcceptanceOptions;
+use App\Services\Setup\MapAcceptanceResult;
+use App\Services\Setup\MapAcceptanceService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -36,6 +39,9 @@ class MapSourceCopy
     public const FAILED = 'failed';
 
     public const STOPPED = 'stopped';
+
+    /** The reason of a copy whose rows all arrived and whose map acceptance refused. */
+    public const NOT_ACCEPTED = 'not_accepted';
 
     /** The states of a request that is still running. */
     public const OPEN = [self::REQUESTED, self::COPYING];
@@ -202,7 +208,15 @@ class MapSourceCopy
         if ($aborted !== null) {
             $update += ['state' => self::FAILED, 'reason' => mb_substr($aborted, 0, 60), 'finished_at' => now()];
         } elseif ($finished) {
-            $update += ['state' => self::DONE, 'reason' => null, 'finished_at' => now()];
+            // W-0779: a finished copy ends with the one map acceptance, the same as a restore and
+            // the maps:accept command. A refused acceptance leaves the request failed with a reason.
+            $acceptance = $this->accept();
+            $update += $acceptance['ok']
+                ? ['state' => self::DONE, 'reason' => null, 'finished_at' => now()]
+                : ['state' => self::FAILED, 'reason' => self::NOT_ACCEPTED, 'finished_at' => now()];
+            if (self::recordsAcceptance()) {
+                $update += ['accepted_at' => $acceptance['ok'] ? now() : null, 'acceptance' => mb_substr($acceptance['outcome'], 0, 40)];
+            }
         }
         // A request the operator stopped during this step stays stopped. Its progress is still written.
         $stillOpen = DB::table('map_source_requests')->where('id', $id)->whereIn('state', self::OPEN)->update($update);
@@ -213,6 +227,42 @@ class MapSourceCopy
         }
 
         return $aborted === null && ! $finished;
+    }
+
+    /**
+     * W-0779: accepts the copied map through the one acceptance path (MapAcceptanceService). A copy
+     * chooses MANUAL, the same as a restore: nothing starts building, the world-build check is
+     * skipped and open flags do not block. Accepted and already accepted both count as accepted.
+     * Never throws.
+     *
+     * @return array{ok: bool, outcome: string}
+     */
+    private function accept(): array
+    {
+        try {
+            $result = app(MapAcceptanceService::class)->accept(new MapAcceptanceOptions(
+                mode: 'manual',
+                acknowledgeOpenFlags: true,
+                gateOnVerifier: false,
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return ['ok' => false, 'outcome' => 'error'];
+        }
+        $ok = in_array($result->outcome, [MapAcceptanceResult::ACCEPTED, MapAcceptanceResult::ALREADY_ACCEPTED], true);
+
+        return ['ok' => $ok, 'outcome' => (string) $result->outcome];
+    }
+
+    /** True when the request table holds the acceptance columns (migration 2027_01_09_150000). */
+    private static function recordsAcceptance(): bool
+    {
+        try {
+            return Schema::hasColumn('map_source_requests', 'acceptance');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /** Marks a running request as failed. */
@@ -292,6 +342,8 @@ class MapSourceCopy
             'steps' => (int) $row->steps,
             'started_at' => $row->started_at !== null ? (string) $row->started_at : null,
             'finished_at' => $row->finished_at !== null ? (string) $row->finished_at : null,
+            'accepted_at' => isset($row->accepted_at) ? (string) $row->accepted_at : null,
+            'acceptance' => isset($row->acceptance) ? (string) $row->acceptance : null,
             'created_at' => $row->created_at !== null ? (string) $row->created_at : null,
         ];
     }
