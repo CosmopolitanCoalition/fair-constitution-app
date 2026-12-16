@@ -18,7 +18,8 @@
 |   title     denormalized onto the achievement row at earn time
 |   steps     the arc, in order (0-based indexes are what journey_progress
 |             stores in steps_done)
-|   status    'live' | 'planned' — planned journeys reject step marking
+|   status    'live' | 'planned' | 'awarded'. Only live journeys accept step
+|             marking; an awarded journey is completed by the server only
 |   cls       interaction class (§7 honest map) — display grouping only
 */
 
@@ -710,6 +711,47 @@ return [
         ],
         'status' => 'live',
         'cls'    => 'gov-gov',
+    ],
+
+    /*
+     * Setup flow wave V1 (W-0774, design step S9.12). These two journeys hold ONLY the medals of
+     * setup. The store of setup is the table setup_progress (App\Services\Setup\SetupProgress):
+     * a completed journey freezes and cannot be unticked, so it cannot be the store of steps a
+     * person runs again. SetupProgress::award completes the journey when every row of its scope is
+     * done or skipped: the box rows for the owner ('set-up-your-node'), the person's own rows
+     * ('get-started').
+     *
+     * Status 'awarded': the server gives the medal and no person ticks the step by hand.
+     * JourneyService::markStep accepts only 'live', so POST /journeys/{id}/steps refuses these two.
+     */
+    'set-up-your-node' => [
+        'title'  => 'Set up your node',
+        'steps'  => [
+            [
+                'label' => 'Finish setting up',
+                'what'  => 'Every step of the box setup is done or skipped.',
+                'you'   => 'Open the Finish setting up card on your home page and go through each stage.',
+                'href'  => '/workspace',
+                'form'  => null,
+            ],
+        ],
+        'status' => 'awarded',
+        'cls'    => 'people',
+    ],
+
+    'get-started' => [
+        'title'  => 'Get started',
+        'steps'  => [
+            [
+                'label' => 'Finish getting started',
+                'what'  => 'Every one of your own setup steps is done or skipped.',
+                'you'   => 'Open the Finish setting up card on your home page and go through each stage.',
+                'href'  => '/workspace',
+                'form'  => null,
+            ],
+        ],
+        'status' => 'awarded',
+        'cls'    => 'people',
     ],
 
 ];
