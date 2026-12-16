@@ -16,11 +16,26 @@ export const OWNER_GUIDE_SLUG = 'new-owner';
 /** The address of the guide. The path is the Learn page row of the registry. */
 export const OWNER_GUIDE_HREF = '/learn?guide=' + OWNER_GUIDE_SLUG;
 
-/* The one install command, for each kind of computer. These are commands, not text to
-   translate. They are the same lines as the header of get-started.sh and get-started.ps1. */
+/* The install commands, for each kind of computer. These are commands, not text to translate.
+   Each line is the same as a line in the header of get-started.sh or get-started.ps1: download the
+   installer, read it, then run it. Nothing from the network is piped into a shell (W-0661). */
 export const OWNER_GUIDE_COMMANDS = [
-    { id: 'unix', command: 'curl -fsSL https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh | bash' },
-    { id: 'windows', command: 'irm https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.ps1 | iex' },
+    {
+        id: 'unix',
+        command: [
+            'curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh',
+            'less get-started.sh',
+            'bash get-started.sh',
+        ].join('\n'),
+    },
+    {
+        id: 'windows',
+        command: [
+            'irm https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.ps1 -OutFile get-started.ps1',
+            'notepad get-started.ps1',
+            'powershell -ExecutionPolicy Bypass -File .\\get-started.ps1',
+        ].join('\n'),
+    },
 ];
 
 /* The steps, in order. `lines` is the number of numbered lines under the title

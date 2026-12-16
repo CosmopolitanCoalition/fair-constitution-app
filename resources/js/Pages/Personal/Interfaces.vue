@@ -15,7 +15,7 @@ import RadioGroup from '@/Components/Ui/RadioGroup.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 
-const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, layouts: Array, code_minutes: Number, notify_devices: Array, owners: Array, levels: Array, channels: Array });
+const props = defineProps({ keys: Array, devices: Array, scopes: Array, allow: Array, layouts: Array, code_minutes: Number, notify_devices: Array, owners: Array, levels: Array, channels: Array, pair_address: String, pair_note: { type: String, default: null } });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const state = ref({ keys: props.keys || [], devices: props.devices || [], notify: props.notify_devices || [] });
@@ -92,8 +92,11 @@ const setExpiry = k => act(async () => {
     take(await call(`/settings/interfaces/keys/${k.id}/expiry`, 'PUT', { days: expiry.value[k.id] ? Number(expiry.value[k.id]) : null }));
     expiry.value[k.id] = '';
 }, t('c_personal.ifc_key_expiry_saved'));
-// The address a screen with a browser opens to pair itself.
-const pairAddress = (typeof window === 'undefined' ? '' : window.location.origin) + '/pair';
+// The address a screen with a browser opens to pair itself. The server builds it from the one base
+// address of the box (App\Services\Node\BoxAddress), never from the address of this page.
+const pairAddress = props.pair_address || '';
+// Lane address (W-0777): the note code the server sends beside a link, as a text key. Empty when no note.
+const pairNoteKey = props.pair_note === 'lan' ? 'c_boxaddress.note_lan' : props.pair_note === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : '';
 const scopeName = s => t(`c_personal.ifc_scope_${s.replace(':', '_')}`);
 
 // Lane pair-surfaces (W-0510, W-0532): owner, room and level of a device, revoke, send a page to one screen, and the channels.
@@ -307,6 +310,7 @@ const prsOwnerOf = d => (d.owner_type === 'person' ? (d.mine ? t('c_personal.prs
             <p>{{ t('c_personal.ifc_maker_body') }}</p>
             <p><code>python -m statecraft_voice.pair</code></p>
             <p>{{ t('c_personal.dvs_screen_hint') }} <code>{{ pairAddress }}</code></p>
+            <p v-if="pairNoteKey" class="muted">{{ t(pairNoteKey) }}</p>
             <p class="muted">{{ t('c_personal.ifc_maker_note') }}</p>
         </section>
     </SettingsShell>

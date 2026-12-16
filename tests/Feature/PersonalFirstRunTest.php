@@ -402,4 +402,24 @@ class PersonalFirstRunTest extends TestCase
         // The fixture database is not PostgreSQL, so its size is not read and the answer is "unknown".
         $this->assertSame('unknown', $report['can_run'][2]['state']);
     }
+
+    public function test_the_passkey_link_of_the_first_run_opens_during_setup_for_a_signed_in_person(): void
+    {
+        // The account page offers 'Add a passkey now', which opens /connections/security.
+        // The setup lock lets a signed-in person through to that page; a guest is not let through.
+        $allowed = new \ReflectionMethod(RedirectIfSetupIncomplete::class, 'allowed');
+        $person = new User;
+        foreach (['/connections/security', '/connections/security/passkeys'] as $path) {
+            $signedIn = \Illuminate\Http\Request::create($path, 'GET');
+            $signedIn->setUserResolver(fn () => $person);
+            $this->assertTrue($allowed->invoke(new RedirectIfSetupIncomplete, $signedIn), $path.' stays closed for a signed-in person');
+            $guest = \Illuminate\Http\Request::create($path, 'GET');
+            $guest->setUserResolver(fn () => null);
+            $this->assertFalse($allowed->invoke(new RedirectIfSetupIncomplete, $guest), $path.' opens for a guest during setup');
+        }
+        $other = \Illuminate\Http\Request::create('/connections/accounts', 'GET');
+        $other->setUserResolver(fn () => $person);
+        $this->assertFalse($allowed->invoke(new RedirectIfSetupIncomplete, $other));
+        $this->assertStringContainsString('href="/connections/security"', (string) file_get_contents(resource_path('js/Pages/Setup/PersonalFirstRun.vue')));
+    }
 }

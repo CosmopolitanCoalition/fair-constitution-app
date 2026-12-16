@@ -107,7 +107,8 @@ class DevicePairingTest extends TestCase
         $this->actingAs($ann)->getJson('/settings/interfaces/list')->assertOk()
             ->assertJsonCount(1, 'devices')->assertJsonPath('devices.0.collected', true)->assertJsonCount(0, 'keys');
         $this->actingAs($ann)->get('/settings/interfaces')->assertOk()
-            ->assertInertia(fn (Assert $p) => $p->component('Personal/Interfaces')->has('devices', 1)->has('scopes', count(ApiKeys::SCOPES)));
+            ->assertInertia(fn (Assert $p) => $p->component('Personal/Interfaces')->has('devices', 1)->has('scopes', count(ApiKeys::SCOPES))
+                ->where('pair_address', fn ($a) => str_starts_with((string) $a, 'http') && str_ends_with((string) $a, '/pair'))->has('pair_note'));
     }
 
     public function test_each_choice_gives_only_its_own_scopes(): void

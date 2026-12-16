@@ -56,6 +56,12 @@ class RedirectIfSetupIncomplete
         'organizations', // W-0444: the registry and the profiles read for a guest
     ];
 
+    /**
+     * PAGE prefixes reachable during setup for a signed-in person only. The first run offers
+     * 'Add a passkey now' on the account page, and that link opens the security page.
+     */
+    private const ALLOW_SIGNED_IN = ['connections/security'];
+
     public function handle(Request $request, Closure $next): Response
     {
         // The lock is an interactive browser-navigation guard. Console context
@@ -118,6 +124,14 @@ class RedirectIfSetupIncomplete
                 return true;
             }
         }
+        if ($request->user() !== null) {
+            foreach (self::ALLOW_SIGNED_IN as $prefix) {
+                if ($path === $prefix || str_starts_with($path, $prefix.'/')) {
+                    return true;
+                }
+            }
+        }
+
         return false;
     }
 }

@@ -41,7 +41,13 @@ class SetupProgress
 
     private ?StepProbes $probes = null;
 
-    /** @var array<string, ?string> the probe answers of this instance, by step id and user */
+    /**
+     * The probe answers of one read (one card() or state() call), by step id and user. Each read
+     * starts empty: a controller instance outlives one request (the route keeps it), so an answer
+     * kept from an earlier request would hide a step that closed since.
+     *
+     * @var array<string, ?string>
+     */
     private array $probed = [];
 
     /**
@@ -85,6 +91,7 @@ class SetupProgress
         if ($row === null) {
             return 'not_started';
         }
+        $this->probed = [];
         $halves ??= $this->halvesOf($row, $user);
         $stored = $this->storedFor($user, [$stepId]);
         $states = [];
@@ -121,6 +128,7 @@ class SetupProgress
      */
     public function card(array $ctx, ?User $user): array
     {
+        $this->probed = [];
         $ids = SetupSteps::visible($ctx, 'setup');
         $stored = $this->storedFor($user, $ids);
         $byStage = [];

@@ -237,6 +237,8 @@ class SetupStageTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('Setup/StageCard', false)
                 ->has('overview.stages', 1)
                 ->where('overview.stages.0.id', 'T1'));
+        // A guest is sent to sign in.
+        $this->app['auth']->forgetGuards();
         $this->get('/setup/stage/all')->assertRedirect();
     }
 

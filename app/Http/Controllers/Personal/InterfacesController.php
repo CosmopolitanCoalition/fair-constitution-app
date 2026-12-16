@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Devices\DevicePairing;
+use App\Services\Node\BoxAddress;
 use App\Support\ApiKeys;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -150,6 +151,10 @@ class InterfacesController extends Controller
             'allow' => array_keys(DevicePairing::ALLOW),
             'layouts' => DevicePairing::LAYOUTS,
             'code_minutes' => DevicePairing::CODE_MINUTES,
+            // Lane address (W-0777): the address a screen opens to pair itself, from the one base
+            // address of the box, and the note code shown beside it.
+            'pair_address' => BoxAddress::link('/pair', $r),
+            'pair_note' => BoxAddress::note($r),
         ];
     }
 }
