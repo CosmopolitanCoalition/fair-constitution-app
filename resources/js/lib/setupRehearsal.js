@@ -5,6 +5,7 @@
  *   setup.rehearsal.notes     the notes per step (kept by reset; 'Clear notes' removes them)
  *   setup.rehearsal.answers   the sample answers typed on a step page (from 'setup:answered')
  *   setup.rehearsal.clock     the sample clock: elapsed seconds
+ *   setup.rehearsal.clock_stopped  set by reset: the clock stays at zero until the next step action
  * Each function takes the storage as an argument (window.localStorage by default), so node --test
  * passes a fake one.
  *
@@ -14,6 +15,7 @@ export const PREFIX = 'setup.rehearsal.';
 export const NOTES_KEY = PREFIX + 'notes';
 export const ANSWERS_KEY = PREFIX + 'answers';
 export const CLOCK_KEY = PREFIX + 'clock';
+export const CLOCK_STOPPED_KEY = PREFIX + 'clock_stopped';
 
 /** The event the save helper sends in the rehearsal (resources/js/composables/useSetupSubmit.js). */
 export const ANSWERED_EVENT = 'setup:answered';
@@ -116,13 +118,83 @@ export function getAnswers(storage) {
     return readJson(ANSWERS_KEY, {}, storage) || {};
 }
 
-/** Listens for typed sample answers. Gives the function that stops listening. */
-export function listenAnswers(target, storage) {
+/** Listens for typed sample answers. onChange gets every stored answer after each one. Gives the function that stops listening. */
+export function listenAnswers(target, storage, onChange = null) {
     const t = target ?? (typeof window !== 'undefined' ? window : null);
     if (!t) return () => {};
-    const handler = (event) => recordAnswer(event?.detail, storage);
+    const handler = (event) => {
+        recordAnswer(event?.detail, storage);
+        if (typeof onChange === 'function') onChange(getAnswers(storage));
+    };
     t.addEventListener(ANSWERED_EVENT, handler);
     return () => t.removeEventListener(ANSWERED_EVENT, handler);
+}
+
+/** The stored sample answers of one step: {} when none. */
+export function answersFor(step, answers) {
+    const one = answers && typeof answers === 'object' ? answers[step] : null;
+    return one && typeof one === 'object' && !Array.isArray(one) ? one : {};
+}
+
+function sameKind(a, b) {
+    if (a === null || a === undefined) return b === null || ['string', 'number', 'boolean'].includes(typeof b);
+    return typeof a === typeof b && Array.isArray(a) === Array.isArray(b);
+}
+
+/**
+ * The sample props of a page with the stored answers of its step laid over them, so a step shows
+ * what was typed when the person comes back to it (Back). Only a key the props already have is
+ * laid over, and only with a value of the same kind; the page gets no prop it does not know.
+ */
+export function withAnswers(props, answers) {
+    const out = { ...(props ?? {}) };
+    for (const [key, value] of Object.entries(answers ?? {})) {
+        if (key === 'setup' || !Object.prototype.hasOwnProperty.call(out, key)) continue;
+        if (sameKind(out[key], value)) out[key] = value;
+    }
+    return out;
+}
+
+/** The stored answers of a step as lines to show: [{ key, value }], the value as text. */
+export function answerLines(answers) {
+    return Object.entries(answers ?? {}).map(([key, value]) => ({
+        key,
+        value: value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value ?? ''),
+    }));
+}
+
+/** The catalogue key of one value of the step list: field 'asked', 'repeat' or 'kind'. */
+export function wordKey(field, value) {
+    return 'c_rehearsal.' + field + '_' + String(value ?? '');
+}
+
+/** The stages where the Downloads card shows: the download starts at stage 4. */
+export const DOWNLOADS_STAGES = ['S4', 'S5', 'S6', 'S7', 'S8', 'S9'];
+
+/** The steps that show the sample task with its clock controls (design R5). */
+export const SAMPLE_TASK_STEPS = ['S4.1', 'S4.2'];
+
+/** The stage that waits for the download. */
+export const WAITING_STAGE = 'S8';
+
+function stageOf(step) {
+    return String(step ?? '').split('.')[0];
+}
+
+/** True when the step shows the sample task with its clock controls. */
+export function showsSampleTask(step) {
+    return SAMPLE_TASK_STEPS.includes(step);
+}
+
+/** True when the step shows the Downloads card: every step from stage 4 on, except the sample task steps. */
+export function showsDownloads(step) {
+    return DOWNLOADS_STAGES.includes(stageOf(step)) && !showsSampleTask(step);
+}
+
+/** Stage 8 opens when the sample task is done. Every other stage is always open. */
+export function stageOpen(step, task) {
+    if (stageOf(step) !== WAITING_STAGE) return true;
+    return task?.state === 'done';
 }
 
 export function getClock(storage) {
@@ -135,8 +207,9 @@ export function setClock(seconds, storage) {
 }
 
 /**
- * Reset in one press: removes every key of the prefix except the notes. Gives the address of the
- * first step with the default variant; the page goes there.
+ * Reset in one press: removes every key of the prefix except the notes, and stops the clock at
+ * zero (it starts again only on the next step action). Gives the address of the first step with
+ * the default variant; the page goes there.
  */
 export function reset(storage) {
     const s = store(storage);
@@ -145,7 +218,22 @@ export function reset(storage) {
             if (k !== NOTES_KEY) s.removeItem(k);
         }
     }
+    writeJson(CLOCK_STOPPED_KEY, true, storage);
     return START_URL;
+}
+
+/** True after a reset, until the next step action. */
+export function isClockStopped(storage) {
+    return readJson(CLOCK_STOPPED_KEY, false, storage) === true;
+}
+
+/** A step action (Next, Back, a jump, a state): the clock may run again. */
+export function startClock(storage) {
+    const s = store(storage);
+    if (!s) return;
+    try {
+        s.removeItem(CLOCK_STOPPED_KEY);
+    } catch { /* storage closed */ }
 }
 
 /** 'Clear notes' asks once. Gives true when the notes were removed. */

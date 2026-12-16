@@ -20,6 +20,7 @@
   "stage_no_page": "This step has no page of its own yet. You can skip it or come back later.",
   "stage_no_page_later": "This step has no page of its own yet. Come back later.",
   "stage_resume": "Resume",
+  "stage_open_owner": "Open the page that holds this",
   "stage_check_newer": "Check for newer data",
   "stage_task_no_page": "The page for this task is not ready yet. Nothing starts from here.",
   "stage_back": "Back",

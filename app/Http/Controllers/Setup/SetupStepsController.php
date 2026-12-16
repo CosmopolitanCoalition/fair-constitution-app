@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Schema;
  * Setup flow wave V1: the state of each setup step for the Finish setting up card (W-0774,
  * design steps R9, S1.4 and S9.12).
  *   GET  /api/setup/steps               the stages and the state of each step
- *   POST /api/setup/steps/{step}/state  mark an offered or deeper step skipped, parked or not_started
+ *   POST /api/setup/steps/{step}/state  mark an offered or deeper step skipped, parked or not_started;
+ *                                       a step with a stored done row answers 409
  *
  * The owner (DisplaySession::operator) gets the box rows and own rows. Any other person gets own
  * rows only: the step list filter for the real context (SetupContext::real) hides the box steps.
@@ -81,6 +82,18 @@ class SetupStepsController extends Controller
         $user = $request->user();
         $userId = $user === null ? null : (string) $user->id;
         $halves = SetupSteps::scopes($step, $ctx);
+        // A stored done row records real work. A mark never deletes it and never overwrites it.
+        foreach ($halves as $half) {
+            if ($half === 'person' && $userId === null) {
+                continue;
+            }
+            if ($this->progress->storedState($step, $half, $userId) === 'done') {
+                return response()->json([
+                    'error' => 'step_done',
+                    'message' => __('This step is done. It cannot be skipped or put off now.'),
+                ], 409);
+            }
+        }
         $written = false;
         foreach ($halves as $half) {
             if ($half === 'person' && $userId === null) {

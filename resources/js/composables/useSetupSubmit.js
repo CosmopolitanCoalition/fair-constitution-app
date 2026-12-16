@@ -48,6 +48,7 @@ export function useSetupSubmit(getSetup, t = null) {
             // afterSave keeps the rehearsal on setup.next_url whatever `to` and `reload` say.
             const go = afterSave(setup, result, { reload, to });
             if (go.how === 'assign') window.location.assign(go.url);
+            else if (go.how === 'reload') window.location.reload();
             else if (go.how === 'visit') router.visit(go.url);
             return result;
         } catch (e) {

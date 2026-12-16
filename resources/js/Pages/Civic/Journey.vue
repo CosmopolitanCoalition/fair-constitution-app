@@ -79,6 +79,9 @@ const steps = computed(() =>
 );
 
 const live = computed(() => props.journey.status === 'live');
+/* 'awarded': the server gives the medal and no step is ticked by hand. It is in this world, so no
+   'not live' banner; its steps are read only. */
+const awarded = computed(() => props.journey.status === 'awarded');
 const stepsDone = computed(() => props.progress?.stepsDone ?? []);
 const doneCount = computed(() => stepsDone.value.length);
 const total = computed(() => steps.value.length);
@@ -116,11 +119,11 @@ function toggleStep(index) {
                 <span class="eyebrow">{{ clsLabel }}</span>
             </div>
             <StatusBadge v-if="complete" tone="success" icon="award">{{ t('c_civic.journey.complete', 'Journey complete') }}</StatusBadge>
-            <StatusBadge v-else-if="live" tone="info">{{ t('c_civic.journey.steps_done', { done: doneCount, total }) }}</StatusBadge>
+            <StatusBadge v-else-if="live || awarded" tone="info">{{ t('c_civic.journey.steps_done', { done: doneCount, total }) }}</StatusBadge>
             <StatusBadge v-else tone="neutral" icon="clock">{{ t('c_civic.journey.coming_soon', 'Coming soon') }}</StatusBadge>
         </div>
 
-        <Banner v-if="!live" tone="info">
+        <Banner v-if="!live && !awarded" tone="info">
             {{ t('c_civic.journey.not_live', 'This journey is not live in this world yet. Its steps are shown for reading and cannot be marked.') }}
         </Banner>
         <p v-if="!signedIn" class="gloss">

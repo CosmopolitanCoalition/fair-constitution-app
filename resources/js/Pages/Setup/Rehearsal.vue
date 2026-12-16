@@ -8,7 +8,9 @@
  * from the step list. view=all shows every step of the variant on one long page.
  *
  * The address holds the step and every choice. The browser holds the notes, the typed sample
- * answers and the clock (lib/setupRehearsal.js). The server holds nothing.
+ * answers and the clock (lib/setupRehearsal.js). The server holds nothing. A step shows its
+ * stored sample answers again when the person comes back to it (Back). After Reset the clock
+ * stands stopped at zero; it starts again only on the next step action.
  * On mount the page sets the secure address and layout overrides for this page only; it clears
  * them on unmount. freeze=1 stops the clock and hides the caret for pictures.
  */
@@ -21,8 +23,11 @@ import RehearsalNotes from '@/Components/Setup/RehearsalNotes.vue'
 import RehearsalSheet from './RehearsalSheet.vue'
 import { setSecureAddressOverride } from '@/lib/installedApp'
 import { setDeviceModeOverride } from '@/lib/deviceMode'
-import { getClock, listenAnswers, noteCount as countNotes, rehearsalUrl, reset as resetState, setClock } from '@/lib/setupRehearsal'
-import { clockState, jumpTo, taskAt } from '@/lib/rehearsalClock'
+import {
+    answersFor, getAnswers, getClock, isClockStopped, listenAnswers, noteCount as countNotes, rehearsalUrl, reset as resetState,
+    setClock, startClock, withAnswers,
+} from '@/lib/setupRehearsal'
+import { clockReset, clockState, clockStepAction, clockTick, jumpTo, taskAt } from '@/lib/rehearsalClock'
 
 const { t } = useI18n()
 
@@ -49,24 +54,38 @@ const choices = computed(() => ({
     view: props.rehearsal.view === 'all' ? 'all' : null,
 }))
 
+/* The typed sample answers by step, read once on mount and after each answer. */
+const answers = ref(getAnswers())
+
+/* A page shows the answers typed on it before (after Back), laid over its sample props. */
+function withTyped(entry) {
+    if (!entry?.target) return entry
+    const typed = answersFor(entry.id, answers.value)
+    if (!Object.keys(typed).length) return entry
+    return { ...entry, target: { ...entry.target, props: withAnswers(entry.target.props, typed) } }
+}
+
 const entries = computed(() => {
-    if (props.rehearsal.view === 'all' && Array.isArray(props.sheet)) return props.sheet
+    if (props.rehearsal.view === 'all' && Array.isArray(props.sheet)) return props.sheet.map(withTyped)
     if (!props.rehearsal.step) return []
-    return [{ id: props.rehearsal.step, target: props.target, card: props.card }]
+    return [withTyped({ id: props.rehearsal.step, target: props.target, card: props.card })]
 })
 
 const notesOpen = ref(false)
 const notes = ref(0)
-const elapsed = ref(0)
+/* The sample clock: { elapsed, stopped }, moved only by clockReset, clockStepAction and clockTick. */
+const clock = ref({ elapsed: 0, stopped: false })
 let timer = null
 let stopListening = () => {}
 
 const shownState = computed(() => clockState(props.rehearsal.state))
-const task = computed(() => taskAt({ elapsedSeconds: elapsed.value, speed: props.rehearsal.speed, state: shownState.value }))
+const task = computed(() => taskAt({ elapsedSeconds: clock.value.elapsed, speed: props.rehearsal.speed, state: shownState.value, stopped: clock.value.stopped }))
 
 const stepTitle = computed(() => (props.rehearsal.step ? t('c_setupflow.' + props.rehearsal.step.replace('.', '_') + '_title') : ''))
 
 function go(patch) {
+    // A step action: the clock may run again after a Reset.
+    startClock()
     const step = patch.step ?? props.rehearsal.step
     router.visit(rehearsalUrl(step, { ...choices.value, ...patch }))
 }
@@ -77,18 +96,20 @@ function applyOverrides() {
 }
 
 function tick() {
-    if (props.rehearsal.freeze || shownState.value !== 'running' || task.value.state === 'done') return
-    elapsed.value += 1
-    setClock(elapsed.value)
+    const next = clockTick(clock.value, { freeze: !!props.rehearsal.freeze, state: shownState.value, speed: props.rehearsal.speed })
+    if (next.elapsed === clock.value.elapsed) return
+    clock.value = next
+    setClock(next.elapsed)
 }
 
 function jump(name) {
-    elapsed.value = jumpTo(name, { speed: props.rehearsal.speed })
-    setClock(elapsed.value)
+    startClock()
+    clock.value = clockStepAction(clock.value, jumpTo(name, { speed: props.rehearsal.speed }))
+    setClock(clock.value.elapsed)
 }
 
 function resetAll() {
-    elapsed.value = 0
+    clock.value = clockReset()
     notesOpen.value = false
     router.visit(resetState())
 }
@@ -97,9 +118,9 @@ watch(() => [props.rehearsal.secure, props.rehearsal.device], applyOverrides)
 
 onMounted(() => {
     applyOverrides()
-    elapsed.value = getClock()
+    clock.value = { elapsed: getClock(), stopped: isClockStopped() }
     notes.value = countNotes()
-    stopListening = listenAnswers()
+    stopListening = listenAnswers(null, undefined, (all) => { answers.value = all })
     timer = window.setInterval(tick, 1000)
 })
 
@@ -139,6 +160,7 @@ onUnmounted(() => {
             <h1 v-if="rehearsal.view === 'all'" class="mb-4 text-xl font-semibold text-white">{{ t('c_rehearsal.sheet_title') }}</h1>
             <RehearsalSheet
                 :entries="entries"
+                :answers="answers"
                 :task="task"
                 :frame="rehearsal.device"
                 @jump="jump"

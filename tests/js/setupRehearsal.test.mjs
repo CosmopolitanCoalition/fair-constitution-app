@@ -3,10 +3,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import * as Vue from 'vue';
+import { compileScript, parse } from '@vue/compiler-sfc';
 import {
-    ANSWERS_KEY, CLOCK_KEY, NOTES_KEY, PREFIX, START_URL, clearNotes, feedbackBlock, getAnswers, getNotes,
-    listenAnswers, noteCount, rehearsalKeys, rehearsalUrl, reset, setClock, setNote,
+    ANSWERS_KEY, CLOCK_KEY, CLOCK_STOPPED_KEY, NOTES_KEY, PREFIX, START_URL, answerLines, answersFor, clearNotes, feedbackBlock,
+    getAnswers, getNotes, isClockStopped, listenAnswers, noteCount, rehearsalKeys, rehearsalUrl, reset, setClock, setNote,
+    showsDownloads, showsSampleTask, stageOpen, startClock, withAnswers, wordKey,
 } from '../../resources/js/lib/setupRehearsal.js';
+import { jumpTo, taskAt } from '../../resources/js/lib/rehearsalClock.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
 
 /** A storage like window.localStorage that counts its writes. */
 function fakeStorage(initial = {}) {
@@ -26,7 +36,7 @@ function fakeStorage(initial = {}) {
 
 test('every key carries the one prefix', () => {
     assert.equal(PREFIX, 'setup.rehearsal.');
-    for (const k of [NOTES_KEY, ANSWERS_KEY, CLOCK_KEY]) assert.ok(k.startsWith(PREFIX), k);
+    for (const k of [NOTES_KEY, ANSWERS_KEY, CLOCK_KEY, CLOCK_STOPPED_KEY]) assert.ok(k.startsWith(PREFIX), k);
 });
 
 test('reset removes every key of the prefix and keeps the notes', () => {
@@ -40,8 +50,12 @@ test('reset removes every key of the prefix and keeps the notes', () => {
     assert.deepEqual(getAnswers(s), { 'S1.3': { name: 'Sam' } });
     assert.equal(rehearsalKeys(s).length, 4);
 
+    assert.equal(isClockStopped(s), false);
     assert.equal(reset(s), START_URL);
-    assert.deepEqual(rehearsalKeys(s), [NOTES_KEY]);
+    // The notes stay, and the clock is stopped at zero until the next step action.
+    assert.deepEqual(rehearsalKeys(s).sort(), [CLOCK_STOPPED_KEY, NOTES_KEY].sort());
+    assert.equal(isClockStopped(s), true);
+    assert.equal(s.getItem(CLOCK_KEY), null);
     assert.equal(noteCount(s), 1);
     assert.equal(s.getItem('cga.deviceMode'), 'phone');
     assert.equal(s.getItem('other.key'), 'x');
@@ -132,4 +146,194 @@ test('the overrides change the value for this page and never write storage (fake
     assert.equal(mode.value, 'desktop');
     assert.equal(storage.writes, before);
     assert.equal(storage.getItem('cga.deviceMode'), 'desktop');
+});
+
+test('a step action starts the clock again after a reset', () => {
+    const s = fakeStorage();
+    reset(s);
+    assert.equal(isClockStopped(s), true);
+    startClock(s);
+    assert.equal(isClockStopped(s), false);
+    assert.deepEqual(rehearsalKeys(s), []);
+});
+
+test('every value of asked, repeat and kind in the step list has a plain English key', () => {
+    const steps = JSON.parse(read('resources/js/registry/setupSteps.json'));
+    const cat = JSON.parse(read('resources/js/i18n/locales/en/c_rehearsal.json'));
+    const missing = [];
+    for (const row of steps.steps) {
+        for (const [field, values] of [['asked', row.asked], ['repeat', [row.repeat]], ['kind', [row.kind]]]) {
+            for (const value of values ?? []) {
+                const key = wordKey(field, value);
+                assert.ok(key.startsWith('c_rehearsal.'), key);
+                const text = cat[key.slice('c_rehearsal.'.length)];
+                if (typeof text !== 'string' || text.trim() === '') missing.push(row.id + ' ' + key);
+                else assert.ok(!/[_—–]/.test(text), 'plain words in ' + key);
+            }
+        }
+    }
+    assert.deepEqual(missing, []);
+});
+
+test('typed sample answers show again after Back', () => {
+    const s = fakeStorage();
+    const target = new EventTarget();
+    const seen = [];
+    const stop = listenAnswers(target, s, (all) => seen.push(all));
+    target.dispatchEvent(Object.assign(new Event('setup:answered'), { detail: { step: 'S1.3', body: { name: 'Sam', email: 'sam@example.org', extra: 'x' } } }));
+    stop();
+    assert.deepEqual(seen, [{ 'S1.3': { name: 'Sam', email: 'sam@example.org', extra: 'x' } }]);
+
+    // Back: the page of S1.3 mounts again and reads the stored answers.
+    const stored = getAnswers(s);
+    const sample = { name: 'Sample person', email: null, count: 2, setup: { mode: 'rehearsal' } };
+    const shown = withAnswers(sample, answersFor('S1.3', stored));
+    assert.equal(shown.name, 'Sam');
+    assert.equal(shown.email, 'sam@example.org');
+    assert.equal(shown.count, 2);
+    assert.deepEqual(shown.setup, { mode: 'rehearsal' });
+    assert.equal('extra' in shown, false, 'no prop the page does not know');
+    // A value of another kind is not laid over, and a step with no answers keeps its samples.
+    assert.equal(withAnswers({ count: 2 }, { count: 'many' }).count, 2);
+    assert.deepEqual(withAnswers(sample, answersFor('S1.4', stored)), sample);
+    assert.deepEqual(answerLines(answersFor('S1.3', stored)), [
+        { key: 'name', value: 'Sam' }, { key: 'email', value: 'sam@example.org' }, { key: 'extra', value: 'x' },
+    ]);
+    assert.deepEqual(answersFor('S1.3', null), {});
+});
+
+test('the sample task shows on S4.1 and S4.2, the Downloads card from stage 4 on', () => {
+    assert.equal(showsSampleTask('S4.1'), true);
+    assert.equal(showsSampleTask('S4.2'), true);
+    assert.equal(showsSampleTask('S4.3'), false);
+    assert.equal(showsDownloads('S4.1'), false);
+    for (const id of ['S4.3', 'S4.4', 'S5.1', 'S7.2', 'S8.1', 'S9.1']) assert.equal(showsDownloads(id), true, id);
+    for (const id of ['S0.0', 'S1.1', 'S3.4', 'G.1', 'R0']) assert.equal(showsDownloads(id), false, id);
+});
+
+test('stage 8 opens when the sample task is done', () => {
+    const half = taskAt({ elapsedSeconds: jumpTo('half'), state: 'running' });
+    const done = taskAt({ elapsedSeconds: jumpTo('done'), state: 'running' });
+    assert.equal(done.state, 'done');
+    assert.equal(stageOpen('S8.1', half), false);
+    assert.equal(stageOpen('S8.4a', taskAt({ elapsedSeconds: 0, stopped: true })), false);
+    assert.equal(stageOpen('S8.1', taskAt({ state: 'halted' })), false);
+    assert.equal(stageOpen('S8.1', done), true);
+    assert.equal(stageOpen('S8.1', taskAt({ state: 'done' })), true);
+    // Other stages never wait.
+    assert.equal(stageOpen('S7.1', half), true);
+    assert.equal(stageOpen('S4.1', half), true);
+});
+
+/* A headless renderer for the sheet: the test reads the tree. */
+function element(tag, text = '') {
+    return Vue.markRaw({ tag, text, children: [], parent: null, props: {} });
+}
+const renderer = Vue.createRenderer({
+    createElement: element, createText: (t) => element('#text', t), createComment: (t) => element('#comment', t),
+    insert(el, parent, anchor) {
+        el.parent = parent;
+        const at = anchor ? parent.children.indexOf(anchor) : -1;
+        if (at >= 0) parent.children.splice(at, 0, el); else parent.children.push(el);
+    },
+    remove(el) { if (el.parent) el.parent.children.splice(el.parent.children.indexOf(el), 1); },
+    patchProp(el, key, old, value) { el.props[key] = value; },
+    setText: (el, t) => { el.text = t; }, setElementText: (el, t) => { el.text = t; el.children = []; },
+    parentNode: (el) => el.parent, nextSibling: (el) => el.parent?.children[el.parent.children.indexOf(el) + 1] ?? null,
+});
+const nodesOf = (node) => [node, ...node.children.flatMap(nodesOf)];
+const textOf = (el) => (el.text || el.children.map(textOf).join('')).trim();
+
+async function mountSheet(props) {
+    const file = 'resources/js/Pages/Setup/RehearsalSheet.vue';
+    const { descriptor } = parse(read(file), { filename: file });
+    const context = vm.createContext({ console });
+    const code = compileScript(descriptor, { id: 'sheet', inlineTemplate: true }).content;
+    const mod = new vm.SourceTextModule(code, { context, initializeImportMeta(meta) { meta.glob = () => ({}); } });
+    const t = (key, params) => (params ? key + ' ' + JSON.stringify(params) : key);
+    await mod.link(async (name) => {
+        const values = name === 'vue' ? Vue
+            : name === 'vue-i18n' ? { useI18n: () => ({ t }) }
+            : name === '@/lib/rehearsalClock' ? await import('../../resources/js/lib/rehearsalClock.js')
+            : name === '@/lib/setupRehearsal' ? await import('../../resources/js/lib/setupRehearsal.js')
+            : { default: {} };
+        return new vm.SyntheticModule(Object.keys(values), function () {
+            for (const [k, v] of Object.entries(values)) this.setExport(k, v);
+        }, { context });
+    });
+    await mod.evaluate();
+    const rootEl = element('root');
+    const app = renderer.createApp(mod.namespace.default, props);
+    app.mount(rootEl);
+    await Vue.nextTick();
+    return { rootEl, app };
+}
+
+const card = (id) => ({
+    id, stage_key: 'c_setupflow.stage_S1', title_key: 'c_setupflow.S1_3_title', text_key: 'c_setupflow.S1_3_sees', mark: 'not_built',
+    kind: 'deeper', asked: ['box', 'call_host'], repeat: 'once', choice_keys: [], terminal: false, lines: {},
+});
+
+test('the sheet shows plain words, typed answers, the Downloads card and the stage 8 wait', async () => {
+    const running = taskAt({ elapsedSeconds: jumpTo('half'), state: 'running' });
+    const { rootEl, app } = await mountSheet({
+        entries: [{ id: 'S1.3', card: card('S1.3') }, { id: 'S4.1', card: card('S4.1') }, { id: 'S5.1', card: card('S5.1') }, { id: 'S8.1', card: card('S8.1') }],
+        answers: { 'S1.3': { name: 'Sam' } },
+        task: running,
+    });
+    try {
+        const all = nodesOf(rootEl);
+        const sections = all.filter((el) => el.tag === 'section');
+        assert.equal(sections.length, 4);
+        const [s13, s41, s51, s81] = sections.map((el) => nodesOf(el));
+        const text = textOf(sections[0]);
+        // The raw list words never show; the keys of plain words do.
+        assert.match(text, /c_rehearsal\.kind_deeper/);
+        assert.match(text, /c_rehearsal\.asked_box, c_rehearsal\.asked_call_host/);
+        assert.match(text, /c_rehearsal\.repeat_once/);
+        assert.doesNotMatch(text, /"(box, call_host|once|deeper)"/);
+        // Typed answers show under the step they were typed on.
+        assert.ok(s13.some((el) => el.props['data-typed-answers'] !== undefined));
+        assert.match(text, /"key":"name","value":"Sam"/);
+        // S4.1: the sample task, no Downloads card. S5.1: the Downloads card.
+        assert.equal(s41.some((el) => el.props['data-downloads'] !== undefined), false);
+        assert.ok(s41.some((el) => textOf(el) === 'c_rehearsal.jump_half'));
+        assert.ok(s51.some((el) => el.props['data-downloads'] !== undefined));
+        // Stage 8 waits while the task runs: no card of the step.
+        assert.ok(s81.some((el) => el.props['data-stage-waits'] !== undefined));
+        assert.equal(s81.some((el) => el.tag === 'article' && el.props['data-stage-waits'] === undefined), false);
+    } finally {
+        app.unmount();
+    }
+
+    const done = await mountSheet({ entries: [{ id: 'S8.1', card: card('S8.1') }], answers: {}, task: taskAt({ state: 'done' }) });
+    try {
+        const all = nodesOf(done.rootEl);
+        assert.equal(all.some((el) => el.props['data-stage-waits'] !== undefined), false);
+        assert.ok(all.some((el) => el.tag === 'article'), 'the card of the step shows');
+    } finally {
+        done.app.unmount();
+    }
+});
+
+test('the rehearsal pages compile and every key they name exists', () => {
+    const cat = JSON.parse(read('resources/js/i18n/locales/en/c_rehearsal.json'));
+    for (const file of ['resources/js/Pages/Setup/RehearsalSheet.vue', 'resources/js/Pages/Setup/Rehearsal.vue']) {
+        const source = read(file);
+        const { descriptor, errors } = parse(source, { filename: file });
+        assert.deepEqual(errors, [], file);
+        assert.ok(compileScript(descriptor, { id: path.basename(file), inlineTemplate: true }).content.length > 0);
+        for (const m of source.matchAll(/'c_rehearsal\.([A-Za-z0-9_]+)'/g)) {
+            if (m[1].endsWith('_')) continue;
+            assert.ok(m[1] in cat, file + ': ' + m[1]);
+        }
+    }
+    for (const state of ['running', 'halted', 'connection_lost', 'disk_full', 'needs_review', 'done', 'stopped']) {
+        assert.ok(cat['st_' + state], 'st_' + state);
+    }
+    // Reset stops the clock and a step action starts it (source check of the page).
+    const page = read('resources/js/Pages/Setup/Rehearsal.vue');
+    assert.match(page, /clockReset\(\)/);
+    assert.match(page, /function go\(patch\) \{\n[^}]*startClock\(\)/);
+    assert.match(page, /isClockStopped\(\)/);
 });

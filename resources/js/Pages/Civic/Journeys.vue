@@ -37,7 +37,8 @@ const groups = computed(() =>
     CLASSES.map((cls) => ({
         ...cls,
         journeys: props.journeys
-            .filter((j) => j.cls === cls.id && j.status === 'live')
+            /* 'awarded': the server gives the medal (the two setup journeys); listed like a live one. */
+            .filter((j) => j.cls === cls.id && (j.status === 'live' || j.status === 'awarded'))
             .map((j) => ({ ...j, display: JOURNEYS_BY_ID[j.id] ?? null })),
     })).filter((group) => group.journeys.length > 0),
 );

@@ -61,11 +61,16 @@ class SetupProgress
 
     /**
      * Sets one half of a step to skipped or parked, or clears it (not_started), with no run counted.
-     * Never throws. Returns false when nothing could be written.
+     * Never throws. Returns false when nothing could be written. A stored 'done' row is never
+     * deleted and never overwritten here: a mark is a choice about an open step, and the done row
+     * records real work (SetupStepsController::mark answers 409 first).
      */
     public function mark(string $stepId, string $scope, ?string $userId, string $state): bool
     {
         return (bool) rescue(function () use ($stepId, $scope, $userId, $state) {
+            if ($this->storedState($stepId, $scope, $userId) === 'done') {
+                return false;
+            }
             if ($state === 'not_started') {
                 $subject = $this->subject($scope, $userId);
                 if ($subject === null || ! $this->ready()) {
@@ -78,6 +83,20 @@ class SetupProgress
 
             return $this->write($stepId, $scope, $userId, $state, null, false);
         }, false, false);
+    }
+
+    /** The stored state of one half of a step, or null when no row is stored. Never throws. */
+    public function storedState(string $stepId, string $scope, ?string $userId): ?string
+    {
+        return rescue(function () use ($stepId, $scope, $userId) {
+            $subject = $this->subject($scope, $userId);
+            if ($subject === null || ! $this->ready()) {
+                return null;
+            }
+            $state = DB::table(self::TABLE)->where('scope', $scope)->where('subject', $subject)->where('step_id', $stepId)->value('state');
+
+            return $state === null ? null : (string) $state;
+        }, null, false);
     }
 
     /**
