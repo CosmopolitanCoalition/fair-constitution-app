@@ -445,6 +445,8 @@ class SetupStages5to7Test extends TestCase
         $controller = new DisplayController($display);
         $kiosk = function () use ($head, $home): Request {
             $request = $this->request($head);
+            // The array session driver is shared between these requests: each one starts unlocked.
+            $request->session()->forget('display.mode');
             $request->session()->put(['kiosk' => true, 'display.household' => $home]);
 
             return $request;
