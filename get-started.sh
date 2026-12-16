@@ -185,6 +185,42 @@ configure_map_data() {
 
 # -- 1. Is Docker installed and running? -------------------------------------
 say "[1/5] Checking Docker..."
+# A blank Debian, Ubuntu or Raspberry Pi OS machine (setup flow item 5, W-0770; four-box
+# plan W-0793): Docker comes from the system's own signed package source, after the
+# system-change question. No outside package source is added.
+install_docker_apt() {
+  [ "$(uname -s)" = "Linux" ] || return 1
+  command -v apt-get >/dev/null 2>&1 || return 1
+  system_change_ok "Docker is not installed. Install it now from this system's own package source (docker.io, docker-compose, docker-buildx, git, curl)?" || return 1
+  local SUDO=""
+  if [ "$(id -u)" != "0" ]; then
+    command -v sudo >/dev/null 2>&1 || { say "      sudo is missing. Run this once as root, or install sudo."; return 1; }
+    SUDO="sudo"
+  fi
+  say "      Installing Docker from the system package source (a few minutes)..."
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq || return 1
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose docker-buildx git curl ca-certificates || return 1
+  $SUDO systemctl enable --now docker >/dev/null 2>&1 || true
+  if [ "$(id -u)" != "0" ]; then $SUDO usermod -aG docker "$(id -un)" || true; fi
+  return 0
+}
+# This shell got its groups at sign-in. When the account is in the docker group on disk but
+# not in this shell, start this script again inside that group (once).
+reexec_in_docker_group() {
+  [ "${CGA_REEXEC:-0}" = "1" ] && return 0
+  [ "$(id -u)" = "0" ] && return 0
+  command -v sg >/dev/null 2>&1 || return 0
+  id -Gn | tr ' ' '\n' | grep -qx docker && return 0
+  getent group docker | cut -d: -f4 | tr ',' '\n' | grep -qx "$(id -un)" || return 0
+  local q="" a
+  for a in "$@"; do q="$q $(printf '%q' "$a")"; done
+  say "      Starting again inside the docker group..."
+  CGA_REEXEC=1 exec sg docker -c "CGA_REEXEC=1 bash $(printf '%q' "$0")$q"
+}
+if ! command -v docker >/dev/null 2>&1; then
+  install_docker_apt || true
+fi
+command -v docker >/dev/null 2>&1 && ! docker info >/dev/null 2>&1 && reexec_in_docker_group "$@"
 command -v docker >/dev/null 2>&1 || fail "Docker is not installed.
 - Mac: install Docker Desktop from https://www.docker.com/products/docker-desktop/
 - Linux / Raspberry Pi:  install Docker Engine from the signed package source for your
@@ -287,6 +323,18 @@ if [ ! -f .env ]; then
   fi
 else
   say "[3/5] Keeping your existing settings file (.env)."
+fi
+# A blank setting gets a value chosen on this box (setup flow item 5, W-0770). A value that
+# is already set is never changed: the database password is fixed when the database is
+# first made, and the app key encrypts stored secrets.
+env_blank() { [ -z "$(get_env "$1" | sed 's/#.*//' | tr -d '[:space:]')" ]; }
+if env_blank DB_PASSWORD; then
+  set_env DB_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+  say "      Chose a random database password (DB_PASSWORD in .env)."
+fi
+if env_blank APP_KEY; then
+  set_env APP_KEY "base64:$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
+  say "      Made this node's own app key (APP_KEY in .env)."
 fi
 
 # -- 4. Configure the build-dependent settings (before the containers build) --
@@ -911,6 +959,11 @@ fi
 PORT="$(grep -E '^[[:space:]]*NGINX_HOST_PORT=' .env | tail -1 | cut -d= -f2 | tr -d '[:space:]' || true)"
 [ -n "${PORT:-}" ] || PORT=8080
 URL="http://localhost:$PORT/setup"
+# The address another device on the home network uses (setup flow item 5, W-0770).
+LAN_IP="$( (ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p') || true)"
+[ -n "$LAN_IP" ] || LAN_IP="$( (hostname -I 2>/dev/null | awk '{print $1}') || true)"
+LAN_URL=""
+[ -n "$LAN_IP" ] && LAN_URL="http://$LAN_IP:$PORT/setup"
 
 if ! command -v curl >/dev/null 2>&1; then
   say "Started. Open $URL in your browser once the first build finishes (10-30 minutes)."
@@ -928,6 +981,7 @@ printf '\n'
 
 if [ "$up" = "1" ]; then
   say "Ready! Open $URL"
+  [ -n "$LAN_URL" ] && say "From another device on this network: $LAN_URL"
   if command -v xdg-open >/dev/null 2>&1; then xdg-open "$URL" >/dev/null 2>&1 || true
   elif command -v open >/dev/null 2>&1; then open "$URL" || true
   fi
@@ -935,5 +989,6 @@ if [ "$up" = "1" ]; then
 else
   say "It's still building - that can be normal on a slower connection. Leave it running"
   say "and open $URL in your browser in a little while."
+  [ -n "$LAN_URL" ] && say "From another device on this network: $LAN_URL"
   say "(To watch progress: docker compose logs -f --tail 20)"
 fi
