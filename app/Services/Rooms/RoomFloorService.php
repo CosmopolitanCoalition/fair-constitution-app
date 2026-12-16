@@ -34,7 +34,9 @@ class RoomFloorService
         $names = $this->names->forHandles($handles);
 
         return [
-            'queue' => array_map(fn ($row) => ['handle' => $row['handle'], 'display_name' => $names[$row['handle']] ?? null], $state['queue']),
+            // Setup flow 19 (W-0784): a call guest's hand sits in the same queue; 'guest' marks it for the presider.
+            'queue' => array_map(fn ($row) => ['handle' => $row['handle'], 'display_name' => $names[$row['handle']] ?? null,
+                'guest' => \App\Models\GuestCallSeat::isGuestIdentity($row['handle'])], $state['queue']),
             'floorHolder' => $state['floorHolder'], 'activeWitness' => $state['activeWitness'] ?? null,
             'canRequest' => $open && $viewer !== null, 'canPreside' => $presider,
             'myHandRaised' => $handle !== null && in_array($handle, array_column($state['queue'], 'handle'), true),

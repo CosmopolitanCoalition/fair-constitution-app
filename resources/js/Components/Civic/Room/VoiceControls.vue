@@ -15,6 +15,8 @@ defineProps({
     micEnabled: { type: Boolean, default: false },
     cameraEnabled: { type: Boolean, default: false },
     screenShareEnabled: { type: Boolean, default: false },
+    // Setup flow 19 (W-0784): a call guest has no screen share at first.
+    screenAllowed: { type: Boolean, default: true },
     mediaPending: { type: Object, default: () => ({ mic: false, camera: false, screen: false }) },
     audioBlocked: { type: Boolean, default: false },
     devices: { type: Object, default: () => ({ camera: [], mic: [], speaker: [] }) },
@@ -59,7 +61,7 @@ const deviceLabel = (d, resolved) => d.label || resolved;
                     <component :is="cameraEnabled ? Video : VideoOff" :size="16" class="mr-1.5 inline" aria-hidden="true" />
                     {{ mediaPending.camera ? t('c_civic_components.voice_controls.camera_updating', 'Updating camera…') : (cameraEnabled ? t('c_civic_components.voice_controls.camera_on', 'Camera on') : t('c_civic_components.voice_controls.camera_off', 'Camera off')) }}
                 </Btn>
-                <Btn :variant="screenShareEnabled ? 'secondary' : 'ghost'" :pressed="screenShareEnabled"
+                <Btn v-if="screenAllowed" :variant="screenShareEnabled ? 'secondary' : 'ghost'" :pressed="screenShareEnabled"
                     :disabled="connectionState !== 'connected' || mediaPending.screen" @click="emit('toggle-screen')">
                     <component :is="screenShareEnabled ? ScreenShareOff : ScreenShare" :size="16" class="mr-1.5 inline" aria-hidden="true" />
                     {{ mediaPending.screen ? t('c_civic_components.voice_controls.screen_updating', 'Updating screen share…') : (screenShareEnabled ? t('c_civic_components.voice_controls.screen_stop', 'Stop sharing') : t('c_civic_components.voice_controls.screen_share', 'Share screen')) }}

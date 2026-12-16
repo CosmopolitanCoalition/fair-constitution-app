@@ -98,6 +98,40 @@ class InviteLandingPreviewTest extends TestCase
         });
     }
 
+    /**
+     * Setup flow 17 and 19 (W-0782, W-0784): a guest-call link opens the guest join page, not the
+     * account door. Nothing is stashed for a sign-up and no use of the link is spent.
+     */
+    public function test_a_guest_call_link_opens_the_guest_join_page(): void
+    {
+        $this->onLivePg(function () {
+            $owner = $this->aUser('Room Owner');
+            $space = $this->aPrivateRoom($owner, 'Family call');
+
+            [$plain, $invite] = app(\App\Services\Rooms\GuestCalls::class)->mintLink($owner, 'private', (string) $space->id, '24h', false);
+
+            $this->assertSame(Invite::KIND_GUEST_CALL, $invite->kind);
+            $this->assertTrue((bool) $invite->destination['admit_each'], 'A private room admits each guest.');
+
+            $this->get('/i/'.$plain)
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('Invite/GuestJoin')
+                    ->where('mode', 'link')
+                    ->where('join_url', '/i/'.$plain.'/guest')
+                    ->where('inviter', 'Room Owner')
+                    ->where('admit_each', true)
+                    ->where('room.title', 'Family call')
+                    ->where('room.private', true)
+                    ->where('public_meeting', false)
+                    ->where('signed_in', false));
+
+            $this->assertNull(session('pending_invite'));
+            $this->assertSame('/guest-call', session('url.intended'));
+            $this->assertSame(0, (int) $invite->fresh()->uses);
+        });
+    }
+
     // ── helpers (the InviteFlowTest live-pg posture) ──────────────────────────────────────
 
     private function aUser(string $name): User

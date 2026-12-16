@@ -179,6 +179,8 @@ class LiveRoomController extends Controller
                 'chamber'   => "/committees/{$committee->id}?".http_build_query(['meeting' => (string) $meeting->id]),
                 'commons'   => '/civic/commons/halls?jurisdiction='.$jurisdiction?->id,
             ],
+            // Setup flow 19 and 20 (W-0784, W-0785): the guest host panel and the walk-in button (G11).
+            'guestCall' => InstitutionRoomController::guestCallProps('committee', (string) $meeting->id, $viewer !== null, false),
         ]);
     }
 

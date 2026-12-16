@@ -19,7 +19,7 @@ function moduleOf(context, values) {
     }, { context });
 }
 
-async function fixture(t, { storage = {}, serverCall = null, session = null } = {}) {
+async function fixture(t, { storage = {}, serverCall = null, session = null, csrfReply = null } = {}) {
     const timers = [];
     let now = 1_000_000;
     const store = new Map(Object.entries(storage));
@@ -65,7 +65,7 @@ async function fixture(t, { storage = {}, serverCall = null, session = null } = 
     const mod = new vm.SourceTextModule(source, { context, identifier: 'callSession.js' });
     await mod.link(async (specifier) => {
         if (specifier === 'vue') return moduleOf(context, Vue);
-        if (specifier === '@/lib/csrf.js') return moduleOf(context, { csrfFetch: async (url, opts) => { puts.push({ url, opts }); return { ok: true, json: async () => ({}) }; } });
+        if (specifier === '@/lib/csrf.js') return moduleOf(context, { csrfFetch: async (url, opts) => { puts.push({ url, opts }); return csrfReply?.(url) ?? { ok: true, status: 200, json: async () => ({}) }; } });
         if (specifier === '@/lib/deviceIdentity.js') return moduleOf(context, { requestPrivateVoiceToken: async () => ({}) });
         if (specifier === '@/composables/useVoiceRoom.js') return moduleOf(context, { useVoiceRoom: () => voice, default: () => voice });
         throw new Error('unexpected import ' + specifier);
@@ -245,4 +245,47 @@ test('structure: the call lives in a detached scope, the dock plays the audio, t
         assert.match(src, /chat-key=/, page + ' tells the call which chat belongs to it');
     }
     for (const shell of ['Layouts/AppShellV2.vue']) assert.match(await read(shell), /<DockHost \/>/);
+});
+
+// ── Setup flow 19 (W-0784): a call guest with no account ────────────────────────────────────────
+const guestRoom = { mode: 'guest', room: 'guest:seat-1', jurisdictionId: '', pseudonym: '@guest-0123456789abcdef:guest.invalid', subjectUserId: 'seat-1', title: 'Council', href: '/guest-call', variant: 'legislature' };
+
+test('a guest call asks the seat for its pass, never the device-signed or member path', async (t) => {
+    const pass = { sfu_url: 'ws://x', token: 'tok', can_publish: true, sources: ['microphone', 'camera'] };
+    const f = await fixture(t, { csrfReply: (url) => (url === '/guest-call/token' ? { ok: true, status: 200, json: async () => pass } : null) });
+    await f.api.startCall(guestRoom);
+    await f.tick();
+    const args = f.voiceState.joins[0];
+    assert.equal(typeof args.tokenRequester, 'function', 'a guest call carries its own requester');
+    const got = await args.tokenRequester({ room: guestRoom.room });
+    assert.equal(got.token, 'tok');
+    assert.ok(f.puts.some((p) => p.url === '/guest-call/token' && p.opts.method === 'POST'), 'the pass comes from POST /guest-call/token');
+});
+
+test('a guest call keeps no server copy: no account, no /messenger/state', async (t) => {
+    const f = await fixture(t);
+    await f.api.startCall(guestRoom);
+    await f.tick();
+    await f.api.endCall();
+    assert.equal(f.puts.filter((p) => p.url === '/messenger/state').length, 0, 'nothing is written for a guest');
+    assert.equal(f.store.has('cga.call.session'), false, 'Leave forgets the guest call on this browser');
+});
+
+test('a removed, refused or ended guest gets a final refusal, not a retry', async (t) => {
+    const f = await fixture(t, { csrfReply: (url) => (url === '/guest-call/token' ? { ok: false, status: 403, json: async () => ({ error: 'The host ended your visit.' }) } : null) });
+    await f.api.startCall(guestRoom);
+    await f.tick();
+    await assert.rejects(() => f.voiceState.joins[0].tokenRequester({ room: guestRoom.room }), (e) => e.message === 'room_not_accessible' && e.response.status === 403);
+    f.voiceState.error.value = 'room_not_accessible';
+    f.voiceState.connectionState.value = 'error';
+    await f.tick();
+    assert.equal(f.api.phase.value, 'lost');
+    assert.equal(f.timers.filter((x) => x.live).length, 0);
+});
+
+test('a guest pass that finds no call server degrades like any other call (503)', async (t) => {
+    const f = await fixture(t, { csrfReply: () => ({ ok: false, status: 503, json: async () => ({}) }) });
+    await f.api.startCall(guestRoom);
+    await f.tick();
+    await assert.rejects(() => f.voiceState.joins[0].tokenRequester({}), (e) => e.response.status === 503);
 });

@@ -58,6 +58,10 @@ class InviteService
 
         $ttlDays = array_key_exists('ttl_days', $spec) ? $spec['ttl_days'] : self::DEFAULT_TTL_DAYS;
         $expiresAt = $ttlDays === null ? null : Carbon::now()->addDays((int) $ttlDays);
+        // Setup flow 17 (W-0782): a guest link lives for the life the host picked (this call, 24 hours, 7 days).
+        if ($kind === Invite::KIND_GUEST_CALL) {
+            $expiresAt = \App\Services\Rooms\GuestCalls::expiryFor((string) ($spec['life'] ?? 'call'));
+        }
 
         $maxUses = array_key_exists('max_uses', $spec) ? $spec['max_uses'] : null;
         if ($maxUses !== null) {
@@ -81,6 +85,12 @@ class InviteService
                 'space'           => $spec['space'] ?? null,
                 'space_id'        => $spec['space_id'] ?? null,
                 'household_id'    => $kind === Invite::KIND_HOUSEHOLD ? ($spec['household_id'] ?? null) : null,
+                // Setup flow 17 (W-0782): the room of a guest link, its life and the admit switch.
+                'room_kind'       => $kind === Invite::KIND_GUEST_CALL ? ($spec['room_kind'] ?? null) : null,
+                'room_id'         => $kind === Invite::KIND_GUEST_CALL ? ($spec['room_id'] ?? null) : null,
+                'life'            => $kind === Invite::KIND_GUEST_CALL ? (string) ($spec['life'] ?? 'call') : null,
+                'admit_each'      => $kind === Invite::KIND_GUEST_CALL ? (bool) ($spec['admit_each'] ?? false) : null,
+                'organization_id' => $kind === Invite::KIND_ORGANIZATION ? ($spec['organization_id'] ?? null) : null,
             ], static fn ($v) => $v !== null),
             'label'           => $spec['label'] ?? $label,
             'max_uses'        => $maxUses,
@@ -275,6 +285,9 @@ class InviteService
             Invite::KIND_HOUSEHOLD => $this->householdDestination($inviter, $spec),
             // relationship-roles lane (W-0492): the new person lands on their Relationships page.
             Invite::KIND_PERSON => ['/settings/relationships', (string) ($inviter->display_name ?: $inviter->name)],
+            // Setup flow 17 (W-0782): a guest link. The room rules decide who may make one and fix the admit switch.
+            Invite::KIND_GUEST_CALL => app(\App\Services\Rooms\GuestCalls::class)->destination($inviter, $spec),
+            Invite::KIND_ORGANIZATION => $this->organizationDestination($inviter, $spec),
             default => throw new InvalidArgumentException("Unsupported invite kind [{$kind}]."),
         };
     }
@@ -331,6 +344,22 @@ class InviteService
         }
 
         return ['/household', (string) DB::table('households')->where('id', $householdId)->value('name')];
+    }
+
+    /**
+     * An organization link. The organization lane owns the rule of who makes one
+     * (App\Services\Invites\OrganizationInvites::destination). Without that class no link is made.
+     *
+     * @return array{0:string,1:?string}
+     */
+    private function organizationDestination(User $inviter, array $spec): array
+    {
+        $class = 'App\\Services\\Invites\\OrganizationInvites';
+        if (class_exists($class) && method_exists($class, 'destination')) {
+            return app($class)->destination($inviter, $spec);
+        }
+
+        throw new InvalidArgumentException('Organization links are not available on this box yet.');
     }
 
     /** @return array{0:string,1:?string} */

@@ -6,7 +6,9 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import CivicFloor from '@/Components/Civic/Room/CivicFloor.vue';
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
-import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
+// Setup flow 19 (W-0784): 'Invite a guest' for a person in the room.
+import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
+import { isGuestIdentity, personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useLiveRoom } from '@/composables/useLiveRoom';
 import Btn from '@/Components/Ui/Btn.vue';
 // Lane translate-button (W-0694): the translate control under a message, and the privacy line.
@@ -24,6 +26,8 @@ const props = defineProps({
     voice: { type: Object, default: () => ({}) }, recordHref: String, roomHref: String, messagesHref: String,
     callAvailable: { type: Boolean, default: true },
     canJoin: { type: Boolean, default: true },
+    // Setup flow 19 and 20 (W-0784, W-0785): { kind, id, walkIn } — the guest host panel and the walk-in address (G11).
+    guestCall: { type: Object, default: null },
 });
 const { t } = useI18n();
 const text = (key, fallback) => t('c_rooms.' + key, fallback);
@@ -44,7 +48,7 @@ const witnessName = computed(() => props.activeWitness ? personLabel({ identity:
 const seating = computed(() => {
     const rows = props.roster.map(person => ({ ...person, display_name: props.displayNames[person.handle] || person.display_name }));
     for (const handle of [props.floorHolder, props.activeWitness].filter(Boolean)) {
-        if (!rows.some(person => person.handle === handle)) rows.push({ handle, display_name: props.displayNames[handle], role: 'guest' });
+        if (!rows.some(person => person.handle === handle)) rows.push({ handle, display_name: props.displayNames[handle], role: isGuestIdentity(handle) ? 'guest' : 'visitor' });
     }
     return rows;
 });
@@ -67,7 +71,13 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
             <Link :href="recordHref" class="btn">{{ text('official_workspace', 'Open official workspace') }}</Link>
             <Link v-if="jurisdiction" :href="'/jurisdictions/' + jurisdiction.slug" class="btn">{{ jurisdiction.name }}</Link>
         </nav>
-        <p v-if="!voice.myUserId" class="room-note">{{ text('sign_in_to_join', 'You can explore this public room. Sign in to join its voice and video conversation.') }} <Link href="/login">{{ text('sign_in', 'Sign in') }}</Link></p>
+        <p v-if="!voice.myUserId" class="room-note">{{ text('sign_in_to_join', 'You can explore this public room. Sign in to join its voice and video conversation.') }} <Link v-if="!guestCall?.walkIn" href="/login">{{ text('sign_in', 'Sign in') }}</Link></p>
+        <!-- Setup flow 20 (W-0785, G11): with the owner's switch on, a person with no account walks in as a guest. -->
+        <div v-if="!voice.myUserId && guestCall?.walkIn" class="room-links">
+            <Link :href="guestCall.walkIn" class="btn btn--primary">{{ t('c_guestcall.walk_in') }}</Link>
+            <Link href="/login" class="btn">{{ text('sign_in', 'Sign in') }}</Link>
+        </div>
+        <GuestHostPanel v-if="voice.myUserId && mayJoin && guestCall" :kind="guestCall.kind" :id="guestCall.id" />
         <p v-if="voice.myUserId" class="room-note"><Link href="/people">{{ text('edit_public_profile', 'Edit public profile') }}</Link> · {{ text('public_name_hint', 'Choose the public name other people see in rooms.') }}</p>
         <p v-if="private && !callAvailable" class="room-note" role="status">{{ text('institution.no_live_call', 'No call is live in this room right now.') }}</p>
         <p v-if="canJoin === false" class="room-note" role="status">{{ text('institution.read_only_public_body', 'This is a public body. Its meeting is readable by every resident; joining the call and the floor belong to its seated members.') }}</p>

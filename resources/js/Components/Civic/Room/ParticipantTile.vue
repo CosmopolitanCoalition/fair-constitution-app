@@ -14,7 +14,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MicOff, ScreenShare } from 'lucide-vue-next';
 import Avatar from '@/Components/Ui/Avatar.vue';
-import { personInitials, personLabel } from './roomPresentation.js';
+import { isGuestIdentity, personInitials, personLabel } from './roomPresentation.js';
 
 const props = defineProps({
     identity: { type: String, required: true }, // @u-<handle>:domain
@@ -37,6 +37,8 @@ const text = (key, fallback) => t('c_rooms.' + key, fallback);
 let boundVideo = null;
 
 const label = computed(() => personLabel(props));
+// Setup flow 19 (W-0784): a call guest with no account carries a 'Guest' tag beside the name.
+const guest = computed(() => isGuestIdentity(props.identity));
 const initials = computed(() => personInitials(props));
 const muted = () => props.audioTrack === null || props.audioTrack?.isMuted;
 
@@ -72,6 +74,7 @@ onBeforeUnmount(() => {
             <ScreenShare v-if="presenting" :size="14" class="shrink-0 opacity-90" :aria-label="text('screen_share', 'Screen share')" />
             <MicOff v-else-if="muted()" :size="14" class="shrink-0 opacity-90" :aria-label="text('muted', 'Muted')" />
             <span class="truncate" :title="label">{{ label }}{{ presenting ? ' · ' + text('screen', 'screen') : '' }}</span>
+            <span v-if="guest" class="rounded bg-white/20 px-1 text-[10px] uppercase tracking-wide">{{ t('c_guestcall.tag_guest') }}</span>
             <span v-if="isLocal" class="ml-auto rounded bg-white/20 px-1 text-[10px] uppercase tracking-wide">{{ text('you', 'you') }}</span>
         </div>
     </div>
