@@ -54,8 +54,9 @@ class MapSourcesController extends Controller
      */
     public function baselineStart(Request $request, BaselineFetch $fetch): JsonResponse
     {
-        $data = $request->validate(['server_id' => ['required', 'uuid']]);
-        $result = $fetch->start($request->user(), $data['server_id']);
+        // No node is needed when the files are here already: the load starts again from them.
+        $data = $request->validate(['server_id' => ['nullable', 'uuid']]);
+        $result = $fetch->start($request->user(), (string) ($data['server_id'] ?? ''));
 
         return response()->json($result, $this->status($result));
     }

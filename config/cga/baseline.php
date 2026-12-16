@@ -17,10 +17,18 @@
 | the same folder on the host and in the app container, so a relative path names
 | the same files for the host step and for the app. The folder is kept out of git.
 |
+| CGA_BASELINE_DIR must be one folder under storage/app (storage/app/<name>, the name
+| in lower-case letters, digits, - and _). The host step (scripts/ops/bundle_supervisor.py)
+| takes only that form, so the app takes only that form too: both then read the same
+| folder. Any other value gives the default, storage/app/baseline. An absolute path
+| would name different folders on the host and in the app container.
+|
 */
 
+$baselineDir = rtrim(trim((string) env('CGA_BASELINE_DIR', '')), '/');
+
 return [
-    'dir' => env('CGA_BASELINE_DIR', 'storage/app/baseline'),
+    'dir' => preg_match('#^storage/app/[a-z0-9_-]{1,40}$#', $baselineDir) === 1 ? $baselineDir : 'storage/app/baseline',
 
     // The largest page of one file this node serves or asks for, in bytes. Empty = derived
     // from the memory limit of this container (BaselineFiles::pageBytes).

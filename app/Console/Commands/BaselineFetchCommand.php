@@ -14,7 +14,7 @@ use Illuminate\Console\Command;
 class BaselineFetchCommand extends Command
 {
     protected $signature = 'baseline:fetch
-        {server_id? : The node to fetch from}
+        {server_id? : The node to fetch from. Leave it out to start a stopped or failed load again}
         {--queue : Run the steps on the queue}
         {--stop : Stop the running fetch or load}';
 
@@ -29,7 +29,8 @@ class BaselineFetchCommand extends Command
             return self::SUCCESS;
         }
         $serverId = (string) ($this->argument('server_id') ?? '');
-        if ($serverId === '') {
+        // Without a node, only a load of the files already here starts again.
+        if ($serverId === '' && ! $fetch->loadResumable()) {
             $this->error(__('Name the node to fetch from.'));
 
             return self::FAILURE;

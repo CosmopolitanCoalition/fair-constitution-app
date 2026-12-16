@@ -400,11 +400,16 @@ class BaselineLoadTest(unittest.TestCase):
     def test_the_folder_must_be_under_storage_app(self):
         old = os.environ.get("CGA_BASELINE_DIR")
         try:
-            for bad in ("/etc", "../x", "storage/app/../../etc", "storage/app/a b", "storage/app/x;rm"):
+            # The same rule as config/cga/baseline.php; a value not taken is named on stderr.
+            for bad in ("/etc", "/srv/wos/baseline", "../x", "storage/app/../../etc", "storage/app/a b", "storage/app/x;rm", "storage/app/a/b"):
                 os.environ["CGA_BASELINE_DIR"] = bad
-                self.assertEqual(bs.baseline_folder(), "storage/app/baseline", bad)
+                folder, _, err = quiet(bs.baseline_folder)
+                self.assertEqual(folder, "storage/app/baseline", bad)
+                self.assertIn("[WARN] CGA_BASELINE_DIR", err, bad)
             os.environ["CGA_BASELINE_DIR"] = "storage/app/map-baseline"
-            self.assertEqual(bs.baseline_folder(), "storage/app/map-baseline")
+            folder, _, err = quiet(bs.baseline_folder)
+            self.assertEqual(folder, "storage/app/map-baseline")
+            self.assertEqual(err, "")
         finally:
             if old is None:
                 os.environ.pop("CGA_BASELINE_DIR", None)

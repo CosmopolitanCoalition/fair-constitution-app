@@ -548,4 +548,118 @@ class BaselineFetchTest extends TestCase
         $this->assertSame('already_here', app(BaselineFetch::class)->start($op, $oak['server_id'])['reason']);
         $this->assertTrue(app(MapSources::class)->loaded());
     }
+
+    public function test_a_stopped_or_failed_load_starts_again_after_its_first_tables_hold_rows(): void
+    {
+        Queue::fake();
+        $op = $this->person('op@example.test', true);
+        $oak = $this->node('Oak');
+        $this->link($op, $oak);
+        $this->serveNodes();
+        $fetch = app(BaselineFetch::class);
+        $load = app(BaselineLoad::class);
+        $id = $fetch->start($op, $oak['server_id'])['fetch']['id'];
+        $this->assertSame('fetched', $this->runSteps($id)['state']);
+        $this->assertFalse($fetch->loadResumable());
+
+        // The host step claims the load. Table 01 (jurisdictions) is in, so the box holds a country row.
+        $this->assertSame($id, $load->claim()['id']);
+        DB::table('jurisdictions')->insert(['id' => (string) Str::uuid(), 'name' => 'Country', 'adm_level' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertTrue(app(MapSources::class)->loaded());
+        // While it loads, a start is refused as busy, and the page offers no new start.
+        $this->assertSame('busy', $fetch->start($op, '')['reason']);
+        $this->assertFalse($fetch->state()['resumable']);
+
+        // 1. The operator stops the load. A new start goes on from the files here. No node is asked.
+        $fetch->stop($op);
+        $this->assertTrue($fetch->state()['resumable']);
+        $this->asked = [];
+        $again = $this->actingAs($op)->postJson('/settings/map-sources/baseline/start', [])->assertOk()
+            ->assertJsonPath('fetch.state', 'fetched')->assertJsonPath('fetch.source_node.server_id', $oak['server_id'])
+            ->assertJsonPath('fetch.source_node.name', 'Oak');
+        $this->assertSame([], $this->asked);
+
+        // 2. The load fails (exit 4, an index failure, a count mismatch). The command starts it again, with no node named.
+        $second = $again->json('fetch.id');
+        $this->assertSame($second, $load->claim()['id']);
+        $this->assertNull($load->report($second, false, 'exit 4: LOAD NOT CLEAN'));
+        $this->assertSame('load_failed', $fetch->find($second)['error']);
+        $this->artisan('baseline:fetch')->assertExitCode(0);
+        $third = $fetch->running();
+        $this->assertSame('fetched', $third['state']);
+
+        // 3. A stop before the host step claims the run keeps the load resumable.
+        $fetch->stop($op);
+        $this->assertTrue($fetch->loadResumable());
+
+        // 4. A run left in `loading` after the host step restarted is never claimed again. Stop, then start.
+        $fourth = $fetch->start($op, '')['fetch']['id'];
+        $this->assertSame($fourth, $load->claim()['id']);
+        $this->assertNull($load->claim());
+        $this->assertSame('busy', $fetch->start($op, '')['reason']);
+        $fetch->stop($op);
+        $fifth = $fetch->start($op, '');
+        $this->assertTrue($fifth['ok']);
+        $this->assertSame($fifth['fetch']['id'], $load->claim()['id']);
+
+        // 5. Once a run of these files is loaded, the box holds its map: no new start.
+        $accept = \Mockery::mock(MapAcceptanceService::class);
+        $accept->shouldReceive('accept')->andReturn(new MapAcceptanceResult(MapAcceptanceResult::ACCEPTED));
+        $this->app->instance(MapAcceptanceService::class, $accept);
+        $audit = \Mockery::mock(AuditService::class);
+        $audit->shouldReceive('append')->andReturn(new AuditEntry);
+        $this->app->instance(AuditService::class, $audit);
+        $this->assertNull($load->report($fifth['fetch']['id'], true, 'Loaded.'));
+        $this->assertSame('already_here', $fetch->start($op, '')['reason']);
+        $this->assertFalse($fetch->state()['resumable']);
+        $this->artisan('baseline:fetch')->assertExitCode(1);
+    }
+
+    public function test_a_box_that_holds_a_map_from_elsewhere_is_never_loaded_into(): void
+    {
+        Queue::fake();
+        $op = $this->person('op@example.test', true);
+        $oak = $this->node('Oak');
+        $this->link($op, $oak);
+        $this->serveNodes();
+        $id = app(BaselineFetch::class)->start($op, $oak['server_id'])['fetch']['id'];
+        $this->assertSame('fetched', $this->runSteps($id)['state']);
+        // The files are here, but no load of them was ever claimed, and the box holds a map.
+        app(BaselineFetch::class)->stop($op);
+        DB::table('jurisdictions')->insert(['id' => (string) Str::uuid(), 'name' => 'Country', 'adm_level' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertFalse(app(BaselineFetch::class)->loadResumable());
+        $this->assertSame('already_here', app(BaselineFetch::class)->start($op, '')['reason']);
+        $this->assertSame('already_here', app(BaselineFetch::class)->start($op, $oak['server_id'])['reason']);
+    }
+
+    public function test_the_baseline_folder_setting_takes_only_one_folder_under_storage_app(): void
+    {
+        $read = function (?string $value): string {
+            $old = $_SERVER['CGA_BASELINE_DIR'] ?? null;
+            $oldEnv = $_ENV['CGA_BASELINE_DIR'] ?? null;
+            if ($value === null) {
+                unset($_SERVER['CGA_BASELINE_DIR'], $_ENV['CGA_BASELINE_DIR']);
+            } else {
+                $_SERVER['CGA_BASELINE_DIR'] = $_ENV['CGA_BASELINE_DIR'] = $value;
+            }
+            try {
+                return (require base_path('config/cga/baseline.php'))['dir'];
+            } finally {
+                unset($_SERVER['CGA_BASELINE_DIR'], $_ENV['CGA_BASELINE_DIR']);
+                if ($old !== null) {
+                    $_SERVER['CGA_BASELINE_DIR'] = $old;
+                }
+                if ($oldEnv !== null) {
+                    $_ENV['CGA_BASELINE_DIR'] = $oldEnv;
+                }
+            }
+        };
+        // The same rule as scripts/ops/bundle_supervisor.py baseline_folder().
+        foreach (['/etc', '/srv/wos/baseline', 'C:/baseline', '../x', 'storage/app/../../etc', 'storage/app/a b', 'storage/app/x;rm', 'storage/app/a/b', 'baseline'] as $bad) {
+            $this->assertSame('storage/app/baseline', $read($bad), $bad);
+        }
+        $this->assertSame('storage/app/map-baseline', $read('storage/app/map-baseline'));
+        $this->assertSame('storage/app/map-baseline', $read('storage/app/map-baseline/'));
+        $this->assertSame('storage/app/baseline', $read(null));
+    }
 }

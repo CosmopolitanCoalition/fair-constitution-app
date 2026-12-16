@@ -95,7 +95,16 @@ async function stopBaseline() {
 
 const mb = n => Math.round((n || 0) / 1048576).toLocaleString();
 const eta = s => (s >= 3600 ? t('c_mapserve.eta_hours', { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) }) : t('c_mapserve.eta_minutes', { m: Math.max(1, Math.round(s / 60)) }));
-const canFetchFrom = n => canCopy.value && !here.value.loaded && !baselineRunning.value && (n.baseline_files || (n.serve_from || []).length > 0);
+// A stopped or failed load of the files here can start again, even after its first tables hold rows.
+const canResumeLoad = computed(() => canCopy.value && !baselineRunning.value && !!baseline.value?.resumable);
+const canFetchFrom = n => canCopy.value && (!here.value.loaded || canResumeLoad.value) && !baselineRunning.value && (n.baseline_files || (n.serve_from || []).length > 0);
+
+async function resumeLoad() {
+    const j = await post('/settings/map-sources/baseline/start', { server_id: baseline.value?.source_node?.server_id || null }, 'bl-resume');
+    if (j?.ok) notice.value = t('c_mapserve.resumed');
+    else if (j?.reason) error.value = t(`c_mapserve.reason_${j.reason}`, t('c_mapserve.reason_other'));
+    await loadState();
+}
 
 // A copy starts on a box with no map. A copy that did not finish goes on from the same node.
 const isResume = n => !!here.value?.resume_from && String(here.value.resume_from).toLowerCase() === String(n.server_id).toLowerCase();
@@ -182,6 +191,7 @@ const tableRows = r => Object.entries(r.tables || {});
                     <li v-for="h in baseline.link_first" :key="h.server_id">{{ t('c_mapserve.link_first', { url: h.url }) }}</li>
                 </ul>
                 <Btn v-if="canCopy && baselineRunning" variant="secondary" @click="stopBaseline">{{ t('c_mapserve.stop') }}</Btn>
+                <Btn v-if="canResumeLoad" :disabled="busy !== ''" @click="resumeLoad">{{ t('c_mapserve.resume') }}</Btn>
             </div>
 
             <h4 id="msr-official">{{ t('c_personal.msr_step_official') }}</h4>

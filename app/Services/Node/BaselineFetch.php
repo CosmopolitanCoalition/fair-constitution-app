@@ -70,6 +70,8 @@ class BaselineFetch
      * Starts a fetch from one linked node. `reason` names a refusal: `not_operator`, `not_ready`,
      * `busy`, `already_here`, `not_linked`, `silent`, `no_files`, `link_first`
      * or `list_failed`. With $queue the first step is queued; without it the caller runs the steps.
+     * When the files are here already, no node is asked and $serverId may be empty: the run goes
+     * to the load. This is also how a stopped or failed load starts again (loadResumable).
      *
      * @return array{ok: bool, reason: string|null, fetch: array<string, mixed>|null}
      */
@@ -88,14 +90,21 @@ class BaselineFetch
         if ($running !== null) {
             return $no('busy', $running);
         }
-        if (app(MapSources::class)->loaded()) {
+        // A load that started and did not finish has put rows in the first tables. The box then
+        // holds a country row, but its map is not whole: that load goes on.
+        if (app(MapSources::class)->loaded() && ! $this->loadResumable()) {
             return $no('already_here');
         }
         $summary = app(BaselineFiles::class)->summary();
         if ($summary !== null) {
             // The files are here already (a fetch finished and its load did not). No node is
             // asked: the run goes straight to the load, which resumes from its own marks.
-            $id = $this->insert($by, Str::isUuid($serverId) ? $serverId : null, null, self::FETCHED, [
+            $last = DB::table(self::TABLE)->orderByDesc('created_at')->first();
+            if (! Str::isUuid($serverId) && $last !== null && $last->server_id !== null) {
+                $serverId = strtolower((string) $last->server_id);
+            }
+            $name = $last !== null && strtolower((string) $last->server_id) === $serverId ? $last->node_name : null;
+            $id = $this->insert($by, Str::isUuid($serverId) ? $serverId : null, $name, self::FETCHED, [
                 'manifest_sha256' => $summary['manifest_sha256'], 'commit' => $summary['commit'],
                 'files_total' => $summary['files'], 'files_done' => $summary['files'],
                 'bytes_total' => $summary['bytes'], 'bytes_done' => $summary['bytes'], 'fetched_at' => now(),
@@ -325,7 +334,8 @@ class BaselineFetch
     {
         $row = self::available() ? DB::table(self::TABLE)->orderByDesc('created_at')->first() : null;
         if ($row !== null) {
-            return $this->shape($row);
+            // `resumable`: a stopped or failed load of the files here can start again.
+            return $this->shape($row) + ['resumable' => $this->loadResumable()];
         }
         $summary = app(BaselineFiles::class)->summary();
         $state = $summary === null ? 'absent' : (app(MapSources::class)->loaded() ? self::LOADED : self::FETCHED);
@@ -335,8 +345,34 @@ class BaselineFetch
             'files_total' => $summary['files'] ?? 0, 'files_done' => $summary['files'] ?? 0,
             'bytes_total' => $summary['bytes'] ?? 0, 'bytes_done' => $summary['bytes'] ?? 0,
             'started_at' => null, 'eta_seconds' => null, 'source_node' => null, 'error' => null, 'error_file' => null,
-            'link_first' => [], 'manifest_sha256' => $summary['manifest_sha256'] ?? null, 'load' => null,
+            'link_first' => [], 'manifest_sha256' => $summary['manifest_sha256'] ?? null, 'load' => null, 'resumable' => false,
         ];
+    }
+
+    /**
+     * True when a load of the files here started and did not finish: a run of this manifest was
+     * claimed by the host step, no run of it is loaded, and no run goes now. A stopped or failed
+     * load, or one left in `loading` and then stopped, can then start again from the files here.
+     * A map that came from anywhere else never counts: no run of these files was ever claimed.
+     */
+    public function loadResumable(): bool
+    {
+        if (! self::available()) {
+            return false;
+        }
+        $summary = app(BaselineFiles::class)->summary();
+        if ($summary === null) {
+            return false;
+        }
+        $sha = (string) $summary['manifest_sha256'];
+        $last = DB::table(self::TABLE)->orderByDesc('created_at')->first();
+        if ($last === null || $last->state !== self::FAILED) {
+            return false;
+        }
+        $runs = DB::table(self::TABLE)->where('manifest_sha256', $sha);
+
+        return (clone $runs)->whereNotNull('load_claimed_at')->exists()
+            && ! (clone $runs)->where('state', self::LOADED)->exists();
     }
 
     /** @return array<string, mixed>|null the running fetch, or null */

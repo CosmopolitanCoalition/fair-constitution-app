@@ -4,6 +4,8 @@
   "started": "The fetch of the map files from {node} started.",
   "stopped": "Stopped. The files already here stay.",
   "stop": "Stop",
+  "resume": "Go on with the load",
+  "resumed": "The load goes on from the files already here.",
   "state_listed": "The list of map files arrived from {node}.",
   "state_fetching": "Fetching the map files from {node}.",
   "state_fetched": "Every map file is here and checked. The host step loads them next.",
@@ -34,7 +36,7 @@
   "reason_manifest_missing": "The list of map files on this box is missing or changed.",
   "reason_disk": "A file could not be written on this box.",
   "reason_step_failed": "A step of the fetch failed. Start it again to go on.",
-  "reason_load_failed": "The load did not finish. The log of the load names the reason.",
+  "reason_load_failed": "The load did not finish. The log of the load names the reason. A new start goes on from the tables already loaded.",
   "reason_load_checksum": "A file did not match the list, so nothing was loaded.",
   "reason_accept_failed": "The map loaded, but it was not marked as accepted.",
   "reason_other": "Something went wrong."

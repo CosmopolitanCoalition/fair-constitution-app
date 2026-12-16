@@ -116,9 +116,16 @@ def prefix() -> str:
 
 def baseline_folder() -> str:
     """The baseline folder, relative to the application folder. Only a folder under storage/app is
-    taken from the settings; any other value gives the default."""
-    value = env_value("CGA_BASELINE_DIR").rstrip("/")
-    return value if FOLDER.match(value) else BASELINE_DEFAULT_FOLDER
+    taken from the settings; any other value gives the default. config/cga/baseline.php applies
+    the same rule, so the app and this step read the same folder. A value that is not taken is
+    named on stderr."""
+    value = env_value("CGA_BASELINE_DIR").strip().rstrip("/")
+    if FOLDER.match(value):
+        return value
+    if value:
+        print(f"[WARN] CGA_BASELINE_DIR {value[:80]!r} is not one folder under storage/app; "
+              f"the app and this step both use {BASELINE_DEFAULT_FOLDER}", file=sys.stderr)
+    return BASELINE_DEFAULT_FOLDER
 
 
 def baseline_environment() -> dict:

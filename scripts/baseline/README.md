@@ -34,7 +34,10 @@ Both programs take the folder and the container names from the environment. The 
 
 The app reads the same folder from `CGA_BASELINE_DIR` (config `cga.baseline.dir`, default `storage/app/baseline`,
 relative to the application folder). The application folder is the same folder on the host and in the app
-container, so a relative path names the same files for both. The folder is kept out of git.
+container, so a relative path names the same files for both. The folder is kept out of git. For the app and the
+host step, `CGA_BASELINE_DIR` must be one folder under `storage/app` (`storage/app/<name>`, the name in lower-case
+letters, digits, `-` and `_`). Any other value gives `storage/app/baseline` in both, and the host step names the
+value it did not take.
 
 ## The load checks every file first
 
@@ -68,6 +71,11 @@ The load is the fixed host action `baseline_load` of `scripts/ops/bundle_supervi
 `load_baseline.sh` with `FRESH=1` on the baseline folder, ends the program when the operator stops the run, and
 reports back. When the load ends well the map is accepted (manual mode, the same as a restore) and one audit
 entry `baseline.loaded` names the manifest sha256.
+
+A load that was stopped or failed starts again from the files already here and from its own marks, also after
+its first tables hold rows: the "Go on with the load" button on the page, or
+`php artisan baseline:fetch` with no node. A load left in `loading` (for example after the host step restarted)
+is stopped first, then started again.
 
 On a node whose baseline was exported to `$HOME/statecraft-baseline/out`, the files are served once that folder
 is moved or copied to `<application folder>/storage/app/baseline/out`, or once the export runs with
