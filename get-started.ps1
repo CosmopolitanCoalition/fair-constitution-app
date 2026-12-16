@@ -11,7 +11,12 @@ param(
     # Start without checking for a code update. A box that takes code only on
     # the desk's word (GOOD TO PULL) sets CGA_NO_PULL=1 in .env once, or in the
     # shell; every run then skips the update check. -Rederive skips it always.
-    [switch]$NoPull
+    [switch]$NoPull,
+    # The light install for a small computer (the same choice as get-started.sh --light): the
+    # prebuilt image and interface of a release, nothing built. Needs bash (Git for Windows).
+    [switch]$Light,
+    # The full install, even on a small computer (get-started.sh --full).
+    [switch]$Full
 )
 
 # Cosmopolitan Governance App - get started (Windows 10/11)
@@ -29,6 +34,12 @@ param(
 # Or, if you already downloaded the code, run it from inside that folder:
 #   .\get-started.ps1              (first run, or normal start)
 #   .\get-started.ps1 -Reconfigure (accepted for older guides; the map-data question is gone)
+#   .\get-started.ps1 -Light       (the light install: prebuilt image and interface, nothing built)
+#   .\get-started.ps1 -Full        (the full install, even on a small computer)
+#
+# A FIRST install on a computer below the full set's memory need chooses the light install by
+# itself (the rule of scripts/install/light_lib.sh, cga_install_mode). When no release is
+# published, it takes the full install and says so. An installed box keeps its kind.
 #
 # Works in stock Windows PowerShell 5.1 and PowerShell 7. To point the app at a
 # map-data folder (automation), set $env:CGA_ARCHIVE_PATH before running.
@@ -157,10 +168,14 @@ function Configure-MapData([bool]$firstRun) {
 
 # -- 1. Is Docker installed and running? -------------------------------------
 Say '[1/5] Checking Docker...'
+# Docker is missing (setup flow W-0770): the guide names the way for Windows, and for a box with
+# no internet. The text is the S0_0_ text of scripts/install/setup_text.env.
+$DockerGuide = 'https://github.com/CosmopolitanCoalition/fair-constitution-app/blob/main/docs/guides/install/docker.md'
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    throw ('Docker is not installed. Install Docker Desktop from ' +
-        'https://www.docker.com/products/docker-desktop/ , open it, wait until it says ' +
-        '"Engine running", then run this again.')
+    Say 'Docker is not installed.'
+    Say "How to install Docker: $DockerGuide"
+    Say 'Run this script again when Docker is installed.'
+    exit 1
 }
 cmd /c "docker info >nul 2>&1"
 if ($LASTEXITCODE -ne 0) {
@@ -275,6 +290,63 @@ if ($firstRun) {
     Say '[3/5] Created your settings file (.env) from the defaults.'
 } else {
     Say '[3/5] Keeping your existing settings file (.env).'
+}
+
+# A blank setting gets a value chosen on this box (setup flow W-0770, the same as get-started.sh).
+# A value that is already set is never changed: the database password is fixed when the database
+# is first made, and the app key encrypts stored secrets. A comment after the = is not a value.
+function Test-EnvBlank([string]$key) {
+    return ((Get-EnvValue $key) -replace '#.*$', '').Trim() -eq ''
+}
+function New-RandomBytes([int]$count) {
+    $bytes = New-Object byte[] $count
+    $rng = New-Object System.Security.Cryptography.RNGCryptoServiceProvider
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    return ,$bytes
+}
+if (Test-EnvBlank 'DB_PASSWORD') {
+    $dbPassword = -join ((New-RandomBytes 24) | ForEach-Object { $_.ToString('x2') })
+    Set-EnvValue 'DB_PASSWORD' $dbPassword
+    Say '      Chose a random database password (DB_PASSWORD in .env).'
+}
+if (Test-EnvBlank 'APP_KEY') {
+    Set-EnvValue 'APP_KEY' ('base64:' + [Convert]::ToBase64String((New-RandomBytes 32)))
+    Say "      Made this node's own app key (APP_KEY in .env)."
+}
+
+# The addresses of the setup page (W-0770): this machine, and one address for each network this
+# computer is on, for another device on that network. CGA_LAN_URL (no path) is the address of the
+# network that holds the route to the internet. It is written on every run, so a new address from
+# the router reaches the app (config('cga.lan_url')).
+$port = 8080
+$portValue = ((Get-EnvValue 'NGINX_HOST_PORT') -replace '#.*$', '').Trim()
+if ($portValue -match '(\d+)$') { $port = [int]$Matches[1] }
+$url = "http://localhost:$port/setup"
+$lanIps = @()
+try {
+    $routeIf = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction Stop |
+        Sort-Object { $_.RouteMetric + $_.InterfaceMetric } | ForEach-Object { $_.InterfaceIndex })
+    $addrs = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction Stop | Where-Object {
+        $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and
+        $_.InterfaceAlias -notlike 'vEthernet*' -and $_.InterfaceAlias -notlike '*WSL*' -and
+        $_.InterfaceAlias -notlike '*Loopback*'
+    })
+    # The network with the route to the internet first, then the others; one address per network.
+    $ordered = @($addrs | Sort-Object { $i = [array]::IndexOf($routeIf, $_.InterfaceIndex); if ($i -lt 0) { 999 } else { $i } })
+    $seen = @{}
+    foreach ($a in $ordered) {
+        if (-not $seen.ContainsKey($a.InterfaceIndex)) { $seen[$a.InterfaceIndex] = $true; $lanIps += $a.IPAddress }
+    }
+} catch {
+    try {
+        $lanIps = @([System.Net.Dns]::GetHostAddresses([System.Net.Dns]::GetHostName()) |
+            Where-Object { $_.AddressFamily -eq 'InterNetwork' -and $_.ToString() -notlike '127.*' -and $_.ToString() -notlike '169.254.*' } |
+            ForEach-Object { $_.ToString() })
+    } catch { $lanIps = @() }
+}
+$lanUrls = @($lanIps | ForEach-Object { "http://${_}:$port/setup" })
+if ($lanIps.Count -gt 0) {
+    Set-EnvValue 'CGA_LAN_URL' "http://$($lanIps[0]):$port"
 }
 
 # Host-derived memory posture (operator ruling 2026-08-02: never hard-code
@@ -526,6 +598,98 @@ if ($Rederive) {
     exit 0
 }
 
+# -- Light install (the same choice as scripts/install/light_lib.sh, cga_install_mode) ---------
+# -Light / -Full decide. A box that was installed light stays light; any other installed box
+# stays full. A FIRST install compares the memory Docker sees with the memory the full service set
+# needs at rest, over the budget share (HOST_BUDGET_PCT, default 80). CGA_INSTALL_MODE=light|full
+# in the environment overrides the choice, as in light_lib.sh.
+function Get-FullNeedMb([int]$hostMb, [int]$sups, [int]$bg) {
+    $master = [int][math]::Max(64, [math]::Min(256, [math]::Floor($hostMb * 16 / 1024)))
+    $needHorizon = $master + ($sups + 2 * $sups - 1) * 64 + 2 * (256 - 64)
+    $needScheduler = 128 + ($bg + 1) * 96
+    return 1024 + $needHorizon + 128 + 96 + 256 + 480 + 160 + $needScheduler + 128 + 32
+}
+function Get-InstallKind {
+    if ($Light) { return 'light' }
+    if ($Full) { return 'full' }
+    if ((Get-EnvValue 'CGA_INSTALL_PROFILE') -eq 'light') { return 'light' }
+    if (-not $firstRun) { return 'full' }
+    if ($env:CGA_INSTALL_MODE -in @('light', 'full')) { return $env:CGA_INSTALL_MODE }
+    $hostMb = 0
+    try { $hostMb = [int]([math]::Floor([long](& docker info --format '{{.MemTotal}}' 2>$null) / 1MB)) } catch { }
+    if ($hostMb -le 0) { return 'full' }
+    $pct = 80
+    $p = Get-EnvValue 'HOST_BUDGET_PCT'
+    if ($p -match '^\d+$') { $pct = [int]$p }
+    $sups = (Select-String -Path 'config/horizon.php' -Pattern "^        'supervisor-[a-z0-9-]+' => \[" -ErrorAction SilentlyContinue | Measure-Object).Count
+    if ($sups -lt 1) { $sups = 6 }
+    $bg = (Select-String -Path 'routes/console.php' -Pattern '->runInBackground\(\)' -ErrorAction SilentlyContinue | Measure-Object).Count
+    if ($bg -lt 1) { $bg = 30 }
+    $bound = [int][math]::Floor((Get-FullNeedMb $hostMb $sups $bg) * 100 / $pct)
+    if ($hostMb -lt $bound) { return 'light' }
+    return 'full'
+}
+$installKind = Get-InstallKind
+# The light install needs a published release. A first install that chose light by itself and
+# finds no release takes the full install, built on this computer (as get-started.sh does).
+if ($installKind -eq 'light' -and -not $Light -and -not $env:CGA_VERSION -and (Get-EnvValue 'CGA_VERSION') -eq '') {
+    $relBase = if ($env:CGA_RELEASE_BASE) { $env:CGA_RELEASE_BASE } else { "https://github.com/$Repo/releases" }
+    $relFound = $true
+    try {
+        Invoke-WebRequest -UseBasicParsing -Method Head -Uri "$relBase/latest/download/VERSION" -TimeoutSec 30 | Out-Null
+    } catch {
+        $code = 0
+        try { $code = [int]$_.Exception.Response.StatusCode } catch { }
+        if ($code -eq 404) { $relFound = $false }
+    }
+    if (-not $relFound) {
+        Say '      This computer is below the full set''s planned memory, and no prebuilt release is published yet.'
+        Say '      It gets the full install, built here. The first start takes longer.'
+        $installKind = 'full'
+    }
+}
+# The light installer is a bash script, run by the bash of Git for Windows. The name bash alone
+# finds the WSL launcher in System32 first, so the path is found from git, or from the usual
+# install folders. A bash under System32 or WindowsApps is never used.
+function Find-GitBash {
+    $candidates = @()
+    $git = Get-Command git -ErrorAction SilentlyContinue
+    if ($git) {
+        # ...\Git\cmd\git.exe or ...\Git\bin\git.exe or ...\Git\mingw64\bin\git.exe
+        $dir = Split-Path -Parent $git.Source
+        foreach ($up in @($dir, (Split-Path -Parent $dir), (Split-Path -Parent (Split-Path -Parent $dir)))) {
+            if ($up) { $candidates += (Join-Path $up 'bin\bash.exe') }
+        }
+    }
+    foreach ($root in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA)) {
+        if ($root) {
+            $candidates += (Join-Path $root 'Git\bin\bash.exe')
+            $candidates += (Join-Path $root 'Programs\Git\bin\bash.exe')
+        }
+    }
+    foreach ($c in $candidates) {
+        if ($c -match '\\(System32|WindowsApps)\\') { continue }
+        if (Test-Path -LiteralPath $c -PathType Leaf) { return $c }
+    }
+    return $null
+}
+$gitBash = $null
+if ($installKind -eq 'light') { $gitBash = Find-GitBash }
+# Without the bash of Git for Windows this computer takes the full install.
+if ($installKind -eq 'light' -and -not $gitBash) {
+    Say '      The light install needs bash (Git for Windows), and it is not installed.'
+    Say '      This computer gets the full install, built here. The first start takes longer.'
+    $installKind = 'full'
+}
+if ($installKind -eq 'light') {
+    Say '[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here.'
+    Configure-MapData $firstRun
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    if ($lanIps.Count -gt 0) { $env:CGA_LAN_IP = $lanIps[0] }
+    try { & $gitBash scripts/install/light-install.sh } finally { $ErrorActionPreference = $prev }
+    exit $LASTEXITCODE
+}
+
 # -- 4. Configure the build-dependent settings (before the containers build) --
 Say '[4/5] Configuring...'
 Configure-MapData $firstRun
@@ -597,12 +761,7 @@ if ($updated) {
     Say 'Update applied.'
 }
 
-# Wait for the web page to answer, then open the browser.
-$port = 8080
-$portLine = Select-String -Path '.env' -Pattern '^\s*NGINX_HOST_PORT=(\d+)' | Select-Object -First 1
-if ($portLine) { $port = [int]$portLine.Matches[0].Groups[1].Value }
-$url = "http://localhost:$port/setup"
-
+# Wait for the web page to answer, then open the browser. $url and $lanUrls were set in step 3.
 Say "Waiting for $url to come up (this is the long part on a first run)..."
 $deadline = (Get-Date).AddMinutes(40)
 $up = $false
@@ -617,11 +776,13 @@ while ((Get-Date) -lt $deadline) {
 Write-Host ''
 
 if ($up) {
-    Say "Ready! Opening $url"
+    Say "Ready! Open $url"
+    foreach ($u in $lanUrls) { Say "From another device on this network: $u" }
     Start-Process $url
     Say 'The setup wizard in your browser takes it from here.'
 } else {
     Say "It's still building - that can be normal on a slower connection. Leave it running"
     Say "and open $url in your browser in a little while."
+    foreach ($u in $lanUrls) { Say "From another device on this network: $u" }
     Say '(To watch progress: docker compose logs -f --tail 20)'
 }

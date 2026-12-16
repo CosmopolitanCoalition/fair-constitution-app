@@ -39,6 +39,34 @@ done
 
 say()  { printf '%s\n' "$*"; }
 fail() { printf '\n%s\n' "$*" >&2; exit 1; }
+
+# The terminal text of the setup flow (W-0770): the same function as in get-started.sh.
+# txt KEY "fallback" prints the line KEY of setup_text.env, or the fallback when the file is
+# missing. {URL}, {LAN_URL} and {APP_DIR} are filled in from the variables of the same names.
+txt() {
+  local key="$1" text="$2" file="$HERE/setup_text.env" line
+  if [ -f "$file" ]; then
+    line="$(grep -m1 -E "^$key=" "$file" 2>/dev/null | tr -d '\r' || true)"
+    [ -n "$line" ] && text="${line#*=}"
+  fi
+  text="$(fill_in "$text" '{URL}' "${URL:-}")"
+  text="$(fill_in "$text" '{LAN_URL}' "${LAN_URL:-}")"
+  text="$(fill_in "$text" '{APP_DIR}' "${APP_DIR:-}")"
+  printf '%s' "$text"
+}
+# fill_in TEXT NAME VALUE prints TEXT with every NAME replaced by VALUE. It does not use the
+# ${text//NAME/VALUE} form: bash 3.2 (macOS) prints the quote marks of a quoted VALUE, and
+# bash 5.2 reads an & in an unquoted VALUE as the matched text.
+fill_in() {
+  local rest="$1" name="$2" value="$3" out="" head
+  while :; do
+    case "$rest" in *"$name"*) ;; *) break ;; esac
+    head=${rest%%"$name"*}
+    rest=${rest#*"$name"}
+    out=$out$head$value
+  done
+  printf '%s' "$out$rest"
+}
 STEP=0
 step() { STEP=$((STEP + 1)); say ""; say "Step $STEP. $*"; }
 
@@ -163,6 +191,19 @@ done < <(cga_light_caps "$HOST_MB" "$BUDGET_PCT")
 while IFS='=' read -r k v; do
   [ -n "$k" ] && set_env "$k" "$v"
 done < <(cga_sd_write_options "$ON_SD")
+# The addresses of the setup page (W-0770). CGA_LAN_URL (no path) is the address another device
+# on the home network uses; it is written on every run, so a new address from the router reaches
+# the app (config('cga.lan_url')). An address that cannot be read leaves the old value as it is.
+PORT="$(get_env NGINX_HOST_PORT | sed 's/#.*//' | tr -d '[:space:]')"
+PORT="${PORT##*:}"
+[ -n "$PORT" ] || PORT=8080
+URL="http://localhost:$PORT/setup"
+LAN_IP="$(cga_lan_ip)"
+LAN_URL=""
+if [ -n "$LAN_IP" ]; then
+  LAN_URL="http://$LAN_IP:$PORT/setup"
+  set_env CGA_LAN_URL "http://$LAN_IP:$PORT"
+fi
 
 # ---------------------------------------------------------------------------
 step "Find the release."
@@ -250,10 +291,11 @@ act "restart the worker and the scheduler with the new settings" docker compose 
 
 # ---------------------------------------------------------------------------
 step "Done."
-PORT="$(get_env NGINX_HOST_PORT)"; [ -n "$PORT" ] || PORT=8080
 if [ "$DRY" = "1" ]; then
-  say "  [dry run] nothing was changed. The node would answer at http://localhost:$PORT"
+  say "  [dry run] nothing was changed. The node would answer at $URL"
+  if [ -n "$LAN_URL" ]; then say "  [dry run] and from another device on this network at $LAN_URL"; fi
 else
-  say "  The node answers at http://localhost:$PORT"
+  say "  $(txt S0_1_light_ready "The node answers. Open {URL}")"
+  if [ -n "$LAN_URL" ]; then say "  $(txt S0_1_lan "From another device on this network: {LAN_URL}")"; fi
   say "  To host a community, install on a computer with at least $BOUND_MB MB of memory."
 fi

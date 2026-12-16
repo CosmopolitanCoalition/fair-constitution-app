@@ -13,9 +13,16 @@ use RuntimeException;
  * config files, writes the game-side vars to .env, renders the gitignored MAS config (config.generated.yaml,
  * which deploy.sh swaps in), and prints the values the operator places in the sibling YAML files.
  *
- * SECURITY: every value here is freshly random; nothing is committed (config.generated.yaml is gitignored,
+ * SECURITY: every new value here is freshly random; nothing is committed (config.generated.yaml is gitignored,
  * .env is gitignored). The OIDC client secret is the game↔MAS shared secret; the MAS↔Synapse secret stays
  * the matrix.secret ↔ 20-mas.yaml pair; none of these ever federate.
+ *
+ * KEEP BY DEFAULT (setup flow W-0771). A box made by get-started.sh already holds a rendered set
+ * (scripts/ops/seed_node_config.py writes the five config files and the shared values in .env). A
+ * new secret there would break what already runs: MAS records are encrypted with its key, and the
+ * provider id is part of the address MAS sends a person back to. So each value is read first, from
+ * .env, then from the files, and only a missing value, or a public development value of the
+ * repository, is made new. --rotate makes every value new, as the command did before.
  */
 class MatrixSetupCommand extends Command
 {
@@ -28,7 +35,8 @@ class MatrixSetupCommand extends Command
         {--registration-path= : appservice registration.yaml (default: docker/matrix/appservice/registration.yaml)}
         {--mas-synapse-conf-path= : Synapse MAS-delegation conf (default: docker/matrix/conf.d/20-mas.yaml)}
         {--livekit-config-path= : LiveKit config (default: docker/livekit/livekit.yaml)}
-        {--print-only : show the bundle + sibling-file values, write nothing}';
+        {--print-only : show the bundle + sibling-file values, write nothing}
+        {--rotate : make every secret new, even one the box already has}';
 
     protected $description = 'Generate the matched appservice/MAS/Synapse/LiveKit secret bundle for a deployment (K3-C)';
 
@@ -38,16 +46,16 @@ class MatrixSetupCommand extends Command
         $masIssuer = rtrim((string) ($this->option('mas-issuer') ?: config('matrix.mas.issuer')), '/');
         $serverName = (string) ($this->option('server-name') ?: config('matrix.server_name'));
 
-        $b = $this->generateBundle($issuer, $masIssuer);
+        $envPath = (string) ($this->option('env-path') ?: base_path('.env'));
+        $masPath = (string) ($this->option('mas-config-path') ?: base_path('docker/matrix/mas/config.generated.yaml'));
+        $existing = $this->option('rotate') ? [] : $this->existingValues($envPath, $masPath);
+        $b = $this->generateBundle($issuer, $masIssuer, $existing);
 
         if ($this->option('print-only')) {
             $this->report($b, $issuer, $masIssuer, $serverName, dryRun: true);
 
             return self::SUCCESS;
         }
-
-        $envPath = (string) ($this->option('env-path') ?: base_path('.env'));
-        $masPath = (string) ($this->option('mas-config-path') ?: base_path('docker/matrix/mas/config.generated.yaml'));
 
         $this->upsertEnv($envPath, [
             'MATRIX_AS_TOKEN' => $b['as_token'],
@@ -57,6 +65,9 @@ class MatrixSetupCommand extends Command
             'OIDC_MAS_CLIENT_ID' => $b['client_id'],
             'OIDC_MAS_CLIENT_SECRET' => $b['oidc_client_secret'],
             'OIDC_MAS_REDIRECT_URIS' => $b['redirect_uri'],
+            // The names seed_node_config.py reads, so a later render of a missing file stays matched.
+            'MATRIX_MAS_SYNAPSE_SECRET' => $b['mas_synapse_secret'],
+            'MATRIX_MAS_ENCRYPTION' => $b['mas_encryption'],
         ]);
 
         $this->writeFile($masPath, $this->renderMasConfig($b, $issuer, $masIssuer, $serverName));
@@ -75,25 +86,165 @@ class MatrixSetupCommand extends Command
         return self::SUCCESS;
     }
 
-    /** @return array<string,string> */
-    private function generateBundle(string $issuer, string $masIssuer): array
+    /**
+     * The bundle: each value from $existing when it is there, else a new one.
+     *
+     * @param  array<string,string>  $existing
+     * @return array<string,string>
+     */
+    private function generateBundle(string $issuer, string $masIssuer, array $existing = []): array
     {
-        $ulid = strtoupper((string) Str::ulid());
+        $ulid = $existing['provider_ulid'] ?? strtoupper((string) Str::ulid());
+        $livekit = isset($existing['livekit_key'], $existing['livekit_secret'])
+            ? [$existing['livekit_key'], $existing['livekit_secret']]
+            : ['cga_'.bin2hex(random_bytes(6)), bin2hex(random_bytes(24))];
 
         return [
-            'as_token' => 'cga_as_'.bin2hex(random_bytes(32)),
-            'hs_token' => 'cga_hs_'.bin2hex(random_bytes(32)),
-            'mas_synapse_secret' => bin2hex(random_bytes(16)),
-            'livekit_key' => 'cga_'.bin2hex(random_bytes(6)),
-            'livekit_secret' => bin2hex(random_bytes(24)),
-            'client_id' => 'mas-upstream',
-            'oidc_client_secret' => bin2hex(random_bytes(32)),
+            'as_token' => $existing['as_token'] ?? 'cga_as_'.bin2hex(random_bytes(32)),
+            'hs_token' => $existing['hs_token'] ?? 'cga_hs_'.bin2hex(random_bytes(32)),
+            'mas_synapse_secret' => $existing['mas_synapse_secret'] ?? bin2hex(random_bytes(16)),
+            'livekit_key' => $livekit[0],
+            'livekit_secret' => $livekit[1],
+            'client_id' => $existing['client_id'] ?? 'mas-upstream',
+            'oidc_client_secret' => $existing['oidc_client_secret'] ?? bin2hex(random_bytes(32)),
             'provider_ulid' => $ulid,
             'redirect_uri' => $masIssuer.'/upstream/callback/'.$ulid,
-            'mas_encryption' => bin2hex(random_bytes(32)),
-            'mas_rsa_pem' => $this->pem(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]),
-            'mas_ec_pem' => $this->pem(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']),
+            'mas_encryption' => $existing['mas_encryption'] ?? bin2hex(random_bytes(32)),
+            'mas_rsa_pem' => $existing['mas_rsa_pem'] ?? $this->pem(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]),
+            'mas_ec_pem' => $existing['mas_ec_pem'] ?? $this->pem(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']),
         ];
+    }
+
+    /**
+     * The values this box already holds: .env first, then the config files. A value that is a public
+     * development value of the repository, or a template word, does not count.
+     *
+     * @return array<string,string>
+     */
+    private function existingValues(string $envPath, string $masPath): array
+    {
+        $env = $this->readEnv($envPath);
+        $reg = $this->readFile((string) ($this->option('registration-path') ?: base_path('docker/matrix/appservice/registration.yaml')));
+        $synapseMas = $this->readFile((string) ($this->option('mas-synapse-conf-path') ?: base_path('docker/matrix/conf.d/20-mas.yaml')));
+        $livekitConf = $this->readFile((string) ($this->option('livekit-config-path') ?: base_path('docker/livekit/livekit.yaml')));
+        // The MAS config that runs (config.yaml), or the one this command wrote before.
+        $mas = '';
+        foreach ([$masPath, base_path('docker/matrix/mas/config.yaml')] as $path) {
+            $mas = $this->readFile($path);
+            if ($mas !== '') {
+                break;
+            }
+        }
+
+        $out = [];
+        $pick = function (string $key, int $minLength, ?string ...$candidates) use (&$out): void {
+            foreach ($candidates as $value) {
+                if ($this->usable($value, $minLength)) {
+                    $out[$key] = (string) $value;
+
+                    return;
+                }
+            }
+        };
+        $pick('as_token', 16, $env['MATRIX_AS_TOKEN'] ?? null, $this->match('/^as_token:\h*(\S+)\h*$/m', $reg));
+        $pick('hs_token', 16, $env['MATRIX_HS_TOKEN'] ?? null, $this->match('/^hs_token:\h*(\S+)\h*$/m', $reg));
+        $pick('mas_synapse_secret', 16, $env['MATRIX_MAS_SYNAPSE_SECRET'] ?? null, $this->match('/^\h*secret:\h*(\S+)\h*$/m', $synapseMas),
+            $this->match('/^matrix:\s*\n(?:\h+.*\n)*?\h+secret:\h*(\S+)/m', $mas));
+        $pick('oidc_client_secret', 16, $env['OIDC_MAS_CLIENT_SECRET'] ?? null, $this->match('/^\h*client_secret:\h*(\S+)\h*$/m', $mas));
+        $pick('mas_encryption', 16, $env['MATRIX_MAS_ENCRYPTION'] ?? null, $this->match('/^\h*encryption:\h*(\S+)\h*$/m', $mas));
+        $pick('client_id', 1, $env['OIDC_MAS_CLIENT_ID'] ?? null);
+
+        // The LiveKit pair counts only as a pair.
+        $lkKey = $env['LIVEKIT_API_KEY'] ?? null;
+        $lkSecret = $env['LIVEKIT_API_SECRET'] ?? null;
+        if (! $this->usable($lkKey, 1) || ! $this->usable($lkSecret)) {
+            $lkKey = $this->match('/^keys:[^\n]*\n\h+([^\s:]+):\h*\S+/m', $livekitConf);
+            $lkSecret = $this->match('/^keys:[^\n]*\n\h+[^\s:]+:\h*(\S+)/m', $livekitConf);
+        }
+        if ($this->usable($lkKey, 1) && $this->usable($lkSecret)) {
+            $out['livekit_key'] = (string) $lkKey;
+            $out['livekit_secret'] = (string) $lkSecret;
+        }
+
+        // The provider id: the one MAS runs with, else the one in the address the game sends back to.
+        $ulid = $this->match('/^\h*-\h*id:\h*([0-9A-HJKMNP-TV-Z]{26})\h*$/m', $mas)
+            ?? $this->match('#/upstream/callback/([0-9A-HJKMNP-TV-Z]{26})$#', (string) ($env['OIDC_MAS_REDIRECT_URIS'] ?? ''));
+        if ($ulid !== null) {
+            $out['provider_ulid'] = $ulid;
+        }
+
+        // The MAS signing keys: one RSA key and one EC key, both or none.
+        preg_match_all('/-----BEGIN (RSA |EC )?PRIVATE KEY-----.*?-----END \1?PRIVATE KEY-----/s', $mas, $pems);
+        $rsa = null;
+        $ec = null;
+        foreach ($pems[0] ?? [] as $block) {
+            $pem = implode("\n", array_map('trim', preg_split('/\r?\n/', $block) ?: []))."\n";
+            $key = @openssl_pkey_get_private($pem);
+            if ($key === false) {
+                continue;
+            }
+            $type = openssl_pkey_get_details($key)['type'] ?? null;
+            if ($type === OPENSSL_KEYTYPE_RSA && $rsa === null) {
+                $rsa = $pem;
+            } elseif ($type === OPENSSL_KEYTYPE_EC && $ec === null) {
+                $ec = $pem;
+            }
+        }
+        if ($rsa !== null && $ec !== null) {
+            $out['mas_rsa_pem'] = $rsa;
+            $out['mas_ec_pem'] = $ec;
+        }
+
+        return $out;
+    }
+
+    /** The public development values of the repository (scripts/deploy/check_public_matrix.py refuses the same). */
+    private const DEV_VALUES = ['devkey', 'secret', 'changeme', 'null', 'jrMzG1lUJWsj8PsQRzBwU2WScSbinZ4p',
+        'a04f624dc7888b3eee4b3a3b1f2701bfbec4dbd7ceb5b2f0a2e957476bc3df85'];
+
+    /**
+     * A value counts when it is set, is no template word, is no public development value of the
+     * repository, and is long enough for a secret (16 characters, the length the public check needs).
+     */
+    private function usable(?string $value, int $minLength = 16): bool
+    {
+        if ($value === null) {
+            return false;
+        }
+        $value = trim($value);
+
+        return strlen($value) >= max(1, $minLength) && ! str_contains($value, '{{') && ! str_starts_with($value, 'cga_dev_')
+            && ! str_starts_with($value, '#') && ! in_array($value, self::DEV_VALUES, true);
+    }
+
+    private function match(string $pattern, string $text): ?string
+    {
+        return preg_match($pattern, $text, $m) === 1 ? trim($m[1], " \t\"'") : null;
+    }
+
+    private function readFile(string $path): string
+    {
+        return is_file($path) ? (string) file_get_contents($path) : '';
+    }
+
+    /** @return array<string,string> KEY => value of a .env file; a comment after the value is dropped */
+    private function readEnv(string $path): array
+    {
+        $out = [];
+        foreach (preg_split('/\r?\n/', $this->readFile($path)) ?: [] as $line) {
+            if (preg_match('/^\h*([A-Z0-9_]+)=(.*)$/', $line, $m) !== 1) {
+                continue;
+            }
+            $value = trim($m[2]);
+            if ($value !== '' && ($value[0] === '"' || $value[0] === "'")) {
+                $value = trim($value, $value[0]);
+            } else {
+                $value = trim((string) preg_replace('/\s+#.*$/', '', $value));
+            }
+            $out[$m[1]] = $value;
+        }
+
+        return $out;
     }
 
     /** @param array<string,string> $b */

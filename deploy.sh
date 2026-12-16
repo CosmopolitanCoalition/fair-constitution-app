@@ -202,6 +202,14 @@ set_env() {
   fi
 }
 
+# The database password (setup flow W-0770). .env.example leaves it blank and the compose file
+# refuses to start the database without one. A blank value gets a random one chosen on this box.
+# A value that is set is never changed: the database volume was made with it.
+if [[ -z "$(grep -E '^[[:space:]]*DB_PASSWORD=' .env | tail -1 | cut -d= -f2- | sed 's/#.*//' | tr -d '"[:space:]')" ]]; then
+  set_env DB_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+  echo "→ Chose a random database password (DB_PASSWORD in .env)."
+fi
+
 set_env CONTAINER_PREFIX   "$PREFIX"
 # Pin the compose project so the plain `docker compose exec/down` commands in
 # docs/archive/2026-07/FRESH-NODE-START.md resolve to the SAME project this script brought up with `-p "$PROJECT"`.

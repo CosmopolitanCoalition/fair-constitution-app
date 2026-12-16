@@ -1,3 +1,7 @@
+# Setup flow W-0771: get-started.sh writes this unit as a user service of the installing user
+# (~/.config/systemd/user/statecraft-device.service), with the app folder in ExecStart below
+# replaced by the real app folder. It enables the unit only when a desktop session with sound (pipewire)
+# runs. Print the text it writes:  ./get-started.sh --print-host-units
 [Unit]
 Description=Statecraft room device control (volume, microphone, camera, USB drives, Bluetooth)
 After=network-online.target pipewire.service

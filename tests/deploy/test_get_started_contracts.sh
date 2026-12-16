@@ -30,6 +30,13 @@
 #   (11) --boot, cores only  — a resize that keeps the RAM still re-derives (the cores trigger).
 #   (12) --print-boot-unit   — the systemd unit runs `get-started.sh --boot` after docker.service.
 #
+# The setup flow (W-0770, W-0771):
+#
+#   (13) the addresses       — every run writes CGA_LAN_URL=http://<lan-ip>:<port> (no path) to .env,
+#                              fills a blank DB_PASSWORD and APP_KEY, keeps a set one.
+#   (14) --print-host-units  — prints the program runner and the device control units; installs nothing.
+#   (15) --no-host-units     — accepted; the full host unit cases are tests/deploy/test_host_units.sh.
+#
 # Run from the repo:  bash tests/deploy/test_get_started_contracts.sh
 #
 set -uo pipefail
@@ -248,6 +255,38 @@ assert_contains "runs the boot check"         "$WS/out.log" "get-started.sh --bo
 assert_contains "is a oneshot"                "$WS/out.log" "Type=oneshot"
 assert_absent   "no git pull"                 "$WS/git.log" "pull"
 rm -rf "$WS"
+
+echo "== (13) the addresses and the blank settings =="
+WS="$(make_workspace 16384 serving "NGINX_HOST_PORT=127.0.0.1:8085")"
+printf 'DB_PASSWORD=   # chosen per box\nCGA_LAN_URL=http://10.9.9.9:8085\n' >> "$WS/.env"
+printf '#!/usr/bin/env bash\necho "1.1.1.1 via 10.1.2.1 dev eth0 src 10.1.2.3 uid 1000"\n' > "$WS/bin/ip"
+chmod +x "$WS/bin/ip"
+RC="$(run_case "$WS" -- --no-pull)"
+assert_contains "CGA_LAN_URL follows the new address, no path" "$WS/.env" "CGA_LAN_URL=http://10.1.2.3:8085"
+assert_absent   "the old address is gone"     "$WS/.env" "10.9.9.9"
+assert_eq       "one CGA_LAN_URL line"        "$(grep -c '^CGA_LAN_URL=' "$WS/.env")" "1"
+DBP="$(grep -E '^DB_PASSWORD=' "$WS/.env" | tail -1 | cut -d= -f2-)"
+[[ "$DBP" =~ ^[0-9a-f]{48}$ ]] && pass "a blank DB_PASSWORD gets a random value" || fail "a blank DB_PASSWORD gets a random value (got '$DBP')"
+assert_contains "a set APP_KEY is kept"       "$WS/.env" "APP_KEY=base64:x"
+RC="$(run_case "$WS" -- --no-pull)"
+assert_eq       "a set DB_PASSWORD is kept"   "$(grep -E '^DB_PASSWORD=' "$WS/.env" | tail -1 | cut -d= -f2-)" "$DBP"
+rm -rf "$WS"
+
+echo "== (14) --print-host-units =="
+WS="$(make_workspace 16384 serving)"
+mkdir -p "$WS/device-control"
+cp "$REPO/device-control/statecraft-device.service" "$WS/device-control/statecraft-device.service"
+RC="$(run_case "$WS" -- --print-host-units)"
+assert_eq       "exit 0"                      "$RC" "0"
+assert_contains "the program runner"          "$WS/out.log" "bundle_supervisor.py --report-every 60"
+assert_contains "it restarts always"          "$WS/out.log" "Restart=always"
+assert_contains "the device control from the app folder" "$WS/out.log" "$WS/device-control/device_control.py"
+assert_absent   "no git pull"                 "$WS/git.log" "pull"
+rm -rf "$WS"
+
+echo "== (15) --no-host-units is accepted =="
+grep -q -- '--no-host-units)' "$SCRIPT" && pass "the flag is parsed" || fail "the flag is parsed"
+grep -q 'NO_HOST_UNITS" != "1"' "$SCRIPT" && pass "the flag skips the host units" || fail "the flag skips the host units"
 
 echo ""
 if [[ "$FAILS" -eq 0 ]]; then
