@@ -109,7 +109,53 @@ class SetupJoinAsyncTest extends TestCase
             $resp->assertOk()->assertJsonPath('state', 'ready');
             Queue::assertNotPushed(ClusterJoinJob::class);
             $this->assertNotNull(DB::table('instance_settings')->value('setup_completed_at'));
+            $this->assertNotNull(DB::table('instance_settings')->value('community_setup_completed_at'));
         });
+    }
+
+    /**
+     * W-0779: a joined box gets its community part from the host. The LIVE finish stamps both parts,
+     * so the step list and the ladder read the community part as done. Runs on the sqlite fixture.
+     */
+    public function test_a_live_join_stamps_the_community_part_beside_setup(): void
+    {
+        \Illuminate\Support\Facades\Schema::dropIfExists('instance_settings');
+        \Illuminate\Support\Facades\Schema::create('instance_settings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('instance_name')->nullable();
+            $t->uuid('cosmic_address_id')->nullable();
+            $t->string('map_mode')->nullable();
+            $t->string('time_mode')->nullable();
+            $t->integer('setup_step_completed')->default(0);
+            $t->string('setup_mode')->nullable();
+            $t->timestampTz('setup_completed_at')->nullable();
+            $t->timestampTz('community_setup_completed_at')->nullable();
+            $t->uuid('mirror_of_server_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        DB::table('instance_settings')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'instance_name' => 'Mirror',
+            'setup_mode' => 'join', 'setup_step_completed' => 0, 'created_at' => now(), 'updated_at' => now()]);
+        Queue::fake();
+        $this->withoutMiddleware([\App\Http\Middleware\RedirectIfSetupIncomplete::class, \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+            \App\Http\Middleware\HandleInertiaRequests::class, \App\Http\Middleware\EnforceNodeKits::class, \App\Http\Middleware\TrackSignedInSession::class]);
+        $this->actingAs($this->founder());
+
+        $membership = new ClusterMembership;
+        $membership->forceFill(['id' => (string) \Illuminate\Support\Str::uuid(), 'state' => ClusterMembership::STATE_LIVE]);
+        $this->mock(MirrorService::class, function ($m) use ($membership) {
+            $m->shouldReceive('isMirror')->andReturn(true);
+            $m->shouldReceive('activeMirrorMembership')->andReturn($membership);
+        });
+
+        $this->postJson('/api/setup/join', [])->assertOk()->assertJsonPath('state', 'ready');
+        Queue::assertNotPushed(ClusterJoinJob::class);
+        $row = DB::table('instance_settings')->first();
+        $this->assertNotNull($row->setup_completed_at);
+        $this->assertNotNull($row->community_setup_completed_at);
+        $this->assertSame((string) $row->setup_completed_at, (string) $row->community_setup_completed_at);
+        $this->assertSame(5, (int) $row->setup_step_completed);
+        $this->assertTrue(\App\Models\InstanceSettings::query()->firstOrFail()->isCommunitySetupComplete());
     }
 
     private function founder(): \App\Models\User

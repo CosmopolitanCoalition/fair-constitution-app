@@ -134,9 +134,30 @@ class SetupController extends Controller
         if ($settings->setup_mode === 'join') {
             return redirect('/setup');
         }
-        // W-0559: a box on the personal first run has no build steps.
-        if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE) {
+        // W-0779: a box on the personal first run walks these steps after S1.4, for the community
+        // part (design S4.1). Before S1.4 it belongs on the first run.
+        if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE && ! $settings->isSetupComplete()) {
             return redirect('/setup');
+        }
+        if (! SetupLadder::buildsHere($settings)) {
+            return redirect('/setup');
+        }
+        // W-0779: a light install or a satellite holds no community data. Steps 2 to 4 load and
+        // build it, so they are refused here; the dormant page names where the data comes from.
+        if ($n >= 2 && $n <= 4 && \App\Support\LightInstall::active()) {
+            return redirect('/node/community-dormant');
+        }
+        // W-0779: on the personal path Steps 0 and 1 pass with no question. The box name came from
+        // S1.3; the address is Earth and the founding rules keep their defaults (design S4.1).
+        // Only the box owner's visit records them: a page read by anyone else writes nothing.
+        if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE && (bool) auth()->user()?->is_operator) {
+            $silent = ($settings->cosmic_address_id === null || (int) $settings->setup_step_completed < 2)
+                ? $this->recordSilentFoundation($settings)
+                : ['ok' => true];
+            $settings = $settings->fresh();
+            if ($silent['ok'] && $n <= 1) {
+                return redirect('/setup/step/'.min(SetupLadder::LAST, SetupLadder::next($settings)));
+            }
         }
 
         // Gate forward progression: step n is reachable iff every applicable
@@ -261,7 +282,11 @@ class SetupController extends Controller
             return redirect('/setup/bootstrap');
         }
         $settings = InstanceSettings::current();
-        if ($settings->isSetupComplete()) {
+        // W-0779: a personal box finished its personal part (setup_completed_at) and still founds
+        // its community, so the page stays open until the community stamp.
+        if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE
+            ? SetupLadder::communityDone($settings)
+            : $settings->isSetupComplete()) {
             return redirect('/');
         }
         // The fork must be settled first (both paths need the operator account,
@@ -269,8 +294,12 @@ class SetupController extends Controller
         if ($settings->setup_mode === null) {
             return redirect('/setup/mode');
         }
-        // W-0559: a box on the personal first run makes its owner account there.
-        if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE) {
+        // W-0559: a box on the personal first run makes its owner account there (S1.3).
+        // W-0779: once S1.3 made the owner, this page opens for the founding roles and never
+        // claims the account again.
+        $ownerMade = $settings->setup_mode === \App\Services\Node\FirstRun::MODE
+            && ($settings->first_run_owner_id !== null || User::query()->exists());
+        if ($settings->setup_mode === \App\Services\Node\FirstRun::MODE && ! $ownerMade) {
             return redirect('/setup');
         }
         // Once the account exists, a JOIN instance belongs on the join screen.
@@ -290,6 +319,8 @@ class SetupController extends Controller
             'has_founder' => $hasFounder,
             'channels'    => $channels,
             'founding'    => \App\Support\FoundingContext::isFounding(),
+            // W-0779: S1.3 made the owner account; the page shows it claimed and asks nothing.
+            'owner_from_first_run' => $ownerMade,
             // A sensible default address suggestion the browser fills client-side
             // (window.location) — the peer address is optional for a solo node.
             'self_url'    => config('cga.federation_self_url'),
@@ -441,8 +472,11 @@ class SetupController extends Controller
         $live = $membership->state === \App\Models\ClusterMembership::STATE_LIVE;
         $settings->refresh();
         if ($live && ! $settings->isSetupComplete()) {
+            $at = now();
             $settings->forceFill([
-                'setup_completed_at'   => now(),
+                'setup_completed_at'   => $at,
+                // W-0779: a joined box gets its community part from the host, so both parts are done.
+                'community_setup_completed_at' => $at,
                 'setup_step_completed' => 5,
             ])->save();
         }
@@ -874,6 +908,66 @@ class SetupController extends Controller
     }
 
     /**
+     * W-0779 (design S4.1): records Steps 0 and 1 with no question, on a box that gets its community
+     * data at stage 4. SetupLadder::reachable opens a step only when every earlier step is done, so
+     * the map steps need these two first.
+     *
+     *   Step 0  the address Earth (the cosmic_addresses row of the world 'earth'), the time mode
+     *           real, and the box name S1.3 already saved (kept as it is).
+     *   Step 1  the stored founding rules, the same values the Step 1 form shows ('Keep the
+     *           defaults'): the planet row's settings when they exist, else the stash, else the
+     *           template defaults. A row that exists is never rewritten.
+     *
+     * Safe to call twice: a recorded step is left as it is. Never touches a box that finished its
+     * community part. Returns ok false with a reason when the Earth address row is missing.
+     *
+     * @return array{ok: bool, reason: string|null, recorded: list<int>}
+     */
+    public function recordSilentFoundation(?InstanceSettings $settings = null): array
+    {
+        $settings ??= InstanceSettings::current();
+        if (SetupLadder::communityDone($settings)) {
+            return ['ok' => true, 'reason' => null, 'recorded' => []];
+        }
+        $recorded = [];
+
+        if ($settings->cosmic_address_id === null) {
+            $earth = Schema::hasTable('cosmic_addresses')
+                ? CosmicAddress::query()->where('type', 'world')->where('slug', 'earth')->first()
+                : null;
+            if ($earth === null) {
+                return ['ok' => false, 'reason' => 'no_earth', 'recorded' => []];
+            }
+            $settings->fill([
+                'cosmic_address_id' => $earth->id,
+                'map_mode'          => 'physical_earth',
+                'time_mode'         => $settings->time_mode ?: 'real',
+            ]);
+            $recorded[] = 0;
+        }
+        $settings->setup_step_completed = max((int) $settings->setup_step_completed, 1);
+
+        $root = $this->resolveRootJurisdiction();
+        $hasRow = $root !== null && DB::table('constitutional_settings')->where('jurisdiction_id', $root->id)->exists();
+        if (! $hasRow) {
+            $defaults = $this->currentConstitutionalDefaults($settings);
+            if ($root !== null) {
+                $this->writeConstitutionalSettings($root->id, $defaults);
+                $settings->pending_constitutional_defaults = null;
+                $recorded[] = 1;
+            } elseif (! is_array($settings->pending_constitutional_defaults)) {
+                $settings->pending_constitutional_defaults = $defaults;
+                $recorded[] = 1;
+            }
+        }
+        $settings->setup_step_completed = max((int) $settings->setup_step_completed, 2);
+        $settings->save();
+        \App\Services\ConstitutionalDefaults::flush();
+
+        return ['ok' => true, 'reason' => null, 'recorded' => $recorded];
+    }
+
+    /**
      * POST /api/setup/constants — save Step 1.
      *
      * The founder is authoring the instance's constitution here. Values are
@@ -903,7 +997,9 @@ class SetupController extends Controller
         // including judiciary_is_elected, the sole DUAL_DOOR_KEYS entry — be
         // rewritten with no act, no ledger row and no audit entry, defeating the
         // dual door entirely. Mirrors saveGameMode's founding lock.
-        if (InstanceSettings::current()->isSetupComplete()) {
+        // W-0779: the lock is the community stamp. A personal box finished its personal part
+        // (setup_completed_at) and still authors its founding rules until the community part ends.
+        if (SetupLadder::communityDone(InstanceSettings::current())) {
             return response()->json([
                 'error' => __('The constitution is authored at founding. Once setup is complete, settings change only through an act of a legislature (F-LEG-031).'),
             ], 409);
@@ -2866,6 +2962,16 @@ class SetupController extends Controller
     }
 
     /**
+     * GET /api/setup/data/downloads (W-0779): what the Downloads card polls. The map sources state
+     * (MapSources::state: the copy requests, and the 'baseline' key of the download when the box
+     * has it) and the film copy. Reads only; every number is measured on this box.
+     */
+    public function dataDownloads(Request $request): JsonResponse
+    {
+        return response()->json(\App\Services\Setup\Steps\S4_3::downloadsState($request->user()));
+    }
+
+    /**
      * POST /api/setup/wizard/step3/complete — mark districts-built.
      * Called from the district mapper when the user clicks "Back to Setup →"
      * after activating a map. Advances setup_step_completed past Step 3 so
@@ -2889,6 +2995,11 @@ class SetupController extends Controller
                 ->whereNull('l.deleted_at')->whereNull('m.deleted_at')
                 ->where('m.status', 'active')
                 ->exists();
+        }
+        // W-0779: in population mode no districts are drawn up front. Each place builds its own
+        // when its residents arrive (CLK-06), so Step 3 does not wait for districts.
+        if ((string) ($settings->institution_scale_mode ?? 'eager') === 'population') {
+            $mapsDone = true;
         }
         if (! $mapsDone && (int) $settings->setup_step_completed < 4) {
             return response()->json([
@@ -4077,8 +4188,12 @@ class SetupController extends Controller
 
         $settings->setup_districts_confirmed_at = $settings->setup_districts_confirmed_at ?? now();
         $settings->setup_step_completed         = SetupLadder::completed(6, $settings);
-        $settings->setup_completed_at           = now();
-        $settings->community_setup_completed_at = $settings->setup_completed_at; // W-0774: the community part is done
+        // W-0779: a personal box keeps the stamp of its personal part; only the community stamp is new.
+        $closedAt = now();
+        if ($settings->setup_mode !== SetupLadder::PERSONAL || $settings->setup_completed_at === null) {
+            $settings->setup_completed_at = $closedAt;
+        }
+        $settings->community_setup_completed_at = $closedAt; // W-0774: the community part is done
         // Capture the data-quality review snapshot at completion time so a
         // future audit can see what issues were outstanding when the operator
         // finished setup. Folded into (not over) the existing notes, so the
