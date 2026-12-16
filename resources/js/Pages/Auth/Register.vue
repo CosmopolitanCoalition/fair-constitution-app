@@ -9,7 +9,7 @@
  * automatically, on residency verification (Art. I).
  */
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed, provide, ref, useId } from 'vue';
+import { computed, onMounted, provide, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ALL_LOCALES } from '@/i18n/index.js';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -31,6 +31,9 @@ import Field from '@/Components/Ui/Field.vue';
 import AccountFields from '@/Components/Setup/AccountFields.vue';
 import FormChip from '@/Components/Ui/FormChip.vue';
 import StateStrip from '@/Components/Ui/StateStrip.vue';
+// Lane people (W-0778, S9.11): the hand-off card shows the sign-up address as a QR code.
+import QrCode from '@/Components/Sharing/QrCode.vue';
+import { csrfFetch } from '@/lib/csrf';
 
 // Carried from an invite (/i/{token}) or a shared deep link — where the visitor lands after signup.
 const props = defineProps({
@@ -83,6 +86,36 @@ const account = computed({
     },
 });
 
+// Lane people (W-0778): after the form comes back with an email error, ask whether the email is taken,
+// to show 'this email already has an account here' with a sign-in link. The answer is what the form just said.
+const emailKnown = ref(false);
+watch(() => form.errors.email, async (message) => {
+    emailKnown.value = false;
+    if (!message || !form.email) return;
+    try {
+        const r = await csrfFetch('/api/setup/people/email-known', {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: form.email }),
+        });
+        emailKnown.value = r.ok && (await r.json()).known === true;
+    } catch {
+        emailKnown.value = false;
+    }
+});
+
+// Lane people (W-0778, S9.11): 'Continue on another device'. The address starts with the box address, never a localhost one when a better one is known.
+const handoff = ref(null);
+const handoffNoteKey = (n) => (n === 'lan' ? 'c_boxaddress.note_lan' : n === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : '');
+onMounted(async () => {
+    try {
+        const r = await fetch('/api/setup/people/handoff?to=register', { headers: { Accept: 'application/json' } });
+        handoff.value = r.ok ? await r.json() : null;
+    } catch {
+        handoff.value = null;
+    }
+});
+
 function submit() {
     form.post('/register', {
         onFinish: () => form.reset('password', 'password_confirmation'),
@@ -129,6 +162,7 @@ function submit() {
                         :errors="form.errors"
                         :name-label="invitePreview ? t('c_front.register.name_label_invite', 'What should people call you?') : t('c_front.register.name_label', 'Full name')"
                         :name-hint="invitePreview ? t('c_front.register.name_hint_invite', 'Any name you like — you can change it later.') : t('c_front.register.name_hint', 'Use the name you want on your public civic record.')"
+                        :email-known="emailKnown"
                     />
 
                     <Field
@@ -185,6 +219,19 @@ function submit() {
                 <Banner v-if="Object.keys(form.errors).length" tone="warning" :title="t('c_front.register.errors_title', 'Check the form')" style="margin-block-start: var(--space-4)">
                     {{ t('c_front.register.errors_body', 'Some fields need attention before your Individual record can be created.') }}
                 </Banner>
+            </Card>
+
+            <!-- Lane people (W-0778, S9.11): continue on another device. -->
+            <Card v-if="handoff" as="section" aria-labelledby="handoff-h">
+                <template #title>
+                    <h2 id="handoff-h">{{ t('c_setuppeople.handoff_title') }}</h2>
+                </template>
+                <details>
+                    <summary>{{ t('c_setuppeople.handoff_open') }}</summary>
+                    <p class="cc-small">{{ t('c_setuppeople.handoff_body') }}</p>
+                    <QrCode :value="handoff.url" :show-text="true" :label="t('c_setuppeople.handoff_qr_label')" />
+                    <p v-if="handoffNoteKey(handoff.note)" class="cc-small">{{ t(handoffNoteKey(handoff.note)) }}</p>
+                </details>
             </Card>
 
             <Card as="section" aria-labelledby="state-h">

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth\Concerns;
 
 use App\Models\Invite;
 use App\Models\User;
+use App\Services\Household\Households;
 use App\Services\Invites\InviteService;
+use App\Services\Invites\OrganizationInvites;
 use Illuminate\Http\Request;
 
 /**
@@ -31,6 +33,14 @@ trait RedeemsPendingInvite
             $invites = app(InviteService::class);
             $invites->consume($invite, $user);
             $invites->grantAccess($invite, $user); // a `space` invite admits them to the private room
+            // Lane people (W-0789): a household link made for a person record gives the record to this account.
+            if ($invite->kind === Invite::KIND_HOUSEHOLD) {
+                rescue(fn () => app(Households::class)->claimByInvite((string) $invite->getKey(), (string) $user->getKey()), false, false);
+            }
+            // Lane people (W-0778, S9.7): an organization link files the request to join in the same pass as the sign-up.
+            if ($invite->kind === OrganizationInvites::KIND) {
+                rescue(fn () => app(OrganizationInvites::class)->redeem($invite, $user), null, false);
+            }
         }
     }
 
