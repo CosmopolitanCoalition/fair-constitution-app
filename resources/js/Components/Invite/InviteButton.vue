@@ -14,6 +14,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import QrCode from '@/Components/Sharing/QrCode.vue';
 
 const { t } = useI18n();
+// Lane address (W-0777): the note code the server sends beside a link, as a text key. Empty when no note.
+const boxAddressNoteKey = n => (n === 'lan' ? 'c_boxaddress.note_lan' : n === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : '');
 
 const props = defineProps({
     // { kind: 'commons'|'call'|'proceeding', jurisdiction_id?, space?, path?, label?, max_uses?, ttl_days? }
@@ -22,6 +24,7 @@ const props = defineProps({
 });
 
 const url = ref(null);
+const note = ref(null);
 const endsAt = ref(null);
 const slug = ref('');
 const origin = typeof window !== 'undefined' ? window.location.host : '';
@@ -38,6 +41,7 @@ async function mint() {
         const body = slug.value.trim() ? { ...props.spec, slug: slug.value.trim().toLowerCase() } : props.spec;
         const { data } = await window.axios.post('/invites', body);
         url.value = data.url;
+        note.value = data.note ?? null;
         endsAt.value = data.expires_at ?? null;
     } catch (e) {
         const fieldError = e?.response?.data?.errors?.slug?.[0];
@@ -89,6 +93,7 @@ async function share() {
             <input class="field-input invite-url" readonly :value="url" :aria-label="t('c_civic_components.invite_button.invite_link', 'Invite link')" @focus="$event.target.select()" />
             <Btn variant="secondary" size="sm" @click="copy">{{ copied ? t('c_civic_components.invite_button.copied', 'Copied!') : t('c_civic_components.invite_button.copy', 'Copy') }}</Btn>
             <Btn v-if="canShare" variant="ghost" size="sm" @click="share">{{ t('c_civic_components.invite_button.share', 'Share') }}</Btn>
+            <p v-if="boxAddressNoteKey(note)" class="invite-note">{{ t(boxAddressNoteKey(note)) }}</p>
             <QrCode class="invite-qr" :value="url" :ends-at="endsAt" :show-text="false" :label="t('c_personal.qrl_invite_label')" />
         </div>
 
@@ -104,6 +109,7 @@ async function share() {
     flex-wrap: wrap;
 }
 .invite-qr { flex-basis: 100%; }
+.invite-note { flex-basis: 100%; opacity: 0.8; font-size: 0.85rem; margin: 0; }
 .invite-make { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
 .invite-custom__field { display: flex; align-items: center; gap: 0.25rem; margin-block-start: var(--space-1); }
 .invite-custom__prefix { opacity: 0.7; font-size: 0.85rem; white-space: nowrap; }

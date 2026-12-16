@@ -23,6 +23,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { wordLabel } from '@/lib/relationshipWords'; // relationship-roles lane (W-0492)
+// Lane address (W-0777): the household link as a QR code, and a note on which address the link uses.
+import QrCode from '@/Components/Sharing/QrCode.vue';
 // Lane body-homes (W-0624): the menu opens this page with ?id= of one household. The page is then the home of
 // that household: only that household, with its coming events, open tasks and notes added.
 import { usePage } from '@inertiajs/vue3';
@@ -35,6 +37,8 @@ const shownHouseholds = () => (focusId ? (state.value.households || []).filter(h
 
 const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array, home_choice: { type: Object, default: null } });
 const { t, te } = useI18n(); // relationship-roles lane (W-0492): te reads whether a word has a label
+// Lane address (W-0777): the note code the server sends beside a link, as a text key. Empty when no note.
+const boxAddressNoteKey = n => (n === 'lan' ? 'c_boxaddress.note_lan' : n === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : '');
 const localeFmt = useLocaleFormat();
 const state = ref({ households: props.households, invitations: props.invitations, rules: props.rules, home_choice: props.home_choice });
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -210,7 +214,12 @@ const joinedNames = c => (c.joined || []).map(j => j.name).join(', ');
                     <li v-for="l in h.link_invites" :key="l.id">
                         <p><strong>{{ l.name }}</strong> <span class="muted">· {{ l.email }} · {{ t(`c_personal.hh_role_${l.role}`) }}<template v-if="l.relationship"> · {{ relName(l.relationship) }}</template><template v-if="l.is_minor"> · {{ t('c_personal.hro_minor') }}</template></span></p>
                         <Field :label="t('c_personal.hro_link_label')"><template #control="{ id }"><input :id="id" type="text" readonly :value="l.url" @focus="$event.target.select()" class="field-input"></template></Field>
+                        <p v-if="boxAddressNoteKey(l.note)" class="muted">{{ t(boxAddressNoteKey(l.note)) }}</p>
                         <p class="muted">{{ t('c_personal.hro_link_until', { date: day(l.expires_at) }) }}</p>
+                        <details class="hh-link-qr">
+                            <summary>{{ t('c_boxaddress.qr_summary') }}</summary>
+                            <QrCode :value="l.url" :ends-at="l.expires_at" :show-text="false" :label="t('c_boxaddress.qr_label')" />
+                        </details>
                         <div class="cluster">
                             <Btn variant="secondary" @click="copyLink(l)">{{ copied === l.id ? t('c_personal.hro_link_copied') : t('c_personal.hro_link_copy') }}</Btn>
                             <Btn variant="ghost" :disabled="busy" @click="cancelLink(h, l)">{{ t('c_personal.hro_link_cancel') }}</Btn>

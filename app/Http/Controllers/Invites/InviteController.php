@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Invite;
 use App\Models\SocialSpace;
 use App\Services\Invites\InviteService;
+use App\Services\Node\BoxAddress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -142,7 +143,9 @@ class InviteController extends Controller
         }
 
         return response()->json([
-            'url'        => url('/i/'.$plaintext),
+            // Lane address (W-0777): the link starts with the box address, never a localhost one when a better one is known.
+            'url'        => BoxAddress::link('/i/'.$plaintext, $request),
+            'note'       => BoxAddress::note($request),
             'code'       => $invite->handle,
             'custom'     => (bool) $invite->is_custom,
             'kind'       => $invite->kind,

@@ -1,0 +1,6 @@
+{
+  "note_lan": "This link uses your home-network address so phones can open it.",
+  "note_localhost_only": "This link works on this computer only. Open this page from the home-network address, or set up Reach.",
+  "qr_summary": "Show the link as a QR code",
+  "qr_label": "QR code of the household link"
+}
