@@ -145,6 +145,10 @@ class SecurityRailsTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
+        // A box with no application key still runs these tests: the session cookie needs one.
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         Cache::flush();
     }
