@@ -322,6 +322,7 @@ class JoinLinks
             return 'This link has already ended.';
         }
         $this->record((string) $row->wire_id, 'ended', $by, null, ['side' => $side]);
+        $this->leaveHouseholdHere($row);
         if ($remote) {
             $this->deliverLinkRow((string) $row->id);
         }
@@ -919,6 +920,49 @@ class JoinLinks
             'scopes' => json_encode(array_values($granted)), 'status' => 'active',
             'created_at' => now(), 'updated_at' => now(),
         ]);
+        // Lane join (W-0780): a household join on this same box makes the person a member at once.
+        $this->joinHouseholdHere($request);
+    }
+
+    /**
+     * Lane join (W-0780, design S2.3). An approved household request on this box (direction local)
+     * adds the person who asked to the household as an active adult member. A member row that
+     * exists (invited, or left before) is made active again. A request from another node makes no
+     * member row here: that person lives on the other node (HouseholdAcross reads the link).
+     * Runs inside the transaction of the decision, so the link and the member come together.
+     */
+    private function joinHouseholdHere(object $request): void
+    {
+        if ((string) $request->kind !== 'household' || (string) $request->direction !== 'local'
+            || $request->target_id === null || $request->requester_user_id === null || ! Schema::hasTable('household_members')) {
+            return;
+        }
+        $household = (string) $request->target_id;
+        $person = (string) $request->requester_user_id;
+        $set = ['role' => 'adult', 'status' => 'active', 'joined_at' => now(), 'updated_at' => now()];
+        $old = DB::table('household_members')->where('household_id', $household)->where('user_id', $person)->first();
+        if ($old !== null) {
+            if ($old->status !== 'active') {
+                DB::table('household_members')->where('id', $old->id)->update($set);
+            }
+
+            return;
+        }
+        DB::table('household_members')->insert($set + ['id' => (string) Str::uuid(), 'household_id' => $household, 'user_id' => $person, 'created_at' => now()]);
+    }
+
+    /**
+     * Lane join (W-0780). A household link on this box that ends takes the person out of the
+     * household again: the link was the permission. A head is never taken out here.
+     */
+    private function leaveHouseholdHere(object $link): void
+    {
+        if ((string) $link->kind !== 'household' || (string) $link->direction !== 'local'
+            || $link->target_id === null || $link->requester_user_id === null || ! Schema::hasTable('household_members')) {
+            return;
+        }
+        DB::table('household_members')->where('household_id', (string) $link->target_id)->where('user_id', (string) $link->requester_user_id)
+            ->where('status', 'active')->where('role', '!=', 'head')->update(['status' => 'left', 'updated_at' => now()]);
     }
 
     /** Writes one line of the record. Every step of a request and a link is kept. */

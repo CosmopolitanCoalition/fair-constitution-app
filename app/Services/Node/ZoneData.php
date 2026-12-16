@@ -539,6 +539,105 @@ class ZoneData
         ];
     }
 
+    /**
+     * Lane join (W-0780, design S3.5): a suggestion for the name of this box in the community tree,
+     * for example home.riverside.example. Reads only, a few bounded rows:
+     *
+     *   1. a community box this box is linked to: its tree name is the place above this box;
+     *   2. else the home place of the person ($userId): the place and up to two places above it,
+     *      from the place tree, with the mesh root after them;
+     *   3. else the mesh root alone.
+     *
+     * The first label is the box name in letters and numbers ('home' when it has none). Null when
+     * no valid name can be made. The zone stays data and files; nothing is saved here.
+     */
+    public function suggestName(?string $userId = null): ?string
+    {
+        $label = $this->ownLabel();
+        $root = ReachDocument::normalizeName($this->meshRoot());
+        // A linked community box already names its full place in the tree.
+        $parent = $this->linkedCommunityName();
+        if ($parent === null) {
+            $place = $this->placeChain($userId);
+            $parent = $place === null ? $root : ($root === null || str_ends_with($place, '.'.$root) ? $place : $place.'.'.$root);
+        }
+        $name = $parent === null ? $label : $label.'.'.$parent;
+
+        return ReachDocument::normalizeName($name);
+    }
+
+    /** The first label of a suggested name: the box name as one label, or 'home'. */
+    private function ownLabel(): string
+    {
+        try {
+            $name = Schema::hasTable('instance_settings') ? (string) DB::table('instance_settings')->whereNull('deleted_at')->value('instance_name') : '';
+        } catch (\Throwable) {
+            $name = '';
+        }
+        $slug = trim(substr(Str::slug($name), 0, 40), '-');
+
+        return ReachDocument::normalizeName($slug) !== null && ! str_contains($slug, '.') && $slug !== '' ? $slug : 'home';
+    }
+
+    /** The tree name of the newest community box this box has an active link to, or null. */
+    private function linkedCommunityName(): ?string
+    {
+        try {
+            if (! Schema::hasTable('peer_links')) {
+                return null;
+            }
+            $servers = DB::table('peer_links')->where('kind', 'community')->where('direction', 'outgoing')->where('status', 'active')
+                ->whereNotNull('peer_server_id')->orderByDesc('created_at')->limit(5)->pluck('peer_server_id')->map(fn ($v) => strtolower((string) $v))->all();
+        } catch (\Throwable) {
+            return null;
+        }
+        if ($servers === []) {
+            return null;
+        }
+        $peers = $this->reach->pinnedPeers();
+        foreach ($servers as $server) {
+            foreach ($peers as $id => $peer) {
+                if (strtolower((string) $id) === $server && $peer['name'] !== null) {
+                    return $peer['name'];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** The home place of the person and up to two places above it, as tree labels, or null. */
+    private function placeChain(?string $userId): ?string
+    {
+        if ($userId === null || $userId === '') {
+            return null;
+        }
+        try {
+            if (! Schema::hasTable('residency_confirmations') || ! Schema::hasTable('jurisdictions')) {
+                return null;
+            }
+            $id = DB::table('residency_confirmations')->where('user_id', $userId)->where('is_active', true)
+                ->orderByDesc('confirmed_at')->value('jurisdiction_id');
+            $labels = [];
+            // Up the place tree, one row at a time, at most a few rows. The planet at the top is left out.
+            for ($i = 0; $id !== null && $i < 6 && count($labels) < 3; $i++) {
+                $row = DB::table('jurisdictions')->where('id', $id)->first(['name', 'parent_id']);
+                if ($row === null || $row->parent_id === null) {
+                    break;
+                }
+                $slug = trim(substr(Str::slug((string) $row->name), 0, 40), '-');
+                if ($slug !== '' && ReachDocument::normalizeName($slug) !== null) {
+                    $labels[] = $slug;
+                }
+                $id = $row->parent_id;
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $labels === [] ? null : implode('.', $labels);
+    }
+
     /** A valid IPv4 (family 4) or IPv6 (family 6) address as text, or null. */
     public static function ip(mixed $value, int $family): ?string
     {

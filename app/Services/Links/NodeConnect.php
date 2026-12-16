@@ -7,7 +7,9 @@ use App\Models\User;
 use App\Services\Federation\FederationClient;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\PeerService;
+use App\Services\Node\BoxAddress;
 use App\Services\Node\ReachDocument;
+use App\Services\Node\SelfAddress;
 use App\Support\InstanceClass;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -315,6 +317,53 @@ class NodeConnect
         }
 
         return $this->deliver((string) $row->id) ? null : 'The other node did not answer. Try again later.';
+    }
+
+    // ── Lane join (W-0780): the connect half of a setup step that links a box and then asks to join ──
+
+    /**
+     * Where the connect half of a chained setup page stands. The newest request to $address (or,
+     * with no address, the newest outgoing or incoming request that is not refused) decides it:
+     *
+     *   connect  no request yet, or the last one ended without a link: type the address
+     *   confirm  a request waits: compare the digits and confirm
+     *   join     the link exists and the other node is a known node: the join half comes next
+     *
+     * Reads only. The page asks again after each action, so each half resumes where it stopped.
+     *
+     * @return array{half: string, links_on: bool, operator: bool, address: ?string, this_box: string, connection: ?array, peer_id: ?string, peer_name: ?string}
+     */
+    public function chain(bool $operator, ?string $address = null): array
+    {
+        $base = $address !== null && trim($address) !== '' ? self::baseUrl($address) : null;
+        $out = ['half' => 'connect', 'links_on' => false, 'operator' => $operator, 'address' => $base,
+            'this_box' => $this->selfUrl(), 'connection' => null, 'peer_id' => null, 'peer_name' => null];
+        if (! $this->ready()) {
+            return $out;
+        }
+        $out['links_on'] = $this->federationOn();
+        $q = DB::table('node_connections')->where('status', '!=', 'refused');
+        $row = $base !== null
+            ? (clone $q)->where('peer_url', $base)->orderByDesc('created_at')->first()
+            : (clone $q)->orderByDesc('created_at')->first();
+        if ($row === null) {
+            return $out;
+        }
+        $out['connection'] = $this->shape($row, $operator);
+        $out['address'] = $out['address'] ?? ($row->peer_url !== null ? (string) $row->peer_url : null);
+        if ($row->status === 'pending') {
+            $out['half'] = 'confirm';
+
+            return $out;
+        }
+        $peer = FederationPeer::query()->where('server_id', strtolower((string) $row->peer_server_id))->first();
+        if ($peer !== null && $peer->isTrusted()) {
+            $out['half'] = 'join';
+            $out['peer_id'] = (string) $peer->id;
+            $out['peer_name'] = (string) ($peer->name ?: $peer->url ?: $row->peer_name);
+        }
+
+        return $out;
     }
 
     // ── Messages from another node ───────────────────────────────────────────────────────────
@@ -658,11 +707,17 @@ class NodeConnect
         return max(2, min(30, (int) config('cga.connect.wait_seconds', 8)));
     }
 
+    /**
+     * The address this node states to the other node. Lane join (W-0777): the saved reach address
+     * first, then the address in the settings file (both through SelfAddress::url()), then the box
+     * address every handed-out link uses (BoxAddress::base(): the home-network address, else the
+     * application address). Never the host of a page request.
+     */
     private function selfUrl(): string
     {
-        $url = trim((string) config('cga.federation_self_url'));
+        $url = trim((string) SelfAddress::url());
 
-        return $url !== '' ? rtrim($url, '/') : rtrim((string) config('app.url'), '/');
+        return $url !== '' ? rtrim($url, '/') : rtrim(BoxAddress::base(), '/');
     }
 
     private function nodeName(): string

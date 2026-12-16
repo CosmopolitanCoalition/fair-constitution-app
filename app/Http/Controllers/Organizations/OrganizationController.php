@@ -76,6 +76,15 @@ class OrganizationController extends Controller
         Organization::TYPE_INFORMAL,
     ];
 
+    /**
+     * Lane join (W-0780, design S2.7): the tiles of 'What will this organization do with money?'.
+     * Each tile opens later from a Finish card for the organization. 'none' means none yet.
+     */
+    public const MONEY_TILES = ['dues', 'jobs', 'sell', 'shares', 'outside_payments', 'none'];
+
+    /** The types a person picks on the setup card. The same list as the registration form. */
+    public const START_TYPES = self::TYPES;
+
     public function __construct(
         private readonly ConstitutionalEngine $engine,
         private readonly RoleService $roles,
@@ -121,6 +130,81 @@ class OrganizationController extends Controller
             ],
             'isAssociated' => in_array('R-03', $this->roles->rolesFor($viewer), true),
         ]);
+    }
+
+    // =========================================================================
+    // Lane join (W-0780, design S2.7): the start-or-join card of the setup flow
+    // =========================================================================
+
+    /**
+     * What the start-or-join card shows to this person: the types, the money tiles, the plans the
+     * person saved, and the organizations the person acts for on this box. Reads only, bounded.
+     *
+     * @return array{types: list<string>, money_tiles: list<string>, plans: list<array>, mine: list<array{id: string, name: string}>}
+     */
+    public static function startCard(?\App\Models\User $user): array
+    {
+        $out = ['types' => self::START_TYPES, 'money_tiles' => self::MONEY_TILES, 'plans' => [], 'mine' => []];
+        if ($user === null) {
+            return $out;
+        }
+        $me = (string) $user->id;
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('organization_money_plans')) {
+                $out['plans'] = DB::table('organization_money_plans')->where('user_id', $me)->orderByDesc('created_at')->limit(20)->get()
+                    ->map(fn ($p) => ['id' => (string) $p->id, 'name' => (string) $p->name, 'type' => (string) $p->type,
+                        'tiles' => array_values(array_filter((array) json_decode((string) $p->tiles, true), 'is_string')),
+                        'organization_id' => $p->organization_id !== null ? (string) $p->organization_id : null, 'status' => (string) $p->status])
+                    ->values()->all();
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('organizations')) {
+                $out['mine'] = DB::table('organizations')->where('agent_user_id', $me)->where('status', '!=', 'dissolved')
+                    ->when(\Illuminate\Support\Facades\Schema::hasColumn('organizations', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
+                    ->orderBy('name')->limit(20)->get(['id', 'name'])
+                    ->map(fn ($o) => ['id' => (string) $o->id, 'name' => (string) $o->name])->values()->all();
+            }
+        } catch (\Throwable) {
+            // The card still shows the types and the tiles.
+        }
+
+        return $out;
+    }
+
+    /**
+     * The person starts an organization from the setup card. The registration is F-IND-012, as on
+     * the registry page, in the person's first home place. A person with no home place yet keeps
+     * the plan (name, type, money tiles) and starts it later from the Finish card.
+     *
+     * @param  list<string>  $tiles
+     * @return array{organization_id: ?string, parked: bool, message: ?string}
+     */
+    public function startFromCard(\App\Models\User $user, string $name, string $type, array $tiles): array
+    {
+        $tiles = array_values(array_intersect(self::MONEY_TILES, $tiles));
+        if (in_array('none', $tiles, true)) {
+            $tiles = ['none'];
+        }
+        $places = $this->roles->associationsFor($user);
+        $place = isset($places[0]['id']) ? (string) $places[0]['id'] : null;
+        $orgId = null;
+        $message = null;
+        if ($place === null) {
+            $message = __('An organization needs a home place first. Your plan is saved. Start it from the Finish card after you pick your home place.');
+        } else {
+            $result = $this->engine->file('F-IND-012', $user, [
+                'type' => $type, 'structure' => null, 'name' => $name, 'jurisdiction_id' => $place, 'purpose' => null,
+            ]);
+            $orgId = isset($result->recorded['organization_id']) ? (string) $result->recorded['organization_id'] : null;
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('organization_money_plans')) {
+            $existing = DB::table('organization_money_plans')->where('user_id', (string) $user->id)->where('name', $name)->whereNull('organization_id')->value('id');
+            $row = ['organization_id' => $orgId, 'type' => $type, 'tiles' => json_encode($tiles), 'status' => $orgId !== null ? 'started' : 'planned', 'updated_at' => now()];
+            $existing !== null
+                ? DB::table('organization_money_plans')->where('id', $existing)->update($row)
+                : DB::table('organization_money_plans')->insert($row + ['id' => (string) \Illuminate\Support\Str::uuid(), 'user_id' => (string) $user->id, 'name' => $name, 'created_at' => now()]);
+        }
+
+        return ['organization_id' => $orgId, 'parked' => $orgId === null, 'message' => $message];
     }
 
     /** POST /organizations — F-IND-012 (R-03). */

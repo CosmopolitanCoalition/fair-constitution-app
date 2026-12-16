@@ -23,6 +23,9 @@ const { t } = useI18n();
 const phase = ref('asking');
 const code = ref('');
 const approveAt = ref('');
+// Lane join (W-0777): the note the pairing API sends beside the approval address ('lan' or 'localhost_only').
+const approveNote = ref(null);
+const approveNoteKey = n => (n === 'lan' ? 'c_boxaddress.note_lan' : n === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : '');
 const codeEnds = ref(null);
 const pairLink = computed(() => (approveAt.value && code.value ? `${approveAt.value}?code=${encodeURIComponent(code.value)}` : ''));
 let pollToken = '';
@@ -45,6 +48,7 @@ async function ask() {
         if (r.status !== 201 || !j.code) throw new Error('no code');
         code.value = j.code;
         approveAt.value = j.approve_at || '';
+        approveNote.value = typeof j.approve_note === 'string' ? j.approve_note : null;
         pollToken = j.poll_token;
         interval = Math.min(30, Math.max(2, Number(j.interval) || 3));
         expiresAt = Date.now() + (Number(j.expires_in) || 600) * 1000;
@@ -108,6 +112,7 @@ onBeforeUnmount(() => clearTimeout(timer));
             </ol>
             <p class="dvs-note">{{ t('c_personal.dvs_pair_note', { n: code_minutes }) }}</p>
             <QrCode v-if="pairLink" class="dvs-qr" :value="pairLink" :ends-at="codeEnds" size="min(40vh, 20rem)" :label="t('c_personal.qrl_pair_label')" />
+            <p v-if="approveNoteKey(approveNote)" class="dvs-note" data-test="pair-note">{{ t(approveNoteKey(approveNote)) }}</p>
         </template>
 
         <p v-else-if="phase === 'asking'" class="dvs-lead" role="status">{{ t('c_personal.dvs_pair_asking') }}</p>

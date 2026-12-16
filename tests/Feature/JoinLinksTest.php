@@ -491,4 +491,38 @@ class JoinLinksTest extends TestCase
         $this->assertSame(['ended', 'requester'], [DB::table('peer_links')->where('id', $link->id)->value('status'), DB::table('peer_links')->where('id', $link->id)->value('ended_side')]);
         $this->assertFalse(app(JoinLinks::class)->allows('not-an-id', 'calendar'));
     }
+
+    /**
+     * Lane join (W-0780, design S2.3): approving a household request on this same box adds the
+     * person to the household. A member who left comes back as active. Ending the link takes the
+     * person out again, and a head is never taken out. A refusal adds nobody.
+     */
+    public function test_a_same_box_household_approval_writes_the_member_and_an_end_takes_it_back(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $cy = $this->person('cy@example.test');
+        $home = app(Households::class)->home($ann->id);
+        $member = fn (User $u) => DB::table('household_members')->where('household_id', $home->id)->where('user_id', $u->id)->first();
+
+        $this->answer($ann, $this->ask($cy, 'household', 'ann@example.test'), false)->assertOk();
+        $this->assertNull($member($cy));
+
+        $this->answer($ann, $this->ask($bo, 'household', 'ann@example.test'), true)->assertOk();
+        $this->assertSame(['active', 'adult'], [$member($bo)->status, $member($bo)->role]);
+        $this->assertNotNull($member($bo)->joined_at);
+        $this->assertNotNull(app(Households::class)->membership((string) $bo->id, (string) $home->id));
+        // Asking again is refused: the person is a member now.
+        $this->actingAs($bo)->postJson('/node/links/requests', ['kind' => 'household', 'target' => 'ann@example.test', 'scopes' => ['calendar']])->assertStatus(422);
+
+        $link = (string) DB::table('peer_links')->where('requester_user_id', $bo->id)->where('status', 'active')->value('id');
+        $this->actingAs($bo)->postJson("/node/links/$link/end")->assertOk();
+        $this->assertSame('left', $member($bo)->status);
+        $this->assertSame('active', $member($ann)->status, 'the head stays');
+
+        // A person who left asks again and is approved: the same row is active again.
+        $this->answer($ann, $this->ask($bo, 'household', 'ann@example.test'), true)->assertOk();
+        $this->assertSame('active', $member($bo)->status);
+        $this->assertSame(1, DB::table('household_members')->where('household_id', $home->id)->where('user_id', $bo->id)->count());
+    }
 }

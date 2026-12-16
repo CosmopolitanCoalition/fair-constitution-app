@@ -256,6 +256,65 @@ class FederationDiscoveryService
         return $this->descriptorFromResponse($response);
     }
 
+    /**
+     * Lane join (W-0780, design S3.2): one search over the places a community box can be found.
+     *
+     *   front door  the configured front doors and the boxes they vouch for (discoverViaBootstrap)
+     *   directory   the public directory of this box (NearestNodeService::directoryList)
+     *   home network only when the person asked for it, over their own private range (discoverOnLan)
+     *
+     * A typed address is not searched here: the page connects to it directly (NodeConnect). The
+     * text narrows the list by name or address. This box itself is never listed. Each entry says
+     * where it was found. Advisory only: joining still runs the signed connect and the approval.
+     *
+     * @return array{results: list<array{name: string, url: string, server_id: ?string, source: string, accepting_joins: bool, runs: ?string}>, lan_error: ?string}
+     */
+    public function search(string $text = '', bool $includeLan = false, ?string $lanCidr = null, int $limit = 20): array
+    {
+        $found = $this->discoverViaBootstrap();
+        foreach (app(NearestNodeService::class)->directoryList($limit) as $entry) {
+            $found[] = ['url' => $entry['url'], 'server_id' => $entry['server_id'], 'name' => $entry['name'], 'version' => null,
+                'accepting_joins' => true, 'source' => 'directory', 'runs' => $entry['place']];
+        }
+        $lanError = null;
+        if ($includeLan) {
+            if (! config('cga.federation_lan_discovery')) {
+                $lanError = 'Looking on the home network is switched off on this box.';
+            } else {
+                try {
+                    $found = array_merge($found, $this->discoverOnLan((string) $lanCidr));
+                } catch (\InvalidArgumentException $e) {
+                    $lanError = $e->getMessage();
+                }
+            }
+        }
+
+        $selfId = '';
+        try {
+            $selfId = strtolower((string) (InstanceSettings::query()->value('server_id') ?? ''));
+        } catch (Throwable) {
+            // The search never fails because this box has no identity yet.
+        }
+        $needle = mb_strtolower(trim($text));
+        $out = [];
+        foreach ($this->dedupe($found) as $c) {
+            if ($selfId !== '' && strtolower((string) ($c['server_id'] ?? '')) === $selfId) {
+                continue;
+            }
+            $name = mb_substr((string) ($c['name'] ?? ''), 0, 160);
+            if ($needle !== '' && ! str_contains(mb_strtolower($name), $needle) && ! str_contains(mb_strtolower((string) $c['url']), $needle)) {
+                continue;
+            }
+            $out[] = ['name' => $name, 'url' => (string) $c['url'], 'server_id' => $c['server_id'] ?? null, 'source' => (string) $c['source'],
+                'accepting_joins' => (bool) ($c['accepting_joins'] ?? false), 'runs' => isset($c['runs']) ? mb_substr((string) $c['runs'], 0, 160) : null];
+            if (count($out) >= max(1, min(50, $limit))) {
+                break;
+            }
+        }
+
+        return ['results' => $out, 'lan_error' => $lanError];
+    }
+
     // ── internals ─────────────────────────────────────────────────────────────
 
     /**
