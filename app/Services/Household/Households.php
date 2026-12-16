@@ -646,7 +646,7 @@ class Households
         if (! $this->hasLinkTable()) {
             return 'Invite links are not set up on this node yet.';
         }
-        if ((string) config('cga.registration', 'open') === 'closed') {
+        if (\App\Support\RegistrationGate::mode() === 'closed') {
             return 'This node does not take new accounts. The operator of the node makes the account first.';
         }
         $name = mb_substr(trim($name), 0, 120);
@@ -898,7 +898,7 @@ class Households
         if ($record === null || $inviter === null) {
             return ['That person is not open to change.', null];
         }
-        if ((string) config('cga.registration', 'open') === 'closed') {
+        if (\App\Support\RegistrationGate::mode() === 'closed') {
             return ['This box does not take new accounts. The box owner joins the record to an account.', null];
         }
         try {

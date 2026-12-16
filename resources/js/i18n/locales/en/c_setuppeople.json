@@ -45,5 +45,6 @@
   "org_link_make": "Invite by link",
   "org_link_made": "Member link made. Pass it on. A person who opens it makes an account or signs in and asks to join. You still decide on each request.",
   "org_link_label": "Member link",
-  "org_link_qr": "QR code of the member link"
+  "org_link_qr": "QR code of the member link",
+  "org_link_failed": "The link was not made. Try again."
 }

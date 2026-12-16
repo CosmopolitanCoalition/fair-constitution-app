@@ -182,6 +182,13 @@ return [
     'registration' => env('CGA_REGISTRATION', 'open'),
 
     /*
+    | Entry points of other federations this box vouches for on its front door
+    | (FederationDiscoveryService::knownFederations). A comma-separated list of
+    | addresses. Empty by default: the box vouches for no other boxes.
+    */
+    'federation_known_entry_points' => array_values(array_filter(array_map('trim', explode(',', (string) env('CGA_FEDERATION_KNOWN_ENTRY_POINTS', ''))))),
+
+    /*
     | Playtest controls (DEV_TIME_AND_ROLE_CONTROLS.md §4). A SEPARATE key
     | from impersonation and OFF by default, because these are strictly more
     | dangerous: impersonation reads the world from another seat, these write

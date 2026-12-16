@@ -73,7 +73,9 @@ class SetupStepsParityTest extends TestCase
             $this->assertSame([], array_diff($row['hidden_for'], ['child', 'house_guest']), $id);
             $this->assertIsBool($row['needs_online'], $id);
             if ($row['page'] !== null) {
-                $this->assertSame('Setup/PersonalFirstRun', $row['page']['component'], $id);
+                // Wave V2 lane personal: S1.5 and S8.4a name their own pages; their handlers return the same.
+                $expected = ['S1.5' => 'Node/AssistantStart', 'S8.4a' => 'Personal/Payments'][$id] ?? 'Setup/PersonalFirstRun';
+                $this->assertSame($expected, $row['page']['component'], $id);
             }
         }
 

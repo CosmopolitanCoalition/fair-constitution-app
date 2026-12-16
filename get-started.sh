@@ -1258,6 +1258,11 @@ install_host_units() {
       return 0
     fi
   fi
+  # W-0797 (lane room): a box with no desktop can still have the room voice and sound.
+  if [ -f "$APP_DIR/scripts/install/room-headless.sh" ] && system_change_ok "$(txt S0_1_units_room_ask "Set up the room voice and sound of this box with no desktop?")"; then
+    ROOM_YES=1 sh "$APP_DIR/scripts/install/room-headless.sh" && return 0
+    say "      $(txt S0_1_units_room_partial "The room voice is not fully set up. The lines above say what is left.")"
+  fi
   say "      $(txt S0_1_units_device_waits "The device control is installed but not on: it needs a desktop session with sound.")"
   say "      $(txt S0_1_units_device_later "When you sign in at the screen of this box, turn it on with:  systemctl --user enable --now statecraft-device.service")"
   return 0

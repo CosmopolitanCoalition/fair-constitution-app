@@ -15,6 +15,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
+import CheckInDaysRow from '@/Components/Setup/CheckInDaysRow.vue'; // lane stage8: S8.4 check-in days
+import WalletDaysRow from '@/Components/Setup/WalletDaysRow.vue'; // lane personal: S8.4a wallet days left
 
 const props = defineProps({
     /** The answer of GET /api/setup/steps. Null: the card fetches it. */
@@ -86,6 +88,8 @@ async function mark(step, state) {
         <h2 id="finish-card-title">{{ all ? t('c_setupcard.tile_setup') : t('c_setupcard.card_title') }}</h2>
         <p>{{ all ? t('c_setupcard.overview_intro') : t('c_setupcard.card_intro') }}</p>
         <p v-if="answer.continue"><Link :href="answer.continue" class="btn btn--primary">{{ t('c_setupcard.card_continue') }}</Link></p>
+        <CheckInDaysRow />
+        <WalletDaysRow />
         <ol class="finish-stages" :aria-label="t('c_setupcard.card_stages')">
             <li v-for="stage in stages" :key="stage.id" class="finish-stage" :data-stage="stage.id" :data-state="stage.state">
                 <div class="finish-stage-head">

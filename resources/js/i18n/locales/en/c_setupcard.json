@@ -32,5 +32,6 @@
   "stage_not_saved": "That did not save. Try again.",
   "tile_setup": "Setup",
   "tile_setup_body": "See each stage of setup and run a stage again.",
-  "tile_rehearse_body": "Walk the whole setup with sample answers. Nothing is saved."
+  "tile_rehearse_body": "Walk the whole setup with sample answers. Nothing is saved.",
+  "wallet_days_left": "{n} day of check-ins is left before your community wallet opens. | {n} days of check-ins are left before your community wallet opens."
 }

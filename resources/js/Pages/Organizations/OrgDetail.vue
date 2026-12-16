@@ -45,6 +45,9 @@ import GroupContactLink from '@/Components/Personal/GroupContactLink.vue'; // la
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
 import SelectionIdentity from '@/Components/Ui/SelectionIdentity.vue';
 import CivicEndorsementsGiven from '@/Components/Civic/CivicEndorsementsGiven.vue'; // lane civic-endorse (W-0700)
+import QrCode from '@/Components/Sharing/QrCode.vue'; // lane people (S9.7): the member link
+import { csrfFetch } from '@/lib/csrf';
+import OrgFinishCard from '@/Components/Setup/OrgFinishCard.vue'; // lane personal (S2.7, S8.4a): the organization's Finish card
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -185,6 +188,31 @@ function reEndorse(requestId) {
  * with role=status / role=alert feedback; the engine 422 renders into the
  * constitutionError banner. */
 const decideBusyId = ref(null);
+
+/* S9.7 (lane people): an officer makes a member link. A person who opens it asks to join. */
+const memberLink = ref(null);
+const memberLinkBusy = ref(false);
+const memberLinkError = ref('');
+const memberLinkNoteKey = (n) => (n === 'lan' ? 'c_boxaddress.note_lan' : n === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : '');
+async function makeMemberLink() {
+    memberLinkBusy.value = true;
+    memberLinkError.value = '';
+    try {
+        const r = await csrfFetch(`/organizations/${props.organization.id}/member-link`, {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({}),
+        });
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) {
+            memberLinkError.value = body.message || t('c_setuppeople.org_link_failed');
+            return;
+        }
+        memberLink.value = body;
+    } finally {
+        memberLinkBusy.value = false;
+    }
+}
 const decideNotice = ref('');
 const decideError = ref('');
 
@@ -340,6 +368,8 @@ const documentColumns = [
         <Banner v-if="flashStatus" tone="info" role="status">{{ flashStatus }}</Banner>
         <Banner v-if="constitutionError" tone="emergency" role="alert">{{ constitutionError }}</Banner>
 
+        <OrgFinishCard v-if="can.manage" :organization="organization.id" />
+
         <!-- ============================================ profile ========= -->
         <Card as="section" :title="t('c_institutions.org_detail.profile_title', { name: organization.name })">
             <div class="cluster" style="gap: var(--space-2)">
@@ -480,6 +510,22 @@ const documentColumns = [
             <p v-else class="gloss">{{ t('c_institutions.org_detail.no_applications', 'No applications are waiting.') }}</p>
             <p v-if="decideNotice" role="status">{{ decideNotice }}</p>
             <p v-if="decideError" role="alert">{{ decideError }}</p>
+            <div class="stack" style="gap: var(--space-2); margin-block-start: var(--space-3)">
+                <div>
+                    <Btn variant="secondary" size="sm" :disabled="memberLinkBusy" @click="makeMemberLink">{{ t('c_setuppeople.org_link_make') }}</Btn>
+                </div>
+                <template v-if="memberLink && memberLink.url">
+                    <Field :label="t('c_setuppeople.org_link_label')">
+                        <template #control="{ id }">
+                            <input :id="id" :value="memberLink.url" class="field-input" readonly />
+                        </template>
+                    </Field>
+                    <QrCode :value="memberLink.url" :ends-at="memberLink.expires_at" :show-text="false" :label="t('c_setuppeople.org_link_qr')" />
+                    <p v-if="memberLinkNoteKey(memberLink.note)" class="gloss">{{ t(memberLinkNoteKey(memberLink.note)) }}</p>
+                    <p role="status">{{ t('c_setuppeople.org_link_made') }}</p>
+                </template>
+                <p v-if="memberLinkError" role="alert">{{ memberLinkError }}</p>
+            </div>
         </Card>
 
         <!-- ==================================== IO-4 agent transfer ===== -->
