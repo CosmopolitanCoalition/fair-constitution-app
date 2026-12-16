@@ -1,6 +1,8 @@
 <script>
-/* One answer for the whole page session: the shell mounts the bar again on each page. */
-const memo = { closed: false, cached: null };
+/* One answer per signed-in person for the page session: the shell mounts the bar again on each
+ * page. Sign-in and sign-out are page visits, so the memo carries the person it belongs to and
+ * starts again when another person signs in (a shared family screen). */
+const memo = { person: null, closed: false, cached: null };
 </script>
 
 <script setup>
@@ -10,7 +12,8 @@ const memo = { closed: false, cached: null };
  * Mounted once in the signed-in shell (Layouts/AppShellV2.vue). It reads GET /api/setup/steps and
  * shows while step S1.5 (getting to know you) is neither done nor skipped. A person who registered
  * from an invite lands where the link pointed; this bar leads them to S1.5 from that page.
- * 'Not now' marks the step skipped. Once closed, the bar asks nothing again in this page session.
+ * 'Not now' marks the step skipped. Once closed, the bar asks nothing again in this page session
+ * for the same person. Another signed-in person starts with no memo.
  */
 import { onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -21,6 +24,8 @@ import { BAR_HREF, MARK_URL, STEPS_URL, barShows, quietPage } from '@/lib/finish
 const props = defineProps({
     // The address of the page, for the pages where the bar never shows.
     url: { type: String, default: '' },
+    // The id of the signed-in person. The memo of another person is never used.
+    person: { type: String, default: '' },
 });
 const { t } = useI18n();
 const data = ref(null);
@@ -32,8 +37,20 @@ function decide() {
     shown.value = !memo.closed && barShows(data.value, props.url);
 }
 
+/** Starts the memo again when the signed-in person is not the person it belongs to. */
+function ownMemo() {
+    if (memo.person !== props.person) {
+        memo.person = props.person;
+        memo.closed = false;
+        memo.cached = null;
+        data.value = null;
+        shown.value = false;
+    }
+}
+
 async function load() {
-    if (memo.closed) return;
+    ownMemo();
+    if (memo.closed) { shown.value = false; return; }
     if (quietPage(props.url)) {
         // The step may be answered on this page. The next page reads the state again.
         memo.cached = null;
@@ -41,10 +58,14 @@ async function load() {
         return;
     }
     if (memo.cached) { data.value = memo.cached; decide(); return; }
+    const person = props.person;
     try {
         const r = await fetch(STEPS_URL, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         if (!r.ok) return;
-        memo.cached = await r.json();
+        const answer = await r.json();
+        // The person changed while the address answered: this answer is not theirs.
+        if (person !== props.person || memo.person !== person) return;
+        memo.cached = answer;
         data.value = memo.cached;
         if (!barShows(memo.cached, '/')) memo.closed = true;
         decide();
@@ -54,11 +75,14 @@ async function load() {
 }
 
 async function notNow() {
+    // The bar shows the state of the person it was read for. Another person reads it again first.
+    if (memo.person !== props.person) { load(); return; }
     busy.value = true; failed.value = false;
+    const person = props.person;
     try {
         const r = await csrfFetch(MARK_URL, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ state: 'skipped' }) }, t);
         if (!r.ok) throw new Error('mark');
-        memo.closed = true;
+        if (memo.person === person) memo.closed = true;
         shown.value = false;
     } catch {
         failed.value = true;
@@ -68,7 +92,7 @@ async function notNow() {
 }
 
 onMounted(load);
-watch(() => props.url, load);
+watch(() => [props.url, props.person], load);
 </script>
 
 <template>

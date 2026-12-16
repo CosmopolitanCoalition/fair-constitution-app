@@ -63,7 +63,8 @@ class SetupGetToKnowTest extends TestCase
             '2026_12_09_120000_create_assistant_approvals_table', '2026_12_12_140000_owned_credentials',
             '2026_12_13_120000_create_households', '2026_12_13_130000_assistant_approvals_carry_a_tool',
             '2026_12_16_100000_create_assistant_memories', '2026_12_16_120000_create_setup_progress', '2026_12_16_140000_create_node_assistant_tables',
-            '2026_12_19_120000_phone_app_notifications', '2027_01_09_140000_assistant_first_steps_help_tiles'] as $m) {
+            '2026_12_19_120000_phone_app_notifications', '2027_01_09_140000_assistant_first_steps_help_tiles',
+            '2027_01_09_140200_assistant_first_steps_interview_memories'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         NotificationSettings::reset();
@@ -164,8 +165,22 @@ class SetupGetToKnowTest extends TestCase
 
         // Saving again replaces the guide note and keeps one of it.
         $this->actingAs($sam)->postJson('/api/setup/step/S1.5', ['call' => 'Samuel'])->assertOk();
+        // It also replaces the memories of the first save: one answer to one question.
+        $kept = array_column(app(Memories::class)->all((string) $sam->id, 'kept'), 'text');
+        $this->assertSame(['Call me Samuel.'], $kept);
         $this->assertSame(1, DB::table('personal_notes')->where('user_id', $sam->id)->where('section', 'guide')->count());
         $this->assertStringContainsString('Call me Samuel.', (string) DB::table('personal_notes')->where('user_id', $sam->id)->where('section', 'guide')->value('body'));
+    }
+
+    public function test_a_save_keeps_the_memories_the_person_kept_elsewhere(): void
+    {
+        $sam = $this->person('sam@example.test');
+        app(Memories::class)->keep((string) $sam->id, 'My dog is called Rex.', 'fact');
+        $this->actingAs($sam)->postJson('/api/setup/step/S1.5', ['call' => 'Sam'])->assertOk();
+        $this->actingAs($sam)->postJson('/api/setup/step/S1.5', ['call' => 'Sammy', 'day_start' => '08:00'])->assertOk();
+        $kept = array_column(app(Memories::class)->all((string) $sam->id, 'kept'), 'text');
+        sort($kept);
+        $this->assertSame(['Call me Sammy.', 'My day starts at 08:00.', 'My dog is called Rex.'], $kept);
     }
 
     public function test_a_child_gets_fewer_questions(): void

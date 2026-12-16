@@ -19,6 +19,10 @@ use Illuminate\Support\Str;
  *   - the quiet hours through NotificationSettings (the fields quiet_on, quiet_from, quiet_until);
  *   - one guide note 'Getting to know you' with the name to use and the help topics first.
  * The seven help tiles are one memory and the step state (assistant_first_steps.help_tiles).
+ * The step repeats. The ids of the memories a save kept are step state too
+ * (assistant_first_steps.interview_memories): the next save with memory on deletes them first,
+ * so a changed answer replaces the old memory and the assistant never holds two answers to one
+ * question.
  * The step is finished through NodeAssistant::finishFirstStep. None of this needs a model or a
  * node assistant settings row.
  */
@@ -96,13 +100,22 @@ class GetToKnow
         $asked = self::questions($role);
         $kept = [];
         $note = [];
+        $keptIds = [];
         $memoryOn = $this->memoryOn($userId);
-        $remember = function (string $text, string $kind) use ($userId, $memoryOn, &$kept) {
+        if ($memoryOn) {
+            // A save replaces the memories of the save before it.
+            foreach ($this->interviewMemories($userId) as $old) {
+                $this->memories->delete($userId, $old);
+            }
+        }
+        $remember = function (string $text, string $kind) use ($userId, $memoryOn, &$kept, &$keptIds) {
             if (! $memoryOn) {
                 return;
             }
             try {
-                $kept[] = (string) $this->memories->keep($userId, $text, $kind)['text'];
+                $memory = $this->memories->keep($userId, $text, $kind);
+                $kept[] = (string) $memory['text'];
+                $keptIds[] = (string) $memory['id'];
             } catch (\DomainException) {
                 // The store is full. The other answers still count.
             }
@@ -142,7 +155,7 @@ class GetToKnow
         if ($note !== []) {
             rescue(fn () => $this->writeNote($userId, implode("\n", $note)), null, false);
         }
-        $this->keepTiles($userId, $tiles);
+        $this->keepTiles($userId, $tiles, $memoryOn ? array_values(array_unique($keptIds)) : null);
         $this->node->finishFirstStep($userId);
 
         return ['kept' => $kept, 'tiles' => $tiles, 'quiet' => $quiet];
@@ -181,14 +194,37 @@ class GetToKnow
         return Schema::hasTable('assistant_first_steps') && Schema::hasColumn('assistant_first_steps', 'help_tiles');
     }
 
-    /** The tiles are the step state. The row is written even with no tiles, so the step reads as answered. */
-    private function keepTiles(string $userId, array $tiles): void
+    private function idsReady(): bool
+    {
+        return Schema::hasTable('assistant_first_steps') && Schema::hasColumn('assistant_first_steps', 'interview_memories');
+    }
+
+    /** The ids of the memories the last save of the step kept. */
+    private function interviewMemories(string $userId): array
+    {
+        if (! $this->idsReady()) {
+            return [];
+        }
+        $raw = DB::table('assistant_first_steps')->where('user_id', $userId)->value('interview_memories');
+        $list = is_string($raw) ? json_decode($raw, true) : $raw;
+
+        return array_values(array_filter(array_map('strval', (array) ($list ?? [])), fn ($id) => $id !== ''));
+    }
+
+    /**
+     * The tiles and the kept memory ids are the step state. The row is written even with no tiles,
+     * so the step reads as answered. $memoryIds null leaves the ids as they are (memory is off).
+     */
+    private function keepTiles(string $userId, array $tiles, ?array $memoryIds): void
     {
         if (! $this->tilesReady()) {
             return;
         }
         $exists = DB::table('assistant_first_steps')->where('user_id', $userId)->exists();
         $values = ['help_tiles' => json_encode(array_values($tiles)), 'updated_at' => now()];
+        if ($memoryIds !== null && $this->idsReady()) {
+            $values['interview_memories'] = json_encode($memoryIds);
+        }
         if ($exists) {
             DB::table('assistant_first_steps')->where('user_id', $userId)->update($values);
         } else {

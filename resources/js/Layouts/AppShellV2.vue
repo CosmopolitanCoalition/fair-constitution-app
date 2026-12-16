@@ -414,7 +414,7 @@ onBeforeUnmount(() => {
             <Player />
             <div v-if="!lean" class="shell-banners" style="flex-shrink: 0">
                 <SchemaUpdateBanner />
-                <FinishStartedBar v-if="user" :url="page.url" />
+                <FinishStartedBar v-if="user" :url="page.url" :person="String(user.id)" />
                 <DemoSessionBanner />
                 <SimulationBanner />
                 <EmergencyBanner :emergencies="activeEmergencies" />

@@ -6,7 +6,8 @@
  * 'Hi. I can help without an AI model.' Then one question per screen, each with Skip. Each answer
  * shows 'I will remember: ...' with Keep or Skip. The kept answers go to the server in one save
  * through useSetupSubmit (the setup prop); in the rehearsal nothing is saved. The last screen
- * lists what the assistant now knows. Below: try one request, and where to add a model key later.
+ * lists what the assistant now knows, with 'Answer the questions again' (the step repeats, design
+ * S9.12). Below: try one request, and where to add a model key later.
  *
  * Prop contract of a setup step page: all data arrives through defineProps.
  */
@@ -36,7 +37,9 @@ const asking = ref(false), tryError = ref('');
 const { busy, error, send } = useSetupSubmit(() => props.setup, t);
 
 const questions = computed(() => props.interview?.questions ?? []);
-const done = computed(() => props.finished);
+/* A finished step opens on its last screen. 'Answer the questions again' opens the greeting. */
+const again = ref(false);
+const done = computed(() => props.finished && !again.value);
 const nextUrl = computed(() => props.setup?.next_url || '/workspace');
 const rehearsal = computed(() => props.setup?.mode === 'rehearsal');
 
@@ -46,6 +49,13 @@ const current = computed(() => questions.value[screen.value] ?? null);
 const kept = ref({});
 const draft = ref({ call: '', household: '', help: [...(props.interview?.chosen ?? [])], day_start: '07:00', quiet_from: '22:00', quiet_until: '07:00' });
 const showKnown = ref(false);
+
+function startAgain() {
+    kept.value = {};
+    showKnown.value = false;
+    screen.value = -1;
+    again.value = true;
+}
 
 const tileText = (id) => t(`c_setuppersonal.tile_${id}`);
 function toggleTile(id) {
@@ -90,8 +100,10 @@ async function next(keep) {
         screen.value += 1;
         return;
     }
-    // The last question: one save. The page opens again on its last screen.
-    await send(body());
+    // The last question: one save. The page opens again on its last screen. In a run again the
+    // address keeps ?run=again, so Continue stays inside the stage.
+    const to = props.setup?.mode === 'again' && props.setup?.step ? `/setup/walk/${props.setup.step}?run=again` : null;
+    await send(body(), { to });
 }
 
 async function ask(text) {
@@ -131,6 +143,7 @@ async function ask(text) {
                 <p class="muted">{{ interview.memory_on ? t('c_setuppersonal.gtk_memory_on') : t('c_setuppersonal.gtk_memory_off') }}</p>
                 <div class="cluster">
                     <Link :href="nextUrl" class="btn btn--primary">{{ t('c_setuppersonal.gtk_continue') }}</Link>
+                    <Btn v-if="!setup?.locked" variant="ghost" @click="startAgain">{{ t('c_setuppersonal.gtk_again') }}</Btn>
                 </div>
             </template>
 
