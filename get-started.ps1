@@ -277,7 +277,7 @@ if (-not $skipPull -and (Test-Path '.env')) {
 if ($Rederive) {
     Say ("      " + (Txt 'S0_1_win_skip_rederive' 'Update check skipped (-Rederive never changes the code).'))
 } elseif ($skipPull) {
-    Say ("      " + (Txt 'S0_1_win_skip_nopull' 'Update check skipped (-NoPull / CGA_NO_PULL=1): this box updates on the desk''s word only.'))
+    Say ("      " + (Txt 'S0_1_win_skip_nopull' 'Update check skipped (-NoPull / CGA_NO_PULL=1). This box gets new code only when you update it by hand.'))
 } elseif (-not $justDownloaded -and (Get-Command git -ErrorAction SilentlyContinue)) {
     if (-not (Test-Path '.git')) {
         Say ("      " + (Txt 'S0_1_update_connect' 'Connecting this install to the update channel (one-time)...'))
@@ -438,47 +438,165 @@ function Configure-HostMemory {
     $cur = Get-EnvValue 'HOST_BUDGET_PCT'
     if ($cur -ne '') { $budgetPct = [int]$cur }
     $budgetMb = [int]($totalMb * $budgetPct / 100)
-    $profile = Get-EnvValue 'CGA_MEM_PROFILE'
-    if ($profile -eq '' -or ($Rederive -and $profile -in @('geodata', 'mapping'))) {
-        $profile = 'geodata'
-        try {
-            $probe = & docker compose exec -T postgres psql -U ($(Get-EnvValue 'DB_USERNAME'), 'fc_user' | Where-Object { $_ })[0] -d ($(Get-EnvValue 'DB_DATABASE'), 'fair_constitution' | Where-Object { $_ })[0] -t -A -c 'SELECT 1 FROM autoscale_runs LIMIT 1' 2>$null
-            if ("$probe" -match '1') { $profile = 'mapping' }
-        } catch { }
+    # -- THE PROFILE, DETECTED BY FACTS (setup flow wave V2, W-0793; the same rule as
+    # get-started.sh, read the comment there). The order:
+    #   public address (COMPOSE_FILE holds docker-compose.public.yml) -> serving
+    #   geodata work running -> geodata;  mapping work queued or running -> mapping
+    #   satellite or joined box -> serving;  map data present -> serving
+    #   raw map files on this box -> geodata;  anything else -> serving
+    # The database cannot be asked: a profile of an earlier check is kept; with none, the profile
+    # comes from the stored map fact and the map files and is marked PROVISIONAL. An operator pin
+    # is never overwritten: CGA_MEM_PROFILE in the environment, CGA_MEM_PROFILE_PIN=1, or a
+    # CGA_MEM_PROFILE that differs from the value this script last wrote (CGA_MEM_PROFILE_AUTO).
+    function ConvertTo-WholeMb($v) { $n = 0; if ([int]::TryParse(("$v").Trim(), [ref]$n)) { return $n }; return 0 }
+    # Get-Tun KEY DEFAULT: a sizing value. The environment wins, then .env, then the default. A
+    # value that .env does not hold is written there, so the operator sees it and can change it.
+    function Get-Tun([string]$key, [int]$default) {
+        $v = [Environment]::GetEnvironmentVariable($key)
+        $file = ((Get-EnvValue $key) -replace '#.*$', '').Trim()
+        if (-not $v) { $v = $file }
+        if (-not $v) { $v = "$default" }
+        if ($file -eq '') { Set-EnvValue $key $v }
+        return (ConvertTo-WholeMb $v)
     }
-    # 'open' (operator pin only): the legacy overcommit posture — postgres
+    # Get-MemFacts: one bounded psql call (each query small, under a statement timeout). A table
+    # or column a box does not have yet gives no line. No answer gives an empty table.
+    function Get-MemFacts {
+        $u = Get-EnvValue 'DB_USERNAME'; if ($u -eq '') { $u = 'fc_user' }
+        $d = Get-EnvValue 'DB_DATABASE'; if ($d -eq '') { $d = 'fair_constitution' }
+        $facts = @{}
+        try {
+            $out = & docker compose exec -T postgres psql -X -q -t -A -U $u -d $d `
+                -c "SET statement_timeout = '15s'" `
+                -c "SELECT 'db=ok'" `
+                -c "SELECT 'db_mb=' || (pg_database_size(current_database()) / 1048576)" `
+                -c "SELECT 'map_rows=' || (EXISTS (SELECT 1 FROM jurisdictions))::int" `
+                -c "SELECT 'map_accepted=' || (count(*) > 0)::int FROM instance_settings WHERE map_accepted_at IS NOT NULL" `
+                -c "SELECT 'geodata_work=' || count(*) FROM geodata_runs WHERE status = 'running'" `
+                -c "SELECT 'mapping_work=' || count(*) FROM autoscale_runs WHERE status IN ('queued', 'sizing', 'mapping')" `
+                -c "SELECT 'node_kind=' || coalesce(max(node_kind), '') FROM instance_settings" `
+                -c "SELECT 'joined=' || (count(*) > 0)::int FROM instance_settings WHERE mirror_of_server_id IS NOT NULL" 2>$null
+            foreach ($line in @($out)) { if ("$line" -match '^([a-z_]+)=(.*)$') { $facts[$Matches[1]] = $Matches[2].Trim() } }
+        } catch { }
+        return $facts
+    }
+    function Test-RawMapFiles {
+        $p = ((Get-EnvValue 'ARCHIVE_PATH') -replace '"', '').Trim()
+        if ($p -eq '') { return $false }
+        return ((Test-Path -LiteralPath (Join-Path $p 'geoBoundaries_repo') -PathType Container) -or (Test-Path -LiteralPath (Join-Path $p 'worldpop_100m_latest') -PathType Container))
+    }
+    $profile   = Get-EnvValue 'CGA_MEM_PROFILE'
+    $profAuto  = Get-EnvValue 'CGA_MEM_PROFILE_AUTO'
+    $profProv  = Get-EnvValue 'CGA_MEM_PROFILE_PROVISIONAL'
+    $mapWas    = Get-EnvValue 'CGA_MAP_LOADED'
+    $mapLoaded = ($mapWas -eq '1')
+    $dbMb = 0; $why = ''; $provisional = $false; $pinned = $false
+    $publicBox = ((Get-EnvValue 'COMPOSE_FILE') -like '*docker-compose.public.yml*')
+    if ($env:CGA_MEM_PROFILE) { $profile = $env:CGA_MEM_PROFILE; $pinned = $true }
+    elseif ($profile -ne '' -and (Get-EnvValue 'CGA_MEM_PROFILE_PIN') -eq '1') { $pinned = $true }
+    elseif ($profile -ne '' -and $profAuto -ne '' -and $profile -ne $profAuto) { $pinned = $true }
+    elseif ($profile -ne '' -and $profAuto -eq '' -and $profile -notin @('geodata', 'mapping', 'light')) { $pinned = $true }
+    if ($pinned) {
+        $why = 'pin'; $dbMb = ConvertTo-WholeMb (Get-EnvValue 'DERIVED_DB_MB')
+    } else {
+        $facts = Get-MemFacts
+        if ($facts['db'] -eq 'ok') {
+            $dbMb = ConvertTo-WholeMb $facts['db_mb']
+            $mapLoaded = ($facts['map_rows'] -eq '1' -or $facts['map_accepted'] -eq '1')
+            if ($publicBox) { $new = 'serving'; $why = 'public' }
+            elseif ((ConvertTo-WholeMb $facts['geodata_work']) -gt 0) { $new = 'geodata'; $why = 'geodata_work' }
+            elseif ((ConvertTo-WholeMb $facts['mapping_work']) -gt 0) { $new = 'mapping'; $why = 'mapping_work' }
+            elseif ($facts['node_kind'] -eq 'satellite') { $new = 'serving'; $why = 'satellite' }
+            elseif ($facts['joined'] -eq '1') { $new = 'serving'; $why = 'joined' }
+            elseif ($mapLoaded) { $new = 'serving'; $why = 'map_loaded' }
+            elseif (Test-RawMapFiles) { $new = 'geodata'; $why = 'raw_files' }
+            else { $new = 'serving'; $why = 'empty' }
+            Set-EnvValue 'DERIVED_DB_MB' "$dbMb"
+            Set-EnvValue 'CGA_MAP_LOADED' $(if ($mapLoaded) { '1' } else { '0' })
+        } elseif ($publicBox) {
+            $new = 'serving'; $why = 'public'; $dbMb = ConvertTo-WholeMb (Get-EnvValue 'DERIVED_DB_MB')
+        } elseif ($profile -ne '' -and $profProv -ne '1') {
+            $new = $profile; $why = 'kept'; $dbMb = ConvertTo-WholeMb (Get-EnvValue 'DERIVED_DB_MB')
+        } else {
+            $provisional = $true; $dbMb = ConvertTo-WholeMb (Get-EnvValue 'DERIVED_DB_MB')
+            if ($mapLoaded) { $new = 'serving'; $why = 'map_loaded' }
+            elseif (Test-RawMapFiles) { $new = 'geodata'; $why = 'raw_files' }
+            else { $new = 'serving'; $why = 'empty' }
+        }
+        if ($profile -ne '' -and $new -ne $profile -and -not $Rederive) {
+            $Rederive = $true
+            Say ("  " + (Txt 'S0_1_mem_changed' 'The work of this box changed ({FROM} -> {TO}). Every memory value is measured again.' @{ FROM = $profile; TO = $new }))
+        } elseif (-not $provisional -and $why -ne 'kept' -and -not $Rederive -and ($profProv -eq '1' -or ($(if ($mapWas -eq '1') { '1' } else { '0' })) -ne $(if ($mapLoaded) { '1' } else { '0' }))) {
+            $Rederive = $true
+            Say ("  " + (Txt 'S0_1_mem_facts_new' 'The database answered with new facts about this box. Every memory value is measured again.'))
+        }
+        $profile = $new
+    }
+    switch ($why) {
+        'public'       { Say ("      " + (Txt 'S0_1_mem_why_public' 'This box has a public address, so it serves people. The database comes first, also while map work runs.')) }
+        'pin'          { Say ("      " + (Txt 'S0_1_mem_why_pin' 'The profile is set by hand (CGA_MEM_PROFILE). It is kept.')) }
+        'geodata_work' { Say ("      " + (Txt 'S0_1_mem_why_geodata_work' 'Map data is being built from the public sources, so the map builder comes first.')) }
+        'mapping_work' { Say ("      " + (Txt 'S0_1_mem_why_mapping_work' 'District maps are being drawn, so the background jobs come first.')) }
+        'satellite'    { Say ("      " + (Txt 'S0_1_mem_why_satellite' 'This box is a satellite of another node. It serves people, so the database comes first.')) }
+        'joined'       { Say ("      " + (Txt 'S0_1_mem_why_joined' 'This box keeps a copy of another node. It serves people, so the database comes first.')) }
+        'map_loaded'   { Say ("      " + (Txt 'S0_1_mem_why_map_loaded' 'The map data is loaded and no map work is waiting, so the database comes first.')) }
+        'raw_files'    { Say ("      " + (Txt 'S0_1_mem_why_raw_files' 'The map source files are on this box and the map is not loaded yet, so the map builder comes first.')) }
+        'empty'        { Say ("      " + (Txt 'S0_1_mem_why_empty' 'The map is not loaded yet and no map work is waiting. The box serves people first.')) }
+        'kept'         { Say ("      " + (Txt 'S0_1_mem_why_kept' 'The database did not answer. The profile of the last check is kept.')) }
+    }
+    if ($provisional) { Say ("      " + (Txt 'S0_1_mem_provisional' 'The database did not answer, so this profile is provisional. The next run of ./get-started.sh checks again.')) }
+    # 'open' (operator pin only): the legacy overcommit posture - postgres
     # 60% of host, everything else uncapped. The E-box speed gate
     # (2026-09-01) proved closed shares must come from REAL peaks (cgroup
     # memory.peak over a run), not snapshots. Mirrors get-started.sh.
     if ($profile -eq 'open') {
         $sh = @{ pg=0; etl=0; horizon=0; app=0; vite=0; rcache=0; rqueue=0; aux=0 }
         $pgMb = Clamp ($totalMb * 0.60) 1024 262144
+        $orderDefault = ''
     } elseif ($profile -eq 'mapping') {
         $sh = @{ pg=260; etl=15;  horizon=430; app=25; vite=70; rcache=75; rqueue=60; aux=65 }
+        $orderDefault = 'horizon postgres app nginx redis_queue redis_cache scheduler etl mas matrix livekit edge vite'
     } elseif ($profile -eq 'serving') {
-        # A public box after setup: reads, rooms, login. Postgres and the app carry the load;
-        # Horizon runs background jobs only; no ingest. Mirrors get-started.sh.
+        # A box after setup: reads, rooms, login. Postgres and the app carry the load; Horizon
+        # runs background jobs only; no ingest. Mirrors get-started.sh.
         $sh = @{ pg=380; etl=10;  horizon=200; app=140; vite=20; rcache=80; rqueue=40; aux=130 }
+        $orderDefault = 'postgres app nginx redis_queue redis_cache mas matrix scheduler horizon livekit edge vite etl'
     } else {
         $sh = @{ pg=340; etl=340; horizon=100; app=30; vite=50; rcache=60; rqueue=40; aux=40 }
+        $orderDefault = 'etl postgres app nginx redis_queue redis_cache horizon scheduler mas matrix livekit edge vite'
     }
     $auxMb = Clamp ($budgetMb * $sh.aux / 1000.0) 640 4096
     $open  = ($profile -eq 'open')
 
-    # ── THE ALLOCATOR (operator order 2026-09-19; mirrors get-started.sh) ──────
-    # Every service keeps its NEED; only the WANT above the need is shared, by
-    # one factor, so the profile ratios hold and the sum equals the budget. No
-    # scaler, no donor. A service the box does not run holds its need as a cap
-    # and claims nothing. See get-started.sh for the full contract; the size
-    # family is gated by tests/deploy/test_sizing_family.sh.
+    # -- THE ALLOCATOR (operator order 2026-09-19, revised in setup flow wave V2; mirrors
+    # get-started.sh, read the contract there). Each service the box runs has a FLOOR (what it
+    # holds to start), a NEED (what it holds at its busiest) and a WANT (the profile share, never
+    # below the need). Wants fit: every service gets its want. Needs fit: need plus one shared
+    # factor of the rest. Floors fit: every floor, then the needs in the order of the box's work
+    # (CGA_MEM_ORDER) while they fit, and the rest shared by what each still lacks. Floors do not
+    # fit: no memory limit is written and the script stops in plain words.
     $hzSups = (Select-String -Path 'config/horizon.php' -Pattern "^        'supervisor-[a-z0-9-]+' => \[" -ErrorAction SilentlyContinue | Measure-Object).Count
     if ($hzSups -lt 1) { $hzSups = 6 }
     $hzMaster = [int](Clamp ($totalMb * 16 / 1024.0) 64 256)
-    $needHorizon = $hzMaster + ($hzSups + 2 * $hzSups - 1) * 64 + 2 * 192
+    $needHorizon  = $hzMaster + ($hzSups + 2 * $hzSups - 1) * 64 + 2 * 192
+    $floorHorizon = $hzMaster + 2 * $hzSups * 64
     # The scheduler need comes from the peak of the schedule (setup flow wave V2), not from the
     # count of every background command.
+    $schedBase = Get-Tun 'CGA_MEM_SCHED_BASE_MB' 128
+    $schedPer  = Get-Tun 'CGA_MEM_SCHED_MB_PER_COMMAND' 96
     $bg = [Math]::Max(1, [int](Get-SchedulePeak 'routes/console.php'))
-    $needScheduler = 128 + ($bg + 1) * 96
+    $needScheduler  = $schedBase + ($bg + 1) * $schedPer
+    $floorScheduler = $schedBase + 2 * $schedPer
+    # The database need grows with what the database holds (the same rule as get-started.sh).
+    $floorPg  = 1024
+    $pgPerGb  = Get-Tun 'CGA_MEM_PG_NEED_MB_PER_GB' 64
+    $pgMaxPct = Get-Tun 'CGA_MEM_PG_NEED_MAX_PCT' 50
+    if ($dbMb -gt 0) { $needPg = $floorPg + [int][math]::Floor($dbMb * $pgPerGb / 1024) }
+    elseif ($mapLoaded) { $needPg = [int][math]::Floor($budgetMb * $sh.pg / 1000) }
+    else { $needPg = $floorPg }
+    $pgTop = [int][math]::Floor($budgetMb * $pgMaxPct / 100)
+    if ($needPg -gt $pgTop) { $needPg = $pgTop }
+    if ($needPg -lt $floorPg) { $needPg = $floorPg }
 
     $cprof = ',' + (Get-EnvValue 'COMPOSE_PROFILES') + ','
     $cfile = Get-EnvValue 'COMPOSE_FILE'
@@ -488,45 +606,84 @@ function Configure-HostMemory {
     if ($cfile -like '*docker-compose.public.yml*') { $runEdge = 1; $runLivekit = 1 }
 
     $svc = [System.Collections.ArrayList]::new()
-    function Claim($name, $need, $want, $ceiling, $runs) {
-        if (-not $runs) { return @{ name=$name; cap=[int]$need; claim=$false } }
-        $w = [int]$want; if ($w -gt $ceiling) { $w = $ceiling }; if ($w -lt $need) { $w = $need }
-        return @{ name=$name; need=[int]$need; want=$w; claim=$true }
+    function Claim($svcName, $name, $floor, $need, $want, $ceiling, $runs) {
+        if (-not $runs) { return @{ svc=$svcName; name=$name; cap=[int]$need; claim=$false } }
+        $w = [int][math]::Floor($want); if ($w -gt $ceiling) { $w = $ceiling }; if ($w -lt $need) { $w = [int]$need }
+        return @{ svc=$svcName; name=$name; floor=[int]$floor; need=[int]$need; want=$w; claim=$true }
+    }
+    function Get-SvcLabel([string]$s) {
+        switch ($s) {
+            'postgres'    { return (Txt 'S0_1_mem_svc_postgres' 'database') }
+            'horizon'     { return (Txt 'S0_1_mem_svc_horizon' 'background jobs') }
+            'app'         { return (Txt 'S0_1_mem_svc_app' 'web app') }
+            'vite'        { return (Txt 'S0_1_mem_svc_vite' 'interface dev server') }
+            'etl'         { return (Txt 'S0_1_mem_svc_etl' 'map builder') }
+            'redis_cache' { return (Txt 'S0_1_mem_svc_redis_cache' 'cache') }
+            'redis_queue' { return (Txt 'S0_1_mem_svc_redis_queue' 'job queue') }
+            'matrix'      { return (Txt 'S0_1_mem_svc_matrix' 'chat') }
+            'scheduler'   { return (Txt 'S0_1_mem_svc_scheduler' 'clock') }
+            'mas'         { return (Txt 'S0_1_mem_svc_mas' 'sign-in service') }
+            'nginx'       { return (Txt 'S0_1_mem_svc_nginx' 'web server') }
+            'livekit'     { return (Txt 'S0_1_mem_svc_livekit' 'calls') }
+            'edge'        { return (Txt 'S0_1_mem_svc_edge' 'public address') }
+        }
+        return $s
     }
     if ($open) {
         # 'open' keeps its legacy uncapped posture (host size everywhere).
         $rqDataMb = [int](Clamp ($totalMb / 20.0) 192 512)
     } else {
-        [void]$svc.Add((Claim 'pg_mb'         1024            ($budgetMb * $sh.pg      / 1000) 262144 $true))
-        [void]$svc.Add((Claim 'mem_horizon'   $needHorizon    ($budgetMb * $sh.horizon / 1000)  65536 $true))
-        [void]$svc.Add((Claim 'mem_app'       128             ($budgetMb * $sh.app     / 1000)   8192 $true))
-        [void]$svc.Add((Claim 'mem_vite'      256             ($budgetMb * $sh.vite    / 1000)   4096 $runVite))
-        [void]$svc.Add((Claim 'mem_etl'       96              ($budgetMb * $sh.etl     / 1000) 262144 $true))
-        [void]$svc.Add((Claim 'rc_mb'         256             ($budgetMb * $sh.rcache  / 1000)  16384 $true))
-        # Persistent queue: 40% data + 40% copy-on-write + 20% overhead.
-        [void]$svc.Add((Claim 'rq_mb'         480             ($budgetMb * $sh.rqueue  / 1000)   2048 $true))
-        [void]$svc.Add((Claim 'mem_matrix'    160             ($auxMb * 30 / 100)                4096 $true))
-        [void]$svc.Add((Claim 'mem_scheduler' $needScheduler  ($auxMb * 40 / 100)                2048 $true))
-        [void]$svc.Add((Claim 'mem_mas'       128             ($auxMb * 10 / 100)                1024 $true))
-        [void]$svc.Add((Claim 'mem_nginx'     32              ($auxMb * 5  / 100)                 512 $true))
-        [void]$svc.Add((Claim 'mem_livekit'   256             ($auxMb * 10 / 100)                2048 $runLivekit))
-        [void]$svc.Add((Claim 'mem_edge'      128             ($auxMb * 5  / 100)                1024 $runEdge))
-        $sumNeed = 0; $sumWant = 0
-        foreach ($c in $svc) { if ($c.claim) { $sumNeed += $c.need; $sumWant += $c.want } }
+        [void]$svc.Add((Claim 'postgres'    'pg_mb'         $floorPg        $needPg         ($budgetMb * $sh.pg      / 1000) 262144 $true))
+        [void]$svc.Add((Claim 'horizon'     'mem_horizon'   $floorHorizon   $needHorizon    ($budgetMb * $sh.horizon / 1000)  65536 $true))
+        [void]$svc.Add((Claim 'app'         'mem_app'       128             128             ($budgetMb * $sh.app     / 1000)   8192 $true))
+        [void]$svc.Add((Claim 'vite'        'mem_vite'      256             256             ($budgetMb * $sh.vite    / 1000)   4096 $runVite))
+        [void]$svc.Add((Claim 'etl'         'mem_etl'       96              96              ($budgetMb * $sh.etl     / 1000) 262144 $true))
+        [void]$svc.Add((Claim 'redis_cache' 'rc_mb'         128             256             ($budgetMb * $sh.rcache  / 1000)  16384 $true))
+        # Persistent queue: 40% data + 40% copy-on-write + 20% overhead. Its floor holds a 96 MB queue.
+        [void]$svc.Add((Claim 'redis_queue' 'rq_mb'         240             480             ($budgetMb * $sh.rqueue  / 1000)   2048 $true))
+        [void]$svc.Add((Claim 'matrix'      'mem_matrix'    128             160             ($auxMb * 30 / 100)                4096 $true))
+        [void]$svc.Add((Claim 'scheduler'   'mem_scheduler' $floorScheduler $needScheduler  ($auxMb * 40 / 100)                2048 $true))
+        [void]$svc.Add((Claim 'mas'         'mem_mas'       128             128             ($auxMb * 10 / 100)                1024 $true))
+        [void]$svc.Add((Claim 'nginx'       'mem_nginx'     32              32              ($auxMb * 5  / 100)                 512 $true))
+        [void]$svc.Add((Claim 'livekit'     'mem_livekit'   256             256             ($auxMb * 10 / 100)                2048 $runLivekit))
+        [void]$svc.Add((Claim 'edge'        'mem_edge'      128             128             ($auxMb * 5  / 100)                1024 $runEdge))
+        $sumFloor = 0; $sumNeed = 0; $sumWant = 0
+        foreach ($c in $svc) { if ($c.claim) { $sumFloor += $c.floor; $sumNeed += $c.need; $sumWant += $c.want } }
         $caps = @{}
-        foreach ($c in $svc) {
-            if (-not $c.claim) { $caps[$c.name] = $c.cap; continue }
-            if ($sumWant -le $budgetMb) { $caps[$c.name] = $c.want }
-            elseif ($sumNeed -le $budgetMb) { $caps[$c.name] = [int]($c.need + ($c.want - $c.need) * ($budgetMb - $sumNeed) / [double]($sumWant - $sumNeed)) }
-            else { $v = [int]($c.need * $budgetMb / [double]$sumNeed); if ($v -lt 8) { $v = 8 }; $caps[$c.name] = $v }
+        foreach ($c in $svc) { if (-not $c.claim) { $caps[$c.name] = $c.cap } }
+        $minHost = [int][math]::Floor($sumNeed * 100 / $budgetPct) + 1
+        if ($sumWant -le $budgetMb) {
+            foreach ($c in $svc) { if ($c.claim) { $caps[$c.name] = $c.want } }
+            Say ("      " + (Txt 'S0_1_mem_fits' 'Every part gets its full share.'))
+        } elseif ($sumNeed -le $budgetMb) {
+            foreach ($c in $svc) { if ($c.claim) { $caps[$c.name] = $c.need + [int][math]::Floor(($c.want - $c.need) * ($budgetMb - $sumNeed) / [double]($sumWant - $sumNeed)) } }
+            Say ("      " + (Txt 'S0_1_mem_needs' 'Every part gets its need. The rest is shared by the profile.'))
+        } elseif ($sumFloor -le $budgetMb) {
+            $orderText = Get-EnvValue 'CGA_MEM_ORDER'
+            if ($env:CGA_MEM_ORDER) { $orderText = $env:CGA_MEM_ORDER }
+            if ($orderText -eq '') { $orderText = $orderDefault }
+            $order = @($orderText -split '[,\s]+' | Where-Object { $_ -ne '' })
+            # A service the order does not name comes last, in claim order.
+            foreach ($c in $svc) { if ($c.claim -and $order -notcontains $c.svc) { $order += $c.svc } }
+            $left = $budgetMb - $sumFloor
+            foreach ($c in $svc) { if ($c.claim) { $caps[$c.name] = $c.floor } }
+            $served = @(); $rest = @(); $restGap = 0
+            foreach ($s in $order) {
+                $c = $svc | Where-Object { $_.claim -and $_.svc -eq $s } | Select-Object -First 1
+                if (-not $c) { continue }
+                $gap = $c.need - $c.floor
+                if ($rest.Count -eq 0 -and $gap -le $left) { $caps[$c.name] = $c.need; $left -= $gap; $served += $s }
+                else { $rest += $c; $restGap += $gap }
+            }
+            if ($restGap -gt 0) {
+                foreach ($c in $rest) { $caps[$c.name] = $c.floor + [int][math]::Floor(($c.need - $c.floor) * $left / [double]$restGap) }
+            }
+            $servedText = (@($served | ForEach-Object { Get-SvcLabel $_ }) -join ', '); if ($servedText -eq '') { $servedText = '-' }
+            Say ("      " + (Txt 'S0_1_mem_order' 'The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. The other parts share what is left. A computer with {MIN} MB holds every need.' @{ NEED = $sumNeed; ORDER = $servedText; MIN = $minHost }))
+        } else {
+            throw (Txt 'S0_1_win_mem_floor' 'This computer is too small for the full install. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. No part of the app was started and no memory limit was written. The settings file (.env) keeps the other values this run wrote. Use the light install (.\get-started.ps1 -Light) when a prebuilt release is published, or a computer with at least {MIN} MB.' @{ FLOORS = $sumFloor; BUDGET = $budgetMb; MIN = ([int][math]::Floor($sumFloor * 100 / $budgetPct) + 1) })
         }
         $pgMb = $caps['pg_mb']; $rcMb = $caps['rc_mb']; $rqMb = $caps['rq_mb']
-        if ($sumWant -le $budgetMb) { }
-        elseif ($sumNeed -le $budgetMb) { Say ("      " + (Txt 'S0_1_mem_needs' 'Every part gets its need. The rest is shared by the profile.')) }
-        else {
-            $minHost = [int]($sumNeed * 100 / $budgetPct) + 1
-            Say ("      " + (Txt 'S0_1_win_mem_short' 'The needs ({NEED} MB) are larger than the budget ({BUDGET} MB). Every cap is made smaller to fit, so this computer is never over-committed. A computer with {MIN} MB holds every need.' @{ NEED = $sumNeed; BUDGET = $budgetMb; MIN = $minHost }))
-        }
     }
 
     # THE HEADROOM LAW (2026-08-02, the AUS-ADM0 backend kill-loop): a giant
@@ -605,7 +762,7 @@ function Configure-HostMemory {
     $prevHost = Get-EnvValue 'DERIVED_HOST_MB'
     if ($prevHost -ne '' -and $prevHost -ne "$totalMb" -and -not $Rederive) {
         $Rederive = $true
-        Say ("  " + (Txt 'S0_1_host_ram_changed' 'host RAM changed ({FROM} -> {TO} MB): re-deriving every ledger value' @{ FROM = $prevHost; TO = $totalMb }))
+        Say ("  " + (Txt 'S0_1_host_ram_changed' 'The memory of this computer changed ({FROM} MB to {TO} MB). Every memory value is measured again.' @{ FROM = $prevHost; TO = $totalMb }))
     }
     # THE CORES TRIGGER (operator order 2026-09-19, mirrors get-started.sh): a
     # resize that changes the cores and keeps the RAM re-derives too.
@@ -613,7 +770,7 @@ function Configure-HostMemory {
     $prevCores = Get-EnvValue 'DERIVED_HOST_CORES'
     if ($prevCores -ne '' -and $prevCores -ne "$cores" -and -not $Rederive) {
         $Rederive = $true
-        Say ("  " + (Txt 'S0_1_host_cores_changed' 'host cores changed ({FROM} -> {TO}): re-deriving every ledger value' @{ FROM = $prevCores; TO = $cores }))
+        Say ("  " + (Txt 'S0_1_host_cores_changed' 'The number of processor cores changed ({FROM} to {TO}). Every memory value is measured again.' @{ FROM = $prevCores; TO = $cores }))
     }
     $wrote = @()
     foreach ($k in $derived.Keys) {
@@ -622,32 +779,37 @@ function Configure-HostMemory {
             Set-EnvValue $k $derived[$k]; $wrote += $k
             if ($ledger -notcontains $k) { $ledger += $k }
         } elseif ($ledgerBoot) {
-            if ($cur -ne $derived[$k]) { Set-EnvValue $k $derived[$k]; $wrote += $k; Say ("      " + (Txt 'S0_1_derived_boot' 'derived {KEY}: {FROM} -> {TO} (ledger boot)' @{ KEY = $k; FROM = $cur; TO = $derived[$k] })) }
+            if ($cur -ne $derived[$k]) { Set-EnvValue $k $derived[$k]; $wrote += $k; Say ("      " + (Txt 'S0_1_derived_boot' 'Set {KEY} from {FROM} to {TO}. This is the first full measurement of this computer.' @{ KEY = $k; FROM = $cur; TO = $derived[$k] })) }
             if ($ledger -notcontains $k) { $ledger += $k }
         } elseif ($Rederive -and $ledger -contains $k -and $cur -ne $derived[$k]) {
             Set-EnvValue $k $derived[$k]; $wrote += $k
-            Say ("      " + (Txt 'S0_1_rederived' 'rederived {KEY}: {FROM} -> {TO}' @{ KEY = $k; FROM = $cur; TO = $derived[$k] }))
+            Say ("      " + (Txt 'S0_1_rederived' 'Changed {KEY} from {FROM} to {TO}.' @{ KEY = $k; FROM = $cur; TO = $derived[$k] }))
         }
     }
     if ((Get-EnvValue 'REDIS_QUEUE_HOST') -eq '') { Set-EnvValue 'REDIS_QUEUE_HOST' 'redis_queue' }
     Set-EnvValue 'DERIVED_KEYS' ($ledger -join ',')
     if ($wrote.Count -gt 0) {
-        Say ("      " + (Txt 'S0_1_win_mem_sized' 'Memory sized from this host ({HOST} MB RAM, {CORES} cores): budget {BUDGET}m ({PCT}%), profile {PROFILE}, postgres {PG}.' @{ HOST = $totalMb; CORES = $cores; BUDGET = $budgetMb; PCT = $budgetPct; PROFILE = $profile; PG = $derived.POSTGRES_MEM_LIMIT }))
+        Say ("      " + (Txt 'S0_1_win_mem_sized' 'Memory sized from this computer ({HOST} MB, {CORES} processor cores). Budget {BUDGET} MB ({PCT} percent). Profile {PROFILE}. Database limit {PG}.' @{ HOST = $totalMb; CORES = $cores; BUDGET = $budgetMb; PCT = $budgetPct; PROFILE = $profile; PG = $derived.POSTGRES_MEM_LIMIT }))
     }
     Set-EnvValue 'CGA_MEM_PROFILE' $profile
+    # The facts of the profile. An operator pin keeps its own keys as they are.
+    if (-not $pinned) {
+        Set-EnvValue 'CGA_MEM_PROFILE_AUTO' $profile
+        Set-EnvValue 'CGA_MEM_PROFILE_PROVISIONAL' $(if ($provisional) { '1' } else { '0' })
+    }
 }
 
 # -Rederive (operator order 2026-08-30): after a host resize — the cloud
 # burst box throttling up or down — re-measure, overwrite every value still
 # in the DERIVED_KEYS ledger, report, and stop. Nothing boots here.
 if ($Rederive) {
-    Say (Txt 'S0_1_rederive_start' 'Re-deriving host-sized values (hand-pinned values - those removed from DERIVED_KEYS - stay untouched)...')
+    Say (Txt 'S0_1_rederive_start' 'Measuring this computer again. A value you set by hand stays as it is (a value you removed from the list DERIVED_KEYS in .env).')
     Configure-HostMemory
-    Say (Txt 'S0_1_rederive_done' 'Done. Changed values apply on service RECREATE:')
-    Say ('  ' + (Txt 'S0_1_rederive_caps' 'every capped service - its MEM_* share of the closed budget'))
-    Say ('  ' + (Txt 'S0_1_rederive_pg' 'postgres - POSTGRES_MEM_LIMIT + every PG_* value'))
-    Say ('  ' + (Txt 'S0_1_rederive_redis' 'redis pair - REDIS_*_MAXMEMORY + MEM_REDIS_*'))
-    Say ('  ' + (Txt 'S0_1_rederive_up' 'docker compose up -d   (when the box is quiet; recreates changed services)'))
+    Say (Txt 'S0_1_rederive_done' 'Done. The new values take effect when the parts of the app start again:')
+    Say ('  ' + (Txt 'S0_1_rederive_caps' 'every part with a memory limit gets its new limit'))
+    Say ('  ' + (Txt 'S0_1_rederive_pg' 'the database gets its new memory limit and its new settings'))
+    Say ('  ' + (Txt 'S0_1_rederive_redis' 'the cache and the job queue get their new limits'))
+    Say ('  ' + (Txt 'S0_1_rederive_up' 'docker compose up -d   (run it when the box is not busy. It starts the changed parts again.)'))
     exit 0
 }
 

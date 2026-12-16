@@ -19,7 +19,8 @@
 #   database is not reachable and the map is loaded, .env holds the facts of an earlier check.
 #
 # PART C, the profile over two runs: a provisional profile is detected again on the next run; an
-#   operator pin (in .env, or in the shell) stays.
+#   operator pin (in .env, or in the shell) stays; a public box stays serving while map work runs;
+#   a light box too small for the full install keeps its light install on --full.
 #
 # PART D, static checks: the peak of the schedule on a sample file (cga_sched_peak), and no
 #   number in the allocator that names a host size.
@@ -111,6 +112,7 @@ make_ws() {
   printf '#!/usr/bin/env bash\nexit 0\n' > "$ws/bin/git"
   cat > "$ws/bin/docker" <<DOCKER
 #!/usr/bin/env bash
+echo "\$*" >> "$ws/docker.log"
 case "\$*" in
   "info --format {{.MemTotal}}") echo $(( host_mb * 1048576 ));;
   "info --format {{.NCPU}}") echo $ncpu;;
@@ -170,6 +172,7 @@ check_caps() {
   if (( SUM_FLOOR > budget )); then
     [[ "$rc" != 0 ]] && ok || breach "$tag: L5 floors ${SUM_FLOOR}m do not fit ${budget}m, yet the run exited 0"
     grep -q "too small for the full install" "$out" && ok || breach "$tag: L5 the stop is not said in plain words"
+    grep -q "Nothing was changed" "$out" && breach "$tag: L5 the stop claims nothing was changed, but this run wrote settings" || ok
     grep -q "^MEM_HORIZON=" "$ws/.env" && breach "$tag: L5 caps were written although the floors do not fit" || ok
     return 0
   fi
@@ -294,6 +297,17 @@ throttle; run "$WS_C4" -- --rederive &
 WS_C5="$(make_ws C5 15988 4 lan)"; touch "$WS_C5/db_up"; cp "$WS_C4/facts" "$WS_C5/facts"
 printf 'CGA_MEM_PROFILE=serving\nCGA_MEM_PROFILE_AUTO=serving\n' >> "$WS_C5/.env"
 throttle; run "$WS_C5" -- --rederive &
+# C6: a public box (deploy.sh adds docker-compose.public.yml) with the automatic profile 'serving'
+# and geodata work: it stays serving. deploy.sh writes no pin when the value is already serving.
+WS_C6="$(make_ws C6 15988 4 cloud)"; touch "$WS_C6/db_up"; cp "$WS_C4/facts" "$WS_C6/facts"
+printf 'CGA_MEM_PROFILE=serving\nCGA_MEM_PROFILE_AUTO=serving\n' >> "$WS_C6/.env"
+throttle; run "$WS_C6" -- --rederive &
+# C7: a light box on a 4 GB board asks for the full install. The floors do not fit, so the run
+# stops BEFORE the light install is taken apart: the light keys stay and the light worker is not
+# removed.
+WS_C7="$(make_ws C7 3790 4 lan)"; touch "$WS_C7/db_up"; facts_file "$WS_C7" 0
+printf 'CGA_INSTALL_PROFILE=light\nCOMPOSE_FILE=docker-compose.light.yml\nCGA_MEM_PROFILE=light\nCGA_ENGINE_PUMPS=0\nCGA_NO_PULL=1\n' >> "$WS_C7/.env"
+throttle; run "$WS_C7" -- --full &
 wait
 
 printf '%-4s %-7s %-5s | %-8s %-4s | %6s %6s %6s | %s\n' size map db profile prov postgr sched horizn result
@@ -344,6 +358,16 @@ grep -q "set by hand" "$WS_C2/out.1" && ok || breach "C2: the table does not say
 grep -q '^CGA_MEM_PROFILE=geodata' "$WS_C3/.env" && ok || breach "C3: the profile set in the shell was not kept"
 grep -q '^CGA_MEM_PROFILE=serving' "$WS_C4/.env" && ok || breach "C4: the deploy pin 'serving' was overwritten"
 grep -q '^CGA_MEM_PROFILE=geodata' "$WS_C5/.env" && ok || breach "C5: an automatic profile did not follow the geodata work"
+grep -q '^CGA_MEM_PROFILE=serving' "$WS_C6/.env" && ok || breach "C6: a public box left serving for the geodata work"
+grep -q "public address" "$WS_C6/out.1" && ok || breach "C6: the table does not name the public address as the reason"
+[[ "$(cat "$WS_C7/rc.1")" != 0 ]] && ok || breach "C7: --full on a box too small for it exited 0"
+grep -q "The light install was not changed" "$WS_C7/out.1" && ok || breach "C7: the stop does not say the light install was not changed"
+grep -q '^CGA_INSTALL_PROFILE=light' "$WS_C7/.env" && ok || breach "C7: CGA_INSTALL_PROFILE was changed before the stop"
+grep -q '^COMPOSE_FILE=docker-compose.light.yml' "$WS_C7/.env" && ok || breach "C7: the light keys were removed before the stop"
+grep -q '^CGA_MEM_PROFILE=light' "$WS_C7/.env" && ok || breach "C7: the light memory profile was removed before the stop"
+grep -q 'rm -sf worker' "$WS_C7/docker.log" 2>/dev/null && breach "C7: the light worker was removed before the stop" || ok
+grep -qE '^(MEM_HORIZON|CGA_MEM_SCHED_BASE_MB|CGA_MEM_PG_NEED_MB_PER_GB)=' "$WS_C7/.env" && breach "C7: the floor check wrote to .env" || ok
+echo "  C6 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C6/.env")  C7 rc=$(cat "$WS_C7/rc.1") $(grep -E '^CGA_INSTALL_PROFILE=' "$WS_C7/.env")"
 echo "  C2 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C2/.env")  C3 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C3/.env")  C4 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C4/.env")  C5 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C5/.env")"
 
 echo ""

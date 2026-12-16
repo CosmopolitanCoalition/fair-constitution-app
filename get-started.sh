@@ -396,6 +396,7 @@ print_memory_table() {
   envtext=$'\n'"$(cat .env 2>/dev/null | tr -d '\r')"$'\n'
   say "      $(txt S0_1_mem_title "Memory plan in MB. Budget {BUDGET} of {HOST}. Profile: {PROFILE}." '{BUDGET}' "$budget_mb" '{HOST}' "$total_mb" '{PROFILE}' "$profile")"
   case "$profile_why" in
+    public)       why="$(txt S0_1_mem_why_public "This box has a public address, so it serves people. The database comes first, also while map work runs.")" ;;
     pin)          why="$(txt S0_1_mem_why_pin "The profile is set by hand (CGA_MEM_PROFILE). It is kept.")" ;;
     geodata_work) why="$(txt S0_1_mem_why_geodata_work "Map data is being built from the public sources, so the map builder comes first.")" ;;
     mapping_work) why="$(txt S0_1_mem_why_mapping_work "District maps are being drawn, so the background jobs come first.")" ;;
@@ -459,7 +460,7 @@ configure_host_memory() {
     local v="${!1:-}"
     [ -n "$v" ] || v="$(get_env "$1" | sed 's/#.*//' | tr -d '[:space:]')"
     [ -n "$v" ] || v="$2"
-    [ -n "$(get_env "$1")" ] || set_env "$1" "$v"
+    [ "${MEM_DRY:-0}" = "1" ] || [ -n "$(get_env "$1")" ] || set_env "$1" "$v"
     printf '%s' "$v"
   }
   # THE CLOSED BUDGET (operator ruling 2026-09-01, the WoS reclaim-livelock
@@ -480,6 +481,7 @@ configure_host_memory() {
   # instance_settings.map_accepted_at is set), is geodata or mapping work
   # queued or running, is this box a satellite or a joined copy, and the size
   # of the database on disk. The order:
+  #   public address (COMPOSE_FILE holds docker-compose.public.yml) -> serving
   #   geodata work running      -> geodata
   #   mapping work queued/running -> mapping
   #   satellite or joined box   -> serving
@@ -501,7 +503,15 @@ configure_host_memory() {
   prof_prov="$(get_env CGA_MEM_PROFILE_PROVISIONAL)"
   map_was="$(get_env CGA_MAP_LOADED)"
   db_mb=""; map_loaded="${map_was:-0}"; profile_why=""; provisional=0; pinned=0
-  if [ -n "${CGA_MEM_PROFILE:-}" ]; then
+  # A box with a public address (deploy.sh adds docker-compose.public.yml to COMPOSE_FILE) is a
+  # serving box: people reach it from the internet. That fact outranks map work on the box.
+  public_box=0
+  case "$(get_env COMPOSE_FILE)" in *docker-compose.public.yml*) public_box=1 ;; esac
+  if [ "${MEM_DRY:-0}" = "1" ]; then
+    # The floor check before a change to the full install: the floors do not depend on the
+    # profile, so no fact is read and nothing is written.
+    profile=serving; pinned=1
+  elif [ -n "${CGA_MEM_PROFILE:-}" ]; then
     profile="$CGA_MEM_PROFILE"; pinned=1
   elif [ -n "$profile" ] && [ "$(get_env CGA_MEM_PROFILE_PIN)" = "1" ]; then
     pinned=1
@@ -510,7 +520,9 @@ configure_host_memory() {
   elif [ -n "$profile" ] && [ -z "$prof_auto" ]; then
     case "$profile" in geodata|mapping|light) ;; *) pinned=1 ;; esac
   fi
-  if [ "$pinned" = "1" ]; then
+  if [ "${MEM_DRY:-0}" = "1" ]; then
+    :
+  elif [ "$pinned" = "1" ]; then
     profile_why=pin
     db_mb="$(get_env DERIVED_DB_MB)"
   else
@@ -521,7 +533,8 @@ configure_host_memory() {
       db_mb="$(fact db_mb)"
       map_loaded=0
       { [ "$(fact map_rows)" = "1" ] || [ "$(fact map_accepted)" = "1" ]; } && map_loaded=1
-      if [ "$(fact geodata_work)" -gt 0 ] 2>/dev/null; then new=geodata; profile_why=geodata_work
+      if [ "$public_box" = "1" ]; then new=serving; profile_why=public
+      elif [ "$(fact geodata_work)" -gt 0 ] 2>/dev/null; then new=geodata; profile_why=geodata_work
       elif [ "$(fact mapping_work)" -gt 0 ] 2>/dev/null; then new=mapping; profile_why=mapping_work
       elif [ "$(fact node_kind)" = "satellite" ]; then new=serving; profile_why=satellite
       elif [ "$(fact joined)" = "1" ]; then new=serving; profile_why=joined
@@ -531,6 +544,9 @@ configure_host_memory() {
       fi
       set_env DERIVED_DB_MB "${db_mb:-0}"
       set_env CGA_MAP_LOADED "$map_loaded"
+    elif [ "$public_box" = "1" ]; then
+      new=serving; profile_why=public
+      db_mb="$(get_env DERIVED_DB_MB)"
     elif [ -n "$profile" ] && [ "$prof_prov" != "1" ]; then
       new="$profile"; profile_why=kept
       db_mb="$(get_env DERIVED_DB_MB)"
@@ -592,13 +608,18 @@ configure_host_memory() {
   #                                      serving box the database first) while they fit, and
   #                                      the services left share the rest in proportion to
   #                                      what each still lacks. The table says so.
-  #   the floors do not fit           -> nothing is written and nothing starts; the script
+  #   the floors do not fit           -> no cap is written and nothing starts; the script
   #                                      says so in plain words and names the smallest host.
+  #                                      A light box that asks for the full install is checked
+  #                                      first (MEM_DRY=1, no write), so it keeps its light install.
   # The sum of caps never exceeds the budget and no cap is under its floor.
   # tests/deploy/test_sizing_family.sh sweeps the whole family on every change.
   if [ "$profile" != "open" ]; then
     cprof=",$(get_env COMPOSE_PROFILES),"
     cfile="$(get_env COMPOSE_FILE)"
+    # The change from a light install removes COMPOSE_PROFILES and COMPOSE_FILE (see the light
+    # change below), so the floor check before it reads neither.
+    [ "${MEM_DRY:-0}" = "1" ] && { cprof=",,"; cfile=""; }
     run_vite=0; run_livekit=0; run_edge=0
     case "$cprof" in *",dev,"*)   run_vite=1;; esac
     case "$cprof" in *",voice,"*) run_livekit=1;; esac
@@ -727,10 +748,13 @@ configure_host_memory() {
     if [ "$mem_regime" = "floor" ]; then
       print_memory_table
       [ "${SHOW_MEM:-0}" = "1" ] && say "      $(txt S0_1_mem_floor_show "The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. The full install does not start on this computer." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb")" && return 0
-      fail "$(txt S0_1_mem_floor "This computer is too small for the full install. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. Nothing was changed and nothing was started. Use the light install (./get-started.sh --light) when a prebuilt release is published, or a computer with at least {MIN} MB." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")"
+      [ "${MEM_DRY:-0}" = "1" ] && fail "$(txt S0_1_mem_floor_light "This computer is too small for the full install. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. The light install was not changed. The full install needs a computer with at least {MIN} MB." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")"
+      fail "$(txt S0_1_mem_floor "This computer is too small for the full install. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. No part of the app was started and no memory limit was written. The settings file (.env) keeps the other values this run wrote. Use the light install (./get-started.sh --light) when a prebuilt release is published, or a computer with at least {MIN} MB." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")"
     fi
   fi
   # <<< THE ALLOCATOR
+  # The floor check before a change to the full install ends here: the floors fit.
+  [ "${MEM_DRY:-0}" = "1" ] && return 0
 
   # --show-memory prints the table and changes nothing.
   if [ "${SHOW_MEM:-0}" = "1" ]; then
@@ -773,7 +797,7 @@ configure_host_memory() {
   prev_host="$(get_env DERIVED_HOST_MB)"
   if [ -n "$prev_host" ] && [ "$prev_host" != "$total_mb" ] && [ "${REDERIVE:-0}" != "1" ]; then
     REDERIVE=1
-    say "  host RAM changed (${prev_host} -> ${total_mb} MB): re-deriving every ledger value"
+    say "  $(txt S0_1_host_ram_changed "The memory of this computer changed ({FROM} MB to {TO} MB). Every memory value is measured again." '{FROM}' "$prev_host" '{TO}' "$total_mb")"
   fi
   # THE CORES TRIGGER (operator order 2026-09-19): a resize that changes the
   # cores and keeps the RAM re-derives too. The lane pools and the postgres
@@ -781,18 +805,18 @@ configure_host_memory() {
   prev_cores="$(get_env DERIVED_HOST_CORES)"
   if [ -n "$prev_cores" ] && [ "$prev_cores" != "$cores" ] && [ "${REDERIVE:-0}" != "1" ]; then
     REDERIVE=1
-    say "  host cores changed (${prev_cores} -> ${cores}): re-deriving every ledger value"
+    say "  $(txt S0_1_host_cores_changed "The number of processor cores changed ({FROM} to {TO}). Every memory value is measured again." '{FROM}' "$prev_cores" '{TO}' "$cores")"
   fi
   write_derived() { # key fresh-value
     cur="$(get_env "$1")"
     if [ -z "$cur" ]; then
       set_env "$1" "$2"; wrote=1; ledger_add "$1"
     elif [ "$ledger_boot" -eq 1 ]; then
-      [ "$cur" != "$2" ] && { set_env "$1" "$2"; wrote=1; say "      derived $1: $cur -> $2 (ledger boot)"; }
+      [ "$cur" != "$2" ] && { set_env "$1" "$2"; wrote=1; say "      $(txt S0_1_derived_boot "Set {KEY} from {FROM} to {TO}. This is the first full measurement of this computer." '{KEY}' "$1" '{FROM}' "$cur" '{TO}' "$2")"; }
       ledger_add "$1"
     elif [ "${REDERIVE:-0}" = "1" ] && in_ledger "$1" && [ "$cur" != "$2" ]; then
       set_env "$1" "$2"; wrote=1
-      say "      rederived $1: $cur -> $2"
+      say "      $(txt S0_1_rederived "Changed {KEY} from {FROM} to {TO}." '{KEY}' "$1" '{FROM}' "$cur" '{TO}' "$2")"
     fi
   }
   # Ceilings lifted where they only bound big iron (audit rows 2026-08-30).
@@ -1007,7 +1031,7 @@ if [ "$REDERIVE_ONLY" = "1" ]; then
 elif [ "$BOOT" = "1" ] || [ -n "$BOOT_UNIT" ] || [ -n "$HOST_UNITS" ]; then
   say "      Update check skipped (the boot check never changes the code)."
 elif [ "$NO_PULL" = "1" ]; then
-  say "      Update check skipped (--no-pull / CGA_NO_PULL=1): this box updates on the desk's word only."
+  say "      Update check skipped (--no-pull / CGA_NO_PULL=1). This box gets new code only when you update it by hand."
 elif [ "$JUST_DOWNLOADED" != "1" ] && command -v git >/dev/null 2>&1; then
   if [ ! -d .git ]; then
     say "      Connecting this install to the update channel (one-time)..."
@@ -1107,13 +1131,13 @@ fi
 
 if [ "$REDERIVE_ONLY" = "1" ]; then
   REDERIVE=1
-  say "Re-deriving host-sized values (hand-pinned values — those removed from DERIVED_KEYS — stay untouched)..."
+  say "$(txt S0_1_rederive_start "Measuring this computer again. A value you set by hand stays as it is (a value you removed from the list DERIVED_KEYS in .env).")"
   configure_host_memory
-  say "Done. Changed values apply on service RECREATE:"
-  say "  every capped service — its MEM_* share of the closed budget"
-  say "  postgres  — POSTGRES_MEM_LIMIT + every PG_* value"
-  say "  redis pair — REDIS_*_MAXMEMORY + MEM_REDIS_*"
-  say "  docker compose up -d   (when the box is quiet; recreates changed services)"
+  say "$(txt S0_1_rederive_done "Done. The new values take effect when the parts of the app start again:")"
+  say "  $(txt S0_1_rederive_caps "every part with a memory limit gets its new limit")"
+  say "  $(txt S0_1_rederive_pg "the database gets its new memory limit and its new settings")"
+  say "  $(txt S0_1_rederive_redis "the cache and the job queue get their new limits")"
+  say "  $(txt S0_1_rederive_up "docker compose up -d   (run it when the box is not busy. It starts the changed parts again.)")"
   say "  docker compose exec -T app php artisan config:cache"
   say "  docker compose restart horizon scheduler"
   say "  Rebuilding the config cache is required: old cached worker counts survive container recreation."
@@ -1342,6 +1366,10 @@ fi
 # the light worker container is stopped (the full stack has no such service),
 # and every host-sized value is derived again for the full set.
 if [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
+  # The floors of the full install are checked BEFORE the light install is taken apart. A box
+  # too small for the full install keeps its light install as it is. The check runs in a
+  # subshell that writes nothing to .env.
+  ( set_env() { :; }; MEM_DRY=1; configure_host_memory ) || exit 1
   say "      This box was a light install. It changes to the full install now."
   docker compose rm -sf worker >/dev/null 2>&1 || true
   for k in COMPOSE_FILE COMPOSE_PROFILES CGA_MEM_PROFILE CGA_ENGINE_PUMPS CGA_CLOCKS_FROZEN REDIS_QUEUE_HOST CGA_RELEASE_DIR CGA_APP_IMAGE; do
