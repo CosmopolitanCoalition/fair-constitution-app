@@ -70,7 +70,8 @@ function line(r) {
 }
 const saveDefaults = () => send({
     theme: choice.theme || null,
-    ...(props.is_owner && choice.registration_mode ? { registration_mode: choice.registration_mode } : {}),
+    // The mode is sent only when the owner changed it. An untouched control leaves the settings file in charge.
+    ...(props.is_owner && choice.registration_mode && choice.registration_mode !== (props.registration?.mode || '') ? { registration_mode: choice.registration_mode } : {}),
 });
 
 /* box defaults */

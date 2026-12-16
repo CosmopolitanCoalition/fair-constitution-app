@@ -86,6 +86,8 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
             </form>
         </section>
 
+        <!-- The management page body. A step part shows the step form only, so a rehearsal cannot save through /node/reach. -->
+        <template v-if="!part">
         <section class="app-setting-card" aria-labelledby="tun-now">
             <h3 id="tun-now">{{ t('c_personal.tun_now_title') }}</h3>
             <p v-if="!state.host">{{ t('c_personal.tun_now_none') }}</p>
@@ -183,6 +185,7 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
                     <p v-if="state.checked.detail" class="muted">{{ t('c_personal.tun_answer_code_fmt', { code: state.checked.detail }) }}</p>
                 </div>
             </section>
+        </template>
         </template>
     </NodeFrame>
 </template>

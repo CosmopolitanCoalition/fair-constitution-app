@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Personal\DisplayController;
 use App\Http\Controllers\Personal\SettingsController;
 use App\Http\Middleware\BoundPageWork;
 use App\Http\Middleware\EnforceNodeKits;
@@ -17,6 +18,8 @@ use App\Models\User;
 use App\Services\Devices\Discovery\DeviceDiscovery;
 use App\Services\Devices\Discovery\DeviceProbe;
 use App\Services\Devices\Discovery\NetworkProbe;
+use App\Services\Household\Households;
+use App\Services\Household\SharedDisplay;
 use App\Services\Node\BundlePrograms;
 use App\Services\Node\Bundles;
 use App\Services\Setup\Connect\ConnectStepPage;
@@ -31,6 +34,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 /** A probe that answers what the test sets. No test here looks at a real network. */
@@ -301,6 +305,9 @@ class SetupStages5to7Test extends TestCase
 
         // The same choice on the defaults page (S6.1), the box half for the owner only.
         $s61 = SetupSteps::handler('S6.1');
+        // A page read that sends the mode in force stores nothing: the settings file stays in charge.
+        $s61->save($this->request($owner), ['registration_mode' => 'open', 'theme' => null], $this->ctx('owner'));
+        $this->assertSame('file', RegistrationGate::source());
         $s61->save($this->request($owner), ['registration_mode' => 'closed', 'theme' => null], $this->ctx('owner'));
         $this->assertSame('closed', RegistrationGate::mode());
         try {
@@ -406,6 +413,9 @@ class SetupStages5to7Test extends TestCase
         $this->assertSame(['bind_address' => '192.168.1.20', 'home_network' => '192.168.1.0/24'], BoxChoices::get('folders'));
         $this->assertSame(['bind_address' => '192.168.1.20', 'home_network' => '192.168.1.0/24'], json_decode((string) file_get_contents($this->tmp.'/folders-network.json'), true));
         $this->assertSame('192.168.1.20', config('folders.bind_address'));
+        // A cached config still holds the old value: the page reads the saved choice, not the stale config.
+        config(['folders.bind_address' => '127.0.0.1', 'folders.home_network' => '']);
+        $this->assertSame(['bind_address' => '192.168.1.20', 'home_network' => '192.168.1.0/24'], $s74->props($this->request($owner), $this->ctx('owner'))['folders']);
         // A start of chat and calls asks for the call server too. Both are made through the setup flow.
         $this->assertSame(['call_server', 'chat_calls'], DB::table('node_bundle_requests')->where('status', 'pending')->orderBy('program')->pluck('program')->all());
         $this->assertSame(['setup'], DB::table('node_bundle_requests')->distinct()->pluck('via')->all());
@@ -416,8 +426,49 @@ class SetupStages5to7Test extends TestCase
 
     public function test_the_shared_screen_guest_door_closes_when_the_household_says_no(): void
     {
-        $source = (string) file_get_contents(app_path('Http/Controllers/Personal/DisplayController.php'));
-        $this->assertStringContainsString('BoxChoices::screenGuests', $source);
-        $this->assertStringContainsString("'guests_allowed'", $source);
+        $head = $this->person(true);
+        $home = (string) Str::uuid();
+        DB::table('households')->insert(['id' => $home, 'name' => 'Home', 'created_by' => (string) $head->id, 'created_at' => now(), 'updated_at' => now()]);
+        // A display of that household that one member can unlock. Nothing else of the display is under test.
+        $display = new class(app(Households::class)) extends SharedDisplay
+        {
+            public function canUnlock(string $householdId): bool
+            {
+                return true;
+            }
+
+            public function people(string $householdId): array
+            {
+                return [];
+            }
+        };
+        $controller = new DisplayController($display);
+        $kiosk = function () use ($head, $home): Request {
+            $request = $this->request($head);
+            $request->session()->put(['kiosk' => true, 'display.household' => $home]);
+
+            return $request;
+        };
+
+        // No answer yet: guests may use the screen.
+        $this->assertTrue($controller->people($kiosk())['guests_allowed']);
+        $this->assertSame('/display/guest', $controller->guest($kiosk())->getData(true)['redirect']);
+
+        // The household said no: the guest button is hidden and the guest door answers 403.
+        BoxChoices::setScreenGuests($home, false);
+        $this->assertFalse($controller->people($kiosk())['guests_allowed']);
+        $request = $kiosk();
+        try {
+            $controller->guest($request);
+            $this->fail('A guest started on a screen of a household that said no.');
+        } catch (HttpException $e) {
+            $this->assertSame(403, $e->getStatusCode());
+        }
+        $this->assertNotSame('guest', $request->session()->get('display.mode'));
+
+        // A person on their own device is not a shared screen: no guest button rule applies there.
+        $own = $this->request($head);
+        $own->session()->put('display.household', $home);
+        $this->assertTrue($controller->people($own)['guests_allowed']);
     }
 }

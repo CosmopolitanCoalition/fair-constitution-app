@@ -93,7 +93,8 @@ class S6_1 extends ConnectStepPage
             ThemeChoice::save((string) $request->user()->id, (string) $data['theme']);
             $summary[] = 'Theme '.$data['theme'];
         }
-        if (! empty($data['registration_mode'])) {
+        // The mode in force is not stored again: a page read leaves the settings file in charge.
+        if (! empty($data['registration_mode']) && $data['registration_mode'] !== RegistrationGate::mode()) {
             // The box half: the owner only, on their own session.
             if (! $this->owner($request)) {
                 throw new HttpResponseException(response()->json(['error' => __('Only the owner of this box chooses who may make an account.')], 403));

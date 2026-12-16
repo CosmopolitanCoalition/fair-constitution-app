@@ -27,6 +27,9 @@ const props = defineProps({
 });
 const { t } = useI18n();
 const inStep = computed(() => !!props.part);
+// A rehearsal saves nothing: every write of this page stops here with the rehearsal note.
+const rehearsal = computed(() => props.setup?.mode === 'rehearsal');
+const refuseInRehearsal = () => { if (rehearsal.value) throw new Error(t('c_setupconnect.rehearsal_note')); };
 // The owner: the step handler says it; on the plain page the signed-in operator.
 const owner = computed(() => props.is_owner ?? !!usePage().props.auth?.user?.is_operator);
 // A secure address: the step context first (the rehearsal sets it), else the browser.
@@ -94,12 +97,12 @@ async function postJson(url, body) {
     return j;
 }
 const scan = () => run('scan', async () => {
-    if (props.setup?.mode === 'rehearsal') { found.value = []; return; }
+    if (rehearsal.value) { found.value = []; return; }
     scanning.value = true;
     try { found.value = (await postJson(props.extra.discovery.scan_url)).found || []; } finally { scanning.value = false; }
 });
 const addByAddress = () => run('manual', async () => {
-    if (props.setup?.mode === 'rehearsal') return;
+    if (rehearsal.value) return;
     const j = await postJson(props.extra.discovery.manual_url, { address: manual.address, kind: manual.kind });
     found.value = [j.card, ...(found.value || [])];
 });
@@ -120,6 +123,7 @@ const toggle = p => {
 };
 
 async function call(path, method, data) {
+    refuseInRehearsal();
     const r = await csrfFetch(`/connections/services${path}`, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || t('c_personal.failed'));
     return r.status === 204 ? null : r.json();
@@ -165,6 +169,7 @@ function addAnother(p) {
     const name = (another[p.id] || '').trim();
     if (!name) return;
     run(p.key, async () => {
+        refuseInRehearsal();
         const r = await csrfFetch('/connections/accounts', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ service: p.id, name, copy_from: p.key }) });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || t('c_personal.failed'));
         const made = await r.json();
@@ -177,7 +182,7 @@ function addAnother(p) {
     <SettingsShell current="services" :title="inStep ? t(`c_setupconnect.part_${part}_t`) : t('c_personal.set_nav_services')">
         <template #intro>{{ inStep ? t(`c_setupconnect.part_${part}_b`) : t('c_personal.svc_intro') }}</template>
         <template v-if="inStep">
-            <p v-if="setup?.mode === 'rehearsal'" class="muted" role="note">{{ t('c_setupconnect.rehearsal_note') }}</p>
+            <p v-if="rehearsal" class="muted" role="note">{{ t('c_setupconnect.rehearsal_note') }}</p>
             <p v-if="tiles.length" class="muted">{{ t('c_setupconnect.tiles_order') }}</p>
             <!-- Page 1: the cards that need no outside account. Install and notifications need a secure address. -->
             <div v-if="part === 'no_account'" class="settings-tiles">
@@ -248,7 +253,7 @@ function addAnother(p) {
             <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
             <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
             <p v-if="p.saved?.last_status && p.saved.last_status !== 'ok'" class="settings-notice settings-notice--error">{{ p.saved.last_message }}</p>
-            <p v-if="RECIPES[p.id]"><a class="btn btn--secondary" :href="`/connections/services/${p.key}/setup`">{{ t('c_personal.srp_start') }}</a></p>
+            <p v-if="RECIPES[p.id] && !rehearsal"><a class="btn btn--secondary" :href="`/connections/services/${p.key}/setup`">{{ t('c_personal.srp_start') }}</a></p>
 
             <ol class="settings-steps">
                 <li v-if="p.oauth">
@@ -295,6 +300,7 @@ function addAnother(p) {
                 <li v-if="p.oauth">
                     <h4>{{ t('c_personal.svc_step_sign_in', { name: p.name }) }}</h4>
                     <p v-if="!p.saved" class="muted">{{ t('c_personal.svc_oauth_save_first') }}</p>
+                    <p v-else-if="rehearsal" class="muted">{{ t('c_setupconnect.rehearsal_note') }}</p>
                     <template v-else>
                         <p>{{ p.saved.account_connected ? t('c_personal.svc_oauth_connected') : t('c_personal.svc_step_sign_in_body', { name: p.name }) }}</p>
                         <a class="btn" :class="p.saved.account_connected ? 'btn--secondary' : 'btn--primary'" :href="`/connections/services/${p.key}/oauth/start`">{{ p.saved.account_connected ? t('c_personal.svc_oauth_again') : t('c_personal.svc_sign_in_to', { name: p.name }) }}</a>

@@ -8,6 +8,8 @@ use App\Services\Setup\Connect\ConnectStepPage;
 use App\Support\BoxChoices;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 /**
@@ -18,7 +20,8 @@ use Illuminate\Validation\Rule;
  * 'ready to start' or 'running'. A start or a stop is a request for the host step
  * (scripts/ops/bundle_supervisor.py, installed in S0.1); without it a request waits.
  * The file share asks for the home address of this box and the home network: they are kept in
- * storage/app/folders-network.json, which config/folders.php reads when .env has no value.
+ * storage/app/folders-network.json, which config/folders.php reads when .env has no value. A box with
+ * a cached config reads that file only at config:cache, so a save rebuilds the cache.
  * The bundles page with the part 'server_tools'.
  */
 class S7_4 extends ConnectStepPage
@@ -47,7 +50,7 @@ class S7_4 extends ConnectStepPage
             'tools' => $programs->serverTools(),
             'calls_ready' => $programs->callsReady(),
             'host_ready' => $programs->ready(),
-            'folders' => ['bind_address' => (string) config('folders.bind_address', '127.0.0.1'), 'home_network' => (string) config('folders.home_network', '')],
+            'folders' => self::network(),
             'site_href' => '/settings/sites',
             'media_href' => '/connections/services/media/setup',
         ] + $this->pageDefaults();
@@ -95,9 +98,9 @@ class S7_4 extends ConnectStepPage
             if (@file_put_contents($file, (string) json_encode($kept, JSON_PRETTY_PRINT)) === false) {
                 throw new HttpResponseException(response()->json(['error' => __('The home network could not be written on this box.')], 500));
             }
-            // This request reads the new values as config/folders.php will on the next start.
-            config(['folders.bind_address' => env('FOLDERS_BIND_ADDRESS') ?: ($kept['bind_address'] ?? '127.0.0.1'),
-                'folders.home_network' => env('FOLDERS_HOME_NETWORK') ?: ($kept['home_network'] ?? '')]);
+            // This request reads the new values now. A cached config is built again, so later requests read them too.
+            config(['folders.bind_address' => self::network()['bind_address'], 'folders.home_network' => self::network()['home_network']]);
+            self::rebuildCachedConfig();
             $summary[] = 'Home network saved';
         }
         $programs = app(BundlePrograms::class);
@@ -124,6 +127,30 @@ class S7_4 extends ConnectStepPage
         }
 
         return null;
+    }
+
+    /** The values in force: .env first, then the saved choice, then the defaults. Reads no cached file value. */
+    public static function network(): array
+    {
+        $kept = (array) BoxChoices::get('folders', []);
+
+        return [
+            'bind_address' => (string) (config('folders.bind_address_env') ?: ($kept['bind_address'] ?? null) ?: config('folders.bind_address', '127.0.0.1')),
+            'home_network' => (string) (config('folders.home_network_env') ?: ($kept['home_network'] ?? null) ?: config('folders.home_network', '')),
+        ];
+    }
+
+    /** An installed box caches its config (get-started.sh bake_config). Build it again so it reads the saved file. */
+    private static function rebuildCachedConfig(): void
+    {
+        if (! app()->configurationIsCached()) {
+            return;
+        }
+        try {
+            Artisan::call('config:cache');
+        } catch (\Throwable $e) {
+            Log::warning('S7.4: the config cache was not built again; the file share reads the old home address until the next config:cache.', ['error' => $e->getMessage()]);
+        }
     }
 
     private function pageDefaults(): array

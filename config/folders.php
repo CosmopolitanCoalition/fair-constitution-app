@@ -4,6 +4,8 @@
 // tools page. They are kept in storage/app/folders-network.json. A value in .env comes first.
 // The file server's port is published by docker compose from .env (FOLDERS_BIND_ADDRESS): a value
 // typed on the page reaches the port only after the host copies it into .env.
+// A box with a cached config reads this file once, at config:cache. S7.4 rebuilds that cache after
+// a save (App\Services\Setup\Steps\S7_4), so every reader sees the new values.
 $foldersNetworkFile = storage_path('app/folders-network.json');
 $foldersNetwork = (static function (string $file): array {
     $read = is_readable($file) ? json_decode((string) @file_get_contents($file), true) : null;
@@ -18,6 +20,9 @@ return [
     'bind_address' => env('FOLDERS_BIND_ADDRESS') ?: ($foldersNetwork['bind_address'] ?? '127.0.0.1'),
     // The home network, as address/size, for example 192.168.1.0/24. Only computers in it may connect.
     'home_network' => env('FOLDERS_HOME_NETWORK') ?: ($foldersNetwork['home_network'] ?? ''),
+    // The .env values alone, so S7.4 can tell which value comes first when the config is cached.
+    'bind_address_env' => env('FOLDERS_BIND_ADDRESS') ?: null,
+    'home_network_env' => env('FOLDERS_HOME_NETWORK') ?: null,
     // The file the server tools page writes (setup flow S7.4).
     'network_file' => $foldersNetworkFile,
     // The name the computers on the home network see for this box.
