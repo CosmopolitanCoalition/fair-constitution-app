@@ -91,6 +91,9 @@ class SetupStepSaveTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
         Schema::dropIfExists('users');
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
