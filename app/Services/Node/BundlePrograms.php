@@ -54,20 +54,25 @@ class BundlePrograms
             'bundles' => ['streaming'],
             'estimate_mb' => 300,
         ],
-        // Setup flow W-0771: chat and calls. The chat server (matrix), its sign-in service (mas) and
-        // the call server (livekit). A start first runs `php artisan matrix:setup`, which keeps every
-        // secret the box already has and fills only the missing ones, then starts the three services.
-        // matrix and mas have no compose profile of their own; the voice profile adds livekit.
+        // Setup flow W-0771: chat and calls. The chat server (matrix) and its sign-in service (mas).
+        // A start first runs `php artisan matrix:setup`, which keeps every secret the box already has
+        // and fills only the missing ones, then starts the two services. Wave V2 (W-0781): each
+        // compose service has one owner program. The call server (livekit) belongs to call_server;
+        // a start of chat_calls asks for a start of call_server too ("with"), and a stop of
+        // chat_calls leaves the call server running. matrix and mas carry the voice profile in
+        // docker-compose.yml, so a plain `docker compose up -d` of a later installer run does not
+        // start them again after a stop.
         'chat_calls' => [
             'name' => 'Chat and calls',
-            'note' => 'Carries the chat rooms, the sign-in to them, and the sound and video of calls.',
+            'note' => 'Carries the chat rooms and the sign-in to them. It starts the call server with it.',
             'profile' => 'voice',
-            'services' => ['matrix', 'mas', 'livekit'],
+            'services' => ['matrix', 'mas'],
             'folders' => [],
             'probe' => ['host' => 'matrix', 'port' => 8008],
             'bundles' => [],
-            'estimate_mb' => 400,
+            'estimate_mb' => 300,
             'prepare' => 'matrix_setup',
+            'with' => ['call_server'],
         ],
         'call_server' => [
             'name' => 'Calls and video rooms',
@@ -139,6 +144,30 @@ class BundlePrograms
         return isset(self::PROGRAMS[$id]) ? ['id' => $id] + self::PROGRAMS[$id] : null;
     }
 
+    /**
+     * Each compose service and the one program that owns it. A service named by two programs
+     * would let a stop of one program stop the other one's service.
+     *
+     * @return array<string, list<string>> service => the programs that name it
+     */
+    public static function owners(): array
+    {
+        $out = [];
+        foreach (self::PROGRAMS as $id => $program) {
+            foreach ($program['services'] as $service) {
+                $out[$service][] = $id;
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return list<string> the programs a start of this program starts too */
+    public static function with(string $programId): array
+    {
+        return array_values(array_filter((array) (self::PROGRAMS[$programId]['with'] ?? []), fn ($id) => isset(self::PROGRAMS[$id]) && $id !== $programId));
+    }
+
     /** @return list<string> the ids of the programs a bundle uses */
     public static function forBundle(string $bundleId): array
     {
@@ -163,7 +192,7 @@ class BundlePrograms
      * replaced, so the latest wish counts and the host does not start and stop in a row.
      * Returns a sentence when it cannot be recorded, else null.
      */
-    public function request(string $programId, string $action, ?string $byUserId, string $via = 'page'): ?string
+    public function request(string $programId, string $action, ?string $byUserId, string $via = 'page', ?\DateTimeInterface $at = null): ?string
     {
         if (self::find($programId) === null) {
             return 'That program does not exist.';
@@ -174,7 +203,7 @@ class BundlePrograms
         if (! $this->ready()) {
             return 'This node needs a database update before that can be saved.';
         }
-        $now = now();
+        $now = $at === null ? now() : \Illuminate\Support\Carbon::instance($at);
         $waiting = DB::table(self::TABLE)->where('program', $programId)->where('status', 'pending')->orderByDesc('requested_at')->first(['id', 'action']);
         if ($waiting !== null) {
             // A check changes nothing on the host, so it never replaces a waiting start or stop.
@@ -185,6 +214,7 @@ class BundlePrograms
             DB::table(self::TABLE)->where('id', $waiting->id)->update([
                 'action' => $action, 'via' => $via, 'requested_by' => $byUserId, 'requested_at' => $now, 'updated_at' => $now,
             ]);
+            $this->startWith($programId, $action, $byUserId, $via, $now);
 
             return null;
         }
@@ -192,8 +222,25 @@ class BundlePrograms
             'id' => (string) Str::uuid(), 'program' => $programId, 'action' => $action, 'status' => 'pending', 'via' => $via,
             'requested_by' => $byUserId, 'requested_at' => $now, 'created_at' => $now, 'updated_at' => $now,
         ]);
+        $this->startWith($programId, $action, $byUserId, $via, $now);
 
         return null;
+    }
+
+    /**
+     * A start of a program asks for a start of the programs it needs. A stop never stops them.
+     * Each such request is one second later, so the host takes the asked program first.
+     */
+    private function startWith(string $programId, string $action, ?string $byUserId, string $via, \DateTimeInterface $at): void
+    {
+        if ($action !== 'start') {
+            return;
+        }
+        $next = \Illuminate\Support\Carbon::instance($at);
+        foreach (self::with($programId) as $other) {
+            $next = $next->copy()->addSecond();
+            $this->request($other, 'start', $byUserId, $via, $next);
+        }
     }
 
     /**
@@ -528,6 +575,36 @@ class BundlePrograms
         }
 
         return $out;
+    }
+
+    /** The programs of the server tools part of the setup flow (S7.4), in the order the page shows them. */
+    public const SERVER_TOOLS = ['file_share', 'stream_server', 'chat_calls', 'call_server'];
+
+    /**
+     * Setup flow S7.4 (W-0781): one row per server tool. "state" is 'running' when the last host
+     * report says so, 'waiting' while a request waits for the host step, else 'ready' (ready to
+     * start). The chat and calls row also says whether calls can open now ("calls_ready", which
+     * the flow reads to offer S7.4a).
+     *
+     * @return list<array{id: string, name: string, note: string, state: string, figures: array<string, mixed>, with: list<string>, waiting: ?array<string, mixed>}>
+     */
+    public function serverTools(): array
+    {
+        $out = [];
+        foreach (self::SERVER_TOOLS as $id) {
+            $health = $this->health($id);
+            $state = $health['waiting'] !== null ? 'waiting' : ($health['state'] === 'running' ? 'running' : 'ready');
+            $out[] = ['id' => $id, 'name' => self::PROGRAMS[$id]['name'], 'note' => self::PROGRAMS[$id]['note'], 'state' => $state,
+                'figures' => $this->figures($id), 'with' => self::with($id), 'waiting' => $health['waiting'], 'lines' => $health['lines']];
+        }
+
+        return $out;
+    }
+
+    /** True when the last host reports say the chat server and the call server both run. */
+    public function callsReady(): bool
+    {
+        return $this->health('chat_calls')['state'] === 'running' && $this->health('call_server')['state'] === 'running';
     }
 
     /** @return list<array<string, mixed>> the last requests of one program, newest first */

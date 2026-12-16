@@ -279,6 +279,10 @@ services:
     mem_limit: ${MEM_MATRIX:-1g}
     memswap_limit: ${MEM_MATRIX:-1g}
     restart: unless-stopped
+    # Setup flow W-0781: chat and calls is a program the owner starts (BundlePrograms chat_calls).
+    # The voice profile keeps a plain `docker compose up -d` from starting it again after a stop.
+    # A command that names the service (`up -d matrix mas`) still starts it.
+    profiles: ["voice"]
     environment:
       SYNAPSE_SERVER_NAME: ${MATRIX_DOMAIN:-localhost}
       SYNAPSE_REPORT_STATS: "no"
@@ -326,6 +330,8 @@ services:
     mem_limit: ${MEM_MAS:-512m}
     memswap_limit: ${MEM_MAS:-512m}
     restart: unless-stopped
+    # Setup flow W-0781: started with the chat server (see the matrix service above).
+    profiles: ["voice"]
     command: ["server", "--config", "/config/config.yaml"]
     ports:
       - "${MAS_HOST_PORT:-8090}:8080"

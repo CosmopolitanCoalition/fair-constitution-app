@@ -342,6 +342,90 @@ class Bundles
     }
 
     /**
+     * Setup flow S7.1 (W-0781): the features panel. One tile per bundle with the choice of the
+     * node, and the memory and disk of the programs it runs on this box, read from measurement
+     * (BundlePrograms::figures; an estimate only while a program was never measured, marked so).
+     * A tile is "short" when the memory its programs need is more than the host has free now.
+     * Every tool is already on the box: the panel only says which tools are active.
+     *
+     * @param  array{memory_mb: ?int, memory_free_mb: ?int, disk_free_gb: ?int}|null  $host  the host figures; null reads them
+     * @return array{host: array<string, ?int>, tiles: list<array<string, mixed>>}
+     */
+    public function features(?array $host = null): array
+    {
+        $host ??= self::hostSize();
+        $node = $this->states(self::NODE);
+        $programs = app(BundlePrograms::class);
+        $tiles = [];
+        foreach (self::CATALOG as $id => $bundle) {
+            $memory = 0;
+            $disk = null;
+            $kind = 'none';
+            foreach (BundlePrograms::forBundle($id) as $programId) {
+                $f = $programs->figures($programId);
+                $memory += (int) ($f['memory_bytes'] ?? 0);
+                $kind = $kind === 'estimate' || $f['memory_kind'] === 'estimate' ? 'estimate' : 'measured';
+                if ($f['disk_bytes'] !== null) {
+                    $disk = (int) $disk + (int) $f['disk_bytes'];
+                }
+            }
+            $free = $host['memory_free_mb'] ?? null;
+            $tiles[] = [
+                'id' => $id, 'name' => $bundle['name'], 'note' => $bundle['note'], 'kit' => $bundle['kit'],
+                'node' => $node[$id] ?? 'open', 'on' => ($node[$id] ?? null) === 'installed',
+                'programs' => BundlePrograms::forBundle($id),
+                'memory_bytes' => $kind === 'none' ? null : $memory, 'memory_kind' => $kind, 'disk_bytes' => $disk,
+                'short' => $kind !== 'none' && $free !== null && $memory > $free * 1048576,
+            ];
+        }
+
+        return ['host' => $host, 'tiles' => $tiles];
+    }
+
+    /** The tiles the owner chose become installed for the node. A tile that was installed and is not chosen goes back to open. */
+    public function chooseFeatures(array $chosen, string $byUserId): ?string
+    {
+        $node = $this->states(self::NODE);
+        foreach (array_keys(self::CATALOG) as $id) {
+            $want = in_array($id, $chosen, true);
+            if ($want && ($node[$id] ?? null) !== 'installed') {
+                $problem = $this->setNode($id, 'installed', $byUserId);
+            } elseif (! $want && ($node[$id] ?? null) === 'installed') {
+                $problem = $this->setNode($id, 'open', $byUserId);
+            } else {
+                $problem = null;
+            }
+            if ($problem !== null) {
+                return $problem;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The host figures: total and free memory from /proc/meminfo (the host, not this container),
+     * and the free disk of the application folder. Null where the box cannot tell.
+     *
+     * @return array{memory_mb: ?int, memory_free_mb: ?int, disk_free_gb: ?int}
+     */
+    public static function hostSize(): array
+    {
+        $total = null;
+        $free = null;
+        $info = is_readable('/proc/meminfo') ? (string) @file_get_contents('/proc/meminfo') : '';
+        if (preg_match('/^MemTotal:\s+(\d+)\s+kB/m', $info, $m)) {
+            $total = (int) round(((int) $m[1]) / 1024);
+        }
+        if (preg_match('/^MemAvailable:\s+(\d+)\s+kB/m', $info, $m)) {
+            $free = (int) round(((int) $m[1]) / 1024);
+        }
+        $disk = @disk_free_space(base_path());
+
+        return ['memory_mb' => $total, 'memory_free_mb' => $free, 'disk_free_gb' => $disk ? (int) round($disk / 1073741824) : null];
+    }
+
+    /**
      * What the bundles page shows one person: every bundle, who chose what, its tools with the
      * state of each, its pages, and its connections with whether each is made.
      *

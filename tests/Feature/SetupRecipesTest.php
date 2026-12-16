@@ -123,6 +123,69 @@ class SetupRecipesTest extends TestCase
         }
     }
 
+    /**
+     * Setup flow wave V2 (W-0781, W-0778): every recipe names its part of the Connect step and the
+     * help tiles it serves. The server orders the cards by the tiles of S1.5 with the same rule as
+     * resources/js/lib/connectCards.js (pinned in tests/js/setupRecipesOrder.test.mjs).
+     */
+    public function test_every_recipe_names_its_part_and_its_tiles(): void
+    {
+        foreach (SetupRecipes::data() as $family => $map) {
+            foreach ($map as $id => $recipe) {
+                $this->assertContains($recipe['page'] ?? null, SetupRecipes::PAGES, "$family.$id has no part.");
+                $this->assertIsArray($recipe['tiles'] ?? null, "$family.$id has no tiles.");
+                foreach ($recipe['tiles'] as $tile) {
+                    $this->assertContains($tile, SetupRecipes::TILES, "$family.$id names an unknown tile.");
+                }
+            }
+        }
+        $this->assertTrue(SetupRecipes::service('geocoder')['operator_only'] ?? false);
+        $this->assertTrue(SetupRecipes::service('bluesky')['setup_hidden'] ?? false);
+        $this->assertTrue(SetupRecipes::node('public_access')['operator_only'] ?? false);
+    }
+
+    public function test_the_cards_follow_the_chosen_tiles_and_operator_only_cards_are_for_the_owner(): void
+    {
+        $none = SetupRecipes::arrange('services', 'token', [], true);
+        $this->assertSame([], $none['more']);
+        $fileOrder = array_values(array_filter(array_keys(SetupRecipes::data()['services']), function ($id) {
+            $r = SetupRecipes::service($id);
+
+            return $r['page'] === 'token' && empty($r['operator_only']) && empty($r['setup_hidden']);
+        }));
+        $this->assertSame($fileOrder, $none['shown']);
+
+        $films = SetupRecipes::arrange('services', 'token', ['films_music', 'phone_texts'], true);
+        $this->assertSame('tmdb', $films['shown'][0]);
+        $this->assertContains('n8n', $films['more']);
+        $this->assertNotContains('n8n', $films['shown']);
+
+        $owner = SetupRecipes::arrange('services', 'monitoring', [], true);
+        $later = SetupRecipes::arrange('services', 'monitoring', [], false);
+        $this->assertSame(['zabbix', 'unifi'], $owner['shown']);
+        $this->assertSame([], array_merge($later['shown'], $later['more']));
+        $this->assertNotContains('geocoder', array_merge(...array_values(SetupRecipes::arrange('services', 'no_account', [], false))));
+        $this->assertNotContains('bluesky', array_merge(...array_values(SetupRecipes::arrange('services', 'provider_app', [], true))));
+        $this->assertContains('cloudflare', SetupRecipes::arrange('services', 'token', [], false)['more']);
+
+        $this->assertSame(['films_music', 'calendar_mail'], SetupRecipes::parseTiles('["films_music","nothing","calendar_mail","films_music"]'));
+        $this->assertSame(['home_devices'], SetupRecipes::parseTiles('{"tiles":["home_devices"],"day_start":"07:00"}'));
+        $this->assertSame(['work_money', 'community'], SetupRecipes::parseTiles('work_money, community'));
+        $this->assertSame([], SetupRecipes::parseTiles(null));
+        $this->assertSame([], SetupRecipes::tilesOf((string) $this->u->id));
+    }
+
+    public function test_a_saved_card_names_its_owner(): void
+    {
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => (string) $this->u->id, 'provider' => 'tmdb',
+            'config' => json_encode([]), 'created_at' => now(), 'updated_at' => now()]);
+        $cards = collect(Integrations::cards((string) $this->u->id, 'Sam', ['tmdb', 'n8n']));
+        $saved = $cards->firstWhere('saved', '!=', null);
+        $this->assertNotNull($saved);
+        $this->assertSame(['id' => (string) $this->u->id, 'name' => 'Sam'], $saved['saved']['owner']);
+        $this->assertNull($cards->firstWhere('id', 'n8n')['saved']);
+    }
+
     public function test_every_node_recipe_has_a_check_and_names_real_form_fields(): void
     {
         $node = SetupRecipes::data()['node'];

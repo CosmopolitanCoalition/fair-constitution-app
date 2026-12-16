@@ -109,6 +109,8 @@ onMounted(() => go(at.value));
         <p v-if="!steps.length" role="alert">{{ w('unknown') }}</p>
         <template v-else>
             <Stepper :steps="bar" />
+            <!-- Setup flow wave V2 (W-0778): a saved connection belongs to the person who saved it. -->
+            <p v-if="saved" class="muted">{{ t('c_setupconnect.owner_you') }}</p>
             <section class="app-setting-card" aria-live="polite">
                 <h2>{{ at + 1 }}. {{ title(step) }}</h2>
                 <p>{{ body(step) }}</p>

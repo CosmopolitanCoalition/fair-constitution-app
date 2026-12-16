@@ -42,7 +42,7 @@ class NodeKits
      */
     private const SERVICES = [
         'community' => [
-            ['id' => 'matrix', 'keys' => ['matrix.appservice.as_token', 'matrix.appservice.hs_token'], 'setup' => 'docker compose exec app php artisan matrix:setup', 'start' => 'docker compose up -d matrix mas'],
+            ['id' => 'matrix', 'keys' => ['matrix.appservice.as_token', 'matrix.appservice.hs_token'], 'setup' => 'docker compose exec app php artisan matrix:setup', 'start' => 'docker compose --profile voice up -d matrix mas'],
             ['id' => 'livekit', 'keys' => ['matrix.livekit.api_key', 'matrix.livekit.api_secret'], 'setup' => 'docker compose exec app php artisan matrix:setup', 'start' => 'docker compose --profile voice up -d livekit'],
         ],
     ];

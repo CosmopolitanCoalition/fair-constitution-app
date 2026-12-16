@@ -8,8 +8,11 @@
  * start, stop or check one; this page never runs them itself, a step on the box does.
  * The last part lists other self-hosted programs and outside services for reading only.
  */
-import { ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { useSetupSubmit } from '@/composables/useSetupSubmit';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { useI18n } from 'vue-i18n';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
@@ -19,7 +22,13 @@ import Field from '@/Components/Ui/Field.vue';
 // Lane bundle-check (W-0747): the check before an install or a removal.
 import BundleCheck from '@/Components/Node/BundleCheck.vue';
 
-const props = defineProps({ sets: Array, can_node: Boolean, bundles: Array, external: Array, host: Object, programs: Array, can_programs: Boolean });
+const props = defineProps({
+    sets: Array, can_node: Boolean, bundles: Array, external: Array, host: Object, programs: Array, can_programs: Boolean,
+    // Setup flow wave V2 (W-0781): the part 'features' (S7.1) or 'server_tools' (S7.4), and the step prop.
+    part: { type: String, default: '' }, features: { type: Object, default: null }, tools: { type: Array, default: () => [] },
+    calls_ready: { type: Boolean, default: false }, host_ready: { type: Boolean, default: true }, folders: { type: Object, default: null },
+    site_href: { type: String, default: '' }, media_href: { type: String, default: '' }, setup: { type: Object, default: null },
+});
 const { t } = useI18n();
 const sets = ref(props.sets);
 // The result of the last check of each bundle, by bundle id.
@@ -98,6 +107,30 @@ async function askProgram(p, action) {
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
 
+/* Setup flow S7.1: the tiles the owner picks. S7.4: start and stop requests and the home network of the file share. */
+const { busy: stepBusy, error: stepError, errors: stepErrors, send } = useSetupSubmit(() => props.setup, t);
+const picked = ref((props.features?.tiles || []).filter(x => x.on).map(x => x.id));
+const saveFeatures = () => send({ tiles: picked.value });
+const pick = (id, on) => { picked.value = on ? [...new Set([...picked.value, id])] : picked.value.filter(x => x !== id); };
+const toolOptions = x => [
+    { value: 'start', label: t('c_setupconnect.tools_start'), disabled: x.state === 'running' },
+    { value: 'stop', label: t('c_setupconnect.tools_stop'), disabled: x.state !== 'running' },
+];
+const toolWant = reactive({});
+const net = reactive({ folders_bind_address: props.folders?.bind_address === '127.0.0.1' ? '' : (props.folders?.bind_address || ''), folders_home_network: props.folders?.home_network || '' });
+const toolName = id => (props.tools.find(x => x.id === id) || {}).name || id;
+function saveTools() {
+    const start = Object.keys(toolWant).filter(id => toolWant[id] === 'start');
+    const stop = Object.keys(toolWant).filter(id => toolWant[id] === 'stop');
+    const body = { start, stop };
+    if (net.folders_bind_address) body.folders_bind_address = net.folders_bind_address;
+    if (net.folders_home_network) body.folders_home_network = net.folders_home_network;
+    return send(body);
+}
+const toolMemory = x => x.figures?.memory_kind === 'measured'
+    ? t('c_setupconnect.features_memory_measured', { n: mb(x.figures.memory_bytes) })
+    : t('c_setupconnect.features_memory_estimate', { n: mb(x.figures?.memory_bytes) });
+
 async function checkProgram(p) {
     busy.value = true; error.value = ''; notice.value = '';
     try {
@@ -116,6 +149,68 @@ async function checkProgram(p) {
         <p v-if="notice" role="status" class="app-setting-card">{{ notice }}</p>
         <p v-if="error" role="alert" class="app-setting-card">{{ error }}</p>
 
+        <!-- Setup flow S7.1 (W-0781): tools to show first, with the memory and disk measured on this box. -->
+        <section v-if="part === 'features' && features" class="app-setting-card" aria-labelledby="bnd-features">
+            <h2 id="bnd-features">{{ t('c_setupconnect.features_t') }}</h2>
+            <p>{{ t('c_setupconnect.features_b') }}</p>
+            <p v-if="features.host.memory_mb !== null" class="muted">{{ t('c_setupconnect.features_host', { total: features.host.memory_mb, free: features.host.memory_free_mb ?? '?', disk: features.host.disk_free_gb ?? '?' }) }}</p>
+            <form @submit.prevent="saveFeatures">
+                <div class="settings-tiles">
+                    <div v-for="x in features.tiles" :key="x.id" class="settings-tile stack" :class="{ 'bnd-short': x.short }">
+                        <CheckboxField :model-value="picked.includes(x.id)" @update:model-value="v => pick(x.id, v)"><strong>{{ x.name }}</strong></CheckboxField>
+                        <span>{{ x.note }}</span>
+                        <span class="muted">
+                            <template v-if="x.memory_kind === 'measured'">{{ t('c_setupconnect.features_memory_measured', { n: mb(x.memory_bytes) }) }}</template>
+                            <template v-else-if="x.memory_kind === 'estimate'">{{ t('c_setupconnect.features_memory_estimate', { n: mb(x.memory_bytes) }) }}</template>
+                            <template v-else>{{ t('c_setupconnect.features_memory_none') }}</template>
+                            <template v-if="x.disk_bytes !== null"> {{ t('c_setupconnect.features_disk', { n: mb(x.disk_bytes) }) }}</template>
+                        </span>
+                        <span v-if="x.short" class="settings-pill settings-pill--warn">{{ t('c_setupconnect.features_short') }}</span>
+                    </div>
+                </div>
+                <p class="cluster">
+                    <a v-if="setup?.back_url" class="btn btn--secondary" :href="setup.back_url">{{ t('c_setupconnect.back') }}</a>
+                    <Btn type="submit" variant="primary" :disabled="stepBusy">{{ t('c_setupconnect.continue') }}</Btn>
+                </p>
+                <p v-if="stepError" role="alert" class="field-error">{{ stepError }}</p>
+            </form>
+        </section>
+
+        <!-- Setup flow S7.4 (W-0781): server tools, each 'ready to start' or 'running', and the home network of the file share. -->
+        <section v-if="part === 'server_tools'" class="app-setting-card" aria-labelledby="bnd-tools">
+            <h2 id="bnd-tools">{{ t('c_setupconnect.tools_t') }}</h2>
+            <p>{{ t('c_setupconnect.tools_b') }}</p>
+            <p v-if="!host_ready" class="settings-notice">{{ t('c_setupconnect.tools_no_runner') }}</p>
+            <form @submit.prevent="saveTools">
+                <article v-for="x in tools" :key="x.id" class="bnd-prog" :aria-labelledby="'bnd-tool-' + x.id">
+                    <h3 :id="'bnd-tool-' + x.id">{{ x.name }} <StatusBadge :tone="x.state === 'running' ? 'success' : x.state === 'waiting' ? 'warning' : 'neutral'">{{ t(`c_setupconnect.tools_state_${x.state}`) }}</StatusBadge></h3>
+                    <p>{{ x.note }}</p>
+                    <p class="muted">{{ toolMemory(x) }}</p>
+                    <p v-if="x.with.length" class="muted">{{ t('c_setupconnect.tools_with', { names: x.with.map(toolName).join(', ') }) }}</p>
+                    <p v-if="x.id === 'chat_calls'" class="muted">{{ t('c_setupconnect.tools_chat_note') }}</p>
+                    <RadioGroup v-model="toolWant[x.id]" :name="'tool-' + x.id" :label="x.name" :options="toolOptions(x)" />
+                    <template v-if="x.id === 'file_share' && folders">
+                        <Field :label="t('c_setupconnect.tools_folders_bind')" :hint="t('c_setupconnect.tools_folders_bind_hint')" :error="stepErrors.folders_bind_address?.[0]">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="net.folders_bind_address" :aria-describedby="describedBy" class="field-input" maxlength="15" autocomplete="off" spellcheck="false"></template>
+                        </Field>
+                        <Field :label="t('c_setupconnect.tools_folders_net')" :hint="t('c_setupconnect.tools_folders_net_hint')" :error="stepErrors.folders_home_network?.[0]">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="net.folders_home_network" :aria-describedby="describedBy" class="field-input" maxlength="43" autocomplete="off" spellcheck="false"></template>
+                        </Field>
+                        <p class="muted">{{ t('c_setupconnect.tools_folders_env_note') }}</p>
+                    </template>
+                </article>
+                <p v-if="calls_ready" role="status" class="settings-notice">{{ t('c_setupconnect.tools_calls_ready') }}</p>
+                <p class="muted">{{ t('c_setupconnect.tools_site') }} <a v-if="site_href" :href="site_href">{{ t('c_setupconnect.tools_site_open') }}</a></p>
+                <p class="muted">{{ t('c_setupconnect.tools_media') }} <a v-if="media_href" :href="media_href">{{ t('c_setupconnect.tools_media_open') }}</a></p>
+                <p class="cluster">
+                    <a v-if="setup?.back_url" class="btn btn--secondary" :href="setup.back_url">{{ t('c_setupconnect.back') }}</a>
+                    <Btn type="submit" variant="primary" :disabled="stepBusy">{{ t('c_setupconnect.continue') }}</Btn>
+                </p>
+                <p v-if="stepError" role="alert" class="field-error">{{ stepError }}</p>
+            </form>
+        </section>
+
+        <template v-if="!part">
         <section class="app-setting-card" aria-labelledby="bnd-who">
             <h2 id="bnd-who">{{ t('c_personal.bnd_who') }}</h2>
             <Field v-if="can_node" :label="t('c_personal.bnd_who_label')">
@@ -277,10 +372,12 @@ async function checkProgram(p) {
                 </li>
             </ul>
         </section>
+        </template>
     </NodeFrame>
 </template>
 
 <style scoped>
 .bnd-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .bnd-prog { margin-top: 1rem; }
+.bnd-short { outline: 2px solid var(--danger, currentColor); }
 </style>

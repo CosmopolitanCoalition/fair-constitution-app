@@ -29,13 +29,15 @@ class BundleDeclarations
             'data' => ['./storage/app/broadcast'],
         ],
         // Chat and calls (setup flow W-0771): the chat server is the container this declaration
-        // describes. Its sign-in service (mas) and the call server (livekit, see call_server) start with it.
+        // describes, with its sign-in service (mas). Wave V2 (W-0781): the call server (livekit) is
+        // the call_server program's own; a start of chat_calls asks for it, so its ports and file
+        // are declared there only.
         'chat_calls' => [
             'kind' => 'container',
             'image' => 'ghcr.io/element-hq/synapse:latest',
-            'ports' => ['127.0.0.1:8008:8008', '8090:8080', '7880:7880', '7881:7881', '7882:7882/udp'],
+            'ports' => ['127.0.0.1:8008:8008', '8090:8080'],
             'volumes' => ['./docker/matrix/conf.d:/data/conf.d:ro', './docker/matrix/appservice/registration.yaml:/data/appservice-registration.yaml:ro',
-                './docker/matrix/mas/config.yaml:/config/config.yaml:ro', './docker/livekit/livekit.yaml:/etc/livekit.yaml:ro'],
+                './docker/matrix/mas/config.yaml:/config/config.yaml:ro'],
             'environment' => ['MATRIX_DOMAIN', 'MATRIX_HOST_PORT', 'MAS_HOST_PORT'],
             'needs' => ['postgres'],
             'data' => [],

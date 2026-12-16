@@ -52,6 +52,49 @@ class Integrations
         ];
     }
 
+    /**
+     * Setup flow wave V2 (W-0781): the cards of the Connect step for one person, in the shape of
+     * the connected services page (Personal/Services), for the given service ids in that order.
+     * One card per service and one more per further account. A saved card names its owner: a
+     * connection belongs to the person who saved it, so the line reads 'Owner: you'.
+     *
+     * $saved is the person's saved rows; null reads them (the rehearsal passes an empty list).
+     *
+     * @param  list<string>  $ids
+     * @return list<array<string, mixed>>
+     */
+    public static function cards(string $userId, string $userName, array $ids, ?\Illuminate\Support\Collection $saved = null): array
+    {
+        $saved ??= rescue(fn () => DB::table('user_integrations')->where('user_id', $userId)->orderBy('created_at')->get(), collect(), false);
+        $accounts = app(OAuthAccounts::class);
+        $groups = ['microsoft' => 'accounts', 'google' => 'accounts', 'texts' => 'messaging', 'zabbix' => 'infra', 'cloudflare' => 'infra', 'n8n' => 'infra'];
+        $cards = [];
+        foreach ($ids as $id) {
+            $p = self::provider($id);
+            if ($p === null) {
+                continue;
+            }
+            $p += ['group' => $groups[$p['id']] ?? 'home', 'actions' => []];
+            $p['actions'] = array_values(array_filter($p['actions'], fn ($a) => empty($a['internal'])));
+            if (isset($p['oauth'])) {
+                $p['redirect_uri'] = OAuthAccounts::redirectUri($p['id']);
+            }
+            $rows = $saved->filter(fn ($r) => self::base((string) $r->provider) === $p['id'])->keyBy('provider');
+            foreach (array_unique(array_merge([$p['id']], $rows->keys()->all())) as $key) {
+                $r = $rows->get($key);
+                $config = $r ? (json_decode((string) $r->config, true) ?: []) : [];
+                $cards[] = $p + ['key' => $key, 'label' => $config['_label'] ?? null, 'saved' => $r ? [
+                    'account_connected' => isset($p['oauth']) && $accounts->connected($config),
+                    'config' => array_filter($config, fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY), 'secret_id' => $r->secret_id, 'enabled' => (bool) $r->enabled,
+                    'last_status' => $r->last_status, 'last_message' => $r->last_message, 'last_checked_at' => $r->last_checked_at,
+                    'owner' => ['id' => $userId, 'name' => $userName],
+                ] : null];
+            }
+        }
+
+        return $cards;
+    }
+
     /** A person may connect several accounts of one service. The key is "service" or "service.slot". */
     public static function base(string $key): string
     {
