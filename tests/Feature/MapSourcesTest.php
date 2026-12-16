@@ -122,6 +122,8 @@ class MapSourcesTest extends TestCase
         $this->root = sys_get_temp_dir().'/msr-'.Str::random(8);
         @mkdir($this->root, 0775, true);
         config(['cga.map_sources.roots' => [$this->root]]);
+        // W-0794: the baseline folder is a folder of this test too.
+        config(['cga.baseline.dir' => $this->root.'/baseline']);
         Cache::flush();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
     }
@@ -201,7 +203,9 @@ class MapSourcesTest extends TestCase
                 $payload = json_encode([
                     'protocol' => RemoteRead::PROTOCOL, 'version' => RemoteRead::VERSION, 'server_id' => $node['server_id'],
                     'what' => $query['what'] ?? '', 'id' => null, 'nonce' => $query['nonce'] ?? '', 'issued_at' => now()->timestamp,
-                    'data' => ['node' => $node['name'], 'loaded' => $node['map'], 'accepted' => $node['map'], 'places_estimate' => $node['map'] ? 4200 : null],
+                    'data' => ['node' => $node['name'], 'loaded' => $node['map'], 'accepted' => $node['map'], 'places_estimate' => $node['map'] ? 4200 : null,
+                        'baseline_files' => $node['map'], 'manifest_sha256' => $node['map'] ? str_repeat('c', 64) : null, 'commit' => $node['map'] ? 'abcdef1' : null,
+                        'serve_from' => $node['serve_from'] ?? []],
                 ], JSON_UNESCAPED_SLASHES);
                 $signature = sodium_bin2base64(sodium_crypto_sign_detached($payload, $node['secret']), SODIUM_BASE64_VARIANT_ORIGINAL);
 
@@ -302,6 +306,32 @@ class MapSourcesTest extends TestCase
         $this->actingAs($bo)->getJson('/settings/map-sources/linked')->assertOk()->assertJsonPath('nodes', []);
     }
 
+    public function test_the_linked_nodes_pass_through_the_baseline_files_and_the_holders_are_named_on(): void
+    {
+        $ann = $this->person('ann@example.test', true);
+        $oak = $this->otherNode('Oak');
+        $fir = $this->otherNode('Fir', false);
+        $far = (string) Str::uuid();
+        $this->nodes[$fir['server_id']]['serve_from'] = [['server_id' => $far, 'url' => 'https://far.example.test'], ['server_id' => 'bad', 'url' => 'x']];
+        $this->link($ann, $oak);
+        $this->link($ann, $fir);
+        $this->serveNodes();
+
+        $nodes = collect($this->actingAs($ann)->getJson('/settings/map-sources/linked')->assertOk()->json('nodes'))->keyBy('name');
+        $this->assertTrue($nodes['Oak']['baseline_files']);
+        $this->assertSame(str_repeat('c', 64), $nodes['Oak']['manifest_sha256']);
+        $this->assertSame('abcdef1', $nodes['Oak']['commit']);
+        $this->assertFalse($nodes['Fir']['baseline_files']);
+        $this->assertSame([['server_id' => $far, 'url' => 'https://far.example.test']], $nodes['Fir']['serve_from']);
+
+        // This node now names Oak to a node that asks it.
+        $this->assertSame([['server_id' => $oak['server_id'], 'url' => $oak['url']]], app(MapSources::class)->serve()['serve_from']);
+        $this->assertFalse(app(MapSources::class)->serve()['baseline_files']);
+
+        // The page state carries the baseline state. Nothing was fetched.
+        $this->getJson('/settings/map-sources/data')->assertOk()->assertJsonPath('baseline.state', 'absent');
+    }
+
     public function test_this_node_answers_the_map_data_read_with_a_signed_public_answer(): void
     {
         $this->loadMap();
@@ -318,7 +348,11 @@ class MapSourcesTest extends TestCase
 
         // Unknown fields from another node are dropped, and a wrong type is not kept.
         $clean = MapSources::cleanAnswer(['loaded' => 'yes', 'accepted' => true, 'places_estimate' => -4, 'secret' => 'x']);
-        $this->assertSame(['node' => null, 'loaded' => false, 'accepted' => true, 'places_estimate' => null], $clean);
+        $this->assertSame(['node' => null, 'loaded' => false, 'accepted' => true, 'places_estimate' => null,
+            'baseline_files' => false, 'manifest_sha256' => null, 'commit' => null, 'serve_from' => []], $clean);
+        // W-0794: a box with no baseline files says so, and names no other holder.
+        $this->assertFalse($opened['data']['baseline_files']);
+        $this->assertSame([], $opened['data']['serve_from']);
     }
 
     public function test_the_operator_asks_for_a_copy_and_it_is_recorded_and_queued(): void

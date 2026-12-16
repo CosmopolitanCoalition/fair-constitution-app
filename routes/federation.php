@@ -233,3 +233,9 @@ Route::post('/voice-relay', [\App\Http\Controllers\Federation\VoiceRelayControll
 // authority-handover lane (W-0690) - a pinned peer asks for one place, or the holder answers, sends the place and its sealed election keys, or undoes the handover. A message that arrives twice changes nothing.
 Route::post('/authority-handover', [\App\Http\Controllers\Federation\AuthorityHandoverController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,ahv-wire']);
+
+// Lane mapserve (W-0794) - a pinned peer reads the map baseline files of this node: the signed list (manifest, spec, manifest sha256, source commit), or one byte range of one file. GET only. A file name must be a line of the manifest.
+Route::get('/baseline/list', [\App\Http\Controllers\Federation\BaselineController::class, 'list'])
+    ->middleware(['federation.signed', 'throttle:30,1,mps-baseline-list']);
+Route::get('/baseline/file', [\App\Http\Controllers\Federation\BaselineController::class, 'file'])
+    ->middleware(['federation.signed', 'throttle:1200,1,mps-baseline-file']);

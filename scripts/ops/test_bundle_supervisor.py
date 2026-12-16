@@ -252,5 +252,165 @@ class AllowedSetTest(unittest.TestCase):
         self.assertIn("'chat_calls' => [", php)
         self.assertIn("voice", bs.ALLOWED_PROFILES)
 
+
+# Lane mapserve (W-0794): the fixed host action baseline_load.
+LOAD_ID = "0b6f8c1e-2a4d-4f7e-9c3b-1d2e3f4a5b6c"
+
+
+class BaselineRunner:
+    """Answers baseline:host claim and status from a small table and records every command."""
+
+    def __init__(self, claim=None, stop=False):
+        self.calls: list[list[str]] = []
+        self.claim = claim
+        self.stop = stop
+
+    def __call__(self, cmd, check=False, timeout=600):
+        self.calls.append(list(cmd))
+        out = "Stored."
+        if "baseline:host" in cmd:
+            step = cmd[cmd.index("baseline:host") + 1]
+            if step == "claim":
+                out = json.dumps(self.claim or {})
+            elif step == "status":
+                out = json.dumps({"stop": self.stop})
+        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+    def reports(self) -> list[list[str]]:
+        return [c for c in self.calls if "baseline:host" in c and "report" in c]
+
+
+class FakeProc:
+    def __init__(self, rc_after: int | None, rc: int = 0):
+        self.pid = 4242
+        self.ticks = 0
+        self.rc_after = rc_after
+        self.rc = rc
+        self.killed = False
+
+    def poll(self):
+        if self.killed:
+            return -15
+        self.ticks += 1
+        if self.rc_after is not None and self.ticks > self.rc_after:
+            return self.rc
+        return None
+
+    def wait(self):
+        return self.poll()
+
+    def terminate(self):
+        self.killed = True
+
+
+class Spawner:
+    def __init__(self, proc):
+        self.proc = proc
+        self.calls = []
+
+    def __call__(self, cmd, env):
+        self.calls.append((list(cmd), dict(env)))
+        return self.proc
+
+
+def kill(proc):
+    proc.killed = True
+
+
+class BaselineLoadTest(unittest.TestCase):
+    def make(self, runner, proc):
+        spawn = Spawner(proc)
+        clock = iter(range(0, 100000, 20))
+        return bs.BaselineLoad(runner=runner, spawn=spawn, kill=kill, clock=lambda: next(clock), poll_seconds=10), spawn
+
+    def test_the_action_is_fixed_words(self):
+        self.assertEqual(bs.BASELINE_ACTIONS["baseline_load"], ["bash", "scripts/baseline/load_baseline.sh"])
+        for word in bs.BASELINE_ACTIONS["baseline_load"]:
+            self.assertRegex(word, r"^[A-Za-z0-9/._-]+$")
+
+    def test_a_claim_runs_the_fixed_load_with_a_fixed_environment(self):
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load", "cmd": "rm -rf /", "B": "/etc"})
+        load, spawn = self.make(runner, FakeProc(rc_after=2))
+        quiet(load.start)
+        cmd, env = spawn.calls[0]
+        self.assertEqual(cmd, ["bash", "scripts/baseline/load_baseline.sh"])
+        self.assertEqual(env["FRESH"], "1")
+        self.assertTrue(Path(env["B"]).as_posix().endswith("storage/app/baseline"))
+        self.assertNotIn("/etc", env["B"])
+        self.assertEqual(set(env), {"FRESH", "B", "PG_CONTAINER", "APP_CONTAINER"})
+        quiet(load.run_to_end, lambda s: None)
+        rep = runner.reports()
+        self.assertEqual(len(rep), 1)
+        self.assertIn(LOAD_ID, rep[0])
+        self.assertNotIn("--failed", rep[0])
+
+    def test_an_unknown_action_is_refused_and_nothing_runs(self):
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load; reboot"})
+        load, spawn = self.make(runner, FakeProc(rc_after=0))
+        quiet(load.start)
+        self.assertEqual(spawn.calls, [])
+        self.assertIn("--failed", runner.reports()[0])
+
+    def test_a_claim_with_a_bad_id_runs_nothing(self):
+        runner = BaselineRunner(claim={"id": "x; reboot", "action": "baseline_load"})
+        load, spawn = self.make(runner, FakeProc(rc_after=0))
+        quiet(load.start)
+        self.assertEqual(spawn.calls, [])
+        self.assertEqual(runner.reports(), [])
+
+    def test_a_failed_load_is_reported_failed(self):
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load"})
+        load, _ = self.make(runner, FakeProc(rc_after=1, rc=5))
+        quiet(load.start)
+        quiet(load.run_to_end, lambda s: None)
+        rep = runner.reports()[0]
+        self.assertIn("--failed", rep)
+        self.assertTrue(any(a.startswith("--message=exit 5") for a in rep))
+
+    def test_a_stop_ends_the_program_whatever_it_does(self):
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load"}, stop=True)
+        proc = FakeProc(rc_after=None)
+        load, _ = self.make(runner, proc)
+        quiet(load.start)
+        quiet(load.run_to_end, lambda s: None)
+        self.assertTrue(proc.killed)
+        self.assertTrue(any(c[-2:] == ["status", LOAD_ID] for c in runner.calls))
+        rep = runner.reports()[0]
+        self.assertIn("--failed", rep)
+        self.assertIn("--message=Stopped by the operator.", rep)
+        self.assertIsNone(load.current)
+
+    def test_nothing_waits_and_one_load_at_a_time(self):
+        runner = BaselineRunner(claim=None)
+        load, spawn = self.make(runner, FakeProc(rc_after=None))
+        self.assertFalse(quiet(load.start)[0])
+        runner.claim = {"id": LOAD_ID, "action": "baseline_load"}
+        self.assertTrue(quiet(load.start)[0])
+        self.assertFalse(quiet(load.start)[0])
+        self.assertEqual(len(spawn.calls), 1)
+
+    def test_a_dry_run_claims_nothing(self):
+        runner = BaselineRunner(claim={"id": LOAD_ID, "action": "baseline_load"})
+        load, spawn = self.make(runner, FakeProc(rc_after=0))
+        _, out, _ = quiet(load.start, True)
+        self.assertEqual(runner.calls, [])
+        self.assertEqual(spawn.calls, [])
+        self.assertIn("scripts/baseline/load_baseline.sh", out)
+
+    def test_the_folder_must_be_under_storage_app(self):
+        old = os.environ.get("CGA_BASELINE_DIR")
+        try:
+            for bad in ("/etc", "../x", "storage/app/../../etc", "storage/app/a b", "storage/app/x;rm"):
+                os.environ["CGA_BASELINE_DIR"] = bad
+                self.assertEqual(bs.baseline_folder(), "storage/app/baseline", bad)
+            os.environ["CGA_BASELINE_DIR"] = "storage/app/map-baseline"
+            self.assertEqual(bs.baseline_folder(), "storage/app/map-baseline")
+        finally:
+            if old is None:
+                os.environ.pop("CGA_BASELINE_DIR", None)
+            else:
+                os.environ["CGA_BASELINE_DIR"] = old
+
+
 if __name__ == "__main__":
     unittest.main()
