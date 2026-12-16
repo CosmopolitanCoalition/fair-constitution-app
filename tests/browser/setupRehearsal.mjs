@@ -90,7 +90,7 @@ try {
                 await withTimeout(page.goto(address(null, variant, device), { waitUntil: 'networkidle' }), UNIT_MS, 'step list');
                 const props = await rehearsalProps(page);
                 if (!props) throw new Error('the rehearsal did not open; is the profile signed in as the owner?');
-                steps = props.steps.filter((s) => s.visible).map((s) => s.id);
+                steps = props.rows.filter((s) => s.visible).map((s) => s.id);
             } catch (e) {
                 failures.push({ variant, device, step: null, error: e.message });
                 console.log(`FAIL list ${variant} ${device}: ${e.message}`);

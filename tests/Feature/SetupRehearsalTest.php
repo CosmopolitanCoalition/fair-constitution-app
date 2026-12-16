@@ -188,9 +188,11 @@ class SetupRehearsalTest extends TestCase
                 ->where('target.props.setup.next_url', fn ($url) => str_starts_with((string) $url, '/setup/rehearsal/') && str_contains((string) $url, 'variant=satellite') && str_contains((string) $url, 'device=phone'))
                 ->where('target.props.setup.check_url', fn ($url) => str_starts_with((string) $url, '/api/setup/rehearsal/check/S1.2?'))
                 ->missing('card')
-                ->where('rehearsal.steps', fn ($steps) => collect($steps)->firstWhere('id', 'S1.2')['built'] === true
-                    && collect($steps)->firstWhere('id', 'S3.4')['visible'] === false
-                    && collect($steps)->firstWhere('id', 'S3.4')['reason'] === 'box_kind'));
+                ->where('rehearsal.steps', fn ($steps) => collect($steps)->contains('S1.2') && ! collect($steps)->contains('S3.4'))
+                ->where('rehearsal.rows', fn ($rows) => collect($rows)->pluck('id')->all() === collect($rows)->pluck('id')->unique()->values()->all()
+                    && collect($rows)->firstWhere('id', 'S1.2')['built'] === true
+                    && collect($rows)->firstWhere('id', 'S3.4')['visible'] === false
+                    && collect($rows)->firstWhere('id', 'S3.4')['reason'] === 'box_kind'));
         $this->assertSame(0, $fake->propsCalls);
         $this->assertSame(0, $fake->saves);
     }

@@ -25,12 +25,12 @@ const emit = defineEmits(['go', 'reset', 'toggle-notes'])
 
 const pickerOpen = ref(false)
 
-const current = computed(() => props.rehearsal.steps.find((s) => s.id === props.rehearsal.step) ?? null)
+const current = computed(() => (props.rehearsal.rows ?? []).find((s) => s.id === props.rehearsal.step) ?? null)
 
 const stages = computed(() => {
     const out = []
     for (const stage of props.rehearsal.stages ?? []) {
-        const steps = props.rehearsal.steps.filter((s) => s.stage === stage)
+        const steps = (props.rehearsal.rows ?? []).filter((s) => s.stage === stage)
         if (steps.length) out.push({ stage, steps })
     }
     return out

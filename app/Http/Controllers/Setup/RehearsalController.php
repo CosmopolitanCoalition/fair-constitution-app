@@ -58,11 +58,13 @@ class RehearsalController extends Controller
         [$back, $next] = $this->neighbours($step, $order, $ctx);
         $view = $request->query('view') === 'all' ? 'all' : 'one';
 
-        $steps = [];
+        // steps: the visible step ids (the foundation contract). rows: one row per step, hidden
+        // steps included, for the step picker.
+        $rows = [];
         foreach ($order as $id) {
             $row = SetupSteps::find($id) ?? [];
             $reason = SetupSteps::hiddenReason($id, $ctx);
-            $steps[] = [
+            $rows[] = [
                 'id' => $id,
                 'stage' => (string) ($row['stage'] ?? ''),
                 'visible' => $reason === null,
@@ -83,7 +85,8 @@ class RehearsalController extends Controller
                 'speed' => $this->speed($request),
                 'freeze' => $request->query('freeze') === '1',
                 'view' => $view,
-                'steps' => $steps,
+                'steps' => SetupSteps::visible($ctx),
+                'rows' => $rows,
                 'stages' => SetupSteps::stages(),
                 'variants' => SetupContext::VARIANTS,
                 'devices' => SetupContext::DEVICES,
