@@ -332,11 +332,13 @@ class SetupStepSaveTest extends TestCase
         $this->actingAs($this->person(true))->get('/setup/rehearsal/NO.1')->assertNotFound();
     }
 
-    public function test_the_stubs_of_the_other_lanes_answer(): void
+    public function test_the_progress_lane_addresses_answer(): void
     {
+        // Built by the progress lane (W-0774, W-0775); SetupProgressTest and SetupStageTest pin
+        // them. With this test step list, S1 and S1.1 are not in the list.
         $owner = $this->person(true);
-        $this->actingAs($owner)->get('/setup/stage/S1')->assertRedirect('/workspace');
-        $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk()->assertExactJson(['built' => false, 'stages' => []]);
+        $this->actingAs($owner)->get('/setup/stage/S1')->assertNotFound();
+        $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk()->assertJson(['built' => true]);
         $this->actingAs($owner)->postJson('/api/setup/steps/S1.1/state', ['state' => 'skipped'])->assertNotFound();
     }
 }

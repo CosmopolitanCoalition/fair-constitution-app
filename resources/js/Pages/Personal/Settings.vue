@@ -4,7 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 
-const props = defineProps({ person: Object, state: Object });
+const props = defineProps({ person: Object, state: Object, is_owner: { type: Boolean, default: false } });
 const { t } = useI18n();
 const operator = computed(() => !!usePage().props.auth?.user?.is_operator);
 const s = computed(() => props.state || {});
@@ -21,6 +21,9 @@ const tiles = computed(() => [
         pill: s.value.devices ? t('c_personal.ifc_tile_state', { n: s.value.devices }) : null, ok: s.value.devices > 0 },
     { href: '/system/app', mark: '▣', title: t('c_personal.set_nav_app'), body: t('c_personal.set_tile_app') },
     { href: '/system/accessibility', mark: 'Aa', title: t('c_personal.set_nav_access'), body: t('c_personal.set_tile_access') },
+    /* W-0774: setup for every person; the rehearsal for the box owner only. */
+    { href: '/setup/stage/S1', mark: '✓', title: t('c_setupcard.tile_setup'), body: t('c_setupcard.tile_setup_body') },
+    ...(props.is_owner ? [{ href: '/setup/rehearsal', mark: '▷', title: t('c_personal.srh_title'), body: t('c_setupcard.tile_rehearse_body') }] : []),
     ...(operator.value ? [{ href: '/node/people', mark: '☰', title: t('c_personal.set_nav_people'), body: t('c_personal.set_tile_people') }] : []),
 ]);
 </script>

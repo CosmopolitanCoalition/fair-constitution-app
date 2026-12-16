@@ -159,6 +159,26 @@ export const JOURNEYS = [
         rooms: ['Referendum town hall'],
         earn: 'the referendum town hall will greet you as someone who knows the ropes',
     },
+    /* Setup flow wave V1 (W-0774): medals only. The store of setup is setup_progress; the server
+       marks these when every row of the scope is done or skipped. */
+    {
+        id: 'set-up-your-node', cls: 'people', clsLabel: CLASS_LABELS.people,
+        flagship: false, status: 'live',
+        title: 'Set up your node',
+        yourPart: 'you do this one: go through the Finish setting up card on your home page',
+        rail: ['Finish setting up'],
+        rooms: [],
+        earn: 'this medal shows that your box is set up',
+    },
+    {
+        id: 'get-started', cls: 'people', clsLabel: CLASS_LABELS.people,
+        flagship: false, status: 'live',
+        title: 'Get started',
+        yourPart: 'you do this one: go through the Finish setting up card on your home page',
+        rail: ['Finish getting started'],
+        rooms: [],
+        earn: 'this medal shows that you finished getting started',
+    },
 ];
 
 export const JOURNEYS_BY_ID = Object.fromEntries(JOURNEYS.map((j) => [j.id, j]));

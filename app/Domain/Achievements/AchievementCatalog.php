@@ -81,6 +81,8 @@ final class AchievementCatalog
         'board-meeting', 'form-a-group', 'petition-to-referendum',
         'public-service', 'two-governments',
         'budget', 'mutual-aid', 'stipend-and-tax',
+        // Setup flow wave V1 (W-0774): the two setup medals (config/cga/journeys.php).
+        'set-up-your-node', 'get-started',
     ];
 
     /**

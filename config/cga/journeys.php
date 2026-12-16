@@ -712,4 +712,41 @@ return [
         'cls'    => 'gov-gov',
     ],
 
+    /*
+     * Setup flow wave V1 (W-0774, design step S9.12). These two journeys hold ONLY the medals of
+     * setup. The store of setup is the table setup_progress (App\Services\Setup\SetupProgress):
+     * a completed journey freezes and cannot be unticked, so it cannot be the store of steps a
+     * person runs again. SetupProgress marks the one step when every row of its scope is done or
+     * skipped: the box rows for the owner ('set-up-your-node'), the person's own rows ('get-started').
+     */
+    'set-up-your-node' => [
+        'title'  => 'Set up your node',
+        'steps'  => [
+            [
+                'label' => 'Finish setting up',
+                'what'  => 'Every step of the box setup is done or skipped.',
+                'you'   => 'Open the Finish setting up card on your home page and go through each stage.',
+                'href'  => '/workspace',
+                'form'  => null,
+            ],
+        ],
+        'status' => 'live',
+        'cls'    => 'people',
+    ],
+
+    'get-started' => [
+        'title'  => 'Get started',
+        'steps'  => [
+            [
+                'label' => 'Finish getting started',
+                'what'  => 'Every one of your own setup steps is done or skipped.',
+                'you'   => 'Open the Finish setting up card on your home page and go through each stage.',
+                'href'  => '/workspace',
+                'form'  => null,
+            ],
+        ],
+        'status' => 'live',
+        'cls'    => 'people',
+    ],
+
 ];

@@ -47,6 +47,9 @@ class RedirectIfSetupIncomplete
         // created through /setup/bootstrap, never /register. Once setup
         // completes this middleware is a no-op and /register opens normally.
         'setup', 'operator', 'legislatures', 'jurisdictions', 'federation', 'login', 'logout',
+        // Setup flow wave V1 (W-0774): the home with the Finish setting up card, Settings with
+        // its Setup tile, and the node pages a setup step opens.
+        'node', 'settings', 'workspace',
         // Public read surfaces (operator ruling 2026-09-10).
         'simworld', 'building', 'economy', 'executives', 'departments', 'committees',
         'learn', 'support', 'videos', 'launchpad', 'tour', 'atlas', 'coverage', 'coverage-ops', 'system',

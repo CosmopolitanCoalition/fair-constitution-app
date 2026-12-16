@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Support\DisplaySession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -23,6 +24,8 @@ class SettingsController extends Controller
 
         return Inertia::render('Personal/Settings', [
             'person' => ['name' => $user->display_name ?? $user->name, 'email' => $user->email],
+            // W-0774: the owner also gets the tile 'Rehearse setup'.
+            'is_owner' => DisplaySession::operator($request),
             'state' => [
                 'two_factor' => $count('user_two_factor', fn ($q) => $q->whereNotNull('confirmed_at')) > 0,
                 'passkeys' => $count('user_passkeys'),

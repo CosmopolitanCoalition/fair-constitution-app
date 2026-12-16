@@ -4078,6 +4078,7 @@ class SetupController extends Controller
         $settings->setup_districts_confirmed_at = $settings->setup_districts_confirmed_at ?? now();
         $settings->setup_step_completed         = SetupLadder::completed(6, $settings);
         $settings->setup_completed_at           = now();
+        $settings->community_setup_completed_at = $settings->setup_completed_at; // W-0774: the community part is done
         // Capture the data-quality review snapshot at completion time so a
         // future audit can see what issues were outstanding when the operator
         // finished setup. Folded into (not over) the existing notes, so the
