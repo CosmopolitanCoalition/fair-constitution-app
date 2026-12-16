@@ -616,7 +616,10 @@ class ZoneData
             if (! Schema::hasTable('residency_confirmations') || ! Schema::hasTable('jurisdictions')) {
                 return null;
             }
+            // The ancestor sweep writes one row per level with the same time. Depth 0 is the
+            // declared home place; a row with no depth comes last.
             $id = DB::table('residency_confirmations')->where('user_id', $userId)->where('is_active', true)
+                ->orderByRaw('CASE WHEN depth IS NULL THEN 1 ELSE 0 END')->orderBy('depth')
                 ->orderByDesc('confirmed_at')->value('jurisdiction_id');
             $labels = [];
             // Up the place tree, one row at a time, at most a few rows. The planet at the top is left out.

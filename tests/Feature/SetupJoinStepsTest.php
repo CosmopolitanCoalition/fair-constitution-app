@@ -170,6 +170,7 @@ class SetupJoinStepsTest extends TestCase
             $t->uuid('user_id');
             $t->uuid('jurisdiction_id');
             $t->boolean('is_active')->default(true);
+            $t->smallInteger('depth')->nullable();
             $t->timestamp('confirmed_at')->nullable();
             $t->timestamps();
         });
@@ -301,7 +302,9 @@ class SetupJoinStepsTest extends TestCase
         });
         $this->app->instance(RoleService::class, $roles);
         $engine = $this->createMock(ConstitutionalEngine::class);
-        $engine->expects($this->once())->method('file')->willReturnCallback(function (string $form, User $by, array $payload) {
+        $filedPlace = null;
+        $engine->expects($this->once())->method('file')->willReturnCallback(function (string $form, User $by, array $payload) use (&$filedPlace) {
+            $filedPlace = $payload['jurisdiction_id'];
             $id = (string) Str::uuid();
             DB::table('organizations')->insert(['id' => $id, 'name' => $payload['name'], 'agent_user_id' => $by->id, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
 
@@ -315,12 +318,21 @@ class SetupJoinStepsTest extends TestCase
         $this->assertSame(['planned', null, ['dues', 'sell']], [$plan->status, $plan->organization_id, json_decode($plan->tiles, true)]);
         $this->assertSame('running', $this->probe(S2_7::class, $ann));
 
-        $places = [['id' => (string) Str::uuid(), 'name' => 'Elm', 'adm_level' => 2]];
+        // The association chips come root-first, one per level of the sweep. The home place is depth 0.
+        $home = (string) Str::uuid();
+        $places = [['id' => (string) Str::uuid(), 'name' => 'Earth', 'adm_level' => 0, 'depth' => 2],
+            ['id' => (string) Str::uuid(), 'name' => 'Riverland', 'adm_level' => 1, 'depth' => 1],
+            ['id' => $home, 'name' => 'Elm', 'adm_level' => 2, 'depth' => 0]];
         $this->save($ann, 'S2.7', array_merge($body, ['tiles' => ['none', 'dues']]))->assertOk();
+        $this->assertSame($home, $filedPlace);
         $plan = DB::table('organization_money_plans')->where('user_id', $ann->id)->first();
         $this->assertSame('started', $plan->status);
         $this->assertNotNull($plan->organization_id);
         $this->assertSame(1, DB::table('organization_money_plans')->count());
+        // A repeated start with the same name files nothing again (the engine expects one call).
+        $this->save($ann, 'S2.7', $body)->assertOk();
+        $this->assertSame(1, DB::table('organization_money_plans')->count());
+        $this->assertSame(1, DB::table('organizations')->where('name', 'Elm Bakers')->count());
         $this->assertSame('done', $this->probe(S2_7::class, $ann));
         // A tile that is not on the list is refused.
         $this->save($ann, 'S2.7', ['action' => 'start', 'name' => 'Elm Two', 'type' => 'business', 'tiles' => ['loans']])->assertStatus(422);
@@ -445,8 +457,12 @@ class SetupJoinStepsTest extends TestCase
             ['id' => $country, 'name' => 'Riverland', 'parent_id' => $earth, 'created_at' => now(), 'updated_at' => now()],
             ['id' => $town, 'name' => 'Old Town', 'parent_id' => $country, 'created_at' => now(), 'updated_at' => now()],
         ]);
-        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $op->id, 'jurisdiction_id' => $town, 'is_active' => true,
-            'confirmed_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        // The ancestor sweep writes one row per level, all with the same time. The planet row comes first here.
+        $stamp = now()->toDateTimeString();
+        foreach ([[$earth, 2], [$country, 1], [$town, 0]] as [$place, $depth]) {
+            DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $op->id, 'jurisdiction_id' => $place, 'is_active' => true,
+                'depth' => $depth, 'confirmed_at' => $stamp, 'created_at' => $stamp, 'updated_at' => $stamp]);
+        }
 
         $this->assertSame('not_started', $this->probe(S3_5::class, $op));
         $this->actingAs($op)->get('/setup/walk/S3.5')->assertOk()->assertInertia(fn (Assert $p) => $p->where('part', 'tree_name')

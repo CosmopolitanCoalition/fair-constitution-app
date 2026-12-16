@@ -344,4 +344,25 @@ class HouseholdApprovalProbeTest extends TestCase
         $this->assertSame(['active', 'adult'], [$row->status, $row->role]);
         $this->assertNotNull(app(Households::class)->membership((string) $bo->id, $hid));
     }
+
+    /** Lane join (W-0780): a child who left and asks to join again comes back as a child, never as an adult. */
+    public function test_a_returning_child_keeps_the_child_role(): void
+    {
+        [$ann] = $this->householdWithMemberOnOak();
+        $hid = (string) app(Households::class)->home((string) $ann->id)->id;
+        $cy = $this->person('cy@example.test');
+        $minor = \Illuminate\Support\Facades\Schema::hasColumn('household_members', 'is_minor');
+        DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $hid, 'user_id' => $cy->id, 'role' => 'child',
+            'status' => 'left', 'invited_by' => $ann->id, 'created_at' => now(), 'updated_at' => now()] + ($minor ? ['is_minor' => true] : []));
+
+        $this->actingAs($cy)->postJson('/node/links/requests', ['kind' => 'household', 'target' => 'ann@example.test', 'scopes' => ['members']])->assertOk();
+        $request = (string) DB::table('join_requests')->where('requester_user_id', $cy->id)->value('id');
+        $this->actingAs($ann)->postJson("/node/links/requests/$request/decide", ['approve' => true, 'scopes' => null])->assertOk();
+
+        $row = DB::table('household_members')->where('household_id', $hid)->where('user_id', $cy->id)->first();
+        $this->assertSame(['active', 'child'], [$row->status, $row->role]);
+        if ($minor) {
+            $this->assertTrue((bool) $row->is_minor);
+        }
+    }
 }

@@ -172,7 +172,7 @@ class OrganizationController extends Controller
 
     /**
      * The person starts an organization from the setup card. The registration is F-IND-012, as on
-     * the registry page, in the person's first home place. A person with no home place yet keeps
+     * the registry page, in the person's home place (the declared place, not a place above it). A person with no home place yet keeps
      * the plan (name, type, money tiles) and starts it later from the Finish card.
      *
      * @param  list<string>  $tiles
@@ -184,8 +184,18 @@ class OrganizationController extends Controller
         if (in_array('none', $tiles, true)) {
             $tiles = ['none'];
         }
-        $places = $this->roles->associationsFor($user);
-        $place = isset($places[0]['id']) ? (string) $places[0]['id'] : null;
+        $hasPlans = \Illuminate\Support\Facades\Schema::hasTable('organization_money_plans');
+        // A repeated start with the same name returns the organization it already started.
+        if ($hasPlans) {
+            $started = DB::table('organization_money_plans')->where('user_id', (string) $user->id)->where('name', $name)
+                ->whereNotNull('organization_id')->orderBy('created_at')->first();
+            if ($started !== null) {
+                DB::table('organization_money_plans')->where('id', $started->id)->update(['tiles' => json_encode($tiles), 'updated_at' => now()]);
+
+                return ['organization_id' => (string) $started->organization_id, 'parked' => false, 'message' => null];
+            }
+        }
+        $place = $this->homePlace($this->roles->associationsFor($user));
         $orgId = null;
         $message = null;
         if ($place === null) {
@@ -196,7 +206,7 @@ class OrganizationController extends Controller
             ]);
             $orgId = isset($result->recorded['organization_id']) ? (string) $result->recorded['organization_id'] : null;
         }
-        if (\Illuminate\Support\Facades\Schema::hasTable('organization_money_plans')) {
+        if ($hasPlans) {
             $existing = DB::table('organization_money_plans')->where('user_id', (string) $user->id)->where('name', $name)->whereNull('organization_id')->value('id');
             $row = ['organization_id' => $orgId, 'type' => $type, 'tiles' => json_encode($tiles), 'status' => $orgId !== null ? 'started' : 'planned', 'updated_at' => now()];
             $existing !== null
@@ -205,6 +215,28 @@ class OrganizationController extends Controller
         }
 
         return ['organization_id' => $orgId, 'parked' => $orgId === null, 'message' => $message];
+    }
+
+    /**
+     * The person's home place from the association chips. The ancestor sweep confirms every level
+     * above the declared place too; depth 0 is the declared place. With no depth, the lowest level wins.
+     *
+     * @param  list<array{id: string, adm_level?: int, depth?: int|null}>  $places
+     */
+    private function homePlace(array $places): ?string
+    {
+        $best = null;
+        foreach ($places as $p) {
+            if (! isset($p['id']) || $p['id'] === '') {
+                continue;
+            }
+            $key = [isset($p['depth']) && $p['depth'] !== null ? 0 : 1, (int) ($p['depth'] ?? 0), -(int) ($p['adm_level'] ?? 0)];
+            if ($best === null || $key < $best[0]) {
+                $best = [$key, (string) $p['id']];
+            }
+        }
+
+        return $best[1] ?? null;
     }
 
     /** POST /organizations — F-IND-012 (R-03). */

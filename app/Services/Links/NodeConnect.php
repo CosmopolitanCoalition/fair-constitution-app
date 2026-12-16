@@ -710,14 +710,21 @@ class NodeConnect
     /**
      * The address this node states to the other node. Lane join (W-0777): the saved reach address
      * first, then the address in the settings file (both through SelfAddress::url()), then the box
-     * address every handed-out link uses (BoxAddress::base(): the home-network address, else the
-     * application address). Never the host of a page request.
+     * home-network address the installer wrote (BoxAddress::lan()), then the application address
+     * (config app.url). Never the host of a page request: BoxAddress::base() is not used here,
+     * because with no request it falls back to url('/'), which follows the page host.
      */
     private function selfUrl(): string
     {
         $url = trim((string) SelfAddress::url());
+        if ($url === '') {
+            $url = (string) (BoxAddress::lan() ?? '');
+        }
+        if ($url === '') {
+            $url = trim((string) config('app.url'));
+        }
 
-        return $url !== '' ? rtrim($url, '/') : rtrim(BoxAddress::base(), '/');
+        return rtrim($url, '/');
     }
 
     private function nodeName(): string

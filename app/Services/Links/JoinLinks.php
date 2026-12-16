@@ -926,8 +926,8 @@ class JoinLinks
 
     /**
      * Lane join (W-0780, design S2.3). An approved household request on this box (direction local)
-     * adds the person who asked to the household as an active adult member. A member row that
-     * exists (invited, or left before) is made active again. A request from another node makes no
+     * adds the person who asked to the household as an active member. A new row is an adult. A
+     * member row that exists (invited, or left before) is made active again with its own role and minor mark. A request from another node makes no
      * member row here: that person lives on the other node (HouseholdAcross reads the link).
      * Runs inside the transaction of the decision, so the link and the member come together.
      */
@@ -939,16 +939,29 @@ class JoinLinks
         }
         $household = (string) $request->target_id;
         $person = (string) $request->requester_user_id;
-        $set = ['role' => 'adult', 'status' => 'active', 'joined_at' => now(), 'updated_at' => now()];
+        $set = ['status' => 'active', 'joined_at' => now(), 'updated_at' => now()];
+        $minorFlag = Schema::hasColumn('household_members', 'is_minor');
         $old = DB::table('household_members')->where('household_id', $household)->where('user_id', $person)->first();
         if ($old !== null) {
             if ($old->status !== 'active') {
-                DB::table('household_members')->where('id', $old->id)->update($set);
+                // The row keeps the role and the minor mark it had. The household rules hold: a minor
+                // is a child (or a guest), never an adult, and a head who left comes back as an adult.
+                $role = in_array((string) $old->role, ['adult', 'child', 'guest'], true) ? (string) $old->role : 'adult';
+                $minor = $minorFlag && ! empty($old->is_minor);
+                if ($role === 'child' || ($minor && $role === 'adult')) {
+                    [$role, $minor] = ['child', true];
+                } else {
+                    $minor = $minor && $role === 'guest';
+                }
+                DB::table('household_members')->where('id', $old->id)->update($set + ['role' => $role] + ($minorFlag ? ['is_minor' => $minor] : []));
             }
 
             return;
         }
-        DB::table('household_members')->insert($set + ['id' => (string) Str::uuid(), 'household_id' => $household, 'user_id' => $person, 'created_at' => now()]);
+        // A new member is an adult, as an invitation with no word on age is (Households::invite).
+        // The head changes the role or sets a birth date on the household page.
+        DB::table('household_members')->insert($set + ['role' => 'adult', 'id' => (string) Str::uuid(), 'household_id' => $household, 'user_id' => $person, 'created_at' => now()]
+            + ($minorFlag ? ['is_minor' => false] : []));
     }
 
     /**
