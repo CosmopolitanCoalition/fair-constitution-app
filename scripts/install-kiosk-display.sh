@@ -8,7 +8,7 @@
 #
 # What it sets up:
 #   - the settings file /etc/statecraft-kiosk/kiosk.conf (see scripts/kiosk-display.conf.example)
-#   - a Linux account for the display
+#   - a Linux account for the display (KIOSK_USER, default statecraft-kiosk)
 #   - a start program that opens <NODE_URL>/pair in a full-screen browser
 #   - a system service that runs the start program on the first screen at every start of the box
 #
@@ -16,6 +16,12 @@
 # devices. From then on the same address signs the box in by itself, because the node keeps the
 # device key in a cookie of the browser profile of the display account. No key is in any file this
 # script writes. Removing the device on the node ends the sign-in, and the box shows a new code.
+#
+# Sound (W-0797): a box that also runs the room voice sets KIOSK_USER to the room account, the account
+# that runs scripts/install/room-headless.sh. PipeWire is a session of one account, so the screen and the
+# voice share one sound session only when both run as that account. With two accounts each has its own
+# PipeWire, and the screen and the voice fight over the sound card. An account that is there before is
+# used as it is: its shell and its password are not changed.
 #
 # No address is built in. Every value comes from the settings file. The script is safe to run
 # again: it writes the same files and makes the account only when it is absent.
@@ -150,7 +156,8 @@ if [ -z "$stage" ]; then
     shell_now=$(getent passwd "$kiosk_user" | cut -d: -f7)
     case "$shell_now" in
       */nologin|*/false) ;;
-      *) say "Note: the account $kiosk_user has the shell $shell_now. A display account needs none: sudo usermod -s $no_shell $kiosk_user" ;;
+      *) say "Note: the account $kiosk_user has the shell $shell_now. That is right when it is also the room voice account (scripts/install/room-headless.sh)."
+         say "      A screen-only account needs none: sudo usermod -s $no_shell $kiosk_user" ;;
     esac
   fi
   home_dir=$(getent passwd "$kiosk_user" | cut -d: -f6)
@@ -303,3 +310,5 @@ say ""
 say "Done. Restart the box, or run:  systemctl start statecraft-kiosk"
 say "The screen shows a short code. Type it on the node under Settings, Apps and devices."
 say "Voice in the room comes from the voice satellite (voice-assistant/README.md). It pairs the same way."
+say "On a box with no desktop, the voice runs on this box: KIOSK_USER is the room account, and"
+say "ROOM_USER=$kiosk_user sh scripts/install/room-headless.sh sets up the voice in the same sound session."

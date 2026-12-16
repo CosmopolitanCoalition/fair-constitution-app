@@ -1,5 +1,7 @@
-# User service. Install: cp statecraft-voice.service ~/.config/systemd/user/ && systemctl --user daemon-reload
-#                         systemctl --user enable --now statecraft-voice
+# User service. On a box with no desktop, scripts/install/room-headless.sh writes it with the real paths of
+# the box in place of the %h paths below (the venv and the code folder) and turns it on (W-0797).
+# By hand: cp statecraft-voice.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#          systemctl --user enable --now statecraft-voice
 # Needs: the venv at ~/statecraft-voice/venv, the key file at ~/.config/statecraft-voice/api_key, ffmpeg, PipeWire.
 [Unit]
 Description=Statecraft room voice loop (wake word, Whisper, Statecraft assistant, Piper)

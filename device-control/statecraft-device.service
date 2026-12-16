@@ -2,6 +2,8 @@
 # (~/.config/systemd/user/statecraft-device.service), with the app folder in ExecStart below
 # replaced by the real app folder. It enables the unit only when a desktop session with sound (pipewire)
 # runs. Print the text it writes:  ./get-started.sh --print-host-units
+# On a box with no desktop, scripts/install/room-headless.sh writes the same text for the room account,
+# with the same app folder in place, and turns it on: linger keeps its sound session running (W-0797).
 [Unit]
 Description=Statecraft room device control (volume, microphone, camera, USB drives, Bluetooth)
 After=network-online.target pipewire.service
