@@ -91,7 +91,7 @@ export const PAGE_LEARN = {
     'node-parity': { controls: ['c_personal.pty_filter_not_seen', 'c_personal.pty_save', 'c_personal.pty_copy'], go: ['node-bundles'] },
     'node-media-worker': { controls: ['c_personal.mwk_turn_on', 'c_personal.mwk_programs_title', 'c_personal.mwk_jobs_title'], go: ['workspace-content'] },
     'node-assistant': { controls: ['c_node.assistant.open', 'c_node.assistant.brain', 'c_node.assistant.edit'], go: ['assistant-keys', 'node-data'], guide: 'assistant-app' },
-    'node-assistant-start': { controls: ['c_personal.afl_try_send', 'c_personal.afl_own_title', 'c_personal.afl_finish'], go: ['workspace-home', 'assistant-keys'] },
+    'node-assistant-start': { controls: ['c_personal.afl_try_send', 'c_personal.afl_own_title', 'c_personal.afl_own_link'], go: ['workspace-home', 'assistant-keys'] },
     'node-assistant-shared': { controls: ['c_personal.afl_set_title', 'c_personal.afl_daily', 'c_personal.afl_open_start'], go: ['node-assistant-start', 'assistant-keys'] },
     'node-assistant-agent': { controls: ['c_personal.cab_save', 'c_personal.cab_enabled', 'c_personal.cab_every_turn'], go: ['node-commands', 'node-lab'] },
     'node-commands': { controls: ['c_personal.acl_run', 'c_personal.acl_approve', 'c_personal.acl_show_result'], go: ['node-health', 'node-lab'] },

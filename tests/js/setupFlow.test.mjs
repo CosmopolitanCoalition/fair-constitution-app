@@ -90,6 +90,9 @@ test('every row has every field with an allowed value', () => {
         'S1.2': { component: 'Setup/PersonalFirstRun', part: 'kind' },
         'S1.3': { component: 'Setup/PersonalFirstRun', part: 'account' },
         'S1.4': { component: 'Setup/PersonalFirstRun', part: 'finish' },
+        // Wave V2 lane personal: the two steps with their own pages.
+        'S1.5': { component: 'Node/AssistantStart', part: 'get_to_know' },
+        'S8.4a': { component: 'Personal/Payments', part: 'money' },
     });
     const byId = Object.fromEntries(data.steps.map((row) => [row.id, row]));
     assert.deepEqual(byId['S3.4'].box_kinds, ['full']);

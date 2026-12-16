@@ -184,7 +184,9 @@ class LaterPersonFlowTest extends TestCase
     public function test_join_from_the_cover_keeps_the_usual_destination_while_find_your_home_does_not_exist(): void
     {
         $this->settings(['individual', 'community'], ['community' => ['mode' => 'real']]);
-        $this->assertTrue(SetupSteps::handler('S8.4') === null || SetupSteps::handler('S8.4')->component() === '');
+        // Lane stage8 built the real S8.4 handler. This case binds a non-handler so the page reads as absent.
+        $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'S8_4', new \stdClass);
+        $this->assertNull(SetupSteps::handler('S8.4'));
 
         $this->get('/setup/people/join')->assertRedirect('/register')->assertSessionMissing('url.intended');
 
