@@ -10,7 +10,9 @@
  * The address holds the step and every choice. The browser holds the notes, the typed sample
  * answers and the clock (lib/setupRehearsal.js). The server holds nothing. A step shows its
  * stored sample answers again when the person comes back to it (Back). After Reset the clock
- * stands stopped at zero; it starts again only on the next step action.
+ * stands stopped at zero; it starts again only on the next step action: another step shown (Next,
+ * Back, the step picker), a sample save on a step page, a jump, or a task state. A layout, speed,
+ * freeze or switch choice is not a step action.
  * On mount the page sets the secure address and layout overrides for this page only; it clears
  * them on unmount. freeze=1 stops the clock and hides the caret for pictures.
  */
@@ -25,7 +27,7 @@ import { setSecureAddressOverride } from '@/lib/installedApp'
 import { setDeviceModeOverride } from '@/lib/deviceMode'
 import {
     answersFor, getAnswers, getClock, isClockStopped, listenAnswers, noteCount as countNotes, rehearsalUrl, reset as resetState,
-    setClock, startClock, withAnswers,
+    setClock, startClock, visitStep, withAnswers,
 } from '@/lib/setupRehearsal'
 import { clockReset, clockState, clockStepAction, clockTick, jumpTo, taskAt } from '@/lib/rehearsalClock'
 
@@ -83,9 +85,13 @@ const task = computed(() => taskAt({ elapsedSeconds: clock.value.elapsed, speed:
 
 const stepTitle = computed(() => (props.rehearsal.step ? t('c_setupflow.' + props.rehearsal.step.replace('.', '_') + '_title') : ''))
 
+/* The bar choices that are step actions: another step, or a task state (halt, resume). */
+const STEP_ACTION_KEYS = ['step', 'state']
+
 function go(patch) {
-    // A step action: the clock may run again after a Reset.
-    startClock()
+    // A step action: the clock may run again after a Reset. Layout, speed, freeze and the
+    // switches are not step actions; the clock stays as it is.
+    if (STEP_ACTION_KEYS.some((k) => Object.prototype.hasOwnProperty.call(patch ?? {}, k))) startClock()
     const step = patch.step ?? props.rehearsal.step
     router.visit(rehearsalUrl(step, { ...choices.value, ...patch }))
 }
@@ -116,11 +122,20 @@ function resetAll() {
 
 watch(() => [props.rehearsal.secure, props.rehearsal.device], applyOverrides)
 
+/* Another step shown on the same page instance is a step action too. */
+watch(() => props.rehearsal.step, (step) => {
+    clock.value = { ...clock.value, stopped: visitStep(step) }
+})
+
 onMounted(() => {
     applyOverrides()
-    clock.value = { elapsed: getClock(), stopped: isClockStopped() }
+    clock.value = { elapsed: getClock(), stopped: isClockStopped() && visitStep(props.rehearsal.step) }
     notes.value = countNotes()
-    stopListening = listenAnswers(null, undefined, (all) => { answers.value = all })
+    // A sample save (the step page's own Next) is a step action; listenAnswers clears the marker.
+    stopListening = listenAnswers(null, undefined, (all) => {
+        answers.value = all
+        clock.value = clockStepAction(clock.value)
+    })
     timer = window.setInterval(tick, 1000)
 })
 

@@ -481,4 +481,51 @@ class SetupProgressTest extends TestCase
         $this->actingAs($owner)->postJson('/api/setup/steps/T2.1/state', ['state' => 'not_started'])->assertOk();
         $this->assertSame(0, DB::table('setup_progress')->where('step_id', 'T2.1')->count());
     }
+
+    public function test_a_stale_done_row_does_not_block_a_mark(): void
+    {
+        // An offered person step with a probe. The person saved it once (done row), and later the
+        // real fact went away (the probe now reads not_started), like leaving the household after
+        // S2.1. The card shows it open with Skip, so the mark must close it.
+        $step = new FakeProgressStep('T1.3');
+        $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'T1_3', $step);
+        $owner = $this->person(true);
+        $progress = app(SetupProgress::class);
+        $progress->record('T1.3', 'person', (string) $owner->id, 'done', 'Name saved');
+
+        // While the probe reads done, the mark is refused.
+        $step->probeResult = 'done';
+        $this->actingAs($owner)->postJson('/api/setup/steps/T1.3/state', ['state' => 'skipped'])->assertStatus(409);
+        $this->assertSame('done', $progress->storedState('T1.3', 'person', (string) $owner->id));
+
+        // The probe reads not_started: the card shows the step open.
+        $step->probeResult = 'not_started';
+        $this->assertSame('not_started', $progress->state('T1.3', $owner));
+        $card = $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk()->json();
+        $states = [];
+        foreach ($card['stages'] as $stage) {
+            foreach ($stage['steps'] as $one) {
+                $states[$one['id']] = $one['state'];
+            }
+        }
+        $this->assertSame('not_started', $states['T1.3']);
+
+        // Not now on the stale row: answers ok, keeps the row, the state reads not_started.
+        $this->actingAs($owner)->postJson('/api/setup/steps/T1.3/state', ['state' => 'not_started'])
+            ->assertOk()->assertJson(['state' => 'not_started']);
+        $this->assertSame(1, DB::table('setup_progress')->where('step_id', 'T1.3')->count());
+
+        // Skip on the stale row: the step closes, the done record (done_at, run_count) stays.
+        $this->actingAs($owner)->postJson('/api/setup/steps/T1.3/state', ['state' => 'skipped'])
+            ->assertOk()->assertJson(['state' => 'skipped']);
+        $row = DB::table('setup_progress')->where('step_id', 'T1.3')->first();
+        $this->assertSame('skipped', $row->state);
+        $this->assertNotNull($row->done_at);
+        $this->assertSame(1, (int) $row->run_count);
+        $this->assertSame('skipped', $progress->state('T1.3', $owner));
+
+        // Park on it again works too; the service call with only the id loads the person.
+        $this->assertTrue($progress->mark('T1.3', 'person', (string) $owner->id, 'parked'));
+        $this->assertSame('parked', $progress->state('T1.3', $owner));
+    }
 }

@@ -11,7 +11,7 @@ import { compileScript, parse } from '@vue/compiler-sfc';
 import {
     ANSWERS_KEY, CLOCK_KEY, CLOCK_STOPPED_KEY, NOTES_KEY, PREFIX, START_URL, answerLines, answersFor, clearNotes, feedbackBlock,
     getAnswers, getNotes, isClockStopped, listenAnswers, noteCount, rehearsalKeys, rehearsalUrl, reset, setClock, setNote,
-    showsDownloads, showsSampleTask, stageOpen, startClock, withAnswers, wordKey,
+    showsDownloads, showsSampleTask, stageOpen, startClock, visitStep, withAnswers, wordKey,
 } from '../../resources/js/lib/setupRehearsal.js';
 import { jumpTo, taskAt } from '../../resources/js/lib/rehearsalClock.js';
 
@@ -334,6 +334,49 @@ test('the rehearsal pages compile and every key they name exists', () => {
     // Reset stops the clock and a step action starts it (source check of the page).
     const page = read('resources/js/Pages/Setup/Rehearsal.vue');
     assert.match(page, /clockReset\(\)/);
-    assert.match(page, /function go\(patch\) \{\n[^}]*startClock\(\)/);
-    assert.match(page, /isClockStopped\(\)/);
+    assert.match(page, /const STEP_ACTION_KEYS = \['step', 'state'\]/);
+    assert.match(page, /function go\(patch\) \{[\s\S]*?STEP_ACTION_KEYS\.some\([\s\S]*?\) startClock\(\)/);
+    assert.match(page, /isClockStopped\(\) && visitStep\(props\.rehearsal\.step\)/);
+    assert.match(page, /clockStepAction\(clock\.value\)/);
+});
+
+test('after a reset, another step shown or a sample save starts the clock; the same step does not', () => {
+    // Reset, then the first page shows S1.1: the clock stays stopped and keeps S1.1.
+    const s = fakeStorage();
+    reset(s);
+    assert.equal(visitStep('S1.1', s), true);
+    assert.equal(isClockStopped(s), true);
+    assert.equal(JSON.parse(s.getItem(CLOCK_STOPPED_KEY)), 'S1.1');
+    // The same step again (a layout, speed or freeze choice reloads it): still stopped.
+    assert.equal(visitStep('S1.1', s), true);
+    assert.equal(visitStep(null, s), true);
+    assert.equal(isClockStopped(s), true);
+    // Another step (the page's own Next, Back, the step picker): the clock runs.
+    assert.equal(visitStep('S1.2', s), false);
+    assert.equal(isClockStopped(s), false);
+    // With no reset, a visit changes nothing.
+    assert.equal(visitStep('S4.1', s), false);
+    assert.equal(s.getItem(CLOCK_STOPPED_KEY), null);
+
+    // A sample save on a step page (the 'setup:answered' event of useSetupSubmit) starts the clock.
+    const s2 = fakeStorage();
+    reset(s2);
+    visitStep('S1.1', s2);
+    const target = new EventTarget();
+    let seen = null;
+    const stop = listenAnswers(target, s2, (all) => { seen = all; });
+    target.dispatchEvent(Object.assign(new Event('setup:answered'), { detail: { step: 'S1.1', body: { name: 'Sam' } } }));
+    stop();
+    assert.ok(seen);
+    assert.equal(isClockStopped(s2), false);
+});
+
+test('only a step or a task state in a bar choice is a step action', () => {
+    // The page starts the clock in go() only for these keys; the bar emits one key per choice.
+    const page = read('resources/js/Pages/Setup/Rehearsal.vue');
+    const keys = JSON.parse(page.match(/const STEP_ACTION_KEYS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+    assert.deepEqual(keys, ['step', 'state']);
+    for (const k of ['device', 'speed', 'freeze', 'secure', 'model', 'online', 'variant', 'view']) {
+        assert.ok(!keys.includes(k), k);
+    }
 });

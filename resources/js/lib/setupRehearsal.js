@@ -5,7 +5,8 @@
  *   setup.rehearsal.notes     the notes per step (kept by reset; 'Clear notes' removes them)
  *   setup.rehearsal.answers   the sample answers typed on a step page (from 'setup:answered')
  *   setup.rehearsal.clock     the sample clock: elapsed seconds
- *   setup.rehearsal.clock_stopped  set by reset: the clock stays at zero until the next step action
+ *   setup.rehearsal.clock_stopped  set by reset: the clock stays at zero until the next step action;
+ *                             true, then the id of the first step shown after the reset
  * Each function takes the storage as an argument (window.localStorage by default), so node --test
  * passes a fake one.
  *
@@ -124,6 +125,8 @@ export function listenAnswers(target, storage, onChange = null) {
     if (!t) return () => {};
     const handler = (event) => {
         recordAnswer(event?.detail, storage);
+        // A sample save on a step page (its own Next) is a step action: the clock may run again.
+        startClock(storage);
         if (typeof onChange === 'function') onChange(getAnswers(storage));
     };
     t.addEventListener(ANSWERED_EVENT, handler);
@@ -224,7 +227,28 @@ export function reset(storage) {
 
 /** True after a reset, until the next step action. */
 export function isClockStopped(storage) {
-    return readJson(CLOCK_STOPPED_KEY, false, storage) === true;
+    const v = readJson(CLOCK_STOPPED_KEY, false, storage);
+    return v === true || (typeof v === 'string' && v !== '');
+}
+
+/**
+ * A page of the rehearsal shows `step`. After a reset the first step shown is kept as the step
+ * the clock stopped on. A later page with another step (Next, Back, the step picker, a sample
+ * save) is a step action: the clock may run again. Gives true when the clock is still stopped.
+ */
+export function visitStep(step, storage) {
+    const v = readJson(CLOCK_STOPPED_KEY, false, storage);
+    if (!(v === true || (typeof v === 'string' && v !== ''))) return false;
+    const id = typeof step === 'string' ? step : '';
+    if (v === true) {
+        if (id !== '') writeJson(CLOCK_STOPPED_KEY, id, storage);
+        return true;
+    }
+    if (id !== '' && id !== v) {
+        startClock(storage);
+        return false;
+    }
+    return true;
 }
 
 /** A step action (Next, Back, a jump, a state): the clock may run again. */
