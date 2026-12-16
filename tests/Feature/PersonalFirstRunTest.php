@@ -244,6 +244,44 @@ class PersonalFirstRunTest extends TestCase
         $this->assertSame(['individual', 'household', 'organization'], $this->hosted());
     }
 
+    public function test_running_the_account_page_again_saves_only_what_changed(): void
+    {
+        // The link columns exist on this box, so a save that turned links on would show.
+        Schema::table('instance_settings', function ($t) {
+            $t->string('tree_name')->nullable();
+            $t->boolean('federation_enabled')->default(false);
+            $t->string('server_id')->nullable();
+            $t->text('public_key')->nullable();
+            $t->text('private_key_encrypted')->nullable();
+        });
+        DB::table('instance_settings')->insert([
+            'id' => (string) Str::uuid(), 'instance_name' => 'Old node', 'setup_mode' => 'solo',
+            'setup_completed_at' => now(), 'hosted_node_types' => json_encode(['individual', 'household', 'organization']),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->actingAs($this->person('op@example.test', true));
+
+        // The same values: nothing is written.
+        $this->postJson('/api/setup/step/S1.3', ['node_name' => 'Old node'])->assertOk();
+        $row = $this->settings();
+        $this->assertSame('Old node', $row->instance_name);
+        $this->assertNull($row->first_run);
+        $this->assertNull($row->first_run_owner_id);
+        $this->assertFalse((bool) $row->federation_enabled);
+        $this->assertNull($row->server_id);
+
+        // A new box name: only the name changes.
+        $this->postJson('/api/setup/step/S1.3', ['node_name' => ' New name '])->assertOk();
+        $row = $this->settings();
+        $this->assertSame('New name', $row->instance_name);
+        $this->assertNull($row->first_run);
+        $this->assertNull($row->first_run_owner_id);
+        $this->assertFalse((bool) $row->federation_enabled);
+        $this->assertNull($row->server_id);
+        $this->assertNull($row->tree_name);
+        $this->assertSame('solo', $row->setup_mode);
+    }
+
     public function test_a_box_on_the_community_wizard_is_left_on_it(): void
     {
         DB::table('instance_settings')->insert([
@@ -255,6 +293,65 @@ class PersonalFirstRunTest extends TestCase
         $this->get('/setup/personal')->assertRedirect('/setup');
         $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertForbidden();
         $this->assertSame('solo', $this->settings()->setup_mode);
+
+        // The operator cannot answer the first run on this box either.
+        $operator = $this->person('op@example.test', true);
+        $this->actingAs($operator);
+        $this->get('/setup/personal')->assertRedirect('/setup');
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertStatus(409);
+        $this->postJson('/api/setup/step/S1.3', ['node_name' => 'Taken'])->assertStatus(409);
+        $this->postJson('/api/setup/step/S1.4')->assertStatus(409);
+
+        $row = $this->settings();
+        $this->assertSame('solo', $row->setup_mode);
+        $this->assertSame('Building', $row->instance_name);
+        $this->assertNull($row->first_run);
+        $this->assertNull($row->first_run_owner_id);
+        $this->assertNull($row->setup_completed_at);
+        $this->assertNull($row->hosted_node_types);
+    }
+
+    public function test_an_operator_account_made_before_the_first_run_walks_it_and_owns_the_box(): void
+    {
+        // The account was made outside the account page, for example by the community founder route.
+        $operator = $this->person('op@example.test', true);
+        $this->actingAs($operator);
+
+        $this->get('/setup/personal')->assertRedirect('/setup/personal/language');
+        $this->postJson('/api/setup/step/S1.1', ['locale' => 'en'])->assertOk()->assertJsonPath('next', '/setup/personal/kind');
+        $this->get('/setup/personal')->assertRedirect('/setup/personal/kind');
+        $this->get('/setup/personal/kind')->assertOk()->assertInertia(fn (Assert $p) => $p->where('step', 'kind'));
+
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertOk();
+        $this->assertSame((string) $operator->id, (string) $this->settings()->first_run_owner_id);
+        $this->get('/setup/personal/account')->assertOk()->assertInertia(fn (Assert $p) => $p->where('has_owner', true));
+        $this->postJson('/api/setup/step/S1.3', ['node_name' => 'Home'])->assertOk()->assertJsonPath('next', '/setup/personal/finish');
+        $this->postJson('/api/setup/step/S1.4')->assertOk();
+
+        $row = $this->settings();
+        $this->assertNotNull($row->setup_completed_at);
+        $this->assertSame('Home', $row->instance_name);
+        $this->assertSame(1, DB::table('users')->count());
+    }
+
+    public function test_the_rehearsal_check_of_the_account_page_checks_the_account_half(): void
+    {
+        DB::table('instance_settings')->insert([
+            'id' => (string) Str::uuid(), 'instance_name' => 'Old node', 'setup_mode' => FirstRun::MODE,
+            'setup_completed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $operator = $this->person('op@example.test', true);
+        $this->actingAs($operator);
+
+        $bad = ['name' => 'Sam', 'email' => 'not-an-email', 'password' => 'a-long-test-phrase', 'password_confirmation' => 'another-phrase',
+            'timezone' => 'Europe/Warsaw', 'node_name' => 'Home'];
+        $this->postJson('/api/setup/rehearsal/check/S1.3', $bad)
+            ->assertStatus(422)->assertJsonValidationErrors(['email', 'password']);
+
+        // The email of an account of this box passes: the real first owner meets an empty table.
+        $good = array_merge($bad, ['email' => 'op@example.test', 'password_confirmation' => 'a-long-test-phrase']);
+        $this->postJson('/api/setup/rehearsal/check/S1.3', $good)->assertOk()->assertJsonPath('rehearsal', true);
+        $this->assertSame(1, DB::table('users')->count());
     }
 
     public function test_a_second_visitor_cannot_take_ownership_after_the_owner_exists(): void

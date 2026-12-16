@@ -8,6 +8,7 @@ use App\Services\Node\FirstRunCheck;
 use App\Services\Satellite\NodeKind;
 use App\Support\DisplaySession;
 use App\Support\LightInstall;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -82,6 +83,9 @@ class S1_2 extends BaseStepPage
 
     public function save(Request $request, array $data, array $ctx): array
     {
+        if (FirstRun::wizardRunning()) {
+            throw new HttpResponseException(response()->json(['error' => __('The community setup is running on this box.')], 409));
+        }
         $kind = (string) $data['node_kind'];
         $satellite = $kind === NodeKind::SATELLITE;
         $user = $request->user();

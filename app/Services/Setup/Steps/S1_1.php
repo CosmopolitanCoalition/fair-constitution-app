@@ -6,6 +6,7 @@ use App\Http\Middleware\SetLocale;
 use App\Models\InstanceSettings;
 use App\Models\User;
 use App\Services\Node\FirstRun;
+use App\Support\DisplaySession;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +15,8 @@ use Illuminate\Validation\Rule;
  *
  * The choice goes into the session the way POST /locale puts it there. A signed-in person gets
  * it on users.locale. Before any account exists it is also kept as first_run.language, and the
- * account page carries it onto the owner.
+ * account page carries it onto the owner. An operator account made before the first run (the box
+ * has no owner yet) also writes first_run.language, so the first run moves on to the kind page.
  */
 class S1_1 extends BaseStepPage
 {
@@ -63,7 +65,10 @@ class S1_1 extends BaseStepPage
         if (FirstRun::available()) {
             $settings = InstanceSettings::current();
             if (FirstRun::open($settings)) {
-                if (! FirstRun::anyAccount()) {
+                // Before any account, the first visitor. An operator account made before the first
+                // run (no owner yet) also moves the box on to the kind page, where it becomes the owner.
+                $operatorBeforeOwner = DisplaySession::operator($request) && $settings->first_run_owner_id === null;
+                if (! FirstRun::anyAccount() || $operatorBeforeOwner) {
                     app(FirstRun::class)->remember(['language' => $locale]);
                 }
                 $next = '/setup/personal/kind';

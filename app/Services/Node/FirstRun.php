@@ -79,6 +79,20 @@ class FirstRun
         return ! $settings->isSetupComplete() && in_array($settings->setup_mode, [null, self::MODE], true);
     }
 
+    /**
+     * True while the community wizard runs on this box: setup is not complete and the box left the
+     * first run. The saves of the first run refuse then. Reads the row; never writes one.
+     */
+    public static function wizardRunning(): bool
+    {
+        if (! self::available()) {
+            return false;
+        }
+        $settings = self::peek();
+
+        return $settings !== null && ! $settings->isSetupComplete() && ! self::open($settings);
+    }
+
     /** True when any account exists. One existence check; it reads no rows. */
     public static function anyAccount(): bool
     {

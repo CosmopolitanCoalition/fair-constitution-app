@@ -10,6 +10,8 @@ use App\Services\Node\FirstRunLinks;
 use App\Services\Node\ReachDocument;
 use App\Services\Setup\Rehearsal\SampleAnswers;
 use App\Support\DisplaySession;
+use App\Support\SetupRun;
+use App\Support\SetupSteps;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +30,9 @@ use Illuminate\Support\Facades\Schema;
  * The box half: the box name, and the link name other boxes see (in a 'More' fold). The node key is
  * made and links are switched on here, so the later stages can link boxes. A box that cannot make
  * its node key still goes on.
+ *
+ * While the community wizard runs on the box, the save refuses. On a box that finished setup the
+ * save is 'Run this stage again': it writes only the names the person changed (saveAgain).
  */
 class S1_3 extends BaseStepPage
 {
@@ -83,16 +88,29 @@ class S1_3 extends BaseStepPage
                 }
             }],
         ];
-        if ($this->ownerExists()) {
-            return $box;
-        }
-
-        return array_merge([
+        $account = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'timezone' => ['required', 'timezone'],
-        ], $box);
+        ];
+
+        if (! empty($ctx['rehearsal'])) {
+            // The rehearsal shows the page of a box with no owner yet (sample: has_owner false), so it
+            // checks the halves that page asks of the variant. The rehearsal box always has accounts,
+            // while the real first owner always meets an empty users table: the email is not checked
+            // against the accounts of this box.
+            $account['email'] = ['required', 'email', 'max:255'];
+            $halves = SetupSteps::scopes($this->id(), $ctx);
+            $rules = in_array('person', $halves, true) ? $account : [];
+
+            return in_array('box', $halves, true) ? array_merge($rules, $box) : $rules;
+        }
+        if ($this->ownerExists()) {
+            return $box;
+        }
+
+        return array_merge($account, $box);
     }
 
     public function save(Request $request, array $data, array $ctx): array
@@ -100,6 +118,14 @@ class S1_3 extends BaseStepPage
         $firstRun = app(FirstRun::class);
         $reload = false;
         $user = $request->user();
+
+        if (FirstRun::wizardRunning()) {
+            throw new HttpResponseException(response()->json(['error' => __('The community setup is running on this box.')], 409));
+        }
+        $current = InstanceSettings::current();
+        if ($current->isSetupComplete()) {
+            return $this->saveAgain($request, $data, $current);
+        }
 
         if (! $this->ownerExists()) {
             // The kind of box comes before the account: it sets the path.
@@ -145,6 +171,36 @@ class S1_3 extends BaseStepPage
         }
 
         return $settings->first_run_owner_id !== null && FirstRun::named($settings) ? 'done' : 'not_started';
+    }
+
+    /**
+     * 'Run this stage again' on a box that finished setup (R10). Only what the person changed is
+     * saved: the box name when it differs, and the link name when one is typed and differs from the
+     * saved one. The owner field, the first-run record, the node key and the links switch stay as
+     * they are.
+     */
+    private function saveAgain(Request $request, array $data, InstanceSettings $settings): array
+    {
+        $name = trim((string) $data['node_name']);
+        if ($settings->instance_name !== $name) {
+            $settings->instance_name = $name;
+            $settings->save();
+        }
+
+        $link = trim((string) ($data['link_name'] ?? ''));
+        if ($link !== '' && FirstRunLinks::available()) {
+            $links = app(FirstRunLinks::class);
+            if (ReachDocument::normalizeName($link) !== $links->current()) {
+                $actor = $request->user()?->id === null ? null : (string) $request->user()->id;
+                try {
+                    $links->saveName($link, $request->getHost(), $name, $actor);
+                } catch (\Throwable) {
+                    // The link name can be changed later on the node page.
+                }
+            }
+        }
+
+        return ['next' => SetupRun::DONE_URL, 'summary' => $name, 'reload' => false];
     }
 
     /** True when the box has its owner, or any account at all. */

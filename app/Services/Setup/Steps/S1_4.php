@@ -50,6 +50,9 @@ class S1_4 extends BaseStepPage
 
     public function save(Request $request, array $data, array $ctx): array
     {
+        if (FirstRun::wizardRunning()) {
+            throw new HttpResponseException(response()->json(['error' => __('The community setup is running on this box.')], 409));
+        }
         $settings = InstanceSettings::current();
         if (! $settings->isSetupComplete()) {
             if (FirstRun::available() && app(FirstRun::class)->step($settings) !== 'finish') {
