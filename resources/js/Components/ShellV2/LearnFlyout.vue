@@ -23,8 +23,8 @@
 import { computed, inject } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import { sha256 } from '@noble/hashes/sha2.js';
-import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
+// A pure SHA-256 of the same result as @noble/hashes, with no package import (W-0788).
+import { sha256hex } from '@/lib/sha256hex.js';
 import Icon from '@/Components/Ui/Icon.vue';
 import { LEARN_BY_MODULE } from '@/registry/surfaces.js';
 import { EDUCATION_BY_SURFACE } from '@/registry/education.js';
@@ -50,7 +50,7 @@ const label = (code, name = null) => referenceLabel(code, { name, translate: (ke
 function flowsKey(raw) {
     const s = String(raw ?? '').replace(/\s+/g, ' ').trim();
     const slug = s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'step';
-    return 'flows.' + slug + '_' + bytesToHex(sha256(utf8ToBytes(s))).slice(0, 8);
+    return 'flows.' + slug + '_' + sha256hex(s).slice(0, 8);
 }
 const flowText = (raw) => (raw ? t(flowsKey(raw), raw) : raw);
 

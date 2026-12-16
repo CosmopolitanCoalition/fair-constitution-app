@@ -207,19 +207,9 @@ class ResidencyController extends Controller
             'ping_consent'    => ['required', 'accepted'],
         ]);
 
-        $this->engine->file('F-IND-003', $request->user(), [
-            'jurisdiction_id' => $validated['jurisdiction_id'],
-            'ping_consent'    => true,
-        ]);
-
-        // INSTANT POSTURE (operator ruling 2026-09-10, CGA_RESIDENCY_INSTANT): a threshold
-        // of 0 days is met the moment the claim exists, so the confirmation (F-IND-006, the
-        // same verify() the button and the CLK-05 sweep use) files right here. The user
-        // declares once and is a resident; no second click, no waiting.
-        $claim = $this->residency->openClaimFor($request->user());
-        if ($claim !== null && $claim->isMonitoring() && $this->residency->thresholdDays($claim) === 0) {
-            $this->residency->verify($claim);
-
+        // One path with the setup step S8.4: F-IND-003, then with the instant rule F-IND-006
+        // at once (ResidencyService::declareHome). The user declares once and is a resident.
+        if ($this->residency->declareHome($request->user(), (string) $validated['jurisdiction_id'])) {
             return back()->with('status', __('Residency confirmed — you now belong to every place that contains your home.'));
         }
 

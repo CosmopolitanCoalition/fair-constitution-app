@@ -103,6 +103,13 @@ export const PAGE_LEARN = {
     'display-guest': { controls: ['c_personal.gst_ask_send', 'c_personal.gst_leave'], go: ['display-picker'], guide: 'assistant-tv' },
     'broadcast-send': { controls: ['c_personal.pbr_start', 'c_personal.pbr_paste_title', 'c_personal.pbr_running_title'], go: ['workspace-services'] },
     'setup-rehearsal': { controls: ['c_personal.srh_exit'], go: ['settings-home'] },
+    // Setup flow wave V2 (W-0790): the pages of the setup flow.
+    'setup-bootstrap': { controls: ['c_setup.bootstrap.btn_setup_db', 'c_setup.bootstrap.btn_apply_updates'], go: ['setup-wizard'], guide: 'docker' },
+    'setup-flow': { controls: ['c_personal.sfl_see_places', 'c_personal.sfl_lock', 'c_personal.sfl_generate'], go: ['jurisdiction-browser', 'operator-home'] },
+    'setup-personal': { controls: ['c_personal.frs_kind_title', 'c_personal.frs_finish_button'], go: ['setup-stage', 'settings-home'] },
+    'setup-stage': { controls: ['c_setupcard.stage_next', 'c_setupcard.card_skip', 'c_setupcard.stage_all'], go: ['workspace-home', 'setup-rehearsal'] },
+    'setup-home': { controls: ['c_setupstage8.home_locate', 'c_setupstage8.home_search', 'c_setupstage8.home_declare'], go: ['residency'] },
+    'setup-walk': { controls: ['c_setupstage8.walk_next', 'c_setupstage8.walk_deeper', 'c_setupstage8.walk_finish'], go: ['tour-index', 'journeys'] },
     'device-pair': { controls: ['c_personal.dvs_pair_step_2', 'c_personal.dvs_pair_step_3', 'c_personal.dvs_pair_again'], go: ['settings-interfaces'], guide: 'assistant-tv' },
     'device-car': { controls: ['c_personal.dvs_car_lead', 'c_personal.dvs_car_send'], go: ['settings-interfaces'], guide: 'assistant-app' },
     'settings-notifier': { controls: ['c_personal.ntf_save', 'c_personal.ntf_presence_mark_home', 'c_personal.ntf_record_refresh'], go: ['settings-watches', 'settings-notifications'] },

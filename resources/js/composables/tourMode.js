@@ -63,3 +63,29 @@ export function tourHrefFor(stops, i) {
     if (!stop) return '/';
     return stop.href + (stop.href.includes('?') ? '&' : '?') + 'step=' + (i + 1);
 }
+
+/**
+ * Setup flow S8.6 (W-0788): the pages of the community walk, a subset of the tour.
+ * Each page of `walk` names tour stops by href. A href that is not a stop is skipped, so a walk
+ * page never links to a dead stop. Each stop keeps its global tour index, so its text keys
+ * (c_tour.stop.<index>.*) and its deep link (?step=index+1) are the tour's own.
+ *
+ * @param {Array<{key: string, stops: string[]}>} walk  COMMUNITY_WALK
+ * @param {Array<{href: string, title: string, blurb: string}>} stops  the TOUR array
+ * @returns {Array<{key: string, stops: Array<{index: number, href: string, title: string, blurb: string, link: string}>}>}
+ */
+export function walkPages(walk, stops) {
+    return walk.map((page) => ({
+        ...page,
+        stops: page.stops
+            .map((href) => stops.findIndex((s) => s.href === href))
+            .filter((i) => i >= 0)
+            .map((i) => ({ index: i, href: stops[i].href, title: stops[i].title, blurb: stops[i].blurb, link: tourHrefFor(stops, i) })),
+    }));
+}
+
+/** The address of page n (1-based) of the walk, kept inside 1..pages. */
+export function walkPageHref(base, n, pages) {
+    const page = Math.max(1, Math.min(pages, Number(n) || 1));
+    return base + (base.includes('?') ? '&' : '?') + 'page=' + page;
+}

@@ -92,6 +92,16 @@ class LearnPagesTest extends TestCase
         });
     }
 
+    public function test_the_docker_guide_opens_on_learn_home_for_a_guest(): void
+    {
+        // W-0770: the installer prints /learn?guide=docker for a box with no Docker.
+        $this->onLivePg(function () {
+            $this->get('/learn?guide=docker')
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page->component('Learn/LearnHome')->has('tracks'));
+        });
+    }
+
     public function test_guides_resolve_to_the_canonical_journey_directory(): void
     {
         $this->onLivePg(function () {

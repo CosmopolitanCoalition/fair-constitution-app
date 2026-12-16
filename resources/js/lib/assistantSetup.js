@@ -4,6 +4,8 @@
    tv       a TV or another large screen
    speaker  a room speaker or satellite with the voice program
    phone    the phone channels: the installed app, notifications, the share sheet, texts and email
+   docker   install Docker before the app (setup flow, W-0770). Its document is docs/guides/setup/
+            docker.md (`doc`); the longer install guide by hand is docs/guides/install/docker.md.
 
    Each guide has five parts, each a numbered list: what you need, the steps, how to check that
    it works, what the surface may do, and what it may not do. The text lives in the English
@@ -27,6 +29,8 @@ export const SETUP_GUIDES = [
     { id: 'tv', slug: 'assistant-tv', need: 3, steps: 5, check: 2, may: 3, maynot: 3, pages: ['device-pair', 'settings-interfaces', 'display-picker', 'workspace-security'], commands: ['sudo sh scripts/install-kiosk-display.sh my-kiosk.conf'] },
     { id: 'speaker', slug: 'assistant-speaker', need: 3, steps: 6, check: 2, may: 3, maynot: 3, pages: ['settings-interfaces', 'household', 'settings-voice-print', 'settings-sound', 'node-health'], commands: ['docker compose up -d whisper piper', 'python -m statecraft_voice.pair "Living room"'] },
     { id: 'phone', slug: 'assistant-phone', need: 3, steps: 5, check: 2, may: 3, maynot: 3, pages: ['settings-interfaces', 'settings-notifications', 'outside', 'workspace-connections', 'share-in'], commands: [] },
+    // Setup flow (W-0770): install Docker before the app. The installer prints /learn?guide=docker.
+    { id: 'docker', slug: 'docker', need: 3, steps: 5, check: 2, may: 2, maynot: 2, pages: ['setup-bootstrap', 'setup-wizard'], commands: ['docker info', 'docker compose version', 'bash get-started.sh'], doc: 'docs/guides/setup/docker.md' },
 ];
 
 /** The text keys of the guide pages, outside the guides, without the c_personal. prefix. */

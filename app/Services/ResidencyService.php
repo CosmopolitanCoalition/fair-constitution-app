@@ -489,6 +489,92 @@ class ResidencyService implements ResidencyHandlerDelegate
     }
 
     /**
+     * Setup flow S8.4 (W-0788): the confirmation rule of this box, before any claim exists.
+     * instant: true when CGA_RESIDENCY_INSTANT is on (a home is confirmed at once).
+     * days: the check-in window in days a new claim starts from (0 when instant). The window of
+     * a real claim is thresholdDays(), read per place once the claim exists.
+     *
+     * @return array{instant: bool, days: int}
+     */
+    public function rule(): array
+    {
+        $instant = (bool) config('cga.residency_instant', false);
+
+        return ['instant' => $instant, 'days' => $instant ? 0 : self::DEFAULT_THRESHOLD_DAYS];
+    }
+
+    /**
+     * Setup flow S8.4 and the Finish card row (W-0788): where a person stands with the home.
+     *
+     *   state      'none' (no open claim), 'waiting' (checking in), 'ready' (the window is met,
+     *              the person confirms), 'confirmed' (a resident of the place)
+     *   place      {id, name} of the declared place, or null
+     *   days       check-in days counted so far
+     *   window     the days the place asks for
+     *   days_left  max(0, window - days)
+     *   instant    the rule of this box
+     *
+     * Reads only. The live day count needs PostGIS; any other database reads the stored count.
+     *
+     * @return array{state: string, place: ?array, days: int, window: int, days_left: int, instant: bool}
+     */
+    public function checkIn(User $user): array
+    {
+        $rule = $this->rule();
+        $claim = $this->openClaimFor($user);
+        if ($claim === null) {
+            return ['state' => 'none', 'place' => null, 'days' => 0, 'window' => $rule['days'], 'days_left' => $rule['days'], 'instant' => $rule['instant']];
+        }
+        $window = $this->thresholdDays($claim);
+        $days = (int) $claim->qualifying_days;
+        if ($claim->isMonitoring() && DB::connection()->getDriverName() === 'pgsql') {
+            $days = (int) rescue(fn () => $this->qualifyingDays($claim), $days, false);
+        }
+        $state = match (true) {
+            $claim->status === ResidencyClaim::STATUS_ACTIVE => 'confirmed',
+            $days >= $window => 'ready',
+            default => 'waiting',
+        };
+        $place = DB::table('jurisdictions')->where('id', $claim->jurisdiction_id)->first(['id', 'name']);
+
+        return [
+            'state' => $state,
+            'place' => $place === null ? null : ['id' => (string) $place->id, 'name' => (string) $place->name],
+            'days' => $days,
+            'window' => $window,
+            'days_left' => $state === 'confirmed' ? 0 : max(0, $window - $days),
+            'instant' => $rule['instant'],
+        ];
+    }
+
+    /**
+     * F-IND-003 for a person, then, with a window of 0 days (the instant rule), the confirmation
+     * F-IND-006 at once. The one path of the residency page and the setup step S8.4.
+     * Residency asks for nothing else: it grants the vote and candidacy by itself (Art. I).
+     *
+     * @return bool true when the home is confirmed now
+     */
+    public function declareHome(User $user, string $jurisdictionId): bool
+    {
+        $this->engine->file('F-IND-003', $user, [
+            'jurisdiction_id' => $jurisdictionId,
+            'ping_consent' => true,
+        ]);
+
+        // INSTANT POSTURE (operator ruling 2026-09-10, CGA_RESIDENCY_INSTANT): a threshold of 0
+        // days is met the moment the claim exists, so the confirmation (F-IND-006, the same
+        // verify() the button and the CLK-05 sweep use) files right here.
+        $claim = $this->openClaimFor($user);
+        if ($claim !== null && $claim->isMonitoring() && $this->thresholdDays($claim) === 0) {
+            $this->verify($claim);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
      * The user's open claim (any non-superseded/lapsed state), if any.
      */
     public function openClaimFor(User $user): ?ResidencyClaim
