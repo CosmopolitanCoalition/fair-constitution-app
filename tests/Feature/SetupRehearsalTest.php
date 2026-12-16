@@ -202,7 +202,7 @@ class SetupRehearsalTest extends TestCase
         $owner = $this->person(true);
         // W-0779 built S3.4: the test reads the first step that still has no handler.
         $id = $this->stepWithNoHandler();
-        $key = str_replace('.', '_', $id);
+        $key = SetupSteps::slug($id);
         $this->actingAs($owner)->get('/setup/rehearsal/'.$id)
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Setup/Rehearsal', false)
