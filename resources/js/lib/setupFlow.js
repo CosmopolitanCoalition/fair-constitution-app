@@ -19,9 +19,23 @@
  * A step shows when:
  *   its box_kinds hold ctx.box_kind;
  *   ctx.light is false, or the step shows on a light install;
- *   ctx.device is null, or the step devices hold it;
+ *   ctx.online is not false, or the step needs no internet (needs_online);
+ *   ctx.device is null, or the device list holds it: devices for the owner, later_devices for
+ *     every other role (a later person on a TV or a car screen sees P1 and P3 only, S9.11);
  *   it is asked of a group the role belongs to (see ROLE_ASKED);
- *   a step asked only of 'nobody', and a terminal step, show only in the rehearsal. */
+ *   its hidden_for does not hold the role (the child and house guest defaults, S9.5, S9.6).
+ * Outside the rehearsal, a step asked only of 'nobody', a terminal step, and a row of the flows
+ * 'tool' (stage R) and 'about' (stage S9) do not show; a 'fallback' row (S0.2) shows only in the
+ * rehearsal too, because its own page opens it when the database is not prepared.
+ *
+ * Order: the list order, except that data.lead[ctx.variant] names steps that come first, in that
+ * order (S9.8: a resident from the public page takes P6 right after P1 and P2).
+ * next, back and first stay inside one flow: the setup walk (S0 to S8, with the fallback), the
+ * guest walk (stage G), the rehearsal tool (stage R) and the later-person notes (stage S9).
+ *
+ * Each row has a scope: 'box' (one progress row per box), 'person' (one per person), 'both' (a
+ * split step: a box half and a person half) or 'none'. stepScopes gives the halves a context
+ * answers. */
 
 /** The groups of the 'asked' column that each role belongs to. */
 export const ROLE_ASKED = {
@@ -40,14 +54,14 @@ const VARIANT_CONTEXT = {
     light: { role: 'owner', light: true },
     large_host: { role: 'owner' },
     offline: { role: 'owner', online: false },
-    invited: { role: 'person' },
+    invited: { role: 'head' },
     household_adult: { role: 'person' },
     child: { role: 'child' },
     house_guest: { role: 'house_guest' },
-    org_member: { role: 'person' },
-    resident_public: { role: 'person' },
+    org_member: { role: 'head' },
+    resident_public: { role: 'head' },
     call_guest: { role: 'guest' },
-    other_box: { role: 'person' },
+    other_box: { role: 'head' },
 };
 
 /** The step id with its dot written as an underscore: S1.2 -> S1_2, S7.4a -> S7_4a. */
@@ -83,50 +97,90 @@ function find(data, id) {
     return rows(data).find((row) => row.id === id) ?? null;
 }
 
+/** The rows in flow order for this context: the lead of the variant first, then the rest. */
+function ordered(data, ctx) {
+    const list = rows(data);
+    const lead = data?.lead?.[ctx?.variant];
+    if (!Array.isArray(lead) || lead.length === 0) return list;
+    const first = lead.map((id) => list.find((row) => row.id === id)).filter(Boolean);
+    return [...first, ...list.filter((row) => !lead.includes(row.id))];
+}
+
+/** The walk a row belongs to. The fallback row walks with the setup rows. */
+function walkOf(row) {
+    const flow = row.flow ?? 'setup';
+    return flow === 'fallback' ? 'setup' : flow;
+}
+
 function reasonFor(row, ctx) {
     if (!(row.box_kinds ?? []).includes(ctx.box_kind)) return 'box_kind';
     if (ctx.light && !row.light) return 'light';
-    if (ctx.device && !(row.devices ?? []).includes(ctx.device)) return 'device';
+    if (ctx.online === false && row.needs_online === true) return 'online';
+    const devices = ctx.role === 'owner' ? row.devices : (row.later_devices ?? row.devices);
+    if (ctx.device && !(devices ?? []).includes(ctx.device)) return 'device';
     const asked = row.asked ?? [];
     const nobodyOnly = asked.length > 0 && asked.every((a) => a === 'nobody');
-    if ((nobodyOnly || row.terminal === true) && !ctx.rehearsal) return 'rehearsal_only';
+    const flow = row.flow ?? 'setup';
+    if (!ctx.rehearsal && (nobodyOnly || row.terminal === true || flow === 'tool' || flow === 'about')) return 'rehearsal_only';
+    if (!ctx.rehearsal && flow === 'fallback') return 'fallback';
     if (nobodyOnly) return null;
     const groups = ROLE_ASKED[ctx.role] ?? [];
     if (!asked.some((a) => groups.includes(a))) return 'asked';
+    if ((row.hidden_for ?? []).includes(ctx.role)) return 'role';
     return null;
 }
 
-/** Why a step is hidden in this context: 'box_kind', 'light', 'device', 'asked', 'rehearsal_only', or null when it shows. An unknown id gives 'asked'. */
+/** Why a step is hidden in this context: 'box_kind', 'light', 'online', 'device', 'rehearsal_only', 'fallback', 'asked', 'role', or null when it shows. An unknown id gives 'asked'. */
 export function hiddenReason(data, id, ctx) {
     const row = find(data, id);
     return row ? reasonFor(row, ctx) : 'asked';
 }
 
-/** The ids of the steps that show in this context, in flow order. */
-export function visibleSteps(data, ctx) {
-    return rows(data).filter((row) => reasonFor(row, ctx) === null).map((row) => row.id);
+/** The ids of the steps that show in this context, in flow order. With a flow, only the rows of that flow. */
+export function visibleSteps(data, ctx, flow = null) {
+    return ordered(data, ctx)
+        .filter((row) => (flow === null || (row.flow ?? 'setup') === flow) && reasonFor(row, ctx) === null)
+        .map((row) => row.id);
 }
 
-/** The next step that shows after this one, or null. */
+function step(data, id, ctx, by) {
+    const list = ordered(data, ctx);
+    const at = list.findIndex((row) => row.id === id);
+    if (at < 0) return null;
+    const walk = walkOf(list[at]);
+    for (let i = at + by; i >= 0 && i < list.length; i += by) {
+        if (walkOf(list[i]) === walk && reasonFor(list[i], ctx) === null) return list[i].id;
+    }
+    return null;
+}
+
+/** The next step that shows after this one in the same walk, or null. */
 export function nextStep(data, id, ctx) {
-    const list = rows(data);
-    const at = list.findIndex((row) => row.id === id);
-    if (at < 0) return null;
-    for (let i = at + 1; i < list.length; i++) if (reasonFor(list[i], ctx) === null) return list[i].id;
-    return null;
+    return step(data, id, ctx, 1);
 }
 
-/** The step that shows before this one, or null. */
+/** The step that shows before this one in the same walk, or null. */
 export function backStep(data, id, ctx) {
-    const list = rows(data);
-    const at = list.findIndex((row) => row.id === id);
-    if (at < 0) return null;
-    for (let i = at - 1; i >= 0; i--) if (reasonFor(list[i], ctx) === null) return list[i].id;
-    return null;
+    return step(data, id, ctx, -1);
 }
 
-/** The first step that shows, in one stage when a stage is given, or null. */
+/** The first step that shows in the setup walk or the guest walk, in one stage when a stage is given, or null. */
 export function firstStep(data, ctx, stage = null) {
-    const row = rows(data).find((r) => (stage === null || r.stage === stage) && reasonFor(r, ctx) === null);
+    const row = ordered(data, ctx).find((r) => (stage === null || r.stage === stage)
+        && (stage !== null || ['setup', 'guest'].includes(walkOf(r)))
+        && reasonFor(r, ctx) === null);
     return row ? row.id : null;
+}
+
+/** The halves of a step this context answers: 'box' and 'person', in that order. A row asked of nobody gives none. */
+export function stepScopes(data, id, ctx) {
+    const row = find(data, id);
+    if (!row) return [];
+    const scope = row.scope ?? 'person';
+    if (scope === 'none') return [];
+    if (scope === 'box') return ['box'];
+    if (scope === 'person') return ['person'];
+    const groups = ROLE_ASKED[ctx.role] ?? [];
+    const boxHalf = (row.asked ?? []).some((a) => (a === 'box' || a === 'host') && groups.includes(a));
+    return boxHalf ? ['box', 'person'] : ['person'];
 }

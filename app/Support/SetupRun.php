@@ -45,28 +45,46 @@ final class SetupRun
         return self::mode($request) === self::REHEARSAL;
     }
 
+    /** The address of the real page of one step (StepController::page). */
+    public const STEP_PATH = '/setup/walk/';
+
+    /** Where the walk ends: the home page with the Finish setting up card. */
+    public const DONE_URL = '/workspace';
+
     /**
      * The 'setup' prop of a step page.
      *
      * $urls may set next_url, back_url, save_url, check_url and locked. By default next_url and
-     * back_url name the next and the previous step that show in $ctx: under /setup/rehearsal (with
-     * the rehearsal query) in the rehearsal, under /setup/stage otherwise. locked is true by default
-     * when the step is set once and the mode is again.
+     * back_url name the next and the previous step of the same walk that show in $ctx:
+     *   rehearsal  /setup/rehearsal/{step} with the rehearsal query; null at the end of the walk;
+     *   real       /setup/walk/{step}; at the end of the walk, /workspace;
+     *   again      /setup/walk/{step}?run=again, inside the stage only; after the last step of the
+     *              stage, /workspace; back is null on the first step of the stage.
+     * /setup/stage/{id} is the address of a STAGE ('Run this stage again'), never of a step.
+     * check_url carries the rehearsal query, so the check validates the same context the page
+     * shows. locked is true by default when the step is set once and the mode is again.
      */
     public static function props(string $mode, string $stepId, array $ctx, array $urls = []): array
     {
+        $mode = in_array($mode, self::MODES, true) ? $mode : self::REAL;
         $row = SetupSteps::find($stepId) ?? [];
         $next = SetupSteps::next($stepId, $ctx);
         $back = SetupSteps::back($stepId, $ctx);
+        if ($mode === self::AGAIN) {
+            $stage = $row['stage'] ?? null;
+            $next = $next !== null && (SetupSteps::find($next)['stage'] ?? null) === $stage ? $next : null;
+            $back = $back !== null && (SetupSteps::find($back)['stage'] ?? null) === $stage ? $back : null;
+        }
         $repeat = (string) ($row['repeat'] ?? 'yes');
+        $nextUrl = self::stepUrl($mode, $next, $ctx) ?? ($mode === self::REHEARSAL ? null : self::DONE_URL);
 
         return [
-            'mode' => in_array($mode, self::MODES, true) ? $mode : self::REAL,
+            'mode' => $mode,
             'step' => $stepId,
             'part' => $row['page']['part'] ?? null,
             'save_url' => $urls['save_url'] ?? '/api/setup/step/'.$stepId,
-            'check_url' => $urls['check_url'] ?? '/api/setup/rehearsal/check/'.$stepId,
-            'next_url' => array_key_exists('next_url', $urls) ? $urls['next_url'] : self::stepUrl($mode, $next, $ctx),
+            'check_url' => $urls['check_url'] ?? '/api/setup/rehearsal/check/'.$stepId.($mode === self::REHEARSAL ? self::rehearsalQuery($ctx) : ''),
+            'next_url' => array_key_exists('next_url', $urls) ? $urls['next_url'] : $nextUrl,
             'back_url' => array_key_exists('back_url', $urls) ? $urls['back_url'] : self::stepUrl($mode, $back, $ctx),
             'context' => $ctx,
             'repeat' => $repeat,
@@ -80,9 +98,17 @@ final class SetupRun
         if ($stepId === null) {
             return null;
         }
-        if ($mode !== self::REHEARSAL) {
-            return '/setup/stage/'.$stepId;
-        }
+
+        return match ($mode) {
+            self::REHEARSAL => '/setup/rehearsal/'.$stepId.self::rehearsalQuery($ctx),
+            self::AGAIN => self::STEP_PATH.$stepId.'?run=again',
+            default => self::STEP_PATH.$stepId,
+        };
+    }
+
+    /** The rehearsal query of a context ('?variant=..&device=..'), or '' when it holds none of those keys. */
+    public static function rehearsalQuery(array $ctx): string
+    {
         $query = array_filter([
             'variant' => $ctx['variant'] ?? null,
             'device' => $ctx['device'] ?? null,
@@ -91,7 +117,7 @@ final class SetupRun
             'online' => isset($ctx['online']) ? ($ctx['online'] ? '1' : '0') : null,
         ], fn ($v) => $v !== null && $v !== '');
 
-        return '/setup/rehearsal/'.$stepId.($query === [] ? '' : '?'.http_build_query($query));
+        return $query === [] ? '' : '?'.http_build_query($query);
     }
 
     /** Marks the start of a rehearsal request. The write list starts empty. */

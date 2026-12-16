@@ -25,7 +25,11 @@ interface StepPage
     /** The part of the page component this step shows, for example kind. */
     public function part(): string;
 
-    /** True when this request may see and save the step. */
+    /**
+     * True when this request may see and save the step. The controller asks this only after the
+     * step list filter passed for the real context (SetupSteps::hiddenReason is null), so a box
+     * step never reaches the handler of a later person.
+     */
     public function authorize(Request $request, array $ctx): bool;
 
     /** Every prop the component needs except 'setup'. Reads only, never writes. */
@@ -39,6 +43,8 @@ interface StepPage
 
     /**
      * Saves the answers. Real mode only; never called in the rehearsal. Safe to call twice.
+     * A split step (scope 'both') saves only the halves SetupSteps::scopes($id, $ctx) gives:
+     * a later person saves the person half, never the box half. rules() follow the same halves.
      *
      * @return array{next: ?string, summary: ?string, reload: bool} the summary holds no secret
      */

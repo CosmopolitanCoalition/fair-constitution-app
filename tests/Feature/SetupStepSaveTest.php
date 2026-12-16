@@ -69,7 +69,7 @@ class FakeSetupStep extends BaseStepPage
         $this->saves++;
         DB::table('setup_test_saves')->insert(['step' => $this->stepId, 'name' => $data['name']]);
 
-        return ['next' => '/setup/stage/T1.2', 'summary' => 'Name saved', 'reload' => false];
+        return ['next' => '/setup/walk/T1.2', 'summary' => 'Name saved', 'reload' => false];
     }
 
     public function probe(?User $user): ?string
@@ -87,6 +87,8 @@ class SetupStepSaveTest extends TestCase
     private FakeSetupStep $once;
 
     private FakeSetupStep $plain;
+
+    private FakeSetupStep $boxStep;
 
     protected function setUp(): void
     {
@@ -120,15 +122,22 @@ class SetupStepSaveTest extends TestCase
             'variants' => ['owner_full'],
             'devices' => ['phone', 'tablet', 'desktop', 'tv', 'car'],
             'steps' => [
-                $this->row('T1.1', 'yes'),
+                $this->row('T1.1', 'yes', ['page' => ['component' => 'Setup/PersonalFirstRun', 'part' => 'language']]),
                 $this->row('T1.2', 'once'),
                 $this->row('T1.3', 'yes'),
+                $this->row('T1.4', 'yes', ['asked' => ['box'], 'scope' => 'box', 'page' => ['component' => 'Setup/PersonalFirstRun', 'part' => 'kind']]),
+                $this->row('T1.5', 'yes', ['asked' => ['box'], 'scope' => 'box', 'terminal' => true]),
+                $this->row('T1.6', 'yes', ['asked' => ['nobody'], 'scope' => 'none']),
             ],
         ]]);
         $this->plain = new FakeSetupStep('T1.1');
         $this->once = new FakeSetupStep('T1.2');
+        $this->boxStep = new FakeSetupStep('T1.4');
         $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'T1_1', $this->plain);
         $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'T1_2', $this->once);
+        $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'T1_4', $this->boxStep);
+        $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'T1_5', new FakeSetupStep('T1.5'));
+        $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'T1_6', new FakeSetupStep('T1.6'));
 
         $this->withoutVite();
         $this->withoutMiddleware([
@@ -138,11 +147,12 @@ class SetupStepSaveTest extends TestCase
         ]);
     }
 
-    private function row(string $id, string $repeat): array
+    private function row(string $id, string $repeat, array $with = []): array
     {
-        return ['id' => $id, 'stage' => 'T1', 'kind' => 'required', 'asked' => ['box', 'person'], 'box_kinds' => ['full', 'satellite'],
+        return array_merge(['id' => $id, 'stage' => 'T1', 'kind' => 'required', 'asked' => ['box', 'person'], 'box_kinds' => ['full', 'satellite'],
             'light' => true, 'devices' => ['phone', 'tablet', 'desktop', 'tv', 'car'], 'repeat' => $repeat, 'page' => null,
-            'terminal' => false, 'person' => null, 'choices' => 0];
+            'terminal' => false, 'person' => null, 'choices' => 0, 'scope' => 'both', 'flow' => 'setup',
+            'later_devices' => ['phone', 'tablet', 'desktop'], 'hidden_for' => [], 'needs_online' => false], $with);
     }
 
     private function person(bool $operator): User
@@ -195,9 +205,77 @@ class SetupStepSaveTest extends TestCase
         $this->actingAs($this->person(true))
             ->postJson('/api/setup/step/T1.1', ['name' => 'Sam'])
             ->assertOk()
-            ->assertExactJson(['ok' => true, 'next' => '/setup/stage/T1.2', 'reload' => false]);
+            ->assertExactJson(['ok' => true, 'next' => '/setup/walk/T1.2', 'reload' => false]);
         $this->assertSame(1, $this->plain->saves);
         $this->assertSame(1, DB::table('setup_test_saves')->count());
+    }
+
+    public function test_a_later_person_cannot_save_a_box_step(): void
+    {
+        $this->person(true); // the box owner exists, so the next person is a later person
+        $later = $this->person(false);
+
+        $this->actingAs($later)->postJson('/api/setup/step/T1.4', ['name' => 'Sam'])
+            ->assertForbidden()
+            ->assertJson(['error' => 'This step is not asked of you on this box.']);
+        $this->assertSame(0, $this->boxStep->saves);
+
+        // The person half of a split step stays open to a later person.
+        $this->actingAs($later)->postJson('/api/setup/step/T1.1', ['name' => 'Sam'])->assertOk();
+        $this->assertSame(1, $this->plain->saves);
+        $this->assertSame(1, DB::table('setup_test_saves')->count());
+    }
+
+    public function test_a_terminal_row_and_a_row_asked_of_nobody_are_never_saved(): void
+    {
+        $owner = $this->person(true);
+        $this->actingAs($owner)->postJson('/api/setup/step/T1.5', ['name' => 'Sam'])->assertForbidden();
+        $this->actingAs($owner)->postJson('/api/setup/step/T1.6', ['name' => 'Sam'])->assertForbidden();
+        $this->actingAs($owner)->postJson('/api/setup/step/T1.4', ['name' => 'Sam'])->assertOk();
+        $this->assertSame(1, DB::table('setup_test_saves')->count());
+        $this->assertSame(['T1.4'], DB::table('setup_test_saves')->pluck('step')->all());
+    }
+
+    public function test_the_real_page_of_a_step(): void
+    {
+        $owner = $this->person(true);
+        $this->actingAs($owner)->get('/setup/walk/T1.1')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Setup/PersonalFirstRun', false)
+                ->where('name', null)
+                ->where('setup.mode', 'real')
+                ->where('setup.step', 'T1.1')
+                ->where('setup.next_url', '/setup/walk/T1.2')
+                ->where('setup.save_url', '/api/setup/step/T1.1'));
+        $this->actingAs($owner)->get('/setup/walk/T1.1?run=again')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Setup/PersonalFirstRun', false)
+                ->where('setup.mode', 'again')
+                ->where('setup.next_url', '/setup/walk/T1.2?run=again'));
+        // A step with no page, a step with no handler, and a step not in the list.
+        $this->actingAs($owner)->get('/setup/walk/T1.2')->assertNotFound();
+        $this->actingAs($owner)->get('/setup/walk/T1.3')->assertNotFound();
+        $this->actingAs($owner)->get('/setup/walk/NO.1')->assertNotFound();
+
+        // A later person cannot open a box step. Nobody signed in goes to sign in.
+        $this->actingAs($this->person(false))->get('/setup/walk/T1.4')->assertForbidden();
+        $this->assertSame([], SetupRun::writes());
+    }
+
+    public function test_a_refused_visitor_with_no_account_goes_to_the_setup_entry(): void
+    {
+        // No account exists yet: the visitor is the owner to be. A refusal sends them to /setup,
+        // never to /login (there is no account to sign in with).
+        $this->plain->allow = false;
+        $this->get('/setup/walk/T1.1')->assertRedirect('/setup');
+        $this->plain->allow = true;
+        $this->get('/setup/walk/T1.1')->assertOk();
+
+        // Accounts exist: a visitor who is not signed in is not asked the step and goes to sign in.
+        $this->person(true);
+        $this->get('/setup/walk/T1.1')->assertRedirect('/login');
+        $this->postJson('/api/setup/step/T1.1', ['name' => 'Sam'])->assertForbidden();
+        $this->assertSame(0, $this->plain->saves);
     }
 
     public function test_a_request_through_the_rehearsal_that_writes_throws(): void
@@ -249,7 +327,7 @@ class SetupStepSaveTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Setup/Rehearsal', false)
                 ->where('rehearsal.step', 'T1.2')
-                ->where('rehearsal.steps', ['T1.1', 'T1.2', 'T1.3']));
+                ->where('rehearsal.steps', ['T1.1', 'T1.2', 'T1.3', 'T1.4', 'T1.5', 'T1.6']));
         $this->assertSame([], SetupRun::writes());
         $this->actingAs($this->person(true))->get('/setup/rehearsal/NO.1')->assertNotFound();
     }
@@ -257,7 +335,7 @@ class SetupStepSaveTest extends TestCase
     public function test_the_stubs_of_the_other_lanes_answer(): void
     {
         $owner = $this->person(true);
-        $this->actingAs($owner)->get('/setup/stage/S1.1')->assertRedirect('/workspace');
+        $this->actingAs($owner)->get('/setup/stage/S1')->assertRedirect('/workspace');
         $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk()->assertExactJson(['built' => false, 'stages' => []]);
         $this->actingAs($owner)->postJson('/api/setup/steps/S1.1/state', ['state' => 'skipped'])->assertNotFound();
     }

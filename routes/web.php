@@ -1665,6 +1665,8 @@ Route::post('/api/setup/personal/finish', [\App\Http\Controllers\Setup\PersonalF
 Route::get('/setup/rehearsal/{step?}', [\App\Http\Controllers\Setup\RehearsalController::class, 'page'])->where('step', '[A-Za-z0-9.]+')->middleware(['auth', \App\Http\Middleware\SetupRehearsal::class])->name('setup.rehearsal');
 Route::post('/api/setup/rehearsal/check/{step}', [\App\Http\Controllers\Setup\RehearsalController::class, 'check'])->where('step', '[A-Za-z0-9.]+')->middleware(['auth', \App\Http\Middleware\SetupRehearsal::class, 'throttle:120,1,srh-check'])->name('api.setup.rehearsal.check');
 Route::post('/api/setup/step/{step}', [\App\Http\Controllers\Setup\StepController::class, 'save'])->where('step', '[A-Za-z0-9.]+')->middleware('throttle:30,1,sfl-step')->name('api.setup.step');
+// The real page of one step (?run=again for 'Run this stage again'). /setup/stage/{id} is the address of a STAGE, never of a step.
+Route::get('/setup/walk/{step}', [\App\Http\Controllers\Setup\StepController::class, 'page'])->where('step', '[A-Za-z0-9.]+')->name('setup.walk');
 Route::get('/setup/stage/{id}', [\App\Http\Controllers\Setup\StageController::class, 'page'])->where('id', '[A-Za-z0-9.]+')->middleware('auth')->name('setup.stage');
 Route::get('/api/setup/steps', [\App\Http\Controllers\Setup\SetupStepsController::class, 'index'])->middleware('auth')->name('api.setup.steps');
 Route::post('/api/setup/steps/{step}/state', [\App\Http\Controllers\Setup\SetupStepsController::class, 'mark'])->where('step', '[A-Za-z0-9.]+')->middleware(['auth', 'throttle:60,1,sfl-mark'])->name('api.setup.steps.mark');

@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\User;
 use App\Services\Satellite\NodeKind;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -41,14 +42,14 @@ final class SetupContext
         'light' => ['role' => 'owner', 'light' => true],
         'large_host' => ['role' => 'owner'],
         'offline' => ['role' => 'owner', 'online' => false],
-        'invited' => ['role' => 'person'],
+        'invited' => ['role' => 'head'],
         'household_adult' => ['role' => 'person'],
         'child' => ['role' => 'child'],
         'house_guest' => ['role' => 'house_guest'],
-        'org_member' => ['role' => 'person'],
-        'resident_public' => ['role' => 'person'],
+        'org_member' => ['role' => 'head'],
+        'resident_public' => ['role' => 'head'],
         'call_guest' => ['role' => 'guest'],
-        'other_box' => ['role' => 'person'],
+        'other_box' => ['role' => 'head'],
     ];
 
     /** The hosts that count as a secure address for the browser. */
@@ -84,7 +85,7 @@ final class SetupContext
         if ($operator || ! self::anyUser()) {
             $role = 'owner';
         } elseif ($request->user() !== null) {
-            $role = 'person';
+            $role = self::householdRole((string) $request->user()->id);
         } else {
             $role = 'guest';
         }
@@ -93,6 +94,9 @@ final class SetupContext
             $role === 'owner' && $light => 'light',
             $role === 'owner' => 'owner_full',
             $role === 'guest' => 'call_guest',
+            $role === 'person' => 'household_adult',
+            $role === 'child' => 'child',
+            $role === 'house_guest' => 'house_guest',
             default => 'invited',
         };
 
@@ -136,6 +140,41 @@ final class SetupContext
     public static function secure(Request $request): bool
     {
         return $request->isSecure() || in_array(strtolower($request->getHost()), self::LOCAL_HOSTS, true);
+    }
+
+    /**
+     * The setup role of a signed-in person who is not the box owner, from the household roles
+     * (App\Services\Household\Households::ROLES). Every person is the head of a household of
+     * one until they join another (S9.2): no active membership, or a head membership, gives
+     * 'head'. Otherwise an adult membership gives 'person', a child membership 'child', and a
+     * guest membership only 'house_guest'. When the table cannot be read the answer is 'head'.
+     */
+    public static function householdRole(string $userId): string
+    {
+        try {
+            if (! Schema::hasTable('household_members') || ! Schema::hasTable('households')) {
+                return 'head';
+            }
+            $roles = DB::table('household_members as m')
+                ->join('households as h', 'h.id', '=', 'm.household_id')
+                ->whereNull('h.deleted_at')
+                ->where('m.user_id', $userId)
+                ->where('m.status', 'active')
+                ->distinct()
+                ->pluck('m.role')
+                ->map(fn ($r) => (string) $r)
+                ->all();
+        } catch (\Throwable) {
+            return 'head';
+        }
+
+        return match (true) {
+            $roles === [] || in_array('head', $roles, true) => 'head',
+            in_array('adult', $roles, true) => 'person',
+            in_array('child', $roles, true) => 'child',
+            in_array('guest', $roles, true) => 'house_guest',
+            default => 'head',
+        };
     }
 
     private static function anyUser(): bool

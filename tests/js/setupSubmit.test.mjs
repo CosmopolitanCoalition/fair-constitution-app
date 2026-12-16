@@ -5,13 +5,14 @@
 //   - the real flow posts to the one real save address and follows the server answer;
 //   - a failed answer gives the first validation message;
 //   - keys that hold 'password' are dropped from the answers kept for notes;
+//   - after a save the rehearsal always goes on to next_url, whatever 'to' and 'reload' say;
 //   - the composable sends every save through this helper and keeps the prop contract.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { firstError, redactAnswers, submitStep } from '../../resources/js/lib/setupSubmit.js';
+import { afterSave, firstError, redactAnswers, submitStep } from '../../resources/js/lib/setupSubmit.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
@@ -84,6 +85,26 @@ test('keys that hold password are dropped', () => {
     assert.deepEqual(redactAnswers(null), {});
 });
 
+test('after a save the rehearsal goes on to next_url, whatever to and reload say', () => {
+    const ok = { ok: true, next: '/elsewhere', reload: true };
+    assert.deepEqual(afterSave(setup('rehearsal'), ok, { to: '/workspace', reload: true }),
+        { how: 'visit', url: '/setup/rehearsal/S1.4?variant=owner_full' });
+    assert.deepEqual(afterSave({ ...setup('rehearsal'), next_url: null }, ok, { to: '/workspace' }), { how: 'stay', url: null });
+    assert.deepEqual(afterSave(setup('rehearsal'), { ok: false }, {}), { how: 'stay', url: null });
+});
+
+test('after a real save the page follows to, then the answer, then next_url', () => {
+    assert.deepEqual(afterSave(setup('real'), { ok: true, next: '/setup/walk/S1.4', reload: false }, { to: '/workspace' }),
+        { how: 'visit', url: '/workspace' });
+    assert.deepEqual(afterSave(setup('real'), { ok: true, next: '/setup/walk/S1.4', reload: false }, {}),
+        { how: 'visit', url: '/setup/walk/S1.4' });
+    assert.deepEqual(afterSave(setup('again'), { ok: true, next: null, reload: true }, {}),
+        { how: 'assign', url: '/setup/rehearsal/S1.4?variant=owner_full' });
+    assert.deepEqual(afterSave(setup('real'), { ok: true, next: '/workspace', reload: false }, { reload: true }),
+        { how: 'assign', url: '/workspace' });
+    assert.deepEqual(afterSave({ ...setup('real'), next_url: null }, { ok: true, next: null }, {}), { how: 'stay', url: null });
+});
+
 test('the composable sends through the helper and keeps the rehearsal rules', () => {
     const source = read('resources/js/composables/useSetupSubmit.js');
     assert.match(source, /from '@\/lib\/csrf'/);
@@ -91,6 +112,9 @@ test('the composable sends through the helper and keeps the rehearsal rules', ()
     assert.match(source, /'setup:answered'/);
     assert.match(source, /redactAnswers\(body\)/);
     assert.match(source, /window\.location\.assign/);
+    // The composable reads where to go from afterSave only, so the rehearsal rule holds there too.
+    assert.match(source, /afterSave\(setup, result, \{ reload, to \}\)/);
+    assert.doesNotMatch(source, /to \?\? result\.next/);
     assert.doesNotMatch(source, /usePage|isSecureContext|localStorage|navigator\./);
     // The helper itself has no imports, so it runs here and in the page alike.
     assert.doesNotMatch(read('resources/js/lib/setupSubmit.js'), /^\s*import /m);

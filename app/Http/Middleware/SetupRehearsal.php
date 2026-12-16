@@ -18,9 +18,10 @@ use Symfony\Component\HttpFoundation\Response;
  * replace, truncate, alter, drop, create) goes to SetupRun::noteWrite. The tables sessions, cache
  * and cache_locks are left out: other middleware writes them on any request.
  *
- * Under the unit tests a write throws a RuntimeException, so a test fails on it. Elsewhere it
- * writes one warning 'setup.rehearsal.write' to the log. In the rehearsal no code calls
- * StepPage::save; that is the structural rule. This listener is the pin.
+ * Under the tests and any console run (runningInConsole) a write throws a RuntimeException, so a
+ * test fails on it. A web request writes one warning 'setup.rehearsal.write' to the log.
+ * In the rehearsal no code calls StepPage::save; that is the structural rule. This listener is
+ * the pin.
  */
 class SetupRehearsal
 {
@@ -68,7 +69,10 @@ class SetupRehearsal
                 return;
             }
             SetupRun::noteWrite($query->sql);
-            if (app()->runningUnitTests()) {
+            // The test run and any console run throw. runningUnitTests() alone is not enough: the
+            // app container exports APP_ENV=local, and phpunit.xml does not force APP_ENV=testing, so
+            // there it is false. A real rehearsal request comes through PHP-FPM, never the console.
+            if (app()->runningUnitTests() || app()->runningInConsole()) {
                 throw new \RuntimeException('The setup rehearsal wrote to the database: '.$query->sql);
             }
             Log::warning('setup.rehearsal.write', ['sql' => $query->sql]);

@@ -42,6 +42,25 @@ export async function submitStep({ setup, body, fetcher }) {
     return { ok: true, next: data?.next ?? setup?.next_url ?? null, reload: data?.reload === true, data };
 }
 
+/**
+ * Where to go after a result. Gives { how, url }: how is 'visit' (an Inertia visit), 'assign' (a
+ * full page load) or 'stay'.
+ *   rehearsal  always setup.next_url with a visit. 'to', 'reload' and the server answer are not
+ *              read, so a page cannot leave the rehearsal for a real page.
+ *   real/again 'to', else the server's next, else setup.next_url; a full page load when 'reload'
+ *              is asked or the server answers reload.
+ * A failed result stays. */
+export function afterSave(setup, result, { reload = false, to = null } = {}) {
+    if (!result?.ok) return { how: 'stay', url: null };
+    if (setup?.mode === 'rehearsal') {
+        const url = setup.next_url ?? null;
+        return { how: url ? 'visit' : 'stay', url };
+    }
+    const url = to ?? result.next ?? setup?.next_url ?? null;
+    if (!url) return { how: 'stay', url: null };
+    return { how: reload || result.reload ? 'assign' : 'visit', url };
+}
+
 /** The first message of a failed result: the first validation message, then error, then message. */
 export function firstError(result) {
     const errors = result?.errors ?? {};

@@ -3,8 +3,11 @@
 // Setup flow wave V1 (W-0766): the step list and the step reducer. Checks that:
 //   - every row of registry/setupSteps.json has every field, with allowed values, in flow order;
 //   - every step has its English title, its text and one line per choice in c_setupflow.json;
-//   - the reducer gives the expected steps for the owner, a satellite, a light box and a later person;
-//   - next, back and first follow the visible steps;
+//   - the reducer gives the expected steps for the owner, a satellite, a light box, an offline box
+//     and each kind of later person (head of a household of one, adult, child, house guest);
+//   - next, back and first follow the visible steps and stay inside one walk;
+//   - a later person on a TV or a car screen sees P1 and P3 only;
+//   - each row states its progress scope (box, person, both, none);
 //   - the PHP twin (App\Support\SetupSteps, App\Support\SetupContext) holds the same role and variant tables.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +15,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-    ROLE_ASKED, backStep, contextForVariant, firstStep, hiddenReason, nextStep, stepSlug, visibleSteps,
+    ROLE_ASKED, backStep, contextForVariant, firstStep, hiddenReason, nextStep, stepScopes, stepSlug, visibleSteps,
 } from '../../resources/js/lib/setupFlow.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -23,6 +26,9 @@ const text = JSON.parse(read('resources/js/i18n/locales/en/c_setupflow.json'));
 const KINDS = ['required', 'offered', 'deeper', 'fixed'];
 const ASKED = ['box', 'person', 'head', 'host', 'call_host', 'guest', 'nobody'];
 const REPEAT = ['yes', 'once', 'long'];
+const SCOPES = ['box', 'person', 'both', 'none'];
+const FLOWS = ['setup', 'fallback', 'guest', 'tool', 'about'];
+const FIELDS = ['asked', 'box_kinds', 'choices', 'devices', 'flow', 'hidden_for', 'id', 'kind', 'later_devices', 'light', 'needs_online', 'page', 'person', 'repeat', 'scope', 'stage', 'terminal'];
 
 const EXPECTED_IDS = [
     'S0.0', 'S0.1', 'S0.2', 'S1.1', 'S1.2', 'S1.3', 'S1.4', 'S1.5',
@@ -47,7 +53,7 @@ test('the step list holds every step of the design in flow order', () => {
 test('every row has every field with an allowed value', () => {
     for (const row of data.steps) {
         const id = row.id;
-        assert.deepEqual(Object.keys(row).sort(), ['asked', 'box_kinds', 'choices', 'devices', 'id', 'kind', 'light', 'page', 'person', 'repeat', 'stage', 'terminal'], id);
+        assert.deepEqual(Object.keys(row).sort(), FIELDS, id);
         assert.ok(data.stages.includes(row.stage), id);
         assert.ok(id.startsWith(row.stage), id);
         assert.ok(KINDS.includes(row.kind), id + ' kind');
@@ -59,6 +65,19 @@ test('every row has every field with an allowed value', () => {
         assert.equal(row.terminal, ['S0.0', 'S0.1'].includes(id), id + ' terminal');
         assert.ok(row.person === null || /^P([1-9]|10)$/.test(row.person), id + ' person');
         assert.ok(Number.isInteger(row.choices) && row.choices >= 0, id + ' choices');
+        assert.ok(SCOPES.includes(row.scope), id + ' scope');
+        assert.ok(FLOWS.includes(row.flow), id + ' flow');
+        assert.ok(row.later_devices.length > 0 && row.later_devices.every((d) => row.devices.includes(d)), id + ' later_devices');
+        assert.ok(row.hidden_for.every((r) => ['child', 'house_guest'].includes(r)), id + ' hidden_for');
+        assert.equal(typeof row.needs_online, 'boolean', id + ' needs_online');
+        // The scope follows the asked column: box and host are box groups, the rest are person groups.
+        const boxSide = row.asked.some((a) => a === 'box' || a === 'host');
+        const personSide = row.asked.some((a) => ['person', 'head', 'call_host', 'guest'].includes(a));
+        const scope = row.asked.every((a) => a === 'nobody') ? 'none' : boxSide && personSide ? 'both' : boxSide ? 'box' : 'person';
+        assert.equal(row.scope, scope, id + ' scope follows asked');
+        // The flow follows the stage: G is the guest walk, R the rehearsal tool, S9 the later-person notes.
+        const flow = id === 'S0.2' ? 'fallback' : { G: 'guest', R: 'tool', S9: 'about' }[row.stage] ?? 'setup';
+        assert.equal(row.flow, flow, id + ' flow follows stage');
         if (row.page !== null) {
             assert.equal(typeof row.page.component, 'string', id);
             assert.equal(typeof row.page.part, 'string', id);
@@ -79,6 +98,17 @@ test('every row has every field with an allowed value', () => {
     assert.equal(byId['S1.3'].repeat, 'yes');
     assert.equal(byId['S4.1'].repeat, 'long');
     assert.equal(byId['S4.2'].repeat, 'long');
+    // The split steps of the design: a box half and a person half.
+    assert.deepEqual(data.steps.filter((row) => row.scope === 'both').map((row) => row.id),
+        ['S1.3', 'S1.4', 'S2.2', 'S3.1', 'S5.2', 'S5.4', 'S6.1', 'G11', 'R9', 'R10']);
+    // S9.11: a later person on a TV or a car screen sees P1 and P3 only.
+    assert.deepEqual(data.steps.filter((row) => row.later_devices.includes('tv')).map((row) => row.id), ['S1.1', 'S1.5']);
+    assert.deepEqual(data.steps.filter((row) => row.later_devices.includes('car')).map((row) => row.id), ['S1.1', 'S1.5']);
+    // S9.5, S5.4, S8.4a: hidden by default for a child.
+    assert.deepEqual(data.steps.filter((row) => row.hidden_for.includes('child')).map((row) => row.id), ['S2.7', 'S5.4', 'S8.4a']);
+    // An offline box: stage 5 shows only page 1 (the design, 'Offline box').
+    assert.deepEqual(data.steps.filter((row) => row.needs_online).map((row) => row.id), ['S5.1', 'S5.3', 'S5.4']);
+    assert.deepEqual(data.lead, { resident_public: ['S1.1', 'S1.3', 'S8.4', 'S1.5', 'S8.4a'] });
 });
 
 test('every step has plain English words for its stage, title, text and choices', () => {
@@ -107,18 +137,36 @@ test('the slug writes the dot as an underscore', () => {
     assert.equal(stepSlug('G1'), 'G1');
 });
 
-test('the first owner on a full box sees every box and person step, not the guest and rehearsal rows', () => {
+test('the first owner on a full box walks S1.1 to S8.6, not the guest, rehearsal and later-person rows', () => {
     const ctx = contextForVariant('owner_full');
     assert.equal(ctx.role, 'owner');
     assert.equal(ctx.operator, true);
     const shown = visibleSteps(data, ctx);
-    for (const id of ['S1.1', 'S1.2', 'S1.3', 'S1.4', 'S3.4', 'S4.1', 'S8.2', 'G1', 'R1']) assert.ok(shown.includes(id), id);
-    for (const id of ['S0.0', 'S0.1', 'S2.5', 'G2', 'G9', 'R0', 'R8']) assert.ok(!shown.includes(id), id);
+    for (const id of ['S1.1', 'S1.2', 'S1.3', 'S1.4', 'S3.4', 'S4.1', 'S8.2', 'G1']) assert.ok(shown.includes(id), id);
+    for (const id of ['S0.0', 'S0.1', 'S0.2', 'S2.5', 'G2', 'G9', 'R0', 'R1', 'R8', 'S9.1', 'S9.12']) assert.ok(!shown.includes(id), id);
     assert.equal(hiddenReason(data, 'S0.0', ctx), 'rehearsal_only');
     assert.equal(hiddenReason(data, 'R0', ctx), 'rehearsal_only');
+    assert.equal(hiddenReason(data, 'R1', ctx), 'rehearsal_only');
+    assert.equal(hiddenReason(data, 'S9.2', ctx), 'rehearsal_only');
+    assert.equal(hiddenReason(data, 'S0.2', ctx), 'fallback');
     assert.equal(hiddenReason(data, 'S2.5', ctx), 'box_kind');
     assert.equal(hiddenReason(data, 'G2', ctx), 'asked');
-    assert.equal(firstStep(data, ctx), 'S0.2');
+    assert.equal(firstStep(data, ctx), 'S1.1');
+    // The setup walk ends at S8.6. It never runs into stage G, R or S9.
+    assert.equal(nextStep(data, 'S8.6', ctx), null);
+    assert.equal(backStep(data, 'S1.1', ctx), null);
+    assert.equal(visibleSteps(data, ctx, 'setup').at(-1), 'S8.6');
+    assert.deepEqual(visibleSteps(data, ctx, 'guest'), ['G1', 'G3', 'G6', 'G8', 'G11']);
+    assert.equal(nextStep(data, 'G1', ctx), 'G3');
+    // large_host is the same list as owner_full: the design says 'Same steps' for a large host.
+    assert.deepEqual(visibleSteps(data, contextForVariant('large_host')), shown);
+});
+
+test('an offline box shows only page 1 of stage 5', () => {
+    const ctx = contextForVariant('offline');
+    const shown = visibleSteps(data, ctx);
+    for (const id of ['S5.1', 'S5.3', 'S5.4']) assert.equal(hiddenReason(data, id, ctx), 'online', id);
+    for (const id of ['S5.2', 'S5.2a', 'S3.4', 'S4.1']) assert.ok(shown.includes(id), id);
 });
 
 test('the rehearsal shows the terminal steps and the rows asked of nobody', () => {
@@ -126,6 +174,14 @@ test('the rehearsal shows the terminal steps and the rows asked of nobody', () =
     const shown = visibleSteps(data, ctx);
     for (const id of ['S0.0', 'S0.1', 'G9', 'R0', 'R8']) assert.ok(shown.includes(id), id);
     assert.equal(firstStep(data, ctx), 'S0.0');
+    assert.equal(nextStep(data, 'S0.1', ctx), 'S0.2');
+    assert.equal(nextStep(data, 'S0.2', ctx), 'S1.1');
+    for (const id of ['S0.2', 'R1', 'S9.1']) assert.ok(shown.includes(id), id);
+    // In the rehearsal each walk stays apart too: the tool rows and the notes have their own Next.
+    assert.equal(nextStep(data, 'S8.6', ctx), null);
+    assert.equal(nextStep(data, 'R1', ctx), 'R2');
+    assert.equal(nextStep(data, 'R10', ctx), null);
+    assert.equal(nextStep(data, 'S9.1', ctx), 'S9.2');
     // A later person in the rehearsal does not see the box install steps, but sees the infrastructure rows.
     const person = { ...contextForVariant('invited'), rehearsal: true };
     assert.equal(hiddenReason(data, 'S0.0', person), 'asked');
@@ -156,17 +212,67 @@ test('a light box sees no S3.4 and no community hosting', () => {
 
 test('a later person sees no box step', () => {
     const ctx = contextForVariant('invited');
-    assert.equal(ctx.role, 'person');
+    // Every person is the head of a household of one (S9.2).
+    assert.equal(ctx.role, 'head');
     assert.equal(ctx.operator, false);
     const shown = visibleSteps(data, ctx);
     const byId = Object.fromEntries(data.steps.map((row) => [row.id, row]));
-    for (const id of shown) assert.ok(byId[id].asked.includes('person'), id + ' is not asked of a person');
+    for (const id of shown) {
+        assert.ok(byId[id].asked.some((a) => ['person', 'head', 'call_host'].includes(a)), id + ' is not asked of a person');
+        assert.notEqual(byId[id].scope, 'box', id + ' is a box step');
+    }
     for (const id of ['S1.2', 'S3.4', 'S4.1', 'S5.1', 'S6.2', 'S7.1', 'S8.2']) assert.ok(!shown.includes(id), id);
-    for (const id of ['S1.1', 'S1.3', 'S1.5', 'S2.1', 'S8.4', 'S8.4a']) assert.ok(shown.includes(id), id);
+    // P4 of a later person holds S2.1 to S2.3 and S2.6 (S9.2).
+    for (const id of ['S1.1', 'S1.3', 'S1.5', 'S2.1', 'S2.2', 'S2.3', 'S2.6', 'S8.4', 'S8.4a']) assert.ok(shown.includes(id), id);
+    for (const id of ['R9', 'R10', 'S9.1', 'S9.12']) assert.equal(hiddenReason(data, id, ctx), 'rehearsal_only', id);
     assert.equal(firstStep(data, ctx), 'S1.1');
     assert.equal(nextStep(data, 'S1.1', ctx), 'S1.3');
     assert.equal(backStep(data, 'S1.3', ctx), 'S1.1');
     assert.equal(backStep(data, 'S1.1', ctx), null);
+});
+
+test('each kind of later person gets the steps of the design', () => {
+    const adult = visibleSteps(data, contextForVariant('household_adult'));
+    for (const id of ['S2.2', 'S2.6']) assert.ok(!adult.includes(id), id + ' is for the head');
+    assert.ok(adult.includes('S2.7'));
+
+    // S9.5: P5, page 3 of P7 and P10 are hidden by default for a child.
+    const childCtx = contextForVariant('child');
+    const child = visibleSteps(data, childCtx);
+    for (const id of ['S2.7', 'S5.4', 'S8.4a']) assert.equal(hiddenReason(data, id, childCtx), 'role', id);
+    for (const id of ['S1.1', 'S1.3', 'S1.5', 'S2.1', 'S6.1', 'S5.2', 'S5.2a']) assert.ok(child.includes(id), id);
+
+    // S9.6: a house guest gets P1, P2, P3, the P4 line, P8 and P9.
+    const guestCtx = contextForVariant('house_guest');
+    assert.deepEqual(visibleSteps(data, guestCtx), ['S1.1', 'S1.3', 'S1.4', 'S1.5', 'S2.1', 'S5.2', 'S5.2a', 'S6.1']);
+    assert.equal(hiddenReason(data, 'S8.4', guestCtx), 'role');
+
+    // S9.8: a resident from the public page takes P6 right after P1 and P2, then P3 and P10.
+    const residentCtx = contextForVariant('resident_public');
+    assert.deepEqual(visibleSteps(data, residentCtx).slice(0, 6), ['S1.1', 'S1.3', 'S8.4', 'S1.5', 'S8.4a', 'S1.4']);
+    assert.equal(nextStep(data, 'S1.3', residentCtx), 'S8.4');
+    assert.equal(nextStep(data, 'S8.4', residentCtx), 'S1.5');
+    assert.equal(backStep(data, 'S1.4', residentCtx), 'S8.4a');
+    assert.equal(firstStep(data, residentCtx), 'S1.1');
+
+    // S9.4, S9.7, S9.9: an organization member and a person from another box walk the list of a
+    // person invited by link; their differences are on the pages, not in the list.
+    const invited = visibleSteps(data, contextForVariant('invited'));
+    assert.deepEqual(visibleSteps(data, contextForVariant('org_member')), invited);
+    assert.deepEqual(visibleSteps(data, contextForVariant('other_box')), invited);
+});
+
+test('the halves of a split step follow the role', () => {
+    const owner = contextForVariant('owner_full');
+    const head = contextForVariant('invited');
+    assert.deepEqual(stepScopes(data, 'S1.3', owner), ['box', 'person']);
+    assert.deepEqual(stepScopes(data, 'S1.3', head), ['person']);
+    assert.deepEqual(stepScopes(data, 'S2.2', head), ['person']);
+    assert.deepEqual(stepScopes(data, 'S1.2', owner), ['box']);
+    assert.deepEqual(stepScopes(data, 'S8.1', owner), ['box']);
+    assert.deepEqual(stepScopes(data, 'S1.1', owner), ['person']);
+    assert.deepEqual(stepScopes(data, 'R0', owner), []);
+    assert.deepEqual(stepScopes(data, 'NO.1', owner), []);
 });
 
 test('a call guest sees only the guest steps', () => {
@@ -175,11 +281,19 @@ test('a call guest sees only the guest steps', () => {
 });
 
 test('a device filter hides the steps that screen does not show', () => {
-    const ctx = { ...contextForVariant('invited'), device: 'tv' };
-    const shown = visibleSteps(data, ctx);
-    assert.ok(shown.includes('S1.1'));
-    assert.ok(shown.includes('S1.5'));
-    assert.equal(hiddenReason(data, 'S2.7', ctx), 'device');
+    // S9.11: a later person on a TV or a car screen sees P1 and P3 only.
+    for (const device of ['tv', 'car']) {
+        for (const variant of ['invited', 'household_adult', 'child', 'house_guest', 'resident_public']) {
+            const ctx = { ...contextForVariant(variant), device };
+            assert.deepEqual(visibleSteps(data, ctx), ['S1.1', 'S1.5'], variant + ' on ' + device);
+        }
+    }
+    const tv = { ...contextForVariant('invited'), device: 'tv' };
+    for (const id of ['S1.3', 'S2.2', 'S5.2', 'S6.1', 'S2.7']) assert.equal(hiddenReason(data, id, tv), 'device', id);
+    // The first owner may set up the box from the TV.
+    const owner = visibleSteps(data, { ...contextForVariant('owner_full'), device: 'tv' });
+    for (const id of ['S1.1', 'S1.2', 'S1.3', 'S5.2', 'S6.1']) assert.ok(owner.includes(id), id);
+    assert.ok(!owner.includes('S2.7'));
 });
 
 test('next, back and first walk the visible steps', () => {

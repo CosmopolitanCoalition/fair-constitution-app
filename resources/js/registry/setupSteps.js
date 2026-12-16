@@ -8,7 +8,7 @@
  * The order rules are in lib/setupFlow.js. */
 import data from './setupSteps.json';
 import {
-    backStep, contextForVariant, firstStep, hiddenReason, nextStep, stepSlug, visibleSteps,
+    backStep, contextForVariant, firstStep, hiddenReason, nextStep, stepScopes, stepSlug, visibleSteps,
 } from '../lib/setupFlow.js';
 
 export const SETUP_STEPS = data.steps;
@@ -21,11 +21,12 @@ export { contextForVariant, stepSlug };
 /** One step row by id, or null. */
 export const setupStep = (id) => SETUP_STEPS.find((row) => row.id === id) ?? null;
 
-export const setupVisible = (ctx) => visibleSteps(data, ctx);
+export const setupVisible = (ctx, flow = null) => visibleSteps(data, ctx, flow);
 export const setupHiddenReason = (id, ctx) => hiddenReason(data, id, ctx);
 export const setupNext = (id, ctx) => nextStep(data, id, ctx);
 export const setupBack = (id, ctx) => backStep(data, id, ctx);
 export const setupFirst = (ctx, stage = null) => firstStep(data, ctx, stage);
+export const setupScopes = (id, ctx) => stepScopes(data, id, ctx);
 
 /** The catalogue keys of one step: title, sees and each choice line. */
 export function setupStepKeys(id) {

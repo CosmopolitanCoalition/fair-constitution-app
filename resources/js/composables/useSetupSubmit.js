@@ -14,7 +14,7 @@
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { csrfFetch } from '@/lib/csrf';
-import { firstError, redactAnswers, submitStep } from '@/lib/setupSubmit';
+import { afterSave, firstError, redactAnswers, submitStep } from '@/lib/setupSubmit';
 
 export function useSetupSubmit(getSetup, t = null) {
     const busy = ref(false);
@@ -23,7 +23,8 @@ export function useSetupSubmit(getSetup, t = null) {
 
     /**
      * Sends the answers. `reload` asks for a full page load after a real save (a new session).
-     * `to` replaces the address to go to. Gives the result of submitStep.
+     * `to` replaces the address to go to after a real save. In the rehearsal both are ignored:
+     * the page always goes on to setup.next_url (afterSave). Gives the result of submitStep.
      */
     async function send(body, { reload = false, to = null } = {}) {
         const setup = getSetup();
@@ -41,16 +42,13 @@ export function useSetupSubmit(getSetup, t = null) {
                 error.value = firstError(result);
                 return result;
             }
-            const next = to ?? result.next;
             if (setup?.mode === 'rehearsal') {
                 window.dispatchEvent(new CustomEvent('setup:answered', { detail: { step: setup.step, body: redactAnswers(body) } }));
-                if (next) router.visit(next);
-                return result;
             }
-            if (next) {
-                if (reload || result.reload) window.location.assign(next);
-                else router.visit(next);
-            }
+            // afterSave keeps the rehearsal on setup.next_url whatever `to` and `reload` say.
+            const go = afterSave(setup, result, { reload, to });
+            if (go.how === 'assign') window.location.assign(go.url);
+            else if (go.how === 'visit') router.visit(go.url);
             return result;
         } catch (e) {
             error.value = e?.message ?? String(e);
