@@ -35,6 +35,9 @@ def parse_block(text: str) -> dict:
         line = raw.strip()
         if not line:
             continue
+        if line.endswith(" |"):
+            # An empty note: the trailing space after the last separator was trimmed by a paste.
+            line += " "
         parts = [p.strip() for p in line.split(" | ", len(FIELDS) - 1)]
         if len(parts) != len(FIELDS) or not parts[0]:
             unread.append({"line": number, "text": line})
