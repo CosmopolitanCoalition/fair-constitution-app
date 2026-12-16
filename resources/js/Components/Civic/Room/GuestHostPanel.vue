@@ -6,7 +6,8 @@
  * The host makes a short link with a QR code (the stable box address, W-0777), picks how long it
  * works (this call only, 24 hours, 7 days) and whether each guest is admitted by hand (on and
  * locked in a private room). While the panel is open it reads the waiting list and the guests every
- * few seconds: Admit, Refuse, Remove, Mute, 'Stop new guests' and 'Remove all guests'.
+ * few seconds: Admit, Refuse, Remove, Mute, 'Stop new guests' (room host only) and 'Remove all guests'
+ * (a link maker: the guests of their own links).
  *
  * Every rule is on the server (App\Services\Rooms\GuestCalls). The panel shows only what the
  * server says this person may do.
@@ -164,11 +165,12 @@ const lifeLabel = (value) => ({ call: t('c_guestcall.life_call'), '24h': t('c_gu
                 <p v-else class="guest-host__note">{{ t('c_guestcall.host_no_guests') }}</p>
 
                 <div class="guest-host__row">
-                    <label class="guest-host__switch">
+                    <!-- 'Stop new guests' holds for the whole room: the room host only. A link maker removes their own guests. -->
+                    <label v-if="data.can_stop" class="guest-host__switch">
                         <input type="checkbox" :checked="data.stopped" @change="setStopped($event.target.checked)" />
                         <span>{{ t('c_guestcall.host_stop_new') }}</span>
                     </label>
-                    <Btn variant="danger" size="sm" @click="removeAll">{{ t('c_guestcall.host_remove_all') }}</Btn>
+                    <Btn variant="danger" size="sm" @click="removeAll">{{ data.is_host ? t('c_guestcall.host_remove_all') : t('c_guestcall.host_remove_all_mine') }}</Btn>
                 </div>
             </template>
         </div>

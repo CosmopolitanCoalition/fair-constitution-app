@@ -164,12 +164,13 @@ function toggleHand() {
                 <Card as="section" :title="text('conversation_call', 'Conversation and call')">
                     <p v-if="voice.enabled && voice.myUserId" class="gloss">{{ text('hearing_call_hint', 'Join the hearing’s call above. Your camera or avatar appears in your assigned position. Use the halls for the jurisdiction’s wider conversation.') }}</p>
                     <p v-else-if="voice.enabled" class="gloss">{{ text('sign_in_call', 'Sign in to join the hearing’s call. The seating and public record remain open to visitors.') }}</p>
-                    <!-- Setup flow 20 (W-0785, G11): with the owner's switch on, a person with no account walks in as a guest. -->
+                    <p v-else class="gloss">{{ text('call_not_ready', 'The hearing’s call is not available yet. You can follow the floor and speaking queue here.') }}</p>
+                    <!-- Setup flow 20 (W-0785, G11): with the owner's switch on, a person with no account walks in as a guest.
+                         A separate block after the call lines, so it never takes the v-else of the chain above. -->
                     <div v-if="voice.enabled && !voice.myUserId && guestCall?.walkIn" class="cluster">
                         <Link :href="guestCall.walkIn" class="btn btn--primary btn--sm">{{ t('c_guestcall.walk_in') }}</Link>
                         <Link href="/login" class="btn btn--secondary btn--sm">{{ t('c_guestcall.sign_in') }}</Link>
                     </div>
-                    <p v-else class="gloss">{{ text('call_not_ready', 'The hearing’s call is not available yet. You can follow the floor and speaking queue here.') }}</p>
                     <Link v-if="urls.commons" :href="urls.commons" class="btn btn--secondary btn--sm">{{ text('open_halls', 'Open the halls') }}</Link>
                     <p v-if="!chatAvailable" role="status">{{ text('messages_unavailable', 'Room messages are temporarily unavailable.') }}</p>
                     <p v-else-if="!chat.length">{{ text('no_messages', 'No messages in this hearing yet.') }}</p>

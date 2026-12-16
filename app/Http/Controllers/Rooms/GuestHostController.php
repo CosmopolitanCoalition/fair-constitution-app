@@ -22,6 +22,8 @@ use InvalidArgumentException;
  *   POST /rooms/guests/{seat}/admit|refuse|remove|mute
  *   POST /rooms/guests/stop                 'Stop new guests' on or off
  *   POST /rooms/guests/remove-all           'Remove all guests'
+ *   GET  /node/guest-calls                  the owner's list of live guest seats (G8)
+ *   POST /node/guest-calls/{seat}/remove    the owner removes a guest seat
  *   POST /node/guest-calls/settings         the owner's box settings (G8 cap, G11 walk-in)
  *
  * GuestCalls decides who may act. Remove, Remove all, Stop and Cancel record first and never
@@ -108,6 +110,23 @@ class GuestHostController extends Controller
     public function removeAll(Request $request): JsonResponse
     {
         return response()->json(['ok' => true, 'removed' => $this->calls->removeAll($request->user(), $this->ref($request))]);
+    }
+
+    /** G8: the live guest seats of the whole box and the box settings, for the owner's node page. */
+    public function ownerSeats(Request $request): JsonResponse
+    {
+        abort_unless(DisplaySession::operator($request), 403, __('Only the owner of this box changes this.'));
+
+        return response()->json($this->calls->ownerList());
+    }
+
+    /** G8: the owner removes a guest seat from the node page. Never refused by the seat's state. */
+    public function ownerRemove(Request $request, GuestCallSeat $seat): JsonResponse
+    {
+        abort_unless(DisplaySession::operator($request), 403, __('Only the owner of this box changes this.'));
+        $this->calls->removeAsOwner($request->user(), $seat);
+
+        return response()->json(['ok' => true]);
     }
 
     /** The owner's guest-call box settings. A display opened by a PIN is never the owner. */

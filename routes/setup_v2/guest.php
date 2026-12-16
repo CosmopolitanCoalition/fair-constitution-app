@@ -37,5 +37,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/rooms/guests/{seat}/refuse', [GuestHostController::class, 'refuse'])->whereUuid('seat')->middleware('throttle:120,1,guest-host-act')->name('rooms.guests.refuse');
     Route::post('/rooms/guests/{seat}/remove', [GuestHostController::class, 'remove'])->whereUuid('seat')->middleware('throttle:120,1,guest-host-act')->name('rooms.guests.remove');
     Route::post('/rooms/guests/{seat}/mute', [GuestHostController::class, 'mute'])->whereUuid('seat')->middleware('throttle:60,1,guest-host-act')->name('rooms.guests.mute');
+    Route::get('/node/guest-calls', [GuestHostController::class, 'ownerSeats'])->middleware('throttle:60,1,guest-host-panel')->name('node.guest-calls');
+    Route::post('/node/guest-calls/{seat}/remove', [GuestHostController::class, 'ownerRemove'])->whereUuid('seat')->middleware('throttle:120,1,guest-host-act')->name('node.guest-calls.remove');
     Route::post('/node/guest-calls/settings', [GuestHostController::class, 'settings'])->middleware('throttle:20,1,guest-host-settings')->name('node.guest-calls.settings');
 });

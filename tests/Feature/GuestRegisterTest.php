@@ -62,6 +62,27 @@ class GuestRegisterTest extends TestCase
         $this->assertSame('Ana', $seat->display_name);
     }
 
+    public function test_an_existing_account_that_signs_in_keeps_the_seat_and_changes_nothing_else(): void
+    {
+        $host = $this->person('Hana');
+        $owner = $this->person('Owen');
+        \Illuminate\Support\Facades\DB::table('users')->where('id', $owner->id)->update(['created_at' => now()->subDay()]);
+        $link = $this->makeLink($host, $this->aRoom('legislature', [], [$host]));
+        $this->joinAs($this->codeOf($link), 'Ana')->assertOk();
+        $seat = $this->seatOf('Ana');
+
+        $this->app['router']->middleware('web')->post('/_fixture/login', function () use ($owner) {
+            event(new Login('web', \App\Models\User::query()->findOrFail($owner->id), false));
+
+            return response()->json(['ok' => true]);
+        });
+        $this->postJson('/_fixture/login')->assertOk();
+
+        $this->assertSame((string) $owner->id, (string) $seat->fresh()->user_id, 'The seat stays with the person.');
+        $this->assertSame(0, (int) Invite::query()->findOrFail($link['id'])->uses, 'An old account does not spend the link.');
+        $this->assertNull(\App\Models\User::query()->findOrFail($owner->id)->invited_by_user_id, 'An old account gets no inviter.');
+    }
+
     public function test_a_seat_that_ended_is_not_linked(): void
     {
         $host = $this->person('Hana');

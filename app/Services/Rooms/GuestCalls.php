@@ -46,7 +46,9 @@ use Throwable;
  * and locked.
  *
  * Who decides (G3, G6): the presider of a public body room, the owner of a private group room,
- * the chair of a board, a committee chair or alternate, or the person who made the link. Remove,
+ * the chair of a board, a committee chair or alternate, or the person who made the link. The person
+ * who made a link decides only for the guests of their own links: 'Remove all' removes those
+ * guests, and 'Stop new guests' stays with the room host. Remove,
  * Remove all, Stop and Cancel are never refused by the state they clear (the escape-hatch law):
  * they record the change first and then ask the call server, and a call server error never undoes
  * the record.
@@ -281,10 +283,20 @@ class GuestCalls
             && (string) Invite::withTrashed()->whereKey($seat->invite_id)->value('inviter_user_id') === (string) $user->getKey();
     }
 
-    /** True when this person may use the room-wide controls: a host, or a person with a guest link to the room. */
-    public function mayManageRoom(User $user, array $ref): bool
+    /**
+     * The ids of every guest link this person made to this room, live or not. A link maker decides
+     * for the guests of these links only (G3, G6). Cancelled and expired links count, so 'Remove all'
+     * still reaches a guest whose link ended (the escape-hatch law).
+     *
+     * @return list<string>
+     */
+    private function ownLinkIds(User $user, array $ref): array
     {
-        return $this->isHost($user, $ref) || $this->linksQuery($ref)->where('inviter_user_id', $user->getKey())->exists();
+        return Invite::withTrashed()->where('kind', Invite::KIND_GUEST_CALL)
+            ->where('inviter_user_id', $user->getKey())
+            ->where('destination->room_kind', $ref['kind'])
+            ->where('destination->room_id', $ref['id'])
+            ->limit(500)->pluck('id')->map(fn ($id) => (string) $id)->all();
     }
 
     // =========================================================================
@@ -677,11 +689,19 @@ class GuestCalls
         }
     }
 
+    /**
+     * 'Remove all guests'. The room host removes every guest of the room. A person who made a link
+     * removes the guests of their own links only (G3, G6).
+     */
     public function removeAll(User $host, array $ref): int
     {
-        abort_unless($this->mayManageRoom($host, $ref), 403, __('Only the host removes guests.'));
+        $isHost = $this->isHost($host, $ref);
+        $own = $isHost ? [] : $this->ownLinkIds($host, $ref);
+        abort_unless($isHost || $own !== [], 403, __('Only the host removes guests.'));
         $seats = GuestCallSeat::query()->where('room_kind', $ref['kind'])->where('room_entity_id', $ref['id'])
-            ->whereIn('status', GuestCallSeat::LIVE)->limit(500)->get();
+            ->whereIn('status', GuestCallSeat::LIVE)
+            ->when(! $isHost, fn ($q) => $q->whereIn('invite_id', $own))
+            ->limit(500)->get();
         foreach ($seats as $seat) {
             $this->end($seat, GuestCallSeat::STATUS_REMOVED, $host);
         }
@@ -689,10 +709,10 @@ class GuestCalls
         return $seats->count();
     }
 
-    /** 'Stop new guests' on or off for a room. */
+    /** 'Stop new guests' on or off for a room. The room host only: it holds for every link to the room (G6). */
     public function stop(User $host, array $ref, bool $stopped): void
     {
-        abort_unless($this->mayManageRoom($host, $ref), 403, __('Only the host stops new guests.'));
+        abort_unless($this->isHost($host, $ref), 403, __('Only the host stops new guests.'));
         $row = DB::table('guest_call_rooms')->where('room_kind', $ref['kind'])->where('room_entity_id', $ref['id'])->first();
         $values = ['stopped_at' => $stopped ? now() : null, 'stopped_by_user_id' => $stopped ? $host->getKey() : null, 'updated_at' => now()];
         if ($row === null) {
@@ -719,8 +739,9 @@ class GuestCalls
         $mayInvite = $ref['open'] && ! $ref['encrypted'] && $this->mayInvite($user, $ref);
         $links = $this->linksQuery($ref)->when(! $host, fn ($q) => $q->where('inviter_user_id', $user->getKey()))
             ->orderByDesc('created_at')->limit(20)->get();
-        $manage = $host || $links->isNotEmpty();
-        $own = $links->pluck('id')->map(fn ($id) => (string) $id)->all();
+        // A link maker manages the guests of every link they made here, live or not (the escape-hatch law).
+        $own = $host ? [] : $this->ownLinkIds($user, $ref);
+        $manage = $host || $own !== [];
         $seats = ! $manage ? collect() : GuestCallSeat::query()->where('room_kind', $ref['kind'])->where('room_entity_id', $ref['id'])
             ->whereIn('status', GuestCallSeat::LIVE)
             ->where('last_seen_at', '>=', now()->subMinutes(self::STALE_MINUTES))
@@ -732,6 +753,8 @@ class GuestCalls
             'can_invite' => $mayInvite,
             'can_manage' => $manage,
             'is_host' => $host,
+            // 'Stop new guests' holds for the whole room, so only the room host sees it (G6).
+            'can_stop' => $host,
             'admit_locked' => $ref['private'],
             'encrypted' => $ref['encrypted'],
             'stopped' => $this->stopped($ref),
@@ -748,6 +771,45 @@ class GuestCalls
             'waiting' => $seats->where('status', GuestCallSeat::STATUS_WAITING)->map(fn ($s) => $this->seatRow($s))->values()->all(),
             'guests' => $seats->where('status', GuestCallSeat::STATUS_ADMITTED)->map(fn ($s) => $this->seatRow($s))->values()->all(),
         ];
+    }
+
+    /** The most seats the owner's list shows at once. */
+    public const OWNER_LIST_MAX = 200;
+
+    /**
+     * G8: the live guest seats of the whole box, for the owner's node page. Newest first, bounded.
+     * The controller checks that the person is the owner.
+     *
+     * @return array{seats: list<array<string, mixed>>, more: bool, walk_in: bool, cap: int}
+     */
+    public function ownerList(): array
+    {
+        $rows = GuestCallSeat::query()->whereIn('status', GuestCallSeat::LIVE)
+            ->where('last_seen_at', '>=', now()->subMinutes(self::STALE_MINUTES))
+            ->orderByDesc('created_at')->limit(self::OWNER_LIST_MAX + 1)->get();
+        $more = $rows->count() > self::OWNER_LIST_MAX;
+        $rooms = [];
+        $seats = $rows->take(self::OWNER_LIST_MAX)->map(function (GuestCallSeat $seat) use (&$rooms) {
+            $key = $seat->room_kind.':'.$seat->room_entity_id;
+            if (! array_key_exists($key, $rooms)) {
+                $rooms[$key] = $this->room($seat->room_kind, (string) $seat->room_entity_id);
+            }
+            $ref = $rooms[$key];
+
+            return $this->seatRow($seat) + [
+                'room' => ['kind' => $seat->room_kind, 'title' => $ref['title'] ?? null, 'path' => $ref['path'] ?? null],
+                'by_link' => $seat->invite_id !== null,
+                'since' => $seat->created_at?->toIso8601String(),
+            ];
+        })->values()->all();
+
+        return ['seats' => $seats, 'more' => $more, 'walk_in' => self::walkInAllowed(), 'cap' => $this->cap()];
+    }
+
+    /** The owner ends a guest seat from the node page. The controller checks that the person is the owner. */
+    public function removeAsOwner(User $owner, GuestCallSeat $seat): void
+    {
+        $this->end($seat, GuestCallSeat::STATUS_REMOVED, $owner);
     }
 
     private function seatRow(GuestCallSeat $seat): array
@@ -767,6 +829,12 @@ class GuestCalls
         if (! $wasLive && $status !== GuestCallSeat::STATUS_REMOVED) {
             return;
         }
+        $this->release($seat);
+    }
+
+    /** Lowers the seat's hand and takes the guest out of the call server. A call server error is reported, never thrown. */
+    private function release(GuestCallSeat $seat): void
+    {
         $ref = $this->room($seat->room_kind, (string) $seat->room_entity_id);
         $key = $ref !== null ? $this->floorKey($ref) : null;
         if ($key !== null) {
@@ -784,8 +852,10 @@ class GuestCalls
     /**
      * The scheduled sweep (G7): live seats whose page stopped checking, or whose link was cancelled
      * or ran out, become 'left'. Bounded: batches of $batch rows, at most $maxBatches per run, each
-     * batch its own update. A seat that left is not taken out of the call server here; its pass
-     * runs out within 15 minutes and is never renewed.
+     * seat its own guarded update. A pass is checked only when a guest connects, so a guest who is
+     * still connected stays in the call until the call server removes them: each seat that ends here
+     * then has its hand lowered and is taken out of the call server, the same as Remove. The record
+     * comes first; a call server error never undoes it.
      */
     public function sweep(int $batch = 500, int $maxBatches = 20): int
     {
@@ -801,13 +871,21 @@ class GuestCalls
                         ->orWhereIn('invite_id', Invite::withTrashed()->select('id')->where('kind', Invite::KIND_GUEST_CALL)
                             ->where(fn ($d) => $d->whereNotNull('revoked_at')->orWhere('expires_at', '<', now())->orWhereNotNull('deleted_at')));
                 })
-                ->orderBy('id')->limit($batch)->pluck('id')->all();
-            if ($stale === []) {
+                ->orderBy('id')->limit($batch)->get();
+            if ($stale->isEmpty()) {
                 break;
             }
-            $total += GuestCallSeat::query()->whereIn('id', $stale)->whereIn('status', GuestCallSeat::LIVE)
-                ->update(['status' => GuestCallSeat::STATUS_LEFT, 'ended_at' => now(), 'updated_at' => now()]);
-            if (count($stale) < $batch) {
+            foreach ($stale as $seat) {
+                // Guarded on the live status: a seat a host ended in the meantime keeps that end.
+                $changed = GuestCallSeat::query()->whereKey($seat->getKey())->whereIn('status', GuestCallSeat::LIVE)
+                    ->update(['status' => GuestCallSeat::STATUS_LEFT, 'ended_at' => now(), 'updated_at' => now()]);
+                if ($changed === 0) {
+                    continue;
+                }
+                $total++;
+                $this->release($seat);
+            }
+            if ($stale->count() < $batch) {
                 break;
             }
         }
@@ -817,16 +895,18 @@ class GuestCalls
 
     /**
      * G10: a guest made an account (or signed in) during the call. The seat keeps its place and its
-     * call identity, so the media never drops; user_id is written and the link is recorded on the
-     * new account (attribution, through InviteService::consume).
+     * call identity, so the media never drops; user_id is written. Only a NEW account gets the link
+     * recorded on it (attribution, through InviteService::consume, G10). An existing account that
+     * signs in keeps the seat, and its inviter, the link's use count and the audit chain stay as
+     * they are.
      */
-    public function linkToUser(GuestCallSeat $seat, User $user): void
+    public function linkToUser(GuestCallSeat $seat, User $user, bool $newAccount): void
     {
         if ($seat->user_id !== null) {
             return;
         }
         $seat->forceFill(['user_id' => $user->getKey()])->save();
-        if ($seat->invite_id !== null && ($invite = Invite::query()->find($seat->invite_id)) !== null) {
+        if ($newAccount && $seat->invite_id !== null && ($invite = Invite::query()->find($seat->invite_id)) !== null) {
             rescue(fn () => app(InviteService::class)->consume($invite, $user), null, false);
         }
     }

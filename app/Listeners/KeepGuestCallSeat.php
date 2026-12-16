@@ -2,6 +2,7 @@
 
 namespace App\Listeners;
 
+use App\Models\GuestCallSeat;
 use App\Models\User;
 use App\Services\Rooms\GuestCalls;
 use App\Support\GuestCallSession;
@@ -18,6 +19,10 @@ use Throwable;
  * It listens on Registered and on Login: the sign-up page signs the new person in (Auth::login),
  * so a sign-up during the call reaches this listener through Login even where no Registered event
  * is sent. A failure here never stops a sign-up or a sign-in.
+ *
+ * Only a new account gets the link recorded on it (G10). An account counts as new when the event is
+ * Registered, when the account row was made in this request, or when it was made after the seat.
+ * An existing account that signs in during the call keeps the seat and nothing else changes.
  */
 class KeepGuestCallSeat
 {
@@ -36,9 +41,18 @@ class KeepGuestCallSeat
             if ($seat === null || ! $seat->isLive()) {
                 return;
             }
-            app(GuestCalls::class)->linkToUser($seat, $user);
+            app(GuestCalls::class)->linkToUser($seat, $user, self::isNewAccount($event, $user, $seat));
         } catch (Throwable $e) {
             report($e);
         }
+    }
+
+    private static function isNewAccount(Registered|Login $event, User $user, GuestCallSeat $seat): bool
+    {
+        if ($event instanceof Registered || $user->wasRecentlyCreated) {
+            return true;
+        }
+
+        return $user->created_at !== null && $seat->created_at !== null && $user->created_at->gte($seat->created_at);
     }
 }

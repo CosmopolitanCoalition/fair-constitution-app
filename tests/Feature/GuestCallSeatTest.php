@@ -189,6 +189,72 @@ class GuestCallSeatTest extends TestCase
         $this->actingAs($maker)->postJson('/rooms/guests/'.$this->seatOf('Ana')->id.'/admit')->assertOk();
     }
 
+    public function test_a_link_maker_removes_only_their_own_guests_and_never_stops_the_room(): void
+    {
+        $host = $this->person('Hana');
+        $maker = $this->person('Mia');
+        $room = $this->aRoom('legislature', [], [$host]);
+        $this->joinAs($this->codeOf($this->makeLink($host, $room)), 'HostGuest');
+        $this->newBrowser();
+        $this->joinAs($this->codeOf($this->makeLink($maker, $room)), 'MakerGuest');
+
+        $panel = $this->actingAs($maker)->getJson('/rooms/guests/panel?kind=legislature&id='.$room['id'])->assertOk()->json();
+        $this->assertTrue($panel['can_manage']);
+        $this->assertFalse($panel['can_stop']);
+        $this->assertSame(['MakerGuest'], array_column($panel['guests'], 'name'));
+
+        // The host stops new guests. The link maker can neither clear it nor set it.
+        $this->actingAs($host)->postJson('/rooms/guests/stop', ['kind' => 'legislature', 'id' => $room['id'], 'stopped' => true])->assertOk();
+        $this->actingAs($maker)->postJson('/rooms/guests/stop', ['kind' => 'legislature', 'id' => $room['id'], 'stopped' => false])->assertStatus(403);
+        $this->assertTrue($this->calls->stopped($room));
+        $this->assertTrue($this->actingAs($host)->getJson('/rooms/guests/panel?kind=legislature&id='.$room['id'])->json('can_stop'));
+
+        // 'Remove all' from the link maker reaches the guests of their own link only.
+        $this->actingAs($maker)->postJson('/rooms/guests/remove-all', ['kind' => 'legislature', 'id' => $room['id']])->assertOk()->assertJsonPath('removed', 1);
+        $this->assertSame(GuestCallSeat::STATUS_REMOVED, $this->seatOf('MakerGuest')->status);
+        $this->assertSame(GuestCallSeat::STATUS_ADMITTED, $this->seatOf('HostGuest')->status);
+
+        // The host removes every guest of the room.
+        $this->actingAs($host)->postJson('/rooms/guests/remove-all', ['kind' => 'legislature', 'id' => $room['id']])->assertOk()->assertJsonPath('removed', 1);
+        $this->assertSame(GuestCallSeat::STATUS_REMOVED, $this->seatOf('HostGuest')->status);
+    }
+
+    public function test_a_link_maker_still_removes_the_guests_of_a_link_that_ran_out(): void
+    {
+        $host = $this->person('Hana');
+        $maker = $this->person('Mia');
+        $room = $this->aRoom('legislature', [], [$host]);
+        $link = $this->makeLink($maker, $room);
+        $this->joinAs($this->codeOf($link), 'Ana');
+        Invite::query()->whereKey($link['id'])->update(['expires_at' => now()->subMinute()]);
+
+        $this->actingAs($maker)->postJson('/rooms/guests/remove-all', ['kind' => 'legislature', 'id' => $room['id']])->assertOk()->assertJsonPath('removed', 1);
+        $this->assertSame(GuestCallSeat::STATUS_REMOVED, $this->seatOf('Ana')->status);
+    }
+
+    public function test_the_owner_lists_and_removes_live_guest_seats_on_the_node_page(): void
+    {
+        $host = $this->person('Hana');
+        $room = $this->aRoom('court', [], [$host]);
+        $this->joinAs($this->codeOf($this->makeLink($host, $room)), 'Ana');
+        $owner = $this->person('Owen');
+        DB::table('users')->where('id', $owner->id)->update(['is_operator' => true]);
+
+        $this->actingAs($host)->getJson('/node/guest-calls')->assertStatus(403);
+        $list = $this->actingAs($owner->fresh())->getJson('/node/guest-calls')->assertOk()->json();
+        $this->assertSame(['Ana'], array_column($list['seats'], 'name'));
+        $this->assertSame($room['title'], $list['seats'][0]['room']['title']);
+        $this->assertFalse($list['more']);
+        $this->assertFalse($list['walk_in']);
+
+        $seat = $this->seatOf('Ana');
+        $this->actingAs($host)->postJson('/node/guest-calls/'.$seat->id.'/remove')->assertStatus(403);
+        $this->actingAs($owner->fresh())->postJson('/node/guest-calls/'.$seat->id.'/remove')->assertOk();
+        $this->assertSame(GuestCallSeat::STATUS_REMOVED, $seat->fresh()->status);
+        $this->assertContains(['remove', $room['matrix_room_id'], $seat->identity], $this->admin->calls);
+        $this->assertSame([], $this->actingAs($owner->fresh())->getJson('/node/guest-calls')->json('seats'));
+    }
+
     public function test_a_name_is_short_plain_and_holds_no_link(): void
     {
         $host = $this->person('Hana');
@@ -400,8 +466,26 @@ class GuestCallSeatTest extends TestCase
         $this->assertSame(GuestCallSeat::STATUS_ADMITTED, $this->seatOf('Fresh')->status);
         $this->assertSame(GuestCallSeat::STATUS_LEFT, $this->seatOf('Stale')->status);
         $this->assertSame(GuestCallSeat::STATUS_LEFT, $this->seatOf('Cancelled')->status);
+        // A pass is checked only at connect time, so each seat the sweep ends is also taken out of the call server.
+        $removed = array_values(array_filter($this->admin->calls, fn ($c) => $c[0] === 'remove'));
+        $this->assertEqualsCanonicalizing([$this->seatOf('Stale')->identity, $this->seatOf('Cancelled')->identity], array_column($removed, 2));
+        $this->assertNotContains($this->seatOf('Fresh')->identity, array_column($removed, 2));
 
         $this->artisan('guest-calls:sweep')->assertSuccessful();
+    }
+
+    public function test_the_sweep_keeps_its_record_when_the_call_server_fails(): void
+    {
+        $host = $this->person('Hana');
+        $room = $this->aRoom('legislature', [], [$host]);
+        $link = $this->makeLink($host, $room, '24h');
+        $this->joinAs($this->codeOf($link), 'Ana');
+        Invite::query()->whereKey($link['id'])->update(['expires_at' => now()->subMinute()]);
+        $this->admin->fail = true;
+
+        $this->assertSame(1, $this->calls->sweep());
+        $this->assertSame(GuestCallSeat::STATUS_LEFT, $this->seatOf('Ana')->status);
+        $this->assertSame([['remove', $room['matrix_room_id'], $this->seatOf('Ana')->identity]], $this->admin->calls);
     }
 
     public function test_a_seat_of_a_closed_meeting_ends_on_the_next_check(): void
