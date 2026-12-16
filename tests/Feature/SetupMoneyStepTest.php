@@ -264,7 +264,7 @@ class SetupMoneyStepTest extends TestCase
         $this->actingAs($ann)->postJson('/api/setup/step/S8.4a', ['open_wallet' => true])->assertOk()->assertJsonPath('next', '/setup/walk/S8.4a');
         $this->actingAs($ann)->postJson('/api/setup/step/S8.4a', ['open_wallet' => true])->assertOk();
         $this->assertSame(1, DB::table('economic_accounts')->count());
-        $this->assertSame('0.000000', (string) DB::table('economic_accounts')->value('balance'), 'opening a wallet issues no money');
+        $this->assertSame(0.0, (float) DB::table('economic_accounts')->value('balance'), 'opening a wallet issues no money');
         $this->assertTrue(app(WalletState::class)->read($ann)['open']);
         $this->assertSame('done', (new S8_4a)->probe($ann));
     }
