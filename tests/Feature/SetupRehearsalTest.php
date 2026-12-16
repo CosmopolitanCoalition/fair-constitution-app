@@ -200,13 +200,16 @@ class SetupRehearsalTest extends TestCase
     public function test_a_step_with_no_handler_shows_the_card(): void
     {
         $owner = $this->person(true);
-        $this->actingAs($owner)->get('/setup/rehearsal/S3.4')
+        // W-0779 built S3.4: the test reads the first step that still has no handler.
+        $id = $this->stepWithNoHandler();
+        $key = str_replace('.', '_', $id);
+        $this->actingAs($owner)->get('/setup/rehearsal/'.$id)
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Setup/Rehearsal', false)
                 ->missing('target')
-                ->where('card.id', 'S3.4')
-                ->where('card.title_key', 'c_setupflow.S3_4_title')
-                ->where('card.text_key', 'c_setupflow.S3_4_sees')
+                ->where('card.id', $id)
+                ->where('card.title_key', 'c_setupflow.'.$key.'_title')
+                ->where('card.text_key', 'c_setupflow.'.$key.'_sees')
                 ->where('card.mark', 'not_built')
                 ->where('card.terminal', false));
 
@@ -244,11 +247,22 @@ class SetupRehearsalTest extends TestCase
         $this->actingAs($owner)->postJson('/api/setup/rehearsal/check/S1.3', ['name' => 'Sam'])
             ->assertOk()
             ->assertExactJson(['ok' => true, 'rehearsal' => true]);
-        $this->actingAs($owner)->postJson('/api/setup/rehearsal/check/S3.4', ['name' => 'Sam'])->assertNotFound();
+        $this->actingAs($owner)->postJson('/api/setup/rehearsal/check/'.$this->stepWithNoHandler(), ['name' => 'Sam'])->assertNotFound();
         $this->collect = false;
 
         $this->assertSame(0, $fake->saves);
         $this->assertSame(0, $fake->propsCalls);
         $this->assertSame([], $this->writes);
+    }
+
+    /** The first step in the order of the list that is not a terminal step and has no handler. */
+    private function stepWithNoHandler(): string
+    {
+        foreach (SetupSteps::all() as $id => $row) {
+            if (SetupSteps::handler($id) === null && ($row['terminal'] ?? false) !== true) {
+                return $id;
+            }
+        }
+        $this->markTestSkipped('Every step has a handler.');
     }
 }
