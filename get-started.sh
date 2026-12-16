@@ -1195,6 +1195,16 @@ if [ "$NEED_SCHEMA" = "1" ]; then
   docker compose up -d matrix mas >/dev/null 2>&1 || true
 fi
 
+# A copy of the code that was updated outside this script (git pull, fleet control) can hold
+# database changes too. Applying them is safe to repeat: with none pending it does nothing.
+if [ "${NEED_SCHEMA:-0}" != "1" ] && [ "$UPDATED" != "1" ]; then
+  if docker compose exec -T app php artisan migrate:status 2>/dev/null | grep -q 'Pending'; then
+    say "Applying new database changes..."
+    docker compose exec -T app php artisan migrate --force || say "  Migration failed - run:  docker compose exec app php artisan migrate --force   once the app is up."
+    docker compose restart horizon scheduler >/dev/null 2>&1 || true
+  fi
+fi
+
 # Apply a downloaded update inside the running app: database migrations, a
 # fresh interface build, and a worker restart so queued jobs load the new code.
 if [ "$UPDATED" = "1" ]; then
