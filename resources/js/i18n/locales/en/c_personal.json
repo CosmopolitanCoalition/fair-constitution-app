@@ -9819,5 +9819,12 @@
   "lrn_node_kind_s2_detail": "The box syncs by itself. To sync at once, select Sync now.",
   "lrn_node_kind_s3_do": "Choose where speech becomes text.",
   "lrn_node_kind_s3_detail": "Under Where speech becomes text, choose Automatic, On this box or On my main node.",
-  "lrn_node_kind_not": "You cannot host a community on a satellite node. To see what each node does, open Mesh health."
+  "lrn_node_kind_not": "You cannot host a community on a satellite node. To see what each node does, open Mesh health.",
+  "srh_title": "Rehearse setup",
+  "srh_exit": "Exit rehearsal",
+  "srh_note": "Rehearsal. Nothing is saved.",
+  "lrn_setup_rehearsal_learn": "This page walks every step of the setup of a box with sample answers. Nothing you do here is saved. Only the box owner can open it.",
+  "lrn_setup_rehearsal_s1_do": "Select Exit rehearsal when you are done.",
+  "lrn_setup_rehearsal_s1_detail": "Exit rehearsal opens Settings. Your box stays as it was.",
+  "lrn_setup_rehearsal_not": "You cannot change the real setup of your box here. To change a real value, open Settings."
 }

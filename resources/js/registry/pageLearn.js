@@ -102,6 +102,7 @@ export const PAGE_LEARN = {
     'display-home': { controls: ['c_personal.scp_launcher_title', 'c_personal.scp_group_add', 'c_personal.scp_alert_full'], go: ['settings-tools', 'settings-interfaces'], guide: 'assistant-tv' },
     'display-guest': { controls: ['c_personal.gst_ask_send', 'c_personal.gst_leave'], go: ['display-picker'], guide: 'assistant-tv' },
     'broadcast-send': { controls: ['c_personal.pbr_start', 'c_personal.pbr_paste_title', 'c_personal.pbr_running_title'], go: ['workspace-services'] },
+    'setup-rehearsal': { controls: ['c_personal.srh_exit'], go: ['settings-home'] },
     'device-pair': { controls: ['c_personal.dvs_pair_step_2', 'c_personal.dvs_pair_step_3', 'c_personal.dvs_pair_again'], go: ['settings-interfaces'], guide: 'assistant-tv' },
     'device-car': { controls: ['c_personal.dvs_car_lead', 'c_personal.dvs_car_send'], go: ['settings-interfaces'], guide: 'assistant-app' },
     'settings-notifier': { controls: ['c_personal.ntf_save', 'c_personal.ntf_presence_mark_home', 'c_personal.ntf_record_refresh'], go: ['settings-watches', 'settings-notifications'] },

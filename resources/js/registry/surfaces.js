@@ -341,6 +341,8 @@ const PAGE_ROWS = [
     { id: 'setup-bootstrap', label: 'Set up this node', icon: 'sliders', href: '/setup/bootstrap', area: 'node', labelKey: 'c_personal.prg_setup_bootstrap', sitemap: false },
     { id: 'setup-flow', label: 'Set up the map: places first, then districts', icon: 'sliders', href: '/setup/flow', area: 'node', labelKey: 'c_personal.sfl_title', sitemap: false },
     { id: 'setup-personal', label: 'First run for one person', icon: 'user', href: '/setup/personal', area: 'node', labelKey: 'c_personal.prg_setup_personal', sitemap: false },
+    /* Setup flow wave V1 (W-0767): walk every setup step with sample answers. Nothing is saved. */
+    { id: 'setup-rehearsal', label: 'Rehearse setup', icon: 'sliders', href: '/setup/rehearsal', area: 'node', labelKey: 'c_personal.srh_title', sitemap: false },
     { id: 'operator-login', label: 'Operator sign-in', icon: 'lock', href: '/operator/login', area: 'node', labelKey: 'c_personal.prg_operator_login', sitemap: false },
     { id: 'operator-home', label: 'Host overview', icon: 'sliders', href: '/operator', area: 'node', contract: 'operator/operator-home.html' },
     { id: 'operator-roles', label: 'Roles & channels', icon: 'users', href: '/operator/roles', area: 'node', contract: 'operator/roles.html' },
