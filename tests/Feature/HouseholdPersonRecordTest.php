@@ -264,7 +264,7 @@ class HouseholdPersonRecordTest extends TestCase
         $this->assertSame('active', $this->member($hid, $robin)->status);
     }
 
-    public function test_the_box_owner_joins_a_record_to_an_account(): void
+    public function test_the_box_owner_offers_a_record_and_the_person_accepts_before_joining(): void
     {
         $owner = $this->user('owner@example.test', true);
         [$hid, $rid] = $this->addChild($owner);
@@ -272,15 +272,41 @@ class HouseholdPersonRecordTest extends TestCase
         [$hid2, $rid2] = $this->addChild($head, 'Sam');
         $robin = $this->user('robin@example.test');
 
-        // Only the box owner joins a record to an account.
+        // Only the box owner offers a record to an account.
         $this->actingAs($head)->postJson("/household/$hid2/people/$rid2/claim", ['email' => $robin->email])->assertForbidden();
+        // The box owner offers only in a household the box owner is the head of.
+        $this->actingAs($owner)->postJson("/household/$hid2/people/$rid2/claim", ['email' => $robin->email])->assertStatus(422);
+        $this->assertSame('unclaimed', HouseholdPersonRecord::query()->findOrFail($rid2)->status);
+        $this->assertNull($this->member($hid2, $robin));
         $this->actingAs($owner)->postJson("/household/$hid/people/$rid/claim", ['email' => 'nobody@example.test'])->assertStatus(422);
         $this->actingAs($owner)->postJson("/household/$hid/people/$rid/claim", ['email' => $robin->email])->assertOk();
 
+        // The account is invited, not joined. The record waits for the person's answer.
         $record = HouseholdPersonRecord::query()->findOrFail($rid);
+        $this->assertSame(HouseholdPersonRecord::STATUS_OFFERED, $record->status);
+        $this->assertSame($robin->id, $record->claimed_user_id);
+        $this->assertNull($record->claimed_at);
+        $this->assertSame('invited', $this->member($hid, $robin)->status);
+        $this->assertNull(app(Households::class)->membership($robin->id, $hid));
+        // An offered record is not offered twice.
+        $this->actingAs($owner)->postJson("/household/$hid/people/$rid/claim", ['email' => $robin->email])->assertStatus(422);
+
+        // The person refuses: no membership, and the record is open again.
+        $this->assertTrue(app(Households::class)->respond($robin->id, $hid, false));
+        $this->assertSame('left', $this->member($hid, $robin)->status);
+        $record->refresh();
+        $this->assertSame('unclaimed', $record->status);
+        $this->assertNull($record->claimed_user_id);
+
+        // Offered again, the person accepts: the record becomes the account with the record's role.
+        $this->actingAs($owner)->postJson("/household/$hid/people/$rid/claim", ['email' => $robin->email])->assertOk();
+        $this->assertTrue(app(Households::class)->respond($robin->id, $hid, true));
+        $record->refresh();
         $this->assertSame('claimed', $record->status);
         $this->assertSame($robin->id, $record->claimed_user_id);
         $this->assertSame($owner->id, $record->claimed_by);
+        $this->assertNotNull($record->claimed_at);
+        $this->assertSame('active', $this->member($hid, $robin)->status);
         $this->assertSame('child', $this->member($hid, $robin)->role);
         // A claimed record is not claimed twice.
         $this->actingAs($owner)->postJson("/household/$hid/people/$rid/claim", ['email' => $robin->email])->assertStatus(422);

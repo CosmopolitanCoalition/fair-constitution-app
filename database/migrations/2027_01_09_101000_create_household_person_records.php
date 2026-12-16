@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Schema;
  * attach to an account with confirmed residency, and a record has no account.
  *
  * The record is claimed later: by the person through a one-time link from the head
- * (claim_invite_id, a row in invites), or by the box owner, who joins it to an account. A claimed
+ * (claim_invite_id, a row in invites), or by an account the box owner offers it to, once that
+ * person accepts the invitation (status 'offered' until then). A claimed
  * record is kept as history: status 'claimed', the account, the time and who claimed it.
  */
 return new class extends Migration
@@ -28,7 +29,7 @@ return new class extends Migration
             $t->string('role', 8)->default('child'); // adult | child | guest
             $t->string('relationship', 60)->nullable();
             $t->boolean('is_minor')->default(true);
-            $t->string('status', 10)->default('unclaimed'); // unclaimed | claimed | removed
+            $t->string('status', 10)->default('unclaimed'); // unclaimed | offered | claimed | removed
             $t->uuid('created_by');
             $t->uuid('claim_invite_id')->nullable(); // the open claim link, a row in invites
             $t->uuid('claimed_user_id')->nullable();

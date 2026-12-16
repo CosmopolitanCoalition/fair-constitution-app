@@ -58,8 +58,28 @@ Route::get('/setup/people/join', function (Request $request) {
 
 // S9.11: the address the QR hand-off card shows ('Continue on another device'). It starts with the
 // box address (BoxAddress), never the address the page was opened at when a better one is known.
+// The second device has its own session. So the address carries the destination this visitor is
+// headed to (through /continue), and the card is not offered for a sign-up the second device
+// cannot make: a box that takes no sign-up, or one that takes it by invite only, and a visitor who
+// came through an invite link (the link is not shown again, and a one-time link would be used up).
 Route::get('/api/setup/people/handoff', function (Request $request) {
-    $to = ['register' => '/register', 'login' => '/login', 'finish' => HomePage::PATH][(string) $request->query('to', 'register')] ?? '/register';
+    $kind = (string) $request->query('to', 'register');
+    $to = ['register' => '/register', 'login' => '/login', 'finish' => HomePage::PATH][$kind] ?? '/register';
+    $signUp = $to === '/register';
+    if ($signUp) {
+        $pending = $request->session()->get('pending_invite');
+        if ((string) config('cga.registration', 'open') !== 'open' || (is_string($pending) && $pending !== '')) {
+            return response()->json(['url' => null, 'note' => null]);
+        }
+    }
+    $intended = $request->session()->get('url.intended');
+    // The same-origin rule of /continue: an app path only, never another host.
+    $sameOrigin = is_string($intended) && str_starts_with($intended, '/') && ! str_starts_with($intended, '//')
+        && ! str_contains($intended, '\\') && ! str_contains($intended, '..')
+        && parse_url($intended, PHP_URL_HOST) === null && parse_url($intended, PHP_URL_SCHEME) === null;
+    if ($sameOrigin && $to !== HomePage::PATH) {
+        $to = '/continue?'.http_build_query(['to' => $intended] + ($signUp ? [] : ['mode' => 'login']));
+    }
 
     return response()->json(['url' => BoxAddress::link($to, $request), 'note' => BoxAddress::note($request)]);
 })->middleware('throttle:60,1,spp-handoff')->name('setup.people.handoff');

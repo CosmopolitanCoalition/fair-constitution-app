@@ -17,7 +17,7 @@ class HouseholdController extends Controller
 
     public function show(Request $r)
     {
-        // Lane people (W-0789): the box owner joins a person record to an account; the page shows that control to the box owner only.
+        // Lane people (W-0789): the box owner offers a person record to an account; the page shows that control to the box owner only.
         return Inertia::render('Personal/Household', $this->households->view((string) $r->user()->id) + ['box_owner' => DisplaySession::operator($r)]);
     }
 
@@ -160,7 +160,7 @@ class HouseholdController extends Controller
             'note' => \App\Services\Node\BoxAddress::note($r), 'days' => Households::CLAIM_DAYS]]);
     }
 
-    /** W-0789: the box owner joins a person record to an account that exists on this box. */
+    /** W-0789: the box owner, as head of the household, offers a person record to an account on this box. The person accepts on /household. */
     public function claimForAccount(Request $r, string $id, string $record)
     {
         abort_unless(DisplaySession::operator($r), 403);

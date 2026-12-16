@@ -110,7 +110,9 @@ const handoffNoteKey = (n) => (n === 'lan' ? 'c_boxaddress.note_lan' : n === 'lo
 onMounted(async () => {
     try {
         const r = await fetch('/api/setup/people/handoff?to=register', { headers: { Accept: 'application/json' } });
-        handoff.value = r.ok ? await r.json() : null;
+        const body = r.ok ? await r.json() : null;
+        // No address when the second device could not sign up here (invite-only box, or a visitor who came by an invite link).
+        handoff.value = body && body.url ? body : null;
     } catch {
         handoff.value = null;
     }

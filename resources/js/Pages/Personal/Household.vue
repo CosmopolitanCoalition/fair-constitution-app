@@ -36,7 +36,7 @@ const allHouseholdsHref = pageHref('household');
 const shownHouseholds = () => (focusId ? (state.value.households || []).filter(h => h.id === focusId) : state.value.households);
 
 const props = defineProps({ home_id: String, households: Array, invitations: Array, rules: Array, relationships: Array, home_choice: { type: Object, default: null },
-    // Lane people (W-0789): the box owner joins a person record to an account.
+    // Lane people (W-0789): the box owner offers a person record to an account. The person accepts on /household.
     box_owner: { type: Boolean, default: false } });
 const { t, te } = useI18n(); // relationship-roles lane (W-0492): te reads whether a word has a label
 // Lane address (W-0777): the note code the server sends beside a link, as a text key. Empty when no note.
@@ -214,6 +214,7 @@ const setShown = (h, step, shown) => call(`/${h.id}/setup-shown`, 'POST', { step
                     <li v-for="p in h.people" :key="p.id">
                         <p><strong>{{ p.name }}</strong> <span class="muted">· {{ t(`c_setuppeople.hp_role_${p.role}`) }}<template v-if="p.relationship"> · {{ relName(p.relationship) }}</template></span>
                             <span v-if="p.status === 'claimed'" class="settings-pill">{{ t('c_setuppeople.hp_claimed', { name: p.claimed_name || '' }) }}</span>
+                            <span v-else-if="p.status === 'offered'" class="settings-pill">{{ t('c_setuppeople.hp_offered', { name: p.claimed_name || '' }) }}</span>
                             <span v-else-if="p.has_link" class="settings-pill">{{ t('c_setuppeople.hp_link_open') }}</span></p>
                         <template v-if="p.status === 'unclaimed'">
                             <div v-if="h.my_role === 'head'" class="cluster">
@@ -228,7 +229,7 @@ const setShown = (h, step, shown) => call(`/${h.id}/setup-shown`, 'POST', { step
                                     <QrCode :value="claim.url" :show-text="false" :label="t('c_setuppeople.hp_link_qr')" />
                                 </details>
                             </template>
-                            <form v-if="box_owner" class="cluster" @submit.prevent="ownerClaim(h, p)">
+                            <form v-if="box_owner && h.my_role === 'head'" class="cluster" @submit.prevent="ownerClaim(h, p)">
                                 <Field :label="t('c_setuppeople.hp_owner_email')" :hint="t('c_setuppeople.hp_owner_note')"><template #control="{ id }"><input :id="id" v-model="ownerEmail[p.id]" type="email" required maxlength="255" autocomplete="off" class="field-input"></template></Field>
                                 <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_setuppeople.hp_owner_claim') }}</Btn>
                             </form>
