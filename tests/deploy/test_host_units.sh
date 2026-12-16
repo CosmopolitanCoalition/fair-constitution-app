@@ -27,6 +27,9 @@
 #                           no .env, call no docker and print the units.
 #  (11) light install       the light path offers the two services after the light installer ends;
 #                           a failed light install offers nothing and keeps its exit code.
+#  (12) a later run         restarts the program runner when the code changed (the commit differs
+#                           from CGA_HOST_RUNNER_CODE) or its unit text changed; never when nothing
+#                           changed. enable --now alone left a running runner on the old code.
 #
 # Run from the repo:  bash tests/deploy/test_host_units.sh
 #
@@ -56,6 +59,7 @@ make_workspace() {
   cp "$REPO/config/horizon.php" "$ws/config/horizon.php"
   cp "$REPO/routes/console.php" "$ws/routes/console.php"
   cp "$REPO/scripts/install/setup_text.env" "$ws/scripts/install/setup_text.env"
+  cp "$REPO/scripts/install/light_lib.sh" "$ws/scripts/install/light_lib.sh"
   cp "$REPO/device-control/statecraft-device.service" "$ws/device-control/statecraft-device.service"
   : > "$ws/scripts/ops/bundle_supervisor.py"
   printf 'APP_KEY=   # run: php artisan key:generate\nDB_PASSWORD=   # chosen per box\nCGA_LAN_URL=\n' > "$ws/.env.example"
@@ -71,7 +75,7 @@ make_workspace() {
   cat > "$ws/bin/git" <<'STUB'
 #!/usr/bin/env bash
 echo "$*" >> "$STUB_LOG"
-case "$1" in rev-parse) echo deadbeef;; esac
+case "$1" in rev-parse) echo "${STUB_HEAD:-deadbeef}";; esac
 exit 0
 STUB
   cat > "$ws/bin/docker" <<'STUB'
@@ -141,7 +145,7 @@ run_case() {
   [[ "${1:-}" == "--" ]] && shift
   : > "$ws/stub.log"
   ( cd "$ws" && env CGA_SYSTEM_CHANGES=yes "${envs[@]}" PATH="$ws/bin:$PATH" HOME="$ws/home" XDG_CONFIG_HOME="$ws/home/.config" \
-      STUB_LOG="$ws/stub.log" STUB_UNITS="$ws/units" \
+      STUB_LOG="$ws/stub.log" STUB_UNITS="$ws/units" CGA_SYSTEMD_DIR="$ws/units" \
       bash "$ws/get-started.sh" --no-pull --no-boot-unit "$@" > "$ws/out.log" 2>&1 < /dev/null )
   echo $?
 }
@@ -195,6 +199,20 @@ assert_eq       "the same runner unit text"                "$(cat "$WS/units/cga
 assert_eq       "APP_KEY is kept"                          "$(grep -E '^APP_KEY=' "$WS/.env" | tail -1 | cut -d= -f2-)" "$FIRST_KEY"
 assert_eq       "DB_PASSWORD is kept"                      "$(grep -E '^DB_PASSWORD=' "$WS/.env" | tail -1 | cut -d= -f2-)" "$FIRST_DBP"
 assert_eq       "still one CGA_LAN_URL line"               "$(grep -c '^CGA_LAN_URL=' "$WS/.env")" "1"
+assert_absent   "no restart when nothing changed"          "$WS/stub.log" "systemctl restart cga-bundle-supervisor.service"
+assert_contains "the code of the runner is recorded"       "$WS/.env" "CGA_HOST_RUNNER_CODE=deadbeef"
+echo "== (12) a later run restarts the program runner when the code or its unit changed =="
+RC="$(run_case "$WS" STUB_HEAD=cafe0001 --)"
+assert_eq       "new code: exit 0"                         "$RC" "0"
+assert_contains "new code: the runner is restarted"        "$WS/stub.log" "systemctl restart cga-bundle-supervisor.service"
+assert_contains "new code: the person is told"             "$WS/out.log" "The program runner was restarted with the new code"
+assert_contains "new code: the new code is recorded"       "$WS/.env" "CGA_HOST_RUNNER_CODE=cafe0001"
+RC="$(run_case "$WS" STUB_HEAD=cafe0001 --)"
+assert_absent   "same code again: no restart"              "$WS/stub.log" "systemctl restart cga-bundle-supervisor.service"
+printf '# an older unit text\n' >> "$WS/units/cga-bundle-supervisor.service"
+RC="$(run_case "$WS" STUB_HEAD=cafe0001 --)"
+assert_contains "changed unit file: the runner is restarted" "$WS/stub.log" "systemctl restart cga-bundle-supervisor.service"
+assert_eq       "changed unit file: the unit text is written again" "$(cat "$WS/units/cga-bundle-supervisor.service")" "$(cat "$WS/runner.first")"
 rm -rf "$WS"
 
 echo "== (3) no desktop session: the device control waits =="

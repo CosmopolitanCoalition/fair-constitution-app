@@ -15,6 +15,7 @@
 #   ./get-started.sh                (first run, or normal start)
 #   ./get-started.sh --reconfigure  (accepted for older guides; the map-data question is gone)
 #   ./get-started.sh --rederive     (re-measure the host and rewrite the derived sizes; never updates code)
+#   ./get-started.sh --show-memory  (print the memory plan of this computer as one table; change nothing)
 #   ./get-started.sh --no-pull      (start without checking for a code update)
 #   ./get-started.sh --boot         (the boot check: when the host's RAM or cores changed, re-derive
 #                                    the sizes and recreate the running services; never updates code)
@@ -59,6 +60,7 @@ NO_PULL="${CGA_NO_PULL:-0}"
 NO_HOST_UNITS="${CGA_NO_HOST_UNITS:-0}"
 HOST_UNITS=""
 INSTALL_KIND=""; DRY_RUN=0
+SHOW_MEM=0
 for a in "$@"; do
   case "$a" in
     --reconfigure) RECONFIGURE=1 ;;
@@ -73,6 +75,7 @@ for a in "$@"; do
     --dry-run)     DRY_RUN=1 ;;            # light-install lane
     --no-host-units)    NO_HOST_UNITS=1 ;;  # setup flow W-0771
     --print-host-units) HOST_UNITS=print ;; # setup flow W-0771
+    --show-memory) SHOW_MEM=1 ;;            # setup flow wave V2: print the memory plan, change nothing
   esac
 done
 
@@ -84,22 +87,32 @@ fail() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 # check runs before the code is downloaded, so each fallback stays here, equal to the file text
 # (tests/Feature/SetupInstallerTextTest.php checks that). {URL}, {LAN_URL} and {APP_DIR} are
 # filled in from the variables of the same names.
+# The file is read once into TXT_CACHE (txt_load, again after the code folder is found), so a line
+# costs no extra program start.
+TXT_CACHE=""
+txt_load() {
+  local f="${APP_DIR:-.}/scripts/install/setup_text.env"
+  if [ -f "$f" ]; then TXT_CACHE=$'\n'"$(tr -d '\r' < "$f")"$'\n'; fi
+  return 0
+}
 txt() {
-  local key="$1" text="$2" file line
-  file="${APP_DIR:-.}/scripts/install/setup_text.env"
-  if [ -f "$file" ]; then
-    line="$(grep -m1 -E "^$key=" "$file" 2>/dev/null | tr -d '\r' || true)"
-    [ -n "$line" ] && text="${line#*=}"
-  fi
-  text="$(fill_in "$text" '{URL}' "${URL:-}")"
-  text="$(fill_in "$text" '{LAN_URL}' "${LAN_URL:-}")"
-  text="$(fill_in "$text" '{APP_DIR}' "${APP_DIR:-}")"
+  local key="$1" text="$2" rest
+  shift 2
+  [ -n "$TXT_CACHE" ] || txt_load
+  case "$TXT_CACHE" in
+    *$'\n'"$key="*) rest="${TXT_CACHE#*$'\n'"$key"=}"; text="${rest%%$'\n'*}" ;;
+  esac
+  fill_in_v "$text" '{URL}' "${URL:-}"; text="$REPLY"
+  fill_in_v "$text" '{LAN_URL}' "${LAN_URL:-}"; text="$REPLY"
+  fill_in_v "$text" '{APP_DIR}' "${APP_DIR:-}"; text="$REPLY"
+  # More words in braces: txt KEY "fallback" '{NAME}' value ...
+  while [ "$#" -ge 2 ]; do fill_in_v "$text" "$1" "$2"; text="$REPLY"; shift 2; done
   printf '%s' "$text"
 }
-# fill_in TEXT NAME VALUE prints TEXT with every NAME replaced by VALUE. It does not use the
-# ${text//NAME/VALUE} form: bash 3.2 (macOS) prints the quote marks of a quoted VALUE, and
-# bash 5.2 reads an & in an unquoted VALUE as the matched text.
-fill_in() {
+# fill_in TEXT NAME VALUE prints TEXT with every NAME replaced by VALUE (fill_in_v puts it in
+# REPLY). It does not use the ${text//NAME/VALUE} form: bash 3.2 (macOS) prints the quote marks
+# of a quoted VALUE, and bash 5.2 reads an & in an unquoted VALUE as the matched text.
+fill_in_v() {
   local rest="$1" name="$2" value="$3" out="" head
   while :; do
     case "$rest" in *"$name"*) ;; *) break ;; esac
@@ -107,8 +120,13 @@ fill_in() {
     rest=${rest#*"$name"}
     out=$out$head$value
   done
-  printf '%s' "$out$rest"
+  REPLY="$out$rest"
 }
+fill_in() {
+  fill_in_v "$@"
+  printf '%s' "$REPLY"
+}
+txt_load
 
 # Read a line from the TERMINAL (not stdin, which can be a pipe). Echoes $2
 # default when there's no tty (automation). Usage:
@@ -307,6 +325,595 @@ if [ "$BOOT_UNIT" = "print" ] || [ "$HOST_UNITS" = "print" ]; then
   exit 0
 fi
 
+# Host-derived memory posture (operator ruling 2026-08-02: never hard-code
+# what the hardware can answer — this stack must scale from a Raspberry Pi
+# to big iron). Measure host RAM once and write the container caps + PG
+# tuning into .env; docker-compose.yml consumes them with safe fallbacks.
+# WRITE-IF-ABSENT: an operator's hand-set value is never clobbered.
+# mem_facts prints what the database holds and what the box must do, one KEY=VALUE line each,
+# or nothing when the database cannot be asked. One psql call, each query small and bounded
+# (an EXISTS, a count over the small run tables, the size the server keeps for each database),
+# under a statement timeout. A table or column that a box does not have yet gives no line:
+# psql goes on to the next query.
+mem_facts() {
+  local u d
+  u="$(get_env DB_USERNAME | sed 's/#.*//' | tr -d '[:space:]')"; [ -n "$u" ] || u=fc_user
+  d="$(get_env DB_DATABASE | sed 's/#.*//' | tr -d '[:space:]')"; [ -n "$d" ] || d=fair_constitution
+  docker compose exec -T postgres psql -X -q -t -A -U "$u" -d "$d" \
+    -c "SET statement_timeout = '15s'" \
+    -c "SELECT 'db=ok'" \
+    -c "SELECT 'db_mb=' || (pg_database_size(current_database()) / 1048576)" \
+    -c "SELECT 'map_rows=' || (EXISTS (SELECT 1 FROM jurisdictions))::int" \
+    -c "SELECT 'map_accepted=' || (count(*) > 0)::int FROM instance_settings WHERE map_accepted_at IS NOT NULL" \
+    -c "SELECT 'geodata_work=' || count(*) FROM geodata_runs WHERE status = 'running'" \
+    -c "SELECT 'mapping_work=' || count(*) FROM autoscale_runs WHERE status IN ('queued', 'sizing', 'mapping')" \
+    -c "SELECT 'node_kind=' || coalesce(max(node_kind), '') FROM instance_settings" \
+    -c "SELECT 'joined=' || (count(*) > 0)::int FROM instance_settings WHERE mirror_of_server_id IS NOT NULL" \
+    2>/dev/null || true
+}
+# raw_map_files: the map-data folder holds the public source files the map builder reads.
+raw_map_files() {
+  local p
+  p="$(get_env ARCHIVE_PATH | sed 's/#.*//' | tr -d '"')"
+  [ -n "$p" ] || return 1
+  [ -d "$p/geoBoundaries_repo" ] || [ -d "$p/worldpop_100m_latest" ]
+}
+# mem_svc_label SERVICE: the plain name of a part of the app, from setup_text.env.
+mem_svc_label() {
+  case "$1" in
+    postgres)    txt S0_1_mem_svc_postgres "database" ;;
+    horizon)     txt S0_1_mem_svc_horizon "background jobs" ;;
+    app)         txt S0_1_mem_svc_app "web app" ;;
+    vite)        txt S0_1_mem_svc_vite "interface dev server" ;;
+    etl)         txt S0_1_mem_svc_etl "map builder" ;;
+    redis_cache) txt S0_1_mem_svc_redis_cache "cache" ;;
+    redis_queue) txt S0_1_mem_svc_redis_queue "job queue" ;;
+    matrix)      txt S0_1_mem_svc_matrix "chat" ;;
+    scheduler)   txt S0_1_mem_svc_scheduler "clock" ;;
+    mas)         txt S0_1_mem_svc_mas "sign-in service" ;;
+    nginx)       txt S0_1_mem_svc_nginx "web server" ;;
+    livekit)     txt S0_1_mem_svc_livekit "calls" ;;
+    edge)        txt S0_1_mem_svc_edge "public address" ;;
+    *)           printf '%s' "$1" ;;
+  esac
+}
+# mem_env_key VARIABLE: the .env key that holds the cap of an allocator variable.
+mem_env_key() {
+  case "$1" in
+    pg_mb) REPLY=POSTGRES_MEM_LIMIT ;;  mem_etl) REPLY=ETL_MEM_LIMIT ;;
+    rc_mb) REPLY=MEM_REDIS_CACHE ;;     rq_mb) REPLY=MEM_REDIS_QUEUE ;;
+    mem_horizon) REPLY=MEM_HORIZON ;;   mem_app) REPLY=MEM_APP ;;     mem_vite) REPLY=MEM_VITE ;;
+    mem_matrix) REPLY=MEM_MATRIX ;;     mem_scheduler) REPLY=MEM_SCHEDULER ;;
+    mem_mas) REPLY=MEM_MAS ;;           mem_nginx) REPLY=MEM_NGINX ;;
+    mem_livekit) REPLY=MEM_LIVEKIT ;;   mem_edge) REPLY=MEM_EDGE ;;
+    *) REPLY="$1" ;;
+  esac
+}
+# print_memory_table: one table of the memory plan, with the reason for the profile. The words
+# come from setup_text.env. Run it on a box without changing anything:  ./get-started.sh --show-memory
+print_memory_table() {
+  local i s label now note why envtext rest
+  envtext=$'\n'"$(cat .env 2>/dev/null | tr -d '\r')"$'\n'
+  say "      $(txt S0_1_mem_title "Memory plan in MB. Budget {BUDGET} of {HOST}. Profile: {PROFILE}." '{BUDGET}' "$budget_mb" '{HOST}' "$total_mb" '{PROFILE}' "$profile")"
+  case "$profile_why" in
+    public)       why="$(txt S0_1_mem_why_public "This box has a public address, so it serves people. The database comes first, also while map work runs.")" ;;
+    pin)          why="$(txt S0_1_mem_why_pin "The profile is set by hand (CGA_MEM_PROFILE). It is kept.")" ;;
+    geodata_work) why="$(txt S0_1_mem_why_geodata_work "Map data is being built from the public sources, so the map builder comes first.")" ;;
+    mapping_work) why="$(txt S0_1_mem_why_mapping_work "District maps are being drawn, so the background jobs come first.")" ;;
+    satellite)    why="$(txt S0_1_mem_why_satellite "This box is a satellite of another node. It serves people, so the database comes first.")" ;;
+    joined)       why="$(txt S0_1_mem_why_joined "This box keeps a copy of another node. It serves people, so the database comes first.")" ;;
+    map_loaded)   why="$(txt S0_1_mem_why_map_loaded "The map data is loaded and no map work is waiting, so the database comes first.")" ;;
+    raw_files)    why="$(txt S0_1_mem_why_raw_files "The map source files are on this box and the map is not loaded yet, so the map builder comes first.")" ;;
+    empty)        why="$(txt S0_1_mem_why_empty "The map is not loaded yet and no map work is waiting. The box serves people first.")" ;;
+    kept)         why="$(txt S0_1_mem_why_kept "The database did not answer. The profile of the last check is kept.")" ;;
+    *)            why="" ;;
+  esac
+  [ -n "$why" ] && say "      $why"
+  [ "$provisional" = "1" ] && say "      $(txt S0_1_mem_provisional "The database did not answer, so this profile is provisional. The next run of ./get-started.sh checks again.")"
+  if [ "$profile" = "open" ]; then
+    say "      $(txt S0_1_mem_open "The open profile has no caps: the database gets 60 percent of the host and the other parts are not limited.")"
+    return 0
+  fi
+  say "$(printf '      %-22s %7s %7s %7s  %s' "$(txt S0_1_mem_col_part "part")" "$(txt S0_1_mem_col_floor "floor")" "$(txt S0_1_mem_col_need "need")" "$(txt S0_1_mem_col_cap "cap")" "$(txt S0_1_mem_col_env "in .env")")"
+  i=0
+  while [ "$i" -lt "${#A_SVC[@]}" ]; do
+    label="$(mem_svc_label "${A_SVC[i]}")"
+    mem_env_key "${A_VAR[i]}"; now=""
+    case "$envtext" in *$'\n'"$REPLY="*) rest="${envtext##*$'\n'"$REPLY"=}"; now="${rest%%$'\n'*}" ;; esac
+    note=""
+    [ "${A_CAP[i]}" -lt "${A_NEED[i]}" ] && note="  $(txt S0_1_mem_below "below its need")"
+    say "$(printf '      %-22s %7s %7s %7s  %s%s' "$label" "${A_FLOOR[i]}" "${A_NEED[i]}" "${A_CAP[i]}" "${now:--}" "$note")"
+    i=$(( i + 1 ))
+  done
+  case "${mem_regime:-}" in
+    fits)  say "      $(txt S0_1_mem_fits "Every part gets its full share.")" ;;
+    needs) say "      $(txt S0_1_mem_needs "Every part gets its need. The rest is shared by the profile.")" ;;
+    order)
+      s=""; for i in $mem_served; do s="${s:+$s, }$(mem_svc_label "$i")"; done
+      say "      $(txt S0_1_mem_order "The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. The other parts share what is left. A computer with {MIN} MB holds every need." '{NEED}' "$sum_need" '{ORDER}' "${s:--}" '{MIN}' "$(( sum_need * 100 / budget_pct + 1 ))")" ;;
+  esac
+}
+
+configure_host_memory() {
+  # Docker's OWN memory ceiling is the truthful host: on native Linux (a
+  # Pi, a server) it equals machine RAM; on Docker Desktop it is the VM's
+  # allocation — sizing against raw machine RAM there would over-commit
+  # the VM and resurrect the mutual postgres/etl OOM.
+  total_mb=$(( $(docker info --format '{{.MemTotal}}' 2>/dev/null || echo 0) / 1048576 ))
+  if [ "${total_mb:-0}" -le 0 ] && [ -r /proc/meminfo ]; then
+    total_mb=$(awk '/^MemTotal:/ {print int($2/1024)}' /proc/meminfo)
+  fi
+  if [ "${total_mb:-0}" -le 0 ] && command -v sysctl >/dev/null 2>&1; then
+    total_mb=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1048576 ))
+  fi
+  [ "${total_mb:-0}" -gt 0 ] || return 0   # can't measure — compose fallbacks apply
+
+  clamp() { v=$1; lo=$2; hi=$3; [ "$v" -lt "$lo" ] && v=$lo; [ "$v" -gt "$hi" ] && v=$hi; echo "$v"; }
+  # The shared sizing functions (cga_sched_peak, cga_sched_need_mb). The code folder holds them;
+  # the counts fall back to a plain count when the file is missing.
+  # shellcheck source=scripts/install/light_lib.sh
+  [ -f scripts/install/light_lib.sh ] && . scripts/install/light_lib.sh
+  # tun KEY DEFAULT: a sizing value of this function. The shell wins, then .env, then the
+  # default. A value that .env does not hold is written there, so the operator sees it and
+  # can change it.
+  tun() {
+    local v="${!1:-}"
+    [ -n "$v" ] || v="$(get_env "$1" | sed 's/#.*//' | tr -d '[:space:]')"
+    [ -n "$v" ] || v="$2"
+    [ "${MEM_DRY:-0}" = "1" ] || [ -n "$(get_env "$1")" ] || set_env "$1" "$v"
+    printf '%s' "$v"
+  }
+  # THE CLOSED BUDGET (operator ruling 2026-09-01, the WoS reclaim-livelock
+  # freeze): every service cap is a SHARE of one derived budget —
+  # HOST_BUDGET_PCT of host RAM — so the application total can never pass
+  # the host. The reserved ~20% is the kernel's working room (page cache,
+  # dirty writeback, reclaim slack); its absence froze WoS for 18 hours.
+  # Enforcement is the cgroup OOM killer: app fails, host lives.
+  budget_pct="$(get_env HOST_BUDGET_PCT)"; [ -n "$budget_pct" ] || budget_pct=80
+  budget_mb=$(( total_mb * budget_pct / 100 ))
+
+  # ── THE PROFILE, DETECTED BY FACTS (setup flow wave V2, W-0793) ────────────
+  # The profile says which work leads this box: 'geodata' (the map builder
+  # ingests the public sources), 'mapping' (Horizon draws districts) or
+  # 'serving' (the database and the web app serve people). 'open' is an
+  # operator pin only. The facts, read from the database in one bounded call
+  # (mem_facts): is the map data present (jurisdictions hold rows, or
+  # instance_settings.map_accepted_at is set), is geodata or mapping work
+  # queued or running, is this box a satellite or a joined copy, and the size
+  # of the database on disk. The order:
+  #   public address (COMPOSE_FILE holds docker-compose.public.yml) -> serving
+  #   geodata work running      -> geodata
+  #   mapping work queued/running -> mapping
+  #   satellite or joined box   -> serving
+  #   map data present          -> serving
+  #   raw map files on this box -> geodata
+  #   anything else             -> serving
+  # The database cannot be asked (a first install starts it later): a profile
+  # of an earlier check is kept; with none, the profile comes from the facts
+  # this script can read without the database (the stored map fact, the map
+  # files) and is marked PROVISIONAL. An automatic profile is detected again
+  # on every run, so a provisional one is replaced as soon as the database
+  # answers. A change of the profile or of the map fact re-derives every
+  # ledger value. An operator pin is never overwritten: CGA_MEM_PROFILE in the
+  # shell, CGA_MEM_PROFILE_PIN=1, or a CGA_MEM_PROFILE that differs from the
+  # value this script last wrote (CGA_MEM_PROFILE_AUTO). Before that key
+  # existed, only geodata and mapping were automatic values.
+  profile="$(get_env CGA_MEM_PROFILE)"
+  prof_auto="$(get_env CGA_MEM_PROFILE_AUTO)"
+  prof_prov="$(get_env CGA_MEM_PROFILE_PROVISIONAL)"
+  map_was="$(get_env CGA_MAP_LOADED)"
+  db_mb=""; map_loaded="${map_was:-0}"; profile_why=""; provisional=0; pinned=0
+  # A box with a public address (deploy.sh adds docker-compose.public.yml to COMPOSE_FILE) is a
+  # serving box: people reach it from the internet. That fact outranks map work on the box.
+  public_box=0
+  case "$(get_env COMPOSE_FILE)" in *docker-compose.public.yml*) public_box=1 ;; esac
+  if [ "${MEM_DRY:-0}" = "1" ]; then
+    # The floor check before a change to the full install: the floors do not depend on the
+    # profile, so no fact is read and nothing is written.
+    profile=serving; pinned=1
+  elif [ -n "${CGA_MEM_PROFILE:-}" ]; then
+    profile="$CGA_MEM_PROFILE"; pinned=1
+  elif [ -n "$profile" ] && [ "$(get_env CGA_MEM_PROFILE_PIN)" = "1" ]; then
+    pinned=1
+  elif [ -n "$profile" ] && [ -n "$prof_auto" ] && [ "$profile" != "$prof_auto" ]; then
+    pinned=1
+  elif [ -n "$profile" ] && [ -z "$prof_auto" ]; then
+    case "$profile" in geodata|mapping|light) ;; *) pinned=1 ;; esac
+  fi
+  if [ "${MEM_DRY:-0}" = "1" ]; then
+    :
+  elif [ "$pinned" = "1" ]; then
+    profile_why=pin
+    db_mb="$(get_env DERIVED_DB_MB)"
+  else
+    facts="$(mem_facts)"
+    if printf '%s\n' "$facts" | grep -qx 'db=ok'; then
+      # fact KEY: the value of one fact line (no program start).
+      fact() { local r; case $'\n'"$facts"$'\n' in *$'\n'"$1="*) r=$'\n'"$facts"$'\n'; r="${r#*$'\n'"$1"=}"; r="${r%%$'\n'*}"; printf '%s' "${r//[[:space:]]/}" ;; esac; }
+      db_mb="$(fact db_mb)"
+      map_loaded=0
+      { [ "$(fact map_rows)" = "1" ] || [ "$(fact map_accepted)" = "1" ]; } && map_loaded=1
+      if [ "$public_box" = "1" ]; then new=serving; profile_why=public
+      elif [ "$(fact geodata_work)" -gt 0 ] 2>/dev/null; then new=geodata; profile_why=geodata_work
+      elif [ "$(fact mapping_work)" -gt 0 ] 2>/dev/null; then new=mapping; profile_why=mapping_work
+      elif [ "$(fact node_kind)" = "satellite" ]; then new=serving; profile_why=satellite
+      elif [ "$(fact joined)" = "1" ]; then new=serving; profile_why=joined
+      elif [ "$map_loaded" = "1" ]; then new=serving; profile_why=map_loaded
+      elif raw_map_files; then new=geodata; profile_why=raw_files
+      else new=serving; profile_why=empty
+      fi
+      set_env DERIVED_DB_MB "${db_mb:-0}"
+      set_env CGA_MAP_LOADED "$map_loaded"
+    elif [ "$public_box" = "1" ]; then
+      new=serving; profile_why=public
+      db_mb="$(get_env DERIVED_DB_MB)"
+    elif [ -n "$profile" ] && [ "$prof_prov" != "1" ]; then
+      new="$profile"; profile_why=kept
+      db_mb="$(get_env DERIVED_DB_MB)"
+    else
+      provisional=1
+      db_mb="$(get_env DERIVED_DB_MB)"
+      if [ "$map_loaded" = "1" ]; then new=serving; profile_why=map_loaded
+      elif raw_map_files; then new=geodata; profile_why=raw_files
+      else new=serving; profile_why=empty
+      fi
+    fi
+    if [ -n "$profile" ] && [ "$new" != "$profile" ] && [ "${REDERIVE:-0}" != "1" ]; then
+      REDERIVE=1
+      say "  $(txt S0_1_mem_changed "The work of this box changed ({FROM} -> {TO}). Every memory value is measured again." '{FROM}' "$profile" '{TO}' "$new")"
+    elif [ "$provisional" = "0" ] && [ "$profile_why" != "kept" ] && [ "${REDERIVE:-0}" != "1" ] \
+         && { [ "$prof_prov" = "1" ] || [ "${map_was:-0}" != "$map_loaded" ]; }; then
+      REDERIVE=1
+      say "  $(txt S0_1_mem_facts_new "The database answered with new facts about this box. Every memory value is measured again.")"
+    fi
+    profile="$new"
+  fi
+
+  # 'open' (operator pin only, never auto-detected): the legacy overcommit
+  # posture — postgres 60% of host, everything else uncapped. Closed shares
+  # come from REAL peaks (the E-box speed gate, 2026-09-01).
+  if [ "$profile" = "open" ]; then
+    sh_pg=0; sh_etl=0; sh_horizon=0; sh_app=0; sh_vite=0
+    sh_rcache=0; sh_rqueue=0; sh_aux=0
+    pg_mb=$(clamp $(( total_mb * 60 / 100 )) 1024 262144)
+  elif [ "$profile" = "mapping" ]; then
+    sh_pg=260; sh_etl=15;  sh_horizon=430; sh_app=25; sh_vite=70
+    sh_rcache=75; sh_rqueue=60; sh_aux=65
+    order_default="horizon postgres app nginx redis_queue redis_cache scheduler etl mas matrix livekit edge vite"
+  elif [ "$profile" = "serving" ]; then
+    # A box after setup: reads, rooms, login. Postgres and the app side carry the load; Horizon
+    # runs background jobs only; no ingest. Closed, sums to 1000.
+    sh_pg=380; sh_etl=10;  sh_horizon=200; sh_app=140; sh_vite=20
+    sh_rcache=80; sh_rqueue=40; sh_aux=130
+    order_default="postgres app nginx redis_queue redis_cache mas matrix scheduler horizon livekit edge vite etl"
+  else
+    sh_pg=340; sh_etl=340; sh_horizon=100; sh_app=30; sh_vite=50
+    sh_rcache=60; sh_rqueue=40; sh_aux=40
+    order_default="etl postgres app nginx redis_queue redis_cache horizon scheduler mas matrix livekit edge vite"
+  fi
+
+  # >>> THE ALLOCATOR (operator order 2026-09-19, revised in setup flow wave V2) ─────────
+  # Each service the box runs has three sizes:
+  #   FLOOR    what it holds to start at all. Below the floor it cannot run.
+  #   NEED     what it holds to do its work at its busiest (measured, or derived from a
+  #            count or from the data).
+  #   WANT     the profile share of the budget, never below the NEED.
+  # A service the box does not run (the dev server, the voice SFU, the public edge) has no
+  # claim. Four cases, one rule each:
+  #   wants fit the budget            -> every service gets its WANT.
+  #   needs fit, wants do not         -> cap = NEED + (WANT - NEED) x f, one f for all, so the
+  #                                      profile's ratios hold above the needs.
+  #   floors fit, needs do not        -> every service gets its FLOOR; then the needs are met
+  #                                      in the order of the box's work (CGA_MEM_ORDER; on a
+  #                                      serving box the database first) while they fit, and
+  #                                      the services left share the rest in proportion to
+  #                                      what each still lacks. The table says so.
+  #   the floors do not fit           -> no cap is written and nothing starts; the script
+  #                                      says so in plain words and names the smallest host.
+  #                                      A light box that asks for the full install is checked
+  #                                      first (MEM_DRY=1, no write), so it keeps its light install.
+  # The sum of caps never exceeds the budget and no cap is under its floor.
+  # tests/deploy/test_sizing_family.sh sweeps the whole family on every change.
+  if [ "$profile" != "open" ]; then
+    cprof=",$(get_env COMPOSE_PROFILES),"
+    cfile="$(get_env COMPOSE_FILE)"
+    # The change from a light install removes COMPOSE_PROFILES and COMPOSE_FILE (see the light
+    # change below), so the floor check before it reads neither.
+    [ "${MEM_DRY:-0}" = "1" ] && { cprof=",,"; cfile=""; }
+    run_vite=0; run_livekit=0; run_edge=0
+    case "$cprof" in *",dev,"*)   run_vite=1;; esac
+    case "$cprof" in *",voice,"*) run_livekit=1;; esac
+    case "$cfile" in *docker-compose.public.yml*) run_edge=1; run_livekit=1;; esac
+
+    # THE HORIZON NEED mirrors HostCapacity (one model, two readers): the
+    # master at its memory limit, every supervisor and every pool's floor
+    # lanes idle at 64 MB a process, and the two lanes of one active pool grown
+    # to the recycle floor (256 MB). Supervisors are counted from
+    # config/horizon.php. Its FLOOR is the master and every supervisor with one
+    # idle lane.
+    hz_sups=$(grep -cE "^        'supervisor-[a-z0-9-]+' => \[" config/horizon.php 2>/dev/null || echo 6)
+    [ "$hz_sups" -ge 1 ] 2>/dev/null || hz_sups=6
+    hz_master=$(clamp $(( total_mb * 16 / 1024 )) 64 256)
+    need_horizon=$(( hz_master + (hz_sups + 2 * hz_sups - 1) * 64 + 2 * (256 - 64) ))
+    floor_horizon=$(( hz_master + 2 * hz_sups * 64 ))
+    # THE SCHEDULER NEED: at the busiest minute schedule:work forks every background command
+    # that starts in that minute, each a Laravel boot, plus one foreground lane, on its own
+    # base. The peak is read from routes/console.php (cga_sched_peak), so a new command raises
+    # it only when it starts in an already busy minute. Its FLOOR is the base, the foreground
+    # lane and one background command.
+    sched_base=$(tun CGA_MEM_SCHED_BASE_MB 128)
+    sched_per=$(tun CGA_MEM_SCHED_MB_PER_COMMAND 96)
+    if command -v cga_sched_peak >/dev/null 2>&1; then
+      sched_bg=$(cga_sched_peak routes/console.php 2>/dev/null || echo 0)
+    else
+      sched_bg=$(grep -c -- '->runInBackground()' routes/console.php 2>/dev/null || echo 7)
+    fi
+    [ "$sched_bg" -ge 1 ] 2>/dev/null || sched_bg=7
+    need_scheduler=$(( sched_base + (sched_bg + 1) * sched_per ))
+    floor_scheduler=$(( sched_base + 2 * sched_per ))
+    # THE DATABASE NEED grows with what the database holds: its floor (the headroom law) plus
+    # CGA_MEM_PG_NEED_MB_PER_GB for each GB on disk, read from the database. When the size cannot
+    # be read and the map data is known to be loaded, the need is the database's profile share.
+    # It never passes CGA_MEM_PG_NEED_MAX_PCT of the budget, so the other floors keep room.
+    floor_pg=1024
+    pg_per_gb=$(tun CGA_MEM_PG_NEED_MB_PER_GB 64)
+    pg_max_pct=$(tun CGA_MEM_PG_NEED_MAX_PCT 50)
+    if [ "${db_mb:-0}" -gt 0 ] 2>/dev/null; then
+      need_pg=$(( floor_pg + db_mb * pg_per_gb / 1024 ))
+    elif [ "$map_loaded" = "1" ]; then
+      need_pg=$(( budget_mb * sh_pg / 1000 ))
+    else
+      need_pg=$floor_pg
+    fi
+    pg_top=$(( budget_mb * pg_max_pct / 100 ))
+    [ "$need_pg" -gt "$pg_top" ] && need_pg=$pg_top
+    [ "$need_pg" -lt "$floor_pg" ] && need_pg=$floor_pg
+
+    aux_pot=$(clamp $(( budget_mb * sh_aux / 1000 )) 640 4096)
+    A_SVC=(); A_VAR=(); A_FLOOR=(); A_NEED=(); A_WANT=()
+    claim() { # service variable floor need share-want ceiling runs
+      local want=$5
+      if [ "$7" != "1" ]; then printf -v "$2" '%s' "$4"; return 0; fi   # not run: its need as a cap, no claim
+      if [ "$want" -gt "$6" ]; then want=$6; fi
+      if [ "$want" -lt "$4" ]; then want=$4; fi
+      A_SVC+=("$1"); A_VAR+=("$2"); A_FLOOR+=("$3"); A_NEED+=("$4"); A_WANT+=("$want")
+      return 0
+    }
+    #     service      variable       floor              need              share of the budget                   ceiling  runs
+    claim postgres     pg_mb          "$floor_pg"        "$need_pg"        $(( budget_mb * sh_pg / 1000 ))      262144  1
+    claim horizon      mem_horizon    "$floor_horizon"   "$need_horizon"   $(( budget_mb * sh_horizon / 1000 ))  65536  1
+    claim app          mem_app        128                128               $(( budget_mb * sh_app / 1000 ))       8192  1
+    claim vite         mem_vite       256                256               $(( budget_mb * sh_vite / 1000 ))      4096  "$run_vite"
+    claim etl          mem_etl        96                 96                $(( budget_mb * sh_etl / 1000 ))     262144  1
+    claim redis_cache  rc_mb          128                256               $(( budget_mb * sh_rcache / 1000 ))   16384  1
+    # Persistent Redis needs copy-on-write room: data <= 40% of the cap,
+    # another 40% for dirty fork pages, 20% for overhead/buffers. A 192 MB
+    # queue therefore needs 480 MB; its floor holds a 96 MB queue.
+    claim redis_queue  rq_mb          240                480               $(( budget_mb * sh_rqueue / 1000 ))    2048  1
+    # The aux pot's members. Needs are the measured warm residents: matrix
+    # ~110 MB, the login service 102 MiB after a day (WoS beta 2026-09-19),
+    # nginx small, the SFU ~82 MiB idle with room to work, the TLS edge 80 to 94 MiB.
+    claim matrix       mem_matrix     128                160               $(( aux_pot * 30 / 100 ))              4096  1
+    claim scheduler    mem_scheduler  "$floor_scheduler" "$need_scheduler" $(( aux_pot * 40 / 100 ))              2048  1
+    claim mas          mem_mas        128                128               $(( aux_pot * 10 / 100 ))              1024  1
+    claim nginx        mem_nginx      32                 32                $(( aux_pot * 5 / 100 ))                512  1
+    claim livekit      mem_livekit    256                256               $(( aux_pot * 10 / 100 ))              2048  "$run_livekit"
+    claim edge         mem_edge       128                128               $(( aux_pot * 5 / 100 ))               1024  "$run_edge"
+
+    sum_floor=0; sum_need=0; sum_want=0; i=0
+    while [ "$i" -lt "${#A_VAR[@]}" ]; do
+      sum_floor=$(( sum_floor + A_FLOOR[i] )); sum_need=$(( sum_need + A_NEED[i] )); sum_want=$(( sum_want + A_WANT[i] )); i=$(( i + 1 ))
+    done
+    A_CAP=()
+    if [ "$sum_want" -le "$budget_mb" ]; then
+      mem_regime=fits
+      i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=${A_WANT[i]}; i=$(( i + 1 )); done
+    elif [ "$sum_need" -le "$budget_mb" ]; then
+      mem_regime=needs
+      i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do
+        A_CAP[i]=$(( A_NEED[i] + (A_WANT[i] - A_NEED[i]) * (budget_mb - sum_need) / (sum_want - sum_need) ))
+        i=$(( i + 1 ))
+      done
+    elif [ "$sum_floor" -le "$budget_mb" ]; then
+      mem_regime=order
+      mem_order="$(get_env CGA_MEM_ORDER | tr ',' ' ')"
+      [ -n "${CGA_MEM_ORDER:-}" ] && mem_order="$(printf '%s' "$CGA_MEM_ORDER" | tr ',' ' ')"
+      [ -n "$mem_order" ] || mem_order="$order_default"
+      # A service the order does not name comes last, in claim order.
+      for s in "${A_SVC[@]}"; do case " $mem_order " in *" $s "*) ;; *) mem_order="$mem_order $s" ;; esac; done
+      left=$(( budget_mb - sum_floor ))
+      i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=${A_FLOOR[i]}; i=$(( i + 1 )); done
+      mem_served=""; rest=""; rest_gap=0
+      for s in $mem_order; do
+        i=0; while [ "$i" -lt "${#A_VAR[@]}" ] && [ "${A_SVC[i]}" != "$s" ]; do i=$(( i + 1 )); done
+        [ "$i" -lt "${#A_VAR[@]}" ] || continue
+        gap=$(( A_NEED[i] - A_FLOOR[i] ))
+        if [ -z "$rest" ] && [ "$gap" -le "$left" ]; then
+          A_CAP[i]=${A_NEED[i]}; left=$(( left - gap )); mem_served="$mem_served $s"
+        else
+          rest="$rest $i"; rest_gap=$(( rest_gap + gap ))
+        fi
+      done
+      if [ "$rest_gap" -gt 0 ]; then
+        for i in $rest; do
+          A_CAP[i]=$(( A_FLOOR[i] + (A_NEED[i] - A_FLOOR[i]) * left / rest_gap ))
+        done
+      fi
+    else
+      mem_regime=floor
+      i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=${A_FLOOR[i]}; i=$(( i + 1 )); done
+    fi
+    i=0
+    while [ "$i" -lt "${#A_VAR[@]}" ]; do printf -v "${A_VAR[i]}" '%s' "${A_CAP[i]}"; i=$(( i + 1 )); done
+    if [ "$mem_regime" = "floor" ]; then
+      print_memory_table
+      [ "${SHOW_MEM:-0}" = "1" ] && say "      $(txt S0_1_mem_floor_show "The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. The full install does not start on this computer." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb")" && return 0
+      [ "${MEM_DRY:-0}" = "1" ] && fail "$(txt S0_1_mem_floor_light "This computer is too small for the full install. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. The light install was not changed. The full install needs a computer with at least {MIN} MB." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")"
+      fail "$(txt S0_1_mem_floor "This computer is too small for the full install. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. No part of the app was started and no memory limit was written. The settings file (.env) keeps the other values this run wrote. Use the light install (./get-started.sh --light) when a prebuilt release is published, or a computer with at least {MIN} MB." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")"
+    fi
+  fi
+  # <<< THE ALLOCATOR
+  # The floor check before a change to the full install ends here: the floors fit.
+  [ "${MEM_DRY:-0}" = "1" ] && return 0
+
+  # --show-memory prints the table and changes nothing.
+  if [ "${SHOW_MEM:-0}" = "1" ]; then
+    print_memory_table
+    return 0
+  fi
+
+  # THE HEADROOM LAW (2026-08-02): a giant boundary INSERT is one backend
+  # whose transient is set by the DATA (largest single feature on Earth),
+  # not by this host — shared_buffers stays SMALL so (cap - shared_buffers)
+  # funds that backend. The old 12.5%-of-host derivation shaved the legacy
+  # Phase-L headroom and kernel-kill-looped giants. Mirrors get-started.ps1.
+
+  # Cores for the parallel posture (lane 2G's audit, operator order
+  # 2026-08-30). Docker's own count is the truthful host, same as memory.
+  cores=$(docker info --format '{{.NCPU}}' 2>/dev/null || echo 0)
+  [ "${cores:-0}" -gt 0 ] || cores=$(nproc 2>/dev/null || echo 4)
+
+  # THE RE-DERIVE MECHANISM (operator order 2026-08-30, the cloud-box
+  # enabler): every value this function writes is listed in the
+  # DERIVED_KEYS ledger inside .env. `./get-started.sh --rederive` (after
+  # a resize) re-measures the host and overwrites every value STILL in the
+  # ledger; a hand-pinned value is one the operator edited AND removed
+  # from DERIVED_KEYS — it is never clobbered. A missing ledger
+  # bootstraps itself: any current value that exactly equals its fresh
+  # derivation is self-evidently derived and joins the ledger.
+  ledger="$(get_env DERIVED_KEYS)"
+  ledger_boot=0; [ -z "$ledger" ] && ledger_boot=1
+  in_ledger()  { case ",$ledger," in *",$1,"*) return 0;; *) return 1;; esac; }
+  ledger_add() { in_ledger "$1" || ledger="${ledger:+$ledger,}$1"; }
+  wrote=0
+  # THE LEDGER BOOT DERIVES EVERYTHING (WoS 2026-09-02): before the ledger
+  # existed no value could have been a pin, so the first run of this
+  # function owns every key it writes. A value left over from the old
+  # 60%-of-host derivation (POSTGRES_MEM_LIMIT 2347m on a 3.9 GB box) was
+  # being kept as if hand-pinned, and the caps summed past the host.
+  # THE HOST-SIZE RE-DERIVE: when the measured host differs from the host
+  # the ledger was derived on (a cloud resize), every ledger key re-derives
+  # without the operator remembering --rederive.
+  prev_host="$(get_env DERIVED_HOST_MB)"
+  if [ -n "$prev_host" ] && [ "$prev_host" != "$total_mb" ] && [ "${REDERIVE:-0}" != "1" ]; then
+    REDERIVE=1
+    say "  $(txt S0_1_host_ram_changed "The memory of this computer changed ({FROM} MB to {TO} MB). Every memory value is measured again." '{FROM}' "$prev_host" '{TO}' "$total_mb")"
+  fi
+  # THE CORES TRIGGER (operator order 2026-09-19): a resize that changes the
+  # cores and keeps the RAM re-derives too. The lane pools and the postgres
+  # parallel posture are sized from the cores.
+  prev_cores="$(get_env DERIVED_HOST_CORES)"
+  if [ -n "$prev_cores" ] && [ "$prev_cores" != "$cores" ] && [ "${REDERIVE:-0}" != "1" ]; then
+    REDERIVE=1
+    say "  $(txt S0_1_host_cores_changed "The number of processor cores changed ({FROM} to {TO}). Every memory value is measured again." '{FROM}' "$prev_cores" '{TO}' "$cores")"
+  fi
+  write_derived() { # key fresh-value
+    cur="$(get_env "$1")"
+    if [ -z "$cur" ]; then
+      set_env "$1" "$2"; wrote=1; ledger_add "$1"
+    elif [ "$ledger_boot" -eq 1 ]; then
+      [ "$cur" != "$2" ] && { set_env "$1" "$2"; wrote=1; say "      $(txt S0_1_derived_boot "Set {KEY} from {FROM} to {TO}. This is the first full measurement of this computer." '{KEY}' "$1" '{FROM}' "$cur" '{TO}' "$2")"; }
+      ledger_add "$1"
+    elif [ "${REDERIVE:-0}" = "1" ] && in_ledger "$1" && [ "$cur" != "$2" ]; then
+      set_env "$1" "$2"; wrote=1
+      say "      $(txt S0_1_rederived "Changed {KEY} from {FROM} to {TO}." '{KEY}' "$1" '{FROM}' "$cur" '{TO}' "$2")"
+    fi
+  }
+  # Ceilings lifted where they only bound big iron (audit rows 2026-08-30).
+  # DELIBERATELY KEPT: shared_buffers ≤ 512MB (the headroom law — cap minus
+  # buffers must fund the largest single-feature insert transient) and
+  # global work_mem ≤ 64MB (per-connection safety; districting lanes raise
+  # their own sessions via HostCapacity::laneWorkMemMb).
+  write_derived DERIVED_HOST_MB "$total_mb"
+  write_derived DERIVED_HOST_CORES "$cores"
+  write_derived POSTGRES_MEM_LIMIT "${pg_mb}m"
+  write_derived PG_SHARED_BUFFERS  "$(clamp $(( pg_mb / 9 )) 128  512)MB"
+  write_derived PG_EFFECTIVE_CACHE "$(clamp $(( pg_mb * 80 / 100 )) 256 210000)MB"
+  write_derived PG_WORK_MEM        "$(clamp $(( pg_mb / 72 ))   8   64)MB"
+  write_derived PG_MAINTENANCE_MEM "$(clamp $(( pg_mb / 9 )) 128 4096)MB"
+  write_derived PG_MAX_WAL         "$(clamp $(( pg_mb * 160 / 100 )) 512 65536)MB"
+  write_derived PG_MIN_WAL         "$(clamp $(( pg_mb * 20 / 100 )) 512 8192)MB"
+  write_derived PG_WAL_BUFFERS     "$(clamp $(( pg_mb / 72 )) 16 128)MB"
+  write_derived PG_SHM_SIZE        "$(clamp $(( pg_mb / 4 )) 1024 8192)m"
+  write_derived PG_MAX_CONNECTIONS "$(clamp $(( pg_mb / 23 )) 100 800)"
+  # The budget ledger's own keys. maxmemory = 85% of each redis container
+  # cap, so eviction (or the queue's volatile-ttl shed) always fires
+  # before the cgroup killer reaps the whole redis.
+  write_derived HOST_BUDGET_PCT "$budget_pct"
+  set_env CGA_MEM_PROFILE "$profile"
+  # The facts of the profile (THE PROFILE, DETECTED BY FACTS, above). An operator pin keeps its
+  # own keys as they are.
+  if [ "$pinned" != "1" ]; then
+    set_env CGA_MEM_PROFILE_AUTO "$profile"
+    set_env CGA_MEM_PROFILE_PROVISIONAL "$provisional"
+  fi
+  if [ "$profile" = "open" ]; then
+    # Legacy posture: caps at host size (= uncapped), etl live-wall (0 =
+    # no limit in compose), redis maxmemory by the host formulas.
+    write_derived MEM_HORIZON "${total_mb}m"
+    write_derived MEM_APP     "${total_mb}m"
+    write_derived MEM_VITE    "${total_mb}m"
+    write_derived ETL_MEM_LIMIT "0"
+    write_derived MEM_REDIS_CACHE "${total_mb}m"
+    write_derived MEM_REDIS_QUEUE "${total_mb}m"
+    write_derived REDIS_CACHE_MAXMEMORY "$(clamp $(( total_mb / 10 )) 768 8192)mb"
+    rq_data_mb=$(clamp $(( total_mb / 20 )) 192 512)
+    write_derived MEM_MATRIX    "${total_mb}m"
+    write_derived MEM_SCHEDULER "${total_mb}m"
+    write_derived MEM_MAS       "${total_mb}m"
+    write_derived MEM_NGINX     "${total_mb}m"
+    write_derived MEM_LIVEKIT   "${total_mb}m"
+    write_derived MEM_EDGE      "${total_mb}m"
+  else
+    # The caps were allocated above (THE ALLOCATOR); this branch writes them.
+    write_derived MEM_HORIZON "${mem_horizon}m"
+    write_derived MEM_APP     "${mem_app}m"
+    write_derived MEM_VITE    "${mem_vite}m"
+    write_derived ETL_MEM_LIMIT "${mem_etl}m"
+    write_derived MEM_REDIS_CACHE "${rc_mb}m"
+    write_derived MEM_REDIS_QUEUE "${rq_mb}m"
+    write_derived REDIS_CACHE_MAXMEMORY "$(( rc_mb * 85 / 100 ))mb"
+    write_derived MEM_MATRIX    "${mem_matrix}m"
+    write_derived MEM_SCHEDULER "${mem_scheduler}m"
+    write_derived MEM_MAS       "${mem_mas}m"
+    write_derived MEM_NGINX     "${mem_nginx}m"
+    write_derived MEM_LIVEKIT   "${mem_livekit}m"
+    write_derived MEM_EDGE      "${mem_edge}m"
+  fi
+  # Parallel posture: workers=cores, parallel=cores/2, per_gather small
+  # (many concurrent lanes beat wide gathers), maintenance=cores/4.
+  write_derived PG_MAX_WORKER_PROCESSES  "$(clamp "$cores" 8 64)"
+  write_derived PG_MAX_PARALLEL_WORKERS  "$(clamp $(( cores / 2 )) 2 32)"
+  write_derived PG_PARALLEL_PER_GATHER   "$(clamp $(( cores / 6 )) 1 4)"
+  write_derived PG_PARALLEL_MAINTENANCE  "$(clamp $(( cores / 4 )) 1 8)"
+  # The queue redis (volatile-ttl: TTL'd horizon metadata self-trims, the
+  # untouched-TTL queue payloads never evict) sizes from its budget share;
+  # the split itself is host-independent wiring, written once, never
+  # rederived.
+  [ "$profile" = "open" ] || rq_data_mb=$(( rq_mb * 40 / 100 ))
+  write_derived REDIS_QUEUE_MAXMEMORY "${rq_data_mb}mb"
+  write_derived PG_AUTOVACUUM_COST_LIMIT "$(clamp $(( 200 * cores / 2 )) 200 2000)"
+  [ -n "$(get_env REDIS_QUEUE_HOST)" ] || set_env REDIS_QUEUE_HOST redis_queue
+  set_env DERIVED_KEYS "$ledger"
+  [ "$wrote" -eq 1 ] && say "      Memory sized from this host (${total_mb} MB RAM, ${cores} cores): budget ${budget_mb}m (${budget_pct}%), profile ${profile}, postgres ${pg_mb}m."
+  print_memory_table
+
+  # earlyoom (operator ruling 2026-09-01, the second belt): on Linux hosts
+  # a userspace OOM daemon kills the single biggest process before reclaim
+  # livelock can freeze the box — it catches any derivation bug that leaks
+  # past the closed budget. Debian/Ubuntu only; absence is never fatal.
+  if [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1 \
+     && ! systemctl is-active --quiet earlyoom 2>/dev/null \
+     && command -v apt-get >/dev/null 2>&1 \
+     && system_change_ok "$(txt S0_1_ask_earlyoom "Install the system package earlyoom (it stops the largest program before the computer runs out of memory)?")"; then
+    sudo apt-get install -y earlyoom >/dev/null 2>&1 \
+      && sudo systemctl enable --now earlyoom >/dev/null 2>&1 \
+      && say "      $(txt S0_1_earlyoom_on "earlyoom runs. It stops the largest program before this computer runs out of memory.")" \
+      || say "      $(txt S0_1_earlyoom_off "earlyoom was not installed. The app works without it.")"
+  fi
+  return 0
+}
+
 # -- 1. Is Docker installed and running? -------------------------------------
 say "$(txt S0_1_step1 "[1/5] Checking Docker...")"
 # A blank Debian, Ubuntu or Raspberry Pi OS machine (setup flow item 5, W-0770; four-box
@@ -341,7 +948,7 @@ reexec_in_docker_group() {
   say "      Starting again inside the docker group..."
   CGA_REEXEC=1 exec sg docker -c "CGA_REEXEC=1 bash $(printf '%q' "$0")$q"
 }
-if ! command -v docker >/dev/null 2>&1; then
+if ! command -v docker >/dev/null 2>&1 && [ "$SHOW_MEM" != "1" ]; then
   install_docker_apt || true
 fi
 command -v docker >/dev/null 2>&1 && ! docker info >/dev/null 2>&1 && reexec_in_docker_group "$@"
@@ -387,6 +994,23 @@ else
   fi
 fi
 cd "$APP_DIR"
+txt_load
+
+# --show-memory (setup flow wave V2): measure this computer, read the facts of the database, and
+# print the memory plan as one table. Nothing is written, nothing is pulled, nothing starts.
+if [ "$SHOW_MEM" = "1" ]; then
+  set_env() { :; }
+  if [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
+    say "$(txt S0_1_mem_show_light "This box is a light install. Its memory plan:")"
+    # shellcheck source=scripts/install/light_lib.sh
+    . scripts/install/light_lib.sh
+    cga_light_caps "$(cga_host_mb)" "$(get_env HOST_BUDGET_PCT | tr -d '[:space:]' | sed 's/^$/80/')" | sed 's/^/      /'
+    exit 0
+  fi
+  say "$(txt S0_1_mem_show "The memory plan of this computer. Nothing is changed.")"
+  configure_host_memory
+  exit 0
+fi
 
 # -- 2b. Keep an existing install up to date ----------------------------------
 # Re-running the start command IS the update path: pull the latest code and,
@@ -407,7 +1031,7 @@ if [ "$REDERIVE_ONLY" = "1" ]; then
 elif [ "$BOOT" = "1" ] || [ -n "$BOOT_UNIT" ] || [ -n "$HOST_UNITS" ]; then
   say "      Update check skipped (the boot check never changes the code)."
 elif [ "$NO_PULL" = "1" ]; then
-  say "      Update check skipped (--no-pull / CGA_NO_PULL=1): this box updates on the desk's word only."
+  say "      Update check skipped (--no-pull / CGA_NO_PULL=1). This box gets new code only when you update it by hand."
 elif [ "$JUST_DOWNLOADED" != "1" ] && command -v git >/dev/null 2>&1; then
   if [ ! -d .git ]; then
     say "      Connecting this install to the update channel (one-time)..."
@@ -493,354 +1117,6 @@ bake_config() {
 }
 
 # -- 4. Configure the build-dependent settings (before the containers build) --
-# Host-derived memory posture (operator ruling 2026-08-02: never hard-code
-# what the hardware can answer — this stack must scale from a Raspberry Pi
-# to big iron). Measure host RAM once and write the container caps + PG
-# tuning into .env; docker-compose.yml consumes them with safe fallbacks.
-# WRITE-IF-ABSENT: an operator's hand-set value is never clobbered.
-configure_host_memory() {
-  # Docker's OWN memory ceiling is the truthful host: on native Linux (a
-  # Pi, a server) it equals machine RAM; on Docker Desktop it is the VM's
-  # allocation — sizing against raw machine RAM there would over-commit
-  # the VM and resurrect the mutual postgres/etl OOM.
-  total_mb=$(( $(docker info --format '{{.MemTotal}}' 2>/dev/null || echo 0) / 1048576 ))
-  if [ "${total_mb:-0}" -le 0 ] && [ -r /proc/meminfo ]; then
-    total_mb=$(awk '/^MemTotal:/ {print int($2/1024)}' /proc/meminfo)
-  fi
-  if [ "${total_mb:-0}" -le 0 ] && command -v sysctl >/dev/null 2>&1; then
-    total_mb=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1048576 ))
-  fi
-  [ "${total_mb:-0}" -gt 0 ] || return 0   # can't measure — compose fallbacks apply
-
-  clamp() { v=$1; lo=$2; hi=$3; [ "$v" -lt "$lo" ] && v=$lo; [ "$v" -gt "$hi" ] && v=$hi; echo "$v"; }
-  # THE CLOSED BUDGET (operator ruling 2026-09-01, the WoS reclaim-livelock
-  # freeze): every service cap is a SHARE of one derived budget —
-  # HOST_BUDGET_PCT of host RAM — and the shares sum to 1000 per mille, so
-  # the application total can never pass the host. The reserved ~20% is
-  # the kernel's working room (page cache, dirty writeback, reclaim
-  # slack); its absence froze WoS for 18 hours with no log line.
-  # Enforcement is the cgroup OOM killer: app fails, host lives. The live
-  # wall stays as the etl's graceful governor; the cap is the guarantee
-  # (revises the 2026-08-06 etl-uncapped ruling, operator word 2026-09-01).
-  # Profiles, because the phases have different heavies: 'geodata' (etl-led
-  # ingest) and 'mapping' (horizon-led drawing) auto-detect; 'serving' (a
-  # public box after setup, app/postgres-led) and 'open' are pins. Floors on tiny
-  # hosts may overshoot the budget slightly — a Pi runs kill-heavy and
-  # slow, never frozen.
-  budget_pct="$(get_env HOST_BUDGET_PCT)"; [ -n "$budget_pct" ] || budget_pct=80
-  budget_mb=$(( total_mb * budget_pct / 100 ))
-  profile="$(get_env CGA_MEM_PROFILE)"
-  # AUTO-DETECT, and RE-DETECT on rederive so a step transition (geodata
-  # ingest -> mapping/districting) flips the profile without a manual .env edit
-  # (operator 2026-09-08: "it doesn't change modes automatically between
-  # steps" — a D64 resize under geodata kept Horizon at the 10 GB geodata share
-  # while districting needed the 43 GB mapping share, starving the lane pool).
-  # A reachable database holding an autoscale run = a drawing box; a virgin or
-  # ingesting box is geodata-led. Only an AUTO profile (geodata/mapping)
-  # re-detects; a hand-pinned 'open' (operator-only) is never clobbered.
-  if [ -z "$profile" ] || { [ "${REDERIVE:-0}" = "1" ] && { [ "$profile" = "geodata" ] || [ "$profile" = "mapping" ]; }; }; then
-    # A stopped database during a resize is not evidence of an empty world.
-    # Keep the previous automatic profile if inspection is unavailable.
-    if detected_runs=$(docker compose exec -T postgres psql -U "${DB_USERNAME:-fc_user}" -d "${DB_DATABASE:-fair_constitution}" -t -A -c "SELECT 1 FROM autoscale_runs LIMIT 1" 2>/dev/null); then
-      if printf '%s\n' "$detected_runs" | grep -q 1; then profile=mapping; else profile=geodata; fi
-    else
-      profile=${profile:-geodata}
-      say "      Database unavailable: retaining $profile profile; re-derive with postgres online to recheck."
-    fi
-  fi
-  # 'open' (operator pin only, never auto-detected): the legacy overcommit
-  # posture — postgres 60% of host, everything else uncapped. The E-box
-  # speed gate (2026-09-01: mapping shares from snapshot "peaks" killed
-  # postgres backends twice and cut the benchmark to a fifth) proved that
-  # closed shares must come from REAL peaks (cgroup memory.peak over a
-  # full run window), not snapshots. A box that has never frozen keeps
-  # 'open' while its peaks are measured; a box that froze runs closed.
-  if [ "$profile" = "open" ]; then
-    sh_pg=0; sh_etl=0; sh_horizon=0; sh_app=0; sh_vite=0
-    sh_rcache=0; sh_rqueue=0; sh_aux=0
-    pg_mb=$(clamp $(( total_mb * 60 / 100 )) 1024 262144)
-  elif [ "$profile" = "mapping" ]; then
-    sh_pg=260; sh_etl=15;  sh_horizon=430; sh_app=25; sh_vite=70
-    sh_rcache=75; sh_rqueue=60; sh_aux=65
-    pg_mb=$(clamp $(( budget_mb * sh_pg / 1000 )) 1024 262144)
-  elif [ "$profile" = "serving" ]; then
-    # 'serving' (a pin; deploy.sh --public-url sets it): a public box after setup: reads,
-    # rooms, login. Postgres and the app side carry the load; Horizon runs background jobs
-    # only; no ingest, built assets. The auto profiles size for etl-led ingest or horizon-led
-    # drawing and starve this side, and 'open' uncaps everything (a reclaim-livelock with
-    # swap=0 on a 16 GB host: WoS 2026-09-08, four hand-pins to survive). Closed, sums to 1000.
-    sh_pg=380; sh_etl=10;  sh_horizon=200; sh_app=140; sh_vite=20
-    sh_rcache=80; sh_rqueue=40; sh_aux=130
-    pg_mb=$(clamp $(( budget_mb * sh_pg / 1000 )) 1024 262144)
-  else
-    sh_pg=340; sh_etl=340; sh_horizon=100; sh_app=30; sh_vite=50
-    sh_rcache=60; sh_rqueue=40; sh_aux=40
-    pg_mb=$(clamp $(( budget_mb * sh_pg / 1000 )) 1024 262144)
-  fi
-
-  # ── THE ALLOCATOR (operator order 2026-09-19: "the formulas for derivation
-  # need to not have problems", on EVERY size of the family) ─────────────────
-  # The old path clamped each share to a floor, scaled every non-postgres cap
-  # by one factor when the sum passed the budget (the factor ignored the
-  # floors), then restored two floors by taking from other services. Swept
-  # over the family (Pi 1 to 8 GB, Azure D2als to D96als, three profiles) it
-  # met every need only from 16 GB serving upward: the login service got 54m
-  # against a 102 MiB resident on the 16 GB geodata box, the app lost half its
-  # cap on the 8 GB serving box, Horizon went NEGATIVE on a 2 GB host and a
-  # 1 GB host over-committed by 4.6 GB.
-  #
-  # One rule now, closed form, no scaler, no restoration, no donor:
-  #   NEED     what a service holds resident to work at all (measured, or
-  #            derived from a count). A service the box does not run (the dev
-  #            server, the voice SFU, the public edge) has no claim.
-  #   WANT     the profile share of the budget, never below the NEED.
-  #   wants fit the budget           -> every service gets its WANT.
-  #   needs fit, wants do not        -> cap = NEED + (WANT - NEED) x f, one f
-  #                                     for all, so the profile's ratios hold
-  #                                     above the needs and the sum is the budget.
-  #   the needs themselves do not fit -> the host is below the resident minimum
-  #                                     of this service set: caps = NEED x f,
-  #                                     and the script names the minimum host.
-  # Every cap is monotonic in the host size and no cap is ever zero or negative.
-  # Postgres takes part like every service: its sub-settings derive from the
-  # FINAL pg_mb below, and its NEED (1024) is the headroom-law floor.
-  # tests/deploy/test_sizing_family.sh sweeps the whole family on every change.
-  if [ "$profile" != "open" ]; then
-    cprof=",$(get_env COMPOSE_PROFILES),"
-    cfile="$(get_env COMPOSE_FILE)"
-    run_vite=0; run_livekit=0; run_edge=0
-    case "$cprof" in *",dev,"*)   run_vite=1;; esac
-    case "$cprof" in *",voice,"*) run_livekit=1;; esac
-    case "$cfile" in *docker-compose.public.yml*) run_edge=1; run_livekit=1;; esac
-
-    # THE HORIZON NEED mirrors HostCapacity (one model, two readers): the
-    # master at its memory limit, every supervisor and every pool's floor
-    # lanes idle at 64 MB a process (measured 64 on WoS 2026-09-02 and 61 on
-    # box E 2026-09-19), and the two lanes of one active pool grown to the
-    # recycle floor (256 MB). Supervisors are counted from config/horizon.php,
-    # so a new pool raises the need. Every pool's floor width is 2, the
-    # prewarm pool's is 1.
-    hz_sups=$(grep -cE "^        'supervisor-[a-z0-9-]+' => \[" config/horizon.php 2>/dev/null || echo 6)
-    [ "$hz_sups" -ge 1 ] 2>/dev/null || hz_sups=6
-    hz_master=$(clamp $(( total_mb * 16 / 1024 )) 64 256)
-    need_horizon=$(( hz_master + (hz_sups + 2 * hz_sups - 1) * 64 + 2 * (256 - 64) ))
-    # THE SCHEDULER NEED (operator ruling 2026-09-17, "not a hard number"): at
-    # :00 schedule:work forks every runInBackground command at once, each a
-    # Laravel boot measured at 40 to 100 MB, plus one foreground lane, on a
-    # 128 MB base. Counted from the schedule so a new pump raises it.
-    sched_bg=$(grep -c -- '->runInBackground()' routes/console.php 2>/dev/null || echo 7)
-    [ "$sched_bg" -ge 1 ] 2>/dev/null || sched_bg=7
-    need_scheduler=$(( 128 + (sched_bg + 1) * 96 ))
-
-    aux_pot=$(clamp $(( budget_mb * sh_aux / 1000 )) 640 4096)
-    A_VAR=(); A_NEED=(); A_WANT=()
-    claim() { # var need share-want ceiling runs
-      local want=$3
-      if [ "$5" != "1" ]; then printf -v "$1" '%s' "$2"; return 0; fi   # not run: its need as a cap, no claim
-      if [ "$want" -gt "$4" ]; then want=$4; fi
-      if [ "$want" -lt "$2" ]; then want=$2; fi
-      A_VAR+=("$1"); A_NEED+=("$2"); A_WANT+=("$want")
-      return 0
-    }
-    #     variable       need              share of the budget                     ceiling  runs
-    claim pg_mb          1024              $(( budget_mb * sh_pg / 1000 ))      262144  1
-    claim mem_horizon    "$need_horizon"   $(( budget_mb * sh_horizon / 1000 ))  65536  1
-    claim mem_app        128               $(( budget_mb * sh_app / 1000 ))       8192  1
-    claim mem_vite       256               $(( budget_mb * sh_vite / 1000 ))      4096  "$run_vite"
-    claim mem_etl        96                $(( budget_mb * sh_etl / 1000 ))     262144  1
-    claim rc_mb          256               $(( budget_mb * sh_rcache / 1000 ))   16384  1
-    # Persistent Redis needs copy-on-write room: data <= 40% of the cap,
-    # another 40% for dirty fork pages, 20% for overhead/buffers. A 192 MB
-    # queue therefore needs 480 MB; the large-host cap is 2 GiB, not 1 GiB.
-    claim rq_mb          480               $(( budget_mb * sh_rqueue / 1000 ))    2048  1
-    # The aux pot's members. Needs are the measured warm residents: matrix
-    # ~110 MB, the login service 102 MiB after a day (WoS beta 2026-09-19; its
-    # old 48 floor had it killed as it warmed), nginx small, the SFU ~82 MiB
-    # idle with room to work, the TLS edge 80 to 94 MiB.
-    claim mem_matrix     160               $(( aux_pot * 30 / 100 ))              4096  1
-    claim mem_scheduler  "$need_scheduler" $(( aux_pot * 40 / 100 ))              2048  1
-    claim mem_mas        128               $(( aux_pot * 10 / 100 ))              1024  1
-    claim mem_nginx      32                $(( aux_pot * 5 / 100 ))                512  1
-    claim mem_livekit    256               $(( aux_pot * 10 / 100 ))              2048  "$run_livekit"
-    claim mem_edge       128               $(( aux_pot * 5 / 100 ))               1024  "$run_edge"
-
-    sum_need=0; sum_want=0; i=0
-    while [ "$i" -lt "${#A_VAR[@]}" ]; do
-      sum_need=$(( sum_need + A_NEED[i] )); sum_want=$(( sum_want + A_WANT[i] )); i=$(( i + 1 ))
-    done
-    i=0
-    while [ "$i" -lt "${#A_VAR[@]}" ]; do
-      if [ "$sum_want" -le "$budget_mb" ]; then
-        cap=${A_WANT[i]}
-      elif [ "$sum_need" -le "$budget_mb" ]; then
-        cap=$(( A_NEED[i] + (A_WANT[i] - A_NEED[i]) * (budget_mb - sum_need) / (sum_want - sum_need) ))
-      else
-        cap=$(( A_NEED[i] * budget_mb / sum_need ))
-        if [ "$cap" -lt 8 ]; then cap=8; fi
-      fi
-      printf -v "${A_VAR[i]}" '%s' "$cap"
-      i=$(( i + 1 ))
-    done
-    if [ "$sum_want" -le "$budget_mb" ]; then
-      :
-    elif [ "$sum_need" -le "$budget_mb" ]; then
-      say "      the shares want ${sum_want}m of a ${budget_mb}m budget: every service keeps its need (${sum_need}m in all) and the rest is shared by the ${profile} ratios"
-    else
-      say "      THIS HOST IS BELOW THE RESIDENT MINIMUM OF THIS SERVICE SET: the services need ${sum_need}m at rest, the budget is ${budget_mb}m."
-      say "      Every cap is scaled to fit, so the host is never over-committed; services run kill-heavy. Minimum host for this set: $(( sum_need * 100 / budget_pct + 1 )) MB."
-    fi
-  fi
-
-  # THE HEADROOM LAW (2026-08-02): a giant boundary INSERT is one backend
-  # whose transient is set by the DATA (largest single feature on Earth),
-  # not by this host — shared_buffers stays SMALL so (cap - shared_buffers)
-  # funds that backend. The old 12.5%-of-host derivation shaved the legacy
-  # Phase-L headroom and kernel-kill-looped giants. Mirrors get-started.ps1.
-
-  # Cores for the parallel posture (lane 2G's audit, operator order
-  # 2026-08-30). Docker's own count is the truthful host, same as memory.
-  cores=$(docker info --format '{{.NCPU}}' 2>/dev/null || echo 0)
-  [ "${cores:-0}" -gt 0 ] || cores=$(nproc 2>/dev/null || echo 4)
-
-  # THE RE-DERIVE MECHANISM (operator order 2026-08-30, the cloud-box
-  # enabler): every value this function writes is listed in the
-  # DERIVED_KEYS ledger inside .env. `./get-started.sh --rederive` (after
-  # a resize) re-measures the host and overwrites every value STILL in the
-  # ledger; a hand-pinned value is one the operator edited AND removed
-  # from DERIVED_KEYS — it is never clobbered. A missing ledger
-  # bootstraps itself: any current value that exactly equals its fresh
-  # derivation is self-evidently derived and joins the ledger.
-  ledger="$(get_env DERIVED_KEYS)"
-  ledger_boot=0; [ -z "$ledger" ] && ledger_boot=1
-  in_ledger()  { case ",$ledger," in *",$1,"*) return 0;; *) return 1;; esac; }
-  ledger_add() { in_ledger "$1" || ledger="${ledger:+$ledger,}$1"; }
-  wrote=0
-  # THE LEDGER BOOT DERIVES EVERYTHING (WoS 2026-09-02): before the ledger
-  # existed no value could have been a pin, so the first run of this
-  # function owns every key it writes. A value left over from the old
-  # 60%-of-host derivation (POSTGRES_MEM_LIMIT 2347m on a 3.9 GB box) was
-  # being kept as if hand-pinned, and the caps summed past the host.
-  # THE HOST-SIZE RE-DERIVE: when the measured host differs from the host
-  # the ledger was derived on (a cloud resize), every ledger key re-derives
-  # without the operator remembering --rederive.
-  prev_host="$(get_env DERIVED_HOST_MB)"
-  if [ -n "$prev_host" ] && [ "$prev_host" != "$total_mb" ] && [ "${REDERIVE:-0}" != "1" ]; then
-    REDERIVE=1
-    say "  host RAM changed (${prev_host} -> ${total_mb} MB): re-deriving every ledger value"
-  fi
-  # THE CORES TRIGGER (operator order 2026-09-19): a resize that changes the
-  # cores and keeps the RAM re-derives too. The lane pools and the postgres
-  # parallel posture are sized from the cores.
-  prev_cores="$(get_env DERIVED_HOST_CORES)"
-  if [ -n "$prev_cores" ] && [ "$prev_cores" != "$cores" ] && [ "${REDERIVE:-0}" != "1" ]; then
-    REDERIVE=1
-    say "  host cores changed (${prev_cores} -> ${cores}): re-deriving every ledger value"
-  fi
-  write_derived() { # key fresh-value
-    cur="$(get_env "$1")"
-    if [ -z "$cur" ]; then
-      set_env "$1" "$2"; wrote=1; ledger_add "$1"
-    elif [ "$ledger_boot" -eq 1 ]; then
-      [ "$cur" != "$2" ] && { set_env "$1" "$2"; wrote=1; say "      derived $1: $cur -> $2 (ledger boot)"; }
-      ledger_add "$1"
-    elif [ "${REDERIVE:-0}" = "1" ] && in_ledger "$1" && [ "$cur" != "$2" ]; then
-      set_env "$1" "$2"; wrote=1
-      say "      rederived $1: $cur -> $2"
-    fi
-  }
-  # Ceilings lifted where they only bound big iron (audit rows 2026-08-30).
-  # DELIBERATELY KEPT: shared_buffers ≤ 512MB (the headroom law — cap minus
-  # buffers must fund the largest single-feature insert transient) and
-  # global work_mem ≤ 64MB (per-connection safety; districting lanes raise
-  # their own sessions via HostCapacity::laneWorkMemMb).
-  write_derived DERIVED_HOST_MB "$total_mb"
-  write_derived DERIVED_HOST_CORES "$cores"
-  write_derived POSTGRES_MEM_LIMIT "${pg_mb}m"
-  write_derived PG_SHARED_BUFFERS  "$(clamp $(( pg_mb / 9 )) 128  512)MB"
-  write_derived PG_EFFECTIVE_CACHE "$(clamp $(( pg_mb * 80 / 100 )) 256 210000)MB"
-  write_derived PG_WORK_MEM        "$(clamp $(( pg_mb / 72 ))   8   64)MB"
-  write_derived PG_MAINTENANCE_MEM "$(clamp $(( pg_mb / 9 )) 128 4096)MB"
-  write_derived PG_MAX_WAL         "$(clamp $(( pg_mb * 160 / 100 )) 512 65536)MB"
-  write_derived PG_MIN_WAL         "$(clamp $(( pg_mb * 20 / 100 )) 512 8192)MB"
-  write_derived PG_WAL_BUFFERS     "$(clamp $(( pg_mb / 72 )) 16 128)MB"
-  write_derived PG_SHM_SIZE        "$(clamp $(( pg_mb / 4 )) 1024 8192)m"
-  write_derived PG_MAX_CONNECTIONS "$(clamp $(( pg_mb / 23 )) 100 800)"
-  # The budget ledger's own keys. maxmemory = 85% of each redis container
-  # cap, so eviction (or the queue's volatile-ttl shed) always fires
-  # before the cgroup killer reaps the whole redis.
-  write_derived HOST_BUDGET_PCT "$budget_pct"
-  set_env CGA_MEM_PROFILE "$profile"
-  if [ "$profile" = "open" ]; then
-    # Legacy posture: caps at host size (= uncapped), etl live-wall (0 =
-    # no limit in compose), redis maxmemory by the host formulas.
-    write_derived MEM_HORIZON "${total_mb}m"
-    write_derived MEM_APP     "${total_mb}m"
-    write_derived MEM_VITE    "${total_mb}m"
-    write_derived ETL_MEM_LIMIT "0"
-    write_derived MEM_REDIS_CACHE "${total_mb}m"
-    write_derived MEM_REDIS_QUEUE "${total_mb}m"
-    write_derived REDIS_CACHE_MAXMEMORY "$(clamp $(( total_mb / 10 )) 768 8192)mb"
-    rq_data_mb=$(clamp $(( total_mb / 20 )) 192 512)
-    write_derived MEM_MATRIX    "${total_mb}m"
-    write_derived MEM_SCHEDULER "${total_mb}m"
-    write_derived MEM_MAS       "${total_mb}m"
-    write_derived MEM_NGINX     "${total_mb}m"
-    write_derived MEM_LIVEKIT   "${total_mb}m"
-    write_derived MEM_EDGE      "${total_mb}m"
-  else
-    # The caps were allocated above (THE ALLOCATOR); this branch writes them.
-    write_derived MEM_HORIZON "${mem_horizon}m"
-    write_derived MEM_APP     "${mem_app}m"
-    write_derived MEM_VITE    "${mem_vite}m"
-    write_derived ETL_MEM_LIMIT "${mem_etl}m"
-    write_derived MEM_REDIS_CACHE "${rc_mb}m"
-    write_derived MEM_REDIS_QUEUE "${rq_mb}m"
-    write_derived REDIS_CACHE_MAXMEMORY "$(( rc_mb * 85 / 100 ))mb"
-    write_derived MEM_MATRIX    "${mem_matrix}m"
-    write_derived MEM_SCHEDULER "${mem_scheduler}m"
-    write_derived MEM_MAS       "${mem_mas}m"
-    write_derived MEM_NGINX     "${mem_nginx}m"
-    write_derived MEM_LIVEKIT   "${mem_livekit}m"
-    write_derived MEM_EDGE      "${mem_edge}m"
-    # The sum counts the services this box runs (a service it does not run
-    # holds its need as a cap and claims nothing from the budget).
-    caps_sum=0; i=0
-    while [ "$i" -lt "${#A_VAR[@]}" ]; do
-      v="${A_VAR[i]}"; caps_sum=$(( caps_sum + ${!v} )); i=$(( i + 1 ))
-    done
-    say "      collective caps: ${caps_sum}m of ${budget_mb}m budget (${profile}; needs ${sum_need}m)"
-  fi
-  # Parallel posture: workers=cores, parallel=cores/2, per_gather small
-  # (many concurrent lanes beat wide gathers), maintenance=cores/4.
-  write_derived PG_MAX_WORKER_PROCESSES  "$(clamp "$cores" 8 64)"
-  write_derived PG_MAX_PARALLEL_WORKERS  "$(clamp $(( cores / 2 )) 2 32)"
-  write_derived PG_PARALLEL_PER_GATHER   "$(clamp $(( cores / 6 )) 1 4)"
-  write_derived PG_PARALLEL_MAINTENANCE  "$(clamp $(( cores / 4 )) 1 8)"
-  # The queue redis (volatile-ttl: TTL'd horizon metadata self-trims, the
-  # untouched-TTL queue payloads never evict) sizes from its budget share;
-  # the split itself is host-independent wiring, written once, never
-  # rederived.
-  [ "$profile" = "open" ] || rq_data_mb=$(( rq_mb * 40 / 100 ))
-  write_derived REDIS_QUEUE_MAXMEMORY "${rq_data_mb}mb"
-  write_derived PG_AUTOVACUUM_COST_LIMIT "$(clamp $(( 200 * cores / 2 )) 200 2000)"
-  [ -n "$(get_env REDIS_QUEUE_HOST)" ] || set_env REDIS_QUEUE_HOST redis_queue
-  set_env DERIVED_KEYS "$ledger"
-  [ "$wrote" -eq 1 ] && say "      Memory sized from this host (${total_mb} MB RAM, ${cores} cores): budget ${budget_mb}m (${budget_pct}%), profile ${profile}, postgres ${pg_mb}m."
-
-  # earlyoom (operator ruling 2026-09-01, the second belt): on Linux hosts
-  # a userspace OOM daemon kills the single biggest process before reclaim
-  # livelock can freeze the box — it catches any derivation bug that leaks
-  # past the closed budget. Debian/Ubuntu only; absence is never fatal.
-  if [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1 \
-     && ! systemctl is-active --quiet earlyoom 2>/dev/null \
-     && command -v apt-get >/dev/null 2>&1 \
-     && system_change_ok "$(txt S0_1_ask_earlyoom "Install the system package earlyoom (it stops the largest program before the computer runs out of memory)?")"; then
-    sudo apt-get install -y earlyoom >/dev/null 2>&1 \
-      && sudo systemctl enable --now earlyoom >/dev/null 2>&1 \
-      && say "      earlyoom armed (host OOM guarantee)" || true
-  fi
-  return 0
-}
 
 # --rederive (operator order 2026-08-30): after a host resize — the cloud
 # burst box throttling up or down — re-measure and overwrite every value
@@ -855,13 +1131,13 @@ fi
 
 if [ "$REDERIVE_ONLY" = "1" ]; then
   REDERIVE=1
-  say "Re-deriving host-sized values (hand-pinned values — those removed from DERIVED_KEYS — stay untouched)..."
+  say "$(txt S0_1_rederive_start "Measuring this computer again. A value you set by hand stays as it is (a value you removed from the list DERIVED_KEYS in .env).")"
   configure_host_memory
-  say "Done. Changed values apply on service RECREATE:"
-  say "  every capped service — its MEM_* share of the closed budget"
-  say "  postgres  — POSTGRES_MEM_LIMIT + every PG_* value"
-  say "  redis pair — REDIS_*_MAXMEMORY + MEM_REDIS_*"
-  say "  docker compose up -d   (when the box is quiet; recreates changed services)"
+  say "$(txt S0_1_rederive_done "Done. The new values take effect when the parts of the app start again:")"
+  say "  $(txt S0_1_rederive_caps "every part with a memory limit gets its new limit")"
+  say "  $(txt S0_1_rederive_pg "the database gets its new memory limit and its new settings")"
+  say "  $(txt S0_1_rederive_redis "the cache and the job queue get their new limits")"
+  say "  $(txt S0_1_rederive_up "docker compose up -d   (run it when the box is not busy. It starts the changed parts again.)")"
   say "  docker compose exec -T app php artisan config:cache"
   say "  docker compose restart horizon scheduler"
   say "  Rebuilding the config cache is required: old cached worker counts survive container recreation."
@@ -873,13 +1149,13 @@ fi
 # automatic install during a normal setup — Linux + systemd only, never fatal,
 # exactly like the earlyoom arm in configure_host_memory.
 install_boot_unit() {
-  local mode="$1" SUDO="" unit_tmp
+  local mode="$1" SUDO="" unit_tmp unit_dir="${CGA_SYSTEMD_DIR:-/etc/systemd/system}"
   if ! command -v systemctl >/dev/null 2>&1; then
-    [ "$mode" = "loud" ] && fail "The boot unit needs systemd (Linux). On this host, start Docker at login and run ./get-started.sh --boot after a resize."
+    [ "$mode" = "loud" ] && fail "$(txt S0_1_boot_no_systemd "The boot check needs systemd (Linux). On this computer, start Docker at login and run ./get-started.sh --boot after a resize.")"
     return 0
   fi
   if [ "$mode" != "loud" ] && ! system_change_ok "$(txt S0_1_ask_boot "Install the system service cga-boot.service (it re-measures this computer at each start)?")"; then
-    say "      Boot check not installed. Install it later with:  sudo ./get-started.sh --install-boot-unit"
+    say "      $(txt S0_1_boot_not_asked "The boot check is not installed. Install it later with:  sudo ./get-started.sh --install-boot-unit")"
     return 0
   fi
   [ "$(id -u)" = "0" ] || SUDO="sudo"
@@ -887,24 +1163,24 @@ install_boot_unit() {
   boot_unit_text > "$unit_tmp"
   # The unit embeds this box's path and user, so re-write it whenever they could
   # have changed (a move, a fresh clone); enable is idempotent.
-  if $SUDO install -m 0644 "$unit_tmp" /etc/systemd/system/cga-boot.service 2>/dev/null \
+  if $SUDO install -m 0644 "$unit_tmp" "$unit_dir/cga-boot.service" 2>/dev/null \
      && $SUDO systemctl daemon-reload 2>/dev/null \
      && $SUDO systemctl enable cga-boot.service >/dev/null 2>&1; then
     $SUDO systemctl enable docker.service >/dev/null 2>&1 || true
     rm -f "$unit_tmp"
     if [ "$mode" = "loud" ]; then
-      say "Installed /etc/systemd/system/cga-boot.service. At every boot: Docker returns the containers, then the boot check re-derives and recreates them when the host changed."
-      say "  See the last run:  journalctl -u cga-boot.service -b"
+      say "$(txt S0_1_boot_on_loud "Installed cga-boot.service. At every start of this computer Docker starts the app, then the boot check measures the computer again and restarts the parts when it changed.")"
+      say "  $(txt S0_1_boot_log "See the last run:  journalctl -u cga-boot.service -b")"
     else
-      say "      Boot check armed (cga-boot.service): a resize + reboot re-derives on its own."
+      say "      $(txt S0_1_boot_on "The boot check runs at every start (cga-boot.service). After a resize and a restart it measures this computer again by itself.")"
     fi
     return 0
   fi
   rm -f "$unit_tmp"
   # A quiet install that could not get sudo is not fatal — the box still works,
   # it just needs `./get-started.sh --boot` by hand after a resize.
-  [ "$mode" = "loud" ] && fail "Could not install the boot unit (needs sudo). Re-run as root, or run ./get-started.sh --boot by hand after a resize."
-  say "      Boot check NOT armed (no permission to install the systemd unit): run 'sudo ./get-started.sh --install-boot-unit' once, or './get-started.sh --boot' by hand after a resize."
+  [ "$mode" = "loud" ] && fail "$(txt S0_1_boot_failed "The boot check could not be installed (it needs sudo). Run this again as root, or run ./get-started.sh --boot by hand after a resize.")"
+  say "      $(txt S0_1_boot_off "The boot check is not installed (no permission for the system service). Run sudo ./get-started.sh --install-boot-unit once, or ./get-started.sh --boot by hand after a resize.")"
   return 0
 }
 
@@ -914,47 +1190,76 @@ desktop_session_ok() {
   systemctl --user is-active --quiet pipewire.service 2>/dev/null \
     || systemctl --user is-active --quiet pipewire.socket 2>/dev/null
 }
+# host_runner_code: the version of the code the program runner runs. The commit when the folder
+# is a git copy, else the checksum of the runner script.
+host_runner_code() {
+  local c
+  c="$(git rev-parse HEAD 2>/dev/null || true)"
+  [ -n "$c" ] || c="$(cksum scripts/ops/bundle_supervisor.py 2>/dev/null | awk '{print $1 "-" $2}')"
+  printf '%s' "$c"
+}
 # install_host_units: the two optional host services (THE TWO OPTIONAL HOST SERVICES, above).
 # A full install and a light install both offer them, after the app starts.
+# A later run restarts the program runner when its unit text changed, when this run downloaded
+# an update, or when the code is not the code the runner was last started with
+# (CGA_HOST_RUNNER_CODE in .env). enable --now alone starts a stopped unit only, so a running
+# runner kept the old code after an update (setup flow wave V1 leftover).
 install_host_units() {
-  local SUDO="" unit_tmp user_dir
+  local SUDO="" unit_tmp user_dir unit_dir="${CGA_SYSTEMD_DIR:-/etc/systemd/system}" runner had=0 changed=0 code_now code_was
   command -v systemctl >/dev/null 2>&1 || return 0
   if ! system_change_ok "$(txt S0_1_ask_host_units "Install two optional services: the program runner (it starts the optional programs you choose in the app) and the device control of this screen?")"; then
-    say "      The optional services are not installed. To install them later, run ./get-started.sh again and answer Y."
+    say "      $(txt S0_1_units_not_asked "The optional services are not installed. To install them later, run ./get-started.sh again and answer Y.")"
     return 0
   fi
   [ "$(id -u)" = "0" ] || SUDO="sudo"
+  runner="$unit_dir/cga-bundle-supervisor.service"
   unit_tmp="$(mktemp)"
   host_runner_unit_text > "$unit_tmp"
+  if [ -f "$runner" ]; then
+    had=1
+    [ "$(cat "$runner" 2>/dev/null)" = "$(cat "$unit_tmp")" ] || changed=1
+  fi
+  code_now="$(host_runner_code)"
+  code_was="$(get_env CGA_HOST_RUNNER_CODE)"
+  if [ "${UPDATED:-0}" = "1" ] || { [ -n "$code_now" ] && [ "$code_now" != "$code_was" ]; }; then changed=1; fi
   if ! command -v python3 >/dev/null 2>&1; then
-    say "      The program runner was not installed: it needs python3. Install python3, then run ./get-started.sh again."
-  elif $SUDO install -m 0644 "$unit_tmp" /etc/systemd/system/cga-bundle-supervisor.service 2>/dev/null \
+    say "      $(txt S0_1_units_no_python "The program runner was not installed: it needs python3. Install python3, then run ./get-started.sh again.")"
+  elif $SUDO install -m 0644 "$unit_tmp" "$runner" 2>/dev/null \
      && $SUDO systemctl daemon-reload 2>/dev/null \
      && $SUDO systemctl enable --now cga-bundle-supervisor.service >/dev/null 2>&1; then
-    say "      The program runner runs (cga-bundle-supervisor.service). See it:  journalctl -u cga-bundle-supervisor.service"
+    if [ "$had" = "1" ] && [ "$changed" = "1" ]; then
+      if $SUDO systemctl restart cga-bundle-supervisor.service >/dev/null 2>&1; then
+        say "      $(txt S0_1_units_runner_restarted "The program runner was restarted with the new code (cga-bundle-supervisor.service).")"
+      else
+        say "      $(txt S0_1_units_runner_restart_failed "The program runner could not be restarted. Run:  sudo systemctl restart cga-bundle-supervisor.service")"
+      fi
+    else
+      say "      $(txt S0_1_units_runner_on "The program runner runs (cga-bundle-supervisor.service). See it:  journalctl -u cga-bundle-supervisor.service")"
+    fi
+    [ -n "$code_now" ] && set_env CGA_HOST_RUNNER_CODE "$code_now"
   else
-    say "      The program runner was not installed (no permission for the system service). Run it by hand:  python3 scripts/ops/bundle_supervisor.py --report-every 60"
+    say "      $(txt S0_1_units_runner_off "The program runner was not installed (no permission for the system service). Run it by hand:  python3 scripts/ops/bundle_supervisor.py --report-every 60")"
   fi
   rm -f "$unit_tmp"
 
   if [ "$(id -u)" = "0" ]; then
-    say "      The device control is a service of the person at the screen. Run ./get-started.sh as that person to install it."
+    say "      $(txt S0_1_units_device_root "The device control is a service of the person at the screen. Run ./get-started.sh as that person to install it.")"
     return 0
   fi
   user_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
   if ! mkdir -p "$user_dir" 2>/dev/null || ! device_unit_text > "$user_dir/statecraft-device.service" 2>/dev/null; then
-    say "      The device control was not installed (its unit could not be written to $user_dir)."
+    say "      $(txt S0_1_units_device_not_written "The device control was not installed (its unit could not be written to {DIR})." '{DIR}' "$user_dir")"
     return 0
   fi
   if desktop_session_ok; then
     systemctl --user daemon-reload >/dev/null 2>&1 || true
     if systemctl --user enable --now statecraft-device.service >/dev/null 2>&1; then
-      say "      The device control runs (statecraft-device.service, a service of $(id -un))."
+      say "      $(txt S0_1_units_device_on "The device control runs (statecraft-device.service, a service of {USER})." '{USER}' "$(id -un)")"
       return 0
     fi
   fi
-  say "      The device control is installed but not on: it needs a desktop session with sound."
-  say "      When you sign in at the screen of this box, turn it on with:  systemctl --user enable --now statecraft-device.service"
+  say "      $(txt S0_1_units_device_waits "The device control is installed but not on: it needs a desktop session with sound.")"
+  say "      $(txt S0_1_units_device_later "When you sign in at the screen of this box, turn it on with:  systemctl --user enable --now statecraft-device.service")"
   return 0
 }
 
@@ -1061,6 +1366,10 @@ fi
 # the light worker container is stopped (the full stack has no such service),
 # and every host-sized value is derived again for the full set.
 if [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
+  # The floors of the full install are checked BEFORE the light install is taken apart. A box
+  # too small for the full install keeps its light install as it is. The check runs in a
+  # subshell that writes nothing to .env.
+  ( set_env() { :; }; MEM_DRY=1; configure_host_memory ) || exit 1
   say "      This box was a light install. It changes to the full install now."
   docker compose rm -sf worker >/dev/null 2>&1 || true
   for k in COMPOSE_FILE COMPOSE_PROFILES CGA_MEM_PROFILE CGA_ENGINE_PUMPS CGA_CLOCKS_FROZEN REDIS_QUEUE_HOST CGA_RELEASE_DIR CGA_APP_IMAGE; do
@@ -1258,6 +1567,8 @@ if ! command -v curl >/dev/null 2>&1; then
   exit 0
 fi
 
+# The address of this box without a path: the home network address when there is one.
+BOX_URL="${LAN_URL:-$URL}"; BOX_URL="${BOX_URL%/setup}"
 say "$(txt S0_1_waiting "Waiting for {URL} to come up (this is the long part on a first run)...")"
 up=0
 for _ in $(seq 1 240); do
@@ -1274,6 +1585,7 @@ if [ "$up" = "1" ]; then
   elif command -v open >/dev/null 2>&1; then open "$URL" || true
   fi
   say "$(txt S0_1_wizard "The setup wizard in your browser takes it from here.")"
+  say "$(txt S0_1_docker_guide_app "How Docker runs this box, in the app: {BOX_URL}/learn?guide=docker" '{BOX_URL}' "$BOX_URL")"
 else
   say "$(txt S0_1_slow "It's still building - that can be normal on a slower connection. Leave it running")"
   say "$(txt S0_1_slow_open "and open {URL} in your browser in a little while.")"
