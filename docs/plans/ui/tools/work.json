@@ -34883,6 +34883,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: added from the operator order of 2026-12-15 and 2026-12-16. Four real boxes are set up in order (Voyager, Vinculum, Discovery, Defiant) and work as one mesh. The desk runs the boxes, the tests, the fixes and the updates."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Desk 2026-12-16: Voyager runs Debian 13.8 (installed by the operator by hand). get-started.sh was run on the blank machine and seven defects were fixed in code (commits 638da9d1, 2ef0c902, 8626f07c, bf08c811 and one more): Docker install from the system source, database password and app key, full install when no release exists, interface build memory from free memory, schema load whenever absent, chat config files rendered, clocks and node identity. All ten containers run and the setup page answers at the home network address. Not yet proven: a second clean install with no hand step (W-0798), and Raspberry Pi OS."
         }
       ]
     },
@@ -34913,6 +34917,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: added from the operator order of 2026-12-15 and 2026-12-16. Four real boxes are set up in order (Voyager, Vinculum, Discovery, Defiant) and work as one mesh. The desk runs the boxes, the tests, the fixes and the updates."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Desk 2026-12-16: the 17 GB baseline was copied Defiant to Voyager in 9 minutes. The load program now loads rows first and builds indexes after, raises the database memory cap for the time of the load, and has a fresh-box mode (commits 8626f07c, bda53e10). Measured on Voyager: 24 tables of rows in 55 minutes; index builds in progress at the time of this note. The old method took about 11 hours. Operator note of the same day: node to node is the way. Voyager is the first node that holds the map data and serves it. A box that lacks the data asks its own node. That node serves it, or names another node that can, either straight to the asking box (the efficient way) or through the node network. GitHub hosting is not a concern now."
         }
       ]
     },
