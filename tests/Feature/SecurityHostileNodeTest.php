@@ -128,6 +128,9 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/voice-relay', 'pinned', 'Own-box person link and the grant to call the assistant. Bounded audio and text. Throttled.'],
         // lane authority-handover (W-0690)
         ['POST', '/api/federation/authority-handover', 'pinned', 'One place under a community link. Twice changes nothing. Throttled.'],
+        // Lane mapserve (W-0794): the map baseline files. Read only.
+        ['GET', '/api/federation/baseline/list', 'pinned', 'The signed list of the map baseline files. Read only. Throttled.'],
+        ['GET', '/api/federation/baseline/file', 'pinned', 'Byte pages of one file named in the manifest; any other name is refused. Read only. Throttled.'],
         ['GET', '/.well-known/cga-reach', 'none', 'The signed reach document of this node, and the resolver. Read only.'],
     ];
 

@@ -117,3 +117,6 @@ docker/matrix/mas/config.generated.yaml
 # Light install (light-install lane, W-0722): release files the installer downloads, and the release build output.
 /release/
 /dist/
+
+# Map baseline files of this node (W-0794, lane mapserve): served out/, fetch incoming/, load marks. Large; never in git.
+/storage/app/baseline/
