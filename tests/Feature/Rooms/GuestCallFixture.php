@@ -176,6 +176,8 @@ trait GuestCallFixture
             $m->shouldIgnoreMissing();
             $m->shouldReceive('append')->andReturn(new AuditEntry);
         });
+        // Redeeming a link tells its maker; the notice tables are not part of this fixture.
+        $this->mock(\App\Services\Notifications\AppNotificationService::class, fn ($m) => $m->shouldIgnoreMissing());
         $sent = &$this->sent;
         $this->mock(MatrixClientService::class, function ($m) use (&$sent) {
             $m->shouldIgnoreMissing();

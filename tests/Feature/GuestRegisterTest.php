@@ -83,18 +83,18 @@ class GuestRegisterTest extends TestCase
         $host = $this->person('Hana');
         $this->joinAs($this->codeOf($this->makeLink($host, $this->aRoom('legislature', [], [$host]))), 'Ana');
 
-        $open = $this->withHeaders(['X-Inertia' => 'true'])->get('/guest-call')->assertOk()->json('props');
+        $open = $this->get('/guest-call', ['X-Inertia' => 'true'])->assertOk()->json('props');
         $this->assertSame(['mode' => 'open', 'form' => true], $open['register']);
         $this->assertSame('seat', $open['mode']);
         $this->assertSame('/guest-call', session('url.intended'), 'A sign-up returns to the call page.');
 
         config(['cga.registration' => 'invite']);
-        $invite = $this->withHeaders(['X-Inertia' => 'true'])->get('/guest-call')->assertOk()->json('props');
+        $invite = $this->get('/guest-call', ['X-Inertia' => 'true'])->assertOk()->json('props');
         $this->assertSame(['mode' => 'invite', 'form' => false], $invite['register']);
         $this->assertNull(session('pending_invite'), 'A guest link never opens an invite-only sign-up.');
 
         config(['cga.registration' => 'closed']);
-        $closed = $this->withHeaders(['X-Inertia' => 'true'])->get('/guest-call/after')->assertOk()->json('props');
+        $closed = $this->get('/guest-call/after', ['X-Inertia' => 'true'])->assertOk()->json('props');
         $this->assertSame(['mode' => 'closed', 'form' => false], $closed['register']);
     }
 }

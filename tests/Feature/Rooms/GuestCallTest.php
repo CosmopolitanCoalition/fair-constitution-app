@@ -108,7 +108,7 @@ class GuestCallTest extends TestCase
         $this->joinAs($code, 'Ana again')->assertForbidden()->assertJsonPath('message', 'The host ended your visit.');
         $this->assertSame(1, GuestCallSeat::query()->count());
         // The removed guest sees the line, not the thanks page.
-        $page = $this->withHeaders(['X-Inertia' => 'true'])->get('/guest-call')->assertOk()->json();
+        $page = $this->get('/guest-call', ['X-Inertia' => 'true'])->assertOk()->json();
         $this->assertSame('The host ended your visit.', $page['props']['end_line']);
     }
 

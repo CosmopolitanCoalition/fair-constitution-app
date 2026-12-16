@@ -47,7 +47,7 @@ class GuestCallSeatTest extends TestCase
         $this->assertSame(['room_kind' => 'legislature', 'room_id' => $room['id']], array_intersect_key($invite->destination, ['room_kind' => 1, 'room_id' => 1]));
         $this->assertSame($room['path'], $invite->destination['path']);
         // W-0777: the link starts with the box address. At localhost with no other address, the note says so.
-        $this->assertStringStartsWith('http://localhost/i/', $call['url']);
+        $this->assertStringStartsWith(rtrim(url('/'), '/').'/i/', $call['url']);
         $this->assertSame('localhost_only', $call['note']);
         Carbon::setTestNow();
     }
@@ -307,7 +307,7 @@ class GuestCallSeatTest extends TestCase
         $this->assertContains(['remove', $room['matrix_room_id'], $seat->identity], $this->admin->calls);
         $this->get('/guest-call')->assertRedirect('/guest-call/after');
 
-        $after = $this->withHeaders(['X-Inertia' => 'true'])->get('/guest-call/after')->assertOk()->json();
+        $after = $this->get('/guest-call/after', ['X-Inertia' => 'true'])->assertOk()->json();
         $this->assertSame('Invite/GuestAfter', $after['component']);
         $this->assertSame('Ana', $after['props']['name']);
         $this->assertFalse($after['props']['has_account']);
@@ -434,7 +434,7 @@ class GuestCallSeatTest extends TestCase
         $this->assertTrue(GuestCalls::walkInAllowed());
 
         $this->asGuest();
-        $page = $this->withHeaders(['X-Inertia' => 'true'])->get('/guest-call/walk-in/legislature/'.$room['id'])->assertOk()->json();
+        $page = $this->get('/guest-call/walk-in/legislature/'.$room['id'], ['X-Inertia' => 'true'])->assertOk()->json();
         $this->assertSame('walk_in', $page['props']['mode']);
         $this->assertTrue($page['props']['public_meeting']);
         $this->postJson('/guest-call/walk-in/legislature/'.$room['id'], ['name' => 'Ana'])->assertOk();
@@ -453,7 +453,7 @@ class GuestCallSeatTest extends TestCase
         $code = $this->codeOf($this->makeLink($host, $room, 'call', true));
 
         $this->asGuest();
-        $page = $this->withHeaders(['X-Inertia' => 'true'])->get('/i/'.$code)->assertOk()->json();
+        $page = $this->get('/i/'.$code, ['X-Inertia' => 'true'])->assertOk()->json();
         $this->assertSame('Invite/GuestJoin', $page['component']);
         $this->assertSame('link', $page['props']['mode']);
         $this->assertSame('/i/'.$code.'/guest', $page['props']['join_url']);
