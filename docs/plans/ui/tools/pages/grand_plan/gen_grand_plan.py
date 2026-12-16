@@ -23,15 +23,15 @@ H=[]
 H.append('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Statecraft Grand Plan</title>
-<meta name="claude:search" content="A grand plan page for a software project. It shows seven stages with seventeen build fleets, the built state of each fleet, the lanes and work rows of each fleet, the rows that wait for the owner, and the order of install on the owner's machines. The reader opens each fleet to see its rows.">
+<meta name="claude:search" content="A grand plan page for a software project. It shows the stages with their build fleets, the built state of each fleet, the lanes and work rows of each fleet, the rows that wait for the owner, and the order of install on the owner's machines. The reader opens each fleet to see its rows.">
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--ink:#15202b;--mute:#5a6775;--line:#d9dee5;--s0:#7a8794;--s1:#2f6f8f;--s2:#4a7d4f;--s3:#9a6b1f;--s4:#8a4a7a;--s5:#a3453f;--s6:#4d5aa8;--d:#3f8a52;--w:#b07a12;--p:#b5562e;--n:#8792a0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--panel:#182028;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2b3641;--s0:#8f9ba8;--s1:#6fb3d3;--s2:#7fbf85;--s3:#d9a84e;--s4:#c58ab6;--s5:#e0857f;--s6:#96a2ec;--d:#7fbf85;--w:#e0b35a;--p:#e58e63;--n:#6c7886}}
-:root[data-theme="dark"]{--bg:#10151b;--panel:#182028;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2b3641;--s0:#8f9ba8;--s1:#6fb3d3;--s2:#7fbf85;--s3:#d9a84e;--s4:#c58ab6;--s5:#e0857f;--s6:#96a2ec;--d:#7fbf85;--w:#e0b35a;--p:#e58e63;--n:#6c7886}
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#15202b;--mute:#5a6775;--line:#d9dee5;--s0:#7a8794;--s1:#2f6f8f;--s2:#4a7d4f;--s3:#9a6b1f;--s4:#8a4a7a;--s5:#a3453f;--s6:#4d5aa8;--s7:#2e7d78;--d:#3f8a52;--w:#b07a12;--p:#b5562e;--n:#8792a0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--panel:#182028;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2b3641;--s0:#8f9ba8;--s1:#6fb3d3;--s2:#7fbf85;--s3:#d9a84e;--s4:#c58ab6;--s5:#e0857f;--s6:#96a2ec;--s7:#6cc5bd;--d:#7fbf85;--w:#e0b35a;--p:#e58e63;--n:#6c7886}}
+:root[data-theme="dark"]{--bg:#10151b;--panel:#182028;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2b3641;--s0:#8f9ba8;--s1:#6fb3d3;--s2:#7fbf85;--s3:#d9a84e;--s4:#c58ab6;--s5:#e0857f;--s6:#96a2ec;--s7:#6cc5bd;--d:#7fbf85;--w:#e0b35a;--p:#e58e63;--n:#6c7886}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
 main{max-width:1120px;margin:0 auto;padding:28px 18px 60px;display:flex;flex-direction:column;gap:26px}
 h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 10px}p{margin:0;max-width:72ch}.mute{color:var(--mute)}
-.scroll{overflow-x:auto}.chart{display:grid;grid-template-columns:repeat(17,minmax(74px,1fr));gap:4px;min-width:1300px}
+.scroll{overflow-x:auto}.chart{display:grid;grid-template-columns:repeat(@N@,minmax(74px,1fr));gap:4px;min-width:@W@px}
 .chart .st{grid-row:1;padding:6px 8px;border-radius:6px;color:#fff;font-size:12px;font-weight:600}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chart .st{color:#10151b}}:root[data-theme="dark"] .chart .st{color:#10151b}
 .chart .fl{grid-row:2;background:var(--panel);border:1px solid var(--line);border-top:4px solid;border-radius:6px;padding:6px;font-size:11.5px;display:flex;flex-direction:column;gap:5px}
@@ -52,22 +52,23 @@ details .need{font-size:13.5px;color:var(--mute);margin-top:8px}details .wrap{ma
 .rem{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 </style></head><body><main>
 <header><h1>Statecraft Grand Plan</h1>
-<p class="mute">Version 4, 2026-12-14. All 17 fleets are merged and on the demo box. The bars show what is done, what waits for a check, a device, an account or a second box, and what is still not built. The work list holds the detail of every row.</p></header>''')
-H.append('<section><h2>Stages and fleets</h2><div class="scroll"><div class="chart" role="img" aria-label="Seven stages holding seventeen fleets in order, with the built state of each fleet">')
+<p class="mute">Version 5, 2026-12-16. Fleets F1 to F17 are merged and on the demo box. Stage 7 is the order of work now: four real boxes set up in turn, then one mesh, then installer packages, then personal data and a second household. The bars show what is done, what waits for a check, a device, an account or a second box, and what is still not built. The work list holds the detail of every row.</p></header>''')
+H[0]=H[0].replace('@N@',str(len(FL))).replace('@W@',str(76*len(FL)))
+H.append('<section><h2>Stages and fleets</h2><div class="scroll"><div class="chart" role="img" aria-label="The stages holding the fleets in order, with the built state of each fleet">')
 c0=1
 for s in stages:
     n=len(s['fleets']); H.append('<div class="st" style="grid-column:%d/%d;background:%s">%s</div>'%(c0,c0+n,col[s['id']],e(s['name'].replace('Stage ','')))); c0+=n
 for p in FL:
     c=per[p['id']]; n=sum(c.values()) or 1
     bar=''.join('<i class="b-%s" style="width:%.1f%%"></i>'%(k,100*c[k]/n) for k in 'dwpn' if c[k])
-    state='merged and on the demo box' if p['id'] in ran else ('ready to launch' if p['id']=='F9' else 'not started')
+    state='merged and on the demo box' if p['id'] in ran else 'not started'
     H.append('<div class="fl" style="border-top-color:%s"><b>%s</b>%s<div class="bar">%s</div><span class="s">%s</span></div>'%(col[stg[p['id']]],p['id'],e(p['name'].split(' ',1)[1]),bar,state))
 H.append('</div></div><div class="legend"><span><i class="b-d"></i>Done</span><span><i class="b-w"></i>Built, waits for a check or an outside part</span><span><i class="b-p"></i>Partly built</span><span><i class="b-n"></i>Not built yet</span></div>')
-H.append('<p class="mute" style="margin-top:8px">All 17 fleets ran and their code is on the demo box. Rows that were fully closed moved to the archive of the work list and are not counted in the bars. The parts that need a second box are built and proved with a simulated second node. They wait for two real boxes.</p></section>')
+H.append('<p class="mute" style="margin-top:8px">Fleets F1 to F17 ran and their code is on the demo box. Rows that were fully closed moved to the archive of the work list and are not counted in the bars. The parts that need a second box are built and proved with a simulated second node. They wait for two real boxes.</p></section>')
 opn=[x for x in d['items'] if x['status'] in ACT]
 bo=sum(1 for x in opn if x.get('build')=='built_operator'); bx=sum(1 for x in opn if x.get('build')=='built_outside'); pa=sum(1 for x in opn if x.get('build')=='partly')
 H.append('<section><h2>Where the work stands</h2><div class="nums">')
-for a,b in [(len(d['items']),'rows in the work list'),(sum(1 for x in d['items'] if x['status']=='done'),'rows done'),(bo,'built, wait for your check'),(bx,'built, wait for a device, an account or a second box'),(pa,'partly built'),(len(opn)-bo-bx-pa,'not built yet'),(sum(1 for x in opn if x['blocker']=='second_node'),'rows that need a second box'),(17,'fleets merged of 17')]:
+for a,b in [(len(d['items']),'rows in the work list'),(sum(1 for x in d['items'] if x['status']=='done'),'rows done'),(bo,'built, wait for your check'),(bx,'built, wait for a device, an account or a second box'),(pa,'partly built'),(len(opn)-bo-bx-pa,'not built yet'),(sum(1 for x in opn if x['blocker']=='second_node'),'rows that need a second box'),(17,'fleets merged, F1 to F17')]:
     H.append('<div class="num"><b>%s</b>%s</div>'%(a,e(b)))
 H.append('</div></section>')
 H.append('<section><h2>Rows that wait for your check</h2><p class="mute" style="margin-bottom:10px">The code for these is on the demo box. Each one closes when you see it work.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>To close it</th></tr>')
@@ -86,13 +87,14 @@ for p in FL:
 H.append('''</section>
 <section><h2>What is left, in order</h2>
 <div class="wrap scroll"><table><tr><th>Step</th><th>What</th><th>Who</th></tr>
-<tr><td>1</td><td>Walk the new pages on the demo box, signed in. Each row in the first table closes when you see it work.</td><td>Operator</td></tr>
-<tr><td>2</td><td>Run the steps that change the demo box: the image rebuild, the service restarts, and the one-time commands named in the rows.</td><td>Operator</td></tr>
-<tr><td>3</td><td>The live security run from the run sheet, with a test account.</td><td>Operator</td></tr>
-<tr><td>4</td><td>Answer the open questions in the rubric. Build the rows that those answers unblock.</td><td>Operator, then desk</td></tr>
-<tr><td>5</td><td>Make the first release. The update page and the light install need one.</td><td>Operator and desk</td></tr>
-<tr><td>6</td><td>Statecraft replaces the old assistant on the main box. Then the small Raspberry Pi and the Raspberry Pi 5.</td><td>Operator</td></tr>
-<tr><td>7</td><td>Two boxes of one household tested together. Then other households.</td><td>Operator</td></tr>
+<tr><td>1</td><td>The setup flow (F19) is built. Voyager is wiped, runs Debian 13, and is installed by one script (F20).</td><td>Operator starts the install. Desk does the rest.</td></tr>
+<tr><td>2</td><td>Every built row is seen to work on Voyager, or it is fixed (F21).</td><td>Desk</td></tr>
+<tr><td>3</td><td>Vinculum is wiped and installed as the Raspberry Pi 5 template. It joins Voyager (F22).</td><td>Operator gives the command. Desk does the rest.</td></tr>
+<tr><td>4</td><td>Discovery is wiped and installed as the smallest box (F23).</td><td>Operator gives the command. Desk does the rest.</td></tr>
+<tr><td>5</td><td>Defiant is wiped and installed as the fourth box (F24).</td><td>Operator gives the command. Desk does the rest.</td></tr>
+<tr><td>6</td><td>The four boxes work as one mesh. Two-box rows and security runs on real boxes (F25).</td><td>Desk</td></tr>
+<tr><td>7</td><td>Installer packages for a PC and a Raspberry Pi. All four boxes made again from them (F26).</td><td>Desk. Operator's word to publish.</td></tr>
+<tr><td>8</td><td>Personal data onto Voyager. The Glendora household joins. Isolation proof (F27).</td><td>Operator, then desk</td></tr>
 </table></div></section>
 <section><h2>Rulings of 2026-12-13 that shaped the plan</h2>
 <div class="wrap scroll"><table><tr><th>Subject</th><th>Ruling</th></tr>

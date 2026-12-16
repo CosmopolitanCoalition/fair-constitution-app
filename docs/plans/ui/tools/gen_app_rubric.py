@@ -674,6 +674,17 @@ QUESTIONS = [
  {"id":"travel-box-shape","q":"Is the box in the car a screen of your home node, or a node of its own?","status":"open","lane":"plan",
   "detail":"A car is often far from home, with a weak signal or none. If the car box is only a screen of the home node, it shows nothing new and saves nothing while home is out of reach. If it is a node of its own, it keeps working alone and catches up with the home node when it can reach it again. The catch-up part is built either way: the same event or task changed in both places comes back once, and a change made in both places shows you a card to choose.",
   "options":[{"k":"A","t":"A screen of the home node. It needs the home node to be reachable. With no signal it shows the last thing it loaded and cannot save new things."},{"k":"B","t":"A node of its own. It works alone in the car, keeps what you add, and catches up with the home node when it is back in reach. It needs its own setup and its own care. [desk rec]"}]},
+ {"id":"voyager-os-install","q":"Four-box plan: who starts the Debian install on Voyager?","status":"open","lane":"plan",
+  "detail":"Voyager runs Ubuntu today and answers the desk over the network. A new operating system needs a start from outside the old one. The safe way is a USB stick that you plug in once. The desk can also start the installer from the running system with no stick. If that fails, Voyager stays dark until someone plugs in a stick. Either way the install asks no questions and the desk takes over when it ends.","options":[
+   {"k":"A","t":"You write one USB stick from a file the desk prepares, plug it into Voyager and start it once. The desk does the rest. [desk rec: one short step, and a failure cannot leave the box dark]"},
+   {"k":"B","t":"The desk starts the installer from the running system with no stick. You keep a stick ready in case it fails."},
+   {"k":"C","t":"Wait for a network KVM, then the desk does every install on every box."}]},
+ {"id":"demo-home-after-defiant","q":"Four-box plan: what happens to the public demo when Defiant is wiped?","status":"open","lane":"plan",
+  "detail":"Defiant serves demo.worldofstatecraft.org today. Defiant is the fourth box to be wiped, after Voyager, Vinculum and Discovery are good. The answer is not needed before then. The full copy of the demo is on the archive drive.","options":[
+   {"k":"A","t":"The public demo address points to one of the real boxes, with a guest mode and no private data."},
+   {"k":"B","t":"The public demo moves to a rented cloud machine, restored from the archive."},
+   {"k":"C","t":"The public demo ends when Defiant is wiped. It returns later if needed."},
+   {"k":"D","t":"Decide when the three other boxes are good. [desk rec: nothing waits on it now]"}]},
 ]
 # Operator answers (2026-07-29) — flip the 9 open to RESOLVED with the ruling folded in.
 _ANS = {

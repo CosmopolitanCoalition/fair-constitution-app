@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Statecraft Grand Plan</title>
-<meta name="claude:search" content="A grand plan page for a software project. It shows seven stages with seventeen build fleets, the built state of each fleet, the lanes and work rows of each fleet, the rows that wait for the owner, and the order of install on the owner's machines. The reader opens each fleet to see its rows.">
+<meta name="claude:search" content="A grand plan page for a software project. It shows the stages with their build fleets, the built state of each fleet, the lanes and work rows of each fleet, the rows that wait for the owner, and the order of install on the owner's machines. The reader opens each fleet to see its rows.">
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--ink:#15202b;--mute:#5a6775;--line:#d9dee5;--s0:#7a8794;--s1:#2f6f8f;--s2:#4a7d4f;--s3:#9a6b1f;--s4:#8a4a7a;--s5:#a3453f;--s6:#4d5aa8;--d:#3f8a52;--w:#b07a12;--p:#b5562e;--n:#8792a0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--panel:#182028;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2b3641;--s0:#8f9ba8;--s1:#6fb3d3;--s2:#7fbf85;--s3:#d9a84e;--s4:#c58ab6;--s5:#e0857f;--s6:#96a2ec;--d:#7fbf85;--w:#e0b35a;--p:#e58e63;--n:#6c7886}}
-:root[data-theme="dark"]{--bg:#10151b;--panel:#182028;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2b3641;--s0:#8f9ba8;--s1:#6fb3d3;--s2:#7fbf85;--s3:#d9a84e;--s4:#c58ab6;--s5:#e0857f;--s6:#96a2ec;--d:#7fbf85;--w:#e0b35a;--p:#e58e63;--n:#6c7886}
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#15202b;--mute:#5a6775;--line:#d9dee5;--s0:#7a8794;--s1:#2f6f8f;--s2:#4a7d4f;--s3:#9a6b1f;--s4:#8a4a7a;--s5:#a3453f;--s6:#4d5aa8;--s7:#2e7d78;--d:#3f8a52;--w:#b07a12;--p:#b5562e;--n:#8792a0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--panel:#182028;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2b3641;--s0:#8f9ba8;--s1:#6fb3d3;--s2:#7fbf85;--s3:#d9a84e;--s4:#c58ab6;--s5:#e0857f;--s6:#96a2ec;--s7:#6cc5bd;--d:#7fbf85;--w:#e0b35a;--p:#e58e63;--n:#6c7886}}
+:root[data-theme="dark"]{--bg:#10151b;--panel:#182028;--ink:#e6ebf0;--mute:#9aa7b4;--line:#2b3641;--s0:#8f9ba8;--s1:#6fb3d3;--s2:#7fbf85;--s3:#d9a84e;--s4:#c58ab6;--s5:#e0857f;--s6:#96a2ec;--s7:#6cc5bd;--d:#7fbf85;--w:#e0b35a;--p:#e58e63;--n:#6c7886}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
 main{max-width:1120px;margin:0 auto;padding:28px 18px 60px;display:flex;flex-direction:column;gap:26px}
 h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 10px}p{margin:0;max-width:72ch}.mute{color:var(--mute)}
-.scroll{overflow-x:auto}.chart{display:grid;grid-template-columns:repeat(17,minmax(74px,1fr));gap:4px;min-width:1300px}
+.scroll{overflow-x:auto}.chart{display:grid;grid-template-columns:repeat(26,minmax(74px,1fr));gap:4px;min-width:1976px}
 .chart .st{grid-row:1;padding:6px 8px;border-radius:6px;color:#fff;font-size:12px;font-weight:600}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chart .st{color:#10151b}}:root[data-theme="dark"] .chart .st{color:#10151b}
 .chart .fl{grid-row:2;background:var(--panel);border:1px solid var(--line);border-top:4px solid;border-radius:6px;padding:6px;font-size:11.5px;display:flex;flex-direction:column;gap:5px}
@@ -30,8 +30,8 @@ details .need{font-size:13.5px;color:var(--mute);margin-top:8px}details .wrap{ma
 .rem{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 </style></head><body><main>
 <header><h1>Statecraft Grand Plan</h1>
-<p class="mute">Version 4, 2026-12-14. All 17 fleets are merged and on the demo box. The bars show what is done, what waits for a check, a device, an account or a second box, and what is still not built. The work list holds the detail of every row.</p></header>
-<section><h2>Stages and fleets</h2><div class="scroll"><div class="chart" role="img" aria-label="Seven stages holding seventeen fleets in order, with the built state of each fleet">
+<p class="mute">Version 5, 2026-12-16. Fleets F1 to F17 are merged and on the demo box. Stage 7 is the order of work now: four real boxes set up in turn, then one mesh, then installer packages, then personal data and a second household. The bars show what is done, what waits for a check, a device, an account or a second box, and what is still not built. The work list holds the detail of every row.</p></header>
+<section><h2>Stages and fleets</h2><div class="scroll"><div class="chart" role="img" aria-label="The stages holding the fleets in order, with the built state of each fleet">
 <div class="st" style="grid-column:1/2;background:var(--s0)">0: Clean</div>
 <div class="st" style="grid-column:2/5;background:var(--s1)">1: One interface, one assistant</div>
 <div class="st" style="grid-column:5/8;background:var(--s2)">2: Life areas and a linked second node</div>
@@ -39,6 +39,7 @@ details .need{font-size:13.5px;color:var(--mute);margin-top:8px}details .wrap{ma
 <div class="st" style="grid-column:12/16;background:var(--s4)">4: Finish the single box</div>
 <div class="st" style="grid-column:16/17;background:var(--s5)">5: The operator&#x27;s own boxes</div>
 <div class="st" style="grid-column:17/19;background:var(--s6)">6: Two boxes, then other households</div>
+<div class="st" style="grid-column:19/27;background:var(--s7)">7: Four real boxes, one mesh</div>
 <div class="fl" style="border-top-color:var(--s0)"><b>F1</b>Clean ground<div class="bar"><i class="b-d" style="width:58.3%"></i><i class="b-w" style="width:8.3%"></i><i class="b-p" style="width:33.3%"></i></div><span class="s">merged and on the demo box</span></div>
 <div class="fl" style="border-top-color:var(--s1)"><b>F2</b>One shell, five devices<div class="bar"><i class="b-d" style="width:20.0%"></i><i class="b-w" style="width:30.0%"></i><i class="b-p" style="width:50.0%"></i></div><span class="s">merged and on the demo box</span></div>
 <div class="fl" style="border-top-color:var(--s1)"><b>F3</b>Continuity<div class="bar"><i class="b-w" style="width:70.0%"></i><i class="b-p" style="width:30.0%"></i></div><span class="s">merged and on the demo box</span></div>
@@ -57,17 +58,25 @@ details .need{font-size:13.5px;color:var(--mute);margin-top:8px}details .wrap{ma
 <div class="fl" style="border-top-color:var(--s5)"><b>F16</b>Install on the operator&#x27;s boxes<div class="bar"><i class="b-w" style="width:47.6%"></i><i class="b-n" style="width:52.4%"></i></div><span class="s">merged and on the demo box</span></div>
 <div class="fl" style="border-top-color:var(--s6)"><b>F17</b>Two boxes, then other households<div class="bar"><i class="b-w" style="width:66.7%"></i><i class="b-p" style="width:14.8%"></i><i class="b-n" style="width:18.5%"></i></div><span class="s">merged and on the demo box</span></div>
 <div class="fl" style="border-top-color:var(--s6)"><b>F19</b>Fresh node setup flow<div class="bar"><i class="b-n" style="width:100.0%"></i></div><span class="s">not started</span></div>
+<div class="fl" style="border-top-color:var(--s7)"><b>F20</b>Voyager: Debian and one install script<div class="bar"><i class="b-n" style="width:100.0%"></i></div><span class="s">not started</span></div>
+<div class="fl" style="border-top-color:var(--s7)"><b>F21</b>Voyager: built rows proven on a real box<div class="bar"><i class="b-n" style="width:100.0%"></i></div><span class="s">not started</span></div>
+<div class="fl" style="border-top-color:var(--s7)"><b>F22</b>Vinculum: the Raspberry Pi 5 template<div class="bar"><i class="b-n" style="width:100.0%"></i></div><span class="s">not started</span></div>
+<div class="fl" style="border-top-color:var(--s7)"><b>F23</b>Discovery: the small Raspberry Pi template<div class="bar"><i class="b-n" style="width:100.0%"></i></div><span class="s">not started</span></div>
+<div class="fl" style="border-top-color:var(--s7)"><b>F24</b>Defiant: the fourth box<div class="bar"><i class="b-n" style="width:100.0%"></i></div><span class="s">not started</span></div>
+<div class="fl" style="border-top-color:var(--s7)"><b>F25</b>One mesh of four boxes<div class="bar"><i class="b-n" style="width:100.0%"></i></div><span class="s">not started</span></div>
+<div class="fl" style="border-top-color:var(--s7)"><b>F26</b>Installer packages<div class="bar"><i class="b-n" style="width:100.0%"></i></div><span class="s">not started</span></div>
+<div class="fl" style="border-top-color:var(--s7)"><b>F27</b>Personal data and a second household<div class="bar"><i class="b-n" style="width:100.0%"></i></div><span class="s">not started</span></div>
 </div></div><div class="legend"><span><i class="b-d"></i>Done</span><span><i class="b-w"></i>Built, waits for a check or an outside part</span><span><i class="b-p"></i>Partly built</span><span><i class="b-n"></i>Not built yet</span></div>
-<p class="mute" style="margin-top:8px">All 17 fleets ran and their code is on the demo box. Rows that were fully closed moved to the archive of the work list and are not counted in the bars. The parts that need a second box are built and proved with a simulated second node. They wait for two real boxes.</p></section>
+<p class="mute" style="margin-top:8px">Fleets F1 to F17 ran and their code is on the demo box. Rows that were fully closed moved to the archive of the work list and are not counted in the bars. The parts that need a second box are built and proved with a simulated second node. They wait for two real boxes.</p></section>
 <section><h2>Where the work stands</h2><div class="nums">
-<div class="num"><b>790</b>rows in the work list</div>
+<div class="num"><b>821</b>rows in the work list</div>
 <div class="num"><b>458</b>rows done</div>
 <div class="num"><b>89</b>built, wait for your check</div>
 <div class="num"><b>94</b>built, wait for a device, an account or a second box</div>
 <div class="num"><b>33</b>partly built</div>
-<div class="num"><b>63</b>not built yet</div>
-<div class="num"><b>22</b>rows that need a second box</div>
-<div class="num"><b>17</b>fleets merged of 17</div>
+<div class="num"><b>94</b>not built yet</div>
+<div class="num"><b>24</b>rows that need a second box</div>
+<div class="num"><b>17</b>fleets merged, F1 to F17</div>
 </div></section>
 <section><h2>Rows that wait for your check</h2><p class="mute" style="margin-bottom:10px">The code for these is on the demo box. Each one closes when you see it work.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>To close it</th></tr>
 <tr><td class="id">W-0533<br>F1</td><td>Household kit switches the kits for real</td><td>Sign in as operator, open the kit switches on the This node page at /node, turn a kit off and on, and check that the menu and pages follow.</td></tr>
@@ -498,16 +507,64 @@ details .need{font-size:13.5px;color:var(--mute);margin-top:8px}details .wrap{ma
 <tr><td class="id">W-0789</td><td>Setup flow 24: A household member with no email</td><td><span class="pill k-n">Not built yet</span></td></tr>
 <tr><td class="id">W-0790</td><td>Setup flow 25: Translation keys for 76 languages, a Learn text row and a registry id for every new page (rehearsal, stage pag</td><td><span class="pill k-n">Not built yet</span></td></tr>
 </table></div><p class="need">Needs from the operator: answers to the seven setup flow questions; later a blank Linux machine for the proof.</p></details>
+<details style="border-left-color:var(--s7)"><summary>F20 Voyager: Debian and one install script <span>8 not built</span></summary><p class="need">Voyager is wiped and runs Debian 13. One script installs Statecraft on a blank Debian or Raspberry Pi OS machine. Voyager reaches a working node through the setup flow with no repair by hand.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>State</th></tr>
+<tr><td class="id">W-0791</td><td>Debian 13 answer file for a PC: an install with no questions</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0792</td><td>Install Debian 13 on Voyager</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0793</td><td>One install script for Debian and Raspberry Pi OS</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0794</td><td>Map data on a fresh box: fetch the baseline from another node, load, then build indexes</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0795</td><td>Fleet control from the desk: push an update to every box and read each box&#x27;s state</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0796</td><td>Voyager first run through the setup flow, by the desk</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0797</td><td>Voyager room proof: the TV shows the shell and a spoken request gets a spoken answer</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0798</td><td>Template gate: Voyager is wiped and installed again with no hand step</td><td><span class="pill k-n">Not built yet</span></td></tr>
+</table></div><p class="need">Needs from the operator: the start of the operating system install on Voyager. The TV and the microphone stay on.</p></details>
+<details style="border-left-color:var(--s7)"><summary>F21 Voyager: built rows proven on a real box <span>3 not built</span></summary><p class="need">Every built row of fleets F1 to F16 is seen to work on Voyager, or it is fixed.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>State</th></tr>
+<tr><td class="id">W-0799</td><td>Walk every built row of F1 to F16 on Voyager and record the result on each row</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0800</td><td>Voyager is reachable from outside the house</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0801</td><td>Backups of Voyager run on a schedule</td><td><span class="pill k-n">Not built yet</span></td></tr>
+</table></div><p class="need">Needs from the operator: nothing for the walk. Outside accounts wait for him.</p></details>
+<details style="border-left-color:var(--s7)"><summary>F22 Vinculum: the Raspberry Pi 5 template <span>4 not built</span></summary><p class="need">Vinculum is wiped and installed with the light install. It joins the household of Voyager. Its former services return as connected outside services.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>State</th></tr>
+<tr><td class="id">W-0802</td><td>Raspberry Pi OS first-boot file: the desk key and the install script</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0803</td><td>Vinculum wiped, installed, and joined to the household of Voyager</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0804</td><td>Home Assistant, UniFi and Zabbix return on Vinculum as connected outside services</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0805</td><td>The touch screen on Vinculum runs the shell</td><td><span class="pill k-n">Not built yet</span></td></tr>
+</table></div><p class="need">Needs from the operator: the command to wipe Vinculum. The archive drive, connected by him, for the former service data.</p></details>
+<details style="border-left-color:var(--s7)"><summary>F23 Discovery: the small Raspberry Pi template <span>2 not built</span></summary><p class="need">Discovery is wiped and installed as the smallest box. It shows the screen and hears speech. Heavy parts come from Voyager.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>State</th></tr>
+<tr><td class="id">W-0806</td><td>Discovery wiped and installed as the smallest box</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0807</td><td>Memory and disk measured on each of the four boxes</td><td><span class="pill k-n">Not built yet</span></td></tr>
+</table></div><p class="need">Needs from the operator: the command to wipe Discovery.</p></details>
+<details style="border-left-color:var(--s7)"><summary>F24 Defiant: the fourth box <span>2 not built</span></summary><p class="need">The public demo has a new home or is retired. Defiant is wiped and installed from the same script as a desktop box.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>State</th></tr>
+<tr><td class="id">W-0808</td><td>The public demo: a new home or an end, before Defiant is wiped</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0809</td><td>Defiant wiped and installed from the script as a desktop box</td><td><span class="pill k-n">Not built yet</span></td></tr>
+</table></div><p class="need">Needs from the operator: the answer on the public demo, and the command to wipe Defiant.</p></details>
+<details style="border-left-color:var(--s7)"><summary>F25 One mesh of four boxes <span>3 not built</span></summary><p class="need">The four boxes act as one household mesh. The two-box rows of F17 and the security runs of F15 are run on real boxes.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>State</th></tr>
+<tr><td class="id">W-0810</td><td>The two-box rows of F17 run on real boxes</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0811</td><td>One household on four boxes</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0812</td><td>Security runs on the real mesh, by the desk with test accounts</td><td><span class="pill k-n">Not built yet</span></td></tr>
+</table></div><p class="need">Needs from the operator: nothing until a result needs his judgement.</p></details>
+<details style="border-left-color:var(--s7)"><summary>F26 Installer packages <span>5 not built</span></summary><p class="need">A person downloads one installer, starts it, and gets Linux, Statecraft and the map data with no questions. One package for a PC and one for a Raspberry Pi.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>State</th></tr>
+<tr><td class="id">W-0813</td><td>PC installer: one USB stick installs Linux, Statecraft and the map data with no questions</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0814</td><td>Live mode: try Statecraft from the USB stick with no install</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0815</td><td>Raspberry Pi image with Statecraft inside, for the Pi 5 and the Pi 3B+</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0816</td><td>First published release with checksums</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0817</td><td>All four boxes made again from the packages</td><td><span class="pill k-n">Not built yet</span></td></tr>
+</table></div><p class="need">Needs from the operator: his word to publish the first release.</p></details>
+<details style="border-left-color:var(--s7)"><summary>F27 Personal data and a second household <span>4 not built</span></summary><p class="need">The operator&#x27;s own data goes onto Voyager by his hand. A second household joins. Each household is shown to be closed to the other.</p><div class="wrap scroll"><table><tr><th>Row</th><th>What</th><th>State</th></tr>
+<tr><td class="id">W-0818</td><td>The operator&#x27;s personal data onto Voyager, by the operator</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0819</td><td>The Glendora box joins as a second household</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0820</td><td>Isolation proof between two households</td><td><span class="pill k-n">Not built yet</span></td></tr>
+<tr><td class="id">W-0821</td><td>Remote hands: a network KVM and a switched power outlet for the boxes</td><td><span class="pill k-n">Not built yet</span></td></tr>
+</table></div><p class="need">Needs from the operator: his drives connected by him, his accounts entered by him, and the Glendora box.</p></details>
 </section>
 <section><h2>What is left, in order</h2>
 <div class="wrap scroll"><table><tr><th>Step</th><th>What</th><th>Who</th></tr>
-<tr><td>1</td><td>Walk the new pages on the demo box, signed in. Each row in the first table closes when you see it work.</td><td>Operator</td></tr>
-<tr><td>2</td><td>Run the steps that change the demo box: the image rebuild, the service restarts, and the one-time commands named in the rows.</td><td>Operator</td></tr>
-<tr><td>3</td><td>The live security run from the run sheet, with a test account.</td><td>Operator</td></tr>
-<tr><td>4</td><td>Answer the open questions in the rubric. Build the rows that those answers unblock.</td><td>Operator, then desk</td></tr>
-<tr><td>5</td><td>Make the first release. The update page and the light install need one.</td><td>Operator and desk</td></tr>
-<tr><td>6</td><td>Statecraft replaces the old assistant on the main box. Then the small Raspberry Pi and the Raspberry Pi 5.</td><td>Operator</td></tr>
-<tr><td>7</td><td>Two boxes of one household tested together. Then other households.</td><td>Operator</td></tr>
+<tr><td>1</td><td>The setup flow (F19) is built. Voyager is wiped, runs Debian 13, and is installed by one script (F20).</td><td>Operator starts the install. Desk does the rest.</td></tr>
+<tr><td>2</td><td>Every built row is seen to work on Voyager, or it is fixed (F21).</td><td>Desk</td></tr>
+<tr><td>3</td><td>Vinculum is wiped and installed as the Raspberry Pi 5 template. It joins Voyager (F22).</td><td>Operator gives the command. Desk does the rest.</td></tr>
+<tr><td>4</td><td>Discovery is wiped and installed as the smallest box (F23).</td><td>Operator gives the command. Desk does the rest.</td></tr>
+<tr><td>5</td><td>Defiant is wiped and installed as the fourth box (F24).</td><td>Operator gives the command. Desk does the rest.</td></tr>
+<tr><td>6</td><td>The four boxes work as one mesh. Two-box rows and security runs on real boxes (F25).</td><td>Desk</td></tr>
+<tr><td>7</td><td>Installer packages for a PC and a Raspberry Pi. All four boxes made again from them (F26).</td><td>Desk. Operator's word to publish.</td></tr>
+<tr><td>8</td><td>Personal data onto Voyager. The Glendora household joins. Isolation proof (F27).</td><td>Operator, then desk</td></tr>
 </table></div></section>
 <section><h2>Rulings of 2026-12-13 that shaped the plan</h2>
 <div class="wrap scroll"><table><tr><th>Subject</th><th>Ruling</th></tr>
