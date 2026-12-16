@@ -13,6 +13,12 @@
 #   (5) the proof switch BOX_UPDATE_FAIL_STEP=restart rolls back
 #   (6) a failed migration rollback stops: needs_person, exit 2, the code is not reset
 #   (7) --state reads the commit and the health and changes nothing
+#   (8) artisan does not start on the new code and no batch was added: a plain code rollback
+#   (9) artisan does not start on the new code and a batch was added: needs_person
+#   (10) a failed interface build retries with the workers stopped, the cap is at least 1536 MB
+#   (11) migrate runs out of time and still runs in the container: needs_person, nothing reset
+#   (12) migrate runs out of time and the container is quiet: rolled_back
+#   (2) also checks that public/i18n comes back with the saved build
 #
 # Run from the repository:  bash tests/deploy/test_box_update.sh
 set -uo pipefail
@@ -40,6 +46,9 @@ make_case() {
   echo "<?php" > "$d/app/artisan"
   printf 'NGINX_HOST_PORT=8099\n' > "$d/app/.env"
   echo "old build" > "$d/app/public/build/manifest.json"
+  mkdir -p "$d/app/public/i18n"
+  echo "old i18n" > "$d/app/public/i18n/en.json"
+  echo "old only" > "$d/app/public/i18n/xx.json"
   echo "$OLD" > "$d/s/head"
   echo "$NEW" > "$d/s/remote_head"
   echo 3 > "$d/s/batch"
@@ -74,18 +83,35 @@ esac
 EOF
   cat > "$d/bin/docker" <<'EOF'
 #!/usr/bin/env bash
-S="$STUB_STATE"; echo "docker $*" >> "$S/calls"
+S="$STUB_STATE"; echo "docker $* MEM_VITE=${MEM_VITE:-}" >> "$S/calls"
 b="$(cat "$S/batch")"
+case "$*" in
+  "compose top app")
+    [ -f "$S/top_fail" ] && exit 1
+    echo "UID PID PPID C STIME TTY TIME CMD"
+    echo "www-data 10 1 0 10:00 ? 00:00:00 php-fpm: pool www"
+    [ -f "$S/migrate_running" ] && echo "www-data 99 1 0 10:00 ? 00:00:09 php artisan migrate --force"
+    exit 0 ;;
+esac
+# artisan does not start on a broken commit (a parse error in the new code).
+if [ -f "$S/broken_head" ] && [ "$(cat "$S/head")" = "$(cat "$S/broken_head")" ] && [[ "$*" == *"php artisan"* ]]; then
+  [[ "$*" == *"migrate --force"* ]] && [ -f "$S/add_batch_when_broken" ] && echo $((b + 1)) > "$S/batch"
+  echo "PHP Parse error: syntax error in app/Providers/Test.php"; exit 255
+fi
 case "$*" in
   *"node:version --json"*) printf '{"version":"v-test","commit":"%s"}\n' "$(cat "$S/head")" ;;
   *"migrate:status"*) echo "  2026_01_01_000000_first ........ [1] Ran"; echo "  2026_01_02_000000_last ......... [$b] Ran" ;;
   *"migrate:rollback"*) [ -f "$S/fail_rollback" ] && exit 1; echo $((b - 1)) > "$S/batch" ;;
   *"migrate --force"*)
+    [ -f "$S/slow_migrate" ] && { sleep 30; exit 0; }
     # A failure after one migration of the new batch ran: the batch exists, partly applied.
     echo $((b + 1)) > "$S/batch"
     [ -f "$S/fail_migrate" ] && { echo "SQLSTATE: forced test failure"; exit 1; }
     exit 0 ;;
-  *"npm run build"*) mkdir -p public/build; echo "build of $(cat "$S/head")" > public/build/manifest.json ;;
+  *"npm run build"*)
+    if [ -f "$S/build_fail_once" ]; then rm -f "$S/build_fail_once"; echo "Killed"; exit 137; fi
+    mkdir -p public/build public/i18n; echo "build of $(cat "$S/head")" > public/build/manifest.json
+    echo "i18n of $(cat "$S/head")" > public/i18n/en.json; rm -f public/i18n/xx.json ;;
   *) exit 0 ;;
 esac
 EOF
@@ -140,6 +166,8 @@ has "rollback of the batch this run added" "$D/s/calls" "migrate:rollback --batc
 eq "batch back to 3" "$(cat "$D/s/batch")" 3
 has "reset to the recorded commit" "$D/s/calls" "git reset --hard -q $OLD"
 has "saved build restored" "$D/app/public/build/manifest.json" "old build"
+has "saved locale file restored" "$D/app/public/i18n/en.json" "old i18n"
+has "deleted stale locale file restored" "$D/app/public/i18n/xx.json" "old only"
 
 echo "(3) failed health check rolls back"
 D="$ROOT/health"; make_case "$D"; echo "$NEW" > "$D/s/bad_head"; run_case "$D" -- --to main --box three
@@ -189,6 +217,55 @@ eq "commit" "$(field "$D" commit)" "$OLD"
 eq "healthy" "$(field "$D" healthy)" true
 hasnot "nothing fetched" "$D/s/calls" "git fetch"
 hasnot "nothing restarted" "$D/s/calls" "restart"
+
+echo "(8) artisan does not start on the new code: plain code rollback"
+D="$ROOT/broken"; make_case "$D"; echo "$NEW" > "$D/s/broken_head"; run_case "$D" -- --to main --box eight
+eq "exit 1" "$(cat "$D/rc")" 1
+eq "state rolled_back" "$(field "$D" state)" rolled_back
+eq "step migrate" "$(field "$D" step)" migrate
+eq "code reset" "$(cat "$D/s/head")" "$OLD"
+eq "batch unchanged" "$(cat "$D/s/batch")" 3
+hasnot "no migration rollback" "$D/s/calls" "migrate:rollback"
+has "saved build restored" "$D/app/public/build/manifest.json" "old build"
+has "batch read again with the old code" "$D/err" "read again with the old code"
+eq "healthy on the old code" "$(field "$D" healthy)" true
+
+echo "(9) artisan does not start on the new code but a batch was added: needs a person"
+D="$ROOT/brokenbatch"; make_case "$D"; echo "$NEW" > "$D/s/broken_head"; touch "$D/s/add_batch_when_broken"
+run_case "$D" -- --to main --box nine
+eq "exit 2" "$(cat "$D/rc")" 2
+eq "state needs_person" "$(field "$D" state)" needs_person
+eq "step back_batch_old" "$(field "$D" step)" back_batch_old
+hasnot "no migration rollback" "$D/s/calls" "migrate:rollback"
+eq "batch left as it is" "$(cat "$D/s/batch")" 4
+
+echo "(10) the interface build gets the measured floor and a second try with the workers stopped"
+D="$ROOT/build"; make_case "$D"; touch "$D/s/build_fail_once"; run_case "$D" -- --to main --box ten
+eq "state updated" "$(field "$D" state)" updated
+has "workers stopped for the second try" "$D/s/calls" "compose stop horizon scheduler etl"
+has "workers started after the second try" "$D/s/calls" "compose start horizon scheduler etl"
+low="$(grep -o 'MEM_VITE=[0-9]*m' "$D/s/calls" | tr -dc '0-9\n' | sort -n | head -n 1)"
+[ -n "$low" ] && [ "$low" -ge 1536 ] && pass "build cap at least 1536 MB ($low)" || fail "build cap at least 1536 MB (got '$low')"
+has "build of the new code" "$D/app/public/build/manifest.json" "build of $NEW"
+
+echo "(11) migrate runs out of time and still runs in the container: needs a person"
+D="$ROOT/slowbusy"; make_case "$D"; touch "$D/s/slow_migrate" "$D/s/migrate_running"
+run_case "$D" BOX_UPDATE_TIMEOUT_MIGRATE=5 BOX_UPDATE_QUIET_SECONDS=2 -- --to main --box eleven
+eq "exit 2" "$(cat "$D/rc")" 2
+eq "state needs_person" "$(field "$D" state)" needs_person
+eq "step back_wait" "$(field "$D" step)" back_wait
+eq "code not reset" "$(cat "$D/s/head")" "$NEW"
+hasnot "no migration rollback" "$D/s/calls" "migrate:rollback"
+hasnot "no reset" "$D/s/calls" "git reset"
+has "migrate carries its own limit in the container" "$D/s/calls" "exec -T app timeout -k 20 5 php artisan migrate --force"
+
+echo "(12) migrate runs out of time and the container is quiet: rolls back"
+D="$ROOT/slowquiet"; make_case "$D"; touch "$D/s/slow_migrate"
+run_case "$D" BOX_UPDATE_TIMEOUT_MIGRATE=5 BOX_UPDATE_QUIET_SECONDS=2 -- --to main --box twelve
+eq "exit 1" "$(cat "$D/rc")" 1
+eq "state rolled_back" "$(field "$D" state)" rolled_back
+eq "code reset" "$(cat "$D/s/head")" "$OLD"
+has "container checked" "$D/s/calls" "docker compose top app"
 
 echo
 if [ "$FAILS" -eq 0 ]; then echo "ALL PASS"; exit 0; fi

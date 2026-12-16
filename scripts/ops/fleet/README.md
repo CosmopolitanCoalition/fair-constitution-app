@@ -56,13 +56,21 @@ box are kept in `scripts/ops/control/fleet-logs/<name>.log`.
 `box_update.sh` steps: check the tree is clean, record the commit, fetch the branch or commit (it must
 be a fast-forward), read the newest migration batch, switch the code, install packages when
 `composer.lock` or `package-lock.json` changed, build the interface when its files changed (a copy of
-the old build is kept), `migrate --force`, restart app, caches, horizon and scheduler, then check
+the old build and the old locale files in `public/i18n` is kept), `migrate --force`, restart app, caches, horizon and scheduler, then check
 that `/up` answers and `node:version --json` reports the new commit.
 
 A failed step after the switch rolls back: `migrate:rollback --batch=N` for the one batch this run
 added, `git reset --hard` to the recorded commit, the old packages, the saved interface build, a
 restart and a health check of the old commit. When the migration rollback fails, the script stops
 and prints that the box needs a person. It never drops data on its own judgement.
+
+When artisan does not start on the new code, the batch cannot be read with it. The code and the
+packages then go back first and the batch is read with the old code. No new batch: a plain code
+rollback. A new batch: the box needs a person, because the old code does not hold its migrations.
+
+A command in the app container carries its own time limit there, so a stopped step also ends in
+the container. When `migrate` runs out of time, the rollback first waits until no migration runs
+in the app container. When one still runs, the box needs a person.
 
 The last line is one line of JSON:
 
@@ -72,7 +80,9 @@ The last line is one line of JSON:
 for example a dirty tree or a fetch that failed) or `state` (the read-only mode).
 
 Time limits scale with the host: a box with fewer than 8 cores, fewer than 4 cores, or less than
-4 GB of memory gets more time for each step. The build memory cap is 75 percent of the free memory.
+4 GB of memory gets more time for each step. The build memory cap is 75 percent of the free memory,
+between 1536 MB and 6144 MB, the same as `get-started.sh`. A failed build stops horizon, scheduler
+and etl, runs once more, and starts them again.
 Every value has an env override, listed at the top of `box_update.sh`.
 
 ## Tests
