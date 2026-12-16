@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Household\Households;
 use App\Services\Invites\InviteService;
 use App\Services\Links\JoinLinks;
+use App\Services\Node\BoxAddress;
 use App\Support\RealPeople;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -324,11 +325,13 @@ class RelationshipBook
         $out['sent'] = $sent->map(fn ($r) => ['id' => (string) $r->id, 'name' => $names[(string) $r->target_id] ?? (string) $r->target_label, 'word' => $mine[(string) $r->id] ?? null])->values()->all();
 
         if (Schema::hasTable('relationship_invites') && Schema::hasTable('invites')) {
+            // Lane address (W-0777): the link starts with the box address, with a note on which address it uses.
+            [$base, $note] = [BoxAddress::base(), BoxAddress::note()];
             $out['links'] = DB::table('relationship_invites as l')->join('invites as i', 'i.id', '=', 'l.invite_id')->whereNull('i.revoked_at')
                 ->where('l.inviter_user_id', $me)->where('l.status', 'pending')->where('l.expires_at', '>', now())->orderBy('l.created_at')->limit(self::LIST_LIMIT)
                 ->get(['l.id', 'l.name', 'l.email', 'l.word', 'l.expires_at', 'i.handle'])
                 ->map(fn ($l) => ['id' => (string) $l->id, 'name' => (string) $l->name, 'email' => (string) $l->email, 'word' => $l->word,
-                    'expires_at' => Carbon::parse($l->expires_at)->toIso8601String(), 'url' => url('/i/'.$l->handle)])->values()->all();
+                    'expires_at' => Carbon::parse($l->expires_at)->toIso8601String(), 'url' => $base.'/i/'.$l->handle, 'note' => $note])->values()->all();
         }
         if (Schema::hasTable('household_members') && Schema::hasTable('households')) {
             $headed = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\Devices\DevicePairing;
+use App\Services\Node\BoxAddress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -26,7 +27,11 @@ class DevicePairingApiController extends Controller
             'layout' => ['nullable', Rule::in(DevicePairing::LAYOUTS)],
         ]);
 
-        return response()->json($this->pairing->start($d['name'], $d['kind'] ?? 'other', $d['layout'] ?? null) + ['approve_at' => url('/settings/interfaces')], 201);
+        return response()->json($this->pairing->start($d['name'], $d['kind'] ?? 'other', $d['layout'] ?? null) + [
+            // Lane address (W-0777): the approval page opens on a phone, so it starts with the box address.
+            'approve_at' => BoxAddress::link('/settings/interfaces', $request),
+            'approve_note' => BoxAddress::note($request),
+        ], 201);
     }
 
     public function poll(Request $request): JsonResponse

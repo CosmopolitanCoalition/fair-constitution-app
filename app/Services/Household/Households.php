@@ -6,6 +6,7 @@ use App\Domain\Engine\ConstitutionalViolation;
 use App\Models\Invite;
 use App\Models\User;
 use App\Services\Invites\InviteService;
+use App\Services\Node\BoxAddress;
 use App\Support\RealPeople;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -742,11 +743,18 @@ class Households
             return [];
         }
 
+        // Lane address (W-0777): the link starts with the box address (reach, then home network, then the
+        // page address), so a page opened at localhost does not hand out a localhost link. The note says
+        // which kind of address the link uses.
+        $base = BoxAddress::base();
+        $note = BoxAddress::note();
+
         return DB::table('household_link_invites as l')->join('invites as i', 'i.id', '=', 'l.invite_id')->whereNull('i.revoked_at')
             ->where('l.household_id', $householdId)->where('l.status', 'pending')->where('l.expires_at', '>', now())->orderBy('l.created_at')
             ->get(['l.id', 'l.name', 'l.email', 'l.role', 'l.relationship', 'l.is_minor', 'l.expires_at', 'i.handle'])
             ->map(fn ($l) => ['id' => $l->id, 'name' => $l->name, 'email' => $l->email, 'role' => $l->role, 'relationship' => $l->relationship,
-                'is_minor' => (bool) $l->is_minor, 'expires_at' => \Illuminate\Support\Carbon::parse($l->expires_at)->toIso8601String(), 'url' => url('/i/'.$l->handle)])->values()->all();
+                'is_minor' => (bool) $l->is_minor, 'expires_at' => \Illuminate\Support\Carbon::parse($l->expires_at)->toIso8601String(),
+                'url' => $base.'/i/'.$l->handle, 'note' => $note])->values()->all();
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use App\Services\Invites\InviteService;
+use App\Services\Node\BoxAddress;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -79,7 +80,7 @@ class InviteMintCommand extends Command
         }
 
         $this->info('  Invite minted:');
-        $this->line('  '.url('/i/'.$plaintext));
+        $this->line('  '.BoxAddress::link('/i/'.$plaintext)); // Lane address (W-0777): the box address, not the bare app address.
         $this->newLine();
         $this->line("  code:    {$invite->handle}".($invite->is_custom ? ' (custom)' : ''));
         $this->line("  kind:    {$invite->kind}");
