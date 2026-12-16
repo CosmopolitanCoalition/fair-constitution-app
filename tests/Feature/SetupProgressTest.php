@@ -13,6 +13,8 @@ use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ShortLinkAddress;
 use App\Http\Middleware\TrackSignedInSession;
 use App\Models\User;
+use App\Services\AchievementService;
+use App\Services\JourneyService;
 use App\Services\Setup\SetupProgress;
 use App\Services\Setup\Steps\BaseStepPage;
 use App\Support\SetupSteps;
@@ -21,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /** A step handler for the progress tests. Its probe answer is set by the test. */
@@ -345,5 +348,99 @@ class SetupProgressTest extends TestCase
         $this->assertSame('done', $row->state);
         $this->assertSame('Name saved', $row->summary);
         $this->assertSame(1, (int) $row->run_count);
+    }
+
+    public function test_a_stage_is_done_when_its_required_steps_are_closed(): void
+    {
+        // Design S1.4: after the first run stage 1 is done, and its offered step stays on the card.
+        $owner = $this->person(true);
+        $this->probed->probeResult = 'done';
+        app(SetupProgress::class)->record('T1.1', 'person', (string) $owner->id, 'done');
+
+        $json = $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk()->json();
+        $states = $this->states($json);
+        $this->assertSame('done', $json['stages'][0]['state']);
+        $this->assertSame('not_started', $states['T1.3']);
+        $this->assertSame('/setup/stage/T1.3', $json['stages'][0]['continue']);
+        $this->assertSame('/setup/stage/T1.3', $json['continue']);
+        // A stage with no required step reads all its steps.
+        $this->assertSame('not_started', $json['stages'][1]['state']);
+        app(SetupProgress::class)->mark('T2.1', 'box', null, 'skipped');
+        $json = $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk()->json();
+        $this->assertSame('done', $json['stages'][1]['state']);
+
+        $this->assertSame('done', SetupProgress::stageState(['done', 'not_started'], ['required', 'offered']));
+        $this->assertSame('done', SetupProgress::stageState(['skipped', 'parked'], ['fixed', 'deeper']));
+        $this->assertSame('running', SetupProgress::stageState(['running', 'done'], ['required', 'offered']));
+        $this->assertSame('not_started', SetupProgress::stageState(['not_started'], ['offered']));
+        $this->assertSame('done', SetupProgress::stageState(['skipped', 'done'], ['offered', 'deeper']));
+        $this->assertSame('not_started', SetupProgress::stageState(['done', 'not_started']));
+        $this->assertSame('not_started', SetupProgress::stageState([]));
+    }
+
+    public function test_the_setup_medals_come_from_the_server_only(): void
+    {
+        // A hand tick on the general journey address is refused for both setup journeys.
+        foreach ([SetupProgress::BOX_JOURNEY, SetupProgress::PERSON_JOURNEY] as $journeyId) {
+            $this->assertSame('awarded', config('cga.journeys.'.$journeyId.'.status'));
+            try {
+                app(JourneyService::class)->markStep($this->person(false), $journeyId, 0);
+                $this->fail('a hand tick on '.$journeyId.' was accepted');
+            } catch (ValidationException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+
+        Schema::dropIfExists('journey_progress');
+        Schema::create('journey_progress', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            $t->string('journey_id', 64);
+            $t->json('steps_done')->default('[]');
+            $t->timestampTz('completed_at')->nullable();
+            $t->timestampsTz();
+        });
+        $owner = $this->person(true);
+        $later = $this->person(false);
+        $awarded = [];
+        $this->mock(AchievementService::class, function ($mock) use (&$awarded) {
+            $mock->shouldReceive('awardSelf')->andReturnUsing(function (User $user, string $key) use (&$awarded) {
+                $awarded[] = [(string) $user->id, $key];
+
+                return true;
+            });
+        });
+
+        // Setup open: no medal.
+        $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk();
+        $this->assertSame([], $awarded);
+
+        // Every row closed for the owner: both medals, once each, however often the card loads.
+        $this->probed->probeResult = 'done';
+        $progress = app(SetupProgress::class);
+        $progress->record('T1.1', 'person', (string) $owner->id, 'done');
+        $progress->mark('T1.3', 'person', (string) $owner->id, 'skipped');
+        $progress->mark('T1.4', 'box', null, 'skipped');
+        $progress->mark('T2.1', 'box', null, 'skipped');
+        $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk();
+        $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk();
+        $this->assertSame([[(string) $owner->id, SetupProgress::BOX_JOURNEY], [(string) $owner->id, SetupProgress::PERSON_JOURNEY]], $awarded);
+        $rows = DB::table('journey_progress')->where('user_id', (string) $owner->id)->get();
+        $this->assertCount(2, $rows);
+        foreach ($rows as $row) {
+            $this->assertNotNull($row->completed_at);
+            $this->assertSame([0], json_decode($row->steps_done, true));
+        }
+
+        // A later person with own rows closed gets the person medal only, never the box medal.
+        $awarded = [];
+        $progress->record('T1.1', 'person', (string) $later->id, 'done');
+        $progress->mark('T1.3', 'person', (string) $later->id, 'skipped');
+        $this->actingAs($later)->getJson('/api/setup/steps')->assertOk();
+        $this->assertSame([[(string) $later->id, SetupProgress::PERSON_JOURNEY]], $awarded);
+
+        // award() ignores a journey that is not a setup medal.
+        $progress->award($later, 'election');
+        $this->assertSame(0, DB::table('journey_progress')->where('journey_id', 'election')->count());
     }
 }

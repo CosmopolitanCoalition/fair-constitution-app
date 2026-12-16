@@ -7,19 +7,27 @@
  * the line that it cannot change here. A long task shows 'Resume' or 'Check for newer data' as a
  * link to the page that owns the task; this page never starts a task. An offered or deeper step
  * can be skipped, put off or opened again here.
+ *
+ * With the prop `overview` (GET /setup/stage/all, design S9.12) the page shows every stage and
+ * every step with its state, through the Finish setting up card in its `all` form.
  */
 import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
+import FinishCard from '@/Components/Setup/FinishCard.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({
-    step: { type: Object, required: true },
-    mark_url: { type: String, required: true },
-    next_url: { type: String, default: '/workspace' },
-    back_url: { type: String, default: '/workspace' },
+    /** One step. Null on the overview. */
+    step: { type: Object, default: null },
+    /** The overview: the answer of GET /api/setup/steps. Null on a step page. */
+    overview: { type: Object, default: null },
+    mark_url: { type: String, default: '' },
+    next_url: { type: String, default: '/setup/stage/all' },
+    back_url: { type: String, default: '/setup/stage/all' },
     done_url: { type: String, default: '/workspace' },
+    overview_url: { type: String, default: '/setup/stage/all' },
 });
 
 const { t } = useI18n();
@@ -32,15 +40,27 @@ const STATE_KEYS = {
     not_started: 'c_setupcard.state_not_started',
 };
 
-const slug = computed(() => String(props.step.id).replace('.', '_'));
-const title = computed(() => t('c_setupflow.' + slug.value + '_title'));
+const one = computed(() => props.step ?? {});
+const slug = computed(() => String(one.value.id ?? '').replace('.', '_'));
+const title = computed(() => (props.step ? t('c_setupflow.' + slug.value + '_title') : t('c_setupcard.tile_setup')));
 const sees = computed(() => t('c_setupflow.' + slug.value + '_sees'));
-const stage = computed(() => t('c_setupflow.stage_' + props.step.stage));
-const stateText = computed(() => t(STATE_KEYS[props.step.state] ?? STATE_KEYS.not_started));
-const isLong = computed(() => props.step.repeat === 'long');
-const isOnce = computed(() => props.step.repeat === 'once');
-const resumes = computed(() => props.step.state === 'parked' || props.step.state === 'running');
-const canMark = computed(() => !!props.step.markable && !props.step.locked);
+const stage = computed(() => (props.step ? t('c_setupflow.stage_' + one.value.stage) : ''));
+const stateText = computed(() => t(STATE_KEYS[one.value.state] ?? STATE_KEYS.not_started));
+const isLong = computed(() => one.value.repeat === 'long');
+const isOnce = computed(() => one.value.repeat === 'once');
+const resumes = computed(() => one.value.state === 'parked' || one.value.state === 'running');
+const canMark = computed(() => !!one.value.markable && !one.value.locked);
+/* The line for a step with no page of its own. A locked step says nothing more: the set-once
+   line covers it. A step that cannot be skipped never offers to skip. */
+const noPageKey = computed(() => {
+    if (one.value.locked) return '';
+    return canMark.value ? 'c_setupcard.stage_no_page' : 'c_setupcard.stage_no_page_later';
+});
+const nextLabel = computed(() => {
+    if (props.next_url === props.overview_url) return t('c_setupcard.stage_all');
+    if (props.next_url === props.done_url) return t('c_setupcard.stage_home');
+    return t('c_setupcard.stage_next');
+});
 
 const busy = ref(false);
 const message = ref('');
@@ -68,7 +88,9 @@ async function mark(state) {
     <PageScaffold :title="title">
         <template #intro>{{ stage }}</template>
 
-        <section class="app-setting-card stage-card" :data-step="step.id" :data-state="step.state">
+        <FinishCard v-if="overview" :data="overview" all />
+
+        <section v-else class="app-setting-card stage-card" :data-step="step.id" :data-state="step.state">
             <p>{{ sees }}</p>
             <p><strong>{{ t('c_setupcard.stage_state', { state: stateText }) }}</strong></p>
 
@@ -84,7 +106,7 @@ async function mark(state) {
                 </p>
                 <p v-else class="muted">{{ t('c_setupcard.stage_task_no_page') }}</p>
             </template>
-            <p v-else class="muted">{{ t('c_setupcard.stage_no_page') }}</p>
+            <p v-else-if="noPageKey" class="muted" data-no-page>{{ t(noPageKey) }}</p>
 
             <p v-if="canMark" class="stage-marks">
                 <template v-if="step.state === 'not_started'">
@@ -96,9 +118,12 @@ async function mark(state) {
             <p v-if="message" role="status">{{ message }}</p>
         </section>
 
-        <nav class="stage-nav">
+        <nav v-if="!overview" class="stage-nav">
             <Link :href="back_url" class="btn btn--ghost">{{ t('c_setupcard.stage_back') }}</Link>
-            <Link :href="next_url" class="btn btn--primary">{{ next_url === done_url ? t('c_setupcard.stage_home') : t('c_setupcard.stage_next') }}</Link>
+            <Link :href="next_url" class="btn btn--primary">{{ nextLabel }}</Link>
+        </nav>
+        <nav v-else class="stage-nav">
+            <Link :href="done_url" class="btn btn--ghost">{{ t('c_setupcard.stage_home') }}</Link>
         </nav>
     </PageScaffold>
 </template>

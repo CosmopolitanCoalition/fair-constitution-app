@@ -7,7 +7,7 @@
    The CLIENT rendering source for the journeys engine: display data only
    (titles, interaction-class grouping, arcs, rooms, your-part copy, earn
    copy). The SERVER validation source is config/cga/journeys.php — step
-   marking is validated there, never here. status: 'live' | 'planned'
+   marking is validated there, never here. status: 'live' | 'planned' | 'awarded'
    ('built-layer' / 'planned-layer' in the mockup fixtures).
 
    Soft-gate rule: journeys nudge, they NEVER block. A medal never changes
@@ -160,10 +160,11 @@ export const JOURNEYS = [
         earn: 'the referendum town hall will greet you as someone who knows the ropes',
     },
     /* Setup flow wave V1 (W-0774): medals only. The store of setup is setup_progress; the server
-       marks these when every row of the scope is done or skipped. */
+       completes these when every row of the scope is done or skipped. Status 'awarded': no
+       person ticks them by hand. */
     {
         id: 'set-up-your-node', cls: 'people', clsLabel: CLASS_LABELS.people,
-        flagship: false, status: 'live',
+        flagship: false, status: 'awarded',
         title: 'Set up your node',
         yourPart: 'you do this one: go through the Finish setting up card on your home page',
         rail: ['Finish setting up'],
@@ -172,7 +173,7 @@ export const JOURNEYS = [
     },
     {
         id: 'get-started', cls: 'people', clsLabel: CLASS_LABELS.people,
-        flagship: false, status: 'live',
+        flagship: false, status: 'awarded',
         title: 'Get started',
         yourPart: 'you do this one: go through the Finish setting up card on your home page',
         rail: ['Finish getting started'],

@@ -6,6 +6,8 @@
  * fetches that address itself. Each stage shows its state, 'Continue' (the first step not done)
  * and 'Run this stage again'. Skipped and parked steps stay listed. An offered or deeper step that
  * is not started has Skip and Not now. The card hides when every step is done or skipped.
+ * With the prop `all` (the overview page /setup/stage/all, design S9.12) the card always shows
+ * and lists every step, done steps included, so any step can be opened again.
  * The server decides which rows a person sees: the owner gets the box rows and own rows, any other
  * person own rows only.
  */
@@ -17,6 +19,8 @@ import { csrfFetch } from '@/lib/csrf';
 const props = defineProps({
     /** The answer of GET /api/setup/steps. Null: the card fetches it. */
     data: { type: Object, default: null },
+    /** The overview: always show, list every step. */
+    all: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -54,9 +58,12 @@ onMounted(() => { if (!props.data) load(); });
 const closed = (state) => state === 'done' || state === 'skipped';
 const stages = computed(() => (answer.value?.built ? answer.value.stages ?? [] : []));
 /* The card shows while any step is not done and not skipped. */
-const open = computed(() => stages.value.some((stage) => (stage.steps ?? []).some((step) => !closed(step.state))));
-/* The steps a stage lists: every step that is not done. Skipped and parked steps stay listed. */
-const listed = (stage) => (stage.steps ?? []).filter((step) => step.state !== 'done');
+const open = computed(() => (props.all
+    ? stages.value.length > 0
+    : stages.value.some((stage) => (stage.steps ?? []).some((step) => !closed(step.state)))));
+/* The steps a stage lists: every step that is not done. Skipped and parked steps stay listed.
+   The overview lists every step. */
+const listed = (stage) => (stage.steps ?? []).filter((step) => props.all || step.state !== 'done');
 const markable = (step) => step.state === 'not_started' && (step.kind === 'offered' || step.kind === 'deeper');
 
 async function mark(step, state) {
@@ -76,8 +83,8 @@ async function mark(step, state) {
 
 <template>
     <section v-if="open" class="app-setting-card finish-card" aria-labelledby="finish-card-title" data-finish-card>
-        <h2 id="finish-card-title">{{ t('c_setupcard.card_title') }}</h2>
-        <p>{{ t('c_setupcard.card_intro') }}</p>
+        <h2 id="finish-card-title">{{ all ? t('c_setupcard.tile_setup') : t('c_setupcard.card_title') }}</h2>
+        <p>{{ all ? t('c_setupcard.overview_intro') : t('c_setupcard.card_intro') }}</p>
         <p v-if="answer.continue"><Link :href="answer.continue" class="btn btn--primary">{{ t('c_setupcard.card_continue') }}</Link></p>
         <ol class="finish-stages" :aria-label="t('c_setupcard.card_stages')">
             <li v-for="stage in stages" :key="stage.id" class="finish-stage" :data-stage="stage.id" :data-state="stage.state">

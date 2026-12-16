@@ -6,7 +6,9 @@
 //   - every t() key they name exists in the English catalogue, and the keys they build from a
 //     step id or a stage id exist for every row of the step list;
 //   - the card takes its data as a prop and then asks the server for nothing;
-//   - the card hides when every step is done or skipped, and keeps skipped and parked steps listed.
+//   - the card hides when every step is done or skipped, and keeps skipped and parked steps listed;
+//   - the overview form of the card (`all`) always shows and lists every step;
+//   - the stage card page offers to skip only a step that can be skipped.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -86,7 +88,7 @@ test('the home page holds the card and Settings holds the two tiles', () => {
     assert.match(home, /import FinishCard from '@\/Components\/Setup\/FinishCard\.vue'/);
     assert.ok(home.indexOf('<FinishCard') < home.indexOf('ohm-now'), 'the card is at the top of the home');
     const settings = read('resources/js/Pages/Personal/Settings.vue');
-    assert.match(settings, /href: '\/setup\/stage\/S1'/);
+    assert.match(settings, /href: '\/setup\/stage\/all'/);
     assert.match(settings, /props\.is_owner \? \[\{ href: '\/setup\/rehearsal'/);
 });
 
@@ -109,8 +111,9 @@ const renderer = Vue.createRenderer({
 const nodesOf = (node) => [node, ...node.children.flatMap(nodesOf)];
 const textOf = (el) => (el.text || el.children.map(textOf).join('')).trim();
 
-async function mountCard(props) {
-    const file = 'resources/js/Components/Setup/FinishCard.vue';
+const Slots = { setup: (p, { slots }) => () => Vue.h('div', {}, [slots.intro?.(), slots.default?.()]) };
+
+async function mountCard(props, file = 'resources/js/Components/Setup/FinishCard.vue') {
     const { descriptor } = parse(read(file), { filename: file });
     const fetches = [];
     const context = vm.createContext({ console, fetch: (...args) => { fetches.push(args); return Promise.reject(new Error('no network')); } });
@@ -121,6 +124,8 @@ async function mountCard(props) {
             : name === 'vue-i18n' ? { useI18n: () => ({ t: (key) => key }) }
             : name === '@inertiajs/vue3' ? { Link, router: { visit() {}, reload() {} } }
             : name === '@/lib/csrf' ? { csrfFetch: async () => ({ ok: true }) }
+            : name === '@/Components/Surface/PageScaffold.vue' ? { default: Slots }
+            : name === '@/Components/Setup/FinishCard.vue' ? { default: { props: { data: Object, all: Boolean }, setup: (p) => () => Vue.h('aside', { 'data-overview': p.all }) } }
             : { default: {} };
         return new vm.SyntheticModule(Object.keys(values), function () {
             for (const [k, v] of Object.entries(values)) this.setExport(k, v);
@@ -187,6 +192,64 @@ test('with no prop the card fetches the steps address', async () => {
     try {
         assert.equal(fetches.length, 1);
         assert.equal(fetches[0][0], '/api/setup/steps');
+    } finally {
+        app.unmount();
+    }
+});
+
+test('the overview form always shows and lists every step, done steps included', async () => {
+    const data = {
+        built: true, continue: null,
+        stages: [{ id: 'S1', state: 'done', continue: null, href: '/setup/stage/S1', steps: [step('S1.1', 'done', 'required'), step('S1.5', 'skipped')] }],
+    };
+    const { rootEl, app, fetches } = await mountCard({ data, all: true });
+    try {
+        assert.equal(fetches.length, 0);
+        const all = nodesOf(rootEl);
+        assert.ok(all.some((el) => el.tag === 'section'), 'the overview shows');
+        const listed = all.filter((el) => el.tag === 'li' && el.props['data-step']).map((el) => el.props['data-step']);
+        assert.deepEqual(listed, ['S1.1', 'S1.5']);
+        assert.ok(all.some((el) => el.tag === 'a' && el.props.href === '/setup/stage/S1.1'), 'a done step opens again');
+        assert.match(textOf(rootEl), /c_setupcard\.overview_intro/);
+    } finally {
+        app.unmount();
+    }
+});
+
+const stagePage = (over) => ({
+    step: { id: 'S1.5', stage: 'S1', kind: 'offered', repeat: 'yes', state: 'not_started', summary: null, locked: false, markable: true, task_url: null, ...over },
+    mark_url: '/api/setup/steps/S1.5/state', next_url: '/setup/stage/all', back_url: '/setup/stage/S1.4', done_url: '/workspace', overview_url: '/setup/stage/all',
+});
+
+test('the stage card offers to skip only a step that can be skipped', async () => {
+    const file = 'resources/js/Pages/Setup/StageCard.vue';
+    const cases = [
+        [{}, 'c_setupcard.stage_no_page', 2],
+        [{ kind: 'required', markable: false }, 'c_setupcard.stage_no_page_later', 0],
+        [{ kind: 'offered', repeat: 'once', state: 'done', locked: true }, null, 0],
+    ];
+    for (const [over, line, buttons] of cases) {
+        const { rootEl, app } = await mountCard(stagePage(over), file);
+        try {
+            const all = nodesOf(rootEl);
+            const noPage = all.find((el) => el.props['data-no-page'] !== undefined);
+            assert.equal(noPage ? textOf(noPage) : null, line, JSON.stringify(over));
+            assert.equal(all.filter((el) => el.tag === 'button').length, buttons, JSON.stringify(over));
+            // The end of a stage leads to the overview of every stage.
+            assert.ok(all.some((el) => el.tag === 'a' && el.props.href === '/setup/stage/all' && textOf(el) === 'c_setupcard.stage_all'));
+        } finally {
+            app.unmount();
+        }
+    }
+});
+
+test('the stage card page holds the overview', async () => {
+    const { rootEl, app } = await mountCard({ overview: { built: true, continue: null, stages: [] } }, 'resources/js/Pages/Setup/StageCard.vue');
+    try {
+        const all = nodesOf(rootEl);
+        assert.ok(all.some((el) => el.tag === 'aside' && el.props['data-overview'] === true), 'the card in its overview form');
+        assert.equal(all.some((el) => el.tag === 'section'), false, 'no step card');
+        assert.ok(all.some((el) => el.tag === 'a' && el.props.href === '/workspace'), 'a way home');
     } finally {
         app.unmount();
     }

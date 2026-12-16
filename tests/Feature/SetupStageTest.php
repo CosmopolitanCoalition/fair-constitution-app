@@ -162,7 +162,7 @@ class SetupStageTest extends TestCase
                 ->where('setup.step', 'T1.1')
                 ->where('setup.locked', false)
                 ->where('setup.next_url', '/setup/stage/T1.2')
-                ->where('setup.back_url', '/workspace'));
+                ->where('setup.back_url', '/setup/stage/all'));
     }
 
     public function test_a_step_set_once_that_is_done_renders_locked(): void
@@ -208,7 +208,36 @@ class SetupStageTest extends TestCase
                 ->where('step.state', 'running')
                 ->where('step.repeat', 'long')
                 ->where('step.task_url', null)
-                ->where('next_url', '/workspace'));
+                ->where('next_url', '/setup/stage/all')
+                ->where('overview_url', '/setup/stage/all'));
+    }
+
+    public function test_the_overview_lists_every_stage_and_every_step(): void
+    {
+        // Design S9.12: after the card closes, Setup on Settings reopens any step; skipped steps stay listed.
+        $owner = $this->person(true);
+        app(SetupProgress::class)->mark('T1.4', 'box', null, 'skipped');
+        app(SetupProgress::class)->record('T1.3', 'person', (string) $owner->id, 'done');
+        $this->actingAs($owner)->get('/setup/stage/all')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Setup/StageCard', false)
+                ->where('overview.built', true)
+                ->where('overview.stages.0.id', 'T0')
+                ->where('overview.stages.1.id', 'T1')
+                ->where('overview.stages.1.href', '/setup/stage/T1')
+                ->where('overview.stages.1.steps.2.id', 'T1.3')
+                ->where('overview.stages.1.steps.2.state', 'done')
+                ->where('overview.stages.1.steps.3.id', 'T1.4')
+                ->where('overview.stages.1.steps.3.state', 'skipped'));
+
+        // A later person sees own rows only: no box stage.
+        $later = $this->person(false);
+        $this->actingAs($later)->get('/setup/stage/all')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Setup/StageCard', false)
+                ->has('overview.stages', 1)
+                ->where('overview.stages.0.id', 'T1'));
+        $this->get('/setup/stage/all')->assertRedirect();
     }
 
     public function test_a_later_person_gets_403_on_a_box_step(): void

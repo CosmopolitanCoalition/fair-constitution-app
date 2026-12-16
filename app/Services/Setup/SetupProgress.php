@@ -2,7 +2,9 @@
 
 namespace App\Services\Setup;
 
+use App\Models\JourneyProgress;
 use App\Models\User;
+use App\Services\AchievementService;
 use App\Support\SetupSteps;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -178,7 +180,7 @@ class SetupProgress
             }
             $stages[] = [
                 'id' => $stage,
-                'state' => self::stageState(array_column($steps, 'state')),
+                'state' => self::stageState(array_column($steps, 'state'), array_column($steps, 'kind')),
                 'continue' => $next,
                 'href' => '/setup/stage/'.$stage,
                 'steps' => $steps,
@@ -195,35 +197,65 @@ class SetupProgress
 
     /**
      * Gives the medal of a journey when its rows are all done or skipped. The journey is never the
-     * store: it is marked complete once, here, and only holds the medal. Never throws.
+     * store: it is completed once, here, and only holds the medal. The caller decides that the rows
+     * are closed (SetupStepsController::index reads card()). Never throws.
+     *
+     * The two setup journeys have status 'awarded', so JourneyService::markStep (the address any
+     * person can call by hand) refuses them. This method writes the completed progress row and the
+     * medal itself, through AchievementService, the one writer of the medal ledger.
      */
     public function award(User $user, string $journeyId): void
     {
         rescue(function () use ($user, $journeyId) {
-            if (! is_array(config('cga.journeys.'.$journeyId)) || ! Schema::hasTable('journey_progress')) {
+            $journey = config('cga.journeys.'.$journeyId);
+            if (! is_array($journey) || ($journey['status'] ?? null) !== 'awarded' || ! Schema::hasTable('journey_progress')) {
                 return;
             }
-            $completed = DB::table('journey_progress')
-                ->where('user_id', (string) $user->id)
-                ->where('journey_id', $journeyId)
-                ->whereNotNull('completed_at')
-                ->exists();
-            if (! $completed) {
-                app(\App\Services\JourneyService::class)->markStep($user, $journeyId, 0);
-            }
+            DB::transaction(function () use ($user, $journeyId, $journey) {
+                $progress = JourneyProgress::query()
+                    ->where('user_id', (string) $user->id)
+                    ->where('journey_id', $journeyId)
+                    ->lockForUpdate()
+                    ->first();
+                if ($progress?->completed_at !== null) {
+                    return;
+                }
+                $progress ??= new JourneyProgress(['user_id' => (string) $user->id, 'journey_id' => $journeyId]);
+                $progress->steps_done = array_keys(array_values((array) ($journey['steps'] ?? [])));
+                $progress->completed_at = now();
+                $progress->save();
+                app(AchievementService::class)->awardSelf($user, $journeyId);
+            });
         }, null, false);
     }
 
-    /** The state of a stage: done when every step is done or skipped, else running, parked or not_started. */
-    public static function stageState(array $states): string
+    /**
+     * The state of a stage. $kinds holds the kind of each step, in the order of $states.
+     *
+     * The required and fixed steps decide the stage: the stage is done when each of them is done
+     * or skipped. An offered or deeper step that is still open stays listed on the card with its
+     * own state and keeps the card open, but it does not hold the stage open (design S1.4: after
+     * the first run stage 1 is done and S1.5 is the first item on the card). A stage with no
+     * required or fixed step reads all its steps. With no kinds, all steps decide.
+     */
+    public static function stageState(array $states, array $kinds = []): string
     {
-        if ($states !== [] && self::allClosed($states)) {
+        $deciding = [];
+        foreach (array_values($states) as $i => $state) {
+            if (in_array($kinds[$i] ?? 'required', ['required', 'fixed'], true)) {
+                $deciding[] = $state;
+            }
+        }
+        if ($deciding !== [] && self::allClosed($deciding)) {
             return 'done';
         }
         foreach (['running', 'parked'] as $state) {
             if (in_array($state, $states, true)) {
                 return $state;
             }
+        }
+        if ($deciding === [] && $states !== [] && self::allClosed($states)) {
+            return 'done';
         }
 
         return 'not_started';

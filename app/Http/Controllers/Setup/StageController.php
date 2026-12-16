@@ -25,14 +25,36 @@ use Inertia\Response;
  * renders Setup/StageCard: the title, the text, the state, and for a step set once its value and
  * the line that it cannot change here. A long step shows 'Resume' or 'Check for newer data' as a
  * link to the page that owns the task; this page never starts a task.
+ *
+ * GET /setup/stage/all is the overview (design S9.12): every stage and every step that shows for
+ * the person, with its state, done and skipped steps included. The Settings tile 'Setup' opens it,
+ * and the ends of each stage lead back to it, so every stage stays reachable after the Finish
+ * setting up card closes.
  */
 class StageController extends Controller
 {
+    /** The id of the overview page. No stage and no step has this id. */
+    public const OVERVIEW_ID = 'all';
+
+    public const OVERVIEW_URL = '/setup/stage/'.self::OVERVIEW_ID;
+
     public function __construct(private readonly SetupProgress $progress) {}
 
     public function page(Request $request, string $id): Response|RedirectResponse
     {
         $ctx = SetupContext::real($request);
+
+        if ($id === self::OVERVIEW_ID) {
+            $card = $this->progress->card($ctx, $request->user());
+
+            return Inertia::render('Setup/StageCard', [
+                'overview' => [
+                    'built' => true,
+                    'continue' => $card['continue'],
+                    'stages' => $card['stages'],
+                ],
+            ]);
+        }
 
         if (in_array($id, SetupSteps::stages(), true)) {
             $first = $this->firstOfStage($id, $ctx);
@@ -93,6 +115,7 @@ class StageController extends Controller
             'next_url' => $next,
             'back_url' => $back,
             'done_url' => SetupRun::DONE_URL,
+            'overview_url' => self::OVERVIEW_URL,
         ]);
     }
 
@@ -110,7 +133,7 @@ class StageController extends Controller
 
     /**
      * The next and the previous step of the same stage, as stage page addresses. At the ends of the
-     * stage both go home.
+     * stage both go to the overview, which lists every stage.
      *
      * @return array{0: string, 1: string}
      */
@@ -121,7 +144,7 @@ class StageController extends Controller
         foreach ([SetupSteps::next($id, $ctx), SetupSteps::back($id, $ctx)] as $other) {
             $out[] = $other !== null && (SetupSteps::find($other)['stage'] ?? null) === $stage
                 ? '/setup/stage/'.$other
-                : SetupRun::DONE_URL;
+                : self::OVERVIEW_URL;
         }
 
         return $out;
