@@ -56,6 +56,23 @@ $Branch = 'main'
 
 function Say([string]$msg) { Write-Host $msg -ForegroundColor Cyan }
 
+# The terminal text of the setup flow (setup flow W-0770, wave V2): the same file as get-started.sh,
+# scripts/install/setup_text.env. Txt KEY FALLBACK [@{ NAME = value }] returns the line KEY of that
+# file when the file is in the current folder, and the fallback otherwise (the Docker check runs
+# before the code is downloaded). Each fallback is the same text as its line in the file
+# (tests/Feature/SetupInstallerTextTest.php checks that). Every {NAME} of the table is filled in.
+function Txt([string]$key, [string]$fallback, [hashtable]$fill) {
+    $text = $fallback
+    $file = Join-Path (Get-Location).Path 'scripts/install/setup_text.env'
+    if (Test-Path -LiteralPath $file -PathType Leaf) {
+        foreach ($line in [System.IO.File]::ReadAllLines($file)) {
+            if ($line.StartsWith("$key=")) { $text = $line.Substring($key.Length + 1); break }
+        }
+    }
+    if ($fill) { foreach ($k in $fill.Keys) { $text = $text.Replace('{' + $k + '}', [string]$fill[$k]) } }
+    return $text
+}
+
 # Read a line from the console. Returns $default when non-interactive or blank.
 # Works in an interactive PowerShell window (Read-Host reads the console);
 # degrades to $default in automation.
@@ -138,7 +155,7 @@ function Configure-MapData([bool]$firstRun) {
         $p = ($env:CGA_ARCHIVE_PATH.Trim().Trim('"').Trim("'") -replace '\\', '/').TrimEnd('/')
         Set-EnvValue 'ARCHIVE_PATH' $p
         Set-EnvValue 'PROTOMAPS_DIR' "$p/protomaps_pmtiles"
-        Say "      Map-data folder set from CGA_ARCHIVE_PATH: $p"
+        Say ("      " + (Txt 'S0_1_map_env' 'Map-data folder set from CGA_ARCHIVE_PATH: {PATH}' @{ PATH = $p }))
         return
     }
 
@@ -158,40 +175,38 @@ function Configure-MapData([bool]$firstRun) {
                 $found = ($c -replace '\\', '/').TrimEnd('/')
                 Set-EnvValue 'ARCHIVE_PATH' $found
                 Set-EnvValue 'PROTOMAPS_DIR' "$found/protomaps_pmtiles"
-                Say "      Found map-data files in $c. The app reads them from there."
+                Say ("      " + (Txt 'S0_1_map_found' 'Found map-data files in {PATH}. The app reads them from there.' @{ PATH = $c }))
                 return
             }
         } catch { }
     }
-    Say '      Map data: open Settings, What runs where, Map data in the app. It copies the map from a linked node or the official public sources.'
+    Say ("      " + (Txt 'S0_1_map_app' 'Map data: open Settings, What runs where, Map data in the app. It copies the map from a linked node or the official public sources.'))
 }
 
 # -- 1. Is Docker installed and running? -------------------------------------
-Say '[1/5] Checking Docker...'
+Say (Txt 'S0_1_step1' '[1/5] Checking Docker...')
 # Docker is missing (setup flow W-0770): the guide names the way for Windows, and for a box with
 # no internet. The text is the S0_0_ text of scripts/install/setup_text.env.
-$DockerGuide = 'https://github.com/CosmopolitanCoalition/fair-constitution-app/blob/main/docs/guides/install/docker.md'
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    Say 'Docker is not installed.'
-    Say "How to install Docker: $DockerGuide"
-    Say 'Run this script again when Docker is installed.'
+    Say (Txt 'S0_0_missing' 'Docker is not installed.')
+    Say (Txt 'S0_0_guide' 'How to install Docker: https://github.com/CosmopolitanCoalition/fair-constitution-app/blob/main/docs/guides/install/docker.md')
+    Say (Txt 'S0_0_guide_again' 'Run this script again when Docker is installed.')
     exit 1
 }
 cmd /c "docker info >nul 2>&1"
 if ($LASTEXITCODE -ne 0) {
-    throw ('Docker is installed but not running. Open Docker Desktop, wait until it says ' +
-        '"Engine running", then run this again.')
+    throw (Txt 'S0_0_not_running_win' 'Docker is installed but not running. Open Docker Desktop, wait until it says "Engine running", then run this again.')
 }
 
 # -- 2. Find or download the app code ----------------------------------------
 $justDownloaded = $false
 if (Test-Path (Join-Path (Get-Location) 'docker-compose.yml')) {
     $AppDir = (Get-Location).Path
-    Say "[2/5] Using the app code in this folder: $AppDir"
+    Say (Txt 'S0_1_step2_here' '[2/5] Using the app code in this folder: {APP_DIR}' @{ APP_DIR = $AppDir })
 } else {
     $AppDir = Join-Path $HOME 'fair-constitution-app'
     if (Test-Path (Join-Path $AppDir 'docker-compose.yml')) {
-        Say "[2/5] Found the app at $AppDir"
+        Say (Txt 'S0_1_step2_found' '[2/5] Found the app at {APP_DIR}' @{ APP_DIR = $AppDir })
     } else {
         $justDownloaded = $true
         # If an incomplete earlier copy already exists (an abandoned clone, a manual ZIP,
@@ -200,20 +215,19 @@ if (Test-Path (Join-Path (Get-Location) 'docker-compose.yml')) {
             $bak = "$AppDir.old"
             if (Test-Path $bak) { Remove-Item -Recurse -Force $bak }
             Rename-Item -LiteralPath $AppDir -NewName (Split-Path $bak -Leaf)
-            Say "      Set aside an incomplete earlier copy at $bak"
+            Say ("      " + (Txt 'S0_1_win_set_aside' 'Set aside an incomplete earlier copy at {PATH}' @{ PATH = $bak }))
         }
         if (Get-Command git -ErrorAction SilentlyContinue) {
             # Prefer git (the bash installer always has): a cloned install can
             # UPDATE in place on every re-run. A ZIP install has no update
             # channel at all - that gap stranded real installs on day-one code.
-            Say "[2/5] Downloading the app to $AppDir ..."
+            Say (Txt 'S0_1_step2' '[2/5] Downloading the app to {APP_DIR} ...' @{ APP_DIR = $AppDir })
             Invoke-Git clone --depth 1 -b $Branch "https://github.com/$Repo.git" $AppDir
             if ($LASTEXITCODE -ne 0) {
-                throw ('Could not download the app with git. Check your internet connection ' +
-                    '(a corporate proxy or VPN can block github.com), then run this again.')
+                throw (Txt 'S0_1_win_git_failed' 'Could not download the app with git. Check your internet connection (a corporate proxy or VPN can block github.com), then run this again.')
             }
         } else {
-            Say "[2/5] Downloading the app to $AppDir (no git found - using a ZIP) ..."
+            Say (Txt 'S0_1_step2_zip' '[2/5] Downloading the app to {APP_DIR} (no git found - using a ZIP) ...' @{ APP_DIR = $AppDir })
             $zip = Join-Path $env:TEMP 'fair-constitution-app.zip'
             $zipUri = "https://github.com/$Repo/archive/refs/heads/$Branch.zip"
             # Retry the download with a friendly message - a novice on flaky wifi should not
@@ -226,14 +240,13 @@ if (Test-Path (Join-Path (Get-Location) 'docker-compose.yml')) {
                     $downloaded = $true; break
                 } catch {
                     if ($try -lt 3) {
-                        Say "      Download attempt $try failed ($($_.Exception.Message)). Retrying..."
+                        Say ("      " + (Txt 'S0_1_win_retry' 'Download attempt {TRY} failed ({ERROR}). Retrying...' @{ TRY = $try; ERROR = $_.Exception.Message }))
                         Start-Sleep -Seconds 5
                     }
                 }
             }
             if (-not $downloaded) {
-                throw ('Could not download the app from GitHub after several tries. Check your ' +
-                    'internet connection (a corporate proxy or VPN can block github.com), then run this again.')
+                throw (Txt 'S0_1_win_zip_failed' 'Could not download the app from GitHub after several tries. Check your internet connection (a corporate proxy or VPN can block github.com), then run this again.')
             }
             $extract = Join-Path $env:TEMP ('cga-extract-' + [Guid]::NewGuid().ToString('N'))
             Expand-Archive -Path $zip -DestinationPath $extract -Force
@@ -262,12 +275,12 @@ if (-not $skipPull -and (Test-Path '.env')) {
     $skipPull = [bool](@(Get-Content '.env') | Where-Object { $_ -match '^CGA_NO_PULL=\s*(1|true|on|yes)\s*$' })
 }
 if ($Rederive) {
-    Say '      Update check skipped (-Rederive never changes the code).'
+    Say ("      " + (Txt 'S0_1_win_skip_rederive' 'Update check skipped (-Rederive never changes the code).'))
 } elseif ($skipPull) {
-    Say "      Update check skipped (-NoPull / CGA_NO_PULL=1): this box updates on the desk's word only."
+    Say ("      " + (Txt 'S0_1_win_skip_nopull' 'Update check skipped (-NoPull / CGA_NO_PULL=1): this box updates on the desk''s word only.'))
 } elseif (-not $justDownloaded -and (Get-Command git -ErrorAction SilentlyContinue)) {
     if (-not (Test-Path '.git')) {
-        Say '      Connecting this install to the update channel (one-time)...'
+        Say ("      " + (Txt 'S0_1_update_connect' 'Connecting this install to the update channel (one-time)...'))
         Invoke-Git init
         Invoke-Git remote add origin "https://github.com/$Repo.git"
         Invoke-Git fetch --depth 1 origin $Branch
@@ -275,11 +288,11 @@ if ($Rederive) {
         $updated = ($LASTEXITCODE -eq 0)
     } else {
         try { $before = & git rev-parse HEAD } catch { $before = '' }
-        Say '      Checking for updates...'
+        Say ("      " + (Txt 'S0_1_update_check' 'Checking for updates...'))
         Invoke-Git pull --ff-only origin $Branch
         try { $after = & git rev-parse HEAD } catch { $after = $before }
         $updated = ($LASTEXITCODE -eq 0) -and $after -and ($before -ne $after)
-        if ($updated) { Say '      Update downloaded - it will be applied after the app starts.' }
+        if ($updated) { Say ("      " + (Txt 'S0_1_update_downloaded' 'Update downloaded - it will be applied after the app starts.')) }
     }
 }
 
@@ -287,9 +300,9 @@ if ($Rederive) {
 $firstRun = -not (Test-Path '.env')
 if ($firstRun) {
     Copy-Item '.env.example' '.env'
-    Say '[3/5] Created your settings file (.env) from the defaults.'
+    Say (Txt 'S0_1_step3' '[3/5] Created your settings file (.env) from the defaults.')
 } else {
-    Say '[3/5] Keeping your existing settings file (.env).'
+    Say (Txt 'S0_1_step3_keep' '[3/5] Keeping your existing settings file (.env).')
 }
 
 # A blank setting gets a value chosen on this box (setup flow W-0770, the same as get-started.sh).
@@ -307,11 +320,11 @@ function New-RandomBytes([int]$count) {
 if (Test-EnvBlank 'DB_PASSWORD') {
     $dbPassword = -join ((New-RandomBytes 24) | ForEach-Object { $_.ToString('x2') })
     Set-EnvValue 'DB_PASSWORD' $dbPassword
-    Say '      Chose a random database password (DB_PASSWORD in .env).'
+    Say ("      " + (Txt 'S0_1_db_password' 'Chose a random database password (DB_PASSWORD in .env).'))
 }
 if (Test-EnvBlank 'APP_KEY') {
     Set-EnvValue 'APP_KEY' ('base64:' + [Convert]::ToBase64String((New-RandomBytes 32)))
-    Say "      Made this node's own app key (APP_KEY in .env)."
+    Say ("      " + (Txt 'S0_1_app_key' 'Made this node''s own app key (APP_KEY in .env).'))
 }
 
 # The addresses of the setup page (W-0770): this machine, and one address for each network this
@@ -345,8 +358,37 @@ try {
     } catch { $lanIps = @() }
 }
 $lanUrls = @($lanIps | ForEach-Object { "http://${_}:$port/setup" })
+# The address of this box without a path: the home network address when there is one.
+$boxUrl = if ($lanIps.Count -gt 0) { "http://$($lanIps[0]):$port" } else { "http://localhost:$port" }
 if ($lanIps.Count -gt 0) {
     Set-EnvValue 'CGA_LAN_URL' "http://$($lanIps[0]):$port"
+}
+
+# The peak of the schedule: the largest number of runInBackground() commands that start in the
+# same minute of a day. The same method as cga_sched_peak in scripts/install/light_lib.sh (read
+# that comment); tests/deploy/test_sizing_family.sh checks the bash one on a sample file.
+function Get-SchedulePeak([string]$path) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return 0 }
+    $buf = (@(Get-Content -LiteralPath $path) | Where-Object { $_ -notmatch '^\s*(//|/\*|\*)' }) -join ' '
+    $cnt = New-Object int[] 1440
+    $words = @{ Two = 2; Three = 3; Four = 4; Five = 5; Ten = 10; Fifteen = 15; Thirty = 30 }
+    foreach ($st in $buf.Split(';')) {
+        if (-not $st.Contains('->runInBackground()')) { continue }
+        $step = 0; $hourAt = -1; $one = @()
+        if ($st -match '->every(Minute|Second)\(' -or $st -match '->every[A-Za-z]*Seconds\(') { $step = 1 }
+        elseif ($st -match '->every(Two|Three|Four|Five|Ten|Fifteen|Thirty)Minutes\(') { $step = $words[$Matches[1]] }
+        elseif ($st -match '->hourlyAt\((\d+)\)' -and [int]$Matches[1] -lt 60) { $hourAt = [int]$Matches[1] }
+        elseif ($st -match '->hourly\(' -or $st -match '->every[A-Za-z]*Hours\(') { $hourAt = 0 }
+        elseif ($st -match '(\d?\d):([0-5]\d)' -and ([int]$Matches[1] * 60 + [int]$Matches[2]) -lt 1440) { $one = @([int]$Matches[1] * 60 + [int]$Matches[2]) }
+        elseif ($st -match '->twiceDaily\((\d+) *, *(\d+)') { $one = @((([int]$Matches[1]) % 24) * 60, (([int]$Matches[2]) % 24) * 60) | Select-Object -Unique }
+        elseif ($st -match '->twiceDaily\(') { $one = @(60, 780) }
+        elseif ($st -match '->(daily|weekly|monthly|quarterly|yearly|weekdays|weekends|sundays|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|lastDayOfMonth)') { $one = @(0) }
+        else { $step = 1 }
+        if ($step -gt 0) { for ($m = 0; $m -lt 1440; $m += $step) { $cnt[$m]++ } }
+        elseif ($hourAt -ge 0) { for ($h = 0; $h -lt 24; $h++) { $cnt[$h * 60 + $hourAt]++ } }
+        else { foreach ($m in $one) { $cnt[$m]++ } }
+    }
+    return ($cnt | Measure-Object -Maximum).Maximum
 }
 
 # Host-derived memory posture (operator ruling 2026-08-02: never hard-code
@@ -370,6 +412,16 @@ function Configure-HostMemory {
         } catch { }
     }
     if ($totalMb -le 0) { return }   # can't measure — compose fallbacks apply
+    # This function also runs alone (tests/deploy/test_queue_redis_sizing.ps1 loads only it): the
+    # two helpers it reads fall back to the plain text and the plain count there.
+    if (-not (Get-Command Txt -CommandType Function -ErrorAction SilentlyContinue)) {
+        function Txt([string]$key, [string]$fallback, [hashtable]$fill) {
+            $t = $fallback; if ($fill) { foreach ($k in $fill.Keys) { $t = $t.Replace('{' + $k + '}', [string]$fill[$k]) } }; return $t
+        }
+    }
+    if (-not (Get-Command Get-SchedulePeak -CommandType Function -ErrorAction SilentlyContinue)) {
+        function Get-SchedulePeak([string]$path) { return (Select-String -Path $path -Pattern '->runInBackground\(\)' -ErrorAction SilentlyContinue | Measure-Object).Count }
+    }
 
     function Clamp([double]$v, [int]$lo, [int]$hi) { [int][math]::Max($lo, [math]::Min($hi, [math]::Floor($v))) }
     # THE CLOSED BUDGET (operator ruling 2026-09-01, the WoS reclaim-
@@ -423,7 +475,9 @@ function Configure-HostMemory {
     if ($hzSups -lt 1) { $hzSups = 6 }
     $hzMaster = [int](Clamp ($totalMb * 16 / 1024.0) 64 256)
     $needHorizon = $hzMaster + ($hzSups + 2 * $hzSups - 1) * 64 + 2 * 192
-    $bg = [Math]::Max(1, (Select-String -Path 'routes/console.php' -Pattern '->runInBackground\(\)' -ErrorAction SilentlyContinue | Measure-Object).Count)
+    # The scheduler need comes from the peak of the schedule (setup flow wave V2), not from the
+    # count of every background command.
+    $bg = [Math]::Max(1, [int](Get-SchedulePeak 'routes/console.php'))
     $needScheduler = 128 + ($bg + 1) * 96
 
     $cprof = ',' + (Get-EnvValue 'COMPOSE_PROFILES') + ','
@@ -468,11 +522,10 @@ function Configure-HostMemory {
         }
         $pgMb = $caps['pg_mb']; $rcMb = $caps['rc_mb']; $rqMb = $caps['rq_mb']
         if ($sumWant -le $budgetMb) { }
-        elseif ($sumNeed -le $budgetMb) { Say "      the shares want ${sumWant}m of a ${budgetMb}m budget: every service keeps its need (${sumNeed}m in all) and the rest is shared by the $profile ratios" }
+        elseif ($sumNeed -le $budgetMb) { Say ("      " + (Txt 'S0_1_mem_needs' 'Every part gets its need. The rest is shared by the profile.')) }
         else {
             $minHost = [int]($sumNeed * 100 / $budgetPct) + 1
-            Say "      THIS HOST IS BELOW THE RESIDENT MINIMUM OF THIS SERVICE SET: the services need ${sumNeed}m at rest, the budget is ${budgetMb}m."
-            Say "      Every cap is scaled to fit, so the host is never over-committed; services run kill-heavy. Minimum host for this set: ${minHost} MB."
+            Say ("      " + (Txt 'S0_1_win_mem_short' 'The needs ({NEED} MB) are larger than the budget ({BUDGET} MB). Every cap is made smaller to fit, so this computer is never over-committed. A computer with {MIN} MB holds every need.' @{ NEED = $sumNeed; BUDGET = $budgetMb; MIN = $minHost }))
         }
     }
 
@@ -552,7 +605,7 @@ function Configure-HostMemory {
     $prevHost = Get-EnvValue 'DERIVED_HOST_MB'
     if ($prevHost -ne '' -and $prevHost -ne "$totalMb" -and -not $Rederive) {
         $Rederive = $true
-        Say "  host RAM changed ($prevHost -> $totalMb MB): re-deriving every ledger value"
+        Say ("  " + (Txt 'S0_1_host_ram_changed' 'host RAM changed ({FROM} -> {TO} MB): re-deriving every ledger value' @{ FROM = $prevHost; TO = $totalMb }))
     }
     # THE CORES TRIGGER (operator order 2026-09-19, mirrors get-started.sh): a
     # resize that changes the cores and keeps the RAM re-derives too.
@@ -560,7 +613,7 @@ function Configure-HostMemory {
     $prevCores = Get-EnvValue 'DERIVED_HOST_CORES'
     if ($prevCores -ne '' -and $prevCores -ne "$cores" -and -not $Rederive) {
         $Rederive = $true
-        Say "  host cores changed ($prevCores -> $cores): re-deriving every ledger value"
+        Say ("  " + (Txt 'S0_1_host_cores_changed' 'host cores changed ({FROM} -> {TO}): re-deriving every ledger value' @{ FROM = $prevCores; TO = $cores }))
     }
     $wrote = @()
     foreach ($k in $derived.Keys) {
@@ -569,17 +622,17 @@ function Configure-HostMemory {
             Set-EnvValue $k $derived[$k]; $wrote += $k
             if ($ledger -notcontains $k) { $ledger += $k }
         } elseif ($ledgerBoot) {
-            if ($cur -ne $derived[$k]) { Set-EnvValue $k $derived[$k]; $wrote += $k; Say "      derived ${k}: $cur -> $($derived[$k]) (ledger boot)" }
+            if ($cur -ne $derived[$k]) { Set-EnvValue $k $derived[$k]; $wrote += $k; Say ("      " + (Txt 'S0_1_derived_boot' 'derived {KEY}: {FROM} -> {TO} (ledger boot)' @{ KEY = $k; FROM = $cur; TO = $derived[$k] })) }
             if ($ledger -notcontains $k) { $ledger += $k }
         } elseif ($Rederive -and $ledger -contains $k -and $cur -ne $derived[$k]) {
             Set-EnvValue $k $derived[$k]; $wrote += $k
-            Say "      rederived ${k}: $cur -> $($derived[$k])"
+            Say ("      " + (Txt 'S0_1_rederived' 'rederived {KEY}: {FROM} -> {TO}' @{ KEY = $k; FROM = $cur; TO = $derived[$k] }))
         }
     }
     if ((Get-EnvValue 'REDIS_QUEUE_HOST') -eq '') { Set-EnvValue 'REDIS_QUEUE_HOST' 'redis_queue' }
     Set-EnvValue 'DERIVED_KEYS' ($ledger -join ',')
     if ($wrote.Count -gt 0) {
-        Say ("      Memory sized from this host ({0:N1} GB RAM, {1} cores): budget {2}m ({3}%), profile {4}, postgres {5}." -f ($totalMb/1024), $cores, $budgetMb, $budgetPct, $profile, $derived.POSTGRES_MEM_LIMIT)
+        Say ("      " + (Txt 'S0_1_win_mem_sized' 'Memory sized from this host ({HOST} MB RAM, {CORES} cores): budget {BUDGET}m ({PCT}%), profile {PROFILE}, postgres {PG}.' @{ HOST = $totalMb; CORES = $cores; BUDGET = $budgetMb; PCT = $budgetPct; PROFILE = $profile; PG = $derived.POSTGRES_MEM_LIMIT }))
     }
     Set-EnvValue 'CGA_MEM_PROFILE' $profile
 }
@@ -588,13 +641,13 @@ function Configure-HostMemory {
 # burst box throttling up or down — re-measure, overwrite every value still
 # in the DERIVED_KEYS ledger, report, and stop. Nothing boots here.
 if ($Rederive) {
-    Say 'Re-deriving host-sized values (hand-pinned values - those removed from DERIVED_KEYS - stay untouched)...'
+    Say (Txt 'S0_1_rederive_start' 'Re-deriving host-sized values (hand-pinned values - those removed from DERIVED_KEYS - stay untouched)...')
     Configure-HostMemory
-    Say 'Done. Changed values apply on service RECREATE:'
-    Say '  every capped service - its MEM_* share of the closed budget'
-    Say '  postgres    - POSTGRES_MEM_LIMIT + every PG_* value'
-    Say '  redis pair  - REDIS_*_MAXMEMORY + MEM_REDIS_*'
-    Say '  docker compose up -d   (when the box is quiet; recreates changed services)'
+    Say (Txt 'S0_1_rederive_done' 'Done. Changed values apply on service RECREATE:')
+    Say ('  ' + (Txt 'S0_1_rederive_caps' 'every capped service - its MEM_* share of the closed budget'))
+    Say ('  ' + (Txt 'S0_1_rederive_pg' 'postgres - POSTGRES_MEM_LIMIT + every PG_* value'))
+    Say ('  ' + (Txt 'S0_1_rederive_redis' 'redis pair - REDIS_*_MAXMEMORY + MEM_REDIS_*'))
+    Say ('  ' + (Txt 'S0_1_rederive_up' 'docker compose up -d   (when the box is quiet; recreates changed services)'))
     exit 0
 }
 
@@ -623,7 +676,7 @@ function Get-InstallKind {
     if ($p -match '^\d+$') { $pct = [int]$p }
     $sups = (Select-String -Path 'config/horizon.php' -Pattern "^        'supervisor-[a-z0-9-]+' => \[" -ErrorAction SilentlyContinue | Measure-Object).Count
     if ($sups -lt 1) { $sups = 6 }
-    $bg = (Select-String -Path 'routes/console.php' -Pattern '->runInBackground\(\)' -ErrorAction SilentlyContinue | Measure-Object).Count
+    $bg = [int](Get-SchedulePeak 'routes/console.php')
     if ($bg -lt 1) { $bg = 30 }
     $bound = [int][math]::Floor((Get-FullNeedMb $hostMb $sups $bg) * 100 / $pct)
     if ($hostMb -lt $bound) { return 'light' }
@@ -643,8 +696,8 @@ if ($installKind -eq 'light' -and -not $Light -and -not $env:CGA_VERSION -and (G
         if ($code -eq 404) { $relFound = $false }
     }
     if (-not $relFound) {
-        Say '      This computer is below the full set''s planned memory, and no prebuilt release is published yet.'
-        Say '      It gets the full install, built here. The first start takes longer.'
+        Say ("      " + (Txt 'S0_1_no_release' 'This computer is below the full set''s planned memory, and no prebuilt release is published yet.'))
+        Say ("      " + (Txt 'S0_1_full_here' 'It gets the full install, built here. The first start takes longer.'))
         $installKind = 'full'
     }
 }
@@ -677,12 +730,12 @@ $gitBash = $null
 if ($installKind -eq 'light') { $gitBash = Find-GitBash }
 # Without the bash of Git for Windows this computer takes the full install.
 if ($installKind -eq 'light' -and -not $gitBash) {
-    Say '      The light install needs bash (Git for Windows), and it is not installed.'
-    Say '      This computer gets the full install, built here. The first start takes longer.'
+    Say ("      " + (Txt 'S0_1_win_no_bash' 'The light install needs bash (Git for Windows), and it is not installed.'))
+    Say ("      " + (Txt 'S0_1_win_full_here' 'This computer gets the full install, built here. The first start takes longer.'))
     $installKind = 'full'
 }
 if ($installKind -eq 'light') {
-    Say '[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here.'
+    Say (Txt 'S0_1_step4_light' '[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here.')
     Configure-MapData $firstRun
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     if ($lanIps.Count -gt 0) { $env:CGA_LAN_IP = $lanIps[0] }
@@ -691,24 +744,22 @@ if ($installKind -eq 'light') {
 }
 
 # -- 4. Configure the build-dependent settings (before the containers build) --
-Say '[4/5] Configuring...'
+Say (Txt 'S0_1_step4' '[4/5] Configuring...')
 Configure-MapData $firstRun
 Configure-HostMemory
 
 # -- 5. Start the app --------------------------------------------------------
-Say '[5/5] Starting the app. The FIRST run downloads and builds everything (10-30 minutes); later starts take seconds...'
+Say (Txt 'S0_1_step5' '[5/5] Starting the app. The FIRST run downloads and builds everything (10-30 minutes); later starts take seconds...')
 Invoke-Docker compose up -d
 if ($LASTEXITCODE -ne 0) {
     # A first boot occasionally trips over itself (a container loses a race and
     # restarts) - re-issuing the same command resumes and finishes the job.
-    Say 'The first start reported a problem - giving it one more push (this is usually enough)...'
+    Say (Txt 'S0_1_start_retry' 'The first start reported a problem - giving it one more push (this is usually enough)...')
     Start-Sleep -Seconds 20
     Invoke-Docker compose up -d
 }
 if ($LASTEXITCODE -ne 0) {
-    throw ('The app containers had trouble starting. This script is safe to run again and ' +
-        'resumes where it left off - try that first. If it keeps failing, run ' +
-        '"docker compose logs app --tail 50" in this folder and report what it says.')
+    throw (Txt 'S0_1_win_start_failed' 'The app containers had trouble starting. This script is safe to run again and resumes where it left off - try that first. If it keeps failing, run "docker compose logs app --tail 50" in this folder and report what it says.')
 }
 
 # FRESH INSTALL: load the database schema (fresh-install walk, 2026-08-02 —
@@ -717,7 +768,7 @@ if ($LASTEXITCODE -ne 0) {
 # container composer-installs on first boot (minutes); wait for its DONE
 # stamp (vendor/.installed-hash — the deploy.ps1 pattern) before migrating.
 if ($justDownloaded -or $firstRun) {
-    Say 'Loading the database schema (waits for the first-boot dependency install)...'
+    Say (Txt 'S0_1_schema' 'Loading the database schema (waits for the first-boot dependency install)...')
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     try {
         for ($i = 0; $i -lt 240; $i++) {
@@ -736,7 +787,7 @@ if ($justDownloaded -or $firstRun) {
 # Apply a downloaded update inside the running app: database migrations, a
 # fresh interface build, and a worker restart so queued jobs load the new code.
 if ($updated) {
-    Say 'Applying the update (database changes + interface build)...'
+    Say (Txt 'S0_1_update_apply' 'Applying the update (database changes + interface build)...')
     Invoke-Docker compose exec -T app php artisan migrate --force
     if ($LASTEXITCODE -ne 0) {
         # The database container can still be waking up right after `up -d`.
@@ -746,23 +797,23 @@ if ($updated) {
     # Built bundle by default (WoS 2026-09-02): own derived cap, loud failure; the dev profile skips it.
     $profiles = Get-EnvValue 'COMPOSE_PROFILES'
     if ((",$profiles,") -like '*,dev,*') {
-        Say '  Developer profile: the Vite dev server serves the interface (no build).'
+        Say ('  ' + (Txt 'S0_1_dev_profile' 'Developer profile: the Vite dev server serves the interface (no build).'))
     } else {
         # Cap plus an explicit V8 heap limit (WoS D2, 2026-09-02): Node died at a 505 MB heap under a 1024 MB cap.
         $buildMb = Clamp ($totalMb / 4.0) 1536 4096
         $heapMb = [int]($buildMb * 0.7)
-        Say "  Building the interface (memory cap ${buildMb}m, node heap ${heapMb}m)..."
+        Say ('  ' + (Txt 'S0_1_build' 'Building the interface (memory cap {CAP}m, node heap {HEAP}m)...' @{ CAP = $buildMb; HEAP = $heapMb }))
         $env:MEM_VITE = "${buildMb}m"
         Invoke-Docker compose run --rm --no-deps -e "NODE_OPTIONS=--max-old-space-size=$heapMb" vite npm run build
-        if ($LASTEXITCODE -ne 0) { throw "The interface build failed under a ${buildMb}m cap. Run:  MEM_VITE=${buildMb}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=$heapMb vite npm run build" }
+        if ($LASTEXITCODE -ne 0) { throw (Txt 'S0_1_win_build_failed' 'The interface build failed under a {CAP}m cap. Run:  MEM_VITE={CAP}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size={HEAP} vite npm run build' @{ CAP = $buildMb; HEAP = $heapMb }) }
         Remove-Item -Force -ErrorAction SilentlyContinue public/hot
     }
     Invoke-Docker compose restart app horizon scheduler
-    Say 'Update applied.'
+    Say (Txt 'S0_1_update_applied' 'Update applied.')
 }
 
 # Wait for the web page to answer, then open the browser. $url and $lanUrls were set in step 3.
-Say "Waiting for $url to come up (this is the long part on a first run)..."
+Say (Txt 'S0_1_waiting' 'Waiting for {URL} to come up (this is the long part on a first run)...' @{ URL = $url })
 $deadline = (Get-Date).AddMinutes(40)
 $up = $false
 while ((Get-Date) -lt $deadline) {
@@ -776,13 +827,14 @@ while ((Get-Date) -lt $deadline) {
 Write-Host ''
 
 if ($up) {
-    Say "Ready! Open $url"
-    foreach ($u in $lanUrls) { Say "From another device on this network: $u" }
+    Say (Txt 'S0_1_ready' 'Ready! Open {URL}' @{ URL = $url })
+    foreach ($u in $lanUrls) { Say (Txt 'S0_1_lan' 'From another device on this network: {LAN_URL}' @{ LAN_URL = $u }) }
     Start-Process $url
-    Say 'The setup wizard in your browser takes it from here.'
+    Say (Txt 'S0_1_wizard' 'The setup wizard in your browser takes it from here.')
+    Say (Txt 'S0_1_docker_guide_app' 'How Docker runs this box, in the app: {BOX_URL}/learn?guide=docker' @{ BOX_URL = $boxUrl })
 } else {
-    Say "It's still building - that can be normal on a slower connection. Leave it running"
-    Say "and open $url in your browser in a little while."
-    foreach ($u in $lanUrls) { Say "From another device on this network: $u" }
-    Say '(To watch progress: docker compose logs -f --tail 20)'
+    Say (Txt 'S0_1_slow' 'It''s still building - that can be normal on a slower connection. Leave it running')
+    Say (Txt 'S0_1_slow_open' 'and open {URL} in your browser in a little while.' @{ URL = $url })
+    foreach ($u in $lanUrls) { Say (Txt 'S0_1_lan' 'From another device on this network: {LAN_URL}' @{ LAN_URL = $u }) }
+    Say (Txt 'S0_1_logs' '(To watch progress: docker compose logs -f --tail 20)')
 }

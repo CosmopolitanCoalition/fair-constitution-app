@@ -18,8 +18,13 @@
 #   (6) needs kept     — 16 GB geodata host (the demo box shape): Horizon, the login service
 #                        and the scheduler hold their needs, no donor is used, the caps fit.
 #   (7) new supervisor — a seventh supervisor in config/horizon.php raises the Horizon need.
-#   (8) tiny host      — a 4 GB host is below the resident minimum: the script says so, names
-#                        the minimum host, and never over-commits.
+#   (8) small host     — a 4 GB host holds every floor but not every need: the script says so,
+#                        names the order and the host that holds every need, never over-commits.
+#   (8b) tiny host     — a 2 GB host cannot hold the floors: it stops in plain words, writes no
+#                        cap and starts nothing.
+#   (8c) --show-memory — prints the memory table, changes nothing (setup flow wave V2).
+#   The profile cases: a stopped database keeps the established profile; a reachable one gives
+#   the profile from the facts (map loaded, mapping work, geodata work, map source files).
 #   The whole size family is swept by tests/deploy/test_sizing_family.sh.
 #
 # The boot check (operator order 2026-09-19: the cloud boxes resize themselves):
@@ -63,8 +68,9 @@ make_workspace() {
   local ws; ws="$(mktemp -d)"
   cp "$SCRIPT" "$ws/get-started.sh"
   : > "$ws/docker-compose.yml"
-  mkdir -p "$ws/.git" "$ws/config" "$ws/routes" "$ws/bin"
+  mkdir -p "$ws/.git" "$ws/config" "$ws/routes" "$ws/bin" "$ws/scripts/install"
   cp "$REPO/config/horizon.php" "$ws/config/horizon.php"
+  cp "$REPO/scripts/install/light_lib.sh" "$REPO/scripts/install/setup_text.env" "$ws/scripts/install/"
   cp "$REPO/routes/console.php" "$ws/routes/console.php"
   printf 'APP_KEY=base64:x\n' > "$ws/.env.example"
   {
@@ -94,7 +100,7 @@ esac
 case "\$full" in
   *"--status restarting"*)        exit 0;;
   *"ps --services --status running"*) printf 'app\nhorizon\npostgres\n'; exit 0;;
-  *psql*)                         [[ "\${STUB_DB_AVAILABLE:-0}" == "1" ]] || exit 1; printf '%s\\n' "\${STUB_DB_RUNS:-}"; exit 0;;
+  *psql*)                         [[ "\${STUB_DB_AVAILABLE:-0}" == "1" ]] || exit 1; printf 'db=ok\\ndb_mb=40\\n%s\\n' "\${STUB_DB_FACTS:-}" | tr ' ' '\\n'; exit 0;;
   *)                              exit 0;;
 esac
 DOCKER
@@ -131,15 +137,30 @@ assert_contains "took the rederive branch"    "$WS/out.log" "Re-deriving host-si
 assert_contains "names the required cache refresh" "$WS/out.log" "php artisan config:cache"
 rm -rf "$WS"
 
-echo "== resize with stopped database preserves the established profile =="
+echo "== the profile comes from the facts; a stopped database keeps the established profile =="
 WS="$(make_workspace 16384 mapping)"
 RC="$(run_case "$WS" -- --rederive)"
 assert_eq "offline rederive exits successfully" "$RC" "0"
 assert_contains "mapping retained when database is stopped" "$WS/.env" "CGA_MEM_PROFILE=mapping"
-RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 -- --rederive)"
-assert_contains "reachable empty database selects geodata" "$WS/.env" "CGA_MEM_PROFILE=geodata"
-RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_DB_RUNS=1 -- --rederive)"
-assert_contains "reachable existing world selects mapping" "$WS/.env" "CGA_MEM_PROFILE=mapping"
+assert_contains "the table says the last profile is kept" "$WS/out.log" "The profile of the last check is kept."
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_DB_FACTS="map_rows=0 mapping_work=0 geodata_work=0" -- --rederive)"
+assert_contains "reachable empty database with no map files selects serving" "$WS/.env" "CGA_MEM_PROFILE=serving"
+assert_contains "the automatic value is recorded" "$WS/.env" "CGA_MEM_PROFILE_AUTO=serving"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_DB_FACTS="map_rows=1 mapping_work=1 geodata_work=0" -- --rederive)"
+assert_contains "queued mapping work selects mapping" "$WS/.env" "CGA_MEM_PROFILE=mapping"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_DB_FACTS="map_rows=1 mapping_work=0 geodata_work=1" -- --rederive)"
+assert_contains "running geodata work selects geodata" "$WS/.env" "CGA_MEM_PROFILE=geodata"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_DB_FACTS="map_rows=1 mapping_work=0 geodata_work=0" -- --rederive)"
+assert_contains "a loaded map with no work selects serving" "$WS/.env" "CGA_MEM_PROFILE=serving"
+assert_contains "the reason is printed" "$WS/out.log" "The map data is loaded and no map work is waiting"
+assert_contains "the map fact is stored" "$WS/.env" "CGA_MAP_LOADED=1"
+rm -rf "$WS"
+WS="$(make_workspace 16384 serving)"
+mkdir -p "$WS/maps/geoBoundaries_repo"
+printf 'ARCHIVE_PATH=%s\n' "$WS/maps" >> "$WS/.env"
+sed -i.bak '/^CGA_MEM_PROFILE=/d' "$WS/.env" && rm -f "$WS/.env.bak"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_DB_FACTS="map_rows=0" -- --rederive)"
+assert_contains "map source files and no map select geodata" "$WS/.env" "CGA_MEM_PROFILE=geodata"
 rm -rf "$WS"
 
 echo "== (3) --no-pull never pulls =="
@@ -179,7 +200,7 @@ assert_eq       "exit 0"                      "$RC" "0"
 assert_ge       "MEM_HORIZON holds the Horizon need" "$(env_mb "$WS/.env" MEM_HORIZON)" "$NEED_HZ"
 assert_ge       "the login service holds its need"  "$(env_mb "$WS/.env" MEM_MAS)" "128"
 assert_ge       "the scheduler holds its need"      "$(env_mb "$WS/.env" MEM_SCHEDULER)" "800"
-assert_contains "says the needs are kept"     "$WS/out.log" "every service keeps its need"
+grep -qE "Every part gets its (need|full share)" "$WS/out.log" && pass "says the needs are kept" || fail "says the needs are kept"
 assert_absent   "no donor, no restoration"    "$WS/out.log" "gives up"
 BUDGET=$(( 15990 * 80 / 100 ))
 SUM=0   # the services a LAN box runs (no dev server, no voice SFU, no public edge)
@@ -198,12 +219,13 @@ NEED_HZ7=$(( MASTER + ((SUPS + 1) + 2 * (SUPS + 1) - 1) * 64 + 2 * 192 ))
 assert_ge       "MEM_HORIZON follows the larger tree" "$(env_mb "$WS/.env" MEM_HORIZON)" "$NEED_HZ7"
 rm -rf "$WS"
 
-echo "== (8) a 4 GB host is below the resident minimum and is told so =="
+echo "== (8) a 4 GB host holds the floors, not the needs, and is told so =="
 WS="$(make_workspace 4096 geodata)"
 RC="$(run_case "$WS" -- --rederive)"
 assert_eq       "exit 0"                      "$RC" "0"
-assert_contains "the shortfall is stated"     "$WS/out.log" "BELOW THE RESIDENT MINIMUM"
-assert_contains "the minimum host is named"   "$WS/out.log" "Minimum host for this set"
+assert_contains "the shortfall is stated"     "$WS/out.log" "are larger than the budget"
+assert_contains "the order is named"          "$WS/out.log" "in this order: map builder"
+assert_contains "the host for every need is named" "$WS/out.log" "holds every need"
 assert_ge       "no cap is zero or negative"  "$(env_mb "$WS/.env" MEM_HORIZON)" "8"
 SUM=0
 for k in POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_REDIS_CACHE MEM_REDIS_QUEUE \
@@ -211,6 +233,29 @@ for k in POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_REDIS_CACHE ME
   v="$(env_mb "$WS/.env" "$k")"; SUM=$(( SUM + ${v:-0} ))
 done
 assert_le       "the host is never over-committed" "$SUM" "$(( 4096 * 80 / 100 ))"
+rm -rf "$WS"
+
+echo "== (8b) a 2 GB host cannot hold the floors: it stops, writes no cap, starts nothing =="
+WS="$(make_workspace 2048 geodata)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull)"
+[[ "$RC" != "0" ]] && pass "exit is not 0" || fail "exit is not 0"
+assert_contains "said in plain words"         "$WS/out.log" "This computer is too small for the full install."
+assert_absent   "no cap written"              "$WS/.env" "MEM_HORIZON="
+assert_absent   "nothing started"             "$WS/docker.log" "compose up"
+rm -rf "$WS"
+
+echo "== (8c) --show-memory prints the table and changes nothing =="
+WS="$(make_workspace 7900 serving)"
+printf 'CGA_MEM_PROFILE_AUTO=serving\nDB_PASSWORD=   # chosen per box\n' >> "$WS/.env"
+cp "$WS/.env" "$WS/env.before"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_DB_FACTS="map_rows=1" -- --show-memory)"
+assert_eq       "exit 0"                      "$RC" "0"
+assert_contains "prints the table"            "$WS/out.log" "Memory plan in MB. Budget 6320 of 7900. Profile: serving."
+assert_contains "prints the database row"     "$WS/out.log" "database"
+assert_contains "says nothing changes"        "$WS/out.log" "Nothing is changed."
+assert_eq       ".env is unchanged"           "$(cat "$WS/.env")" "$(cat "$WS/env.before")"
+assert_absent   "no git pull"                 "$WS/git.log" "pull"
+assert_absent   "nothing started"             "$WS/docker.log" "compose up"
 rm -rf "$WS"
 
 echo "== (9) --boot on the same host changes nothing =="

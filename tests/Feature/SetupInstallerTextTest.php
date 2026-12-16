@@ -12,6 +12,11 @@ use PHPUnit\Framework\TestCase;
  * The fallback stays in the script, because the Docker check runs before the code is downloaded,
  * so this class checks that each fallback is the same text as its line in the file.
  *
+ * Wave V2 (W-0770, W-0771, W-0793): get-started.ps1 prints every line through Txt KEY FALLBACK from
+ * the same file, the light installer prints its step lines through txt, get-started.sh prints the
+ * earlyoom, boot check, host service and memory table lines through txt, and the last lines name
+ * the Docker guide in the app (<box address>/learn?guide=docker).
+ *
  * It also reads the Windows installer, the light installer and the Docker guide, and runs the two
  * shell harnesses (tests/deploy/test_host_units.sh, tests/deploy/test_get_started_contracts.sh)
  * the way PostgresHostSettingsTest runs its harness. Those are skipped when no POSIX shell exists.
@@ -71,6 +76,19 @@ class SetupInstallerTextTest extends TestCase
         return $out;
     }
 
+    /**
+     * Every Txt 'KEY' 'fallback' call of get-started.ps1, as [key, fallback text]. A PowerShell
+     * single-quoted string writes a quote mark as two.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    private function psTxtCalls(string $script): array
+    {
+        preg_match_all("/\\bTxt\\s+'(S0_[01]_[A-Za-z0-9_]+)'\\s+'((?:[^']|'')*)'/", $script, $m, PREG_SET_ORDER);
+
+        return array_map(fn ($row) => [$row[1], str_replace("''", "'", $row[2])], $m);
+    }
+
     public function test_the_text_file_keeps_the_format_of_the_rehearsal_reader(): void
     {
         $lines = $this->textFile();
@@ -91,7 +109,7 @@ class SetupInstallerTextTest extends TestCase
     public function test_every_fallback_in_the_scripts_equals_the_file_text(): void
     {
         $lines = $this->textFile();
-        $minimum = ['get-started.sh' => 25, 'scripts/install/light-install.sh' => 2];
+        $minimum = ['get-started.sh' => 80, 'scripts/install/light-install.sh' => 12];
         foreach ($minimum as $rel => $atLeast) {
             $calls = $this->txtCalls($this->read($rel));
             $this->assertGreaterThanOrEqual($atLeast, count($calls), "$rel prints too few lines through txt.");
@@ -100,6 +118,52 @@ class SetupInstallerTextTest extends TestCase
                 $this->assertSame($lines[$key], $fallback, "$rel: the fallback of $key differs from setup_text.env.");
             }
         }
+    }
+
+    public function test_every_line_of_the_windows_installer_goes_through_the_text_file(): void
+    {
+        $lines = $this->textFile();
+        $ps = $this->read('get-started.ps1');
+        $calls = $this->psTxtCalls($ps);
+        $this->assertGreaterThanOrEqual(55, count($calls), 'get-started.ps1 prints too few lines through Txt.');
+        foreach ($calls as [$key, $fallback]) {
+            $this->assertArrayHasKey($key, $lines, "get-started.ps1 uses $key, which setup_text.env does not hold.");
+            $this->assertSame($lines[$key], $fallback, "get-started.ps1: the fallback of $key differs from setup_text.env.");
+        }
+        // No line a person reads is still written in the script: every Say and throw takes Txt.
+        foreach (preg_split('/\r?\n/', $ps) as $n => $line) {
+            $code = ltrim($line);
+            if (str_starts_with($code, '#')) {
+                continue;
+            }
+            $this->assertDoesNotMatchRegularExpression('/\bSay\s+[\'"]/', $line, 'get-started.ps1 line '.($n + 1).' prints text that is not in setup_text.env.');
+            $this->assertDoesNotMatchRegularExpression('/\bthrow\s+[\'"(](?!Txt)/', $line, 'get-started.ps1 line '.($n + 1).' throws text that is not in setup_text.env.');
+        }
+        $this->assertStringContainsString('function Txt([string]$key, [string]$fallback, [hashtable]$fill)', $ps);
+        $this->assertStringContainsString("'scripts/install/setup_text.env'", $ps);
+    }
+
+    public function test_the_light_install_steps_and_the_result_lines_go_through_the_text_file(): void
+    {
+        $light = $this->read('scripts/install/light-install.sh');
+        $this->assertSame(0, preg_match('/^\s*step\s+"[A-Z]/m', $light), 'A light-install step line is still written in the script.');
+        $this->assertGreaterThanOrEqual(10, substr_count($light, 'step "$(txt S0_1_light_step_'));
+        $keys = array_map(fn ($c) => $c[0], $this->txtCalls($this->read('get-started.sh')));
+        foreach (['S0_1_earlyoom_on', 'S0_1_earlyoom_off', 'S0_1_boot_on', 'S0_1_boot_off', 'S0_1_boot_not_asked', 'S0_1_boot_on_loud',
+            'S0_1_units_runner_on', 'S0_1_units_runner_restarted', 'S0_1_units_not_asked', 'S0_1_units_device_on',
+            'S0_1_mem_title', 'S0_1_mem_why_map_loaded', 'S0_1_mem_provisional', 'S0_1_mem_order', 'S0_1_mem_floor', 'S0_1_mem_show',
+            'S0_1_docker_guide_app'] as $key) {
+            $this->assertContains($key, $keys, "get-started.sh does not print $key through txt.");
+        }
+    }
+
+    public function test_the_last_lines_name_the_docker_guide_in_the_app(): void
+    {
+        $lines = $this->textFile();
+        $this->assertArrayHasKey('S0_1_docker_guide_app', $lines);
+        $this->assertStringContainsString('{BOX_URL}/learn?guide=docker', $lines['S0_1_docker_guide_app']);
+        $this->assertStringContainsString("'{BOX_URL}' \"\$BOX_URL\"", $this->read('get-started.sh'));
+        $this->assertStringContainsString('BOX_URL = $boxUrl', $this->read('get-started.ps1'));
     }
 
     public function test_the_named_lines_go_through_the_text_file(): void
@@ -147,11 +211,11 @@ class SetupInstallerTextTest extends TestCase
         $this->assertStringNotContainsString('Get-Command bash', $ps);
         // The addresses: CGA_LAN_URL with no path, and one line per network beside localhost.
         $this->assertStringContainsString('Set-EnvValue \'CGA_LAN_URL\' "http://$($lanIps[0]):$port"', $ps);
-        $this->assertStringContainsString('foreach ($u in $lanUrls) { Say "From another device on this network: $u" }', $ps);
+        $this->assertStringContainsString("foreach (\$u in \$lanUrls) { Say (Txt 'S0_1_lan' 'From another device on this network: {LAN_URL}' @{ LAN_URL = \$u }) }", $ps);
         $this->assertStringContainsString('$url = "http://localhost:$port/setup"', $ps);
-        // Docker missing: the guide address and the line to run again.
+        // Docker missing: the guide address and the line to run again, through the text file.
         $this->assertStringContainsString(self::GUIDE_URL, $ps);
-        $this->assertStringContainsString('Run this script again when Docker is installed.', $ps);
+        $this->assertStringContainsString("Txt 'S0_0_guide_again' 'Run this script again when Docker is installed.'", $ps);
     }
 
     public function test_the_light_installer_prints_the_setup_addresses_and_writes_the_lan_url(): void
