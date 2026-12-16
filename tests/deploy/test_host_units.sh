@@ -21,6 +21,12 @@
 #   (7) the addresses       CGA_LAN_URL=http://<lan-ip>:<port> (no path) in .env, DB_PASSWORD and
 #                           APP_KEY filled, both /setup addresses printed.
 #   (8) no systemctl        the step is skipped, never fatal.
+#   (9) a new address       an address written by the boot check (or by --rederive) reaches the
+#                           config cache: the boot check builds it, or the next plain run does.
+#  (10) print modes         --print-host-units and --print-boot-unit in a folder with no .env make
+#                           no .env, call no docker and print the units.
+#  (11) light install       the light path offers the two services after the light installer ends;
+#                           a failed light install offers nothing and keeps its exit code.
 #
 # Run from the repo:  bash tests/deploy/test_host_units.sh
 #
@@ -74,6 +80,7 @@ echo "docker $*" >> "$STUB_LOG"
 case "$*" in
   "info --format {{.MemTotal}}") echo $(( 16384 * 1048576 )); exit 0;;
   "info --format {{.NCPU}}")     echo 8; exit 0;;
+  *"ps --services --status running"*) echo app; exit 0;;
   *psql*)                         exit 1;;
 esac
 exit 0
@@ -113,10 +120,12 @@ echo "install $*" >> "$STUB_LOG"
 src="${@: -2:1}"; dest="${@: -1}"
 cp "$src" "$STUB_UNITS/$(basename "$dest")"
 STUB
+  # ip: the address is read from $STUB_LAN_IP so a case can move the box to a new address.
   cat > "$ws/bin/ip" <<'STUB'
 #!/usr/bin/env bash
-echo "1.1.1.1 via 192.168.7.1 dev eth0 src 192.168.7.42 uid 1000"
+echo "1.1.1.1 via 192.168.7.1 dev eth0 src ${STUB_LAN_IP:-192.168.7.42} uid 1000"
 STUB
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$ws/bin/python3"
   printf '#!/usr/bin/env bash\nexit 0\n' > "$ws/bin/curl"
   printf '#!/usr/bin/env bash\nexit 0\n' > "$ws/bin/sleep"
   printf '#!/usr/bin/env bash\nexit 0\n' > "$ws/bin/xdg-open"
@@ -226,6 +235,71 @@ if ! command -v systemctl >/dev/null 2>&1; then
 else
   pass "skipped: this host has its own systemctl"
 fi
+rm -rf "$WS"
+
+cache_calls() { grep -c 'artisan config:cache' "$1/stub.log" || true; }
+
+echo "== (9) a new home network address reaches the config cache =="
+WS="$(make_workspace)"
+RC="$(run_case "$WS" -- --no-host-units)"
+assert_eq       "first run: exit 0"                        "$RC" "0"
+assert_contains "first run: the cached address is recorded" "$WS/.env" "CGA_LAN_URL_CACHED=http://192.168.7.42:8081"
+RC="$(run_case "$WS" STUB_LAN_IP=192.168.7.99 -- --boot)"
+assert_eq       "boot check: exit 0"                       "$RC" "0"
+assert_contains "boot check: the new address is written"   "$WS/.env" "CGA_LAN_URL=http://192.168.7.99:8081"
+[[ "$(cache_calls "$WS")" -ge 1 ]] && pass "boot check: the config cache is built" || fail "boot check: the config cache is built (0 calls)"
+assert_contains "boot check: the cached address is recorded" "$WS/.env" "CGA_LAN_URL_CACHED=http://192.168.7.99:8081"
+RC="$(run_case "$WS" STUB_LAN_IP=192.168.7.99 -- --boot)"
+assert_contains "boot check, same address: nothing to do"  "$WS/out.log" "Host unchanged: nothing to re-derive."
+assert_eq       "boot check, same address: no cache build" "$(cache_calls "$WS")" "0"
+RC="$(run_case "$WS" STUB_LAN_IP=192.168.7.77 -- --rederive)"
+assert_eq       "--rederive: exit 0"                       "$RC" "0"
+assert_contains "--rederive: the new address is written"   "$WS/.env" "CGA_LAN_URL=http://192.168.7.77:8081"
+assert_contains "--rederive: the cache still holds the old address" "$WS/.env" "CGA_LAN_URL_CACHED=http://192.168.7.99:8081"
+RC="$(run_case "$WS" STUB_LAN_IP=192.168.7.77 -- --no-host-units)"
+assert_eq       "next plain run: exit 0"                   "$RC" "0"
+[[ "$(cache_calls "$WS")" -ge 1 ]] && pass "next plain run: the config cache is built" || fail "next plain run: the config cache is built (0 calls)"
+assert_contains "next plain run: the cached address is recorded" "$WS/.env" "CGA_LAN_URL_CACHED=http://192.168.7.77:8081"
+RC="$(run_case "$WS" STUB_LAN_IP=192.168.7.77 -- --no-host-units)"
+assert_eq       "a plain run with no change: no cache build" "$(cache_calls "$WS")" "0"
+rm -rf "$WS"
+
+echo "== (10) the print modes change nothing =="
+for mode in --print-host-units --print-boot-unit; do
+  WS="$(make_workspace)"
+  rm -f "$WS/.env"
+  RC="$(run_case "$WS" -- "$mode")"
+  assert_eq       "$mode: exit 0"                          "$RC" "0"
+  assert_no_file  "$mode: no .env is made"                 "$WS/.env"
+  assert_absent   "$mode: no docker call"                  "$WS/stub.log" "docker "
+  assert_absent   "$mode: no download"                     "$WS/stub.log" "clone"
+  rm -rf "$WS"
+done
+WS="$(make_workspace)"; rm -f "$WS/.env"
+RC="$(run_case "$WS" -- --print-boot-unit)"
+assert_contains "--print-boot-unit prints the boot unit"   "$WS/out.log" "get-started.sh --boot"
+rm -rf "$WS"
+
+echo "== (11) the light install offers the two services =="
+WS="$(make_workspace)"
+printf '#!/usr/bin/env bash\necho "LIGHT INSTALLER RAN"\nexit 0\n' > "$WS/scripts/install/light-install.sh"
+RC="$(run_case "$WS" -- --light)"
+assert_eq       "exit 0"                                   "$RC" "0"
+assert_contains "the light installer ran"                  "$WS/out.log" "LIGHT INSTALLER RAN"
+assert_file     "the runner unit is written"               "$WS/units/cga-bundle-supervisor.service"
+assert_file     "the device unit is written"               "$WS/$USER_UNIT_REL"
+rm -rf "$WS"
+WS="$(make_workspace)"
+printf '#!/usr/bin/env bash\necho "LIGHT INSTALLER FAILED"\nexit 3\n' > "$WS/scripts/install/light-install.sh"
+RC="$(run_case "$WS" -- --light)"
+assert_eq       "a failed light install keeps its exit code" "$RC" "3"
+assert_no_file  "a failed light install offers nothing"     "$WS/units/cga-bundle-supervisor.service"
+rm -rf "$WS"
+WS="$(make_workspace)"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$WS/scripts/install/light-install.sh"
+RC="$(run_case "$WS" -- --light --no-host-units)"
+assert_eq       "--no-host-units on light: exit 0"         "$RC" "0"
+assert_no_file  "--no-host-units on light: no runner unit" "$WS/units/cga-bundle-supervisor.service"
 rm -rf "$WS"
 
 echo ""

@@ -138,7 +138,13 @@ class SetupInstallerTextTest extends TestCase
         $this->assertStringContainsString('function Get-FullNeedMb', $ps);
         $this->assertStringContainsString('/latest/download/VERSION', $ps);
         $this->assertStringContainsString('no prebuilt release is published yet', $ps);
-        $this->assertStringContainsString('& bash scripts/install/light-install.sh', $ps);
+        // The light installer runs in the bash of Git for Windows, found by path. The name bash
+        // alone finds the WSL launcher in System32 first.
+        $this->assertStringContainsString('function Find-GitBash', $ps);
+        $this->assertStringContainsString("if (\$c -match '\\\\(System32|WindowsApps)\\\\') { continue }", $ps);
+        $this->assertStringContainsString('& $gitBash scripts/install/light-install.sh', $ps);
+        $this->assertStringNotContainsString('& bash scripts/install/light-install.sh', $ps);
+        $this->assertStringNotContainsString('Get-Command bash', $ps);
         // The addresses: CGA_LAN_URL with no path, and one line per network beside localhost.
         $this->assertStringContainsString('Set-EnvValue \'CGA_LAN_URL\' "http://$($lanIps[0]):$port"', $ps);
         $this->assertStringContainsString('foreach ($u in $lanUrls) { Say "From another device on this network: $u" }', $ps);
@@ -170,6 +176,16 @@ class SetupInstallerTextTest extends TestCase
         $deploy = $this->read('deploy.sh');
         $this->assertStringContainsString('set_env DB_PASSWORD "$(od -An -N24 -tx1 /dev/urandom', $deploy);
         $this->assertMatchesRegularExpression('/^CGA_LAN_URL=$/m', $this->read('.env.example'));
+    }
+
+    public function test_the_text_fill_in_keeps_no_quote_marks_on_old_bash(): void
+    {
+        // bash 3.2 (macOS) prints the quote marks of a quoted replacement in ${text//NAME/"VALUE"}.
+        foreach (['get-started.sh', 'scripts/install/light-install.sh'] as $rel) {
+            $sh = $this->read($rel);
+            $this->assertStringContainsString('fill_in() {', $sh, "$rel has no fill_in.");
+            $this->assertStringNotContainsString('text="${text//', $sh, "$rel still fills in by pattern substitution.");
+        }
     }
 
     public function test_the_docker_guide_exists_in_plain_words(): void

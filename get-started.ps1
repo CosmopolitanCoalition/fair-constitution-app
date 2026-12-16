@@ -648,8 +648,35 @@ if ($installKind -eq 'light' -and -not $Light -and -not $env:CGA_VERSION -and (G
         $installKind = 'full'
     }
 }
-# The light installer is a bash script. Without bash (Git for Windows) this computer takes the full install.
-if ($installKind -eq 'light' -and -not (Get-Command bash -ErrorAction SilentlyContinue)) {
+# The light installer is a bash script, run by the bash of Git for Windows. The name bash alone
+# finds the WSL launcher in System32 first, so the path is found from git, or from the usual
+# install folders. A bash under System32 or WindowsApps is never used.
+function Find-GitBash {
+    $candidates = @()
+    $git = Get-Command git -ErrorAction SilentlyContinue
+    if ($git) {
+        # ...\Git\cmd\git.exe or ...\Git\bin\git.exe or ...\Git\mingw64\bin\git.exe
+        $dir = Split-Path -Parent $git.Source
+        foreach ($up in @($dir, (Split-Path -Parent $dir), (Split-Path -Parent (Split-Path -Parent $dir)))) {
+            if ($up) { $candidates += (Join-Path $up 'bin\bash.exe') }
+        }
+    }
+    foreach ($root in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA)) {
+        if ($root) {
+            $candidates += (Join-Path $root 'Git\bin\bash.exe')
+            $candidates += (Join-Path $root 'Programs\Git\bin\bash.exe')
+        }
+    }
+    foreach ($c in $candidates) {
+        if ($c -match '\\(System32|WindowsApps)\\') { continue }
+        if (Test-Path -LiteralPath $c -PathType Leaf) { return $c }
+    }
+    return $null
+}
+$gitBash = $null
+if ($installKind -eq 'light') { $gitBash = Find-GitBash }
+# Without the bash of Git for Windows this computer takes the full install.
+if ($installKind -eq 'light' -and -not $gitBash) {
     Say '      The light install needs bash (Git for Windows), and it is not installed.'
     Say '      This computer gets the full install, built here. The first start takes longer.'
     $installKind = 'full'
@@ -659,7 +686,7 @@ if ($installKind -eq 'light') {
     Configure-MapData $firstRun
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     if ($lanIps.Count -gt 0) { $env:CGA_LAN_IP = $lanIps[0] }
-    try { & bash scripts/install/light-install.sh } finally { $ErrorActionPreference = $prev }
+    try { & $gitBash scripts/install/light-install.sh } finally { $ErrorActionPreference = $prev }
     exit $LASTEXITCODE
 }
 

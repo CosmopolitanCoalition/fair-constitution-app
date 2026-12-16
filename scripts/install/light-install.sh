@@ -49,10 +49,23 @@ txt() {
     line="$(grep -m1 -E "^$key=" "$file" 2>/dev/null | tr -d '\r' || true)"
     [ -n "$line" ] && text="${line#*=}"
   fi
-  text="${text//\{URL\}/"${URL:-}"}"
-  text="${text//\{LAN_URL\}/"${LAN_URL:-}"}"
-  text="${text//\{APP_DIR\}/"${APP_DIR:-}"}"
+  text="$(fill_in "$text" '{URL}' "${URL:-}")"
+  text="$(fill_in "$text" '{LAN_URL}' "${LAN_URL:-}")"
+  text="$(fill_in "$text" '{APP_DIR}' "${APP_DIR:-}")"
   printf '%s' "$text"
+}
+# fill_in TEXT NAME VALUE prints TEXT with every NAME replaced by VALUE. It does not use the
+# ${text//NAME/VALUE} form: bash 3.2 (macOS) prints the quote marks of a quoted VALUE, and
+# bash 5.2 reads an & in an unquoted VALUE as the matched text.
+fill_in() {
+  local rest="$1" name="$2" value="$3" out="" head
+  while :; do
+    case "$rest" in *"$name"*) ;; *) break ;; esac
+    head=${rest%%"$name"*}
+    rest=${rest#*"$name"}
+    out=$out$head$value
+  done
+  printf '%s' "$out$rest"
 }
 STEP=0
 step() { STEP=$((STEP + 1)); say ""; say "Step $STEP. $*"; }

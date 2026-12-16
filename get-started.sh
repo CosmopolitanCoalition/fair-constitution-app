@@ -91,10 +91,23 @@ txt() {
     line="$(grep -m1 -E "^$key=" "$file" 2>/dev/null | tr -d '\r' || true)"
     [ -n "$line" ] && text="${line#*=}"
   fi
-  text="${text//\{URL\}/"${URL:-}"}"
-  text="${text//\{LAN_URL\}/"${LAN_URL:-}"}"
-  text="${text//\{APP_DIR\}/"${APP_DIR:-}"}"
+  text="$(fill_in "$text" '{URL}' "${URL:-}")"
+  text="$(fill_in "$text" '{LAN_URL}' "${LAN_URL:-}")"
+  text="$(fill_in "$text" '{APP_DIR}' "${APP_DIR:-}")"
   printf '%s' "$text"
+}
+# fill_in TEXT NAME VALUE prints TEXT with every NAME replaced by VALUE. It does not use the
+# ${text//NAME/VALUE} form: bash 3.2 (macOS) prints the quote marks of a quoted VALUE, and
+# bash 5.2 reads an & in an unquoted VALUE as the matched text.
+fill_in() {
+  local rest="$1" name="$2" value="$3" out="" head
+  while :; do
+    case "$rest" in *"$name"*) ;; *) break ;; esac
+    head=${rest%%"$name"*}
+    rest=${rest#*"$name"}
+    out=$out$head$value
+  done
+  printf '%s' "$out$rest"
 }
 
 # Read a line from the TERMINAL (not stdin, which can be a pipe). Echoes $2
@@ -155,7 +168,11 @@ if [ "$DRY_RUN" = "1" ]; then
   kind="$(choose_install_kind)"
   if [ "$kind" = "light" ]; then
     say "This computer gets the light install. The dry run of it follows. Nothing is changed."
-    CGA_INSTALL_MODE=light exec bash scripts/install/light-install.sh --dry-run
+    CGA_INSTALL_MODE=light bash scripts/install/light-install.sh --dry-run || exit $?
+    if [ "$NO_HOST_UNITS" != "1" ] && [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1; then
+      say "  [dry run] would ask to install the two optional services. See them with:  ./get-started.sh --print-host-units"
+    fi
+    exit 0
   fi
   say "This computer gets the full install. The dry run covers the light install only; run with --light --dry-run to see it."
   exit 0
@@ -213,6 +230,82 @@ configure_map_data() {
   done
   say "      Map data: open Settings, What runs where, Map data in the app. It copies the map from a linked node or the official public sources."
 }
+
+# THE BOOT UNIT (operator order 2026-09-19: the cloud boxes resize themselves;
+# the containers must return at boot and the sizes must follow the new host).
+# Docker's restart policy (unless-stopped on every service) brings the
+# containers back; a container keeps the caps it was CREATED with, so after a
+# resize the unit below runs the boot check, which re-derives and recreates.
+boot_unit_text() {
+  cat <<UNIT
+[Unit]
+Description=Cosmopolitan Governance App boot check: re-derive host sizing after a resize
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=$(id -un)
+WorkingDirectory=$APP_DIR
+ExecStart=/usr/bin/env bash $APP_DIR/get-started.sh --boot
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+}
+# THE TWO OPTIONAL HOST SERVICES (setup flow W-0771). Both are optional: the app works without
+# them. Linux + systemd only, one Y/n question, never fatal, safe to run again (each run writes
+# the same text and enables an enabled unit again).
+#   cga-bundle-supervisor.service  a system service that runs the program runner as the
+#       installing user, in the app folder. It carries out the start and stop requests a person
+#       makes in the app (scripts/ops/bundle_supervisor.py) and reports every hour.
+#   statecraft-device.service  a user service of the installing user: the device control of the
+#       screen of this box (volume, microphone, camera, drives). It needs the sound server of a
+#       desktop session (pipewire), so it is enabled only when one runs. The text comes from
+#       device-control/statecraft-device.service with the real app folder in its path.
+host_runner_unit_text() {
+  cat <<UNIT
+[Unit]
+Description=Cosmopolitan Governance App program runner: starts and stops the optional programs chosen in the app
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=simple
+User=$(id -un)
+WorkingDirectory=$APP_DIR
+ExecStart=/usr/bin/env python3 $APP_DIR/scripts/ops/bundle_supervisor.py --report-every 60
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+}
+device_unit_text() {
+  local src="$APP_DIR/device-control/statecraft-device.service" text
+  [ -f "$src" ] || return 1
+  text="$(cat "$src")"
+  printf '%s\n' "$(fill_in "$text" '%h/statecraft-voice/app' "$APP_DIR")"
+}
+# The two print modes change nothing: no .env, no Docker check, no download, no address. They
+# run here, before step 1, from the code folder (this folder or ~/fair-constitution-app).
+if [ "$BOOT_UNIT" = "print" ] || [ "$HOST_UNITS" = "print" ]; then
+  if [ -f docker-compose.yml ]; then APP_DIR="$(pwd)"
+  elif [ -f "$HOME/fair-constitution-app/docker-compose.yml" ]; then APP_DIR="$HOME/fair-constitution-app"
+  else fail "Run this from inside the code folder. Nothing was changed."
+  fi
+  if [ "$BOOT_UNIT" = "print" ]; then
+    boot_unit_text
+    exit 0
+  fi
+  say "# /etc/systemd/system/cga-bundle-supervisor.service"
+  host_runner_unit_text
+  say "# ${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/statecraft-device.service"
+  device_unit_text || say "# device-control/statecraft-device.service is missing in $APP_DIR"
+  exit 0
+fi
 
 # -- 1. Is Docker installed and running? -------------------------------------
 say "$(txt S0_1_step1 "[1/5] Checking Docker...")"
@@ -371,7 +464,9 @@ fi
 # The addresses of the setup page (setup flow item 5, W-0770): this machine, and the one another
 # device on the home network uses. CGA_LAN_URL (no path) is written on every run, so a new
 # address from the router reaches the app (config('cga.lan_url')). An address that cannot be read
-# leaves the old value as it is.
+# leaves the old value as it is. CGA_LAN_URL_CACHED holds the address the app's config cache was
+# last built with. While the two differ, the cache is built again at the next chance: the boot
+# check, or a plain run. A run that stops early (--rederive) leaves the difference for later.
 PORT="$(get_env NGINX_HOST_PORT | sed 's/#.*//' | tr -d '[:space:]')"
 PORT="${PORT##*:}"
 [ -n "${PORT:-}" ] || PORT=8080
@@ -381,14 +476,21 @@ LAN_IP="$( (ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\
 [ -n "$LAN_IP" ] || LAN_IP="$( (ipconfig getifaddr en0 2>/dev/null) || true)"
 case "$LAN_IP" in *[!0-9.]*) LAN_IP="" ;; esac
 LAN_URL=""
-LAN_CHANGED=0
+lan_env() { get_env "$1" | sed 's/#.*//' | tr -d '[:space:]'; }
 if [ -n "$LAN_IP" ]; then
   LAN_URL="http://$LAN_IP:$PORT/setup"
-  if [ "$(get_env CGA_LAN_URL | sed 's/#.*//' | tr -d '[:space:]')" != "http://$LAN_IP:$PORT" ]; then
+  if [ "$(lan_env CGA_LAN_URL)" != "http://$LAN_IP:$PORT" ]; then
     set_env CGA_LAN_URL "http://$LAN_IP:$PORT"
-    LAN_CHANGED=1
   fi
 fi
+LAN_CHANGED=0
+[ "$(lan_env CGA_LAN_URL)" = "$(lan_env CGA_LAN_URL_CACHED)" ] || LAN_CHANGED=1
+# bake_config builds the app's config cache and records the address it holds.
+bake_config() {
+  docker compose exec -T app php artisan config:cache >/dev/null 2>&1 || return 1
+  set_env CGA_LAN_URL_CACHED "$(lan_env CGA_LAN_URL)"
+  LAN_CHANGED=0
+}
 
 # -- 4. Configure the build-dependent settings (before the containers build) --
 # Host-derived memory posture (operator ruling 2026-08-02: never hard-code
@@ -766,29 +868,6 @@ if [ "$REDERIVE_ONLY" = "1" ]; then
   exit 0
 fi
 
-# THE BOOT UNIT (operator order 2026-09-19: the cloud boxes resize themselves;
-# the containers must return at boot and the sizes must follow the new host).
-# Docker's restart policy (unless-stopped on every service) brings the
-# containers back; a container keeps the caps it was CREATED with, so after a
-# resize the unit below runs the boot check, which re-derives and recreates.
-boot_unit_text() {
-  cat <<UNIT
-[Unit]
-Description=Cosmopolitan Governance App boot check: re-derive host sizing after a resize
-After=docker.service
-Requires=docker.service
-
-[Service]
-Type=oneshot
-User=$(id -un)
-WorkingDirectory=$APP_DIR
-ExecStart=/usr/bin/env bash $APP_DIR/get-started.sh --boot
-TimeoutStartSec=1800
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-}
 # Install (or refresh) the systemd boot unit. $1 = "loud" prints the result and
 # treats a failure as fatal (the explicit --install-boot-unit); "quiet" is the
 # automatic install during a normal setup — Linux + systemd only, never fatal,
@@ -829,47 +908,14 @@ install_boot_unit() {
   return 0
 }
 
-# THE TWO OPTIONAL HOST SERVICES (setup flow W-0771). Both are optional: the app works without
-# them. Linux + systemd only, one Y/n question, never fatal, safe to run again (each run writes
-# the same text and enables an enabled unit again).
-#   cga-bundle-supervisor.service  a system service that runs the program runner as the
-#       installing user, in the app folder. It carries out the start and stop requests a person
-#       makes in the app (scripts/ops/bundle_supervisor.py) and reports every hour.
-#   statecraft-device.service  a user service of the installing user: the device control of the
-#       screen of this box (volume, microphone, camera, drives). It needs the sound server of a
-#       desktop session (pipewire), so it is enabled only when one runs. The text comes from
-#       device-control/statecraft-device.service with the real app folder in its path.
-host_runner_unit_text() {
-  cat <<UNIT
-[Unit]
-Description=Cosmopolitan Governance App program runner: starts and stops the optional programs chosen in the app
-After=docker.service
-Wants=docker.service
-
-[Service]
-Type=simple
-User=$(id -un)
-WorkingDirectory=$APP_DIR
-ExecStart=/usr/bin/env python3 $APP_DIR/scripts/ops/bundle_supervisor.py --report-every 60
-Restart=always
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-}
-device_unit_text() {
-  local src="$APP_DIR/device-control/statecraft-device.service" text
-  [ -f "$src" ] || return 1
-  text="$(cat "$src")"
-  printf '%s\n' "${text//%h\/statecraft-voice\/app/"$APP_DIR"}"
-}
 # A desktop session of the installing user runs its sound server (pipewire).
 desktop_session_ok() {
   command -v systemctl >/dev/null 2>&1 || return 1
   systemctl --user is-active --quiet pipewire.service 2>/dev/null \
     || systemctl --user is-active --quiet pipewire.socket 2>/dev/null
 }
+# install_host_units: the two optional host services (THE TWO OPTIONAL HOST SERVICES, above).
+# A full install and a light install both offer them, after the app starts.
 install_host_units() {
   local SUDO="" unit_tmp user_dir
   command -v systemctl >/dev/null 2>&1 || return 0
@@ -880,7 +926,9 @@ install_host_units() {
   [ "$(id -u)" = "0" ] || SUDO="sudo"
   unit_tmp="$(mktemp)"
   host_runner_unit_text > "$unit_tmp"
-  if $SUDO install -m 0644 "$unit_tmp" /etc/systemd/system/cga-bundle-supervisor.service 2>/dev/null \
+  if ! command -v python3 >/dev/null 2>&1; then
+    say "      The program runner was not installed: it needs python3. Install python3, then run ./get-started.sh again."
+  elif $SUDO install -m 0644 "$unit_tmp" /etc/systemd/system/cga-bundle-supervisor.service 2>/dev/null \
      && $SUDO systemctl daemon-reload 2>/dev/null \
      && $SUDO systemctl enable --now cga-bundle-supervisor.service >/dev/null 2>&1; then
     say "      The program runner runs (cga-bundle-supervisor.service). See it:  journalctl -u cga-bundle-supervisor.service"
@@ -910,18 +958,6 @@ install_host_units() {
   return 0
 }
 
-if [ "$BOOT_UNIT" = "print" ]; then
-  boot_unit_text
-  exit 0
-fi
-# The dry run of the host services: print both unit texts and change nothing.
-if [ "$HOST_UNITS" = "print" ]; then
-  say "# /etc/systemd/system/cga-bundle-supervisor.service"
-  host_runner_unit_text
-  say "# ${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/statecraft-device.service"
-  device_unit_text || say "# device-control/statecraft-device.service is missing in $APP_DIR"
-  exit 0
-fi
 if [ "$BOOT_UNIT" = "install" ]; then
   install_boot_unit loud
   exit 0
@@ -938,7 +974,7 @@ if [ "$BOOT" = "1" ]; then
   [ "$FIRST_RUN" != "1" ] || fail "--boot is for an installed box. Run ./get-started.sh once first."
   say "Boot check: measuring the host..."
   configure_host_memory
-  if [ "${REDERIVE:-0}" != "1" ]; then
+  if [ "${REDERIVE:-0}" != "1" ] && [ "$LAN_CHANGED" != "1" ]; then
     say "Host unchanged: nothing to re-derive."
     exit 0
   fi
@@ -951,6 +987,23 @@ if [ "$BOOT" = "1" ]; then
     i=$((i+1)); sleep 2
   done
   svcs="$(docker compose ps --services --status running 2>/dev/null | tr '\n' ' ')"
+  # Only the home network address changed: build the config cache again. The services keep running.
+  if [ "${REDERIVE:-0}" != "1" ]; then
+    say "Host unchanged. The home network address is new: $(lan_env CGA_LAN_URL)"
+    case " $svcs " in
+      *" app "*)
+        i=0
+        while [ "$i" -lt 60 ]; do
+          if docker compose exec -T app php -v >/dev/null 2>&1; then break; fi
+          i=$((i+1)); sleep 5
+        done
+        bake_config || say "  config:cache did not run. The next run of ./get-started.sh does it."
+        ;;
+      *) say "  The app is not running. The next run of ./get-started.sh builds the config cache." ;;
+    esac
+    say "Boot check done."
+    exit 0
+  fi
   if [ -z "${svcs// /}" ]; then
     say "Host changed and .env is re-derived. No service is running, so nothing was recreated."
     exit 0
@@ -965,7 +1018,7 @@ if [ "$BOOT" = "1" ]; then
         if docker compose exec -T app php -v >/dev/null 2>&1; then break; fi
         i=$((i+1)); sleep 5
       done
-      docker compose exec -T app php artisan config:cache >/dev/null 2>&1 || say "  config:cache did not run; run it once the app is up."
+      bake_config || say "  config:cache did not run; run it once the app is up."
       docker compose restart horizon scheduler >/dev/null 2>&1 || true
       ;;
   esac
@@ -993,7 +1046,13 @@ if [ "$(choose_install_kind)" = "light" ]; then
   say "$(txt S0_1_step4_light "[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here.")"
   configure_map_data "$FIRST_RUN"
   record_archive_identity
-  exec bash scripts/install/light-install.sh
+  bash scripts/install/light-install.sh || exit $?
+  # The two optional host services (W-0771) are offered on a light box too: a small board is
+  # the box the device control of a screen is for.
+  if [ "$NO_HOST_UNITS" != "1" ] && [ "$(uname -s)" = "Linux" ]; then
+    install_host_units
+  fi
+  exit 0
 fi
 
 # Light install (light-install lane, W-0722): a light box changes to the full
@@ -1130,7 +1189,7 @@ if [ "$NEED_SCHEMA" = "1" ]; then
   # A new node needs its clock registry (the scheduler reads it) and its own identity for
   # links to other nodes. Both commands change nothing on a node that already has them.
   say "Setting up the clocks and this node's identity..."
-  docker compose exec -T app php artisan config:cache >/dev/null 2>&1 || true
+  bake_config || true
   docker compose exec -T app php artisan db:seed --class=ClockRegistrySeeder --force >/dev/null 2>&1 || say "  The clock registry was not seeded - run:  docker compose exec app php artisan db:seed --class=ClockRegistrySeeder --force"
   docker compose exec -T app php artisan federation:init >/dev/null 2>&1 || say "  The node identity was not made - run:  docker compose exec app php artisan federation:init"
   docker compose up -d matrix mas >/dev/null 2>&1 || true
@@ -1160,12 +1219,13 @@ fi
 # the new .env on its own; the run self-heals from the worker restart (chunked,
 # resumable). Skipped on a plain re-run so a live pool is never interrupted.
 # A new home network address (CGA_LAN_URL) needs the config cache too; the workers keep running.
-if [ "$LAN_CHANGED" = "1" ] && [ "${REDERIVE:-0}" != "1" ] && [ "$UPDATED" != "1" ] && [ "$FIRST_RUN" != "1" ] && [ "$JUST_DOWNLOADED" != "1" ]; then
-  docker compose exec -T app php artisan config:cache >/dev/null 2>&1 || true
-fi
+# The address the cache holds is CGA_LAN_URL_CACHED, so an address that a boot check or a
+# --rederive run wrote and did not build into the cache is built in here.
 if [ "${REDERIVE:-0}" = "1" ] || [ "$UPDATED" = "1" ] || [ "$FIRST_RUN" = "1" ] || [ "$JUST_DOWNLOADED" = "1" ]; then
-  docker compose exec -T app php artisan config:cache >/dev/null 2>&1 || true
+  bake_config || true
   docker compose restart horizon scheduler >/dev/null 2>&1 || true
+elif [ "$LAN_CHANGED" = "1" ]; then
+  bake_config || true
 fi
 
 # THE BOOT UNIT ARMS ITSELF ON A NORMAL SETUP (operator order 2026-09-19: the
