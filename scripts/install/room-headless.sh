@@ -176,6 +176,8 @@ for f in "$SND_DIR"/pcmC*D*p; do [ -e "$f" ] && speaker_found="$f"; done
 if [ -n "${ROOM_MIC:-}" ]; then
   if command -v pactl >/dev/null 2>&1; then
     if as_user env PULSE_SERVER="unix:$RUNTIME/pulse/native" pactl list short sources 2>/dev/null | cut -f2 | grep -Fxq "$ROOM_MIC"; then
+      # A Bluetooth or network microphone has no capture device in the sound device folder. The sound session is enough.
+      mic_found="$ROOM_MIC"
       note "The microphone $ROOM_MIC is there."
     else
       mic_found=""
@@ -315,10 +317,13 @@ has_value() {
   [ -f "$ENV_FILE" ] || return 1
   grep -E "^[[:space:]]*$1=" "$ENV_FILE" | tail -n 1 | cut -d= -f2- | sed -e 's/[[:space:]]#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^["'"'"']//' -e 's/["'"'"']$//' | grep -q .
 }
-if has_value ASSISTANT_ENDPOINT && has_value ASSISTANT_MODEL && has_value ASSISTANT_API_KEY; then
-  note "A model is set, so the assistant answers with it."
+# The app takes a model from two places: first the model saved on the node settings page, then
+# ASSISTANT_ENDPOINT and ASSISTANT_MODEL in .env. The key is not needed (a local model server has none).
+# This check reads .env only. It cannot see a model saved in the app.
+if has_value ASSISTANT_ENDPOINT && has_value ASSISTANT_MODEL; then
+  note "A model is set in .env, so the assistant answers with it. A model saved on the node settings page is used first."
 else
-  note "No model is set (ASSISTANT_ENDPOINT, ASSISTANT_MODEL and ASSISTANT_API_KEY in .env), so the assistant answers by phrase only."
+  note "No model is set in .env (ASSISTANT_ENDPOINT and ASSISTANT_MODEL). This check cannot see a model saved on the node settings page. With no model in either place, the assistant answers by phrase only."
 fi
 
 # ---------------------------------------------------------------- 9. the screen

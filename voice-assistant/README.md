@@ -4,8 +4,9 @@ Say "Hey Jarvis". The loop hears the wake word on the room microphone, records t
 with local Whisper, sends it to Statecraft, and speaks the reply with local Piper. Audio never leaves the machine.
 
 Statecraft answers as the owner of the voice key and checks that person's rights before every tool run
-(`POST /api/v1/assistant/voice`, scope `assistant:voice`). With no model endpoint set (`ASSISTANT_ENDPOINT`,
-`ASSISTANT_MODEL`, `ASSISTANT_API_KEY` in `.env`) the assistant answers by phrase only.
+(`POST /api/v1/assistant/voice`, scope `assistant:voice`). The assistant uses the model saved on the node
+settings page, or else `ASSISTANT_ENDPOINT` and `ASSISTANT_MODEL` in `.env` (`ASSISTANT_API_KEY` is needed only when the
+model server asks for a key). With no model in either place, the assistant answers by phrase only.
 
 ## Install on a node with a microphone and speakers (Linux, PipeWire)
 1. `docker compose up -d whisper piper` after adding `docker-compose.voice-assistant.yml` to `COMPOSE_FILE`.
@@ -29,7 +30,7 @@ account (`statecraft_voice/audio.py`).
    It turns on linger and the PipeWire, pipewire-pulse and WirePlumber user services, looks for a microphone and
    a speaker, makes the Python environment, writes `statecraft-voice.service` and `statecraft-device.service`
    with the real paths of the box and turns them on, adds `docker-compose.voice-assistant.yml` to `COMPOSE_FILE`
-   in `.env` and starts whisper, whisper-live and piper. It says in one line whether the assistant has a model.
+   in `.env` and starts whisper, whisper-live and piper. It says in one line whether `.env` sets a model. That check cannot see a model saved on the node settings page.
    It prints each step with its time, and at the end what it could not do. It is safe to run again.
    Every path and account comes from the box or from a variable (see the head of the script).
 2. Set up the screen as the same account: put `KIOSK_USER=<room account>` in the screen settings file, then

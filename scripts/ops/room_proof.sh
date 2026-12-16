@@ -64,9 +64,10 @@ printf '%s\n' "$text" | awk -v since="$since" '
     if (t < since) next
     n++
     msg = $0; sub(/^[^ ]+ [^ ]+ [^:]+: /, "", msg)
-    if (msg ~ /^wake word (heard|interrupted)/) { w++; if (!fw) fw = n }
-    else if (msg ~ /^transcript: /)              { s++; if (!fs) fs = n }
-    else if (msg ~ /^answer sent to the speaker: [0-9]+ words/) { a++; if (!fa) fa = n }
+    # seq: 0 = waiting for a wake word, 1 = wake word seen, 2 = transcript after it, 3 = answer after that.
+    if (msg ~ /^wake word (heard|interrupted)/) { w++; if (seq == 0) seq = 1 }
+    else if (msg ~ /^transcript: /)              { s++; if (seq == 1) seq = 2 }
+    else if (msg ~ /^answer sent to the speaker: [0-9]+ words/) { a++; if (seq == 2) seq = 3 }
   }
   END {
     printf "Since %s: %d wake word, %d transcript, %d spoken answer lines.\n", since, w, s, a
@@ -74,7 +75,7 @@ printf '%s\n' "$text" | awk -v since="$since" '
     if (!w) bad = bad " no wake word;"
     if (!s) bad = bad " no transcript;"
     if (!a) bad = bad " no spoken answer;"
-    if (bad == "" && !(fw < fs && fs < fa)) bad = " the lines are not in the order wake word, transcript, answer;"
+    if (bad == "" && seq < 3) bad = " the lines are not in the order wake word, transcript, answer;"
     if (bad == "") { print "PASS"; exit 0 }
     sub(/;$/, "", bad)
     print "FAIL:" bad

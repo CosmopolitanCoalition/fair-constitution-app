@@ -165,7 +165,8 @@ assert_contains "an unpaired voice is turned on for the next start" "$WS/stub.lo
 assert_contains "the pairing step is printed"           "$WS/out.log" "python -m statecraft_voice.pair"
 assert_contains "COMPOSE_FILE gets the voice file"      "$WS/app/.env" "COMPOSE_FILE=docker-compose.yml:docker-compose.voice-assistant.yml"
 assert_contains "the speech services start"             "$WS/stub.log" "docker compose up -d whisper whisper-live piper"
-assert_contains "no model: by phrase only, in one line" "$WS/out.log" "so the assistant answers by phrase only."
+assert_contains "no model: by phrase only, in one line" "$WS/out.log" "With no model in either place, the assistant answers by phrase only."
+assert_contains "it says the check cannot see a model saved in the app" "$WS/out.log" "This check cannot see a model saved on the node settings page."
 assert_contains "each step shows its time"              "$WS/out.log" "s] 1. Programs"
 assert_absent   "nothing is installed when all is there" "$WS/stub.log" "apt-get"
 
@@ -197,10 +198,30 @@ FAKE_KEY="test-only-value-not-a-key-$$"
 printf 'ASSISTANT_ENDPOINT=http://127.0.0.1:11434/v1\nASSISTANT_MODEL=small-test\nASSISTANT_API_KEY=%s\n' "$FAKE_KEY" > "$WS4/app/.env"
 rc=$(run_room "$WS4")
 assert_eq "the run ends with exit 0" "$rc" "0"
-assert_contains "a plain line says a model is set" "$WS4/out.log" "A model is set, so the assistant answers with it."
+assert_contains "a plain line says a model is set" "$WS4/out.log" "A model is set in .env, so the assistant answers with it."
 assert_absent   "the key is never printed" "$WS4/out.log" "$FAKE_KEY"
 assert_absent   "the key is never in a call" "$WS4/stub.log" "$FAKE_KEY"
 assert_contains "the key stays where it was" "$WS4/app/.env" "ASSISTANT_API_KEY=$FAKE_KEY"
+printf 'ASSISTANT_ENDPOINT=http://127.0.0.1:11434/v1\nASSISTANT_MODEL=small-test\nASSISTANT_API_KEY=\n' > "$WS4/app/.env"
+rc=$(run_room "$WS4")
+assert_contains "a model with no key (a local model server) is a model" "$WS4/out.log" "A model is set in .env, so the assistant answers with it."
+
+echo "(4b) a named microphone with no capture device (Bluetooth or network)"
+WS4B="$(make_workspace)"
+rm -f "$WS4B/snd/pcmC1D0c"
+cat > "$WS4B/bin/pactl" <<'STUB'
+#!/usr/bin/env bash
+[[ "$*" == "list short sources" ]] && printf '1\tbluez_input.test_headset\tPipeWire\ts16le 1ch 16000Hz\tSUSPENDED\n'
+exit 0
+STUB
+chmod +x "$WS4B/bin/pactl"
+rc=$(run_room "$WS4B" ROOM_MIC=bluez_input.test_headset)
+assert_eq "the named microphone is enough: exit 0" "$rc" "0"
+assert_contains "it says the microphone is there" "$WS4B/out.log" "The microphone bluez_input.test_headset is there."
+assert_absent   "it does not say no microphone" "$WS4B/out.log" "no microphone found"
+rc=$(run_room "$WS4B" ROOM_MIC=no_such_source)
+assert_ne "a named microphone that is absent: exit not zero" "$rc" "0"
+assert_contains "it names the absent microphone" "$WS4B/out.log" "the microphone no_such_source is not in the sound session"
 
 echo "(5) the screen account"
 WS5="$(make_workspace)"
@@ -247,6 +268,15 @@ cat > "$J/order.txt" <<'TXT'
 TXT
 out=$(sh "$PROOF" --file "$J/order.txt" --since '2026-12-16 10:00:00'); rc=$?
 assert_eq "lines out of order: exit 1" "$rc" "1"
+cat > "$J/late.txt" <<'TXT'
+2026-12-16T10:00:01+0000 voyager python[811]: answer sent to the speaker: 3 words
+2026-12-16T10:00:05+0000 voyager python[811]: wake word heard (hey_jarvis)
+2026-12-16T10:00:07+0000 voyager python[811]: transcript: hello
+2026-12-16T10:00:08+0000 voyager python[811]: answer sent to the speaker: 2 words
+TXT
+out=$(sh "$PROOF" --file "$J/late.txt" --since '2026-12-16 10:00:00'); rc=$?
+assert_eq "an earlier answer before a full sequence: exit 0" "$rc" "0"
+assert_eq "it prints PASS" "$(printf '%s\n' "$out" | tail -n 1)" "PASS"
 out=$(sh "$PROOF" --file "$J/good.txt" --since 'yesterday' 2>&1); rc=$?
 assert_eq "a start time it cannot read: exit 2" "$rc" "2"
 
@@ -280,7 +310,7 @@ out=$(env PATH="$WS7/bin:$PATH" STUB_LOG="$WS7/stub.log" KIOSK_CONF="$WS7/etc/ki
       ROOM_CAPTURE_DIR="$WS7" sh "$CAPTURE" 2>&1); rc=$?
 assert_eq "no screen session: exit 1" "$rc" "1"
 
-rm -rf "$WS" "$WS3" "$WS4" "$WS5" "$WS7" "$J"
+rm -rf "$WS" "$WS3" "$WS4" "$WS4B" "$WS5" "$WS7" "$J"
 echo
 if [[ "$FAILS" -eq 0 ]]; then echo "ALL PASS"; exit 0; fi
 echo "$FAILS FAILED" >&2
