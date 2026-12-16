@@ -103,6 +103,9 @@ class FirstRunLinksTest extends TestCase
             (require base_path("database/migrations/$m.php"))->up();
         }
         Cache::flush();
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
         $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
     }
@@ -203,42 +206,42 @@ class FirstRunLinksTest extends TestCase
     public function test_the_first_run_names_the_node_and_turns_links_on(): void
     {
         $host = 'http://smith-home.example.test';
-        $this->postJson($host.'/api/setup/personal/purpose', ['uses' => [], 'community' => false])->assertOk();
-        $this->postJson($host.'/api/setup/personal/owner', ['name' => 'Olive Owner', 'email' => 'owner@example.test',
-            'password' => 'a-long-test-phrase', 'password_confirmation' => 'a-long-test-phrase'])->assertOk();
-        $owner = User::query()->where('email', 'owner@example.test')->firstOrFail();
-        $this->actingAs($owner);
+        $this->postJson($host.'/api/setup/step/S1.1', ['locale' => 'en'])->assertOk();
+        $this->postJson($host.'/api/setup/step/S1.2', ['node_kind' => 'full'])->assertOk();
 
-        // The profile page offers a name made from the host name the browser used.
-        $this->get($host.'/setup/personal/profile')->assertOk()->assertInertia(fn (Assert $p) => $p
+        // The account page offers a name made from the host name the browser used.
+        $this->get($host.'/setup/personal/account')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->component('Setup/PersonalFirstRun')
             ->where('links.available', true)
             ->where('links.name', 'smith-home')
             ->where('links.saved', false)
             ->where('links.on', false));
 
-        // A name with spaces or signs is refused in plain words. Nothing is saved.
-        $this->postJson($host.'/api/setup/personal/profile', ['node_name' => 'Smith home', 'timezone' => 'UTC', 'locale' => 'en', 'link_name' => 'bad name!'])
+        $form = ['name' => 'Olive Owner', 'email' => 'owner@example.test', 'password' => 'a-long-test-phrase',
+            'password_confirmation' => 'a-long-test-phrase', 'timezone' => 'UTC', 'node_name' => 'Smith home'];
+        // A name with spaces or signs is refused in plain words. Nothing is saved, and no account is made.
+        $this->postJson($host.'/api/setup/step/S1.3', $form + ['link_name' => 'bad name!'])
             ->assertStatus(422)->assertJsonValidationErrors(['link_name']);
         $this->assertNull($this->settings()->tree_name);
+        $this->assertSame(0, DB::table('users')->count());
 
-        // An empty field takes the default.
-        $this->postJson($host.'/api/setup/personal/profile', ['node_name' => 'Smith home', 'timezone' => 'UTC', 'locale' => 'en'])->assertOk();
-        $this->assertSame('smith-home', $this->settings()->tree_name);
-        // A typed name is kept in its stored form.
-        $this->postJson($host.'/api/setup/personal/profile', ['node_name' => 'Smith home', 'timezone' => 'UTC', 'locale' => 'en', 'link_name' => 'Olive-Home'])->assertOk();
-        $this->assertSame('olive-home', $this->settings()->tree_name);
-        $this->assertFalse((bool) $this->settings()->federation_enabled);
-        // With links off, the node serves no reach document.
-        $this->getJson(ReachDocument::WELL_KNOWN_PATH)->assertNotFound();
-
-        $this->postJson($host.'/api/setup/personal/finish')->assertOk()
-            ->assertJsonPath('links.links_on', true)->assertJsonPath('links.name', 'olive-home');
+        // An empty field takes the default. The node key is made and links turn on at this page.
+        $this->postJson($host.'/api/setup/step/S1.3', $form)->assertOk();
+        $owner = User::query()->where('email', 'owner@example.test')->firstOrFail();
+        $this->actingAs($owner);
         $row = $this->settings();
-        $this->assertNotNull($row->setup_completed_at);
+        $this->assertSame('smith-home', $row->tree_name);
         $this->assertTrue((bool) $row->federation_enabled);
         $this->assertNotNull($row->server_id);
         $this->assertNotNull($row->public_key);
+        // A typed name is kept in its stored form.
+        $this->postJson($host.'/api/setup/step/S1.3', ['node_name' => 'Smith home', 'link_name' => 'Olive-Home'])->assertOk();
+        $this->assertSame('olive-home', $this->settings()->tree_name);
+
+        $this->postJson($host.'/api/setup/step/S1.4')->assertOk()->assertJsonPath('next', '/workspace');
+        $row = $this->settings();
+        $this->assertNotNull($row->setup_completed_at);
+        $this->assertTrue((bool) $row->federation_enabled);
 
         // After the first run, the reach document answers with that name, signed by the node key.
         $envelope = $this->getJson(ReachDocument::WELL_KNOWN_PATH)->assertOk()->json();

@@ -89,8 +89,9 @@ class SecurityRailsTest extends TestCase
         'api/setup/mode' => ['first run', 'the first question of an empty node; settles once, atomically'],
         'api/setup/bootstrap/migrate' => ['first run', 'open before the founder exists; after that the handler needs the operator'],
         'api/setup/bootstrap/create-founder' => ['first run', 'refused once any account exists'],
-        'api/setup/personal/purpose' => ['first run', 'refused once the first run is past this step'],
-        'api/setup/personal/owner' => ['first run', 'refused once the node has an owner or any account'],
+        'api/setup/personal/purpose' => ['first run', 'retired; answers 410 and writes nothing'],
+        'api/setup/personal/owner' => ['first run', 'retired; answers 410 and writes nothing'],
+        'api/setup/step/{step}' => ['first run', 'the one save address of the setup flow; before any account exists only the first visitor answers, after that the step list filter and the step handler decide who answers each step'],
         'api/setup/wizard/step1/detect' => ['first run', 'reads counts only; writes nothing'],
         'locale' => ['public form', 'the language of a guest session; writes the session only'],
         'articles/{slug}/mail' => ['public form', 'asks for article mail; a confirm mail is sent first'],
@@ -144,6 +145,10 @@ class SecurityRailsTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
+        // A box with no application key still runs these tests: the session cookie needs one.
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         Cache::flush();
     }

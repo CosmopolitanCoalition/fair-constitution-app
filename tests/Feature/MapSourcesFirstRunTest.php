@@ -13,8 +13,8 @@ use Tests\TestCase;
 /**
  * W-0610 - the installer and the first run do not ask for a map-data folder.
  *
- * The installer scripts carry no question about a map-data folder. Every page of the personal
- * first run, and the first two pages of the community path, carry no folder field. The map data
+ * The installer scripts carry no question about a map-data folder. No page of the personal
+ * first run carries a folder field. The map data
  * comes from the map data section of the "What runs where" page (MapSourcesTest).
  * Runs on the sqlite fixture connection with the same tables as PersonalFirstRunTest.
  */
@@ -72,6 +72,9 @@ class MapSourcesFirstRunTest extends TestCase
             $repository->log($name, 1);
         }
 
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
         $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
     }
@@ -115,25 +118,19 @@ class MapSourcesFirstRunTest extends TestCase
 
     public function test_the_personal_first_run_never_asks_for_a_map_data_folder(): void
     {
-        $this->assertNoFolderProp('/setup/personal/purpose');
-        $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => false])->assertOk();
-        $this->assertNoFolderProp('/setup/personal/check');
-        $this->assertNoFolderProp('/setup/personal/owner');
-        $this->postJson('/api/setup/personal/owner', [
+        $this->assertNoFolderProp('/setup/personal/language');
+        $this->postJson('/api/setup/step/S1.1', ['locale' => 'en'])->assertOk();
+        $this->assertNoFolderProp('/setup/personal/kind');
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertOk();
+        $this->assertNoFolderProp('/setup/personal/account');
+        $this->postJson('/api/setup/step/S1.3', [
             'name' => 'Olive Owner', 'email' => 'owner@example.test', 'password' => 'a-long-test-phrase', 'password_confirmation' => 'a-long-test-phrase',
+            'timezone' => 'UTC', 'node_name' => 'Home',
         ])->assertOk();
         $this->actingAs(User::query()->where('email', 'owner@example.test')->firstOrFail());
-        $this->assertNoFolderProp('/setup/personal/profile');
-        $this->postJson('/api/setup/personal/profile', ['node_name' => 'Home', 'timezone' => 'UTC', 'locale' => 'en'])->assertOk();
         $this->assertNoFolderProp('/setup/personal/finish');
-        $this->postJson('/api/setup/personal/finish')->assertOk();
+        $this->postJson('/api/setup/step/S1.4')->assertOk();
         $this->assertNotNull(DB::table('instance_settings')->value('setup_completed_at'));
-    }
-
-    public function test_the_community_choice_reaches_its_check_page_with_no_folder_question(): void
-    {
-        $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => true])->assertOk();
-        $this->assertNoFolderProp('/setup/personal/check');
     }
 
     public function test_the_installers_do_not_ask_for_a_map_data_folder(): void

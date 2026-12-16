@@ -102,6 +102,8 @@ const reach   = ref(props.self_url ? 'open' : 'solo')
 const selfUrl = ref(props.self_url || (detectedIsLocalhost ? '' : detectedOrigin))
 const instanceName = ref(props.settings?.instance_name && props.settings.instance_name !== 'Unnamed Instance'
     ? props.settings.instance_name : '')
+// W-0773: the box name is asked once. A name the settings already hold shows read only here.
+const nameIsSet = Boolean(props.settings?.instance_name && props.settings.instance_name !== 'Unnamed Instance')
 const savingProfile   = ref(false)
 const profileError    = ref(null)
 const profileSaved    = ref(false)
@@ -321,7 +323,12 @@ function continueNext() {
                     <span v-if="profileSaved" class="text-emerald-400 text-sm">{{ t('c_setup.operator_setup.saved', '✓ Saved') }}</span>
                 </div>
 
-                <label class="block mb-4">
+                <div v-if="nameIsSet" class="mb-4">
+                    <span class="block text-xs text-gray-400 mb-1">{{ t('c_personal.frs_box_name_set') }}</span>
+                    <span class="block text-gray-100 text-sm">{{ instanceName }}</span>
+                    <span class="block text-xs text-gray-500 mt-1">{{ t('c_personal.frs_box_name_set_note') }}</span>
+                </div>
+                <label v-else class="block mb-4">
                     <span class="block text-xs text-gray-400 mb-1">{{ t('c_setup.operator_setup.node_name', 'Node name (optional)') }}</span>
                     <input v-model="instanceName" type="text" :placeholder="t('c_setup.operator_setup.node_name_placeholder', 'e.g. Home node')"
                         class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-2 text-gray-100 text-sm" />
