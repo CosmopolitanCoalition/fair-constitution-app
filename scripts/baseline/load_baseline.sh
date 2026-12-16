@@ -5,12 +5,26 @@
 set -uo pipefail
 B=${B:-$HOME/statecraft-baseline}; OUT=$B/out; L=$B/load; mkdir -p "$L"
 TARGET=${TARGET:-fc_baseline}; LIVE=${LIVE:-fair_constitution}; LOG=$B/load.log
-[ "$TARGET" != "$LIVE" ] || { echo "target equals the live database: refused"; exit 2; }
+# FRESH=1: a new box with no data of its own loads the baseline into its own database
+# (four-box plan W-0794). The load still refuses a database whose kept tables hold rows.
+FRESH=${FRESH:-0}
+[ "$FRESH" = 1 ] && TARGET=$LIVE
+[ "$TARGET" != "$LIVE" ] || [ "$FRESH" = 1 ] || { echo "target equals the live database: refused"; exit 2; }
 say() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
 PG() { docker exec -i -e PGOPTIONS="-c statement_timeout=0" fc_postgres psql -U fc_user -d "${2:-$TARGET}" -At -v ON_ERROR_STOP=1 -c "$1"; }
 T0=$(date +%s)
 [ -f "$OUT/MANIFEST.tsv" ] || { say "FATAL no manifest in $OUT"; exit 2; }
 
+if [ "$FRESH" = 1 ] && [ ! -f "$L/migrated" ]; then
+  # A fresh install has already loaded the schema. A kept table that holds more than the
+  # few rows a plain install writes means this box has data of its own: refuse.
+  for t in jurisdictions legislatures legislature_districts users; do
+    n=$(PG "select count(*) from public.\"$t\"" </dev/null)
+    [ "$n" -le 5 ] || { say "FATAL fresh load refused: $t holds $n rows in $TARGET"; exit 2; }
+  done
+  say "FRESH load into $TARGET: $(PG "select count(*) from migrations" </dev/null) migrations recorded"
+  touch "$L/migrated"
+fi
 if [ ! -f "$L/migrated" ]; then
   if [ "$(PG "select count(*) from pg_database where datname='$TARGET'" postgres)" = 0 ]; then PG "create database \"$TARGET\"" postgres >/dev/null; say "database $TARGET created"; fi
   say "MIGRATE start: the same schema load a fresh install runs (baseline schema plus every later migration)"
@@ -31,9 +45,39 @@ say "LOAD start: $(wc -l < "$OUT/baseline_spec.tsv") tables into $TARGET"
 while IFS=$'\t' read -r n t c q <&3; do
   [ -f "$L/$t.loaded" ] && continue
   f="$OUT/${n}_$t.copy.zst"; s0=$(date +%s)
+  # Rows first, indexes after (measured 2026-12-15: index upkeep during the load took about
+  # 11 hours on a spinning disk). The plain indexes of the table are saved to a file, dropped,
+  # and built again after the rows are in. Indexes that back a key or a unique rule stay.
+  # A stop in the middle is safe: the saved file is the list of indexes still to build.
+  if [ ! -f "$L/$t.indexes.sql" ]; then
+    PG "select indexdef || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.indexes.tmp" && mv "$L/$t.indexes.tmp" "$L/$t.indexes.sql"
+  fi
+  PG "select 'drop index if exists public.' || quote_ident(indexname) || ';' from pg_indexes i where schemaname='public' and tablename='$t' and not exists (select 1 from pg_constraint c where c.conindid = (quote_ident(i.schemaname)||'.'||quote_ident(i.indexname))::regclass)" </dev/null > "$L/$t.drop.sql"
+  [ -s "$L/$t.drop.sql" ] && docker exec -i fc_postgres psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q < "$L/$t.drop.sql"
   zstd -dc "$f" | docker exec -i -e PGOPTIONS="-c session_replication_role=replica -c statement_timeout=0 -c synchronous_commit=off" fc_postgres psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q -c "COPY public.\"$t\" ($c) FROM STDIN"; rc=$?
   if [ $rc -eq 0 ]; then touch "$L/$t.loaded"; say "[load] $(ls "$L" | grep -c '\.loaded$')/$(wc -l < "$OUT/baseline_spec.tsv") :: $t $(( $(date +%s)-s0 ))s, elapsed $(( ($(date +%s)-T0)/60 )) min"
   else say "FAIL load $t rc=$rc"; fi
+done 3< "$OUT/baseline_spec.tsv"
+
+# Build the saved indexes, one statement per unit of work, with progress. The memory for a
+# build is a quarter of the database container's own limit, read from the container.
+MWM=$(docker exec fc_postgres sh -c 'c=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case "$c" in ""|max) c=$(awk "/MemTotal/{print \$2*1024}" /proc/meminfo);; esac; echo $((c/4/1048576))')
+[ "${MWM:-0}" -ge 64 ] 2>/dev/null || MWM=64
+tot=$(cat "$L"/*.indexes.sql 2>/dev/null | grep -c . || true); k=0
+say "INDEX start: $tot indexes to build, memory per build ${MWM} MB"
+while IFS=$'\t' read -r n t c q <&3; do
+  [ -f "$L/$t.loaded" ] || continue
+  [ -f "$L/$t.indexed" ] && { k=$((k + $(grep -c . "$L/$t.indexes.sql" || true))); continue; }
+  ok=1
+  while IFS= read -r stmt <&4; do
+    [ -n "$stmt" ] || continue
+    k=$((k+1)); s0=$(date +%s)
+    stmt_safe=$(printf '%s' "$stmt" | sed 's/^CREATE UNIQUE INDEX /CREATE UNIQUE INDEX IF NOT EXISTS /; s/^CREATE INDEX /CREATE INDEX IF NOT EXISTS /')
+    if printf 'set maintenance_work_mem = %s;\n%s\n' "'${MWM}MB'" "$stmt_safe" | docker exec -i -e PGOPTIONS="-c statement_timeout=0" fc_postgres psql -U fc_user -d "$TARGET" -v ON_ERROR_STOP=1 -q; then
+      say "[index] $k/$tot :: $t $(( $(date +%s)-s0 ))s, elapsed $(( ($(date +%s)-T0)/60 )) min"
+    else ok=0; say "FAIL index on $t: $(printf '%s' "$stmt" | cut -c1-120)"; fi
+  done 4< "$L/$t.indexes.sql"
+  [ $ok = 1 ] && touch "$L/$t.indexed"
 done 3< "$OUT/baseline_spec.tsv"
 
 say "CHECK start: row counts against the manifest"

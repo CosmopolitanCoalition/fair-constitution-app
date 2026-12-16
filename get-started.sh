@@ -892,15 +892,36 @@ build_interface() {
   # 1024 MB cap. The build gets an explicit heap limit at 70% of the cap,
   # and the cap floor is 1536 MB: a production build of this interface
   # needs about 1 GB of heap.
-  local host_mb="${total_mb:-4096}" build_mb heap_mb
-  build_mb=$(clamp $(( host_mb / 4 )) 1536 4096)
-  heap_mb=$(( build_mb * 70 / 100 ))
-  say "  Building the interface (memory cap ${build_mb}m, node heap ${heap_mb}m)..."
-  if MEM_VITE="${build_mb}m" docker compose run --rm --no-deps -e NODE_OPTIONS="--max-old-space-size=${heap_mb}" vite npm run build; then
+  # Measured 2026-12-16 on a blank 8 GB machine: the build peaked at 2.3 GB and died under a
+  # 1968 MB cap. The cap is now 75% of the memory that is free at this moment, read from the
+  # host, between 1536 MB and 6144 MB. When the build fails on Linux, the workers stop for
+  # the build, the cap is measured again, the build runs once more, and the workers start.
+  local host_mb="${total_mb:-4096}" avail_mb build_mb heap_mb
+  interface_caps() {
+    avail_mb="$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo 2>/dev/null || true)"
+    [ -n "${avail_mb:-}" ] || avail_mb=$(( host_mb / 2 ))
+    build_mb=$(clamp $(( avail_mb * 75 / 100 )) 1536 6144)
+    heap_mb=$(( build_mb * 75 / 100 ))
+  }
+  run_interface_build() {
+    say "  Building the interface (memory cap ${build_mb}m, node heap ${heap_mb}m)..."
+    MEM_VITE="${build_mb}m" docker compose run --rm --no-deps -e NODE_OPTIONS="--max-old-space-size=${heap_mb}" vite npm run build
+  }
+  interface_caps
+  if run_interface_build; then
     rm -f public/hot   # a stale dev-server marker would send browsers to :5173
-  else
-    fail "The interface build failed under a ${build_mb}m cap. Nothing else changed. Fix, then run:  MEM_VITE=${build_mb}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=${heap_mb} vite npm run build"
+    return 0
   fi
+  say "  The interface build did not finish. The workers stop for one more try with more memory."
+  docker compose stop horizon scheduler etl >/dev/null 2>&1 || true
+  interface_caps
+  if run_interface_build; then
+    rm -f public/hot
+    docker compose start horizon scheduler etl >/dev/null 2>&1 || true
+    return 0
+  fi
+  docker compose start horizon scheduler etl >/dev/null 2>&1 || true
+  fail "The interface build failed under a ${build_mb}m cap. Nothing else changed. Fix, then run:  MEM_VITE=${build_mb}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=${heap_mb} vite npm run build"
 }
 
 # -- 5. Start the app --------------------------------------------------------
