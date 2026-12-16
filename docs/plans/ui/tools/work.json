@@ -548,6 +548,13 @@
           "rows": [
             "W-0620"
           ]
+        },
+        {
+          "n": 9,
+          "text": "Import of posts from other platforms.",
+          "rows": [
+            "W-0827"
+          ]
         }
       ]
     },
@@ -1590,6 +1597,15 @@
           "rows": [
             "W-0812"
           ]
+        },
+        {
+          "n": 4,
+          "text": "What the operator expects on every node, and the domains.",
+          "rows": [
+            "W-0822",
+            "W-0823",
+            "W-0824"
+          ]
         }
       ]
     },
@@ -1644,7 +1660,8 @@
           "text": "The second household and the isolation proof.",
           "rows": [
             "W-0819",
-            "W-0820"
+            "W-0820",
+            "W-0825"
           ]
         },
         {
@@ -1652,6 +1669,13 @@
           "text": "Remote hands.",
           "rows": [
             "W-0821"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Biographer.",
+          "rows": [
+            "W-0826"
           ]
         }
       ]
@@ -35386,6 +35410,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: added from the operator order of 2026-12-15 and 2026-12-16. Four real boxes are set up in order (Voyager, Vinculum, Discovery, Defiant) and work as one mesh. The desk runs the boxes, the tests, the fixes and the updates."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Desk 2026-12-16: the card was flashed by the operator with Raspberry Pi OS (Debian 13, 64-bit); key sign-in and administrator access confirmed at 192.168.1.230."
         }
       ]
     },
@@ -35478,6 +35506,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: added from the operator order of 2026-12-15 and 2026-12-16. Four real boxes are set up in order (Voyager, Vinculum, Discovery, Defiant) and work as one mesh. The desk runs the boxes, the tests, the fixes and the updates."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Operator note 2026-12-16: Discovery keeps wired and Wi-Fi during development. It moves to Wi-Fi only after its setup is done. Desk: the card was flashed by the operator with Raspberry Pi OS (Debian 13, 64-bit); key sign-in and administrator access confirmed at 192.168.1.240."
         }
       ]
     },
@@ -35627,6 +35659,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: added from the operator order of 2026-12-15 and 2026-12-16. Four real boxes are set up in order (Voyager, Vinculum, Discovery, Defiant) and work as one mesh. The desk runs the boxes, the tests, the fixes and the updates."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Operator note 2026-12-16: all four nodes are the operator's, in one household, registered to him as an individual."
         }
       ]
     },
@@ -35858,6 +35894,10 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: added from the operator order of 2026-12-15 and 2026-12-16. Four real boxes are set up in order (Voyager, Vinculum, Discovery, Defiant) and work as one mesh. The desk runs the boxes, the tests, the fixes and the updates."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Operator note 2026-12-16: Glendora is another household in the same community chain as the operator (county, state, country, planet). That household can have several boxes at more than one address, with different levels of access."
         }
       ]
     },
@@ -35916,6 +35956,168 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: added from the operator order of 2026-12-15 and 2026-12-16. Four real boxes are set up in order (Voyager, Vinculum, Discovery, Defiant) and work as one mesh. The desk runs the boxes, the tests, the fixes and the updates."
+        }
+      ]
+    },
+    {
+      "id": "W-0822",
+      "title": "Media and voice commands from any node of the household",
+      "phase": "F25",
+      "order": 65,
+      "kind": "verify",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The operator reaches his media from each of his four nodes. He gives a voice command at any node. A node too small to do the work passes it to a node that can.",
+      "done_when": "Media plays from each of the four nodes. A voice command given at Discovery is done by a larger node and the answer is spoken at Discovery.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator order",
+          "ref": "operator notes 2026-12-16",
+          "title": "Mesh expectations and later features",
+          "wave": "F25"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Desk 2026-12-16: added from the operator's notes of 2026-12-16, given while wave V2 ran."
+        }
+      ]
+    },
+    {
+      "id": "W-0823",
+      "title": "Signed in on every node: sign out and switch user",
+      "phase": "F25",
+      "order": 66,
+      "kind": "verify",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The operator feels signed in at each node. He can sign out. Another person of the household or organization with local access can switch in.",
+      "done_when": "On each node a person signs in once, signs out, and a second person switches in with their own view.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator order",
+          "ref": "operator notes 2026-12-16",
+          "title": "Mesh expectations and later features",
+          "wave": "F25"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Desk 2026-12-16: added from the operator's notes of 2026-12-16, given while wave V2 ran."
+        }
+      ]
+    },
+    {
+      "id": "W-0824",
+      "title": "Domains, certificates and firewalls for the mesh",
+      "phase": "F25",
+      "order": 67,
+      "kind": "ops",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "When the desk is ready to change DNS and connect domains, the operator gives access to his Cloudflare accounts, his home firewall and his datacenter firewall. Each node holds its own key to keep its certificates and DNS records current.",
+      "done_when": "Each node holds a key limited to its own records, renews its own certificate, and the four nodes talk to each other by name.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator order",
+          "ref": "operator notes 2026-12-16",
+          "title": "Mesh expectations and later features",
+          "wave": "F25"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Desk 2026-12-16: added from the operator's notes of 2026-12-16, given while wave V2 ran."
+        }
+      ]
+    },
+    {
+      "id": "W-0825",
+      "title": "The Barcelona box: a different family in a different community chain",
+      "phase": "F27",
+      "order": 70,
+      "kind": "ops",
+      "status": "open",
+      "blocker": "second_node",
+      "detail": "Barcelona, Spain. A different family from Glendora and from the operator, and a different chain of communities.",
+      "done_when": "The Barcelona box runs as its own household under the Barcelona community chain and is closed to the other households.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator order",
+          "ref": "operator notes 2026-12-16",
+          "title": "Mesh expectations and later features",
+          "wave": "F27"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Desk 2026-12-16: added from the operator's notes of 2026-12-16, given while wave V2 ran."
+        }
+      ]
+    },
+    {
+      "id": "W-0826",
+      "title": "Biographer",
+      "phase": "F27",
+      "order": 71,
+      "kind": "feature",
+      "status": "open",
+      "blocker": "operator_run",
+      "detail": "Interactive sessions that learn about a person. It loads all data the person permits, from every source they name. It extends to a lasting family album, personal album and professional album. A person can choose a personal model tuned on their memories that recalls what they know. It uses psychology to analyze events and to estimate thoughts with a stated likelihood. People preserve what they consider theirs so that others can keep the memories. Later it extends across the mesh. Design first. Every source and every use needs the person's own permission.",
+      "done_when": "A design is ruled on by the operator. Then one person completes sessions, loads permitted data, and asks the memory a question that it answers from their own material.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator order",
+          "ref": "operator notes 2026-12-16",
+          "title": "Mesh expectations and later features",
+          "wave": "F27"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Desk 2026-12-16: added from the operator's notes of 2026-12-16, given while wave V2 ran."
+        }
+      ]
+    },
+    {
+      "id": "W-0827",
+      "title": "Import a person's posts from other platforms, dated by the original post date",
+      "phase": "F7",
+      "order": 89,
+      "kind": "feature",
+      "status": "open",
+      "blocker": "none",
+      "detail": "A one-time import of a person's own posts from other social platforms. Each post takes its original date.",
+      "done_when": "A person imports an export file from one platform and the posts show in their feed at the original dates.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator order",
+          "ref": "operator notes 2026-12-16",
+          "title": "Mesh expectations and later features",
+          "wave": "F7"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Desk 2026-12-16: added from the operator's notes of 2026-12-16, given while wave V2 ran."
         }
       ]
     }
