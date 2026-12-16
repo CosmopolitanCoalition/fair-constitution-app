@@ -1671,6 +1671,12 @@ Route::get('/setup/stage/{id}', [\App\Http\Controllers\Setup\StageController::cl
 Route::get('/api/setup/steps', [\App\Http\Controllers\Setup\SetupStepsController::class, 'index'])->middleware('auth')->name('api.setup.steps');
 Route::post('/api/setup/steps/{step}/state', [\App\Http\Controllers\Setup\SetupStepsController::class, 'mark'])->where('step', '[A-Za-z0-9.]+')->middleware(['auth', 'throttle:60,1,sfl-mark'])->name('api.setup.steps.mark');
 
+// Setup flow wave V2: each lane of the wave keeps its routes in its own file routes/setup_v2/<lane>.php.
+// This loader requires every such file, in name order, at the top level of this file.
+foreach (glob(__DIR__.'/setup_v2/*.php') ?: [] as $laneRoutes) {
+    require $laneRoutes;
+}
+
 // Roles-campaign Phase 1 — the SOLO/JOIN fork (first question after the operator account) + the
 // JOIN (mirror-onboarding) screen. SOLO falls through to the build steps above; JOIN connects to a host.
 Route::get('/setup/mode', [SetupController::class, 'mode'])->name('setup.mode');

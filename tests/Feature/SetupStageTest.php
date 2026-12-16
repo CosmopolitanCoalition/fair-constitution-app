@@ -165,21 +165,63 @@ class SetupStageTest extends TestCase
                 ->where('setup.back_url', '/setup/stage/all'));
     }
 
-    public function test_a_step_set_once_that_is_done_renders_locked(): void
+    public function test_a_step_set_once_that_is_done_shows_a_link_to_the_page_that_owns_it(): void
     {
         $owner = $this->person(true);
+        app(SetupProgress::class)->record('T1.2', 'box', null, 'done', 'A home box');
+        app(SetupProgress::class)->record('T1.2', 'person', (string) $owner->id, 'done', 'A home box');
         $this->once->probeResult = 'done';
+        $this->actingAs($owner)->get('/setup/stage/T1.2')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Setup/StageCard', false)
+                ->where('step.id', 'T1.2')
+                ->where('step.state', 'done')
+                ->where('step.repeat', 'once')
+                ->where('step.locked', true)
+                ->where('step.summary', 'A home box')
+                ->where('step.owner_url', '/setup/walk/T1.2'));
+
+        // The page that owns it shows the value locked: a save would answer 409.
+        $this->actingAs($owner)->get('/setup/walk/T1.2')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Setup/PersonalFirstRun', false)
+                ->where('setup.mode', 'real')
+                ->where('setup.locked', true));
+
+        // Not done yet: the page of the handler opens in the mode 'again', open to change.
+        $this->once->probeResult = 'not_started';
         $this->actingAs($owner)->get('/setup/stage/T1.2')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('Setup/PersonalFirstRun', false)
                 ->where('setup.mode', 'again')
                 ->where('setup.repeat', 'once')
-                ->where('setup.locked', true));
-
-        $this->once->probeResult = 'not_started';
-        $this->actingAs($owner)->get('/setup/stage/T1.2')
+                ->where('setup.locked', false));
+        $this->actingAs($owner)->get('/setup/walk/T1.2?run=again')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->where('setup.locked', false));
+    }
+
+    public function test_a_step_whose_handler_runs_now_shows_resume(): void
+    {
+        // A fake handler with a page answers 'running': the card offers Resume to the real page of
+        // the step and never opens the page in the mode 'again', so no second copy starts.
+        $owner = $this->person(true);
+        $running = new FakeStageStep('T1.1');
+        $running->probeResult = 'running';
+        $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'T1_1', $running);
+        $this->actingAs($owner)->get('/setup/stage/T1.1')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Setup/StageCard', false)
+                ->where('step.id', 'T1.1')
+                ->where('step.state', 'running')
+                ->where('step.task_url', '/setup/walk/T1.1')
+                ->where('step.locked', false)
+                ->missing('setup'));
+
+        $running->probeResult = 'done';
+        $this->actingAs($owner)->get('/setup/stage/T1.1')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Setup/PersonalFirstRun', false)->where('setup.mode', 'again'));
     }
 
     public function test_a_step_with_no_handler_renders_the_stage_card(): void

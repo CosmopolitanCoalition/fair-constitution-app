@@ -84,9 +84,12 @@ class StepController extends Controller
             abort(403);
         }
         $mode = $request->query('run') === 'again' ? SetupRun::AGAIN : SetupRun::REAL;
+        // A step set once that is done shows its value locked: the save would answer 409.
+        $once = (SetupSteps::find($step)['repeat'] ?? 'yes') === 'once';
+        $locked = $once && rescue(fn () => $handler->probe($request->user()), null, false) === 'done';
 
         return Inertia::render($handler->component(), $handler->props($request, $ctx) + [
-            'setup' => SetupRun::props($mode, $step, $ctx),
+            'setup' => SetupRun::props($mode, $step, $ctx, ['locked' => $locked]),
         ]);
     }
 

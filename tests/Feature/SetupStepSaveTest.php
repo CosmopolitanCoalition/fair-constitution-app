@@ -14,6 +14,7 @@ use App\Http\Middleware\SetupRehearsal;
 use App\Http\Middleware\ShortLinkAddress;
 use App\Http\Middleware\TrackSignedInSession;
 use App\Models\User;
+use App\Services\Setup\SetupProgress;
 use App\Services\Setup\Steps\BaseStepPage;
 use App\Support\SetupRun;
 use App\Support\SetupSteps;
@@ -75,6 +76,19 @@ class FakeSetupStep extends BaseStepPage
     public function probe(?User $user): ?string
     {
         return $this->probeResult;
+    }
+}
+
+/** A progress store that fails on every record, for the rescue around it in StepController::save. */
+class ThrowingSetupProgress extends SetupProgress
+{
+    public int $calls = 0;
+
+    public function record(string $stepId, string $scope, ?string $userId, string $state = 'done', ?string $summary = null): void
+    {
+        $this->calls++;
+
+        throw new \RuntimeException('the progress store is down');
     }
 }
 
@@ -340,5 +354,56 @@ class SetupStepSaveTest extends TestCase
         $this->actingAs($owner)->get('/setup/stage/S1')->assertNotFound();
         $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk()->assertJson(['built' => true]);
         $this->actingAs($owner)->postJson('/api/setup/steps/S1.1/state', ['state' => 'skipped'])->assertNotFound();
+    }
+
+    public function test_a_failing_progress_store_never_fails_the_save(): void
+    {
+        $throwing = new ThrowingSetupProgress;
+        $this->app->instance(SetupProgress::class, $throwing);
+        $this->actingAs($this->person(true))
+            ->postJson('/api/setup/step/T1.1', ['name' => 'Sam'])
+            ->assertOk()
+            ->assertExactJson(['ok' => true, 'next' => '/setup/walk/T1.2', 'reload' => false]);
+        $this->assertSame(1, $this->plain->saves);
+        $this->assertSame(1, DB::table('setup_test_saves')->count());
+        $this->assertGreaterThanOrEqual(1, $throwing->calls, 'the store was asked and threw');
+    }
+
+    public function test_the_step_id_comes_from_the_class_name(): void
+    {
+        foreach (['S1_3' => 'S1.3', 'S7_4a' => 'S7.4a', 'S10_12' => 'S10.12'] as $class => $id) {
+            $full = 'Tests\\Feature\\StepIds\\'.$class;
+            if (! class_exists($full)) {
+                eval('namespace Tests\\Feature\\StepIds; class '.$class.' extends \\App\\Services\\Setup\\Steps\\BaseStepPage {'
+                    .' public function props(\\Illuminate\\Http\\Request $r, array $c): array { return []; }'
+                    .' public function save(\\Illuminate\\Http\\Request $r, array $d, array $c): array { return []; } }');
+            }
+            $this->assertSame($id, (new $full)->id(), $class);
+        }
+        // The real handlers name themselves the same way.
+        $this->assertSame('S1.3', app(\App\Services\Setup\Steps\S1_3::class)->id());
+    }
+
+    public function test_a_route_file_dropped_in_routes_setup_v2_is_loaded(): void
+    {
+        // Setup flow wave V2: every lane keeps its routes in routes/setup_v2/<lane>.php, and the
+        // loader in routes/web.php requires each file. A file dropped there is a route after boot.
+        $file = base_path('routes/setup_v2/zz_loader_probe_test.php');
+        $this->assertDirectoryExists(dirname($file));
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('setup_v2.loader_probe'));
+        file_put_contents($file, "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\n"
+            ."Route::get('/__setup-v2/loader-probe', fn () => 'loaded')->name('setup_v2.loader_probe');\n");
+        try {
+            $this->refreshApplication();
+            $route = app('router')->getRoutes()->getByName('setup_v2.loader_probe');
+            $this->assertNotNull($route, 'the dropped route file was not loaded');
+            $this->assertSame('__setup-v2/loader-probe', $route->uri());
+            // Loaded inside routes/web.php: it carries the web middleware group.
+            $this->assertContains('web', $route->gatherMiddleware());
+        } finally {
+            @unlink($file);
+        }
+        $this->refreshApplication();
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('setup_v2.loader_probe'));
     }
 }

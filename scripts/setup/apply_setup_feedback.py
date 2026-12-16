@@ -14,7 +14,8 @@ order the steps first appear in the block. Lines that do not have seven fields a
 Usage:
     python scripts/setup/apply_setup_feedback.py <input block file> <output json file>
 
-It reads only the input file and writes only the output file.
+It reads only the input file and writes only the output file. Neither may lie under
+docs/plans/ui/tools, which the desk owns.
 """
 
 from __future__ import annotations
@@ -56,19 +57,30 @@ def parse_block(text: str) -> dict:
     }
 
 
+DESK = (Path(__file__).resolve().parents[2] / "docs" / "plans" / "ui" / "tools").resolve()
+
+
+def under_desk(path: Path, desk: Path = DESK) -> bool:
+    """True when the path is the desk folder docs/plans/ui/tools or lies under it."""
+    resolved = path.resolve()
+    return resolved == desk or desk in resolved.parents
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 3:
         print("Usage: apply_setup_feedback.py <input block file> <output json file>", file=sys.stderr)
         return 2
     source = Path(argv[1])
     target = Path(argv[2])
+    # The desk owns docs/plans/ui/tools; this script never reads from there and never writes there.
+    if under_desk(source):
+        print("This script does not read from docs/plans/ui/tools.", file=sys.stderr)
+        return 1
+    if under_desk(target):
+        print("This script does not write into docs/plans/ui/tools.", file=sys.stderr)
+        return 1
     if not source.is_file():
         print(f"The input file was not found: {source}", file=sys.stderr)
-        return 1
-    desk = (Path(__file__).resolve().parents[2] / "docs" / "plans" / "ui" / "tools").resolve()
-    if target.resolve() == desk or desk in target.resolve().parents:
-        # The desk owns docs/plans/ui/tools; this script never writes there.
-        print("This script does not write into docs/plans/ui/tools.", file=sys.stderr)
         return 1
     result = parse_block(source.read_text(encoding="utf-8"))
     target.parent.mkdir(parents=True, exist_ok=True)

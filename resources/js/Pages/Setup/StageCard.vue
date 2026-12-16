@@ -4,9 +4,11 @@
  * of its own yet (App\Http\Controllers\Setup\StageController).
  *
  * It shows the title and the text of the step, its state, and for a step set once its value and
- * the line that it cannot change here. A long task shows 'Resume' or 'Check for newer data' as a
- * link to the page that owns the task; this page never starts a task. An offered or deeper step
- * can be skipped, put off or opened again here.
+ * the line that it cannot change here, with a link to the page that owns it (step.owner_url). A
+ * step that runs now shows 'Resume' as a link to the page that owns the task (step.task_url,
+ * /setup/walk/<step>), whatever its repeat rule. A long task that is done shows 'Check for newer
+ * data'. This page never starts a task. An offered or deeper step can be skipped, put off or
+ * opened again here.
  *
  * With the prop `overview` (GET /setup/stage/all, design S9.12) the page shows every stage and
  * every step with its state, through the Finish setting up card in its `all` form.
@@ -49,11 +51,15 @@ const stateText = computed(() => t(STATE_KEYS[one.value.state] ?? STATE_KEYS.not
 const isLong = computed(() => one.value.repeat === 'long');
 const isOnce = computed(() => one.value.repeat === 'once');
 const resumes = computed(() => one.value.state === 'parked' || one.value.state === 'running');
+/* A task that runs now: Resume opens the page that owns it, for any repeat rule. */
+const resumeRunning = computed(() => !isLong.value && one.value.state === 'running' && !!one.value.task_url);
+/* A step set once that is done: a link to the page that holds its value. */
+const ownerLink = computed(() => (one.value.locked && one.value.owner_url ? one.value.owner_url : null));
 const canMark = computed(() => !!one.value.markable && !one.value.locked);
 /* The line for a step with no page of its own. A locked step says nothing more: the set-once
    line covers it. A step that cannot be skipped never offers to skip. */
 const noPageKey = computed(() => {
-    if (one.value.locked) return '';
+    if (one.value.locked || resumeRunning.value) return '';
     return canMark.value ? 'c_setupcard.stage_no_page' : 'c_setupcard.stage_no_page_later';
 });
 const nextLabel = computed(() => {
@@ -97,11 +103,14 @@ async function mark(state) {
             <template v-if="isOnce">
                 <p v-if="step.summary">{{ t('c_setupcard.stage_value', { value: step.summary }) }}</p>
                 <p v-if="step.locked" data-set-once>{{ t('c_setupcard.stage_set_once') }}</p>
+                <p v-if="ownerLink"><Link :href="ownerLink" class="btn btn--secondary" data-owner-link>{{ t('c_setupcard.stage_open_owner') }}</Link></p>
             </template>
+
+            <p v-if="resumeRunning"><Link :href="step.task_url" class="btn btn--primary" data-resume>{{ t('c_setupcard.stage_resume') }}</Link></p>
 
             <template v-if="isLong">
                 <p v-if="step.task_url">
-                    <Link v-if="resumes" :href="step.task_url" class="btn btn--primary">{{ t('c_setupcard.stage_resume') }}</Link>
+                    <Link v-if="resumes" :href="step.task_url" class="btn btn--primary" data-resume>{{ t('c_setupcard.stage_resume') }}</Link>
                     <Link v-else-if="step.state === 'done'" :href="step.task_url" class="btn btn--secondary">{{ t('c_setupcard.stage_check_newer') }}</Link>
                 </p>
                 <p v-else class="muted">{{ t('c_setupcard.stage_task_no_page') }}</p>

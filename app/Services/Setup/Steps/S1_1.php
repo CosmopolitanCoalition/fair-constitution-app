@@ -6,6 +6,7 @@ use App\Http\Middleware\SetLocale;
 use App\Models\InstanceSettings;
 use App\Models\User;
 use App\Services\Node\FirstRun;
+use App\Services\Setup\StepProbes;
 use App\Support\DisplaySession;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -82,7 +83,8 @@ class S1_1 extends BaseStepPage
     public function probe(?User $user): ?string
     {
         if ($user !== null) {
-            return $user->locale !== null && $user->locale !== '' ? 'done' : 'not_started';
+            // users.locale defaults to 'en', so it never tells. Only a real choice writes the fact.
+            return StepProbes::languageChosen($user) ? 'done' : 'not_started';
         }
         $settings = FirstRun::available() ? FirstRun::peek() : null;
         if ($settings === null) {

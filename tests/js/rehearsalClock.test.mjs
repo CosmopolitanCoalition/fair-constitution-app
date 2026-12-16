@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    CLOCK_JUMPS, CLOCK_SPEEDS, CLOCK_STATES, SAMPLE_BYTES_PER_SECOND, SAMPLE_TOTAL_BYTES, jumpTo, taskAt,
+    CLOCK_JUMPS, CLOCK_SPEEDS, CLOCK_STATES, SAMPLE_BYTES_PER_SECOND, SAMPLE_TOTAL_BYTES, STOPPED, clockReset, clockStepAction, clockTick,
+    jumpTo, taskAt,
 } from '../../resources/js/lib/rehearsalClock.js';
 
 const KEYS = ['label', 'done', 'total', 'percent', 'elapsed_s', 'eta_s', 'state'];
@@ -77,4 +78,43 @@ test('the function is pure and never goes past the total', () => {
     assert.deepEqual(taskAt({ elapsedSeconds: 33, speed: 60 }), taskAt({ elapsedSeconds: 33, speed: 60 }));
     assert.equal(taskAt({ elapsedSeconds: -5 }).done, 0);
     assert.equal(taskAt({ totalBytes: 0 }).percent, 100);
+});
+
+test('after Reset the clock is stopped at zero and starts only on the next step action', () => {
+    // The clock ran to half way, then Reset.
+    let clock = clockStepAction({ elapsed: 0, stopped: false }, jumpTo('half'));
+    assert.equal(taskAt({ elapsedSeconds: clock.elapsed }).percent, 50);
+    clock = clockReset();
+    assert.deepEqual(clock, { elapsed: 0, stopped: true });
+    const shown = taskAt({ elapsedSeconds: clock.elapsed, state: 'running', stopped: clock.stopped });
+    assert.equal(shown.state, STOPPED);
+    assert.equal(shown.done, 0);
+    assert.equal(shown.percent, 0);
+    assert.equal(shown.elapsed_s, 0);
+    assert.equal(shown.eta_s, null);
+    // 'stopped' is not a state of the picker.
+    assert.equal(CLOCK_STATES.includes(STOPPED), false);
+
+    // Seconds pass: nothing moves while it is stopped.
+    for (let i = 0; i < 5; i++) clock = clockTick(clock, { state: 'running', speed: 600 });
+    assert.deepEqual(clock, { elapsed: 0, stopped: true });
+
+    // The next step action starts it again.
+    clock = clockStepAction(clock);
+    assert.deepEqual(clock, { elapsed: 0, stopped: false });
+    clock = clockTick(clock, { state: 'running' });
+    clock = clockTick(clock, { state: 'running' });
+    assert.deepEqual(clock, { elapsed: 2, stopped: false });
+    assert.equal(taskAt({ elapsedSeconds: clock.elapsed, stopped: clock.stopped }).state, 'running');
+});
+
+test('a tick never counts when frozen, not running, or done', () => {
+    const at = { elapsed: 3, stopped: false };
+    assert.deepEqual(clockTick(at, { freeze: true }), at);
+    assert.deepEqual(clockTick(at, { state: 'halted' }), at);
+    const end = { elapsed: jumpTo('done'), stopped: false };
+    assert.deepEqual(clockTick(end, { state: 'running' }), end);
+    assert.deepEqual(clockTick(at, { state: 'running' }), { elapsed: 4, stopped: false });
+    // A jump is a step action: it lands where the jump says and runs.
+    assert.deepEqual(clockStepAction(clockReset(), jumpTo('almost', { speed: 60 })), { elapsed: jumpTo('almost', { speed: 60 }), stopped: false });
 });
