@@ -14,6 +14,7 @@
 #   cga_sha256_expected the checksum a SHA256SUMS file lists for one file name
 #   cga_arch            the image architecture of this machine (arm64 or amd64)
 #   cga_host_mb         the memory of this host in MB (reads only)
+#   cga_lan_ip          the address of this host on its home network (reads only)
 
 # clamp value low high
 cga_clamp() {
@@ -208,4 +209,16 @@ cga_host_mb() {
     if [ "${mb:-0}" -le 0 ] && command -v sysctl >/dev/null 2>&1; then mb=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1048576 )); fi
   fi
   printf '%s' "${mb:-0}"
+}
+
+# cga_lan_ip: the IPv4 address this host uses on its network (the source address of the route to
+# the internet), else the first address of the host, else the address of en0 on macOS.
+# CGA_LAN_IP overrides. Prints nothing when no address can be read. It opens no connection.
+cga_lan_ip() {
+  local ip="${CGA_LAN_IP:-}"
+  [ -n "$ip" ] || ip="$( (ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p') || true)"
+  [ -n "$ip" ] || ip="$( (hostname -I 2>/dev/null | awk '{print $1}') || true)"
+  [ -n "$ip" ] || ip="$( (ipconfig getifaddr en0 2>/dev/null) || true)"
+  case "$ip" in ''|*[!0-9.]*) return 0 ;; esac
+  printf '%s' "$ip"
 }
