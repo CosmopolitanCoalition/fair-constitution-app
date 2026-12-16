@@ -18,7 +18,8 @@
 #   (4) custom project  — --project NAME propagates to `compose -p NAME` and to .env.
 #   (5) existing project— no --project, COMPOSE_PROJECT_NAME in .env is reused (not the dir name).
 #   (6a) key preserve   — own APP_KEY -> "Preserving", NO key:generate, NO --rotate, key byte-identical.
-#   (6b) key generate   — example APP_KEY -> key:generate --force, federation:init (NO --rotate).
+#   (6b) key generate   — example APP_KEY -> key:generate --force, federation:init (NO --rotate);
+#                         a blank DB_PASSWORD gets a random value, kept on the next run (W-0770).
 #   (7a) resume no-rotate— rerun + --join, resume rc 0 -> resume-join only, NO cluster:join, NO --rotate.
 #   (7b) resume adopt   — rerun + --join, resume rc 3 (no membership) -> cluster:join once, NO --rotate.
 #   (7c) departed loud  — rerun + --join, resume rc 4 -> fail loud, NO re-adopt, NO --rotate, mint hint.
@@ -255,6 +256,11 @@ assert_contains "generating message"        "$WS/out.log" "Generating a fresh AP
 assert_contains "key:generate --force ran"  "$WS/art.log" "key:generate --force"
 assert_contains "federation:init ran"       "$WS/art.log" "federation:init"
 assert_absent   "no --rotate on fresh"       "$WS/art.log" "federation:init --rotate"
+# Setup flow W-0770: a blank DB_PASSWORD gets a random value; a second run keeps it.
+DBP="$(grep -E '^DB_PASSWORD=' "$WS/.env" | tail -1 | cut -d= -f2-)"
+[[ "$DBP" =~ ^[0-9a-f]{48}$ ]] && pass "a blank DB_PASSWORD gets a random value" || fail "a blank DB_PASSWORD gets a random value (got '$DBP')"
+RC="$(run_case "$WS" --self-url http://box.invalid:8080 --project t6b)"
+assert_eq       "the DB_PASSWORD is kept on a second run" "$(grep -E '^DB_PASSWORD=' "$WS/.env" | tail -1 | cut -d= -f2-)" "$DBP"
 rm -rf "$WS"
 
 # ── (7a) interrupted join — resume, no identity rotation ──────────────────────────────

@@ -33,6 +33,7 @@ class InstanceSettings extends Model
         'time_scale_seconds_per_year',
         'setup_step_completed',
         'setup_completed_at',
+        'community_setup_completed_at',   // W-0774 — the community part of setup is done (the personal part sets setup_completed_at)
         'setup_completion_notes',
         'pending_constitutional_defaults',
         'map_accepted_at',                // P.6 — operator confirmed map data
@@ -84,6 +85,7 @@ class InstanceSettings extends Model
         'setup_step_completed' => 'integer',
         'time_scale_seconds_per_year' => 'integer',
         'setup_completed_at' => 'datetime',
+        'community_setup_completed_at' => 'datetime',
         'setup_completion_notes' => 'array',
         'pending_constitutional_defaults' => 'array',
         'map_accepted_at' => 'datetime',
@@ -136,6 +138,12 @@ class InstanceSettings extends Model
     public function isSetupComplete(): bool
     {
         return $this->setup_completed_at !== null;
+    }
+
+    /** True when the community part of setup is done (W-0774). The personal part is isSetupComplete(). */
+    public function isCommunitySetupComplete(): bool
+    {
+        return $this->community_setup_completed_at !== null;
     }
 
     /**

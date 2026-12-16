@@ -28,6 +28,18 @@ class BundleDeclarations
             'needs' => ['nginx'],
             'data' => ['./storage/app/broadcast'],
         ],
+        // Chat and calls (setup flow W-0771): the chat server is the container this declaration
+        // describes. Its sign-in service (mas) and the call server (livekit, see call_server) start with it.
+        'chat_calls' => [
+            'kind' => 'container',
+            'image' => 'ghcr.io/element-hq/synapse:latest',
+            'ports' => ['127.0.0.1:8008:8008', '8090:8080', '7880:7880', '7881:7881', '7882:7882/udp'],
+            'volumes' => ['./docker/matrix/conf.d:/data/conf.d:ro', './docker/matrix/appservice/registration.yaml:/data/appservice-registration.yaml:ro',
+                './docker/matrix/mas/config.yaml:/config/config.yaml:ro', './docker/livekit/livekit.yaml:/etc/livekit.yaml:ro'],
+            'environment' => ['MATRIX_DOMAIN', 'MATRIX_HOST_PORT', 'MAS_HOST_PORT'],
+            'needs' => ['postgres'],
+            'data' => [],
+        ],
         'call_server' => [
             'kind' => 'container',
             'image' => 'livekit/livekit-server:latest',

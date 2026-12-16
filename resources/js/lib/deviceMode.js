@@ -39,7 +39,10 @@ export function detectDeviceMode(facts = {}) {
 const detected = ref('desktop');
 const chosen = ref(null);
 const carSession = ref(false);
-const mode = computed(() => (carSession.value ? 'car' : chosen.value || detected.value));
+/* The setup rehearsal layout picker (W-0769, design R4). It lasts for this page only and is never
+ * written to storage, so the person's real choice on this device stays as it was. */
+const override = ref(null);
+const mode = computed(() => (carSession.value ? 'car' : override.value || chosen.value || detected.value));
 let started = false;
 
 function readFacts() {
@@ -86,6 +89,15 @@ export function setDeviceMode(value) {
         if (chosen.value) window.localStorage.setItem(DEVICE_MODE_KEY, chosen.value);
         else window.localStorage.removeItem(DEVICE_MODE_KEY);
     } catch (e) { /* the choice then lasts for this page only */ }
+    stamp();
+}
+
+/**
+ * Set the mode for this page only (the setup rehearsal). `null` returns to the mode the device
+ * had. Never writes storage; setDeviceMode stays the one way to keep a choice on the device.
+ */
+export function setDeviceModeOverride(value) {
+    override.value = DEVICE_MODES.includes(value) ? value : null;
     stamp();
 }
 

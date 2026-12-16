@@ -275,5 +275,17 @@
   "two-governments.step.3.label": "Union or border",
   "two-governments.step.3.what": "The legislature votes to form a union with the peer jurisdiction or to settle their shared boundary.",
   "two-governments.step.3.you": "Watch the union formation vote in your chamber or read the boundary outcome in the jurisdiction record.",
-  "two-governments.title": "Two governments meet, trade, and merge"
+  "two-governments.title": "Two governments meet, trade, and merge",
+  "set-up-your-node.title": "Set up your node",
+  "set-up-your-node.your_part": "you do this one: go through the Finish setting up card on your home page",
+  "set-up-your-node.earn": "this medal shows that your box is set up",
+  "set-up-your-node.step.0.label": "Finish setting up",
+  "set-up-your-node.step.0.what": "Every step of the box setup is done or skipped.",
+  "set-up-your-node.step.0.you": "Open the Finish setting up card on your home page and go through each stage.",
+  "get-started.title": "Get started",
+  "get-started.your_part": "you do this one: go through the Finish setting up card on your home page",
+  "get-started.earn": "this medal shows that you finished getting started",
+  "get-started.step.0.label": "Finish getting started",
+  "get-started.step.0.what": "Every one of your own setup steps is done or skipped.",
+  "get-started.step.0.you": "Open the Finish setting up card on your home page and go through each stage."
 }

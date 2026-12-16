@@ -10,6 +10,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import ContinueCard from '@/Components/Continue/ContinueCard.vue';
+import FinishCard from '@/Components/Setup/FinishCard.vue';
 import ContinueWatching from '@/Components/Jarvis/ContinueWatching.vue';
 import { useDeviceMode } from '@/lib/deviceMode';
 import { homeLargeTiles, homeShowsCommunity, homeTilesFor } from '@/lib/homeTiles';
@@ -69,6 +70,9 @@ onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
         <template #intro>{{ t('c_personal.ohm_intro') }}</template>
 
         <div class="ohm" :class="{ 'ohm--large': large }" :data-home-mode="mode">
+            <!-- W-0774: the Finish setting up card. It fetches its own state and hides when every step is done or skipped. -->
+            <FinishCard />
+
             <section v-if="now" class="app-setting-card ohm-now" aria-labelledby="ohm-now">
                 <h2 id="ohm-now">{{ t('c_personal.home_now') }}</h2>
                 <p v-if="!now.events.length">{{ t('c_personal.home_free') }}</p>

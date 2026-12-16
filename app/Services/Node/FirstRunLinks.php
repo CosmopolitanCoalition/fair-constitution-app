@@ -17,6 +17,9 @@ use InvalidArgumentException;
  * Turning links on makes the node key (InstanceIdentityService) and switches the node channel on
  * (instance_settings.federation_enabled). Links stay a request and an approval (JoinLinks): turning
  * them on lets this box ask and be asked. It shares nothing by itself.
+ *
+ * W-0773: both run on the account page of the first run (S1.3), not at the finish, because the
+ * household and community stages that follow need the node key.
  */
 class FirstRunLinks
 {
@@ -116,7 +119,7 @@ class FirstRunLinks
     }
 
     /**
-     * Turns links on at the end of the first run: the node key exists, the node has a link name
+     * Turns links on at the account page of the first run (S1.3): the node key exists, the node has a link name
      * and the node channel is on. Returns the link name and whether links are on.
      *
      * @return array{name: string|null, links_on: bool}

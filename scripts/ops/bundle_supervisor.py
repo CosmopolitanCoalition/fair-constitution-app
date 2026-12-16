@@ -12,7 +12,8 @@ It is the sibling of scripts/ops/infra_supervisor.py and uses the same shape (--
   list    every program with its compose profile, services and data folders
 
 For each request:
-  start   docker compose --profile <profile> up -d <services>
+  start   the fixed prepare step of the program, when it has one (see PREPARE), then
+          docker compose --profile <profile> up -d <services>
   stop    docker compose --profile <profile> stop <services>      (never rm, never -v: the data stays)
   check   nothing is changed
 
@@ -28,7 +29,11 @@ page shows fresh health and figures without a request. Use it from a timer or a 
   python3 scripts/ops/bundle_supervisor.py --dry-run --once        # print what would run
 
 Guards: only the compose profiles in ALLOWED_PROFILES are ever started or stopped, and every name
-is checked against a plain pattern before it reaches a command line.
+is checked against a plain pattern before it reaches a command line. A prepare step is a name the
+app sends; the commands it runs are fixed words in PREPARE, and an unknown name is refused.
+
+Setup flow W-0771: get-started.sh installs this script as the system service
+cga-bundle-supervisor.service (--report-every 60), after one Y/n question.
 """
 from __future__ import annotations
 
@@ -48,6 +53,18 @@ POLL_SECONDS = 5
 # Lane home-shares (W-0729): "folders" is the home file share.
 ALLOWED_PROFILES = {"broadcast", "voice", "tunnel", "relay", "mail", "folders"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
+# The fixed steps a start may run first, by name. Each is a list of commands made of fixed words
+# only: nothing from the app reaches these command lines. The app's list (BundlePrograms::PREPARE)
+# must stay inside this set.
+# matrix_setup (setup flow W-0771): the chat and calls program. matrix:setup keeps every secret the
+# box already has and fills only the missing ones; config:cache then gives the app the new .env.
+# Its output names secrets, so it is never printed or logged.
+PREPARE = {
+    "matrix_setup": [
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup"],
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"],
+    ],
+}
 FOLDER = re.compile(r"^storage/app/[a-z0-9_-]{1,40}$")
 
 
@@ -86,7 +103,22 @@ def checked_plan(plan: dict) -> dict:
     folders = [str(f) for f in plan.get("folders", [])]
     if not all(FOLDER.match(f) for f in folders):
         raise ValueError("the plan names a folder of an unexpected shape")
-    return {**plan, "profile": profile, "services": services, "folders": folders}
+    out = {**plan, "profile": profile, "services": services, "folders": folders}
+    prepare = plan.get("prepare")
+    if prepare is None or prepare == "":
+        out.pop("prepare", None)
+    elif str(prepare) not in PREPARE:
+        raise ValueError(f"the prepare step {str(prepare)[:40]!r} is not known on this host")
+    else:
+        out["prepare"] = str(prepare)
+    return out
+
+
+def prepare_commands(action: str, plan: dict) -> list[list[str]]:
+    """The fixed commands that run before a start. Only a start prepares; a stop or a check never does."""
+    if action != "start" or "prepare" not in plan:
+        return []
+    return [list(cmd) for cmd in PREPARE[plan["prepare"]]]
 
 
 def compose_command(action: str, plan: dict) -> list[str] | None:
@@ -159,6 +191,15 @@ def carry_out(plan: dict, runner=run, dry_run: bool = False) -> None:
     try:
         plan = checked_plan(plan)
         cmd = compose_command(action, plan)
+        for step in prepare_commands(action, plan):
+            if dry_run:
+                print("[dry-run] would run:", " ".join(step))
+                continue
+            print("[..]", " ".join(step))
+            r = runner(step)
+            if r.returncode != 0:
+                # stdout of a prepare step can name secrets: only the end of stderr is kept.
+                raise RuntimeError(f"the step {' '.join(step[-2:])} failed: " + ((r.stderr or "").strip()[-200:] or f"exit {r.returncode}"))
         if cmd is not None:
             if dry_run:
                 print("[dry-run] would run:", " ".join(cmd))
@@ -186,6 +227,8 @@ def consume_one(runner=run, dry_run: bool = False) -> bool:
         for plan in json.loads(artisan(["node:bundle-host", "list"], runner).splitlines()[-1]):
             plan = checked_plan(plan)
             for action in ("start", "stop"):
+                for step in prepare_commands(action, plan):
+                    print(f"[dry-run] {plan['program']} {action} first:", " ".join(step))
                 print(f"[dry-run] {plan['program']} {action}:", " ".join(compose_command(action, plan)))
         return False
     out = artisan(["node:bundle-host", "claim"], runner)

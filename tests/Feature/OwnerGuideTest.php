@@ -58,6 +58,10 @@ class OwnerGuideTest extends TestCase
             $t->timestamps();
             $t->softDeletes();
         });
+        // A box with no application key still runs these tests: the session cookie needs one.
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
         // The page shell reads the build manifest. A test box may have no build.
         $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);

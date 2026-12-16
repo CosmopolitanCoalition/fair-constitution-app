@@ -26,6 +26,8 @@ const props = defineProps({
 })
 
 const instanceName = ref(props.settings.instance_name || '')
+// W-0773: the box name is asked once. A name the settings already hold shows read only here.
+const nameIsSet = Boolean(props.settings.instance_name && props.settings.instance_name !== 'Unnamed Instance')
 const cosmicAddressId = ref(props.settings.cosmic_address_id || null)
 const cosmicPath = ref([])
 const timeMode = ref(props.settings.time_mode || 'real')
@@ -119,7 +121,12 @@ const canSubmit = computed(() =>
             <ImportBackupPanel :title="t('c_setup.step0_cosmic_address.restore_title', 'Or restore from a backup')" :disabled="submitting" />
 
             <section class="bg-gray-900 border border-gray-800 rounded-lg p-6 space-y-6">
-                <div>
+                <div v-if="nameIsSet">
+                    <p class="block text-sm font-semibold text-gray-200 mb-2">{{ t('c_personal.frs_box_name_set') }}</p>
+                    <p class="text-gray-100">{{ instanceName }}</p>
+                    <p class="text-xs text-gray-400 mt-1">{{ t('c_personal.frs_box_name_set_note') }}</p>
+                </div>
+                <div v-else>
                     <label for="instance-name" class="block text-sm font-semibold text-gray-200 mb-2">
                         {{ t('c_setup.step0_cosmic_address.instance_name', 'Instance Name') }}
                     </label>

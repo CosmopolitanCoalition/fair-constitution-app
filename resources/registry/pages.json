@@ -204,6 +204,7 @@
     {"id":"setup-bootstrap","href":"/setup/bootstrap","label":"Set up this node","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["set up this node","setup bootstrap"]},
     {"id":"setup-flow","href":"/setup/flow","label":"Set up the map: places first, then districts","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["set up the map places first then districts","setup flow"]},
     {"id":"setup-personal","href":"/setup/personal","label":"First run for one person","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["first run for one person","setup personal"]},
+    {"id":"setup-rehearsal","href":"/setup/rehearsal","label":"Rehearse setup","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["rehearse setup","setup rehearsal"]},
     {"id":"operator-login","href":"/operator/login","label":"Operator sign-in","area":"node","kit":"individual","operator":false,"sandbox":false,"spoken":["operator sign-in","operator login","login"]},
     {"id":"operator-home","href":"/operator","label":"Host overview","area":"node","kit":"individual","operator":true,"sandbox":false,"spoken":["host","operator","operator console","host overview","operator home"]},
     {"id":"operator-roles","href":"/operator/roles","label":"Roles & channels","area":"node","kit":"individual","operator":true,"sandbox":false,"spoken":["roles channels","roles and channels","operator roles","roles"]},

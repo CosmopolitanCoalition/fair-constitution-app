@@ -13,7 +13,8 @@
 #                         unlisted file are refused.
 #   (4) wrong download    the installer refuses a download whose checksum is wrong, deletes
 #                         it, and starts nothing.
-#   (5) good release      the installer writes the light settings, names the image by its
+#   (5) good release      the installer writes the light settings and CGA_LAN_URL, prints both
+#                         /setup addresses, names the image by its
 #                         checksum, unpacks the interface files and starts with --no-build.
 #   (6) dry run           prints every step and download and changes nothing: no file, no
 #                         .env line, no docker command.
@@ -127,10 +128,15 @@ rm -rf "$WS" "$REL"
 
 echo "(5) a good release"
 WS="$(make_ws)"; REL="$(mktemp -d)"; make_release "$REL" 9.9.9
-( cd "$WS" && PATH="$WS/bin:$PATH" DOCKER_LOG="$WS/docker.log" CGA_HOST_MB=1024 CGA_VERSION=9.9.9 \
+( cd "$WS" && PATH="$WS/bin:$PATH" DOCKER_LOG="$WS/docker.log" CGA_HOST_MB=1024 CGA_VERSION=9.9.9 CGA_LAN_IP=192.168.5.9 \
   CGA_RELEASE_BASE="$(file_url "$REL")" CGA_DISK_SOURCE=/dev/sda1 bash scripts/install/light-install.sh > "$WS/out.log" 2>&1 )
 rc=$?
 assert_eq "the installer ends well" "$rc" 0
+# Setup flow W-0770: the two /setup addresses, and CGA_LAN_URL with no path.
+assert_contains "the local /setup address is printed" "$WS/out.log" "The node answers. Open http://localhost:8080/setup"
+assert_contains "the LAN /setup address is printed" "$WS/out.log" "From another device on this network: http://192.168.5.9:8080/setup"
+assert_contains "CGA_LAN_URL is written with no path" "$WS/.env" "CGA_LAN_URL=http://192.168.5.9:8080"
+assert_absent "CGA_LAN_URL holds no path" "$WS/.env" "CGA_LAN_URL=http://192.168.5.9:8080/setup"
 assert_contains "the compose file is the light one" "$WS/.env" "COMPOSE_FILE=docker-compose.light.yml"
 assert_contains "the profile is light" "$WS/.env" "COMPOSE_PROFILES=light"
 assert_contains "the community engines are off" "$WS/.env" "CGA_ENGINE_PUMPS=false"

@@ -27,6 +27,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Card from '@/Components/Ui/Card.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
+// W-0773: the one account form of every path (first run, /register).
+import AccountFields from '@/Components/Setup/AccountFields.vue';
 import FormChip from '@/Components/Ui/FormChip.vue';
 import StateStrip from '@/Components/Ui/StateStrip.vue';
 
@@ -38,7 +40,7 @@ const props = defineProps({
     // Lane record-translation (W-0705): whether this node translates public records.
     recordTranslation: { type: Object, default: null },
 });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 // Lane record-translation (W-0705): the languages hint says only what this node does.
 const langHint = computed(() => (props.recordTranslation?.active ? t('c_personal.rtr_promise_active') : t('c_personal.rtr_promise_none')));
 
@@ -60,28 +62,25 @@ const INDIVIDUAL_STATES = [
     'Jurisdictionally Associated (R-03)',
 ];
 
-// Full IANA list when the runtime offers it; otherwise the select degrades
-// to a free-text input (server validates with timezone:all either way).
-const timezones = typeof Intl.supportedValuesOf === 'function'
-    ? Intl.supportedValuesOf('timeZone')
-    : null;
-
-const guessedTimezone = (() => {
-    try {
-        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    } catch {
-        return 'UTC';
-    }
-})();
-
 const form = useForm({
     name: '',
     email: '',
     password: '',
     password_confirmation: '',
-    languages: ['en'],
-    timezone: guessedTimezone,
+    // W-0773: the languages start from the language this session already uses, not English.
+    languages: [LANGUAGES.some((l) => l.value === locale.value) ? locale.value : 'en'],
+    // AccountFields fills the guess of the browser into an empty time zone.
+    timezone: '',
     terms: false,
+});
+
+// The account fields of the shared form, read from and written to the Inertia form.
+const ACCOUNT_KEYS = ['name', 'email', 'password', 'password_confirmation', 'timezone'];
+const account = computed({
+    get: () => Object.fromEntries(ACCOUNT_KEYS.map((k) => [k, form[k]])),
+    set: (value) => {
+        for (const k of ACCOUNT_KEYS) form[k] = value[k] ?? '';
+    },
 });
 
 function submit() {
@@ -125,74 +124,12 @@ function submit() {
                     <!-- Invite arrival (v3 civic/join.html): the name is asked ONCE, here — the
                          landing page deliberately carries no name input, so when an invite is in
                          flight this field speaks the mockup's friendlier voice. -->
-                    <Field
-                        :label="invitePreview ? t('c_front.register.name_label_invite', 'What should people call you?') : t('c_front.register.name_label', 'Full name')"
-                        :error="form.errors.name"
-                        :hint="invitePreview ? t('c_front.register.name_hint_invite', 'Any name you like — you can change it later.') : t('c_front.register.name_hint', 'Use the name you want on your public civic record.')"
-                        required
-                    >
-                        <template #control="{ id, invalid, describedBy }">
-                            <input
-                                :id="id"
-                                v-model="form.name"
-                                class="field-input"
-                                type="text"
-                                name="name"
-                                autocomplete="name"
-                                required
-                                :aria-invalid="invalid ? 'true' : undefined"
-                                :aria-describedby="describedBy"
-                            />
-                        </template>
-                    </Field>
-
-                    <Field :label="t('c_front.register.field_email', 'Email')" :error="form.errors.email" required>
-                        <template #control="{ id, invalid, describedBy }">
-                            <input
-                                :id="id"
-                                v-model="form.email"
-                                class="field-input"
-                                type="email"
-                                name="email"
-                                autocomplete="email"
-                                required
-                                :aria-invalid="invalid ? 'true' : undefined"
-                                :aria-describedby="describedBy"
-                            />
-                        </template>
-                    </Field>
-
-                    <Field :label="t('c_front.register.field_password', 'Password')" :error="form.errors.password" required>
-                        <template #control="{ id, invalid, describedBy }">
-                            <input
-                                :id="id"
-                                v-model="form.password"
-                                class="field-input"
-                                type="password"
-                                name="password"
-                                autocomplete="new-password"
-                                required
-                                :aria-invalid="invalid ? 'true' : undefined"
-                                :aria-describedby="describedBy"
-                            />
-                        </template>
-                    </Field>
-
-                    <Field :label="t('c_front.register.field_confirm', 'Confirm password')" :error="form.errors.password_confirmation" required>
-                        <template #control="{ id, invalid, describedBy }">
-                            <input
-                                :id="id"
-                                v-model="form.password_confirmation"
-                                class="field-input"
-                                type="password"
-                                name="password_confirmation"
-                                autocomplete="new-password"
-                                required
-                                :aria-invalid="invalid ? 'true' : undefined"
-                                :aria-describedby="describedBy"
-                            />
-                        </template>
-                    </Field>
+                    <AccountFields
+                        v-model="account"
+                        :errors="form.errors"
+                        :name-label="invitePreview ? t('c_front.register.name_label_invite', 'What should people call you?') : t('c_front.register.name_label', 'Full name')"
+                        :name-hint="invitePreview ? t('c_front.register.name_hint_invite', 'Any name you like — you can change it later.') : t('c_front.register.name_hint', 'Use the name you want on your public civic record.')"
+                    />
 
                     <Field
                         :label="t('c_front.register.lang_label', 'Languages')"
@@ -214,36 +151,6 @@ function submit() {
                                     {{ lang.label }}
                                 </option>
                             </select>
-                        </template>
-                    </Field>
-
-                    <Field
-                        :label="t('c_front.register.tz_label', 'Timezone')"
-                        :error="form.errors.timezone"
-                        :hint="t('c_front.register.tz_hint', 'Dates are shown in your timezone · stored as UTC.')"
-                    >
-                        <template #control="{ id, invalid, describedBy }">
-                            <select
-                                v-if="timezones"
-                                :id="id"
-                                v-model="form.timezone"
-                                class="select"
-                                name="timezone"
-                                :aria-invalid="invalid ? 'true' : undefined"
-                                :aria-describedby="describedBy"
-                            >
-                                <option v-for="tz in timezones" :key="tz" :value="tz">{{ tz }}</option>
-                            </select>
-                            <input
-                                v-else
-                                :id="id"
-                                v-model="form.timezone"
-                                class="field-input"
-                                type="text"
-                                name="timezone"
-                                :aria-invalid="invalid ? 'true' : undefined"
-                                :aria-describedby="describedBy"
-                            />
                         </template>
                     </Field>
 

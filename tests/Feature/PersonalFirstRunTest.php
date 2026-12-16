@@ -16,10 +16,10 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * W-0559 - the personal first run of a new node.
- * A new box asks what it is for. With no community hosted on it, setup ends after the owner
- * account and the name, and no map data is read or written. A box that finished setup is never
- * sent here. Once the owner exists, nobody else can take the box.
+ * W-0559, W-0773 - the personal first run of a new node: language, kind, account and box, finish.
+ * Setup ends after the account page and the finish page, and no map data is read or written.
+ * A box that finished setup is never sent here. Once the owner exists, nobody else can take the box.
+ * The answers go through the one save address POST /api/setup/step/{id} (S1.1 to S1.4).
  * Runs on the sqlite fixture connection with a minimal users table and a minimal settings table.
  */
 class PersonalFirstRunTest extends TestCase
@@ -79,6 +79,9 @@ class PersonalFirstRunTest extends TestCase
             $repository->log($name, 1);
         }
 
+        if (! config('app.key')) {
+            config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        }
         $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
     }
@@ -120,82 +123,94 @@ class PersonalFirstRunTest extends TestCase
         return json_decode((string) $this->settings()->hosted_node_types, true);
     }
 
-    /** The owner form of the first run. */
-    private function ownerForm(string $email = 'owner@example.test'): array
+    /** The account page of the first run: the account half and the box half. */
+    private function accountForm(string $email = 'owner@example.test'): array
     {
-        return ['name' => 'Olive Owner', 'email' => $email, 'password' => 'a-long-test-phrase', 'password_confirmation' => 'a-long-test-phrase'];
+        return ['name' => 'Olive Owner', 'email' => $email, 'password' => 'a-long-test-phrase', 'password_confirmation' => 'a-long-test-phrase',
+            'timezone' => 'Europe/Warsaw', 'node_name' => ' Home '];
     }
 
-    public function test_a_fresh_box_with_no_settings_goes_to_the_personal_first_run(): void
+    /** Walks language and kind, then makes the owner. Gives the owner. */
+    private function walkToOwner(string $email = 'owner@example.test'): User
+    {
+        $this->postJson('/api/setup/step/S1.1', ['locale' => 'en'])->assertOk();
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertOk();
+        $this->postJson('/api/setup/step/S1.3', $this->accountForm($email))->assertOk();
+        $owner = User::query()->where('email', strtolower($email))->firstOrFail();
+        $this->actingAs($owner);
+
+        return $owner;
+    }
+
+    public function test_a_fresh_box_with_no_settings_goes_to_the_language_page(): void
     {
         $this->assertSame(0, DB::table('instance_settings')->count());
 
         $this->get('/setup')->assertRedirect('/setup/personal');
-        $this->get('/setup/personal')->assertRedirect('/setup/personal/purpose');
-        $this->get('/setup/personal/purpose')->assertOk()->assertInertia(fn (Assert $p) => $p
+        $this->get('/setup/personal')->assertRedirect('/setup/personal/language');
+        $this->get('/setup/personal/language')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->component('Setup/PersonalFirstRun')
-            ->where('step', 'purpose')
-            ->where('choice.answered', false)
-            ->where('has_owner', false));
+            ->where('step', 'language')
+            ->where('steps', ['language', 'kind', 'account', 'finish'])
+            ->where('setup.part', 'language'));
 
-        // A page ahead of the first question sends the visitor back to it.
-        $this->get('/setup/personal/owner')->assertRedirect('/setup/personal/purpose');
-        $this->get('/setup/personal/finish')->assertRedirect('/setup/personal/purpose');
-        // The owner account cannot be made before the first question is answered.
-        $this->postJson('/api/setup/personal/owner', $this->ownerForm())->assertStatus(409);
+        // A page ahead of the first one sends the visitor back to it. The old pages are gone.
+        $this->get('/setup/personal/account')->assertRedirect('/setup/personal/language');
+        $this->get('/setup/personal/finish')->assertRedirect('/setup/personal/language');
+        $this->get('/setup/personal/purpose')->assertRedirect('/setup/personal/language');
+        // The owner account cannot be made before the kind of box is chosen.
+        $this->postJson('/api/setup/step/S1.3', $this->accountForm())->assertStatus(409);
         $this->assertSame(0, DB::table('users')->count());
     }
 
-    public function test_choosing_just_me_completes_setup_with_no_jurisdiction_data(): void
+    public function test_the_personal_path_completes_setup_with_no_jurisdiction_data(): void
     {
-        $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => false])
-            ->assertOk()->assertJsonPath('next', '/setup/personal/check')->assertJsonPath('choice.community', false);
-        $this->assertSame(['individual'], $this->hosted());
-        $this->assertSame(FirstRun::MODE, $this->settings()->setup_mode);
-
-        // The box stays on the personal path. The community wizard is never offered.
-        $this->get('/setup')->assertRedirect('/setup/personal');
-        $this->get('/setup/personal')->assertRedirect('/setup/personal/check');
-        $this->get('/setup/personal/check')->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->where('step', 'check')
+        $this->postJson('/api/setup/step/S1.1', ['locale' => 'en'])->assertOk()->assertJsonPath('next', '/setup/personal/kind');
+        $this->get('/setup/personal/kind')->assertOk()->assertInertia(fn (Assert $p) => $p
+            ->where('step', 'kind')
             ->where('check.can_run.0.id', 'personal')
             ->where('check.can_run.0.state', 'yes')
             ->where('check.can_run.1.id', 'community')
             ->where('check.can_run.2.id', 'backup')
             ->has('check.services', 4)
-            ->has('check.host.disks'));
-        $this->get('/setup/personal/profile')->assertRedirect('/setup/personal/check');
-        // The build steps and the operator page of the community wizard are closed on this path.
+            ->has('check.host.disks')
+            // This fixture has no kind column, so the satellite card is not offered.
+            ->where('satellite_offered', false));
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'satellite', 'main_box_url' => 'https://home.example.org'])->assertStatus(422);
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertOk()->assertJsonPath('next', '/setup/personal/account');
+        // Every node starts with every part.
+        $this->assertSame(['individual', 'household', 'organization', 'community'], $this->hosted());
+        $this->assertSame(FirstRun::MODE, $this->settings()->setup_mode);
+
+        // The box stays on the personal path. The community wizard is never offered.
+        $this->get('/setup')->assertRedirect('/setup/personal');
+        $this->get('/setup/personal')->assertRedirect('/setup/personal/account');
+        $this->get('/setup/personal/finish')->assertRedirect('/setup/personal/account');
         $this->get('/setup/step/0')->assertRedirect('/setup');
         $this->get('/setup/operator')->assertRedirect('/setup');
 
         // The first account is the node owner and operator.
-        $this->get('/setup/personal/owner')->assertOk();
-        $this->postJson('/api/setup/personal/owner', $this->ownerForm('Owner@Example.Test'))
-            ->assertOk()->assertJsonPath('next', '/setup/personal/profile');
+        $this->get('/setup/personal/account')->assertOk()->assertInertia(fn (Assert $p) => $p->where('has_owner', false));
+        $this->postJson('/api/setup/step/S1.3', array_merge($this->accountForm('Owner@Example.Test'), ['timezone' => 'Not/AZone']))
+            ->assertStatus(422)->assertJsonValidationErrors(['timezone']);
+        $this->assertSame(0, DB::table('users')->count());
+        $this->postJson('/api/setup/step/S1.3', $this->accountForm('Owner@Example.Test'))
+            ->assertOk()->assertJsonPath('next', '/setup/personal/finish');
         $owner = User::query()->where('email', 'owner@example.test')->firstOrFail();
         $this->assertTrue((bool) $owner->is_operator);
         $this->assertSame((string) $owner->id, (string) $this->settings()->first_run_owner_id);
-        $this->actingAs($owner);
-
-        // The finish step is closed until the box has a name.
-        $this->postJson('/api/setup/personal/finish')->assertStatus(422);
-        $this->postJson('/api/setup/personal/profile', ['node_name' => 'Home', 'timezone' => 'Not/AZone', 'locale' => 'en'])
-            ->assertStatus(422)->assertJsonValidationErrors(['timezone']);
-        $this->postJson('/api/setup/personal/profile', ['node_name' => ' Home ', 'timezone' => 'Europe/Warsaw', 'locale' => 'en'])
-            ->assertOk()->assertJsonPath('next', '/setup/personal/finish');
         $this->assertSame('Home', $this->settings()->instance_name);
         $this->assertSame('Europe/Warsaw', DB::table('users')->where('id', $owner->id)->value('timezone'));
+        $this->actingAs($owner);
 
         $this->get('/setup/personal/finish')->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->where('step', 'finish')->where('kits_on', ['individual'])->where('node_name', 'Home'));
+            ->where('step', 'finish')->where('kits_on', ['individual', 'household', 'organization', 'community'])->where('node_name', 'Home'));
         $this->assertNull($this->settings()->setup_completed_at);
-        $this->postJson('/api/setup/personal/finish')->assertOk()->assertJsonPath('next', '/');
+        $this->postJson('/api/setup/step/S1.4')->assertOk()->assertJsonPath('next', '/workspace');
 
         $done = $this->settings();
         $this->assertNotNull($done->setup_completed_at);
         $this->assertSame('personal', json_decode((string) $done->setup_completion_notes, true)['first_run']['path']);
-        $this->assertSame(['individual'], $this->hosted());
         // Setup ended on a box that has no map table at all.
         $this->assertFalse(Schema::hasTable('jurisdictions'));
     }
@@ -204,27 +219,67 @@ class PersonalFirstRunTest extends TestCase
     {
         DB::table('instance_settings')->insert([
             'id' => (string) Str::uuid(), 'instance_name' => 'Old node', 'setup_mode' => 'solo',
-            'setup_completed_at' => now(), 'hosted_node_types' => json_encode(['individual', 'household', 'organization', 'community']),
+            'setup_completed_at' => now(), 'hosted_node_types' => json_encode(['individual', 'household', 'organization']),
             'created_at' => now(), 'updated_at' => now(),
         ]);
         $operator = $this->person('op@example.test', true);
 
         $this->get('/setup')->assertRedirect('/');
         $this->get('/setup/personal')->assertRedirect('/');
-        $this->get('/setup/personal/purpose')->assertRedirect('/');
+        $this->get('/setup/personal/language')->assertRedirect('/');
 
-        // Every write of the first run is closed, for the operator too.
+        // The set-once steps and the retired addresses are closed, for the operator too.
         $this->actingAs($operator);
-        $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => false])->assertStatus(409);
-        $this->postJson('/api/setup/personal/owner', $this->ownerForm())->assertStatus(409);
-        $this->postJson('/api/setup/personal/profile', ['node_name' => 'X', 'timezone' => 'UTC', 'locale' => 'en'])->assertStatus(409);
-        $this->postJson('/api/setup/personal/finish')->assertStatus(409);
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertStatus(409);
+        $this->postJson('/api/setup/step/S1.4')->assertStatus(409);
+        $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => false])->assertStatus(410);
+        $this->postJson('/api/setup/personal/owner', $this->accountForm())->assertStatus(410);
+        $this->postJson('/api/setup/personal/profile', ['node_name' => 'X', 'timezone' => 'UTC', 'locale' => 'en'])->assertStatus(410);
+        $this->postJson('/api/setup/personal/finish')->assertStatus(410);
 
         $row = $this->settings();
         $this->assertSame('solo', $row->setup_mode);
         $this->assertSame('Old node', $row->instance_name);
         $this->assertNull($row->first_run);
-        $this->assertCount(4, $this->hosted());
+        $this->assertSame(['individual', 'household', 'organization'], $this->hosted());
+    }
+
+    public function test_running_the_account_page_again_saves_only_what_changed(): void
+    {
+        // The link columns exist on this box, so a save that turned links on would show.
+        Schema::table('instance_settings', function ($t) {
+            $t->string('tree_name')->nullable();
+            $t->boolean('federation_enabled')->default(false);
+            $t->string('server_id')->nullable();
+            $t->text('public_key')->nullable();
+            $t->text('private_key_encrypted')->nullable();
+        });
+        DB::table('instance_settings')->insert([
+            'id' => (string) Str::uuid(), 'instance_name' => 'Old node', 'setup_mode' => 'solo',
+            'setup_completed_at' => now(), 'hosted_node_types' => json_encode(['individual', 'household', 'organization']),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->actingAs($this->person('op@example.test', true));
+
+        // The same values: nothing is written.
+        $this->postJson('/api/setup/step/S1.3', ['node_name' => 'Old node'])->assertOk();
+        $row = $this->settings();
+        $this->assertSame('Old node', $row->instance_name);
+        $this->assertNull($row->first_run);
+        $this->assertNull($row->first_run_owner_id);
+        $this->assertFalse((bool) $row->federation_enabled);
+        $this->assertNull($row->server_id);
+
+        // A new box name: only the name changes.
+        $this->postJson('/api/setup/step/S1.3', ['node_name' => ' New name '])->assertOk();
+        $row = $this->settings();
+        $this->assertSame('New name', $row->instance_name);
+        $this->assertNull($row->first_run);
+        $this->assertNull($row->first_run_owner_id);
+        $this->assertFalse((bool) $row->federation_enabled);
+        $this->assertNull($row->server_id);
+        $this->assertNull($row->tree_name);
+        $this->assertSame('solo', $row->setup_mode);
     }
 
     public function test_a_box_on_the_community_wizard_is_left_on_it(): void
@@ -236,61 +291,98 @@ class PersonalFirstRunTest extends TestCase
 
         $this->assertNull(FirstRun::entry(\App\Models\InstanceSettings::current()));
         $this->get('/setup/personal')->assertRedirect('/setup');
-        $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => false])->assertStatus(409);
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertForbidden();
         $this->assertSame('solo', $this->settings()->setup_mode);
+
+        // The operator cannot answer the first run on this box either.
+        $operator = $this->person('op@example.test', true);
+        $this->actingAs($operator);
+        $this->get('/setup/personal')->assertRedirect('/setup');
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertStatus(409);
+        $this->postJson('/api/setup/step/S1.3', ['node_name' => 'Taken'])->assertStatus(409);
+        $this->postJson('/api/setup/step/S1.4')->assertStatus(409);
+
+        $row = $this->settings();
+        $this->assertSame('solo', $row->setup_mode);
+        $this->assertSame('Building', $row->instance_name);
+        $this->assertNull($row->first_run);
+        $this->assertNull($row->first_run_owner_id);
+        $this->assertNull($row->setup_completed_at);
+        $this->assertNull($row->hosted_node_types);
+    }
+
+    public function test_an_operator_account_made_before_the_first_run_walks_it_and_owns_the_box(): void
+    {
+        // The account was made outside the account page, for example by the community founder route.
+        $operator = $this->person('op@example.test', true);
+        $this->actingAs($operator);
+
+        $this->get('/setup/personal')->assertRedirect('/setup/personal/language');
+        $this->postJson('/api/setup/step/S1.1', ['locale' => 'en'])->assertOk()->assertJsonPath('next', '/setup/personal/kind');
+        $this->get('/setup/personal')->assertRedirect('/setup/personal/kind');
+        $this->get('/setup/personal/kind')->assertOk()->assertInertia(fn (Assert $p) => $p->where('step', 'kind'));
+
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertOk();
+        $this->assertSame((string) $operator->id, (string) $this->settings()->first_run_owner_id);
+        $this->get('/setup/personal/account')->assertOk()->assertInertia(fn (Assert $p) => $p->where('has_owner', true));
+        $this->postJson('/api/setup/step/S1.3', ['node_name' => 'Home'])->assertOk()->assertJsonPath('next', '/setup/personal/finish');
+        $this->postJson('/api/setup/step/S1.4')->assertOk();
+
+        $row = $this->settings();
+        $this->assertNotNull($row->setup_completed_at);
+        $this->assertSame('Home', $row->instance_name);
+        $this->assertSame(1, DB::table('users')->count());
+    }
+
+    public function test_the_rehearsal_check_of_the_account_page_checks_the_account_half(): void
+    {
+        DB::table('instance_settings')->insert([
+            'id' => (string) Str::uuid(), 'instance_name' => 'Old node', 'setup_mode' => FirstRun::MODE,
+            'setup_completed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $operator = $this->person('op@example.test', true);
+        $this->actingAs($operator);
+
+        $bad = ['name' => 'Sam', 'email' => 'not-an-email', 'password' => 'a-long-test-phrase', 'password_confirmation' => 'another-phrase',
+            'timezone' => 'Europe/Warsaw', 'node_name' => 'Home'];
+        $this->postJson('/api/setup/rehearsal/check/S1.3', $bad)
+            ->assertStatus(422)->assertJsonValidationErrors(['email', 'password']);
+
+        // The email of an account of this box passes: the real first owner meets an empty table.
+        $good = array_merge($bad, ['email' => 'op@example.test', 'password_confirmation' => 'a-long-test-phrase']);
+        $this->postJson('/api/setup/rehearsal/check/S1.3', $good)->assertOk()->assertJsonPath('rehearsal', true);
+        $this->assertSame(1, DB::table('users')->count());
     }
 
     public function test_a_second_visitor_cannot_take_ownership_after_the_owner_exists(): void
     {
-        $this->postJson('/api/setup/personal/purpose', ['uses' => ['household'], 'community' => false])->assertOk();
-        $this->assertSame(['individual', 'household'], $this->hosted());
-        $this->postJson('/api/setup/personal/owner', $this->ownerForm())->assertOk();
+        $this->walkToOwner();
         $ownerId = (string) $this->settings()->first_run_owner_id;
         $this->assertNotSame('', $ownerId);
 
         // A visitor with no account.
         $this->signOut();
-        $this->postJson('/api/setup/personal/owner', $this->ownerForm('second@example.test'))->assertStatus(409);
+        $this->postJson('/api/setup/step/S1.3', $this->accountForm('second@example.test'))->assertForbidden();
         $this->assertSame(1, DB::table('users')->count());
-        $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => true])->assertForbidden();
-        $this->postJson('/api/setup/personal/profile', ['node_name' => 'Mine now', 'timezone' => 'UTC', 'locale' => 'en'])->assertUnauthorized();
-        $this->postJson('/api/setup/personal/finish')->assertUnauthorized();
-        $this->get('/setup/personal/owner')->assertRedirect('/login');
-        $this->get('/setup/personal/purpose')->assertRedirect('/login');
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertForbidden();
+        $this->postJson('/api/setup/step/S1.4')->assertForbidden();
+        $this->get('/setup/personal/account')->assertRedirect('/login');
+        $this->get('/setup/personal/language')->assertRedirect('/login');
 
         // A person with an ordinary account.
         $this->actingAs($this->person('dana@example.test'));
-        $this->postJson('/api/setup/personal/owner', $this->ownerForm('third@example.test'))->assertStatus(409);
-        $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => true])->assertForbidden();
-        $this->postJson('/api/setup/personal/profile', ['node_name' => 'Mine now', 'timezone' => 'UTC', 'locale' => 'en'])->assertForbidden();
-        $this->postJson('/api/setup/personal/finish')->assertForbidden();
-        $this->get('/setup/personal/purpose')->assertRedirect('/');
+        $this->postJson('/api/setup/step/S1.3', array_merge($this->accountForm('third@example.test'), ['node_name' => 'Mine now']))->assertForbidden();
+        $this->postJson('/api/setup/step/S1.2', ['node_kind' => 'full'])->assertForbidden();
+        $this->postJson('/api/setup/step/S1.4')->assertForbidden();
+        $this->get('/setup/personal/language')->assertRedirect('/');
 
         $row = $this->settings();
         $this->assertSame($ownerId, (string) $row->first_run_owner_id);
-        $this->assertSame(['individual', 'household'], $this->hosted());
+        $this->assertSame('Home', $row->instance_name);
         $this->assertNull($row->setup_completed_at);
         $this->assertSame(0, DB::table('users')->where('is_operator', true)->where('id', '!=', $ownerId)->count());
         // The owner field is written once. A second write changes nothing.
         $this->assertFalse(app(FirstRun::class)->claimOwner((string) Str::uuid()));
-    }
-
-    public function test_hosting_a_community_hands_the_box_to_the_community_wizard(): void
-    {
-        $this->postJson('/api/setup/personal/purpose', ['uses' => ['organization'], 'community' => true])->assertOk();
-        $this->assertSame(['individual', 'organization', 'community'], $this->hosted());
-        $this->assertNull($this->settings()->setup_mode);
-
-        // The check page is the last page of the first run on this path.
-        $this->get('/setup/personal/check')->assertOk()->assertInertia(fn (Assert $p) => $p->where('steps', ['purpose', 'check'])->where('choice.community', true));
-        $this->get('/setup/personal/owner')->assertRedirect('/setup/personal/check');
-        $this->postJson('/api/setup/personal/owner', $this->ownerForm())->assertStatus(409);
-        $this->get('/setup')->assertRedirect('/setup/mode');
-
-        // The answer can change until the community wizard starts.
-        $this->postJson('/api/setup/personal/purpose', ['uses' => [], 'community' => false])->assertOk();
-        $this->assertSame(['individual'], $this->hosted());
-        $this->get('/setup')->assertRedirect('/setup/personal');
     }
 
     public function test_the_check_reads_the_box_and_guesses_nothing(): void
@@ -309,5 +401,25 @@ class PersonalFirstRunTest extends TestCase
         }
         // The fixture database is not PostgreSQL, so its size is not read and the answer is "unknown".
         $this->assertSame('unknown', $report['can_run'][2]['state']);
+    }
+
+    public function test_the_passkey_link_of_the_first_run_opens_during_setup_for_a_signed_in_person(): void
+    {
+        // The account page offers 'Add a passkey now', which opens /connections/security.
+        // The setup lock lets a signed-in person through to that page; a guest is not let through.
+        $allowed = new \ReflectionMethod(RedirectIfSetupIncomplete::class, 'allowed');
+        $person = new User;
+        foreach (['/connections/security', '/connections/security/passkeys'] as $path) {
+            $signedIn = \Illuminate\Http\Request::create($path, 'GET');
+            $signedIn->setUserResolver(fn () => $person);
+            $this->assertTrue($allowed->invoke(new RedirectIfSetupIncomplete, $signedIn), $path.' stays closed for a signed-in person');
+            $guest = \Illuminate\Http\Request::create($path, 'GET');
+            $guest->setUserResolver(fn () => null);
+            $this->assertFalse($allowed->invoke(new RedirectIfSetupIncomplete, $guest), $path.' opens for a guest during setup');
+        }
+        $other = \Illuminate\Http\Request::create('/connections/accounts', 'GET');
+        $other->setUserResolver(fn () => $person);
+        $this->assertFalse($allowed->invoke(new RedirectIfSetupIncomplete, $other));
+        $this->assertStringContainsString('href="/connections/security"', (string) file_get_contents(resource_path('js/Pages/Setup/PersonalFirstRun.vue')));
     }
 }

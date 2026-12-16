@@ -83,8 +83,16 @@ test('every page name the guide shows has text', () => {
 test('the install commands are the lines in the installer headers', () => {
     const sh = read('get-started.sh');
     const ps = read('get-started.ps1');
-    assert.ok(sh.includes(OWNER_GUIDE_COMMANDS.find((c) => c.id === 'unix').command));
-    assert.ok(ps.includes(OWNER_GUIDE_COMMANDS.find((c) => c.id === 'windows').command));
+    // The headers download the installer, show it, then run it: one command per line.
+    const header = (text) => text.split(/\r?\n/).filter((l) => l.startsWith('#')).map((l) => l.replace(/^#\s*/, '').trim());
+    for (const [id, text] of [['unix', sh], ['windows', ps]]) {
+        const lines = OWNER_GUIDE_COMMANDS.find((c) => c.id === id).command.split('\n');
+        assert.ok(lines.length > 1, 'one line only for ' + id);
+        for (const line of lines) {
+            assert.ok(header(text).includes(line), 'not in the installer header: ' + line);
+            assert.ok(!/\|\s*(bash|sh|iex)\b/.test(line), 'piped into a shell: ' + line);
+        }
+    }
 });
 
 test('the Learn page and the first-run page link to the guide', () => {

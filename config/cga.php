@@ -296,6 +296,13 @@ return [
     */
     'federation_self_url' => env('FEDERATION_SELF_URL'),
 
+    /*
+    | Setup flow wave V1: the address of this box on the home network, for example
+    | http://192.168.1.20:8080. The installer writes CGA_LAN_URL. Links the box hands out use it
+    | when no reach address exists, so a phone in the home can open them. Null when not set.
+    */
+    'lan_url' => env('CGA_LAN_URL'),
+
     // Demo-session capture on a scale_demo box (operator rulings 2026-09-10,
     // DemoMode C + A): a signed-in user's filings are real writes, voided at
     // session end. Off = a scale_demo box behaves like production for filings.

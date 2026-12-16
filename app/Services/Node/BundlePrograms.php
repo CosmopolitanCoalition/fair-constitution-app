@@ -40,6 +40,8 @@ class BundlePrograms
      * "probe" is the address inside the box network where this app can ask whether it answers, or
      * null when the program only connects outward. "bundles" are ids in Bundles::CATALOG that use it.
      * "estimate_mb" is shown only while no measurement exists.
+     * "prepare" (optional) names a fixed step the host runs before a start. The host step maps the
+     * name to fixed words (scripts/ops/bundle_supervisor.py, PREPARE) and refuses any other name.
      */
     public const PROGRAMS = [
         'stream_server' => [
@@ -51,6 +53,21 @@ class BundlePrograms
             'probe' => ['host' => 'mediamtx', 'port' => 1935],
             'bundles' => ['streaming'],
             'estimate_mb' => 300,
+        ],
+        // Setup flow W-0771: chat and calls. The chat server (matrix), its sign-in service (mas) and
+        // the call server (livekit). A start first runs `php artisan matrix:setup`, which keeps every
+        // secret the box already has and fills only the missing ones, then starts the three services.
+        // matrix and mas have no compose profile of their own; the voice profile adds livekit.
+        'chat_calls' => [
+            'name' => 'Chat and calls',
+            'note' => 'Carries the chat rooms, the sign-in to them, and the sound and video of calls.',
+            'profile' => 'voice',
+            'services' => ['matrix', 'mas', 'livekit'],
+            'folders' => [],
+            'probe' => ['host' => 'matrix', 'port' => 8008],
+            'bundles' => [],
+            'estimate_mb' => 400,
+            'prepare' => 'matrix_setup',
         ],
         'call_server' => [
             'name' => 'Calls and video rooms',
@@ -221,19 +238,27 @@ class BundlePrograms
         });
     }
 
+    /** The names of the fixed steps a host may run before a start. The host step holds the same list. */
+    public const PREPARE = ['matrix_setup'];
+
     /**
-     * What the host needs for one program: the compose profile, the services and the data folders.
+     * What the host needs for one program: the compose profile, the services and the data folders,
+     * and the name of the fixed step to run before a start, when the program has one.
      *
-     * @return array{program: string, profile: string, services: list<string>, folders: list<string>}
+     * @return array{program: string, profile: string, services: list<string>, folders: list<string>, prepare?: string}
      */
     public static function plan(string $programId): array
     {
         $program = self::PROGRAMS[$programId];
+        $plan = ['program' => $programId, 'profile' => $program['profile'], 'services' => $program['services'], 'folders' => $program['folders']];
+        if (isset($program['prepare']) && in_array($program['prepare'], self::PREPARE, true)) {
+            $plan['prepare'] = $program['prepare'];
+        }
 
-        return ['program' => $programId, 'profile' => $program['profile'], 'services' => $program['services'], 'folders' => $program['folders']];
+        return $plan;
     }
 
-    /** @return list<array{program: string, profile: string, services: list<string>, folders: list<string>}> every program's plan */
+    /** @return list<array{program: string, profile: string, services: list<string>, folders: list<string>, prepare?: string}> every program's plan */
     public static function plans(): array
     {
         return array_map(fn ($id) => self::plan($id), array_keys(self::PROGRAMS));

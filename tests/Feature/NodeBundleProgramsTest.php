@@ -292,8 +292,9 @@ class NodeBundleProgramsTest extends TestCase
             'memory_kind' => 'measured', 'memory_limit_bytes' => null, 'processes' => 9, 'disk_bytes' => null, 'detail' => null, 'sampled_at' => now()]);
         $this->get('/node/bundles')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->where('programs.0.figures.memory_kind', 'measured')
-            ->where('programs.1.id', 'call_server')->where('programs.1.figures.memory_kind', 'measured')->where('programs.1.figures.memory_bytes', 90 * 1048576)
-            ->where('programs.2.id', 'tunnel')->where('programs.2.figures.memory_kind', 'estimate'));
+            ->where('programs.1.id', 'chat_calls')
+            ->where('programs.2.id', 'call_server')->where('programs.2.figures.memory_kind', 'measured')->where('programs.2.figures.memory_bytes', 90 * 1048576)
+            ->where('programs.3.id', 'tunnel')->where('programs.3.figures.memory_kind', 'estimate'));
 
         // A report with a service or folder that is not the program's own is cleaned before it is stored.
         $this->hostReports(null, ['services' => ['postgres' => ['running' => true, 'memory' => '9GiB']], 'folders' => ['/etc' => 5]], 'Odd.', false, 'relay');

@@ -1659,6 +1659,18 @@ Route::post('/api/setup/personal/owner', [\App\Http\Controllers\Setup\PersonalFi
 Route::post('/api/setup/personal/profile', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'saveProfile'])->middleware(['auth', 'throttle:30,1,fno-profile'])->name('api.setup.personal.profile');
 Route::post('/api/setup/personal/finish', [\App\Http\Controllers\Setup\PersonalFirstRunController::class, 'finish'])->middleware(['auth', 'throttle:30,1,fno-finish'])->name('api.setup.personal.finish');
 
+// Setup flow wave V1 (W-0766, W-0767, W-0768): the step list, the rehearsal, the one real save address and the Finish card.
+// The rehearsal shows every step with sample answers and saves nothing (SetupRehearsal pins it). The real save has no auth
+// middleware: the step handler authorizes, because the owner account step runs before any account exists.
+Route::get('/setup/rehearsal/{step?}', [\App\Http\Controllers\Setup\RehearsalController::class, 'page'])->where('step', '[A-Za-z0-9.]+')->middleware(['auth', \App\Http\Middleware\SetupRehearsal::class])->name('setup.rehearsal');
+Route::post('/api/setup/rehearsal/check/{step}', [\App\Http\Controllers\Setup\RehearsalController::class, 'check'])->where('step', '[A-Za-z0-9.]+')->middleware(['auth', \App\Http\Middleware\SetupRehearsal::class, 'throttle:120,1,srh-check'])->name('api.setup.rehearsal.check');
+Route::post('/api/setup/step/{step}', [\App\Http\Controllers\Setup\StepController::class, 'save'])->where('step', '[A-Za-z0-9.]+')->middleware('throttle:30,1,sfl-step')->name('api.setup.step');
+// The real page of one step (?run=again for 'Run this stage again'). /setup/stage/{id} is the address of a STAGE, never of a step.
+Route::get('/setup/walk/{step}', [\App\Http\Controllers\Setup\StepController::class, 'page'])->where('step', '[A-Za-z0-9.]+')->name('setup.walk');
+Route::get('/setup/stage/{id}', [\App\Http\Controllers\Setup\StageController::class, 'page'])->where('id', '[A-Za-z0-9.]+')->middleware('auth')->name('setup.stage');
+Route::get('/api/setup/steps', [\App\Http\Controllers\Setup\SetupStepsController::class, 'index'])->middleware('auth')->name('api.setup.steps');
+Route::post('/api/setup/steps/{step}/state', [\App\Http\Controllers\Setup\SetupStepsController::class, 'mark'])->where('step', '[A-Za-z0-9.]+')->middleware(['auth', 'throttle:60,1,sfl-mark'])->name('api.setup.steps.mark');
+
 // Roles-campaign Phase 1 — the SOLO/JOIN fork (first question after the operator account) + the
 // JOIN (mirror-onboarding) screen. SOLO falls through to the build steps above; JOIN connects to a host.
 Route::get('/setup/mode', [SetupController::class, 'mode'])->name('setup.mode');

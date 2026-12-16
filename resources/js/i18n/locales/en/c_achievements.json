@@ -140,5 +140,7 @@
   "achievement.tour.public_service": "A government creates a public service",
   "achievement.tour.start_org": "Starting an organization",
   "achievement.tour.stipend_and_tax": "The money between a person and their government",
-  "achievement.tour.two_governments": "Two governments meet, trade, and merge"
+  "achievement.tour.two_governments": "Two governments meet, trade, and merge",
+  "achievement.tour.set_up_your_node": "Set up your node",
+  "achievement.tour.get_started": "Get started"
 }
