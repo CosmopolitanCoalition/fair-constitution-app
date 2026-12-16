@@ -39,7 +39,7 @@ class BundleProgramsChatTest extends TestCase
     {
         $py = (string) file_get_contents(base_path('scripts/ops/bundle_supervisor.py'));
         $this->assertSame(1, preg_match($pattern, $py, $m), "The runner has no $pattern.");
-        preg_match_all('/"([a-z0-9_-]+)"\s*[,}:]/', $m[1], $words);
+        preg_match_all('/"([a-z0-9_-]+)"/', $m[1], $words);
 
         return $words[1];
     }
