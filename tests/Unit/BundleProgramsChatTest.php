@@ -50,7 +50,9 @@ class BundleProgramsChatTest extends TestCase
         $this->assertNotNull($row);
         $this->assertSame('Chat and calls', $row['name']);
         $this->assertSame('voice', $row['profile']);
-        $this->assertSame(['matrix', 'mas', 'livekit'], $row['services']);
+        // Wave V2 (W-0781): the call server (livekit) has its own owner program; a chat start asks for it.
+        $this->assertSame(['matrix', 'mas'], $row['services']);
+        $this->assertSame(['call_server'], $row['with']);
         $this->assertSame([], $row['folders']);
         $this->assertSame('matrix_setup', $row['prepare']);
 
@@ -64,7 +66,7 @@ class BundleProgramsChatTest extends TestCase
     public function test_the_plan_carries_the_prepare_step(): void
     {
         $this->assertSame([
-            'program' => 'chat_calls', 'profile' => 'voice', 'services' => ['matrix', 'mas', 'livekit'], 'folders' => [], 'prepare' => 'matrix_setup',
+            'program' => 'chat_calls', 'profile' => 'voice', 'services' => ['matrix', 'mas'], 'folders' => [], 'prepare' => 'matrix_setup',
         ], BundlePrograms::plan('chat_calls'));
         // A program with no prepare step keeps the plan it had.
         $this->assertArrayNotHasKey('prepare', BundlePrograms::plan('stream_server'));

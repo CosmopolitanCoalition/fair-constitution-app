@@ -1,6 +1,10 @@
 {
     "services": {
         "home_assistant": {
+            "page": "devices",
+            "tiles": [
+                "home_devices"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -36,6 +40,9 @@
             ]
         },
         "zabbix": {
+            "page": "monitoring",
+            "tiles": [],
+            "operator_only": true,
             "steps": [
                 {
                     "kind": "need"
@@ -61,6 +68,9 @@
             ]
         },
         "cloudflare": {
+            "page": "token",
+            "tiles": [],
+            "later_more": true,
             "steps": [
                 {
                     "kind": "need"
@@ -91,6 +101,10 @@
             ]
         },
         "microsoft": {
+            "page": "provider_app",
+            "tiles": [
+                "calendar_mail"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -124,6 +138,10 @@
             ]
         },
         "google": {
+            "page": "provider_app",
+            "tiles": [
+                "calendar_mail"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -156,6 +174,9 @@
             ]
         },
         "geocoder": {
+            "page": "no_account",
+            "tiles": [],
+            "operator_only": true,
             "steps": [
                 {
                     "kind": "need"
@@ -181,6 +202,10 @@
             ]
         },
         "n8n": {
+            "page": "token",
+            "tiles": [
+                "work_money"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -206,6 +231,10 @@
             ]
         },
         "texts": {
+            "page": "token",
+            "tiles": [
+                "phone_texts"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -232,6 +261,10 @@
             ]
         },
         "phone": {
+            "page": "token",
+            "tiles": [
+                "phone_texts"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -257,6 +290,8 @@
             ]
         },
         "local_model": {
+            "page": "token",
+            "tiles": [],
             "steps": [
                 {
                     "kind": "need"
@@ -282,6 +317,10 @@
             ]
         },
         "media": {
+            "page": "no_account",
+            "tiles": [
+                "films_music"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -305,6 +344,8 @@
             ]
         },
         "model": {
+            "page": "token",
+            "tiles": [],
             "steps": [
                 {
                     "kind": "need"
@@ -331,6 +372,11 @@
             ]
         },
         "bluesky": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
+            "setup_hidden": true,
             "steps": [
                 {
                     "kind": "need"
@@ -357,6 +403,11 @@
             ]
         },
         "denon": {
+            "page": "devices",
+            "tiles": [
+                "home_devices",
+                "films_music"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -377,6 +428,11 @@
             ]
         },
         "discord": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams",
+                "community"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -406,6 +462,11 @@
             ]
         },
         "discord_bot": {
+            "page": "token",
+            "tiles": [
+                "posts_streams",
+                "community"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -430,6 +491,11 @@
             ]
         },
         "discord_hook": {
+            "page": "token",
+            "tiles": [
+                "posts_streams",
+                "community"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -454,6 +520,10 @@
             ]
         },
         "facebook": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -484,6 +554,10 @@
             ]
         },
         "facebook_key": {
+            "page": "token",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -508,6 +582,8 @@
             ]
         },
         "http_basic": {
+            "page": "token",
+            "tiles": [],
             "steps": [
                 {
                     "kind": "need"
@@ -530,6 +606,8 @@
             ]
         },
         "http_header": {
+            "page": "token",
+            "tiles": [],
             "steps": [
                 {
                     "kind": "need"
@@ -552,6 +630,10 @@
             ]
         },
         "hue": {
+            "page": "devices",
+            "tiles": [
+                "home_devices"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -578,6 +660,10 @@
             ]
         },
         "instagram": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -608,6 +694,11 @@
             ]
         },
         "kodi": {
+            "page": "devices",
+            "tiles": [
+                "home_devices",
+                "films_music"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -635,6 +726,10 @@
             ]
         },
         "lg_webos": {
+            "page": "devices",
+            "tiles": [
+                "home_devices"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -655,6 +750,10 @@
             ]
         },
         "linkedin": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -684,6 +783,11 @@
             ]
         },
         "mastodon": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams",
+                "community"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -714,6 +818,10 @@
             ]
         },
         "microsoft_app": {
+            "page": "provider_app",
+            "tiles": [
+                "calendar_mail"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -741,6 +849,11 @@
             ]
         },
         "musiccast": {
+            "page": "devices",
+            "tiles": [
+                "home_devices",
+                "films_music"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -760,6 +873,10 @@
             ]
         },
         "obs": {
+            "page": "token",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -786,6 +903,10 @@
             ]
         },
         "pinterest": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -815,6 +936,10 @@
             ]
         },
         "reddit": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -844,6 +969,10 @@
             ]
         },
         "restream": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -873,6 +1002,10 @@
             ]
         },
         "roku": {
+            "page": "devices",
+            "tiles": [
+                "home_devices"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -892,6 +1025,10 @@
             ]
         },
         "rtmp": {
+            "page": "token",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -916,6 +1053,10 @@
             ]
         },
         "shelly": {
+            "page": "devices",
+            "tiles": [
+                "home_devices"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -936,6 +1077,11 @@
             ]
         },
         "sonos": {
+            "page": "devices",
+            "tiles": [
+                "home_devices",
+                "films_music"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -955,6 +1101,10 @@
             ]
         },
         "tasmota": {
+            "page": "devices",
+            "tiles": [
+                "home_devices"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -974,6 +1124,10 @@
             ]
         },
         "telegram": {
+            "page": "token",
+            "tiles": [
+                "phone_texts"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -998,6 +1152,10 @@
             ]
         },
         "threads": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1027,6 +1185,10 @@
             ]
         },
         "tiktok": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1056,6 +1218,10 @@
             ]
         },
         "twitch": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1085,6 +1251,10 @@
             ]
         },
         "twitch_key": {
+            "page": "token",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1109,6 +1279,11 @@
             ]
         },
         "upnp_renderer": {
+            "page": "devices",
+            "tiles": [
+                "home_devices",
+                "films_music"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1137,6 +1312,10 @@
             ]
         },
         "whatsapp": {
+            "page": "token",
+            "tiles": [
+                "phone_texts"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1162,6 +1341,10 @@
             ]
         },
         "wled": {
+            "page": "devices",
+            "tiles": [
+                "home_devices"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1181,6 +1364,10 @@
             ]
         },
         "x": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1210,6 +1397,10 @@
             ]
         },
         "youtube": {
+            "page": "provider_app",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1239,6 +1430,10 @@
             ]
         },
         "youtube_key": {
+            "page": "token",
+            "tiles": [
+                "posts_streams"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1263,6 +1458,10 @@
             ]
         },
         "tmdb": {
+            "page": "token",
+            "tiles": [
+                "films_music"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1288,6 +1487,8 @@
             ]
         },
         "site_analytics": {
+            "page": "token",
+            "tiles": [],
             "steps": [
                 {
                     "kind": "need"
@@ -1312,6 +1513,9 @@
             ]
         },
         "unifi": {
+            "page": "monitoring",
+            "tiles": [],
+            "operator_only": true,
             "steps": [
                 {
                     "kind": "need"
@@ -1340,6 +1544,9 @@
     },
     "node": {
         "public_access": {
+            "page": "reach",
+            "tiles": [],
+            "operator_only": true,
             "steps": [
                 {
                     "kind": "need"
@@ -1379,6 +1586,9 @@
             ]
         },
         "call_server": {
+            "page": "server_tools",
+            "tiles": [],
+            "operator_only": true,
             "steps": [
                 {
                     "kind": "need"
@@ -1396,6 +1606,9 @@
             ]
         },
         "stream_server": {
+            "page": "server_tools",
+            "tiles": [],
+            "operator_only": true,
             "steps": [
                 {
                     "kind": "need"
@@ -1413,6 +1626,9 @@
             ]
         },
         "chat_server": {
+            "page": "server_tools",
+            "tiles": [],
+            "operator_only": true,
             "steps": [
                 {
                     "kind": "need"
@@ -1430,6 +1646,9 @@
             ]
         },
         "web_push": {
+            "page": "server_tools",
+            "tiles": [],
+            "operator_only": true,
             "steps": [
                 {
                     "kind": "need"
@@ -1450,6 +1669,10 @@
             ]
         },
         "mail_imap": {
+            "page": "token",
+            "tiles": [
+                "calendar_mail"
+            ],
             "steps": [
                 {
                     "kind": "need"
@@ -1479,6 +1702,10 @@
             ]
         },
         "mail_smtp": {
+            "page": "token",
+            "tiles": [
+                "calendar_mail"
+            ],
             "steps": [
                 {
                     "kind": "need"

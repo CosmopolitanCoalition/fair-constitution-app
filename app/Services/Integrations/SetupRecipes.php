@@ -68,6 +68,125 @@ final class SetupRecipes
     }
 
     /**
+     * Setup flow wave V2 (W-0781, W-0778): the help tiles of S1.5, in the order the page shows them.
+     * Each recipe names the tiles it serves ("tiles" in setupRecipes.json).
+     */
+    public const TILES = ['calendar_mail', 'home_devices', 'films_music', 'posts_streams', 'phone_texts', 'work_money', 'community'];
+
+    /** The parts of the Connect step a recipe can belong to ("page" in setupRecipes.json). */
+    public const PAGES = ['no_account', 'token', 'provider_app', 'devices', 'monitoring', 'reach', 'server_tools'];
+
+    /** True when this person may see the recipe: operator-only recipes for the owner only, setup-hidden recipes never in the flow. */
+    public static function visibleTo(?array $recipe, bool $owner, bool $setup = true): bool
+    {
+        if ($recipe === null) {
+            return false;
+        }
+        if (! empty($recipe['operator_only']) && ! $owner) {
+            return false;
+        }
+
+        return ! ($setup && ! empty($recipe['setup_hidden']));
+    }
+
+    /**
+     * The cards of one part of the Connect step. The page holds the same rule
+     * (resources/js/lib/connectCards.js arrange): with no tiles chosen the file order stays; with
+     * tiles chosen the cards that serve a chosen tile come first, by the first chosen tile they
+     * serve, and the rest fold under 'More'. A later_more recipe folds under 'More' for a person
+     * who is not the owner.
+     *
+     * @param  list<string>  $tiles
+     * @return array{shown: list<string>, more: list<string>}
+     */
+    public static function arrange(string $family, ?string $page, array $tiles, bool $owner, bool $setup = true): array
+    {
+        $recipes = self::data()[$family] ?? [];
+        $chosen = array_values(array_filter($tiles, fn ($t) => in_array($t, self::TILES, true)));
+        $shown = [];
+        $more = [];
+        $order = 0;
+        foreach ($recipes as $id => $recipe) {
+            if (($page !== null && ($recipe['page'] ?? null) !== $page) || ! self::visibleTo($recipe, $owner, $setup)) {
+                continue;
+            }
+            $order++;
+            if (! empty($recipe['later_more']) && ! $owner) {
+                $more[] = (string) $id;
+
+                continue;
+            }
+            if ($chosen === []) {
+                $shown[] = ['id' => (string) $id, 'rank' => 0, 'order' => $order];
+
+                continue;
+            }
+            $rank = PHP_INT_MAX;
+            foreach ((array) ($recipe['tiles'] ?? []) as $tile) {
+                $at = array_search($tile, $chosen, true);
+                if ($at !== false && $at < $rank) {
+                    $rank = $at;
+                }
+            }
+            if ($rank === PHP_INT_MAX) {
+                $more[] = (string) $id;
+            } else {
+                $shown[] = ['id' => (string) $id, 'rank' => $rank, 'order' => $order];
+            }
+        }
+        usort($shown, fn ($a, $b) => [$a['rank'], $a['order']] <=> [$b['rank'], $b['order']]);
+
+        return ['shown' => array_column($shown, 'id'), 'more' => $more];
+    }
+
+    /**
+     * The help tiles a person chose in S1.5, in their order, or [] when none is stored.
+     * The answer of S1.5 is kept as the summary of the person's step row (setup_progress, step S1.5):
+     * a JSON list or a comma list of tile ids. Unknown words are left out.
+     *
+     * @return list<string>
+     */
+    public static function tilesOf(?string $userId): array
+    {
+        if ($userId === null) {
+            return [];
+        }
+        $summary = rescue(function () use ($userId) {
+            if (! \Illuminate\Support\Facades\Schema::hasTable('setup_progress')) {
+                return null;
+            }
+
+            return \Illuminate\Support\Facades\DB::table('setup_progress')
+                ->where('scope', 'person')->where('subject', $userId)->where('step_id', 'S1.5')->value('summary');
+        }, null, false);
+
+        return self::parseTiles(is_string($summary) ? $summary : null);
+    }
+
+    /** @return list<string> the known tile ids of a stored S1.5 answer, in order, each once */
+    public static function parseTiles(?string $summary): array
+    {
+        if ($summary === null || trim($summary) === '') {
+            return [];
+        }
+        $decoded = json_decode($summary, true);
+        if (is_array($decoded)) {
+            $words = isset($decoded['tiles']) && is_array($decoded['tiles']) ? $decoded['tiles'] : $decoded;
+        } else {
+            $words = preg_split('/[\s,;]+/', $summary) ?: [];
+        }
+        $out = [];
+        foreach ($words as $word) {
+            $word = is_string($word) ? trim($word) : '';
+            if (in_array($word, self::TILES, true) && ! in_array($word, $out, true)) {
+                $out[] = $word;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * The fields of the form a node recipe sends the person to. Read from the code that owns each form.
      *
      * @return list<string>|null

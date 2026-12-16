@@ -47,7 +47,7 @@ class MatrixSetupCommand extends Command
         $serverName = (string) ($this->option('server-name') ?: config('matrix.server_name'));
 
         $envPath = (string) ($this->option('env-path') ?: base_path('.env'));
-        $masPath = (string) ($this->option('mas-config-path') ?: base_path('docker/matrix/mas/config.generated.yaml'));
+        $masPath = (string) ($this->option('mas-config-path') ?: self::masOutputPath());
         $existing = $this->option('rotate') ? [] : $this->existingValues($envPath, $masPath);
         $b = $this->generateBundle($issuer, $masIssuer, $existing);
 
@@ -84,6 +84,24 @@ class MatrixSetupCommand extends Command
         $this->info("[OK] wrote {$envPath} (game vars) and {$masPath} (MAS config), and synced the sibling config files.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Setup flow wave V2 (W-0771): the MAS config this command writes when --mas-config-path is not
+     * given. The config key matrix.setup.mas_output_path sets it (a test points it at a temp folder).
+     */
+    public static function masOutputPath(): string
+    {
+        return (string) (config('matrix.setup.mas_output_path') ?: base_path('docker/matrix/mas/config.generated.yaml'));
+    }
+
+    /**
+     * The MAS config that runs (mounted into the mas container). Its secrets are kept when the
+     * written config does not exist yet. The config key matrix.setup.mas_running_path sets it.
+     */
+    public static function masRunningPath(): string
+    {
+        return (string) (config('matrix.setup.mas_running_path') ?: base_path('docker/matrix/mas/config.yaml'));
     }
 
     /**
@@ -129,7 +147,7 @@ class MatrixSetupCommand extends Command
         $livekitConf = $this->readFile((string) ($this->option('livekit-config-path') ?: base_path('docker/livekit/livekit.yaml')));
         // The MAS config that runs (config.yaml), or the one this command wrote before.
         $mas = '';
-        foreach ([$masPath, base_path('docker/matrix/mas/config.yaml')] as $path) {
+        foreach ([$masPath, self::masRunningPath()] as $path) {
             $mas = $this->readFile($path);
             if ($mas !== '') {
                 break;
