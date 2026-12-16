@@ -227,9 +227,6 @@ class LaterPersonFlowTest extends TestCase
         $this->settings(['individual'], []);
         config(['cga.lan_url' => 'http://192.168.1.50:8080', 'cga.registration' => 'open']);
 
-        // A visitor who came by an invite link: the link is not shown again, so no sign-up address is offered.
-        $this->withSession(['pending_invite' => (string) Str::uuid(), 'url.intended' => '/household'])
-            ->getJson('http://localhost:8080/api/setup/people/handoff')->assertOk()->assertJson(['url' => null]);
         // A box that takes accounts by invite only, or none: the second device could not sign up.
         config(['cga.registration' => 'invite']);
         $this->getJson('http://localhost:8080/api/setup/people/handoff')->assertOk()->assertJson(['url' => null]);
@@ -237,6 +234,11 @@ class LaterPersonFlowTest extends TestCase
         $this->getJson('http://localhost:8080/api/setup/people/handoff')->assertOk()->assertJson(['url' => null]);
         // Signing in on the second device still works on such a box.
         $this->assertSame('http://192.168.1.50:8080/login', $this->getJson('http://localhost:8080/api/setup/people/handoff?to=login')->json('url'));
+
+        // A visitor who came by an invite link: the link is not shown again, so no sign-up address is offered, on an open box too.
+        config(['cga.registration' => 'open']);
+        $this->withSession(['pending_invite' => (string) Str::uuid(), 'url.intended' => '/household'])
+            ->getJson('http://localhost:8080/api/setup/people/handoff')->assertOk()->assertJson(['url' => null]);
     }
 
     public function test_the_email_check_tells_only_what_the_sign_up_form_tells(): void
