@@ -154,6 +154,12 @@ class PrivateRoomController extends Controller
                 // Lane qr-short-links (W-0698): the room's own address, for members to open it on another device.
                 'href'     => $space->shortPath(),
             ],
+            // W-0777: the room address for the QR code starts with the stable box address, never a
+            // localhost one when the box knows a better address.
+            'roomAddress' => \App\Services\Node\BoxAddress::link($space->shortPath(), $request),
+            'roomAddressNote' => \App\Services\Node\BoxAddress::note($request),
+            // Setup flow 19 (W-0784): the guest host panel of this private room.
+            'guestCall' => ['kind' => 'private', 'id' => (string) $space->id, 'walkIn' => null],
             'roomId'     => $room?->matrix_room_id,
             'reachable'  => $reachable,
             'messages'   => $messages,

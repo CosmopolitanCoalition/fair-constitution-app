@@ -355,7 +355,9 @@ test('room controls render join/cancel, accessible capture controls, and honest 
     const icon = moduleOf(context, { default: { render: () => null } });
     const button = await component('Components/Ui/Btn.vue', context, () => icon);
     const icons = moduleOf(context, Object.fromEntries(['Mic', 'MicOff', 'PhoneCall', 'PhoneOff', 'ScreenShare', 'ScreenShareOff', 'Video', 'VideoOff', 'Volume2'].map(name => [name, { render: () => null }])));
-    const controls = await component('Components/Civic/Room/VoiceControls.vue', context, name => name === 'lucide-vue-next' ? icons : button);
+    // The controls read their words through vue-i18n; the stand-in gives the English fallback.
+    const i18n = moduleOf(context, { useI18n: () => ({ t: (key, fallback) => (typeof fallback === 'string' ? fallback : key) }) });
+    const controls = await component('Components/Civic/Room/VoiceControls.vue', context, name => (name === 'lucide-vue-next' ? icons : name === 'vue-i18n' ? i18n : button));
     const render = props => renderToString(Vue.createSSRApp(controls.namespace.default, props));
     const initial = await render({});
     assert.match(initial, /Join room/);
@@ -377,5 +379,64 @@ test('room controls render join/cancel, accessible capture controls, and honest 
     assert.match(reconnecting, /Reconnecting/);
     assert.match(reconnecting, /disabled[^>]*aria-pressed="false"/);
     assert.match(reconnecting, /Leave call/);
+    // Setup flow 19 (W-0784): a call guest has no screen share at first; microphone and camera stay.
+    assert.match(connected, /Share screen/);
+    const guest = await render({ connectionState: 'connected', screenAllowed: false });
+    assert.doesNotMatch(guest, /Share screen/);
+    assert.match(guest, /aria-label="Turn microphone on"/);
+    assert.match(guest, /aria-label="Turn camera on"/);
     await component('Components/Civic/Room/LiveRoom.vue', context);
+});
+
+// ── Setup flow 19 (W-0784): a guest pass ────────────────────────────────────────────────────────
+const guestPass = { sfu_url: 'ws://fixture.invalid', token: 'fixture-token', identity: '@guest-0123456789abcdef:guest.invalid', can_publish: true, sources: ['microphone', 'camera'] };
+
+test('a guest pass joins through its own requester and never asks the device-signed path', async t => {
+    const f = await fixture(t);
+    const asked = [];
+    await f.voice.join({ ...joinArgs, room: 'guest:seat', pseudonym: guestPass.identity, subjectUserId: 'seat', tokenRequester: async (args) => { asked.push(args); return guestPass; } });
+    assert.equal(asked.length, 1);
+    assert.equal(f.tokenCalls.length, 0, 'the commons token path is never used for a guest');
+    assert.equal(f.voice.connectionState.value, 'connected');
+    assert.deepEqual([...f.voice.allowedSources.value], ['microphone', 'camera']);
+});
+
+test('a guest pass publishes the microphone and camera but never asks for a screen share', async t => {
+    const f = await fixture(t);
+    await f.voice.join({ ...joinArgs, tokenRequester: async () => guestPass });
+    await f.voice.toggleScreenShare();
+    assert.equal(f.voice.error.value, 'publish_not_allowed');
+    assert.deepEqual(f.rooms[0].mediaCalls, [], 'the browser is never asked for the screen');
+    await f.voice.toggleMic();
+    assert.deepEqual(f.rooms[0].mediaCalls, [['setMicrophoneEnabled', true]]);
+    assert.equal(f.voice.micEnabled.value, true);
+});
+
+test('a listen-only pass publishes nothing; leaving clears the pass limits', async t => {
+    const f = await fixture(t);
+    await f.voice.join({ ...joinArgs, tokenRequester: async () => ({ ...guestPass, can_publish: false, sources: [] }) });
+    await f.voice.toggleMic();
+    await f.voice.toggleCamera();
+    assert.equal(f.voice.error.value, 'publish_not_allowed');
+    assert.deepEqual(f.rooms[0].mediaCalls, []);
+    await f.voice.leave();
+    assert.equal(f.voice.allowedSources.value, null);
+});
+
+test('a signed-in pass keeps every source', async t => {
+    const f = await fixture(t);
+    await f.voice.join(joinArgs);
+    assert.equal(f.voice.allowedSources.value, null);
+});
+
+test('a guest participant is marked as a guest; a signed-in one is not', async () => {
+    const source2 = source.replace(/^import[^\n]*\n/gm, '');
+    const context = vm.createContext({});
+    const mod = new vm.SourceTextModule('const ref=()=>({});const shallowRef=ref;const watch=()=>{};const onScopeDispose=()=>{};const requestVoiceToken=null;\n' + source2, { context });
+    await mod.link(() => {});
+    await mod.evaluate();
+    assert.equal(mod.namespace.isGuestIdentity(guestPass.identity), true);
+    assert.equal(mod.namespace.isGuestIdentity('@u-public-label:fixture'), false);
+    assert.equal(mod.namespace.isGuestIdentity('@guest-short:guest.invalid'), false);
+    assert.equal(mod.namespace.isGuestIdentity('@guest-0123456789abcdef:other.server'), false);
 });

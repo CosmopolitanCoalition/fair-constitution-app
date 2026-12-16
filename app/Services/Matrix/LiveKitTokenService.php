@@ -77,31 +77,94 @@ class LiveKitTokenService
         ];
     }
 
-    /** Build + sign the LiveKit JWT (HS256 over api_secret). Room-scoped VideoGrant, bounded lifetime. */
-    private function mintJwt(string $identity, string $roomName, int $ttl): string
+    /** Setup flow 17 (W-0782): a guest pass lives 15 minutes. The guest page asks for a new one. */
+    public const GUEST_TTL_SECONDS = 900;
+
+    /** The sources a guest may publish. No screen share for guests at first (step G8). */
+    public const GUEST_SOURCES = ['microphone', 'camera'];
+
+    /**
+     * Setup flow 17 (W-0782): a guest pass for ONE room. The guest has no account, so the caller
+     * (App\Services\Rooms\GuestCalls) checks the admitted seat first. The pass lives 15 minutes, has
+     * no admin, record or room-list right, may not change its own name or metadata, and publishes only
+     * when $canPublish is true, and then only the microphone and the camera.
+     *
+     * @return array{token:string,url:string,identity:string,room:string,can_publish:bool,sources:list<string>,expires_in:int}
+     */
+    public function mintGuestPass(string $identity, string $displayName, string $roomName, bool $canPublish = true): array
     {
-        $apiKey = (string) config('matrix.livekit.api_key');
-        $secret = (string) config('matrix.livekit.api_secret');
+        $video = [
+            'room' => $roomName,
+            'roomJoin' => true,
+            'canSubscribe' => true,
+            'canPublish' => $canPublish,
+            'canPublishData' => false,
+            'canUpdateOwnMetadata' => false,
+        ];
+        if ($canPublish) {
+            $video['canPublishSources'] = self::GUEST_SOURCES;
+        }
+
+        return [
+            'token' => $this->mintJwt($identity, $roomName, self::GUEST_TTL_SECONDS, $displayName, $video, ['guest' => true]),
+            'url' => (string) config('matrix.livekit.public_url', config('matrix.livekit.url')),
+            'identity' => $identity,
+            'room' => $roomName,
+            'can_publish' => $canPublish,
+            'sources' => $canPublish ? self::GUEST_SOURCES : [],
+            'expires_in' => self::GUEST_TTL_SECONDS,
+        ];
+    }
+
+    /**
+     * Setup flow 18 (W-0783): a short server token for the call server's room service, for ONE room.
+     * It carries roomAdmin for that room only; it is never given to a browser.
+     */
+    public function adminToken(string $roomName, int $ttlSeconds = 60): string
+    {
+        return $this->sign([
+            'iss' => (string) config('matrix.livekit.api_key'),
+            'sub' => 'statecraft-room-admin',
+            'nbf' => now()->timestamp,
+            'exp' => now()->timestamp + min(max(10, $ttlSeconds), 300),
+            'video' => ['room' => $roomName, 'roomAdmin' => true],
+        ]);
+    }
+
+    /**
+     * Build + sign the LiveKit JWT (HS256 over api_secret). Room-scoped VideoGrant, bounded lifetime.
+     * A signed-in pass keeps the grant it always had; a guest pass gives its own grant and name.
+     */
+    private function mintJwt(string $identity, string $roomName, int $ttl, ?string $name = null, ?array $video = null, ?array $metadata = null): string
+    {
         $now = now()->timestamp;
 
         $claims = [
-            'iss' => $apiKey,           // LiveKit identifies the signer by api_key
+            'iss' => (string) config('matrix.livekit.api_key'), // LiveKit identifies the signer by api_key
             'sub' => $identity,         // the participant identity = the pseudonym
             // The public social pseudonym is a label, never the token's identity or a legal name.
-            'name' => $this->names->forHandles([$identity])[$identity] ?? $identity,
+            'name' => $name ?? ($this->names->forHandles([$identity])[$identity] ?? $identity),
             'nbf' => $now,
             'exp' => $now + $ttl,       // bounded — a join grant, not a session
-            'video' => [                  // the VideoGrant: ONE room, join only, no admin/record rights
+            'video' => $video ?? [        // the VideoGrant: ONE room, join only, no admin/record rights
                 'room' => $roomName,
                 'roomJoin' => true,
                 'canPublish' => true,
                 'canSubscribe' => true,
             ],
         ];
+        if ($metadata !== null) {
+            $claims['metadata'] = $this->json($metadata);
+        }
 
+        return $this->sign($claims);
+    }
+
+    private function sign(array $claims): string
+    {
         $header = ['alg' => 'HS256', 'typ' => 'JWT'];
         $signingInput = $this->b64url($this->json($header)).'.'.$this->b64url($this->json($claims));
-        $signature = hash_hmac('sha256', $signingInput, $secret, true);
+        $signature = hash_hmac('sha256', $signingInput, (string) config('matrix.livekit.api_secret'), true);
 
         return $signingInput.'.'.$this->b64url($signature);
     }

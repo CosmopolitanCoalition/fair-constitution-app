@@ -203,6 +203,15 @@ class InstitutionRoomController extends Controller
         return $this->validRoom($room, $public) && $room->entity_type === $type && (string) $room->entity_id === $id ? $room : null;
     }
 
+    /** @return array{kind:string,id:string,walkIn:?string} */
+    public static function guestCallProps(string $kind, string $entityId, bool $signedIn, bool $private): array
+    {
+        $walkIn = ! $signedIn && ! $private && in_array($kind, \App\Services\Rooms\GuestCalls::PUBLIC_KINDS, true)
+            && \App\Services\Rooms\GuestCalls::available() && \App\Services\Rooms\GuestCalls::walkInAllowed();
+
+        return ['kind' => $kind, 'id' => $entityId, 'walkIn' => $walkIn ? '/guest-call/walk-in/'.$kind.'/'.$entityId : null];
+    }
+
     private function page(Request $request, string $variant, string $title, ?string $jurisdictionId, string $entityId,
         ?MatrixRoom $room, array $rows, bool $truncated, string $record, ?string $tokenUrl = null, bool $canJoin = true): Response
     {
@@ -257,6 +266,9 @@ class InstitutionRoomController extends Controller
             'recordHref' => $record,
             'roomHref' => $roomHref, 'messagesHref' => $roomHref.'/messages',
             'rosterUrl' => $roomHref.'/participants',
+            // Setup flow 19 and 20 (W-0784, W-0785): the guest host panel of this room, and the walk-in
+            // button for a person with no account when the owner allows it (G11).
+            'guestCall' => self::guestCallProps($variant, $entityId, $request->user() !== null, $tokenUrl !== null),
         ]);
     }
 }

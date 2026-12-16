@@ -12,6 +12,8 @@ import AgendaStrip from '@/Components/Legislature/AgendaStrip.vue';
 import VoteTally from '@/Components/Legislature/VoteTally.vue';
 import CivicFloor from '@/Components/Civic/Room/CivicFloor.vue';
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
+// Setup flow 19 (W-0784): 'Invite a guest' for a person in the hearing.
+import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useLiveRoom } from '@/composables/useLiveRoom';
 import useAnnounce from '@/composables/useAnnounce';
@@ -37,7 +39,11 @@ const props = defineProps({
     record: { type: Array, default: () => [] },
     can: { type: Object, default: () => ({}) },
     urls: { type: Object, default: () => ({}) },
+    // Setup flow 19 and 20 (W-0784, W-0785): { kind, id, walkIn } — the guest host panel and the walk-in address (G11).
+    guestCall: { type: Object, default: null },
 });
+// Setup flow 19 (W-0784): a call guest with no account is a 'guest'; anyone else with no seat is a 'visitor'.
+const GUEST_IDENTITY = /^@guest-[a-z0-9]{12,40}:guest\.invalid$/;
 const page = usePage();
 const { t } = useI18n();
 const text = (key, fallback) => t('c_rooms.' + key, fallback);
@@ -54,7 +60,7 @@ const labelFor = (handle) => personLabel({ identity: handle, display_name: props
 const seating = computed(() => {
     const seats = props.presence.map((person) => ({ ...person, display_name: props.displayNames[person.handle] || person.display_name }));
     if (props.floorHolder && !seats.some((person) => person.handle === props.floorHolder)) {
-        seats.push({ handle: props.floorHolder, display_name: props.displayNames[props.floorHolder], role: 'guest' });
+        seats.push({ handle: props.floorHolder, display_name: props.displayNames[props.floorHolder], role: GUEST_IDENTITY.test(props.floorHolder) ? 'guest' : 'visitor' });
     }
     return seats;
 });
@@ -111,6 +117,7 @@ function toggleHand() {
             :pseudonym="voice.myMxid" :subject-user-id="voice.myUserId"
             :variant="variant" :roster="seating" :floor-holder="floorHolder" :display-names="displayNames" />
         <CivicFloor v-else :variant="variant" :roster="seating" :floor-holder="floorHolder" />
+        <GuestHostPanel v-if="voice.enabled && voice.myUserId && guestCall" :kind="guestCall.kind" :id="guestCall.id" />
 
         <div class="room-panels">
             <div class="stack">
@@ -157,6 +164,11 @@ function toggleHand() {
                 <Card as="section" :title="text('conversation_call', 'Conversation and call')">
                     <p v-if="voice.enabled && voice.myUserId" class="gloss">{{ text('hearing_call_hint', 'Join the hearing’s call above. Your camera or avatar appears in your assigned position. Use the halls for the jurisdiction’s wider conversation.') }}</p>
                     <p v-else-if="voice.enabled" class="gloss">{{ text('sign_in_call', 'Sign in to join the hearing’s call. The seating and public record remain open to visitors.') }}</p>
+                    <!-- Setup flow 20 (W-0785, G11): with the owner's switch on, a person with no account walks in as a guest. -->
+                    <div v-if="voice.enabled && !voice.myUserId && guestCall?.walkIn" class="cluster">
+                        <Link :href="guestCall.walkIn" class="btn btn--primary btn--sm">{{ t('c_guestcall.walk_in') }}</Link>
+                        <Link href="/login" class="btn btn--secondary btn--sm">{{ t('c_guestcall.sign_in') }}</Link>
+                    </div>
                     <p v-else class="gloss">{{ text('call_not_ready', 'The hearing’s call is not available yet. You can follow the floor and speaking queue here.') }}</p>
                     <Link v-if="urls.commons" :href="urls.commons" class="btn btn--secondary btn--sm">{{ text('open_halls', 'Open the halls') }}</Link>
                     <p v-if="!chatAvailable" role="status">{{ text('messages_unavailable', 'Room messages are temporarily unavailable.') }}</p>

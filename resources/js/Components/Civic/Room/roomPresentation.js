@@ -7,6 +7,11 @@ export const ROOM_LAYOUTS = {
     commons: { title: 'Meeting room', zones: [['floor', 'Conversation circle']] },
 };
 
+/** Setup flow 19 (W-0784): true for the call identity of a guest with no account. Any other person with no office is a visitor. */
+export function isGuestIdentity(identity) {
+    return typeof identity === 'string' && /^@guest-[a-z0-9]{12,40}:guest\.invalid$/.test(identity);
+}
+
 export function roomKind(variant) {
     if (['chamber', 'session', 'legislature'].includes(variant)) return 'legislature';
     if (['case', 'judiciary', 'court'].includes(variant)) return 'court';
@@ -72,14 +77,14 @@ export function roomSeating({ variant = 'commons', roster = [], participants = [
             videoTrack: participant.videoTrack, screenTrack: participant.screenTrack,
             screenAudioTrack: participant.screenAudioTrack,
             display_name: seat?.display_name || participant.display_name || participant.displayName,
-            role: seat?.role ?? 'guest',
+            role: seat?.role ?? (participant.guest || isGuestIdentity(participant.identity) ? 'guest' : 'visitor'),
         });
     });
     if (floorHolder && !people.has(floorHolder)) {
-        people.set(floorHolder, { identity: floorHolder, role: 'guest', inCall: false });
+        people.set(floorHolder, { identity: floorHolder, role: isGuestIdentity(floorHolder) ? 'guest' : 'visitor', inCall: false });
     }
     if (kind === 'court' && activeWitness && !people.has(activeWitness)) {
-        people.set(activeWitness, { identity: activeWitness, role: 'guest', inCall: false });
+        people.set(activeWitness, { identity: activeWitness, role: isGuestIdentity(activeWitness) ? 'guest' : 'visitor', inCall: false });
     }
     return ROOM_LAYOUTS[kind].zones.map(([id, label]) => ({
         id, label, people: [...people.values()]

@@ -73,10 +73,16 @@ class RoomParticipantRoster
         }
         $names = $users === [] ? [] : $this->names->forUsers($users);
         $byHandle = $identities->keyBy('matrix_user_id');
-        return array_map(static function (string $handle) use ($byHandle, $names, $roles): array {
+        // Setup flow 19 (W-0784, step G9): 'guest' is a call guest with no account, from the seat table of
+        // THIS room. A signed-in person with no office here is a 'visitor'.
+        $guests = $this->names->guestSeats($handles, $institution->getKey());
+        return array_map(static function (string $handle) use ($byHandle, $names, $roles, $guests): array {
+            if (isset($guests[$handle])) {
+                return ['handle' => $handle, 'display_name' => $guests[$handle], 'role' => 'guest', 'seat' => null];
+            }
             $user = (string) ($byHandle->get($handle)?->user_id ?? '');
             return ['handle' => $handle, 'display_name' => $names[$user] ?? null,
-                ...($roles[$user] ?? ['role' => 'guest', 'seat' => null])];
+                ...($roles[$user] ?? ['role' => 'visitor', 'seat' => null])];
         }, $handles);
     }
 }

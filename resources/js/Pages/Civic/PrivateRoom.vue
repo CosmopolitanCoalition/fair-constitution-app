@@ -20,6 +20,8 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import CallChatLayout from '@/Components/Civic/Room/CallChatLayout.vue';
 import InviteButton from '@/Components/Invite/InviteButton.vue';
+// Setup flow 19 (W-0784): 'Invite a guest' for a member of the room.
+import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
 // Lane qr-short-links (W-0702): the room's own short address as a QR code, to open it on another device.
 import QrCode from '@/Components/Sharing/QrCode.vue';
 import Card from '@/Components/Ui/Card.vue';
@@ -43,12 +45,20 @@ const props = defineProps({
     members: { type: Array, default: () => [] },
     myMxid: { type: String, default: null },
     myUserId: { type: String, default: null },
+    // W-0777: the room address from the stable box address (App\Services\Node\BoxAddress), never localhost when a better one is known.
+    roomAddress: { type: String, default: null },
+    roomAddressNote: { type: String, default: null },
+    // Setup flow 19 (W-0784): { kind: 'private', id } — the guest host panel.
+    guestCall: { type: Object, default: null },
 });
 
-// Lane qr-short-links: the full address of this room. It opens for members only.
-const roomAddress = computed(() => (typeof window !== 'undefined' && props.room?.href ? window.location.origin + props.room.href : ''));
+// Lane qr-short-links: the full address of this room. It opens for members only. W-0777: the server builds it
+// from the stable box address, so a page opened at localhost never hands out a localhost QR code.
+const qrAddress = computed(() => props.roomAddress || '');
 
 const page = usePage();
+// The S7.4a step opens the room with ?guests=1: the guest panel starts open.
+const guestsOpen = computed(() => typeof page.url === 'string' && /[?&]guests=1\b/.test(page.url));
 const flashStatus = computed(() => page.props.flash?.status ?? null);
 
 // A group (more than two people) shows each other speaker's handle above their bubble; a two-person
@@ -138,11 +148,13 @@ useLiveRoom({
                     <InviteButton :spec="{ kind: 'space', space_id: room.id }" :label="t('c_civic.private_room.invite_friend', 'Invite a friend')" />
                     <details v-if="room.href" class="room-qr">
                         <summary>{{ t('c_personal.qrl_room_summary') }}</summary>
-                        <QrCode :value="roomAddress" :label="t('c_personal.qrl_room_label')" />
+                        <QrCode v-if="qrAddress" :value="qrAddress" :label="t('c_personal.qrl_room_label')" />
                     </details>
                     <Btn v-if="!room.is_owner" variant="ghost" size="sm" @click="leave">{{ t('c_civic.private_room.leave', 'Leave') }}</Btn>
                 </div>
             </div>
+
+            <GuestHostPanel v-if="guestCall && roomId" :kind="guestCall.kind" :id="guestCall.id" :start-open="guestsOpen" />
 
             <CallChatLayout :room="roomId">
             <template #call>

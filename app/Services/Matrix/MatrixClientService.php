@@ -189,6 +189,20 @@ class MatrixClientService
         $join->throw();
     }
 
+    /**
+     * Setup flow 19 (W-0784): a call guest's chat line. A guest has no Matrix identity (a
+     * matrix_identities row needs a user), so the box's own sender posts it with the guest name in
+     * the text and a guest mark in the content. The caller checked the admitted seat and its room.
+     */
+    public function sendGuestMessage(string $roomId, string $publicName, string $body): array
+    {
+        return $this->sendMessage($roomId, [
+            'msgtype' => 'm.text',
+            'body' => $publicName.': '.$body,
+            'org.statecraft.guest' => ['name' => $publicName],
+        ]);
+    }
+
     /** Removes a member from a room, as the appservice. Used when a person blocks the other person of a conversation. */
     public function kick(string $roomId, string $mxid, string $reason): array
     {

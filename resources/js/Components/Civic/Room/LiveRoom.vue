@@ -26,7 +26,8 @@ const props = defineProps({
     room: { type: String, required: true }, // the call room (the commons/halls room id, or a private room id)
     pseudonym: { type: String, required: true }, // the player's OWN @u-<handle>
     subjectUserId: { type: String, required: true }, // the player's OWN user id
-    // How the call asks for its token: 'commons' (device-signed default), 'private' (member-gated) or 'url'
+    // How the call asks for its token: 'commons' (device-signed default), 'private' (member-gated), 'url'
+    // or 'guest' (a call guest with no account: the session's one seat, W-0784)
     // (a page-supplied endpoint). A descriptor, not a function, so the call can be rejoined after a reload.
     callMode: { type: String, default: null },
     tokenUrl: { type: String, default: null },
@@ -90,6 +91,7 @@ const ERROR_COPY = {
     sfu_connect_failed: 'Couldn’t connect to the voice server.',
     room_not_accessible: 'This call is not available through this public room.',
     room_disconnected: 'The call disconnected. You can join again.',
+    publish_not_allowed: 'This needs an account.',
     mic_permission_denied: 'Microphone access was denied. Allow microphone access in your browser to speak; you can keep listening.',
     mic_unavailable: 'No microphone is available. Connect one to speak; you can keep listening.',
     mic_in_use: 'The microphone could not start. Check whether another app is using it; you can keep listening.',
@@ -145,6 +147,7 @@ async function onJoin() {
             :audio-blocked="audioBlocked"
             :devices="devices"
             :selected-devices="selectedDevices"
+            :screen-allowed="callMode !== 'guest'"
             @join="onJoin"
             @leave="leave"
             @toggle-mic="toggleMic"
@@ -155,7 +158,7 @@ async function onJoin() {
         />
 
         <BroadcastPanel
-            v-if="callMode !== 'url'"
+            v-if="callMode !== 'url' && callMode !== 'guest'"
             :room="room"
             :jurisdiction-id="(callMode ?? (tokenRequester ? 'private' : 'commons')) === 'commons' ? jurisdictionId : null"
             :title="title"

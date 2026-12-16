@@ -77,7 +77,28 @@ const iHoldLease = () => readLease()?.tab === tabId;
 const leaseFree = () => { const l = readLease(); return !l || l.tab === tabId || Date.now() - l.ts > LEASE_STALE_MS; };
 const takeLease = () => { if (hasStorage()) writeJson(LEASE, { tab: tabId, ts: Date.now() }); };
 
+/**
+ * Setup flow 19 (W-0784): a call guest has no account. The guest pass comes from the session's one
+ * seat (POST /guest-call/token): one room, 15 minutes, asked again on every join. A pass the host
+ * refused, removed or ended is final: the call is not retried.
+ */
+export const GUEST_TOKEN_URL = '/guest-call/token';
+
+function guestRequester() {
+    return async () => {
+        const response = await csrfFetch(GUEST_TOKEN_URL, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: '{}' });
+        if (response.status === 503) {
+            const e = new Error('voice_unavailable');
+            e.response = { status: 503 };
+            throw e;
+        }
+        if (!response.ok) throw Object.assign(new Error('room_not_accessible'), { response: { status: response.status, data: { error: 'room_not_accessible' } } });
+        return response.json();
+    };
+}
+
 function requesterFor(descriptor) {
+    if (descriptor.mode === 'guest') return guestRequester();
     if (descriptor.mode === 'private') return ({ room }) => requestPrivateVoiceToken({ room });
     if (descriptor.mode === 'url' && descriptor.tokenUrl) {
         return async () => {
@@ -107,12 +128,14 @@ function persist() {
 }
 
 function putCall(call) {
+    // A call guest has no account, so there is no server copy of the call to keep.
+    if (call?.descriptor?.mode === 'guest' || (call === null && session.value?.mode === 'guest')) return;
     csrfFetch('/messenger/state', { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ call }) }).catch(() => {});
 }
 
-function forget() {
+function forget(mode = null) {
     if (hasStorage()) { try { localStorage.removeItem(STORE); } catch { /* ignore */ } }
-    putCall(null);
+    if (mode !== 'guest') putCall(null);
 }
 
 function startBeat() {
@@ -232,9 +255,10 @@ async function startCall(descriptor) {
 /** The person pressed Leave. */
 async function endCall() {
     clearRetry(); stopBeat();
+    const mode = session.value?.mode ?? null;
     session.value = null; phase.value = 'idle'; recovering.value = false; shareLost.value = false; rejoining = false;
     media = { mic: false, cam: false, screen: false };
-    forget();
+    forget(mode);
     if (hasStorage()) { try { localStorage.removeItem(LEASE); } catch { /* ignore */ } }
     await voice.leave();
 }
