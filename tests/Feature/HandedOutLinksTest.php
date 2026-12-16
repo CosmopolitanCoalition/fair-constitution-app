@@ -129,8 +129,8 @@ class HandedOutLinksTest extends TestCase
             $this->assertNull($made['note'], $root);
         }
 
-        // No link is built from a Host header while a saved address exists.
-        $made = $this->actingAs($a)->withHeaders(['Host' => 'evil.example.com'])->postJson('/invites', ['kind' => 'proceeding', 'path' => '/bills/two'])->assertOk()->json();
+        // No link is built from the Host of the request while a saved address exists.
+        $made = $this->actingAs($a)->postJson('http://evil.example.com/invites', ['kind' => 'proceeding', 'path' => '/bills/two'])->assertOk()->json();
         $this->assertStringStartsWith('https://home.example.org/i/', $made['url']);
     }
 
