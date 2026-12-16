@@ -88,3 +88,63 @@ test('Register starts the languages from the session language', () => {
     assert.doesNotMatch(register, /languages: \['en'\]/);
     assert.match(register, /locale\.value/);
 });
+
+/* Wave V2 (W-0773): 'Add a passkey now' belongs to an account. The page mounts headless with stub
+ * modules; the account part shows the passkey line only when a person is signed in. */
+async function mountPage(props) {
+    const vm = await import('node:vm');
+    const Vue = await import('vue');
+    const { descriptor } = parse(read(PAGE), { filename: PAGE });
+    const context = vm.createContext({ console });
+    const mod = new vm.SourceTextModule(compileScript(descriptor, { id: 'firstrun', inlineTemplate: true }).content, { context });
+    const Link = { props: ['href'], setup: (p, { slots }) => () => Vue.h('a', { href: p.href }, slots.default?.()) };
+    await mod.link((name) => {
+        const values = name === 'vue' ? Vue
+            : name === 'vue-i18n' ? { useI18n: () => ({ t: (key) => key }) }
+            : name === '@inertiajs/vue3' ? { Link, router: { visit() {} } }
+            : name === '@/composables/useSetupSubmit' ? { useSetupSubmit: () => ({ busy: Vue.ref(false), error: Vue.ref(null), errors: Vue.ref({}), send: async () => ({ ok: true }) }) }
+            : name === '@/composables/useLocaleFormat' ? { useLocaleFormat: () => ({ number: (n) => String(n) }) }
+            : name === '@/lib/ownerGuide.js' ? { OWNER_GUIDE_HREF: '/guide' }
+            : { default: { setup: () => () => Vue.h('div') } };
+        return new vm.SyntheticModule(Object.keys(values), function () {
+            for (const [k, v] of Object.entries(values)) this.setExport(k, v);
+        }, { context });
+    });
+    await mod.evaluate();
+    const nodes = [];
+    const el = (tag, text = '') => Vue.markRaw({ tag, text, children: [], parent: null, props: {}, addEventListener() {}, removeEventListener() {} });
+    const renderer = Vue.createRenderer({
+        createElement: el, createText: (t) => el('#text', t), createComment: (t) => el('#comment', t),
+        insert(child, parent, anchor) {
+            child.parent = parent;
+            const at = anchor ? parent.children.indexOf(anchor) : -1;
+            if (at >= 0) parent.children.splice(at, 0, child); else parent.children.push(child);
+        },
+        remove(child) { if (child.parent) child.parent.children.splice(child.parent.children.indexOf(child), 1); },
+        patchProp(node, key, old, value) { node.props[key] = value; },
+        setText: (node, t) => { node.text = t; }, setElementText: (node, t) => { node.text = t; node.children = []; },
+        parentNode: (node) => node.parent, nextSibling: (node) => node.parent?.children[node.parent.children.indexOf(node) + 1] ?? null,
+    });
+    const root = el('root');
+    const app = renderer.createApp(mod.namespace.default, props);
+    app.mount(root);
+    await Vue.nextTick();
+    const text = (node) => (node.text || '') + node.children.map(text).join(' ');
+    nodes.push(text(root));
+    app.unmount();
+    return nodes[0];
+}
+
+test('the passkey line shows only when a person is signed in', async () => {
+    const setup = { mode: 'real', part: 'account', context: { secure: true }, back_url: null, next_url: null };
+    const before = await mountPage({ setup, has_owner: false, owner: null, node_name: 'home' });
+    assert.match(before, /c_personal\.fno_owner_intro/, 'the account form shows');
+    assert.doesNotMatch(before, /frs_passkey_add|frs_passkey_later/, 'no passkey line before any account exists');
+
+    const signedIn = await mountPage({ setup, has_owner: true, owner: { name: 'Olive', email: 'o@example.test', timezone: 'UTC' }, node_name: 'Home' });
+    assert.match(signedIn, /c_personal\.frs_passkey_add/);
+
+    const plain = await mountPage({ setup: { ...setup, context: { secure: false } }, has_owner: true, owner: { name: 'Olive', email: '', timezone: 'UTC' }, node_name: 'Home' });
+    assert.match(plain, /c_personal\.frs_passkey_later/);
+    assert.doesNotMatch(plain, /frs_passkey_add/);
+});

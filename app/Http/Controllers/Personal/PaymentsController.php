@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Credentials\AssetOwners;
+use App\Services\Economy\OrgMoneyTiles;
+use App\Services\Economy\WalletState;
 use App\Services\Payments\Money;
 use App\Services\Payments\PaymentAccounts;
 use App\Services\Payments\PaymentButtons;
 use App\Services\Payments\PaymentHandles;
 use App\Services\Payments\Providers\PaymentProviders;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 /**
@@ -31,12 +35,49 @@ class PaymentsController extends Controller
 
     public function show(Request $r)
     {
+        return Inertia::render('Personal/Payments', $this->pageProps($r));
+    }
+
+    /** The props of the Payments page. Setup step S8.4a (W-0787) shows the same page with these props. */
+    public function pageProps(Request $r): array
+    {
         $user = $r->user();
 
-        return Inertia::render('Personal/Payments', [
+        return [
             'holders' => $this->owners->managed($user, \App\Services\Credentials\AssetOwners::TYPES, 'spending'), // household-rules lane (W-0719)
             'view' => $this->view($r, 'user', (string) $user->id),
-        ]);
+        ];
+    }
+
+    /** Setup flow S8.4a (W-0787): the state of the person's community wallet, with the days left. */
+    public function wallet(Request $r): JsonResponse
+    {
+        return response()->json(app(WalletState::class)->read($r->user()));
+    }
+
+    /** Setup flow S8.4a (W-0787): the Finish card of an organization, with its money tiles. */
+    public function orgMoney(Request $r, string $organization): JsonResponse
+    {
+        $this->organization($r, $organization);
+
+        return response()->json(app(OrgMoneyTiles::class)->card($organization));
+    }
+
+    /** Setup flow S2.7 (W-0787): what the organization will do with money. */
+    public function orgMoneyChoose(Request $r, string $organization): JsonResponse
+    {
+        $this->organization($r, $organization);
+        $d = $r->validate(['tiles' => 'present|array|max:'.count(OrgMoneyTiles::TILES), 'tiles.*' => 'string|in:'.implode(',', OrgMoneyTiles::TILES)]);
+        $tiles = app(OrgMoneyTiles::class);
+        abort_unless($tiles->choose($organization, $d['tiles'], (string) $r->user()->id), 503, __('This box cannot store the choice yet. Run the database update first.'));
+
+        return response()->json($tiles->card($organization));
+    }
+
+    /** A person who does not manage the organization is refused. */
+    private function organization(Request $r, string $organization): void
+    {
+        abort_unless(Str::isUuid($organization) && $this->owners->manages($r->user(), 'organization', strtolower($organization), 'spending'), 403, __('You do not manage this organization.'));
     }
 
     public function read(Request $r)
