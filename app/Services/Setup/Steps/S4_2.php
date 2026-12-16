@@ -47,7 +47,18 @@ class S4_2 extends BaseStepPage
         return DisplaySession::operator($request);
     }
 
+    /** The props of the page. The part rides with them until setupSteps.json names it (lane core). */
     public function props(Request $request, array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepProps($request, $ctx);
+    }
+
+    public function sample(array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepSample($ctx);
+    }
+
+    private function stepProps(Request $request, array $ctx): array
     {
         $record = (array) (S3_4::answers()['map_background'] ?? []);
         $atlas = app(AtlasSettings::class);
@@ -62,7 +73,7 @@ class S4_2 extends BaseStepPage
         ];
     }
 
-    public function sample(array $ctx): array
+    private function stepSample(array $ctx): array
     {
         return ['choice' => null, 'size' => null, 'web_url' => null, 'attribution' => null, 'sizes' => self::SIZES];
     }

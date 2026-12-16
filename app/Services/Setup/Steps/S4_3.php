@@ -41,12 +41,23 @@ class S4_3 extends BaseStepPage
         return DisplaySession::operator($request);
     }
 
+    /** The props of the page. The part rides with them until setupSteps.json names it (lane core). */
     public function props(Request $request, array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepProps($request, $ctx);
+    }
+
+    public function sample(array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepSample($ctx);
+    }
+
+    private function stepProps(Request $request, array $ctx): array
     {
         return ['downloads' => self::downloadsState($request->user())];
     }
 
-    public function sample(array $ctx): array
+    private function stepSample(array $ctx): array
     {
         // The rehearsal gives the card its sample clock (design R5); no state is read here.
         return ['downloads' => null];

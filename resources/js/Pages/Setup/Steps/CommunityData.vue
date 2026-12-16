@@ -29,6 +29,8 @@ defineOptions({
 const props = defineProps({
     // App\Support\SetupRun::props: mode, step, part, save_url, next_url, back_url, context, locked.
     setup: { type: Object, required: true },
+    // The part also rides with the handler props, for a step list that does not name it yet.
+    part: { type: String, default: null },
     choice: { type: String, default: null },
     // S3.4
     linked: { type: Array, default: () => [] },
@@ -55,7 +57,7 @@ const props = defineProps({
     library_present: { type: Boolean, default: false },
 })
 
-const part = computed(() => props.setup?.part || 'where')
+const part = computed(() => props.setup?.part || props.part || 'where')
 const rehearsal = computed(() => props.setup?.mode === 'rehearsal')
 const { busy, error, errors, send } = useSetupSubmit(() => props.setup, t)
 

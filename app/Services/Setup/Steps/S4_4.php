@@ -47,7 +47,18 @@ class S4_4 extends BaseStepPage
         return true;
     }
 
+    /** The props of the page. The part rides with them until setupSteps.json names it (lane core). */
     public function props(Request $request, array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepProps($request, $ctx);
+    }
+
+    public function sample(array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepSample($ctx);
+    }
+
+    private function stepProps(Request $request, array $ctx): array
     {
         return [
             'choice' => S3_4::answers()['films']['choice'] ?? null,
@@ -56,7 +67,7 @@ class S4_4 extends BaseStepPage
         ];
     }
 
-    public function sample(array $ctx): array
+    private function stepSample(array $ctx): array
     {
         return ['choice' => null, 'films' => null, 'library_present' => false];
     }

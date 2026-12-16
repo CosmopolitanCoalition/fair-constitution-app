@@ -55,7 +55,18 @@ class S3_4 extends BaseStepPage
         return true;
     }
 
+    /** The props of the page. The part rides with them until setupSteps.json names it (lane core). */
     public function props(Request $request, array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepProps($request, $ctx);
+    }
+
+    public function sample(array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepSample($ctx);
+    }
+
+    private function stepProps(Request $request, array $ctx): array
     {
         $linked = self::linkedBoxes($request->user());
         $room = rescue(fn () => self::roomForCommunity(app(FirstRunCheck::class)->report()), null, false);
@@ -68,7 +79,7 @@ class S3_4 extends BaseStepPage
         ];
     }
 
-    public function sample(array $ctx): array
+    private function stepSample(array $ctx): array
     {
         return [
             'choice' => null,

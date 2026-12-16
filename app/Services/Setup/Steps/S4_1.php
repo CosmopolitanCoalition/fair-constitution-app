@@ -71,7 +71,18 @@ class S4_1 extends BaseStepPage
         return true;
     }
 
+    /** The props of the page. The part rides with them until setupSteps.json names it (lane core). */
     public function props(Request $request, array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepProps($request, $ctx);
+    }
+
+    public function sample(array $ctx): array
+    {
+        return ['part' => $this->part()] + $this->stepSample($ctx);
+    }
+
+    private function stepProps(Request $request, array $ctx): array
     {
         $record = (array) (S3_4::answers()['community_data'] ?? []);
         $state = S4_3::downloadsState($request->user());
@@ -84,7 +95,7 @@ class S4_1 extends BaseStepPage
         return $this->shape($record, $state['here'] ?? null, $baseline, $latest, $linked, $room, $state, false);
     }
 
-    public function sample(array $ctx): array
+    private function stepSample(array $ctx): array
     {
         $gib = 1073741824;
 

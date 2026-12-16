@@ -954,10 +954,11 @@ class SetupController extends Controller
             if ($root !== null) {
                 $this->writeConstitutionalSettings($root->id, $defaults);
                 $settings->pending_constitutional_defaults = null;
+                $recorded[] = 1;
             } elseif (! is_array($settings->pending_constitutional_defaults)) {
                 $settings->pending_constitutional_defaults = $defaults;
+                $recorded[] = 1;
             }
-            $recorded[] = 1;
         }
         $settings->setup_step_completed = max((int) $settings->setup_step_completed, 2);
         $settings->save();

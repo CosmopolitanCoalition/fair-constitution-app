@@ -176,7 +176,8 @@ class SetupStage4StepsTest extends TestCase
             $this->assertSame('Setup/Steps/CommunityData', $handler->component());
             $this->assertSame($part, $handler->part());
             // The rehearsal props read no database: the shape is the same as the real props.
-            $this->assertIsArray($handler->sample(['box_kind' => 'full', 'light' => false]));
+            $sample = $handler->sample(['box_kind' => 'full', 'light' => false]);
+            $this->assertSame($part, $sample['part']);
         }
     }
 
@@ -196,7 +197,7 @@ class SetupStage4StepsTest extends TestCase
 
         $this->postJson('/api/setup/step/S3.4', ['community_tools' => 'elsewhere'])->assertStatus(422);
         $this->get('/setup/walk/S3.4')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Steps/CommunityData')
-            ->where('setup.part', 'where')->where('choice', 'host'));
+            ->where('part', 'where')->where('choice', 'host'));
     }
 
     public function test_not_now_on_the_community_data_records_nothing_else(): void
@@ -315,7 +316,7 @@ class SetupStage4StepsTest extends TestCase
         $handler = SetupSteps::handler('S4.3');
         $this->assertSame('not_started', $handler->probe(null));
         $this->get('/setup/walk/S4.3')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Steps/CommunityData')
-            ->where('setup.part', 'downloads')->has('downloads.requests'));
+            ->where('part', 'downloads')->has('downloads.requests'));
         $this->postJson('/api/setup/step/S4.3')->assertOk();
         $this->assertSame('done', $handler->probe(null));
     }
