@@ -936,12 +936,16 @@ seed_node_config() {
   done
   [ -f scripts/ops/seed_node_config.py ] || return 0
   if command -v python3 >/dev/null 2>&1 && command -v openssl >/dev/null 2>&1; then
-    python3 scripts/ops/seed_node_config.py --root . | sed 's/^/      /' || say "      The chat config files were not made. Chat and calls stay off until:  python3 scripts/ops/seed_node_config.py"
+    python3 scripts/ops/seed_node_config.py --root . | tee .seed_node_config.out | sed 's/^/      /' || say "      The chat config files were not made. Chat and calls stay off until:  python3 scripts/ops/seed_node_config.py"
   else
     say "      python3 or openssl is missing. Chat and calls stay off until both are installed and this runs again."
   fi
 }
 seed_node_config
+# A service that was created while a file was absent holds the wrong mount. It is made again.
+SEEDED_CONFIG=0
+if grep -q '^wrote ' .seed_node_config.out 2>/dev/null; then SEEDED_CONFIG=1; fi
+rm -f .seed_node_config.out
 
 # -- 5. Start the app --------------------------------------------------------
 say "[5/5] Starting the app. The FIRST run downloads and builds everything (10-30 minutes); later starts take seconds..."
@@ -951,6 +955,9 @@ if ! docker compose up -d; then
   say "The first start reported a problem - giving it one more push (this is usually enough)..."
   sleep 20
   docker compose up -d || fail "The app containers had trouble starting. This script is safe to run again and resumes where it left off - try that first. If it keeps failing, run:  docker compose logs app --tail 50   in this folder and report what it says."
+fi
+if [ "$SEEDED_CONFIG" = "1" ] && docker compose ps -a --services 2>/dev/null | grep -qx matrix; then
+  docker compose up -d --force-recreate matrix mas >/dev/null 2>&1 || say "  The chat services did not start. The rest of the app is not affected."
 fi
 build_interface
 
