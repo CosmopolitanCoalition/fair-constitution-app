@@ -191,7 +191,7 @@ say "[1/5] Checking Docker..."
 install_docker_apt() {
   [ "$(uname -s)" = "Linux" ] || return 1
   command -v apt-get >/dev/null 2>&1 || return 1
-  system_change_ok "Docker is not installed. Install it now from this system's own package source (docker.io, docker-compose, docker-buildx, git, curl)?" || return 1
+  system_change_ok "Docker is not installed. Install it now from this system's own package source (docker.io, docker-compose, docker-buildx, git, curl, openssl, python3)?" || return 1
   local SUDO=""
   if [ "$(id -u)" != "0" ]; then
     command -v sudo >/dev/null 2>&1 || { say "      sudo is missing. Run this once as root, or install sudo."; return 1; }
@@ -199,7 +199,7 @@ install_docker_apt() {
   fi
   say "      Installing Docker from the system package source (a few minutes)..."
   $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq || return 1
-  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose docker-buildx git curl ca-certificates || return 1
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose docker-buildx git curl ca-certificates openssl python3 || return 1
   $SUDO systemctl enable --now docker >/dev/null 2>&1 || true
   if [ "$(id -u)" != "0" ]; then $SUDO usermod -aG docker "$(id -un)" || true; fi
   return 0
@@ -924,6 +924,25 @@ build_interface() {
   fail "The interface build failed under a ${build_mb}m cap. Nothing else changed. Fix, then run:  MEM_VITE=${build_mb}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=${heap_mb} vite npm run build"
 }
 
+# The chat, sign-in and call services read five config files that hold secrets, so the code
+# does not carry them. scripts/ops/seed_node_config.py renders each missing one from its
+# template with values chosen on this box. Found 2026-12-16 on the first blank machine:
+# with the files absent Docker made empty folders in their place and the two services
+# restarted without end. An empty folder at a file path is removed first.
+seed_node_config() {
+  local f
+  for f in docker/livekit/livekit.yaml docker/matrix/appservice/registration.yaml docker/matrix/conf.d/10-cga.yaml docker/matrix/conf.d/20-mas.yaml docker/matrix/mas/config.yaml; do
+    if [ -d "$f" ]; then rmdir "$f" 2>/dev/null || sudo -n rmdir "$f" 2>/dev/null || say "      $f is a folder and could not be removed. Remove it, then run this again."; fi
+  done
+  [ -f scripts/ops/seed_node_config.py ] || return 0
+  if command -v python3 >/dev/null 2>&1 && command -v openssl >/dev/null 2>&1; then
+    python3 scripts/ops/seed_node_config.py --root . | sed 's/^/      /' || say "      The chat config files were not made. Chat and calls stay off until:  python3 scripts/ops/seed_node_config.py"
+  else
+    say "      python3 or openssl is missing. Chat and calls stay off until both are installed and this runs again."
+  fi
+}
+seed_node_config
+
 # -- 5. Start the app --------------------------------------------------------
 say "[5/5] Starting the app. The FIRST run downloads and builds everything (10-30 minutes); later starts take seconds..."
 if ! docker compose up -d; then
@@ -940,7 +959,15 @@ build_interface
 # update branch below migrates, but a first install never did). The app
 # container composer-installs on first boot (minutes); wait for its DONE
 # stamp (vendor/.installed-hash) before migrating.
-if [ "$JUST_DOWNLOADED" = "1" ] || [ "$FIRST_RUN" = "1" ]; then
+# A first run that stopped before this point (found 2026-12-16: the interface build failed)
+# left a box with no schema, and the next run skipped the load. The schema is now loaded
+# whenever the database has no migrations table.
+NEED_SCHEMA=0
+if [ "$JUST_DOWNLOADED" = "1" ] || [ "$FIRST_RUN" = "1" ]; then NEED_SCHEMA=1
+elif [ "$(docker compose exec -T postgres psql -U "$(get_env DB_USERNAME)" -d "$(get_env DB_DATABASE)" -tAc "select to_regclass('public.migrations') is null" 2>/dev/null | tr -d '[:space:]')" = "t" ]; then NEED_SCHEMA=1
+fi
+if [ "$NEED_SCHEMA" = "1" ]; then
+  FIRST_RUN=1
   say "Loading the database schema (waits for the first-boot dependency install)..."
   i=0
   while [ "$i" -lt 240 ]; do
@@ -951,6 +978,13 @@ if [ "$JUST_DOWNLOADED" = "1" ] || [ "$FIRST_RUN" = "1" ]; then
     sleep 15
     docker compose exec -T app php artisan migrate --force || say "  Schema load failed - run:  docker compose exec app php artisan migrate --force   once the app is up."
   fi
+  # A new node needs its clock registry (the scheduler reads it) and its own identity for
+  # links to other nodes. Both commands change nothing on a node that already has them.
+  say "Setting up the clocks and this node's identity..."
+  docker compose exec -T app php artisan config:cache >/dev/null 2>&1 || true
+  docker compose exec -T app php artisan db:seed --class=ClockRegistrySeeder --force >/dev/null 2>&1 || say "  The clock registry was not seeded - run:  docker compose exec app php artisan db:seed --class=ClockRegistrySeeder --force"
+  docker compose exec -T app php artisan federation:init >/dev/null 2>&1 || say "  The node identity was not made - run:  docker compose exec app php artisan federation:init"
+  docker compose up -d matrix mas >/dev/null 2>&1 || true
 fi
 
 # Apply a downloaded update inside the running app: database migrations, a
