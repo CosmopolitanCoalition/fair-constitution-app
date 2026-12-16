@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use App\Services\Satellite\NodeKind;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Setup flow wave V1 (W-0766): the context the setup flow reads.
+ *
+ * The same keys everywhere (PHP, the page prop setup.context, resources/js/lib/setupFlow.js):
+ *   variant    one of VARIANTS
+ *   box_kind   'full' or 'satellite'
+ *   light      true on a light install
+ *   online     false on a box with no internet
+ *   secure     true when the page is at a secure address
+ *   model_key  true when an assistant model key exists
+ *   device     one of DEVICES, or null (any)
+ *   role       'owner', 'head', 'person', 'child', 'house_guest' or 'guest'
+ *   operator   true for the box owner signed in fully
+ *   rehearsal  true in the rehearsal
+ * A step page reads these facts from its props only, never from the browser (W-0768).
+ */
+final class SetupContext
+{
+    public const VARIANTS = [
+        'owner_full', 'satellite', 'light', 'large_host', 'offline', 'invited', 'household_adult',
+        'child', 'house_guest', 'org_member', 'resident_public', 'call_guest', 'other_box',
+    ];
+
+    public const DEVICES = ['phone', 'tablet', 'desktop', 'tv', 'car'];
+
+    public const ROLES = ['owner', 'head', 'person', 'child', 'house_guest', 'guest'];
+
+    /** What each variant changes from the defaults. The same table as in setupFlow.js. */
+    private const VARIANT_CONTEXT = [
+        'owner_full' => ['role' => 'owner'],
+        'satellite' => ['role' => 'owner', 'box_kind' => 'satellite'],
+        'light' => ['role' => 'owner', 'light' => true],
+        'large_host' => ['role' => 'owner'],
+        'offline' => ['role' => 'owner', 'online' => false],
+        'invited' => ['role' => 'person'],
+        'household_adult' => ['role' => 'person'],
+        'child' => ['role' => 'child'],
+        'house_guest' => ['role' => 'house_guest'],
+        'org_member' => ['role' => 'person'],
+        'resident_public' => ['role' => 'person'],
+        'call_guest' => ['role' => 'guest'],
+        'other_box' => ['role' => 'person'],
+    ];
+
+    /** The hosts that count as a secure address for the browser. */
+    private const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1', '[::1]'];
+
+    /** The context of a variant. An unknown variant gives the first owner on a full box. */
+    public static function forVariant(string $variant): array
+    {
+        $name = array_key_exists($variant, self::VARIANT_CONTEXT) ? $variant : 'owner_full';
+        $ctx = array_merge([
+            'variant' => $name,
+            'box_kind' => NodeKind::FULL,
+            'light' => false,
+            'online' => true,
+            'secure' => false,
+            'model_key' => false,
+            'device' => null,
+            'role' => 'owner',
+            'operator' => false,
+            'rehearsal' => false,
+        ], self::VARIANT_CONTEXT[$name]);
+        $ctx['operator'] = $ctx['role'] === 'owner';
+
+        return $ctx;
+    }
+
+    /** The real context of a request on this box. */
+    public static function real(Request $request): array
+    {
+        $boxKind = NodeKind::current();
+        $light = LightInstall::lightProfile();
+        $operator = DisplaySession::operator($request);
+        if ($operator || ! self::anyUser()) {
+            $role = 'owner';
+        } elseif ($request->user() !== null) {
+            $role = 'person';
+        } else {
+            $role = 'guest';
+        }
+        $variant = match (true) {
+            $role === 'owner' && $boxKind === NodeKind::SATELLITE => 'satellite',
+            $role === 'owner' && $light => 'light',
+            $role === 'owner' => 'owner_full',
+            $role === 'guest' => 'call_guest',
+            default => 'invited',
+        };
+
+        return [
+            'variant' => $variant,
+            'box_kind' => $boxKind,
+            'light' => $light,
+            'online' => true,
+            'secure' => self::secure($request),
+            'model_key' => false,
+            'device' => null,
+            'role' => $role,
+            'operator' => $operator,
+            'rehearsal' => false,
+        ];
+    }
+
+    /**
+     * The rehearsal context from the query: variant, device, secure, model, online.
+     * secure, model and online read '1' or '0'. Values that are not known are left at the variant.
+     */
+    public static function rehearsal(Request $request): array
+    {
+        $ctx = self::forVariant((string) $request->query('variant', 'owner_full'));
+        $device = (string) $request->query('device', '');
+        if (in_array($device, self::DEVICES, true)) {
+            $ctx['device'] = $device;
+        }
+        foreach (['secure' => 'secure', 'model' => 'model_key', 'online' => 'online'] as $query => $key) {
+            $value = $request->query($query);
+            if (in_array($value, ['1', '0', 'true', 'false'], true)) {
+                $ctx[$key] = in_array($value, ['1', 'true'], true);
+            }
+        }
+        $ctx['rehearsal'] = true;
+
+        return $ctx;
+    }
+
+    /** True when the request is https, or its host is this machine (the browser treats both as secure). */
+    public static function secure(Request $request): bool
+    {
+        return $request->isSecure() || in_array(strtolower($request->getHost()), self::LOCAL_HOSTS, true);
+    }
+
+    private static function anyUser(): bool
+    {
+        try {
+            return Schema::hasTable('users') && User::query()->exists();
+        } catch (\Throwable) {
+            return true; // when the table cannot be read, nobody is the owner by default
+        }
+    }
+}

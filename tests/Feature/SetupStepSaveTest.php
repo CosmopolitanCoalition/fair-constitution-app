@@ -1,0 +1,261 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\BoundPageWork;
+use App\Http\Middleware\EnforceNodeKits;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\KeepCarLayout;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Http\Middleware\ScopeSharedDisplay;
+use App\Http\Middleware\ServeSiteHost;
+use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\SetupRehearsal;
+use App\Http\Middleware\ShortLinkAddress;
+use App\Http\Middleware\TrackSignedInSession;
+use App\Models\User;
+use App\Services\Setup\Steps\BaseStepPage;
+use App\Support\SetupRun;
+use App\Support\SetupSteps;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+/**
+ * A step handler for the tests. It counts its saves and writes one row on each save.
+ */
+class FakeSetupStep extends BaseStepPage
+{
+    public int $saves = 0;
+
+    public bool $allow = true;
+
+    public ?string $probeResult = null;
+
+    public function __construct(private readonly string $stepId = 'T1.1') {}
+
+    public function id(): string
+    {
+        return $this->stepId;
+    }
+
+    public function authorize(Request $request, array $ctx): bool
+    {
+        return $this->allow;
+    }
+
+    public function props(Request $request, array $ctx): array
+    {
+        return ['name' => null];
+    }
+
+    public function sample(array $ctx): array
+    {
+        return ['name' => 'Sam Rivera'];
+    }
+
+    public function rules(Request $request, array $ctx): array
+    {
+        return ['name' => ['required', 'string', 'max:40']];
+    }
+
+    public function save(Request $request, array $data, array $ctx): array
+    {
+        $this->saves++;
+        DB::table('setup_test_saves')->insert(['step' => $this->stepId, 'name' => $data['name']]);
+
+        return ['next' => '/setup/stage/T1.2', 'summary' => 'Name saved', 'reload' => false];
+    }
+
+    public function probe(?User $user): ?string
+    {
+        return $this->probeResult;
+    }
+}
+
+/**
+ * Setup flow wave V1 (W-0767, W-0768): the one real save address, and the rehearsal that saves
+ * nothing. Runs on the sqlite fixture connection with a step list of two test steps.
+ */
+class SetupStepSaveTest extends TestCase
+{
+    private FakeSetupStep $once;
+
+    private FakeSetupStep $plain;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Schema::dropIfExists('users');
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::dropIfExists('setup_test_saves');
+        Schema::create('setup_test_saves', function ($t) {
+            $t->increments('id');
+            $t->string('step');
+            $t->string('name');
+        });
+
+        config(['cga.setup_steps' => [
+            'stages' => ['T1'],
+            'variants' => ['owner_full'],
+            'devices' => ['phone', 'tablet', 'desktop', 'tv', 'car'],
+            'steps' => [
+                $this->row('T1.1', 'yes'),
+                $this->row('T1.2', 'once'),
+                $this->row('T1.3', 'yes'),
+            ],
+        ]]);
+        $this->plain = new FakeSetupStep('T1.1');
+        $this->once = new FakeSetupStep('T1.2');
+        $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'T1_1', $this->plain);
+        $this->app->instance(SetupSteps::HANDLER_NAMESPACE.'T1_2', $this->once);
+
+        $this->withoutVite();
+        $this->withoutMiddleware([
+            RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class, EnforceNodeKits::class,
+            TrackSignedInSession::class, ScopeSharedDisplay::class, KeepCarLayout::class, SetLocale::class, ServeSiteHost::class,
+            BoundPageWork::class, ShortLinkAddress::class,
+        ]);
+    }
+
+    private function row(string $id, string $repeat): array
+    {
+        return ['id' => $id, 'stage' => 'T1', 'kind' => 'required', 'asked' => ['box', 'person'], 'box_kinds' => ['full', 'satellite'],
+            'light' => true, 'devices' => ['phone', 'tablet', 'desktop', 'tv', 'car'], 'repeat' => $repeat, 'page' => null,
+            'terminal' => false, 'person' => null, 'choices' => 0];
+    }
+
+    private function person(bool $operator): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => 'Sam Rivera', 'email' => $id.'@example.org', 'password' => 'x',
+            'is_operator' => $operator, 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    public function test_a_step_with_no_handler_answers_404(): void
+    {
+        $this->postJson('/api/setup/step/T1.3', ['name' => 'Sam'])->assertNotFound();
+        $this->postJson('/api/setup/step/NO.1', ['name' => 'Sam'])->assertNotFound();
+        $this->assertSame(0, DB::table('setup_test_saves')->count());
+    }
+
+    public function test_a_refused_person_gets_403(): void
+    {
+        $this->plain->allow = false;
+        $this->postJson('/api/setup/step/T1.1', ['name' => 'Sam'])->assertForbidden();
+        $this->assertSame(0, $this->plain->saves);
+    }
+
+    public function test_wrong_answers_get_the_rule_messages(): void
+    {
+        $this->postJson('/api/setup/step/T1.1', ['name' => str_repeat('x', 41)])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['name']);
+        $this->postJson('/api/setup/step/T1.1', [])->assertStatus(422)->assertJsonValidationErrors(['name']);
+        $this->assertSame(0, $this->plain->saves);
+    }
+
+    public function test_a_step_set_once_that_is_done_answers_409(): void
+    {
+        $this->once->probeResult = 'done';
+        $this->postJson('/api/setup/step/T1.2', ['name' => 'Sam'])
+            ->assertStatus(409)
+            ->assertJson(['error' => 'This is set once. It cannot change here.']);
+        $this->assertSame(0, $this->once->saves);
+
+        $this->once->probeResult = 'not_started';
+        $this->postJson('/api/setup/step/T1.2', ['name' => 'Sam'])->assertOk();
+        $this->assertSame(1, $this->once->saves);
+    }
+
+    public function test_a_good_answer_is_saved_once(): void
+    {
+        $this->actingAs($this->person(true))
+            ->postJson('/api/setup/step/T1.1', ['name' => 'Sam'])
+            ->assertOk()
+            ->assertExactJson(['ok' => true, 'next' => '/setup/stage/T1.2', 'reload' => false]);
+        $this->assertSame(1, $this->plain->saves);
+        $this->assertSame(1, DB::table('setup_test_saves')->count());
+    }
+
+    public function test_a_request_through_the_rehearsal_that_writes_throws(): void
+    {
+        Route::post('/__setup-test/rehearsal-write', function () {
+            DB::table('setup_test_saves')->insert(['step' => 'T1.1', 'name' => 'Sam']);
+
+            return response()->json(['ok' => true]);
+        })->middleware(SetupRehearsal::class);
+        Route::post('/__setup-test/rehearsal-read', function (Request $request) {
+            return response()->json(['count' => DB::table('setup_test_saves')->count(), 'mode' => SetupRun::mode($request)]);
+        })->middleware(SetupRehearsal::class);
+
+        $this->postJson('/__setup-test/rehearsal-read')->assertOk()->assertExactJson(['count' => 0, 'mode' => 'rehearsal']);
+        $this->assertSame([], SetupRun::writes());
+
+        $this->withoutExceptionHandling();
+        try {
+            $this->postJson('/__setup-test/rehearsal-write');
+            $this->fail('A write in the rehearsal did not throw.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('setup rehearsal wrote', $e->getMessage());
+        }
+        $this->assertCount(1, SetupRun::writes());
+        $this->assertFalse(SetupRun::active());
+    }
+
+    public function test_the_rehearsal_check_validates_and_never_saves(): void
+    {
+        $owner = $this->person(true);
+        $this->actingAs($owner)->postJson('/api/setup/rehearsal/check/T1.1', ['name' => 'Sam'])
+            ->assertOk()->assertExactJson(['ok' => true, 'rehearsal' => true]);
+        $this->assertSame([], SetupRun::writes());
+        $this->actingAs($owner)->postJson('/api/setup/rehearsal/check/T1.1', [])
+            ->assertStatus(422)->assertJsonValidationErrors(['name']);
+        $this->actingAs($owner)->postJson('/api/setup/rehearsal/check/T1.3', ['name' => 'Sam'])->assertNotFound();
+        $this->assertSame(0, $this->plain->saves);
+        $this->assertSame(0, DB::table('setup_test_saves')->count());
+
+        $this->actingAs($this->person(false))->postJson('/api/setup/rehearsal/check/T1.1', ['name' => 'Sam'])->assertForbidden();
+    }
+
+    public function test_the_rehearsal_page_is_for_the_owner_and_writes_nothing(): void
+    {
+        $this->get('/setup/rehearsal')->assertRedirect();
+        $this->actingAs($this->person(false))->get('/setup/rehearsal')->assertForbidden();
+
+        $this->actingAs($this->person(true))->get('/setup/rehearsal/T1.2?variant=owner_full&device=phone')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Setup/Rehearsal', false)
+                ->where('rehearsal.step', 'T1.2')
+                ->where('rehearsal.steps', ['T1.1', 'T1.2', 'T1.3']));
+        $this->assertSame([], SetupRun::writes());
+        $this->actingAs($this->person(true))->get('/setup/rehearsal/NO.1')->assertNotFound();
+    }
+
+    public function test_the_stubs_of_the_other_lanes_answer(): void
+    {
+        $owner = $this->person(true);
+        $this->actingAs($owner)->get('/setup/stage/S1.1')->assertRedirect('/workspace');
+        $this->actingAs($owner)->getJson('/api/setup/steps')->assertOk()->assertExactJson(['built' => false, 'stages' => []]);
+        $this->actingAs($owner)->postJson('/api/setup/steps/S1.1/state', ['state' => 'skipped'])->assertNotFound();
+    }
+}
