@@ -228,10 +228,14 @@ class SetupProgressTest extends TestCase
         $this->probed->probeResult = 'done';
         $this->assertSame('done', app(SetupProgress::class)->state('T1.2', $owner));
 
+        // A mark on a step that reads done is refused.
+        $this->assertFalse($progress->mark('T1.2', 'box', null, 'skipped'));
+        $this->assertNull($progress->storedState('T1.2', 'box', null));
+
         // A choice to skip stays when the probe says not started.
-        $progress->mark('T1.2', 'box', null, 'skipped');
-        $progress->mark('T1.2', 'person', (string) $owner->id, 'skipped');
         $this->probed->probeResult = 'not_started';
+        $this->assertTrue($progress->mark('T1.2', 'box', null, 'skipped'));
+        $this->assertTrue($progress->mark('T1.2', 'person', (string) $owner->id, 'skipped'));
         $this->assertSame('skipped', app(SetupProgress::class)->state('T1.2', $owner));
 
         // No probe: the stored state.
