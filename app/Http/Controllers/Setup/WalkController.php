@@ -68,7 +68,7 @@ class WalkController extends Controller
             $progress->record(self::STEP, 'person', (string) $user->id, 'running', $summary);
         } elseif ($stored['summary'] !== $summary) {
             // The same run goes on to another page or stop: no new run.
-            $progress->record(self::STEP, 'person', (string) $user->id, 'running', $summary, false);
+            $progress->update(self::STEP, 'person', (string) $user->id, 'running', $summary);
         }
 
         return response()->json(['ok' => true, 'state' => 'running', 'summary' => $summary]);
