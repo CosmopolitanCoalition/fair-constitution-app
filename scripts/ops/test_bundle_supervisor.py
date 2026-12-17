@@ -10,6 +10,10 @@ Setup flow W-0771 adds the chat and calls program (the classes from PrepareTest 
   - --dry-run runs nothing and reports nothing
   - a failed prepare step closes the request as failed and never prints its standard output
 
+Setup flow S7.4 (W-0781, FoldersAddressTest): a start of the home file share first copies the saved
+home address into .env as FOLDERS_PAGE_BIND_ADDRESS, in place, keeping the other lines, the owner
+and the mode; a bad address, a stop and another profile change nothing.
+
   python3 scripts/ops/test_bundle_supervisor.py
 """
 from __future__ import annotations
@@ -498,6 +502,75 @@ class BaselineLoadTest(unittest.TestCase):
                 os.environ.pop("CGA_BASELINE_DIR", None)
             else:
                 os.environ["CGA_BASELINE_DIR"] = old
+
+
+FOLDERS = {"id": "req-f", "action": "start", "program": "file_share", "profile": "folders",
+           "services": ["folders"], "folders": []}
+
+
+class FoldersAddressTest(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        (self.root / "storage" / "app").mkdir(parents=True)
+        self.env = self.root / ".env"
+        self.env.write_bytes(b"APP_NAME=Statecraft\r\nFOLDERS_GROUP_ID=33\r\n# a note\r\nLAST=1")
+        self.old_root = bs.REPO_ROOT
+        bs.REPO_ROOT = self.root
+
+    def tearDown(self):
+        bs.REPO_ROOT = self.old_root
+        self.dir.cleanup()
+
+    def saved(self, value):
+        (self.root / bs.FOLDERS_NETWORK_FILE).write_text(json.dumps({"bind_address": value, "home_network": "192.168.1.0/24"}))
+
+    def test_a_start_copies_the_saved_address_into_env_in_place(self):
+        self.saved("192.168.1.20")
+        if hasattr(os, "chmod"):
+            os.chmod(self.env, 0o640)
+        mode = os.stat(self.env).st_mode
+        inode = os.stat(self.env).st_ino
+        r = FakeRunner()
+        quiet(bs.carry_out, dict(FOLDERS), runner=r)
+        text = self.env.read_bytes()
+        self.assertTrue(text.startswith(b"APP_NAME=Statecraft\r\nFOLDERS_GROUP_ID=33\r\n# a note\r\nLAST=1\n"))
+        self.assertTrue(text.endswith(b"FOLDERS_PAGE_BIND_ADDRESS=192.168.1.20\n"))
+        # Written in place: the same file, so the owner and the mode stay.
+        self.assertEqual(os.stat(self.env).st_mode, mode)
+        self.assertEqual(os.stat(self.env).st_ino, inode)
+        # The copy is made before docker compose starts the service.
+        self.assertIn(["docker", "compose", "--profile", "folders", "up", "-d", "folders"], r.calls)
+        # A new address replaces the line; the same address leaves the file as it is.
+        self.saved("10.0.0.7")
+        quiet(bs.carry_out, dict(FOLDERS), runner=FakeRunner())
+        self.assertEqual(self.env.read_bytes().count(b"FOLDERS_PAGE_BIND_ADDRESS="), 1)
+        self.assertIn(b"FOLDERS_PAGE_BIND_ADDRESS=10.0.0.7\n", self.env.read_bytes())
+        self.assertFalse(bs.set_env_value(self.env, bs.FOLDERS_PAGE_KEY, "10.0.0.7"))
+
+    def test_a_bad_address_a_stop_and_another_profile_change_nothing(self):
+        before = self.env.read_bytes()
+        for value in ("999.1.1.1", "192.168.1.020", "192.168.1.1\nX=1", "", None, 7):
+            self.saved(value)
+            quiet(bs.carry_out, dict(FOLDERS), runner=FakeRunner())
+            self.assertEqual(self.env.read_bytes(), before, repr(value))
+        self.saved("192.168.1.20")
+        quiet(bs.carry_out, {**FOLDERS, "action": "stop"}, runner=FakeRunner())
+        quiet(bs.carry_out, {**FOLDERS, "action": "check"}, runner=FakeRunner())
+        quiet(bs.carry_out, dict(PLAN), runner=FakeRunner())
+        quiet(bs.carry_out, dict(FOLDERS), runner=FakeRunner(), dry_run=True)
+        self.assertEqual(self.env.read_bytes(), before)
+
+    def test_no_env_file_is_made(self):
+        self.env.unlink()
+        self.saved("192.168.1.20")
+        quiet(bs.carry_out, dict(FOLDERS), runner=FakeRunner())
+        self.assertFalse(self.env.exists())
+
+    def test_compose_reads_the_page_address_after_the_env_value(self):
+        compose = (self.old_root / "docker-compose.yml").read_text(encoding="utf-8")
+        self.assertIn('"${FOLDERS_BIND_ADDRESS:-${FOLDERS_PAGE_BIND_ADDRESS:-127.0.0.1}}:445:445"', compose)
 
 
 if __name__ == "__main__":

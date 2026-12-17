@@ -7,18 +7,18 @@ use App\Models\User;
 use App\Services\Setup\Connect\ConnectStepPage;
 use App\Support\RegistrationGate;
 use App\Support\ThemeChoice;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
- * Setup flow S6.1 (W-0781): your defaults. One page, for reading, with two choices.
+ * Setup flow S6.1 (W-0781): your defaults. One page, for reading, with one choice for the owner.
  *
  * Every line reads what the box uses now (SettingsController::defaults): profile card, memory,
  * quiet hours, previews, digests, theme, language, second factor, backups. Rules of the box that
  * have no setting are said as rules. Text size, contrast and reduced motion read 'not built'.
- * The person may pick the theme here. The owner also sees and sets who may make an account on this
- * box (the box half): the stored registration mode, which RegistrationGate reads first.
+ * The theme has one owner, the security page (/connections/security, Settings/ThemeChoice). Its line
+ * here links there (merged pages ruling 2026-12-13). The owner also sees who may make an account on
+ * this box (the box half). The page shows the one control for it (Setup/RegistrationChoice, also on the
+ * household page), which saves through POST /api/setup/connect/registration. This step saves nothing.
  */
 class S6_1 extends ConnectStepPage
 {
@@ -41,7 +41,6 @@ class S6_1 extends ConnectStepPage
             'rows' => SettingsController::defaults($request->user(), $owner),
             'is_owner' => $owner,
             'registration' => $owner ? ['mode' => RegistrationGate::mode(), 'source' => RegistrationGate::source(), 'modes' => RegistrationGate::MODES] : null,
-            'themes' => ThemeChoice::OPTIONS,
         ];
     }
 
@@ -56,7 +55,7 @@ class S6_1 extends ConnectStepPage
             ['id' => 'quiet_hours', 'kind' => 'live', 'value' => false, 'href' => null],
             ['id' => 'previews', 'kind' => 'live', 'value' => false, 'href' => null],
             ['id' => 'digests', 'kind' => 'live', 'value' => '08:00, 18:00', 'href' => null],
-            ['id' => 'theme', 'kind' => 'live', 'value' => ThemeChoice::DEVICE, 'href' => null],
+            ['id' => 'theme', 'kind' => 'live', 'value' => ThemeChoice::DEVICE, 'href' => ThemeChoice::PAGE],
             ['id' => 'language', 'kind' => 'live', 'value' => 'en', 'href' => null],
             ['id' => 'join_requests', 'kind' => 'rule', 'value' => null, 'href' => null],
             ['id' => 'second_factor', 'kind' => 'live', 'value' => false, 'href' => null],
@@ -74,38 +73,17 @@ class S6_1 extends ConnectStepPage
             'rows' => $rows,
             'is_owner' => $owner,
             'registration' => $owner ? ['mode' => 'open', 'source' => 'file', 'modes' => RegistrationGate::MODES] : null,
-            'themes' => ThemeChoice::OPTIONS,
         ];
     }
 
     public function rules(Request $request, array $ctx): array
     {
-        return [
-            'registration_mode' => ['nullable', 'string', Rule::in(RegistrationGate::MODES)],
-            'theme' => ['nullable', 'string', Rule::in(ThemeChoice::OPTIONS)],
-        ];
+        return [];
     }
 
     public function save(Request $request, array $data, array $ctx): array
     {
-        $summary = [];
-        if (! empty($data['theme'])) {
-            ThemeChoice::save((string) $request->user()->id, (string) $data['theme']);
-            $summary[] = 'Theme '.$data['theme'];
-        }
-        // The mode in force is not stored again: a page read leaves the settings file in charge.
-        if (! empty($data['registration_mode']) && $data['registration_mode'] !== RegistrationGate::mode()) {
-            // The box half: the owner only, on their own session.
-            if (! $this->owner($request)) {
-                throw new HttpResponseException(response()->json(['error' => __('Only the owner of this box chooses who may make an account.')], 403));
-            }
-            if (! RegistrationGate::set((string) $data['registration_mode'])) {
-                throw new HttpResponseException(response()->json(['error' => __('This box needs a database update before that can be saved.')], 422));
-            }
-            $summary[] = 'Accounts '.$data['registration_mode'];
-        }
-
-        return ['next' => null, 'summary' => $summary === [] ? 'Read' : implode(', ', $summary), 'reload' => false];
+        return ['next' => null, 'summary' => 'Read', 'reload' => false];
     }
 
     public function probe(?User $user): ?string

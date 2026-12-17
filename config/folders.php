@@ -2,8 +2,9 @@
 
 // Setup flow S7.4 (W-0781): the owner gives the home address and the home network on the server
 // tools page. They are kept in storage/app/folders-network.json. A value in .env comes first.
-// The file server's port is published by docker compose from .env (FOLDERS_BIND_ADDRESS): a value
-// typed on the page reaches the port only after the host copies it into .env.
+// The file server's port is published by docker compose from .env: FOLDERS_BIND_ADDRESS, else
+// FOLDERS_PAGE_BIND_ADDRESS. The host step (scripts/ops/bundle_supervisor.py) copies the page value
+// into FOLDERS_PAGE_BIND_ADDRESS before each start of the file share. This file never reads that name.
 // A box with a cached config reads this file once, at config:cache. S7.4 rebuilds that cache after
 // a save (App\Services\Setup\Steps\S7_4), so every reader sees the new values.
 $foldersNetworkFile = storage_path('app/folders-network.json');

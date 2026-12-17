@@ -2461,5 +2461,8 @@
     "worker_rep_parity_employees must be ≥ worker_rep_min_employees.": "worker_rep_parity_employees must be ≥ worker_rep_min_employees.",
     "you": "you",
     "your courts": "your courts",
-    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4"
+    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4",
+    ":program needs :needed. Do not stop :needed when you start :program.": ":program needs :needed. Do not stop :needed when you start :program.",
+    "Write the home network as four numbers from 0 to 255 and a size from 0 to 32, for example 192.168.1.0/24.": "Write the home network as four numbers from 0 to 255 and a size from 0 to 32, for example 192.168.1.0/24.",
+    "You cannot start and stop the same program in one save.": "You cannot start and stop the same program in one save."
 }

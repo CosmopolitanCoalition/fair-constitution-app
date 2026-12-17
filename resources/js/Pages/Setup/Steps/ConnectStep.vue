@@ -1,7 +1,8 @@
 <script setup>
 /* Setup flow wave V2, lane connect (W-0781): the parts of stages 5 to 7 that have no page of their own.
  *   screen        S5.2a  the display PIN of the person; the household head answers 'May screen guests use this screen?'
- *   defaults      S6.1   the defaults the box uses for this person now, read live; the theme; for the owner, who may make an account
+ *   defaults      S6.1   the defaults the box uses for this person now, read live (the theme line links to the one page that sets it); for the owner, who may make an account
+ *                       (the one control, Setup/RegistrationChoice, also on the household page; it saves through POST /api/setup/connect/registration)
  *   box_defaults  S6.2   the daily release check and a second place for backups (owner)
  *   routine       S7.5   a morning brief at a time, and the daily digest
  * PROP CONTRACT (useSetupSubmit): all data arrives through props with `setup`; every save goes through useSetupSubmit. */
@@ -12,6 +13,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import RadioGroup from '@/Components/Ui/RadioGroup.vue';
+import RegistrationChoice from '@/Components/Setup/RegistrationChoice.vue';
 import { useSetupSubmit } from '@/composables/useSetupSubmit';
 
 const props = defineProps({
@@ -20,7 +22,7 @@ const props = defineProps({
     // screen
     has_pin: { type: Boolean, default: false }, household_size: { type: Number, default: 1 }, ask_guests: { type: Boolean, default: false }, screen_guests: { type: Boolean, default: true },
     // defaults
-    rows: { type: Array, default: () => [] }, is_owner: { type: Boolean, default: false }, registration: { type: Object, default: null }, themes: { type: Array, default: () => [] },
+    rows: { type: Array, default: () => [] }, is_owner: { type: Boolean, default: false }, registration: { type: Object, default: null },
     // box defaults
     daily_check: { type: Boolean, default: false }, updates_ready: { type: Boolean, default: true }, backup_kind: { type: String, default: 'none' },
     backup_destination: { type: String, default: null }, backup_ready: { type: Boolean, default: true }, backup_kinds: { type: Array, default: () => [] },
@@ -43,7 +45,6 @@ const saveScreen = () => {
 };
 
 /* defaults: one sentence per row, from the value the box reads now. */
-const choice = reactive({ theme: (props.rows.find(r => r.id === 'theme') || {}).value || '', registration_mode: props.registration?.mode || '' });
 /* The schedule words of the box ('hourly', 'daily', 'dailyAt 02:40') in plain words. */
 function when(v) {
     if (!v) return w('def_unknown_short');
@@ -68,11 +69,8 @@ function line(r) {
         default: return w(`def_${r.id}`, { value: v });
     }
 }
-const saveDefaults = () => send({
-    theme: choice.theme || null,
-    // The mode is sent only when the owner changed it. An untouched control leaves the settings file in charge.
-    ...(props.is_owner && choice.registration_mode && choice.registration_mode !== (props.registration?.mode || '') ? { registration_mode: choice.registration_mode } : {}),
-});
+// The page is for reading. Who may make an account is saved by its own control below the form.
+const saveDefaults = () => send({});
 
 /* box defaults */
 const box = reactive({ daily_check: props.daily_check, backup_kind: props.backup_kind, destination: props.backup_destination || '', endpoint: '', access_key: '', secret: '' });
@@ -124,22 +122,13 @@ const skip = () => send(props.part === 'routine' ? { brief: false } : {});
                     <a v-if="r.href && r.id !== 'registration'" :href="r.href">{{ w('defaults_change') }}</a>
                 </li>
             </ul>
-            <Field v-if="themes.length" :label="w('theme_pick')">
-                <template #control="{ id }"><select :id="id" v-model="choice.theme" class="select">
-                        <option v-for="th in themes" :key="th" :value="th">{{ w(`theme_${th}`) }}</option>
-                    </select></template>
-            </Field>
-            <template v-if="is_owner && registration">
-                <h2>{{ w('reg_t') }}</h2>
-                <RadioGroup v-model="choice.registration_mode" name="registration-mode" :label="w('reg_t')" :options="registration.modes.map(m => ({ value: m, label: w(`reg_${m}`) }))" />
-                <p v-if="registration.source === 'file'" class="muted">{{ w('reg_source_file') }}</p>
-                <p class="muted">{{ w('reg_guest_note') }}</p>
-            </template>
             <div class="cluster">
                 <a v-if="setup?.back_url" class="btn btn--secondary" :href="setup.back_url">{{ w('back') }}</a>
                 <Btn type="submit" variant="primary" :disabled="busy">{{ w('continue') }}</Btn>
             </div>
         </form>
+        <!-- S6.1: who may make an account. The same control as on the household page, with one save path. -->
+        <RegistrationChoice v-if="part === 'defaults' && is_owner && registration" :registration="registration" />
 
         <!-- S6.2: box defaults, for the owner. -->
         <form v-if="part === 'box_defaults'" class="app-setting-card stack" @submit.prevent="saveBox">
