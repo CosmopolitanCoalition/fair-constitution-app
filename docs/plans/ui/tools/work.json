@@ -35778,6 +35778,10 @@
         {
           "date": "2026-12-16",
           "note": "Operator note 2026-12-16: Discovery keeps wired and Wi-Fi during development. It moves to Wi-Fi only after its setup is done. Desk: the card was flashed by the operator with Raspberry Pi OS (Debian 13, 64-bit); key sign-in and administrator access confirmed at 192.168.1.240."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the operator ordered Discovery as a satellite now. Discovery has the code (shallow copy) and the screen service. It is paired to Voyager as a display and shows Voyager's Home (screen capture 15:10). Memory in use 459 of 904 MB. No wipe was done. The voice part is row W-0829."
         }
       ]
     },
@@ -36386,6 +36390,60 @@
         {
           "date": "2026-12-16",
           "note": "Desk 2026-12-16: added from the operator's notes of 2026-12-16, given while wave V2 ran."
+        }
+      ]
+    },
+    {
+      "id": "W-0828",
+      "title": "Demo as a switch on a node with no standing government",
+      "phase": "F19",
+      "order": 37,
+      "kind": "feature",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The operator's order 2026-12-17: a node made from the template can turn the demo on when its community has no standing government. The demo is display only. It runs no tests and no real calculations and writes no transactions. It shows made-up data that is generated for the node's own place, at 100 percent of the real population. The switch turns it off again and nothing of the demo stays in the real records.",
+      "done_when": "On a template node with no standing government, the owner turns the demo on in the settings. The community pages show filled institutions, people counts and activity for the node's own place at full population. No row is written to the real records or the audit chain. The owner turns it off and the pages are empty again.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator order",
+          "ref": "operator order 2026-12-17",
+          "title": "Demo as a switch on a node with no standing government",
+          "wave": "F19"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: added from the operator's order of 2026-12-17."
+        }
+      ]
+    },
+    {
+      "id": "W-0829",
+      "title": "Discovery: voice satellite that sends its speech to Voyager",
+      "phase": "F23",
+      "order": 43,
+      "kind": "feature",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Discovery (Raspberry Pi 3, 0.9 GB) shows Voyager on its screen as a paired display since 2026-12-17. Its microphone is not in use. The small box cannot run speech to text. The voice loop on Discovery must send its sound to the speech services of Voyager and play the answer.",
+      "done_when": "A person says the wake word at Discovery and hears the answer from Discovery. Speech to text and text to speech run on Voyager. Discovery stays under its memory.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator order",
+          "ref": "operator order 2026-12-17",
+          "title": "Discovery: voice satellite that sends its speech to Voyager",
+          "wave": "F23"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: added from the operator's order of 2026-12-17."
         }
       ]
     }
