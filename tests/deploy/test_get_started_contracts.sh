@@ -370,15 +370,16 @@ assert_contains "the total above the computer is said" "$WS/out.log" "The total 
 assert_contains "the per-process size is written for the operator" "$WS/.env" "CGA_MEM_HORIZON_MB_PER_PROCESS=64"
 
 echo "== (8f2) the Voyager case with two branches of the clock (CGA_CLOCK_BRANCHES=2): every part gets its need =="
-WS="$(make_workspace 7873 serving)"
-sed -i.bak '/^CGA_MEM_PROFILE=/d' "$WS/.env" && rm -f "$WS/.env.bak"
-printf 'CGA_CLOCK_BRANCHES=2\n' >> "$WS/.env"
-RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_NCPU=4 STUB_DB_MB=26592 STUB_DB_FACTS="map_rows=1 map_accepted=1 mapping_work=0 geodata_work=0" -- --rederive)"
+# A workspace of its own: case (8g) below goes on with the workspace of (8f).
+WS2="$(make_workspace 7873 serving)"
+sed -i.bak '/^CGA_MEM_PROFILE=/d' "$WS2/.env" && rm -f "$WS2/.env.bak"
+printf 'CGA_CLOCK_BRANCHES=2\n' >> "$WS2/.env"
+RC="$(run_case "$WS2" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_NCPU=4 STUB_DB_MB=26592 STUB_DB_FACTS="map_rows=1 map_accepted=1 mapping_work=0 geodata_work=0" -- --rederive)"
 assert_eq       "exit 0"                      "$RC" "0"
-assert_eq       "the clock need is 64 + 10 x 64" "$(env_mb "$WS/.env" MEM_SCHEDULER)" "704"
-assert_contains "every part gets its need"    "$WS/out.log" "Every part gets its need."
-assert_absent   "no shortfall is stated"      "$WS/out.log" "are larger than the budget"
-rm -rf "$WS"
+assert_eq       "the clock need is 64 + 10 x 64" "$(env_mb "$WS2/.env" MEM_SCHEDULER)" "704"
+assert_contains "every part gets its need"    "$WS2/out.log" "Every part gets its need."
+assert_absent   "no shortfall is stated"      "$WS2/out.log" "are larger than the budget"
+rm -rf "$WS2"
 
 echo "== (8g) a stored cap below the start need is measured again on a run that changes nothing else =="
 # The .env of Voyager held MEM_HORIZON=1089m in the ledger. A boot check on the same host
