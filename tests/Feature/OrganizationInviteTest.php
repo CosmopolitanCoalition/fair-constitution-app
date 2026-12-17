@@ -225,9 +225,70 @@ class OrganizationInviteTest extends TestCase
         $this->assertSame(1, (int) Invite::query()->findOrFail($invite->id)->uses);
         $this->assertSame($agent->id, User::query()->findOrFail($dee->id)->invited_by_user_id);
 
-        // A second visit files nothing new.
+        // A second visit files nothing new and spends no use.
         app(OrganizationInvites::class)->land($this->request($dee), $invite);
         $this->assertSame(1, DB::table('org_memberships')->where('user_id', $dee->id)->count());
+        $this->assertSame(1, (int) Invite::query()->findOrFail($invite->id)->uses);
+    }
+
+    public function test_an_officer_who_checks_the_link_or_a_person_who_already_asked_spends_no_use(): void
+    {
+        $agent = $this->user('ann@example.test');
+        $orgId = $this->org($agent);
+        $officer = $this->user('ola@example.test');
+        DB::table('org_staff_grants')->insert(['id' => (string) Str::uuid(), 'organization_id' => $orgId, 'grantee_user_id' => $officer->id,
+            'task' => 'membership', 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $asked = $this->user('ash@example.test');
+        DB::table('org_memberships')->insert(['id' => (string) Str::uuid(), 'organization_id' => $orgId, 'user_id' => $asked->id,
+            'kind' => 'member', 'status' => 'applied', 'applied_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $invite = app(OrganizationInvites::class)->create($agent, $orgId, ['max_uses' => 1])['invite'];
+
+        $managed = 'You manage the members of this organization. The link filed no request for you.';
+        foreach ([[$agent, $managed], [$officer, $managed], [$asked, 'You already asked to join. An officer of the organization decides.']] as [$visitor, $sentence]) {
+            app(OrganizationInvites::class)->land($this->request($visitor), $invite);
+            // Nobody here is told that a request was sent.
+            $this->assertSame($sentence, session('status'));
+        }
+        $invite->refresh();
+        $this->assertSame(0, (int) $invite->uses, 'The link is still unused.');
+        $this->assertTrue($invite->isLive());
+        $this->assertSame(0, DB::table('org_memberships')->whereIn('user_id', [$agent->id, $officer->id])->count(), 'An officer files no request.');
+
+        // The person the link was made for still gets in.
+        $dee = $this->user('dee@example.test');
+        app(OrganizationInvites::class)->land($this->request($dee), $invite);
+        $this->assertSame('applied', DB::table('org_memberships')->where('user_id', $dee->id)->value('status'));
+        $this->assertSame(1, (int) $invite->fresh()->uses);
+        $this->assertSame('Your request to join was sent. An officer of the organization decides.', session('status'));
+
+        // A member who opens the link again is told so.
+        DB::table('org_memberships')->where('user_id', $dee->id)->update(['status' => 'active']);
+        app(OrganizationInvites::class)->land($this->request($dee), $invite);
+        $this->assertSame('You are already a member of this organization.', session('status'));
+    }
+
+    public function test_the_general_invite_mint_makes_an_organization_link_for_an_officer_only(): void
+    {
+        $agent = $this->user('ann@example.test');
+        $orgId = $this->org($agent);
+        [$code, $invite] = app(\App\Services\Invites\InviteService::class)->mint($agent, ['kind' => 'organization', 'organization_id' => $orgId]);
+        $this->assertSame('organization', $invite->kind);
+        $this->assertSame('/organizations/'.$orgId, $invite->path());
+        $this->assertSame($orgId, $invite->destination['organization_id']);
+        $this->assertSame('Garden Club', $invite->label);
+
+        // The link it made files a request like any organization link.
+        $dee = $this->user('dee@example.test');
+        app(OrganizationInvites::class)->land($this->request($dee), Invite::query()->where('handle', $code)->firstOrFail());
+        $this->assertSame('applied', DB::table('org_memberships')->where('user_id', $dee->id)->value('status'));
+
+        // A person who is not an officer makes no link.
+        try {
+            app(\App\Services\Invites\InviteService::class)->mint($this->user('stu@example.test'), ['kind' => 'organization', 'organization_id' => $orgId]);
+            $this->fail('A person who is not an officer made an organization link.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertSame('Only an officer of the organization makes a member link.', $e->getMessage());
+        }
     }
 
     public function test_a_new_person_signs_up_through_the_link_and_the_request_is_filed_in_the_same_pass(): void

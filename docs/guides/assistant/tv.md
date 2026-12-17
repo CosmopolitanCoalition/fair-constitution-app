@@ -27,7 +27,7 @@ sudo sh scripts/install-kiosk-display.sh my-kiosk.conf
 
 ## Check that it works
 
-1. At level S3, a screen of a household opens on Who is using this display. A member picks their name and unlocks with a display PIN or a passkey. A visitor picks Guest.
+1. At level S3, a screen of a household opens on Who is using this display. A member picks their name and unlocks with a display PIN or a passkey. A visitor picks Screen guest.
 2. The remote works: the arrows move between tiles, and OK presses the one in focus.
 
 ## What it may do

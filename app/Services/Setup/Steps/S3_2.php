@@ -45,9 +45,12 @@ class S3_2 extends BaseStepPage
     public function props(Request $request, array $ctx): array
     {
         // Only the local directory on page load: the front doors and the home network answer
-        // through the search address, so the page opens at once.
-        $results = array_map(fn (array $e) => ['name' => $e['name'], 'url' => $e['url'], 'server_id' => $e['server_id'], 'source' => 'directory',
-            'accepting_joins' => true, 'runs' => $e['place']], app(NearestNodeService::class)->directoryList(20));
+        // through the search address, so the page opens at once. This box itself is never listed.
+        $self = self::selfId();
+        // One more than shown is read, so the list still holds 20 when this box is among them.
+        $results = array_slice(array_values(array_map(fn (array $e) => ['name' => $e['name'], 'url' => $e['url'], 'server_id' => $e['server_id'], 'source' => 'directory',
+            'accepting_joins' => true, 'runs' => $e['place']], array_filter(app(NearestNodeService::class)->directoryList(21),
+                fn (array $e) => $self === '' || strtolower((string) $e['server_id']) !== $self))), 0, 20);
 
         return [
             'part' => $this->part(),
@@ -115,6 +118,16 @@ class S3_2 extends BaseStepPage
         }
 
         return response()->json($out);
+    }
+
+    /** The server id of this box in lowercase, or an empty string when it has none yet. */
+    private static function selfId(): string
+    {
+        try {
+            return strtolower((string) (\App\Models\InstanceSettings::query()->value('server_id') ?? ''));
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     /** The address picked on this page, or null. */

@@ -119,7 +119,7 @@ final class SetupContext
 
     /**
      * S9.5: the steps the heads of this person's households switched on for a child. Only the
-     * households where the person is an active child count. When the table cannot be read the
+     * households that are not deleted, where the person is an active child, count. When the table cannot be read the
      * answer is none, so the defaults of the step list hold.
      *
      * @return list<string>
@@ -127,12 +127,14 @@ final class SetupContext
     public static function shownFor(string $userId): array
     {
         try {
-            if (! Schema::hasTable('household_setup_shown') || ! Schema::hasTable('household_members')) {
+            if (! Schema::hasTable('household_setup_shown') || ! Schema::hasTable('household_members') || ! Schema::hasTable('households')) {
                 return [];
             }
 
+            // A deleted household switches nothing on.
             return DB::table('household_setup_shown as s')
                 ->join('household_members as m', 'm.household_id', '=', 's.household_id')
+                ->join('households as h', 'h.id', '=', 's.household_id')->whereNull('h.deleted_at')
                 ->where('m.user_id', $userId)->where('m.status', 'active')->where('m.role', 'child')
                 ->distinct()->orderBy('s.step_id')->pluck('s.step_id')->map(fn ($v) => (string) $v)->values()->all();
         } catch (\Throwable) {

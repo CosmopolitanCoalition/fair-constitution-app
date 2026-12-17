@@ -24,6 +24,8 @@ const props = defineProps({
     filters: { type: Object, required: true },
     createForm: { type: Object, required: true },
     isAssociated: { type: Boolean, default: false },
+    // Lane people (W-0780, design S2.7): the organizations the person acts for and the saved plans.
+    startCard: { type: Object, default: null },
 });
 const page = usePage();
 const flashStatus = computed(() => page.props.flash?.status ?? null);
@@ -34,6 +36,8 @@ const fmt = (n) => localeFmt.number(Number(n ?? 0));
 const search = ref({ ...props.filters.selected });
 const loading = ref(false);
 const registrationOpen = ref(false);
+const registration = ref(null);
+const startHere = () => { if (registration.value) { registration.value.open = true; registration.value.scrollIntoView?.({ block: 'start' }); } };
 watch(() => props.filters.selected, (value) => { search.value = { ...value }; });
 function visit(url, data = {}) {
     router.get(url, data, {
@@ -103,7 +107,31 @@ const columns = [
                 </nav>
             </div>
         </Card>
-        <details v-if="isAssociated" class="registration-disclosure" @toggle="registrationOpen = $event.target.open">
+        <Card v-if="startCard" as="section" :title="t('c_institutions.registry.start_join_title', 'Start or join an organization')" data-card="start-or-join">
+            <p>{{ t('c_institutions.registry.start_join_line', 'An organization is a club, a business, a nonprofit or a group of friends.') }}</p>
+            <template v-if="startCard.mine?.length">
+                <h3 class="start-join-head">{{ t('c_institutions.registry.start_join_mine', 'Organizations you act for') }}</h3>
+                <ul class="start-join-list">
+                    <li v-for="o in startCard.mine" :key="o.id"><Link :href="'/organizations/' + o.id">{{ o.name }}</Link></li>
+                </ul>
+            </template>
+            <template v-if="startCard.plans?.length">
+                <h3 class="start-join-head">{{ t('c_institutions.registry.start_join_plans', 'Your saved plans') }}</h3>
+                <ul class="start-join-list">
+                    <li v-for="p in startCard.plans" :key="p.id">
+                        <Link v-if="p.organization_id" :href="'/organizations/' + p.organization_id">{{ p.name }}</Link>
+                        <span v-else>{{ p.name }}</span>
+                        <span v-if="p.status === 'planned'" class="cc-small start-join-wait">{{ t('c_institutions.registry.start_join_plan_waits', 'This plan waits for a home place.') }}</span>
+                    </li>
+                </ul>
+            </template>
+            <p class="cc-small">{{ t('c_institutions.registry.start_join_join_note', 'To join an organization on this box or on another box, use its code in the guided steps.') }}</p>
+            <div class="start-join-actions">
+                <Btn v-if="isAssociated" variant="ghost" @click="startHere">{{ t('c_institutions.registry.start_join_start', 'Start one here') }}</Btn>
+                <Link class="start-join-link" href="/setup/walk/S2.7">{{ t('c_institutions.registry.start_join_guided', 'Start or join with the guided steps') }}</Link>
+            </div>
+        </Card>
+        <details v-if="isAssociated" ref="registration" class="registration-disclosure" @toggle="registrationOpen = $event.target.open">
             <summary>{{ t('c_institutions.registry.start_org', 'Start an organization or club') }}</summary>
             <p>{{ t('c_institutions.registry.start_org_hint', 'Choose informal for a club. Other organization types can specify their ownership structure.') }}</p>
         <FormCard
@@ -178,6 +206,12 @@ const columns = [
 .directory-place { display: block; margin-block-start: .25rem; }
 .directory-pages { display: flex; flex-wrap: wrap; gap: 1rem; margin-block-start: 1rem; }
 .directory-pages a { display: inline-flex; align-items: center; min-block-size: 44px; padding: .5rem 1rem; border: 1px solid var(--gov-border); border-radius: .5rem; }
+.start-join-head { font-size: 1rem; font-weight: 600; margin-block: 1rem .5rem; }
+.start-join-list { display: grid; gap: .5rem; padding-inline-start: 1.25rem; }
+.start-join-wait { display: block; }
+.start-join-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block-start: 1rem; }
+.start-join-link { display: inline-flex; align-items: center; min-block-size: 44px; }
+.start-join-link:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }
 .registration-disclosure { border: 1px solid var(--gov-border); border-radius: .5rem; padding: 1rem; }
 .registration-disclosure summary { cursor: pointer; font-weight: 600; min-block-size: 44px; }
 .directory-pages a:focus-visible, .registration-disclosure summary:focus-visible { outline: 3px solid var(--gov-accent); outline-offset: 3px; }

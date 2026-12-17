@@ -34,6 +34,7 @@ import StateStrip from '@/Components/Ui/StateStrip.vue';
 // Lane people (W-0778, S9.11): the hand-off card shows the sign-up address as a QR code.
 import QrCode from '@/Components/Sharing/QrCode.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { ensureDeviceMode, showsHandoff, useDeviceMode } from '@/lib/deviceMode.js';
 
 // Carried from an invite (/i/{token}) or a shared deep link — where the visitor lands after signup.
 const props = defineProps({
@@ -105,9 +106,15 @@ watch(() => form.errors.email, async (message) => {
 });
 
 // Lane people (W-0778, S9.11): 'Continue on another device'. The address starts with the box address, never a localhost one when a better one is known.
+// The card shows on a TV or a tablet only (the device filter of S9.11). A phone or a computer is already the person's own device.
 const handoff = ref(null);
+const { mode: deviceMode } = useDeviceMode();
+const handoffHere = computed(() => showsHandoff(deviceMode.value));
 const handoffNoteKey = (n) => (n === 'lan' ? 'c_boxaddress.note_lan' : n === 'localhost_only' ? 'c_boxaddress.note_localhost_only' : '');
-onMounted(async () => {
+let handoffAsked = false;
+async function loadHandoff() {
+    if (handoffAsked || !handoffHere.value) return;
+    handoffAsked = true;
     try {
         const r = await fetch('/api/setup/people/handoff?to=register', { headers: { Accept: 'application/json' } });
         const body = r.ok ? await r.json() : null;
@@ -116,7 +123,12 @@ onMounted(async () => {
     } catch {
         handoff.value = null;
     }
+}
+onMounted(() => {
+    ensureDeviceMode();
+    loadHandoff();
 });
+watch(handoffHere, loadHandoff);
 
 function submit() {
     form.post('/register', {
@@ -224,7 +236,7 @@ function submit() {
             </Card>
 
             <!-- Lane people (W-0778, S9.11): continue on another device. -->
-            <Card v-if="handoff" as="section" aria-labelledby="handoff-h">
+            <Card v-if="handoff && handoffHere" as="section" aria-labelledby="handoff-h">
                 <template #title>
                     <h2 id="handoff-h">{{ t('c_setuppeople.handoff_title') }}</h2>
                 </template>

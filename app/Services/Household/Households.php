@@ -102,8 +102,15 @@ class Households
             'status' => 'invited', 'invited_by' => $byId, 'joined_at' => null, 'updated_at' => now()] + ($this->hasMinorFlag() ? ['is_minor' => $minor] : []);
         $row ? DB::table('household_members')->where('id', $row->id)->update($set)
             : DB::table('household_members')->insert($set + ['id' => (string) Str::uuid(), 'household_id' => $householdId, 'user_id' => $user->id, 'created_at' => now()]);
+        $this->noticeInvite((string) $user->id, $householdId);
 
         return null;
+    }
+
+    /** Lane people (W-0778): the invited account gets an in-app notice and a phone notice. A failed notice never undoes the invitation. */
+    private function noticeInvite(string $userId, string $householdId): void
+    {
+        rescue(fn () => app(\App\Services\Notifications\AppNotificationService::class)->householdInvite($userId, $householdId), null, false);
     }
 
     public function respond(string $userId, string $householdId, bool $accept): bool
@@ -974,6 +981,7 @@ class Households
             return false;
         }
         $this->revokeClaimLink($record);
+        $this->noticeInvite($userId, $householdId);
 
         return true;
     }
@@ -1025,6 +1033,7 @@ class Households
             return 'That person is not open to change.';
         }
         $this->revokeClaimLink($record);
+        $this->noticeInvite($userId, $householdId);
 
         return null;
     }
