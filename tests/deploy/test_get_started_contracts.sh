@@ -350,12 +350,16 @@ assert_eq       "the database gets its full need" "$V_PG" "2686"
 assert_ge       "the database cap is above the clock cap" "$V_PG" "$(( V_SC + 1 ))"
 assert_ge       "the clock cap holds its start need" "$V_SC" "320"
 assert_contains "the table row shows the true start need" "$WS/out.log" "$(printf '%-22s %7s' 'background jobs' "$HZ_FLOOR")"
-# Until 2026-12-16 the plan gave the clock a need above 3 GB and this box was short. The clock
-# now keeps one live tick; its need is 64 + 12 x 64 = 832 MB and every part gets its need.
+# Until 2026-12-16 the plan gave the clock a need above 3 GB and this box was short by gigabytes.
+# The clock now keeps one live tick; its need is 64 + 12 x 64 = 832 MB (the clock, the tick, four
+# branches, six pumps). The needs are then 6393 MB against a budget of 6298 MB: the box is short
+# by 95 MB, the clock gets its full need and the background jobs get 1500 of 1595 MB, above
+# their start need.
 assert_eq       "the clock gets its full need" "$V_SC" "832"
 assert_contains "the table row shows the clock's floor, need and cap" "$WS/out.log" "$(printf '%-22s %7s %7s %7s' 'clock' 320 832 832)"
-assert_contains "every part gets its need"    "$WS/out.log" "Every part gets its need."
-assert_absent   "no shortfall is stated"      "$WS/out.log" "are larger than the budget"
+assert_contains "the shortfall is stated"     "$WS/out.log" "The needs (6393 MB) are larger than the budget."
+assert_contains "the order starts with the database and holds the clock" "$WS/out.log" "in this order: database, web app, web server, job queue, cache, sign-in service, chat, clock."
+assert_contains "the size that holds every need is named" "$WS/out.log" "A computer with 7992 MB holds every need."
 assert_absent   "no part is turned off"       "$WS/.env" "CGA_SCALE_HORIZON=0"
 SUM=0; for k in POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_SCHEDULER MEM_REDIS_CACHE MEM_REDIS_QUEUE MEM_MATRIX MEM_MAS MEM_NGINX; do
   v="$(env_mb "$WS/.env" "$k")"; SUM=$(( SUM + ${v:-0} ))
@@ -364,6 +368,17 @@ assert_le       "the caps fit the budget"     "$SUM" "6298"
 assert_contains "the speech limits are named" "$WS/out.log" "The speech services are not in this plan. Their limits are 3072 MB together"
 assert_contains "the total above the computer is said" "$WS/out.log" "The total is larger than this computer."
 assert_contains "the per-process size is written for the operator" "$WS/.env" "CGA_MEM_HORIZON_MB_PER_PROCESS=64"
+
+echo "== (8f2) the Voyager case with two branches of the clock (CGA_CLOCK_BRANCHES=2): every part gets its need =="
+WS="$(make_workspace 7873 serving)"
+sed -i.bak '/^CGA_MEM_PROFILE=/d' "$WS/.env" && rm -f "$WS/.env.bak"
+printf 'CGA_CLOCK_BRANCHES=2\n' >> "$WS/.env"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 STUB_DB_AVAILABLE=1 STUB_NCPU=4 STUB_DB_MB=26592 STUB_DB_FACTS="map_rows=1 map_accepted=1 mapping_work=0 geodata_work=0" -- --rederive)"
+assert_eq       "exit 0"                      "$RC" "0"
+assert_eq       "the clock need is 64 + 10 x 64" "$(env_mb "$WS/.env" MEM_SCHEDULER)" "704"
+assert_contains "every part gets its need"    "$WS/out.log" "Every part gets its need."
+assert_absent   "no shortfall is stated"      "$WS/out.log" "are larger than the budget"
+rm -rf "$WS"
 
 echo "== (8g) a stored cap below the start need is measured again on a run that changes nothing else =="
 # The .env of Voyager held MEM_HORIZON=1089m in the ledger. A boot check on the same host
