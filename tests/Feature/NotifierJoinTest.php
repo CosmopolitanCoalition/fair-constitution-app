@@ -340,7 +340,7 @@ class NotifierJoinTest extends TestCase
         $this->assertSame(0, $this->rows($head)->count(), 'Nobody else is told.');
         $words = $this->phoneWords($device);
         $this->assertSame('Household invitation', $words['title']);
-        $this->assertSame('You are invited to join a household. Open the page to accept or refuse.', $words['body']);
+        $this->assertSame('You are invited to join a household. Open the Household page to accept or refuse.', $words['body']);
         $this->assertSame('/household', $words['url']);
 
         // The person answered before the phone notice went out: the phone shows nothing.
@@ -367,7 +367,7 @@ class NotifierJoinTest extends TestCase
         $out = DB::table('web_push_deliveries')->where('subscription_id', $device)->first();
         $this->assertSame('invitations', $out->category);
         $words = app(AppNotificationService::class)->payload($out, DB::table('web_push_subscriptions')->find($device));
-        $this->assertSame('You are invited to join a household. Open the page to accept or refuse.', $words['body']);
+        $this->assertSame('You are invited to join a household. Open the Household page to accept or refuse.', $words['body']);
         $this->assertSame('/household', $words['url']);
     }
 

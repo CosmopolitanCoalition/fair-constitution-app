@@ -250,7 +250,7 @@ class AppNotificationService
             return null;
         }
 
-        return ['title' => __('Household invitation'), 'body' => __('You are invited to join a household. Open the page to accept or refuse.'),
+        return ['title' => __('Household invitation'), 'body' => __('You are invited to join a household. Open the Household page to accept or refuse.'),
             'url' => '/household', 'tag' => 'wos-'.$delivery->event_key];
     }
 

@@ -173,7 +173,7 @@ class NoticeBridge
         }
 
         return $this->notifier->toPerson($userId, 'invitations', 2, __('Household invitation'),
-            __('You are invited to join a household. Open the page to accept or refuse.'), $key, [
+            __('You are invited to join a household. Open the Household page to accept or refuse.'), $key, [
                 'channels' => ['screen', 'push'],
                 'push' => ['category' => 'invitations', 'event' => $event, 'context' => ['household_id' => $householdId], 'expires_seconds' => 7 * 86400],
             ]) !== null;
