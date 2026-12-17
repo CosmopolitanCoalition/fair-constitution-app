@@ -1,7 +1,8 @@
 # Fleet control (W-0795)
 
-One command on the desk reads or updates every box in a list. It prints one line per box with the
-state, the version or commit, the health and the elapsed time.
+One command on the desk reads or updates every box in a list. The progress lines of each box print
+as they come, in the form `[name 12.3s] line`. At the end it prints one line per box with the state,
+the version or commit, the health and the elapsed time.
 
 ## Files
 
@@ -11,6 +12,7 @@ state, the version or commit, the health and the elapsed time.
 | `box_update.sh` | a box | Updates the node in its app folder with no question. Rolls back by itself on a failed step. |
 | `boxes.example.tsv` | | The shape of the box list. The names are made up. |
 | `test_fleet.py` | the desk | Tests of `fleet.py` with a fake ssh runner. |
+| `tests/test_box_update_steps.sh` | the desk | Tests of `box_update.sh` with git, docker and curl stubbed: every proof-switch step, the lock, the state folder, the interface from the desk. |
 | `../../../tests/deploy/test_box_update.sh` | the desk | Tests of `box_update.sh` with git, docker and curl stubbed. |
 
 ## The box list
@@ -24,12 +26,29 @@ The ssh alias is a `Host` entry of the desk's own ssh config. The address, the u
 there. `fleet.py` holds no address, no key path and no password. ssh runs with `BatchMode=yes`, so a
 box that would ask for a password fails at once instead of waiting.
 
+Two lines may use the same ssh alias with two app folders. Each app folder has its own lock and its
+own saved interface build on the box.
+
+## Time bounds
+
+ssh runs with keep-alive (`ServerAliveInterval=15`, `ServerAliveCountMax=8`). A box that stops
+answering ends its call in about two minutes, and its line shows `unreachable` or `error`.
+
+Each ssh call also has a time bound. Its line then shows `timeout`. The box may still run its
+update, so read it with `fleet.py state`. The default comes from `box_update.sh` itself: the base
+limit of each step times the largest slow factor (4, for a box with fewer than 4 cores and less than
+4 GB of memory), for a full update and a full rollback. That is 65,550 seconds (about 18 hours) for
+`update` and 720 seconds for `state` and for each call of the release mode. A bound below the box
+script's own limits could stop a box in the middle of a step, so the default stays above them.
+`--box-timeout N` or `FLEET_BOX_TIMEOUT=N` sets another bound. 0 means no bound.
+
 ## Commands
 
     python scripts/ops/fleet/fleet.py state
     python scripts/ops/fleet/fleet.py update
     python scripts/ops/fleet/fleet.py update --only name1,name2
     python scripts/ops/fleet/fleet.py update --fail-box name1 --fail-step migrate
+    python scripts/ops/fleet/fleet.py update --only name2 --interface-from-desk
     python scripts/ops/fleet/fleet.py update --mode release --tag v2027.1.0
 
 - `state` reads the commit, the version (`node:version --json`) and the health (`/up`) of each box.
@@ -40,9 +59,25 @@ box that would ask for a password fails at once instead of waiting.
   polls its state until the run ends. It is for boxes that take released versions (a tag with
   `RELEASE.json`).
 - `--fail-box NAME --fail-step STEP` is the proof switch. Only that box gets
-  `BOX_UPDATE_FAIL_STEP=STEP`. The step fails on purpose and the box rolls back to its former commit.
-  Steps: `fetch`, `batch`, `switch`, `packages`, `interface`, `migrate`, `restart`, `health`, and
-  the rollback steps such as `back_migrate` (shows the needs_person stop).
+  `BOX_UPDATE_FAIL_STEP=STEP`. The step fails on purpose. With every step below, the box ends on its
+  former commit and its former migration batch:
+
+  | Step | What happens |
+  |---|---|
+  | `lock`, `check_tree`, `fetch`, `batch` | Fails before its work. Refused: nothing was changed. |
+  | `switch` | The code moved. Rolled back: the code goes back. |
+  | `packages` | The packages were installed (when a lock file changed). Rolled back: code and packages go back. It also fails when no package file changed. |
+  | `interface` | The interface was built. Rolled back: the saved build and locale files go back. |
+  | `migrate` | `migrate --force` ran. Rolled back: `migrate:rollback --batch=N` takes back the batch it added (when the new code has migrations), then the code goes back. |
+  | `restart` | The services restarted on the new code. Rolled back like `migrate`. |
+  | `health` | The new code did not answer. Rolled back like `migrate`. |
+  | `back_migrate` and the other rollback steps | Fails during the rollback. The box stops as `needs_person`. This shows that stop. |
+- `--interface-from-desk` is for a box with too little memory to build the interface. Build the
+  interface on the desk first (`npm run build`) at the commit the box moves to. The desk packs its
+  `public/build` and `public/i18n` with its commit and sends the archive to the box. The box puts it
+  in place with the owner of its `public` folder (with `sudo -n` when the box account cannot write
+  there) and builds nothing. An archive of another commit fails the interface step and the box rolls
+  back. When a box build fails twice, the box says to use this mode.
 - `--json` prints the JSON line of each box under its table line.
 - `--width N` or `FLEET_WIDTH` sets how many boxes run at one time. The default is one per desk core,
   never more than the number of boxes.
@@ -53,16 +88,26 @@ box are kept in `scripts/ops/control/fleet-logs/<name>.log`.
 
 ## What a box does
 
-`box_update.sh` steps: check the tree is clean, record the commit, fetch the branch or commit (it must
-be a fast-forward), read the newest migration batch, switch the code, install packages when
-`composer.lock` or `package-lock.json` changed, build the interface when its files changed (a copy of
-the old build and the old locale files in `public/i18n` is kept), `migrate --force`, restart app, caches, horizon and scheduler, then check
-that `/up` answers and `node:version --json` reports the new commit.
+`box_update.sh` steps: take the lock of the app folder (a second update in the same folder is
+refused), check the tree is clean, record the commit, fetch the branch or commit (it must be a
+fast-forward), read the newest migration batch, switch the code, install packages when
+`composer.lock` or `package-lock.json` changed, build the interface when its files changed (a copy
+of the old build and the old locale files in `public/i18n` is kept), `migrate --force`, restart app,
+caches, horizon and scheduler, then check that `/up` answers and `node:version --json` reports the
+new commit.
 
-A failed step after the switch rolls back: `migrate:rollback --batch=N` for the one batch this run
-added, `git reset --hard` to the recorded commit, the old packages, the saved interface build, a
-restart and a health check of the old commit. When the migration rollback fails, the script stops
-and prints that the box needs a person. It never drops data on its own judgement.
+The interface files are `resources/js`, `resources/css`, `resources/views` (Tailwind reads the Blade
+views), `package.json`, `package-lock.json`, `vite.config.js` and `scripts/i18n`.
+
+The lock and the saved build live in `~/.local/state/statecraft-fleet/<folder>-<checksum>/`, one
+place per app folder. The box uses `flock` when it has it. Without `flock` it uses a lock folder that
+holds the process number, and a lock of a process that no longer runs is taken over.
+
+A failed lock, tree check, fetch or batch read is refused: nothing changed. A failed step from the
+switch on rolls back: `migrate:rollback --batch=N` for the one batch this run added,
+`git reset --hard` to the recorded commit, the old packages, the saved interface build, a restart
+and a health check of the old commit. When the migration rollback fails, the script stops and
+prints that the box needs a person. It never drops data on its own judgement.
 
 When artisan does not start on the new code, the batch cannot be read with it. The code and the
 packages then go back first and the batch is read with the old code. No new batch: a plain code
@@ -88,6 +133,7 @@ Every value has an env override, listed at the top of `box_update.sh`.
 ## Tests
 
     python -m unittest scripts/ops/fleet/test_fleet.py
+    bash scripts/ops/fleet/tests/test_box_update_steps.sh
     bash tests/deploy/test_box_update.sh
 
 ## The proof on real boxes
