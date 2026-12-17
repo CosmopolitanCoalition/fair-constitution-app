@@ -359,7 +359,7 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   $ast = [System.Management.Automation.Language.Parser]::ParseFile($gs, [ref]$tk, [ref]$pe)
   if ($pe.Count) { Fail "get-started.ps1 parses"; return }
   # The sizing function and the pure functions it reads (the web app need, the speech sizes).
-  $sizingNames = @('Get-FpmSet', 'Get-FpmWorkersAt', 'Get-FpmLimitMb', 'Get-AppWorkers', 'Get-AppNeedMb', 'Get-AppFloorMb', 'Get-VoiceSizes', 'Configure-HostMemory')
+  $sizingNames = @('Get-SchedulePeak', 'Get-FpmSet', 'Get-FpmWorkersAt', 'Get-FpmLimitMb', 'Get-AppWorkers', 'Get-AppNeedMb', 'Get-AppFloorMb', 'Get-VoiceSizes', 'Configure-HostMemory')
   foreach ($fn in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $sizingNames -contains $n.Name }, $false)) {
     . ([scriptblock]::Create($fn.Extent.Text))
   }
@@ -425,17 +425,21 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   Invoke-Mem 3790 @{} $loaded
   if ($script:merr -like '*too small for the full install*' -and -not $script:mset.ContainsKey('MEM_HORIZON')) { Pass "9f floor stop, no cap written" } else { Fail "9f floor stop: '$($script:merr)'" }
   # 9f2: the same board, installed full by an earlier run (the ledger names its host): no stop.
-  # The parts get their start need in the order of the work of the box. The background jobs do
-  # not fit, so they are not started (CGA_SCALE_HORIZON=0) and keep a cap at their start need:
-  # a cap below it makes the part stop and start again without end. The caps of the parts that
-  # run stay in the budget.
+  # The parts get their start need in the order of the work of the box. The parts the box cannot
+  # run without take 2625 MB of the budget of 3032 MB, so 407 MB are left. The clock (start need
+  # 576 MB: the tick, the six engine pumps and two branches, Voyager 2026-12-17) and the
+  # background jobs do not fit, so they are not started (CGA_SCALE_SCHEDULER=0,
+  # CGA_SCALE_HORIZON=0) and keep a cap at their start need: a cap below it makes the part stop
+  # and start again without end. With the clock at 320 MB the clock started on this board. The
+  # caps of the parts that run stay in the budget.
   Invoke-Mem 3790 @{ DERIVED_HOST_MB = '3790'; COMPOSE_FILE = 'docker-compose.yml:docker-compose.public.yml' } $loaded
   if ($script:merr -eq '' -and $script:mset.ContainsKey('MEM_HORIZON') -and $script:mout -like '*keeps running*') { Pass "9f2 installed box keeps running" } else { Fail "9f2 installed box: '$($script:merr)'" }
   if ((Get-CapSum) -le [int](3790 * 80 / 100)) { Pass "9f2 caps of the running parts fit the budget" } else { Fail "9f2 caps $(Get-CapSum) exceed the budget" }
   $hz = [int]($script:mset.MEM_HORIZON -replace '[^0-9]', '')
-  if ($script:mset.CGA_SCALE_HORIZON -eq '0' -and $hz -ge $hzFloor -and $script:mout -like '*are not started: background jobs*') { Pass "9f2 the background jobs are not started and keep a cap at the start need ($hz >= $hzFloor)" } else { Fail "9f2 background jobs: scale '$($script:mset.CGA_SCALE_HORIZON)', cap $hz, floor $hzFloor" }
+  if ($script:mset.CGA_SCALE_HORIZON -eq '0' -and $hz -ge $hzFloor -and $script:mout -like '*are not started: clock, background jobs*') { Pass "9f2 the background jobs are not started and keep a cap at the start need ($hz >= $hzFloor)" } else { Fail "9f2 background jobs: scale '$($script:mset.CGA_SCALE_HORIZON)', cap $hz, floor $hzFloor" }
   $sc = [int]($script:mset.MEM_SCHEDULER -replace '[^0-9]', ''); $pg = [int]($script:mset.POSTGRES_MEM_LIMIT -replace '[^0-9]', '')
-  if ($sc -ge 320 -and $pg -ge 1024 -and $script:mset.CGA_SCALE_SCHEDULER -ne '0') { Pass "9f2 the clock and the database run at or above their start need" } else { Fail "9f2 clock $sc, database $pg" }
+  if ($sc -eq 576 -and $script:mset.CGA_SCALE_SCHEDULER -eq '0') { Pass "9f2 the clock is not started and keeps a cap at its start need ($sc)" } else { Fail "9f2 clock: scale '$($script:mset.CGA_SCALE_SCHEDULER)', cap $sc, want 576" }
+  if ($pg -ge 1024) { Pass "9f2 the database runs at or above its start need" } else { Fail "9f2 database $pg" }
   # 9f3: a board so small that the database and the web app do not fit: every part gets a share.
   Invoke-Mem 1900 @{ DERIVED_HOST_MB = '1900' } $loaded
   if ($script:merr -eq '' -and $script:mout -like '*in proportion to its start need*' -and $script:mset.CGA_SCALE_HORIZON -ne '0') { Pass "9f3 a 1900 MB installed box shares the budget and says so" } else { Fail "9f3: '$($script:merr)'" }
@@ -457,19 +461,21 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   if ($hzSups -eq 6 -and $hzFloor -eq 1216) { Pass "9h six supervisors give a start need of 1216 MB" } else { Fail "9h supervisors $hzSups, start need $hzFloor" }
   if ($hz -ge $hzFloor -and $hz -gt 1089) { Pass "9h background jobs cap $hz >= start need $hzFloor" } else { Fail "9h background jobs cap $hz is below the start need $hzFloor" }
   # Wave V9: the speech services are parts of the plan (before, the plan and the speech limits
-  # were 9369 MB together on this 7873 MB box). The start needs are 5141 MB with the web app at
-  # its true start need (465 MB) and speech (1364 MB: speech to text starts at its largest
-  # measured size, 980 MB). 1157 MB are left. The full need of the
-  # database is 1662 MB above its start need, so it does not fit. The parts are served strictly
-  # in the order of the box's work (Voyager 2026-12-17): the database is first, so it gets all
-  # that is left (1024 + 1157 = 2181 MB) and the parts after it keep their start needs.
+  # were 9369 MB together on this 7873 MB box). The start needs are 5397 MB with the web app at
+  # its true start need (465 MB), the clock at 576 MB (the tick, the six engine pumps and two
+  # branches; Voyager 2026-12-17: at 320 MB the ticks took 25 to 54 seconds) and speech
+  # (1364 MB: speech to text starts at its largest measured size, 980 MB). 901 MB are left. The
+  # full need of the database is 1662 MB above its start need, so it does not fit. The parts are
+  # served strictly in the order of the box's work (Voyager 2026-12-17): the database is first,
+  # so it gets all that is left (1024 + 901 = 1925 MB) and the parts after it keep their start
+  # needs.
   $vw = [int]($script:mset.VOICE_WHISPER_MEM -replace '[^0-9]', ''); $vl = [int]($script:mset.VOICE_LIVE_MEM -replace '[^0-9]', ''); $vp = [int]($script:mset.VOICE_PIPER_MEM -replace '[^0-9]', ''); $ap = [int]($script:mset.MEM_APP -replace '[^0-9]', '')
-  if ($pg -eq 2181 -and $hz -eq $hzFloor -and $ap -eq 465 -and $sc -eq 320) { Pass "9h the database gets all that is left ($pg) and the parts after it keep their start needs" } else { Fail "9h database cap $pg (want 2181), background jobs $hz, web app $ap, clock $sc" }
-  if ($script:mout -like '*Each part gets what it needs to start. A computer with*' -and $script:mout -like '*The part database is next in the order. It gets all that is left: 2181 MB of its need of*' -and $script:mout -notlike '*in this order: -*') { Pass "9h the plan names the part that gets the rest and prints no empty list" } else { Fail "9h plan text: $($script:mout)" }
+  if ($pg -eq 1925 -and $hz -eq $hzFloor -and $ap -eq 465 -and $sc -eq 576) { Pass "9h the database gets all that is left ($pg) and the parts after it keep their start needs" } else { Fail "9h database cap $pg (want 1925), background jobs $hz, web app $ap, clock $sc (want 576)" }
+  if ($script:mout -like '*Each part gets what it needs to start. A computer with*' -and $script:mout -like '*The part database is next in the order. It gets all that is left: 1925 MB of its need of*' -and $script:mout -notlike '*in this order: -*') { Pass "9h the plan names the part that gets the rest and prints no empty list" } else { Fail "9h plan text: $($script:mout)" }
   if ($vw -ge 980 -and $vl -ge 256 -and $vp -ge 128) { Pass "9h the speech services are in the plan with their start needs ($vw, $vl, $vp)" } else { Fail "9h speech caps $vw, $vl, $vp" }
   if ($ap -ge 465) { Pass "9h the web app has its start need ($ap >= 465)" } else { Fail "9h web app cap $ap, start need 465" }
   if (((Get-CapSum) + $vw + $vl + $vp) -le [int](7873 * 80 / 100)) { Pass "9h the caps with speech ($((Get-CapSum) + $vw + $vl + $vp)) fit the budget" } else { Fail "9h the caps with speech ($((Get-CapSum) + $vw + $vl + $vp)) exceed the budget" }
-  if ($pg -gt $sc -and $sc -ge 320) { Pass "9h database cap $pg > clock cap $sc >= 320" } else { Fail "9h database cap $pg, clock cap $sc" }
+  if ($pg -gt $sc -and $sc -ge 576) { Pass "9h database cap $pg > clock cap $sc >= 576" } else { Fail "9h database cap $pg, clock cap $sc" }
   if ((Get-CapSum) -le [int](7873 * 80 / 100)) { Pass "9h caps $(Get-CapSum) fit the budget" } else { Fail "9h caps $(Get-CapSum) exceed the budget" }
   if ($script:mset.CGA_SCALE_HORIZON -ne '0' -and $script:mset.CGA_SCALE_SCHEDULER -ne '0') { Pass "9h every part is started" } else { Fail "9h a part is not started" }
   if ($script:mout -notlike '*The speech services are not in this plan*') { Pass "9h no line says speech is outside the plan" } else { Fail "9h the plan still says speech is outside" }
@@ -497,7 +503,7 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   foreach ($h in 4375, 4625) {
     Invoke-Mem $h @{ DERIVED_HOST_MB = "$h"; COMPOSE_FILE = 'docker-compose.yml:docker-compose.public.yml' } $loaded
     $low = @()
-    foreach ($kv in @(@('POSTGRES_MEM_LIMIT',1024), @('MEM_APP',128), @('ETL_MEM_LIMIT',96), @('MEM_SCHEDULER',320), @('MEM_REDIS_CACHE',128), @('MEM_REDIS_QUEUE',240), @('MEM_MATRIX',128), @('MEM_MAS',128), @('MEM_NGINX',32), @('MEM_LIVEKIT',256), @('MEM_EDGE',128))) {
+    foreach ($kv in @(@('POSTGRES_MEM_LIMIT',1024), @('MEM_APP',128), @('ETL_MEM_LIMIT',96), @('MEM_SCHEDULER',576), @('MEM_REDIS_CACHE',128), @('MEM_REDIS_QUEUE',240), @('MEM_MATRIX',128), @('MEM_MAS',128), @('MEM_NGINX',32), @('MEM_LIVEKIT',256), @('MEM_EDGE',128))) {
       if ([int](("$($script:mset[$kv[0]])") -replace '[^0-9]', '') -lt $kv[1]) { $low += "$($kv[0])=$($script:mset[$kv[0]])" }
     }
     if ($script:merr -eq '' -and $low.Count -eq 0 -and $script:mset.CGA_SCALE_HORIZON -eq '0' -and $script:mout -notlike '*in proportion to its start need*') { Pass "9k $h MB: the background jobs are not started and every other part holds its start need" } else { Fail "9k $h MB: below the start need: $($low -join ', '); scale '$($script:mset.CGA_SCALE_HORIZON)'; error '$($script:merr)'" }

@@ -7,7 +7,7 @@ $parseErrors = $null; $tokens = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'get-started.ps1'), [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
 # The sizing function and the pure functions it reads (the web app need, the speech sizes).
-$sizingNames = @('Get-FpmSet', 'Get-FpmWorkersAt', 'Get-FpmLimitMb', 'Get-AppWorkers', 'Get-AppNeedMb', 'Get-AppFloorMb', 'Get-VoiceSizes', 'Configure-HostMemory')
+$sizingNames = @('Get-SchedulePeak', 'Get-FpmSet', 'Get-FpmWorkersAt', 'Get-FpmLimitMb', 'Get-AppWorkers', 'Get-AppNeedMb', 'Get-AppFloorMb', 'Get-VoiceSizes', 'Configure-HostMemory')
 foreach ($fn in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $sizingNames -contains $node.Name }, $false)) {
     . ([scriptblock]::Create($fn.Extent.Text))
 }
@@ -98,5 +98,20 @@ if ($sups -eq 6 -and $hzFloor -ne 1216) { throw "Six supervisors must give a sta
 if ($hz -lt $hzFloor) { throw "Voyager: background jobs cap $hz is below the start need $hzFloor" }
 if ($pg -le $sc) { throw "Voyager: database cap $pg is not above the clock cap $sc" }
 if ($rq -lt 240) { throw "Voyager: the queue lost its start need: $rq" }
-Write-Output "Voyager case passed: background jobs $hz MB (start need $hzFloor), database $pg MB, clock $sc MB, queue $rq MB."
+# THE CLOCK FLOOR (Voyager 2026-12-17): the tick, the six engine pumps and two branches,
+# 64 + 8 x 64 = 576 MB. With the pumps off (CGA_ENGINE_PUMPS=false) it is 64 + 4 x 64 = 320 MB.
+if ($sc -lt 576) { throw "Voyager: the clock cap is $sc MB, below its start need of 576 MB with six engine pumps" }
+# An installed 3790 MB public box (budget 3032 MB): the parts the box cannot run without take
+# 2625 MB and 407 MB are left. With the pumps on the clock (576 MB) is not started; with the
+# pumps off it starts at 320 MB.
+foreach ($pumps in @('true', 'false')) {
+    $script:hostMb = 3790; $script:hasAutoscale = 0
+    $script:settings = @{ CGA_MEM_PROFILE='serving'; COMPOSE_FILE='docker-compose.yml:docker-compose.public.yml'; DERIVED_HOST_MB='3790'; CGA_ENGINE_PUMPS=$pumps }
+    Configure-HostMemory
+    $c = [int]($settings.MEM_SCHEDULER -replace '[^0-9]', '')
+    if ($pumps -eq 'true' -and ($c -ne 576 -or $settings.CGA_SCALE_SCHEDULER -ne '0')) { throw "3790 MB, pumps on: the clock cap is $c MB and scale '$($settings.CGA_SCALE_SCHEDULER)', want 576 and not started" }
+    if ($pumps -eq 'false' -and ($c -ne 320 -or $settings.CGA_SCALE_SCHEDULER -eq '0')) { throw "3790 MB, pumps off: the clock cap is $c MB and scale '$($settings.CGA_SCALE_SCHEDULER)', want 320 and started" }
+    if ($pumps -eq 'false') { $scOff = $c }
+}
+Write-Output "Voyager case passed: background jobs $hz MB (start need $hzFloor), database $pg MB, clock $sc MB (3790 MB box with the pumps off $scOff MB), queue $rq MB."
 Write-Output "Queue Redis sizing passed: $cases host/profile cases, $stops floor stops, $kept installed small boxes kept running, automatic profile redetection, open profile and operator pins."

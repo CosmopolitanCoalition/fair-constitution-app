@@ -393,12 +393,22 @@ cga_sched_need_mb() {
   printf '%s' $(( base + ($1 + 2 + branches) * per ))
 }
 
-# cga_sched_floor_mb [base_mb] [mb_per_process]
-# The least the clock can start and work with: the clock itself, the tick, one branch and one
-# process of its own (4 processes).
+# cga_sched_floor_mb <own_processes_switched_on> [base_mb] [mb_per_process]
+# THE CLOCK FLOOR, the least the clock can start and work with (Voyager 2026-12-17): the tick,
+# every entry with a process of its own that is switched on, and two branches (the count the
+# tick always allows): base + (own processes switched on + 2) x one process, never below
+# base + 4 x one process. The tick derives its process count from its limit (ClockTickCommand,
+# THE ROOM) and keeps room for every pump that is switched on. Measured on Voyager (7873 MB,
+# six pumps on): at a 444 MB limit each tick took 2.0 seconds with 0 errors. At 320 MB (room
+# for 4 processes while 6 pumps start) the ticks took 25 to 54 seconds, entries were "not
+# started", memory.events "max" rose to 8577 and the container held 129 MB in swap.
+# Six pumps on: 576 MB. Pumps off (CGA_ENGINE_PUMPS=false, 0 switched on): 320 MB.
 cga_sched_floor_mb() {
-  local base="${1:-${CGA_MEM_CLOCK_BASE_MB:-64}}" per="${2:-${CGA_MEM_CLOCK_MB_PER_PROCESS:-64}}"
-  printf '%s' $(( base + 4 * per ))
+  local on="${1:-0}" base="${2:-${CGA_MEM_CLOCK_BASE_MB:-64}}" per="${3:-${CGA_MEM_CLOCK_MB_PER_PROCESS:-64}}" floor
+  [ "$on" -ge 0 ] 2>/dev/null || on=0
+  floor=$(( base + (on + 2) * per ))
+  [ "$floor" -lt $(( base + 4 * per )) ] && floor=$(( base + 4 * per ))
+  printf '%s' "$floor"
 }
 
 # cga_clock_normal_max [schedule file]

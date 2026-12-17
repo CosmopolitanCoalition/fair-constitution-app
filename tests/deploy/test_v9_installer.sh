@@ -187,17 +187,19 @@ echo "== (2) the plan numbers: Voyager with the speech services =="
 SUPS="$(grep -cE "^        'supervisor-[a-z0-9-]+' => \[" "$REPO/config/horizon.php")"
 FLOOR_HZ=$(( 64 + 3 * SUPS * 64 ))
 voy_env() { printf 'CGA_MEM_PROFILE=serving\nCGA_MEM_PROFILE_PIN=1\nDERIVED_DB_MB=26592\nCGA_MAP_LOADED=1\nCOMPOSE_FILE=docker-compose.yml:docker-compose.voice-assistant.yml\n' >> "$1/.env"; }
-# Four workspaces, run at one time.
+# The workspaces, run at one time.
 WS_A="$(make_ws voy)";       voy_env "$WS_A"
 WS_B="$(make_ws voy-kept)";  voy_env "$WS_B"; printf 'VOICE_WHISPER_MEM=1500m\n' >> "$WS_B/.env"
 WS_C="$(make_ws small)";     voy_env "$WS_C"
 WS_D="$(make_ws joined)";    voy_env "$WS_D"; sed -i 's/:docker-compose.voice-assistant.yml//' "$WS_D/.env"
 WS_E="$(make_ws model)";     voy_env "$WS_E"; printf 'VOICE_WHISPER_MODEL=medium-int8\n' >> "$WS_E/.env"
+WS_F="$(make_ws pumps-off)"; voy_env "$WS_F"; printf 'CGA_ENGINE_PUMPS=false\n' >> "$WS_F/.env"
 ( run "$WS_A" -- --rederive > "$WS_A/rc" ) &
 ( run "$WS_B" -- --rederive > "$WS_B/rc" ) &
 ( run "$WS_C" STUB_HOST_MB=5200 -- --rederive > "$WS_C/rc" ) &
 ( run "$WS_D" -- --rederive > "$WS_D/rc" ) &
 ( run "$WS_E" STUB_HOST_MB=16000 -- --rederive > "$WS_E/rc" ) &
+( run "$WS_F" -- --rederive > "$WS_F/rc" ) &
 wait
 BUDGET=$(( 7873 * 80 / 100 ))
 assert_eq "Voyager: exit 0" "$(cat "$WS_A/rc")" "0"
@@ -210,6 +212,8 @@ sum=0; for k in $KEYS; do v="$(val "$WS_A" "$k")"; sum=$(( sum + ${v:-0} )); don
 (( $(val "$WS_A" VOICE_PIPER_MEM) >= 128 )) && pass "Voyager: text to speech has its start need ($(val "$WS_A" VOICE_PIPER_MEM) MB >= 128)" || fail "Voyager: text to speech is under its start need"
 (( $(val "$WS_A" MEM_APP) >= 465 )) && pass "Voyager: the web app has its start need ($(val "$WS_A" MEM_APP) MB >= 465, was 128)" || fail "Voyager: the web app is under its start need: $(val "$WS_A" MEM_APP)"
 (( $(val "$WS_A" MEM_HORIZON) >= FLOOR_HZ )) && pass "Voyager: the background jobs have their start need ($(val "$WS_A" MEM_HORIZON) MB >= $FLOOR_HZ)" || fail "Voyager: the background jobs are under their start need"
+assert_eq "Voyager: the clock gets its start need with six engine pumps (64 + 8 x 64)" "$(val "$WS_A" MEM_SCHEDULER)" "576"
+assert_eq "Voyager: the database gets all that is left" "$(val "$WS_A" POSTGRES_MEM_LIMIT)" "1925"
 (( $(val "$WS_A" POSTGRES_MEM_LIMIT) > $(val "$WS_A" MEM_SCHEDULER) )) && pass "Voyager: the database ($(val "$WS_A" POSTGRES_MEM_LIMIT) MB) is above the clock ($(val "$WS_A" MEM_SCHEDULER) MB)" || fail "Voyager: the database is not above the clock"
 assert_contains "Voyager: the table has the speech to text row" "$WS_A/out.log" "speech to text"
 assert_contains "Voyager: the table has the text to speech row" "$WS_A/out.log" "text to speech"
@@ -218,6 +222,12 @@ for k in VOICE_WHISPER_MEM VOICE_LIVE_MEM VOICE_PIPER_MEM MEM_APP; do
   grep -E '^DERIVED_KEYS=' "$WS_A/.env" | grep -q "$k" && pass "Voyager: $k is in the ledger" || fail "Voyager: $k is not in the ledger"
 done
 
+# The engine pumps off (CGA_ENGINE_PUMPS=false): the clock has no pump to keep room for, so its
+# start need is 64 + 4 x 64 = 320 MB, and the database gets the 256 MB more (1024 + 1157).
+assert_eq "pumps off: exit 0" "$(cat "$WS_F/rc")" "0"
+assert_eq "pumps off: the clock gets 320 MB" "$(val "$WS_F" MEM_SCHEDULER)" "320"
+assert_eq "pumps off: the database gets all that is left" "$(val "$WS_F" POSTGRES_MEM_LIMIT)" "2181"
+
 assert_eq "kept: exit 0" "$(cat "$WS_B/rc")" "0"
 assert_contains "kept: the limit set by hand stays in .env" "$WS_B/.env" "VOICE_WHISPER_MEM=1500m"
 assert_contains "kept: the table says so" "$WS_B/out.log" "set by hand, kept"
@@ -225,7 +235,8 @@ grep -E '^DERIVED_KEYS=' "$WS_B/.env" | grep -q "VOICE_WHISPER_MEM" && fail "kep
 sum=1500; for k in $KEYS; do [[ "$k" == VOICE_WHISPER_MEM ]] && continue; v="$(val "$WS_B" "$k")"; sum=$(( sum + ${v:-0} )); done
 (( sum <= BUDGET )) && pass "kept: the plan with the kept limit is $sum MB, inside the budget of $BUDGET MB" || fail "kept: the plan is $sum MB, over the budget"
 
-# 5200 MB: the budget is 4160 MB. The start needs with no speech fit (3777 MB); with speech
+# 5200 MB: the budget is 4160 MB. The start needs with no speech fit (4033 MB, with the clock at
+# 576 MB: the tick, the six engine pumps and two branches); with speech
 # (1364 MB more) they do not. Speech stays outside the plan and the box is sized as before.
 assert_eq "small box: exit 0" "$(cat "$WS_C/rc")" "0"
 assert_contains "small box: speech stays outside the plan and the line says so" "$WS_C/out.log" "The speech services are not in this plan: what they need to start does not fit in the budget."

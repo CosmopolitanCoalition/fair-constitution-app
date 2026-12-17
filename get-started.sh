@@ -822,9 +822,19 @@ configure_host_memory() {
     # holds the count and the measurement). The clock keeps one live tick, and no entry gets a
     # second copy while its first copy lives, so the count is bounded: the clock itself, the
     # tick, four branches of the tick (CGA_CLOCK_BRANCHES), and one process for each entry that keeps a process of its
-    # own (->ownProcess() in routes/console.php, the engine pumps) in the busiest minute. Its
-    # FLOOR is 4 processes: the clock, the tick, one branch and one process of its own. One
+    # own (->ownProcess() in routes/console.php, the engine pumps) in the busiest minute. One
     # process is CGA_MEM_CLOCK_MB_PER_PROCESS (64: 56 MB measured, with room).
+    # THE CLOCK FLOOR (Voyager 2026-12-17) holds the tick, every entry with a process of its own
+    # that is switched on, and two branches (the count the tick always allows):
+    # base + (own processes switched on + 2) x one process, never below base + 4 x one process.
+    # The tick derives its process count from its limit (ClockTickCommand, THE ROOM) and keeps
+    # room for every pump that is switched on. Measured on Voyager (7873 MB, six pumps on): at
+    # a 444 MB limit each tick took 2.0 seconds with 0 errors. At the old floor of 320 MB (room
+    # for 4 processes while 6 pumps start) the ticks took 25 to 54 seconds, entries were "not
+    # started", memory.events "max" rose to 8577 and the container held 129 MB in swap. With six
+    # pumps the floor is 64 + 8 x 64 = 576 MB. With the pumps off (CGA_ENGINE_PUMPS=false) it is
+    # 320 MB. The change from a light install (MEM_DRY=1) removes CGA_ENGINE_PUMPS, so that check
+    # counts the pumps as on.
     sched_base=$(tun CGA_MEM_CLOCK_BASE_MB 64)
     sched_per=$(tun CGA_MEM_CLOCK_MB_PER_PROCESS 64)
     [ "$sched_per" -ge 1 ] 2>/dev/null || sched_per=64
@@ -838,7 +848,12 @@ configure_host_memory() {
     sched_branches="${CGA_CLOCK_BRANCHES:-$(get_env CGA_CLOCK_BRANCHES | sed 's/#.*//' | tr -d '[:space:]')}"
     [ "${sched_branches:-0}" -ge 1 ] 2>/dev/null || sched_branches=4
     need_scheduler=$(( sched_base + (sched_bg + 2 + sched_branches) * sched_per ))
-    floor_scheduler=$(( sched_base + 4 * sched_per ))
+    sched_on=$sched_bg
+    sched_pumps="$(get_env CGA_ENGINE_PUMPS | sed 's/#.*//' | tr -d "[:space:]'" | tr '[:upper:]' '[:lower:]')"
+    [ "${MEM_DRY:-0}" = "1" ] && sched_pumps=""
+    case "$sched_pumps" in false|'(false)'|0) sched_on=0 ;; esac
+    floor_scheduler=$(( sched_base + (sched_on + 2) * sched_per ))
+    [ "$floor_scheduler" -lt $(( sched_base + 4 * sched_per )) ] && floor_scheduler=$(( sched_base + 4 * sched_per ))
     # THE DATABASE NEED grows with what the database holds: its floor (the headroom law) plus
     # CGA_MEM_PG_NEED_MB_PER_GB for each GB on disk, read from the database. When the size cannot
     # be read and the map data is known to be loaded, the need is the database's profile share.
