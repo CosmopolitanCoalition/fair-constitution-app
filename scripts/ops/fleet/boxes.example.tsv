@@ -1,6 +1,8 @@
 # The box list of fleet.py. Copy this file to scripts/ops/control/boxes.tsv (untracked) and fill it in.
 # Four columns separated by TABS: name, ssh alias, app folder, branch.
 # The ssh alias is a Host entry of your own ssh config. The address and the key stay there.
+# Two lines may share one ssh alias with two app folders. Each app folder has its own lock on the box.
 # These names are made up.
 example-one	box-one	~/app	main
 example-two	box-two	/srv/node/app	main
+example-three	box-two	/srv/node/second-app	main

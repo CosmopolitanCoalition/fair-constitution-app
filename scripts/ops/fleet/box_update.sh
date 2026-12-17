@@ -5,22 +5,29 @@
 # Run it in the app folder of the box:
 #   bash box_update.sh --to main [--box NAME] [--remote origin]
 #   bash box_update.sh --state [--box NAME]
+#   bash box_update.sh --to main --build-archive /path/to/interface.tar.gz
 #
 # The desk runs it through scripts/ops/fleet/fleet.py over ssh. It also runs by hand on the box.
+# One update at a time runs in one app folder: a second one is refused and changes nothing.
 #
 # The steps of an update:
+#   lock        no other update runs in this app folder. Otherwise refused, nothing changes.
 #   check_tree  the code has no local change. A dirty tree is refused, nothing changes.
 #   record      the commit that runs now
 #   fetch       the asked branch or commit. It must be a fast-forward of the commit that runs now.
 #   batch       the newest migration batch, read before migrate
 #   switch      the code moves to the new commit
 #   packages    composer install when composer.lock changed, npm ci when package-lock.json changed
-#   interface   the interface is built when its files changed (a copy of the old build is kept)
+#   interface   the interface is built when its files changed (a copy of the old build is kept).
+#               With --build-archive the box builds nothing: it puts in the interface that the
+#               control machine built for the same commit (for a box with too little memory).
 #   migrate     php artisan migrate --force
 #   restart     app, then the caches, then horizon and scheduler
 #   health      /up answers and node:version --json reports the new commit
 #
-# Any failed step after the switch rolls back by itself:
+# A failed lock, check_tree, fetch or batch step is refused: nothing was changed, so the box keeps
+# its former commit and its former migration batch.
+# Any failed step from the switch on rolls back by itself:
 #   back_wait     after a step ran out of time: wait until no migration runs in the app container.
 #                 When one still runs, the box needs a person.
 #   back_batch    the newest batch. When artisan does not start on the new code, the code and the
@@ -40,6 +47,10 @@
 # state: updated | unchanged | rolled_back | needs_person | refused (nothing was changed) | state
 # Progress lines go to standard error. Exit code: 0 updated, unchanged or state; 1 rolled_back or
 # refused; 2 needs_person.
+# The run that holds the lock also keeps its lines and its final JSON line in update.log in the
+# state folder of the app folder (see BOX_UPDATE_STATE_DIR). When the link to the control machine
+# ends, the run goes on to its end (an update or a rollback) and writes only to that log. --state
+# prints the final line of the last update, or says that it has none yet.
 #
 # Sizing comes from the host (cores and memory). Every value has an env override:
 #   BOX_UPDATE_SLOW          the time factor (default: from cores and memory)
@@ -51,9 +62,14 @@
 #                            between 1536 and 6144 MB; a failed build retries with the workers stopped)
 #   BOX_UPDATE_QUIET_SECONDS how long the rollback waits for a stopped migration to end
 #   BOX_UPDATE_HEALTH_URL    the health address (default http://127.0.0.1:<NGINX_HOST_PORT>/up)
-#   BOX_UPDATE_STATE_DIR     where the saved interface build is kept
-#   BOX_UPDATE_FAIL_STEP     the proof switch: the named step fails on purpose (for example migrate,
-#                            health, or back_migrate). Used by the desk to show the rollback.
+#   BOX_UPDATE_STATE_DIR     the folder for the saved interface build and the lock. Each app folder
+#                            gets its own place in it, so two app folders of one account never share.
+#   BOX_UPDATE_FAIL_STEP     the proof switch: the named step fails on purpose. Used by the desk to
+#                            show the rollback. The steps switch, packages, interface, migrate and
+#                            restart fail AFTER their work ran, so the rollback really takes it back
+#                            (migrate:rollback of the new batch for migrate). lock, check_tree, fetch
+#                            and batch fail before their work and are refused. A rollback step such as
+#                            back_migrate fails before its work and shows the needs_person stop.
 set -uo pipefail
 
 START_SECONDS=$SECONDS
@@ -62,15 +78,21 @@ BOX="$(hostname 2>/dev/null || echo box)"
 TARGET=""
 REMOTE=origin
 
+BUILD_ARCHIVE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --to) TARGET="${2:-}"; shift 2 ;;
     --box) BOX="${2:-}"; shift 2 ;;
     --remote) REMOTE="${2:-}"; shift 2 ;;
     --state) MODE=state; shift ;;
+    --build-archive) BUILD_ARCHIVE="${2:-}"; shift 2 ;;
     *) echo "Unknown option: $1" >&2; exit 64 ;;
   esac
 done
+case "$BUILD_ARCHIVE" in
+  '') ;;
+  -*|*..*|*[!A-Za-z0-9._/~-]*) echo "The path of the built interface is not plain." >&2; exit 64 ;;
+esac
 
 # Names reach the JSON line and git: only plain characters are taken.
 BOX="$(printf '%s' "$BOX" | tr -cd 'A-Za-z0-9._-' | cut -c1-63)"
@@ -80,7 +102,25 @@ if [ "$MODE" = update ]; then
   case "$TARGET" in ''|-*|*..*|*[!A-Za-z0-9._/-]*) echo "Give --to with a branch or a commit." >&2; exit 64 ;; esac
 fi
 
-say() { printf '%s\n' "$*" >&2; }
+# Progress goes to standard error and, once the lock is taken, to the log of this app folder
+# ($STATE_DIR/update.log). When the desk link ends (ssh stopped, or the keep-alive gave up), a write
+# to standard error fails. The script does not stop then: it writes only to the log from that point
+# and ends its update or its rollback. A hang-up is ignored, also by the steps the script starts.
+RUN_LOG=""; LINK_GONE=0; LINK_MOVED=0
+say() {
+  if [ "$LINK_GONE" = 0 ] && ! printf '%s\n' "$*" >&2 2>/dev/null; then LINK_GONE=1; fi
+  [ -z "$RUN_LOG" ] || printf '%s\n' "$*" >> "$RUN_LOG" 2>/dev/null
+  if [ "$LINK_GONE" = 1 ] && [ "$LINK_MOVED" = 0 ]; then
+    # From here on, every other write of the script goes to the log (or nowhere before the lock).
+    LINK_MOVED=1
+    exec 1>>"${RUN_LOG:-/dev/null}" 2>&1
+    say "The link to the control machine ended. The run goes on. Its lines are in this log."
+  fi
+  return 0
+}
+# A failed write to the closed link sets the flag; the signal alone does not end the script.
+trap 'LINK_GONE=1' PIPE
+trap '' HUP
 
 # -- host sizing ---------------------------------------------------------------
 CORES="$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)"
@@ -112,10 +152,19 @@ env_value() { # the plain value of KEY in .env, never printed
 }
 PORT="$(env_value NGINX_HOST_PORT)"
 HEALTH_URL="${BOX_UPDATE_HEALTH_URL:-http://127.0.0.1:${PORT:-8080}/up}"
-STATE_DIR="${BOX_UPDATE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/statecraft-fleet}"
+STATE_BASE="${BOX_UPDATE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/statecraft-fleet}"
+# One place per app folder: the folder name plus a checksum of its full path.
+APP_DIR="$(pwd -P 2>/dev/null || pwd)"
+APP_KEY="$(basename "$APP_DIR" | tr -cd 'A-Za-z0-9._-' | cut -c1-40)-$(printf '%s' "$APP_DIR" | cksum | cut -d' ' -f1)"
+STATE_DIR="$STATE_BASE/$APP_KEY"
 WORK="$(mktemp -d 2>/dev/null || echo "${TMPDIR:-/tmp}/box_update.$$")"
 mkdir -p "$WORK"
-trap 'rm -rf "$WORK"' EXIT
+LOCK_DIR=""
+cleanup() {
+  rm -rf "$WORK"
+  if [ -n "$LOCK_DIR" ]; then rm -rf "$LOCK_DIR"; fi
+}
+trap cleanup EXIT
 
 FROM=""; TO=""; STEP=""; NEW_BATCH=""; OLD_BATCH=""
 DID_COMPOSER=0; DID_NPM=0; DID_BUILD=0; SAVED_BUILD=0
@@ -123,16 +172,20 @@ DID_COMPOSER=0; DID_NPM=0; DID_BUILD=0; SAVED_BUILD=0
 # -- running one command: time limit, "still running" lines, output kept in a log -----------
 # run_cmd <name> <limit seconds> <command...>. The output is in $WORK/<name>.log.
 TIMED_OUT=""
+# after_step <name>: a main step whose forced failure comes after its work ran.
+after_step() { case "$1" in switch|packages|interface|migrate|restart) return 0 ;; esac; return 1; }
 run_cmd() {
   local name="$1" limit="$2"; shift 2
   local log="$WORK/$name.log" started=$SECONDS next="$TICK" el rc pid
-  if [ "${BOX_UPDATE_FAIL_STEP:-}" = "$name" ]; then
+  # The proof switch. The main steps from the switch on fail after their work (see fail_after).
+  if [ "${BOX_UPDATE_FAIL_STEP:-}" = "$name" ] && ! after_step "$name"; then
     echo "Forced failure of the step $name (BOX_UPDATE_FAIL_STEP)." > "$log"
     return 99
   fi
   # A command inside the app container gets the same limit there (see in_app).
   RUN_LIMIT="$limit"
-  "$@" > "$log" 2>&1 < /dev/null &
+  # The child does not keep the lock (descriptor 9) open after the script ends.
+  "$@" > "$log" 2>&1 < /dev/null 9>&- &
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do
     sleep 0.5
@@ -155,7 +208,10 @@ run_cmd() {
   [ "$el" -ge "$TICK" ] && say "  $name: done in ${el}s"
   return "$rc"
 }
-log_tail() { tail -n 5 "$WORK/$1.log" 2>/dev/null | sed 's/^/    /' >&2; }
+log_tail() {
+  local l
+  while IFS= read -r l; do say "    $l"; done < <(tail -n 5 "$WORK/$1.log" 2>/dev/null)
+}
 # Stopping "docker compose exec" on the box does not stop the process inside the container.
 # So the command in the container carries its own time limit (coreutils timeout in the app
 # image), and after a step timed out the rollback waits until the container is quiet.
@@ -215,10 +271,12 @@ dev_profile() { case ",$(env_value COMPOSE_PROFILES)," in *",dev,"*) return 0 ;;
 
 # -- the final line ----------------------------------------------------------------
 finish() { # finish <state> <healthy true|false> <exit code>
-  local state="$1" healthy="$2" code="$3" commit
+  local state="$1" healthy="$2" code="$3" commit json
   commit="$(head_commit)"
-  printf '{"box":"%s","from":"%s","to":"%s","state":"%s","version":"%s","commit":"%s","healthy":%s,"seconds":%d,"step":"%s"}\n' \
-    "$BOX" "$FROM" "$TO" "$state" "$VERSION" "$commit" "$healthy" $(( SECONDS - START_SECONDS )) "$STEP"
+  json="$(printf '{"box":"%s","from":"%s","to":"%s","state":"%s","version":"%s","commit":"%s","healthy":%s,"seconds":%d,"step":"%s"}' \
+    "$BOX" "$FROM" "$TO" "$state" "$VERSION" "$commit" "$healthy" $(( SECONDS - START_SECONDS )) "$STEP")"
+  if [ -n "$RUN_LOG" ] && [ "$LINK_MOVED" = 0 ]; then printf '%s\n' "$json" >> "$RUN_LOG" 2>/dev/null; fi
+  printf '%s\n' "$json" 2>/dev/null
   exit "$code"
 }
 
@@ -230,6 +288,11 @@ fi
 # -- state only ----------------------------------------------------------------------
 if [ "$MODE" = state ]; then
   FROM="$(head_commit)"; TO="$FROM"; STEP=state
+  if [ -f "$STATE_DIR/update.log" ]; then
+    last="$(grep '^{' "$STATE_DIR/update.log" 2>/dev/null | tail -n 1)"
+    if [ -n "$last" ]; then say "The last update in this app folder ended: $last"
+    else say "The last update in this app folder has no final line yet. It may still run. Log: $STATE_DIR/update.log"; fi
+  fi
   if health "$FROM"; then finish state true 0; fi
   finish state false 0
 fi
@@ -266,7 +329,7 @@ run_build() { # run_build <name>
     vite timeout -k 20 "$(limit_for interface 900)" npm run build
 }
 build_interface() { # build_interface <name>. When the build fails, the workers stop for one more try.
-  if [ "${BOX_UPDATE_FAIL_STEP:-}" = "$1" ]; then
+  if [ "${BOX_UPDATE_FAIL_STEP:-}" = "$1" ] && ! after_step "$1"; then
     echo "Forced failure of the step $1 (BOX_UPDATE_FAIL_STEP)." > "$WORK/$1.log"
     return 99
   fi
@@ -282,7 +345,49 @@ build_interface() { # build_interface <name>. When the build fails, the workers 
   fi
   run_cmd "$1_start" "$(limit_for restart 300)" docker compose start horizon scheduler etl || true
   cp "$WORK/$1_retry.log" "$WORK/$1.log" 2>/dev/null
+  say "  The interface could not be built on this box. A box with little memory can take the interface"
+  say "  that the control machine built: build it there for the same commit, then run"
+  say "  fleet.py update --interface-from-desk, or this script with --build-archive <file>."
   return 1
+}
+
+# The interface that the control machine built (--build-archive). The archive holds build/,
+# i18n/ (when the desk has it; without it the box keeps its own locale files) and the file
+# fleet-build-commit with the commit it was built for.
+# The files get the owner of the box's public folder.
+as_owner_of_public() { # runs a command; with "sudo -n" when this account cannot write public/
+  if [ -w public ] && { [ ! -e public/build ] || [ -w public/build ]; }; then "$@"; else sudo -n "$@"; fi
+}
+put_desk_build() { # put_desk_build <name>
+  local name="$1" log="$WORK/$1.log" x="$WORK/desk_build" stamp owner
+  : > "$log"
+  rm -rf "$x" && mkdir -p "$x" || return 1
+  if ! tar --no-same-owner -xzf "$BUILD_ARCHIVE" -C "$x" >> "$log" 2>&1; then
+    echo "The built interface from the control machine could not be opened." | tee -a "$log" >&2
+    return 1
+  fi
+  if [ ! -f "$x/build/manifest.json" ]; then
+    echo "The built interface from the control machine has no build/manifest.json." | tee -a "$log" >&2
+    return 1
+  fi
+  stamp="$(tr -cd '0-9a-f' < "$x/fleet-build-commit" 2>/dev/null)"
+  if [ "$stamp" != "$TO" ]; then
+    echo "The built interface from the control machine is for commit ${stamp:0:12}, but this box moves to ${TO:0:12}. Build the interface on the control machine at ${TO:0:12} and send it again." | tee -a "$log" >&2
+    return 1
+  fi
+  owner="$(stat -c '%u:%g' public 2>/dev/null)"
+  {
+    as_owner_of_public rm -rf public/build &&
+    as_owner_of_public cp -R "$x/build" public/build &&
+    { [ ! -d "$x/i18n" ] || { as_owner_of_public rm -rf public/i18n && as_owner_of_public cp -R "$x/i18n" public/i18n; }; } &&
+    { [ -z "$owner" ] || [ "$(id -u):$(id -g)" = "$owner" ] ||
+      as_owner_of_public chown -R "$owner" public/build $([ -d public/i18n ] && echo public/i18n); }
+  } >> "$log" 2>&1 < /dev/null || {
+    echo "The built interface could not be put in public/build with the owner of public/ ($owner). This account needs write access there, or sudo with no password." | tee -a "$log" >&2
+    return 1
+  }
+  rm -f public/hot
+  say "  The interface built on the control machine is in place (commit ${TO:0:12})."
 }
 restart_all() { # restart_all <name>: app, its caches, then the queue and the scheduler
   run_cmd "$1" "$(limit_for restart 300)" docker compose restart app || return 1
@@ -379,6 +484,33 @@ roll_back() {
   needs_person
 }
 step_or_roll() { "$@" || roll_back; }
+# fail_after <step>: the proof switch for a main step. Its work ran; now the step fails on purpose.
+fail_after() {
+  if [ "${BOX_UPDATE_FAIL_STEP:-}" = "$1" ]; then
+    STEP="$1"
+    echo "Forced failure of the step $1 after its work ran (BOX_UPDATE_FAIL_STEP)." >> "$WORK/$1.log"
+    roll_back
+  fi
+}
+
+# take_lock: one update at a time in this app folder. flock when the box has it, else a lock
+# folder that holds the process number. A lock folder of a process that no longer runs is taken
+# over, so a killed run never blocks the next one.
+take_lock() {
+  mkdir -p "$STATE_DIR" || return 1
+  if command -v flock >/dev/null 2>&1; then
+    exec 9> "$STATE_DIR/update.lock" || return 1
+    flock -n 9 && return 0
+    return 2
+  fi
+  local d="$STATE_DIR/update.lock.d" pid
+  if mkdir "$d" 2>/dev/null; then echo $$ > "$d/pid"; LOCK_DIR="$d"; return 0; fi
+  pid="$(tr -cd '0-9' < "$d/pid" 2>/dev/null)"
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then return 2; fi
+  say "  A lock of a run that no longer runs was found. It is taken over."
+  rm -rf "$d" && mkdir "$d" 2>/dev/null || return 2
+  echo $$ > "$d/pid"; LOCK_DIR="$d"
+}
 
 # The build writes public/build and the locale files in public/i18n (vite.config.js runs
 # scripts/i18n/bundle_locales.mjs, which also deletes stale locale files). Both are ignored by
@@ -396,10 +528,10 @@ save_build() {
   SAVED_BUILD=1
 }
 restore_saved_build() {
-  rm -rf public/build && cp -a "$STATE_DIR/build.prev" public/build || return 1
-  rm -rf public/i18n || return 1
+  as_owner_of_public rm -rf public/build && as_owner_of_public cp -a "$STATE_DIR/build.prev" public/build || return 1
+  as_owner_of_public rm -rf public/i18n || return 1
   if [ -d "$STATE_DIR/i18n.prev" ]; then
-    cp -a "$STATE_DIR/i18n.prev" public/i18n || return 1
+    as_owner_of_public cp -a "$STATE_DIR/i18n.prev" public/i18n || return 1
   elif [ ! -f "$STATE_DIR/i18n.absent" ]; then
     return 1
   fi
@@ -407,6 +539,23 @@ restore_saved_build() {
 
 # -- the update -----------------------------------------------------------------------
 HAD_CONFIG_CACHE=0; [ -f bootstrap/cache/config.php ] && HAD_CONFIG_CACHE=1
+
+STEP=lock
+if [ "${BOX_UPDATE_FAIL_STEP:-}" = lock ]; then
+  refuse "Forced failure of the step lock (BOX_UPDATE_FAIL_STEP). Nothing was changed."
+fi
+take_lock; LOCK_RC=$?
+if [ "$LOCK_RC" = 2 ]; then
+  refuse "Another update runs in this app folder now. Nothing was changed. Wait until it ends."
+elif [ "$LOCK_RC" != 0 ]; then
+  refuse "The lock folder $STATE_DIR could not be made. Nothing was changed."
+fi
+# This run holds the lock: its lines from here on are kept in the log of this app folder.
+if : > "$STATE_DIR/update.log" 2>/dev/null; then RUN_LOG="$STATE_DIR/update.log"; fi
+say "Update started $(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null) to $TARGET."
+if [ -n "$BUILD_ARCHIVE" ] && [ ! -f "$BUILD_ARCHIVE" ]; then
+  refuse "The built interface $BUILD_ARCHIVE is not on this box. Nothing was changed."
+fi
 
 STEP=check_tree
 if ! run_cmd check_tree 120 git status --porcelain --untracked-files=no; then
@@ -452,6 +601,7 @@ if git symbolic-ref -q HEAD >/dev/null 2>&1; then
 else
   step_or_roll run_cmd switch 120 git checkout -q --detach "$TO"
 fi
+fail_after switch
 
 STEP=packages
 if changed "$FROM" "$TO" composer.lock; then
@@ -462,22 +612,33 @@ if changed "$FROM" "$TO" package-lock.json; then
   DID_NPM=1
   step_or_roll run_cmd packages "$(limit_for packages 900)" in_vite npm ci --no-audit --no-fund
 fi
+fail_after packages
 
 STEP=interface
-if dev_profile; then
+# The files the build reads: the interface code, its styles, the Blade views (a Tailwind source,
+# see resources/css), the build setup and the locale bundler.
+INTERFACE_PATHS="resources/js resources/css resources/views package.json package-lock.json vite.config.js scripts/i18n"
+if [ -n "$BUILD_ARCHIVE" ]; then
+  if [ -d public/build ]; then save_build || say "  The interface build could not be saved. A rollback builds it from the old code."; fi
+  DID_BUILD=1
+  step_or_roll put_desk_build interface
+elif dev_profile; then
   say "  Developer profile: the Vite dev server serves the interface. No build."
-elif [ "${BOX_UPDATE_FAIL_STEP:-}" = interface ] || changed "$FROM" "$TO" resources/js resources/css package.json package-lock.json vite.config.js scripts/i18n || [ ! -f public/build/manifest.json ]; then
+elif [ "${BOX_UPDATE_FAIL_STEP:-}" = interface ] || changed "$FROM" "$TO" $INTERFACE_PATHS || [ ! -f public/build/manifest.json ]; then
   if [ -d public/build ]; then save_build || say "  The interface build could not be saved. A rollback builds it from the old code."; fi
   DID_BUILD=1
   step_or_roll build_interface interface
 fi
+fail_after interface
 
 STEP=migrate
 OLD_BATCH="$OLD_BATCH_READ"
 step_or_roll run_cmd migrate "$(limit_for migrate 1800)" artisan migrate --force
+fail_after migrate
 
 STEP=restart
 step_or_roll restart_all restart
+fail_after restart
 
 STEP=health
 if [ "${BOX_UPDATE_FAIL_STEP:-}" = health ] || ! health "$TO"; then
