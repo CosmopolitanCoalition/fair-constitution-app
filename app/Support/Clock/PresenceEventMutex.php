@@ -8,6 +8,7 @@ use Illuminate\Console\Scheduling\EventMutex;
 use Illuminate\Contracts\Cache\Factory as Cache;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * "No second copy" for schedule entries, decided by process presence.
@@ -44,9 +45,15 @@ class PresenceEventMutex implements EventMutex
         // both win. Where the store has locks, one short lock makes the three steps one. It is
         // held for the length of these lines only. Its expiry (10 seconds) frees it when its
         // holder was killed inside them. A starter that does not get it does not start.
-        $lock = $store->getStore() instanceof LockProvider ? $store->lock($key.':take', 10) : null;
-        if ($lock !== null && ! $lock->get()) {
-            return false;
+        // A store whose lock cannot be used at all gives the three plain steps.
+        $lock = null;
+        try {
+            $lock = $store->getStore() instanceof LockProvider ? $store->lock($key.':take', 10) : null;
+            if ($lock !== null && ! $lock->get()) {
+                return false;
+            }
+        } catch (Throwable) {
+            $lock = null;
         }
         try {
             if ($this->held($event)) {
@@ -61,7 +68,11 @@ class PresenceEventMutex implements EventMutex
                 'start' => $this->presence->startOf($this->presence->selfPid()),
             ], max(60, (int) $event->expiresAt * 60));
         } finally {
-            $lock?->release();
+            try {
+                $lock?->release();
+            } catch (Throwable) {
+                // The lock ends by its expiry.
+            }
         }
     }
 

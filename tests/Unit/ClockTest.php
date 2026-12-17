@@ -472,7 +472,7 @@ class ClockTest extends TestCase
     {
         $presence = new ProcessPresence($this->dir.'/proc');
         $tick = $this->tick(0.4);
-        $pumps = ['autoscale:pump', 'sim:pump'];
+        $pumps = ['all' => ['autoscale:pump', 'sim:pump'], 'on' => ['autoscale:pump', 'sim:pump']];
         $this->process(601, '1', "php\0artisan\0clock:work\0");
         $this->process(602, '1', "php\0artisan\0clock:tick\0--minute=1\0--since=1\0");
         $this->process(603, '1', "php\0artisan\0autoscale:pump\0");
@@ -491,7 +491,14 @@ class ClockTest extends TestCase
         $this->assertTrue($tick->hasRoom($presence, $pumps));
         // With the pump switched off, its place is free.
         $tick->slots = 6;
-        $this->assertTrue($tick->hasRoom($presence, ['autoscale:pump']));
+        $this->assertTrue($tick->hasRoom($presence, ['all' => ['autoscale:pump', 'sim:pump'], 'on' => ['autoscale:pump']]));
+        // A pump that runs while it is switched off is still a pump and not a branch.
+        $this->process(606, '1', "php\0artisan\0sim:pump\0");
+        $tick->slots = 7;
+        $this->assertTrue($tick->hasRoom($presence, ['all' => ['autoscale:pump', 'sim:pump'], 'on' => ['autoscale:pump']]));
+        $tick->slots = 6;
+        $this->assertFalse($tick->hasRoom($presence, ['all' => ['autoscale:pump', 'sim:pump'], 'on' => ['autoscale:pump']]));
+        $this->remove($this->dir.'/proc/606');
         // No memory size can be read: no bound.
         $tick->slots = null;
         $this->assertTrue($tick->hasRoom($presence, $pumps));

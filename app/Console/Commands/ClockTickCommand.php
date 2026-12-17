@@ -125,13 +125,16 @@ class ClockTickCommand extends Command
             $this->say('These clock entries were due in a minute that did not run them. They run now: '.implode(', ', $late).'.');
         }
 
+        // Which pumps are switched on is read before they start: a pump that has just started
+        // holds its own guard, and its conditions then say "not now".
+        $fork = function_exists('pcntl_fork') && $presence->available();
+        $pumps = $fork ? $this->pumps($schedule, $presence) : ['all' => [], 'on' => []];
+
         $started = 0;
         foreach ($own as $event) {
             $started += $this->startOwnProcess($schedule, $event, $at) ? 1 : 0;
         }
 
-        $fork = function_exists('pcntl_fork') && $presence->available();
-        $pumps = $fork ? $this->pumpsOn($schedule, $presence) : [];
         $ran = 0;
         $failed = 0;
         $left = 0;
@@ -379,7 +382,7 @@ class ClockTickCommand extends Command
      * Waits until the container has room for one more branch. Returns false when there is none
      * at the end of the tick time. Branches of this tick that ended are collected on the way.
      *
-     * @param  list<string>  $pumps
+     * @param  array{all: list<string>, on: list<string>}  $pumps
      */
     protected function waitForRoom(ProcessPresence $presence, array $pumps, float $deadline): bool
     {
@@ -400,7 +403,10 @@ class ClockTickCommand extends Command
      * that run an artisan command: the clock, this tick, the pumps, the branches. A pump that
      * is switched on and does not run now keeps its place.
      *
-     * @param  list<string>  $pumps  the names of the engine pumps that are switched on
+     * $pumps holds the names of the entries with a process of their own: all of them, and
+     * those that are switched on.
+     *
+     * @param  array{all: list<string>, on: list<string>}  $pumps
      */
     protected function room(ProcessPresence $presence, array $pumps): bool
     {
@@ -412,7 +418,7 @@ class ClockTickCommand extends Command
         $branches = 0;
         $live = [];
         foreach ($lines as $line) {
-            if (in_array($line, $pumps, true)) {
+            if (in_array($line, $pumps['all'], true)) {
                 $live[$line] = true;
             } elseif (preg_match('/^(clock:work|clock:tick|schedule:finish)\b/', $line) !== 1) {
                 $branches++;
@@ -422,33 +428,35 @@ class ClockTickCommand extends Command
             return true;
         }
 
-        return count($lines) + (count($pumps) - count($live)) < $slots;
+        return count($lines) + count(array_diff($pumps['on'], array_keys($live))) < $slots;
     }
 
     /**
-     * The names of the ->ownProcess() entries that are switched on: their conditions pass, or
-     * they run now.
+     * The names of the ->ownProcess() entries: all of them, and those that are switched on
+     * (their conditions pass, or they run now).
      *
-     * @return list<string>
+     * @return array{all: list<string>, on: list<string>}
      */
-    protected function pumpsOn(Schedule $schedule, ProcessPresence $presence): array
+    protected function pumps(Schedule $schedule, ProcessPresence $presence): array
     {
-        $names = [];
+        $all = [];
+        $on = [];
         foreach ($schedule->events() as $event) {
             if (! ClockGuard::isOwnProcess($event)) {
                 continue;
             }
             $name = PresenceEventMutex::identity($event);
+            $all[$name] = true;
             try {
                 if ($presence->running($name) !== [] || $event->filtersPass($this->laravel)) {
-                    $names[$name] = true;
+                    $on[$name] = true;
                 }
             } catch (Throwable) {
-                $names[$name] = true;
+                $on[$name] = true;
             }
         }
 
-        return array_map('strval', array_keys($names));
+        return ['all' => array_map('strval', array_keys($all)), 'on' => array_map('strval', array_keys($on))];
     }
 
     /**
