@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
  *   local        the person's local model connection (no key)
  *   own          the person's own model key
  *   subkey:<id>  a model key that a household, an organization or the node operator shares with the person
+ *   program      the owner's agent program on the box (Claude Code), with the owner's own sign-in and no key (lane wb-agent)
  *   node         the model this node shares with people (it is named, but a conversation cannot be switched to it)
  *   rules        the built-in rules: tools by phrase, with no model
  *
@@ -35,6 +36,9 @@ class BrainRoster
     public const OWN = 'own';
 
     public const NODE = 'node';
+
+    /** Lane wb-agent: the owner's agent program answers the owner's questions. */
+    public const PROGRAM = 'program';
 
     public const SUBKEY = 'subkey:';
 
@@ -69,7 +73,7 @@ class BrainRoster
     }
 
     /**
-     * The person's brains, in a fixed order: local, own, the shared keys, the node's model, the rules.
+     * The person's brains, in a fixed order: local, own, the shared keys, the owner's agent program, the node's model, the rules.
      *
      * @return list<array{key: string, name: string, words: list<string>, switchable: bool, paid: bool, voice: ?string, spoken_name: ?string, model: ?string, keep_seconds: ?int, server_unload_seconds: ?int}>
      */
@@ -121,6 +125,15 @@ class BrainRoster
                 $add(self::SUBKEY.$s->id, $label, [self::norm($label), self::norm($label).' key'], true, (string) $s->model);
             }
         }
+        // Lane wb-agent: the owner's agent program, when the owner let it answer their questions. With no key of
+        // the person's own, it is the main model: "use claude" and "switch to the main model" reach it.
+        if (rescue(fn () => app(CodingAgent::class)->questionRefusal($userId), 'off', false) === null) {
+            $words = ['claude', 'claude code', 'program', 'agent program', 'box program', 'subscription', 'my subscription', 'claude subscription'];
+            if ($own === null) {
+                $words = array_merge($words, ['main', 'main model', 'cloud', 'cloud model', 'my model']);
+            }
+            $add(self::PROGRAM, $own === null ? 'the main model' : 'the program on this box', $words, true, null);
+        }
         if (rescue(fn () => app(NodeModelKey::class)->model(), null, false) !== null) {
             $add(self::NODE, 'the model this node shares', ['node model', 'shared model', 'node'], false, null);
         }
@@ -169,7 +182,7 @@ class BrainRoster
     /**
      * The brain that answers the next turn of this conversation. A switch row comes first. Then the
      * conversation's own model choice and the person's voice choice. Then the first source of the
-     * person's order that is connected, the node's model, and the rules.
+     * person's order that is connected, the owner's agent program, the node's model, and the rules.
      */
     public function current(string $userId, ?string $conversationId = null): string
     {
@@ -185,6 +198,9 @@ class BrainRoster
         if ($choice === 'local' && isset($brains[self::LOCAL])) {
             return self::LOCAL;
         }
+        if ($choice === self::PROGRAM && isset($brains[self::PROGRAM])) {
+            return self::PROGRAM;
+        }
         foreach (app(AssistantKeyset::class)->order($userId) as $kind) {
             if ($kind === 'self_hosted' && isset($brains[self::LOCAL])) {
                 return self::LOCAL;
@@ -199,6 +215,10 @@ class BrainRoster
                     }
                 }
             }
+        }
+
+        if (isset($brains[self::PROGRAM])) {
+            return self::PROGRAM;
         }
 
         return isset($brains[self::NODE]) ? self::NODE : self::RULES;

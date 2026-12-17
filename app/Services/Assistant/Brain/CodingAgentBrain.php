@@ -37,7 +37,9 @@ class CodingAgentBrain implements AssistantBrain
 
         $s = $this->agent->settings($userId);
         $argv = CodingAgent::argv($s['command']);
-        $folder = (string) realpath($s['working_folder']);
+        // Lane wb-agent: on a box where the program runs on the host, its folder is the one the owner set at the box.
+        $onHost = $this->agent->onHost();
+        $folder = $onHost ? '' : (string) realpath($s['working_folder']);
         $limit = $s['time_limit_seconds'];
         $maxBytes = $s['output_limit_kb'] * 1024;
         $started = microtime(true);
@@ -82,6 +84,12 @@ class CodingAgentBrain implements AssistantBrain
             $text = $this->words($output);
 
             foreach ($asks['writes'] as $w) {
+                if ($onHost) {
+                    // This app cannot write a file on the host, so a write outside the program's folder is refused there.
+                    $writes[] = ['path' => mb_substr((string) ($w['path'] ?? ''), 0, 500), 'bytes' => strlen((string) ($w['content'] ?? '')), 'approval' => null, 'status' => 'refused-host'];
+
+                    continue;
+                }
                 $filed = $this->agent->proposeWrite($userId, $runId, $folder, (string) ($w['path'] ?? ''), (string) ($w['content'] ?? ''));
                 $writes[] = $filed;
                 if ($filed['approval'] !== null) {
@@ -133,6 +141,7 @@ class CodingAgentBrain implements AssistantBrain
             $text .= "\n".match ($w['status']) {
                 'waiting' => 'A change to '.$w['path'].' needs your approval. It is waiting on your screen.',
                 'inside-folder' => 'A change to '.$w['path'].' is inside the working folder. The agent writes there itself.',
+                'refused-host' => 'A change to '.$w['path'].' was refused. On this box the coding agent changes files only inside its own folder.',
                 default => 'A change to '.$w['path'].' was refused. The coding agent never writes there.',
             };
         }
@@ -161,7 +170,7 @@ class CodingAgentBrain implements AssistantBrain
         }
 
         return (string) $turn['system']
-            ."\n\nYou run as a program on the person's own node. Your working folder is {$folder}. Change files only inside it."
+            ."\n\nYou run as a program on the person's own node. ".($folder === '' ? 'Your working folder is the one the owner set on this box.' : "Your working folder is {$folder}.").' Change files only inside it.'
             ."\nTo change a file outside it, do not write it. Print one line instead, and the person decides on their screen:"
             ."\n@@write {\"path\": \"/full/path/to/file\", \"content\": \"the whole new file\"}"
             ."\nTo use one of the person's assistant tools, print one line and stop. You get the result next:"

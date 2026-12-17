@@ -46,6 +46,7 @@ class CodingAgentController extends Controller
         $d = $r->validate([
             'enabled' => 'required|boolean',
             'every_turn' => 'nullable|boolean',
+            'answer_questions' => 'nullable|boolean',
             'command' => 'nullable|string|max:500',
             'folders' => 'nullable|array|max:12',
             'folders.*' => 'nullable|string|max:500',
@@ -81,6 +82,9 @@ class CodingAgentController extends Controller
             'on' => $owner ? (bool) $s['enabled'] : null,
             'settings' => $s,
             'problem' => $owner && $s['enabled'] ? $this->agent->refusal($uid) : null,
+            // Lane wb-agent: the program runs on the host through the box service. The command and the folder are set at the box.
+            'on_host' => $owner ? $this->agent->onHost() : null,
+            'question_problem' => $owner && $s['enabled'] && $s['answer_questions'] ? $this->agent->questionRefusal($uid) : null,
             'limits' => ['time_min' => CodingAgent::TIME_MIN, 'time_max' => CodingAgent::TIME_MAX, 'output_min' => CodingAgent::OUTPUT_KB_MIN, 'output_max' => CodingAgent::OUTPUT_KB_MAX],
             'runs' => $owner ? $this->agent->runs($uid) : [],
         ];

@@ -54,7 +54,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(\App\Services\Media\SpeakerOutput::class, \App\Services\Media\ConnectorSpeakerOutput::class);
 
         // W-0564 - the runner that starts the owner's coding agent program. Tests bind a fake here.
-        $this->app->bind(\App\Services\Assistant\Brain\AgentProcess::class, \App\Services\Assistant\Brain\HostAgentProcess::class);
+        // Lane wb-agent: in a container with the box service set, the program runs on the host through that service.
+        $this->app->bind(\App\Services\Assistant\Brain\AgentProcess::class, fn ($app) => $app->make(\App\Services\Assistant\Brain\HostBridge::class)->available()
+            ? $app->make(\App\Services\Assistant\Brain\BridgeAgentProcess::class)
+            : $app->make(\App\Services\Assistant\Brain\HostAgentProcess::class));
 
         // W-0546 - the way a message reaches a person on another node: the signed node channel, under a peer link. Tests bind a fake here.
         $this->app->bind(\App\Services\Messages\MessageTransport::class, \App\Services\Messages\PeerLinkTransport::class);

@@ -8,7 +8,9 @@ Lane display-box (W-0741): POST /drives and POST /bluetooth reach USB drives and
 Lane box-files (W-0741): POST /drives/read gives the bytes of one file of a mounted drive, in one range, to the node
 on this machine only (a loopback address, or the node's own network beside the bind address).
 Lane node-update (W-0650): POST /update starts an update or a rollback of the node and reads its state (node_update.py),
-for the node on this machine only."""
+for the node on this machine only.
+Lane wb-agent: POST /agent runs the owner's agent program for one turn (host_agent.py), for the node on this
+machine only. The program and its folder come from the owner's file on this box, never from the call."""
 import hmac
 import ipaddress
 import json
@@ -20,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import removable   # lane display-box (W-0741): USB drives and Bluetooth
 import node_update   # lane node-update (W-0650): update and roll back the node
+import host_agent   # lane wb-agent: the owner's agent program answers a turn
 
 CONF = os.path.expanduser("~/.config/statecraft-device")
 ENV = dict(os.environ, XDG_RUNTIME_DIR="/run/user/%d" % getattr(os, "getuid", lambda: 0)())   # getuid is absent where tests run off the box
@@ -165,6 +168,10 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._auth():
             return
+        # Lane wb-agent: the owner's agent program answers one turn. Only the node on this machine asks.
+        # The body carries the request text, so it may be longer than the other calls.
+        if self.path.split("?")[0].strip("/") == "agent":
+            return self._agent()
         try:
             n = int(self.headers.get("Content-Length", "0"))
             d = json.loads(self.rfile.read(min(n, 2000)) or b"{}")
@@ -241,6 +248,28 @@ def _read_file(self, body):
 
 
 H._read_file = _read_file
+
+
+def _agent(self):
+    """Lane wb-agent: one turn of the owner's agent program (host_agent.py). The node sends a mode, the
+    request text and the limits. The program, its arguments and its folder come from the owner's file
+    on this box, never from the call."""
+    if not local_peer(self.client_address[0], conf()):
+        return self._send(403, {"error": "Only the node on this machine asks the agent program.", "reason": "not-local"})
+    try:
+        n = int(self.headers.get("Content-Length", "0"))
+        if n > 2 * host_agent.REQUEST_MAX:
+            return self._send(413, {"error": "The request is too long.", "reason": "too-long"})
+        d = json.loads(self.rfile.read(n) or b"{}")
+    except Exception:
+        return self._send(400, {"error": "body", "reason": "bad-body"})
+    try:
+        return self._send(*host_agent.handle(d))
+    except Exception as e:   # the page gets a plain answer, not a cut connection
+        return self._send(500, {"error": "The agent service failed: %s" % str(e)[:200], "reason": "service-error"})
+
+
+H._agent = _agent
 
 
 def main():

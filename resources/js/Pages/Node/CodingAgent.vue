@@ -3,6 +3,8 @@
  * The coding agent page. The node owner sets the command of a coding agent program installed on
  * the node, the folders it may work in and its limits, and reads every run. It is off until the
  * owner switches it on. The program uses the owner's own sign-in on the node. No key is typed here.
+ * Lane wb-agent: the owner can let the program answer their ordinary questions (answer_questions). On a
+ * box where it runs on the host (on_host), the command and the folders are set at the box, so they are not shown.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -12,18 +14,18 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
-const props = defineProps({ ready: Boolean, can_manage: Boolean, on: Boolean, settings: Object, problem: String, limits: Object, runs: Array });
+const props = defineProps({ ready: Boolean, can_manage: Boolean, on: Boolean, settings: Object, problem: String, limits: Object, runs: Array, on_host: Boolean, question_problem: String });
 const { t } = useI18n();
-const state = ref({ ready: props.ready, can_manage: props.can_manage, on: props.on, settings: props.settings, problem: props.problem, limits: props.limits, runs: props.runs || [] });
+const state = ref({ ready: props.ready, can_manage: props.can_manage, on: props.on, settings: props.settings, problem: props.problem, limits: props.limits, runs: props.runs || [], on_host: props.on_host, question_problem: props.question_problem });
 const busy = ref(false), error = ref(''), notice = ref('');
-const form = ref({ enabled: false, every_turn: false, command: '', folders: '', working_folder: '', time_limit_seconds: 120, output_limit_kb: 64 });
+const form = ref({ enabled: false, every_turn: false, answer_questions: false, command: '', folders: '', working_folder: '', time_limit_seconds: 120, output_limit_kb: 64 });
 let timer = null;
 
 // The allowed folders are typed one on each line.
 function fill() {
     const s = state.value.settings;
     if (!s) return;
-    form.value = { enabled: !!s.enabled, every_turn: !!s.every_turn, command: s.command || '', folders: (s.folders || []).join('\n'), working_folder: s.working_folder || '', time_limit_seconds: s.time_limit_seconds, output_limit_kb: s.output_limit_kb };
+    form.value = { enabled: !!s.enabled, every_turn: !!s.every_turn, answer_questions: !!s.answer_questions, command: s.command || '', folders: (s.folders || []).join('\n'), working_folder: s.working_folder || '', time_limit_seconds: s.time_limit_seconds, output_limit_kb: s.output_limit_kb };
 }
 
 async function save() {
@@ -44,7 +46,7 @@ async function refresh() {
     if (!state.value.can_manage) return;
     try {
         const r = await fetch('/node/assistant/agent/data', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-        if (r.ok) { const j = await r.json(); state.value = { ...state.value, runs: j.runs || [], problem: j.problem }; }
+        if (r.ok) { const j = await r.json(); state.value = { ...state.value, runs: j.runs || [], problem: j.problem, question_problem: j.question_problem }; }
     } catch { /* The next refresh tries again. */ }
 }
 
@@ -80,21 +82,25 @@ const when = v => (v ? new Date(v).toLocaleString() : '');
             <p>
                 <span class="settings-pill">{{ state.on ? t('c_personal.cab_on') : t('c_personal.cab_off') }}</span>
                 <span v-if="state.problem" class="field-error"> {{ t(`c_personal.cab_problem_${state.problem.replaceAll('-', '_')}`) }}</span>
+                <span v-if="state.question_problem" class="field-error"> {{ t(`c_personal.cab_problem_${state.question_problem.replaceAll('-', '_')}`) }}</span>
             </p>
+            <p v-if="state.on_host" class="muted">{{ t('c_personal.cab_on_host_note') }}</p>
             <form v-if="state.ready" class="cab-form" @submit.prevent="save">
                 <CheckboxField v-model="form.enabled">{{ t('c_personal.cab_enabled') }}</CheckboxField>
-                <Field :label="t('c_personal.cab_command')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.command" type="text" maxlength="500" autocomplete="off" spellcheck="false"></template>
-                </Field>
-                <p class="muted">{{ t('c_personal.cab_command_note') }}</p>
-                <Field :label="t('c_personal.cab_folders')">
-                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.folders" rows="3" autocomplete="off" spellcheck="false"></textarea></template>
-                </Field>
-                <p class="muted">{{ t('c_personal.cab_folders_note') }}</p>
-                <Field :label="t('c_personal.cab_working_folder')">
-                    <template #control="{ id }"><input :id="id" class="field-input" v-model="form.working_folder" type="text" maxlength="500" autocomplete="off" spellcheck="false"></template>
-                </Field>
-                <p class="muted">{{ t('c_personal.cab_working_folder_note') }}</p>
+                <template v-if="!state.on_host">
+                    <Field :label="t('c_personal.cab_command')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.command" type="text" maxlength="500" autocomplete="off" spellcheck="false"></template>
+                    </Field>
+                    <p class="muted">{{ t('c_personal.cab_command_note') }}</p>
+                    <Field :label="t('c_personal.cab_folders')">
+                        <template #control="{ id }"><textarea :id="id" class="field-input" v-model="form.folders" rows="3" autocomplete="off" spellcheck="false"></textarea></template>
+                    </Field>
+                    <p class="muted">{{ t('c_personal.cab_folders_note') }}</p>
+                    <Field :label="t('c_personal.cab_working_folder')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="form.working_folder" type="text" maxlength="500" autocomplete="off" spellcheck="false"></template>
+                    </Field>
+                    <p class="muted">{{ t('c_personal.cab_working_folder_note') }}</p>
+                </template>
                 <Field :label="t('c_personal.cab_time_limit')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model.number="form.time_limit_seconds" type="number" :min="state.limits.time_min" :max="state.limits.time_max"></template>
                 </Field>
@@ -103,6 +109,8 @@ const when = v => (v ? new Date(v).toLocaleString() : '');
                 </Field>
                 <CheckboxField v-model="form.every_turn">{{ t('c_personal.cab_every_turn') }}</CheckboxField>
                 <p class="muted">{{ t('c_personal.cab_every_turn_note') }}</p>
+                <CheckboxField v-model="form.answer_questions">{{ t('c_personal.cab_answer_questions') }}</CheckboxField>
+                <p class="muted">{{ t('c_personal.cab_answer_questions_note') }}</p>
                 <div class="cluster">
                     <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.cab_save') }}</Btn>
                 </div>

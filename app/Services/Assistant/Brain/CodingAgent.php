@@ -58,7 +58,7 @@ class CodingAgent
     /**
      * The owner's settings, or the defaults when none are saved. The default is off.
      *
-     * @return array{enabled: bool, every_turn: bool, command: string, folders: list<string>, working_folder: string, time_limit_seconds: int, output_limit_kb: int}
+     * @return array{enabled: bool, every_turn: bool, answer_questions: bool, command: string, folders: list<string>, working_folder: string, time_limit_seconds: int, output_limit_kb: int}
      */
     public function settings(string $userId): array
     {
@@ -68,6 +68,8 @@ class CodingAgent
         return [
             'enabled' => (bool) ($row->enabled ?? false),
             'every_turn' => (bool) ($row->every_turn ?? false),
+            // Lane wb-agent: the program answers the owner's ordinary questions. Off by default.
+            'answer_questions' => (bool) ($row->answer_questions ?? false),
             'command' => (string) ($row->command ?? ''),
             'folders' => array_values(array_filter(is_array($folders) ? $folders : [], 'is_string')),
             'working_folder' => (string) ($row->working_folder ?? ''),
@@ -79,7 +81,8 @@ class CodingAgent
     /**
      * Saves the owner's settings. Returns a plain message when a value is refused, else null.
      * Switching the agent on needs a command, at least one allowed folder and a working folder
-     * inside an allowed folder.
+     * inside an allowed folder. On a box where the program runs on the host (HostBridge), the
+     * owner sets the command and the folder at the box, so the saved ones are kept as they are.
      *
      * @param  array<string, mixed>  $d
      */
@@ -88,8 +91,9 @@ class CodingAgent
         if (! $this->isOwner($userId)) {
             return 'Only the owner of this node can change the coding agent.';
         }
+        $onHost = $this->onHost();
         $folders = [];
-        foreach ((array) ($d['folders'] ?? []) as $f) {
+        foreach ($onHost ? [] : (array) ($d['folders'] ?? []) as $f) {
             $f = $this->tidy((string) $f);
             if ($f === '') {
                 continue;
@@ -102,16 +106,25 @@ class CodingAgent
         $folders = array_values(array_unique($folders));
         $working = $this->tidy((string) ($d['working_folder'] ?? ''));
         $command = trim((string) ($d['command'] ?? ''));
+        if ($onHost) {
+            // These folders are on the host, not where this app runs, so they are not checked or changed here.
+            $kept = $this->settings($userId);
+            [$folders, $working, $command] = [$kept['folders'], $kept['working_folder'], $kept['command']];
+        }
         $enabled = (bool) ($d['enabled'] ?? false);
+        $questions = (bool) ($d['answer_questions'] ?? false);
 
         if ($command !== '' && self::argv($command) === []) {
             return 'The command could not be read. Check the quotation marks.';
         }
-        if ($working !== '' && ! $this->allowed($working, $folders)) {
+        if (! $onHost && $working !== '' && ! $this->allowed($working, $folders)) {
             return 'The working folder must be inside one of the allowed folders, and it must exist.';
         }
-        if ($enabled && ($command === '' || $folders === [] || $working === '')) {
+        if ($enabled && ! $onHost && ($command === '' || $folders === [] || $working === '')) {
             return 'To switch the coding agent on, give the command, at least one allowed folder and the working folder.';
+        }
+        if ($questions && ! $enabled) {
+            return 'To let the program answer your questions, switch the coding agent on as well.';
         }
 
         $values = [
@@ -124,12 +137,18 @@ class CodingAgent
             'output_limit_kb' => $this->clamp((int) ($d['output_limit_kb'] ?? 64), self::OUTPUT_KB_MIN, self::OUTPUT_KB_MAX),
             'updated_at' => now(),
         ];
+        // A box before its database update has no column for this setting. The other settings are still saved.
+        if (rescue(fn () => Schema::hasColumn('coding_agent_settings', 'answer_questions'), false, false)) {
+            $values['answer_questions'] = $questions;
+        } elseif ($questions) {
+            return 'This node needs its database update before the program can answer your questions.';
+        }
         if (DB::table('coding_agent_settings')->where('user_id', $userId)->exists()) {
             DB::table('coding_agent_settings')->where('user_id', $userId)->update($values);
         } else {
             DB::table('coding_agent_settings')->insert($values + ['user_id' => $userId, 'created_at' => now()]);
         }
-        $this->audit($userId, 'agent.settings', ['enabled' => $enabled]);
+        $this->audit($userId, 'agent.settings', ['enabled' => $enabled, 'answer_questions' => $questions]);
 
         return null;
     }
@@ -160,6 +179,10 @@ class CodingAgent
         if (! $s['enabled']) {
             return 'off';
         }
+        // On a box where the program runs on the host, the box checks the program and its folder at each run.
+        if ($this->onHost()) {
+            return null;
+        }
         if (self::argv($s['command']) === []) {
             return 'no-command';
         }
@@ -168,6 +191,48 @@ class CodingAgent
         }
 
         return null;
+    }
+
+    /** True when the program runs on the host through the box service, not in this app's own process. */
+    public function onHost(): bool
+    {
+        return app(HostBridge::class)->available();
+    }
+
+    /**
+     * Lane wb-agent. Why the program cannot answer this person's ordinary questions right now, or null
+     * when it can. It needs the owner, the agent switched on, and the owner's "answer my questions"
+     * setting. Where the program runs in this app's own process, the command must be set too.
+     */
+    public function questionRefusal(string $userId): ?string
+    {
+        if (! $this->ready()) {
+            return 'not-installed';
+        }
+        if (! $this->isOwner($userId)) {
+            return 'not-owner';
+        }
+        $s = $this->settings($userId);
+        if (! $s['enabled']) {
+            return 'off';
+        }
+        if (! $s['answer_questions']) {
+            return 'questions-off';
+        }
+        if (! $this->onHost() && AgentQuestionBrain::askArgv($s['command']) === []) {
+            return 'no-ask-command';
+        }
+
+        return null;
+    }
+
+    /**
+     * Does the program answer this person's ordinary questions? Only on the owner's full sign-in: a
+     * display opened with a PIN, a guest or a lock never reaches it.
+     */
+    public function answersQuestions(string $userId): bool
+    {
+        return ! $this->limitedSession() && $this->questionRefusal($userId) === null;
     }
 
     /** Does this turn ask for the coding agent? The conversation's own choice comes first. */

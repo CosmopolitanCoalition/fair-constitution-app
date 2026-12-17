@@ -59,7 +59,8 @@ class CodingAgentBrainTest extends TestCase
             '2026_12_16_160000_create_coding_agent_tables'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
-        config(['assistant.endpoint' => null, 'assistant.model' => null]);
+        // The program runs in this process here. The host bridge has its own test (AgentQuestionBrainTest).
+        config(['assistant.endpoint' => null, 'assistant.model' => null, 'assistant.program.bridge' => 'off']);
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
 
         // The fake runner. It records each start and answers from a list, one answer for each start.
