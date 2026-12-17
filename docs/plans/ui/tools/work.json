@@ -35099,6 +35099,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: Waves V3 and V8 merged (main d71ce02c). The installer ran three times on Voyager and one time on Vinculum and ended with 'No part is in a restart loop'. Defect found on Voyager: the clock service stacked 109 per-minute runs and held 7.2 GB of swap; the box did not answer for 35 minutes. Wave V8 replaced the clock (clock:work, clock:tick). Proof on Voyager: ticks of 2 to 3 seconds; a run frozen for 150 seconds blocked the next two runs and the skipped entries ran in the next tick; 3 processes at rest. Open: the web app memory need (128 MB) is too low; Raspberry Pi OS has the memory cgroup off, so limits are not in force on Vinculum; the installer writes no device-control settings ('Room controls are not available'); the interface build removes the manifest while it runs (two page errors during the build)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Wave V9 and four fixes from its proof are merged (main fd862e02) and installed on Voyager by the installer. Proof on Voyager: the pages answered 200 during the interface build; the memory plan holds the speech services; database 1797 MB, clock 576 MB, text to speech 256 MB, all inside the 6298 MB budget; clock ticks of 1.8 seconds; 'No part is in a restart loop'. Found and fixed in the proof: the plan served no part in order (the database fell to 1427 MB); the clock start need ignored the six engine programs (ticks of 25 to 54 seconds at 320 MB); text to speech at 128 MB took 23.7 seconds for one answer; the installer skipped the room setup on an update; the TV stayed blank after an update. Open: a plan that changed in code is written only by a --rederive run; a 4 GB public box now runs with no clock unless the engine programs are off; the memory control on Raspberry Pi OS is not proven on a Pi (that is the Vinculum stage)."
         }
       ]
     },
@@ -35260,6 +35264,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: Voyager's TV shows Home for the signed-in test owner (screen capture 2026-12-16 23:09). Silent voice proof with a software-fed wake word: PASS at 23:22 (1 wake word, 1 transcript, 1 spoken answer). Measured: 7 seconds from wake word to the start of recording; 21.6 seconds speech to text. Not done: a test with the real microphone and the TV sound."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: Voice proof with a software-fed wake phrase on Voyager, final V9 code: PASS two times, 6.65 and 7.43 seconds from the phrase to the spoken answer (about 30 seconds before V9). Wake word to recording 2.06 seconds (7 to 9.7 before). Sound plays on the TV (HDMI). The TV shows Home with no 'Room controls are not available' notice (screen capture 11:09). Not done: a test with a person at the real microphone."
         }
       ]
     },
