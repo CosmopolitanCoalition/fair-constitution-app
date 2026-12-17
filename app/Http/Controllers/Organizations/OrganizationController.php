@@ -178,7 +178,7 @@ class OrganizationController extends Controller
      * organization keeps its money tiles through OrgMoneyTiles::choose, which the Finish card reads.
      *
      * @param  list<string>  $tiles
-     * @return array{organization_id: ?string, parked: bool, message: ?string}
+     * @return array{organization_id: ?string, parked: bool, message: ?string, refused?: bool}
      */
     public function startFromCard(\App\Models\User $user, string $name, string $type, array $tiles): array
     {
@@ -192,6 +192,11 @@ class OrganizationController extends Controller
             $started = DB::table('organization_money_plans')->where('user_id', (string) $user->id)->where('name', $name)
                 ->whereNotNull('organization_id')->orderBy('created_at')->first();
             if ($started !== null) {
+                // Only a person who still manages the organization changes its money tiles.
+                if (! app(\App\Services\Credentials\AssetOwners::class)->manages($user, 'organization', (string) $started->organization_id, 'spending')) {
+                    return ['organization_id' => (string) $started->organization_id, 'parked' => false, 'refused' => true,
+                        'message' => __('You do not manage this organization now. Its money tiles did not change.')];
+                }
                 DB::table('organization_money_plans')->where('id', $started->id)->update(['tiles' => json_encode($tiles), 'updated_at' => now()]);
                 app(\App\Services\Economy\OrgMoneyTiles::class)->choose((string) $started->organization_id, $tiles, (string) $user->id);
 

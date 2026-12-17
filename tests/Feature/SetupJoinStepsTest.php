@@ -88,7 +88,7 @@ class SetupJoinStepsTest extends TestCase
 
     private function schema(): void
     {
-        foreach (['users', 'instance_settings', 'federation_peers', 'organizations', 'org_staff_grants', 'jurisdictions', 'residency_confirmations', 'directory_entries'] as $table) {
+        foreach (['users', 'instance_settings', 'federation_peers', 'organizations', 'org_memberships', 'org_staff_grants', 'jurisdictions', 'residency_confirmations', 'directory_entries'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('users', function ($t) {
@@ -144,6 +144,15 @@ class SetupJoinStepsTest extends TestCase
             $t->uuid('id')->primary();
             $t->string('name');
             $t->uuid('agent_user_id')->nullable();
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        // AssetOwners::manages reads the managed organizations only when this table exists too.
+        Schema::create('org_memberships', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('user_id');
             $t->string('status')->default('active');
             $t->timestampsTz();
             $t->softDeletesTz();
@@ -346,6 +355,37 @@ class SetupJoinStepsTest extends TestCase
         // One id set: the start card offers the tiles of OrgMoneyTiles, and the old id is refused.
         $this->assertSame(\App\Services\Economy\OrgMoneyTiles::TILES, \App\Http\Controllers\Organizations\OrganizationController::MONEY_TILES);
         $this->save($ann, 'S2.7', ['action' => 'start', 'name' => 'Elm Two', 'type' => 'business', 'tiles' => ['outside_payments']])->assertStatus(422);
+        // A person who no longer manages the organization cannot change its money tiles.
+        $bo = $this->person('bo@example.test');
+        DB::table('organizations')->where('id', $plan->organization_id)->update(['agent_user_id' => $bo->id]);
+        $this->save($ann, 'S2.7', array_merge($body, ['tiles' => ['jobs']]))->assertStatus(422);
+        $this->assertSame(['dues', 'sell'], $tiles->chosen((string) $plan->organization_id));
+        $this->assertSame(['dues', 'sell'], json_decode(DB::table('organization_money_plans')->where('id', $plan->id)->value('tiles'), true));
+    }
+
+    public function test_the_tiles_of_a_started_plan_reach_the_finish_card_after_the_update(): void
+    {
+        $ann = $this->person('ann@example.test');
+        [$old, $chosen, $parked] = [(string) Str::uuid(), (string) Str::uuid(), (string) Str::uuid()];
+        $plan = fn (?string $org, array $tiles, string $name) => DB::table('organization_money_plans')->insert([
+            'id' => (string) Str::uuid(), 'user_id' => $ann->id, 'organization_id' => $org, 'name' => $name, 'type' => 'business',
+            'tiles' => json_encode($tiles), 'status' => $org === null ? 'planned' : 'started', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        // A plan saved before the fix, with the old id. One organization already has a later choice.
+        $plan($old, ['dues', 'outside_payments'], 'Elm Old');
+        $plan($chosen, ['sell'], 'Elm Chosen');
+        $plan(null, ['jobs'], 'Elm Parked');
+        DB::table('organization_money_tiles')->insert(['organization_id' => $chosen, 'tiles' => json_encode(['shares']), 'chosen_by' => $ann->id, 'created_at' => now(), 'updated_at' => now()]);
+        foreach (['2027_01_10_120100_organization_money_plans_outside_tile', '2027_01_10_120200_organization_money_tiles_from_started_plans'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        $tiles = app(\App\Services\Economy\OrgMoneyTiles::class);
+        $this->assertSame(['dues', 'outside'], $tiles->chosen($old));
+        $this->assertSame(['shares'], $tiles->chosen($chosen));
+        $this->assertSame(2, DB::table('organization_money_tiles')->count());
+        // A second run copies nothing.
+        (require base_path('database/migrations/2027_01_10_120200_organization_money_tiles_from_started_plans.php'))->up();
+        $this->assertSame(2, DB::table('organization_money_tiles')->count());
     }
 
     public function test_s2_7_asks_an_organization_on_this_box_by_its_code(): void
