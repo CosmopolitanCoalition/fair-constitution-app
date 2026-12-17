@@ -913,7 +913,8 @@ class GuestCalls
         if ($key !== null) {
             rescue(fn () => $this->floor->lowerHand($key, $seat->identity), null, false);
         }
-        if ($seat->matrix_room_id === null) {
+        // A box with no call server set up has nobody in a call to take out.
+        if ($seat->matrix_room_id === null || ! self::callServerSetUp()) {
             return true;
         }
         try {
@@ -926,6 +927,12 @@ class GuestCalls
 
             return false;
         }
+    }
+
+    /** True when the box holds the call server key and secret (the same test as LiveKitRoomAdmin). */
+    private static function callServerSetUp(): bool
+    {
+        return (string) config('matrix.livekit.api_key') !== '' && (string) config('matrix.livekit.api_secret') !== '';
     }
 
     /** The cache key of the seats whose guest the call server has not yet taken out. */
