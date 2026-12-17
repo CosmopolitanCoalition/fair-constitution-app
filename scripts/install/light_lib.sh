@@ -20,6 +20,8 @@
 #   cga_voice_sizes     the start need and the full need of the three speech services
 #   cga_memory_control  is the memory control of the kernel on (reads only)
 #   cga_cmdline_with_memory  a kernel command line with the memory control switched on
+#   cga_compose_mem_plan  the memory limit of each service, from "docker compose config"
+#   cga_unlimited_parts   the running services with no memory limit that the plan limits
 
 # clamp value low high
 cga_clamp() {
@@ -253,6 +255,42 @@ cga_cmdline_file() {
     if [ -f "$f" ]; then printf '%s' "$f"; return 0; fi
   done
   return 0
+}
+# cga_compose_mem_plan: reads the output of "docker compose config" on stdin and prints one line
+# "<service> <bytes>" for each service whose memory limit (mem_limit) is above 0. The value can be
+# bytes (the form Compose prints) or a number with b, k, m or g at its end.
+cga_compose_mem_plan() {
+  tr -d '\r' | awk '
+    function bytes(v,   n, u) {
+      gsub(/["'"'"' ]/, "", v); v = tolower(v); sub(/b$/, "", v)
+      u = substr(v, length(v), 1)
+      if (u ~ /[kmg]/) { n = substr(v, 1, length(v) - 1) } else { n = v; u = "" }
+      if (n !~ /^[0-9]+$/) return 0
+      if (u == "k") return n * 1024
+      if (u == "m") return n * 1048576
+      if (u == "g") return n * 1073741824
+      return n + 0
+    }
+    /^[^ \t#]/ { in_svc = ($0 ~ /^services:[ \t]*$/); svc = ""; next }
+    in_svc && /^  [A-Za-z0-9_.-]+:[ \t]*$/ { svc = $1; sub(/:$/, "", svc); next }
+    in_svc && svc != "" && /^    mem_limit:/ { v = $0; sub(/^    mem_limit:[ \t]*/, "", v); b = bytes(v); if (b > 0) printf "%s %.0f\n", svc, b }
+  '
+}
+# cga_unlimited_parts <plan> <running>: the services that run with no memory limit while the plan
+# gives them one, on one line, separated by spaces. <plan> holds "<service> <bytes>" lines
+# (cga_compose_mem_plan). <running> holds "<service> <HostConfig.Memory>" lines of the running
+# containers of the stack (docker inspect). A container with a limit above 0 is in order.
+cga_unlimited_parts() {
+  local svc mem out=""
+  while read -r svc mem; do
+    [ -n "$svc" ] || continue
+    [ "${mem:-0}" = "0" ] || continue
+    printf '%s\n' "$1" | awk -v s="$svc" '$1 == s && $2 > 0 { f = 1 } END { exit !f }' || continue
+    case " $out " in *" $svc "*) ;; *) out="${out:+$out }$svc" ;; esac
+  done <<CGA_RUNNING_EOF
+$(printf '%s\n' "$2" | tr -d '\r')
+CGA_RUNNING_EOF
+  printf '%s' "$out"
 }
 
 # cga_light_bound_mb <host_mb> <budget_pct> <horizon_supervisors> <scheduler_background_commands>

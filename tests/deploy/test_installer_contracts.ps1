@@ -496,6 +496,22 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   $pinned['MEM_HORIZON'] = '1g'
   Invoke-Mem 7873 $pinned $voyager
   if ($script:mset.MEM_HORIZON -eq '1g' -and $script:mout -like '*is set by hand to 1024 MB*') { Pass "9j2 a cap set by hand in g is read and the script says it is too low" } else { Fail "9j2 pin in g: '$($script:mset.MEM_HORIZON)'" }
+  # 9j3: a plan that changed in the code (Voyager 2026-12-17: text to speech went from 256 to
+  # 512 MB) is applied on a plain run. A value in the ledger follows the code. A value set by
+  # hand (not in the ledger) stays. A second run changes nothing.
+  $old = @{}; foreach ($k in $stored.Keys) { $old[$k] = $stored[$k] }
+  Invoke-Mem 7873 $old $voyager
+  $pipeNow = $script:mset.VOICE_PIPER_MEM
+  $old = @{}; foreach ($k in $script:mset.Keys) { $old[$k] = $script:mset[$k] }
+  $old['VOICE_PIPER_MEM'] = '256m'
+  $old['MEM_NGINX'] = '40m'
+  $old['DERIVED_KEYS'] = (@($old['DERIVED_KEYS'] -split ',' | Where-Object { $_ -ne 'MEM_NGINX' }) -join ',')
+  Invoke-Mem 7873 $old $voyager
+  if ($script:mset.VOICE_PIPER_MEM -eq $pipeNow -and $script:mout -like '*The memory plan in the code changed.*' -and $script:mout -like "*Changed VOICE_PIPER_MEM from 256m to $pipeNow.*") { Pass "9j3 a ledger value follows the code on a plain run ($pipeNow) and the change is named" } else { Fail "9j3 ledger value: '$($script:mset.VOICE_PIPER_MEM)', want '$pipeNow'" }
+  if ($script:mset.MEM_NGINX -eq '40m') { Pass "9j3 a value set by hand stays" } else { Fail "9j3 hand value: '$($script:mset.MEM_NGINX)'" }
+  $again = @{}; foreach ($k in $script:mset.Keys) { $again[$k] = $script:mset[$k] }
+  Invoke-Mem 7873 $again $voyager
+  if ($script:mout -notlike '*The memory plan in the code changed.*') { Pass "9j3 a second run changes nothing" } else { Fail "9j3 the second run changed the plan again" }
 
   # 9k: the choice does not depend on the place of a part in the order (review 2026-12-16). A
   # public box with a budget of 3500 or 3700 MB: the background jobs fit at their turn and the

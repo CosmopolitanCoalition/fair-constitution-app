@@ -503,6 +503,26 @@ assert_absent   "nothing pending: no apply"   "$WS/docker.log" "artisan migrate 
 assert_absent   "nothing pending: no terminal error line" "$WS/out.log" "No such device or address"
 rm -rf "$WS"
 
+echo "== (8i2) a plain run applies a plan that changed in the code; a value set by hand stays =="
+# Voyager 2026-12-17: the code raised a start need and the box kept the old value until
+# --rederive ran by hand. A value in the ledger follows the code on every run.
+WS="$(full_ws)"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_eq       "first run: exit 0"           "$RC" "0"
+MAS_NOW="$(grep -E '^MEM_MAS=' "$WS/.env" | cut -d= -f2)"
+sed -i.bak 's/^MEM_MAS=.*/MEM_MAS=100m/; s/^MEM_NGINX=.*/MEM_NGINX=40m/; s/^\(DERIVED_KEYS=.*\)MEM_NGINX,/\1/' "$WS/.env" && rm -f "$WS/.env.bak"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_eq       "plain run: exit 0"           "$RC" "0"
+assert_contains "plain run: the ledger value follows the code" "$WS/.env" "MEM_MAS=$MAS_NOW"
+assert_contains "plain run: one line names the change" "$WS/out.log" "The memory plan in the code changed."
+assert_contains "plain run: the value is named" "$WS/out.log" "Changed MEM_MAS from 100m to $MAS_NOW."
+sed 's/\x1b\[[0-9;]*m//g' "$WS/out.log" | grep -E '^ +sign-in service .*changed, was 100m' >/dev/null && pass "plain run: the table marks the row" || fail "plain run: the table does not mark the sign-in service row"
+assert_contains "plain run: the value set by hand stays" "$WS/.env" "MEM_NGINX=40m"
+assert_contains "plain run: the config cache is built with the new values" "$WS/docker.log" "artisan config:cache"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull --no-boot-unit --no-host-units)"
+assert_absent   "next run: no change line"    "$WS/out.log" "The memory plan in the code changed."
+rm -rf "$WS"
+
 echo "== (8j) a part in a restart loop is named with the reason =="
 WS="$(full_ws)"
 # docker stub for this case: two containers. fc_horizon starts again between the two readings
