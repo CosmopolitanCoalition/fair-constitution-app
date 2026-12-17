@@ -35747,6 +35747,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: Vinculum updated to main 88aa3605 by the installer (exit 0). The installer changed the start settings for the memory control; the desk restarted Vinculum. The memory control is on. Defect found: the parts made before the restart kept no limit, and a normal installer run did not make them again. The desk made them again by hand (docker compose up with force recreate); limits now in force (database 1026 MB, clock 576, web app 1128, text to speech 512). The installer must make the parts again by itself when the memory control comes on. Vinculum has no owner yet and shows the setup pages."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: installer fixes of Wave A are on main (a0d6b08a): parts are made again when the memory control comes on, and a changed memory plan is applied on a normal run. Seven installer tests exit 0. Vinculum ran the installer two times at 2d5818f0 with exit 0; limits in force. The force-recreate path itself was not exercised on a real box, because Vinculum's parts had limits already."
         }
       ]
     },
@@ -35790,6 +35794,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: the operator saw that the Discovery screen says Voyager. That is correct for a paired display, but the header must also name the screen (Discovery, a screen of Voyager). Open part of this row."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: the header names the screen. Capture of Discovery at 16:54 shows 'Discovery in Bedroom, a screen of Voyager' (main be2a563b, PHP pins 17 of 17 on the bench)."
         }
       ]
     },
@@ -36452,6 +36460,10 @@
         {
           "date": "2026-12-17",
           "note": "Desk 2026-12-17: added from the operator's order of 2026-12-17."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Desk 2026-12-17: built and run on Discovery (main 2d5818f0). The wake word runs on Discovery; speech to text and text to speech run on Voyager through the signed-in satellite calls. Install took 198 s. Memory 434 to 493 of 904 MB with the screen. Defect found and fixed: the speech services of a node were on a different internal network than the app, so the node answered 503; they are on the app's network now. Software-fed proof PASS one time (wake word 1.65 s, text to speech 0.97 s). Not good yet: the recording ran to its 60 s limit because the real microphone stayed linked and the room had sound, so the turn took 98 s. A second proof heard no wake word. Open: a proof that mutes the real microphone, and a spoken test by the operator in a quiet room."
         }
       ]
     }
