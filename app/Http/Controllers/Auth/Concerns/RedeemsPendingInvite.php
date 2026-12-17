@@ -18,8 +18,11 @@ use Illuminate\Http\Request;
  */
 trait RedeemsPendingInvite
 {
-    /** Redeem the session's pending invite (if any) for the freshly-authenticated user. */
-    protected function redeemPendingInvite(Request $request, User $user): void
+    /**
+     * Redeem the session's pending invite (if any) for the freshly-authenticated user. $newAccount
+     * is true only for an account made in this request (the sign-up).
+     */
+    protected function redeemPendingInvite(Request $request, User $user, bool $newAccount = false): void
     {
         $inviteId = $request->session()->pull('pending_invite');
 
@@ -33,9 +36,13 @@ trait RedeemsPendingInvite
             $invites = app(InviteService::class);
             $invites->consume($invite, $user);
             $invites->grantAccess($invite, $user); // a `space` invite admits them to the private room
-            // Lane people (W-0789): a household link made for a person record gives the record to this account.
+            // Lane people (W-0789): a household link made for a person record gives the record to a
+            // new account. An account that existed before is invited and answers on /household.
             if ($invite->kind === Invite::KIND_HOUSEHOLD) {
-                rescue(fn () => app(Households::class)->claimByInvite((string) $invite->getKey(), (string) $user->getKey()), false, false);
+                $households = app(Households::class);
+                rescue(fn () => $newAccount
+                    ? $households->claimByInvite((string) $invite->getKey(), (string) $user->getKey())
+                    : $households->offerByInvite((string) $invite->getKey(), (string) $user->getKey()), false, false);
             }
             // Lane people (W-0778, S9.7): an organization link files the request to join in the same pass as the sign-up.
             if ($invite->kind === OrganizationInvites::KIND) {

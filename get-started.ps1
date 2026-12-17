@@ -680,6 +680,12 @@ function Configure-HostMemory {
             }
             $servedText = (@($served | ForEach-Object { Get-SvcLabel $_ }) -join ', '); if ($servedText -eq '') { $servedText = '-' }
             Say ("      " + (Txt 'S0_1_mem_order' 'The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. The other parts share what is left. A computer with {MIN} MB holds every need.' @{ NEED = $sumNeed; ORDER = $servedText; MIN = $minHost }))
+        } elseif ((Get-EnvValue 'DERIVED_HOST_MB') -ne '') {
+            # An installed full box that an earlier run sized and started (the ledger names its host).
+            # It keeps running, so its later runs reach the database update: the budget is shared in
+            # proportion to the floors, and the total stays inside the budget (the closed budget).
+            foreach ($c in $svc) { if ($c.claim) { $caps[$c.name] = [int][math]::Floor($c.floor * $budgetMb / [double]$sumFloor) } }
+            Say ("      " + (Txt 'S0_1_mem_floor_kept' 'This computer is small for the full install it runs. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. This box was sized and started before, so it keeps running. Each part gets a share of the budget in proportion to its start need. A part can stop under load and start again. A computer with at least {MIN} MB holds every part.' @{ FLOORS = $sumFloor; BUDGET = $budgetMb; MIN = ([int][math]::Floor($sumFloor * 100 / $budgetPct) + 1) }))
         } else {
             throw (Txt 'S0_1_win_mem_floor' 'This computer is too small for the full install. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. No part of the app was started and no memory limit was written. The settings file (.env) keeps the other values this run wrote. Use the light install (.\get-started.ps1 -Light) when a prebuilt release is published, or a computer with at least {MIN} MB.' @{ FLOORS = $sumFloor; BUDGET = $budgetMb; MIN = ([int][math]::Floor($sumFloor * 100 / $budgetPct) + 1) })
         }

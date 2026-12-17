@@ -105,6 +105,70 @@ class BaselineFiles
         return ['files' => $files, 'commit' => $commit, 'snapshot' => $snapshot];
     }
 
+    /** A table name of a spec line. */
+    public const TABLE = '/^[a-z_][a-z0-9_]{0,62}$/';
+
+    /** A column list of a spec line: quoted plain names, comma and space between them. */
+    public const COLUMNS = '/^"[a-z_][a-z0-9_]{0,62}"(, "[a-z_][a-z0-9_]{0,62}")*$/';
+
+    /** The spec of this repository: the only tables and columns a load may write. */
+    public static function referenceSpecPath(): string
+    {
+        $path = trim((string) config('cga.baseline.reference_spec', ''));
+
+        return $path !== '' ? $path : base_path('scripts/baseline/baseline_spec.tsv');
+    }
+
+    /**
+     * The load order, table and column list of each line of a spec text, or null when a line is
+     * not a spec line. The fourth cell (the export query) is not read: the load does not use it.
+     *
+     * @return list<array{0: string, 1: string, 2: string}>|null
+     */
+    public static function specLines(string $text): ?array
+    {
+        $lines = [];
+        foreach (preg_split('/\r?\n/', $text) ?: [] as $line) {
+            if ($line === '') {
+                continue;
+            }
+            $cells = explode("\t", $line);
+            if (count($cells) !== 4 || preg_match('/^[0-9]{1,4}$/', $cells[0]) !== 1
+                || preg_match(self::TABLE, $cells[1]) !== 1 || preg_match(self::COLUMNS, $cells[2]) !== 1) {
+                return null;
+            }
+            $lines[] = [$cells[0], $cells[1], $cells[2]];
+        }
+
+        return $lines === [] ? null : $lines;
+    }
+
+    /**
+     * Checks the spec a linked node sent against the spec of this repository and against the
+     * manifest. The load builds its commands from the spec, so a spec from another node is never
+     * used: every line must equal a line of this repository's spec (order, table, columns), and
+     * the manifest must name the same tables. Returns this repository's own spec text to write, or
+     * null when the spec is refused.
+     *
+     * @param  list<array{order: string, table: string}>  $files  the parsed manifest lines
+     */
+    public static function checkSpec(string $remote, array $files): ?string
+    {
+        $path = self::referenceSpecPath();
+        $own = is_file($path) ? str_replace("\r\n", "\n", (string) file_get_contents($path)) : '';
+        $ownLines = self::specLines($own);
+        $remoteLines = self::specLines($remote);
+        if ($ownLines === null || $remoteLines === null || $remoteLines !== $ownLines) {
+            return null;
+        }
+        $specTables = array_map(fn (array $l): string => $l[0].'_'.$l[1], $ownLines);
+        $manifestTables = array_map(fn (array $f): string => $f['order'].'_'.$f['table'], $files);
+        sort($specTables);
+        sort($manifestTables);
+
+        return $specTables === $manifestTables ? $own : null;
+    }
+
     /** True when this node holds a complete baseline: a manifest and every file it names, at its size. */
     public function available(): bool
     {

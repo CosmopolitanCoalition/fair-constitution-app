@@ -96,7 +96,7 @@ class RegisteredUserController extends Controller
 
         // Redeem a pending invite (attribution) before honoring the destination — so a friend who
         // arrived via /i/{token} both gets credited to their inviter AND lands where they were headed.
-        $this->redeemPendingInvite($request, $user);
+        $this->redeemPendingInvite($request, $user, true);
 
         // Lane node-mail (W-0683): a new address gets a confirmation mail when the node can send mail. Sign-up never waits for it.
         rescue(fn () => app(\App\Services\NodeMail\AddressConfirmation::class)->send($user), null, false);

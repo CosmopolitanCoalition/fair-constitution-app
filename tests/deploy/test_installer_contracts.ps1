@@ -413,6 +413,11 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   # 9f: the floors do not fit a 4 GB board: a plain stop, no memory limit written.
   Invoke-Mem 3790 @{} $loaded
   if ($script:merr -like '*too small for the full install*' -and -not $script:mset.ContainsKey('MEM_HORIZON')) { Pass "9f floor stop, no cap written" } else { Fail "9f floor stop: '$($script:merr)'" }
+  # 9f2: the same board, installed full by an earlier run (the ledger names its host): no stop.
+  # The caps share the budget in proportion to the floors, and the total stays in the budget.
+  Invoke-Mem 3790 @{ DERIVED_HOST_MB = '3790'; COMPOSE_FILE = 'docker-compose.yml:docker-compose.public.yml' } $loaded
+  if ($script:merr -eq '' -and $script:mset.ContainsKey('MEM_HORIZON') -and $script:mout -like '*keeps running*') { Pass "9f2 installed box keeps running" } else { Fail "9f2 installed box: '$($script:merr)'" }
+  if ((Get-CapSum) -le [int](3790 * 80 / 100)) { Pass "9f2 caps fit the budget" } else { Fail "9f2 caps $(Get-CapSum) exceed the budget" }
 
   # 9g: caps never pass the budget and never fall under a floor, over the host sizes that run.
   foreach ($h in 7800, 7937, 15988, 32090, 64300) {

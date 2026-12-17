@@ -22,11 +22,17 @@ class FederationClient
 {
     public function __construct(private readonly InstanceIdentityService $identity) {}
 
-    public function get(string $baseUrl, string $path, array $query = [], ?int $timeoutSeconds = null): Response
+    /**
+     * `stream` => true in $options leaves the body unread: the caller reads as much as it allows
+     * (a map file page, W-0794). The contact note then reads the status only.
+     *
+     * @param  array{stream?: bool}  $options
+     */
+    public function get(string $baseUrl, string $path, array $query = [], ?int $timeoutSeconds = null, array $options = []): Response
     {
         $target = $path.($query !== [] ? '?'.http_build_query($query) : '');
 
-        return $this->send('GET', $baseUrl, $target, '', $timeoutSeconds);
+        return $this->send('GET', $baseUrl, $target, '', $timeoutSeconds, ($options['stream'] ?? false) === true);
     }
 
     public function post(string $baseUrl, string $path, array $payload = []): Response
@@ -66,7 +72,7 @@ class FederationClient
         return $proxy !== null && $proxy !== '' ? (string) $proxy : null;
     }
 
-    private function send(string $method, string $baseUrl, string $requestTarget, string $body, ?int $timeoutSeconds = null): Response
+    private function send(string $method, string $baseUrl, string $requestTarget, string $body, ?int $timeoutSeconds = null, bool $stream = false): Response
     {
         // Lane node-block-receipts (W-0691): nothing is signed or sent to a node this node blocked.
         // The caller's queue keeps the message owed, as for a node that cannot be reached.
@@ -108,6 +114,9 @@ class FederationClient
         if ($proxy !== null) {
             $request = $request->withOptions(['proxy' => $proxy]);
         }
+        if ($stream) {
+            $request = $request->withOptions(['stream' => true]);
+        }
 
         // mesh-health lane (W-0619): the answer or the failure of the other node is noted on its row for the mesh health page.
         try {
@@ -116,7 +125,7 @@ class FederationClient
             PeerContact::failed($baseUrl, $e);
             throw $e;
         }
-        PeerContact::answered($baseUrl, $response);
+        PeerContact::answered($baseUrl, $response, ! $stream);
 
         return $response;
     }

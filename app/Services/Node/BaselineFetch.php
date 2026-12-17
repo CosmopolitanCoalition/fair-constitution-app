@@ -68,8 +68,8 @@ class BaselineFetch
 
     /**
      * Starts a fetch from one linked node. `reason` names a refusal: `not_operator`, `not_ready`,
-     * `busy`, `already_here`, `not_linked`, `silent`, `no_files`, `link_first`
-     * or `list_failed`. With $queue the first step is queued; without it the caller runs the steps.
+     * `busy`, `already_here`, `not_linked`, `silent`, `no_files`, `link_first`, `list_failed`
+     * or `no_space`. With $queue the first step is queued; without it the caller runs the steps.
      * When the files are here already, no node is asked and $serverId may be empty: the run goes
      * to the load. This is also how a stopped or failed load starts again (loadResumable).
      *
@@ -156,6 +156,15 @@ class BaselineFetch
 
         $this->stage($listing);
         $files = $listing['parsed']['files'];
+        // The sizes come from the other node. The files still to write must fit on this disk,
+        // with the reserve left free, before the first page is asked for.
+        if (! $this->fits($files)) {
+            $id = $this->insert($by, $source, $peer->name, self::FAILED, ['error' => 'no_space', 'finished_at' => now(),
+                'manifest_sha256' => $listing['manifest_sha256'], 'files_total' => count($files),
+                'bytes_total' => array_sum(array_column($files, 'bytes'))]);
+
+            return $no('no_space', $this->find($id));
+        }
         $id = $this->insert($by, $source, $peer->name, self::LISTED, [
             'manifest_sha256' => $listing['manifest_sha256'],
             'commit' => $listing['parsed']['commit'],
@@ -210,6 +219,11 @@ class BaselineFetch
         $page = BaselineFiles::pageBytes();
         $timeout = max(5, (int) config('cga.baseline.page_timeout_seconds', 120));
         @mkdir(BaselineFiles::incomingDir(), 0775, true);
+        if (! $this->fits($parsed['files'])) {
+            $this->fail($id, 'no_space');
+
+            return false;
+        }
 
         foreach ($parsed['files'] as $file) {
             $final = BaselineFiles::incomingDir().'/'.$file['name'];
@@ -221,8 +235,17 @@ class BaselineFetch
                 clearstatcache(true, $part);
                 $have = is_file($part) ? (int) filesize($part) : 0;
                 if ($have > $file['bytes']) {
+                    // Pages never pass the size of the list, so this is a partial file of an
+                    // earlier run. It is deleted and fetched again once, like a wrong file.
                     @unlink($part);
                     $have = 0;
+                    if (in_array($file['name'], $retried, true)) {
+                        $this->fail($id, 'page_invalid', $file['name']);
+
+                        return false;
+                    }
+                    $retried[] = $file['name'];
+                    DB::table(self::TABLE)->where('id', $id)->update(['retried' => json_encode($retried), 'updated_at' => now()]);
                 }
                 if ($have < $file['bytes']) {
                     if (microtime(true) >= $deadline) {
@@ -236,10 +259,12 @@ class BaselineFetch
 
                         return false;
                     }
+                    // A page is at most the asked length and never passes the size of the list.
+                    $max = min($page, $file['bytes'] - $have);
                     try {
                         $response = $this->client->get((string) $peer->url, self::FILE_PATH, [
                             'name' => $file['name'], 'offset' => $have, 'len' => $page,
-                        ], $timeout);
+                        ], $timeout, ['stream' => true]);
                     } catch (\Throwable) {
                         $this->fail($id, 'unreachable', $file['name']);
 
@@ -250,8 +275,9 @@ class BaselineFetch
 
                         return false;
                     }
-                    $chunk = (string) $response->body();
-                    if ($chunk === '' || (int) $response->header('X-Baseline-Total-Bytes') !== $file['bytes']) {
+                    $chunk = self::readAtMost($response, $max + 1);
+                    if ($chunk === null || $chunk === '' || strlen($chunk) > $max
+                        || (int) $response->header('X-Baseline-Total-Bytes') !== $file['bytes']) {
                         $this->fail($id, 'page_invalid', $file['name']);
 
                         return false;
@@ -423,7 +449,75 @@ class BaselineFetch
         }
     }
 
+    /**
+     * The disk space a fetch leaves free beyond the files it still has to write. A config value
+     * wins (CGA_BASELINE_FREE_RESERVE_BYTES). Otherwise one twentieth of the disk that holds the
+     * baseline folder: the database is on the same disk, and the load needs room too.
+     */
+    public static function reserveBytes(): int
+    {
+        $override = config('cga.baseline.free_reserve_bytes');
+        if (is_numeric($override) && (int) $override >= 0) {
+            return (int) $override;
+        }
+        $total = @disk_total_space(self::existingDir());
+
+        return is_float($total) || is_int($total) ? (int) ($total / 20) : 0;
+    }
+
     // ── inside ──────────────────────────────────────────────────────────────────────────────
+
+    /** The baseline folder, or the nearest folder above it that exists (for the disk numbers). */
+    private static function existingDir(): string
+    {
+        $dir = BaselineFiles::incomingDir();
+        while (! is_dir($dir) && dirname($dir) !== $dir) {
+            $dir = dirname($dir);
+        }
+
+        return $dir;
+    }
+
+    /**
+     * True when the bytes the files still need fit on the disk with the reserve left free. When
+     * the free space cannot be read, the fetch is refused: the sizes come from another node.
+     *
+     * @param  list<array<string, mixed>>  $files
+     */
+    private function fits(array $files): bool
+    {
+        $need = array_sum(array_column($files, 'bytes')) - $this->progress($files)['bytes_done'];
+        $free = @disk_free_space(self::existingDir());
+        if (! is_float($free) && ! is_int($free)) {
+            return false;
+        }
+
+        return $free >= max(0, $need) + self::reserveBytes();
+    }
+
+    /**
+     * Reads the body of a streamed answer, at most $limit bytes. The rest is never read into
+     * memory. Null when the body cannot be read.
+     */
+    private static function readAtMost(\Illuminate\Http\Client\Response $response, int $limit): ?string
+    {
+        try {
+            $stream = $response->toPsrResponse()->getBody();
+            $out = '';
+            while (strlen($out) < $limit && ! $stream->eof()) {
+                $part = $stream->read(min(1024 * 1024, $limit - strlen($out)));
+                if ($part === '') {
+                    break;
+                }
+                $out .= $part;
+            }
+            $stream->close();
+
+            return $out;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
 
     private function trustedPeer(string $serverId): ?FederationPeer
     {
@@ -473,8 +567,14 @@ class BaselineFetch
         if ($parsed === null) {
             return null;
         }
+        // The load builds its commands from the spec. The spec of the other node is never used:
+        // it must equal this repository's spec, and the spec written is this repository's own.
+        $spec = BaselineFiles::checkSpec($doc['spec'], $parsed['files']);
+        if ($spec === null) {
+            return null;
+        }
 
-        return ['manifest' => $doc['manifest'], 'manifest_sha256' => $doc['manifest_sha256'], 'spec' => $doc['spec'], 'parsed' => $parsed];
+        return ['manifest' => $doc['manifest'], 'manifest_sha256' => $doc['manifest_sha256'], 'spec' => $spec, 'parsed' => $parsed];
     }
 
     /**

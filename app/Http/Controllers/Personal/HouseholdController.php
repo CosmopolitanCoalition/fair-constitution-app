@@ -170,9 +170,11 @@ class HouseholdController extends Controller
     }
 
     /**
-     * GET /household/claim/{code}: the person opens the claim link. Signed in, the record becomes
-     * this account at once. Not signed in, the link waits in the session like an invite link, and
-     * the record is claimed right after the account is made (RedeemsPendingInvite).
+     * GET /household/claim/{code}: the person opens the claim link. Signed in, the account is
+     * invited: a GET changes no membership, and the person accepts or refuses on /household
+     * (design S9.4). Not signed in, the link waits in the session like an invite link. A new
+     * account made through it takes the record; an account that signs in is invited the same way
+     * (RedeemsPendingInvite).
      */
     public function claimLanding(Request $r, string $code)
     {
@@ -183,9 +185,9 @@ class HouseholdController extends Controller
         }
         $user = $r->user();
         if ($user !== null) {
-            $this->households->claimByInvite((string) $invite->getKey(), (string) $user->id);
+            $this->households->offerByInvite((string) $invite->getKey(), (string) $user->id);
 
-            return redirect('/household');
+            return redirect('/household')->with('status', __('The invitation is on this page. Accept it to join the household, or refuse it.'));
         }
         $r->session()->put('url.intended', '/household');
         $r->session()->put('pending_invite', (string) $invite->getKey());

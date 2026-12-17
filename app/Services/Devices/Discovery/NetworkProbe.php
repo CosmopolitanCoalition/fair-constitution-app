@@ -9,7 +9,9 @@ namespace App\Services\Devices\Discovery;
  *   mDNS  one query for the service types in SERVICES, sent to 224.0.0.251:5353 from a free port,
  *         so the devices answer to this port directly (the legacy unicast answer of RFC 6762 s6.7).
  *   SSDP  one M-SEARCH to 239.255.255.250:1900 for every device.
- *   port  a connect to port 8123 (Home Assistant) on each address the first two looks found.
+ *   port  a connect to port 8123 (Home Assistant) on each address that sent an answer to the first
+ *         two looks. An address named inside an answer (an SSDP LOCATION, an mDNS A record) is
+ *         shown, but never probed: a device on the network cannot point the probe elsewhere.
  * The answers are read until the time is up. Each look is bounded: one packet out, at most
  * MAX_PACKETS read, at most MAX_PORT_PROBES connects. Nothing is kept on disk.
  *
@@ -35,16 +37,18 @@ class NetworkProbe implements DeviceProbe
         $until = microtime(true) + $seconds;
         $found = [];
         $share = $seconds * 0.4;
+        $senders = [];
         foreach ([
             fn () => $this->multicast('224.0.0.251:5353', self::mdnsQuery(self::SERVICES), min($until, microtime(true) + $share), fn (string $p, string $from) => self::parseMdns($p, $from)),
             fn () => $this->multicast('239.255.255.250:1900', self::ssdpQuery(), min($until, microtime(true) + $share), fn (string $p, string $from) => array_filter([self::parseSsdp($p, $from)])),
         ] as $look) {
             foreach (rescue($look, [], false) as $row) {
+                $senders[] = $row['from'] ?? null;
+                unset($row['from']);
                 $found[] = $row;
             }
         }
-        $addresses = array_values(array_unique(array_filter(array_column($found, 'address'))));
-        foreach (array_slice($addresses, 0, self::MAX_PORT_PROBES) as $address) {
+        foreach (array_slice(self::probeTargets($senders), 0, self::MAX_PORT_PROBES) as $address) {
             if (microtime(true) >= $until) {
                 break;
             }
@@ -86,11 +90,30 @@ class NetworkProbe implements DeviceProbe
                 }
                 $host = preg_replace('/:\d+$/', '', (string) $from);
                 foreach ($parse($data, (string) $host) as $row) {
-                    $out[] = $row;
+                    $out[] = $row + ['from' => (string) $host];
                 }
             }
         } finally {
             fclose($socket);
+        }
+
+        return $out;
+    }
+
+    /**
+     * The addresses the port probe may connect to: the senders of the answers, each once, and
+     * only plain IPv4 or IPv6 addresses. The addresses named inside the answers never count.
+     *
+     * @param  list<string|null>  $senders
+     * @return list<string>
+     */
+    public static function probeTargets(array $senders): array
+    {
+        $out = [];
+        foreach ($senders as $sender) {
+            if (is_string($sender) && filter_var($sender, FILTER_VALIDATE_IP) !== false && ! in_array($sender, $out, true)) {
+                $out[] = $sender;
+            }
         }
 
         return $out;

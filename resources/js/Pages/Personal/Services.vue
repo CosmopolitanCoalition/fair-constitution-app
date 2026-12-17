@@ -205,10 +205,13 @@ function addAnother(p) {
             <p v-if="part === 'provider_app' && !extra.reach_saved" class="settings-notice">{{ t('c_setupconnect.reach_first') }} <a :href="extra.reach_href">{{ t('c_setupconnect.needs_secure_link') }}</a></p>
             <!-- S7.2: an opt-in look at the home network, and a device added by its address. -->
             <section v-if="part === 'devices' && extra.discovery" class="app-setting-card" aria-labelledby="cnx-scan">
-                <h2 id="cnx-scan">{{ t('c_setupconnect.scan_ask') }}</h2>
-                <p class="muted">{{ t('c_setupconnect.scan_note') }}</p>
-                <Btn variant="primary" :disabled="busy === 'scan'" @click="scan">{{ t('c_setupconnect.scan_yes') }}</Btn>
-                <p v-if="scanning" role="status">{{ t('c_setupconnect.scan_running') }}</p>
+                <template v-if="extra.discovery.scan_url">
+                    <h2 id="cnx-scan">{{ t('c_setupconnect.scan_ask') }}</h2>
+                    <p class="muted">{{ t('c_setupconnect.scan_note') }}</p>
+                    <Btn variant="primary" :disabled="busy === 'scan'" @click="scan">{{ t('c_setupconnect.scan_yes') }}</Btn>
+                    <p v-if="scanning" role="status">{{ t('c_setupconnect.scan_running') }}</p>
+                </template>
+                <h2 v-else id="cnx-scan">{{ t('c_setupconnect.manual_t') }}</h2>
                 <template v-if="found">
                     <p role="status">{{ found.length ? t('c_setupconnect.scan_found', { n: found.length }) : t('c_setupconnect.scan_none') }}</p>
                     <ul>
@@ -218,7 +221,7 @@ function addAnother(p) {
                         </li>
                     </ul>
                 </template>
-                <h3>{{ t('c_setupconnect.manual_t') }}</h3>
+                <h3 v-if="extra.discovery.scan_url">{{ t('c_setupconnect.manual_t') }}</h3>
                 <form class="cluster" @submit.prevent="addByAddress">
                     <Field :label="t('c_setupconnect.manual_kind')">
                         <template #control="{ id }"><select :id="id" v-model="manual.kind" class="select">

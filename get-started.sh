@@ -428,6 +428,7 @@ print_memory_table() {
   case "${mem_regime:-}" in
     fits)  say "      $(txt S0_1_mem_fits "Every part gets its full share.")" ;;
     needs) say "      $(txt S0_1_mem_needs "Every part gets its need. The rest is shared by the profile.")" ;;
+    kept)  say "      $(txt S0_1_mem_floor_kept "This computer is small for the full install it runs. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. This box was sized and started before, so it keeps running. Each part gets a share of the budget in proportion to its start need. A part can stop under load and start again. A computer with at least {MIN} MB holds every part." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")" ;;
     order)
       s=""; for i in $mem_served; do s="${s:+$s, }$(mem_svc_label "$i")"; done
       say "      $(txt S0_1_mem_order "The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. The other parts share what is left. A computer with {MIN} MB holds every need." '{NEED}' "$sum_need" '{ORDER}' "${s:--}" '{MIN}' "$(( sum_need * 100 / budget_pct + 1 ))")" ;;
@@ -739,6 +740,12 @@ configure_host_memory() {
           A_CAP[i]=$(( A_FLOOR[i] + (A_NEED[i] - A_FLOOR[i]) * left / rest_gap ))
         done
       fi
+    elif [ "${MEM_DRY:-0}" != "1" ] && [ -n "$(get_env DERIVED_HOST_MB)" ]; then
+      # An installed full box that an earlier run sized and started (the ledger names its host).
+      # It keeps running, so its later runs reach the database update: the budget is shared in
+      # proportion to the floors, and the total stays inside the budget (the closed budget).
+      mem_regime=kept
+      i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=$(( A_FLOOR[i] * budget_mb / sum_floor )); i=$(( i + 1 )); done
     else
       mem_regime=floor
       i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=${A_FLOOR[i]}; i=$(( i + 1 )); done

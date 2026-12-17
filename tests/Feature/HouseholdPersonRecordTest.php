@@ -35,9 +35,9 @@ class PersonRecordRedeemer
 {
     use RedeemsPendingInvite;
 
-    public function run(Request $request, User $user): void
+    public function run(Request $request, User $user, bool $newAccount = true): void
     {
-        $this->redeemPendingInvite($request, $user);
+        $this->redeemPendingInvite($request, $user, $newAccount);
     }
 }
 
@@ -247,7 +247,7 @@ class HouseholdPersonRecordTest extends TestCase
         $this->assertSame('child', SetupContext::householdRole($robin->id));
     }
 
-    public function test_a_signed_in_person_claims_at_once_and_a_new_link_replaces_the_old_one(): void
+    public function test_a_signed_in_person_is_invited_not_joined_and_a_new_link_replaces_the_old_one(): void
     {
         $head = $this->user('ann@example.test');
         [$hid, $rid] = $this->addChild($head);
@@ -259,9 +259,45 @@ class HouseholdPersonRecordTest extends TestCase
         $robin = $this->user('robin@example.test');
         $this->actingAs($robin)->get("/household/claim/$first")->assertRedirect('/');
         $this->assertSame('unclaimed', HouseholdPersonRecord::query()->findOrFail($rid)->status);
+        // Opening the link (a GET) joins nobody. The existing account is invited and answers on /household.
         $this->actingAs($robin)->get("/household/claim/$second")->assertRedirect('/household');
-        $this->assertSame('claimed', HouseholdPersonRecord::query()->findOrFail($rid)->status);
+        $record = HouseholdPersonRecord::query()->findOrFail($rid);
+        $this->assertSame(HouseholdPersonRecord::STATUS_OFFERED, $record->status);
+        $this->assertSame($robin->id, $record->claimed_user_id);
+        $this->assertSame('invited', $this->member($hid, $robin)->status);
+        $this->assertNull(app(Households::class)->membership($robin->id, $hid));
+        // The link is spent.
+        $this->assertNotNull(DB::table('invites')->where('handle', $second)->value('revoked_at'));
+        // The person refuses: no membership, and the record is open again for a new link.
+        $this->assertTrue(app(Households::class)->respond($robin->id, $hid, false));
+        $this->assertSame('unclaimed', $record->fresh()->status);
+        $this->assertSame('left', $this->member($hid, $robin)->status);
+
+        // A new link, opened again: the person accepts and the record becomes the account.
+        $third = basename((string) parse_url($this->actingAs($head)->postJson("/household/$hid/people/$rid/link")->json('claim.url'), PHP_URL_PATH));
+        $this->actingAs($robin)->get("/household/claim/$third")->assertRedirect('/household');
+        $this->assertTrue(app(Households::class)->respond($robin->id, $hid, true));
+        $this->assertSame('claimed', $record->fresh()->status);
         $this->assertSame('active', $this->member($hid, $robin)->status);
+        $this->assertSame('child', $this->member($hid, $robin)->role);
+    }
+
+    public function test_an_existing_account_that_signs_in_through_the_link_is_invited_not_joined(): void
+    {
+        $head = $this->user('ann@example.test');
+        [$hid, $rid] = $this->addChild($head);
+        $code = basename((string) parse_url($this->actingAs($head)->postJson("/household/$hid/people/$rid/link")->json('claim.url'), PHP_URL_PATH));
+        $robin = $this->user('robin@example.test');
+
+        // The sign-in path (not a new account) redeems the waiting link as an invitation.
+        $request = Request::create('/login', 'POST');
+        $request->setLaravelSession($session = $this->app['session']->driver());
+        $session->put('pending_invite', (string) DB::table('invites')->where('handle', $code)->value('id'));
+        (new PersonRecordRedeemer)->run($request, $robin, false);
+
+        $this->assertSame(HouseholdPersonRecord::STATUS_OFFERED, HouseholdPersonRecord::query()->findOrFail($rid)->status);
+        $this->assertSame('invited', $this->member($hid, $robin)->status);
+        $this->assertNull(app(Households::class)->membership($robin->id, $hid));
     }
 
     public function test_the_box_owner_offers_a_record_and_the_person_accepts_before_joining(): void

@@ -38,6 +38,9 @@ use Tests\TestCase;
  */
 class BaselineFetchTest extends TestCase
 {
+    /** The spec of the made-up baseline: the same three tables as the files of a node. */
+    private const SPEC = "01\tjurisdictions\t\"id\", \"name\"\tSELECT 1\n02\tlegislatures\t\"id\"\tSELECT 2\n03\tlegislature_districts\t\"id\"\tSELECT 3\n";
+
     /** The made-up nodes of the test, by server id. */
     private array $nodes = [];
 
@@ -123,8 +126,12 @@ class BaselineFetchTest extends TestCase
             'federation_enabled' => true, 'setup_completed_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $this->dir = sys_get_temp_dir().'/mps-fetch-'.Str::random(8);
         // Small pages, so one file is many pages. One step runs to the end in the test.
+        // The reference spec of the test names the three tables of the made-up nodes.
+        @mkdir($this->dir, 0775, true);
+        file_put_contents($this->dir.'/reference_spec.tsv', self::SPEC);
         config(['cga.baseline.dir' => $this->dir, 'cga.baseline.page_bytes' => 64 * 1024, 'cga.baseline.step_seconds' => 600,
-            'cga.map_sources.roots' => [$this->dir.'/no-roots']]);
+            'cga.map_sources.roots' => [$this->dir.'/no-roots'], 'cga.baseline.reference_spec' => $this->dir.'/reference_spec.tsv',
+            'cga.baseline.free_reserve_bytes' => 0]);
         Cache::flush();
         // Lane core loads routes/setup_v2/*.php from routes/web.php. Until then the test loads this lane's file.
         if (! Route::has('settings.map-sources.baseline.start')) {
@@ -171,7 +178,7 @@ class BaselineFetchTest extends TestCase
             'server_id' => (string) Str::uuid(), 'name' => $name, 'url' => 'https://'.Str::slug($name).'.example.test',
             'secret' => sodium_crypto_sign_secretkey($pair),
             'public' => sodium_bin2base64(sodium_crypto_sign_publickey($pair), SODIUM_BASE64_VARIANT_ORIGINAL),
-            'files' => [], 'serve_from' => [], 'corrupt' => [],
+            'files' => [], 'serve_from' => [], 'corrupt' => [], 'spec' => self::SPEC, 'oversize' => [],
         ];
         if ($files) {
             $node['files'] = ['01_jurisdictions.copy.zst' => random_bytes(200 * 1024 + 17), '02_legislatures.copy.zst' => random_bytes(70 * 1024), '03_legislature_districts.copy.zst' => random_bytes(900)];
@@ -234,7 +241,7 @@ class BaselineFetchTest extends TestCase
                 if ($path === BaselineFetch::LIST_PATH && $node['files'] !== []) {
                     $manifest = $this->manifest($node);
                     $payload = json_encode(['protocol' => 'cga-baseline-list', 'version' => 1, 'server_id' => $id, 'issued_at' => now()->timestamp,
-                        'manifest' => $manifest, 'manifest_sha256' => hash('sha256', $manifest), 'spec' => "01\tjurisdictions\t\"id\"\tSELECT 1\n",
+                        'manifest' => $manifest, 'manifest_sha256' => hash('sha256', $manifest), 'spec' => $node['spec'],
                         'commit' => '0123456789abcdef0123456789abcdef01234567'], JSON_UNESCAPED_SLASHES);
 
                     return Http::response(['payload' => $payload, 'signature' => $this->sign($node, $payload), 'server_id' => $id]);
@@ -243,6 +250,10 @@ class BaselineFetchTest extends TestCase
                     $name = $query['name'];
                     $this->asked[] = [$node['name'], $name, (int) $query['offset']];
                     $bytes = substr($node['files'][$name], (int) $query['offset'], min((int) $query['len'], 64 * 1024));
+                    if (($this->nodes[$id]['oversize'][$name] ?? false) === true) {
+                        // A node that sends more than it was asked for.
+                        $bytes .= str_repeat('x', (int) $query['len'] + 1);
+                    }
                     if (($this->nodes[$id]['corrupt'][$name] ?? 0) > 0 && (int) $query['offset'] === 0) {
                         $this->nodes[$id]['corrupt'][$name]--;
                         $bytes[0] = chr(ord($bytes[0]) ^ 0xFF);
@@ -303,6 +314,8 @@ class BaselineFetchTest extends TestCase
             $this->assertSame($bytes, file_get_contents(BaselineFiles::outDir().'/'.$name));
         }
         $this->assertSame($this->manifest($oak), file_get_contents(BaselineFiles::outDir().'/MANIFEST.tsv'));
+        // The spec the load reads is this box's own reference spec.
+        $this->assertSame(self::SPEC, file_get_contents(BaselineFiles::outDir().'/baseline_spec.tsv'));
         $this->assertTrue(app(BaselineFiles::class)->available());
         // The big file came in pages of 64 KB, in order.
         $this->assertSame([0, 65536, 131072, 196608], $this->offsetsOf('01_jurisdictions.copy.zst'));
@@ -388,6 +401,111 @@ class BaselineFetchTest extends TestCase
         $this->assertFalse(app(BaselineFiles::class)->available());
         $this->actingAs($op)->getJson('/settings/map-sources/data')->assertOk()
             ->assertJsonPath('baseline.state', 'failed')->assertJsonPath('baseline.error_file', $name);
+    }
+
+    public function test_a_spec_that_differs_from_this_repository_is_refused_before_any_file(): void
+    {
+        Queue::fake();
+        $op = $this->person('op@example.test', true);
+        $oak = $this->node('Oak');
+        $this->link($op, $oak);
+        $this->serveNodes();
+        $hostile = [
+            // SQL in the column list.
+            "01\tjurisdictions\t\"id\") FROM PROGRAM 'touch /tmp/x'; --\tSELECT 1\n02\tlegislatures\t\"id\"\tSELECT 2\n03\tlegislature_districts\t\"id\"\tSELECT 3\n",
+            // A table the reference spec does not name, with plain names.
+            "01\tusers\t\"id\", \"password\"\tSELECT 1\n02\tlegislatures\t\"id\"\tSELECT 2\n03\tlegislature_districts\t\"id\"\tSELECT 3\n",
+            // A column the reference spec does not name.
+            "01\tjurisdictions\t\"id\", \"is_operator\"\tSELECT 1\n02\tlegislatures\t\"id\"\tSELECT 2\n03\tlegislature_districts\t\"id\"\tSELECT 3\n",
+            // A missing line: the manifest names a table the spec does not.
+            "01\tjurisdictions\t\"id\", \"name\"\tSELECT 1\n02\tlegislatures\t\"id\"\tSELECT 2\n",
+        ];
+        foreach ($hostile as $k => $spec) {
+            DB::table('baseline_fetches')->delete();
+            $this->nodes[$oak['server_id']]['spec'] = $spec;
+            $result = app(BaselineFetch::class)->start($op, $oak['server_id']);
+            $this->assertFalse($result['ok'], "spec $k");
+            $this->assertSame('list_failed', $result['reason'], "spec $k");
+            $this->assertFileDoesNotExist(BaselineFiles::incomingDir().'/baseline_spec.tsv', "spec $k");
+            $this->assertFileDoesNotExist(BaselineFiles::outDir().'/baseline_spec.tsv', "spec $k");
+        }
+        $this->assertSame([], $this->asked);
+        Queue::assertNothingPushed();
+
+        // The same spec with other export queries is the same spec: the load does not use them.
+        DB::table('baseline_fetches')->delete();
+        $this->nodes[$oak['server_id']]['spec'] = str_replace('SELECT', 'SELECT /* other */', self::SPEC);
+        $id = app(BaselineFetch::class)->start($op, $oak['server_id'])['fetch']['id'];
+        $this->assertSame('fetched', $this->runSteps($id)['state']);
+        $this->assertSame(self::SPEC, file_get_contents(BaselineFiles::outDir().'/baseline_spec.tsv'));
+
+        // The spec of this repository is a valid reference spec.
+        $this->assertNotNull(BaselineFiles::specLines((string) file_get_contents(base_path('scripts/baseline/baseline_spec.tsv'))));
+    }
+
+    public function test_the_fetch_bounds_what_the_other_node_sends(): void
+    {
+        Queue::fake();
+        $op = $this->person('op@example.test', true);
+        $oak = $this->node('Oak');
+        $this->link($op, $oak);
+        $this->serveNodes();
+        $name = '02_legislatures.copy.zst';
+
+        // The files do not fit on the disk with the reserve left free: nothing is asked for.
+        config(['cga.baseline.free_reserve_bytes' => PHP_INT_MAX >> 2]);
+        $result = app(BaselineFetch::class)->start($op, $oak['server_id']);
+        $this->assertFalse($result['ok']);
+        $this->assertSame('no_space', $result['reason']);
+        $this->assertSame('failed', $result['fetch']['state']);
+        $this->assertSame('no_space', $result['fetch']['error']);
+        $this->assertSame([], $this->asked);
+        Queue::assertNothingPushed();
+        $this->actingAs($op)->postJson('/settings/map-sources/baseline/start', ['server_id' => $oak['server_id']])
+            ->assertStatus(422)->assertJsonPath('reason', 'no_space');
+
+        // A run whose disk fills while it runs stops at the next step.
+        config(['cga.baseline.free_reserve_bytes' => 0]);
+        DB::table('baseline_fetches')->delete();
+        $id = app(BaselineFetch::class)->start($op, $oak['server_id'])['fetch']['id'];
+        config(['cga.baseline.free_reserve_bytes' => PHP_INT_MAX >> 2]);
+        $this->assertFalse(app(BaselineFetch::class)->step($id));
+        $this->assertSame('no_space', app(BaselineFetch::class)->find($id)['error']);
+        $this->assertSame([], $this->asked);
+
+        // A page larger than asked for fails the run. Nothing of it reaches the disk.
+        config(['cga.baseline.free_reserve_bytes' => 0]);
+        $this->removeDir($this->dir.'/incoming');
+        DB::table('baseline_fetches')->delete();
+        $this->nodes[$oak['server_id']]['oversize'][$name] = true;
+        $id = app(BaselineFetch::class)->start($op, $oak['server_id'])['fetch']['id'];
+        $row = $this->runSteps($id);
+        $this->assertSame('failed', $row['state']);
+        $this->assertSame('page_invalid', $row['error']);
+        $this->assertSame($name, $row['error_file']);
+        $this->assertFileDoesNotExist(BaselineFiles::incomingDir().'/'.$name.'.part');
+        $this->assertSame([0], $this->offsetsOf($name));
+
+        // A partial file larger than the list is deleted and fetched again once, then the run
+        // fails. It does not start the same file again without end.
+        $this->nodes[$oak['server_id']]['oversize'][$name] = false;
+        $this->removeDir($this->dir.'/incoming');
+        DB::table('baseline_fetches')->delete();
+        $this->asked = [];
+        $fetch = app(BaselineFetch::class);
+        $id = $fetch->start($op, $oak['server_id'])['fetch']['id'];
+        file_put_contents(BaselineFiles::incomingDir().'/'.$name.'.part', str_repeat('y', strlen($oak['files'][$name]) + 5));
+        $this->assertSame('fetched', $this->runSteps($id)['state']);
+        $this->assertSame([$name], json_decode((string) DB::table('baseline_fetches')->where('id', $id)->value('retried'), true));
+        $this->removeDir($this->dir.'/incoming');
+        $this->removeDir($this->dir.'/out');
+        DB::table('baseline_fetches')->delete();
+        $id = $fetch->start($op, $oak['server_id'])['fetch']['id'];
+        DB::table('baseline_fetches')->where('id', $id)->update(['retried' => json_encode([$name])]);
+        file_put_contents(BaselineFiles::incomingDir().'/'.$name.'.part', str_repeat('y', strlen($oak['files'][$name]) + 5));
+        $row = $this->runSteps($id);
+        $this->assertSame('failed', $row['state']);
+        $this->assertSame('page_invalid', $row['error']);
     }
 
     public function test_a_referral_to_a_node_this_box_is_not_linked_to_is_not_fetched(): void

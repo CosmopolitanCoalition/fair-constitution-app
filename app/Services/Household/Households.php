@@ -928,12 +928,54 @@ class Households
         return $record !== null && DB::table('households')->where('id', $record->household_id)->whereNull('deleted_at')->exists() ? $record : null;
     }
 
-    /** The person who came through a claim link takes the record. Returns false when the link is not open. */
+    /**
+     * The person who made a new account through a claim link takes the record. Returns false when
+     * the link is not open. An account that existed before is never joined here: see offerByInvite.
+     */
     public function claimByInvite(string $inviteId, string $userId): bool
     {
         $record = $this->recordForInvite($inviteId);
 
         return $record !== null && $this->claim($record, $userId, $userId) === null;
+    }
+
+    /**
+     * An account that already exists opened a claim link (signed in, or by signing in). The account
+     * is invited, never joined at once: the person sees the invitation on /household and accepts or
+     * refuses it, like an offer of the box owner (design S9.4). On accept the record becomes that
+     * account; on refuse the record is open again. The link is spent. Returns false when the link is
+     * not open or the account is already in the household.
+     */
+    public function offerByInvite(string $inviteId, string $userId): bool
+    {
+        $record = $this->recordForInvite($inviteId);
+        if ($record === null) {
+            return false;
+        }
+        $householdId = (string) $record->household_id;
+        $row = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->first();
+        if ($row && $row->status !== 'left') {
+            return false;
+        }
+        $done = DB::transaction(function () use ($record, $row, $userId, $householdId): bool {
+            if (DB::table('household_person_records')->where('id', $record->id)->where('status', HouseholdPersonRecord::STATUS_UNCLAIMED)
+                ->update(['status' => HouseholdPersonRecord::STATUS_OFFERED, 'claimed_user_id' => $userId, 'claimed_by' => $userId, 'updated_at' => now()]) !== 1) {
+                return false;
+            }
+            [$role, $minor] = $this->shape((string) $record->role, (bool) $record->is_minor);
+            $set = ['role' => $role, 'relationship' => $record->relationship, 'status' => 'invited', 'invited_by' => $record->created_by, 'joined_at' => null, 'updated_at' => now()]
+                + ($this->hasMinorFlag() ? ['is_minor' => $minor] : []);
+            $row ? DB::table('household_members')->where('id', $row->id)->update($set)
+                : DB::table('household_members')->insert($set + ['id' => (string) Str::uuid(), 'household_id' => $householdId, 'user_id' => $userId, 'created_at' => now()]);
+
+            return true;
+        });
+        if (! $done) {
+            return false;
+        }
+        $this->revokeClaimLink($record);
+
+        return true;
     }
 
     /**

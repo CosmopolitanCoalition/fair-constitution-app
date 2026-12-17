@@ -8,6 +8,7 @@ use App\Models\Invite;
 use App\Services\Invites\InviteService;
 use App\Services\Rooms\GuestCalls;
 use App\Support\GuestCallSession;
+use App\Support\RegistrationGate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -216,7 +217,8 @@ class GuestCallController extends Controller
      */
     private function registerOffer(Request $request): array
     {
-        $mode = (string) config('cga.registration', 'open');
+        // The mode in force: the owner's stored choice (S6.1), else the settings file.
+        $mode = RegistrationGate::mode();
 
         return ['mode' => $mode, 'form' => $mode === 'open' && $request->user() === null];
     }

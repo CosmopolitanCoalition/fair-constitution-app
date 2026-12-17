@@ -12,6 +12,10 @@
 #   (3) a missing file    the load is refused with exit 5, the file is named
 #   (4) a loaded table    a file of a table already marked .loaded is not checked again
 #   (5) the folders       B, OUT, PG_CONTAINER and APP_CONTAINER come from the environment
+#   (6) a hostile spec    a table or column list that is not a plain name refuses the load
+#                         (exit 2) before docker is called
+#   (7) a hostile manifest a table name that is not a plain name refuses the load (exit 2)
+#   (8) a foreign spec    a fresh load refuses a spec that differs from the repository's
 #
 # Run from the repo:  bash tests/deploy/test_baseline_sha.sh
 #
@@ -57,12 +61,13 @@ make_baseline() {
     printf '01\tjurisdictions\t1\t%s\t%s\n' "$(wc -c < "$b/out/01_jurisdictions.copy.zst" | tr -d ' ')" "$(sha "$b/out/01_jurisdictions.copy.zst")"
     printf '02\tlegislatures\t1\t%s\t%s\n' "$(wc -c < "$b/out/02_legislatures.copy.zst" | tr -d ' ')" "$(sha "$b/out/02_legislatures.copy.zst")"
   } > "$b/out/MANIFEST.tsv"
+  cp "$b/out/baseline_spec.tsv" "$b/ref_spec.tsv"
 }
 
 run_load() { # B, extra env...; prints the exit code
   local b=$1; shift
   export STUB_LOG="$b/stub.log"; : > "$STUB_LOG"
-  env B="$b" FRESH=1 PG_CONTAINER=test_pg APP_CONTAINER=test_app "$@" bash "$SCRIPT" > "$b/out.txt" 2>&1
+  env B="$b" FRESH=1 REF_SPEC="$b/ref_spec.tsv" PG_CONTAINER=test_pg APP_CONTAINER=test_app "$@" bash "$SCRIPT" > "$b/out.txt" 2>&1
   echo $?
 }
 
@@ -102,6 +107,36 @@ rc=$(run_load "$B5")
 grep -q "test_pg" "$B5/stub.log" && ok "(5) PG_CONTAINER reaches docker" || bad "(5) PG_CONTAINER not used: $(head -3 "$B5/stub.log")"
 grep -q "fc_postgres" "$B5/stub.log" && bad "(5) the fixed name fc_postgres was used" || ok "(5) the fixed name is not used"
 [ -d "$B5/load" ] && ok "(5) the marks folder is under B" || bad "(5) no load folder under B"
+
+# (6) a spec line that is not plain names is refused before any docker call.
+B6="$T/six"; make_baseline "$B6"
+printf '01\tusers\t"id") FROM PROGRAM \x27touch /tmp/x\x27; --\tSELECT 1\n02\tlegislatures\t"id"\tSELECT 1\n' > "$B6/out/baseline_spec.tsv"
+cp "$B6/out/baseline_spec.tsv" "$B6/ref_spec.tsv"
+rc=$(run_load "$B6")
+[ "$rc" = 2 ] && ok "(6) a column list with SQL refuses the load (exit 2)" || bad "(6) exit $rc, want 2: $(cat "$B6/out.txt")"
+[ ! -s "$B6/stub.log" ] && ok "(6) docker was never called" || bad "(6) docker was called: $(cat "$B6/stub.log")"
+B6b="$T/sixb"; make_baseline "$B6b"
+printf '01\tjurisdictions"; drop table x; --\t"id"\tSELECT 1\n' > "$B6b/out/baseline_spec.tsv"
+cp "$B6b/out/baseline_spec.tsv" "$B6b/ref_spec.tsv"
+rc=$(run_load "$B6b")
+[ "$rc" = 2 ] && ok "(6) a table name with SQL refuses the load (exit 2)" || bad "(6) exit $rc, want 2"
+[ ! -s "$B6b/stub.log" ] && ok "(6) docker was never called for the table name" || bad "(6) docker was called: $(cat "$B6b/stub.log")"
+
+# (7) a manifest line with a table name that is not a plain name is refused.
+B7="$T/seven"; make_baseline "$B7"
+printf '03\t../../x\t1\t1\t%s\n' "$(printf '0%.0s' $(seq 64))" >> "$B7/out/MANIFEST.tsv"
+rc=$(run_load "$B7" CHECK_ONLY=1)
+[ "$rc" = 2 ] && ok "(7) a hostile manifest line refuses the load (exit 2)" || bad "(7) exit $rc, want 2: $(cat "$B7/out.txt")"
+
+# (8) a fresh load refuses a spec that differs from the repository's spec.
+B8="$T/eight"; make_baseline "$B8"
+printf '01\tjurisdictions\t"id"\tSELECT 1\n02\tusers\t"id"\tSELECT 1\n' > "$B8/out/baseline_spec.tsv"
+rc=$(run_load "$B8")
+[ "$rc" = 2 ] && ok "(8) a spec that differs from the repository's refuses a fresh load (exit 2)" || bad "(8) exit $rc, want 2: $(cat "$B8/out.txt")"
+[ ! -s "$B8/stub.log" ] && ok "(8) docker was never called" || bad "(8) docker was called: $(cat "$B8/stub.log")"
+B8b="$T/eightb"; make_baseline "$B8b"
+rc=$(B="$B8b" STUB_LOG="$B8b/stub.log" FRESH=1 PG_CONTAINER=test_pg APP_CONTAINER=test_app CHECK_ONLY=1 bash "$SCRIPT" > "$B8b/out.txt" 2>&1; echo $?)
+[ "$rc" = 2 ] && ok "(8) by default the spec is compared with scripts/baseline/baseline_spec.tsv" || bad "(8) default reference: exit $rc, want 2"
 
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }

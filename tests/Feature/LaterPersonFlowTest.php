@@ -243,6 +243,28 @@ class LaterPersonFlowTest extends TestCase
             ->getJson('http://localhost:8080/api/setup/people/handoff')->assertOk()->assertJson(['url' => null]);
     }
 
+    public function test_the_cover_and_the_hand_off_follow_the_owner_s_stored_registration_mode(): void
+    {
+        $this->settings(['individual'], []);
+        (require base_path('database/migrations/2027_01_09_130000_add_box_choices_to_instance_settings.php'))->up();
+        config(['cga.lan_url' => 'http://192.168.1.50:8080', 'cga.registration' => 'open']);
+
+        // The settings file says open; the owner chose closed in S6.1. The stored choice is in force.
+        $this->assertTrue(\App\Support\BoxChoices::setRegistrationMode('closed'));
+        $this->assertSame('closed', $this->getJson('/api/setup/people/cover')->json('registration'));
+        $this->getJson('http://localhost:8080/api/setup/people/handoff')->assertOk()->assertJson(['url' => null]);
+
+        // The reverse: the file says invite; the owner chose open.
+        config(['cga.registration' => 'invite']);
+        $this->assertTrue(\App\Support\BoxChoices::setRegistrationMode('open'));
+        $this->assertSame('open', $this->getJson('/api/setup/people/cover')->json('registration'));
+        $this->assertSame('http://192.168.1.50:8080/register', $this->getJson('http://localhost:8080/api/setup/people/handoff')->json('url'));
+
+        // The owner clears the choice: the settings file decides again.
+        $this->assertTrue(\App\Support\BoxChoices::setRegistrationMode(null));
+        $this->assertSame('invite', $this->getJson('/api/setup/people/cover')->json('registration'));
+    }
+
     public function test_the_email_check_tells_only_what_the_sign_up_form_tells(): void
     {
         $this->settings(['individual'], []);

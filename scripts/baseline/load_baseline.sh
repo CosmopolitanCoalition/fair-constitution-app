@@ -20,6 +20,24 @@ PG() { docker exec -i -e PGOPTIONS="-c statement_timeout=0" "$PG_CONTAINER" psql
 T0=$(date +%s)
 [ -f "$OUT/MANIFEST.tsv" ] || { say "FATAL no manifest in $OUT"; exit 2; }
 
+# The spec and the manifest name the tables and columns the load writes. Every line is checked
+# before any command uses it: plain names only. A fresh load into the live database (the files
+# can come from a linked node) also needs the spec of this repository, line for line (W-0794).
+REF_SPEC=${REF_SPEC:-$(cd "$(dirname "$0")" && pwd)/baseline_spec.tsv}
+[ -f "$OUT/baseline_spec.tsv" ] || { say "FATAL no spec in $OUT"; exit 2; }
+idre='[a-z_][a-z0-9_]{0,62}'; tre="^${idre}\$"; colre="^\"${idre}\"(, \"${idre}\")*\$"
+while IFS=$'\t' read -r n t c q <&3; do
+  [[ $n =~ ^[0-9]{1,4}$ && $t =~ $tre && $c =~ $colre ]] || { say "FATAL spec line refused: $(printf '%s %s' "$n" "$t" | tr -cd 'a-z0-9_ ' | cut -c1-80)"; exit 2; }
+done 3< "$OUT/baseline_spec.tsv"
+while IFS=$'\t' read -r n t rows bytes sha <&3; do
+  case "$n" in \#*|"") continue;; esac
+  [[ $n =~ ^[0-9]{1,4}$ && $t =~ $tre && $rows =~ ^[0-9]+$ && $bytes =~ ^[0-9]+$ && $sha =~ ^[0-9a-f]{64}$ ]] || { say "FATAL manifest line refused: $(printf '%s %s' "$n" "$t" | tr -cd 'a-z0-9_ ' | cut -c1-80)"; exit 2; }
+done 3< "$OUT/MANIFEST.tsv"
+if [ "$FRESH" = 1 ]; then
+  [ -f "$REF_SPEC" ] && cmp -s <(cut -f1-3 "$OUT/baseline_spec.tsv" | tr -d '\r') <(cut -f1-3 "$REF_SPEC" | tr -d '\r') \
+    || { say "FATAL the spec differs from $REF_SPEC: fresh load refused"; exit 2; }
+fi
+
 # Every file of a table that is not loaded yet is checked against the sha256 of the manifest
 # before anything is loaded (W-0794). A missing or changed file refuses the load and is named.
 say "CHECKSUMS start: every file not loaded yet, against the manifest"

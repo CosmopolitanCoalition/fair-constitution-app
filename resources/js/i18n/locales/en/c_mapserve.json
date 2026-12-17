@@ -35,6 +35,7 @@
   "reason_not_trusted": "This box no longer trusts that node.",
   "reason_manifest_missing": "The list of map files on this box is missing or changed.",
   "reason_disk": "A file could not be written on this box.",
+  "reason_no_space": "This box does not have enough free disk space for the map files.",
   "reason_step_failed": "A step of the fetch failed. Start it again to go on.",
   "reason_load_failed": "The load did not finish. The log of the load names the reason. A new start goes on from the tables already loaded.",
   "reason_load_checksum": "A file did not match the list, so nothing was loaded.",

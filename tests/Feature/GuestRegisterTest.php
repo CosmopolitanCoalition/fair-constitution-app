@@ -117,5 +117,14 @@ class GuestRegisterTest extends TestCase
         config(['cga.registration' => 'closed']);
         $closed = $this->get('/guest-call/after', ['X-Inertia' => 'true'])->assertOk()->json('props');
         $this->assertSame(['mode' => 'closed', 'form' => false], $closed['register']);
+        // The owner's stored choice (S6.1) comes before the settings file, both ways.
+        (require base_path('database/migrations/2027_01_09_130000_add_box_choices_to_instance_settings.php'))->up();
+        $this->assertTrue(\App\Support\BoxChoices::setRegistrationMode('open'));
+        $stored = $this->get('/guest-call/after', ['X-Inertia' => 'true'])->assertOk()->json('props');
+        $this->assertSame(['mode' => 'open', 'form' => true], $stored['register']);
+        config(['cga.registration' => 'open']);
+        $this->assertTrue(\App\Support\BoxChoices::setRegistrationMode('closed'));
+        $stored = $this->get('/guest-call/after', ['X-Inertia' => 'true'])->assertOk()->json('props');
+        $this->assertSame(['mode' => 'closed', 'form' => false], $stored['register']);
     }
 }

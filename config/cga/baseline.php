@@ -39,4 +39,12 @@ return [
 
     // The time limit of one page request to another node, in seconds.
     'page_timeout_seconds' => env('CGA_BASELINE_PAGE_TIMEOUT_SECONDS', 120),
+
+    // The spec the load may use: the tables and columns of this repository. A fetched spec must
+    // equal it line for line. Empty = scripts/baseline/baseline_spec.tsv. Not read from the env.
+    'reference_spec' => null,
+
+    // The disk space a fetch leaves free, in bytes, beyond the files it still has to write.
+    // Empty = one twentieth of the disk that holds the baseline folder (BaselineFetch::reserveBytes).
+    'free_reserve_bytes' => env('CGA_BASELINE_FREE_RESERVE_BYTES'),
 ];

@@ -249,6 +249,14 @@ class SetupStages5to7Test extends TestCase
         $this->assertSame('http://192.168.1.10:8123', $ha['fields']['base_url']);
         $this->assertSame('/connections/services/home_assistant/setup', $ha['setup_href']);
         $this->assertSame('Home', $ha['name']);
+
+        // Only the owner looks at the home network. A later person (and so a house guest) adds
+        // devices by address: the route refuses, and the page offers no look.
+        $later = $this->person(false);
+        $this->actingAs($later)->postJson('/api/setup/connect/discover')->assertForbidden();
+        $this->assertNull(SetupSteps::handler('S7.2')->props($this->request($later), $this->ctx('later'))['extra']['discovery']['scan_url']);
+        $this->assertSame('/api/setup/connect/discover', SetupSteps::handler('S7.2')->props($this->request($owner), $this->ctx('owner'))['extra']['discovery']['scan_url']);
+        $this->assertSame('/api/setup/connect/device', SetupSteps::handler('S7.2')->props($this->request($later), $this->ctx('later'))['extra']['discovery']['manual_url']);
     }
 
     public function test_a_device_added_by_address_always_works_without_a_look(): void
@@ -275,6 +283,9 @@ class SetupStages5to7Test extends TestCase
         $this->assertSame(['ssdp', '192.168.1.40', 8060], [$row['source'], $row['address'], $row['port']]);
         $this->assertStringContainsString('Roku', $row['server']);
         $this->assertNull(NetworkProbe::parseSsdp('M-SEARCH * HTTP/1.1', '192.168.1.99'));
+        // The port probe connects only to the senders of answers, never to an address an answer
+        // names (a LOCATION that points at another host).
+        $this->assertSame(['192.168.1.99', '192.168.1.40'], NetworkProbe::probeTargets(['192.168.1.99', null, '192.168.1.99', 'example.com', '192.168.1.40']));
         $this->assertStringContainsString('ssdp:discover', NetworkProbe::ssdpQuery());
 
         // An mDNS answer: PTR to the instance, SRV with the port and target, A with the address.

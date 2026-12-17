@@ -23,6 +23,8 @@
 #   (8b) tiny host     — a 2 GB host cannot hold the floors: it stops in plain words, writes no
 #                        cap and starts nothing.
 #   (8c) --show-memory — prints the memory table, changes nothing (setup flow wave V2).
+#   (8d) installed box — a 4 GB board that an earlier run sized (the ledger names its host) is
+#                        below the floors: it keeps running, caps inside the budget, no stop.
 #   The profile cases: a stopped database keeps the established profile; a reachable one gives
 #   the profile from the facts (map loaded, mapping work, geodata work, map source files).
 #   The whole size family is swept by tests/deploy/test_sizing_family.sh.
@@ -242,6 +244,21 @@ RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --no-pull)"
 assert_contains "said in plain words"         "$WS/out.log" "This computer is too small for the full install."
 assert_absent   "no cap written"              "$WS/.env" "MEM_HORIZON="
 assert_absent   "nothing started"             "$WS/docker.log" "compose up"
+rm -rf "$WS"
+
+echo "== (8d) an installed full box below the floors keeps running inside the budget =="
+# The ledger names the host: an earlier run sized and started this box (a 4 GB board on the public files).
+WS="$(make_workspace 3916 serving)"
+printf 'DERIVED_HOST_MB=3916\nCOMPOSE_FILE=docker-compose.yml:docker-compose.public.yml\n' >> "$WS/.env"
+RC="$(run_case "$WS" STUB_COMPOSE_OK=1 -- --rederive)"
+assert_eq       "exit 0"                      "$RC" "0"
+assert_absent   "no stop"                     "$WS/out.log" "This computer is too small for the full install."
+assert_contains "says it keeps running"       "$WS/out.log" "so it keeps running"
+SUM=0; for k in POSTGRES_MEM_LIMIT MEM_HORIZON MEM_APP ETL_MEM_LIMIT MEM_SCHEDULER MEM_REDIS_CACHE MEM_REDIS_QUEUE MEM_MATRIX MEM_MAS MEM_NGINX MEM_LIVEKIT MEM_EDGE; do
+  v="$(env_mb "$WS/.env" "$k")"; SUM=$(( SUM + ${v:-0} ))
+done
+assert_ge       "caps are written"            "$SUM" "1"
+(( SUM <= 3916 * 80 / 100 )) && pass "caps ${SUM} MB fit the budget" || fail "caps ${SUM} MB exceed the budget $(( 3916 * 80 / 100 )) MB"
 rm -rf "$WS"
 
 echo "== (8c) --show-memory prints the table and changes nothing =="

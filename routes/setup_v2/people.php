@@ -31,7 +31,8 @@ Route::get('/api/setup/people/cover', function () {
             ? rescue(fn () => DB::table('jurisdictions')->where('id', $scope)->value('name'), null, false)
             : $scope;
     }
-    $registration = (string) config('cga.registration', 'open');
+    // The mode in force: the owner's stored choice (S6.1), else the settings file.
+    $registration = RegistrationGate::mode();
 
     return response()->json([
         'name' => (string) (($row->instance_name ?? null) ?: config('app.name')),
@@ -68,7 +69,7 @@ Route::get('/api/setup/people/handoff', function (Request $request) {
     $signUp = $to === '/register';
     if ($signUp) {
         $pending = $request->session()->get('pending_invite');
-        if ((string) config('cga.registration', 'open') !== 'open' || (is_string($pending) && $pending !== '')) {
+        if (RegistrationGate::mode() !== 'open' || (is_string($pending) && $pending !== '')) {
             return response()->json(['url' => null, 'note' => null]);
         }
     }

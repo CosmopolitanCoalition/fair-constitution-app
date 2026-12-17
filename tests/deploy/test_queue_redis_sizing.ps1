@@ -55,4 +55,19 @@ $script:settings = @{ CGA_MEM_PROFILE='serving'; MEM_REDIS_QUEUE='2500m'; DERIVE
 Configure-HostMemory
 if ($settings.MEM_REDIS_QUEUE -ne '2500m' -or $settings.CGA_MEM_PROFILE -ne 'serving') { throw 'Operator pins must be retained.' }
 if ($stops -eq 0) { throw "No small host reached the floor stop." }
-Write-Output "Queue Redis sizing passed: $cases host/profile cases, $stops floor stops, automatic profile redetection, open profile and operator pins."
+# An installed full box (the ledger names its host) below the floors keeps running: no stop,
+# and the queue keeps its persistence headroom.
+$kept = 0
+foreach ($size in @(1900, 3790, 3916)) {
+    foreach ($profile in @('geodata', 'mapping', 'serving')) {
+        $script:hostMb = $size
+        $script:hasAutoscale = [int]($profile -eq 'mapping')
+        $script:settings = @{ CGA_MEM_PROFILE=$profile; COMPOSE_FILE='docker-compose.yml:docker-compose.public.yml'; DERIVED_HOST_MB="$size" }
+        Configure-HostMemory
+        $cap = [int]($settings.MEM_REDIS_QUEUE -replace '[^0-9]', '')
+        $data = [int]($settings.REDIS_QUEUE_MAXMEMORY -replace '[^0-9]', '')
+        if ($cap -le 0 -or $data * 5 -gt $cap * 2) { throw "Installed box lost its queue: $size/$profile cap=$cap data=$data" }
+        $kept++
+    }
+}
+Write-Output "Queue Redis sizing passed: $cases host/profile cases, $stops floor stops, $kept installed small boxes kept running, automatic profile redetection, open profile and operator pins."
