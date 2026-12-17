@@ -243,8 +243,11 @@ class OrganizationInviteTest extends TestCase
             'kind' => 'member', 'status' => 'applied', 'applied_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $invite = app(OrganizationInvites::class)->create($agent, $orgId, ['max_uses' => 1])['invite'];
 
-        foreach ([$agent, $officer, $asked] as $visitor) {
+        $managed = 'You manage the members of this organization. The link filed no request for you.';
+        foreach ([[$agent, $managed], [$officer, $managed], [$asked, 'You already asked to join. An officer of the organization decides.']] as [$visitor, $sentence]) {
             app(OrganizationInvites::class)->land($this->request($visitor), $invite);
+            // Nobody here is told that a request was sent.
+            $this->assertSame($sentence, session('status'));
         }
         $invite->refresh();
         $this->assertSame(0, (int) $invite->uses, 'The link is still unused.');
@@ -256,6 +259,12 @@ class OrganizationInviteTest extends TestCase
         app(OrganizationInvites::class)->land($this->request($dee), $invite);
         $this->assertSame('applied', DB::table('org_memberships')->where('user_id', $dee->id)->value('status'));
         $this->assertSame(1, (int) $invite->fresh()->uses);
+        $this->assertSame('Your request to join was sent. An officer of the organization decides.', session('status'));
+
+        // A member who opens the link again is told so.
+        DB::table('org_memberships')->where('user_id', $dee->id)->update(['status' => 'active']);
+        app(OrganizationInvites::class)->land($this->request($dee), $invite);
+        $this->assertSame('You are already a member of this organization.', session('status'));
     }
 
     public function test_the_general_invite_mint_makes_an_organization_link_for_an_officer_only(): void

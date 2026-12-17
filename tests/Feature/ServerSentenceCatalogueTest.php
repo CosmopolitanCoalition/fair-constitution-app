@@ -21,12 +21,26 @@ class ServerSentenceCatalogueTest extends TestCase
         'app/Http/Controllers/Personal/HouseholdController.php', 'app/Services/Notifications/AppNotificationService.php', 'app/Services/Notifier/NoticeBridge.php',
     ];
 
+    /**
+     * Files outside PLACES whose sentences reach __() through a variable in PLACES: the setup steps
+     * translate what saveBasemap() and Routines::save() return.
+     */
+    private const SOURCES = ['app/Services/Atlas/AtlasSettings.php', 'app/Services/Routines/Routines.php'];
+
+    /**
+     * A sentence written as plain text and translated later through a variable: a refuse('...')
+     * sentence, or one that is returned or set (return '...', $why = '...', 'key' => '...',
+     * a ?? '...' or a ? '...' : '...'). It starts with a capital letter, holds a space and ends
+     * with a full stop, a question mark or an exclamation mark.
+     */
+    private const LITERAL = '/(?:\breturn|=>|\?\?|[=?:]|\brefuse\((?:\$request,\s*)?)\s*\'([A-Z](?:[^\'\\\\]|\\\\.)*[.?!])\'\s*[;,)]/';
+
     /** @return array<string, string> sentence => the file it is in */
     private function sentences(): array
     {
         $pattern = '/(?<![A-Za-z0-9_>:$])(?:__|trans_choice)\(\s*(?:\'((?:[^\'\\\\]|\\\\.)*)\'|"((?:[^"\\\\$]|\\\\.)*)")\s*[,)]/s';
         $out = [];
-        foreach (self::PLACES as $place) {
+        foreach ([...self::PLACES, ...self::SOURCES] as $place) {
             $path = base_path($place);
             $files = is_dir($path)
                 ? iterator_to_array(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS)))
@@ -45,6 +59,14 @@ class ServerSentenceCatalogueTest extends TestCase
                     }
                     $out[$text] ??= $place;
                 }
+                // Sentences that reach __() through a variable (refuse($why), __($problem)).
+                preg_match_all(self::LITERAL, (string) file_get_contents($file->getPathname()), $found, PREG_SET_ORDER);
+                foreach ($found as $m) {
+                    $text = preg_replace('/\\\\([\\\\\'])/', '$1', $m[1]);
+                    if (str_contains($text, ' ')) {
+                        $out[$text] ??= $place;
+                    }
+                }
             }
         }
 
@@ -57,6 +79,9 @@ class ServerSentenceCatalogueTest extends TestCase
         $sentences = $this->sentences();
         $this->assertGreaterThan(100, count($sentences), 'The scan finds the sentences.');
         $this->assertArrayHasKey('Household invitation', $sentences);
+        // A sentence that reaches __() only through a variable is found too.
+        $this->assertArrayHasKey('This box does not know its home-network address.', $sentences);
+        $this->assertArrayHasKey('Enter an address such as https://box.example.org.', $sentences);
 
         $missing = array_diff_key($sentences, $catalogue);
         $this->assertSame([], $missing, 'Add each sentence to lang/en.json, with the English text as its own value.');

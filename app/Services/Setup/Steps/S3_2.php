@@ -47,9 +47,10 @@ class S3_2 extends BaseStepPage
         // Only the local directory on page load: the front doors and the home network answer
         // through the search address, so the page opens at once. This box itself is never listed.
         $self = self::selfId();
-        $results = array_values(array_map(fn (array $e) => ['name' => $e['name'], 'url' => $e['url'], 'server_id' => $e['server_id'], 'source' => 'directory',
-            'accepting_joins' => true, 'runs' => $e['place']], array_filter(app(NearestNodeService::class)->directoryList(20),
-                fn (array $e) => $self === '' || strtolower((string) $e['server_id']) !== $self)));
+        // One more than shown is read, so the list still holds 20 when this box is among them.
+        $results = array_slice(array_values(array_map(fn (array $e) => ['name' => $e['name'], 'url' => $e['url'], 'server_id' => $e['server_id'], 'source' => 'directory',
+            'accepting_joins' => true, 'runs' => $e['place']], array_filter(app(NearestNodeService::class)->directoryList(21),
+                fn (array $e) => $self === '' || strtolower((string) $e['server_id']) !== $self))), 0, 20);
 
         return [
             'part' => $this->part(),

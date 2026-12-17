@@ -147,11 +147,14 @@ final class OrganizationInvites
 
         $user = $request->user();
         if ($user !== null) {
+            // Read the standing before the link files anything: a person for whom no request is
+            // filed is told so, and never told that a request was sent.
+            $standing = $this->standingSentence($org, $invite, $user);
             app(InviteService::class)->consume($invite, $user);
             $problem = $this->redeem($invite, $user);
             $request->session()->forget('pending_invite');
 
-            return redirect($invite->path())->with('status', $problem ?? __('Your request to join was sent. An officer of the organization decides.'));
+            return redirect($invite->path())->with('status', $problem ?? $standing ?? __('Your request to join was sent. An officer of the organization decides.'));
         }
 
         return Inertia::render('Invite/Landing', [
@@ -188,6 +191,29 @@ final class OrganizationInvites
             $this->memberships->apply($user, $org, null);
         } catch (ConstitutionalViolation $e) {
             return $e->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * The sentence for a person for whom the link files no request: the person who made the link,
+     * an officer of the organization, a member, or a person who already asked. Null when the link
+     * files a request for this person.
+     */
+    private function standingSentence(Organization $org, Invite $invite, User $user): ?string
+    {
+        if ((string) $invite->inviter_user_id === (string) $user->getKey()
+            || $this->delegation->mayPerform($org, $user, StaffTask::MEMBERSHIP)) {
+            return __('You manage the members of this organization. The link filed no request for you.');
+        }
+        $statuses = OrgMembership::query()->where('organization_id', (string) $org->id)->where('user_id', (string) $user->getKey())
+            ->whereIn('status', [OrgMembership::STATUS_APPLIED, OrgMembership::STATUS_ACTIVE])->pluck('status')->all();
+        if (in_array(OrgMembership::STATUS_ACTIVE, $statuses, true)) {
+            return __('You are already a member of this organization.');
+        }
+        if (in_array(OrgMembership::STATUS_APPLIED, $statuses, true)) {
+            return __('You already asked to join. An officer of the organization decides.');
         }
 
         return null;

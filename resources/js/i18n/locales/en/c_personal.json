@@ -7683,7 +7683,7 @@
   "lrn_display_guest_learn": "This is what a guest sees on a shared household display: the events, tasks and notes the household shares, and an assistant that only reads.",
   "lrn_display_guest_s1_do": "Ask the assistant.",
   "lrn_display_guest_s1_detail": "Type your question and select Ask. The assistant reads the shared items only.",
-  "lrn_display_guest_s2_do": "Select Leave guest mode.",
+  "lrn_display_guest_s2_do": "Select Leave screen guest mode.",
   "lrn_display_guest_s2_detail": "The display locks and shows the list of people again.",
   "lrn_display_guest_not": "A guest cannot change anything. The questions and answers are not kept. They are gone when the guest leaves.",
   "lrn_broadcast_send_learn": "This page sends a stream from a tool such as OBS, or from another node. This node receives the stream and sends it on to the accounts you choose.",
