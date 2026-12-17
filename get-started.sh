@@ -157,14 +157,58 @@ system_change_ok() {
 
 get_env() { [ -f .env ] && grep -E "^[[:space:]]*$1=" .env | tail -1 | cut -d= -f2- | tr -d '"' || true; }
 
+# THE SETTINGS FILE HAS TWO WRITERS: this script, and the app (App\Support\EnvFile, the setup and
+# connect pages). Each one reads the file, changes its own keys and writes the file again. Three
+# rules keep a write of this script from losing a key of the other writer:
+#   1. Each set_env reads the file at the moment it writes, never from a copy read earlier.
+#   2. The read and the write happen under one lock, the file .env.lock (flock). Two runs of this
+#      script (a run by hand and the boot check) wait for each other. The lock file holds
+#      nothing and every account can open it, so the app can take the same lock.
+#   3. The file keeps its owner, its group and its mode. The app container sets the group to
+#      www-data and the mode to 660 so the pages can write it; a new file put in its place
+#      would take that away (read on Vinculum 2026-12-17: statecraft:www-data, 660). The new
+#      text is written INTO the file that is there, never put in its place by a rename. The
+#      light install mounts .env into its containers as one file (docker-compose.light.yml),
+#      and such a mount keeps the old file after a rename: the containers would then read and
+#      write a file that is no longer .env. The write happens under the lock.
+# On a system with no flock (macOS, Git Bash) there is no lock. The first and third rules hold.
+ENV_LOCKED=0
+env_lock() {
+  ENV_LOCKED=0
+  command -v flock >/dev/null 2>&1 || return 0
+  if [ ! -e .env.lock ]; then ( umask 000; : > .env.lock ) 2>/dev/null || return 0; fi
+  [ -r .env.lock ] || return 0
+  exec 8< .env.lock || return 0
+  if flock 8 2>/dev/null; then ENV_LOCKED=1; else exec 8<&-; fi
+  return 0
+}
+env_unlock() {
+  [ "$ENV_LOCKED" = "1" ] || return 0
+  flock -u 8 2>/dev/null || true
+  exec 8<&-
+  ENV_LOCKED=0
+}
+# env_put FILE: the text of FILE becomes the text of .env, and FILE is removed. .env stays the
+# same file (same owner, group, mode and inode). A rename is used only when no .env is there, or
+# when the file cannot be written in place.
+env_put() {
+  if [ ! -e .env ]; then mv -f "$1" .env; return; fi
+  if cat "$1" > .env 2>/dev/null; then
+    rm -f "$1"
+  else
+    mv -f "$1" .env
+  fi
+}
 set_env() {
   local key="$1" val="$2"
+  env_lock
   if grep -qE "^[[:space:]]*$key=" .env 2>/dev/null; then
     # Portable in-place replace (BSD + GNU sed differ on -i); rewrite the file.
-    awk -v k="$key" -v v="$val" 'BEGIN{done=0} $0 ~ "^[[:space:]]*"k"=" && !done {print k"="v; done=1; next} {print} END{if(!done) print k"="v}' .env > .env.tmp && mv .env.tmp .env
+    awk -v k="$key" -v v="$val" 'BEGIN{done=0} $0 ~ "^[[:space:]]*"k"=" && !done {print k"="v; done=1; next} {print} END{if(!done) print k"="v}' .env > .env.tmp && env_put .env.tmp
   else
     printf '%s=%s\n' "$key" "$val" >> .env
   fi
+  env_unlock
 }
 
 # -- Light install (light-install lane, W-0722) -------------------------------
@@ -378,6 +422,9 @@ mem_svc_label() {
     nginx)       txt S0_1_mem_svc_nginx "web server" ;;
     livekit)     txt S0_1_mem_svc_livekit "calls" ;;
     edge)        txt S0_1_mem_svc_edge "public address" ;;
+    whisper)      txt S0_1_mem_svc_whisper "speech to text" ;;
+    whisper_live) txt S0_1_mem_svc_whisper_live "live speech to text" ;;
+    piper)        txt S0_1_mem_svc_piper "text to speech" ;;
     *)           printf '%s' "$1" ;;
   esac
 }
@@ -390,6 +437,7 @@ mem_env_key() {
     mem_matrix) REPLY=MEM_MATRIX ;;     mem_scheduler) REPLY=MEM_SCHEDULER ;;
     mem_mas) REPLY=MEM_MAS ;;           mem_nginx) REPLY=MEM_NGINX ;;
     mem_livekit) REPLY=MEM_LIVEKIT ;;   mem_edge) REPLY=MEM_EDGE ;;
+    mem_whisper) REPLY=VOICE_WHISPER_MEM ;; mem_whisper_live) REPLY=VOICE_LIVE_MEM ;; mem_piper) REPLY=VOICE_PIPER_MEM ;;
     *) REPLY="$1" ;;
   esac
 }
@@ -428,6 +476,7 @@ print_memory_table() {
     [ "${A_CAP[i]}" -lt "${A_NEED[i]}" ] && note="  $(txt S0_1_mem_below "below its need")"
     [ "${A_CAP[i]}" -lt "${A_FLOOR[i]}" ] && note="  $(txt S0_1_mem_below_floor "below its start need")"
     case " ${mem_off:-} " in *" ${A_SVC[i]} "*) note="  $(txt S0_1_mem_off "not started")" ;; esac
+    case " ${voice_kept:-} " in *" ${A_SVC[i]} "*) note="  $(txt S0_1_mem_kept_hand "set by hand, kept")" ;; esac
     say "$(printf '      %-22s %7s %7s %7s  %s%s' "$label" "${A_FLOOR[i]}" "${A_NEED[i]}" "${A_CAP[i]}" "${now:--}" "$note")"
     i=$(( i + 1 ))
   done
@@ -458,14 +507,15 @@ mem_to_mb() {
     *)  printf '%s' $(( n / 1048576 )) ;;
   esac
 }
-# print_voice_memory: the speech services (docker-compose.voice-assistant.yml) hold their own
-# limits (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM). The plan above does not size
-# them: the memory of speech to text follows its model, and only one model is measured
-# (small-int8 on Voyager 2026-12-16: 582 MB at rest, peak 980 MB). So the plan says what they
-# can take, and says plainly when the plan and the speech limits together pass the computer.
+# print_voice_memory: the speech services (docker-compose.voice-assistant.yml: VOICE_WHISPER_MEM,
+# VOICE_LIVE_MEM, VOICE_PIPER_MEM). They are parts of the memory plan like every other part
+# (THE SPEECH SERVICES IN THE PLAN, in the allocator). This prints only when they are NOT in the
+# plan: their start needs do not fit in the budget of this computer. Then their limits stay as
+# they are, and the line says what they can take and when the total passes the computer.
 print_voice_memory() {
   local w l p v caps i
   case "$(get_env COMPOSE_FILE)" in *docker-compose.voice-assistant.yml*) ;; *) return 0 ;; esac
+  [ "${run_voice:-0}" = "1" ] && return 0
   w="$(mem_to_mb "$(get_env VOICE_WHISPER_MEM)")"; [ "$w" -gt 0 ] || w=2048
   l="$(mem_to_mb "$(get_env VOICE_LIVE_MEM)")";    [ "$l" -gt 0 ] || l=512
   p="$(mem_to_mb "$(get_env VOICE_PIPER_MEM)")";   [ "$p" -gt 0 ] || p=512
@@ -475,9 +525,59 @@ print_voice_memory() {
     case " ${mem_off:-} " in *" ${A_SVC[i]} "*) ;; *) caps=$(( caps + A_CAP[i] )) ;; esac
     i=$(( i + 1 ))
   done
-  say "      $(txt S0_1_mem_voice "The speech services are not in this plan. Their limits are {VOICE} MB together (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM in .env). The plan and the speech limits total {TOTAL} MB. This computer has {HOST} MB." '{VOICE}' "$v" '{TOTAL}' "$(( caps + v ))" '{HOST}' "$total_mb")"
+  say "      $(txt S0_1_mem_voice "The speech services are not in this plan: what they need to start does not fit in the budget. Their limits stay as they are, {VOICE} MB together (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM in .env). The plan and the speech limits total {TOTAL} MB. This computer has {HOST} MB." '{VOICE}' "$v" '{TOTAL}' "$(( caps + v ))" '{HOST}' "$total_mb")"
   if [ $(( caps + v )) -gt "$total_mb" ]; then
     say "      $(txt S0_1_mem_voice_over "The total is larger than this computer. When speech to text works at its limit, the computer can run short of memory. To prevent this, set a lower VOICE_WHISPER_MEM, or a lower HOST_BUDGET_PCT, in .env.")"
+  fi
+  return 0
+}
+
+# THE MEMORY CONTROL OF THE KERNEL (Vinculum 2026-12-17, a Raspberry Pi 5 with Raspberry Pi OS:
+# the kernel starts with cgroup_disable=memory, Docker prints "No memory limit support", and no
+# memory limit of .env is in force). memory_control_check MODE says so in plain words. With
+# MODE ask it offers the fix through the system-change question: the two words
+# cgroup_enable=memory cgroup_memory=1 at the end of the one line of the start settings file of
+# the Raspberry Pi (/boot/firmware/cmdline.txt, or /boot/cmdline.txt on an older system). The
+# first copy of the file stays beside it as <file>.cga-backup. A file that holds both words is
+# not changed. The change works after a restart of the computer. This script never restarts
+# the computer. With MODE say (the boot check, --show-memory, --rederive) it changes nothing.
+# The pure parts are in scripts/install/light_lib.sh (cga_memory_control, cga_cmdline_*).
+memory_control_check() {
+  local mode="${1:-say}" state file line new bak SUDO=""
+  [ "$(uname -s)" = "Linux" ] || [ -n "${CGA_MEMORY_CONTROL:-}" ] || return 0
+  command -v cga_memory_control >/dev/null 2>&1 || { [ -f scripts/install/light_lib.sh ] && . scripts/install/light_lib.sh; } || return 0
+  command -v cga_memory_control >/dev/null 2>&1 || return 0
+  state="$(cga_memory_control)"
+  [ "$state" = "off" ] || return 0
+  say "      $(txt S0_1_memctl_off "The memory limits of the parts are not in force on this computer. The memory control of the kernel is off, so Docker cannot hold a part to its limit. A part that grows can take all the memory of the computer.")"
+  file="$(cga_cmdline_file)"
+  if [ -z "$file" ] || [ ! -f "$file" ]; then
+    say "      $(txt S0_1_memctl_no_file "This script knows the fix for a Raspberry Pi only, and this computer has no /boot/firmware/cmdline.txt. Switch on the memory control (cgroup v2 memory) in the start settings of the kernel, then start the computer again.")"
+    return 0
+  fi
+  line="$(cat "$file" 2>/dev/null || true)"
+  if cga_cmdline_has_memory "$(printf '%s' "$line" | tr '\r\n' '  ')"; then
+    say "      $(txt S0_1_memctl_restart "The start settings ({FILE}) already hold the change. It works after a restart of this computer. Restart it when you are ready:  sudo reboot" '{FILE}' "$file")"
+    return 0
+  fi
+  if [ "$mode" != "ask" ]; then
+    say "      $(txt S0_1_memctl_how "To fix it, run ./get-started.sh and answer Y to the question about the memory control. Or add  cgroup_enable=memory cgroup_memory=1  to the end of the one line of {FILE} and start the computer again." '{FILE}' "$file")"
+    return 0
+  fi
+  if ! system_change_ok "$(txt S0_1_ask_memctl "Switch on the memory control? This adds cgroup_enable=memory cgroup_memory=1 to the start settings of this computer and keeps a copy of the old file.")"; then
+    say "      $(txt S0_1_memctl_not_asked "The start settings were not changed. The memory limits stay without force. To fix it later, run ./get-started.sh again and answer Y.")"
+    return 0
+  fi
+  if [ "$(id -u)" != "0" ] && { [ ! -w "$file" ] || [ ! -w "$(dirname "$file")" ]; }; then SUDO="sudo"; fi
+  new="$(cga_cmdline_with_memory "$line")"
+  bak="$file.cga-backup"
+  if { [ -e "$bak" ] || $SUDO cp "$file" "$bak" 2>/dev/null; } \
+     && printf '%s\n' "$new" | $SUDO tee "$file.cga-new" >/dev/null 2>&1 \
+     && $SUDO mv -f "$file.cga-new" "$file" 2>/dev/null; then
+    say "      $(txt S0_1_memctl_done "The start settings are changed ({FILE}). The old file is kept as {BACKUP}. The memory limits work after a restart of this computer. This script does not restart it. Restart it when you are ready:  sudo reboot" '{FILE}' "$file" '{BACKUP}' "$bak")"
+  else
+    $SUDO rm -f "$file.cga-new" 2>/dev/null || true
+    say "      $(txt S0_1_memctl_failed "The start settings could not be changed (no permission). Add  cgroup_enable=memory cgroup_memory=1  to the end of the one line of {FILE} by hand, then start the computer again." '{FILE}' "$file")"
   fi
   return 0
 }
@@ -627,17 +727,17 @@ configure_host_memory() {
   elif [ "$profile" = "mapping" ]; then
     sh_pg=260; sh_etl=15;  sh_horizon=430; sh_app=25; sh_vite=70
     sh_rcache=75; sh_rqueue=60; sh_aux=65
-    order_default="horizon postgres app nginx redis_queue redis_cache scheduler etl mas matrix livekit edge vite"
+    order_default="horizon postgres app nginx redis_queue redis_cache scheduler etl mas matrix livekit edge whisper whisper_live piper vite"
   elif [ "$profile" = "serving" ]; then
     # A box after setup: reads, rooms, login. Postgres and the app side carry the load; Horizon
     # runs background jobs only; no ingest. Closed, sums to 1000.
     sh_pg=380; sh_etl=10;  sh_horizon=200; sh_app=140; sh_vite=20
     sh_rcache=80; sh_rqueue=40; sh_aux=130
-    order_default="postgres app nginx redis_queue redis_cache mas matrix scheduler horizon livekit edge vite etl"
+    order_default="postgres app nginx redis_queue redis_cache mas matrix whisper whisper_live piper scheduler horizon livekit edge vite etl"
   else
     sh_pg=340; sh_etl=340; sh_horizon=100; sh_app=30; sh_vite=50
     sh_rcache=60; sh_rqueue=40; sh_aux=40
-    order_default="etl postgres app nginx redis_queue redis_cache horizon scheduler mas matrix livekit edge vite"
+    order_default="etl postgres app nginx redis_queue redis_cache horizon scheduler mas matrix livekit edge whisper whisper_live piper vite"
   fi
 
   # >>> THE ALLOCATOR (operator order 2026-09-19, revised in setup flow wave V2) ─────────
@@ -662,6 +762,16 @@ configure_host_memory() {
   #                                      first (MEM_DRY=1, no write), so it keeps its light install.
   # The sum of caps never exceeds the budget and no cap is under its floor.
   # tests/deploy/test_sizing_family.sh sweeps the whole family on every change.
+  # Cores (Docker's own count is the truthful host, same as memory). The web app need and the
+  # parallel posture of the database read it.
+  cores=$(docker info --format '{{.NCPU}}' 2>/dev/null | tr -d '\r' || echo 0)
+  case "$cores" in ''|*[!0-9]*) cores=0 ;; esac
+  [ "${cores:-0}" -gt 0 ] || cores=$(nproc 2>/dev/null || echo 4)
+  # The ledger of the values this function wrote (THE RE-DERIVE MECHANISM, below). The speech
+  # claims read it: a speech limit that .env holds and the ledger does not name was set by hand.
+  ledger="$(get_env DERIVED_KEYS)"
+  in_ledger()  { case ",$ledger," in *",$1,"*) return 0;; *) return 1;; esac; }
+  run_voice=0; voice_kept=""; voice_rows=""
   if [ "$profile" != "open" ]; then
     cprof=",$(get_env COMPOSE_PROFILES),"
     cfile="$(get_env COMPOSE_FILE)"
@@ -736,6 +846,26 @@ configure_host_memory() {
     pg_top=$(( budget_mb * pg_max_pct / 100 ))
     [ "$need_pg" -gt "$pg_top" ] && need_pg=$pg_top
     [ "$need_pg" -lt "$floor_pg" ] && need_pg=$floor_pg
+    # THE WEB APP NEED, from the real php-fpm pool (scripts/install/light_lib.sh, THE WEB APP
+    # NEED, holds the rule and the measurement). docker/php/entrypoint.sh sizes the pool from the
+    # limit of the container. The NEED is the limit at which the entrypoint runs the full pool
+    # (pm.max_children of docker/php/zz-pool.conf, at most 4 workers a core), with the worker size
+    # the entrypoint reads (CGA_FPM_WORKER_MB). The FLOOR is the limit that holds the
+    # workers the pool starts with (pm.start_servers, 4): 465 MB, inside the 512 MB the desk
+    # set by hand on Voyager when 128 MB did not hold under load. The CGA_FPM_* values the entrypoint reads are read
+    # here too (the shell, then .env), so one change moves both.
+    fpm_set() { local v="${!1:-}"; [ -n "$v" ] || v="$(get_env "$1" | sed 's/#.*//' | tr -d '[:space:]')"; printf '%s' "$v"; }
+    if command -v cga_app_need_mb >/dev/null 2>&1; then
+      fpm_worker="$(fpm_set CGA_FPM_WORKER_MB)"; fpm_pct="$(fpm_set CGA_FPM_MEM_PCT)"
+      fpm_cache="$(fpm_set CGA_FPM_OPCACHE_MB)"; fpm_kids="$(fpm_set CGA_FPM_MAX_CHILDREN)"
+      floor_app=$(CGA_FPM_WORKER_MB="$fpm_worker" CGA_FPM_MEM_PCT="$fpm_pct" CGA_FPM_OPCACHE_MB="$fpm_cache" \
+        CGA_FPM_MAX_CHILDREN="$fpm_kids" CGA_MEM_APP_FLOOR_MB="$(fpm_set CGA_MEM_APP_FLOOR_MB)" cga_app_floor_mb "$cores" docker/php/zz-pool.conf)
+      need_app=$(CGA_FPM_WORKER_MB="$fpm_worker" CGA_FPM_MEM_PCT="$fpm_pct" CGA_FPM_OPCACHE_MB="$fpm_cache" \
+        CGA_FPM_MAX_CHILDREN="$fpm_kids" CGA_MEM_APP_FLOOR_MB="$(fpm_set CGA_MEM_APP_FLOOR_MB)" CGA_MEM_APP_NEED_MB="$(fpm_set CGA_MEM_APP_NEED_MB)" cga_app_need_mb "$cores" docker/php/zz-pool.conf)
+    else
+      floor_app=465; need_app=465   # the sizing file is missing: 4 workers of 64 MB, a code cache of 116 MB, 80% of the limit
+    fi
+    [ "$need_app" -lt "$floor_app" ] && need_app=$floor_app
 
     aux_pot=$(clamp $(( budget_mb * sh_aux / 1000 )) 640 4096)
     A_SVC=(); A_VAR=(); A_FLOOR=(); A_NEED=(); A_WANT=()
@@ -750,7 +880,7 @@ configure_host_memory() {
     #     service      variable       floor              need              share of the budget                   ceiling  runs
     claim postgres     pg_mb          "$floor_pg"        "$need_pg"        $(( budget_mb * sh_pg / 1000 ))      262144  1
     claim horizon      mem_horizon    "$floor_horizon"   "$need_horizon"   $(( budget_mb * sh_horizon / 1000 ))  65536  1
-    claim app          mem_app        128                128               $(( budget_mb * sh_app / 1000 ))       8192  1
+    claim app          mem_app        "$floor_app"       "$need_app"       $(( budget_mb * sh_app / 1000 ))       8192  1
     claim vite         mem_vite       256                256               $(( budget_mb * sh_vite / 1000 ))      4096  "$run_vite"
     claim etl          mem_etl        96                 96                $(( budget_mb * sh_etl / 1000 ))     262144  1
     claim redis_cache  rc_mb          128                256               $(( budget_mb * sh_rcache / 1000 ))   16384  1
@@ -767,11 +897,51 @@ configure_host_memory() {
     claim nginx        mem_nginx      32                 32                $(( aux_pot * 5 / 100 ))                512  1
     claim livekit      mem_livekit    256                256               $(( aux_pot * 10 / 100 ))              2048  "$run_livekit"
     claim edge         mem_edge       128                128               $(( aux_pot * 5 / 100 ))               1024  "$run_edge"
+    # THE SPEECH SERVICES IN THE PLAN (Voyager 2026-12-16: the plan and the speech limits were
+    # 9369 MB on a 7873 MB box, and the script only said so). When the speech services are
+    # installed (COMPOSE_FILE holds docker-compose.voice-assistant.yml) each one is a part of
+    # the plan with a start need and a full need (cga_voice_sizes holds the measurements). They
+    # take no share of the profile: the want of each is its full need.
+    # A limit a person set by hand is KEPT: .env holds the key and the ledger does not name it.
+    # Its claim is that value, fixed, and the table says "set by hand, kept".
+    # The speech services are an optional part. When the start needs with speech do not fit in
+    # the budget, speech leaves the plan: its limits stay as they are and the table says what
+    # they can take (print_voice_memory). The box is sized as before.
+    n_base=${#A_SVC[@]}
+    case "$cfile" in *docker-compose.voice-assistant.yml*) command -v cga_voice_sizes >/dev/null 2>&1 && run_voice=1 ;; esac
+    if [ "$run_voice" = "1" ]; then
+      voice_model="$(get_env VOICE_WHISPER_MODEL | sed 's/#.*//' | tr -d '[:space:]')"
+      voice_rows="$(CGA_MEM_WHISPER_FLOOR_MB="$(fpm_set CGA_MEM_WHISPER_FLOOR_MB)" CGA_MEM_WHISPER_NEED_MB="$(fpm_set CGA_MEM_WHISPER_NEED_MB)" \
+        CGA_MEM_WHISPER_LIVE_FLOOR_MB="$(fpm_set CGA_MEM_WHISPER_LIVE_FLOOR_MB)" CGA_MEM_WHISPER_LIVE_NEED_MB="$(fpm_set CGA_MEM_WHISPER_LIVE_NEED_MB)" \
+        CGA_MEM_PIPER_FLOOR_MB="$(fpm_set CGA_MEM_PIPER_FLOOR_MB)" CGA_MEM_PIPER_NEED_MB="$(fpm_set CGA_MEM_PIPER_NEED_MB)" \
+        cga_voice_sizes "${voice_model:-small-int8}")"
+      while read -r v_svc v_key v_floor v_need; do
+        [ -n "$v_svc" ] || continue
+        v_cur="$(mem_to_mb "$(get_env "$v_key" | sed 's/#.*//')")"
+        if [ "$v_cur" -gt 0 ] && ! in_ledger "$v_key"; then
+          voice_kept="$voice_kept $v_svc"
+          claim "$v_svc" "mem_$v_svc" "$v_cur" "$v_cur" "$v_cur" "$v_cur" 1
+        else
+          claim "$v_svc" "mem_$v_svc" "$v_floor" "$v_need" "$v_need" "$v_need" 1
+        fi
+      done <<VOICE_EOF
+$voice_rows
+VOICE_EOF
+    fi
 
-    sum_floor=0; sum_need=0; sum_want=0; i=0
-    while [ "$i" -lt "${#A_VAR[@]}" ]; do
-      sum_floor=$(( sum_floor + A_FLOOR[i] )); sum_need=$(( sum_need + A_NEED[i] )); sum_want=$(( sum_want + A_WANT[i] )); i=$(( i + 1 ))
-    done
+    mem_sums() {
+      sum_floor=0; sum_need=0; sum_want=0; i=0
+      while [ "$i" -lt "${#A_VAR[@]}" ]; do
+        sum_floor=$(( sum_floor + A_FLOOR[i] )); sum_need=$(( sum_need + A_NEED[i] )); sum_want=$(( sum_want + A_WANT[i] )); i=$(( i + 1 ))
+      done
+    }
+    mem_sums
+    if [ "$run_voice" = "1" ] && [ "$sum_floor" -gt "$budget_mb" ]; then
+      run_voice=0; voice_kept=""
+      A_SVC=("${A_SVC[@]:0:$n_base}"); A_VAR=("${A_VAR[@]:0:$n_base}"); A_FLOOR=("${A_FLOOR[@]:0:$n_base}")
+      A_NEED=("${A_NEED[@]:0:$n_base}"); A_WANT=("${A_WANT[@]:0:$n_base}")
+      mem_sums
+    fi
     A_CAP=()
     mem_off=""; mem_short=""
     # The order of the box's work (CGA_MEM_ORDER, or the order of the profile). A service the
@@ -891,8 +1061,7 @@ configure_host_memory() {
 
   # Cores for the parallel posture (lane 2G's audit, operator order
   # 2026-08-30). Docker's own count is the truthful host, same as memory.
-  cores=$(docker info --format '{{.NCPU}}' 2>/dev/null || echo 0)
-  [ "${cores:-0}" -gt 0 ] || cores=$(nproc 2>/dev/null || echo 4)
+  # (the cores are read above, before THE ALLOCATOR.)
 
   # THE RE-DERIVE MECHANISM (operator order 2026-08-30, the cloud-box
   # enabler): every value this function writes is listed in the
@@ -902,9 +1071,7 @@ configure_host_memory() {
   # from DERIVED_KEYS — it is never clobbered. A missing ledger
   # bootstraps itself: any current value that exactly equals its fresh
   # derivation is self-evidently derived and joins the ledger.
-  ledger="$(get_env DERIVED_KEYS)"
   ledger_boot=0; [ -z "$ledger" ] && ledger_boot=1
-  in_ledger()  { case ",$ledger," in *",$1,"*) return 0;; *) return 1;; esac; }
   ledger_add() { in_ledger "$1" || ledger="${ledger:+$ledger,}$1"; }
   wrote=0
   # THE LEDGER BOOT DERIVES EVERYTHING (WoS 2026-09-02): before the ledger
@@ -933,7 +1100,7 @@ configure_host_memory() {
   # the true floor makes that part stop and start again without end, so such a value is
   # replaced in this run. A value set by hand (not in the ledger) is kept, and the script says so.
   if [ "$profile" != "open" ]; then
-    for fk in "MEM_HORIZON:${floor_horizon:-0}:horizon" "MEM_SCHEDULER:${floor_scheduler:-0}:scheduler"; do
+    for fk in "MEM_HORIZON:${floor_horizon:-0}:horizon" "MEM_SCHEDULER:${floor_scheduler:-0}:scheduler" "MEM_APP:${floor_app:-0}:app"; do
       fkey="${fk%%:*}"; frest="${fk#*:}"; ffloor="${frest%%:*}"; fsvc="${frest#*:}"
       case " ${mem_off:-} " in *" $fsvc "*) continue ;; esac
       [ "${mem_regime:-}" = "kept_all" ] && continue
@@ -948,6 +1115,28 @@ configure_host_memory() {
         say "  $(txt S0_1_mem_pin_below_floor "The memory limit of the part {PART} is set by hand to {CUR} MB. That is below what it needs to start ({FLOOR} MB). The part can stop and start again without end. Set {KEY} to {FLOOR}m or more in .env." '{PART}' "$(mem_svc_label "$fsvc")" '{CUR}' "$fcur" '{FLOOR}' "$ffloor" '{KEY}' "$fkey")"
       fi
     done
+    # The speech services joined the plan in this run (a speech key the plan sizes is not in
+    # .env yet): the other limits must make room, so every ledger value is measured again.
+    # A speech limit set by hand below the start need of its service is named.
+    if [ "$run_voice" = "1" ]; then
+      while read -r v_svc v_key v_floor v_need; do
+        [ -n "$v_svc" ] || continue
+        case " $voice_kept " in
+          *" $v_svc "*)
+            v_cur="$(mem_to_mb "$(get_env "$v_key" | sed 's/#.*//')")"
+            [ "$v_cur" -lt "$v_floor" ] && say "  $(txt S0_1_mem_pin_below_floor "The memory limit of the part {PART} is set by hand to {CUR} MB. That is below what it needs to start ({FLOOR} MB). The part can stop and start again without end. Set {KEY} to {FLOOR}m or more in .env." '{PART}' "$(mem_svc_label "$v_svc")" '{CUR}' "$v_cur" '{FLOOR}' "$v_floor" '{KEY}' "$v_key")"
+            ;;
+          *)
+            if [ -z "$(get_env "$v_key")" ] && [ "${REDERIVE:-0}" != "1" ] && [ "$ledger_boot" -ne 1 ]; then
+              REDERIVE=1
+              say "  $(txt S0_1_mem_voice_joined "The speech services are now parts of the memory plan. Every memory value is measured again.")"
+            fi
+            ;;
+        esac
+      done <<VOICE_EOF
+$voice_rows
+VOICE_EOF
+    fi
   fi
   write_derived() { # key fresh-value
     cur="$(get_env "$1")"
@@ -1021,6 +1210,17 @@ configure_host_memory() {
     write_derived MEM_NGINX     "${mem_nginx}m"
     write_derived MEM_LIVEKIT   "${mem_livekit}m"
     write_derived MEM_EDGE      "${mem_edge}m"
+    # The speech limits of the plan. A limit set by hand is not written.
+    if [ "$run_voice" = "1" ]; then
+      while read -r v_svc v_key v_floor v_need; do
+        [ -n "$v_svc" ] || continue
+        case " $voice_kept " in *" $v_svc "*) continue ;; esac
+        v_var="mem_$v_svc"
+        write_derived "$v_key" "${!v_var}m"
+      done <<VOICE_EOF
+$voice_rows
+VOICE_EOF
+    fi
   fi
   # Parallel posture: workers=cores, parallel=cores/2, per_gather small
   # (many concurrent lanes beat wide gathers), maintenance=cores/4.
@@ -1161,6 +1361,7 @@ if [ "$SHOW_MEM" = "1" ]; then
   fi
   say "$(txt S0_1_mem_show "The memory plan of this computer. Nothing is changed.")"
   configure_host_memory
+  memory_control_check say
   exit 0
 fi
 
@@ -1285,6 +1486,7 @@ if [ "$REDERIVE_ONLY" = "1" ]; then
   REDERIVE=1
   say "$(txt S0_1_rederive_start "Measuring this computer again. A value you set by hand stays as it is (a value you removed from the list DERIVED_KEYS in .env).")"
   configure_host_memory
+  memory_control_check say
   say "$(txt S0_1_rederive_done "Done. The new values take effect when the parts of the app start again:")"
   say "  $(txt S0_1_rederive_caps "every part with a memory limit gets its new limit")"
   say "  $(txt S0_1_rederive_pg "the database gets its new memory limit and its new settings")"
@@ -1350,6 +1552,109 @@ host_runner_code() {
   [ -n "$c" ] || c="$(cksum scripts/ops/bundle_supervisor.py 2>/dev/null | awk '{print $1 "-" $2}')"
   printf '%s' "$c"
 }
+# THE DEVICE CONTROL SETTINGS (Voyager 2026-12-16: the service ran, the app had no address and
+# no token for it, and the Home page said "Room controls are not available.").
+# device-control/device_control.py runs on the host as the person at the screen. It reads
+# ~/.config/statecraft-device/settings.json (the address it listens on) and
+# ~/.config/statecraft-device/token (the shared secret). The app in the container reads
+# DEVICE_CONTROL_URL, DEVICE_CONTROL_TOKEN and DEVICE_CONTROL_USER (config/services.php, 'device').
+# device_settings writes all of them, on every run, and changes only what differs:
+#   the address   The gateway of the Docker network of the web app container: the address of
+#                 this host as that container sees it (its default route). The service listens
+#                 on that address only, never on the home network. Read on Vinculum 2026-12-17:
+#                 the network fc_network has the gateway 172.18.0.1, and a request from inside
+#                 fc_app to http://172.18.0.1:8080/up gave 200. The service counts a caller as
+#                 "this machine" when it is in the network of its listen address, so the
+#                 gateway of the app's own network is the right address, and
+#                 host.docker.internal (the gateway of the default bridge, another network) is
+#                 not. CGA_DEVICE_BIND sets another address. The port is the one in
+#                 settings.json, or CGA_DEVICE_PORT, or 8765.
+#   the token     48 random bytes as hex, made on this box, in a file of mode 600. It is never
+#                 printed. A token that is there is kept.
+#   the person    DEVICE_CONTROL_USER is the person whose screen this is. A value that is set is
+#                 kept. With none, the database is asked for the owners of the live screen keys
+#                 (the scope kiosk:login). One owner: that person. None or several: the key is
+#                 not written and the script says so.
+# The other keys of settings.json (display_key and the limits) stay as they are.
+# Sets DEVICE_FILES_CHANGED=1 when the service must read its files again, and
+# DEVICE_ENV_CHANGED=1 when the app must build its config cache again.
+device_settings() {
+  local conf="$HOME/.config/statecraft-device" gw port id tok owners u d out url
+  DEVICE_FILES_CHANGED=0; DEVICE_ENV_CHANGED=0
+  command -v python3 >/dev/null 2>&1 || return 1
+  gw="${CGA_DEVICE_BIND:-$(get_env CGA_DEVICE_BIND | sed 's/#.*//' | tr -d '[:space:]')}"
+  if [ -z "$gw" ]; then
+    id="$(docker compose ps -q app 2>/dev/null | head -n 1 | tr -d '\r')" || true
+    [ -n "$id" ] && gw="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.Gateway}} {{end}}' "$id" 2>/dev/null | tr -d '\r' | awk '{print $1}')" || true
+  fi
+  case "$gw" in ''|*[!0-9a-fA-F.:]*)
+    say "      $(txt S0_1_units_device_no_address "The address of this box as the app sees it could not be read (the web app is not running). The room controls stay off. Run ./get-started.sh again when the app runs.")"
+    return 1 ;;
+  esac
+  ( umask 077; mkdir -p "$conf" ) 2>/dev/null || return 1
+  chmod 700 "$conf" 2>/dev/null || true
+  if [ ! -s "$conf/token" ]; then
+    ( umask 077; od -An -N48 -tx1 /dev/urandom | tr -d ' \n' > "$conf/token" ) || return 1
+    DEVICE_FILES_CHANGED=1
+  fi
+  chmod 600 "$conf/token" 2>/dev/null || true
+  out="$(python3 - "$conf/settings.json" "$gw" "${CGA_DEVICE_PORT:-8765}" <<'DEVICE_PY'
+import json, os, sys
+path, bind, port = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    with open(path) as f:
+        s = json.load(f)
+    if not isinstance(s, dict):
+        s = {}
+except Exception:
+    s = {}
+old = dict(s)
+s["bind"] = bind
+try:
+    s["port"] = int(s.get("port", port))
+except (TypeError, ValueError):
+    s["port"] = int(port)
+if os.environ.get("CGA_DEVICE_PORT"):
+    s["port"] = int(port)
+if s != old or not os.path.exists(path):
+    tmp = path + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(s, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+    print("changed %d" % s["port"])
+else:
+    print("same %d" % s["port"])
+DEVICE_PY
+)" || return 1
+  case "$out" in changed*) DEVICE_FILES_CHANGED=1 ;; esac
+  port="${out##* }"
+  case "$port" in ''|*[!0-9]*) port=8765 ;; esac
+  chmod 600 "$conf/settings.json" 2>/dev/null || true
+  case "$gw" in *:*) url="http://[$gw]:$port" ;; *) url="http://$gw:$port" ;; esac
+  if [ "$(get_env DEVICE_CONTROL_URL | tr -d '[:space:]')" != "$url" ]; then set_env DEVICE_CONTROL_URL "$url"; DEVICE_ENV_CHANGED=1; fi
+  tok="$(tr -d '[:space:]' < "$conf/token" 2>/dev/null || true)"
+  if [ -n "$tok" ] && [ "$(get_env DEVICE_CONTROL_TOKEN | tr -d '[:space:]')" != "$tok" ]; then set_env DEVICE_CONTROL_TOKEN "$tok"; DEVICE_ENV_CHANGED=1; fi
+  tok=""
+  if [ -z "$(get_env DEVICE_CONTROL_USER | sed 's/#.*//' | tr -d '[:space:]')" ]; then
+    u="$(get_env DB_USERNAME | sed 's/#.*//' | tr -d '[:space:]')"; [ -n "$u" ] || u=fc_user
+    d="$(get_env DB_DATABASE | sed 's/#.*//' | tr -d '[:space:]')"; [ -n "$d" ] || d=fair_constitution
+    # One small bounded read: the table of the keys of the people of this box, two rows at most.
+    owners="$(docker compose exec -T postgres psql -X -q -t -A -U "$u" -d "$d" \
+      -c "SET statement_timeout = '15s'" \
+      -c "SELECT DISTINCT user_id FROM api_keys WHERE revoked_at IS NULL AND (expires_at IS NULL OR expires_at > now()) AND scopes::text LIKE '%kiosk:login%' LIMIT 2" \
+      2>/dev/null | tr -d '\r' | grep -E '^[0-9a-fA-F-]{36}$' || true)"
+    if [ "$(printf '%s\n' "$owners" | grep -c .)" = "1" ]; then
+      set_env DEVICE_CONTROL_USER "$owners"; DEVICE_ENV_CHANGED=1
+    else
+      say "      $(txt S0_1_units_device_no_person "The room controls need the person of this screen, and the database does not name one person yet. Pair the screen of this box in the app, then run ./get-started.sh again. To name the person by hand, set DEVICE_CONTROL_USER in .env to the id of that person.")"
+    fi
+  fi
+  say "      $(txt S0_1_units_device_settings "The device control listens on {ADDRESS}, the address of this box as the app sees it. Its token is in a file only this account can read." '{ADDRESS}' "$url")"
+  return 0
+}
+
 # install_host_units: the two optional host services (THE TWO OPTIONAL HOST SERVICES, above).
 # A full install and a light install both offer them, after the app starts.
 # A later run restarts the program runner when its unit text changed, when this run downloaded
@@ -1399,22 +1704,49 @@ install_host_units() {
     return 0
   fi
   user_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
-  if ! mkdir -p "$user_dir" 2>/dev/null || ! device_unit_text > "$user_dir/statecraft-device.service" 2>/dev/null; then
+  local unit_new device_was="" device_on=0 unit_changed=0 room_done=0 room_go=0 screen_go=0 room_default
+  unit_new="$(device_unit_text 2>/dev/null || true)"
+  [ -f "$user_dir/statecraft-device.service" ] && device_was="$(cat "$user_dir/statecraft-device.service" 2>/dev/null || true)"
+  if [ -z "$unit_new" ] || ! mkdir -p "$user_dir" 2>/dev/null || ! printf '%s\n' "$unit_new" > "$user_dir/statecraft-device.service" 2>/dev/null; then
     say "      $(txt S0_1_units_device_not_written "The device control was not installed (its unit could not be written to {DIR})." '{DIR}' "$user_dir")"
     return 0
   fi
+  [ "$device_was" = "$unit_new" ] || unit_changed=1
+  # The settings of the device control and the keys the app reads (THE DEVICE CONTROL SETTINGS).
+  DEVICE_FILES_CHANGED=0; DEVICE_ENV_CHANGED=0
+  device_settings || true
+  if [ "$DEVICE_ENV_CHANGED" = "1" ]; then
+    # The app reads the three keys from its config cache.
+    bake_config || say "      $(txt S0_1_units_device_cache "The app did not read the new device settings yet. Run:  docker compose exec -T app php artisan config:cache")"
+  fi
+  # THE ORDER OF THE THREE STEPS (the contract with the room lane, wave V9):
+  #   1. The device control is turned on when a sound session runs.
+  #   2. The room voice of a box with no desktop is set up when no sound session runs
+  #      (scripts/install/room-headless.sh).
+  #   3. The screen of the box (scripts/install-kiosk-display.sh, KIOSK_YES=1) is set up on
+  #      EVERY run after the room voice block. That script is safe to run again, and it starts
+  #      or restarts its service by itself when its files changed.
+  # Before, step 1 ended the function on a box whose screen session already ran, so an update
+  # never reached the screen program, and it stayed on the old code.
+  # The screen step runs on a box that has the screen service (a later run brings it up to
+  # date, with no question: the answer was given at the install), and on a box with no desktop
+  # (there the question is asked). A computer with a desktop of its own and no screen service
+  # is not asked: this script does not turn a desktop into a room screen.
   if desktop_session_ok; then
     systemctl --user daemon-reload >/dev/null 2>&1 || true
     if systemctl --user enable --now statecraft-device.service >/dev/null 2>&1; then
+      device_on=1
+      # A running service read its files at its start. It starts again when they changed.
+      if [ "$unit_changed" = "1" ] || [ "$DEVICE_FILES_CHANGED" = "1" ]; then
+        [ -n "$device_was" ] && systemctl --user restart statecraft-device.service >/dev/null 2>&1 || true
+      fi
       say "      $(txt S0_1_units_device_on "The device control runs (statecraft-device.service, a service of {USER})." '{USER}' "$(id -un)")"
-      return 0
     fi
   fi
   # W-0797 (lane room): a box with no desktop can still have the room voice and sound.
   # With no terminal the answer is CGA_ROOM_VOICE (yes or no). When that is not set it is
   # CGA_SYSTEM_CHANGES, and when that is not set it is yes. The script says which answer it used.
-  if [ -f "$APP_DIR/scripts/install/room-headless.sh" ]; then
-    room_go=0
+  if [ "$device_on" = "0" ] && [ -f "$APP_DIR/scripts/install/room-headless.sh" ]; then
     if has_tty; then
       system_change_ok "$(txt S0_1_units_room_ask "Set up the room voice and sound of this box with no desktop?")" && room_go=1
     else
@@ -1424,28 +1756,35 @@ install_host_units() {
         *)     room_go=1; say "      $(txt S0_1_units_room_auto_yes "No terminal to ask. The room voice is set up, because that is the default answer. To skip it, run with CGA_ROOM_VOICE=no.")" ;;
       esac
     fi
-    room_done=0
     if [ "$room_go" = "1" ]; then
       ROOM_YES=1 sh "$APP_DIR/scripts/install/room-headless.sh" && room_done=1
       [ "$room_done" = "1" ] || say "      $(txt S0_1_units_room_partial "The room voice is not fully set up. The lines above say what is left.")"
+      # The room script turns the device control on. A service that ran before read its old files.
+      if [ "$room_done" = "1" ] && [ -n "$device_was" ] && { [ "$unit_changed" = "1" ] || [ "$DEVICE_FILES_CHANGED" = "1" ]; }; then
+        systemctl --user try-restart statecraft-device.service >/dev/null 2>&1 || true
+      fi
     fi
-    # The screen of a box with no desktop (Voyager 2026-12-16: the TV stayed on the text login).
-    # With no terminal the answer is CGA_ROOM_SCREEN (yes or no), then CGA_SYSTEM_CHANGES, then yes.
-    if [ -f "$APP_DIR/scripts/install-kiosk-display.sh" ]; then
-      screen_go=0
+  fi
+  # The screen of the box (Voyager 2026-12-16: the TV stayed on the text login; and after an
+  # update the screen program stayed on the old code). With no terminal the answer is
+  # CGA_ROOM_SCREEN (yes or no), then CGA_SYSTEM_CHANGES, then yes.
+  if [ -f "$APP_DIR/scripts/install-kiosk-display.sh" ]; then
+    if [ -f "$unit_dir/statecraft-kiosk.service" ]; then
+      case "${CGA_ROOM_SCREEN:-yes}" in [Nn]*) ;; *) screen_go=1 ;; esac
+    elif [ "$device_on" = "0" ] && [ -f "$APP_DIR/scripts/install/room-headless.sh" ]; then
       if has_tty; then
         system_change_ok "$(txt S0_1_units_screen_ask "Show the node on the screen of this box?")" && screen_go=1
       else
         case "${CGA_ROOM_SCREEN:-${CGA_SYSTEM_CHANGES:-yes}}" in [Nn]*) ;; *) screen_go=1 ;; esac
       fi
-      if [ "$screen_go" = "1" ]; then
-        SUDO=""; [ "$(id -u)" = "0" ] || SUDO="sudo"
-        $SUDO env KIOSK_YES=1 sh "$APP_DIR/scripts/install-kiosk-display.sh" \
-          || say "      $(txt S0_1_units_screen_partial "The screen is not fully set up. The lines above say what is left.")"
-      fi
     fi
-    [ "$room_done" = "1" ] && return 0
+    if [ "$screen_go" = "1" ]; then
+      SUDO=""; [ "$(id -u)" = "0" ] || SUDO="sudo"
+      $SUDO env KIOSK_YES=1 sh "$APP_DIR/scripts/install-kiosk-display.sh" \
+        || say "      $(txt S0_1_units_screen_partial "The screen is not fully set up. The lines above say what is left.")"
+    fi
   fi
+  if [ "$device_on" = "1" ] || [ "$room_done" = "1" ]; then return 0; fi
   say "      $(txt S0_1_units_device_waits "The device control is installed but not on: it needs a desktop session with sound.")"
   say "      $(txt S0_1_units_device_later "When you sign in at the screen of this box, turn it on with:  systemctl --user enable --now statecraft-device.service")"
   return 0
@@ -1549,7 +1888,7 @@ check_limits() {
   caps="$(docker info --format '{{.MemoryLimit}} {{.SwapLimit}}' 2>/dev/null | tr -d '\r')" || true
   mem="${caps%% *}"; swap="${caps##* }"
   if [ "$mem" = "false" ]; then
-    say "$(txt S0_1_limits_no_memory "This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. On a Raspberry Pi: add  cgroup_enable=memory  to the one line of /boot/firmware/cmdline.txt and start the box again.")"
+    say "$(txt S0_1_limits_no_memory "This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. To switch it on, run ./get-started.sh on the box and read the lines about the memory control. It works after a restart of the box.")"
     return 1
   fi
   if [ "$swap" = "false" ]; then
@@ -1583,6 +1922,7 @@ if [ "$BOOT" = "1" ]; then
   [ "$FIRST_RUN" != "1" ] || fail "--boot is for an installed box. Run ./get-started.sh once first."
   say "Boot check: measuring the host..."
   configure_host_memory
+  memory_control_check say
   if [ "${REDERIVE:-0}" != "1" ] && [ "$LAN_CHANGED" != "1" ]; then
     say "Host unchanged: nothing to re-derive."
     exit 0
@@ -1668,6 +2008,7 @@ if [ "$(choose_install_kind)" = "light" ]; then
   say "$(txt S0_1_step4_light "[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here.")"
   configure_map_data "$FIRST_RUN"
   record_archive_identity
+  memory_control_check ask
   bash scripts/install/light-install.sh || exit $?
   # The two optional host services (W-0771) are offered on a light box too: a small board is
   # the box the device control of a screen is for.
@@ -1691,7 +2032,7 @@ if [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
   docker compose rm -sf worker >/dev/null 2>&1 || true
   for k in COMPOSE_FILE COMPOSE_PROFILES CGA_MEM_PROFILE CGA_ENGINE_PUMPS CGA_CLOCKS_FROZEN REDIS_QUEUE_HOST CGA_RELEASE_DIR CGA_APP_IMAGE; do
     if grep -qE "^[[:space:]]*$k=" .env 2>/dev/null; then
-      grep -vE "^[[:space:]]*$k=" .env > .env.tmp && mv .env.tmp .env
+      env_lock; grep -vE "^[[:space:]]*$k=" .env > .env.tmp && env_put .env.tmp; env_unlock
     fi
   done
   set_env CGA_INSTALL_PROFILE full
@@ -1701,6 +2042,7 @@ fi
 say "$(txt S0_1_step4 "[4/5] Configuring...")"
 configure_map_data "$FIRST_RUN"
 record_archive_identity
+memory_control_check ask
 configure_host_memory
 
 # THE INTERFACE IS A BUILT BUNDLE BY DEFAULT (WoS 2026-09-02): a remote
@@ -1730,25 +2072,35 @@ build_interface() {
     build_mb=$(clamp $(( avail_mb * 75 / 100 )) 1536 6144)
     heap_mb=$(( build_mb * 75 / 100 ))
   }
+  # THE OLD INTERFACE STAYS UNTIL THE NEW ONE IS COMPLETE (Voyager 2026-12-16: the build emptied
+  # public/build while it ran, and for 40 seconds to 4 minutes every page failed with "Vite
+  # manifest not found"). docker/vite/build-swap.sh runs inside the build container: it builds
+  # into public/build-next, and only a build that ended with success takes the place of
+  # public/build. The files of the build before stay reachable, for the pages that are still
+  # open. A failed build changes nothing in public/build.
   run_interface_build() {
     say "  Building the interface (memory cap ${build_mb}m, node heap ${heap_mb}m)..."
-    MEM_VITE="${build_mb}m" docker compose run --rm --no-deps -e NODE_OPTIONS="--max-old-space-size=${heap_mb}" vite npm run build
+    MEM_VITE="${build_mb}m" docker compose run --rm --no-deps -e NODE_OPTIONS="--max-old-space-size=${heap_mb}" vite sh docker/vite/build-swap.sh
   }
   interface_caps
   if run_interface_build; then
     rm -f public/hot   # a stale dev-server marker would send browsers to :5173
+    say "  $(txt S0_1_build_swapped "The new interface is in place. The pages kept the old interface until the build was complete.")"
     return 0
   fi
   say "  The interface build did not finish. The workers stop for one more try with more memory."
+  [ -f public/build/manifest.json ] && say "  $(txt S0_1_build_kept "The interface that was in use stays in place. The pages keep working with it.")"
   docker compose stop horizon scheduler etl >/dev/null 2>&1 || true
   interface_caps
   if run_interface_build; then
     rm -f public/hot
     docker compose start horizon scheduler etl >/dev/null 2>&1 || true
+    say "  $(txt S0_1_build_swapped "The new interface is in place. The pages kept the old interface until the build was complete.")"
     return 0
   fi
   docker compose start horizon scheduler etl >/dev/null 2>&1 || true
-  fail "The interface build failed under a ${build_mb}m cap. Nothing else changed. Fix, then run:  MEM_VITE=${build_mb}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=${heap_mb} vite npm run build"
+  [ -f public/build/manifest.json ] && say "  $(txt S0_1_build_kept "The interface that was in use stays in place. The pages keep working with it.")"
+  fail "The interface build failed under a ${build_mb}m cap. Nothing else changed. Fix, then run:  MEM_VITE=${build_mb}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size=${heap_mb} vite sh docker/vite/build-swap.sh"
 }
 
 # The chat, sign-in and call services read five config files that hold secrets, so the code

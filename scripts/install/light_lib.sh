@@ -15,6 +15,11 @@
 #   cga_arch            the image architecture of this machine (arm64 or amd64)
 #   cga_host_mb         the memory of this host in MB (reads only)
 #   cga_lan_ip          the address of this host on its home network (reads only)
+#   cga_app_need_mb     the memory the web app holds with its full worker pool
+#   cga_app_floor_mb    the least memory the web app starts its smallest pool with
+#   cga_voice_sizes     the start need and the full need of the three speech services
+#   cga_memory_control  is the memory control of the kernel on (reads only)
+#   cga_cmdline_with_memory  a kernel command line with the memory control switched on
 
 # clamp value low high
 cga_clamp() {
@@ -26,16 +31,225 @@ cga_clamp() {
 
 # cga_full_need_mb <host_mb> <horizon_supervisors> <clock_own_processes>
 # The needs of the full service set, the same NEED column as THE ALLOCATOR in
-# get-started.sh (postgres 1024, Horizon from its supervisors, app 128, etl 96,
+# get-started.sh (postgres 1024, Horizon from its supervisors, etl 96,
 # redis cache 256, redis queue 480, matrix 160, the clock from its processes
-# (cga_sched_need_mb), login service 128, nginx 32). tests/deploy/test_sizing_family.sh
-# states the same needs independently.
+# (cga_sched_need_mb), login service 128, nginx 32). The web app counts with its
+# START need (cga_app_floor_mb, on 4 cores): php-fpm sizes its pool from its limit, so a
+# limit under the full need gives fewer workers and not a kill.
+# tests/deploy/test_sizing_family.sh states the same needs independently.
 cga_full_need_mb() {
   local host_mb=$1 sups=$2 bg=$3 hz_master need_horizon need_scheduler
   hz_master=$(cga_clamp $(( host_mb * 16 / 1024 )) 64 256)
   need_horizon=$(( hz_master + (sups + 2 * sups - 1) * 64 + 2 * (256 - 64) ))
   need_scheduler=$(cga_sched_need_mb "$bg" 64 64)
-  printf '%s' $(( 1024 + need_horizon + 128 + 96 + 256 + 480 + 160 + need_scheduler + 128 + 32 ))
+  printf '%s' $(( 1024 + need_horizon + $(cga_app_floor_mb 4) + 96 + 256 + 480 + 160 + need_scheduler + 128 + 32 ))
+}
+
+# -- THE WEB APP NEED (php-fpm) -----------------------------------------------
+# docker/php/entrypoint.sh sizes the php-fpm pool from the memory limit of the container at each
+# start:
+#   code cache  a quarter of the limit, 96 to 256 MB (CGA_FPM_OPCACHE_MB)
+#   budget      CGA_FPM_MEM_PCT percent of the limit (80), less the code cache
+#   workers     budget / CGA_FPM_WORKER_MB (64), at least 2, at most 4 for each core
+# The functions below turn that rule around: they give the limit that holds a number of workers.
+#   need   the limit at which the entrypoint RUNS the full pool: pm.max_children of
+#          docker/php/zz-pool.conf (16), never above 4 for each core (the ceiling of the
+#          entrypoint; CGA_FPM_MAX_CHILDREN sets the count). The need and the entrypoint read
+#          ONE worker size, CGA_FPM_WORKER_MB (64), so the pool the need counts is the pool
+#          that runs at that limit. Never below the floor.
+#   floor  the limit that holds the workers the pool starts with: pm.start_servers of
+#          docker/php/zz-pool.conf (4), never above the full pool. Voyager 2026-12-16: under
+#          load the 128 MB limit did not hold, and the desk set 512 MB by hand. 512 MB holds
+#          4 workers by this rule.
+#   light  the light install counts the smallest pool the entrypoint starts (2 workers).
+# With the defaults on 4 cores: the need of 16 workers is 1600 MB (16 x 64 MB and a code cache
+# of 256 MB in 80% of the limit), the floor is 465 MB (4 x 64 MB and a code cache of 116 MB),
+# and the light install counts 280 MB ((2 x 64 + 96) / 0.80). A limit between the floor and the
+# need gives fewer workers and not a kill (5 workers at 582 MB, 6 at 740 MB). The need before
+# was a fixed 128 MB: at that limit the entrypoint planned 96 MB of code cache and 2 workers of
+# 64 MB, 224 MB in a 128 MB container.
+# The size of one worker, read on Vinculum 2026-12-17 (PHP 8.4, arm64, a bench box with light
+# page load, 5 workers, /proc/<pid>/status): 20 MB of its own memory (RssAnon 19.6 MB), and
+# 61 MB in all with the 27 MB of the code cache and the 14 MB of program files that every
+# worker shares. So the 64 MB of the entrypoint counts the shared part in each worker: it is a
+# careful figure. The 20 MB is not measured under the load of many people, and one heavy page
+# can take more, so the default stays 64. A box that sets CGA_FPM_WORKER_MB in .env (20 for the
+# measured size) moves the pool of the container and the need of the plan together: the need of
+# 16 workers of 20 MB is 582 MB. CGA_MEM_APP_NEED_MB and CGA_MEM_APP_FLOOR_MB set the two
+# results directly.
+
+# cga_fpm_pool_children [pool file]: pm.max_children of the pool file. 16 when it cannot be read.
+cga_fpm_pool_children() {
+  local n=""
+  [ -r "${1:-docker/php/zz-pool.conf}" ] && n=$(awk -F= '/^[ \t]*pm\.max_children[ \t]*=/ { gsub(/[^0-9]/, "", $2); print $2; exit }' "${1:-docker/php/zz-pool.conf}" 2>/dev/null)
+  case "$n" in ''|*[!0-9]*|0) n=16 ;; esac
+  printf '%s' "$n"
+}
+# cga_fpm_pool_start [pool file]: pm.start_servers of the pool file. 4 when it cannot be read.
+cga_fpm_pool_start() {
+  local n=""
+  [ -r "${1:-docker/php/zz-pool.conf}" ] && n=$(awk -F= '/^[ \t]*pm\.start_servers[ \t]*=/ { gsub(/[^0-9]/, "", $2); print $2; exit }' "${1:-docker/php/zz-pool.conf}" 2>/dev/null)
+  case "$n" in ''|*[!0-9]*|0) n=4 ;; esac
+  printf '%s' "$n"
+}
+# cga_fpm_whole VALUE DEFAULT: VALUE when it is a whole number above zero, else DEFAULT.
+cga_fpm_whole() {
+  case "${1:-}" in ''|*[!0-9]*|0) printf '%s' "$2" ;; *) printf '%s' "$1" ;; esac
+}
+# cga_fpm_workers_at <limit_mb>: the workers the entrypoint rule funds at a limit (no minimum,
+# no core ceiling). Reads CGA_FPM_WORKER_MB, CGA_FPM_MEM_PCT and CGA_FPM_OPCACHE_MB.
+# _cga_fpm_at puts the answer in _CGA_R (no program start, no subshell).
+_cga_fpm_at() {
+  local limit=$1 worker="${CGA_FPM_WORKER_MB:-}" pct="${CGA_FPM_MEM_PCT:-}" set="${CGA_FPM_OPCACHE_MB:-}" opcache b
+  case "$worker" in ''|*[!0-9]*|0) worker=64 ;; esac
+  case "$pct" in ''|*[!0-9]*|0) pct=80 ;; esac
+  [ "$pct" -gt 95 ] && pct=95
+  opcache=$(( limit / 4 ))
+  [ "$opcache" -lt 96 ] && opcache=96
+  [ "$opcache" -gt 256 ] && opcache=256
+  case "$set" in ''|*[!0-9]*|0) ;; *) opcache=$set ;; esac
+  b=$(( limit * pct / 100 - opcache ))
+  if [ "$b" -lt 0 ]; then _CGA_R=0; else _CGA_R=$(( b / worker )); fi
+}
+cga_fpm_workers_at() { _cga_fpm_at "$1"; printf '%s' "$_CGA_R"; }
+# cga_fpm_limit_mb <workers>: the smallest limit at which the entrypoint rule funds that many.
+cga_fpm_limit_mb() {
+  local want=$1 worker="${CGA_FPM_WORKER_MB:-}" pct="${CGA_FPM_MEM_PCT:-}" l step
+  case "$worker" in ''|*[!0-9]*|0) worker=64 ;; esac
+  case "$pct" in ''|*[!0-9]*|0) pct=80 ;; esac
+  [ "$pct" -gt 95 ] && pct=95
+  # A start below the answer: the workers and the smallest code cache, with no share held back.
+  l=$(( want * worker + 96 ))
+  # Up: each step adds what the workers still lack, so the loop ends in a few turns on any size.
+  while :; do
+    _cga_fpm_at "$l"
+    [ "$_CGA_R" -ge "$want" ] && break
+    step=$(( (want - _CGA_R) * worker * 100 / pct ))
+    [ "$step" -lt 1 ] && step=1
+    l=$(( l + step ))
+  done
+  # Down to the first limit that holds them (a step up can pass it by the code cache).
+  while [ "$l" -gt 1 ]; do
+    _cga_fpm_at $(( l - 1 ))
+    [ "$_CGA_R" -ge "$want" ] || break
+    l=$(( l - 1 ))
+  done
+  printf '%s' "$l"
+}
+# cga_app_workers <cores> [pool file]: the full pool of this box.
+cga_app_workers() {
+  local cores=${1:-4} n top
+  case "$cores" in ''|*[!0-9]*|0) cores=4 ;; esac
+  n=$(cga_fpm_pool_children "${2:-docker/php/zz-pool.conf}")
+  top=$(( cores * 4 )); [ "$top" -lt 4 ] && top=4
+  [ "$n" -gt "$top" ] && n=$top
+  n=$(cga_fpm_whole "${CGA_FPM_MAX_CHILDREN:-}" "$n")
+  [ "$n" -lt 2 ] && n=2
+  printf '%s' "$n"
+}
+# cga_app_need_mb <cores> [pool file]
+cga_app_need_mb() {
+  local set need floor
+  set=$(cga_fpm_whole "${CGA_MEM_APP_NEED_MB:-}" "")
+  if [ -n "$set" ]; then printf '%s' "$set"; return 0; fi
+  need=$(cga_fpm_limit_mb "$(cga_app_workers "${1:-4}" "${2:-docker/php/zz-pool.conf}")")
+  floor=$(cga_app_floor_mb "${1:-4}" "${2:-docker/php/zz-pool.conf}")
+  [ "$need" -lt "$floor" ] && need=$floor
+  printf '%s' "$need"
+}
+# cga_app_floor_mb [cores] [pool file]
+cga_app_floor_mb() {
+  local set n all
+  set=$(cga_fpm_whole "${CGA_MEM_APP_FLOOR_MB:-}" "")
+  if [ -n "$set" ]; then printf '%s' "$set"; return 0; fi
+  n=$(cga_fpm_pool_start "${2:-docker/php/zz-pool.conf}")
+  all=$(cga_app_workers "${1:-4}" "${2:-docker/php/zz-pool.conf}")
+  [ "$n" -gt "$all" ] && n=$all
+  [ "$n" -lt 2 ] && n=2
+  cga_fpm_limit_mb "$n"
+}
+# cga_app_light_need_mb: the web app of a light install, the smallest pool (2 workers).
+cga_app_light_need_mb() { cga_fpm_limit_mb 2; }
+
+# -- THE SPEECH SERVICES (docker-compose.voice-assistant.yml) ------------------
+# cga_voice_sizes [whisper model]: one line for each speech service,
+#   <service> <.env key> <start need MB> <full need MB>
+# The measurements behind the numbers:
+#   whisper       speech to text. Model small-int8 on Voyager 2026-12-16 (amd64): 582 MB at rest,
+#                 980 MB at its largest. The swap bound of the service is its memory limit
+#                 (docker-compose.voice-assistant.yml), so a limit under the largest size ends
+#                 a long piece of speech with a kill. The start need is the largest size (980),
+#                 the full need 1024. The memory follows the model, and no other model is
+#                 measured: another model keeps the limit of the compose file (2048 MB) for
+#                 both sizes.
+#   whisper_live  the words shown while a person talks. Read on Vinculum 2026-12-17 (arm64,
+#                 at rest): 192 MB. Start need 256. Its largest size is not measured, so the
+#                 full need is the limit it has run under (512 MB).
+#   piper         text to speech. Read on Vinculum 2026-12-17 (at rest, voice en_GB-alan-medium):
+#                 50 MB. Start need 128. Its largest size is not measured, so the full need is
+#                 the limit it has run under (512 MB).
+# CGA_MEM_WHISPER_FLOOR_MB, CGA_MEM_WHISPER_NEED_MB, CGA_MEM_WHISPER_LIVE_FLOOR_MB,
+# CGA_MEM_WHISPER_LIVE_NEED_MB, CGA_MEM_PIPER_FLOOR_MB and CGA_MEM_PIPER_NEED_MB set a size.
+cga_voice_sizes() {
+  local model="${1:-small-int8}" wf wn f n
+  case "$model" in
+    small-int8|'') wf=980; wn=1024 ;;
+    *) wf=2048; wn=2048 ;;
+  esac
+  f=$(cga_fpm_whole "${CGA_MEM_WHISPER_FLOOR_MB:-}" "$wf"); n=$(cga_fpm_whole "${CGA_MEM_WHISPER_NEED_MB:-}" "$wn")
+  [ "$n" -lt "$f" ] && n=$f
+  printf 'whisper VOICE_WHISPER_MEM %s %s\n' "$f" "$n"
+  f=$(cga_fpm_whole "${CGA_MEM_WHISPER_LIVE_FLOOR_MB:-}" 256); n=$(cga_fpm_whole "${CGA_MEM_WHISPER_LIVE_NEED_MB:-}" 512)
+  [ "$n" -lt "$f" ] && n=$f
+  printf 'whisper_live VOICE_LIVE_MEM %s %s\n' "$f" "$n"
+  f=$(cga_fpm_whole "${CGA_MEM_PIPER_FLOOR_MB:-}" 128); n=$(cga_fpm_whole "${CGA_MEM_PIPER_NEED_MB:-}" 512)
+  [ "$n" -lt "$f" ] && n=$f
+  printf 'piper VOICE_PIPER_MEM %s %s\n' "$f" "$n"
+}
+
+# -- THE MEMORY CONTROL OF THE KERNEL ------------------------------------------
+# Raspberry Pi OS starts its kernel with cgroup_disable=memory. Docker then prints "No memory
+# limit support" and no memory limit of .env is in force (read on Vinculum 2026-12-17: a
+# Raspberry Pi 5, /sys/fs/cgroup/cgroup.controllers held "cpuset cpu io pids").
+#
+# cga_memory_control [controllers file]: prints on, off or unknown. Docker is asked first
+# (docker info, MemoryLimit). When Docker gives no answer, the list of the kernel is read
+# (/sys/fs/cgroup/cgroup.controllers lacks the word memory). CGA_MEMORY_CONTROL sets the answer.
+cga_memory_control() {
+  local d f="${1:-/sys/fs/cgroup/cgroup.controllers}"
+  case "${CGA_MEMORY_CONTROL:-}" in on|off) printf '%s' "$CGA_MEMORY_CONTROL"; return 0 ;; esac
+  d=$(docker info --format '{{.MemoryLimit}}' 2>/dev/null | tr -d '\r[:space:]') || true
+  case "$d" in true) printf 'on'; return 0 ;; false) printf 'off'; return 0 ;; esac
+  if [ -r "$f" ]; then
+    case " $(tr '\n' ' ' < "$f") " in *" memory "*) printf 'on' ;; *) printf 'off' ;; esac
+    return 0
+  fi
+  printf 'unknown'
+}
+# cga_cmdline_has_memory <text>: exit 0 when a kernel command line holds both words.
+cga_cmdline_has_memory() {
+  case " $1 " in *" cgroup_enable=memory "*) ;; *) return 1 ;; esac
+  case " $1 " in *" cgroup_memory=1 "*) ;; *) return 1 ;; esac
+  return 0
+}
+# cga_cmdline_with_memory <text>: the same one line with the words that are missing at its end.
+# The file is one line: line ends inside the text are removed.
+cga_cmdline_with_memory() {
+  local line
+  line=$(printf '%s' "$1" | tr -d '\r' | tr '\n' ' ' | sed 's/[[:space:]]*$//')
+  case " $line " in *" cgroup_enable=memory "*) ;; *) line="$line cgroup_enable=memory" ;; esac
+  case " $line " in *" cgroup_memory=1 "*) ;; *) line="$line cgroup_memory=1" ;; esac
+  printf '%s' "${line# }"
+}
+# cga_cmdline_file: the file the Raspberry Pi firmware reads the kernel command line from.
+# CGA_CMDLINE_FILE sets it. Prints nothing when this box has no such file.
+cga_cmdline_file() {
+  local f
+  if [ -n "${CGA_CMDLINE_FILE:-}" ]; then printf '%s' "$CGA_CMDLINE_FILE"; return 0; fi
+  for f in /boot/firmware/cmdline.txt /boot/cmdline.txt; do
+    if [ -f "$f" ]; then printf '%s' "$f"; return 0; fi
+  done
+  return 0
 }
 
 # cga_light_bound_mb <host_mb> <budget_pct> <horizon_supervisors> <scheduler_background_commands>
@@ -210,7 +424,8 @@ cga_clock_normal_max() {
 #
 #   service    need  share  ceiling  notes
 #   postgres   128   300    4096     the database; its settings read POSTGRES_MEM_LIMIT
-#   app        192   200    2048     php-fpm; the entrypoint sizes its workers from this cap
+#   app        280   200    2048     php-fpm; the entrypoint sizes its workers from this cap. The need is
+#                                    the smallest pool it starts (cga_app_light_need_mb)
 #   worker     128   150     512     one queue worker for the personal and household jobs
 #   scheduler  192   250    1024     the clock; its background commands share this cap
 #   redis       48    60     256     cache and queue in one small instance
@@ -221,7 +436,7 @@ cga_clock_normal_max() {
 cga_light_caps() {
   local host_mb=$1 pct=${2:-80} budget sum_need=0 sum_want=0 i cap
   local names=(POSTGRES_MEM_LIMIT MEM_APP MEM_WORKER MEM_SCHEDULER MEM_REDIS_CACHE MEM_NGINX)
-  local needs=(128 192 128 192 48 24)
+  local needs=(128 "$(cga_app_light_need_mb)" 128 192 48 24)
   local shares=(300 200 150 250 60 40)
   local ceilings=(4096 2048 512 1024 256 64)
   local wants=()

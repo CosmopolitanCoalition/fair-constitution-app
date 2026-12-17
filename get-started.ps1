@@ -398,6 +398,93 @@ function Get-SchedulePeak([string]$path) {
 # to big iron). Measure host RAM once and write the container caps + PG
 # tuning into .env; docker-compose.yml consumes them with safe fallbacks.
 # WRITE-IF-ABSENT: an operator's hand-set value is never clobbered.
+# -- THE WEB APP NEED (php-fpm). The same rule as scripts/install/light_lib.sh (THE WEB APP
+# NEED: read the rule and the measurement there). docker/php/entrypoint.sh sizes the php-fpm
+# pool from the memory limit of the container: the code cache is a quarter of the limit (96 to
+# 256 MB), the budget is CGA_FPM_MEM_PCT percent of the limit (80) less the code cache, and the
+# workers are the budget over CGA_FPM_WORKER_MB (64). These functions turn the rule around.
+function Get-FpmSet([string]$key, [int]$default) {
+    $v = [Environment]::GetEnvironmentVariable($key)
+    if (-not $v) { $v = ((Get-EnvValue $key) -replace '#.*$', '').Trim() }
+    $n = 0
+    if ([int]::TryParse("$v", [ref]$n) -and $n -gt 0) { return $n }
+    return $default
+}
+function Get-FpmWorkersAt([int]$limitMb, [int]$workerMb = 0) {
+    $worker = if ($workerMb -gt 0) { $workerMb } else { Get-FpmSet 'CGA_FPM_WORKER_MB' 64 }
+    $pct = Get-FpmSet 'CGA_FPM_MEM_PCT' 80; if ($pct -gt 95) { $pct = 95 }
+    $cache = [int][math]::Max(96, [math]::Min(256, [math]::Floor($limitMb / 4)))
+    $cache = Get-FpmSet 'CGA_FPM_OPCACHE_MB' $cache
+    $b = [int][math]::Floor($limitMb * $pct / 100) - $cache
+    if ($b -lt 0) { return 0 }
+    return [int][math]::Floor($b / $worker)
+}
+# The smallest limit at which the entrypoint rule funds that many workers.
+function Get-FpmLimitMb([int]$workers, [int]$workerMb = 0) {
+    $worker = if ($workerMb -gt 0) { $workerMb } else { Get-FpmSet 'CGA_FPM_WORKER_MB' 64 }
+    $pct = Get-FpmSet 'CGA_FPM_MEM_PCT' 80; if ($pct -gt 95) { $pct = 95 }
+    $l = $workers * $worker + 96
+    while ($true) {
+        $have = Get-FpmWorkersAt $l $worker
+        if ($have -ge $workers) { break }
+        $step = [int][math]::Floor(($workers - $have) * $worker * 100 / $pct); if ($step -lt 1) { $step = 1 }
+        $l += $step
+    }
+    while ($l -gt 1 -and (Get-FpmWorkersAt ($l - 1) $worker) -ge $workers) { $l-- }
+    return $l
+}
+# The full pool of this box: pm.max_children of docker/php/zz-pool.conf (16), at most 4 for
+# each core. CGA_FPM_MAX_CHILDREN sets the count.
+function Get-AppWorkers([int]$cores) {
+    if ($cores -lt 1) { $cores = 4 }
+    $n = 16
+    $m = Select-String -Path 'docker/php/zz-pool.conf' -Pattern '^\s*pm\.max_children\s*=\s*(\d+)' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($m) { $n = [int]$m.Matches[0].Groups[1].Value; if ($n -lt 1) { $n = 16 } }
+    $top = [math]::Max(4, $cores * 4)
+    if ($n -gt $top) { $n = $top }
+    $n = Get-FpmSet 'CGA_FPM_MAX_CHILDREN' $n
+    if ($n -lt 2) { $n = 2 }
+    return [int]$n
+}
+# The need: the limit at which the entrypoint runs the full pool, with the worker size the
+# entrypoint reads (CGA_FPM_WORKER_MB, 64), never below the start need. 1600 MB with the
+# defaults on 4 cores.
+function Get-AppNeedMb([int]$cores) {
+    $set = Get-FpmSet 'CGA_MEM_APP_NEED_MB' 0
+    if ($set -gt 0) { return $set }
+    $need = Get-FpmLimitMb (Get-AppWorkers $cores)
+    $floor = Get-AppFloorMb $cores
+    if ($need -lt $floor) { $need = $floor }
+    return $need
+}
+# The start need: the limit that holds the workers the pool starts with (pm.start_servers of
+# docker/php/zz-pool.conf, 4), never above the full pool. 465 MB with the defaults.
+function Get-AppFloorMb([int]$cores) {
+    $set = Get-FpmSet 'CGA_MEM_APP_FLOOR_MB' 0
+    if ($set -gt 0) { return $set }
+    $n = 4
+    $m = Select-String -Path 'docker/php/zz-pool.conf' -Pattern '^\s*pm\.start_servers\s*=\s*(\d+)' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($m) { $n = [int]$m.Matches[0].Groups[1].Value; if ($n -lt 1) { $n = 4 } }
+    $all = Get-AppWorkers $cores
+    if ($n -gt $all) { $n = $all }
+    if ($n -lt 2) { $n = 2 }
+    return (Get-FpmLimitMb $n)
+}
+# The speech services (docker-compose.voice-assistant.yml): service, .env key, start need, full
+# need. The same numbers as cga_voice_sizes in scripts/install/light_lib.sh; the measurements
+# are named there.
+function Get-VoiceSizes([string]$model) {
+    $wf = 2048; $wn = 2048
+    if ($model -eq '' -or $model -eq 'small-int8') { $wf = 980; $wn = 1024 }
+    $rows = @(
+        @{ svc = 'whisper';      key = 'VOICE_WHISPER_MEM'; floor = (Get-FpmSet 'CGA_MEM_WHISPER_FLOOR_MB' $wf);      need = (Get-FpmSet 'CGA_MEM_WHISPER_NEED_MB' $wn) },
+        @{ svc = 'whisper_live'; key = 'VOICE_LIVE_MEM';    floor = (Get-FpmSet 'CGA_MEM_WHISPER_LIVE_FLOOR_MB' 256); need = (Get-FpmSet 'CGA_MEM_WHISPER_LIVE_NEED_MB' 512) },
+        @{ svc = 'piper';        key = 'VOICE_PIPER_MEM';   floor = (Get-FpmSet 'CGA_MEM_PIPER_FLOOR_MB' 128);        need = (Get-FpmSet 'CGA_MEM_PIPER_NEED_MB' 512) }
+    )
+    foreach ($r in $rows) { if ($r.need -lt $r.floor) { $r.need = $r.floor } }
+    return $rows
+}
+
 function Configure-HostMemory {
     # Docker's OWN memory ceiling is the truthful host: on native Linux (a
     # Pi, a server) it equals machine RAM; on Docker Desktop it is the VM's
@@ -557,15 +644,15 @@ function Configure-HostMemory {
         $orderDefault = ''
     } elseif ($profile -eq 'mapping') {
         $sh = @{ pg=260; etl=15;  horizon=430; app=25; vite=70; rcache=75; rqueue=60; aux=65 }
-        $orderDefault = 'horizon postgres app nginx redis_queue redis_cache scheduler etl mas matrix livekit edge vite'
+        $orderDefault = 'horizon postgres app nginx redis_queue redis_cache scheduler etl mas matrix livekit edge whisper whisper_live piper vite'
     } elseif ($profile -eq 'serving') {
         # A box after setup: reads, rooms, login. Postgres and the app carry the load; Horizon
         # runs background jobs only; no ingest. Mirrors get-started.sh.
         $sh = @{ pg=380; etl=10;  horizon=200; app=140; vite=20; rcache=80; rqueue=40; aux=130 }
-        $orderDefault = 'postgres app nginx redis_queue redis_cache mas matrix scheduler horizon livekit edge vite etl'
+        $orderDefault = 'postgres app nginx redis_queue redis_cache mas matrix whisper whisper_live piper scheduler horizon livekit edge vite etl'
     } else {
         $sh = @{ pg=340; etl=340; horizon=100; app=30; vite=50; rcache=60; rqueue=40; aux=40 }
-        $orderDefault = 'etl postgres app nginx redis_queue redis_cache horizon scheduler mas matrix livekit edge vite'
+        $orderDefault = 'etl postgres app nginx redis_queue redis_cache horizon scheduler mas matrix livekit edge whisper whisper_live piper vite'
     }
     $auxMb = Clamp ($budgetMb * $sh.aux / 1000.0) 640 4096
     $open  = ($profile -eq 'open')
@@ -616,6 +703,22 @@ function Configure-HostMemory {
     $pgTop = [int][math]::Floor($budgetMb * $pgMaxPct / 100)
     if ($needPg -gt $pgTop) { $needPg = $pgTop }
     if ($needPg -lt $floorPg) { $needPg = $floorPg }
+    # Cores (Docker's own count is the truthful host, same as memory). The web app need and the
+    # parallel posture of the database read it.
+    $cores = 0
+    try { $cores = [int](& docker info --format '{{.NCPU}}' 2>$null) } catch { }
+    if ($cores -le 0) { try { $cores = [int]$env:NUMBER_OF_PROCESSORS } catch { } }
+    if ($cores -le 0) { $cores = 4 }
+    # The web app need, from the real php-fpm pool (THE WEB APP NEED, above). The need is the
+    # limit that holds the full pool; the floor is the limit that holds the workers the pool
+    # starts with (4).
+    $floorApp = Get-AppFloorMb $cores
+    $needApp  = Get-AppNeedMb $cores
+    if ($needApp -lt $floorApp) { $needApp = $floorApp }
+    # The ledger of the values this function wrote. A speech limit that .env holds and the
+    # ledger does not name was set by hand.
+    $ledgerNow = @((Get-EnvValue 'DERIVED_KEYS') -split ',' | Where-Object { $_ -ne '' })
+    $runVoice = $false; $voiceKept = @(); $voiceRows = @()
 
     $cprof = ',' + (Get-EnvValue 'COMPOSE_PROFILES') + ','
     $cfile = Get-EnvValue 'COMPOSE_FILE'
@@ -645,6 +748,9 @@ function Configure-HostMemory {
             'nginx'       { return (Txt 'S0_1_mem_svc_nginx' 'web server') }
             'livekit'     { return (Txt 'S0_1_mem_svc_livekit' 'calls') }
             'edge'        { return (Txt 'S0_1_mem_svc_edge' 'public address') }
+            'whisper'      { return (Txt 'S0_1_mem_svc_whisper' 'speech to text') }
+            'whisper_live' { return (Txt 'S0_1_mem_svc_whisper_live' 'live speech to text') }
+            'piper'        { return (Txt 'S0_1_mem_svc_piper' 'text to speech') }
         }
         return $s
     }
@@ -654,7 +760,7 @@ function Configure-HostMemory {
     } else {
         [void]$svc.Add((Claim 'postgres'    'pg_mb'         $floorPg        $needPg         ($budgetMb * $sh.pg      / 1000) 262144 $true))
         [void]$svc.Add((Claim 'horizon'     'mem_horizon'   $floorHorizon   $needHorizon    ($budgetMb * $sh.horizon / 1000)  65536 $true))
-        [void]$svc.Add((Claim 'app'         'mem_app'       128             128             ($budgetMb * $sh.app     / 1000)   8192 $true))
+        [void]$svc.Add((Claim 'app'         'mem_app'       $floorApp       $needApp        ($budgetMb * $sh.app     / 1000)   8192 $true))
         [void]$svc.Add((Claim 'vite'        'mem_vite'      256             256             ($budgetMb * $sh.vite    / 1000)   4096 $runVite))
         [void]$svc.Add((Claim 'etl'         'mem_etl'       96              96              ($budgetMb * $sh.etl     / 1000) 262144 $true))
         [void]$svc.Add((Claim 'redis_cache' 'rc_mb'         128             256             ($budgetMb * $sh.rcache  / 1000)  16384 $true))
@@ -666,8 +772,40 @@ function Configure-HostMemory {
         [void]$svc.Add((Claim 'nginx'       'mem_nginx'     32              32              ($auxMb * 5  / 100)                 512 $true))
         [void]$svc.Add((Claim 'livekit'     'mem_livekit'   256             256             ($auxMb * 10 / 100)                2048 $runLivekit))
         [void]$svc.Add((Claim 'edge'        'mem_edge'      128             128             ($auxMb * 5  / 100)                1024 $runEdge))
+        # THE SPEECH SERVICES IN THE PLAN (mirrors get-started.sh, read the comment there). Each
+        # speech service is a part with a start need and a full need. A limit set by hand (in
+        # .env, not in the ledger) is kept as its claim. When the start needs with speech do not
+        # fit in the budget, speech leaves the plan and its limits stay as they are.
+        $nBase = $svc.Count
+        function ConvertTo-MemMb([string]$v, [int]$default) {
+            $m = [regex]::Match(("$v" -replace '#.*$', '').Trim().ToLower(), '^(\d+)\s*([kmg]?)b?$')
+            if (-not $m.Success) { return $default }
+            $n = [long]$m.Groups[1].Value
+            switch ($m.Groups[2].Value) { 'g' { $n = $n * 1024 } 'm' { } 'k' { $n = [long][math]::Floor($n / 1024) } default { $n = [long][math]::Floor($n / 1048576) } }
+            if ($n -le 0) { return $default }
+            return [int]$n
+        }
+        if ($cfile -like '*docker-compose.voice-assistant.yml*') {
+            $runVoice = $true
+            $voiceRows = @(Get-VoiceSizes (((Get-EnvValue 'VOICE_WHISPER_MODEL') -replace '#.*$', '').Trim()))
+            foreach ($v in $voiceRows) {
+                $vCur = ConvertTo-MemMb (Get-EnvValue $v.key) 0
+                if ($vCur -gt 0 -and $ledgerNow -notcontains $v.key) {
+                    $voiceKept += $v.svc
+                    [void]$svc.Add((Claim $v.svc ("mem_" + $v.svc) $vCur $vCur $vCur $vCur $true))
+                } else {
+                    [void]$svc.Add((Claim $v.svc ("mem_" + $v.svc) $v.floor $v.need $v.need $v.need $true))
+                }
+            }
+        }
         $sumFloor = 0; $sumNeed = 0; $sumWant = 0
         foreach ($c in $svc) { if ($c.claim) { $sumFloor += $c.floor; $sumNeed += $c.need; $sumWant += $c.want } }
+        if ($runVoice -and $sumFloor -gt $budgetMb) {
+            $runVoice = $false; $voiceKept = @()
+            while ($svc.Count -gt $nBase) { $svc.RemoveAt($svc.Count - 1) }
+            $sumFloor = 0; $sumNeed = 0; $sumWant = 0
+            foreach ($c in $svc) { if ($c.claim) { $sumFloor += $c.floor; $sumNeed += $c.need; $sumWant += $c.want } }
+        }
         $caps = @{}
         foreach ($c in $svc) { if (-not $c.claim) { $caps[$c.name] = $c.cap } }
         $minHost = [int][math]::Floor($sumNeed * 100 / $budgetPct) + 1
@@ -749,24 +887,21 @@ function Configure-HostMemory {
             throw (Txt 'S0_1_win_mem_floor' 'This computer is too small for the full install. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. No part of the app was started and no memory limit was written. The settings file (.env) keeps the other values this run wrote. Use the light install (.\get-started.ps1 -Light) when a prebuilt release is published, or a computer with at least {MIN} MB.' @{ FLOORS = $sumFloor; BUDGET = $budgetMb; MIN = ([int][math]::Floor($sumFloor * 100 / $budgetPct) + 1) })
         }
         $pgMb = $caps['pg_mb']; $rcMb = $caps['rc_mb']; $rqMb = $caps['rq_mb']
-        # The speech services (docker-compose.voice-assistant.yml) hold their own limits. The plan
-        # does not size them: the memory of speech to text follows its model, and only one model
-        # is measured. The plan says what they can take. Mirrors get-started.sh (print_voice_memory).
-        if ($cfile -like '*docker-compose.voice-assistant.yml*') {
-            function ConvertTo-MemMb([string]$v, [int]$default) {
-                $m = [regex]::Match(("$v").Trim().ToLower(), '^(\d+)\s*([kmg]?)b?$')
-                if (-not $m.Success) { return $default }
-                $n = [long]$m.Groups[1].Value
-                switch ($m.Groups[2].Value) { 'g' { $n = $n * 1024 } 'm' { } 'k' { $n = [long][math]::Floor($n / 1024) } default { $n = [long][math]::Floor($n / 1048576) } }
-                if ($n -le 0) { return $default }
-                return [int]$n
-            }
+        # The speech services that are NOT in the plan (their start needs do not fit in the
+        # budget): their limits stay as they are, and the line says what they can take. Mirrors
+        # get-started.sh (print_voice_memory).
+        if ($cfile -like '*docker-compose.voice-assistant.yml*' -and -not $runVoice) {
             $voiceMb = (ConvertTo-MemMb (Get-EnvValue 'VOICE_WHISPER_MEM') 2048) + (ConvertTo-MemMb (Get-EnvValue 'VOICE_LIVE_MEM') 512) + (ConvertTo-MemMb (Get-EnvValue 'VOICE_PIPER_MEM') 512)
             $capSum = 0
             foreach ($c in $svc) { if ($c.claim -and $memOff -notcontains $c.svc) { $capSum += [int]$caps[$c.name] } }
-            Say ("      " + (Txt 'S0_1_mem_voice' 'The speech services are not in this plan. Their limits are {VOICE} MB together (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM in .env). The plan and the speech limits total {TOTAL} MB. This computer has {HOST} MB.' @{ VOICE = $voiceMb; TOTAL = ($capSum + $voiceMb); HOST = $totalMb }))
+            Say ("      " + (Txt 'S0_1_mem_voice' 'The speech services are not in this plan: what they need to start does not fit in the budget. Their limits stay as they are, {VOICE} MB together (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM in .env). The plan and the speech limits total {TOTAL} MB. This computer has {HOST} MB.' @{ VOICE = $voiceMb; TOTAL = ($capSum + $voiceMb); HOST = $totalMb }))
             if (($capSum + $voiceMb) -gt $totalMb) {
                 Say ("      " + (Txt 'S0_1_mem_voice_over' 'The total is larger than this computer. When speech to text works at its limit, the computer can run short of memory. To prevent this, set a lower VOICE_WHISPER_MEM, or a lower HOST_BUDGET_PCT, in .env.'))
+            }
+        }
+        foreach ($v in $voiceRows) {
+            if ($runVoice -and $voiceKept -contains $v.svc) {
+                Say ("      " + (Get-SvcLabel $v.svc) + ": " + (Get-EnvValue $v.key) + "  " + (Txt 'S0_1_mem_kept_hand' 'set by hand, kept'))
             }
         }
     }
@@ -782,12 +917,7 @@ function Configure-HostMemory {
     # what PG_EFFECTIVE_CACHE tells the planner). 512MB is plenty at any
     # scale this app runs at; work_mem is per-sort-per-connection and 64MB
     # is already generous.
-    # Cores for the parallel posture (lane 2G's audit, operator order
-    # 2026-08-30). Docker's own count is the truthful host, same as memory.
-    $cores = 0
-    try { $cores = [int](& docker info --format '{{.NCPU}}' 2>$null) } catch { }
-    if ($cores -le 0) { try { $cores = [int]$env:NUMBER_OF_PROCESSORS } catch { } }
-    if ($cores -le 0) { $cores = 4 }
+    # (The cores are read above, before THE ALLOCATOR.)
 
     # Ceilings lifted where they only bound big iron (audit 2026-08-30).
     # KEPT deliberately: shared_buffers <= 512MB (the headroom law) and
@@ -832,6 +962,14 @@ function Configure-HostMemory {
         PG_AUTOVACUUM_COST_LIMIT = (Clamp (200 * $cores / 2.0) 200 2000).ToString()
     }
 
+    # The speech limits of the plan. A limit set by hand is not written.
+    if ($runVoice -and -not $open) {
+        foreach ($v in $voiceRows) {
+            if ($voiceKept -contains $v.svc) { continue }
+            $derived[$v.key] = "$($caps['mem_' + $v.svc])m"
+        }
+    }
+
     # THE RE-DERIVE MECHANISM (operator order 2026-08-30): the DERIVED_KEYS
     # ledger in .env lists every value this function owns. -Rederive
     # overwrites values still in the ledger; a hand-pinned value (edited
@@ -862,7 +1000,7 @@ function Configure-HostMemory {
     # that part stop and start again without end, so a ledger value is replaced in this run. A
     # value set by hand is kept, and the script says so.
     if (-not $open -and $memRegime -ne 'kept_all') {
-        foreach ($f in @(@('MEM_HORIZON', $floorHorizon, 'horizon'), @('MEM_SCHEDULER', $floorScheduler, 'scheduler'))) {
+        foreach ($f in @(@('MEM_HORIZON', $floorHorizon, 'horizon'), @('MEM_SCHEDULER', $floorScheduler, 'scheduler'), @('MEM_APP', $floorApp, 'app'))) {
             if ($memOff -contains $f[2]) { continue }
             # The value can end in g, m, k or hold bytes, as in get-started.sh (mem_to_mb).
             $curMb = 0
@@ -880,6 +1018,18 @@ function Configure-HostMemory {
                 }
             } else {
                 Say ("  " + (Txt 'S0_1_mem_pin_below_floor' 'The memory limit of the part {PART} is set by hand to {CUR} MB. That is below what it needs to start ({FLOOR} MB). The part can stop and start again without end. Set {KEY} to {FLOOR}m or more in .env.' @{ PART = (Get-SvcLabel $f[2]); CUR = $curMb; FLOOR = $f[1]; KEY = $f[0] }))
+            }
+        }
+    }
+    # The speech services joined the plan in this run (a speech key the plan sizes is not in
+    # .env yet): the other limits must make room, so every ledger value is measured again.
+    if ($runVoice -and -not $open -and -not $ledgerBoot -and -not $Rederive) {
+        foreach ($v in $voiceRows) {
+            if ($voiceKept -contains $v.svc) { continue }
+            if ((Get-EnvValue $v.key) -eq '') {
+                $Rederive = $true
+                Say ("  " + (Txt 'S0_1_mem_voice_joined' 'The speech services are now parts of the memory plan. Every memory value is measured again.'))
+                break
             }
         }
     }
@@ -943,7 +1093,9 @@ function Get-FullNeedMb([int]$hostMb, [int]$sups, [int]$bg) {
     $master = [int][math]::Max(64, [math]::Min(256, [math]::Floor($hostMb * 16 / 1024)))
     $needHorizon = $master + ($sups + 2 * $sups - 1) * 64 + 2 * (256 - 64)
     $needScheduler = 64 + ($bg + 6) * 64
-    return 1024 + $needHorizon + 128 + 96 + 256 + 480 + 160 + $needScheduler + 128 + 32
+    # The web app counts with its start need: php-fpm sizes its pool from its limit, so a limit
+    # under the full need gives fewer workers and not a kill (the same rule as light_lib.sh).
+    return 1024 + $needHorizon + (Get-AppFloorMb 4) + 96 + 256 + 480 + 160 + $needScheduler + 128 + 32
 }
 function Get-InstallKind {
     if ($Light) { return 'light' }
@@ -1149,9 +1301,16 @@ if ($updated) {
         $heapMb = [int]($buildMb * 0.7)
         Say ('  ' + (Txt 'S0_1_build' 'Building the interface (memory cap {CAP}m, node heap {HEAP}m)...' @{ CAP = $buildMb; HEAP = $heapMb }))
         $env:MEM_VITE = "${buildMb}m"
-        Invoke-Docker compose run --rm --no-deps -e "NODE_OPTIONS=--max-old-space-size=$heapMb" vite npm run build
-        if ($LASTEXITCODE -ne 0) { throw (Txt 'S0_1_win_build_failed' 'The interface build failed under a {CAP}m cap. Run:  MEM_VITE={CAP}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size={HEAP} vite npm run build' @{ CAP = $buildMb; HEAP = $heapMb }) }
+        # The old interface stays until the new one is complete (docker/vite/build-swap.sh: the
+        # build writes into public/build-next, and only a build that ended with success takes the
+        # place of public/build). A failed build changes nothing in public/build.
+        Invoke-Docker compose run --rm --no-deps -e "NODE_OPTIONS=--max-old-space-size=$heapMb" vite sh docker/vite/build-swap.sh
+        if ($LASTEXITCODE -ne 0) {
+            if (Test-Path 'public/build/manifest.json') { Say ('  ' + (Txt 'S0_1_build_kept' 'The interface that was in use stays in place. The pages keep working with it.')) }
+            throw (Txt 'S0_1_win_build_failed' 'The interface build failed under a {CAP}m cap. Run:  MEM_VITE={CAP}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size={HEAP} vite sh docker/vite/build-swap.sh' @{ CAP = $buildMb; HEAP = $heapMb })
+        }
         Remove-Item -Force -ErrorAction SilentlyContinue public/hot
+        Say ('  ' + (Txt 'S0_1_build_swapped' 'The new interface is in place. The pages kept the old interface until the build was complete.'))
     }
     Invoke-Docker compose restart app horizon scheduler
     Say (Txt 'S0_1_update_applied' 'Update applied.')
@@ -1237,7 +1396,7 @@ function Test-Limits {
     try {
         $caps = ("" + (& docker info --format '{{.MemoryLimit}} {{.SwapLimit}}' 2>$null)).Trim() -split '\s+'
         if ($caps.Count -ge 1 -and $caps[0] -eq 'false') {
-            Say (Txt 'S0_1_limits_no_memory' 'This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. On a Raspberry Pi: add  cgroup_enable=memory  to the one line of /boot/firmware/cmdline.txt and start the box again.')
+            Say (Txt 'S0_1_limits_no_memory' 'This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. To switch it on, run ./get-started.sh on the box and read the lines about the memory control. It works after a restart of the box.')
             return $false
         }
         if ($caps.Count -ge 2 -and $caps[1] -eq 'false') {

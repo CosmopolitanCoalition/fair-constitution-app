@@ -48,7 +48,13 @@
 #                (the whole idle tree: the master, each supervisor and each idle lane, 3 x sups
 #                processes of 64 MB, and 64 MB of shared pages. Voyager 2026-12-16: 18 restarts
 #                at a 1089 MB cap, which was above the old floor of master + 2 x sups x 64.)
-#   app          128                         128
+#   app          465                         1600 on 4 cores and more (465 on 1 core, 930 on 2)
+#                (php-fpm sizes its pool from its limit: a quarter of the limit is the code cache,
+#                96 to 256 MB; 80% of the limit less the code cache is the budget; one worker is
+#                planned with 64 MB. The floor holds the 4 workers the pool starts with. The need
+#                is the limit at which that rule runs the full pool, 16 workers and at most 4 a
+#                core, with the same 64 MB a worker. Voyager 2026-12-16: 128 MB did not hold
+#                under load. The desk set 512 MB by hand; that limit holds 4 workers by this rule.)
 #   etl          96                          96
 #   scheduler    64 + 4 x 64                 64 + 64 x (peak entries with a process of their own + 6)
 #                (the clock: one live tick, no second copy of an entry. The floor is the clock,
@@ -94,6 +100,22 @@ SUPS="$(grep -cE "^        'supervisor-[a-z0-9-]+' => \[" "$REPO/config/horizon.
 PEAK="$(cga_sched_peak "$REPO/routes/console.php")"
 NEED_SCHED=$(( 64 + (PEAK + 6) * 64 ))
 FLOOR_SCHED=$(( 64 + 4 * 64 ))
+
+# The web app, stated here on its own (not read from the script): the smallest limit at which
+# 80% of the limit, less a code cache of a quarter of the limit (96 to 256 MB), holds <workers>
+# workers of <each> MB (64 for the start need and for the need: one worker size). Result in R.
+app_limit_R() { local w=$1 each=${2:-64} l=1 c
+  while :; do c=$(( l / 4 )); (( c < 96 )) && c=96; (( c > 256 )) && c=256
+    (( (l * 80 / 100 - c) >= w * each )) && break; l=$(( l + 1 )); done
+  R=$l; }
+app_limit_R 4 64; APP_FLOOR=$R
+declare -A APP_NEED_BY_CORES=()
+app_need_R() { local cores=$1 w
+  if [[ -z "${APP_NEED_BY_CORES[$cores]:-}" ]]; then
+    w=$(( cores * 4 )); (( w > 16 )) && w=16; (( w < 4 )) && w=4
+    app_limit_R "$w" 64; (( R < APP_FLOOR )) && R=$APP_FLOOR; APP_NEED_BY_CORES[$cores]=$R
+  fi
+  R=${APP_NEED_BY_CORES[$cores]}; }
 
 # Pure arithmetic, result in R (no subshell: a fork costs ~40 ms under Git Bash on Windows).
 fleet_R() { local aw=$1 d l p
@@ -156,13 +178,14 @@ throttle() { while (( $(jobs -rp | wc -l) >= JOBS )); do wait -n 2>/dev/null || 
 val() { grep -E "^$2=" "$1/.env" | tail -1 | cut -d= -f2 | tr -d 'mMbB'; }
 
 # floors_R / needs_R <host_mb> <family> <pg_need>: the sums the box's services hold.
-sums() { # host_mb family pg_need -> SUM_FLOOR SUM_NEED MASTER NEED_HZ FLOOR_HZ
+sums() { # host_mb family pg_need [ncpu] -> SUM_FLOOR SUM_NEED MASTER NEED_HZ FLOOR_HZ APP_NEED
   local host_mb=$1 family=$2 pg_need=$3
+  app_need_R "${4:-4}"; APP_NEED=$R
   MASTER=$(clampi $(( host_mb * 16 / 1024 )) 64 256)
   hz_need_R 2 "$MASTER"; NEED_HZ=$R
   FLOOR_HZ=$(( 64 + (1 + SUPS + 2 * SUPS - 1) * 64 ))
-  SUM_FLOOR=$(( 1024 + FLOOR_HZ + 128 + 96 + FLOOR_SCHED + 128 + 240 + 128 + 128 + 32 ))
-  SUM_NEED=$(( pg_need + NEED_HZ + 128 + 96 + NEED_SCHED + 256 + 480 + 160 + 128 + 32 ))
+  SUM_FLOOR=$(( 1024 + FLOOR_HZ + APP_FLOOR + 96 + FLOOR_SCHED + 128 + 240 + 128 + 128 + 32 ))
+  SUM_NEED=$(( pg_need + NEED_HZ + APP_NEED + 96 + NEED_SCHED + 256 + 480 + 160 + 128 + 32 ))
   if [[ "$family" == cloud ]]; then SUM_FLOOR=$(( SUM_FLOOR + 384 )); SUM_NEED=$(( SUM_NEED + 384 )); fi
 }
 # pg_need_for <host_mb> <db_mb>: 1024 + 64 MB a GB on disk, at most half the budget, never under 1024.
@@ -172,13 +195,13 @@ pg_need_for() {
   echo "$n"
 }
 
-# check_caps <tag> <ws> <out> <host_mb> <family> <pg_need> <rc>: laws L1, L2, L3, L5 on one
+# check_caps <tag> <ws> <out> <host_mb> <family> <pg_need> <rc> [ncpu]: laws L1, L2, L3, L5 on one
 # finished run. Sets CAPS (the caps in the order of NAMES) and OKRUN (1 when the run wrote caps).
 NAMES=(postgres horizon app etl scheduler rcache rqueue matrix mas nginx)
 check_caps() {
-  local tag=$1 ws=$2 out=$3 host_mb=$4 family=$5 pg_need=$6 rc=$7 budget sum=0 i
+  local tag=$1 ws=$2 out=$3 host_mb=$4 family=$5 pg_need=$6 rc=$7 ncpu=${8:-4} budget sum=0 i
   budget=$(( host_mb * 80 / 100 ))
-  sums "$host_mb" "$family" "$pg_need"
+  sums "$host_mb" "$family" "$pg_need" "$ncpu"
   OKRUN=0; CAPS=()
   if (( SUM_FLOOR > budget )); then
     [[ "$rc" != 0 ]] && ok || breach "$tag: L5 floors ${SUM_FLOOR}m do not fit ${budget}m, yet the run exited 0"
@@ -192,8 +215,8 @@ check_caps() {
   CAPS=("$(val "$ws" POSTGRES_MEM_LIMIT)" "$(val "$ws" MEM_HORIZON)" "$(val "$ws" MEM_APP)" "$(val "$ws" ETL_MEM_LIMIT)" \
         "$(val "$ws" MEM_SCHEDULER)" "$(val "$ws" MEM_REDIS_CACHE)" "$(val "$ws" MEM_REDIS_QUEUE)" "$(val "$ws" MEM_MATRIX)" \
         "$(val "$ws" MEM_MAS)" "$(val "$ws" MEM_NGINX)")
-  local floors=(1024 "$FLOOR_HZ" 128 96 "$FLOOR_SCHED" 128 240 128 128 32)
-  local needs=("$pg_need" "$NEED_HZ" 128 96 "$NEED_SCHED" 256 480 160 128 32)
+  local floors=(1024 "$FLOOR_HZ" "$APP_FLOOR" 96 "$FLOOR_SCHED" 128 240 128 128 32)
+  local needs=("$pg_need" "$NEED_HZ" "$APP_NEED" 96 "$NEED_SCHED" 256 480 160 128 32)
   if [[ "$family" == cloud ]]; then
     CAPS+=("$(val "$ws" MEM_LIVEKIT)" "$(val "$ws" MEM_EDGE)"); floors+=(256 128); needs+=(256 128)
   fi
@@ -237,7 +260,7 @@ for family in cloud lan; do
     for spec in $SIZES; do
       IFS=: read -r name host_mb ncpu <<<"$spec"
       ws="$ROOT/A-$family-$profile-$name"; tag="$family/$name/$profile"
-      check_caps "$tag" "$ws" "$ws/out.1" "$host_mb" "$family" 1024 "$(cat "$ws/rc.1")"
+      check_caps "$tag" "$ws" "$ws/out.1" "$host_mb" "$family" 1024 "$(cat "$ws/rc.1")" "$ncpu"
       if [[ "$OKRUN" != 1 ]]; then
         printf '%-6s %-7s %-8s %7s | %s\n' "$family" "$name" "$profile" "$(( host_mb * 80 / 100 ))" "stopped: the floors do not fit"
         continue

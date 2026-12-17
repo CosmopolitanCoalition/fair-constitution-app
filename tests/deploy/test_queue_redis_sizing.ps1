@@ -6,8 +6,11 @@ Set-Location -LiteralPath $repo
 $parseErrors = $null; $tokens = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'get-started.ps1'), [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
-$fn = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Configure-HostMemory' }, $true)
-. ([scriptblock]::Create($fn.Extent.Text))
+# The sizing function and the pure functions it reads (the web app need, the speech sizes).
+$sizingNames = @('Get-FpmSet', 'Get-FpmWorkersAt', 'Get-FpmLimitMb', 'Get-AppWorkers', 'Get-AppNeedMb', 'Get-AppFloorMb', 'Get-VoiceSizes', 'Configure-HostMemory')
+foreach ($fn in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $sizingNames -contains $node.Name }, $false)) {
+    . ([scriptblock]::Create($fn.Extent.Text))
+}
 function Get-EnvValue($key) { if ($script:settings.ContainsKey($key)) { return [string]$script:settings[$key] }; return '' }
 function Set-EnvValue($key, $value) { $script:settings[$key] = [string]$value }
 function Say($message) { }
