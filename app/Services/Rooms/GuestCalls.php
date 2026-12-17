@@ -25,6 +25,7 @@ use App\Support\GuestCallSession;
 use App\Support\HostCapacity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
@@ -637,10 +638,21 @@ class GuestCalls
     public const READ_LINES = 30;
 
     /**
+     * The most chat reads one seat makes in a minute. The page reads every 5 seconds and once after
+     * each line it sends, so 12 + MESSAGES_PER_MINUTE fit with room to spare. The limit is on the seat,
+     * so guests who share one home or office address do not use up each other's reads.
+     */
+    public const READS_PER_MINUTE = 40;
+
+    /** The cache key that holds back a second report of a failed chat read for five minutes. */
+    private const READ_REPORT_KEY = 'guest-calls:chat-read-reported';
+
+    /**
      * The recent chat lines of the seat's one room, oldest first (W-0784). The same seat check as
      * message(): an admitted seat only, and only the room recorded on the seat. Each line holds a
      * public name, the text, the time and whether this seat sent it. It never holds a call identity
-     * or an account handle.
+     * or an account handle. A guest reads only the lines sent at or after the seat was admitted: the
+     * talk of the room before the guest came stays with the members.
      *
      * @return list<array{id:string,name:?string,body:string,at:?int,guest:bool,mine:bool}>
      */
@@ -648,17 +660,28 @@ class GuestCalls
     {
         abort_unless($seat->isAdmitted(), 403, $this->endLine($seat));
         abort_if($seat->matrix_room_id === null, 410, __('This call has ended.'));
+        $key = 'guest-call-chat-read:'.$seat->getKey();
+        abort_if(RateLimiter::tooManyAttempts($key, self::READS_PER_MINUTE), 429, __('Too many tries. Wait a few minutes.'));
+        RateLimiter::hit($key, 60);
         try {
             $events = (array) (app(MatrixClientService::class)->getMessages((string) $seat->matrix_room_id, 'b', null, self::READ_LINES)['chunk'] ?? []);
         } catch (Throwable $e) {
-            report($e);
+            // One report each five minutes: every guest page reads each 5 seconds while the chat server is down.
+            if (rescue(fn () => Cache::add(self::READ_REPORT_KEY, 1, now()->addMinutes(5)), true, false)) {
+                report($e);
+            }
             abort(503, __('The chat cannot be read now. Try again soon.'));
         }
 
+        // The chat server stamps each line in milliseconds. A line with no stamp is not shown.
+        $since = $seat->admitted_at !== null ? $seat->admitted_at->getTimestampMs() : PHP_INT_MAX;
         $lines = [];
         foreach (array_reverse(array_slice($events, 0, self::READ_LINES)) as $event) {
             $content = is_array($event['content'] ?? null) ? $event['content'] : [];
             if (($event['type'] ?? '') !== 'm.room.message' || ! in_array($content['msgtype'] ?? '', ['m.text', 'm.notice', 'm.emote'], true)) {
+                continue;
+            }
+            if (! isset($event['origin_server_ts']) || (int) $event['origin_server_ts'] < $since) {
                 continue;
             }
             $body = (string) ($content['body'] ?? '');
@@ -905,8 +928,10 @@ class GuestCalls
     /**
      * Lowers the seat's hand and takes the guest out of the call server. A call server error is
      * reported, never thrown: the seat goes on the retry list for the next sweep, and false comes back.
+     * With $ask false the call server is known to be down: the seat goes on the retry list at once,
+     * with no call to the server, and false comes back.
      */
-    private function release(GuestCallSeat $seat): bool
+    private function release(GuestCallSeat $seat, bool $ask = true): bool
     {
         $ref = $this->room($seat->room_kind, (string) $seat->room_entity_id);
         $key = $ref !== null ? $this->floorKey($ref) : null;
@@ -916,6 +941,11 @@ class GuestCalls
         // A box with no call server set up has nobody in a call to take out.
         if ($seat->matrix_room_id === null || ! self::callServerSetUp()) {
             return true;
+        }
+        if (! $ask) {
+            self::owePullOut((string) $seat->matrix_room_id, $seat->identity);
+
+            return false;
         }
         try {
             app(LiveKitRoomAdmin::class)->removeParticipant((string) $seat->matrix_room_id, $seat->identity);
@@ -941,23 +971,54 @@ class GuestCalls
     /** The most entries on the retry list. The oldest entry goes first when the list is full. */
     public const PULL_OUT_MAX = 500;
 
+    /** How long the retry list lives after its last write, in days. Each write and each failed retry renews it. */
+    public const PULL_OUT_DAYS = 7;
+
+    /**
+     * Changes the retry list under a short cache lock, so a host removal and the sweep never write
+     * over each other. A cache store with no lock, or a lock wait that runs out, still makes the
+     * change: a lost entry costs less than a lost removal record.
+     *
+     * @param  callable(array<string, string>): (array<string, string>|null)  $change  null means no write
+     */
+    private static function changeOwed(callable $change): void
+    {
+        rescue(function () use ($change) {
+            $apply = function () use ($change) {
+                $owed = (array) Cache::get(self::PULL_OUT_KEY, []);
+                $next = $change($owed);
+                if ($next !== null) {
+                    Cache::put(self::PULL_OUT_KEY, $next, now()->addDays(self::PULL_OUT_DAYS));
+                }
+            };
+            if (! Cache::getStore() instanceof \Illuminate\Contracts\Cache\LockProvider) {
+                $apply();
+
+                return;
+            }
+            try {
+                Cache::lock(self::PULL_OUT_KEY.':lock', 5)->block(3, $apply);
+            } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+                $apply();
+            }
+        }, null, false);
+    }
+
     /** Puts one guest on the retry list: the call server did not answer when the seat ended. */
     private static function owePullOut(string $room, string $identity): void
     {
-        rescue(function () use ($room, $identity) {
-            $owed = (array) \Illuminate\Support\Facades\Cache::get(self::PULL_OUT_KEY, []);
+        self::changeOwed(function (array $owed) use ($room, $identity) {
+            unset($owed[$identity]); // a new entry goes to the end, so the oldest entry goes first
             $owed[$identity] = $room;
-            if (count($owed) > self::PULL_OUT_MAX) {
-                $owed = array_slice($owed, -self::PULL_OUT_MAX, null, true);
-            }
-            \Illuminate\Support\Facades\Cache::put(self::PULL_OUT_KEY, $owed, now()->addDay());
-        }, null, false);
+
+            return count($owed) > self::PULL_OUT_MAX ? array_slice($owed, -self::PULL_OUT_MAX, null, true) : $owed;
+        });
     }
 
     /** @return array<string, string> identity => call room, the guests the call server still owes a removal */
     public static function owedPullOuts(): array
     {
-        return (array) rescue(fn () => \Illuminate\Support\Facades\Cache::get(self::PULL_OUT_KEY, []), [], false);
+        return (array) rescue(fn () => Cache::get(self::PULL_OUT_KEY, []), [], false);
     }
 
     /**
@@ -985,6 +1046,8 @@ class GuestCalls
                 app(LiveKitRoomAdmin::class)->removeParticipant((string) $room, (string) $identity);
             } catch (Throwable $e) {
                 report($e);
+                // Renew the list's life: a call server that stays down never loses the owed removals.
+                self::changeOwed(fn (array $now) => $now === [] ? null : $now);
 
                 return false;
             }
@@ -997,13 +1060,14 @@ class GuestCalls
     /** Takes one guest off the retry list. Read again before the write: an end that failed meanwhile stays on it. */
     private static function forgetPullOut(string $identity): void
     {
-        rescue(function () use ($identity) {
-            $owed = self::owedPullOuts();
-            if (array_key_exists($identity, $owed)) {
-                unset($owed[$identity]);
-                \Illuminate\Support\Facades\Cache::put(self::PULL_OUT_KEY, $owed, now()->addDay());
+        self::changeOwed(function (array $owed) use ($identity) {
+            if (! array_key_exists($identity, $owed)) {
+                return null;
             }
-        }, null, false);
+            unset($owed[$identity]);
+
+            return $owed;
+        });
     }
 
     /** The longest one sweep run works, in seconds, before it stops and leaves the rest to the next run. */
@@ -1017,10 +1081,10 @@ class GuestCalls
      * removes them: each seat that ends here then has its hand lowered and is taken out of the call
      * server, the same as Remove. The record comes first; a call server error never undoes it.
      *
-     * When the call server does not answer, the run stops at once. The seat that met the error goes
-     * on the retry list; the seats after it stay as they are, and the next run takes them. So a down
-     * call server costs one wait per run, not one wait per seat. Each run first asks again for the
-     * owed removals of earlier runs.
+     * When the call server does not answer, the run asks it nothing more. It still ends every stale
+     * seat in the record, and each of those guests goes on the retry list. So a down call server
+     * costs one wait per run, not one wait per seat, and no stale seat stays live. Each run first asks
+     * again for the owed removals of earlier runs.
      */
     public function sweep(int $batch = 500, int $maxBatches = 20, int $seconds = self::SWEEP_SECONDS): int
     {
@@ -1028,9 +1092,8 @@ class GuestCalls
             return 0;
         }
         $deadline = microtime(true) + max(1, $seconds);
-        if (! $this->payOwedPullOuts($deadline)) {
-            return 0;
-        }
+        // False when the call server did not answer or the time ran out: ask it nothing more this run.
+        $ask = $this->payOwedPullOuts($deadline);
         $total = 0;
         for ($i = 0; $i < $maxBatches; $i++) {
             $stale = GuestCallSeat::query()->whereIn('status', GuestCallSeat::LIVE)
@@ -1045,7 +1108,7 @@ class GuestCalls
                 break;
             }
             foreach ($stale as $seat) {
-                if (microtime(true) >= $deadline) {
+                if ($ask && microtime(true) >= $deadline) {
                     return $total;
                 }
                 // Guarded on the live status: a seat a host ended in the meantime keeps that end.
@@ -1055,8 +1118,8 @@ class GuestCalls
                     continue;
                 }
                 $total++;
-                if (! $this->release($seat)) {
-                    return $total; // the call server did not answer: the next run goes on
+                if (! $this->release($seat, $ask)) {
+                    $ask = false; // the call server did not answer: the rest go on the retry list
                 }
             }
             if ($stale->count() < $batch) {
