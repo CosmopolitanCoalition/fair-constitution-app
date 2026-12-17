@@ -489,7 +489,16 @@ print_memory_table() {
     kept_all)  say "      $(txt S0_1_mem_floor_kept "This computer is small for the full install it runs. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. This box was sized and started before, so it keeps running. Each part gets a share of the budget in proportion to its start need. A part can stop under load and start again. A computer with at least {MIN} MB holds every part." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")" ;;
     order)
       s=""; for i in $mem_served; do s="${s:+$s, }$(mem_svc_label "$i")"; done
-      say "      $(txt S0_1_mem_order "The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. The other parts share what is left. A computer with {MIN} MB holds every need." '{NEED}' "$sum_need" '{ORDER}' "${s:--}" '{MIN}' "$(( sum_need * 100 / budget_pct + 1 ))")" ;;
+      if [ -n "$s" ]; then
+        say "      $(txt S0_1_mem_order "The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. A computer with {MIN} MB holds every need." '{NEED}' "$sum_need" '{ORDER}' "$s" '{MIN}' "$(( sum_need * 100 / budget_pct + 1 ))")"
+      else
+        say "      $(txt S0_1_mem_order_none "The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. A computer with {MIN} MB holds every need." '{NEED}' "$sum_need" '{MIN}' "$(( sum_need * 100 / budget_pct + 1 ))")"
+      fi
+      if [ -n "${mem_rest:-}" ]; then
+        say "      $(txt S0_1_mem_order_rest "The part {PART} is next in the order. It gets all that is left: {CAP} MB of its need of {PNEED} MB. The parts after it get what they need to start." '{PART}' "$(mem_svc_label "$mem_rest")" '{CAP}' "${A_CAP[mem_rest_i]}" '{PNEED}' "${A_NEED[mem_rest_i]}")"
+      else
+        say "      $(txt S0_1_mem_order_floors "The other parts get what they need to start.")"
+      fi ;;
   esac
   print_voice_memory
 }
@@ -753,9 +762,10 @@ configure_host_memory() {
   #                                      profile's ratios hold above the needs.
   #   floors fit, needs do not        -> every service gets its FLOOR; then the needs are met
   #                                      in the order of the box's work (CGA_MEM_ORDER; on a
-  #                                      serving box the database first) while they fit, and
-  #                                      the services left share the rest in proportion to
-  #                                      what each still lacks. The table says so.
+  #                                      serving box the database first) while they fit. The
+  #                                      first service whose need does not fit gets all that
+  #                                      is left; the services after it keep their floors.
+  #                                      The table says so.
   #   the floors do not fit           -> no cap is written and nothing starts; the script
   #                                      says so in plain words and names the smallest host.
   #                                      A light box that asks for the full install is checked
@@ -963,22 +973,25 @@ VOICE_EOF
       mem_regime=order
       left=$(( budget_mb - sum_floor ))
       i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=${A_FLOOR[i]}; i=$(( i + 1 )); done
-      mem_served=""; rest=""; rest_gap=0
+      # Strictly in the order of the box's work (Voyager 2026-12-17): a part whose gap fits gets
+      # its full need. The FIRST part whose gap does not fit gets all that is left (its floor plus
+      # the rest), and the parts after it keep their floors. A shared rest would take memory
+      # from the first part in the order to give it to the parts after it.
+      mem_served=""; mem_rest=""; mem_rest_i=""; done_order=0
       for s in $mem_order; do
+        [ "$done_order" = "1" ] && break
         i=0; while [ "$i" -lt "${#A_VAR[@]}" ] && [ "${A_SVC[i]}" != "$s" ]; do i=$(( i + 1 )); done
         [ "$i" -lt "${#A_VAR[@]}" ] || continue
         gap=$(( A_NEED[i] - A_FLOOR[i] ))
-        if [ -z "$rest" ] && [ "$gap" -le "$left" ]; then
+        if [ "$gap" -le "$left" ]; then
           A_CAP[i]=${A_NEED[i]}; left=$(( left - gap )); mem_served="$mem_served $s"
         else
-          rest="$rest $i"; rest_gap=$(( rest_gap + gap ))
+          if [ "$left" -gt 0 ]; then
+            A_CAP[i]=$(( A_FLOOR[i] + left )); left=0; mem_rest="$s"; mem_rest_i="$i"
+          fi
+          done_order=1
         fi
       done
-      if [ "$rest_gap" -gt 0 ]; then
-        for i in $rest; do
-          A_CAP[i]=$(( A_FLOOR[i] + (A_NEED[i] - A_FLOOR[i]) * left / rest_gap ))
-        done
-      fi
     elif [ "${MEM_DRY:-0}" != "1" ] && [ -n "$(get_env DERIVED_HOST_MB)" ]; then
       # An installed full box that an earlier run sized and started (the ledger names its host).
       # It keeps running, so its later runs reach the database update. The budget cannot hold

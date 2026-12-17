@@ -662,7 +662,8 @@ function Configure-HostMemory {
     # holds to start), a NEED (what it holds at its busiest) and a WANT (the profile share, never
     # below the need). Wants fit: every service gets its want. Needs fit: need plus one shared
     # factor of the rest. Floors fit: every floor, then the needs in the order of the box's work
-    # (CGA_MEM_ORDER) while they fit, and the rest shared by what each still lacks. Floors do not
+    # (CGA_MEM_ORDER) while they fit; the first service whose need does not fit gets all that is
+    # left, and the services after it keep their floors. Floors do not
     # fit: no memory limit is written and the script stops in plain words.
     $hzSups = (Select-String -Path 'config/horizon.php' -Pattern "^        'supervisor-[a-z0-9-]+' => \[" -ErrorAction SilentlyContinue | Measure-Object).Count
     if ($hzSups -lt 1) { $hzSups = 6 }
@@ -826,19 +827,31 @@ function Configure-HostMemory {
         } elseif ($sumFloor -le $budgetMb) {
             $left = $budgetMb - $sumFloor
             foreach ($c in $svc) { if ($c.claim) { $caps[$c.name] = $c.floor } }
-            $served = @(); $rest = @(); $restGap = 0
+            # Strictly in the order of the box's work (Voyager 2026-12-17; mirrors get-started.sh):
+            # a part whose gap fits gets its full need. The FIRST part whose gap does not fit gets
+            # all that is left, and the parts after it keep their floors.
+            $served = @(); $restPart = $null
             foreach ($s in $order) {
                 $c = $svc | Where-Object { $_.claim -and $_.svc -eq $s } | Select-Object -First 1
                 if (-not $c) { continue }
                 $gap = $c.need - $c.floor
-                if ($rest.Count -eq 0 -and $gap -le $left) { $caps[$c.name] = $c.need; $left -= $gap; $served += $s }
-                else { $rest += $c; $restGap += $gap }
+                if ($gap -le $left) { $caps[$c.name] = $c.need; $left -= $gap; $served += $s }
+                else {
+                    if ($left -gt 0) { $caps[$c.name] = $c.floor + $left; $left = 0; $restPart = $c }
+                    break
+                }
             }
-            if ($restGap -gt 0) {
-                foreach ($c in $rest) { $caps[$c.name] = $c.floor + [int][math]::Floor(($c.need - $c.floor) * $left / [double]$restGap) }
+            $servedText = (@($served | ForEach-Object { Get-SvcLabel $_ }) -join ', ')
+            if ($servedText -ne '') {
+                Say ("      " + (Txt 'S0_1_mem_order' 'The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. A computer with {MIN} MB holds every need.' @{ NEED = $sumNeed; ORDER = $servedText; MIN = $minHost }))
+            } else {
+                Say ("      " + (Txt 'S0_1_mem_order_none' 'The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. A computer with {MIN} MB holds every need.' @{ NEED = $sumNeed; MIN = $minHost }))
             }
-            $servedText = (@($served | ForEach-Object { Get-SvcLabel $_ }) -join ', '); if ($servedText -eq '') { $servedText = '-' }
-            Say ("      " + (Txt 'S0_1_mem_order' 'The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. The other parts share what is left. A computer with {MIN} MB holds every need.' @{ NEED = $sumNeed; ORDER = $servedText; MIN = $minHost }))
+            if ($restPart) {
+                Say ("      " + (Txt 'S0_1_mem_order_rest' 'The part {PART} is next in the order. It gets all that is left: {CAP} MB of its need of {PNEED} MB. The parts after it get what they need to start.' @{ PART = (Get-SvcLabel $restPart.svc); CAP = $caps[$restPart.name]; PNEED = $restPart.need }))
+            } else {
+                Say ("      " + (Txt 'S0_1_mem_order_floors' 'The other parts get what they need to start.'))
+            }
         } elseif ((Get-EnvValue 'DERIVED_HOST_MB') -ne '') {
             # An installed full box that an earlier run sized and started (the ledger names its host).
             # It keeps running. The budget cannot hold every floor, so the script chooses, in the
