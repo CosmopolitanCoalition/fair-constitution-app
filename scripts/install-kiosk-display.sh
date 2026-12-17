@@ -31,7 +31,13 @@
 # used as it is: its shell and its password are not changed.
 #
 # No address is built in. Every value comes from the settings file. The script is safe to run
-# again: it writes the same files and makes the account only when it is absent.
+# again, and every install runs it: a file is written only when its text changes, the account is made
+# only when it is absent, and a screen that runs with no changed file is not started again. When the
+# screen does not run, it is started, except when this install runs on tty1 or a person is signed in
+# there: then it starts at the next start of the box. When a file changed, the screen is started again. A screen that
+# was started is checked again after the start window of systemd (KIOSK_SETTLE_SECONDS sets the wait),
+# and a screen that does not stay up is named with the last lines of its journal.
+#   KIOSK_FS_ROOT   every path under this folder, with the system commands still run (for the tests)
 set -eu
 
 ETC_DIR=/etc/statecraft-kiosk
@@ -48,6 +54,40 @@ POLICY_DIRS="/etc/chromium/policies/managed /etc/chromium-browser/policies/manag
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'install-kiosk-display: %s\n' "$*" >&2; exit 1; }
+# txt KEY "fallback" [{NAME} value ...]: the line KEY of scripts/install/setup_text.env, or the fallback.
+TEXT_FILE="$(cd "$(dirname "$0")" && pwd)/install/setup_text.env"
+fill_in() {
+  _fi_rest="$1"; _fi_out=""
+  while :; do
+    case "$_fi_rest" in *"$2"*) ;; *) break ;; esac
+    _fi_out="$_fi_out${_fi_rest%%"$2"*}$3"
+    _fi_rest="${_fi_rest#*"$2"}"
+  done
+  printf '%s' "$_fi_out$_fi_rest"
+}
+txt() {
+  _tx_text="$2"
+  if [ -f "$TEXT_FILE" ]; then
+    _tx_line=$(grep -m1 -E "^$1=" "$TEXT_FILE" 2>/dev/null | tr -d '\r' || true)
+    [ -z "$_tx_line" ] || _tx_text="${_tx_line#*=}"
+  fi
+  shift 2
+  while [ $# -ge 2 ]; do _tx_text=$(fill_in "$_tx_text" "$1" "$2"); shift 2; done
+  printf '%s' "$_tx_text"
+}
+# put_file DEST MODE < text: writes DEST only when its text differs, and lists it in CHANGED.
+CHANGED=""
+put_file() {
+  _pf_new="$1.statecraft-new"
+  cat > "$_pf_new"
+  if [ -f "$1" ] && cmp -s "$_pf_new" "$1"; then
+    rm -f "$_pf_new"
+  else
+    mv -f "$_pf_new" "$1"
+    CHANGED="$CHANGED $1"
+  fi
+  chmod "$2" "$1"
+}
 NOT_DONE=""
 not_done() { NOT_DONE="$NOT_DONE
   - $*"; }
@@ -62,7 +102,7 @@ while [ $# -gt 0 ]; do
     --remove) mode=remove ;;
     --stage) [ $# -ge 2 ] || fail "--stage needs a folder"; stage="$2"; shift ;;
     --yes) yes_mode=1 ;;
-    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) fail "unknown option $1" ;;
     *) source_conf="$1" ;;
   esac
@@ -71,6 +111,8 @@ done
 
 # With --stage every path sits under the given folder and no system command runs.
 root="${stage%/}"
+[ -n "$stage" ] || root="${KIOSK_FS_ROOT:-}"
+root="${root%/}"
 [ -n "$stage" ] || [ "$(id -u)" = 0 ] || fail "run this script as root (sudo), or use --stage DIR to only write the files"
 
 if [ "$mode" = remove ]; then
@@ -111,7 +153,9 @@ if [ ! -r "$source_conf" ] && [ "$yes_mode" = 1 ] && [ "$source_conf" = "$conf" 
   [ -r "$example" ] || fail "the example settings file $example is absent. Run this script from the code folder."
   d_url=$(derive_node_url); d_user=$(derive_user)
   mkdir -p "$root$ETC_DIR"
-  awk -v u="$d_url" -v k="$d_user" '/^KIOSK_USER=/ {print "KIOSK_USER=" k; next} {print} /^# NODE_URL=/ {print "NODE_URL=" u}' "$example" > "$conf"
+  awk -v u="$d_url" -v k="$d_user" '/^KIOSK_USER=/ {print "KIOSK_USER=" k; next} {print} /^# NODE_URL=/ {print "NODE_URL=" u}' "$example" > "$conf.statecraft-gen"
+  put_file "$conf" 644 < "$conf.statecraft-gen"
+  rm -f "$conf.statecraft-gen"
   say "Settings written from this box: NODE_URL=$d_url, KIOSK_USER=$d_user"
 fi
 [ -r "$source_conf" ] || fail "no settings file at $source_conf. Copy scripts/kiosk-display.conf.example, set NODE_URL, and give the copy to this script. Or run it with KIOSK_YES=1 to write the settings from this box."
@@ -144,7 +188,7 @@ printf '%s' "$kiosk_user" | grep -Eq '^[a-z_][a-z0-9_-]{0,30}$' || fail "KIOSK_U
 # 1. The settings file in its fixed place.
 mkdir -p "$root$ETC_DIR"
 if [ "$source_conf" != "$conf" ]; then
-  cp "$source_conf" "$conf"
+  put_file "$conf" 644 < "$source_conf"
 fi
 chmod 644 "$conf"
 say "Settings: $conf"
@@ -208,18 +252,21 @@ if [ -z "$stage" ]; then
   fi
   home_dir=$(getent passwd "$kiosk_user" | cut -d: -f6)
   if [ -n "$home_dir" ] && [ -d "$home_dir" ] && [ "$home_dir" != / ]; then chmod 700 "$home_dir"; fi
+  # A group is added only when the account is not in it. A new group counts as a change, because
+  # the screen gets it only when it starts again.
+  groups_now=" $(id -nG "$kiosk_user" 2>/dev/null || true) "
   for g in video input render audio; do
-    if getent group "$g" >/dev/null 2>&1; then usermod -aG "$g" "$kiosk_user"; fi
+    case "$groups_now" in *" $g "*) continue ;; esac
+    if getent group "$g" >/dev/null 2>&1; then usermod -aG "$g" "$kiosk_user"; CHANGED="$CHANGED group:$g"; fi
   done
 fi
 
 # 4. The start program. It reads the settings file at every start.
 [ -r "$APP_DIR/kiosk/screen-wait.sh" ] || fail "kiosk/screen-wait.sh is absent in $APP_DIR. Run this script from the code folder."
 mkdir -p "$root$(dirname "$LIB")"
-cp "$APP_DIR/kiosk/screen-wait.sh" "$root$LIB"
-chmod 644 "$root$LIB"
+put_file "$root$LIB" 644 < "$APP_DIR/kiosk/screen-wait.sh"
 mkdir -p "$root$(dirname "$LAUNCHER")"
-cat > "$root$LAUNCHER" <<'LAUNCH'
+put_file "$root$LAUNCHER" 755 <<'LAUNCH'
 #!/bin/sh
 # Opens the node in a full-screen browser. Written by scripts/install-kiosk-display.sh.
 # The address is <NODE_URL>/pair every time. A box that is not paired gets a code there.
@@ -262,7 +309,6 @@ screen_browser() {
 }
 screen_supervise "$url/pair"
 LAUNCH
-chmod 755 "$root$LAUNCHER"
 say "Start program: $root$LAUNCHER (with $root$LIB)"
 
 # 4b. Lane sec-box (W-0659): the browser rules. They turn off the developer tools, the print
@@ -272,7 +318,7 @@ say "Start program: $root$LAUNCHER (with $root$LIB)"
 for d in $POLICY_DIRS; do
   if [ "$lock_browser" = yes ]; then
     mkdir -p "$root$d"
-    cat > "$root$d/$POLICY_NAME" <<'POLICY'
+    put_file "$root$d/$POLICY_NAME" 644 <<'POLICY'
 {
   "DeveloperToolsAvailability": 2,
   "PrintingEnabled": false,
@@ -290,27 +336,26 @@ for d in $POLICY_DIRS; do
   "URLBlocklist": ["file://*", "view-source:*", "chrome://*", "chrome-untrusted://*", "devtools://*", "chrome-extension://*", "javascript://*", "mailto:*", "tel:*", "sms:*", "ssh:*", "ftp://*"]
 }
 POLICY
-    chmod 644 "$root$d/$POLICY_NAME"
-  else
+  elif [ -e "$root$d/$POLICY_NAME" ]; then
     rm -f "$root$d/$POLICY_NAME"
+    CHANGED="$CHANGED $root$d/$POLICY_NAME"
   fi
 done
 if [ "$lock_browser" = yes ]; then say "Browser rules: $POLICY_NAME in each browser policy folder"; else say "Browser rules: off (LOCK_BROWSER=no)"; fi
 
 # 5. The sign-in rules of the display session, and the service that owns the first screen.
 mkdir -p "$root$(dirname "$PAM")" "$root$(dirname "$UNIT")"
-cat > "$root$PAM" <<'PAMFILE'
+put_file "$root$PAM" 644 <<'PAMFILE'
 # Session of the Statecraft full-screen display. Written by scripts/install-kiosk-display.sh.
 auth     required pam_permit.so
 account  required pam_unix.so
 session  required pam_unix.so
 session  required pam_systemd.so
 PAMFILE
-chmod 644 "$root$PAM"
 
 cage_bin=/usr/bin/cage
 if [ -z "$stage" ]; then cage_bin=$(command -v cage); fi
-cat > "$root$UNIT" <<UNITFILE
+put_file "$root$UNIT" 644 <<UNITFILE
 # Statecraft full-screen display. Written by scripts/install-kiosk-display.sh.
 [Unit]
 Description=Statecraft full-screen display
@@ -338,7 +383,6 @@ UtmpMode=user
 [Install]
 WantedBy=graphical.target
 UNITFILE
-chmod 644 "$root$UNIT"
 say "Service: $root$UNIT"
 
 if [ -n "$stage" ]; then
@@ -346,23 +390,102 @@ if [ -n "$stage" ]; then
   exit 0
 fi
 
-# 6. Switch the service on. It starts at the next start of the box.
-systemctl daemon-reload
-systemctl enable statecraft-kiosk.service >/dev/null
-systemctl set-default graphical.target >/dev/null
+# 6. Switch the service on, and run it. A screen that runs with no changed file is left as it is.
+if [ -n "$CHANGED" ]; then say "$(txt S0_1_kiosk_changed "Changed:{FILES}" '{FILES}' "$CHANGED")"
+else say "$(txt S0_1_kiosk_no_change "The screen files did not change.")"
+fi
+case " $CHANGED " in *" $root$UNIT "*) systemctl daemon-reload ;; esac
+systemctl is-enabled --quiet statecraft-kiosk.service 2>/dev/null || systemctl enable statecraft-kiosk.service >/dev/null
+[ "$(systemctl get-default 2>/dev/null || true)" = graphical.target ] || systemctl set-default graphical.target >/dev/null
+dm_on=0
 if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
   if [ "$replace_dm" = yes ]; then
     systemctl disable display-manager.service >/dev/null 2>&1 || true
     say "The desktop login screen is switched off from the next start."
   else
+    dm_on=1
     say "This box has a desktop login screen. It can take the screen from the display."
     say "Set REPLACE_DISPLAY_MANAGER=yes in $conf and run this script again to switch it off."
     not_done "the desktop login screen stays on, so it can take the screen. Set REPLACE_DISPLAY_MANAGER=yes in $conf and run this script again."
   fi
 fi
+# A desktop login screen that runs now holds the first screen until the box starts again.
+if systemctl is-active --quiet display-manager.service 2>/dev/null; then dm_on=1; fi
+# The screen takes the first screen (Conflicts=getty@tty1, TTYVHangup=yes). Starting it stops the
+# login there and hangs up its terminal. So it is not started when this install, or any process
+# above it, runs on tty1 (the tty_nr field of /proc/PID/stat is 1025: major 4, minor 1), or when
+# a person is signed in on tty1. It then starts at the next start of the box.
+#   KIOSK_PROC_ROOT   the /proc folder (for the tests)
+tty1_in_use() {
+  _tp_proc="${KIOSK_PROC_ROOT:-/proc}"
+  # The walk starts at the reading program (self) and goes up through this script to PID 1.
+  _tp_pid=self
+  while [ -n "$_tp_pid" ] && [ "$_tp_pid" != 0 ]; do
+    _tp_stat=$(cat "$_tp_proc/$_tp_pid/stat" 2>/dev/null) || break
+    # The fields after the name: state ppid pgrp session tty_nr. The name can hold a space or a ")".
+    # shellcheck disable=SC2086
+    set -- ${_tp_stat##*) }
+    [ "${5:-}" != 1025 ] || return 0
+    [ "${2:-0}" != "$_tp_pid" ] || break
+    _tp_pid="${2:-0}"
+  done
+  who 2>/dev/null | awk '$2 == "tty1" { f = 1 } END { exit !f }'
+}
+started=0
+if [ "$dm_on" = 1 ]; then
+  say "Restart the box to start the screen."
+elif ! systemctl is-active --quiet statecraft-kiosk.service && tty1_in_use; then
+  say "$(txt S0_1_kiosk_tty1 "This install runs on the first screen (tty1), or a person is signed in there. The screen is not started now, so that session stays open.")"
+  say "$(txt S0_1_kiosk_tty1_how "The screen starts at the next start of the box. To start it now, run from another session: sudo systemctl start statecraft-kiosk")"
+elif ! systemctl is-active --quiet statecraft-kiosk.service; then
+  r0=$(systemctl show -p NRestarts --value statecraft-kiosk.service 2>/dev/null || true)
+  if systemctl start statecraft-kiosk.service; then say "$(txt S0_1_kiosk_started "The screen did not run. It is started now.")"; started=1
+  else not_done "the screen could not be started. Run: sudo systemctl start statecraft-kiosk"
+  fi
+elif [ -n "$CHANGED" ]; then
+  r0=$(systemctl show -p NRestarts --value statecraft-kiosk.service 2>/dev/null || true)
+  if systemctl restart statecraft-kiosk.service; then say "$(txt S0_1_kiosk_restarted "A screen file changed, so the screen is started again.")"; started=1
+  else not_done "the screen could not be started again. Run: sudo systemctl restart statecraft-kiosk"
+  fi
+else
+  say "$(txt S0_1_kiosk_runs "The screen runs. It is not started again.")"
+fi
+# A started screen is checked again after the window in which systemd counts its starts
+# (StartLimitIntervalUSec; systemd's default DefaultStartLimitIntervalSec is 10 s).
+if [ "$started" = 1 ]; then
+  w="${KIOSK_SETTLE_SECONDS:-}"
+  case "$w" in ''|*[!0-9]*)
+    w=$(systemctl show -p StartLimitIntervalUSec --value statecraft-kiosk.service 2>/dev/null | awk '{
+      t = 0; ok = 1
+      for (i = 1; i <= NF; i++) {
+        v = $i; m = 0
+        if (v ~ /^[0-9.]+us$/) m = 0.000001; else if (v ~ /^[0-9.]+ms$/) m = 0.001
+        else if (v ~ /^[0-9.]+min$/) m = 60; else if (v ~ /^[0-9.]+h$/) m = 3600
+        else if (v ~ /^[0-9.]+s$/) m = 1
+        if (!m) { ok = 0; break }
+        sub(/[a-z]+$/, "", v); t += v * m
+      }
+      if (ok && t > 0) printf "%d\n", (t == int(t)) ? t : int(t) + 1
+    }')
+    [ -n "$w" ] || w=10 ;;
+  esac
+  say "$(txt S0_1_kiosk_settle "Checking that the screen stays up ({SECONDS} seconds)..." '{SECONDS}' "$w")"
+  i=0
+  while [ "$i" -lt "$w" ]; do sleep 1; i=$((i + 1)); done
+  r1=$(systemctl show -p NRestarts --value statecraft-kiosk.service 2>/dev/null || true)
+  if systemctl is-active --quiet statecraft-kiosk.service && [ "${r1:-0}" = "${r0:-0}" ]; then
+    say "$(txt S0_1_kiosk_up "The screen runs.")"
+  else
+    say "$(txt S0_1_kiosk_not_up "The screen does not stay up. The last lines of its journal:")"
+    n="${KIOSK_JOURNAL_LINES:-10}"
+    case "$n" in ''|*[!0-9]*) n=10 ;; esac
+    journalctl -u statecraft-kiosk.service -n "$n" --no-pager -o short-iso 2>/dev/null | while IFS= read -r line; do say "  $line"; done || true
+    not_done "$(txt S0_1_kiosk_not_up_short "the screen does not stay up. The lines of its journal are above. Read more: journalctl -u statecraft-kiosk -n 50")"
+  fi
+fi
 
 say ""
-say "Done. Restart the box, or run:  systemctl start statecraft-kiosk"
+say "Done."
 say "The screen shows a short code. Type it on the node under Settings, Apps and devices."
 say "Voice in the room comes from the voice satellite (voice-assistant/README.md). It pairs the same way."
 say "On a box with no desktop, the voice runs on this box: KIOSK_USER is the room account, and"

@@ -52,9 +52,10 @@ for mb in 8192 16384; do
   assert_eq "$mb MB host" "$(CGA_INSTALL_MODE='' cga_install_mode "$mb" 80 6 6)" full
 done
 need=$(cga_full_need_mb 8192 6 6)
-# postgres 1024, queue 128 + 17 x 64 + 384, app 128, etl 96, cache 256, queue store 480,
+# postgres 1024, queue 128 + 17 x 64 + 384, app 465 (the 4 workers php-fpm starts with: 4 x 64 MB
+# and a code cache of 116 MB in 80% of the limit), etl 96, cache 256, queue store 480,
 # matrix 160, clock 64 + 12 x 64, login 128, web server 32.
-assert_eq "the full need of an 8 GB host" "$need" "4736"
+assert_eq "the full need of an 8 GB host" "$need" "5073"
 assert_eq "the bound is the need over the budget" "$(cga_light_bound_mb 8192 80 6 6)" "$(( need * 100 / 80 ))"
 assert_eq "the counts read from the code give the same choice" "$(cd "$REPO" && CGA_INSTALL_MODE='' cga_install_mode 8192 80)" full
 
