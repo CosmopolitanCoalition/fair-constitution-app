@@ -467,11 +467,11 @@ Write-Host "== (9) get-started.ps1 Configure-HostMemory: profile from facts, all
   # (1364 MB: speech to text starts at its largest measured size, 980 MB). 901 MB are left. The
   # full need of the database is 1662 MB above its start need, so it does not fit. The parts are
   # served strictly in the order of the box's work (Voyager 2026-12-17): the database is first,
-  # so it gets all that is left (1024 + 901 = 1925 MB) and the parts after it keep their start
+  # so it gets all that is left (1024 + 773 = 1797 MB) and the parts after it keep their start
   # needs.
   $vw = [int]($script:mset.VOICE_WHISPER_MEM -replace '[^0-9]', ''); $vl = [int]($script:mset.VOICE_LIVE_MEM -replace '[^0-9]', ''); $vp = [int]($script:mset.VOICE_PIPER_MEM -replace '[^0-9]', ''); $ap = [int]($script:mset.MEM_APP -replace '[^0-9]', '')
-  if ($pg -eq 1925 -and $hz -eq $hzFloor -and $ap -eq 465 -and $sc -eq 576) { Pass "9h the database gets all that is left ($pg) and the parts after it keep their start needs" } else { Fail "9h database cap $pg (want 1925), background jobs $hz, web app $ap, clock $sc (want 576)" }
-  if ($script:mout -like '*Each part gets what it needs to start. A computer with*' -and $script:mout -like '*The part database is next in the order. It gets all that is left: 1925 MB of its need of*' -and $script:mout -notlike '*in this order: -*') { Pass "9h the plan names the part that gets the rest and prints no empty list" } else { Fail "9h plan text: $($script:mout)" }
+  if ($pg -eq 1797 -and $hz -eq $hzFloor -and $ap -eq 465 -and $sc -eq 576) { Pass "9h the database gets all that is left ($pg) and the parts after it keep their start needs" } else { Fail "9h database cap $pg (want 1925), background jobs $hz, web app $ap, clock $sc (want 576)" }
+  if ($script:mout -like '*Each part gets what it needs to start. A computer with*' -and $script:mout -like '*The part database is next in the order. It gets all that is left: 1797 MB of its need of*' -and $script:mout -notlike '*in this order: -*') { Pass "9h the plan names the part that gets the rest and prints no empty list" } else { Fail "9h plan text: $($script:mout)" }
   if ($vw -ge 980 -and $vl -ge 256 -and $vp -ge 128) { Pass "9h the speech services are in the plan with their start needs ($vw, $vl, $vp)" } else { Fail "9h speech caps $vw, $vl, $vp" }
   if ($ap -ge 465) { Pass "9h the web app has its start need ($ap >= 465)" } else { Fail "9h web app cap $ap, start need 465" }
   if (((Get-CapSum) + $vw + $vl + $vp) -le [int](7873 * 80 / 100)) { Pass "9h the caps with speech ($((Get-CapSum) + $vw + $vl + $vp)) fit the budget" } else { Fail "9h the caps with speech ($((Get-CapSum) + $vw + $vl + $vp)) exceed the budget" }

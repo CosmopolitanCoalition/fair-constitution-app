@@ -209,11 +209,11 @@ sum=0; for k in $KEYS; do v="$(val "$WS_A" "$k")"; sum=$(( sum + ${v:-0} )); don
 (( sum <= BUDGET )) && pass "Voyager: the plan with speech is $sum MB, inside the budget of $BUDGET MB (the box has 7873 MB)" || fail "Voyager: the plan with speech is $sum MB, over the budget of $BUDGET MB"
 (( $(val "$WS_A" VOICE_WHISPER_MEM) >= 980 )) && pass "Voyager: speech to text holds its largest measured size ($(val "$WS_A" VOICE_WHISPER_MEM) MB >= 980)" || fail "Voyager: speech to text is under its start need: $(val "$WS_A" VOICE_WHISPER_MEM)"
 (( $(val "$WS_A" VOICE_LIVE_MEM) >= 256 )) && pass "Voyager: live speech to text has its start need ($(val "$WS_A" VOICE_LIVE_MEM) MB >= 256)" || fail "Voyager: live speech to text is under its start need"
-(( $(val "$WS_A" VOICE_PIPER_MEM) >= 128 )) && pass "Voyager: text to speech has its start need ($(val "$WS_A" VOICE_PIPER_MEM) MB >= 128)" || fail "Voyager: text to speech is under its start need"
+(( $(val "$WS_A" VOICE_PIPER_MEM) >= 256 )) && pass "Voyager: text to speech has its start need ($(val "$WS_A" VOICE_PIPER_MEM) MB >= 128)" || fail "Voyager: text to speech is under its start need"
 (( $(val "$WS_A" MEM_APP) >= 465 )) && pass "Voyager: the web app has its start need ($(val "$WS_A" MEM_APP) MB >= 465, was 128)" || fail "Voyager: the web app is under its start need: $(val "$WS_A" MEM_APP)"
 (( $(val "$WS_A" MEM_HORIZON) >= FLOOR_HZ )) && pass "Voyager: the background jobs have their start need ($(val "$WS_A" MEM_HORIZON) MB >= $FLOOR_HZ)" || fail "Voyager: the background jobs are under their start need"
 assert_eq "Voyager: the clock gets its start need with six engine pumps (64 + 8 x 64)" "$(val "$WS_A" MEM_SCHEDULER)" "576"
-assert_eq "Voyager: the database gets all that is left" "$(val "$WS_A" POSTGRES_MEM_LIMIT)" "1925"
+assert_eq "Voyager: the database gets all that is left" "$(val "$WS_A" POSTGRES_MEM_LIMIT)" "1797"
 (( $(val "$WS_A" POSTGRES_MEM_LIMIT) > $(val "$WS_A" MEM_SCHEDULER) )) && pass "Voyager: the database ($(val "$WS_A" POSTGRES_MEM_LIMIT) MB) is above the clock ($(val "$WS_A" MEM_SCHEDULER) MB)" || fail "Voyager: the database is not above the clock"
 assert_contains "Voyager: the table has the speech to text row" "$WS_A/out.log" "speech to text"
 assert_contains "Voyager: the table has the text to speech row" "$WS_A/out.log" "text to speech"
@@ -226,7 +226,7 @@ done
 # start need is 64 + 4 x 64 = 320 MB, and the database gets the 256 MB more (1024 + 1157).
 assert_eq "pumps off: exit 0" "$(cat "$WS_F/rc")" "0"
 assert_eq "pumps off: the clock gets 320 MB" "$(val "$WS_F" MEM_SCHEDULER)" "320"
-assert_eq "pumps off: the database gets all that is left" "$(val "$WS_F" POSTGRES_MEM_LIMIT)" "2181"
+assert_eq "pumps off: the database gets all that is left" "$(val "$WS_F" POSTGRES_MEM_LIMIT)" "2053"
 
 assert_eq "kept: exit 0" "$(cat "$WS_B/rc")" "0"
 assert_contains "kept: the limit set by hand stays in .env" "$WS_B/.env" "VOICE_WHISPER_MEM=1500m"
@@ -256,7 +256,7 @@ sum=0; for k in $KEYS; do v="$(val "$WS_D" "$k")"; sum=$(( sum + ${v:-0} )); don
 # A speech model with no measurement keeps the limit of the compose file as both sizes.
 assert_eq "other model: exit 0" "$(cat "$WS_E/rc")" "0"
 assert_contains "other model: speech to text keeps 2048 MB" "$WS_E/.env" "VOICE_WHISPER_MEM=2048m"
-assert_eq "the speech sizes of the measured model" "$(cga_voice_sizes small-int8 | tr '\n' ';')" "whisper VOICE_WHISPER_MEM 980 1024;whisper_live VOICE_LIVE_MEM 256 512;piper VOICE_PIPER_MEM 128 512;"
+assert_eq "the speech sizes of the measured model" "$(cga_voice_sizes small-int8 | tr '\n' ';')" "whisper VOICE_WHISPER_MEM 980 1024;whisper_live VOICE_LIVE_MEM 256 512;piper VOICE_PIPER_MEM 256 512;"
 assert_eq "an override of a speech size" "$(CGA_MEM_PIPER_NEED_MB=256 cga_voice_sizes | awk '$1=="piper"{print $4}')" "256"
 
 echo "== (3) the memory control of the kernel =="
