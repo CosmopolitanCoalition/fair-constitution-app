@@ -364,16 +364,18 @@ if ($lanIps.Count -gt 0) {
     Set-EnvValue 'CGA_LAN_URL' "http://$($lanIps[0]):$port"
 }
 
-# The peak of the schedule: the largest number of runInBackground() commands that start in the
-# same minute of a day. The same method as cga_sched_peak in scripts/install/light_lib.sh (read
-# that comment); tests/deploy/test_sizing_family.sh checks the bash one on a sample file.
+# The peak of the schedule: the largest number of ->ownProcess() entries (the engine pumps) that
+# start in the same minute of a day. Only these start a PHP process of their own; every other
+# entry runs in a branch of the one tick process. The same method as cga_sched_peak in
+# scripts/install/light_lib.sh (read that comment); tests/deploy/test_sizing_family.sh checks
+# the bash one on a sample file.
 function Get-SchedulePeak([string]$path) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return 0 }
     $buf = (@(Get-Content -LiteralPath $path) | Where-Object { $_ -notmatch '^\s*(//|/\*|\*)' }) -join ' '
     $cnt = New-Object int[] 1440
     $words = @{ Two = 2; Three = 3; Four = 4; Five = 5; Ten = 10; Fifteen = 15; Thirty = 30 }
     foreach ($st in $buf.Split(';')) {
-        if (-not $st.Contains('->runInBackground()')) { continue }
+        if (-not $st.Contains('->ownProcess()')) { continue }
         $step = 0; $hourAt = -1; $one = @()
         if ($st -match '->every(Minute|Second)\(' -or $st -match '->every[A-Za-z]*Seconds\(') { $step = 1 }
         elseif ($st -match '->every(Two|Three|Four|Five|Ten|Fifteen|Thirty)Minutes\(') { $step = $words[$Matches[1]] }
@@ -420,7 +422,7 @@ function Configure-HostMemory {
         }
     }
     if (-not (Get-Command Get-SchedulePeak -CommandType Function -ErrorAction SilentlyContinue)) {
-        function Get-SchedulePeak([string]$path) { return (Select-String -Path $path -Pattern '->runInBackground\(\)' -ErrorAction SilentlyContinue | Measure-Object).Count }
+        function Get-SchedulePeak([string]$path) { return (Select-String -Path $path -Pattern '->ownProcess\(\)' -ErrorAction SilentlyContinue | Measure-Object).Count }
     }
 
     function Clamp([double]$v, [int]$lo, [int]$hi) { [int][math]::Max($lo, [math]::Min($hi, [math]::Floor($v))) }
@@ -590,13 +592,20 @@ function Configure-HostMemory {
     $floorHorizon = $hzBase + $hzProcs * $hzPer
     $needHorizon  = $hzMaster + ($hzSups + 2 * $hzSups - 1) * $hzPer + 2 * (256 - $hzPer)
     if ($needHorizon -lt $floorHorizon) { $needHorizon = $floorHorizon }
-    # The scheduler need comes from the peak of the schedule (setup flow wave V2), not from the
-    # count of every background command.
-    $schedBase = Get-Tun 'CGA_MEM_SCHED_BASE_MB' 128
-    $schedPer  = Get-Tun 'CGA_MEM_SCHED_MB_PER_COMMAND' 96
-    $bg = [Math]::Max(1, [int](Get-SchedulePeak 'routes/console.php'))
-    $needScheduler  = $schedBase + ($bg + 1) * $schedPer
-    $floorScheduler = $schedBase + 2 * $schedPer
+    # The clock need, from its real process count (the same rule as get-started.sh; the count and
+    # the measurement are in scripts/install/light_lib.sh, cga_sched_need_mb): the clock itself,
+    # the tick, four branches of the tick (CGA_CLOCK_BRANCHES), and one process for each entry with a process of its
+    # own in the busiest minute. The floor is 4 processes. One process is 64 MB (56 MB measured).
+    $schedBase = Get-Tun 'CGA_MEM_CLOCK_BASE_MB' 64
+    $schedPer  = Get-Tun 'CGA_MEM_CLOCK_MB_PER_PROCESS' 64
+    if ($schedPer -lt 1) { $schedPer = 64 }
+    $bg = [int](Get-SchedulePeak 'routes/console.php'); if ($bg -lt 1) { $bg = 6 }
+    $schedBranches = 0
+    $brText = [Environment]::GetEnvironmentVariable('CGA_CLOCK_BRANCHES')
+    if (-not $brText) { $brText = ((Get-EnvValue 'CGA_CLOCK_BRANCHES') -replace '#.*$', '').Trim() }
+    if (-not [int]::TryParse("$brText", [ref]$schedBranches) -or $schedBranches -lt 1) { $schedBranches = 4 }
+    $needScheduler  = $schedBase + ($bg + 2 + $schedBranches) * $schedPer
+    $floorScheduler = $schedBase + 4 * $schedPer
     # The database need grows with what the database holds (the same rule as get-started.sh).
     $floorPg  = 1024
     $pgPerGb  = Get-Tun 'CGA_MEM_PG_NEED_MB_PER_GB' 64
@@ -933,7 +942,7 @@ if ($Rederive) {
 function Get-FullNeedMb([int]$hostMb, [int]$sups, [int]$bg) {
     $master = [int][math]::Max(64, [math]::Min(256, [math]::Floor($hostMb * 16 / 1024)))
     $needHorizon = $master + ($sups + 2 * $sups - 1) * 64 + 2 * (256 - 64)
-    $needScheduler = 128 + ($bg + 1) * 96
+    $needScheduler = 64 + ($bg + 6) * 64
     return 1024 + $needHorizon + 128 + 96 + 256 + 480 + 160 + $needScheduler + 128 + 32
 }
 function Get-InstallKind {
@@ -951,7 +960,7 @@ function Get-InstallKind {
     $sups = (Select-String -Path 'config/horizon.php' -Pattern "^        'supervisor-[a-z0-9-]+' => \[" -ErrorAction SilentlyContinue | Measure-Object).Count
     if ($sups -lt 1) { $sups = 6 }
     $bg = [int](Get-SchedulePeak 'routes/console.php')
-    if ($bg -lt 1) { $bg = 30 }
+    if ($bg -lt 1) { $bg = 6 }
     $bound = [int][math]::Floor((Get-FullNeedMb $hostMb $sups $bg) * 100 / $pct)
     if ($hostMb -lt $bound) { return 'light' }
     return 'full'
@@ -1194,6 +1203,64 @@ function Test-RestartLoops($before, [datetime]$t0) {
     if (-not $bad) { Say (Txt 'S0_1_loop_none' 'No part is in a restart loop.') }
     return $bad
 }
+# Test-Clock: one read-only line about the clock (mirrors check_clock of get-started.sh, read the
+# comment there). A clock whose runs stack never starts again, so the restart check does not see
+# it. The normal count: the small init, the clock, the tick, three for each entry with a process
+# of its own and one for each other entry of routes/console.php. Returns $true when it is healthy.
+function Test-Clock {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        $id = @(& docker compose ps -q scheduler 2>$null | Where-Object { "$_".Trim() -ne '' }) | Select-Object -First 1
+        if (-not $id) { return $true }
+        $list = @(& docker top "$id".Trim() 2>$null | Select-Object -Skip 1 | Where-Object { "$_".Trim() -ne '' })
+        $n = $list.Count
+        if ($n -lt 1) { return $true }
+        $runs = @($list | Where-Object { $_ -notmatch 'sh -c' -and $_ -match 'artisan (schedule:run|clock:tick)' }).Count
+        $max = 83
+        if (Test-Path -LiteralPath 'routes/console.php' -PathType Leaf) {
+            $code = @(Get-Content -LiteralPath 'routes/console.php')
+            $all = @($code | Where-Object { $_ -match '^Schedule::' }).Count
+            $own = @($code | Where-Object { $_ -notmatch '^\s*(//|/\*|\*)' -and $_.Contains('->ownProcess()') }).Count
+            if ($all -gt 0) { $max = 3 + 3 * $own + ($all - $own) }
+        }
+        if ($n -gt $max -or $runs -gt 1) {
+            Say (Txt 'S0_1_clock_stacked' 'The clock runs {N} programs. Its normal count is at most {MAX}. {RUNS} runs of the schedule are alive at one time: earlier runs did not end. Start the clock again:  docker compose up -d --force-recreate scheduler' @{ N = $n; MAX = $max; RUNS = $runs })
+            return $false
+        }
+        Say (Txt 'S0_1_clock_ok' 'The clock runs {N} programs. Its normal count is at most {MAX}.' @{ N = $n; MAX = $max })
+        return $true
+    } catch { return $true } finally { $ErrorActionPreference = $prev }
+}
+# Test-Limits: read-only lines about the memory limits (mirrors check_limits of get-started.sh).
+function Test-Limits {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        $caps = ("" + (& docker info --format '{{.MemoryLimit}} {{.SwapLimit}}' 2>$null)).Trim() -split '\s+'
+        if ($caps.Count -ge 1 -and $caps[0] -eq 'false') {
+            Say (Txt 'S0_1_limits_no_memory' 'This box does not hold the parts to their memory limits: the memory control of the kernel is off. A part that grows can take all the memory of the box. On a Raspberry Pi: add  cgroup_enable=memory  to the one line of /boot/firmware/cmdline.txt and start the box again.')
+            return $false
+        }
+        if ($caps.Count -ge 2 -and $caps[1] -eq 'false') {
+            Say (Txt 'S0_1_limits_no_swap' 'This box does not bound the swap of the parts: the kernel does not count swap for each part. A part at its memory limit can fill the swap of the box. Check:  docker info | grep -i swap')
+            return $false
+        }
+        if ((Get-EnvValue 'CGA_MEMSWAP')) { return $true }
+        $ids = @(& docker compose ps -q 2>$null | Where-Object { "$_".Trim() -ne '' })
+        if ($ids.Count -eq 0) { return $true }
+        $loose = ''
+        foreach ($l in @(& docker inspect --format '{{.Name}} {{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}' @ids 2>$null)) {
+            $f = "$l".Trim().TrimStart('/') -split '\s+'
+            if ($f.Count -lt 3) { continue }
+            $m = [long]0; if (-not [long]::TryParse($f[1], [ref]$m) -or $m -le 0) { continue }
+            if ($f[2] -ne $f[1]) { $loose += ' ' + $f[0] }
+        }
+        if ($loose -ne '') {
+            Say (Txt 'S0_1_limits_loose' 'These parts have a memory limit and no swap bound:{NAMES}. Make them again so the bound applies:  docker compose up -d --force-recreate' @{ NAMES = $loose })
+            return $false
+        }
+        return $true
+    } catch { return $true } finally { $ErrorActionPreference = $prev }
+}
 $loopT0 = Get-Date
 $loopBefore = Get-LoopSnapshot
 
@@ -1211,6 +1278,8 @@ while ((Get-Date) -lt $deadline) {
 }
 Write-Host ''
 $loopBad = Test-RestartLoops $loopBefore $loopT0
+[void](Test-Clock)
+[void](Test-Limits)
 
 if ($up) {
     Say (Txt 'S0_1_ready' 'Ready! Open {URL}' @{ URL = $url })

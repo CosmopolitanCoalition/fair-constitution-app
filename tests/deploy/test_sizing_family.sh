@@ -50,7 +50,11 @@
 #                at a 1089 MB cap, which was above the old floor of master + 2 x sups x 64.)
 #   app          128                         128
 #   etl          96                          96
-#   scheduler    128 + 2 x 96                128 + 96 x (peak background commands + 1)
+#   scheduler    64 + 4 x 64                 64 + 64 x (peak entries with a process of their own + 6)
+#                (the clock: one live tick, no second copy of an entry. The floor is the clock,
+#                the tick, one branch and one process of its own. The need holds four branches
+#                and every ->ownProcess() entry of the busiest minute. 64 MB a process: 56 MB
+#                measured on Voyager 2026-12-16.)
 #   redis cache  128                         256
 #   redis queue  240                         480 (192 MB queue + persistence headroom)
 #   matrix       128                         160
@@ -88,8 +92,8 @@ clampi() { local v=$1; (( v < $2 )) && v=$2; (( v > $3 )) && v=$3; echo "$v"; }
 
 SUPS="$(grep -cE "^        'supervisor-[a-z0-9-]+' => \[" "$REPO/config/horizon.php")"
 PEAK="$(cga_sched_peak "$REPO/routes/console.php")"
-NEED_SCHED=$(( 128 + (PEAK + 1) * 96 ))
-FLOOR_SCHED=$(( 128 + 2 * 96 ))
+NEED_SCHED=$(( 64 + (PEAK + 6) * 64 ))
+FLOOR_SCHED=$(( 64 + 4 * 64 ))
 
 # Pure arithmetic, result in R (no subshell: a fork costs ~40 ms under Git Bash on Windows).
 fleet_R() { local aw=$1 d l p
@@ -375,42 +379,52 @@ grep -q '^CGA_INSTALL_PROFILE=light' "$WS_C7/.env" && ok || breach "C7: CGA_INST
 grep -q '^COMPOSE_FILE=docker-compose.light.yml' "$WS_C7/.env" && ok || breach "C7: the light keys were removed before the stop"
 grep -q '^CGA_MEM_PROFILE=light' "$WS_C7/.env" && ok || breach "C7: the light memory profile was removed before the stop"
 grep -q 'rm -sf worker' "$WS_C7/docker.log" 2>/dev/null && breach "C7: the light worker was removed before the stop" || ok
-grep -qE '^(MEM_HORIZON|CGA_MEM_SCHED_BASE_MB|CGA_MEM_PG_NEED_MB_PER_GB)=' "$WS_C7/.env" && breach "C7: the floor check wrote to .env" || ok
+grep -qE '^(MEM_HORIZON|CGA_MEM_CLOCK_BASE_MB|CGA_MEM_PG_NEED_MB_PER_GB)=' "$WS_C7/.env" && breach "C7: the floor check wrote to .env" || ok
 echo "  C6 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C6/.env")  C7 rc=$(cat "$WS_C7/rc.1") $(grep -E '^CGA_INSTALL_PROFILE=' "$WS_C7/.env")"
 echo "  C2 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C2/.env")  C3 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C3/.env")  C4 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C4/.env")  C5 $(grep -E '^CGA_MEM_PROFILE=' "$WS_C5/.env")"
 
 echo ""
 echo "== PART D: static checks =="
-# D1: the peak of a sample schedule. Background commands: a every minute, b every 5 minutes,
-# c hourly, d at minute 30, e and f at 02:10 (e over two lines), i by cron (counted every minute),
-# j twice a day at 01:00 and 13:00, k every 30 minutes. g is not a background command; h is a
-# comment. 01:00 holds a b c i k j = 6, the largest minute. The count of all of them is 10.
+# D1: the peak of a sample schedule. Entries with a process of their own (->ownProcess()): a every
+# minute, b every 5 minutes, c hourly, d at minute 30, e and f at 02:10 (e over two lines), i by
+# cron (counted every minute), j twice a day at 01:00 and 13:00, k every 30 minutes. g and l have
+# no process of their own (l is a background command of the small lane); h is a comment. 01:00
+# holds a b c i k j = 6, the largest minute. The count of all of them is 10.
 SAMPLE="$ROOT/console_sample.php"
 cat > "$SAMPLE" <<'PHP'
 <?php
-Schedule::command('a')->everyMinute()->runInBackground();
-Schedule::command('b')->everyFiveMinutes()->runInBackground();
-Schedule::command('c')->hourly()->withoutOverlapping(5)->runInBackground();
-Schedule::command('d')->hourlyAt(30)->runInBackground();
+Schedule::command('a')->everyMinute()->ownProcess();
+Schedule::command('b')->everyFiveMinutes()->ownProcess();
+Schedule::command('c')->hourly()->withoutOverlapping(5)->ownProcess();
+Schedule::command('d')->hourlyAt(30)->ownProcess();
 Schedule::command('e')
-    ->dailyAt('02:10')->withoutOverlapping(600)->runInBackground();
-Schedule::command('f')->dailyAt('02:10')->runInBackground();
+    ->dailyAt('02:10')->withoutOverlapping(600)->ownProcess();
+Schedule::command('f')->dailyAt('02:10')->ownProcess();
 Schedule::command('g')->everyMinute()->onOneServer();
-// Schedule::command('h')->everyMinute()->runInBackground();
-Schedule::command('i')->cron('* * * * *')->runInBackground();
-Schedule::command('j')->twiceDaily(1, 13)->runInBackground();
-Schedule::command('k')->everyThirtyMinutes()->runInBackground();
+Schedule::command('l')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
+// Schedule::command('h')->everyMinute()->ownProcess();
+Schedule::command('i')->cron('* * * * *')->ownProcess();
+Schedule::command('j')->twiceDaily(1, 13)->ownProcess();
+Schedule::command('k')->everyThirtyMinutes()->ownProcess();
 PHP
 got="$(cga_sched_peak "$SAMPLE")"
 [[ "$got" == 6 ]] && ok || breach "D1: the sample peak is '$got', want 6"
-[[ "$(grep -c -- '->runInBackground()' "$SAMPLE")" == 10 ]] && ok || breach "D1: the sample does not hold 10 background lines"
-[[ "$(cga_sched_need_mb 6 128 96)" == 800 ]] && ok || breach "D1: the scheduler need of a peak of 6 is not 800"
+[[ "$(grep -c -- '->ownProcess()' "$SAMPLE")" == 10 ]] && ok || breach "D1: the sample does not hold 10 lines with a process of their own"
+[[ "$(cga_sched_need_mb 6 64 64)" == 832 ]] && ok || breach "D1: the clock need of a peak of 6 is not 832"
+[[ "$(CGA_CLOCK_BRANCHES=2 cga_sched_need_mb 6 64 64)" == 704 ]] && ok || breach "D1: CGA_CLOCK_BRANCHES=2 does not give a clock need of 704"
+[[ "$(cga_sched_floor_mb 64 64)" == 320 ]] && ok || breach "D1: the clock floor is not 320"
+# The normal count of the sample: 3 + 3 for each of the 9 own entries (the comment h is not one)
+# + 2 others (g, l) = 32.
+[[ "$(cga_clock_normal_max "$SAMPLE")" == 32 ]] && ok || breach "D1: the normal process count of the sample is '$(cga_clock_normal_max "$SAMPLE")', want 32"
 # 03:07 holds a and i; two more there make 4, under the peak.
-printf "Schedule::command('x')->dailyAt('03:07')->runInBackground();\nSchedule::command('y')->dailyAt('3:07')->runInBackground();\n" >> "$SAMPLE"
+printf "Schedule::command('x')->dailyAt('03:07')->ownProcess();\nSchedule::command('y')->dailyAt('3:07')->ownProcess();\n" >> "$SAMPLE"
 [[ "$(cga_sched_peak "$SAMPLE")" == 6 ]] && ok || breach "D1: two jobs at 03:07 changed the peak"
-printf "Schedule::command('z')->twiceDaily(1, 13)->runInBackground();\n" >> "$SAMPLE"
+printf "Schedule::command('z')->twiceDaily(1, 13)->ownProcess();\n" >> "$SAMPLE"
 [[ "$(cga_sched_peak "$SAMPLE")" == 7 ]] && ok || breach "D1: a second job at 01:00 did not raise the peak to 7"
-echo "  sample peak 6 of 10 background commands; routes/console.php peak $PEAK of $(grep -c -- '->runInBackground()' "$REPO/routes/console.php")"
+# The real schedule: the six engine pumps start in the same minute, and they are the only entries
+# with a process of their own.
+[[ "$PEAK" == 6 ]] && ok || breach "D1: the peak of routes/console.php is '$PEAK', want 6 (the engine pumps)"
+echo "  sample peak 6 of 10 entries with a process of their own; routes/console.php peak $PEAK, clock need ${NEED_SCHED} MB, floor ${FLOOR_SCHED} MB, normal process count at most $(cga_clock_normal_max "$REPO/routes/console.php")"
 # D2: no number in the allocator names a host size.
 ALLOC="$(awk '/>>> THE ALLOCATOR/{on=1} on{print} /<<< THE ALLOCATOR/{on=0}' "$REPO/get-started.sh")"
 [[ -n "$ALLOC" ]] && ok || breach "D2: the allocator markers are missing"

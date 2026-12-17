@@ -6,8 +6,11 @@
 # `docker` stubbed on PATH and a release served from a local folder (file://). No Docker,
 # no network, no board. Nothing leaves this computer.
 #
-#   (1) choice by memory  1 GB, 2 GB, 4 GB and 8 GB hosts get the light install; a 16 GB host
-#                         gets the full one (the bound is the full set's need over the budget).
+#   (1) choice by memory  1 GB, 2 GB and 4 GB hosts get the light install; 8 GB and 16 GB hosts
+#                         get the full one (the bound is the full set's need over the budget).
+#                         Until 2026-12-16 an 8 GB host got the light install: the plan gave the
+#                         clock a need of 3 GB and more. The clock now holds one live tick and
+#                         its true need is 832 MB, so the full set fits an 8 GB host.
 #   (2) override          CGA_INSTALL_MODE=full|light decides.
 #   (3) checksums         a listed file with the right checksum passes; a changed file and an
 #                         unlisted file are refused.
@@ -41,17 +44,23 @@ assert_absent() { grep -Fq -- "$3" "$2" && fail "$1 (present: $3)" || pass "$1";
 # shellcheck source=../../scripts/install/light_lib.sh
 . "$REPO/scripts/install/light_lib.sh"
 
-echo "(1) the choice by memory (6 supervisors, 30 background commands, budget 80%)"
-for mb in 1024 2048 4096 8192; do
-  assert_eq "$mb MB host" "$(CGA_INSTALL_MODE='' cga_install_mode "$mb" 80 6 30)" light
+echo "(1) the choice by memory (6 supervisors, 6 clock entries with a process of their own, budget 80%)"
+for mb in 1024 2048 4096; do
+  assert_eq "$mb MB host" "$(CGA_INSTALL_MODE='' cga_install_mode "$mb" 80 6 6)" light
 done
-assert_eq "16384 MB host" "$(CGA_INSTALL_MODE='' cga_install_mode 16384 80 6 30)" full
-need=$(cga_full_need_mb 8192 6 30)
-assert_eq "the bound is the need over the budget" "$(cga_light_bound_mb 8192 80 6 30)" "$(( need * 100 / 80 ))"
+for mb in 8192 16384; do
+  assert_eq "$mb MB host" "$(CGA_INSTALL_MODE='' cga_install_mode "$mb" 80 6 6)" full
+done
+need=$(cga_full_need_mb 8192 6 6)
+# postgres 1024, queue 128 + 17 x 64 + 384, app 128, etl 96, cache 256, queue store 480,
+# matrix 160, clock 64 + 12 x 64, login 128, web server 32.
+assert_eq "the full need of an 8 GB host" "$need" "4736"
+assert_eq "the bound is the need over the budget" "$(cga_light_bound_mb 8192 80 6 6)" "$(( need * 100 / 80 ))"
+assert_eq "the counts read from the code give the same choice" "$(cd "$REPO" && CGA_INSTALL_MODE='' cga_install_mode 8192 80)" full
 
 echo "(2) the override"
-assert_eq "CGA_INSTALL_MODE=full on 1 GB" "$(CGA_INSTALL_MODE=full cga_install_mode 1024 80 6 30)" full
-assert_eq "CGA_INSTALL_MODE=light on 16 GB" "$(CGA_INSTALL_MODE=light cga_install_mode 16384 80 6 30)" light
+assert_eq "CGA_INSTALL_MODE=full on 1 GB" "$(CGA_INSTALL_MODE=full cga_install_mode 1024 80 6 6)" full
+assert_eq "CGA_INSTALL_MODE=light on 16 GB" "$(CGA_INSTALL_MODE=light cga_install_mode 16384 80 6 6)" light
 
 echo "    the light caps fit a 1 GB board"
 caps="$(cga_light_caps 1024 80)"

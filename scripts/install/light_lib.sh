@@ -24,17 +24,17 @@ cga_clamp() {
   printf '%s' "$v"
 }
 
-# cga_full_need_mb <host_mb> <horizon_supervisors> <scheduler_background_commands>
+# cga_full_need_mb <host_mb> <horizon_supervisors> <clock_own_processes>
 # The needs of the full service set, the same NEED column as THE ALLOCATOR in
 # get-started.sh (postgres 1024, Horizon from its supervisors, app 128, etl 96,
-# redis cache 256, redis queue 480, matrix 160, scheduler from its background
-# commands, login service 128, nginx 32). tests/deploy/test_sizing_family.sh
+# redis cache 256, redis queue 480, matrix 160, the clock from its processes
+# (cga_sched_need_mb), login service 128, nginx 32). tests/deploy/test_sizing_family.sh
 # states the same needs independently.
 cga_full_need_mb() {
   local host_mb=$1 sups=$2 bg=$3 hz_master need_horizon need_scheduler
   hz_master=$(cga_clamp $(( host_mb * 16 / 1024 )) 64 256)
   need_horizon=$(( hz_master + (sups + 2 * sups - 1) * 64 + 2 * (256 - 64) ))
-  need_scheduler=$(( 128 + (bg + 1) * 96 ))
+  need_scheduler=$(cga_sched_need_mb "$bg" 64 64)
   printf '%s' $(( 1024 + need_horizon + 128 + 96 + 256 + 480 + 160 + need_scheduler + 128 + 32 ))
 }
 
@@ -72,22 +72,24 @@ cga_count_supervisors() {
   [ "$n" -ge 1 ] 2>/dev/null || n=6
   printf '%s' "$n"
 }
-# The scheduler need is set by the background commands that start in the SAME minute, not by
-# every background command of the schedule (setup flow wave V2, W-0793). cga_count_background
-# prints that peak, read from routes/console.php by cga_sched_peak. A file that cannot be read
-# gives the old fallback count.
+# The clock need is set by the entries that keep a PHP process of their own (->ownProcess(),
+# the engine pumps) and start in the SAME minute. cga_count_background prints that peak, read
+# from routes/console.php by cga_sched_peak. A file that cannot be read gives the count of the
+# code when this file was written (the six engine pumps).
 cga_count_background() {
   local n
   n=$(cga_sched_peak routes/console.php 2>/dev/null || true)
-  [ "${n:-0}" -ge 1 ] 2>/dev/null || n=30
+  [ "${n:-0}" -ge 1 ] 2>/dev/null || n=6
   printf '%s' "$n"
 }
 
 # cga_sched_peak [schedule file]
-# THE PEAK OF THE SCHEDULE: the largest number of runInBackground() commands that start in the
-# same minute of a day. The method:
+# THE PEAK OF THE SCHEDULE: the largest number of ->ownProcess() entries that start in the same
+# minute of a day. Only these entries start a PHP process of their own. Every other entry runs
+# in a branch of the one tick process (clock:tick), whatever its runInBackground() says. The
+# method:
 #   1. Comment lines (//, /*, *) are dropped. The rest is cut into statements at each ';'.
-#   2. A statement that holds ->runInBackground() is one background command. Its frequency
+#   2. A statement that holds ->ownProcess() is one process of its own. Its frequency
 #      gives the minutes of the day (0 to 1439) in which it starts:
 #        everyMinute, everySecond, every...Seconds    every minute
 #        everyTwoMinutes ... everyThirtyMinutes       every N minutes from minute 0 of the hour
@@ -100,7 +102,7 @@ cga_count_background() {
 #      A day-of-week or a condition (when, skip) is not read: every command is counted as if it
 #      runs that day, so the peak is the largest the schedule can reach.
 #   3. The peak is the largest count of any minute.
-# Prints the peak (0 when the file holds no background command). Exit 1 when the file cannot be
+# Prints the peak (0 when the file holds no entry with a process of its own). Exit 1 when the file cannot be
 # read. tests/deploy/test_sizing_family.sh checks the method on a sample file.
 cga_sched_peak() {
   local file="${1:-routes/console.php}"
@@ -115,7 +117,7 @@ cga_sched_peak() {
       nst = split(buf, st, ";")
       for (i = 1; i <= nst; i++) {
         s = st[i]
-        if (index(s, "->runInBackground()") == 0) continue
+        if (index(s, "->ownProcess()") == 0) continue
         if (s ~ /->every(Minute|Second)\(/ || s ~ /->every[A-Za-z]*Seconds\(/) { add_every(1); continue }
         if (match(s, /->every(Two|Three|Four|Five|Ten|Fifteen|Thirty)Minutes\(/)) {
           w = substr(s, RSTART + 7, RLENGTH - 7 - 8)
@@ -148,13 +150,54 @@ cga_sched_peak() {
     }' "$file"
 }
 
-# cga_sched_need_mb <peak> [base_mb] [mb_per_command]
-# The scheduler need: its own process (base), one foreground lane and every background command
-# of the peak minute, each a Laravel boot. CGA_MEM_SCHED_BASE_MB and CGA_MEM_SCHED_MB_PER_COMMAND set the
-# two sizes; the defaults are the measured 128 MB base and 96 MB a command (40 to 100 measured).
+# cga_sched_need_mb <peak> [base_mb] [mb_per_process]
+# The clock need, from its real process count. The clock holds these PHP processes at its
+# busiest moment in normal work:
+#   1  the clock itself (clock:work), always there
+#   1  the tick of the minute (clock:tick)
+#   4  branches of the tick (CGA_CLOCK_BRANCHES): the entry the tick waits for, the one entry
+#      that lives for most of the minute (timers:fire), and two entries that live longer than
+#      their minute. The schedule holds entries that run for minutes (the nightly copies
+#      backup:matrix at 02:10 and backup:files at 02:40, the hourly backup:people, backup:deliver
+#      and replication:run), and two of them can live at one time. The 4 is a reading of the
+#      schedule and not a measurement of a loaded box.
+#   +  one for each entry with a process of its own in the peak minute (<peak>, the engine pumps)
+# No entry gets a second copy while its first copy lives, and no second tick starts while the
+# first lives, so the count does not grow with time. The tick holds the count inside the
+# memory limit by itself: it starts a branch only while the limit has room for one more process
+# of this size and for every engine pump that is switched on (ClockTickCommand, THE ROOM). So a
+# limit below this need gives a slower small lane and not a kill for memory.
+# The size of one process: measured on Voyager 2026-12-16, PHP 8.4 with Laravel started holds
+# 56 MB with the command-line code cache off (the default), or 28 MB private and 38 MB shared
+# with it on. 64 MB is that with room to work, the same figure the queue uses. The base is the
+# program pages the processes share (26 MB measured) and the kernel memory of the group (10 MB
+# measured), with room. CGA_MEM_CLOCK_BASE_MB and CGA_MEM_CLOCK_MB_PER_PROCESS set the two sizes.
 cga_sched_need_mb() {
-  local base="${2:-${CGA_MEM_SCHED_BASE_MB:-128}}" per="${3:-${CGA_MEM_SCHED_MB_PER_COMMAND:-96}}"
-  printf '%s' $(( base + ($1 + 1) * per ))
+  local base="${2:-${CGA_MEM_CLOCK_BASE_MB:-64}}" per="${3:-${CGA_MEM_CLOCK_MB_PER_PROCESS:-64}}"
+  local branches="${CGA_CLOCK_BRANCHES:-4}"
+  [ "$branches" -ge 1 ] 2>/dev/null || branches=4
+  printf '%s' $(( base + ($1 + 2 + branches) * per ))
+}
+
+# cga_sched_floor_mb [base_mb] [mb_per_process]
+# The least the clock can start and work with: the clock itself, the tick, one branch and one
+# process of its own (4 processes).
+cga_sched_floor_mb() {
+  local base="${1:-${CGA_MEM_CLOCK_BASE_MB:-64}}" per="${2:-${CGA_MEM_CLOCK_MB_PER_PROCESS:-64}}"
+  printf '%s' $(( base + 4 * per ))
+}
+
+# cga_clock_normal_max [schedule file]
+# The largest number of processes the clock container holds when its guards work: the small
+# init, the clock and the tick (3), three for each entry with a process of its own (its shell,
+# its PHP process and the PHP process that marks its end), and one branch for each other entry.
+# A count above this means runs or copies stack: the guards do not work on that box.
+cga_clock_normal_max() {
+  local file="${1:-routes/console.php}" all own
+  [ -r "$file" ] || return 1
+  all=$(grep -cE '^Schedule::' "$file" 2>/dev/null || true)
+  own=$(grep -vE '^[[:space:]]*(//|/\*|\*)' "$file" 2>/dev/null | grep -c -- '->ownProcess()' || true)
+  printf '%s' $(( 3 + 3 * ${own:-0} + (${all:-0} - ${own:-0}) ))
 }
 
 # cga_light_caps <host_mb> [budget_pct]

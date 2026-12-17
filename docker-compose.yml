@@ -10,7 +10,17 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: ${CONTAINER_PREFIX:-fc}_app
     mem_limit: ${MEM_APP:-1g}
-    memswap_limit: ${MEM_APP:-1g}
+    # THE SWAP BOUND, the same on every part with a memory limit. memswap_limit is memory plus
+    # swap. Equal to mem_limit means the part gets NO swap: at its limit the kernel stops one of
+    # its programs, and the host swap stays free for the host. Without the bound a part at its
+    # limit moves its memory to the host swap, gigabytes of it, and the whole box slows down
+    # (Voyager 2026-12-16). CGA_MEMSWAP in .env is the one override for every part: one size,
+    # memory plus swap, that each part may reach (for example 8g). It must not be smaller than
+    # the largest mem_limit, or Docker does not start that part. The map-data part (etl) does
+    # not read it: see ETL_MEMSWAP_LIMIT there. The installed Compose (2.26)
+    # takes a size here and not -1. The bound needs a kernel that bounds swap: the installer
+    # says so when this box does not ("docker info" prints "No swap limit support").
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_APP:-1g}}
     restart: unless-stopped
     # G8b: reach host-resident daemons (a Tor SOCKS proxy, or a host-bound overlay relay)
     # from inside the container — federation egress originates here. Docker Desktop provides
@@ -118,7 +128,7 @@ services:
     image: nginx:1.27-alpine
     container_name: ${CONTAINER_PREFIX:-fc}_nginx
     mem_limit: ${MEM_NGINX:-256m}
-    memswap_limit: ${MEM_NGINX:-256m}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_NGINX:-256m}}
     restart: unless-stopped
     ports:
       - "${NGINX_HOST_PORT:-8080}:80"      # set NGINX_HOST_PORT in .env per checkout (parent=8080, worktrees pick different ports)
@@ -192,7 +202,14 @@ services:
     # 03:56, ADM2-ADM3 phase). Limits apply on container RECREATE, not
     # restart.
     mem_limit: ${POSTGRES_MEM_LIMIT:-5g}
-    memswap_limit: ${POSTGRES_MEM_LIMIT:-5g}
+    # The database has no swap either (the value since 2026-09-02). Its limit counts its own
+    # memory; the file cache it fills is given back by the kernel before anything is stopped,
+    # and the installer sizes its buffers and its connections inside the limit, so normal work
+    # does not reach the limit. At the limit the kernel stops ONE database process; the database
+    # then starts its sessions again by itself in a few seconds and the container keeps running.
+    # POSTGRES_MEMSWAP_LIMIT gives the database alone a bound of its own (memory plus swap, for
+    # example 6g with a 5g limit) on a box where a short slow moment is better than that.
+    memswap_limit: ${POSTGRES_MEMSWAP_LIMIT:-${CGA_MEMSWAP:-${POSTGRES_MEM_LIMIT:-5g}}}
     # THE LIVE WALL companion (2026-08-06): etl now defaults UNCAPPED and
     # its admission bets against MemAvailable. Postgres KEEPS its cap (its
     # needs are known and bounded — the 03:56 mutual-OOM above is why) and
@@ -277,7 +294,7 @@ services:
     image: ${MATRIX_IMAGE:-ghcr.io/element-hq/synapse:latest}
     container_name: ${CONTAINER_PREFIX:-fc}_matrix
     mem_limit: ${MEM_MATRIX:-1g}
-    memswap_limit: ${MEM_MATRIX:-1g}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_MATRIX:-1g}}
     restart: unless-stopped
     # Setup flow W-0781: chat and calls is a program the owner starts (BundlePrograms chat_calls).
     # The voice profile keeps a plain `docker compose up -d` from starting it again after a stop.
@@ -328,7 +345,7 @@ services:
     image: ${MAS_IMAGE:-ghcr.io/element-hq/matrix-authentication-service:latest}
     container_name: ${CONTAINER_PREFIX:-fc}_mas
     mem_limit: ${MEM_MAS:-512m}
-    memswap_limit: ${MEM_MAS:-512m}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_MAS:-512m}}
     restart: unless-stopped
     # Setup flow W-0781: started with the chat server (see the matrix service above).
     profiles: ["voice"]
@@ -383,7 +400,7 @@ services:
     # In the closed memory budget (WoS 2026-09-08: it ran with NO cap, LIMIT = the whole host).
     # Derived by get-started (aux share, floor 256m); idle is ~82 MiB, media sessions add to it.
     mem_limit: ${MEM_LIVEKIT:-512m}
-    memswap_limit: ${MEM_LIVEKIT:-512m}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_LIVEKIT:-512m}}
     restart: unless-stopped
     profiles: ["voice"]
     # ICE: the SFU must hand clients a concrete reachable IP (it can't say "any" — the client needs a target).
@@ -557,7 +574,7 @@ services:
     image: redis:7.4-alpine
     container_name: ${CONTAINER_PREFIX:-fc}_redis_queue
     mem_limit: ${MEM_REDIS_QUEUE:-512m}
-    memswap_limit: ${MEM_REDIS_QUEUE:-512m}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_REDIS_QUEUE:-512m}}
     restart: unless-stopped
     # volatile-ttl (operator order 2026-09-01, the queue-redis OOM): queue
     # payloads carry NO TTL and are never evicted — they keep noeviction-
@@ -578,7 +595,7 @@ services:
     image: redis:7.4-alpine
     container_name: ${CONTAINER_PREFIX:-fc}_redis
     mem_limit: ${MEM_REDIS_CACHE:-2g}
-    memswap_limit: ${MEM_REDIS_CACHE:-2g}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_REDIS_CACHE:-2g}}
     restart: unless-stopped
     # maxmemory + LRU: the map GeoJSON cache (rememberForever, no TTL) once
     # bloated the RDB past 1.2 GB — every Redis restart then BLOCKED all
@@ -609,7 +626,7 @@ services:
     # hot-reload server for developers.
     profiles: ["dev"]
     mem_limit: ${MEM_VITE:-2g}
-    memswap_limit: ${MEM_VITE:-2g}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_VITE:-2g}}
     # Auto-resurrect (operator order 2026-08-30): the OOM killer took vite
     # mid-benchmark and the dashboard went white for half an hour. Every
     # other service already carries this policy; vite was the one gap.
@@ -681,7 +698,7 @@ services:
     # installed box cannot hold what this part needs to start (the 'kept' case of the allocator).
     scale: ${CGA_SCALE_HORIZON:-1}
     mem_limit: ${MEM_HORIZON:-6g}
-    memswap_limit: ${MEM_HORIZON:-6g}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_HORIZON:-6g}}
     restart: unless-stopped
     # G8b: the federation heartbeat (CLK-20 push + cold-sync + probe) runs here, so it
     # needs the same host-daemon reachability as the app. See G8b-OVERLAY-EGRESS.md.
@@ -723,7 +740,7 @@ services:
       - fc_network
 
   # ─── Laravel Scheduler (constitutional clocks) ───────────────
-  # Runs `php artisan schedule:work` — the WI-6 clock sweep
+  # Runs `php artisan clock:work` — the WI-6 clock sweep
   # (routes/console.php schedules EvaluateClocksJob every minute onto the
   # default Horizon queue, plus horizon:snapshot every five). Mirrors the
   # horizon service's build/volumes/env so a single image serves both.
@@ -743,7 +760,7 @@ services:
     # 0 = this part is not started (see the horizon service).
     scale: ${CGA_SCALE_SCHEDULER:-1}
     mem_limit: ${MEM_SCHEDULER:-512m}
-    memswap_limit: ${MEM_SCHEDULER:-512m}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_SCHEDULER:-512m}}
     restart: unless-stopped
     # G8b: parity with app/horizon for host-daemon reachability. See G8b-OVERLAY-EGRESS.md.
     extra_hosts:
@@ -770,7 +787,19 @@ services:
       MEM_HORIZON: ${MEM_HORIZON:-}
       # The code cache of command-line PHP. 0 (default) = off: see docker/php/entrypoint.sh.
       CGA_CLI_OPCACHE: ${CGA_CLI_OPCACHE:-0}
-    command: php artisan schedule:work
+      # The clock (app/Console/Commands/ClockWorkCommand.php). Empty means the default.
+      # CGA_CLOCK_TICK_SECONDS: the seconds of a minute the tick may wait for its entries (54).
+      # CGA_CLOCK_PROCESSES: the PHP processes the clock may hold at one time. Default: derived
+      # from the memory limit of this container (the limit less CGA_MEM_CLOCK_BASE_MB, over
+      # CGA_MEM_CLOCK_MB_PER_PROCESS, the two sizes the installer plans the clock with).
+      CGA_CLOCK_TICK_SECONDS: ${CGA_CLOCK_TICK_SECONDS:-}
+      CGA_CLOCK_PROCESSES: ${CGA_CLOCK_PROCESSES:-}
+      CGA_MEM_CLOCK_BASE_MB: ${CGA_MEM_CLOCK_BASE_MB:-}
+      CGA_MEM_CLOCK_MB_PER_PROCESS: ${CGA_MEM_CLOCK_MB_PER_PROCESS:-}
+    # ONE live tick each minute. Laravel's own schedule worker started a new run every minute beside the
+    # runs that still lived; under load they stacked without end (Voyager 2026-12-16: 332
+    # processes, the box stopped answering). clock:work starts no run while the run before lives.
+    command: php artisan clock:work
     depends_on:
       postgres:
         condition: service_healthy
@@ -819,7 +848,12 @@ services:
     # plain restart. `docker inspect ${CONTAINER_PREFIX:-fc}_etl --format '{{.HostConfig.Memory}}'`
     # reports the bound value; 0 = uncapped.
     mem_limit: ${ETL_MEM_LIMIT:-0}
-    memswap_limit: ${ETL_MEM_LIMIT:-0}
+    # This part does NOT read CGA_MEMSWAP. Its memory limit is 0 (no limit) by default and in
+    # the open profile of the installer, and Docker refuses a swap bound on a part with no
+    # memory limit ("You should always set the Memory limit when using Memoryswap limit"), so
+    # the part would not start. ETL_MEMSWAP_LIMIT is its own bound (memory plus swap). Set it
+    # only together with ETL_MEM_LIMIT, and not below it.
+    memswap_limit: ${ETL_MEMSWAP_LIMIT:-${ETL_MEM_LIMIT:-0}}
     oom_score_adj: 500
     volumes:
       - ./scripts/etl:/etl                 # your python scripts

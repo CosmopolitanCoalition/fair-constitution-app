@@ -15,12 +15,29 @@ use Illuminate\Support\Facades\Schedule;
 $worldFrozen = fn () => (bool) config('cga.clocks_frozen') || \App\Services\Satellite\NodeKind::isSatellite();
 $enginesOff = fn () => ! config('cga.engine_pumps') || \App\Services\Satellite\NodeKind::isSatellite();
 
+// ── THE CLOCK (2026-12-16, the Voyager stack of 332 processes) ────────────
+// The scheduler container runs `php artisan clock:work`. It starts ONE `clock:tick` each minute
+// and never a second one while the first lives. The rules below hold for every entry of this
+// file, with no extra text on the entry (App\Support\Clock\ClockGuard, applied at the end):
+//   - No second copy of an entry starts while its first copy is alive. The test is the process
+//     itself, never a timer. So the number in withoutOverlapping(N) is no longer the guard on
+//     this box: a copy that lives longer than N minutes still blocks the next, and a copy that
+//     was killed blocks nothing. N only ends a guard held by ANOTHER box (HA).
+//   - An entry runs in the small lane of the tick: a branch of the one tick process, no new PHP
+//     start. A slow or failed entry does not stop the entries after it. runInBackground() has
+//     no effect in the tick; it still counts under a plain `schedule:run`.
+//   - ->ownProcess() gives an entry its own background PHP process, started FIRST in the tick
+//     and never waited for. The six engine pumps carry it (the lane law of CLAUDE.md).
+//   - ->noWait() is for an entry that lives for most of the minute by design.
+// A new entry needs none of these marks: write it like its neighbours.
+\App\Support\Clock\ClockGuard::register();
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
 // ── WI-6: constitutional clock scheduler ─────────────────────────────────
-// Run by the `scheduler` container (`php artisan schedule:work`). The
+// Run by the `scheduler` container (`php artisan clock:work`, see THE CLOCK above). The
 // every-minute sweep fires due clock_timers and evaluates the threshold
 // clocks (CLK-05 residency, CLK-06 critical population); the job lands on
 // the default Horizon queue. withoutOverlapping guards against a slow
@@ -61,7 +78,7 @@ Schedule::command('node:measure')->hourlyAt(20)->withoutOverlapping(30)->onOneSe
 // Routines with a time of day start within the minute. Each is claimed for the day first, so it runs once. No routine with a time means one small query.
 Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane timers (W-0623): the backstop for timers and alarms. It sleeps until the next one is due, at most 5 seconds at a time, for most of the minute. No timer means one small query each pass.
-Schedule::command('timers:fire')->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer();
+Schedule::command('timers:fire')->everyMinute()->withoutOverlapping(2)->runInBackground()->noWait()->onOneServer();
 // Join requests, decisions and link endings that another node has not received yet are sent again. Nothing owed means two small queries.
 Schedule::command('links:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane satellite-node (W-0723): an own box catches up with its main node by itself; each link waits its own time, longer after each failed try.
@@ -113,7 +130,7 @@ Schedule::command('guest-calls:sweep')->everyFiveMinutes()->withoutOverlapping(5
 // each duty is idempotent so a double tick is a no-op, and a stale lock clears
 // in 2 minutes instead of 10.
 Schedule::command('autoscale:pump')
-    ->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer()
+    ->everyMinute()->withoutOverlapping(2)->ownProcess()->onOneServer()
     ->skip($enginesOff);
 
 // ── Step 4 pump (Wave 6): the institution run's liveness root ─────────────
@@ -124,7 +141,7 @@ Schedule::command('autoscale:pump')
 // too — a mid-run OOM kill would otherwise wedge phase advance for 10 minutes;
 // each duty is idempotent and seconds-long, so a stale lock clears in 2.
 Schedule::command('provision:pump')
-    ->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer()
+    ->everyMinute()->withoutOverlapping(2)->ownProcess()->onOneServer()
     ->skip($enginesOff);
 
 // ── Simulated-world pump (Phase O populate engine, 2026-07-25) ───────────
@@ -142,7 +159,7 @@ Schedule::command('sim:pump')
     // between phases. The pump finishes in seconds and a double tick is a no-op
     // (phase advance is idempotent), so a short 2-minute lock is ample and a
     // stale one clears fast.
-    ->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer()
+    ->everyMinute()->withoutOverlapping(2)->ownProcess()->onOneServer()
     ->skip($enginesOff);
 
 // D007: cheap eligibility check on the existing long-running queue. Execution
@@ -162,7 +179,7 @@ Schedule::job(new \App\Jobs\MaintainSimulationStatisticsJob)
 // seconds-long and idempotent, so a 2-minute lock is ample and a stale one
 // clears fast.
 Schedule::command('geodata:chain-download')
-    ->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer()
+    ->everyMinute()->withoutOverlapping(2)->ownProcess()->onOneServer()
     ->skip($enginesOff);
 
 // ── Geodata pull-engine pump (GEODATA_PULL_ENGINE_PLAN.md, 2026-07-20) ────
@@ -181,7 +198,7 @@ Schedule::command('geodata:chain-download')
 // is a no-op on a double tick), so a 2-minute lock is ample and a stale one
 // clears fast.
 Schedule::command('geodata:pump')
-    ->everyMinute()->withoutOverlapping(2)->runInBackground()->onOneServer()
+    ->everyMinute()->withoutOverlapping(2)->ownProcess()->onOneServer()
     ->skip($enginesOff);
 
 // ── Step 3 dashboard snapshot (2026-09-03, the post-reboot disk storm) ────
@@ -192,7 +209,7 @@ Schedule::command('geodata:pump')
 // page adds nothing to the run. runInBackground so the scan never delays the
 // clock job; withoutOverlapping so a slow scan can't stack.
 Schedule::command('autoscale:progress-snapshot')
-    ->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer()
+    ->everyMinute()->withoutOverlapping(5)->ownProcess()->onOneServer()
     ->skip($enginesOff);
 
 // ── Setup progress rollups (G3, 2026-09-13) ─────────────────────────────
@@ -344,3 +361,6 @@ Schedule::call(function (): void {
         app(\App\Services\TranslationReviewService::class)->matrix($some);
     }
 })->name('translations-matrix-warm')->everyThirtyMinutes()->withoutOverlapping(30)->onOneServer();
+
+// THE CLOCK: every entry above gets the presence guard. Keep this the last line of the file.
+\App\Support\Clock\ClockGuard::apply(app(\Illuminate\Console\Scheduling\Schedule::class));
