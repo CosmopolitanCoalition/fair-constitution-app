@@ -40,5 +40,6 @@
   "reason_load_failed": "The load did not finish. The log of the load names the reason. A new start goes on from the tables already loaded.",
   "reason_load_checksum": "A file did not match the list, so nothing was loaded.",
   "reason_accept_failed": "The map loaded, but it was not marked as accepted.",
+  "reason_not_accepted": "The map loaded, but this box did not accept it. Go on with the load to try again.",
   "reason_other": "Something went wrong."
 }

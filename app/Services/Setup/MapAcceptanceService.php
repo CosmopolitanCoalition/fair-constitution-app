@@ -6,6 +6,7 @@ use App\Models\AutoscaleRun;
 use App\Models\InstanceSettings;
 use App\Support\WorldBuildVerifier;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * THE ONE MAP-DATA ACCEPTANCE PATH. Accepting map data closes the repair
@@ -44,11 +45,12 @@ class MapAcceptanceService
         // Ingestion should leave every population at 0, never NULL, but a
         // survivor NULL trips the districting's unassigned-constituents check
         // and parks the map in review. At acceptance, before any drawing,
-        // normalize all remaining NULL populations to 0 in one pass.
+        // normalize all remaining NULL populations to 0.
         // Idempotent; touches only the anomalous NULL rows; no seat total
         // changes because COALESCE reads NULL as 0 everywhere else.
-        DB::table('jurisdictions')->whereNull('population')
-            ->update(['population' => 0, 'updated_at' => now()]);
+        // The write runs in bounded id ranges, each one its own committed
+        // statement (the ETL law): see zeroNullPopulations().
+        $this->zeroNullPopulations();
 
         // THE ACCEPT GATE (operator plan 2026-08-31): a request that would
         // START the drawing verifies the world build FIRST, before anything
@@ -229,6 +231,55 @@ class MapAcceptanceService
             $run,
             true,
         );
+    }
+
+    /**
+     * Sets every NULL population to 0, in bounded id ranges (the ETL law: never one statement over
+     * the whole table).
+     *
+     * The id roster is read first, one page at a time in primary-key order. That read uses the
+     * primary-key index only. Each page gives one id range, and one UPDATE writes the NULL rows of
+     * that range. Each UPDATE is its own committed statement, so a kill costs one range and a
+     * second run goes on with the rows that are still NULL. The rows and the value are the same
+     * as the former single statement: every row whose population is NULL, set to 0.
+     *
+     * The range size is a row count of the id read, not a count of rows written. Set
+     * cga.map_acceptance.id_range_rows to change it.
+     *
+     * @return int the number of rows written
+     */
+    public function zeroNullPopulations(): int
+    {
+        $size = max(1, (int) config('cga.map_acceptance.id_range_rows', 20000));
+        $written = 0;
+        $ranges = 0;
+        $after = null;
+        $started = microtime(true);
+        do {
+            $roster = DB::table('jurisdictions')
+                ->when($after !== null, fn ($q) => $q->where('id', '>', $after))
+                ->orderBy('id')->limit($size)->pluck('id');
+            if ($roster->isEmpty()) {
+                break;
+            }
+            $last = (string) $roster->last();
+            $changed = DB::table('jurisdictions')
+                ->when($after !== null, fn ($q) => $q->where('id', '>', $after))
+                ->where('id', '<=', $last)
+                ->whereNull('population')
+                ->update(['population' => 0, 'updated_at' => now()]);
+            $written += $changed;
+            $ranges++;
+            if ($changed > 0) {
+                Log::info('Map acceptance: empty population values set to 0', [
+                    'range' => $ranges, 'rows_in_range' => $changed, 'rows_so_far' => $written,
+                    'elapsed_seconds' => round(microtime(true) - $started, 1),
+                ]);
+            }
+            $after = $last;
+        } while ($roster->count() === $size);
+
+        return $written;
     }
 
     /**

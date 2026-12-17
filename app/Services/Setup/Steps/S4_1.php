@@ -4,6 +4,7 @@ namespace App\Services\Setup\Steps;
 
 use App\Http\Controllers\SetupController;
 use App\Models\User;
+use App\Services\Node\BaselineFetch;
 use App\Services\Node\FirstRun;
 use App\Services\Node\FirstRunCheck;
 use App\Services\Node\MapSourceCopy;
@@ -28,11 +29,11 @@ use Illuminate\Validation\Rule;
  *
  * B starts the existing copy from a linked node (MapSourceCopy), which ends with the map
  * acceptance. A is the download that lane mapserve serves (the 'baseline' key of the map sources
- * state); this step records the choice and the scope. A copy that runs never starts twice: the
- * copy refuses while one is open.
+ * state): this step starts its fetch from a linked box that holds the files (BaselineFetch), for
+ * the whole world. A copy or a download that runs never starts twice.
  *
  * Probe: 'running' while a copy or the download runs, 'done' when the map is on this box and
- * accepted, else 'not_started'. A light install, a satellite, and a box that reads its community
+ * accepted and no copy left a gap (copyGap), else 'not_started'. A light install, a satellite, and a box that reads its community
  * tools from a linked box are refused with a sentence that names the box that keeps the data.
  */
 class S4_1 extends BaseStepPage
@@ -48,6 +49,9 @@ class S4_1 extends BaseStepPage
 
     /** Where the build from the raw sources starts: the map data step of the wizard. */
     public const BUILD_URL = '/setup/step/2';
+
+    /** Where the districts and the offices are built on this box: the districts step of the wizard. */
+    public const DISTRICTS_URL = '/setup/step/3';
 
     public function component(): string
     {
@@ -92,7 +96,7 @@ class S4_1 extends BaseStepPage
         $room = rescue(fn () => S3_4::roomForCommunity(app(FirstRunCheck::class)->report()), null, false);
         $baseline = is_array($state['baseline'] ?? null) ? $state['baseline'] : null;
 
-        return $this->shape($record, $state['here'] ?? null, $baseline, $latest, $linked, $room, $state, false);
+        return ['gap' => self::copyGap()] + $this->shape($record, $state['here'] ?? null, $baseline, $latest, $linked, $room, $state, false);
     }
 
     private function stepSample(array $ctx): array
@@ -109,13 +113,14 @@ class S4_1 extends BaseStepPage
             'yes',
             [],
             true,
-        );
+        ) + ['gap' => null];
     }
 
     public function rules(Request $request, array $ctx): array
     {
         return [
             'choice' => ['required', 'string', Rule::in(self::CHOICES)],
+            // For a copy: the box to copy from. For a download: the box to ask, or none (the step picks).
             'server_id' => ['nullable', 'required_if:choice,copy', 'uuid'],
             'scope' => ['nullable', 'string', Rule::in(self::SCOPES)],
             'countries' => ['nullable', 'array', 'max:300', 'required_if:scope,countries'],
@@ -135,6 +140,11 @@ class S4_1 extends BaseStepPage
             'server_id' => $choice === 'copy' ? (string) $data['server_id'] : null,
         ];
 
+        if ($choice === 'download' && $scope !== 'world') {
+            // The files hold the whole world. Nothing is written for a choice that cannot start.
+            throw new HttpResponseException(response()->json(['error' => self::downloadRefusal('countries')], 422));
+        }
+
         if ($choice !== 'later') {
             // Before any of A to D: Steps 0 and 1 with no question (design S4.1).
             $silent = app(SetupController::class)->recordSilentFoundation();
@@ -153,6 +163,12 @@ class S4_1 extends BaseStepPage
             }
         }
 
+        if ($choice === 'download') {
+            // Wave V7: the choice starts the download. A choice that starts nothing is refused in
+            // words and is not recorded, the same as a copy.
+            $record['fetch_id'] = $this->startDownload($request->user(), (string) $scope, isset($data['server_id']) ? (string) $data['server_id'] : null);
+        }
+
         S3_4::remember(['community_data' => $record]);
 
         return [
@@ -162,10 +178,94 @@ class S4_1 extends BaseStepPage
         ];
     }
 
+    /**
+     * Starts the fetch of the community data files from a linked box (BaselineFetch), and returns
+     * the id of the run. Refuses in words, with nothing started, when:
+     *
+     *   - the owner asked for some countries only: the files hold the whole world, so no fetch of
+     *     the whole world starts in its place;
+     *   - a copy from a linked box runs: two tasks never write the same tables;
+     *   - the box already has its community data;
+     *   - no linked box holds the files, the box did not answer, its list failed its check, or
+     *     the disk has too little free space (the reasons of BaselineFetch::start).
+     *
+     * A fetch or a load that runs already is not started twice: its id is returned. When the
+     * files are on this box already, no box is asked and the run goes to the load.
+     */
+    private function startDownload(mixed $user, string $scope, ?string $serverId): ?string
+    {
+        $refuse = fn (string $sentence) => throw new HttpResponseException(response()->json(['error' => $sentence], 422));
+        if (! $user instanceof User) {
+            $refuse(self::downloadRefusal('not_operator'));
+        }
+        if ($scope !== 'world') {
+            $refuse(self::downloadRefusal('countries'));
+        }
+        if (app(MapSourceCopy::class)->open() !== null) {
+            $refuse(self::copyRefusal('busy'));
+        }
+        $fetch = app(BaselineFetch::class);
+        $running = $fetch->running();
+        if ($running !== null) {
+            return (string) $running['id'];
+        }
+        $result = $fetch->start($user, $serverId ?? $this->downloadSource($user));
+        if (! $result['ok']) {
+            if ($result['reason'] === 'busy' && is_array($result['fetch'] ?? null)) {
+                return (string) $result['fetch']['id'];
+            }
+            $refuse(self::downloadRefusal((string) $result['reason']));
+        }
+
+        return isset($result['fetch']['id']) ? (string) $result['fetch']['id'] : null;
+    }
+
+    /**
+     * The linked box the download asks: the first one that holds the files itself, else the first
+     * one that names a box that holds them. An empty text when no linked box does. Each linked box
+     * is asked once (MapSources::linked), the same read the copy makes.
+     */
+    private function downloadSource(User $user): string
+    {
+        $nodes = (array) rescue(fn () => app(MapSources::class)->linked($user), [], false);
+        foreach ($nodes as $node) {
+            if (($node['baseline_files'] ?? false) === true) {
+                return (string) $node['server_id'];
+            }
+        }
+        foreach ($nodes as $node) {
+            if (($node['serve_from'] ?? []) !== []) {
+                return (string) $node['server_id'];
+            }
+        }
+
+        return '';
+    }
+
+    /** The plain sentence of a download refusal (BaselineFetch::start reasons, and 'countries'). */
+    public static function downloadRefusal(string $reason): string
+    {
+        return match ($reason) {
+            'countries' => __('This box cannot download single countries yet. Choose the whole world, or choose another way.'),
+            'not_operator' => __('Only the owner of this box can download the community data.'),
+            'not_ready' => __('This box needs a database update first.'),
+            'busy' => __('A download is already running. Wait for it to finish, or stop it first.'),
+            'already_here' => __('This box already has community data.'),
+            'not_linked', 'no_files' => __('No linked box holds the community data files. Link this box to a box that holds them, then choose this again. You can also restore a file, or build the data on this box.'),
+            'link_first' => __('The linked box names another box that holds the community data files. Link this box to that box first. The map data page in Settings shows its address.'),
+            'silent' => __('The linked box did not answer. Try again later.'),
+            'list_failed' => __('The list of files from the linked box failed its check. Nothing was downloaded.'),
+            'no_space' => __('This box does not have enough free disk space for the community data files.'),
+            default => __('The download could not start. Try again later.'),
+        };
+    }
+
     public function probe(?User $user): ?string
     {
         return rescue(function () {
-            if (self::mapReady()) {
+            // Wave V7: a copy from a linked box that brought the places only is not the whole
+            // community data, so the step is not done (copyGap()).
+            if (self::mapReady() && self::copyGap() === null) {
                 return 'done';
             }
             if (app(MapSourceCopy::class)->open() !== null) {
@@ -189,6 +289,54 @@ class S4_1 extends BaseStepPage
         $accepted = DB::table('instance_settings')->whereNull('deleted_at')->whereNotNull('map_accepted_at')->exists();
 
         return $accepted && app(MapSources::class)->loaded();
+    }
+
+    /** The tables a copy from a linked box does not carry, by what a person calls them. */
+    public const COPY_LEAVES_OUT = [
+        'district_maps' => 'legislature_district_maps',
+        'offices' => 'legislatures',
+    ];
+
+    /**
+     * Wave V7: what a copy from a linked box left out, or null when nothing is known to be absent.
+     *
+     * A copy from a linked box (MapSourceCopy) moves the places, their borders, the population
+     * rasters and the settings rows: 5 tables. It does not move the other 19 tables of the
+     * 'without people' set (district maps, districts, panels, the empty offices of each place).
+     * The gap is reported when the map on this box came from such a copy (the latest finished
+     * request is done, and no download of the prebuilt files loaded) and the box holds no district
+     * map and no office. Once the owner builds them on this box, the gap is gone.
+     *
+     * Bounded reads: one row of the requests, one row of the downloads, one EXISTS per table.
+     *
+     * @return array{from: string|null, absent: list<string>, build_url: string}|null
+     */
+    public static function copyGap(): ?array
+    {
+        return rescue(function () {
+            if (! MapSourceCopy::available()) {
+                return null;
+            }
+            $copy = DB::table('map_source_requests')->where('state', MapSourceCopy::DONE)->orderByDesc('finished_at')->first();
+            if ($copy === null) {
+                return null;
+            }
+            if (BaselineFetch::available() && DB::table(BaselineFetch::TABLE)->where('state', BaselineFetch::LOADED)->exists()) {
+                return null;
+            }
+            $absent = [];
+            foreach (self::COPY_LEAVES_OUT as $name => $table) {
+                if (! Schema::hasTable($table) || DB::table($table)->doesntExist()) {
+                    $absent[] = $name;
+                }
+            }
+            if (count($absent) < count(self::COPY_LEAVES_OUT)) {
+                // The box holds district maps or offices: it was built on after the copy.
+                return null;
+            }
+
+            return ['from' => $copy->node_name === null ? null : (string) $copy->node_name, 'absent' => $absent, 'build_url' => self::DISTRICTS_URL];
+        }, null, false);
     }
 
     /** The download state of lane mapserve (the 'baseline' key), or null when the box has none. */

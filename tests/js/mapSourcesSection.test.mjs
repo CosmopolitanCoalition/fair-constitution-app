@@ -48,7 +48,7 @@ test('every fixed word of the section has an English line', () => {
         msr_table_: ['cosmic_addresses', 'jurisdictions', 'worldpop_rasters', 'geoboundary_metadata', 'constitutional_settings'],
         msr_gives_: ['boundaries', 'population', 'basemap'],
         msr_reason_: ['not_operator', 'not_ready', 'busy', 'already_here', 'not_linked', 'no_map', 'silent', 'not_found', 'not_running',
-            'stopped_by_operator', 'not_trusted', 'page_invalid', 'step_failed', 'other'],
+            'stopped_by_operator', 'not_trusted', 'page_invalid', 'step_failed', 'not_accepted', 'other'],
     };
     for (const [prefix, names] of Object.entries(built)) {
         for (const name of names) assert.equal(typeof words[prefix + name], 'string', `missing c_personal.${prefix}${name}`);

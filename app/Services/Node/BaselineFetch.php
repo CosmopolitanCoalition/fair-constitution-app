@@ -54,6 +54,9 @@ class BaselineFetch
 
     public const FILE_PATH = '/api/federation/baseline/file';
 
+    /** The lock file of the baseline folder. It sits beside the folders, so no fetch deletes it. */
+    public const LOCK_FILE = 'fetch.lock';
+
     public function __construct(private readonly FederationClient $client) {}
 
     /** True when this box has the table this class writes. */
@@ -77,15 +80,42 @@ class BaselineFetch
      */
     public function start(?User $by, string $serverId, bool $queue = true): array
     {
-        $no = fn (string $reason, ?array $fetch = null): array => ['ok' => false, 'reason' => $reason, 'fetch' => $fetch];
-        $serverId = strtolower(trim($serverId));
-
         if ($by !== null && ! $by->is_operator) {
-            return $no('not_operator');
+            return ['ok' => false, 'reason' => 'not_operator', 'fetch' => null];
         }
         if (! self::available()) {
-            return $no('not_ready');
+            return ['ok' => false, 'reason' => 'not_ready', 'fetch' => null];
         }
+        // Wave V7: one writer at a time. The check for a running fetch, the staging of the list
+        // and the new row happen under the lock of the baseline folder. A step of an earlier run
+        // that still writes its last page (a stop and a quick start) holds the same lock, so this
+        // start answers `busy` until that step ended. Two starts at the same moment make one run.
+        $lock = self::writeLock();
+        if ($lock === null) {
+            return ['ok' => false, 'reason' => 'busy', 'fetch' => $this->running()];
+        }
+        try {
+            [$result, $send] = $this->startLocked($by, $serverId);
+        } finally {
+            self::releaseLock($lock);
+        }
+        // The first step is sent after the lock is free: the step takes the same lock.
+        if ($queue && $send !== null) {
+            FetchBaselineJob::dispatch($send);
+        }
+
+        return $result;
+    }
+
+    /**
+     * The start, with the lock of the baseline folder held.
+     *
+     * @return array{0: array{ok: bool, reason: string|null, fetch: array<string, mixed>|null}, 1: string|null} the answer, and the id of the run whose first step must be sent
+     */
+    private function startLocked(?User $by, string $serverId): array
+    {
+        $no = fn (string $reason, ?array $fetch = null): array => [['ok' => false, 'reason' => $reason, 'fetch' => $fetch], null];
+        $serverId = strtolower(trim($serverId));
         $running = $this->running();
         if ($running !== null) {
             return $no('busy', $running);
@@ -110,7 +140,7 @@ class BaselineFetch
                 'bytes_total' => $summary['bytes'], 'bytes_done' => $summary['bytes'], 'fetched_at' => now(),
             ]);
 
-            return ['ok' => true, 'reason' => null, 'fetch' => $this->find($id)];
+            return [['ok' => true, 'reason' => null, 'fetch' => $this->find($id)], null];
         }
         if (! Str::isUuid($serverId) || ! $this->isLinked($by, $serverId)) {
             return $no('not_linked');
@@ -172,11 +202,8 @@ class BaselineFetch
             'bytes_total' => array_sum(array_column($files, 'bytes')),
         ]);
         $this->writeProgress($id, $files);
-        if ($queue) {
-            FetchBaselineJob::dispatch($id);
-        }
 
-        return ['ok' => true, 'reason' => null, 'fetch' => $this->find($id)];
+        return [['ok' => true, 'reason' => null, 'fetch' => $this->find($id)], $id];
     }
 
     /**
@@ -188,6 +215,69 @@ class BaselineFetch
         if (! self::available()) {
             return false;
         }
+        // Wave V7: only one step writes into the baseline folder. A second step (a stop and a
+        // quick start while the first step still reads a page) waits for the lock, and comes back
+        // later when the lock is still held. It never appends to a file another step writes.
+        $wait = config('cga.baseline.lock_wait_seconds');
+        $wait = is_numeric($wait) ? max(0, (int) $wait) : min(10, max(1, (int) config('cga.baseline.step_seconds', 30)));
+        $lock = self::writeLock($wait);
+        if ($lock === null) {
+            return in_array(DB::table(self::TABLE)->where('id', $id)->value('state'), [self::LISTED, self::FETCHING], true);
+        }
+        try {
+            return $this->stepLocked($id);
+        } finally {
+            self::releaseLock($lock);
+        }
+    }
+
+    /**
+     * Takes the lock of the baseline folder: an exclusive lock of the operating system on one file
+     * (flock). The system frees it when the process ends, also when the process is killed, so no
+     * lock is ever left behind and no time limit is needed. Waits at most $waitSeconds. Null when
+     * another process holds the lock. On a disk that has no file locks the fetch runs as before.
+     *
+     * @return resource|null
+     */
+    public static function writeLock(int $waitSeconds = 0)
+    {
+        @mkdir(BaselineFiles::dir(), 0775, true);
+        $handle = @fopen(BaselineFiles::dir().'/'.self::LOCK_FILE, 'c');
+        if ($handle === false) {
+            // The folder cannot be written. The step itself reports that as a disk problem.
+            return fopen('php://memory', 'r');
+        }
+        $deadline = microtime(true) + $waitSeconds;
+        while (true) {
+            $wouldBlock = 0;
+            if (flock($handle, LOCK_EX | LOCK_NB, $wouldBlock)) {
+                return $handle;
+            }
+            if (! $wouldBlock) {
+                // This disk has no file locks. The fetch goes on without one.
+                return $handle;
+            }
+            if (microtime(true) >= $deadline) {
+                fclose($handle);
+
+                return null;
+            }
+            usleep(200000);
+        }
+    }
+
+    /** @param  resource  $lock */
+    public static function releaseLock($lock): void
+    {
+        if (is_resource($lock)) {
+            @flock($lock, LOCK_UN);
+            @fclose($lock);
+        }
+    }
+
+    /** One step, with the lock of the baseline folder held. */
+    private function stepLocked(string $id): bool
+    {
         $row = DB::table(self::TABLE)->where('id', $id)->first();
         if ($row === null || ! in_array($row->state, [self::LISTED, self::FETCHING], true)) {
             return false;
@@ -281,6 +371,12 @@ class BaselineFetch
                         $this->fail($id, 'page_invalid', $file['name']);
 
                         return false;
+                    }
+                    // The page is written only at the byte it was asked for. If the file changed
+                    // while the page came in, the page is dropped and asked for again.
+                    clearstatcache(true, $part);
+                    if ((is_file($part) ? (int) filesize($part) : 0) !== $have) {
+                        continue;
                     }
                     $fh = fopen($part, 'ab');
                     if ($fh === false) {

@@ -37,6 +37,11 @@ return [
     // The most seconds one queued fetch step runs before it hands over to the next step.
     'step_seconds' => env('CGA_BASELINE_STEP_SECONDS', 30),
 
+    // The most seconds one fetch step waits for the lock of the baseline folder while another
+    // step still writes (a stop and a quick start). Empty = the step time, at most 10 seconds.
+    // The lock itself has no time limit: the operating system frees it when its process ends.
+    'lock_wait_seconds' => env('CGA_BASELINE_LOCK_WAIT_SECONDS'),
+
     // The time limit of one page request to another node, in seconds.
     'page_timeout_seconds' => env('CGA_BASELINE_PAGE_TIMEOUT_SECONDS', 120),
 

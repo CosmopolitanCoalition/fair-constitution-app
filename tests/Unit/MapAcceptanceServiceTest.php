@@ -396,6 +396,56 @@ final class MapAcceptanceServiceTest extends TestCase
         self::assertSame(0, DB::table('autoscale_runs')->count());
     }
 
+    // ---- the NULL population write is bounded (wave V7) --------------------
+
+    public function test_the_null_population_write_runs_in_bounded_id_ranges(): void
+    {
+        $this->seedInstance();
+        config(['cga.map_acceptance.id_range_rows' => 2]);
+        $old = now()->subDay()->startOfSecond();
+        $rows = [];
+        foreach ([null, 5, null, 0, 12, null, 7] as $i => $population) {
+            $rows[] = [
+                'id' => sprintf('00000000-0000-4000-8000-%012d', $i + 1),
+                'population' => $population,
+                // The former statement also wrote soft-deleted rows. The rows stay the same.
+                'deleted_at' => $i === 2 ? $old : null,
+                'created_at' => $old,
+                'updated_at' => $old,
+            ];
+        }
+        DB::table('jurisdictions')->insert($rows);
+
+        $updates = [];
+        DB::listen(function ($query) use (&$updates) {
+            if (preg_match('/^update "?jurisdictions"?/i', $query->sql) === 1) {
+                $updates[] = $query->sql;
+            }
+        });
+
+        $service = new MapAcceptanceService($this->completeReport());
+        $result = $service->accept(new MapAcceptanceOptions(mode: 'manual', gateOnVerifier: false));
+        self::assertSame(MapAcceptanceResult::ACCEPTED, $result->outcome);
+
+        // Seven rows in ranges of two ids: four statements, and each one names its id range.
+        self::assertCount(4, $updates);
+        foreach ($updates as $sql) {
+            self::assertMatchesRegularExpression('/"id" <= \?/', $sql, 'an UPDATE with no id range: '.$sql);
+            self::assertStringContainsString('"population" is null', $sql);
+        }
+
+        // The same rows and the same value as before: every NULL is 0, nothing else changed.
+        self::assertSame(
+            [0, 5, 0, 0, 12, 0, 7],
+            DB::table('jurisdictions')->orderBy('id')->pluck('population')->map(fn ($v) => (int) $v)->all(),
+        );
+        self::assertSame(0, DB::table('jurisdictions')->whereNull('population')->count());
+        self::assertSame(4, DB::table('jurisdictions')->where('updated_at', $old)->count(), 'a row with a value was written');
+
+        // A second run finds nothing to write.
+        self::assertSame(0, $service->zeroNullPopulations());
+    }
+
     /**
      * Regression guard for the reviewer finding: importSeedFromFile stamped
      * map_accepted_at with a direct DB update and no mode / step, so a

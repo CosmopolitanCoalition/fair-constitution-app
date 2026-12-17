@@ -14,6 +14,8 @@ use App\Http\Middleware\ShortLinkAddress;
 use App\Http\Middleware\TrackSignedInSession;
 use App\Models\MediaPull;
 use App\Models\User;
+use App\Services\Node\BaselineFetch;
+use App\Services\Node\MapSources;
 use App\Services\Media\MediaPullPlanner;
 use App\Services\Setup\Steps\S3_4;
 use App\Services\Setup\Steps\S4_1;
@@ -209,19 +211,87 @@ class SetupStage4StepsTest extends TestCase
         $this->assertSame('not_started', SetupSteps::handler('S4.1')->probe(null));
     }
 
-    public function test_a_download_choice_records_steps_zero_and_one_first(): void
+    public function test_a_download_choice_records_steps_zero_and_one_and_starts_the_fetch(): void
     {
-        $this->owner(['community_tools' => 'host']);
-        $this->postJson('/api/setup/step/S4.1', ['choice' => 'download', 'scope' => 'countries', 'countries' => ['NOR', 'SWE']])->assertOk();
+        $owner = $this->owner(['community_tools' => 'host']);
+        $oak = (string) Str::uuid();
+        $run = (string) Str::uuid();
+        $sources = \Mockery::mock(MapSources::class)->makePartial();
+        $sources->shouldReceive('linked')->andReturn([
+            ['server_id' => (string) Str::uuid(), 'name' => 'Elm', 'state' => 'holds', 'baseline_files' => false, 'serve_from' => []],
+            ['server_id' => $oak, 'name' => 'Oak', 'state' => 'holds', 'baseline_files' => true, 'serve_from' => []],
+        ]);
+        $this->app->instance(MapSources::class, $sources);
+        $fetch = \Mockery::mock(BaselineFetch::class)->shouldIgnoreMissing();
+        $fetch->shouldReceive('running')->andReturn(null);
+        // The fetch starts once, by the owner, from the linked box that holds the files.
+        $fetch->shouldReceive('start')->once()->withArgs(fn ($by, $serverId) => $by instanceof User && $by->is($owner) && $serverId === $oak)
+            ->andReturn(['ok' => true, 'reason' => null, 'fetch' => ['id' => $run, 'state' => 'listed']]);
+        $this->app->instance(BaselineFetch::class, $fetch);
+
+        $this->postJson('/api/setup/step/S4.1', ['choice' => 'download'])->assertOk();
         $record = $this->record()['community_data'];
         $this->assertSame('download', $record['choice']);
-        $this->assertSame('countries', $record['scope']);
-        $this->assertSame(['NOR', 'SWE'], $record['countries']);
+        $this->assertSame('world', $record['scope']);
+        $this->assertSame($run, $record['fetch_id']);
         $this->assertSame($this->earth, DB::table('instance_settings')->value('cosmic_address_id'));
         $this->assertSame(2, (int) DB::table('instance_settings')->value('setup_step_completed'));
 
         $this->postJson('/api/setup/step/S4.1', ['choice' => 'download', 'scope' => 'countries', 'countries' => ['no']])->assertStatus(422);
         $this->postJson('/api/setup/step/S4.1', ['choice' => 'build'])->assertOk()->assertJsonPath('next', '/setup/step/2');
+    }
+
+    public function test_a_download_that_runs_is_not_started_twice(): void
+    {
+        $this->owner(['community_tools' => 'host']);
+        $run = (string) Str::uuid();
+        $fetch = \Mockery::mock(BaselineFetch::class)->shouldIgnoreMissing();
+        $fetch->shouldReceive('running')->andReturn(['id' => $run, 'state' => 'fetching']);
+        $fetch->shouldReceive('start')->never();
+        $this->app->instance(BaselineFetch::class, $fetch);
+        $this->postJson('/api/setup/step/S4.1', ['choice' => 'download'])->assertOk();
+        $this->assertSame($run, $this->record()['community_data']['fetch_id']);
+    }
+
+    public function test_a_download_that_cannot_start_is_refused_in_words_and_records_nothing(): void
+    {
+        $this->owner(['community_tools' => 'host']);
+        $never = \Mockery::mock(BaselineFetch::class)->shouldIgnoreMissing();
+        $never->shouldReceive('running')->andReturn(null);
+        $never->shouldReceive('start')->never();
+        $this->app->instance(BaselineFetch::class, $never);
+
+        // Some countries only: the files hold the whole world, so no fetch starts, and no wizard step is recorded.
+        $this->postJson('/api/setup/step/S4.1', ['choice' => 'download', 'scope' => 'countries', 'countries' => ['NOR', 'SWE']])
+            ->assertStatus(422)->assertJsonPath('error', 'This box cannot download single countries yet. Choose the whole world, or choose another way.');
+        $this->assertArrayNotHasKey('community_data', $this->record());
+        $this->assertNull(DB::table('instance_settings')->value('cosmic_address_id'));
+
+        // A copy from a linked box runs: the download does not start beside it.
+        $copy = (string) Str::uuid();
+        DB::table('map_source_requests')->insert(['id' => $copy, 'server_id' => (string) Str::uuid(), 'node_name' => 'Oak', 'state' => 'copying',
+            'rows_copied' => 10, 'steps' => 1, 'started_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->postJson('/api/setup/step/S4.1', ['choice' => 'download'])
+            ->assertStatus(422)->assertJsonPath('error', 'A copy is already running. Wait for it to finish, or stop it first.');
+        DB::table('map_source_requests')->where('id', $copy)->update(['state' => 'stopped']);
+
+        // Each refusal of the fetch service is said in words, and nothing is recorded.
+        $sentences = [
+            'not_linked' => 'No linked box holds the community data files. Link this box to a box that holds them, then choose this again. You can also restore a file, or build the data on this box.',
+            'silent' => 'The linked box did not answer. Try again later.',
+            'no_space' => 'This box does not have enough free disk space for the community data files.',
+            'already_here' => 'This box already has community data.',
+            'list_failed' => 'The list of files from the linked box failed its check. Nothing was downloaded.',
+        ];
+        foreach ($sentences as $reason => $sentence) {
+            $fetch = \Mockery::mock(BaselineFetch::class)->shouldIgnoreMissing();
+            $fetch->shouldReceive('running')->andReturn(null);
+            $fetch->shouldReceive('start')->once()->andReturn(['ok' => false, 'reason' => $reason, 'fetch' => null]);
+            $this->app->instance(BaselineFetch::class, $fetch);
+            $this->postJson('/api/setup/step/S4.1', ['choice' => 'download'])->assertStatus(422)->assertJsonPath('error', $sentence);
+            $this->assertArrayNotHasKey('community_data', $this->record(), $reason);
+            $this->assertDoesNotMatchRegularExpression('/[\x{2014}\x{2013}_{}]/u', $sentence);
+        }
     }
 
     public function test_a_copy_from_a_box_that_is_not_linked_is_refused_in_words(): void
@@ -252,7 +322,47 @@ class SetupStage4StepsTest extends TestCase
         DB::table('jurisdictions')->insert(['id' => (string) Str::uuid(), 'name' => 'Norway', 'adm_level' => 1, 'created_at' => now(), 'updated_at' => now()]);
         $this->assertSame('not_started', $handler->probe(null), 'rows without the acceptance are not done');
         DB::table('instance_settings')->update(['map_accepted_at' => now()]);
+
+        // Wave V7: the copy from a linked box brought the places only. The step is not done, and
+        // the page says in words what is absent and where to build it.
+        $this->assertSame('not_started', $handler->probe(null), 'a copy with no district maps and no offices reads done');
+        $this->assertSame(['from' => 'Oak', 'absent' => ['district_maps', 'offices'], 'build_url' => '/setup/step/3'], S4_1::copyGap());
+        $this->get('/setup/walk/S4.1')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Steps/CommunityData', false)
+            ->where('gap.from', 'Oak')->where('gap.build_url', '/setup/step/3'));
+
+        // The owner built the districts on this box: the data is whole, and the step is done.
+        Schema::dropIfExists('legislature_district_maps');
+        Schema::create('legislature_district_maps', function ($t) {
+            $t->uuid('id')->primary();
+        });
+        DB::table('legislature_district_maps')->insert(['id' => (string) Str::uuid()]);
+        $this->assertNull(S4_1::copyGap());
         $this->assertSame('done', $handler->probe(null));
+        Schema::drop('legislature_district_maps');
+    }
+
+    public function test_a_map_that_did_not_come_from_a_copy_has_no_gap(): void
+    {
+        // A restored file or a build on this box: no finished copy request, so nothing is known to be absent.
+        $this->owner(['community_tools' => 'host'], ['map_accepted_at' => now()]);
+        DB::table('jurisdictions')->insert(['id' => (string) Str::uuid(), 'name' => 'Norway', 'adm_level' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertNull(S4_1::copyGap());
+        $this->assertSame('done', SetupSteps::handler('S4.1')->probe(null));
+        // A stopped or failed copy is not a finished copy.
+        DB::table('map_source_requests')->insert(['id' => (string) Str::uuid(), 'server_id' => (string) Str::uuid(), 'node_name' => 'Oak', 'state' => 'failed',
+            'rows_copied' => 10, 'steps' => 1, 'started_at' => now(), 'finished_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertNull(S4_1::copyGap());
+    }
+
+    public function test_the_gap_words_are_plain(): void
+    {
+        $text = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_setupdata.json')), true);
+        foreach (['gap_title', 'gap_came', 'gap_came_no_name', 'gap_absent', 'gap_next', 'gap_build'] as $key) {
+            $this->assertArrayHasKey($key, $text);
+            $this->assertDoesNotMatchRegularExpression('/[\x{2014}\x{2013}_|]/u', $text[$key], $key);
+        }
+        $page = (string) file_get_contents(resource_path('js/Pages/Setup/Steps/CommunityData.vue'));
+        $this->assertStringContainsString('v-if="gap"', $page);
     }
 
     public function test_a_light_install_or_a_satellite_is_refused_the_community_data_in_words(): void

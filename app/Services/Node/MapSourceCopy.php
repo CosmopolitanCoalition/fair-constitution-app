@@ -205,9 +205,18 @@ class MapSourceCopy
             'steps' => (int) $row->steps + 1,
             'updated_at' => now(),
         ];
+        $progress = array_intersect_key($update, array_flip(['tables', 'rows_copied', 'steps', 'updated_at']));
         if ($aborted !== null) {
             $update += ['state' => self::FAILED, 'reason' => mb_substr($aborted, 0, 60), 'finished_at' => now()];
         } elseif ($finished) {
+            // Wave V7: the operator stopped the request while this step copied its last pages. The
+            // map is not accepted for a stopped request: the rows stay, the request stays stopped,
+            // and a new request to the same node goes on from here and accepts the map.
+            if (DB::table('map_source_requests')->where('id', $id)->whereIn('state', self::OPEN)->doesntExist()) {
+                DB::table('map_source_requests')->where('id', $id)->update($progress);
+
+                return false;
+            }
             // W-0779: a finished copy ends with the one map acceptance, the same as a restore and
             // the maps:accept command. A refused acceptance leaves the request failed with a reason.
             $acceptance = $this->accept();
@@ -221,7 +230,12 @@ class MapSourceCopy
         // A request the operator stopped during this step stays stopped. Its progress is still written.
         $stillOpen = DB::table('map_source_requests')->where('id', $id)->whereIn('state', self::OPEN)->update($update);
         if ($stillOpen === 0) {
-            DB::table('map_source_requests')->where('id', $id)->update(array_intersect_key($update, array_flip(['tables', 'rows_copied', 'steps', 'updated_at'])));
+            // Wave V7: the stop arrived while the acceptance ran, and the map is accepted. Every
+            // row is here and nothing was left to stop, so the request records what happened: it
+            // is done, with its acceptance. A request never stays stopped beside an accepted map.
+            $acceptedMeanwhile = $finished && $aborted === null && ($update['state'] ?? null) === self::DONE;
+            DB::table('map_source_requests')->where('id', $id)->when($acceptedMeanwhile, fn ($q) => $q->where('state', self::STOPPED))
+                ->update($acceptedMeanwhile ? $update : $progress);
 
             return false;
         }

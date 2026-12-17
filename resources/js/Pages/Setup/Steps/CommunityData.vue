@@ -45,6 +45,8 @@ const props = defineProps({
     download_bytes: { type: Number, default: null },
     sizes_are_samples: { type: Boolean, default: false },
     build_url: { type: String, default: '/setup/step/2' },
+    // What a copy from a linked box left out: { from, absent, build_url }, or null.
+    gap: { type: Object, default: null },
     // S4.1 and S4.3: the first answer of the Downloads card.
     downloads: { type: Object, default: null },
     // S4.2
@@ -154,7 +156,14 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-emerald-950/30' : 'border
         <section v-else-if="part === 'data'" data-part="data">
             <h1 class="text-2xl font-semibold text-white mb-2">{{ t('c_setupdata.data_title') }}</h1>
             <p class="text-gray-400 mb-2">{{ t('c_setupdata.data_intro') }}</p>
-            <p v-if="here?.loaded" class="text-sm text-emerald-300 mb-4">{{ t('c_setupdata.data_here') }}</p>
+            <div v-if="gap" class="border border-amber-700 bg-amber-950/30 rounded-xl px-4 py-3 mb-4" role="status" data-gap>
+                <p class="text-amber-200 font-medium">{{ t('c_setupdata.gap_title') }}</p>
+                <p class="text-sm text-gray-300 mt-1">{{ gap.from ? t('c_setupdata.gap_came', { box: gap.from }) : t('c_setupdata.gap_came_no_name') }}</p>
+                <p class="text-sm text-gray-300 mt-1">{{ t('c_setupdata.gap_absent') }}</p>
+                <p class="text-sm text-gray-300 mt-1">{{ t('c_setupdata.gap_next') }}</p>
+                <a :href="gap.build_url" class="inline-block mt-3 px-4 py-2 rounded-md border border-amber-600 text-amber-100">{{ t('c_setupdata.gap_build') }}</a>
+            </div>
+            <p v-else-if="here?.loaded" class="text-sm text-emerald-300 mb-4">{{ t('c_setupdata.data_here') }}</p>
             <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.data_title')">
                 <button v-for="c in dataCards" :key="c.id" type="button" role="radio" :data-card="c.id"
                     :aria-checked="data === c.id ? 'true' : 'false'" @click="data = c.id"
