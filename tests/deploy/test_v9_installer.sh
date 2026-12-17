@@ -26,6 +26,13 @@
 #   (6) the screen           scripts/install-kiosk-display.sh runs on every run of a box that has
 #                            the screen service, also when the sound session already runs.
 #   (7) the settings file    a write keeps the mode of .env; the lock file is made where flock is.
+#   (8) parts with no limit  the memory control is on and a running part has no memory limit that
+#                            the plan gives it (it was made while the control was off): the parts
+#                            are made again (--force-recreate), once, and one line says so. Limits
+#                            that match, or a control that is off, make nothing again.
+#   (9) the plan of the code a value in the ledger that the current code derives differently is
+#                            set again on a plain run, and the table marks the row. A value set
+#                            by hand stays. A second run changes nothing.
 #
 # Run from the repo:  bash tests/deploy/test_v9_installer.sh
 #
@@ -80,6 +87,11 @@ case "$*" in
   "info --format {{.MemoryLimit}} {{.SwapLimit}}") echo "${STUB_MEMLIMIT:-true} true"; exit 0;;
   "compose ps -q app") [ -n "${STUB_APP_ID:-}" ] && echo "$STUB_APP_ID"; exit 0;;
   inspect*NetworkSettings*) echo "${STUB_GATEWAY:-} "; exit 0;;
+  # The parts of the stack and their memory limits (case 8): the running containers, their
+  # HostConfig.Memory, and the plan of "docker compose config".
+  "compose ps -q --status running --status restarting") [ -f "$STUB_WS/ids" ] && cat "$STUB_WS/ids"; exit 0;;
+  inspect*HostConfig.Memory*) [ -f "$STUB_WS/running" ] && cat "$STUB_WS/running"; exit 0;;
+  "compose config") [ -f "$STUB_WS/compose_config" ] && cat "$STUB_WS/compose_config"; exit 0;;
   *psql*api_keys*) [ -f "$STUB_WS/owners" ] && cat "$STUB_WS/owners"; exit 0;;
   *psql*) [ -f "$STUB_WS/facts" ] || exit 1; cat "$STUB_WS/facts"; exit 0;;
   *"ps --services --status running"*) echo app; exit 0;;
@@ -492,6 +504,101 @@ fi
 grep -q 'env_lock' "$REPO/get-started.sh" && grep -q 'env_put .env.tmp' "$REPO/get-started.sh" && pass "every rewrite of .env goes through the lock and env_put" || fail "a rewrite of .env does not go through the lock"
 sed -n '/^env_put() {/,/^}/p' "$REPO/get-started.sh" | grep -q 'chown --reference' && fail "env_put still puts a new file in place of .env when the owner can be copied" || pass "env_put writes into the file that is there"
 grep -E 'mv \.env\.tmp \.env' "$REPO/get-started.sh" >/dev/null && fail "a rewrite of .env still replaces the file with a plain mv" || pass "no plain mv over .env is left"
+
+echo "== (8) parts made while the memory control was off are made again with their limits =="
+# The output of "docker compose config", in the form Compose prints (bytes, quoted), with a part
+# that has no limit in the plan (etl, 0) and a volume block whose keys must not be read.
+COMPOSE_CONFIG='name: fair-constitution-app
+services:
+  app:
+    environment:
+      MEM_APP: "1g"
+    mem_limit: "1073741824"
+  etl:
+    mem_limit: "0"
+  nginx:
+    mem_limit: 256m
+  postgres:
+    image: postgis/postgis
+    mem_limit: "2818572288"
+  whisper-live:
+    mem_limit: "536870912"
+volumes:
+  postgres_data:
+    mem_limit: "1"'
+assert_eq "the plan of each part is read from the compose config" "$(printf '%s\n' "$COMPOSE_CONFIG" | cga_compose_mem_plan | tr '\n' ';')" "app 1073741824;nginx 268435456;postgres 2818572288;whisper-live 536870912;"
+PLAN="$(printf '%s\n' "$COMPOSE_CONFIG" | cga_compose_mem_plan)"
+assert_eq "the parts with no limit that the plan limits" "$(cga_unlimited_parts "$PLAN" "$(printf 'app 0\netl 0\nnginx 0\npostgres 2818572288\nwhisper-live 0\n')")" "app nginx whisper-live"
+assert_eq "limits that are in force: no part" "$(cga_unlimited_parts "$PLAN" "$(printf 'app 1073741824\netl 0\nnginx 268435456\n')")" ""
+assert_eq "a part the plan does not limit: no part" "$(cga_unlimited_parts "$PLAN" "$(printf 'etl 0\nmail 0\n')")" ""
+# limits_ws <name>: a sized Voyager box whose running parts are written to <ws>/running.
+limits_ws() {
+  local ws; ws="$(make_ws "$1")"; voy_env "$ws"
+  printf '%s\n' "$COMPOSE_CONFIG" > "$ws/compose_config"
+  printf 'id1\nid2\nid3\nid4\n' > "$ws/ids"
+  run "$ws" -- --rederive > /dev/null
+  echo "$ws"
+}
+recreates() { grep -c -- '--force-recreate' "$1/stub.log" || true; }
+# Vinculum after the restart: the control is on and every part was made while it was off.
+WS="$(limits_ws memctl-on)"
+printf 'app 0\netl 0\nnginx 0\npostgres 0\n' > "$WS/running"
+RC="$(run "$WS" STUB_MEMLIMIT=true -- --boot)"
+assert_eq       "control on, no limits: exit 0" "$RC" "0"
+assert_contains "control on, no limits: the parts the plan limits are made again" "$WS/stub.log" "docker compose up -d --no-deps --force-recreate app nginx postgres"
+assert_eq       "control on, no limits: made again once" "$(recreates "$WS")" "1"
+assert_contains "control on, no limits: one line says so" "$WS/out.log" "The memory control is on. These parts were made while it was off and have no memory limit. They are made again with their limits now: app nginx postgres"
+assert_absent   "control on, no limits: a part with no limit in the plan is not made again" "$WS/stub.log" "force-recreate app nginx postgres etl"
+# The next boot: the parts hold their limits. Nothing is made again.
+printf 'app 1073741824\netl 0\nnginx 268435456\npostgres 2818572288\n' > "$WS/running"
+RC="$(run "$WS" STUB_MEMLIMIT=true -- --boot)"
+assert_eq       "limits in force: exit 0" "$RC" "0"
+assert_eq       "limits in force: nothing is made again" "$(recreates "$WS")" "0"
+assert_absent   "limits in force: no line" "$WS/out.log" "These parts were made while it was off"
+# The control is still off: a limit cannot be in force, so nothing is made again.
+printf 'app 0\netl 0\nnginx 0\npostgres 0\n' > "$WS/running"
+RC="$(run "$WS" STUB_MEMLIMIT=false CGA_CMDLINE_FILE="$WS/no-cmdline.txt" -- --boot)"
+assert_eq       "control off: nothing is made again" "$(recreates "$WS")" "0"
+# The plain run of a light box makes the parts again after the light installer.
+WS="$(make_ws memctl-light)"; light_stub "$WS"
+printf '%s\n' "$COMPOSE_CONFIG" > "$WS/compose_config"; printf 'id1\nid2\n' > "$WS/ids"; printf 'app 0\nnginx 0\n' > "$WS/running"
+RC="$(run "$WS" STUB_MEMLIMIT=true -- --light --no-host-units)"
+assert_eq       "light run: exit 0" "$RC" "0"
+assert_contains "light run: the parts are made again" "$WS/stub.log" "docker compose up -d --no-deps --force-recreate app nginx"
+printf 'app 1073741824\nnginx 268435456\n' > "$WS/running"
+RC="$(run "$WS" STUB_MEMLIMIT=true -- --light --no-host-units)"
+assert_eq       "light run, limits in force: nothing is made again" "$(recreates "$WS")" "0"
+# The full run calls the check after the start of the app, and the boot check before its end.
+grep -q '^recreate_unlimited_parts$' "$REPO/get-started.sh" && pass "the full run checks the limits after the start" || fail "the full run does not call recreate_unlimited_parts"
+
+echo "== (9) a plan that changed in the code is applied on a plain run =="
+WS="$(make_ws plan)"; voy_env "$WS"
+RC="$(run "$WS" -- --rederive)"
+assert_eq "sized: exit 0" "$RC" "0"
+PIPER_NOW="$(grep -E '^VOICE_PIPER_MEM=' "$WS/.env" | cut -d= -f2)"
+# The old code: text to speech needed 256 MB. The ledger names the key, so the script set it.
+sed -i 's/^VOICE_PIPER_MEM=.*/VOICE_PIPER_MEM=256m/' "$WS/.env"
+# A value set by hand: changed and taken out of the ledger.
+sed -i 's/^MEM_NGINX=.*/MEM_NGINX=40m/; s/^\(DERIVED_KEYS=.*\)\bMEM_NGINX,/\1/' "$WS/.env"
+grep -E '^DERIVED_KEYS=' "$WS/.env" | grep -q 'MEM_NGINX' && fail "the hand value is still in the ledger (test set-up)" || pass "the hand value is out of the ledger"
+RC="$(run "$WS" -- --boot)"
+assert_eq       "plain run: exit 0" "$RC" "0"
+assert_contains "plain run: the value follows the code" "$WS/.env" "VOICE_PIPER_MEM=$PIPER_NOW"
+assert_contains "plain run: one line names the change of the plan" "$WS/out.log" "The memory plan in the code changed. Each value this script set before is set again."
+assert_contains "plain run: the value is named" "$WS/out.log" "Changed VOICE_PIPER_MEM from 256m to $PIPER_NOW."
+assert_contains "plain run: the table marks the row" "$WS/out.log" "changed, was 256m"
+sed 's/\x1b\[[0-9;]*m//g' "$WS/out.log" | grep -E '^ +text to speech .*changed, was 256m' >/dev/null && pass "plain run: the mark is on the text to speech row" || fail "plain run: the mark is not on the text to speech row"
+assert_contains "plain run: the value set by hand stays" "$WS/.env" "MEM_NGINX=40m"
+assert_absent   "plain run: the value set by hand is not named as changed" "$WS/out.log" "Changed MEM_NGINX"
+assert_contains "plain run: the boot check makes the running parts again" "$WS/out.log" "The memory plan changed: recreating the running services with the new sizes"
+cp "$WS/.env" "$WS/env.before"
+RC="$(run "$WS" -- --boot)"
+assert_eq       "second run: exit 0" "$RC" "0"
+assert_absent   "second run: no change line" "$WS/out.log" "The memory plan in the code changed."
+assert_contains "second run: nothing to do" "$WS/out.log" "Host unchanged: nothing to re-derive."
+assert_eq       "second run: the memory values are the same" "$(grep -E '^(MEM_|VOICE_|POSTGRES_MEM_LIMIT|PG_)' "$WS/.env")" "$(grep -E '^(MEM_|VOICE_|POSTGRES_MEM_LIMIT|PG_)' "$WS/env.before")"
+# The full plain run takes the same path: configure_host_memory writes every ledger value that differs.
+sed -n '/^  write_derived() {/,/^  }/p' "$REPO/get-started.sh" | grep -q 'REDERIVE:-0}" = "1" ] && in_ledger' && fail "write_derived still rewrites a ledger value only under --rederive" || pass "write_derived rewrites a ledger value on every run"
 
 echo ""
 if [[ "$FAILS" -eq 0 ]]; then

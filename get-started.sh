@@ -444,7 +444,7 @@ mem_env_key() {
 # print_memory_table: one table of the memory plan, with the reason for the profile. The words
 # come from setup_text.env. Run it on a box without changing anything:  ./get-started.sh --show-memory
 print_memory_table() {
-  local i s label now note why envtext rest
+  local i s label now note why envtext rest was
   envtext=$'\n'"$(cat .env 2>/dev/null | tr -d '\r')"$'\n'
   say "      $(txt S0_1_mem_title "Memory plan in MB. Budget {BUDGET} of {HOST}. Profile: {PROFILE}." '{BUDGET}' "$budget_mb" '{HOST}' "$total_mb" '{PROFILE}' "$profile")"
   case "$profile_why" in
@@ -477,6 +477,7 @@ print_memory_table() {
     [ "${A_CAP[i]}" -lt "${A_FLOOR[i]}" ] && note="  $(txt S0_1_mem_below_floor "below its start need")"
     case " ${mem_off:-} " in *" ${A_SVC[i]} "*) note="  $(txt S0_1_mem_off "not started")" ;; esac
     case " ${voice_kept:-} " in *" ${A_SVC[i]} "*) note="  $(txt S0_1_mem_kept_hand "set by hand, kept")" ;; esac
+    case " ${mem_changed:-} " in *" $REPLY="*) was="${mem_changed##*" $REPLY="}"; was="${was%% *}"; note="$note  $(txt S0_1_mem_row_changed "changed, was {FROM}" '{FROM}' "$was")" ;; esac
     say "$(printf '      %-22s %7s %7s %7s  %s%s' "$label" "${A_FLOOR[i]}" "${A_NEED[i]}" "${A_CAP[i]}" "${now:--}" "$note")"
     i=$(( i + 1 ))
   done
@@ -588,6 +589,34 @@ memory_control_check() {
     $SUDO rm -f "$file.cga-new" 2>/dev/null || true
     say "      $(txt S0_1_memctl_failed "The start settings could not be changed (no permission). Add  cgroup_enable=memory cgroup_memory=1  to the end of the one line of {FILE} by hand, then start the computer again." '{FILE}' "$file")"
   fi
+  return 0
+}
+
+# recreate_unlimited_parts: THE PARTS MADE WHILE THE MEMORY CONTROL WAS OFF (Vinculum 2026-12-17).
+# A container made while the memory control of the kernel was off has no memory limit
+# (HostConfig.Memory 0). After the restart that switches the control on, "docker compose up -d"
+# does not make it again, because its settings did not change, so every part kept no limit.
+# This compares the facts: the memory control is on, a running part of this stack has no limit,
+# and the plan ("docker compose config", the compose files with .env) gives it one. Only then
+# are those parts made again (--force-recreate), and one line says so. It reads no host name.
+recreate_unlimited_parts() {
+  local ids running plan parts
+  command -v cga_unlimited_parts >/dev/null 2>&1 || { [ -f scripts/install/light_lib.sh ] && . scripts/install/light_lib.sh; } || return 0
+  command -v cga_unlimited_parts >/dev/null 2>&1 || return 0
+  [ "$(cga_memory_control)" = "on" ] || return 0
+  ids="$(docker compose ps -q --status running --status restarting 2>/dev/null | tr -d '\r' | tr '\n' ' ')" || true
+  [ -n "${ids// /}" ] || return 0
+  # shellcheck disable=SC2086
+  running="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}} {{.HostConfig.Memory}}' $ids 2>/dev/null | tr -d '\r')" || true
+  [ -n "$running" ] || return 0
+  plan="$(docker compose config 2>/dev/null | cga_compose_mem_plan)" || true
+  [ -n "$plan" ] || return 0
+  parts="$(cga_unlimited_parts "$plan" "$running")"
+  [ -n "$parts" ] || return 0
+  say "  $(txt S0_1_memctl_recreate "The memory control is on. These parts were made while it was off and have no memory limit. They are made again with their limits now: {PARTS}" '{PARTS}' "$parts")"
+  # shellcheck disable=SC2086
+  docker compose up -d --no-deps --force-recreate $parts \
+    || say "  $(txt S0_1_memctl_recreate_failed "The parts were not made again. Run:  docker compose up -d --force-recreate")"
   return 0
 }
 
@@ -1123,10 +1152,10 @@ VOICE_EOF
     REDERIVE=1
     say "  $(txt S0_1_host_cores_changed "The number of processor cores changed ({FROM} to {TO}). Every memory value is measured again." '{FROM}' "$prev_cores" '{TO}' "$cores")"
   fi
-  # A LIMIT BELOW THE START NEED IS MEASURED AGAIN (Voyager 2026-12-16). A plain run keeps the
-  # values the ledger holds. A stored limit of the background jobs or of the clock that is below
-  # the true floor makes that part stop and start again without end, so such a value is
-  # replaced in this run. A value set by hand (not in the ledger) is kept, and the script says so.
+  # A LIMIT BELOW THE START NEED IS MEASURED AGAIN (Voyager 2026-12-16). A stored limit of the
+  # background jobs or of the clock that is below the true floor makes that part stop and start
+  # again without end, so every value is measured again in this run and the reason is named. A
+  # value set by hand (not in the ledger) is kept, and the script says so.
   if [ "$profile" != "open" ]; then
     for fk in "MEM_HORIZON:${floor_horizon:-0}:horizon" "MEM_SCHEDULER:${floor_scheduler:-0}:scheduler" "MEM_APP:${floor_app:-0}:app"; do
       fkey="${fk%%:*}"; frest="${fk#*:}"; ffloor="${frest%%:*}"; fsvc="${frest#*:}"
@@ -1166,6 +1195,14 @@ $voice_rows
 VOICE_EOF
     fi
   fi
+  # THE PLAN OF THE CODE IS APPLIED ON EVERY RUN (Voyager 2026-12-17: the start need of text to
+  # speech went from 256 to 512 MB in the code, and the box kept 256 until --rederive ran by
+  # hand). A value in the ledger was derived by this script, so it follows what the current
+  # code derives for this host on every run, not only after --rederive. A value set by hand
+  # (not in the ledger) stays. The light install measures again on every plain run the same way.
+  # A rewrite in a run that no trigger above named is a change of the plan in the code: one
+  # line says so, each value is named, and the table marks its row (mem_changed).
+  mem_changed=""; MEM_PLAN_CHANGED=0
   write_derived() { # key fresh-value
     cur="$(get_env "$1")"
     if [ -z "$cur" ]; then
@@ -1173,8 +1210,13 @@ VOICE_EOF
     elif [ "$ledger_boot" -eq 1 ]; then
       [ "$cur" != "$2" ] && { set_env "$1" "$2"; wrote=1; say "      $(txt S0_1_derived_boot "Set {KEY} from {FROM} to {TO}. This is the first full measurement of this computer." '{KEY}' "$1" '{FROM}' "$cur" '{TO}' "$2")"; }
       ledger_add "$1"
-    elif [ "${REDERIVE:-0}" = "1" ] && in_ledger "$1" && [ "$cur" != "$2" ]; then
+    elif in_ledger "$1" && [ "$cur" != "$2" ]; then
+      if [ "${REDERIVE:-0}" != "1" ] && [ "$MEM_PLAN_CHANGED" != "1" ]; then
+        MEM_PLAN_CHANGED=1
+        say "  $(txt S0_1_mem_plan_changed "The memory plan in the code changed. Each value this script set before is set again. A value set by hand stays as it is.")"
+      fi
       set_env "$1" "$2"; wrote=1
+      mem_changed="$mem_changed $1=$cur"
       say "      $(txt S0_1_rederived "Changed {KEY} from {FROM} to {TO}." '{KEY}' "$1" '{FROM}' "$cur" '{TO}' "$2")"
     fi
   }
@@ -1506,6 +1548,7 @@ bake_config() {
 # Light install (light-install lane): the full allocator never sizes a light box.
 # A plain run of this script re-measures a light box and applies its own caps.
 if { [ "$REDERIVE_ONLY" = "1" ] || [ "$BOOT" = "1" ]; } && [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
+  [ "$BOOT" = "1" ] && recreate_unlimited_parts
   say "This box is a light install. Run ./get-started.sh to measure it again and apply the light sizes."
   exit 0
 fi
@@ -1961,7 +2004,10 @@ if [ "$BOOT" = "1" ]; then
   say "Boot check: measuring the host..."
   configure_host_memory
   memory_control_check say
-  if [ "${REDERIVE:-0}" != "1" ] && [ "$LAN_CHANGED" != "1" ]; then
+  # The restart that switched the memory control on is this boot: the parts made while it was
+  # off get their limits now.
+  recreate_unlimited_parts
+  if [ "${REDERIVE:-0}" != "1" ] && [ "${MEM_PLAN_CHANGED:-0}" != "1" ] && [ "$LAN_CHANGED" != "1" ]; then
     say "Host unchanged: nothing to re-derive."
     exit 0
   fi
@@ -1977,7 +2023,7 @@ if [ "$BOOT" = "1" ]; then
   # "restarting", not "running". It is read too, so it gets its new limit.
   svcs="$(docker compose ps --services --status running --status restarting 2>/dev/null | tr '\n' ' ')"
   # Only the home network address changed: build the config cache again. The services keep running.
-  if [ "${REDERIVE:-0}" != "1" ]; then
+  if [ "${REDERIVE:-0}" != "1" ] && [ "${MEM_PLAN_CHANGED:-0}" != "1" ]; then
     say "Host unchanged. The home network address is new: $(lan_env CGA_LAN_URL)"
     case " $svcs " in
       *" app "*)
@@ -1997,7 +2043,11 @@ if [ "$BOOT" = "1" ]; then
     say "Host changed and .env is re-derived. No service is running, so nothing was recreated."
     exit 0
   fi
-  say "Host changed: recreating the running services with the re-derived sizes: $svcs"
+  if [ "${REDERIVE:-0}" = "1" ]; then
+    say "Host changed: recreating the running services with the re-derived sizes: $svcs"
+  else
+    say "The memory plan changed: recreating the running services with the new sizes: $svcs"
+  fi
   LOOP_T0=$(date +%s)
   LOOP_BEFORE="$(loop_snapshot)"
   # shellcheck disable=SC2086
@@ -2048,6 +2098,7 @@ if [ "$(choose_install_kind)" = "light" ]; then
   record_archive_identity
   memory_control_check ask
   bash scripts/install/light-install.sh || exit $?
+  recreate_unlimited_parts
   # The two optional host services (W-0771) are offered on a light box too: a small board is
   # the box the device control of a screen is for.
   if [ "$NO_HOST_UNITS" != "1" ] && [ "$(uname -s)" = "Linux" ]; then
@@ -2178,6 +2229,7 @@ fi
 if [ "$SEEDED_CONFIG" = "1" ] && docker compose ps -a --services 2>/dev/null | grep -qx matrix; then
   docker compose up -d --force-recreate matrix mas >/dev/null 2>&1 || say "  The chat services did not start. The rest of the app is not affected."
 fi
+recreate_unlimited_parts
 build_interface
 
 # FRESH INSTALL: load the database schema (fresh-install walk, 2026-08-02 —
@@ -2305,7 +2357,7 @@ if [ "$UPDATED" = "1" ]; then
 fi
 
 # RE-BAKE THE CONFIG CACHE + RESTART THE WORKERS whenever the derived sizing may
-# have changed (rederive / update / fresh install). Horizon freezes its
+# have changed (rederive / a plan that changed in the code / update / fresh install). Horizon freezes its
 # supervisor widths (maxProcesses = HostCapacity::autoscaleWorkers) INTO the
 # config cache, so a rederive that raised MEM_HORIZON or flipped the profile
 # left the OLD worker count frozen until config:cache + a Horizon restart were
@@ -2316,7 +2368,7 @@ fi
 # A new home network address (CGA_LAN_URL) needs the config cache too; the workers keep running.
 # The address the cache holds is CGA_LAN_URL_CACHED, so an address that a boot check or a
 # --rederive run wrote and did not build into the cache is built in here.
-if [ "${REDERIVE:-0}" = "1" ] || [ "$UPDATED" = "1" ] || [ "$FIRST_RUN" = "1" ] || [ "$JUST_DOWNLOADED" = "1" ]; then
+if [ "${REDERIVE:-0}" = "1" ] || [ "${MEM_PLAN_CHANGED:-0}" = "1" ] || [ "$UPDATED" = "1" ] || [ "$FIRST_RUN" = "1" ] || [ "$JUST_DOWNLOADED" = "1" ]; then
   bake_config || true
   docker compose restart horizon scheduler >/dev/null 2>&1 || true
 elif [ "$LAN_CHANGED" = "1" ]; then

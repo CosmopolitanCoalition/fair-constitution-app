@@ -1055,7 +1055,12 @@ function Configure-HostMemory {
             }
         }
     }
+    # THE PLAN OF THE CODE IS APPLIED ON EVERY RUN (Voyager 2026-12-17; mirrors get-started.sh).
+    # A value in the ledger follows what the current code derives for this computer on every
+    # run, not only after -Rederive. A value set by hand (not in the ledger) stays. A rewrite in
+    # a run that no trigger above named is a change of the plan in the code: one line says so.
     $wrote = @()
+    $planChanged = $false
     foreach ($k in $derived.Keys) {
         $cur = Get-EnvValue $k
         if ($cur -eq '') {
@@ -1064,7 +1069,11 @@ function Configure-HostMemory {
         } elseif ($ledgerBoot) {
             if ($cur -ne $derived[$k]) { Set-EnvValue $k $derived[$k]; $wrote += $k; Say ("      " + (Txt 'S0_1_derived_boot' 'Set {KEY} from {FROM} to {TO}. This is the first full measurement of this computer.' @{ KEY = $k; FROM = $cur; TO = $derived[$k] })) }
             if ($ledger -notcontains $k) { $ledger += $k }
-        } elseif ($Rederive -and $ledger -contains $k -and $cur -ne $derived[$k]) {
+        } elseif ($ledger -contains $k -and $cur -ne $derived[$k]) {
+            if (-not $Rederive -and -not $planChanged) {
+                $planChanged = $true
+                Say ("  " + (Txt 'S0_1_mem_plan_changed' 'The memory plan in the code changed. Each value this script set before is set again. A value set by hand stays as it is.'))
+            }
             Set-EnvValue $k $derived[$k]; $wrote += $k
             Say ("      " + (Txt 'S0_1_rederived' 'Changed {KEY} from {FROM} to {TO}.' @{ KEY = $k; FROM = $cur; TO = $derived[$k] }))
         }
