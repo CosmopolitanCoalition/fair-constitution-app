@@ -45,7 +45,8 @@ const props = defineProps({
     download_bytes: { type: Number, default: null },
     sizes_are_samples: { type: Boolean, default: false },
     build_url: { type: String, default: '/setup/step/2' },
-    // What a copy from a linked box left out: { from, absent, build_url }, or null.
+    // What a copy from a linked box left out: { from, absent, build_url, build_step }, or null.
+    // build_url is the wizard step that opens now (2 or 3), or null when none opens yet.
     gap: { type: Object, default: null },
     // S4.1 and S4.3: the first answer of the Downloads card.
     downloads: { type: Object, default: null },
@@ -107,6 +108,10 @@ function saveData() {
     return send(body)
 }
 
+// The gap of a copy, when no wizard step opens yet: the choice 'build' records the first two
+// wizard steps with no question, and its answer names the map data step. The page goes there.
+const openMapStep = () => send({ choice: 'build' })
+
 // S4.2 - the map background.
 const background = ref(props.choice || 'file')
 const fileSize = ref(props.size || 'region')
@@ -161,7 +166,11 @@ const cardClass = (on) => (on ? 'border-emerald-600 bg-emerald-950/30' : 'border
                 <p class="text-sm text-gray-300 mt-1">{{ gap.from ? t('c_setupdata.gap_came', { box: gap.from }) : t('c_setupdata.gap_came_no_name') }}</p>
                 <p class="text-sm text-gray-300 mt-1">{{ t('c_setupdata.gap_absent') }}</p>
                 <p class="text-sm text-gray-300 mt-1">{{ t('c_setupdata.gap_next') }}</p>
-                <a :href="gap.build_url" class="inline-block mt-3 px-4 py-2 rounded-md border border-amber-600 text-amber-100">{{ t('c_setupdata.gap_build') }}</a>
+                <!-- The link opens the step the owner can open now. The districts step opens only
+                     after the map data step is done, so a copy that just ended goes to that step first. -->
+                <p v-if="gap.build_step !== 3" class="text-sm text-gray-300 mt-1" data-gap-via>{{ t('c_setupdata.gap_via_map_step') }}</p>
+                <a v-if="gap.build_url" :href="gap.build_url" data-gap-build class="inline-block mt-3 px-4 py-2 rounded-md border border-amber-600 text-amber-100">{{ t(gap.build_step === 3 ? 'c_setupdata.gap_build' : 'c_setupdata.gap_open_map_step') }}</a>
+                <button v-else type="button" :disabled="busy" data-gap-build @click="openMapStep" class="inline-block mt-3 px-4 py-2 rounded-md border border-amber-600 text-amber-100">{{ t('c_setupdata.gap_open_map_step') }}</button>
             </div>
             <p v-else-if="here?.loaded" class="text-sm text-emerald-300 mb-4">{{ t('c_setupdata.data_here') }}</p>
             <div class="grid gap-3" role="radiogroup" :aria-label="t('c_setupdata.data_title')">

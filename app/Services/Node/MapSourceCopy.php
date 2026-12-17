@@ -264,7 +264,9 @@ class MapSourceCopy
 
             return ['ok' => false, 'outcome' => 'error'];
         }
-        $ok = in_array($result->outcome, [MapAcceptanceResult::ACCEPTED, MapAcceptanceResult::ALREADY_ACCEPTED], true);
+        // The map is accepted by this attempt, or it was accepted already (a build that runs or
+        // goes on is such a case). A request never ends 'not accepted' beside an accepted map.
+        $ok = $result->mapIsAccepted();
 
         return ['ok' => $ok, 'outcome' => (string) $result->outcome];
     }

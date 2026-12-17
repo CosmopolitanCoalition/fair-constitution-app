@@ -3,6 +3,7 @@
 namespace App\Services\Setup\Steps;
 
 use App\Http\Controllers\SetupController;
+use App\Models\InstanceSettings;
 use App\Models\User;
 use App\Services\Node\BaselineFetch;
 use App\Services\Node\FirstRun;
@@ -10,6 +11,7 @@ use App\Services\Node\FirstRunCheck;
 use App\Services\Node\MapSourceCopy;
 use App\Services\Node\MapSources;
 use App\Support\DisplaySession;
+use App\Support\SetupLadder;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -50,8 +52,10 @@ class S4_1 extends BaseStepPage
     /** Where the build from the raw sources starts: the map data step of the wizard. */
     public const BUILD_URL = '/setup/step/2';
 
-    /** Where the districts and the offices are built on this box: the districts step of the wizard. */
-    public const DISTRICTS_URL = '/setup/step/3';
+    /** The wizard step that takes the map data in, and the step that builds the districts and the offices. */
+    public const MAP_STEP = 2;
+
+    public const DISTRICTS_STEP = 3;
 
     public function component(): string
     {
@@ -145,14 +149,14 @@ class S4_1 extends BaseStepPage
             throw new HttpResponseException(response()->json(['error' => self::downloadRefusal('countries')], 422));
         }
 
-        if ($choice !== 'later') {
-            // Before any of A to D: Steps 0 and 1 with no question (design S4.1).
-            $silent = app(SetupController::class)->recordSilentFoundation();
-            if (! $silent['ok']) {
-                throw new HttpResponseException(response()->json([
-                    'error' => __('This box has no address row for Earth yet. Apply the database updates, then try again.'),
-                ], 409));
-            }
+        // A choice that cannot start is refused before any write. The address row for Earth is
+        // checked first (a read), then the copy or the download starts, then Steps 0 and 1 are
+        // recorded. A refusal leaves the box as it was: no wizard step, no answer.
+        $noEarth = fn () => throw new HttpResponseException(response()->json([
+            'error' => __('This box has no address row for Earth yet. Apply the database updates, then try again.'),
+        ], 409));
+        if ($choice !== 'later' && ! self::foundationCanBeRecorded()) {
+            $noEarth();
         }
 
         if ($choice === 'copy') {
@@ -165,8 +169,17 @@ class S4_1 extends BaseStepPage
 
         if ($choice === 'download') {
             // Wave V7: the choice starts the download. A choice that starts nothing is refused in
-            // words and is not recorded, the same as a copy.
+            // words, and nothing is recorded: no answer and no wizard step. The same as a copy.
             $record['fetch_id'] = $this->startDownload($request->user(), (string) $scope, isset($data['server_id']) ? (string) $data['server_id'] : null);
+        }
+
+        if ($choice !== 'later') {
+            // For each of A to D: Steps 0 and 1 with no question (design S4.1), so the map steps
+            // are reachable. The copy or the download started already; its last step is far away.
+            $silent = app(SetupController::class)->recordSilentFoundation();
+            if (! $silent['ok']) {
+                $noEarth();
+            }
         }
 
         S3_4::remember(['community_data' => $record]);
@@ -176,6 +189,23 @@ class S4_1 extends BaseStepPage
             'summary' => $choice,
             'reload' => false,
         ];
+    }
+
+    /**
+     * True when Steps 0 and 1 can be recorded with no question, or are recorded already: the box
+     * has its address, or the address row for Earth exists. A read only. The same test as
+     * SetupController::recordSilentFoundation makes before it writes.
+     */
+    public static function foundationCanBeRecorded(): bool
+    {
+        // A read: no settings row is made here (InstanceSettings::current() makes one).
+        $settings = InstanceSettings::query()->first();
+        if ($settings !== null && (SetupLadder::communityDone($settings) || $settings->cosmic_address_id !== null)) {
+            return true;
+        }
+
+        return Schema::hasTable('cosmic_addresses')
+            && DB::table('cosmic_addresses')->where('type', 'world')->where('slug', 'earth')->exists();
     }
 
     /**
@@ -309,7 +339,10 @@ class S4_1 extends BaseStepPage
      *
      * Bounded reads: one row of the requests, one row of the downloads, one EXISTS per table.
      *
-     * @return array{from: string|null, absent: list<string>, build_url: string}|null
+     * The answer names the wizard step the owner can open now (districtsStep()): build_url is its
+     * address and build_step its number. Both are null when no wizard step opens yet.
+     *
+     * @return array{from: string|null, absent: list<string>, build_url: string|null, build_step: int|null}|null
      */
     public static function copyGap(): ?array
     {
@@ -335,8 +368,36 @@ class S4_1 extends BaseStepPage
                 return null;
             }
 
-            return ['from' => $copy->node_name === null ? null : (string) $copy->node_name, 'absent' => $absent, 'build_url' => self::DISTRICTS_URL];
+            $step = self::districtsStep();
+
+            return ['from' => $copy->node_name === null ? null : (string) $copy->node_name, 'absent' => $absent,
+                'build_url' => $step === null ? null : '/setup/step/'.$step, 'build_step' => $step];
         }, null, false);
+    }
+
+    /**
+     * The wizard step the owner can open now to build the districts: the districts step when the
+     * map data step is done, else the map data step (its Continue button opens the districts
+     * step). Null when the wizard opens neither one, by the same tests SetupController::step
+     * makes: the box does not walk the wizard, the first run is not finished, or Steps 0 and 1 are
+     * not recorded on the personal path. A map acceptance alone leaves the map data step open, so
+     * the districts step is not reachable straight after a copy.
+     */
+    public static function districtsStep(): ?int
+    {
+        // A read: this runs on a page read, so no settings row is made here.
+        $settings = InstanceSettings::query()->first();
+        if ($settings === null || ! SetupLadder::buildsHere($settings)) {
+            return null;
+        }
+        if ((string) $settings->setup_mode === SetupLadder::PERSONAL) {
+            if (! $settings->isSetupComplete() || $settings->cosmic_address_id === null || (int) $settings->setup_step_completed < self::MAP_STEP) {
+                return null;
+            }
+        }
+        $step = min(self::DISTRICTS_STEP, SetupLadder::next($settings));
+
+        return $step >= self::MAP_STEP && SetupLadder::reachable($step, $settings) ? $step : null;
     }
 
     /** The download state of lane mapserve (the 'baseline' key), or null when the box has none. */

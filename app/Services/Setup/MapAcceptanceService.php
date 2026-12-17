@@ -4,6 +4,7 @@ namespace App\Services\Setup;
 
 use App\Models\AutoscaleRun;
 use App\Models\InstanceSettings;
+use App\Support\HostCapacity;
 use App\Support\WorldBuildVerifier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -243,14 +244,14 @@ class MapAcceptanceService
      * second run goes on with the rows that are still NULL. The rows and the value are the same
      * as the former single statement: every row whose population is NULL, set to 0.
      *
-     * The range size is a row count of the id read, not a count of rows written. Set
-     * cga.map_acceptance.id_range_rows to change it.
+     * The range size is a row count of the id read, not a count of rows written. It comes from
+     * the host (idRangeRows()): a small box writes many small ranges, a big box fewer large ones.
      *
      * @return int the number of rows written
      */
     public function zeroNullPopulations(): int
     {
-        $size = max(1, (int) config('cga.map_acceptance.id_range_rows', 20000));
+        $size = self::idRangeRows();
         $written = 0;
         $ranges = 0;
         $after = null;
@@ -280,6 +281,20 @@ class MapAcceptanceService
         } while ($roster->count() === $size);
 
         return $written;
+    }
+
+    /**
+     * The row count of one id range, derived from the host (the ETL law: never a fixed number).
+     * HostCapacity::enumerationChunk() owns the derivation for every keyset walk: the rows scale
+     * with the memory of the host, with a floor for a small box and a ceiling for a big one, and
+     * CGA_ENUM_CHUNK is the operator dial. A value in cga.map_acceptance.id_range_rows wins when
+     * one is set (the tests set it to see several ranges on a few rows).
+     */
+    public static function idRangeRows(): int
+    {
+        $set = (int) config('cga.map_acceptance.id_range_rows', 0);
+
+        return $set > 0 ? $set : max(1, HostCapacity::enumerationChunk());
     }
 
     /**

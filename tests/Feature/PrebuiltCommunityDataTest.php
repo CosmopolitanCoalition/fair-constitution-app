@@ -312,6 +312,22 @@ class PrebuiltCommunityDataTest extends TestCase
         $this->assertSame((string) $row->server_id, MapSourceCopy::unfinishedFrom());
     }
 
+    public function test_a_copy_beside_a_map_that_is_accepted_already_ends_done(): void
+    {
+        // 'A build runs' and 'a halted build goes on' are answered only when the map is accepted already.
+        foreach ([MapAcceptanceResult::ALREADY_LIVE, MapAcceptanceResult::RESUMED] as $outcome) {
+            DB::table('map_source_requests')->delete();
+            $acceptance = \Mockery::mock(MapAcceptanceService::class);
+            $acceptance->shouldReceive('accept')->once()->andReturn(new MapAcceptanceResult($outcome));
+            [, $row] = $this->finishedCopy($acceptance);
+
+            $this->assertSame('done', $row->state, $outcome);
+            $this->assertNull($row->reason, $outcome);
+            $this->assertSame($outcome, $row->acceptance);
+            $this->assertNotNull($row->accepted_at, $outcome);
+        }
+    }
+
     public function test_an_acceptance_that_throws_leaves_the_copy_failed(): void
     {
         $acceptance = \Mockery::mock(MapAcceptanceService::class);

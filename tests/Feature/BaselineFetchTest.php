@@ -817,7 +817,7 @@ class BaselineFetchTest extends TestCase
         $this->assertSame('fetched', $this->runSteps($id)['state']);
         $cases = [
             [MapAcceptanceResult::MISSING_INSTANCE, 'not_accepted', 'missing_instance'],
-            [MapAcceptanceResult::ALREADY_LIVE, 'not_accepted', 'already_live'],
+            [MapAcceptanceResult::REQUIRES_ACKNOWLEDGMENT, 'not_accepted', 'requires_acknowledgment'],
             [new \RuntimeException('no database'), 'accept_failed', 'error'],
         ];
         foreach ($cases as [$with, $error, $outcome]) {
@@ -847,6 +847,49 @@ class BaselineFetchTest extends TestCase
         $this->assertNull($row['error']);
         $this->assertTrue(end($audits)['accepted']);
         $this->assertCount(4, $audits);
+    }
+
+    public function test_a_load_beside_a_map_that_is_accepted_already_is_marked_loaded(): void
+    {
+        // The acceptance answers 'a build runs' or 'a halted build goes on' only when the map is
+        // accepted already. The run is loaded then. It is not a failure, and the page does not
+        // say that the box did not accept the map.
+        Queue::fake();
+        $op = $this->person('op@example.test', true);
+        $oak = $this->node('Oak');
+        $this->link($op, $oak);
+        $this->serveNodes();
+        $fetch = app(BaselineFetch::class);
+        $load = app(BaselineLoad::class);
+        $audits = [];
+        $audit = \Mockery::mock(AuditService::class);
+        $audit->shouldReceive('append')->andReturnUsing(function ($module, $event, $payload) use (&$audits) {
+            $audits[] = $payload;
+
+            return new AuditEntry;
+        });
+        $this->app->instance(AuditService::class, $audit);
+
+        foreach ([MapAcceptanceResult::ALREADY_LIVE, MapAcceptanceResult::RESUMED, MapAcceptanceResult::ACCEPTED] as $outcome) {
+            DB::table(BaselineFetch::TABLE)->delete();
+            $id = $fetch->start($op, $oak['server_id'])['fetch']['id'];
+            $this->assertSame('fetched', $this->runSteps($id)['state'], $outcome);
+            $this->assertSame($id, $load->claim()['id']);
+            $accept = \Mockery::mock(MapAcceptanceService::class);
+            $accept->shouldReceive('accept')->once()->andReturn(new MapAcceptanceResult($outcome));
+            $this->app->instance(MapAcceptanceService::class, $accept);
+            $this->assertNull($load->report($id, true, 'Loaded.'));
+            $row = $fetch->find($id);
+            $this->assertSame('loaded', $row['state'], $outcome.': a run beside an accepted map reads failed');
+            $this->assertNull($row['error'], $outcome);
+            $last = end($audits);
+            $this->assertTrue($last['accepted'], $outcome);
+            $this->assertSame($outcome, $last['acceptance']);
+        }
+        $this->assertSame(
+            [MapAcceptanceResult::ACCEPTED, MapAcceptanceResult::ALREADY_ACCEPTED, MapAcceptanceResult::ALREADY_LIVE, MapAcceptanceResult::RESUMED],
+            MapAcceptanceResult::MAP_IS_ACCEPTED,
+        );
     }
 
     public function test_a_run_left_in_loading_is_handed_out_again_when_the_host_step_follows_no_load(): void

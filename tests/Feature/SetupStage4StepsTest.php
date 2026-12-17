@@ -273,6 +273,7 @@ class SetupStage4StepsTest extends TestCase
             'rows_copied' => 10, 'steps' => 1, 'started_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         $this->postJson('/api/setup/step/S4.1', ['choice' => 'download'])
             ->assertStatus(422)->assertJsonPath('error', 'A copy is already running. Wait for it to finish, or stop it first.');
+        $this->assertNull(DB::table('instance_settings')->value('cosmic_address_id'));
         DB::table('map_source_requests')->where('id', $copy)->update(['state' => 'stopped']);
 
         // Each refusal of the fetch service is said in words, and nothing is recorded.
@@ -290,8 +291,28 @@ class SetupStage4StepsTest extends TestCase
             $this->app->instance(BaselineFetch::class, $fetch);
             $this->postJson('/api/setup/step/S4.1', ['choice' => 'download'])->assertStatus(422)->assertJsonPath('error', $sentence);
             $this->assertArrayNotHasKey('community_data', $this->record(), $reason);
+            // No wizard step either: the owner's read of a wizard step still goes to this question.
+            $this->assertNull(DB::table('instance_settings')->value('cosmic_address_id'), $reason);
+            $this->assertSame(0, (int) DB::table('instance_settings')->value('setup_step_completed'), $reason);
+            $this->get('/setup/step/2')->assertRedirect('/setup/walk/S4.1');
             $this->assertDoesNotMatchRegularExpression('/[\x{2014}\x{2013}_{}]/u', $sentence);
         }
+    }
+
+    public function test_a_choice_is_refused_before_anything_starts_when_the_address_row_for_earth_is_absent(): void
+    {
+        $this->owner(['community_tools' => 'host']);
+        DB::table('cosmic_addresses')->delete();
+        $never = \Mockery::mock(BaselineFetch::class)->shouldIgnoreMissing();
+        $never->shouldReceive('running')->andReturn(null);
+        $never->shouldReceive('start')->never();
+        $this->app->instance(BaselineFetch::class, $never);
+        $this->assertFalse(S4_1::foundationCanBeRecorded());
+        $this->postJson('/api/setup/step/S4.1', ['choice' => 'download'])->assertStatus(409);
+        $this->postJson('/api/setup/step/S4.1', ['choice' => 'build'])->assertStatus(409);
+        $this->assertArrayNotHasKey('community_data', $this->record());
+        // 'Not now' needs no address.
+        $this->postJson('/api/setup/step/S4.1', ['choice' => 'later'])->assertOk();
     }
 
     public function test_a_copy_from_a_box_that_is_not_linked_is_refused_in_words(): void
@@ -301,6 +322,10 @@ class SetupStage4StepsTest extends TestCase
         $this->postJson('/api/setup/step/S4.1', ['choice' => 'copy', 'server_id' => (string) Str::uuid()])
             ->assertStatus(422)->assertJsonPath('error', 'That box is not linked to this box.');
         $this->assertSame(0, DB::table('map_source_requests')->count());
+        // A copy that cannot start records nothing: no answer and no wizard step.
+        $this->assertArrayNotHasKey('community_data', $this->record());
+        $this->assertNull(DB::table('instance_settings')->value('cosmic_address_id'));
+        $this->assertSame(0, (int) DB::table('instance_settings')->value('setup_step_completed'));
     }
 
     public function test_the_community_data_probe_is_running_while_a_copy_runs_and_done_when_accepted(): void
@@ -326,9 +351,31 @@ class SetupStage4StepsTest extends TestCase
         // Wave V7: the copy from a linked box brought the places only. The step is not done, and
         // the page says in words what is absent and where to build it.
         $this->assertSame('not_started', $handler->probe(null), 'a copy with no district maps and no offices reads done');
-        $this->assertSame(['from' => 'Oak', 'absent' => ['district_maps', 'offices'], 'build_url' => '/setup/step/3'], S4_1::copyGap());
+        // Steps 0 and 1 are not recorded (the copy did not start from this step): no wizard step
+        // opens yet, so the page gets no link. Its button saves the choice 'build'.
+        $this->assertSame(['from' => 'Oak', 'absent' => ['district_maps', 'offices'], 'build_url' => null, 'build_step' => null], S4_1::copyGap());
         $this->get('/setup/walk/S4.1')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Steps/CommunityData', false)
-            ->where('gap.from', 'Oak')->where('gap.build_url', '/setup/step/3'));
+            ->where('gap.from', 'Oak')->where('gap.build_url', null));
+
+        // The state a finished copy leaves: Steps 0 and 1 recorded, the map accepted, the map
+        // data step open (MapAcceptanceService sets the counter to 2). The districts step does
+        // not open yet, so the link names the map data step, and that link opens.
+        DB::table('instance_settings')->update(['cosmic_address_id' => $this->earth, 'setup_step_completed' => 2]);
+        $this->get('/setup/step/3')->assertRedirect('/setup');
+        $gap = S4_1::copyGap();
+        $this->assertSame('/setup/step/2', $gap['build_url']);
+        $this->assertSame(2, $gap['build_step']);
+        $this->assertSame('not_started', $handler->probe(null));
+        $this->get($gap['build_url'])->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Step2_MapData', false));
+
+        // The owner chose Continue on the map data step: the districts step is open, and the link names it.
+        DB::table('instance_settings')->update(['setup_step_completed' => 3]);
+        $gap = S4_1::copyGap();
+        $this->assertSame('/setup/step/3', $gap['build_url']);
+        $this->assertSame(3, $gap['build_step']);
+        $this->assertTrue(\App\Support\SetupLadder::reachable(3, \App\Models\InstanceSettings::query()->first()));
+        $this->get('/setup/walk/S4.1')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Setup/Steps/CommunityData', false)
+            ->where('gap.build_url', '/setup/step/3')->where('gap.build_step', 3));
 
         // The owner built the districts on this box: the data is whole, and the step is done.
         Schema::dropIfExists('legislature_district_maps');
@@ -357,12 +404,15 @@ class SetupStage4StepsTest extends TestCase
     public function test_the_gap_words_are_plain(): void
     {
         $text = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_setupdata.json')), true);
-        foreach (['gap_title', 'gap_came', 'gap_came_no_name', 'gap_absent', 'gap_next', 'gap_build'] as $key) {
+        foreach (['gap_title', 'gap_came', 'gap_came_no_name', 'gap_absent', 'gap_next', 'gap_build', 'gap_open_map_step', 'gap_via_map_step'] as $key) {
             $this->assertArrayHasKey($key, $text);
             $this->assertDoesNotMatchRegularExpression('/[\x{2014}\x{2013}_|]/u', $text[$key], $key);
         }
         $page = (string) file_get_contents(resource_path('js/Pages/Setup/Steps/CommunityData.vue'));
         $this->assertStringContainsString('v-if="gap"', $page);
+        // The link is the address the server names. The page holds no fixed districts address.
+        $this->assertStringContainsString(':href="gap.build_url"', $page);
+        $this->assertStringNotContainsString('/setup/step/3', $page);
     }
 
     public function test_a_light_install_or_a_satellite_is_refused_the_community_data_in_words(): void

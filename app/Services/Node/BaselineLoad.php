@@ -125,10 +125,12 @@ class BaselineLoad
         } catch (\Throwable $e) {
             Log::warning('baseline load: map acceptance failed', ['error' => $e->getMessage()]);
         }
-        // Wave V7: the run is `loaded` only when the map is accepted. Any other answer of the
-        // acceptance (no instance row, a build that runs, an error) leaves the run failed with a
+        // Wave V7: the run is `loaded` only when the map is accepted. The map is accepted when the
+        // acceptance stamps it now, and also when the stamp was there already: nothing more to do,
+        // a build that runs, or a halted build that goes on (MapAcceptanceResult::MAP_IS_ACCEPTED).
+        // Any other answer (no instance row, a refusal, an error) leaves the run failed with a
         // reason. The tables stay loaded, and a new start goes on from them and accepts again.
-        $accepted = in_array($outcome, [MapAcceptanceResult::ACCEPTED, MapAcceptanceResult::ALREADY_ACCEPTED], true);
+        $accepted = in_array($outcome, MapAcceptanceResult::MAP_IS_ACCEPTED, true);
         if (! $accepted) {
             Log::warning('baseline load: the map was not accepted', ['outcome' => $outcome]);
             DB::table(BaselineFetch::TABLE)->where('id', $id)->where('state', BaselineFetch::LOADED)->update([

@@ -446,6 +446,21 @@ final class MapAcceptanceServiceTest extends TestCase
         self::assertSame(0, $service->zeroNullPopulations());
     }
 
+    public function test_the_id_range_size_comes_from_the_host(): void
+    {
+        // No fixed number: with no value set, the size is the host derivation that every keyset walk uses.
+        config(['cga.map_acceptance.id_range_rows' => null]);
+        self::assertSame(\App\Support\HostCapacity::enumerationChunk(), MapAcceptanceService::idRangeRows());
+        self::assertGreaterThanOrEqual(1000, MapAcceptanceService::idRangeRows());
+        // A set value wins, and a value of no use falls back to the host.
+        config(['cga.map_acceptance.id_range_rows' => 7]);
+        self::assertSame(7, MapAcceptanceService::idRangeRows());
+        config(['cga.map_acceptance.id_range_rows' => 0]);
+        self::assertSame(\App\Support\HostCapacity::enumerationChunk(), MapAcceptanceService::idRangeRows());
+        $source = (string) file_get_contents(app_path('Services/Setup/MapAcceptanceService.php'));
+        self::assertStringNotContainsString('20000', $source);
+    }
+
     /**
      * Regression guard for the reviewer finding: importSeedFromFile stamped
      * map_accepted_at with a direct DB update and no mode / step, so a
