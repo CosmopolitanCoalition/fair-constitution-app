@@ -89,9 +89,10 @@ Schedule::command('node:update-check')->dailyAt('04:10')->withoutOverlapping(30)
 // Lane account-close-export (W-0651): old export archives are deleted, stopped exports start again, and closed accounts past their waiting period lose their private rows in batches. Nothing due means three small queries.
 Schedule::command('account:upkeep --seconds=60')->everyFifteenMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Setup flow 17 (W-0782, step G7): guest seats whose page stopped checking, or whose link was cancelled or ran out, become 'left'.
-// Bounded: batches of 500 rows, at most 20 batches a run. Nothing due means one small query.
-Artisan::command('guest-calls:sweep {--batch=500} {--batches=20}', function () {
-    $left = app(\App\Services\Rooms\GuestCalls::class)->sweep(max(1, (int) $this->option('batch')), max(1, (int) $this->option('batches')));
+// Bounded: batches of 500 rows, at most 20 batches and 60 seconds a run. A call server that does not answer stops the run
+// at once; the next run goes on. Nothing due means one small query.
+Artisan::command('guest-calls:sweep {--batch=500} {--batches=20} {--seconds=60}', function () {
+    $left = app(\App\Services\Rooms\GuestCalls::class)->sweep(max(1, (int) $this->option('batch')), max(1, (int) $this->option('batches')), max(1, (int) $this->option('seconds')));
     $this->info("Guest seats that left: {$left}");
 })->purpose('End guest call seats that are no longer in their call');
 Schedule::command('guest-calls:sweep')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();

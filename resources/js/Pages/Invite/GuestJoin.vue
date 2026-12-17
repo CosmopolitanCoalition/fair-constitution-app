@@ -6,13 +6,14 @@
  *   mode 'link' or 'walk_in'  the join page: the room, who invited, 'No account needed.', one name
  *                             field, 'Join the call', a microphone and camera check (both off).
  *   mode 'seat'               waiting for the host, in the call (the guest bar, the call, a raised
- *                             hand, chat), or the line that says why the visit ended.
+ *                             hand, the room chat to read and write), or the line that says why
+ *                             the visit ended.
  *
  * The call itself lives in lib/callSession.js (mode 'guest'): its pass comes from the seat, for the
  * seat's one room, and is asked again on every join. The account form opens over the call
  * (GuestRegisterPanel) and the call keeps running.
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
@@ -112,16 +113,41 @@ async function toggleHand() {
 }
 
 const message = ref('');
-const sent = ref([]);
 const messageError = ref(null);
 async function send() {
     const body = message.value.trim();
     if (!body) return;
     messageError.value = null;
     const response = await csrfFetch('/guest-call/message', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ body }) }, t);
-    if (response.ok) { sent.value = [...sent.value, body].slice(-20); message.value = ''; return; }
+    if (response.ok) { message.value = ''; void readChat(); return; }
     messageError.value = response.status === 429 ? t('c_guestcall.too_many') : t('c_guestcall.message_failed');
 }
+
+// The room chat (W-0784): the recent lines of the seat's one room, read every few seconds while admitted.
+const chat = ref([]);
+const chatError = ref(null);
+let chatTimer = null;
+async function readChat() {
+    if (!admitted.value) return;
+    try {
+        const response = await fetch('/guest-call/messages', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!response.ok) { chatError.value = response.status === 429 ? null : t('c_guestcall.chat_unavailable'); return; }
+        const json = await response.json().catch(() => null);
+        chat.value = Array.isArray(json?.messages) ? json.messages : [];
+        chatError.value = null;
+    } catch {
+        chatError.value = t('c_guestcall.chat_unavailable');
+    }
+}
+function chatName(line) {
+    if (line.mine) return t('c_guestcall.chat_you');
+    return line.name ? line.name + ':' : t('c_guestcall.chat_someone');
+}
+watch(admitted, (now) => {
+    if (now && !chatTimer) { void readChat(); chatTimer = setInterval(readChat, 5000); }
+    if (!now && chatTimer) { clearInterval(chatTimer); chatTimer = null; }
+}, { immediate: true });
+onBeforeUnmount(() => { if (chatTimer) { clearInterval(chatTimer); chatTimer = null; } });
 
 async function leave() {
     stopPolling();
@@ -219,9 +245,14 @@ const needsAccount = computed(() => [
                     </Field>
                     <Btn type="submit" variant="secondary" :disabled="!message.trim()">{{ t('c_guestcall.send') }}</Btn>
                 </form>
-                <ul v-if="sent.length" class="guest-page__list">
-                    <li v-for="(body, i) in sent" :key="i"><strong>{{ t('c_guestcall.chat_you') }}</strong> {{ body }}</li>
-                </ul>
+                <section class="guest-page__chat" :aria-label="t('c_guestcall.chat_title')">
+                    <h2 class="guest-page__h2">{{ t('c_guestcall.chat_title') }}</h2>
+                    <p v-if="chatError" role="status" class="guest-page__note">{{ chatError }}</p>
+                    <p v-else-if="!chat.length" class="guest-page__note">{{ t('c_guestcall.chat_empty') }}</p>
+                    <ul v-else class="guest-page__list" aria-live="polite">
+                        <li v-for="(line, i) in chat" :key="line.id || i"><strong>{{ chatName(line) }}</strong> {{ line.body }}</li>
+                    </ul>
+                </section>
                 <section class="guest-page__limits">
                     <h2 class="guest-page__h2">{{ t('c_guestcall.may_not_title') }}</h2>
                     <ul class="guest-page__list">

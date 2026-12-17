@@ -74,9 +74,15 @@ class FixtureRoomAdmin extends LiveKitRoomAdmin
 
     public bool $fail = false;
 
+    /** Seconds each removal takes, for a slow call server. */
+    public float $delay = 0.0;
+
     public function removeParticipant(string $room, string $identity): bool
     {
         $this->calls[] = ['remove', $room, $identity];
+        if ($this->delay > 0) {
+            usleep((int) ($this->delay * 1_000_000));
+        }
         if ($this->fail) {
             throw new RuntimeException('The call server did not answer.');
         }

@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\GuestCallSeat;
 use App\Models\Invite;
 use App\Services\Matrix\LiveKitTokenService;
+use App\Services\Matrix\MatrixClientService;
 use App\Services\Rooms\GuestCalls;
 use App\Services\Rooms\LiveFloorService;
+use App\Services\Rooms\PublicRoomNames;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -548,5 +550,133 @@ class GuestCallSeatTest extends TestCase
         $this->assertNull(session('pending_invite'));
         $this->assertSame('/guest-call', session('url.intended'));
         $this->assertSame(0, (int) Invite::query()->value('uses'), 'Opening a guest link spends nothing.');
+    }
+
+    public function test_an_admitted_guest_reads_the_room_chat_with_the_same_seat_check_as_sending(): void
+    {
+        $host = $this->person('Hana');
+        $room = $this->aRoom('legislature', [], [$host]);
+        $code = $this->codeOf($this->makeLink($host, $room));
+        $this->joinAs($code, 'Ana')->assertOk();
+        $ana = $this->seatOf('Ana');
+        $roomId = $room['matrix_room_id'];
+        // Newest first, as the chat server sends a page.
+        $chunk = [
+            ['event_id' => '$4', 'type' => 'm.room.message', 'sender' => '@box:fixture.test', 'origin_server_ts' => 4000,
+                'content' => ['msgtype' => 'm.text', 'body' => 'Ben (guest): Hello from Ben', 'org.statecraft.guest' => ['name' => 'Ben (guest)', 'identity' => 'guest-other']]],
+            ['event_id' => '$3', 'type' => 'm.room.member', 'sender' => '@u-mara:fixture.test', 'content' => ['membership' => 'join']],
+            ['event_id' => '$2', 'type' => 'm.room.message', 'sender' => '@u-mara:fixture.test', 'origin_server_ts' => 2000,
+                'content' => ['msgtype' => 'm.text', 'body' => 'Welcome']],
+            ['event_id' => '$1', 'type' => 'm.room.message', 'sender' => '@box:fixture.test', 'origin_server_ts' => 1000,
+                'content' => ['msgtype' => 'm.text', 'body' => 'Ana (guest): Hi all', 'org.statecraft.guest' => ['name' => 'Ana (guest)', 'identity' => $ana->identity]]],
+        ];
+        $fail = false;
+        $this->mock(MatrixClientService::class, function ($m) use ($roomId, $chunk, $ana, &$fail) {
+            $m->shouldIgnoreMissing();
+            // The guest's own line carries the seat's call identity, so the page can mark it.
+            $m->shouldReceive('sendGuestMessage')->once()->with($roomId, 'Ana (guest)', 'Hi all', $ana->identity)->andReturn(['event_id' => '$1']);
+            $m->shouldReceive('getMessages')->with($roomId, 'b', null, GuestCalls::READ_LINES)->andReturnUsing(function () use ($chunk, &$fail) {
+                if ($fail) {
+                    throw new \RuntimeException('The chat server did not answer.');
+                }
+
+                return ['chunk' => $chunk];
+            });
+        });
+        $this->partialMock(PublicRoomNames::class, fn ($m) => $m->shouldReceive('forHandles')->with(['@u-mara:fixture.test'])->andReturn(['@u-mara:fixture.test' => 'Mara']));
+
+        $this->postJson('/guest-call/message', ['body' => 'Hi all'])->assertOk();
+        $response = $this->getJson('/guest-call/messages')->assertOk();
+        $this->assertSame([
+            ['id' => '$1', 'name' => 'Ana (guest)', 'body' => 'Hi all', 'at' => 1000, 'guest' => true, 'mine' => true],
+            ['id' => '$2', 'name' => 'Mara', 'body' => 'Welcome', 'at' => 2000, 'guest' => false, 'mine' => false],
+            ['id' => '$4', 'name' => 'Ben (guest)', 'body' => 'Hello from Ben', 'at' => 4000, 'guest' => true, 'mine' => false],
+        ], $response->json('messages'));
+        // No account handle and no call identity reach the guest.
+        $this->assertStringNotContainsString('@u-mara', $response->getContent());
+        $this->assertStringNotContainsString('guest-other', $response->getContent());
+
+        $fail = true;
+        $this->getJson('/guest-call/messages')->assertStatus(503)->assertJsonPath('message', 'The chat cannot be read now. Try again soon.');
+
+        // A waiting guest reads nothing, the same as it sends nothing.
+        $this->newBrowser();
+        $this->joinAs($this->codeOf($this->makeLink($host, $room, 'call', true)), 'Cy')->assertOk();
+        $this->getJson('/guest-call/messages')->assertStatus(403);
+        // No seat in this browser: nothing to read.
+        $this->newBrowser();
+        $this->getJson('/guest-call/messages')->assertNotFound();
+    }
+
+    public function test_a_down_call_server_stops_the_sweep_at_the_first_seat_and_the_next_run_goes_on(): void
+    {
+        $host = $this->person('Hana');
+        $room = $this->aRoom('legislature', [], [$host]);
+        $code = $this->codeOf($this->makeLink($host, $room));
+        foreach (['Ana', 'Ben', 'Cy'] as $i => $name) {
+            if ($i > 0) {
+                $this->newBrowser();
+            }
+            $this->joinAs($code, $name)->assertOk();
+        }
+        GuestCallSeat::query()->update(['last_seen_at' => now()->subMinutes(GuestCalls::STALE_MINUTES + 1)]);
+        $this->admin->fail = true;
+
+        $this->assertSame(1, $this->calls->sweep());
+        $this->assertCount(1, $this->admin->calls, 'One wait per run, not one wait per seat.');
+        $first = $this->admin->calls[0][2];
+        $this->assertSame([$first => $room['matrix_room_id']], GuestCalls::owedPullOuts(), 'The seat that met the error is owed a removal.');
+        $this->assertSame(2, GuestCallSeat::query()->whereIn('status', GuestCallSeat::LIVE)->count(), 'The rest wait for the next run.');
+
+        // Still down: the run asks once for the owed removal and stops.
+        $this->assertSame(0, $this->calls->sweep());
+        $this->assertCount(2, $this->admin->calls);
+
+        $this->admin->fail = false;
+        $this->assertSame(2, $this->calls->sweep());
+        $this->assertSame([], GuestCalls::owedPullOuts());
+        $this->assertSame(0, GuestCallSeat::query()->whereIn('status', GuestCallSeat::LIVE)->count());
+        $all = GuestCallSeat::query()->pluck('identity')->map(fn ($i) => (string) $i)->all();
+        $this->assertEqualsCanonicalizing($all, array_values(array_unique(array_column($this->admin->calls, 2))));
+    }
+
+    public function test_a_slow_call_server_stops_the_sweep_at_its_time_limit(): void
+    {
+        $host = $this->person('Hana');
+        $code = $this->codeOf($this->makeLink($host, $this->aRoom('legislature', [], [$host])));
+        foreach (['Ana', 'Ben', 'Cy'] as $i => $name) {
+            if ($i > 0) {
+                $this->newBrowser();
+            }
+            $this->joinAs($code, $name)->assertOk();
+        }
+        GuestCallSeat::query()->update(['last_seen_at' => now()->subMinutes(GuestCalls::STALE_MINUTES + 1)]);
+        $this->admin->delay = 1.1;
+
+        $this->assertSame(1, $this->calls->sweep(500, 20, 1), 'The run stops when its time is up.');
+        $this->assertSame(2, GuestCallSeat::query()->whereIn('status', GuestCallSeat::LIVE)->count());
+        $this->assertSame([], GuestCalls::owedPullOuts(), 'A slow answer is an answer: nothing is owed.');
+    }
+
+    public function test_an_owed_removal_never_reaches_a_guest_who_came_back(): void
+    {
+        $host = $this->person('Hana');
+        $code = $this->codeOf($this->makeLink($host, $this->aRoom('legislature', [], [$host])));
+        $this->joinAs($code, 'Ana')->assertOk();
+        GuestCallSeat::query()->update(['last_seen_at' => now()->subMinutes(GuestCalls::STALE_MINUTES + 1)]);
+        $this->admin->fail = true;
+        $this->assertSame(1, $this->calls->sweep());
+        $identity = $this->seatOf('Ana')->identity;
+        $this->assertArrayHasKey($identity, GuestCalls::owedPullOuts());
+
+        // The guest comes back on the same link in the same browser: the same seat and call identity.
+        $this->joinAs($code, 'Ana')->assertOk();
+        $this->assertSame($identity, $this->seatOf('Ana')->identity);
+        $this->assertSame([], GuestCalls::owedPullOuts());
+
+        $this->admin->fail = false;
+        $this->assertSame(0, $this->calls->sweep());
+        $this->assertCount(1, $this->admin->calls, 'No second removal for the guest who came back.');
+        $this->assertSame(GuestCallSeat::STATUS_ADMITTED, $this->seatOf('Ana')->status);
     }
 }
