@@ -131,9 +131,13 @@ txt_load
 # Read a line from the TERMINAL (not stdin, which can be a pipe). Echoes $2
 # default when there's no tty (automation). Usage:
 #   ans="$(ask 'Prompt' 'default')"
+# has_tty: the terminal can be opened for reading and for writing. /dev/tty exists on a box
+# with no terminal too (nohup, a service, stdin from /dev/null), and opening it fails there
+# with "No such device or address". The test opens it in a subshell, so the failure prints nothing.
+has_tty() { ( : < /dev/tty ) 2>/dev/null && ( : > /dev/tty ) 2>/dev/null; }
 ask() {
   local prompt="$1" default="${2:-}" ans=""
-  if [ -e /dev/tty ]; then
+  if has_tty; then
     printf '%s' "$prompt" > /dev/tty
     IFS= read -r ans < /dev/tty || ans=""
   fi
@@ -422,17 +426,60 @@ print_memory_table() {
     case "$envtext" in *$'\n'"$REPLY="*) rest="${envtext##*$'\n'"$REPLY"=}"; now="${rest%%$'\n'*}" ;; esac
     note=""
     [ "${A_CAP[i]}" -lt "${A_NEED[i]}" ] && note="  $(txt S0_1_mem_below "below its need")"
+    [ "${A_CAP[i]}" -lt "${A_FLOOR[i]}" ] && note="  $(txt S0_1_mem_below_floor "below its start need")"
+    case " ${mem_off:-} " in *" ${A_SVC[i]} "*) note="  $(txt S0_1_mem_off "not started")" ;; esac
     say "$(printf '      %-22s %7s %7s %7s  %s%s' "$label" "${A_FLOOR[i]}" "${A_NEED[i]}" "${A_CAP[i]}" "${now:--}" "$note")"
     i=$(( i + 1 ))
   done
   case "${mem_regime:-}" in
     fits)  say "      $(txt S0_1_mem_fits "Every part gets its full share.")" ;;
     needs) say "      $(txt S0_1_mem_needs "Every part gets its need. The rest is shared by the profile.")" ;;
-    kept)  say "      $(txt S0_1_mem_floor_kept "This computer is small for the full install it runs. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. This box was sized and started before, so it keeps running. Each part gets a share of the budget in proportion to its start need. A part can stop under load and start again. A computer with at least {MIN} MB holds every part." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")" ;;
+    kept)
+      s=""; for i in $mem_off; do s="${s:+$s, }$(mem_svc_label "$i")"; done
+      say "      $(txt S0_1_mem_kept_order "This computer is small for the full install it runs. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. This box was sized and started before, so it keeps running. The parts get what they need to start in the order of the work of this box. These parts do not fit and are not started: {OFF}. A part with a limit below its start need stops and starts again without end, so it stays off. A computer with at least {MIN} MB holds every part." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{OFF}' "${s:--}" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")" ;;
+    kept_all)  say "      $(txt S0_1_mem_floor_kept "This computer is small for the full install it runs. The parts need {FLOORS} MB to start and the budget is {BUDGET} MB. This box was sized and started before, so it keeps running. Each part gets a share of the budget in proportion to its start need. A part can stop under load and start again. A computer with at least {MIN} MB holds every part." '{FLOORS}' "$sum_floor" '{BUDGET}' "$budget_mb" '{MIN}' "$(( sum_floor * 100 / budget_pct + 1 ))")" ;;
     order)
       s=""; for i in $mem_served; do s="${s:+$s, }$(mem_svc_label "$i")"; done
       say "      $(txt S0_1_mem_order "The needs ({NEED} MB) are larger than the budget. Each part gets what it needs to start. Then these parts get their full need, in this order: {ORDER}. The other parts share what is left. A computer with {MIN} MB holds every need." '{NEED}' "$sum_need" '{ORDER}' "${s:--}" '{MIN}' "$(( sum_need * 100 / budget_pct + 1 ))")" ;;
   esac
+  print_voice_memory
+}
+
+# mem_to_mb VALUE: a Docker memory value (2g, 512m, 1024) in MB. Empty or unreadable gives 0.
+mem_to_mb() {
+  local v n
+  v="$(printf '%s' "${1:-}" | tr 'A-Z' 'a-z' | tr -d '[:space:]')"; v="${v%b}"
+  n="${v%[kmg]}"
+  case "$n" in ''|*[!0-9]*) printf '0'; return 0 ;; esac
+  case "$v" in
+    *g) printf '%s' $(( n * 1024 )) ;;
+    *m) printf '%s' "$n" ;;
+    *k) printf '%s' $(( n / 1024 )) ;;
+    *)  printf '%s' $(( n / 1048576 )) ;;
+  esac
+}
+# print_voice_memory: the speech services (docker-compose.voice-assistant.yml) hold their own
+# limits (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM). The plan above does not size
+# them: the memory of speech to text follows its model, and only one model is measured
+# (small-int8 on Voyager 2026-12-16: 582 MB at rest, peak 980 MB). So the plan says what they
+# can take, and says plainly when the plan and the speech limits together pass the computer.
+print_voice_memory() {
+  local w l p v caps i
+  case "$(get_env COMPOSE_FILE)" in *docker-compose.voice-assistant.yml*) ;; *) return 0 ;; esac
+  w="$(mem_to_mb "$(get_env VOICE_WHISPER_MEM)")"; [ "$w" -gt 0 ] || w=2048
+  l="$(mem_to_mb "$(get_env VOICE_LIVE_MEM)")";    [ "$l" -gt 0 ] || l=512
+  p="$(mem_to_mb "$(get_env VOICE_PIPER_MEM)")";   [ "$p" -gt 0 ] || p=512
+  v=$(( w + l + p ))
+  caps=0; i=0
+  while [ "$i" -lt "${#A_CAP[@]}" ]; do
+    case " ${mem_off:-} " in *" ${A_SVC[i]} "*) ;; *) caps=$(( caps + A_CAP[i] )) ;; esac
+    i=$(( i + 1 ))
+  done
+  say "      $(txt S0_1_mem_voice "The speech services are not in this plan. Their limits are {VOICE} MB together (VOICE_WHISPER_MEM, VOICE_LIVE_MEM, VOICE_PIPER_MEM in .env). The plan and the speech limits total {TOTAL} MB. This computer has {HOST} MB." '{VOICE}' "$v" '{TOTAL}' "$(( caps + v ))" '{HOST}' "$total_mb")"
+  if [ $(( caps + v )) -gt "$total_mb" ]; then
+    say "      $(txt S0_1_mem_voice_over "The total is larger than this computer. When speech to text works at its limit, the computer can run short of memory. To prevent this, set a lower VOICE_WHISPER_MEM, or a lower HOST_BUDGET_PCT, in .env.")"
+  fi
+  return 0
 }
 
 configure_host_memory() {
@@ -630,13 +677,27 @@ configure_host_memory() {
     # master at its memory limit, every supervisor and every pool's floor
     # lanes idle at 64 MB a process, and the two lanes of one active pool grown
     # to the recycle floor (256 MB). Supervisors are counted from
-    # config/horizon.php. Its FLOOR is the master and every supervisor with one
-    # idle lane.
+    # config/horizon.php. Its FLOOR is the whole tree at rest (see THE TRUE FLOOR below).
     hz_sups=$(grep -cE "^        'supervisor-[a-z0-9-]+' => \[" config/horizon.php 2>/dev/null || echo 6)
     [ "$hz_sups" -ge 1 ] 2>/dev/null || hz_sups=6
     hz_master=$(clamp $(( total_mb * 16 / 1024 )) 64 256)
-    need_horizon=$(( hz_master + (hz_sups + 2 * hz_sups - 1) * 64 + 2 * (256 - 64) ))
-    floor_horizon=$(( hz_master + 2 * hz_sups * 64 ))
+    # THE TRUE FLOOR (Voyager 2026-12-16, 18 restarts at a 1089 MB cap). Horizon at rest is not
+    # the master and twelve processes. It is the master, each supervisor, and each pool at its
+    # idle width: two lanes a pool, one for the last pool (HostCapacity::fleetFor(2)). With six
+    # supervisors that is 18 PHP processes, and none of them shares memory with another.
+    # Measured on Voyager (PHP 8.4, 978 files loaded): one idle process holds 56 MB with the
+    # command-line code cache off, and 66 MB with it on (28 MB private and 38 MB of its own
+    # shared-memory cache). CGA_MEM_HORIZON_MB_PER_PROCESS is 64: the 56 MB plus room for a
+    # job to start. CGA_MEM_HORIZON_BASE_MB is the program pages all the processes share
+    # (26 MB measured) and the kernel memory of the group (10 MB measured), with room.
+    hz_per=$(tun CGA_MEM_HORIZON_MB_PER_PROCESS 64)
+    hz_base=$(tun CGA_MEM_HORIZON_BASE_MB 64)
+    [ "$hz_per" -ge 1 ] 2>/dev/null || hz_per=64
+    [ "$hz_base" -ge 0 ] 2>/dev/null || hz_base=64
+    hz_procs=$(( 1 + hz_sups + 2 * hz_sups - 1 ))
+    floor_horizon=$(( hz_base + hz_procs * hz_per ))
+    need_horizon=$(( hz_master + (hz_sups + 2 * hz_sups - 1) * hz_per + 2 * (256 - hz_per) ))
+    [ "$need_horizon" -lt "$floor_horizon" ] && need_horizon=$floor_horizon
     # THE SCHEDULER NEED: at the busiest minute schedule:work forks every background command
     # that starts in that minute, each a Laravel boot, plus one foreground lane, on its own
     # base. The peak is read from routes/console.php (cga_sched_peak), so a new command raises
@@ -706,6 +767,13 @@ configure_host_memory() {
       sum_floor=$(( sum_floor + A_FLOOR[i] )); sum_need=$(( sum_need + A_NEED[i] )); sum_want=$(( sum_want + A_WANT[i] )); i=$(( i + 1 ))
     done
     A_CAP=()
+    mem_off=""; mem_short=""
+    # The order of the box's work (CGA_MEM_ORDER, or the order of the profile). A service the
+    # order does not name comes last, in claim order.
+    mem_order="$(get_env CGA_MEM_ORDER | tr ',' ' ')"
+    [ -n "${CGA_MEM_ORDER:-}" ] && mem_order="$(printf '%s' "$CGA_MEM_ORDER" | tr ',' ' ')"
+    [ -n "$mem_order" ] || mem_order="$order_default"
+    for s in "${A_SVC[@]}"; do case " $mem_order " in *" $s "*) ;; *) mem_order="$mem_order $s" ;; esac; done
     if [ "$sum_want" -le "$budget_mb" ]; then
       mem_regime=fits
       i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=${A_WANT[i]}; i=$(( i + 1 )); done
@@ -717,11 +785,6 @@ configure_host_memory() {
       done
     elif [ "$sum_floor" -le "$budget_mb" ]; then
       mem_regime=order
-      mem_order="$(get_env CGA_MEM_ORDER | tr ',' ' ')"
-      [ -n "${CGA_MEM_ORDER:-}" ] && mem_order="$(printf '%s' "$CGA_MEM_ORDER" | tr ',' ' ')"
-      [ -n "$mem_order" ] || mem_order="$order_default"
-      # A service the order does not name comes last, in claim order.
-      for s in "${A_SVC[@]}"; do case " $mem_order " in *" $s "*) ;; *) mem_order="$mem_order $s" ;; esac; done
       left=$(( budget_mb - sum_floor ))
       i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=${A_FLOOR[i]}; i=$(( i + 1 )); done
       mem_served=""; rest=""; rest_gap=0
@@ -742,10 +805,55 @@ configure_host_memory() {
       fi
     elif [ "${MEM_DRY:-0}" != "1" ] && [ -n "$(get_env DERIVED_HOST_MB)" ]; then
       # An installed full box that an earlier run sized and started (the ledger names its host).
-      # It keeps running, so its later runs reach the database update: the budget is shared in
-      # proportion to the floors, and the total stays inside the budget (the closed budget).
+      # It keeps running, so its later runs reach the database update. The budget cannot hold
+      # every floor, so the script chooses, in the order of the box's work: each part gets its
+      # floor while the floors fit. A part that does not fit and that no other part waits for
+      # (background jobs, clock) is NOT STARTED: a cap below the floor makes a part
+      # stop and start again without end (Voyager 2026-12-16). Its cap in .env is its floor, and
+      # CGA_SCALE_<PART>=0 keeps it off. The caps of the parts that run stay inside the budget.
+      # Then the parts that run get their needs in the same order while the budget lasts.
       mem_regime=kept
-      i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=$(( A_FLOOR[i] * budget_mb / sum_floor )); i=$(( i + 1 )); done
+      left=$budget_mb; core_short=0
+      i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=0; i=$(( i + 1 )); done
+      # Two passes, so the result does not depend on where a part stands in the order. First
+      # the parts the box cannot run without get their floors. Then the two parts that can stay
+      # off (background jobs, clock) get their floors from what is left, in the order.
+      for pass in core optional; do
+        for s in $mem_order; do
+          case "$pass:$s" in
+            core:horizon|core:scheduler) continue ;;
+            optional:horizon|optional:scheduler) ;;
+            optional:*) continue ;;
+          esac
+          i=0; while [ "$i" -lt "${#A_VAR[@]}" ] && [ "${A_SVC[i]}" != "$s" ]; do i=$(( i + 1 )); done
+          [ "$i" -lt "${#A_VAR[@]}" ] || continue
+          if [ "${A_FLOOR[i]}" -le "$left" ]; then
+            A_CAP[i]=${A_FLOOR[i]}; left=$(( left - A_FLOOR[i] ))
+          elif [ "$pass" = "core" ]; then
+            core_short=1
+          else
+            mem_off="$mem_off $s"
+          fi
+        done
+        [ "$core_short" = "1" ] && break
+      done
+      if [ "$core_short" = "1" ]; then
+        # A part the box cannot run without (database, web app, cache, queue, sign-in, map
+        # builder) does not fit.
+        # No choice keeps the box whole, so every part gets a share in proportion to its floor.
+        mem_regime=kept_all; mem_off=""
+        i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=$(( A_FLOOR[i] * budget_mb / sum_floor )); mem_short="$mem_short ${A_SVC[i]}"; i=$(( i + 1 )); done
+      else
+        for s in $mem_order; do
+          i=0; while [ "$i" -lt "${#A_VAR[@]}" ] && [ "${A_SVC[i]}" != "$s" ]; do i=$(( i + 1 )); done
+          [ "$i" -lt "${#A_VAR[@]}" ] || continue
+          if [ "${A_CAP[i]}" = "0" ]; then A_CAP[i]=${A_FLOOR[i]}; continue; fi   # not started: the floor, for a start by hand
+          [ "$left" -gt 0 ] || continue
+          gap=$(( A_NEED[i] - A_FLOOR[i] ))
+          [ "$gap" -gt "$left" ] && gap=$left
+          A_CAP[i]=$(( A_FLOOR[i] + gap )); left=$(( left - gap ))
+        done
+      fi
     else
       mem_regime=floor
       i=0; while [ "$i" -lt "${#A_VAR[@]}" ]; do A_CAP[i]=${A_FLOOR[i]}; i=$(( i + 1 )); done
@@ -813,6 +921,27 @@ configure_host_memory() {
   if [ -n "$prev_cores" ] && [ "$prev_cores" != "$cores" ] && [ "${REDERIVE:-0}" != "1" ]; then
     REDERIVE=1
     say "  $(txt S0_1_host_cores_changed "The number of processor cores changed ({FROM} to {TO}). Every memory value is measured again." '{FROM}' "$prev_cores" '{TO}' "$cores")"
+  fi
+  # A LIMIT BELOW THE START NEED IS MEASURED AGAIN (Voyager 2026-12-16). A plain run keeps the
+  # values the ledger holds. A stored limit of the background jobs or of the clock that is below
+  # the true floor makes that part stop and start again without end, so such a value is
+  # replaced in this run. A value set by hand (not in the ledger) is kept, and the script says so.
+  if [ "$profile" != "open" ]; then
+    for fk in "MEM_HORIZON:${floor_horizon:-0}:horizon" "MEM_SCHEDULER:${floor_scheduler:-0}:scheduler"; do
+      fkey="${fk%%:*}"; frest="${fk#*:}"; ffloor="${frest%%:*}"; fsvc="${frest#*:}"
+      case " ${mem_off:-} " in *" $fsvc "*) continue ;; esac
+      [ "${mem_regime:-}" = "kept_all" ] && continue
+      fcur="$(mem_to_mb "$(get_env "$fkey")")"
+      [ "$fcur" -gt 0 ] && [ "$fcur" -lt "$ffloor" ] || continue
+      if in_ledger "$fkey" || [ "$ledger_boot" -eq 1 ]; then
+        if [ "${REDERIVE:-0}" != "1" ]; then
+          REDERIVE=1
+          say "  $(txt S0_1_mem_cap_below_floor "The memory limit of the part {PART} ({CUR} MB) is below what it needs to start ({FLOOR} MB). Every memory value is measured again." '{PART}' "$(mem_svc_label "$fsvc")" '{CUR}' "$fcur" '{FLOOR}' "$ffloor")"
+        fi
+      else
+        say "  $(txt S0_1_mem_pin_below_floor "The memory limit of the part {PART} is set by hand to {CUR} MB. That is below what it needs to start ({FLOOR} MB). The part can stop and start again without end. Set {KEY} to {FLOOR}m or more in .env." '{PART}' "$(mem_svc_label "$fsvc")" '{CUR}' "$fcur" '{FLOOR}' "$ffloor" '{KEY}' "$fkey")"
+      fi
+    done
   fi
   write_derived() { # key fresh-value
     cur="$(get_env "$1")"
@@ -901,6 +1030,16 @@ configure_host_memory() {
   write_derived REDIS_QUEUE_MAXMEMORY "${rq_data_mb}mb"
   write_derived PG_AUTOVACUUM_COST_LIMIT "$(clamp $(( 200 * cores / 2 )) 200 2000)"
   [ -n "$(get_env REDIS_QUEUE_HOST)" ] || set_env REDIS_QUEUE_HOST redis_queue
+  # A part that the budget cannot hold is not started (the 'kept' case of THE ALLOCATOR):
+  # docker-compose.yml reads CGA_SCALE_<PART> as the number of containers of that part.
+  # The key is written only when a part is off, or when an earlier run wrote it.
+  for sp in horizon:CGA_SCALE_HORIZON scheduler:CGA_SCALE_SCHEDULER; do
+    sv=1; case " ${mem_off:-} " in *" ${sp%%:*} "*) sv=0 ;; esac
+    scur="$(get_env "${sp#*:}")"
+    if [ "$sv" = "0" ] || [ -n "$scur" ]; then
+      [ "$scur" = "$sv" ] || set_env "${sp#*:}" "$sv"
+    fi
+  done
   set_env DERIVED_KEYS "$ledger"
   [ "$wrote" -eq 1 ] && say "      Memory sized from this host (${total_mb} MB RAM, ${cores} cores): budget ${budget_mb}m (${budget_pct}%), profile ${profile}, postgres ${pg_mb}m."
   print_memory_table
@@ -913,7 +1052,7 @@ configure_host_memory() {
      && ! systemctl is-active --quiet earlyoom 2>/dev/null \
      && command -v apt-get >/dev/null 2>&1 \
      && system_change_ok "$(txt S0_1_ask_earlyoom "Install the system package earlyoom (it stops the largest program before the computer runs out of memory)?")"; then
-    sudo apt-get install -y earlyoom >/dev/null 2>&1 \
+    sudo apt-get -o "DPkg::Lock::Timeout=${CGA_APT_LOCK_SECONDS:-300}" install -y earlyoom >/dev/null 2>&1 \
       && sudo systemctl enable --now earlyoom >/dev/null 2>&1 \
       && say "      $(txt S0_1_earlyoom_on "earlyoom runs. It stops the largest program before this computer runs out of memory.")" \
       || say "      $(txt S0_1_earlyoom_off "earlyoom was not installed. The app works without it.")"
@@ -1266,9 +1405,23 @@ install_host_units() {
     fi
   fi
   # W-0797 (lane room): a box with no desktop can still have the room voice and sound.
-  if [ -f "$APP_DIR/scripts/install/room-headless.sh" ] && system_change_ok "$(txt S0_1_units_room_ask "Set up the room voice and sound of this box with no desktop?")"; then
-    ROOM_YES=1 sh "$APP_DIR/scripts/install/room-headless.sh" && return 0
-    say "      $(txt S0_1_units_room_partial "The room voice is not fully set up. The lines above say what is left.")"
+  # With no terminal the answer is CGA_ROOM_VOICE (yes or no). When that is not set it is
+  # CGA_SYSTEM_CHANGES, and when that is not set it is yes. The script says which answer it used.
+  if [ -f "$APP_DIR/scripts/install/room-headless.sh" ]; then
+    room_go=0
+    if has_tty; then
+      system_change_ok "$(txt S0_1_units_room_ask "Set up the room voice and sound of this box with no desktop?")" && room_go=1
+    else
+      room_default="${CGA_ROOM_VOICE:-${CGA_SYSTEM_CHANGES:-yes}}"
+      case "$room_default" in
+        [Nn]*) say "      $(txt S0_1_units_room_auto_no "No terminal to ask. The room voice is not set up (CGA_ROOM_VOICE=no). To set it up, run:  ROOM_YES=1 sh scripts/install/room-headless.sh")" ;;
+        *)     room_go=1; say "      $(txt S0_1_units_room_auto_yes "No terminal to ask. The room voice is set up, because that is the default answer. To skip it, run with CGA_ROOM_VOICE=no.")" ;;
+      esac
+    fi
+    if [ "$room_go" = "1" ]; then
+      ROOM_YES=1 sh "$APP_DIR/scripts/install/room-headless.sh" && return 0
+      say "      $(txt S0_1_units_room_partial "The room voice is not fully set up. The lines above say what is left.")"
+    fi
   fi
   say "      $(txt S0_1_units_device_waits "The device control is installed but not on: it needs a desktop session with sound.")"
   say "      $(txt S0_1_units_device_later "When you sign in at the screen of this box, turn it on with:  systemctl --user enable --now statecraft-device.service")"
@@ -1279,6 +1432,64 @@ if [ "$BOOT_UNIT" = "install" ]; then
   install_boot_unit loud
   exit 0
 fi
+
+# ── NO PART IN A RESTART LOOP (Voyager 2026-12-16: the background jobs started again 18 times
+# and the run still ended with "Ready") ──────────────────────────────────────────────────────
+# loop_snapshot prints one line for each container of this box: name, restart count, the
+# "stopped for memory" flag, the "starting again" flag, the last exit code, the memory limit
+# and the container ID.
+loop_snapshot() {
+  local ids
+  ids="$(docker compose ps -a -q 2>/dev/null | tr '\n' ' ')" || true
+  [ -n "${ids// /}" ] || return 0
+  # shellcheck disable=SC2086
+  docker inspect --format '{{.Name}} {{.RestartCount}} {{.State.OOMKilled}} {{.State.Restarting}} {{.State.ExitCode}} {{.HostConfig.Memory}} {{.Id}}' $ids 2>/dev/null | tr -d '\r' | sed 's#^/##' || true
+}
+# check_restart_loops BEFORE-SNAPSHOT START-SECONDS: reads the containers again after the watch
+# time and names each part that started again in that time, with the reason. The watch time is
+# CGA_LOOP_WATCH_SECONDS (default 90). Docker waits at most 60 seconds between two starts of a
+# part that keeps stopping, so 90 seconds hold one new start of a part that stops soon after
+# each start. A part that runs longer than the watch time before each stop is not caught. The
+# time the script already waited for the page counts. Returns 1 when a part is in a loop.
+# A container that was made again between the two readings has a new ID and a count that
+# started at zero. A container that was not made again keeps its old count, so its count is
+# compared with the count before (Voyager 2026-12-16: fc_mas held 9 old restarts).
+check_restart_loops() {
+  local before="$1" t0="$2" watch="${CGA_LOOP_WATCH_SECONDS:-90}" now after bad=0
+  local name count oom restarting code mem id was was_id lim
+  case "$watch" in ''|*[!0-9]*) watch=90 ;; esac
+  [ -n "$before" ] || return 0
+  now=$(date +%s)
+  if [ $(( now - t0 )) -lt "$watch" ]; then
+    say "$(txt S0_1_loop_watch "Checking that every part stays up ({SECONDS} seconds)..." '{SECONDS}' "$(( watch - (now - t0) ))")"
+    sleep $(( watch - (now - t0) ))
+  fi
+  after="$(loop_snapshot)"
+  [ -n "$after" ] || return 0
+  while read -r name count oom restarting code mem id; do
+    [ -n "$name" ] || continue
+    case "$count" in ''|*[!0-9]*) continue ;; esac
+    was="$(printf '%s\n' "$before" | awk -v n="$name" '$1 == n { print $2; exit }')"
+    case "$was" in ''|*[!0-9]*) was=$count ;; esac
+    was_id="$(printf '%s\n' "$before" | awk -v n="$name" '$1 == n { print $7; exit }')"
+    if [ -n "$id" ] && [ -n "$was_id" ] && [ "$id" != "$was_id" ]; then was=0; fi
+    lim=0; case "$mem" in ''|*[!0-9]*) ;; *) lim=$(( mem / 1048576 )) ;; esac
+    if [ "$count" -gt "$was" ] || [ "$restarting" = "true" ]; then
+      bad=1
+      if [ "$oom" = "true" ] || [ "$code" = "137" ]; then
+        say "  $(txt S0_1_loop_memory "The part {NAME} stops and starts again without end ({COUNT} starts, {NEW} in this check). It was stopped for memory: its limit is {LIMIT} MB and it needs more. See the plan:  ./get-started.sh --show-memory   Measure again:  ./get-started.sh --rederive" '{NAME}' "$name" '{COUNT}' "$count" '{NEW}' "$(( count - was ))" '{LIMIT}' "$lim")"
+      else
+        say "  $(txt S0_1_loop_other "The part {NAME} stops and starts again without end ({COUNT} starts, {NEW} in this check). Its last exit code is {CODE}. It was not stopped for memory. Read why:  docker logs --tail 50 {NAME}" '{NAME}' "$name" '{COUNT}' "$count" '{NEW}' "$(( count - was ))" '{CODE}' "$code")"
+      fi
+    elif [ "$oom" = "true" ]; then
+      say "  $(txt S0_1_loop_oom_inside "A program inside the part {NAME} was stopped for memory (limit {LIMIT} MB). The part itself kept running. See the plan:  ./get-started.sh --show-memory" '{NAME}' "$name" '{LIMIT}' "$lim")"
+    fi
+  done <<LOOP_EOF
+$after
+LOOP_EOF
+  [ "$bad" = "0" ] && say "$(txt S0_1_loop_none "No part is in a restart loop.")"
+  return "$bad"
+}
 
 # --boot: the boot check. Bounded and quiet: no update, no prompt, no build,
 # no browser. When the host is the one the ledger was derived on, it does
@@ -1303,7 +1514,9 @@ if [ "$BOOT" = "1" ]; then
     [ -z "${pending// /}" ] && break
     i=$((i+1)); sleep 2
   done
-  svcs="$(docker compose ps --services --status running 2>/dev/null | tr '\n' ' ')"
+  # A part that keeps stopping (its memory limit was below its start need) is in the state
+  # "restarting", not "running". It is read too, so it gets its new limit.
+  svcs="$(docker compose ps --services --status running --status restarting 2>/dev/null | tr '\n' ' ')"
   # Only the home network address changed: build the config cache again. The services keep running.
   if [ "${REDERIVE:-0}" != "1" ]; then
     say "Host unchanged. The home network address is new: $(lan_env CGA_LAN_URL)"
@@ -1326,6 +1539,8 @@ if [ "$BOOT" = "1" ]; then
     exit 0
   fi
   say "Host changed: recreating the running services with the re-derived sizes: $svcs"
+  LOOP_T0=$(date +%s)
+  LOOP_BEFORE="$(loop_snapshot)"
   # shellcheck disable=SC2086
   docker compose up -d $svcs || fail "The recreate failed. .env already holds the re-derived sizes; run:  docker compose up -d"
   case " $svcs " in
@@ -1339,6 +1554,13 @@ if [ "$BOOT" = "1" ]; then
       docker compose restart horizon scheduler >/dev/null 2>&1 || true
       ;;
   esac
+  # Compose makes again only the parts whose settings changed. The check reads the container
+  # ID: a part that was made again counts from zero, and a part that was not keeps its count.
+  if ! check_restart_loops "$LOOP_BEFORE" "$LOOP_T0"; then
+    say "$(txt S0_1_loop_summary "One or more parts do not stay up. The lines above name each part and the reason.")"
+    say "Boot check done."
+    exit 3
+  fi
   say "Boot check done."
   exit 0
 fi
@@ -1516,12 +1738,78 @@ if [ "$NEED_SCHEMA" = "1" ]; then
   docker compose up -d matrix mas >/dev/null 2>&1 || true
 fi
 
+# wait_app_ready: wait until the web app container answers a command and its PHP libraries are
+# installed. `docker compose up -d` returns while the container is still being made again, and
+# a command sent in that time fails. Bounded by CGA_APP_WAIT_SECONDS (default 1200: the same
+# 20 minutes the schema load above waits for a first install of the libraries on a slow box).
+wait_app_ready() {
+  local limit="${CGA_APP_WAIT_SECONDS:-1200}" step="${CGA_APP_WAIT_STEP_SECONDS:-5}" waited=0 told=0
+  case "$limit" in ''|*[!0-9]*) limit=1200 ;; esac
+  case "$step" in ''|*[!0-9]*) step=5 ;; esac
+  while :; do
+    if docker compose exec -T app test -f vendor/autoload.php >/dev/null 2>&1; then return 0; fi
+    [ "$waited" -ge "$limit" ] && return 1
+    if [ "$told" = "0" ]; then
+      told=1
+      say "  $(txt S0_1_db_wait_app "Waiting for the web app to start (at most {SECONDS} seconds)..." '{SECONDS}' "$limit")"
+    fi
+    sleep "$step"; waited=$(( waited + (step > 0 ? step : 1) ))
+  done
+}
+# pending_db_changes: prints the number of database changes that are not applied. It prints
+# nothing and returns 1 when the status cannot be read: a failed call is UNKNOWN, never "none"
+# (Voyager 2026-12-16: 11 changes were skipped, because the call failed while the container
+# was being made again and the failure read as "nothing pending").
+pending_db_changes() {
+  local out
+  out="$(docker compose exec -T app php artisan migrate:status 2>/dev/null)" || return 1
+  # A real status holds a line for each change (Ran or Pending). An empty answer is not a status.
+  printf '%s\n' "$out" | grep -qE 'Ran|Pending' || return 1
+  printf '%s\n' "$out" | grep -c 'Pending' || true
+}
+# read_pending: pending_db_changes with retries (CGA_DB_STATUS_TRIES, default 6, one step apart).
+# Sets PENDING to the number, or to "unknown".
+read_pending() {
+  local tries="${CGA_DB_STATUS_TRIES:-6}" step="${CGA_APP_WAIT_STEP_SECONDS:-5}" n=0
+  case "$tries" in ''|*[!0-9]*) tries=6 ;; esac
+  case "$step" in ''|*[!0-9]*) step=5 ;; esac
+  PENDING=unknown
+  while [ "$n" -lt "$tries" ]; do
+    if PENDING="$(pending_db_changes)" && [ -n "$PENDING" ]; then return 0; fi
+    PENDING=unknown
+    n=$(( n + 1 )); [ "$n" -lt "$tries" ] && sleep "$step"
+  done
+  return 1
+}
+# verify_db_changes: after an apply, zero changes must be pending. Says the result in plain words.
+verify_db_changes() {
+  read_pending || true
+  if [ "$PENDING" = "0" ]; then
+    say "  $(txt S0_1_db_all_applied "Every database change is applied.")"
+    return 0
+  elif [ "$PENDING" = "unknown" ]; then
+    say "  $(txt S0_1_db_status_unknown "The list of database changes could not be read. Check it by hand:  docker compose exec app php artisan migrate:status")"
+  else
+    say "  $(txt S0_1_db_still_pending "{COUNT} database changes are still not applied. Run:  docker compose exec app php artisan migrate --force   and read what it says." '{COUNT}' "$PENDING")"
+  fi
+  return 1
+}
+
 # A copy of the code that was updated outside this script (git pull, fleet control) can hold
 # database changes too. Applying them is safe to repeat: with none pending it does nothing.
+# The app container must answer first. A status that cannot be read is unknown, and then the
+# apply runs too (it changes nothing when no change is pending).
 if [ "${NEED_SCHEMA:-0}" != "1" ] && [ "$UPDATED" != "1" ]; then
-  if docker compose exec -T app php artisan migrate:status 2>/dev/null | grep -q 'Pending'; then
-    say "Applying new database changes..."
+  wait_app_ready || say "  $(txt S0_1_db_app_not_ready "The web app did not start in time. The database changes are tried now. Look at:  docker compose logs app --tail 50")"
+  read_pending || true
+  if [ "$PENDING" != "0" ]; then
+    if [ "$PENDING" = "unknown" ]; then
+      say "$(txt S0_1_db_apply_unknown "The list of database changes could not be read. Applying database changes now (this changes nothing when none is waiting)...")"
+    else
+      say "$(txt S0_1_db_apply "Applying {COUNT} new database changes..." '{COUNT}' "$PENDING")"
+    fi
     docker compose exec -T app php artisan migrate --force || say "  Migration failed - run:  docker compose exec app php artisan migrate --force   once the app is up."
+    verify_db_changes || true
     docker compose restart horizon scheduler >/dev/null 2>&1 || true
   fi
 fi
@@ -1535,6 +1823,7 @@ if [ "$UPDATED" = "1" ]; then
     sleep 15
     docker compose exec -T app php artisan migrate --force || say "  Migration failed - run:  docker compose exec app php artisan migrate --force   once the app is up."
   fi
+  verify_db_changes || true
   build_interface
   docker compose restart app horizon scheduler || true
   say "Update applied."
@@ -1573,7 +1862,11 @@ if [ "$NO_HOST_UNITS" != "1" ] && [ "$(uname -s)" = "Linux" ]; then
   install_host_units
 fi
 
+LOOP_T0=$(date +%s)
+LOOP_BEFORE="$(loop_snapshot)"
+
 if ! command -v curl >/dev/null 2>&1; then
+  check_restart_loops "$LOOP_BEFORE" "$LOOP_T0" || true
   say "Started. Open $URL in your browser once the first build finishes (10-30 minutes)."
   [ -n "$LAN_URL" ] && say "$(txt S0_1_lan "From another device on this network: {LAN_URL}")"
   exit 0
@@ -1590,6 +1883,9 @@ for _ in $(seq 1 240); do
 done
 printf '\n'
 
+LOOP_BAD=0
+check_restart_loops "$LOOP_BEFORE" "$LOOP_T0" || LOOP_BAD=1
+
 if [ "$up" = "1" ]; then
   say "$(txt S0_1_ready "Ready! Open {URL}")"
   [ -n "$LAN_URL" ] && say "$(txt S0_1_lan "From another device on this network: {LAN_URL}")"
@@ -1603,4 +1899,8 @@ else
   say "$(txt S0_1_slow_open "and open {URL} in your browser in a little while.")"
   [ -n "$LAN_URL" ] && say "$(txt S0_1_lan "From another device on this network: {LAN_URL}")"
   say "$(txt S0_1_logs "(To watch progress: docker compose logs -f --tail 20)")"
+fi
+if [ "$LOOP_BAD" = "1" ]; then
+  say "$(txt S0_1_loop_summary "One or more parts do not stay up. The lines above name each part and the reason.")"
+  exit 3
 fi

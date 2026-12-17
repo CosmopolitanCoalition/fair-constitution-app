@@ -674,6 +674,9 @@ services:
       context: .
       dockerfile: docker/php/Dockerfile
     container_name: ${CONTAINER_PREFIX:-fc}_horizon
+    # 0 = this part is not started. get-started writes 0 only when the memory budget of an
+    # installed box cannot hold what this part needs to start (the 'kept' case of the allocator).
+    scale: ${CGA_SCALE_HORIZON:-1}
     mem_limit: ${MEM_HORIZON:-6g}
     memswap_limit: ${MEM_HORIZON:-6g}
     restart: unless-stopped
@@ -705,6 +708,8 @@ services:
       # The memory profile (get-started derives it) gates the boot prewarm in the
       # entrypoint: serving = zoom 6 and --unless-busy (operator ruling 2026-09-17).
       CGA_MEM_PROFILE: ${CGA_MEM_PROFILE:-}
+      # The code cache of command-line PHP. 0 (default) = off: see docker/php/entrypoint.sh.
+      CGA_CLI_OPCACHE: ${CGA_CLI_OPCACHE:-0}
     command: php artisan horizon
     depends_on:
       postgres:
@@ -732,6 +737,8 @@ services:
     # stayed in the process table after it ended, and when the table filled,
     # scheduled commands could not start (exit code 2).
     init: true
+    # 0 = this part is not started (see the horizon service).
+    scale: ${CGA_SCALE_SCHEDULER:-1}
     mem_limit: ${MEM_SCHEDULER:-512m}
     memswap_limit: ${MEM_SCHEDULER:-512m}
     restart: unless-stopped
@@ -758,6 +765,8 @@ services:
       - ${MEDIA_SOURCE_DIR:-./data/media-source}:/media-source:ro
     environment:
       MEM_HORIZON: ${MEM_HORIZON:-}
+      # The code cache of command-line PHP. 0 (default) = off: see docker/php/entrypoint.sh.
+      CGA_CLI_OPCACHE: ${CGA_CLI_OPCACHE:-0}
     command: php artisan schedule:work
     depends_on:
       postgres:

@@ -32,6 +32,7 @@
 #   ROOM_RUNTIME_ROOT       the folder of the session folders (default /run/user)
 #   ROOM_KIOSK_CONF         the screen settings file (default /etc/statecraft-kiosk/kiosk.conf)
 #   ROOM_INSTALL_PACKAGES   yes (default) or no
+#   ROOM_APT_LOCK_SECONDS   how long apt-get waits for another package program to end (default 300)
 #   ROOM_NO_DOCKER=1        leave the speech services and .env alone
 # It prints each step with the seconds since the start, and at the end the steps it could not do.
 # The exit code is 0 only when every step is done.
@@ -104,12 +105,14 @@ as_root() {
 
 say "Room voice for the account $USER_NAME (home $HOME_DIR), code folder $APP_DIR."
 if [ "${ROOM_YES:-0}" != 1 ]; then
-  if [ -r /dev/tty ] && [ -w /dev/tty ]; then
+  # /dev/tty exists with no terminal too (nohup, a service), and opening it fails there. The
+  # test opens it in a subshell, so a box with no terminal prints no error.
+  if ( : < /dev/tty ) 2>/dev/null && ( : > /dev/tty ) 2>/dev/null; then
     printf 'Set up the room voice for %s on this box? [Y/n] ' "$USER_NAME" > /dev/tty
     read -r answer < /dev/tty || answer=n
     case "$answer" in ""|y|Y|yes|Yes) ;; *) say "Nothing was changed."; exit 0 ;; esac
   else
-    say "No terminal to ask. Run again with ROOM_YES=1 to set up without a question. Nothing was changed."
+    say "No terminal to ask. With no terminal the answer is no, so nothing was changed. Run again with ROOM_YES=1 to set up without a question."
     exit 2
   fi
 fi
@@ -129,13 +132,30 @@ missing_pkgs=$(printf '%s\n' $missing_pkgs | sort -u | tr '\n' ' ' | sed 's/ *$/
 if [ -z "$missing_pkgs" ]; then
   note "All programs are there."
 elif [ "$INSTALL_PACKAGES" = yes ] && command -v apt-get >/dev/null 2>&1; then
-  note "Installing: $missing_pkgs"
+  # Another package program can hold the package lock (the daily update of the box, or a
+  # second install). apt-get waits for it: ROOM_APT_LOCK_SECONDS, default 300. A box that
+  # updates itself holds the lock for some minutes at most; a longer wait is set by the variable.
+  apt_wait="${ROOM_APT_LOCK_SECONDS:-300}"
+  case "$apt_wait" in ''|*[!0-9]*) apt_wait=300 ;; esac
+  note "Installing: $missing_pkgs (waits at most $apt_wait seconds when another package program runs)"
+  apt_log=$(mktemp 2>/dev/null || echo "/tmp/room-headless-apt.$$")
   # shellcheck disable=SC2086
-  if as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y $missing_pkgs >/dev/null; then
+  if as_root env DEBIAN_FRONTEND=noninteractive apt-get -o "DPkg::Lock::Timeout=$apt_wait" install -y $missing_pkgs >"$apt_log" 2>&1; then
     note "Installed."
   else
-    not_done "the programs $missing_pkgs could not be installed. Install them: sudo apt-get install $missing_pkgs"
+    # The real words of apt-get: its error lines, or its last lines when it gave no error line.
+    apt_err=$(grep -E '^(E|W):' "$apt_log" 2>/dev/null | head -n 8)
+    [ -n "$apt_err" ] || apt_err=$(tail -n 8 "$apt_log" 2>/dev/null)
+    note "apt-get said:"
+    printf '%s\n' "$apt_err" | while IFS= read -r line; do [ -n "$line" ] && note "  $line"; done
+    case "$apt_err" in
+      *"Could not get lock"*|*"Unable to acquire"*|*"is held by process"*)
+        not_done "the programs $missing_pkgs could not be installed: another package program held the package lock for more than $apt_wait seconds. Wait until it ends, then install them: sudo apt-get install $missing_pkgs" ;;
+      *)
+        not_done "the programs $missing_pkgs could not be installed. apt-get said why in the lines above. Install them: sudo apt-get install $missing_pkgs" ;;
+    esac
   fi
+  rm -f "$apt_log"
 else
   not_done "these programs are absent: $missing_pkgs. Install them with the package program of this box."
 fi

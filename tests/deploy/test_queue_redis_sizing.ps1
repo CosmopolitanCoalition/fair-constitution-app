@@ -70,4 +70,30 @@ foreach ($size in @(1900, 3790, 3916)) {
         $kept++
     }
 }
+# THE VOYAGER CASE (2026-12-16): 7873 MB, map data loaded (the facts stub gives no map, so the
+# stored fact and profile are set), six supervisors. The background jobs get at least their true
+# start need (the whole idle tree), the database cap is above the clock cap, and the queue keeps
+# its persistence headroom.
+$sups = (Select-String -Path 'config/horizon.php' -Pattern "^        'supervisor-[a-z0-9-]+' => \[" | Measure-Object).Count
+$hzFloor = 64 + (1 + $sups + 2 * $sups - 1) * 64
+foreach ($size in @(7873, 7937, 15988, 64300)) {
+    foreach ($profile in @('geodata', 'mapping', 'serving')) {
+        $script:hostMb = $size
+        $script:hasAutoscale = [int]($profile -eq 'mapping')
+        $script:settings = @{ CGA_MEM_PROFILE=$profile; COMPOSE_FILE='docker-compose.yml:docker-compose.voice-assistant.yml' }
+        Configure-HostMemory
+        $hz = [int]($settings.MEM_HORIZON -replace '[^0-9]', '')
+        if ($hz -lt $hzFloor) { throw "Background jobs below their start need: $size/$profile cap=$hz floor=$hzFloor" }
+        if ($settings.CGA_SCALE_HORIZON -eq '0') { throw "Background jobs not started on a host that holds them: $size/$profile" }
+    }
+}
+$script:hostMb = 7873; $script:hasAutoscale = 0
+$script:settings = @{ CGA_MEM_PROFILE='serving'; CGA_MEM_PROFILE_PIN='1'; DERIVED_DB_MB='26592'; CGA_MAP_LOADED='1'; COMPOSE_FILE='docker-compose.yml:docker-compose.voice-assistant.yml' }
+Configure-HostMemory
+$hz = [int]($settings.MEM_HORIZON -replace '[^0-9]', ''); $pg = [int]($settings.POSTGRES_MEM_LIMIT -replace '[^0-9]', ''); $sc = [int]($settings.MEM_SCHEDULER -replace '[^0-9]', ''); $rq = [int]($settings.MEM_REDIS_QUEUE -replace '[^0-9]', '')
+if ($sups -eq 6 -and $hzFloor -ne 1216) { throw "Six supervisors must give a start need of 1216 MB, got $hzFloor" }
+if ($hz -lt $hzFloor) { throw "Voyager: background jobs cap $hz is below the start need $hzFloor" }
+if ($pg -le $sc) { throw "Voyager: database cap $pg is not above the clock cap $sc" }
+if ($rq -lt 240) { throw "Voyager: the queue lost its start need: $rq" }
+Write-Output "Voyager case passed: background jobs $hz MB (start need $hzFloor), database $pg MB, clock $sc MB, queue $rq MB."
 Write-Output "Queue Redis sizing passed: $cases host/profile cases, $stops floor stops, $kept installed small boxes kept running, automatic profile redetection, open profile and operator pins."
