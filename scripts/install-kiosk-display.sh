@@ -33,7 +33,8 @@
 # No address is built in. Every value comes from the settings file. The script is safe to run
 # again, and every install runs it: a file is written only when its text changes, the account is made
 # only when it is absent, and a screen that runs with no changed file is not started again. When the
-# screen does not run, it is started. When a file changed, the screen is started again. A screen that
+# screen does not run, it is started, except when this install runs on tty1 or a person is signed in
+# there: then it starts at the next start of the box. When a file changed, the screen is started again. A screen that
 # was started is checked again after the start window of systemd (KIOSK_SETTLE_SECONDS sets the wait),
 # and a screen that does not stay up is named with the last lines of its journal.
 #   KIOSK_FS_ROOT   every path under this folder, with the system commands still run (for the tests)
@@ -101,7 +102,7 @@ while [ $# -gt 0 ]; do
     --remove) mode=remove ;;
     --stage) [ $# -ge 2 ] || fail "--stage needs a folder"; stage="$2"; shift ;;
     --yes) yes_mode=1 ;;
-    -h|--help) sed -n '2,39p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) fail "unknown option $1" ;;
     *) source_conf="$1" ;;
   esac
@@ -410,9 +411,32 @@ if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
 fi
 # A desktop login screen that runs now holds the first screen until the box starts again.
 if systemctl is-active --quiet display-manager.service 2>/dev/null; then dm_on=1; fi
+# The screen takes the first screen (Conflicts=getty@tty1, TTYVHangup=yes). Starting it stops the
+# login there and hangs up its terminal. So it is not started when this install, or any process
+# above it, runs on tty1 (the tty_nr field of /proc/PID/stat is 1025: major 4, minor 1), or when
+# a person is signed in on tty1. It then starts at the next start of the box.
+#   KIOSK_PROC_ROOT   the /proc folder (for the tests)
+tty1_in_use() {
+  _tp_proc="${KIOSK_PROC_ROOT:-/proc}"
+  # The walk starts at the reading program (self) and goes up through this script to PID 1.
+  _tp_pid=self
+  while [ -n "$_tp_pid" ] && [ "$_tp_pid" != 0 ]; do
+    _tp_stat=$(cat "$_tp_proc/$_tp_pid/stat" 2>/dev/null) || break
+    # The fields after the name: state ppid pgrp session tty_nr. The name can hold a space or a ")".
+    # shellcheck disable=SC2086
+    set -- ${_tp_stat##*) }
+    [ "${5:-}" != 1025 ] || return 0
+    [ "${2:-0}" != "$_tp_pid" ] || break
+    _tp_pid="${2:-0}"
+  done
+  who 2>/dev/null | awk '$2 == "tty1" { f = 1 } END { exit !f }'
+}
 started=0
 if [ "$dm_on" = 1 ]; then
   say "Restart the box to start the screen."
+elif ! systemctl is-active --quiet statecraft-kiosk.service && tty1_in_use; then
+  say "$(txt S0_1_kiosk_tty1 "This install runs on the first screen (tty1), or a person is signed in there. The screen is not started now, so that session stays open.")"
+  say "$(txt S0_1_kiosk_tty1_how "The screen starts at the next start of the box. To start it now, run from another session: sudo systemctl start statecraft-kiosk")"
 elif ! systemctl is-active --quiet statecraft-kiosk.service; then
   r0=$(systemctl show -p NRestarts --value statecraft-kiosk.service 2>/dev/null || true)
   if systemctl start statecraft-kiosk.service; then say "$(txt S0_1_kiosk_started "The screen did not run. It is started now.")"; started=1

@@ -324,7 +324,9 @@ settle
 #   WANT    ROOM_SINK, the output a person names, or empty
 #   DRM     the numbers of the HDMI connectors with a display (1 for HDMI-A-1), from /sys/class/drm
 # A person's choice is the configured default (wpctl set-default) when it is not the one in the
-# marker file: this script set that one. The choice is kept.
+# marker file: this script set that one. The choice is kept, also while that output is not plugged in.
+# sound_helper configured DUMP: the configured default output. A set-default is checked with this key:
+# WirePlumber changes the effective key (default.audio.sink) a moment after it.
 # An output is HDMI with a display when PipeWire says its HDMI port is available, or when PipeWire
 # cannot tell and the kernel says an HDMI connector has a display.
 # The Python code is one single-quoted shell word, so it holds no single quote. A heredoc is not
@@ -359,6 +361,9 @@ for o in objs if isinstance(objs, list) else []:
             if isinstance(v, dict):
                 v = v.get("name", "")
             meta[m.get("key")] = v or ""
+if mode == "configured":
+    print(meta.get("default.configured.audio.sink", ""))
+    sys.exit(0)
 if mode == "sources":
     for p in nodes.values():
         if p.get("media.class") == "Audio/Source":
@@ -425,8 +430,8 @@ if cur and hdmi(cur[1]) and connected(cur[1]):
     sys.exit(0)
 good = [(available(p) == "yes", int(p.get("priority.session", 0) or 0), i) for i, p in sinks.items() if hdmi(p) and connected(p)]
 good.sort(reverse=True)
-if configured and configured != marker and configured in by_name:
-    out(action="keep", hdmi_id=good[0][2] if good else "")
+if configured and configured != marker:
+    out(action="keep", hdmi_id=good[0][2] if good else "", chosen=configured, chosen_here="yes" if configured in by_name else "no")
     sys.exit(0)
 if good:
     good.sort(reverse=True)
@@ -501,8 +506,17 @@ sound_output() {
   case "$_so_action" in
     set)
       _so_id=$(pv target_id "$_so_plan"); _so_name=$(pv target_name "$_so_plan"); _so_desc=$(pv target_desc "$_so_plan")
-      if as_user wpctl set-default "$_so_id" >/dev/null 2>&1 && read_sound \
-         && sound_helper plan "$SOUND_DUMP" "$_so_name" "$_so_name" "$_so_drm" | tr -d '\r' | grep -qx 'action=none'; then
+      # The configured key is read again until it names the output, at most the settle wait.
+      _so_ok=0
+      if as_user wpctl set-default "$_so_id" >/dev/null 2>&1; then
+        _so_w=$(settle_seconds); _so_i=0
+        while :; do
+          if read_sound && [ "$(sound_helper configured "$SOUND_DUMP" | tr -d '\r')" = "$_so_name" ]; then _so_ok=1; break; fi
+          [ "$_so_i" -lt "$_so_w" ] || break
+          sleep 1; _so_i=$((_so_i + 1))
+        done
+      fi
+      if [ "$_so_ok" = 1 ]; then
         if [ "$(pv reason "$_so_plan")" = env ]; then
           note "$(txt S0_1_room_sound_env "ROOM_SINK is set, so this output is used.")"
         fi
@@ -514,9 +528,16 @@ sound_output() {
       fi
       ;;
     keep)
+      if [ "$(pv chosen_here "$_so_plan")" = no ]; then
+        note "$(txt S0_1_room_sound_chosen_absent "A person chose the output {NAME}. It is not connected now. The choice stays." '{NAME}' "$(pv chosen "$_so_plan")")"
+      fi
       note "$(txt S0_1_room_sound_used "Sound plays on: {NAME}." '{NAME}' "$_so_cur")"
       _so_id=$(pv hdmi_id "$_so_plan")
-      [ -z "$_so_id" ] || note "$(txt S0_1_room_sound_kept "A person chose this output, so it stays. To play sound on the TV, run as {USER}: wpctl set-default {ID}" '{USER}' "$USER_NAME" '{ID}' "$_so_id")"
+      if [ "$(pv chosen_here "$_so_plan")" = no ]; then
+        [ -z "$_so_id" ] || note "$(txt S0_1_room_sound_tv_hint "To play sound on the TV, run as {USER}: wpctl set-default {ID}" '{USER}' "$USER_NAME" '{ID}' "$_so_id")"
+      else
+        [ -z "$_so_id" ] || note "$(txt S0_1_room_sound_kept "A person chose this output, so it stays. To play sound on the TV, run as {USER}: wpctl set-default {ID}" '{USER}' "$USER_NAME" '{ID}' "$_so_id")"
+      fi
       ;;
     none)
       [ "$(pv reason "$_so_plan")" != env ] || note "$(txt S0_1_room_sound_env "ROOM_SINK is set, so this output is used.")"

@@ -33,7 +33,10 @@
 #                         files and starts the screen, then checks that it stays up; a second run
 #                         changes nothing and starts nothing; a changed screen-wait.sh or start
 #                         program is written again and the screen is started again; a screen that
-#                         does not run is started; one that does not stay up is named with its journal.
+#                         does not run is started; one that does not stay up is named with its journal;
+#                         on tty1 (a process above the install, or a person signed in there) the screen
+#                         is not started; a desktop login screen that is on or runs: not started, a
+#                         restart of the box is asked.
 #
 # Run from the repo:  bash tests/deploy/test_kiosk_screen.sh
 #
@@ -343,7 +346,9 @@ st="$STUB_DIR/state"
 case "$*" in
   "is-active --quiet statecraft-kiosk.service") [[ -e "$st/active" ]];;
   "is-enabled --quiet statecraft-kiosk.service") [[ -e "$st/enabled" ]];;
-  "is-active --quiet display-manager.service"|"is-enabled display-manager.service") exit 3;;
+  "is-active --quiet display-manager.service") [[ -e "$st/dm_active" ]];;
+  "is-enabled display-manager.service") [[ -e "$st/dm_enabled" ]] || exit 3;;
+  "disable display-manager.service") rm -f "$st/dm_enabled";;
   "enable statecraft-kiosk.service") touch "$st/enabled";;
   "get-default") cat "$st/default" 2>/dev/null || echo multi-user.target;;
   "set-default graphical.target") echo graphical.target > "$st/default";;
@@ -359,10 +364,17 @@ cat > "$WS/bin/journalctl" <<'STUB'
 echo "JOURNALCTL $*" >> "$STUB_DIR/log"
 echo "2026-12-17T06:00:00+0000 box cage[1]: test line: failed to open the display"
 STUB
+cat > "$WS/bin/who" <<'STUB'
+#!/usr/bin/env bash
+cat "$STUB_DIR/state/who" 2>/dev/null; exit 0
+STUB
 chmod +x "$WS/bin/"*
+# A /proc of its own: the reading program (self) has no terminal and its parent is PID 1.
+mkdir -p "$WS/proc/self"
+echo "4242 (cat) R 1 4242 4242 0 -1 4194304" > "$WS/proc/self/stat"
 run_install() {
   : > "$WS/log"
-  env PATH="$WS/bin:$PATH" STUB_DIR="$WS" KIOSK_FS_ROOT="$WS/fs" KIOSK_YES=1 KIOSK_USER=roomtester "$@" \
+  env PATH="$WS/bin:$PATH" STUB_DIR="$WS" KIOSK_FS_ROOT="$WS/fs" KIOSK_PROC_ROOT="$WS/proc" KIOSK_YES=1 KIOSK_USER=roomtester "$@" \
     sh "$APP/scripts/install-kiosk-display.sh" > "$WS/out" 2>&1
 }
 fs_sums() { ( cd "$WS/fs" && find . -type f | sort | while read -r f; do printf '%s %s\n' "$(cksum < "$f")" "$f"; done ); }
@@ -409,6 +421,46 @@ assert_eq "a screen that does not stay up: exit 1" "$rc" "1"
 assert_contains "it is named"                       "$WS/out" "The screen does not stay up. The last lines of its journal:"
 assert_contains "with the last lines of its journal" "$WS/out" "test line: failed to open the display"
 assert_contains "and how to read more"              "$WS/out" "journalctl -u statecraft-kiosk -n 50"
+rm -f "$WS/state/broken" "$WS/state/restarts"
+# The install runs on tty1: a process above it has tty_nr 1025 (major 4, minor 1). The name has a space and a ")".
+rm -f "$WS/state/active"
+echo "4242 (cat) R 777 4242 4242 0 -1 4194304" > "$WS/proc/self/stat"
+mkdir -p "$WS/proc/777"; echo "777 (sudo (x) y) S 1 777 777 1025 777 4194560" > "$WS/proc/777/stat"
+run_install; rc=$?
+assert_eq "on tty1: exit 0" "$rc" "0"
+assert_absent   "on tty1: the screen is not started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
+assert_contains "on tty1: it is said"               "$WS/out" "This install runs on the first screen (tty1), or a person is signed in there."
+assert_contains "on tty1: and how to start it"      "$WS/out" "run from another session: sudo systemctl start statecraft-kiosk"
+assert_contains "on tty1: the screen is still turned on for the next start" "$WS/log" "SYSTEMCTL is-enabled --quiet statecraft-kiosk.service"
+echo "4242 (cat) R 1 4242 4242 0 -1 4194304" > "$WS/proc/self/stat"
+# A person is signed in on tty1, and this install runs over SSH.
+echo "anna     tty1         2026-12-17 06:00" > "$WS/state/who"
+run_install
+assert_absent   "a person on tty1: the screen is not started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
+assert_contains "a person on tty1: it is said"      "$WS/out" "The screen is not started now, so that session stays open."
+echo "anna     pts/0        2026-12-17 06:00 (192.0.2.5)" > "$WS/state/who"
+run_install
+assert_contains "a person on pts/0 only: the screen is started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
+rm -f "$WS/state/who"
+# A desktop login screen is turned on: the screen is not started, and a restart of the box is asked.
+rm -f "$WS/state/active"; touch "$WS/state/dm_enabled"
+run_install; rc=$?
+assert_eq "a desktop login screen: exit 1 (a step is left)" "$rc" "1"
+assert_absent   "a desktop login screen: the screen is not started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
+assert_contains "it says the login screen can take the screen" "$WS/out" "This box has a desktop login screen. It can take the screen from the display."
+assert_contains "it asks for a restart of the box"  "$WS/out" "Restart the box to start the screen."
+# REPLACE_DISPLAY_MANAGER=yes with a login screen that runs now: it is turned off, and the box restarts first.
+sed -i 's/^REPLACE_DISPLAY_MANAGER=.*//' "$WS/fs/etc/statecraft-kiosk/kiosk.conf"
+echo "REPLACE_DISPLAY_MANAGER=yes" >> "$WS/fs/etc/statecraft-kiosk/kiosk.conf"
+touch "$WS/state/dm_active"
+run_install; rc=$?
+assert_eq "login screen turned off: exit 0" "$rc" "0"
+assert_contains "the login screen is turned off"   "$WS/log" "SYSTEMCTL disable display-manager.service"
+assert_absent   "one that runs now: the screen is not started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
+assert_contains "it asks for a restart of the box"  "$WS/out" "Restart the box to start the screen."
+rm -f "$WS/state/dm_active"
+run_install
+assert_contains "after the restart (no login screen runs): the screen is started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
 
 echo ""
 if [[ "$FAILS" -gt 0 ]]; then echo "$FAILS check(s) failed."; exit 1; fi

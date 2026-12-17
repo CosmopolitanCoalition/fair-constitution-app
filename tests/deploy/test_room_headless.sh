@@ -33,7 +33,9 @@
 #                          marker is written, the output is said; a second run changes nothing; a
 #                          person's choice is kept; ROOM_SINK=keep; HDMI with no display; the kernel
 #                          says a display is connected when PipeWire cannot tell; a card with an
-#                          HDMI setting that is not on is switched to it.
+#                          HDMI setting that is not on is switched to it; a set-default is checked on
+#                          the configured default, so a late effective default is not a failure; a
+#                          person's choice that is not plugged in is kept.
 #   (14) room_proof.sh --played   the times of one turn from a journal with fractions of a second.
 #   (15) room_proof.sh --feed     the phrase is made by the box's piper (a stub), a null output is
 #                          linked to the input of the loop next to the microphone, the phrase is
@@ -214,7 +216,9 @@ echo "wpctl $*" >> "$STUB_LOG"
 case "$1" in
   set-default)
     case "$2" in 40) n=alsa_output.pci-0000_00_1f.3.analog-stereo;; 41) n=alsa_output.pci-0000_00_1f.3.hdmi-stereo;; *) exit 1;; esac
-    echo "$n" > "$STUB_STATE/effective"; echo "$n" > "$STUB_STATE/configured";;
+    # WirePlumber changes the effective default a moment after the configured one. With the file
+    # lag, the effective default does not change yet (the pw-dump right after set-default).
+    echo "$n" > "$STUB_STATE/configured"; [[ -e "$STUB_STATE/lag" ]] || echo "$n" > "$STUB_STATE/effective";;
   set-profile)
     [[ "$2" == 30 ]] || exit 1
     case "$3" in 2) echo "output:hdmi-stereo+input:analog-stereo" > "$STUB_STATE/profile"; echo yes > "$STUB_STATE/hdmi_node";;
@@ -578,7 +582,21 @@ else
   assert_contains "a card with an HDMI setting keeps its input" "$WS13F/stub.log" "wpctl set-profile 30 2"
   assert_contains "the setting is said" "$WS13F/out.log" "The sound card is switched to its HDMI setting: output:hdmi-stereo+input:analog-stereo."
   assert_contains "then the HDMI output becomes the default" "$WS13F/stub.log" "wpctl set-default 41"
-  rm -rf "$WS13" "$WS13B" "$WS13C" "$WS13D" "$WS13E" "$WS13F"
+  WS13G="$(make_workspace)"
+  touch "$WS13G/state/lag"
+  rc=$(run_room "$WS13G")
+  assert_eq "WirePlumber has not yet changed the effective default: exit 0" "$rc" "0"
+  assert_absent "it is not said to have failed" "$WS13G/out.log" "The sound output could not be set"
+  assert_eq "the marker is written" "$(tr -d '\r' < "$WS13G/home/$ROOM/.config/statecraft-voice/sound-output")" "$PICK"
+
+  WS13H="$(make_workspace)"
+  echo alsa_output.usb-speaker-00.analog-stereo > "$WS13H/state/configured"
+  rc=$(run_room "$WS13H")
+  assert_absent "a person's choice that is not plugged in is kept" "$WS13H/stub.log" "set-default"
+  assert_contains "it is said" "$WS13H/out.log" "A person chose the output alsa_output.usb-speaker-00.analog-stereo. It is not connected now. The choice stays."
+  assert_contains "with how to use the TV" "$WS13H/out.log" "To play sound on the TV, run as $ROOM: wpctl set-default 41"
+  assert_absent "the marker is not written" "$WS13H/home/$ROOM/.config/statecraft-voice/sound-output" "usb"
+  rm -rf "$WS13" "$WS13B" "$WS13C" "$WS13D" "$WS13E" "$WS13F" "$WS13G" "$WS13H"
 fi
 rm -rf "$WS11" "$WS12"
 
