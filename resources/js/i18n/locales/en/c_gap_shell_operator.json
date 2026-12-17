@@ -24,6 +24,8 @@
   "app_shell_v2.guest_title": "You’re viewing as a guest",
   "app_shell_v2.log_in": "Log in",
   "app_shell_v2.log_out": "Log out",
+  "app_shell_v2.paired_screen": "{device}, a screen of {node}",
+  "app_shell_v2.paired_screen_room": "{device} in {room}, a screen of {node}",
   "app_shell_v2.register": "Register",
   "app_shell_v2.settings": "Settings",
   "jurisdiction_switcher.adm_country": "Country",

@@ -183,5 +183,16 @@ wheels need glibc 2.35 or newer, and a 32-bit board also needs a C compiler for 
    Settings, Apps and devices, type the code, choose Voice, and type the room of the board.
 4. `systemctl --user enable --now statecraft-voice-satellite`, and `sudo loginctl enable-linger $USER` so it starts at boot.
 
+A board that is also a paired screen (scripts/install-kiosk-display.sh) is set up by the room installer instead:
+`sudo ROOM_YES=1 ROOM_SPEECH=node ROOM_USER=<screen account> sh scripts/install/room-headless.sh`.
+It reads the node address from `NODE_URL` in `/etc/statecraft-kiosk/kiosk.conf` (or `ROOM_NODE_URL`), installs
+`requirements-satellite.txt` only, writes `"mode": "satellite"` and the node's `api_url` into `settings.json`, starts no
+speech service, and checks that the node answers its satellite calls. The voice then needs its own pairing with Voice:
+the screen keeps its key in its browser, where the voice loop cannot read it.
+
+Memory of the wake word part: the Python process with `pymicro-wakeword` 2.5.0 and the `hey_jarvis` model held 31 MB
+(resident) after one minute of sound, measured on x86-64 Windows on 2026-12-17. The microphone reader (ffmpeg) held 18 MB
+on the same machine. The answer is played by ffplay while it speaks. None of this was measured on an ARM board yet.
+
 The devices page marks the board as a voice satellite, with its room and the time it was last seen. Remove it there.
 A Raspberry Pi 5 with Whisper and Piper keeps running in full mode, as before.

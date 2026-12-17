@@ -56,6 +56,7 @@ import TourBar from '@/Components/ShellV2/TourBar.vue';
 import FinishStartedBar from '@/Components/Setup/FinishStartedBar.vue';
 import { useCarVoice } from '@/Layouts/carVoice.js';
 import { isBarForm, menuForm } from '@/Layouts/shellMenu.js';
+import { pairedScreenTitle } from '@/Layouts/pairedScreen.js';
 import { startDeviceMode, useDeviceMode } from '@/lib/deviceMode.js';
 import { PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
 import { startContinue } from '@/composables/useContinue';
@@ -149,6 +150,8 @@ const mainClass = computed(() => ({
 
 /* --------------------------------------------------------------- identity */
 const appName = computed(() => instance.value.name || t('app.name'));
+/* A screen paired to this node names itself with the node: "Discovery, a screen of Voyager". */
+const headerName = computed(() => pairedScreenTitle(page.props.pairedScreen, appName.value, t) || appName.value);
 
 const initials = computed(() => {
     const name = user.value?.display_name || user.value?.name || '';
@@ -308,7 +311,7 @@ onBeforeUnmount(() => {
         <header v-if="!lean" class="app-header">
             <div class="hdr-row">
                 <a class="wordmark" href="/workspace">
-                    <span>{{ appName }}</span>
+                    <span>{{ headerName }}</span>
                 </a>
 
                 <JurisdictionSwitcher

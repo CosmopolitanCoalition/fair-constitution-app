@@ -72,6 +72,8 @@ class HandleInertiaRequests extends Middleware
             // The Jarvis screen bar: on for a TV kiosk session, or when the person switched it on.
             'jarvis' => fn () => $request->hasSession() && (bool) ($request->session()->get('kiosk') || $request->session()->get('jarvis_shell')),
             'kiosk' => fn () => $request->hasSession() && (bool) $request->session()->get('kiosk'),
+            // A screen paired to this node names itself in the header: its device name and room. Null on every other session.
+            'pairedScreen' => fn () => app(\App\Services\Devices\PairedScreen::class)->shared($request),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,
