@@ -208,23 +208,20 @@ class SetupStages5to7Test extends TestCase
         $this->assertNotContains('geocoder', array_column($laterProps['providers'], 'id'));
         $this->assertSame(['id' => (string) $later->id, 'name' => 'Kim Lee'], $laterProps['me']);
 
-        // The tiles of S1.5 order the cards when the person chose some.
-        Schema::create('setup_progress', function ($t) {
-            $t->uuid('id')->primary();
-            $t->string('step_id');
-            $t->string('scope');
-            $t->string('subject');
-            $t->string('state')->nullable();
-            $t->text('summary')->nullable();
-            $t->timestampsTz();
-        });
-        DB::table('setup_progress')->insert(['id' => (string) Str::uuid(), 'step_id' => 'S1.5', 'scope' => 'person', 'subject' => (string) $later->id,
-            'state' => 'done', 'summary' => '["films_music"]', 'created_at' => now(), 'updated_at' => now()]);
+        // The tiles of S1.5 order the cards when the person chose some. They are the S1.5 step
+        // state that GetToKnow owns (assistant_first_steps.help_tiles), not a summary line.
+        foreach (['2026_12_16_140000_create_node_assistant_tables', '2027_01_09_140000_assistant_first_steps_help_tiles'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        DB::table('assistant_first_steps')->insert(['user_id' => (string) $later->id, 'finished_at' => now(), 'help_tiles' => json_encode(['films_music']),
+            'created_at' => now(), 'updated_at' => now()]);
         $token = SetupSteps::handler('S5.3')->props($this->request($later), $this->ctx('later'));
         $this->assertSame(['films_music'], $token['tiles']);
         $this->assertSame('tmdb', $token['arranged']['shown'][0]);
         $this->assertContains('cloudflare', $token['arranged']['more']);
-        Schema::dropIfExists('setup_progress');
+        foreach (['assistant_first_steps', 'node_assistant_usage', 'node_assistant_settings'] as $table) {
+            Schema::dropIfExists($table);
+        }
 
         // The monitoring part is the owner's.
         $this->assertFalse(SetupSteps::handler('S7.3')->authorize($this->request($later), $this->ctx('later')));
